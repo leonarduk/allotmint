@@ -16,6 +16,10 @@ logger = logging.getLogger(__name__)
 # Trading-rule limits that must be whole numbers >= 0 when set. ``None``
 # (blank in the form) still means "use the deployment default" (#10916).
 _NON_NEGATIVE_INT_FIELDS = ("hold_days_min", "max_trades_per_month")
+#: Fall-from-peak alert (#11471): percent below a holding's peak since purchase
+#: that raises an alert. 0 turns it off; blank leaves the saved value alone.
+PEAK_DROP_FIELD = "peak_drop_alert_pct"
+MAX_PEAK_DROP_PCT = 90.0
 
 
 class InvalidUserConfigError(ValueError):
@@ -30,6 +34,11 @@ def _validate_trading_limits(updates: dict[str, object]) -> None:
         # ``bool`` is an ``int`` subclass; ``true`` is not a day count.
         if isinstance(value, bool) or not isinstance(value, int) or value < 0:
             raise InvalidUserConfigError(f"{field} must be a whole number of 0 or more")
+    value = updates.get(PEAK_DROP_FIELD)
+    if value is not None and (
+        isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 <= value <= MAX_PEAK_DROP_PCT
+    ):
+        raise InvalidUserConfigError(f"{PEAK_DROP_FIELD} must be a number from 0 (off) to {MAX_PEAK_DROP_PCT:g}")
 
 
 def _parse_str_list(val: object) -> Optional[List[str]]:
@@ -48,6 +57,7 @@ class UserConfig:
     max_trades_per_month: Optional[int] = None
     approval_exempt_types: Optional[List[str]] = None
     approval_exempt_tickers: Optional[List[str]] = None
+    peak_drop_alert_pct: Optional[float] = None
 
     @classmethod
     def from_dict(cls, data: dict[str, object]) -> "UserConfig":
@@ -56,6 +66,7 @@ class UserConfig:
             max_trades_per_month=data.get("max_trades_per_month"),
             approval_exempt_types=_parse_str_list(data.get("approval_exempt_types")),
             approval_exempt_tickers=_parse_str_list(data.get("approval_exempt_tickers")),
+            peak_drop_alert_pct=data.get(PEAK_DROP_FIELD),
         )
 
     def to_dict(self) -> dict[str, object]:
@@ -85,6 +96,7 @@ def load_user_config(owner: str, accounts_root: Path | None = None) -> UserConfi
         max_trades_per_month=data.get("max_trades_per_month", config.max_trades_per_month),
         approval_exempt_types=types,
         approval_exempt_tickers=tickers,
+        peak_drop_alert_pct=data.get(PEAK_DROP_FIELD),
     )
 
 
@@ -103,7 +115,13 @@ def save_user_config(owner: str, cfg: UserConfig | dict[str, object], accounts_r
     if isinstance(cfg, UserConfig):
         updates = {k: v for k, v in cfg.to_dict().items() if v is not None}
     else:
-        allowed = {"hold_days_min", "max_trades_per_month", "approval_exempt_types", "approval_exempt_tickers"}
+        allowed = {
+            "hold_days_min",
+            "max_trades_per_month",
+            "approval_exempt_types",
+            "approval_exempt_tickers",
+            PEAK_DROP_FIELD,
+        }
         updates = {k: v for k, v in cfg.items() if k in allowed and v is not None}
     _validate_trading_limits(updates)
 

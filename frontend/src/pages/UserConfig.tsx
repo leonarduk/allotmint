@@ -51,6 +51,69 @@ function isInvalidLimit(value: number | null | undefined): boolean {
   return value != null && (!Number.isInteger(value) || value < 0);
 }
 
+/** Fall-from-peak alert % (#11471): 0 turns it off, so blank and 0–90 are valid. */
+const MAX_PEAK_DROP_PCT = 90;
+
+function isInvalidPeakDrop(value: number | null | undefined): boolean {
+  return (
+    value != null &&
+    (!Number.isFinite(value) || value < 0 || value > MAX_PEAK_DROP_PCT)
+  );
+}
+
+function PeakDropField({
+  value,
+  onChange,
+}: {
+  value: number | undefined;
+  onChange: (value: number | undefined) => void;
+}) {
+  const { t } = useTranslation();
+  const invalid = isInvalidPeakDrop(value);
+  return (
+    <div>
+      <label htmlFor="userConfig-peakDrop" className="block text-sm">
+        {t('userConfig.peakDrop', 'Fall-from-peak alert (%)')}
+      </label>
+      <p
+        id="userConfig-peakDrop-help"
+        className="text-xs text-[var(--surface-muted-color)]"
+      >
+        {t(
+          'userConfig.peakDropHelp',
+          'Alert when a holding falls this far below its highest close since you bought it. Enter 0 to turn it off.'
+        )}
+      </p>
+      <input
+        id="userConfig-peakDrop"
+        type="number"
+        min={0}
+        max={MAX_PEAK_DROP_PCT}
+        step="any"
+        className="w-full border p-1"
+        aria-describedby={
+          invalid
+            ? 'userConfig-peakDrop-help userConfig-peakDrop-error'
+            : 'userConfig-peakDrop-help'
+        }
+        aria-invalid={invalid}
+        value={value ?? ''}
+        onChange={(e) =>
+          onChange(e.target.value ? Number(e.target.value) : undefined)
+        }
+      />
+      {invalid && (
+        <p id="userConfig-peakDrop-error" className="text-xs text-red-500">
+          {t(
+            'userConfig.peakDropInvalid',
+            'Enter a number from 0 (off) to 90.'
+          )}
+        </p>
+      )}
+    </div>
+  );
+}
+
 type UserConfigPageProps = {
   selectedOwner?: string;
 };
@@ -145,6 +208,7 @@ export default function UserConfigPage({ selectedOwner = '' }: UserConfigPagePro
 
   const holdDaysInvalid = isInvalidLimit(cfg.hold_days_min);
   const maxTradesInvalid = isInvalidLimit(cfg.max_trades_per_month);
+  const peakDropInvalid = isInvalidPeakDrop(cfg.peak_drop_alert_pct);
   const limitErrorText = t(
     'userConfig.limitInvalid',
     'Enter a whole number of 0 or more, or leave blank to use the default.'
@@ -153,7 +217,7 @@ export default function UserConfigPage({ selectedOwner = '' }: UserConfigPagePro
   async function save(e: React.FormEvent) {
     e.preventDefault();
     if (!owner) return;
-    if (holdDaysInvalid || maxTradesInvalid) {
+    if (holdDaysInvalid || maxTradesInvalid || peakDropInvalid) {
       setStatus('invalid');
       return;
     }
@@ -381,6 +445,10 @@ export default function UserConfigPage({ selectedOwner = '' }: UserConfigPagePro
                 </p>
               )}
             </div>
+            <PeakDropField
+              value={cfg.peak_drop_alert_pct}
+              onChange={(value) => setCfg({ ...cfg, peak_drop_alert_pct: value })}
+            />
             <div>
               <label htmlFor="userConfig-exemptTickers" className="block text-sm">
                 {t(

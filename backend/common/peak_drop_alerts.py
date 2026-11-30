@@ -1,0 +1,166 @@
+"""Fall-from-peak alerts (#11471).
+
+For each owner who has set ``peak_drop_alert_pct`` (see
+:mod:`backend.common.user_config`), every price refresh compares each held
+instrument's latest close with its highest close since the owner first bought
+it (looking back at most :data:`MAX_LOOKBACK_DAYS`). A fall of at least the
+owner's percentage publishes an alert through :func:`backend.common.alerts.publish_alert`.
+
+The message names the ticker, the threshold and the peak's date, never the
+current drop, so the alert store's duplicate check (ticker, message, owner)
+sends it once per peak; a new high followed by a new fall alerts again.
+Drops are measured on the instrument's own close series, so a ratio, not a
+GBP amount; it never trades or suggests trades.
+"""
+
+from __future__ import annotations
+
+import logging
+import math
+from dataclasses import dataclass
+from datetime import date, timedelta
+from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional
+
+import pandas as pd
+
+from backend.common.sector_labels import is_cash_instrument
+from backend.common.ticker_utils import split_ticker
+from backend.logging_setup import sanitise_log_value
+
+logger = logging.getLogger(__name__)
+
+#: How far back a peak may be, so a holding owned for decades is judged on recent highs.
+MAX_LOOKBACK_DAYS = 3 * 365
+
+CloseLoader = Callable[[str, str, date, date], pd.DataFrame]
+
+
+@dataclass(frozen=True)
+class PeakDrop:
+    """A holding's highest close in the window and how far its latest close is below it."""
+
+    peak: float
+    peak_date: date
+    latest: float
+    drop_pct: float
+
+
+def peak_drop(frame: pd.DataFrame) -> Optional[PeakDrop]:
+    """Peak and latest close of ``frame`` (``Date``/``Close`` columns), or ``None`` without usable closes."""
+    if frame is None or frame.empty or "Close" not in frame or "Date" not in frame:
+        return None
+    closes = pd.to_numeric(frame["Close"], errors="coerce")
+    rows = frame.assign(_close=closes).dropna(subset=["_close"])
+    rows = rows[rows["_close"] > 0]
+    if rows.empty:
+        return None
+    rows = rows.sort_values("Date")
+    peak_row = rows.loc[rows["_close"].idxmax()]
+    peak = float(peak_row["_close"])
+    latest = float(rows["_close"].iloc[-1])
+    if not (math.isfinite(peak) and math.isfinite(latest)):
+        return None
+    return PeakDrop(peak, pd.Timestamp(peak_row["Date"]).date(), latest, (peak - latest) / peak * 100.0)
+
+
+def _first_acquired(portfolio: Mapping[str, Any]) -> Dict[str, Optional[date]]:
+    """Held non-cash tickers mapped to their earliest ``acquired_date`` across accounts (``None`` if unknown)."""
+    first: Dict[str, Optional[date]] = {}
+    for account in portfolio.get("accounts") or []:
+        for holding in account.get("holdings") or []:
+            ticker = str(holding.get("ticker") or "").strip().upper()
+            units = holding.get("units")
+            if not ticker or is_cash_instrument(ticker, holding.get("instrument_type")):
+                continue
+            if not isinstance(units, (int, float)) or units <= 0:
+                continue
+            acquired = _parse_date(holding.get("acquired_date"))
+            if ticker not in first:
+                first[ticker] = acquired
+            elif acquired is not None and (first[ticker] is None or acquired < first[ticker]):
+                first[ticker] = acquired
+    return first
+
+
+def _parse_date(value: object) -> Optional[date]:
+    try:
+        return date.fromisoformat(str(value)[:10]) if value else None
+    except ValueError:
+        return None
+
+
+def _window_start(acquired: Optional[date], today: date) -> date:
+    earliest = today - timedelta(days=MAX_LOOKBACK_DAYS)
+    return max(acquired, earliest) if acquired else earliest
+
+
+def _alert(owner: str, ticker: str, threshold: float, found: PeakDrop) -> Dict[str, Any]:
+    return {
+        "ticker": ticker,
+        "owner": owner,
+        "kind": "peak_drop",
+        # Stable per peak (no current drop in it), so publish_alert de-duplicates it.
+        "message": (
+            f"{ticker} has fallen {threshold:g}% or more from its peak on "
+            f"{found.peak_date.isoformat()} (its highest close since you bought it)"
+        ),
+        "change_pct": round(-found.drop_pct / 100.0, 4),
+        "peak_date": found.peak_date.isoformat(),
+    }
+
+
+def owner_peak_drop_alerts(
+    portfolio: Mapping[str, Any], threshold: float, today: date, load_closes: CloseLoader
+) -> List[Dict[str, Any]]:
+    """Alerts for one owner's holdings at least ``threshold`` percent below their peak since purchase."""
+    owner = str(portfolio.get("owner") or "")
+    alerts: List[Dict[str, Any]] = []
+    for ticker, acquired in sorted(_first_acquired(portfolio).items()):
+        symbol, exchange = split_ticker(ticker)
+        try:
+            frame = load_closes(symbol, exchange or "", _window_start(acquired, today), today)
+        except Exception as exc:  # one bad series must not stop the others
+            logger.warning("Peak-drop check skipped %s: %s", sanitise_log_value(ticker), sanitise_log_value(exc))
+            continue
+        found = peak_drop(frame)
+        if found is not None and found.drop_pct >= threshold:
+            alerts.append(_alert(owner, ticker, threshold, found))
+    return alerts
+
+
+def _threshold(owner: str) -> Optional[float]:
+    from backend.common.user_config import load_user_config
+
+    value = load_user_config(owner).peak_drop_alert_pct
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or value <= 0:
+        return None
+    return float(value)
+
+
+def check_peak_drop_alerts(
+    portfolios: Optional[Iterable[Mapping[str, Any]]] = None,
+    today: Optional[date] = None,
+    load_closes: Optional[CloseLoader] = None,
+) -> List[Dict[str, Any]]:
+    """Publish fall-from-peak alerts for every owner who has set a threshold; return them."""
+    from backend.common.alerts import publish_alert
+
+    if portfolios is None:
+        from backend.common.portfolio_loader import list_portfolios
+
+        portfolios = list_portfolios()
+    if load_closes is None:
+        from backend.timeseries.cache import load_meta_timeseries_range
+
+        load_closes = load_meta_timeseries_range
+    today = today or date.today()
+    published: List[Dict[str, Any]] = []
+    for portfolio in portfolios:
+        owner = str(portfolio.get("owner") or "")
+        threshold = _threshold(owner) if owner else None
+        if threshold is None:
+            continue
+        for alert in owner_peak_drop_alerts(portfolio, threshold, today, load_closes):
+            publish_alert(alert)
+            published.append(alert)
+    return published

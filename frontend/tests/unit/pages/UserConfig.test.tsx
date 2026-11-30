@@ -58,6 +58,52 @@ describe("UserConfig page", () => {
     });
   });
 
+  it("saves the fall-from-peak alert percentage (#11471)", async () => {
+    mockGetOwners.mockResolvedValue([{ owner: "alex", accounts: [] }]);
+    mockGetUserConfig.mockResolvedValue({});
+    mockGetApprovals.mockResolvedValue({ approvals: [] });
+    mockUpdateUserConfig.mockResolvedValue(undefined);
+
+    render(<UserConfig />);
+    const select = await screen.findByRole("combobox");
+    await act(async () => {
+      await userEvent.selectOptions(select, "alex");
+    });
+
+    const input = await screen.findByLabelText("Fall-from-peak alert (%)");
+    fireEvent.change(input, { target: { value: "12.5" } });
+    await act(async () => {
+      await userEvent.click(screen.getByRole("button", { name: /save/i }));
+    });
+    expect(mockUpdateUserConfig).toHaveBeenCalledWith(
+      "alex",
+      expect.objectContaining({ peak_drop_alert_pct: 12.5 }),
+    );
+  });
+
+  it("blocks saving an out-of-range fall-from-peak percentage", async () => {
+    mockGetOwners.mockResolvedValue([{ owner: "alex", accounts: [] }]);
+    mockGetUserConfig.mockResolvedValue({});
+    mockGetApprovals.mockResolvedValue({ approvals: [] });
+
+    render(<UserConfig />);
+    const select = await screen.findByRole("combobox");
+    await act(async () => {
+      await userEvent.selectOptions(select, "alex");
+    });
+
+    const input = await screen.findByLabelText("Fall-from-peak alert (%)");
+    fireEvent.change(input, { target: { value: "95" } });
+    expect(input).toHaveAttribute("aria-invalid", "true");
+    expect(
+      screen.getByText("Enter a number from 0 (off) to 90."),
+    ).toBeInTheDocument();
+    await act(async () => {
+      await userEvent.click(screen.getByRole("button", { name: /save/i }));
+    });
+    expect(mockUpdateUserConfig).not.toHaveBeenCalled();
+  });
+
   it("defaults the owner dropdown to the logged-in user's owner", async () => {
     mockGetOwners.mockResolvedValue([
       { owner: "alex", accounts: [], email: "alex@example.com" },

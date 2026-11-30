@@ -106,6 +106,7 @@ from backend.common.currency import CurrencyNormaliser
 from backend.common.holding_utils import load_latest_closes as _load_latest_closes
 from backend.common.holding_utils import load_live_prices
 from backend.common.numeric_utils import is_nan
+from backend.common.peak_drop_alerts import check_peak_drop_alerts
 from backend.common.portfolio_loader import list_portfolios
 from backend.common.portfolio_utils import (
     DATA_BUCKET_ENV,
@@ -702,6 +703,10 @@ def _snapshot_and_persist(tickers: List[str]) -> Dict:
         price_triggers.evaluate({t: (info or {}).get("last_price") for t, info in snapshot.items()})
     except Exception as exc:  # trigger problems must not fail the price refresh
         logger.error("Price trigger evaluation failed: %s", sanitise_log_value(exc))
+    try:
+        check_peak_drop_alerts()
+    except Exception as exc:  # nor may the optional fall-from-peak check (#11471); prices are already saved
+        logger.warning("Fall-from-peak alert check failed: %s", sanitise_log_value(exc))
 
     logger.debug("Snapshot written to %s", sanitise_log_value(path))
     ts = datetime.now(UTC).isoformat().replace("+00:00", "Z")

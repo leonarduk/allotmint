@@ -6,11 +6,12 @@ instrument's latest close with its highest close since the owner first bought
 it (looking back at most :data:`MAX_LOOKBACK_DAYS`). A fall of at least the
 owner's percentage publishes an alert through :func:`backend.common.alerts.publish_alert`.
 
-The message names the ticker, the threshold and the peak's date, never the
-current drop, so the alert store's duplicate check (ticker, message, owner)
-sends it once per peak; a new high followed by a new fall alerts again.
-Drops are measured on the instrument's own close series, so a ratio, not a
-GBP amount; it never trades or suggests trades.
+The message names the ticker, the threshold and the peak's price and date,
+never the current drop, so the alert store's duplicate check (ticker,
+message, owner) sends it once per peak; a new high followed by a new fall
+alerts again. Closes are in the instrument's own quote currency (pence for a
+GBX line, dollars for a US share), so the drop is a ratio and the peak price
+is shown in that currency; it never trades or suggests trades.
 """
 
 from __future__ import annotations
@@ -33,6 +34,27 @@ logger = logging.getLogger(__name__)
 MAX_LOOKBACK_DAYS = 3 * 365
 
 CloseLoader = Callable[[str, str, date, date], pd.DataFrame]
+CurrencyLookup = Callable[[str], Optional[str]]
+
+_CURRENCY_SYMBOLS = {"GBP": "£", "USD": "$", "EUR": "€"}
+
+
+def format_price(price: float, currency: Optional[str]) -> str:
+    """``price`` in its quote currency: ``5,368p`` (GBX), ``£126.08``, ``$234.79``, ``7.05 CAD``."""
+    code = (currency or "").strip().upper()
+    if code in ("GBX", "GBP_PENCE", "GBPENCE"):
+        return f"{price:,.0f}p" if price >= 100 else f"{price:,.2f}p"
+    if code in _CURRENCY_SYMBOLS:
+        return f"{_CURRENCY_SYMBOLS[code]}{price:,.2f}"
+    return f"{price:,.2f} {code}".rstrip()
+
+
+def _instrument_currency(ticker: str) -> Optional[str]:
+    from backend.common.instruments import get_instrument_meta
+
+    meta = get_instrument_meta(ticker) or {}
+    value = meta.get("currency")
+    return value if isinstance(value, str) else None
 
 
 @dataclass(frozen=True)
@@ -94,23 +116,30 @@ def _window_start(acquired: Optional[date], today: date) -> date:
     return max(acquired, earliest) if acquired else earliest
 
 
-def _alert(owner: str, ticker: str, threshold: float, found: PeakDrop) -> Dict[str, Any]:
+def _alert(owner: str, ticker: str, threshold: float, found: PeakDrop, currency: Optional[str]) -> Dict[str, Any]:
+    peak_price = format_price(found.peak, currency)
     return {
         "ticker": ticker,
         "owner": owner,
         "kind": "peak_drop",
-        # Stable per peak (no current drop in it), so publish_alert de-duplicates it.
+        # Stable per peak (its price and date never change; no current drop), so publish_alert de-duplicates it.
         "message": (
-            f"{ticker} has fallen {threshold:g}% or more from its peak on "
+            f"{ticker} has fallen {threshold:g}% or more from its peak of {peak_price} on "
             f"{found.peak_date.isoformat()} (its highest close since you bought it)"
         ),
         "change_pct": round(-found.drop_pct / 100.0, 4),
         "peak_date": found.peak_date.isoformat(),
+        "peak_price": round(found.peak, 4),
+        "currency": currency,
     }
 
 
 def owner_peak_drop_alerts(
-    portfolio: Mapping[str, Any], threshold: float, today: date, load_closes: CloseLoader
+    portfolio: Mapping[str, Any],
+    threshold: float,
+    today: date,
+    load_closes: CloseLoader,
+    currency_of: CurrencyLookup = _instrument_currency,
 ) -> List[Dict[str, Any]]:
     """Alerts for one owner's holdings at least ``threshold`` percent below their peak since purchase."""
     owner = str(portfolio.get("owner") or "")
@@ -124,7 +153,7 @@ def owner_peak_drop_alerts(
             continue
         found = peak_drop(frame)
         if found is not None and found.drop_pct >= threshold:
-            alerts.append(_alert(owner, ticker, threshold, found))
+            alerts.append(_alert(owner, ticker, threshold, found, currency_of(ticker)))
     return alerts
 
 

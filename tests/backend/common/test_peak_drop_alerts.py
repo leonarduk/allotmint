@@ -71,16 +71,34 @@ def test_alerts_only_at_or_beyond_the_threshold_with_a_stable_message():
         return frames[f"{symbol}.{exchange}"]
 
     holdings = [_holding("DOWN.L", "2026-09-01"), _holding("FLAT.L", "2026-09-01")]
-    alerts = pda.owner_peak_drop_alerts(_portfolio(holdings=holdings), 10.0, TODAY, load)
+    alerts = pda.owner_peak_drop_alerts(_portfolio(holdings=holdings), 10.0, TODAY, load, lambda t: "GBP")
     assert [a["ticker"] for a in alerts] == ["DOWN.L"]
     alert = alerts[0]
     assert alert["owner"] == "alex" and alert["kind"] == "peak_drop"
     assert alert["peak_date"] == "2026-10-12"
+    assert alert["peak_price"] == 100 and alert["currency"] == "GBP"
     assert alert["change_pct"] == pytest.approx(-0.15)
-    # No current drop in the message, so later refreshes of the same peak de-duplicate.
+    # The peak's price and date, but no current drop, so later refreshes of the same peak de-duplicate.
     assert alert["message"] == (
-        "DOWN.L has fallen 10% or more from its peak on 2026-10-12 (its highest close since you bought it)"
+        "DOWN.L has fallen 10% or more from its peak of £100.00 on 2026-10-12 "
+        "(its highest close since you bought it)"
     )
+
+
+@pytest.mark.parametrize(
+    "price, currency, shown",
+    [
+        (5368.0, "GBX", "5,368p"),
+        (85.5, "GBX", "85.50p"),
+        (126.08, "GBP", "£126.08"),
+        (234.79, "USD", "$234.79"),
+        (61.2, "EUR", "€61.20"),
+        (7.05, "CAD", "7.05 CAD"),
+        (12.0, None, "12.00"),
+    ],
+)
+def test_peak_price_is_shown_in_the_instruments_quote_currency(price, currency, shown):
+    assert pda.format_price(price, currency) == shown
 
 
 def test_a_failing_series_does_not_stop_the_others():

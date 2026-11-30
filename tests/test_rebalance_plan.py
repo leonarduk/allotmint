@@ -1082,3 +1082,21 @@ def test_class_totals_combine_a_ticker_held_in_a_sub_class_and_its_no_sub_class_
             "pct": 20.0,
         }
     ]
+
+
+def test_class_totals_merge_is_order_independent_when_the_unpriced_part_comes_first():
+    # Sub-class buckets are merged before the class's own bucket, so the
+    # unpriced gold entry is seen before the priced no-sub-class one.
+    portfolio = _portfolio(
+        (
+            "ISA",
+            [
+                _named("SGLN.L", None, "commodity", sub_asset_class="gold"),
+                _named("SGLN.L", 100, "commodity"),
+                _named("VWRL.L", 900, "equity"),
+            ],
+        )
+    )
+    plan = build_plan(portfolio, AllocationPolicy(targets={"equity": 80, "gold": 20}))
+    commodity = next(row for row in plan["class_totals"] if row["asset_class"] == "commodity")
+    assert [(p["ticker"], p["value_gbp"], p["pct"]) for p in commodity["holdings"]] == [("SGLN.L", 100.0, 10.0)]

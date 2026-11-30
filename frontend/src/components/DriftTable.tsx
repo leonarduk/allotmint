@@ -175,7 +175,8 @@ function PositionsRow({
         className="bg-[var(--surface-muted-bg)] px-2 pb-2 pl-6 text-sm"
       >
         {/* Pinned to the visible width so a table that scrolls sideways on a
-            phone still shows each position's value without scrolling. */}
+            phone still shows each position's value without scrolling. The 5rem
+            allows for the page gutters and this cell's left indent. */}
         <ul
           aria-label={t('strategy.drift.positionsIn', { label })}
           className="sticky left-0 max-w-[calc(100vw-5rem)]"

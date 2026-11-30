@@ -68,8 +68,9 @@ def test_uninvested_cash_with_same_day_inflows_does_not_crash():
     # Two cash inflows on one day after the last purchase used to raise TypeError (#11466).
     txs = [
         {"account": "ISA", "date": "2026-08-02", "type": "BUY", "amount_minor": 100000, "ticker": "VWRL.L"},
-        {"account": "ISA", "date": "2026-09-09", "type": "INTEREST", "amount_minor": 838},
-        {"account": "ISA", "date": "2026-09-09", "type": "DEPOSIT", "amount_minor": 400000},
+        # Two sales on one day: both are cash inflows, so their dates tie.
+        {"account": "ISA", "date": "2026-09-09", "type": "SELL", "amount_minor": 200000, "ticker": "A.L"},
+        {"account": "ISA", "date": "2026-09-09", "type": "SELL", "amount_minor": 200000, "ticker": "B.L"},
         {"account": "ISA", "date": "2026-09-20", "type": "DEPOSIT", "amount_minor": 500},
     ]
     [row] = drift.uninvested_cash(portfolio(), txs, TODAY)

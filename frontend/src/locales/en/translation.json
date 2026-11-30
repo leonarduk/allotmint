@@ -4067,6 +4067,7 @@
       "help": "Set the share of your whole portfolio each asset class should be, or apply a strategy above. Split Equity, Bond or Commodity to target sub-classes instead, such as small-cap value, long gilts or gold. Rebalancing trades are only suggested for classes that drift further than the tolerance band.",
       "tolerance": "Tolerance band (± percentage points)",
       "startFromCurrent": "Start from current allocation",
+      "cashWithShortGilts": "Count cash as part of Short gilts / ultrashort",
       "save": "Save targets"
     },
     "drift": {

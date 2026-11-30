@@ -11,6 +11,7 @@ from backend.auth import get_active_user
 from backend.common import portfolio as portfolio_mod
 from backend.common.allocation_policy import (
     SettingsUnreadableError,
+    carry_cash_with_short_gilts,
     load_allocation_policy,
     parse_policy,
     save_allocation_policy,
@@ -28,6 +29,7 @@ router = APIRouter(tags=["rebalance"])
 class AllocationPolicyBody(BaseModel):
     targets: Dict[str, float] = {}
     tolerance_pct: Optional[float] = None
+    cash_with_short_gilts: Optional[bool] = None
 
 
 def _resolve_owner(request: Request, owner: str, identity: Optional[str]) -> Tuple[str, Path]:
@@ -66,6 +68,9 @@ def put_policy(
         policy = parse_policy(data)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+    if "cash_with_short_gilts" not in data:
+        # A client that does not send the flag (e.g. copying plan targets) keeps the saved one (#11463).
+        policy = carry_cash_with_short_gilts(load_allocation_policy(owner, accounts_root), policy)
     try:
         save_allocation_policy(owner, policy, accounts_root)
     except SettingsUnreadableError as exc:

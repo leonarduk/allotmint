@@ -138,6 +138,31 @@ function useStrategies(owner: string) {
   return { data, error, reload };
 }
 
+/** Cash can count with Short gilts only while that sleeve has a target and cash has none (#11463). */
+function canCountCashWithShortGilts(targets: Record<string, number>): boolean {
+  return (targets.short_gilts ?? 0) > 0 && !((targets.cash ?? 0) > 0);
+}
+
+function CashWithShortGiltsToggle({
+  checked,
+  onChange,
+}: {
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <label className="flex items-center gap-2 text-sm">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+      />
+      {t('strategy.targets.cashWithShortGilts')}
+    </label>
+  );
+}
+
 function TargetEditor({
   owner,
   plan,
@@ -152,6 +177,9 @@ function TargetEditor({
     draftFromTargets(plan.policy.targets)
   );
   const [tolerance, setTolerance] = useState(String(plan.policy.tolerance_pct));
+  const [cashWithShort, setCashWithShort] = useState(
+    Boolean(plan.policy.cash_with_short_gilts)
+  );
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const current = useMemo(() => currentWeights(plan), [plan]);
@@ -159,18 +187,26 @@ function TargetEditor({
   useEffect(() => {
     setDraft(draftFromTargets(plan.policy.targets));
     setTolerance(String(plan.policy.tolerance_pct));
+    setCashWithShort(Boolean(plan.policy.cash_with_short_gilts));
   }, [plan.policy]);
 
   const totalOk = draftTotalOk(draft);
+  const canCombineCash = canCountCashWithShortGilts(targetsFromDraft(draft));
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
     setSaving(true);
     setError(null);
     try {
+      // Sent when on, or to turn it off; when omitted the backend keeps the
+      // saved flag only while the new targets still allow it.
+      const sendFlag =
+        canCombineCash &&
+        (cashWithShort || Boolean(plan.policy.cash_with_short_gilts));
       await saveAllocationPolicy(owner, {
         targets: targetsFromDraft(draft),
         tolerance_pct: parseFloat(tolerance),
+        ...(sendFlag ? { cash_with_short_gilts: cashWithShort } : {}),
       });
       await onSaved();
     } catch (err) {
@@ -205,6 +241,12 @@ function TargetEditor({
           value={tolerance}
           onChange={(e) => setTolerance(e.target.value)}
         />
+        {canCombineCash && (
+          <CashWithShortGiltsToggle
+            checked={cashWithShort}
+            onChange={setCashWithShort}
+          />
+        )}
         <button
           type="button"
           onClick={() => setDraft((d) => draftFromCurrent(plan, d.split))}

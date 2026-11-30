@@ -271,3 +271,17 @@ def test_matching_strategy_finds_builtin_then_user(root):
     assert matching_strategy({"equity": 55, "gold": 45}, "alex", root).id == mine.id
     assert matching_strategy({"equity": 1, "gold": 99}, "alex", root) is None
     assert matching_strategy({}, "alex", root) is None
+
+
+def test_apply_keeps_cash_with_short_gilts_when_the_strategy_targets_short_gilts(root):
+    policy = AllocationPolicy({"equity": 80.0, "short_gilts": 20.0}, 5.0, cash_with_short_gilts=True)
+    save_allocation_policy("alex", policy, root)
+    assert apply_strategy("alex", "golden_butterfly", root).cash_with_short_gilts is True
+    assert load_allocation_policy("alex", root).cash_with_short_gilts is True
+
+
+def test_apply_drops_cash_with_short_gilts_when_the_strategy_has_no_short_gilts(root):
+    policy = AllocationPolicy({"equity": 80.0, "short_gilts": 20.0}, 5.0, cash_with_short_gilts=True)
+    save_allocation_policy("alex", policy, root)
+    assert apply_strategy("alex", "60_40", root).cash_with_short_gilts is False
+    assert load_allocation_policy("alex", root).cash_with_short_gilts is False

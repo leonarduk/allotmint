@@ -223,8 +223,11 @@ def uninvested_cash(
         dated = [(d, tx) for tx in mine if (d := _tx_date(tx)) is not None and d <= today]
         buys = [d for d, tx in dated if _tx_type(tx) == "BUY"]
         last_buy = max(buys) if buys else None
-        inflows = sorted((d, tx) for d, tx in dated if _is_cash_in(tx) and (last_buy is None or d > last_buy))
-        since = inflows[0][0] if inflows else None
+        # The earliest date only: sorting (date, tx) pairs compared the tx dicts on a tie (#11466).
+        since = min(
+            (d for d, tx in dated if _is_cash_in(tx) and (last_buy is None or d > last_buy)),
+            default=None,
+        )
         deposits = [(d, tx) for d, tx in dated if _tx_type(tx) in _INFLOW_TYPES and _is_cash_in(tx)]
         last_deposit = max(deposits, key=lambda item: item[0]) if deposits else None
         rows.append(

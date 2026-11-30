@@ -64,6 +64,20 @@ def test_uninvested_cash_dates_money_since_the_last_purchase():
     assert row["last_deposit_gbp"] == 4_000.0
 
 
+def test_uninvested_cash_with_same_day_inflows_does_not_crash():
+    # Two cash inflows on one day after the last purchase used to raise TypeError (#11466).
+    txs = [
+        {"account": "ISA", "date": "2026-08-02", "type": "BUY", "amount_minor": 100000, "ticker": "VWRL.L"},
+        # Two sales on one day: both are cash inflows, so their dates tie.
+        {"account": "ISA", "date": "2026-09-09", "type": "SELL", "amount_minor": 200000, "ticker": "A.L"},
+        {"account": "ISA", "date": "2026-09-09", "type": "SELL", "amount_minor": 200000, "ticker": "B.L"},
+        {"account": "ISA", "date": "2026-09-20", "type": "DEPOSIT", "amount_minor": 500},
+    ]
+    [row] = drift.uninvested_cash(portfolio(), txs, TODAY)
+    assert row["uninvested_since"] == "2026-09-09"
+    assert row["days_uninvested"] == 30
+
+
 def test_uninvested_cash_without_new_money_has_no_age():
     txs = [{"account": "isa", "date": "2026-10-01", "type": "BUY", "amount_minor": 5}]
     [row] = drift.uninvested_cash(portfolio(), txs, TODAY)

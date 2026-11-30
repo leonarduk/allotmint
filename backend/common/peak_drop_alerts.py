@@ -76,9 +76,9 @@ def peak_drop(frame: pd.DataFrame) -> Optional[PeakDrop]:
     rows = rows[rows["_close"] > 0]
     if rows.empty:
         return None
-    # A fresh index, so a series with duplicate labels can't make ``loc`` return several rows.
+    # By position, so a series with duplicate index labels can't select several rows.
     rows = rows.sort_values("Date").reset_index(drop=True)
-    peak_row = rows.loc[rows["_close"].idxmax()]
+    peak_row = rows.iloc[int(rows["_close"].to_numpy().argmax())]
     peak = float(peak_row["_close"])
     latest = float(rows["_close"].iloc[-1])
     if not (math.isfinite(peak) and math.isfinite(latest)):
@@ -104,9 +104,11 @@ def _first_acquired(portfolio: Mapping[str, Any]) -> Dict[str, Optional[date]]:
             acquired = _parse_date(holding.get("acquired_date"))
             if ticker not in first:
                 first[ticker] = acquired
-            elif acquired is None or first[ticker] is None:
+                continue
+            current = first[ticker]
+            if acquired is None or current is None:
                 first[ticker] = None  # an undated lot keeps the start unknown
-            elif acquired < first[ticker]:
+            elif acquired < current:
                 first[ticker] = acquired
     return first
 

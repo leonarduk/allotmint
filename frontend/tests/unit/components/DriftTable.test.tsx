@@ -1,0 +1,225 @@
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { describe, expect, it } from 'vitest';
+import DriftTable from '@/components/DriftTable';
+import type { RebalancePlan, RebalancePosition } from '@/types';
+
+const position = (
+  ticker: string,
+  account: string,
+  value: number | null,
+  name: string | null = null
+): RebalancePosition => ({
+  ticker,
+  name,
+  account_id: account.toLowerCase(),
+  account,
+  value_gbp: value,
+  pct: value == null ? null : value / 10,
+});
+
+const GOLD = [
+  position('SPGP.L', 'SIPP', 60),
+  position('THX.L', 'ISA', 25, 'Thor Explorations'),
+  position('B.N', 'ISA', 15),
+  position('SGLN.L', 'ISA', null, 'iShares Physical Gold'),
+];
+
+function makePlan(overrides: Partial<RebalancePlan> = {}): RebalancePlan {
+  return {
+    policy: {
+      targets: { equity: 80, gold: 15, other_commodities: 5 },
+      tolerance_pct: 5,
+    },
+    total_value: 1000,
+    classes: [
+      {
+        asset_class: 'equity',
+        parent: null,
+        label: 'Equity',
+        current_value: 850,
+        current_pct: 85,
+        target_pct: 80,
+        drift_pct: 5,
+        in_band: true,
+        holdings: [
+          position('VWRL.L', 'ISA', 350),
+          position('IWDA.L', 'SIPP', 500),
+        ].sort((a, b) => (b.value_gbp ?? 0) - (a.value_gbp ?? 0)),
+      },
+      {
+        asset_class: 'gold',
+        parent: 'commodity',
+        label: 'Gold',
+        current_value: 100,
+        current_pct: 10,
+        target_pct: 15,
+        drift_pct: -5,
+        in_band: true,
+        holdings: GOLD,
+      },
+      {
+        asset_class: 'other_commodities',
+        parent: 'commodity',
+        label: 'Other commodities',
+        current_value: 50,
+        current_pct: 5,
+        target_pct: 5,
+        drift_pct: 0,
+        in_band: true,
+        holdings: [position('CMOD.L', 'ISA', 50)],
+      },
+    ],
+    class_totals: [
+      {
+        asset_class: 'equity',
+        label: 'Equity',
+        current_value: 850,
+        current_pct: 85,
+        target_pct: 80,
+        drift_pct: 5,
+        holdings: [],
+      },
+      {
+        asset_class: 'commodity',
+        label: 'Commodity',
+        current_value: 150,
+        current_pct: 15,
+        target_pct: 20,
+        drift_pct: -5,
+        holdings: [
+          ...GOLD.slice(0, 1),
+          position('CMOD.L', 'ISA', 50),
+          ...GOLD.slice(1),
+        ],
+      },
+    ],
+    unclassified_value: 0,
+    unclassified_pct: 0,
+    unpriced_tickers: ['SGLN.L'],
+    accounts: [],
+    trades: [],
+    unfunded_amount: 0,
+    notes: [],
+    ...overrides,
+  };
+}
+
+function renderTable(plan: RebalancePlan = makePlan()) {
+  render(
+    <MemoryRouter>
+      <DriftTable plan={plan} owner="alex" />
+    </MemoryRouter>
+  );
+  return screen.getByRole('region', { name: 'Allocation drift' });
+}
+
+const toggleFor = (region: HTMLElement, label: string) =>
+  within(region)
+    .getByText(label, { selector: 'span' })
+    .closest('button') as HTMLButtonElement;
+
+describe('DriftTable positions', () => {
+  it('expands a sub-class row to list its positions by value, then collapses it', () => {
+    const region = renderTable();
+    const toggle = toggleFor(region, 'Gold');
+    expect(
+      within(region).getByRole('button', {
+        name: 'Gold: show or hide positions',
+      })
+    ).toBe(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(
+      screen.queryByRole('list', { name: 'Positions in Gold' })
+    ).toBeNull();
+
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    const list = screen.getByRole('list', { name: 'Positions in Gold' });
+    expect(list.closest('tr')).toHaveAttribute(
+      'id',
+      toggle.getAttribute('aria-controls')
+    );
+    const items = within(list).getAllByRole('listitem');
+    expect(items.map((li) => within(li).getByRole('link').textContent)).toEqual(
+      ['SPGP.L', 'THX.L', 'B.N', 'SGLN.L']
+    );
+    expect(items[0]).toHaveTextContent('SIPP');
+    expect(items[0]).toHaveTextContent('£60.00');
+    expect(items[0]).toHaveTextContent('6.00%');
+    expect(items[1]).toHaveTextContent('Thor Explorations');
+    expect(items[3]).toHaveTextContent('No price');
+    expect(within(items[0]).getByRole('link')).toHaveAttribute(
+      'href',
+      '/research/SPGP.L'
+    );
+
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(
+      screen.queryByRole('list', { name: 'Positions in Gold' })
+    ).toBeNull();
+  });
+
+  it('shows a total row for a class targeted by sub-class, expandable to all its positions', () => {
+    const region = renderTable();
+    const totalRow = within(region)
+      .getByText('Class total')
+      .closest('tr') as HTMLElement;
+    expect(totalRow).toHaveTextContent('Commodity');
+    expect(totalRow).toHaveTextContent('£150.00');
+    expect(totalRow).toHaveTextContent('15.00%');
+    expect(totalRow).toHaveTextContent('20.00%');
+    // Sub-class rows sit under the total with their own short label.
+    expect(within(region).queryByText('Commodity › Gold')).toBeNull();
+    // A class targeted as a whole is not repeated as a total row.
+    expect(within(region).getAllByText('Class total')).toHaveLength(1);
+
+    fireEvent.click(toggleFor(region, 'Commodity'));
+    const list = screen.getByRole('list', { name: 'Positions in Commodity' });
+    expect(within(list).getAllByRole('listitem')).toHaveLength(5);
+  });
+
+  it('expands rows independently', () => {
+    const region = renderTable();
+    fireEvent.click(toggleFor(region, 'Equity'));
+    fireEvent.click(toggleFor(region, 'Gold'));
+    expect(
+      within(screen.getByRole('list', { name: 'Positions in Equity' }))
+        .getAllByRole('link')
+        .map((a) => a.textContent)
+    ).toEqual(['IWDA.L', 'VWRL.L']);
+    fireEvent.click(toggleFor(region, 'Equity'));
+    expect(
+      screen.queryByRole('list', { name: 'Positions in Equity' })
+    ).toBeNull();
+    expect(
+      screen.getByRole('list', { name: 'Positions in Gold' })
+    ).toBeInTheDocument();
+  });
+
+  it('has no toggle for a row with no positions and keeps the parent in sub-class labels without totals', () => {
+    const plan = makePlan({ class_totals: undefined });
+    plan.classes[2] = { ...plan.classes[2], holdings: [] };
+    const region = renderTable(plan);
+    expect(within(region).getByText('Commodity › Gold')).toBeInTheDocument();
+    const other = within(region)
+      .getByText('Commodity › Other commodities')
+      .closest('td') as HTMLElement;
+    expect(within(other).queryByRole('button')).toBeNull();
+    expect(within(region).queryByText('Class total')).toBeNull();
+  });
+  it('gives each table its own row ids when several render on one page', () => {
+    render(
+      <MemoryRouter>
+        <DriftTable plan={makePlan()} owner="alex" title="A B" />
+        <DriftTable plan={makePlan()} owner="alex" title="A_B" />
+      </MemoryRouter>
+    );
+    const ids = screen
+      .getAllByRole('button', { name: 'Gold: show or hide positions' })
+      .map((button) => button.getAttribute('aria-controls'));
+    expect(ids).toHaveLength(2);
+    expect(new Set(ids).size).toBe(2);
+  });
+});

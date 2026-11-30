@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { TFunction } from 'i18next';
 import { Link } from 'react-router-dom';
 import {
   getNewCashPlan,
@@ -13,7 +12,6 @@ import type {
   NewCashPlan,
   OwnerSummary,
   RebalanceAccount,
-  RebalanceClassRow,
   RebalancePlan,
   RebalanceSleeveRow,
   RebalanceTrade,
@@ -21,6 +19,7 @@ import type {
 } from '../types';
 import CashDeploymentCard from '../components/CashDeploymentCard';
 import DecisionJournal from '../components/DecisionJournal';
+import DriftTable from '../components/DriftTable';
 import EmptyState from '../components/EmptyState';
 import PlanBriefCard from '../components/PlanBriefCard';
 import SleevesPanel from '../components/SleevesPanel';
@@ -42,12 +41,8 @@ import {
   targetsFromDraft,
   type TargetDraft,
 } from '../lib/allocationTargets';
-import { allocationKeyLabel, assetClassLabel } from '../lib/assetClass';
+import { allocationKeyLabel } from '../lib/assetClass';
 
-const pct = new Intl.NumberFormat('en-GB', {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
 const gbp = new Intl.NumberFormat('en-GB', {
   style: 'currency',
   currency: 'GBP',
@@ -232,154 +227,6 @@ function TargetEditor({
   );
 }
 
-function driftStatus(
-  row: RebalanceClassRow,
-  t: TFunction
-): {
-  text: string;
-  className: string;
-} {
-  if (row.parent != null && row.parent === row.asset_class)
-    return {
-      text: t('strategy.drift.needsSubClass'),
-      className: 'text-amber-600 dark:text-amber-400',
-    };
-  if (row.in_band == null || row.drift_pct == null)
-    return { text: '—', className: '' };
-  if (row.in_band)
-    return {
-      text: t('strategy.drift.inBand'),
-      className: 'text-green-600 dark:text-green-400',
-    };
-  return row.drift_pct > 0
-    ? {
-        text: t('strategy.drift.overweight'),
-        className: 'text-red-600 dark:text-red-400',
-      }
-    : {
-        text: t('strategy.drift.underweight'),
-        className: 'text-amber-600 dark:text-amber-400',
-      };
-}
-
-/** "Bond › Long gilts" for sub-class rows; the backend label otherwise. */
-function driftLabel(row: RebalanceClassRow): string {
-  if (row.parent == null || row.parent === row.asset_class) return row.label;
-  return `${assetClassLabel(row.parent)} › ${row.label}`;
-}
-
-/** The classify page, scoped to ``owner`` (#9495). */
-const classifyPath = (owner: string) =>
-  `/strategy/classify${owner ? `?owner=${encodeURIComponent(owner)}` : ''}`;
-
-function DriftTable({
-  plan,
-  owner,
-  title,
-}: {
-  plan: RebalancePlan;
-  owner: string;
-  title?: string;
-}) {
-  const { t } = useTranslation();
-  const heading = title
-    ? t('strategy.drift.sleeveTitle', { sleeve: title })
-    : t('strategy.drift.title');
-  return (
-    <section
-      className="mb-6"
-      aria-label={title ? heading : t('strategy.drift.ariaLabel')}
-    >
-      <h2 className="mb-2 text-xl">{heading}</h2>
-      <div className="overflow-x-auto">
-        <table className="w-full border-collapse">
-          <thead>
-            <tr>
-              <th className="px-2 py-1 text-left">
-                {t('strategy.drift.col.assetClass')}
-              </th>
-              <th className="px-2 py-1 text-right">
-                {t('strategy.drift.col.value')}
-              </th>
-              <th className="px-2 py-1 text-right">
-                {t('strategy.drift.col.current')}
-              </th>
-              <th className="px-2 py-1 text-right">
-                {t('strategy.drift.col.target')}
-              </th>
-              <th className="px-2 py-1 text-right">
-                {t('strategy.drift.col.driftPp')}
-              </th>
-              <th className="px-2 py-1 text-left">
-                {t('strategy.drift.col.status')}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {plan.classes.map((row) => {
-              const status = driftStatus(row, t);
-              return (
-                <tr key={row.asset_class}>
-                  <td className="px-2 py-1">{driftLabel(row)}</td>
-                  <td className="px-2 py-1 text-right">
-                    {gbp.format(row.current_value)}
-                  </td>
-                  <td className="px-2 py-1 text-right">
-                    {pct.format(row.current_pct)}%
-                  </td>
-                  <td className="px-2 py-1 text-right">
-                    {row.target_pct == null
-                      ? '—'
-                      : `${pct.format(row.target_pct)}%`}
-                  </td>
-                  <td className="px-2 py-1 text-right">
-                    {row.drift_pct == null
-                      ? '—'
-                      : `${row.drift_pct > 0 ? '+' : ''}${pct.format(row.drift_pct)}`}
-                  </td>
-                  <td className={`px-2 py-1 ${status.className}`}>
-                    {status.text}
-                  </td>
-                </tr>
-              );
-            })}
-            {plan.unclassified_value > 0 && (
-              <tr>
-                <td className="px-2 py-1">
-                  {t('strategy.drift.unclassified')}
-                </td>
-                <td className="px-2 py-1 text-right">
-                  {gbp.format(plan.unclassified_value)}
-                </td>
-                <td className="px-2 py-1 text-right">
-                  {pct.format(plan.unclassified_pct)}%
-                </td>
-                <td className="px-2 py-1 text-right">—</td>
-                <td className="px-2 py-1 text-right">—</td>
-                <td className="px-2 py-1 text-amber-600 dark:text-amber-400">
-                  <Link
-                    to={classifyPath(owner)}
-                    className="underline"
-                    title={t('strategy.drift.classifyLink')}
-                  >
-                    {t('strategy.drift.needsAssetClass')}
-                  </Link>
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
-      <p className="mt-1 text-xs text-[var(--surface-muted-color)]">
-        {t('strategy.drift.totalLine', {
-          total: gbp.format(plan.total_value),
-          tolerance: pct.format(plan.policy.tolerance_pct),
-        })}
-      </p>
-    </section>
-  );
-}
-
 function SuggestedInstrument({ trade }: { trade: RebalanceTrade }) {
   const { t } = useTranslation();
   if (!trade.ticker) return <>{t('strategy.trades.chooseInstrument')}</>;
@@ -444,7 +291,13 @@ function TradeTable({ trades }: { trades: RebalanceTrade[] }) {
   );
 }
 
-function SuggestedTrades({ plan, title }: { plan: RebalancePlan; title?: string }) {
+function SuggestedTrades({
+  plan,
+  title,
+}: {
+  plan: RebalancePlan;
+  title?: string;
+}) {
   const { t } = useTranslation();
   const byAccount = useMemo(() => {
     const groups = new Map<

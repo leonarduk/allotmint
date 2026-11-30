@@ -4088,7 +4088,11 @@
       "needsAssetClass": "Needs an asset class",
       "classifyLink": "Assign asset classes to these holdings",
       "totalLine": "Total {{total}} · tolerance ±{{tolerance}} pp",
-      "sleeveTitle": "Drift — {{sleeve}} sleeve"
+      "sleeveTitle": "Drift — {{sleeve}} sleeve",
+      "togglePositions": "{{label}}: show or hide positions",
+      "positionsIn": "Positions in {{label}}",
+      "noPrice": "No price",
+      "classTotal": "Class total"
     },
     "trades": {
       "title": "Suggested trades",

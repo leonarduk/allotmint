@@ -1,0 +1,418 @@
+import { useCallback, useId, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
+import { Link } from 'react-router-dom';
+import type {
+  RebalanceClassRow,
+  RebalanceClassTotal,
+  RebalancePlan,
+  RebalancePosition,
+} from '../types';
+import { assetClassLabel } from '../lib/assetClass';
+import tableStyles from '../styles/table.module.css';
+
+const pct = new Intl.NumberFormat('en-GB', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+const gbp = new Intl.NumberFormat('en-GB', {
+  style: 'currency',
+  currency: 'GBP',
+});
+const COLUMN_COUNT = 6;
+
+type Status = { text: string; className: string };
+
+function driftStatus(row: RebalanceClassRow, t: TFunction): Status {
+  if (row.parent != null && row.parent === row.asset_class)
+    return {
+      text: t('strategy.drift.needsSubClass'),
+      className: 'text-amber-600 dark:text-amber-400',
+    };
+  if (row.in_band == null || row.drift_pct == null)
+    return { text: '—', className: '' };
+  if (row.in_band)
+    return {
+      text: t('strategy.drift.inBand'),
+      className: 'text-green-600 dark:text-green-400',
+    };
+  return row.drift_pct > 0
+    ? {
+        text: t('strategy.drift.overweight'),
+        className: 'text-red-600 dark:text-red-400',
+      }
+    : {
+        text: t('strategy.drift.underweight'),
+        className: 'text-amber-600 dark:text-amber-400',
+      };
+}
+
+/** A sub-class row (not a split class's own "no sub-class" row). */
+const isSubRow = (row: RebalanceClassRow) =>
+  row.parent != null && row.parent !== row.asset_class;
+
+/** The classify page, scoped to ``owner`` (#9495). */
+const classifyPath = (owner: string) =>
+  `/strategy/classify${owner ? `?owner=${encodeURIComponent(owner)}` : ''}`;
+
+const formatPct = (value: number | null) =>
+  value == null ? '—' : `${pct.format(value)}%`;
+
+const formatDrift = (value: number | null) =>
+  value == null ? '—' : `${value > 0 ? '+' : ''}${pct.format(value)}`;
+
+/** One drift row's figures, shared by bucket rows and class-total rows. */
+type Figures = {
+  current_value: number;
+  current_pct: number;
+  target_pct: number | null;
+  drift_pct: number | null;
+};
+
+function FigureCells({ row, status }: { row: Figures; status: Status }) {
+  return (
+    <>
+      <td className="px-2 py-1 text-right">{gbp.format(row.current_value)}</td>
+      <td className="px-2 py-1 text-right">{formatPct(row.current_pct)}</td>
+      <td className="px-2 py-1 text-right">{formatPct(row.target_pct)}</td>
+      <td className="px-2 py-1 text-right">{formatDrift(row.drift_pct)}</td>
+      <td className={`px-2 py-1 ${status.className}`}>{status.text}</td>
+    </>
+  );
+}
+
+/** Label cell; a button toggling the position list when the row has any. */
+function LabelCell({
+  label,
+  positions,
+  expanded,
+  controls,
+  onToggle,
+  indent,
+}: {
+  label: string;
+  positions: RebalancePosition[];
+  expanded: boolean;
+  controls: string;
+  onToggle: () => void;
+  indent?: boolean;
+}) {
+  const { t } = useTranslation();
+  const pad = indent ? 'py-1 pl-6 pr-2' : 'px-2 py-1';
+  if (positions.length === 0) return <td className={pad}>{label}</td>;
+  return (
+    <td className={pad}>
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={expanded}
+        aria-controls={controls}
+        aria-label={t('strategy.drift.togglePositions', { label })}
+        className={`${tableStyles.groupToggle} text-left`}
+      >
+        <span aria-hidden="true" className={tableStyles.groupToggleIcon}>
+          {expanded ? '−' : '+'}
+        </span>
+        <span>{label}</span>
+        <span className={tableStyles.groupCount}>({positions.length})</span>
+      </button>
+    </td>
+  );
+}
+
+function PositionItem({ position }: { position: RebalancePosition }) {
+  const { t } = useTranslation();
+  return (
+    <li className="flex flex-wrap items-baseline justify-between gap-x-4 py-0.5">
+      <span className="min-w-0 break-words">
+        <Link
+          to={`/research/${encodeURIComponent(position.ticker)}`}
+          className="underline"
+        >
+          {position.ticker}
+        </Link>
+        {position.name && (
+          <span className="text-[var(--surface-muted-color)]">
+            {' '}
+            {position.name}
+          </span>
+        )}
+      </span>
+      <span className="whitespace-nowrap tabular-nums">
+        <span className="text-[var(--surface-muted-color)]">
+          {position.account}
+        </span>
+        {' · '}
+        {position.value_gbp == null ? (
+          <span className="text-amber-600 dark:text-amber-400">
+            {t('strategy.drift.noPrice')}
+          </span>
+        ) : (
+          <>
+            {gbp.format(position.value_gbp)} · {formatPct(position.pct)}
+          </>
+        )}
+      </span>
+    </li>
+  );
+}
+
+/** The expanded row: every position in the bucket, as the backend sorted them. */
+function PositionsRow({
+  id,
+  label,
+  positions,
+}: {
+  id: string;
+  label: string;
+  positions: RebalancePosition[];
+}) {
+  const { t } = useTranslation();
+  return (
+    <tr id={id}>
+      <td
+        colSpan={COLUMN_COUNT}
+        className="bg-[var(--surface-muted-bg)] px-2 pb-2 pl-6 text-sm"
+      >
+        {/* Pinned to the visible width so a table that scrolls sideways on a
+            phone still shows each position's value without scrolling. The 5rem
+            allows for the page gutters and this cell's left indent. */}
+        <ul
+          aria-label={t('strategy.drift.positionsIn', { label })}
+          className="sticky left-0 max-w-[calc(100vw-5rem)]"
+        >
+          {positions.map((p) => (
+            <PositionItem key={`${p.account_id}:${p.ticker}`} position={p} />
+          ))}
+        </ul>
+      </td>
+    </tr>
+  );
+}
+
+type RowSpec = {
+  key: string;
+  label: string;
+  text: string;
+  positions: RebalancePosition[];
+  figures: Figures;
+  status: Status;
+  indent?: boolean;
+  strong?: boolean;
+};
+
+function ExpandableRow({
+  spec,
+  idPrefix,
+  expanded,
+  onToggle,
+}: {
+  spec: RowSpec;
+  idPrefix: string;
+  expanded: boolean;
+  onToggle: (key: string) => void;
+}) {
+  const controls = `${idPrefix}-${spec.key}`;
+  return (
+    <>
+      <tr className={spec.strong ? 'font-semibold' : undefined}>
+        <LabelCell
+          label={spec.text}
+          positions={spec.positions}
+          expanded={expanded}
+          controls={controls}
+          onToggle={() => onToggle(spec.key)}
+          indent={spec.indent}
+        />
+        <FigureCells row={spec.figures} status={spec.status} />
+      </tr>
+      {expanded && spec.positions.length > 0 && (
+        <PositionsRow
+          id={controls}
+          label={spec.label}
+          positions={spec.positions}
+        />
+      )}
+    </>
+  );
+}
+
+function totalSpec(total: RebalanceClassTotal, t: TFunction): RowSpec {
+  return {
+    key: `total:${total.asset_class}`,
+    label: total.label,
+    text: total.label,
+    positions: total.holdings ?? [],
+    figures: total,
+    status: { text: t('strategy.drift.classTotal'), className: '' },
+    strong: true,
+  };
+}
+
+function bucketSpec(row: RebalanceClassRow, t: TFunction): RowSpec {
+  return {
+    key: row.asset_class,
+    label: row.label,
+    text: row.label,
+    positions: row.holdings ?? [],
+    figures: row,
+    status: driftStatus(row, t),
+  };
+}
+
+/**
+ * Rows in display order: a split class's total row (#11459) comes before its
+ * sub-class rows, which are indented under it. Classes the policy targets as a
+ * whole are a single row, as before.
+ */
+function rowSpecs(plan: RebalancePlan, t: TFunction): RowSpec[] {
+  const totals = new Map(
+    (plan.class_totals ?? []).map((total) => [total.asset_class, total])
+  );
+  const emitted = new Set<string>();
+  const specs: RowSpec[] = [];
+  for (const row of plan.classes) {
+    const total = row.parent != null ? totals.get(row.parent) : undefined;
+    if (total && !emitted.has(total.asset_class)) {
+      emitted.add(total.asset_class);
+      specs.push(totalSpec(total, t));
+    }
+    const spec = bucketSpec(row, t);
+    // Indented under its class total; without one (an older backend), keep
+    // the "Bond › Long gilts" context in the label.
+    if (total) spec.indent = true;
+    else if (isSubRow(row) && row.parent)
+      spec.text = `${assetClassLabel(row.parent)} › ${row.label}`;
+    specs.push(spec);
+  }
+  return specs;
+}
+
+function UnclassifiedRow({
+  plan,
+  owner,
+}: {
+  plan: RebalancePlan;
+  owner: string;
+}) {
+  const { t } = useTranslation();
+  return (
+    <tr>
+      <td className="px-2 py-1">{t('strategy.drift.unclassified')}</td>
+      <td className="px-2 py-1 text-right">
+        {gbp.format(plan.unclassified_value)}
+      </td>
+      <td className="px-2 py-1 text-right">
+        {pct.format(plan.unclassified_pct)}%
+      </td>
+      <td className="px-2 py-1 text-right">—</td>
+      <td className="px-2 py-1 text-right">—</td>
+      <td className="px-2 py-1 text-amber-600 dark:text-amber-400">
+        <Link
+          to={classifyPath(owner)}
+          className="underline"
+          title={t('strategy.drift.classifyLink')}
+        >
+          {t('strategy.drift.needsAssetClass')}
+        </Link>
+      </td>
+    </tr>
+  );
+}
+
+function DriftHead() {
+  const { t } = useTranslation();
+  return (
+    <thead>
+      <tr>
+        <th className="px-2 py-1 text-left">
+          {t('strategy.drift.col.assetClass')}
+        </th>
+        <th className="px-2 py-1 text-right">
+          {t('strategy.drift.col.value')}
+        </th>
+        <th className="px-2 py-1 text-right">
+          {t('strategy.drift.col.current')}
+        </th>
+        <th className="px-2 py-1 text-right">
+          {t('strategy.drift.col.target')}
+        </th>
+        <th className="px-2 py-1 text-right">
+          {t('strategy.drift.col.driftPp')}
+        </th>
+        <th className="px-2 py-1 text-left">
+          {t('strategy.drift.col.status')}
+        </th>
+      </tr>
+    </thead>
+  );
+}
+
+function useExpanded() {
+  const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
+  const toggle = useCallback((key: string) => {
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  }, []);
+  return { expanded, toggle };
+}
+
+/**
+ * Current vs target weight per asset class or sub-class. Each row with
+ * positions expands to list them: ticker, account, GBP value and share of
+ * the portfolio, largest first.
+ */
+export default function DriftTable({
+  plan,
+  owner,
+  title,
+}: {
+  plan: RebalancePlan;
+  owner: string;
+  title?: string;
+}) {
+  const { t } = useTranslation();
+  const { expanded, toggle } = useExpanded();
+  const heading = title
+    ? t('strategy.drift.sleeveTitle', { sleeve: title })
+    : t('strategy.drift.title');
+  // Unique per table, so sleeve tables on one page never share row ids.
+  const idPrefix = `drift-${useId()}`;
+  return (
+    <section
+      className="mb-6"
+      aria-label={title ? heading : t('strategy.drift.ariaLabel')}
+    >
+      <h2 className="mb-2 text-xl">{heading}</h2>
+      <div className="overflow-x-auto">
+        <table className="w-full border-collapse">
+          <DriftHead />
+          <tbody>
+            {rowSpecs(plan, t).map((spec) => (
+              <ExpandableRow
+                key={spec.key}
+                spec={spec}
+                idPrefix={idPrefix}
+                expanded={expanded.has(spec.key)}
+                onToggle={toggle}
+              />
+            ))}
+            {plan.unclassified_value > 0 && (
+              <UnclassifiedRow plan={plan} owner={owner} />
+            )}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-1 text-xs text-[var(--surface-muted-color)]">
+        {t('strategy.drift.totalLine', {
+          total: gbp.format(plan.total_value),
+          tolerance: pct.format(plan.policy.tolerance_pct),
+        })}
+      </p>
+    </section>
+  );
+}

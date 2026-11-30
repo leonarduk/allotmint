@@ -143,6 +143,14 @@ def test_sub_class_policy_round_trips_and_plans(monkeypatch, tmp_path):
     assert resp.status_code == 200
     plan = client.get("/rebalance/alex/plan").json()
     assert [row["asset_class"] for row in plan["classes"]] == ["equity", "long_gilts", "cash", "gold"]
+    rows = {row["asset_class"]: row for row in plan["classes"]}
+    # Every row carries its positions; a targeted class with none held has an empty list.
+    assert all(isinstance(row["holdings"], list) for row in rows.values())
+    assert {"ticker", "name", "account_id", "account", "value_gbp", "pct"} <= set(rows["equity"]["holdings"][0])
+    assert rows["equity"]["holdings"][0]["account_id"] == "isa"
+    totals = {row["asset_class"]: row for row in plan["class_totals"]}
+    assert totals["equity"]["target_pct"] == 60.0
+    assert {"label", "current_value", "current_pct", "drift_pct", "holdings"} <= set(totals["equity"])
     resp = client.get("/rebalance/alex/new-cash", params={"amount": 100, "account": "isa"})
     assert {t["asset_class"] for t in resp.json()["trades"]} <= {"long_gilts", "gold"}
 

@@ -54,6 +54,8 @@ class AccountBucket:
     literal_cash_tickers: set[str] = field(default_factory=set)
     # ticker -> display name, shown alongside ticker hints on trades
     ticker_names: dict[str, str] = field(default_factory=dict)
+    # asset class -> tickers held with no GBP value, listed under their class
+    unpriced_tickers: dict[str, set[str]] = field(default_factory=dict)
 
     def add(self, asset_class: str, ticker: str, value: float, name: str | None = None) -> None:
         self.class_values[asset_class] = self.class_values.get(asset_class, 0.0) + value
@@ -163,13 +165,16 @@ def bucket_holdings(portfolio: Mapping[str, Any], split: frozenset[str] = frozen
             if not ticker:
                 continue
             value = _holding_value(holding)
+            asset_class = _holding_class(holding, ticker, split)
+            name = str(holding.get("name") or "").strip() or None
             if value is None:
                 unpriced.add(ticker)
+                bucket.unpriced_tickers.setdefault(asset_class, set()).add(ticker)
+                if name:
+                    bucket.ticker_names.setdefault(ticker, name)
                 continue
             if value <= 0:
                 continue
-            asset_class = _holding_class(holding, ticker, split)
-            name = str(holding.get("name") or "").strip() or None
             bucket.add(asset_class, ticker, value, name)
             if is_cash_instrument(ticker, holding.get("instrument_type")):
                 bucket.cash += value
@@ -204,6 +209,43 @@ def _key_label(key: str, split: frozenset[str]) -> str:
     return f"{label} — no sub-class" if key in split else label
 
 
+def _position(account: AccountBucket, ticker: str, value: float | None, total: float) -> dict[str, Any]:
+    return {
+        "ticker": ticker,
+        "name": account.ticker_names.get(ticker),
+        "account_id": account.id,
+        "account": account.label,
+        "value_gbp": round(value, 2) if value is not None else None,
+        "pct": round(_pct(value, total), 2) if value is not None else None,
+    }
+
+
+def class_positions(holdings: Holdings, key: str) -> list[dict[str, Any]]:
+    """The positions in one bucket, one per account and ticker, largest first.
+
+    ``pct`` is the share of ``holdings.total``, the same base as the row's
+    ``current_pct``. Holdings with no GBP value come last with ``value_gbp``
+    and ``pct`` of ``None``, so a class showing £0 still says what is in it.
+    """
+
+    total = holdings.total
+    priced = [
+        _position(account, ticker, value, total)
+        for account in holdings.accounts
+        for ticker, value in account.class_tickers.get(key, {}).items()
+    ]
+    priced.sort(key=lambda p: (-p["value_gbp"], p["ticker"], p["account_id"]))
+    # A ticker the account also holds priced in this bucket is listed once, priced.
+    unpriced = [
+        _position(account, ticker, None, total)
+        for account in holdings.accounts
+        for ticker in account.unpriced_tickers.get(key, ())
+        if ticker not in account.class_tickers.get(key, {})
+    ]
+    unpriced.sort(key=lambda p: (p["ticker"], p["account_id"]))
+    return priced + unpriced
+
+
 def _drift_row(holdings: Holdings, policy: AllocationPolicy, key: str) -> dict[str, Any]:
     value = holdings.class_total(key)
     current_pct = _pct(value, holdings.total)
@@ -221,6 +263,7 @@ def _drift_row(holdings: Holdings, policy: AllocationPolicy, key: str) -> dict[s
         "target_pct": target_pct,
         "drift_pct": round(drift, 2) if drift is not None else None,
         "in_band": abs(drift) <= policy.tolerance_pct if drift is not None else None,
+        "holdings": class_positions(holdings, key),
     }
 
 
@@ -228,12 +271,84 @@ def class_drift(holdings: Holdings, policy: AllocationPolicy) -> list[dict[str, 
     """Per-bucket current vs target weight, ordered by the canonical class list.
 
     ``parent`` is set on sub-class rows (and on a split class's "no
-    sub-class" row) and is ``None`` on whole-class rows.
+    sub-class" row) and is ``None`` on whole-class rows. ``holdings`` lists
+    the positions in the bucket (see :func:`class_positions`).
     """
 
-    held = {c for a in holdings.accounts for c in a.class_values}
+    # A bucket held only through unpriced holdings still gets a (£0) row, so
+    # its positions can be listed; they add nothing to values or trades.
+    held = {c for a in holdings.accounts for c in (*a.class_values, *a.unpriced_tickers)}
     keys = [k for k in _bucket_keys(holdings.split) if k in held or k in policy.targets]
     return [_drift_row(holdings, policy, key) for key in keys]
+
+
+def _parent_class(key: str) -> str:
+    return SUB_ASSET_CLASS_PARENT.get(key, key)
+
+
+def _merge_positions(positions: list[dict[str, Any]], total: float) -> list[dict[str, Any]]:
+    """Positions from several buckets, one per account and ticker, largest first.
+
+    A pair held in more than one bucket of the class (a sub-class and the
+    class's "no sub-class" bucket, say) is combined: priced values are summed
+    and ``pct`` recomputed against ``total``. It stays unpriced (last, with
+    ``None`` values) only when no bucket has a price for it.
+    """
+
+    merged: dict[tuple[str, str], dict[str, Any]] = {}
+    for position in positions:
+        pair = (position["account_id"], position["ticker"])
+        current = merged.get(pair)
+        if current is None:
+            merged[pair] = dict(position)
+        elif position["value_gbp"] is not None:
+            current["value_gbp"] = (current["value_gbp"] or 0.0) + position["value_gbp"]
+    for position in merged.values():
+        if position["value_gbp"] is not None:
+            position["value_gbp"] = round(position["value_gbp"], 2)
+            position["pct"] = round(_pct(position["value_gbp"], total), 2)
+    return sorted(
+        merged.values(),
+        key=lambda p: (p["value_gbp"] is None, -(p["value_gbp"] or 0.0), p["ticker"], p["account_id"]),
+    )
+
+
+def class_totals(holdings: Holdings, policy: AllocationPolicy) -> list[dict[str, Any]]:
+    """Whole-class totals, with a split class's sub-class buckets summed (#11459).
+
+    Gives the overall equity/bond/commodity/cash mix when the policy targets
+    some classes by sub-class. ``target_pct`` sums the class's targets (its
+    own and its sub-classes'); ``holdings`` lists every position in the class.
+    As in :func:`_drift_row`, once any target is set a held class with none
+    has a target of 0%, so the total agrees with its bucket rows.
+    These rows are a summary only: trades and tolerance bands work on the
+    buckets in :func:`class_drift`, so there is no ``in_band`` here.
+    """
+
+    total = holdings.total
+    rows = []
+    for asset_class in ASSET_CLASSES:
+        keys = [k for k in _bucket_keys(holdings.split) if _parent_class(k) == asset_class]
+        held = any(k in a.class_values or k in a.unpriced_tickers for a in holdings.accounts for k in keys)
+        targets = [policy.targets[k] for k in keys if k in policy.targets]
+        if not held and not targets:
+            continue
+        value = sum(holdings.class_total(k) for k in keys)
+        current_pct = _pct(value, total)
+        target_pct = round(sum(targets), 2) if policy.targets else None
+        positions = _merge_positions([p for k in keys for p in class_positions(holdings, k)], total)
+        rows.append(
+            {
+                "asset_class": asset_class,
+                "label": ASSET_CLASS_LABELS.get(asset_class, asset_class),
+                "current_value": round(value, 2),
+                "current_pct": round(current_pct, 2),
+                "target_pct": target_pct,
+                "drift_pct": round(current_pct - target_pct, 2) if target_pct is not None else None,
+                "holdings": positions,
+            }
+        )
+    return rows
 
 
 def sub_class_breakdown(portfolio: Mapping[str, Any]) -> list[dict[str, Any]]:
@@ -522,6 +637,7 @@ def build_plan(portfolio: Mapping[str, Any], policy: AllocationPolicy) -> dict[s
         "policy": policy.to_dict(),
         "total_value": round(holdings.total, 2),
         "classes": drift,
+        "class_totals": class_totals(holdings, policy),
         "sub_classes": sub_class_breakdown(portfolio),
         "unclassified_value": round(unclassified, 2),
         "unclassified_pct": round(_pct(unclassified, holdings.total), 2),

@@ -4095,7 +4095,11 @@
       "needsAssetClass": "Classe d'actifs requise",
       "classifyLink": "Attribuer des classes d'actifs à ces positions",
       "totalLine": "Total {{total}} · tolérance ±{{tolerance}} pp",
-      "sleeveTitle": "Écart — poche {{sleeve}}"
+      "sleeveTitle": "Écart — poche {{sleeve}}",
+      "togglePositions": "{{label}} : afficher ou masquer les positions",
+      "positionsIn": "Positions dans {{label}}",
+      "noPrice": "Aucun prix",
+      "classTotal": "Total de la classe"
     },
     "trades": {
       "title": "Opérations suggérées",

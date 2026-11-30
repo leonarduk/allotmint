@@ -1254,3 +1254,39 @@ def test_held_cash_invested_leaves_the_combined_sleeve():
     # Equity is 100 short of 50% and the sleeve is 100 over once the 100 leaves it: all of it buys equity.
     assert [(t["asset_class"], t["amount"]) for t in result["trades"]] == [("equity", 100.0)]
     assert result["keep_as_cash"] == 0.0
+
+
+def test_cash_is_not_spent_while_the_combined_sleeve_is_under_target():
+    portfolio = _portfolio(
+        (
+            "ISA",
+            [
+                _hs("EQ1", 200, "equity", "broad_equity"),
+                _hs("IGLS.L", 100, "bond", "short_gilts"),
+                _h("CASH.GBP", 300, instrument_type="Cash"),
+                _hs("SGLN.L", 400, "commodity", "gold"),
+            ],
+        )
+    )
+    # Sleeve 400 (40%) is under its 50% target; equity 20% is under 30%; gold 40% is over 20%.
+    policy = _cash_short_policy(equity=30.0, short_gilts=50.0, gold=20.0)
+    holdings = bucket_holdings(portfolio, frozenset({"bond", "commodity"}))
+    result = suggest_account_trades(holdings, policy)
+    buys = [(t["asset_class"], t["amount"]) for t in result["trades"] if t["action"] == "buy"]
+    sells = [(t["asset_class"], t["amount"]) for t in result["trades"] if t["action"] == "sell"]
+    assert sells == [("gold", 200.0)]
+    # Only the gold proceeds fund equity's 100 buy; none of the sleeve's cash is spent,
+    # and the unspent 100 of proceeds stays as cash, topping the sleeve up.
+    assert buys == [("equity", 100.0)]
+    assert result["unfunded_amount"] == 0.0
+
+
+def test_new_cash_tops_up_an_under_target_combined_sleeve_as_cash():
+    portfolio = _portfolio(
+        ("ISA", [_hs("EQ1", 700, "equity", "broad_equity"), _h("CASH.GBP", 300, instrument_type="Cash")])
+    )
+    holdings = bucket_holdings(portfolio, frozenset({"bond"}))
+    result = suggest_new_cash(holdings, _cash_short_policy(equity=50.0, short_gilts=50.0), 200.0, "isa")
+    # The sleeve (300 of a 1200 total) is the only gap, so the 200 is kept as cash, not spent on short gilts.
+    assert result["trades"] == []
+    assert result["keep_as_cash"] == 200.0

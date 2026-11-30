@@ -194,7 +194,9 @@ describe('IndexBenchmarkRows', () => {
       'title',
       '-40.00 (-0.50%) in USD before conversion to GBP'
     );
-    expect(week).toHaveStyle({ color: 'var(--gain-positive)' });
+    // jsdom 31 no longer reports unresolved custom properties via
+    // getComputedStyle, so check the inline style the component sets.
+    expect(week.style.color).toBe('var(--gain-positive)');
     // No GBP rate for that window: no converted figure rather than a USD one.
     expect(cellTexts(sp500)[7]).toBe('—');
     const ftse100 = screen.getByTestId('index-row-^FTSE');

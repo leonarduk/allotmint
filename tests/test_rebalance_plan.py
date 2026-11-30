@@ -997,3 +997,25 @@ def test_class_totals_without_targets_have_no_target_or_drift():
             ],
         }
     ]
+
+
+def test_class_totals_give_untargeted_held_classes_the_same_zero_target_as_their_rows():
+    portfolio = _portfolio(("ISA", [_named("VWRL.L", 800, "equity"), _named("IGLS.L", 200, "bond")]))
+    plan = build_plan(portfolio, _policy(5, equity=100))
+    rows = {row["asset_class"]: row for row in plan["classes"]}
+    totals = {row["asset_class"]: row for row in plan["class_totals"]}
+    # Bond has no target: its bucket row reads 0% (and is sold back towards it), and so does its total.
+    assert rows["bond"]["target_pct"] == 0.0
+    assert totals["bond"]["target_pct"] == 0.0
+    assert totals["bond"]["drift_pct"] == rows["bond"]["drift_pct"] == 20.0
+
+
+def test_class_totals_include_a_class_held_only_through_unpriced_holdings():
+    portfolio = _portfolio(
+        ("ISA", [_named("VWRL.L", 100, "equity"), _named("SGLN.L", None, "commodity", sub_asset_class="gold")])
+    )
+    plan = build_plan(portfolio, AllocationPolicy(targets={"equity": 80, "gold": 20}))
+    commodity = next(row for row in plan["class_totals"] if row["asset_class"] == "commodity")
+    assert commodity["current_value"] == 0.0
+    assert commodity["target_pct"] == 20.0
+    assert [(p["ticker"], p["value_gbp"]) for p in commodity["holdings"]] == [("SGLN.L", None)]

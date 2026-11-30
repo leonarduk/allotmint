@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { Link } from 'react-router-dom';
@@ -379,7 +379,8 @@ export default function DriftTable({
   const heading = title
     ? t('strategy.drift.sleeveTitle', { sleeve: title })
     : t('strategy.drift.title');
-  const idPrefix = `drift-${(title ?? 'core').replace(/[^A-Za-z0-9_-]/g, '_')}`;
+  // Unique per table, so sleeve tables on one page never share row ids.
+  const idPrefix = `drift-${useId()}`;
   return (
     <section
       className="mb-6"

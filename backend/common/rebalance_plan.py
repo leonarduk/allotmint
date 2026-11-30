@@ -288,6 +288,8 @@ def class_totals(holdings: Holdings, policy: AllocationPolicy) -> list[dict[str,
     Gives the overall equity/bond/commodity/cash mix when the policy targets
     some classes by sub-class. ``target_pct`` sums the class's targets (its
     own and its sub-classes'); ``holdings`` lists every position in the class.
+    As in :func:`_drift_row`, once any target is set a held class with none
+    has a target of 0%, so the total agrees with its bucket rows.
     These rows are a summary only: trades and tolerance bands work on the
     buckets in :func:`class_drift`, so there is no ``in_band`` here.
     """

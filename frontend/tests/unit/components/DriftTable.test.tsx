@@ -209,4 +209,17 @@ describe('DriftTable positions', () => {
     expect(within(other).queryByRole('button')).toBeNull();
     expect(within(region).queryByText('Class total')).toBeNull();
   });
+  it('gives each table its own row ids when several render on one page', () => {
+    render(
+      <MemoryRouter>
+        <DriftTable plan={makePlan()} owner="alex" title="A B" />
+        <DriftTable plan={makePlan()} owner="alex" title="A_B" />
+      </MemoryRouter>
+    );
+    const ids = screen
+      .getAllByRole('button', { name: 'Gold: show or hide positions' })
+      .map((button) => button.getAttribute('aria-controls'));
+    expect(ids).toHaveLength(2);
+    expect(new Set(ids).size).toBe(2);
+  });
 });

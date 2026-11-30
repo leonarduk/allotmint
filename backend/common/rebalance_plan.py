@@ -286,25 +286,31 @@ def _parent_class(key: str) -> str:
     return SUB_ASSET_CLASS_PARENT.get(key, key)
 
 
-def _merge_positions(positions: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Positions from several buckets, largest first, unpriced last.
+def _merge_positions(positions: list[dict[str, Any]], total: float) -> list[dict[str, Any]]:
+    """Positions from several buckets, one per account and ticker, largest first.
 
-    An unpriced entry for an account and ticker that is already listed
-    (priced, from another sub-class bucket) is dropped, so each pair appears once.
+    A pair held in more than one bucket of the class (a sub-class and the
+    class's "no sub-class" bucket, say) is combined: priced values are summed
+    and ``pct`` recomputed against ``total``. It stays unpriced (last, with
+    ``None`` values) only when no bucket has a price for it.
     """
 
-    ordered = sorted(
-        positions, key=lambda p: (p["value_gbp"] is None, -(p["value_gbp"] or 0.0), p["ticker"], p["account_id"])
-    )
-    seen: set[tuple[str, str]] = set()
-    merged = []
-    for position in ordered:
+    merged: dict[tuple[str, str], dict[str, Any]] = {}
+    for position in positions:
         pair = (position["account_id"], position["ticker"])
-        if position["value_gbp"] is None and pair in seen:
-            continue
-        seen.add(pair)
-        merged.append(position)
-    return merged
+        current = merged.get(pair)
+        if current is None:
+            merged[pair] = dict(position)
+        elif position["value_gbp"] is not None:
+            current["value_gbp"] = (current["value_gbp"] or 0.0) + position["value_gbp"]
+    for position in merged.values():
+        if position["value_gbp"] is not None:
+            position["value_gbp"] = round(position["value_gbp"], 2)
+            position["pct"] = round(_pct(position["value_gbp"], total), 2)
+    return sorted(
+        merged.values(),
+        key=lambda p: (p["value_gbp"] is None, -(p["value_gbp"] or 0.0), p["ticker"], p["account_id"]),
+    )
 
 
 def class_totals(holdings: Holdings, policy: AllocationPolicy) -> list[dict[str, Any]]:
@@ -330,7 +336,7 @@ def class_totals(holdings: Holdings, policy: AllocationPolicy) -> list[dict[str,
         value = sum(holdings.class_total(k) for k in keys)
         current_pct = _pct(value, total)
         target_pct = round(sum(targets), 2) if policy.targets else None
-        positions = _merge_positions([p for k in keys for p in class_positions(holdings, k)])
+        positions = _merge_positions([p for k in keys for p in class_positions(holdings, k)], total)
         rows.append(
             {
                 "asset_class": asset_class,

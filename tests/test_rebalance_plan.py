@@ -1052,3 +1052,33 @@ def test_a_ticker_held_priced_and_unpriced_in_one_account_is_listed_once():
     commodity = next(row for row in plan["class_totals"] if row["asset_class"] == "commodity")
     assert [(p["ticker"], p["value_gbp"]) for p in gold["holdings"]] == [("SGLN.L", 50.0)]
     assert [(p["ticker"], p["value_gbp"]) for p in commodity["holdings"]] == [("SGLN.L", 50.0)]
+
+
+def test_class_totals_combine_a_ticker_held_in_a_sub_class_and_its_no_sub_class_bucket():
+    portfolio = _portfolio(
+        (
+            "ISA",
+            [
+                _named("SGLN.L", 150, "commodity", "iShares Physical Gold", sub_asset_class="gold"),
+                _named("SGLN.L", 50, "commodity", "iShares Physical Gold"),
+                _named("VWRL.L", 800, "equity"),
+            ],
+        )
+    )
+    plan = build_plan(portfolio, AllocationPolicy(targets={"equity": 80, "gold": 20}))
+    rows = {row["asset_class"]: row for row in plan["classes"]}
+    # The bucket rows keep each part where it is bucketed...
+    assert [p["value_gbp"] for p in rows["gold"]["holdings"]] == [150.0]
+    assert [p["value_gbp"] for p in rows["commodity"]["holdings"]] == [50.0]
+    # ...and the class total lists the pair once, with the summed value.
+    commodity = next(row for row in plan["class_totals"] if row["asset_class"] == "commodity")
+    assert commodity["holdings"] == [
+        {
+            "ticker": "SGLN.L",
+            "name": "iShares Physical Gold",
+            "account_id": "isa",
+            "account": "ISA",
+            "value_gbp": 200.0,
+            "pct": 20.0,
+        }
+    ]

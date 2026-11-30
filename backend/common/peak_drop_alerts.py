@@ -129,12 +129,31 @@ def owner_peak_drop_alerts(
 
 
 def _threshold(owner: str) -> Optional[float]:
-    from backend.common.user_config import load_user_config
+    """The owner's percentage, or ``None`` when off or outside the range a save allows."""
+    from backend.common.user_config import MAX_PEAK_DROP_PCT, load_user_config
 
     value = load_user_config(owner).peak_drop_alert_pct
-    if isinstance(value, bool) or not isinstance(value, (int, float)) or value <= 0:
+    # A hand-edited settings file can hold what save_user_config would reject.
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 < value <= MAX_PEAK_DROP_PCT:
         return None
     return float(value)
+
+
+def _publish_each(alerts: Iterable[Dict[str, Any]], publish: Callable[[Dict[str, Any]], None]) -> List[Dict[str, Any]]:
+    """Publish ``alerts`` one by one, so one that fails does not suppress the rest."""
+    published = []
+    for alert in alerts:
+        try:
+            publish(alert)
+        except Exception as exc:
+            logger.warning(
+                "Fall-from-peak alert for %s not published: %s",
+                sanitise_log_value(alert.get("ticker")),
+                sanitise_log_value(exc),
+            )
+            continue
+        published.append(alert)
+    return published
 
 
 def check_peak_drop_alerts(
@@ -160,7 +179,5 @@ def check_peak_drop_alerts(
         threshold = _threshold(owner) if owner else None
         if threshold is None:
             continue
-        for alert in owner_peak_drop_alerts(portfolio, threshold, today, load_closes):
-            publish_alert(alert)
-            published.append(alert)
+        published += _publish_each(owner_peak_drop_alerts(portfolio, threshold, today, load_closes), publish_alert)
     return published

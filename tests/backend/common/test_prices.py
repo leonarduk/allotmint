@@ -769,3 +769,30 @@ def test_close_on_returns_none_when_fx_lookup_is_invalid(monkeypatch: pytest.Mon
     monkeypatch.setattr("backend.common.instruments.get_instrument_meta", lambda *_: {"currency": "USD"})
 
     assert prices._close_on("USDX", "US", sample_date) is None
+
+
+def test_refresh_prices_runs_the_fall_from_peak_check(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """The price refresh calls the fall-from-peak alert check (#11471)."""
+    _stub_refresh_prices(tmp_path, monkeypatch)
+    calls: list[bool] = []
+    monkeypatch.setattr(prices, "check_peak_drop_alerts", lambda: calls.append(True))
+    prices.refresh_prices()
+    assert calls == [True]
+
+
+def test_refresh_prices_survives_a_failing_fall_from_peak_check(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog
+):
+    """A failing fall-from-peak check is logged as a warning and never fails the refresh (#11471)."""
+    _stub_refresh_prices(tmp_path, monkeypatch)
+
+    def boom():
+        raise RuntimeError("peak check broke")
+
+    monkeypatch.setattr(prices, "check_peak_drop_alerts", boom)
+    import logging
+
+    with caplog.at_level(logging.WARNING):
+        prices.refresh_prices()
+    assert "Fall-from-peak alert check failed" in caplog.text
+    assert not [r for r in caplog.records if r.levelno >= logging.ERROR and "Fall-from-peak" in r.getMessage()]

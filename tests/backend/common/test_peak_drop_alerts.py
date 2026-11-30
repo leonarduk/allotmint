@@ -150,3 +150,26 @@ def test_save_rejects_an_invalid_peak_drop_setting(tmp_path, value):
     (tmp_path / "alex").mkdir()
     with pytest.raises(InvalidUserConfigError, match="peak_drop_alert_pct"):
         save_user_config("alex", {"peak_drop_alert_pct": value}, tmp_path)
+
+
+def test_threshold_ignores_a_hand_edited_value_above_the_allowed_range(monkeypatch, tmp_path):
+    from backend.common import user_config
+
+    owner_dir = tmp_path / "alex"
+    owner_dir.mkdir()
+    (owner_dir / "settings.json").write_text(json.dumps({"peak_drop_alert_pct": 95}))
+    monkeypatch.setattr(user_config, "load_user_config", lambda owner, root=None: load_user_config(owner, tmp_path))
+    assert pda._threshold("alex") is None
+
+
+def test_one_failing_publish_does_not_suppress_the_other_alerts(monkeypatch):
+    monkeypatch.setattr(pda, "_threshold", lambda owner: 10.0)
+
+    def publish(alert):
+        if alert["ticker"] == "A.L":
+            raise RuntimeError("store unavailable")
+
+    monkeypatch.setattr("backend.common.alerts.publish_alert", publish)
+    portfolios = [_portfolio("alex", [_holding("A.L", "2026-09-01"), _holding("B.L", "2026-09-01")])]
+    result = pda.check_peak_drop_alerts(portfolios, TODAY, lambda *a: _frame(("2026-10-12", 100), ("2026-11-27", 50)))
+    assert [a["ticker"] for a in result] == ["B.L"]

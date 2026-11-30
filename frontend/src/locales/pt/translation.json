@@ -4095,7 +4095,11 @@
       "needsAssetClass": "Requer uma classe de ativos",
       "classifyLink": "Atribuir classes de ativos a estas posições",
       "totalLine": "Total {{total}} · tolerância ±{{tolerance}} pp",
-      "sleeveTitle": "Desvio — bloco {{sleeve}}"
+      "sleeveTitle": "Desvio — bloco {{sleeve}}",
+      "togglePositions": "{{label}}: mostrar ou ocultar posições",
+      "positionsIn": "Posições em {{label}}",
+      "noPrice": "Sem preço",
+      "classTotal": "Total da classe"
     },
     "trades": {
       "title": "Operações sugeridas",

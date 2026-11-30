@@ -856,3 +856,144 @@ def test_sub_class_breakdown_includes_no_sub_class_row():
     assert breakdown["bond"]["parent"] == "bond"
     assert breakdown["bond"]["label"] == "Bond \u2014 no sub-class"
     assert breakdown["bond"]["current_pct"] == 25.0
+
+
+# ------------------------------------------------------- class positions
+
+
+def _named(ticker, value, asset_class, name=None, sub_asset_class=None):
+    holding = _h(ticker, value, asset_class)
+    holding["name"] = name
+    holding["sub_asset_class"] = sub_asset_class
+    return holding
+
+
+def test_drift_rows_list_their_positions_by_value_across_accounts():
+    portfolio = _portfolio(
+        ("ISA", [_named("VWRL.L", 300, "equity", "FTSE All-World"), _named("SGLN.L", 100, "commodity", "Gold")]),
+        ("SIPP", [_named("IWDA.L", 500, "equity"), _named("SGLN.L", 100, "commodity", "Gold")]),
+    )
+    plan = build_plan(portfolio, _policy(5, equity=80, commodity=20))
+    rows = {row["asset_class"]: row for row in plan["classes"]}
+
+    assert rows["equity"]["holdings"] == [
+        {"ticker": "IWDA.L", "name": None, "account_id": "sipp", "account": "SIPP", "value_gbp": 500.0, "pct": 50.0},
+        {
+            "ticker": "VWRL.L",
+            "name": "FTSE All-World",
+            "account_id": "isa",
+            "account": "ISA",
+            "value_gbp": 300.0,
+            "pct": 30.0,
+        },
+    ]
+    # Same ticker in two accounts is two positions; ties sort by ticker then account.
+    assert [(p["account_id"], p["value_gbp"]) for p in rows["commodity"]["holdings"]] == [
+        ("isa", 100.0),
+        ("sipp", 100.0),
+    ]
+    for row in rows.values():
+        assert sum(p["value_gbp"] for p in row["holdings"]) == pytest.approx(row["current_value"])
+
+
+def test_sub_class_rows_list_only_their_own_positions():
+    portfolio = _portfolio(
+        (
+            "ISA",
+            [
+                _named("SGLN.L", 200, "commodity", sub_asset_class="gold"),
+                _named("THX.L", 50, "commodity", sub_asset_class="gold"),
+                _named("CMOD.L", 150, "commodity", sub_asset_class="other_commodities"),
+                _named("VWRL.L", 600, "equity"),
+            ],
+        )
+    )
+    plan = build_plan(portfolio, AllocationPolicy(targets={"equity": 60, "gold": 25, "other_commodities": 15}))
+    rows = {row["asset_class"]: row for row in plan["classes"]}
+    assert [p["ticker"] for p in rows["gold"]["holdings"]] == ["SGLN.L", "THX.L"]
+    assert [p["pct"] for p in rows["gold"]["holdings"]] == [20.0, 5.0]
+    assert [p["ticker"] for p in rows["other_commodities"]["holdings"]] == ["CMOD.L"]
+    # The sub-class breakdown stays a summary without positions.
+    assert all("holdings" not in row for row in plan["sub_classes"])
+
+
+def test_unpriced_positions_are_listed_last_in_their_class():
+    portfolio = _portfolio(
+        (
+            "ISA",
+            [
+                _named("SGLN.L", None, "commodity", "iShares Physical Gold", sub_asset_class="gold"),
+                _named("THX.L", 40, "commodity", sub_asset_class="gold"),
+                _named("VWRL.L", 60, "equity"),
+            ],
+        )
+    )
+    plan = build_plan(portfolio, AllocationPolicy(targets={"equity": 75, "gold": 25}))
+    gold = next(row for row in plan["classes"] if row["asset_class"] == "gold")
+    assert gold["current_value"] == 40.0
+    assert [(p["ticker"], p["value_gbp"], p["pct"]) for p in gold["holdings"]] == [
+        ("THX.L", 40.0, 40.0),
+        ("SGLN.L", None, None),
+    ]
+    assert gold["holdings"][1]["name"] == "iShares Physical Gold"
+    assert plan["unpriced_tickers"] == ["SGLN.L"]
+
+
+def test_class_totals_sum_sub_classes_into_whole_classes():
+    portfolio = _portfolio(
+        (
+            "ISA",
+            [
+                _named("VWRL.L", 500, "equity", sub_asset_class="broad_equity"),
+                _named("ZPRV.L", 100, "equity", sub_asset_class="small_cap_value"),
+                _named("SGLN.L", 150, "commodity", sub_asset_class="gold"),
+                _named("CMOD.L", 50, "commodity", sub_asset_class="other_commodities"),
+                _named("IGLS.L", 200, "bond"),
+            ],
+        ),
+        ("SIPP", [_named("SGLN.L", None, "commodity", sub_asset_class="gold")]),
+    )
+    policy = AllocationPolicy(
+        targets={"broad_equity": 40, "small_cap_value": 20, "bond": 20, "gold": 15, "other_commodities": 5},
+        tolerance_pct=5,
+    )
+    totals = {row["asset_class"]: row for row in build_plan(portfolio, policy)["class_totals"]}
+
+    assert list(totals) == ["equity", "bond", "commodity"]
+    assert totals["equity"]["current_value"] == 600.0
+    assert totals["equity"]["current_pct"] == 60.0
+    assert totals["equity"]["target_pct"] == 60.0
+    assert totals["equity"]["drift_pct"] == 0.0
+    assert totals["commodity"]["label"] == "Commodity"
+    assert totals["commodity"]["target_pct"] == 20.0
+    # All the class's positions, priced ones by value, unpriced last.
+    assert [(p["ticker"], p["account_id"]) for p in totals["commodity"]["holdings"]] == [
+        ("SGLN.L", "isa"),
+        ("CMOD.L", "isa"),
+        ("SGLN.L", "sipp"),
+    ]
+    assert "in_band" not in totals["equity"]
+
+
+def test_class_totals_without_targets_have_no_target_or_drift():
+    plan = build_plan(_portfolio(("ISA", [_named("VWRL.L", 100, "equity")])), AllocationPolicy())
+    assert plan["class_totals"] == [
+        {
+            "asset_class": "equity",
+            "label": "Equity",
+            "current_value": 100.0,
+            "current_pct": 100.0,
+            "target_pct": None,
+            "drift_pct": None,
+            "holdings": [
+                {
+                    "ticker": "VWRL.L",
+                    "name": None,
+                    "account_id": "isa",
+                    "account": "ISA",
+                    "value_gbp": 100.0,
+                    "pct": 100.0,
+                }
+            ],
+        }
+    ]

@@ -1718,6 +1718,32 @@ export interface RebalanceClassRow {
   target_pct: number | null;
   drift_pct: number | null;
   in_band: boolean | null;
+  /** Positions in this bucket, largest first; unpriced ones last. */
+  holdings?: RebalancePosition[];
+}
+
+/** One account's holding of one instrument within a drift row. */
+export interface RebalancePosition {
+  ticker: string;
+  name: string | null;
+  account_id: string;
+  account: string;
+  /** Null when the holding has no GBP price; it is then left out of the totals. */
+  value_gbp: number | null;
+  /** Share of the plan's total value, the same base as ``current_pct``. */
+  pct: number | null;
+}
+
+/** A whole asset class, with a split class's sub-classes summed. */
+export interface RebalanceClassTotal {
+  asset_class: string;
+  label: string;
+  current_value: number;
+  current_pct: number;
+  /** Sum of the class's targets; null when no targets are set. */
+  target_pct: number | null;
+  drift_pct: number | null;
+  holdings?: RebalancePosition[];
 }
 
 export interface RebalanceTrade {
@@ -1760,6 +1786,8 @@ export interface RebalancePlan {
   policy: AllocationPolicy;
   total_value: number;
   classes: RebalanceClassRow[];
+  /** Whole-class totals, so a sub-class policy still shows the overall mix. */
+  class_totals?: RebalanceClassTotal[];
   sub_classes?: RebalanceSubClassRow[];
   unclassified_value: number;
   unclassified_pct: number;

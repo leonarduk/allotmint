@@ -4095,7 +4095,11 @@
       "needsAssetClass": "Anlageklasse erforderlich",
       "classifyLink": "Diesen Positionen Anlageklassen zuweisen",
       "totalLine": "Gesamt {{total}} · Toleranz ±{{tolerance}} PP",
-      "sleeveTitle": "Abweichung — Segment {{sleeve}}"
+      "sleeveTitle": "Abweichung — Segment {{sleeve}}",
+      "togglePositions": "{{label}}: Positionen ein- oder ausblenden",
+      "positionsIn": "Positionen in {{label}}",
+      "noPrice": "Kein Kurs",
+      "classTotal": "Klasse gesamt"
     },
     "trades": {
       "title": "Empfohlene Trades",

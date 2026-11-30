@@ -4095,7 +4095,11 @@
       "needsAssetClass": "Richiede una classe di attività",
       "classifyLink": "Assegna classi di attività a queste posizioni",
       "totalLine": "Totale {{total}} · tolleranza ±{{tolerance}} pp",
-      "sleeveTitle": "Scostamento — comparto {{sleeve}}"
+      "sleeveTitle": "Scostamento — comparto {{sleeve}}",
+      "togglePositions": "{{label}}: mostra o nascondi le posizioni",
+      "positionsIn": "Posizioni in {{label}}",
+      "noPrice": "Nessun prezzo",
+      "classTotal": "Totale classe"
     },
     "trades": {
       "title": "Operazioni suggerite",

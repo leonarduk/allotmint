@@ -76,7 +76,8 @@ def peak_drop(frame: pd.DataFrame) -> Optional[PeakDrop]:
     rows = rows[rows["_close"] > 0]
     if rows.empty:
         return None
-    rows = rows.sort_values("Date")
+    # A fresh index, so a series with duplicate labels can't make ``loc`` return several rows.
+    rows = rows.sort_values("Date").reset_index(drop=True)
     peak_row = rows.loc[rows["_close"].idxmax()]
     peak = float(peak_row["_close"])
     latest = float(rows["_close"].iloc[-1])

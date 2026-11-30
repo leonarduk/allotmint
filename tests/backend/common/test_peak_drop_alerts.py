@@ -205,3 +205,11 @@ def test_an_undated_lot_keeps_the_full_window_even_beside_a_dated_one():
         holdings = [_holding("X.L", order[0]), _holding("X.L", order[1])]
         pda.owner_peak_drop_alerts(_portfolio(holdings=holdings), 10.0, TODAY, load, lambda t: None)
         assert seen["X.L"] == date(2023, 12, 1)
+
+
+def test_peak_drop_copes_with_duplicate_index_labels():
+    frame = _frame(("2026-10-01", 100), ("2026-10-12", 125), ("2026-11-27", 100))
+    frame.index = [0, 0, 0]  # e.g. concatenated series
+    found = pda.peak_drop(frame)
+    assert found.peak == 125 and found.peak_date == date(2026, 10, 12)
+    assert found.drop_pct == pytest.approx(20.0)

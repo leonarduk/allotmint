@@ -105,3 +105,17 @@ def test_indirect_exposure_route_skips_an_owner_whose_portfolio_fails(monkeypatc
 
     assert resp.status_code == 200
     assert resp.json()["direct_value_gbp"] == 100.0
+
+
+def test_indirect_exposure_route_passes_caller_identity_to_owner_listing(monkeypatch):
+    seen = []
+    monkeypatch.setattr(instrument.look_through, "instrument_identity", lambda t: ("GB00BN7SWP63", {"GSK"}))
+    monkeypatch.setattr(instrument, "list_portfolios", lambda current_user=None: seen.append(current_user) or [])
+    app = FastAPI()
+    app.include_router(instrument.router)
+    app.dependency_overrides[instrument.get_optional_owner_check_identity] = lambda: "alice@example.com"
+
+    resp = TestClient(app).get("/instrument/indirect-exposure", params={"ticker": "GSK.L"})
+
+    assert resp.status_code == 200
+    assert seen == ["alice@example.com"]

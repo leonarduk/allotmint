@@ -266,10 +266,21 @@ def _owners_exposed(tkr: str, identity: Optional[str], only: Optional[str]) -> L
         name = pf.get("owner")
         if not name or name in owners or (only and name != only):
             continue
-        tickers = {(h.get("ticker") or "").upper() for acct in pf.get("accounts", []) for h in acct.get("holdings", [])}
-        if any(exposed(t) for t in tickers if t):
+        if any(exposed(t) for t in _raw_tickers(pf)):
             owners.append(name)
     return owners
+
+
+def _raw_tickers(pf: Dict[str, Any]) -> set[str]:
+    """Upper-cased tickers in a raw portfolio's account files, skipping malformed entries."""
+
+    return {
+        str(h.get("ticker") or "").upper()
+        for acct in pf.get("accounts") or []
+        if isinstance(acct, dict)
+        for h in acct.get("holdings") or []
+        if isinstance(h, dict) and h.get("ticker")
+    }
 
 
 # ────────────────────────────────────────────────────────────────

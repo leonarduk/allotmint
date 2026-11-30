@@ -223,7 +223,11 @@ export function HeldThroughFunds({ ticker }: { ticker: string }) {
     );
   }
   if (!data) {
-    return <p style={{ opacity: 0.75 }}>{t('app.loading')}</p>;
+    return (
+      <p role="status" style={{ opacity: 0.75 }}>
+        {t('app.loading')}
+      </p>
+    );
   }
   return <HeldThroughFundsTable data={data} />;
 }

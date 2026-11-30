@@ -119,3 +119,23 @@ def test_indirect_exposure_route_passes_caller_identity_to_owner_listing(monkeyp
 
     assert resp.status_code == 200
     assert seen == ["alice@example.com"]
+
+
+def test_indirect_exposure_route_ignores_malformed_raw_entries(monkeypatch):
+    monkeypatch.setattr(instrument.look_through, "instrument_identity", lambda t: ("GB00BN7SWP63", {"GSK"}))
+    monkeypatch.setattr(
+        instrument,
+        "list_portfolios",
+        lambda current_user=None: [
+            {"owner": "bob", "accounts": ["bad", {"holdings": [None, {"ticker": "GSK.L"}]}]},
+        ],
+    )
+    monkeypatch.setattr(instrument, "build_owner_portfolio", lambda owner: {"accounts": []})
+    monkeypatch.setattr(
+        instrument.look_through, "indirect_exposure", lambda pf, tkr: {"direct_value_gbp": 10.0, "funds": []}
+    )
+
+    resp = _client().get("/instrument/indirect-exposure", params={"ticker": "GSK.L"})
+
+    assert resp.status_code == 200
+    assert resp.json()["direct_value_gbp"] == 10.0

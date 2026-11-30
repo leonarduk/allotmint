@@ -160,7 +160,7 @@ function OptionSelect<T extends string>(props: {
     >
       {props.options.map((option) => (
         <option key={option} value={option}>
-          {t(`${props.labelPrefix}.${option}`)}
+          {t(`${props.labelPrefix}.${String(option)}`)}
         </option>
       ))}
     </select>

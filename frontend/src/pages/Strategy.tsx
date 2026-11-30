@@ -9,6 +9,7 @@ import {
   saveAllocationPolicy,
 } from '../api';
 import type {
+  AllocationPolicy,
   NewCashPlan,
   OwnerSummary,
   RebalanceAccount,
@@ -143,14 +144,15 @@ function canCountCashWithShortGilts(targets: Record<string, number>): boolean {
   return (targets.short_gilts ?? 0) > 0 && !((targets.cash ?? 0) > 0);
 }
 
-function CashWithShortGiltsToggle({
+function PolicyToggle({
+  label,
   checked,
   onChange,
 }: {
+  label: string;
   checked: boolean;
   onChange: (checked: boolean) => void;
 }) {
-  const { t } = useTranslation();
   return (
     <label className="flex items-center gap-2 text-sm">
       <input
@@ -158,9 +160,14 @@ function CashWithShortGiltsToggle({
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
       />
-      {t('strategy.targets.cashWithShortGilts')}
+      {label}
     </label>
   );
+}
+
+/** Commodity producers' shares count as Commodity unless the policy says otherwise (#11468). */
+function producersAsCommodity(policy: AllocationPolicy): boolean {
+  return policy.commodity_equities_as_commodity !== false;
 }
 
 function TargetEditor({
@@ -180,6 +187,9 @@ function TargetEditor({
   const [cashWithShort, setCashWithShort] = useState(
     Boolean(plan.policy.cash_with_short_gilts)
   );
+  const [producersCommodity, setProducersCommodity] = useState(() =>
+    producersAsCommodity(plan.policy)
+  );
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const current = useMemo(() => currentWeights(plan), [plan]);
@@ -188,6 +198,7 @@ function TargetEditor({
     setDraft(draftFromTargets(plan.policy.targets));
     setTolerance(String(plan.policy.tolerance_pct));
     setCashWithShort(Boolean(plan.policy.cash_with_short_gilts));
+    setProducersCommodity(producersAsCommodity(plan.policy));
   }, [plan.policy]);
 
   const totalOk = draftTotalOk(draft);
@@ -207,6 +218,10 @@ function TargetEditor({
         targets: targetsFromDraft(draft),
         tolerance_pct: parseFloat(tolerance),
         ...(sendFlag ? { cash_with_short_gilts: cashWithShort } : {}),
+        // Sent only when off or being turned back on; the default needs no key.
+        ...(!producersCommodity || !producersAsCommodity(plan.policy)
+          ? { commodity_equities_as_commodity: producersCommodity }
+          : {}),
       });
       await onSaved();
     } catch (err) {
@@ -242,11 +257,17 @@ function TargetEditor({
           onChange={(e) => setTolerance(e.target.value)}
         />
         {canCombineCash && (
-          <CashWithShortGiltsToggle
+          <PolicyToggle
+            label={t('strategy.targets.cashWithShortGilts')}
             checked={cashWithShort}
             onChange={setCashWithShort}
           />
         )}
+        <PolicyToggle
+          label={t('strategy.targets.commodityEquitiesAsCommodity')}
+          checked={producersCommodity}
+          onChange={setProducersCommodity}
+        />
         <button
           type="button"
           onClick={() => setDraft((d) => draftFromCurrent(plan, d.split))}

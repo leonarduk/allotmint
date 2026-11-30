@@ -844,6 +844,60 @@ describe('Strategy page', () => {
     );
   });
 
+  const producersToggle =
+    "Count commodity producers' shares (miners, oil companies) as Commodity";
+
+  it('sends commodity_equities_as_commodity false when unticking the default', async () => {
+    mockSaveAllocationPolicy.mockResolvedValue({
+      targets: { equity: 60, bond: 40 },
+      tolerance_pct: 5,
+      commodity_equities_as_commodity: false,
+    });
+    await renderPage();
+    const toggle = await screen.findByRole('checkbox', {
+      name: producersToggle,
+    });
+    expect(toggle).toBeChecked();
+    fireEvent.click(toggle);
+    fireEvent.click(screen.getByRole('button', { name: 'Save targets' }));
+
+    await waitFor(() =>
+      expect(mockSaveAllocationPolicy).toHaveBeenCalledWith('alex', {
+        targets: { equity: 60, bond: 40 },
+        tolerance_pct: 5,
+        commodity_equities_as_commodity: false,
+      })
+    );
+  });
+
+  it('shows a saved commodity_equities_as_commodity false and sends true to turn it back on', async () => {
+    const policy = {
+      targets: { equity: 60, bond: 40 },
+      tolerance_pct: 5,
+      commodity_equities_as_commodity: false,
+    };
+    mockGetRebalancePlan.mockResolvedValue(makePlan({ policy }));
+    mockSaveAllocationPolicy.mockResolvedValue({
+      targets: policy.targets,
+      tolerance_pct: 5,
+    });
+    await renderPage();
+    const toggle = await screen.findByRole('checkbox', {
+      name: producersToggle,
+    });
+    expect(toggle).not.toBeChecked();
+    fireEvent.click(toggle);
+    fireEvent.click(screen.getByRole('button', { name: 'Save targets' }));
+
+    await waitFor(() =>
+      expect(mockSaveAllocationPolicy).toHaveBeenCalledWith('alex', {
+        targets: { equity: 60, bond: 40 },
+        tolerance_pct: 5,
+        commodity_equities_as_commodity: true,
+      })
+    );
+  });
+
   it('opens split classes and shows sub-class drift rows from a sub-class policy', async () => {
     mockGetRebalancePlan.mockResolvedValue(
       makePlan({

@@ -285,3 +285,10 @@ def test_apply_drops_cash_with_short_gilts_when_the_strategy_has_no_short_gilts(
     save_allocation_policy("alex", policy, root)
     assert apply_strategy("alex", "60_40", root).cash_with_short_gilts is False
     assert load_allocation_policy("alex", root).cash_with_short_gilts is False
+
+
+def test_apply_keeps_counting_commodity_producers_as_equity(root):
+    policy = AllocationPolicy({"equity": 80.0, "gold": 20.0}, 5.0, commodity_equities_as_commodity=False)
+    save_allocation_policy("alex", policy, root)
+    assert apply_strategy("alex", "60_40", root).commodity_equities_as_commodity is False
+    assert load_allocation_policy("alex", root).commodity_equities_as_commodity is False

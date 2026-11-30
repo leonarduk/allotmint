@@ -1290,3 +1290,131 @@ def test_new_cash_tops_up_an_under_target_combined_sleeve_as_cash():
     # The sleeve (300 of a 1200 total) is the only gap, so the 200 is kept as cash, not spent on short gilts.
     assert result["trades"] == []
     assert result["keep_as_cash"] == 200.0
+
+
+# ------------------------------------------ commodity producers' shares (#11468)
+
+
+def _producer(ticker, value, sub_asset_class):
+    return {**_hs(ticker, value, "commodity", sub_asset_class), "commodity_equity": True}
+
+
+def _producer_portfolio():
+    # Total 1000: equity 500, gold miner 150, oil producer 50, physical gold ETC 300.
+    return _portfolio(
+        (
+            "ISA",
+            [
+                _hs("EQ1", 500, "equity", "broad_equity"),
+                _producer("B.N", 150, "gold"),
+                _producer("BP.L", 50, "other_commodities"),
+                {**_hs("SGLN.L", 300, "commodity", "gold"), "instrument_type": "ETC"},
+            ],
+        )
+    )
+
+
+def _producer_policy(as_commodity, **targets):
+    return AllocationPolicy(targets=targets, tolerance_pct=5.0, commodity_equities_as_commodity=as_commodity)
+
+
+def test_parse_policy_reads_commodity_equities_as_commodity():
+    policy = parse_policy({"targets": {"equity": 60, "gold": 40}, "commodity_equities_as_commodity": False})
+    assert policy.commodity_equities_as_commodity is False
+    assert policy.to_dict() == {
+        "targets": {"equity": 60.0, "gold": 40.0},
+        "tolerance_pct": 5.0,
+        "commodity_equities_as_commodity": False,
+    }
+
+
+def test_policy_counting_producers_as_commodity_keeps_its_old_shape():
+    for data in ({"targets": {"equity": 100}}, {"targets": {"equity": 100}, "commodity_equities_as_commodity": True}):
+        policy = parse_policy(data)
+        assert policy.commodity_equities_as_commodity is True
+        assert "commodity_equities_as_commodity" not in policy.to_dict()
+
+
+def test_parse_policy_rejects_a_non_bool_commodity_equities_flag():
+    with pytest.raises(ValueError, match="true or false"):
+        parse_policy({"targets": {"equity": 100}, "commodity_equities_as_commodity": "no"})
+
+
+def test_commodity_equities_flag_round_trips(tmp_path):
+    (tmp_path / "alex").mkdir()
+    save_allocation_policy("alex", _producer_policy(False, equity=100.0), tmp_path)
+    assert load_allocation_policy("alex", tmp_path).commodity_equities_as_commodity is False
+    stored = json.loads((tmp_path / "alex" / "settings.json").read_text())
+    assert stored["allocation_policy"]["commodity_equities_as_commodity"] is False
+
+
+def test_producers_count_as_commodity_by_default():
+    plan = build_plan(_producer_portfolio(), _producer_policy(True, equity=60.0, gold=30.0, other_commodities=10.0))
+    rows = {row["asset_class"]: row for row in plan["classes"]}
+    assert rows["equity"]["current_value"] == 500.0
+    assert rows["gold"]["current_value"] == 450.0
+    assert rows["other_commodities"]["current_value"] == 50.0
+    totals = {row["asset_class"]: row["current_value"] for row in plan["class_totals"]}
+    assert totals == {"equity": 500.0, "commodity": 500.0}
+
+
+def test_producers_count_as_equity_when_the_flag_is_off():
+    plan = build_plan(_producer_portfolio(), _producer_policy(False, equity=60.0, gold=30.0, other_commodities=10.0))
+    rows = {row["asset_class"]: row for row in plan["classes"]}
+    assert rows["equity"]["current_value"] == 700.0
+    assert sorted(p["ticker"] for p in rows["equity"]["holdings"]) == ["B.N", "BP.L", "EQ1"]
+    # The physical ETC stays in gold; other commodities keeps only its target.
+    assert [p["ticker"] for p in rows["gold"]["holdings"]] == ["SGLN.L"]
+    assert rows["gold"]["current_value"] == 300.0
+    assert rows["other_commodities"]["current_value"] == 0.0
+    totals = {row["asset_class"]: row["current_value"] for row in plan["class_totals"]}
+    assert totals == {"equity": 700.0, "commodity": 300.0}
+    subs = {row["asset_class"]: row["current_value"] for row in plan["sub_classes"]}
+    assert subs["broad_equity"] == 700.0
+    assert subs["gold"] == 300.0
+
+
+def test_producers_go_to_broad_equity_when_equity_is_split():
+    policy = _producer_policy(False, broad_equity=50.0, small_cap_value=10.0, gold=40.0)
+    plan = build_plan(_producer_portfolio(), policy)
+    rows = {row["asset_class"]: row for row in plan["classes"]}
+    assert rows["broad_equity"]["current_value"] == 700.0
+    assert "equity" not in rows
+    assert rows["gold"]["current_value"] == 300.0
+
+
+def test_trades_follow_the_producer_flag():
+    # As commodity: gold 45% vs 30% is over, so it is sold. As equity: equity 70% vs 60% is over instead.
+    targets = {"equity": 60.0, "gold": 30.0, "other_commodities": 10.0}
+    on = build_plan(_producer_portfolio(), _producer_policy(True, **targets))
+    off = build_plan(_producer_portfolio(), _producer_policy(False, **targets))
+    on_trades = {(t["asset_class"], t["action"]) for t in on["trades"]}
+    off_trades = {(t["asset_class"], t["action"]) for t in off["trades"]}
+    assert ("gold", "sell") in on_trades
+    assert ("equity", "sell") in off_trades
+    assert ("gold", "sell") not in off_trades
+
+
+def test_new_cash_follows_the_producer_flag():
+    portfolio = _producer_portfolio()
+    targets = {"equity": 50.0, "commodity": 50.0}
+    off = _producer_policy(False, **targets)
+    on = _producer_policy(True, **targets)
+    # Off: equity 700, commodity 300; with 400 new the total is 1400, so commodity is 400 short.
+    result = suggest_new_cash(
+        bucket_holdings(portfolio, split_classes(off), commodity_equities_as_commodity=False), off, 400.0, "isa"
+    )
+    assert [(t["asset_class"], t["amount"]) for t in result["trades"]] == [("commodity", 400.0)]
+    # On: 500 / 500, so the 400 is split evenly.
+    result = suggest_new_cash(bucket_holdings(portfolio, split_classes(on)), on, 400.0, "isa")
+    assert sorted((t["asset_class"], t["amount"]) for t in result["trades"]) == [
+        ("commodity", 200.0),
+        ("equity", 200.0),
+    ]
+
+
+def test_unmarked_commodity_holdings_never_move():
+    portfolio = _portfolio(("ISA", [_hs("EQ1", 500, "equity"), _hs("GLD", 500, "commodity", "gold")]))
+    plan = build_plan(portfolio, _producer_policy(False, equity=50.0, commodity=50.0))
+    totals = {row["asset_class"]: row["current_value"] for row in plan["class_totals"]}
+    assert totals == {"equity": 500.0, "commodity": 500.0}

@@ -17,7 +17,7 @@ from __future__ import annotations
 from typing import Any, Mapping, Optional
 
 from backend.common.allocation_policy import AllocationPolicy
-from backend.common.rebalance_plan import bucket_holdings, build_plan, split_classes, suggest_new_cash
+from backend.common.rebalance_plan import bucket_for_policy, build_plan, suggest_new_cash
 from backend.common.sleeves import CORE_ID, CORE_NAME, SleeveSetup
 
 
@@ -41,7 +41,12 @@ def sleeve_policy(setup: SleeveSetup, sleeve_id: str, policy: AllocationPolicy) 
     sleeve = next((s for s in setup.sleeves if s.id == sleeve_id), None)
     if sleeve is None:
         raise ValueError(f"Unknown sleeve {sleeve_id!r}")
-    return AllocationPolicy(targets=dict(sleeve.targets), tolerance_pct=policy.tolerance_pct)
+    # What counts as Commodity describes the holdings, not a target, so every sleeve shares it (#11468).
+    return AllocationPolicy(
+        targets=dict(sleeve.targets),
+        tolerance_pct=policy.tolerance_pct,
+        commodity_equities_as_commodity=policy.commodity_equities_as_commodity,
+    )
 
 
 #: A sleeve is out of band once its size drifts by the drift tolerance or by
@@ -141,5 +146,5 @@ def sleeve_new_cash(
     """
     target_policy = sleeve_policy(setup, sleeve_id, policy)
     part = split_portfolio(portfolio, setup)[sleeve_id] if setup.sleeves else portfolio
-    holdings = bucket_holdings(part, split_classes(target_policy))
+    holdings = bucket_for_policy(part, target_policy)
     return suggest_new_cash(holdings, target_policy, amount, account_id, from_held_cash=from_held_cash)

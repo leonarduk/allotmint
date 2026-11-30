@@ -168,3 +168,14 @@ def test_load_owner_transactions_is_read_only(tmp_path):
 
     assert rows == [{"date": "2026-01-01", "type": "DEPOSIT", "account": "ISA"}]
     assert sorted(p.name for p in owner_dir.iterdir()) == before
+
+
+def test_drift_counts_commodity_producers_where_the_policy_says(plan):
+    data = portfolio(equity=56_000.0)
+    data["accounts"][0]["holdings"].append(
+        {"ticker": "B.N", "market_value_gbp": 10_000.0, "asset_class": "commodity", "commodity_equity": True}
+    )
+    as_equity = _rows(drift.drift_table(plan, data, AllocationPolicy(commodity_equities_as_commodity=False)))
+    assert as_equity["equity"]["current_value_gbp"] == 66_000.0
+    as_commodity = _rows(drift.drift_table(plan, data, AllocationPolicy()))
+    assert as_commodity["equity"]["current_value_gbp"] == 56_000.0

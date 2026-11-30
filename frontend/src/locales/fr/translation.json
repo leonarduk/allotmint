@@ -4075,6 +4075,7 @@
       "tolerance": "Bande de tolérance (± points de pourcentage)",
       "startFromCurrent": "Partir de l'allocation actuelle",
       "cashWithShortGilts": "Compter les liquidités dans les gilts courts / ultracourts",
+      "commodityEquitiesAsCommodity": "Compter les actions de producteurs de matières premières (minières, pétrolières) comme Matières premières",
       "save": "Enregistrer les cibles"
     },
     "drift": {

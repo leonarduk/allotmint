@@ -4075,6 +4075,7 @@
       "tolerance": "Toleranzband (± Prozentpunkte)",
       "startFromCurrent": "Mit aktueller Allokation beginnen",
       "cashWithShortGilts": "Bargeld als Teil von kurzlaufenden Gilts / Ultrashort zählen",
+      "commodityEquitiesAsCommodity": "Aktien von Rohstoffproduzenten (Minen-, Ölgesellschaften) als Rohstoffe zählen",
       "save": "Ziele speichern"
     },
     "drift": {

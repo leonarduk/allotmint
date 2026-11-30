@@ -353,3 +353,45 @@ def test_cached_overrides_reread_only_when_file_changes(monkeypatch, tmp_path) -
 )
 def test_is_commodity(meta, expected) -> None:
     assert ic.is_commodity(meta) is expected
+
+
+# ------------------------------------------- commodity producers' shares (#11468)
+
+
+@pytest.fixture()
+def producer_overrides(monkeypatch, tmp_path):
+    (tmp_path / ic.OVERRIDES_FILENAME).write_text(
+        json.dumps(
+            {
+                "B.N": {"asset_class": "commodity", "sub_asset_class": "gold", "commodity_equity": True},
+                "SGLN.L": {"asset_class": "commodity", "commodity_equity": True},
+                "BP.L": {"asset_class": "commodity", "commodity_equity": "yes"},
+            }
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(ic.config, "data_root", tmp_path)
+    ic.clear_overrides_cache()
+    yield
+    ic.clear_overrides_cache()
+
+
+@pytest.mark.parametrize(
+    "meta,asset_class,expected",
+    [
+        ({"ticker": "B.N", "instrumentType": "Equity"}, "commodity", True),
+        # The metadata's own value wins over the override.
+        ({"ticker": "B.N", "instrumentType": "Equity", "commodity_equity": False}, "commodity", False),
+        ({"ticker": "XYZ.L", "commodity_equity": True}, "commodity", True),
+        # Only a commodity-class holding can be a producer's shares.
+        ({"ticker": "B.N", "instrumentType": "Equity"}, "equity", False),
+        # A physical ETC never is, even when marked.
+        ({"ticker": "SGLN.L", "instrumentType": "ETC"}, "commodity", False),
+        ({"ticker": "XYZ.L", "instrument_type": "ETC", "commodity_equity": True}, "commodity", False),
+        # Only a literal true counts; nothing is guessed.
+        ({"ticker": "BP.L", "instrumentType": "Equity"}, "commodity", False),
+        ({"ticker": "OTHER.L", "instrumentType": "Equity", "sector": "Materials"}, "commodity", False),
+    ],
+)
+def test_is_commodity_equity(producer_overrides, meta, asset_class, expected) -> None:
+    assert ic.is_commodity_equity(meta, asset_class) is expected

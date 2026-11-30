@@ -326,6 +326,31 @@ def is_commodity(meta: Mapping[str, Any]) -> bool:
     )
 
 
+#: ``commodity_equity`` marks shares (or funds of shares) of companies that
+#: produce a commodity: gold miners, oil and copper producers (#11468).
+COMMODITY_EQUITY_KEY = "commodity_equity"
+
+
+def is_commodity_equity(meta: Mapping[str, Any], asset_class: Optional[str]) -> bool:
+    """True for a commodity-class holding marked as a commodity producer's shares.
+
+    The mark is explicit, never guessed: ``commodity_equity: true`` on the
+    instrument metadata, or else on its entry in the overrides file. Only a
+    holding classed ``commodity`` can carry it, and a physical product (an
+    ETC) never does, so a gold or oil ETC always stays Commodity. The
+    allocation policy then chooses whether marked holdings count as
+    Commodity or Equity (``commodity_equities_as_commodity``).
+    """
+    if asset_class != COMMODITY or _instrument_type(meta) == "ETC":
+        return False
+    explicit = meta.get(COMMODITY_EQUITY_KEY)
+    if isinstance(explicit, bool):
+        return explicit
+    ticker = _text(meta, "ticker").upper()
+    override = cached_classification_overrides().get(ticker, {}) if ticker else {}
+    return override.get(COMMODITY_EQUITY_KEY) is True
+
+
 def _fund_sector(sector: str, asset_class: str) -> Optional[str]:
     """Return a replacement sector for a fund, or ``None`` to keep ``sector``."""
     label = FUND_SECTOR_BY_ASSET_CLASS[asset_class]

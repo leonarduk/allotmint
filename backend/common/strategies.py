@@ -42,7 +42,7 @@ from typing import Any, Mapping, Optional
 from backend.common.allocation_policy import (
     POLICY_KEY,
     AllocationPolicy,
-    carry_cash_with_short_gilts,
+    carry_view_options,
     load_allocation_policy,
     parse_policy,
 )
@@ -547,12 +547,13 @@ def apply_strategy(owner: str, strategy_id: str, accounts_root: Optional[Path] =
     """Set the owner's allocation policy to the strategy's targets and record it as active.
 
     The drift tolerance already saved is kept, and so is counting cash with
-    Short gilts (#11463) while the new targets still allow it. Both keys go
-    in one write.
+    Short gilts (#11463) while the new targets still allow it, and whether
+    commodity-producer shares count as Commodity (#11468). Both keys go in
+    one write.
     """
     strategy = get_strategy(owner, strategy_id, accounts_root)
     saved = load_allocation_policy(owner, accounts_root)
-    policy = carry_cash_with_short_gilts(
+    policy = carry_view_options(
         saved, parse_policy({"targets": strategy.targets, "tolerance_pct": saved.tolerance_pct})
     )
     path, data = _settings(owner, accounts_root)

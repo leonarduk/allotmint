@@ -61,6 +61,7 @@ def test_fetch_and_update_user_config(client, mock_user_config):
         "max_trades_per_month": None,
         "approval_exempt_types": None,
         "approval_exempt_tickers": None,
+        "peak_drop_alert_pct": None,
     }
 
     resp = client.post("/user-config/alice", json={"max_trades_per_month": 7})

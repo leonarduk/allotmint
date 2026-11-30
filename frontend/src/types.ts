@@ -931,6 +931,8 @@ export interface UserConfig {
   max_trades_per_month?: number;
   approval_exempt_types?: string[];
   approval_exempt_tickers?: string[];
+  /** Fall-from-peak alert % below a holding's peak since purchase; 0 = off (#11471). */
+  peak_drop_alert_pct?: number;
 }
 
 export interface Approval {

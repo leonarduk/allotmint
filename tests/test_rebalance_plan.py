@@ -1019,3 +1019,36 @@ def test_class_totals_include_a_class_held_only_through_unpriced_holdings():
     assert commodity["current_value"] == 0.0
     assert commodity["target_pct"] == 20.0
     assert [(p["ticker"], p["value_gbp"]) for p in commodity["holdings"]] == [("SGLN.L", None)]
+
+
+def test_untargeted_bucket_held_only_unpriced_gets_a_zero_row_with_its_positions():
+    portfolio = _portfolio(
+        ("ISA", [_named("VWRL.L", 100, "equity"), _named("SGLN.L", None, "commodity", "iShares Physical Gold")])
+    )
+    plan = build_plan(portfolio, AllocationPolicy())
+    rows = {row["asset_class"]: row for row in plan["classes"]}
+    assert rows["commodity"]["current_value"] == 0.0
+    assert rows["commodity"]["target_pct"] is None
+    assert [(p["ticker"], p["value_gbp"]) for p in rows["commodity"]["holdings"]] == [("SGLN.L", None)]
+    # It adds nothing to the total or the trades.
+    assert plan["total_value"] == 100.0
+    assert rows["equity"]["current_pct"] == 100.0
+    assert plan["trades"] == []
+
+
+def test_a_ticker_held_priced_and_unpriced_in_one_account_is_listed_once():
+    portfolio = _portfolio(
+        (
+            "ISA",
+            [
+                _named("SGLN.L", 50, "commodity", sub_asset_class="gold"),
+                _named("SGLN.L", None, "commodity", sub_asset_class="gold"),
+                _named("VWRL.L", 50, "equity"),
+            ],
+        )
+    )
+    plan = build_plan(portfolio, AllocationPolicy(targets={"equity": 50, "gold": 50}))
+    gold = next(row for row in plan["classes"] if row["asset_class"] == "gold")
+    commodity = next(row for row in plan["class_totals"] if row["asset_class"] == "commodity")
+    assert [(p["ticker"], p["value_gbp"]) for p in gold["holdings"]] == [("SGLN.L", 50.0)]
+    assert [(p["ticker"], p["value_gbp"]) for p in commodity["holdings"]] == [("SGLN.L", 50.0)]

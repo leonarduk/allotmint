@@ -42,7 +42,8 @@ def test_indirect_exposure_route_combines_visible_owners(monkeypatch):
             {"owner": "carol", "accounts": [{"holdings": [{"ticker": "WRLD.L"}]}]},
         ],
     )
-    monkeypatch.setattr(instrument.look_through, "fund_holds_instrument", lambda f, t: f == "UKEQ.L")
+    monkeypatch.setattr(instrument.look_through, "instrument_identity", lambda t: ("GB00BN7SWP63", {"GSK"}))
+    monkeypatch.setattr(instrument.look_through, "fund_holds_instrument", lambda f, t, i=None: f == "UKEQ.L")
     monkeypatch.setattr(instrument, "build_owner_portfolio", lambda owner: portfolios[owner])
     exposures = {
         "alice": {"direct_value_gbp": 0.0, "funds": [{"fund_ticker": "UKEQ.L", "exposure_gbp": 40.0}]},
@@ -67,6 +68,7 @@ def test_indirect_exposure_route_combines_visible_owners(monkeypatch):
 
 
 def test_indirect_exposure_route_filters_owner_and_rejects_bad_ticker(monkeypatch):
+    monkeypatch.setattr(instrument.look_through, "instrument_identity", lambda t: ("GB00BN7SWP63", {"GSK"}))
     monkeypatch.setattr(
         instrument,
         "list_portfolios",
@@ -76,3 +78,30 @@ def test_indirect_exposure_route_filters_owner_and_rejects_bad_ticker(monkeypatc
     assert body["funds"] == []
     assert body["total_value_gbp"] == 0.0
     assert _client().get("/instrument/indirect-exposure", params={"ticker": ".L"}).status_code == 400
+
+
+def test_indirect_exposure_route_skips_an_owner_whose_portfolio_fails(monkeypatch):
+    monkeypatch.setattr(instrument.look_through, "instrument_identity", lambda t: ("GB00BN7SWP63", {"GSK"}))
+    monkeypatch.setattr(
+        instrument,
+        "list_portfolios",
+        lambda current_user=None: [
+            {"owner": "alice", "accounts": [{"holdings": [{"ticker": "GSK.L"}]}]},
+            {"owner": "bob", "accounts": [{"holdings": [{"ticker": "GSK.L"}]}]},
+        ],
+    )
+
+    def build(owner):
+        if owner == "alice":
+            raise ValueError("bad account file")
+        return {"accounts": []}
+
+    monkeypatch.setattr(instrument, "build_owner_portfolio", build)
+    monkeypatch.setattr(
+        instrument.look_through, "indirect_exposure", lambda pf, tkr: {"direct_value_gbp": 100.0, "funds": []}
+    )
+
+    resp = _client().get("/instrument/indirect-exposure", params={"ticker": "GSK.L"})
+
+    assert resp.status_code == 200
+    assert resp.json()["direct_value_gbp"] == 100.0

@@ -253,12 +253,13 @@ def _owners_exposed(tkr: str, identity: Optional[str], only: Optional[str]) -> L
 
     owners: List[str] = []
     fund_cache: Dict[str, bool] = {}
+    identity = look_through.instrument_identity(tkr)
 
     def exposed(held: str) -> bool:
         if held == tkr:
             return True
         if held not in fund_cache:
-            fund_cache[held] = look_through.fund_holds_instrument(held, tkr)
+            fund_cache[held] = look_through.fund_holds_instrument(held, tkr, identity)
         return fund_cache[held]
 
     for pf in list_portfolios(current_user=identity):

@@ -434,3 +434,33 @@ def test_fund_holdings_with_name_variants_aggregate_as_one(portfolio, monkeypatc
 
     acme = next(h for h in result["holdings"] if h["key"] == "NAME:ACME")
     assert acme["via_funds_value_gbp"] == 300.0
+
+
+def test_indirect_exposure_sums_every_matching_top_holding(monkeypatch):
+    # Two rows for one company (e.g. two share classes): both count, as on the Allocation page.
+    block = {
+        **UK_BLOCK,
+        "top_holdings": [
+            {"name": "GSK PLC", "isin": "GB00BN7SWP63", "weight_pct": 3.0},
+            {"name": "GSK plc", "isin": None, "weight_pct": 1.0},
+        ],
+    }
+    meta = {**EXPOSURE_META, "UKEQ.L": {**EXPOSURE_META["UKEQ.L"], "look_through": block}}
+    monkeypatch.setattr(look_through, "get_instrument_meta", lambda t: meta.get(t, {}))
+
+    row = look_through.indirect_exposure(_owner_portfolio(isa=[("UKEQ.L", 1000.0)]), "GSK.L")["funds"][0]
+
+    assert row["weight_pct"] == 4.0
+    assert row["exposure_gbp"] == 40.0
+    assert row["matched_by"] == "name"
+    assert row["holding_name"] == "GSK PLC, GSK plc"
+
+
+def test_indirect_exposure_reads_top_holdings_without_country_or_sector_maps(monkeypatch):
+    block = {"source": "justetf", "top_holdings": [{"name": "GSK PLC", "isin": "GB00BN7SWP63", "weight_pct": 5.0}]}
+    meta = {**EXPOSURE_META, "UKEQ.L": {**EXPOSURE_META["UKEQ.L"], "look_through": block}}
+    monkeypatch.setattr(look_through, "get_instrument_meta", lambda t: meta.get(t, {}))
+
+    result = look_through.indirect_exposure(_owner_portfolio(isa=[("UKEQ.L", 1000.0)]), "GSK.L")
+
+    assert result["indirect_value_gbp"] == 50.0

@@ -444,10 +444,12 @@ def instrument_allocation(ticker: str) -> Dict[str, Any]:
     }
 
 
-_FundMatch = Tuple[Dict[str, Any], Dict[str, Any], float, str]
+# (fund meta, its look-through block, matched top holdings, summed weight_pct, matched_by)
+_FundMatch = Tuple[Dict[str, Any], Dict[str, Any], List[Dict[str, Any]], float, str]
+InstrumentIdentity = Tuple[Optional[str], Set[str]]
 
 
-def instrument_identity(ticker: str) -> Tuple[Optional[str], Set[str]]:
+def instrument_identity(ticker: str) -> InstrumentIdentity:
     """``(isin, normalised names)`` that fund top holdings are matched against (#11476)."""
     meta = get_instrument_meta(ticker) or {}
     symbol = ticker.rsplit(".", 1)[0]
@@ -455,28 +457,40 @@ def instrument_identity(ticker: str) -> Tuple[Optional[str], Set[str]]:
     return _clean_isin(meta.get("isin")), names
 
 
-def _fund_match(fund_ticker: str, isin: Optional[str], names: Set[str]) -> Optional[_FundMatch]:
-    """``(meta, holding, weight_pct, matched_by)`` if ``fund_ticker``'s top holdings include the instrument."""
+def _fund_match(fund_ticker: str, identity: InstrumentIdentity) -> Optional[_FundMatch]:
+    """Every top holding of ``fund_ticker`` that is the instrument, with their summed weight.
+
+    Only the ``top_holdings`` list is needed, so a block missing its country
+    or sector map still counts here. Every matching row is summed, as the
+    Allocation page sums them under one key.
+    """
+    isin, names = identity
     meta = get_instrument_meta(fund_ticker) or {}
-    block = usable_look_through(meta)
-    if block is None:
+    block = meta.get("look_through")
+    if not isinstance(block, dict):
         return None
-    for h, weight in _top_holding_parts(block):
+    matched: List[Dict[str, Any]] = []
+    weight = 0.0
+    how = set()
+    for h, w in _top_holding_parts(block):
         matched_by = top_holding_matches(h, isin, names)
         if matched_by:
-            return meta, h, weight, matched_by
-    return None
+            matched.append(h)
+            weight += w
+            how.add(matched_by)
+    if not matched:
+        return None
+    return meta, block, matched, weight, "isin" if how == {"isin"} else "name"
 
 
 def _indirect_row(holding: Dict[str, Any], account: str, value: float, match: _FundMatch) -> Dict[str, Any]:
-    meta, top, weight, matched_by = match
-    block = meta["look_through"]
+    meta, block, matched, weight, matched_by = match
     fund_ticker = str(holding["ticker"]).upper()
     return {
         "account": account,
         "fund_ticker": fund_ticker,
         "fund_name": holding.get("name") or meta.get("name") or fund_ticker,
-        "holding_name": str(top.get("name")),
+        "holding_name": ", ".join(str(h.get("name")) for h in matched),
         "matched_by": matched_by,
         "weight_pct": round(weight, 4),
         "fund_value_gbp": round(value, 2),
@@ -490,26 +504,28 @@ def _indirect_row(holding: Dict[str, Any], account: str, value: float, match: _F
     }
 
 
-def fund_holds_instrument(fund_ticker: str, ticker: str) -> bool:
-    """True when ``fund_ticker``'s stored top holdings include ``ticker`` (a cheap pre-filter)."""
+def fund_holds_instrument(fund_ticker: str, ticker: str, identity: Optional[InstrumentIdentity] = None) -> bool:
+    """True when ``fund_ticker``'s stored top holdings include ``ticker`` (a cheap pre-filter).
+
+    Pass ``identity`` (from :func:`instrument_identity`) when checking many funds.
+    """
     if fund_ticker.upper() == ticker.upper():
         return False
-    isin, names = instrument_identity(ticker.upper())
-    return _fund_match(fund_ticker, isin, names) is not None
+    return _fund_match(fund_ticker, identity or instrument_identity(ticker.upper())) is not None
 
 
 def indirect_exposure(portfolio: Dict[str, Any], ticker: str) -> Dict[str, Any]:
     """An owner portfolio's exposure to ``ticker``, direct and through funds' top holdings (#11476).
 
     ``portfolio`` is a built owner portfolio (``accounts`` of priced
-    ``holdings``). Each fund with usable look-through data whose published
+    ``holdings``). Each fund with stored look-through data whose published
     top holdings include the instrument -- matched as the Allocation page
     matches holdings (:func:`top_holding_matches`) -- gives one row per
     account: fund value times the fund's weight in the instrument. Only top
     holdings are published, so the indirect figure can understate.
     """
     target = ticker.upper()
-    isin, names = instrument_identity(target)
+    identity = instrument_identity(target)
     direct = 0.0
     rows: List[Dict[str, Any]] = []
     for acct in portfolio.get("accounts") or []:
@@ -522,7 +538,7 @@ def indirect_exposure(portfolio: Dict[str, Any], ticker: str) -> Dict[str, Any]:
             if fund_ticker == target:
                 direct += value
                 continue
-            match = _fund_match(fund_ticker, isin, names)
+            match = _fund_match(fund_ticker, identity)
             if match is not None:
                 rows.append(_indirect_row(h, account, value, match))
     rows.sort(key=lambda r: -r["exposure_gbp"])

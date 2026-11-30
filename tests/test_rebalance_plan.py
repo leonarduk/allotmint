@@ -1100,3 +1100,157 @@ def test_class_totals_merge_is_order_independent_when_the_unpriced_part_comes_fi
     plan = build_plan(portfolio, AllocationPolicy(targets={"equity": 80, "gold": 20}))
     commodity = next(row for row in plan["class_totals"] if row["asset_class"] == "commodity")
     assert [(p["ticker"], p["value_gbp"], p["pct"]) for p in commodity["holdings"]] == [("SGLN.L", 100.0, 10.0)]
+
+
+# ------------------------------------------------- cash with short gilts (#11463)
+
+
+def _cash_short_policy(**targets):
+    return AllocationPolicy(targets=targets, tolerance_pct=5.0, cash_with_short_gilts=True)
+
+
+def _cash_short_portfolio():
+    # Total 1000: equity 500 (50%), short gilts 150 + cash 350 = 500 (50%).
+    return _portfolio(
+        (
+            "ISA",
+            [
+                _hs("EQ1", 300, "equity", "broad_equity"),
+                _hs("ERNS.L", 50, "bond", "short_gilts"),
+                _h("CASH.GBP", 50, instrument_type="Cash"),
+            ],
+        ),
+        (
+            "SIPP",
+            [
+                _hs("EQ2", 200, "equity", "broad_equity"),
+                _hs("IGLS.L", 100, "bond", "short_gilts"),
+                _h("CASH.GBP", 300, instrument_type="Cash"),
+            ],
+        ),
+    )
+
+
+def test_parse_policy_reads_cash_with_short_gilts():
+    policy = parse_policy({"targets": {"equity": 60, "short_gilts": 40}, "cash_with_short_gilts": True})
+    assert policy.cash_with_short_gilts is True
+    assert policy.to_dict() == {
+        "targets": {"equity": 60.0, "short_gilts": 40.0},
+        "tolerance_pct": 5.0,
+        "cash_with_short_gilts": True,
+    }
+
+
+def test_policy_without_cash_with_short_gilts_keeps_its_old_shape():
+    policy = parse_policy({"targets": {"equity": 60, "short_gilts": 40}})
+    assert policy.cash_with_short_gilts is False
+    assert "cash_with_short_gilts" not in policy.to_dict()
+
+
+@pytest.mark.parametrize(
+    "data, match",
+    [
+        ({"targets": {"equity": 60, "intermediate_gilts": 40}, "cash_with_short_gilts": True}, "only when"),
+        ({"targets": {}, "cash_with_short_gilts": True}, "only when"),
+        ({"targets": {"equity": 50, "short_gilts": 40, "cash": 10}, "cash_with_short_gilts": True}, "own target"),
+        ({"targets": {"equity": 60, "short_gilts": 40}, "cash_with_short_gilts": "yes"}, "true or false"),
+    ],
+)
+def test_parse_policy_rejects_invalid_cash_with_short_gilts(data, match):
+    with pytest.raises(ValueError, match=match):
+        parse_policy(data)
+
+
+def test_cash_with_short_gilts_round_trips(tmp_path):
+    (tmp_path / "alex").mkdir()
+    save_allocation_policy("alex", _cash_short_policy(equity=60.0, short_gilts=40.0), tmp_path)
+    assert load_allocation_policy("alex", tmp_path).cash_with_short_gilts is True
+
+
+def test_combined_sleeve_row_includes_cash_and_hides_the_cash_row():
+    plan = build_plan(_cash_short_portfolio(), _cash_short_policy(equity=60.0, short_gilts=40.0))
+    keys = [row["asset_class"] for row in plan["classes"]]
+    assert "cash" not in keys
+    short = next(row for row in plan["classes"] if row["asset_class"] == "short_gilts")
+    assert short["current_value"] == 500.0
+    assert short["current_pct"] == 50.0
+    assert short["drift_pct"] == 10.0
+    assert short["label"] == "Short gilts / ultrashort + cash"
+    assert [(p["ticker"], p["account"], p["value_gbp"]) for p in short["holdings"]] == [
+        ("CASH.GBP", "SIPP", 300.0),
+        ("IGLS.L", "SIPP", 100.0),
+        ("CASH.GBP", "ISA", 50.0),
+        ("ERNS.L", "ISA", 50.0),
+    ]
+    # The Bond total takes in the cash too, so it matches its Short gilts row; no Cash total.
+    totals = {row["asset_class"]: row for row in plan["class_totals"]}
+    assert "cash" not in totals
+    assert totals["bond"]["current_value"] == 500.0
+    assert totals["bond"]["target_pct"] == 40.0
+    assert len(totals["bond"]["holdings"]) == 4
+    assert any("counts as part of Short gilts" in note for note in plan["notes"])
+    assert not any("Cash would still be" in note for note in plan["notes"])
+
+
+def test_combined_sleeve_excess_funds_buys_and_is_never_traded_itself():
+    holdings = bucket_holdings(_cash_short_portfolio(), frozenset({"bond"}))
+    result = suggest_account_trades(holdings, _cash_short_policy(equity=60.0, short_gilts=40.0))
+    trades = result["trades"]
+    assert {t["asset_class"] for t in trades} == {"equity"}
+    assert all(t["action"] == "buy" for t in trades)
+    # Only the sleeve's 100 above its 40% target is spare, split by each account's cash.
+    by_account = {t["account"]: t["amount"] for t in trades}
+    assert by_account == pytest.approx({"ISA": 100 * 50 / 350, "SIPP": 100 * 300 / 350}, abs=0.01)
+    assert result["unfunded_amount"] == 0.0
+
+
+def test_cash_the_combined_sleeve_needs_is_not_spent():
+    portfolio = _portfolio(
+        (
+            "ISA",
+            [
+                _hs("EQ1", 300, "equity", "broad_equity"),
+                _hs("IGLS.L", 100, "bond", "short_gilts"),
+                _h("CASH.GBP", 400, instrument_type="Cash"),
+                _hs("SGLN.L", 200, "commodity", "gold"),
+            ],
+        )
+    )
+    policy = _cash_short_policy(equity=40.0, short_gilts=50.0, gold=10.0)
+    holdings = bucket_holdings(portfolio, frozenset({"bond", "commodity"}))
+    result = suggest_account_trades(holdings, policy)
+    buys = [t for t in result["trades"] if t["action"] == "buy"]
+    sells = [t for t in result["trades"] if t["action"] == "sell"]
+    # The sleeve (500) is exactly on target, so equity's 100 buy is funded by the gold sale alone.
+    assert [(t["asset_class"], t["amount"]) for t in sells] == [("gold", 100.0)]
+    assert [(t["asset_class"], t["amount"]) for t in buys] == [("equity", 100.0)]
+
+
+def test_without_the_flag_cash_stays_a_separate_row():
+    plan = build_plan(_cash_short_portfolio(), AllocationPolicy(targets={"equity": 60.0, "short_gilts": 40.0}))
+    rows = {row["asset_class"]: row for row in plan["classes"]}
+    assert rows["short_gilts"]["current_value"] == 150.0
+    assert rows["short_gilts"]["label"] == "Short gilts / ultrashort"
+    assert rows["cash"]["current_value"] == 350.0
+
+
+def test_new_cash_allotted_to_the_combined_sleeve_is_kept_as_cash():
+    portfolio = _portfolio(
+        ("ISA", [_hs("EQ1", 500, "equity", "broad_equity"), _h("CASH.GBP", 500, instrument_type="Cash")])
+    )
+    holdings = bucket_holdings(portfolio, frozenset({"bond"}))
+    result = suggest_new_cash(holdings, _cash_short_policy(equity=50.0, short_gilts=50.0), 100.0, "isa")
+    assert [(t["asset_class"], t["amount"]) for t in result["trades"]] == [("equity", 50.0)]
+    assert result["keep_as_cash"] == 50.0
+
+
+def test_held_cash_invested_leaves_the_combined_sleeve():
+    portfolio = _portfolio(
+        ("ISA", [_hs("EQ1", 400, "equity", "broad_equity"), _h("CASH.GBP", 600, instrument_type="Cash")])
+    )
+    holdings = bucket_holdings(portfolio, frozenset({"bond"}))
+    policy = _cash_short_policy(equity=50.0, short_gilts=50.0)
+    result = suggest_new_cash(holdings, policy, 100.0, "isa", from_held_cash=True)
+    # Equity is 100 short of 50% and the sleeve is 100 over once the 100 leaves it: all of it buys equity.
+    assert [(t["asset_class"], t["amount"]) for t in result["trades"]] == [("equity", 100.0)]
+    assert result["keep_as_cash"] == 0.0

@@ -4074,6 +4074,7 @@
       "help": "Defina a parcela de toda a sua carteira que cada classe de ativos deve ter, ou aplique uma estratégia acima. Divida Ações, Obrigações ou Matérias-primas para visar subclasses, como small-cap value, gilts longos ou ouro. As operações de reequilíbrio só são sugeridas para as classes que se desviem além da banda de tolerância.",
       "tolerance": "Banda de tolerância (± pontos percentuais)",
       "startFromCurrent": "Partir da alocação atual",
+      "cashWithShortGilts": "Contar o dinheiro como parte de gilts de curto prazo / ultracurto",
       "save": "Guardar metas"
     },
     "drift": {

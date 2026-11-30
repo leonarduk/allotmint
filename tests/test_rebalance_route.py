@@ -157,3 +157,32 @@ def test_sub_class_policy_round_trips_and_plans(monkeypatch, tmp_path):
     resp = client.put("/rebalance/alex/policy", json={"targets": {"bond": 50, "long_gilts": 50}})
     assert resp.status_code == 400
     assert "either as a whole or by sub-class" in resp.json()["detail"]
+
+
+def test_policy_put_keeps_cash_with_short_gilts_when_the_body_omits_it(monkeypatch, tmp_path):
+    client = _owner_client(monkeypatch, tmp_path)
+    body = {"targets": {"equity": 80, "short_gilts": 20}, "cash_with_short_gilts": True}
+    assert client.put("/rebalance/alex/policy", json=body).json()["cash_with_short_gilts"] is True
+
+    # A client that only sends targets (copying plan targets, say) keeps the saved flag...
+    kept = client.put("/rebalance/alex/policy", json={"targets": {"equity": 70, "short_gilts": 30}})
+    assert kept.json()["cash_with_short_gilts"] is True
+    # ...but it is dropped once the targets no longer have a short-gilt sleeve.
+    dropped = client.put("/rebalance/alex/policy", json={"targets": {"equity": 60, "intermediate_gilts": 40}})
+    assert "cash_with_short_gilts" not in dropped.json()
+
+
+def test_policy_put_turns_cash_with_short_gilts_off_when_sent_false(monkeypatch, tmp_path):
+    client = _owner_client(monkeypatch, tmp_path)
+    body = {"targets": {"equity": 80, "short_gilts": 20}, "cash_with_short_gilts": True}
+    client.put("/rebalance/alex/policy", json=body)
+    off = client.put("/rebalance/alex/policy", json={**body, "cash_with_short_gilts": False})
+    assert "cash_with_short_gilts" not in off.json()
+    assert "cash_with_short_gilts" not in client.get("/rebalance/alex/policy").json()
+
+
+def test_policy_put_rejects_cash_with_short_gilts_without_the_sleeve(monkeypatch, tmp_path):
+    client = _owner_client(monkeypatch, tmp_path)
+    resp = client.put("/rebalance/alex/policy", json={"targets": {"equity": 100}, "cash_with_short_gilts": True})
+    assert resp.status_code == 400
+    assert "only when that sleeve has a target" in resp.json()["detail"]

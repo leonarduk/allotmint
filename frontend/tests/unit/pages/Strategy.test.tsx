@@ -780,6 +780,70 @@ describe('Strategy page', () => {
     );
   });
 
+  it('offers counting cash with short gilts only once that sleeve has a target', async () => {
+    mockSaveAllocationPolicy.mockResolvedValue({
+      targets: { equity: 75, short_gilts: 25 },
+      tolerance_pct: 5,
+      cash_with_short_gilts: true,
+    });
+    await renderPage();
+    const toggleName = 'Count cash as part of Short gilts / ultrashort';
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Split Bond by sub-class' })
+    );
+    expect(
+      screen.queryByRole('checkbox', { name: toggleName })
+    ).not.toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText('Target % for Equity'), {
+      target: { value: '75' },
+    });
+    fireEvent.change(
+      screen.getByLabelText('Target % for Short gilts / ultrashort'),
+      { target: { value: '25' } }
+    );
+    const toggle = screen.getByRole('checkbox', { name: toggleName });
+    expect(toggle).not.toBeChecked();
+    fireEvent.click(toggle);
+    fireEvent.click(screen.getByRole('button', { name: 'Save targets' }));
+
+    await waitFor(() =>
+      expect(mockSaveAllocationPolicy).toHaveBeenCalledWith('alex', {
+        targets: { equity: 75, short_gilts: 25 },
+        tolerance_pct: 5,
+        cash_with_short_gilts: true,
+      })
+    );
+  });
+
+  it('sends cash_with_short_gilts false when unticking a saved flag', async () => {
+    const policy = {
+      targets: { equity: 80, short_gilts: 20 },
+      tolerance_pct: 5,
+      cash_with_short_gilts: true,
+    };
+    mockGetRebalancePlan.mockResolvedValue(makePlan({ policy }));
+    mockSaveAllocationPolicy.mockResolvedValue({
+      ...policy,
+      cash_with_short_gilts: false,
+    });
+    await renderPage();
+    const toggle = await screen.findByRole('checkbox', {
+      name: 'Count cash as part of Short gilts / ultrashort',
+    });
+    expect(toggle).toBeChecked();
+    fireEvent.click(toggle);
+    fireEvent.click(screen.getByRole('button', { name: 'Save targets' }));
+
+    await waitFor(() =>
+      expect(mockSaveAllocationPolicy).toHaveBeenCalledWith('alex', {
+        targets: { equity: 80, short_gilts: 20 },
+        tolerance_pct: 5,
+        cash_with_short_gilts: false,
+      })
+    );
+  });
+
   it('opens split classes and shows sub-class drift rows from a sub-class policy', async () => {
     mockGetRebalancePlan.mockResolvedValue(
       makePlan({

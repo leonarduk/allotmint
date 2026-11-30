@@ -29,7 +29,12 @@ from backend.common.allocation_policy import AllocationPolicy
 from backend.common.instrument_classification import ASSET_CLASS_LABELS, ASSET_CLASSES, CASH, normalise_asset_class
 from backend.common.portfolio_loader import ACCOUNT_STEM_KEY
 from backend.common.sector_labels import is_cash_instrument
-from backend.common.sub_asset_class import SUB_ASSET_CLASS_LABELS, SUB_ASSET_CLASS_PARENT, SUB_ASSET_CLASSES
+from backend.common.sub_asset_class import (
+    SHORT_GILTS,
+    SUB_ASSET_CLASS_LABELS,
+    SUB_ASSET_CLASS_PARENT,
+    SUB_ASSET_CLASSES,
+)
 from backend.common.ticker_utils import split_ticker
 
 UNCLASSIFIED = "unclassified"
@@ -246,24 +251,49 @@ def class_positions(holdings: Holdings, key: str) -> list[dict[str, Any]]:
     return priced + unpriced
 
 
+def cash_in_short_gilts(policy: AllocationPolicy) -> bool:
+    """Whether the cash class counts as part of the ``short_gilts`` sleeve (#11463)."""
+
+    return policy.cash_with_short_gilts and SHORT_GILTS in policy.targets
+
+
+def _row_keys(policy: AllocationPolicy, key: str) -> list[str]:
+    """The buckets one drift row covers: the short-gilt sleeve takes in cash when combined."""
+
+    return [SHORT_GILTS, CASH] if key == SHORT_GILTS and cash_in_short_gilts(policy) else [key]
+
+
+def row_value(holdings: Holdings, policy: AllocationPolicy, key: str) -> float:
+    """GBP value of the drift row ``key``, cash included in a combined short-gilt sleeve."""
+
+    return sum(holdings.class_total(k) for k in _row_keys(policy, key))
+
+
 def _drift_row(holdings: Holdings, policy: AllocationPolicy, key: str) -> dict[str, Any]:
-    value = holdings.class_total(key)
+    keys = _row_keys(policy, key)
+    value = row_value(holdings, policy, key)
     current_pct = _pct(value, holdings.total)
     # A split class's own key only holds members with no known sub-class:
     # it has no target, like the unclassified bucket.
     targeted = bool(policy.targets) and key not in holdings.split
     target_pct = policy.targets.get(key, 0.0) if targeted else None
     drift = current_pct - target_pct if target_pct is not None else None
+    label = _key_label(key, holdings.split)
+    if len(keys) > 1:
+        positions = _merge_positions([p for k in keys for p in class_positions(holdings, k)], holdings.total)
+        label = f"{label} + {ASSET_CLASS_LABELS[CASH].lower()}"
+    else:
+        positions = class_positions(holdings, key)
     return {
         "asset_class": key,
         "parent": SUB_ASSET_CLASS_PARENT.get(key, key if key in holdings.split else None),
-        "label": _key_label(key, holdings.split),
+        "label": label,
         "current_value": round(value, 2),
         "current_pct": round(current_pct, 2),
         "target_pct": target_pct,
         "drift_pct": round(drift, 2) if drift is not None else None,
         "in_band": abs(drift) <= policy.tolerance_pct if drift is not None else None,
-        "holdings": class_positions(holdings, key),
+        "holdings": positions,
     }
 
 
@@ -272,13 +302,16 @@ def class_drift(holdings: Holdings, policy: AllocationPolicy) -> list[dict[str, 
 
     ``parent`` is set on sub-class rows (and on a split class's "no
     sub-class" row) and is ``None`` on whole-class rows. ``holdings`` lists
-    the positions in the bucket (see :func:`class_positions`).
+    the positions in the bucket (see :func:`class_positions`). When cash
+    counts with Short gilts (:func:`cash_in_short_gilts`), the ``short_gilts``
+    row includes the cash class and there is no separate cash row.
     """
 
     # A bucket held only through unpriced holdings still gets a (£0) row, so
     # its positions can be listed; they add nothing to values or trades.
     held = {c for a in holdings.accounts for c in (*a.class_values, *a.unpriced_tickers)}
-    keys = [k for k in _bucket_keys(holdings.split) if k in held or k in policy.targets]
+    hidden = {CASH} if cash_in_short_gilts(policy) else set()
+    keys = [k for k in _bucket_keys(holdings.split) if (k in held or k in policy.targets) and k not in hidden]
     return [_drift_row(holdings, policy, key) for key in keys]
 
 
@@ -322,13 +355,19 @@ def class_totals(holdings: Holdings, policy: AllocationPolicy) -> list[dict[str,
     As in :func:`_drift_row`, once any target is set a held class with none
     has a target of 0%, so the total agrees with its bucket rows.
     These rows are a summary only: trades and tolerance bands work on the
-    buckets in :func:`class_drift`, so there is no ``in_band`` here.
+    buckets in :func:`class_drift`, so there is no ``in_band`` here. When
+    cash counts with Short gilts, Bond takes in the cash, as its Short gilts
+    row does, and there is no Cash row, so each total matches its rows.
     """
 
     total = holdings.total
+    combined = cash_in_short_gilts(policy)
     rows = []
     for asset_class in ASSET_CLASSES:
-        keys = [k for k in _bucket_keys(holdings.split) if _parent_class(k) == asset_class]
+        if combined and asset_class == CASH:
+            continue
+        base = [k for k in _bucket_keys(holdings.split) if _parent_class(k) == asset_class]
+        keys = [rk for k in base for rk in _row_keys(policy, k)]
         held = any(k in a.class_values or k in a.unpriced_tickers for a in holdings.accounts for k in keys)
         targets = [policy.targets[k] for k in keys if k in policy.targets]
         if not held and not targets:
@@ -368,13 +407,20 @@ def sub_class_breakdown(portfolio: Mapping[str, Any]) -> list[dict[str, Any]]:
 
 
 def _class_deltas(holdings: Holdings, policy: AllocationPolicy) -> dict[str, float]:
-    """GBP change needed per out-of-band non-cash class (positive = buy)."""
+    """GBP change needed per out-of-band non-cash class (positive = buy).
+
+    A short-gilt sleeve that includes cash gets no delta: buying short gilts
+    with that cash would not change the sleeve, and its excess over target
+    funds other buys instead (:func:`_cash_funding`).
+    """
 
     total = holdings.total
     deltas: dict[str, float] = {}
     for row in class_drift(holdings, policy):
         asset_class = row["asset_class"]
         if asset_class == CASH or row["in_band"] is not False:
+            continue
+        if asset_class == SHORT_GILTS and cash_in_short_gilts(policy):
             continue
         deltas[asset_class] = policy.targets.get(asset_class, 0.0) / 100.0 * total - holdings.class_total(asset_class)
     return deltas
@@ -418,9 +464,15 @@ def _cash_funding(
     Literal cash is spent first, pro rata to each account's cash. Cash-class
     funds (money-market) are sold only for whatever buys sales and literal
     cash still leave unfunded, pro rata to each account's fund holdings.
+    When cash counts with Short gilts, only what that combined sleeve holds
+    above its target is spare, so cash the sleeve needs stays put.
     """
 
-    excess = holdings.class_total(CASH) - policy.targets.get(CASH, 0.0) / 100.0 * holdings.total
+    if cash_in_short_gilts(policy):
+        target = policy.targets[SHORT_GILTS]
+        excess = row_value(holdings, policy, SHORT_GILTS) - target / 100.0 * holdings.total
+    else:
+        excess = holdings.class_total(CASH) - policy.targets.get(CASH, 0.0) / 100.0 * holdings.total
     if excess <= 0:
         return {}, []
     funding: dict[str, float] = {}
@@ -550,12 +602,17 @@ def suggest_new_cash(
 
     held = _held_cash_to_spend(account, amount, from_held_cash)
     new_total = holdings.total + amount - held
+    # Held cash being invested leaves whichever row holds cash (#11463).
+    cash_row = SHORT_GILTS if cash_in_short_gilts(policy) else CASH
     gaps = {
-        c: pct / 100.0 * new_total - (holdings.class_total(c) - (held if c == CASH else 0.0))
+        c: pct / 100.0 * new_total - (row_value(holdings, policy, c) - (held if c == cash_row else 0.0))
         for c, pct in policy.targets.items()
     }
     allocation = _water_fill(gaps, amount)
-    buys = [_trade(account, c, "buy", value) for c, value in allocation.items() if c != CASH and value >= MIN_TRADE_GBP]
+    # Money allotted to the row that holds cash is simply kept as cash.
+    buys = [
+        _trade(account, c, "buy", value) for c, value in allocation.items() if c != cash_row and value >= MIN_TRADE_GBP
+    ]
     kept = amount - sum(t["amount"] for t in buys)
     return {"account_id": account.id, "account": account.label, "trades": buys, "keep_as_cash": round(kept, 2)}
 
@@ -587,7 +644,14 @@ def _notes(holdings: Holdings, policy: AllocationPolicy, trades: Mapping[str, An
     unfunded = trades["unfunded_amount"]
     if unfunded > 0:
         notes.append(f"£{unfunded:,.2f} of buys could not be funded from sales and spare cash in the same account.")
-    if policy.targets and holdings.total > 0:
+    if cash_in_short_gilts(policy):
+        cash = holdings.class_total(CASH)
+        if cash > 0:
+            notes.append(
+                f"Cash (£{cash:,.2f}) counts as part of {SUB_ASSET_CLASS_LABELS[SHORT_GILTS]}; only what that "
+                "sleeve holds above its target is used to fund buys."
+            )
+    elif policy.targets and holdings.total > 0:
         cash_pct = _pct(_cash_after_trades(holdings, trades["trades"]), holdings.total)
         if cash_pct - policy.targets.get(CASH, 0.0) > policy.tolerance_pct:
             notes.append(

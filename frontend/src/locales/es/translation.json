@@ -4074,6 +4074,7 @@
       "help": "Defina qué parte de toda su cartera debe ser cada clase de activo, o aplique una estrategia arriba. Divida Renta variable, Bonos o Materias primas para apuntar a subclases, como small-cap value, gilts largos u oro. Solo se sugieren operaciones de reequilibrio para las clases que se desvíen más allá de la banda de tolerancia.",
       "tolerance": "Banda de tolerancia (± puntos porcentuales)",
       "startFromCurrent": "Partir de la asignación actual",
+      "cashWithShortGilts": "Contar el efectivo como parte de gilts a corto plazo / ultracorto",
       "save": "Guardar objetivos"
     },
     "drift": {

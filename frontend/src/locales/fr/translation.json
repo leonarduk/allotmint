@@ -4074,6 +4074,7 @@
       "help": "Définissez la part de l'ensemble de votre portefeuille que chaque classe d'actifs doit représenter, ou appliquez une stratégie ci-dessus. Scindez Actions, Obligations ou Matières premières pour cibler des sous-classes, comme les petites capitalisations value, les gilts longs ou l'or. Des opérations de rééquilibrage ne sont suggérées que pour les classes qui s'écartent au-delà de la bande de tolérance.",
       "tolerance": "Bande de tolérance (± points de pourcentage)",
       "startFromCurrent": "Partir de l'allocation actuelle",
+      "cashWithShortGilts": "Compter les liquidités dans les gilts courts / ultracourts",
       "save": "Enregistrer les cibles"
     },
     "drift": {

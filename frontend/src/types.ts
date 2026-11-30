@@ -1623,6 +1623,11 @@ export interface SavedQuery {
 export interface AllocationPolicy {
   targets: Record<string, number>;
   tolerance_pct: number;
+  /**
+   * Count cash as part of the short_gilts sleeve (#11463). Only sent and
+   * returned when true; a PUT that omits it keeps the saved value.
+   */
+  cash_with_short_gilts?: boolean;
 }
 
 /** A named target allocation on the strategy page (#9653). */

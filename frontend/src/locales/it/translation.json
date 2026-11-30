@@ -4074,6 +4074,7 @@
       "help": "Imposta la quota dell'intero portafoglio che ogni classe di attività deve avere, oppure applica una strategia qui sopra. Suddividi Azioni, Obbligazioni o Materie prime per puntare a sottoclassi, come small-cap value, gilt a lungo termine o oro. Le operazioni di ribilanciamento sono suggerite solo per le classi che si scostano oltre la banda di tolleranza.",
       "tolerance": "Banda di tolleranza (± punti percentuali)",
       "startFromCurrent": "Parti dall'allocazione attuale",
+      "cashWithShortGilts": "Conta la liquidità come parte di gilt a breve / ultrabreve",
       "save": "Salva obiettivi"
     },
     "drift": {

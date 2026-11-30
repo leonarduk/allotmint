@@ -4074,6 +4074,7 @@
       "help": "Legen Sie fest, welchen Anteil Ihres gesamten Portfolios jede Anlageklasse haben soll, oder wenden Sie oben eine Strategie an. Teilen Sie Aktien, Anleihen oder Rohstoffe auf, um stattdessen Unterklassen anzupeilen, etwa Small-Cap-Value, lange Gilts oder Gold. Rebalancing-Trades werden nur für Klassen vorgeschlagen, die über das Toleranzband hinaus abweichen.",
       "tolerance": "Toleranzband (± Prozentpunkte)",
       "startFromCurrent": "Mit aktueller Allokation beginnen",
+      "cashWithShortGilts": "Bargeld als Teil von kurzlaufenden Gilts / Ultrashort zählen",
       "save": "Ziele speichern"
     },
     "drift": {

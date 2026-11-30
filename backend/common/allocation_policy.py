@@ -18,14 +18,15 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Mapping
 
-from backend.common.instrument_classification import ASSET_CLASS_LABELS, ASSET_CLASSES, normalise_asset_class
+from backend.common.instrument_classification import ASSET_CLASS_LABELS, ASSET_CLASSES, CASH, normalise_asset_class
 from backend.common.settings_file import SettingsUnreadableError, read_settings, settings_path
-from backend.common.sub_asset_class import SUB_ASSET_CLASS_PARENT, legacy_target_key
+from backend.common.sub_asset_class import SHORT_GILTS, SUB_ASSET_CLASS_PARENT, legacy_target_key
 from backend.logging_setup import sanitise_log_value
 
 __all__ = [
     "AllocationPolicy",
     "SettingsUnreadableError",
+    "carry_cash_with_short_gilts",
     "load_allocation_policy",
     "parse_policy",
     "save_allocation_policy",
@@ -41,13 +42,22 @@ TARGET_SUM_TOLERANCE_PCT = 0.01
 
 @dataclass
 class AllocationPolicy:
-    """Asset-class (or sub-class) target weights in percent and a drift band in pp."""
+    """Asset-class (or sub-class) target weights in percent and a drift band in pp.
+
+    ``cash_with_short_gilts`` counts the cash class as part of the
+    ``short_gilts`` sleeve (#11463); see :mod:`backend.common.rebalance_plan`.
+    """
 
     targets: dict[str, float] = field(default_factory=dict)
     tolerance_pct: float = DEFAULT_TOLERANCE_PCT
+    cash_with_short_gilts: bool = False
 
     def to_dict(self) -> dict[str, Any]:
-        return {"targets": dict(self.targets), "tolerance_pct": self.tolerance_pct}
+        data: dict[str, Any] = {"targets": dict(self.targets), "tolerance_pct": self.tolerance_pct}
+        # Written only when on, so a policy without it reads and saves exactly as before.
+        if self.cash_with_short_gilts:
+            data["cash_with_short_gilts"] = True
+        return data
 
 
 def _target_key(key: Any, raw_keys: frozenset[str] = frozenset()) -> str:
@@ -120,7 +130,34 @@ def parse_policy(data: Mapping[str, Any]) -> AllocationPolicy:
         raise ValueError("tolerance_pct must be a number") from exc
     if not 0.0 <= tolerance <= 50.0:
         raise ValueError(f"tolerance_pct must be between 0 and 50, got {tolerance}")
-    return AllocationPolicy(targets=targets, tolerance_pct=tolerance)
+    cash_with_short_gilts = _parse_cash_with_short_gilts(data.get("cash_with_short_gilts", False), targets)
+    return AllocationPolicy(targets=targets, tolerance_pct=tolerance, cash_with_short_gilts=cash_with_short_gilts)
+
+
+def _parse_cash_with_short_gilts(raw: Any, targets: Mapping[str, float]) -> bool:
+    """Validate the flag: it needs a Short gilts target and rules out a separate Cash target."""
+    if not isinstance(raw, bool):
+        raise ValueError("cash_with_short_gilts must be true or false")
+    if not raw:
+        return False
+    if SHORT_GILTS not in targets:
+        raise ValueError("Count cash with Short gilts / ultrashort only when that sleeve has a target")
+    if CASH in targets:
+        raise ValueError("Cash is counted in Short gilts / ultrashort, so it cannot have its own target")
+    return True
+
+
+def carry_cash_with_short_gilts(saved: AllocationPolicy, policy: AllocationPolicy) -> AllocationPolicy:
+    """``policy`` with ``saved``'s cash-with-short-gilts flag, while its targets still allow it.
+
+    For writers that replace the targets without asking about the flag
+    (applying a strategy, copying plan targets), so it is neither lost nor
+    left on where it no longer makes sense.
+    """
+    policy.cash_with_short_gilts = (
+        saved.cash_with_short_gilts and SHORT_GILTS in policy.targets and CASH not in policy.targets
+    )
+    return policy
 
 
 def load_allocation_policy(owner: str, accounts_root: Path | None = None) -> AllocationPolicy:

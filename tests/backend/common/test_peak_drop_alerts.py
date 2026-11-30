@@ -213,3 +213,33 @@ def test_peak_drop_copes_with_duplicate_index_labels():
     found = pda.peak_drop(frame)
     assert found.peak == 125 and found.peak_date == date(2026, 10, 12)
     assert found.drop_pct == pytest.approx(20.0)
+
+
+def test_peak_drop_rejects_a_non_finite_close():
+    assert pda.peak_drop(_frame(("2026-10-01", float("inf")), ("2026-11-27", 100))) is None
+
+
+def test_zero_unit_holdings_and_malformed_dates_are_handled():
+    seen = {}
+
+    def load(symbol, exchange, start, end):
+        seen[f"{symbol}.{exchange}"] = start
+        return _frame(("2026-11-27", 10))
+
+    holdings = [_holding("SOLD.L", "2026-10-01", units=0), _holding("BADDATE.L", "2026-13-01")]
+    pda.owner_peak_drop_alerts(_portfolio(holdings=holdings), 10.0, TODAY, load, lambda t: None)
+    assert "SOLD.L" not in seen  # no units held: not checked
+    assert seen["BADDATE.L"] == date(2023, 12, 1)  # unreadable date: the full look-back
+
+
+def test_check_uses_the_live_portfolios_and_price_loader_by_default(monkeypatch):
+    import backend.common.portfolio_loader as loader
+    import backend.timeseries.cache as cache
+
+    monkeypatch.setattr(loader, "list_portfolios", lambda: [_portfolio("alex", [_holding("X.L", "2026-09-01")])])
+    monkeypatch.setattr(cache, "load_meta_timeseries_range", lambda *a: _frame(("2026-10-12", 100), ("2026-11-27", 70)))
+    monkeypatch.setattr(pda, "_threshold", lambda owner: 10.0)
+    monkeypatch.setattr(pda, "_instrument_currency", lambda ticker: "GBP")
+    monkeypatch.setattr("backend.common.alerts.publish_alert", lambda alert: None)
+    [alert] = pda.check_peak_drop_alerts(today=TODAY)
+    assert alert["ticker"] == "X.L" and alert["peak_price"] == 100

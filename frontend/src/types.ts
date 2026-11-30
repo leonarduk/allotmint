@@ -1628,6 +1628,12 @@ export interface AllocationPolicy {
    * returned when true; a PUT that omits it keeps the saved value.
    */
   cash_with_short_gilts?: boolean;
+  /**
+   * Count holdings marked commodity_equity (gold miners, oil producers) as
+   * Commodity (#11468). Defaults to true; only sent and returned when false,
+   * and a PUT that omits it keeps the saved value.
+   */
+  commodity_equities_as_commodity?: boolean;
 }
 
 /** A named target allocation on the strategy page (#9653). */

@@ -7,7 +7,8 @@ Given an owner portfolio (as built by ``build_owner_portfolio``) and an
   the ``cash`` class; holdings with no recognised class are ``unclassified``),
   or into a sub-class for a class the policy targets by sub-class (#9543): a
   holding whose sub-class is unknown stays under its parent class key, with
-  no target, and is reported in the notes,
+  no target, and is reported in the notes; commodity producers' shares count
+  as equity when the policy says so (#11468),
 * reports per-class drift against the targets, flagging classes outside the
   tolerance band,
 * suggests trades that only bring *out-of-band* classes back to target, and
@@ -26,10 +27,18 @@ from dataclasses import dataclass, field
 from typing import Any, Iterable, Mapping
 
 from backend.common.allocation_policy import AllocationPolicy
-from backend.common.instrument_classification import ASSET_CLASS_LABELS, ASSET_CLASSES, CASH, normalise_asset_class
+from backend.common.instrument_classification import (
+    ASSET_CLASS_LABELS,
+    ASSET_CLASSES,
+    CASH,
+    COMMODITY,
+    EQUITY,
+    normalise_asset_class,
+)
 from backend.common.portfolio_loader import ACCOUNT_STEM_KEY
 from backend.common.sector_labels import is_cash_instrument
 from backend.common.sub_asset_class import (
+    BROAD_EQUITY,
     SHORT_GILTS,
     SUB_ASSET_CLASS_LABELS,
     SUB_ASSET_CLASS_PARENT,
@@ -118,15 +127,21 @@ def _holding_value(holding: Mapping[str, Any]) -> float | None:
     return value if math.isfinite(value) else None
 
 
-def _holding_class(holding: Mapping[str, Any], ticker: str, split: frozenset[str]) -> str:
+def _holding_class(
+    holding: Mapping[str, Any], ticker: str, split: frozenset[str], commodity_equities_as_commodity: bool = True
+) -> str:
     """Bucket key: the asset class, or its sub-class when that class is split.
 
     A holding of a split class with no recognised sub-class keeps the parent
-    key so it is still counted (and reported) rather than dropped.
+    key so it is still counted (and reported) rather than dropped. A
+    commodity producer's shares (``commodity_equity``) count as broad equity
+    unless ``commodity_equities_as_commodity`` (#11468).
     """
     if is_cash_instrument(ticker, holding.get("instrument_type")):
         return CASH
     asset_class = normalise_asset_class(holding.get("asset_class")) or UNCLASSIFIED
+    if asset_class == COMMODITY and not commodity_equities_as_commodity and holding.get("commodity_equity") is True:
+        return BROAD_EQUITY if EQUITY in split else EQUITY
     if asset_class not in split:
         return asset_class
     sub_class = str(holding.get("sub_asset_class") or "").strip().lower()
@@ -152,11 +167,18 @@ def _account_id(account: Mapping[str, Any], seen: set[str]) -> str:
     return account_id
 
 
-def bucket_holdings(portfolio: Mapping[str, Any], split: frozenset[str] = frozenset()) -> Holdings:
+def bucket_holdings(
+    portfolio: Mapping[str, Any],
+    split: frozenset[str] = frozenset(),
+    *,
+    commodity_equities_as_commodity: bool = True,
+) -> Holdings:
     """Group the portfolio's priced holdings by account and asset class.
 
     Classes in ``split`` are bucketed by sub-class instead (see
-    :func:`split_classes`).
+    :func:`split_classes`). With ``commodity_equities_as_commodity`` off,
+    holdings marked ``commodity_equity`` count as equity (#11468); use
+    :func:`bucket_for_policy` to take both from a policy.
     """
 
     accounts: list[AccountBucket] = []
@@ -170,7 +192,7 @@ def bucket_holdings(portfolio: Mapping[str, Any], split: frozenset[str] = frozen
             if not ticker:
                 continue
             value = _holding_value(holding)
-            asset_class = _holding_class(holding, ticker, split)
+            asset_class = _holding_class(holding, ticker, split, commodity_equities_as_commodity)
             name = str(holding.get("name") or "").strip() or None
             if value is None:
                 unpriced.add(ticker)
@@ -186,6 +208,16 @@ def bucket_holdings(portfolio: Mapping[str, Any], split: frozenset[str] = frozen
                 bucket.literal_cash_tickers.add(ticker)
         accounts.append(bucket)
     return Holdings(accounts=accounts, unpriced=sorted(unpriced), split=split)
+
+
+def bucket_for_policy(portfolio: Mapping[str, Any], policy: AllocationPolicy) -> Holdings:
+    """:func:`bucket_holdings` with the split classes and commodity-equity choice of ``policy``."""
+
+    return bucket_holdings(
+        portfolio,
+        split_classes(policy),
+        commodity_equities_as_commodity=policy.commodity_equities_as_commodity,
+    )
 
 
 def _pct(value: float, total: float) -> float:
@@ -390,14 +422,19 @@ def class_totals(holdings: Holdings, policy: AllocationPolicy) -> list[dict[str,
     return rows
 
 
-def sub_class_breakdown(portfolio: Mapping[str, Any]) -> list[dict[str, Any]]:
-    """Current value and weight of every held sub-class, whatever the policy.
+def sub_class_breakdown(
+    portfolio: Mapping[str, Any], *, commodity_equities_as_commodity: bool = True
+) -> list[dict[str, Any]]:
+    """Current value and weight of every held sub-class, whatever the targets.
 
     Lets the target editor show current sub-class weights before any
-    sub-class target is set.
+    sub-class target is set. Commodity producers' shares follow the
+    policy's choice (#11468), as the drift rows do.
     """
 
-    holdings = bucket_holdings(portfolio, frozenset(SUB_ASSET_CLASSES))
+    holdings = bucket_holdings(
+        portfolio, frozenset(SUB_ASSET_CLASSES), commodity_equities_as_commodity=commodity_equities_as_commodity
+    )
     rows = class_drift(holdings, AllocationPolicy())
     return [
         {k: row[k] for k in ("asset_class", "parent", "label", "current_value", "current_pct")}
@@ -693,7 +730,7 @@ def unclassified_holdings(holdings: Holdings) -> list[dict[str, Any]]:
 def build_plan(portfolio: Mapping[str, Any], policy: AllocationPolicy) -> dict[str, Any]:
     """Drift table, per-account trades and notes for one owner."""
 
-    holdings = bucket_holdings(portfolio, split_classes(policy))
+    holdings = bucket_for_policy(portfolio, policy)
     drift = class_drift(holdings, policy)
     trades = suggest_account_trades(holdings, policy)
     unclassified = holdings.class_total(UNCLASSIFIED)
@@ -702,7 +739,9 @@ def build_plan(portfolio: Mapping[str, Any], policy: AllocationPolicy) -> dict[s
         "total_value": round(holdings.total, 2),
         "classes": drift,
         "class_totals": class_totals(holdings, policy),
-        "sub_classes": sub_class_breakdown(portfolio),
+        "sub_classes": sub_class_breakdown(
+            portfolio, commodity_equities_as_commodity=policy.commodity_equities_as_commodity
+        ),
         "unclassified_value": round(unclassified, 2),
         "unclassified_pct": round(_pct(unclassified, holdings.total), 2),
         "unclassified_holdings": unclassified_holdings(holdings),

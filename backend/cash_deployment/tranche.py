@@ -43,7 +43,11 @@ def target_policy(source: str, saved: AllocationPolicy, plan: Optional[Investmen
     if plan is None:
         raise ValueError("This schedule invests towards your investment plan, but no plan is saved")
     targets = parse_policy({"targets": rebalance_weights(plan)}).targets
-    return AllocationPolicy(targets=targets, tolerance_pct=saved.tolerance_pct)
+    return AllocationPolicy(
+        targets=targets,
+        tolerance_pct=saved.tolerance_pct,
+        commodity_equities_as_commodity=saved.commodity_equities_as_commodity,
+    )
 
 
 def plan_vehicle(plan: Optional[InvestmentPlan], policy_key: str) -> dict[str, Optional[str]]:

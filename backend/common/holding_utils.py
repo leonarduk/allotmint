@@ -27,6 +27,7 @@ from backend.common.instrument_classification import (
     canonical_asset_class,
     exposure_region,
     exposure_sector,
+    is_commodity_equity,
     normalise_instrument_type,
     resolve_instrument_type,
 )
@@ -1088,6 +1089,8 @@ def enrich_holding(
     out["asset_class"] = canonical_asset_class(stored_asset_class)
     # Bond/commodity sub-class for sub-class rebalance targets (#9543).
     out["sub_asset_class"] = resolve_sub_asset_class({**meta, "ticker": full, "name": out["name"]}, out["asset_class"])
+    # Commodity producers' shares, which the allocation policy may count as equity (#11468).
+    out["commodity_equity"] = is_commodity_equity({**meta, "ticker": full}, out["asset_class"])
     # Annual fund charge, None when unknown -- never 0 (#7834).
     out["ongoing_charge_pct"] = ongoing_charge_pct(meta)
 

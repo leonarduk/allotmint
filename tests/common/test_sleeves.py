@@ -9,7 +9,7 @@ import pytest
 from backend.common.allocation_policy import AllocationPolicy
 from backend.common.rebalance_plan import build_plan
 from backend.common.settings_file import SettingsUnreadableError
-from backend.common.sleeve_plan import build_sleeved_plan, size_band, sleeve_new_cash, split_portfolio
+from backend.common.sleeve_plan import build_sleeved_plan, size_band, sleeve_new_cash, sleeve_policy, split_portfolio
 from backend.common.sleeves import (
     CORE_ID,
     CoreSleeveError,
@@ -304,3 +304,11 @@ def test_new_cash_into_a_sleeve_the_account_holds_nothing_in(root):
     assert result["account_id"] == "isa"
     assert {t["asset_class"]: t["amount"] for t in result["trades"]} == {"equity": 70.0, "commodity": 30.0}
     assert all(t["ticker"] is None for t in result["trades"])
+
+
+def test_sleeves_count_commodity_producers_as_the_core_policy_says(root):
+    """What counts as Commodity describes the holdings, so every sleeve follows the owner's setting (#11468)."""
+    setup, sleeve = _setup(root)
+    policy = AllocationPolicy(targets={"equity": 100.0}, commodity_equities_as_commodity=False)
+    assert sleeve_policy(setup, sleeve.id, policy).commodity_equities_as_commodity is False
+    assert sleeve_policy(setup, sleeve.id, AllocationPolicy()).commodity_equities_as_commodity is True

@@ -4068,6 +4068,7 @@
       "tolerance": "Tolerance band (± percentage points)",
       "startFromCurrent": "Start from current allocation",
       "cashWithShortGilts": "Count cash as part of Short gilts / ultrashort",
+      "commodityEquitiesAsCommodity": "Count commodity producers' shares (miners, oil companies) as Commodity",
       "save": "Save targets"
     },
     "drift": {

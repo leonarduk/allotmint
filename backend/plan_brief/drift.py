@@ -29,7 +29,7 @@ from typing import Any, Iterable, Mapping, Optional, Sequence
 from backend.common.allocation_policy import AllocationPolicy, parse_policy
 from backend.common.investment_plan import InvestmentPlan, compare_with_rebalance_targets, rebalance_weights
 from backend.common.path_utils import safe_join
-from backend.common.rebalance_plan import UNCLASSIFIED, bucket_holdings, class_drift, split_classes
+from backend.common.rebalance_plan import UNCLASSIFIED, bucket_for_policy, bucket_holdings, class_drift
 from backend.logging_setup import sanitise_log_value
 
 logger = logging.getLogger(__name__)
@@ -89,7 +89,9 @@ def drift_table(plan: InvestmentPlan, portfolio: Mapping[str, Any], policy: Allo
     the plan gives no weight (e.g. unclassified holdings).
     """
     plan_policy, basis = _plan_policy(plan, policy.tolerance_pct)
-    holdings = bucket_holdings(portfolio, split_classes(plan_policy))
+    # The owner's choice of where commodity producers' shares count applies here too (#11468).
+    plan_policy.commodity_equities_as_commodity = policy.commodity_equities_as_commodity
+    holdings = bucket_for_policy(portfolio, plan_policy)
     total = holdings.total
     rows = []
     for row in class_drift(holdings, plan_policy):

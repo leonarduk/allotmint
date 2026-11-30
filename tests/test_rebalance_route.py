@@ -186,3 +186,16 @@ def test_policy_put_rejects_cash_with_short_gilts_without_the_sleeve(monkeypatch
     resp = client.put("/rebalance/alex/policy", json={"targets": {"equity": 100}, "cash_with_short_gilts": True})
     assert resp.status_code == 400
     assert "only when that sleeve has a target" in resp.json()["detail"]
+
+
+def test_policy_put_keeps_commodity_equities_flag_when_the_body_omits_it(monkeypatch, tmp_path):
+    client = _owner_client(monkeypatch, tmp_path)
+    body = {"targets": {"equity": 80, "gold": 20}, "commodity_equities_as_commodity": False}
+    assert client.put("/rebalance/alex/policy", json=body).json()["commodity_equities_as_commodity"] is False
+
+    kept = client.put("/rebalance/alex/policy", json={"targets": {"equity": 70, "commodity": 30}})
+    assert kept.json()["commodity_equities_as_commodity"] is False
+
+    back_on = client.put("/rebalance/alex/policy", json={**body, "commodity_equities_as_commodity": True})
+    assert "commodity_equities_as_commodity" not in back_on.json()
+    assert "commodity_equities_as_commodity" not in client.get("/rebalance/alex/policy").json()

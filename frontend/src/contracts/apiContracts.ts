@@ -116,6 +116,8 @@ export const holdingContractSchema = z.object({
   cost_basis_estimate_date: nullableString.optional(),
   asset_class: nullableString.optional(),
   sub_asset_class: nullableString.optional(),
+  // A commodity producer's shares, which the allocation policy may count as equity (#11468).
+  commodity_equity: z.boolean().optional(),
   // Fund ongoing charge (OCF/TER) in percent; null means unknown, never 0 (#7834).
   ongoing_charge_pct: nullableNumber.optional(),
   unrealised_gain_gbp: nullableNumber.optional(),

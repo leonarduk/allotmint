@@ -27,6 +27,7 @@ __all__ = [
     "AllocationPolicy",
     "SettingsUnreadableError",
     "carry_cash_with_short_gilts",
+    "carry_view_options",
     "load_allocation_policy",
     "parse_policy",
     "save_allocation_policy",
@@ -46,17 +47,25 @@ class AllocationPolicy:
 
     ``cash_with_short_gilts`` counts the cash class as part of the
     ``short_gilts`` sleeve (#11463); see :mod:`backend.common.rebalance_plan`.
+
+    ``commodity_equities_as_commodity`` says whether holdings marked
+    ``commodity_equity`` (gold miners, oil producers, ...; see
+    :func:`backend.common.instrument_classification.is_commodity_equity`)
+    count in the Commodity class, as classified, or in Equity (#11468).
     """
 
     targets: dict[str, float] = field(default_factory=dict)
     tolerance_pct: float = DEFAULT_TOLERANCE_PCT
     cash_with_short_gilts: bool = False
+    commodity_equities_as_commodity: bool = True
 
     def to_dict(self) -> dict[str, Any]:
         data: dict[str, Any] = {"targets": dict(self.targets), "tolerance_pct": self.tolerance_pct}
         # Written only when on, so a policy without it reads and saves exactly as before.
         if self.cash_with_short_gilts:
             data["cash_with_short_gilts"] = True
+        if not self.commodity_equities_as_commodity:
+            data["commodity_equities_as_commodity"] = False
         return data
 
 
@@ -131,7 +140,15 @@ def parse_policy(data: Mapping[str, Any]) -> AllocationPolicy:
     if not 0.0 <= tolerance <= 50.0:
         raise ValueError(f"tolerance_pct must be between 0 and 50, got {tolerance}")
     cash_with_short_gilts = _parse_cash_with_short_gilts(data.get("cash_with_short_gilts", False), targets)
-    return AllocationPolicy(targets=targets, tolerance_pct=tolerance, cash_with_short_gilts=cash_with_short_gilts)
+    commodity_equities = data.get("commodity_equities_as_commodity", True)
+    if not isinstance(commodity_equities, bool):
+        raise ValueError("commodity_equities_as_commodity must be true or false")
+    return AllocationPolicy(
+        targets=targets,
+        tolerance_pct=tolerance,
+        cash_with_short_gilts=cash_with_short_gilts,
+        commodity_equities_as_commodity=commodity_equities,
+    )
 
 
 def _parse_cash_with_short_gilts(raw: Any, targets: Mapping[str, float]) -> bool:
@@ -158,6 +175,17 @@ def carry_cash_with_short_gilts(saved: AllocationPolicy, policy: AllocationPolic
         saved.cash_with_short_gilts and SHORT_GILTS in policy.targets and CASH not in policy.targets
     )
     return policy
+
+
+def carry_view_options(saved: AllocationPolicy, policy: AllocationPolicy) -> AllocationPolicy:
+    """``policy`` with ``saved``'s settings that are not targets.
+
+    Counting cash with Short gilts follows :func:`carry_cash_with_short_gilts`;
+    counting commodity-producer shares as Commodity (#11468) does not depend
+    on the targets, so it is always kept.
+    """
+    policy.commodity_equities_as_commodity = saved.commodity_equities_as_commodity
+    return carry_cash_with_short_gilts(saved, policy)
 
 
 def load_allocation_policy(owner: str, accounts_root: Path | None = None) -> AllocationPolicy:

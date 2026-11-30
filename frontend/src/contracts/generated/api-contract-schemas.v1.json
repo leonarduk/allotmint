@@ -527,6 +527,9 @@
                           "null"
                         ]
                       },
+                      "commodity_equity": {
+                        "type": "boolean"
+                      },
                       "ongoing_charge_pct": {
                         "type": [
                           "number",
@@ -972,6 +975,9 @@
                           "string",
                           "null"
                         ]
+                      },
+                      "commodity_equity": {
+                        "type": "boolean"
                       },
                       "ongoing_charge_pct": {
                         "type": [

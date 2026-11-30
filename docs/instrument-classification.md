@@ -140,6 +140,34 @@ A bond with no recognised sub-class stays in Bond. When Bond is targeted by
 sub-class, the Strategy page shows it in a "Bond — no sub-class" row and a
 note. It counts towards the total but is never traded.
 
+## Commodity producers' shares (`commodity_equity`)
+
+Shares of companies that produce a commodity (gold miners, oil and copper
+producers) and funds of those shares (a gold-miners ETF) can be classed
+`commodity` with a `gold` or `other_commodities` sub-class, so they fill a
+commodity sleeve. Mark them with `commodity_equity: true` as well, on the
+override entry (or the instrument file):
+
+```json
+"B.N": {"sector": "Materials", "asset_class": "commodity", "sub_asset_class": "gold", "commodity_equity": true}
+```
+
+The mark is never derived from a name, sector or ticker, and only counts on an
+instrument classed `commodity`. A physical product with `instrumentType: ETC`
+(a physical gold or oil ETC) is never treated as a producer's shares, even if
+marked. Each holding carries the resolved `commodity_equity` flag
+(`backend/common/instrument_classification.py:is_commodity_equity`).
+
+The allocation policy then decides where marked holdings count on the Strategy
+page (#11468): `commodity_equities_as_commodity` (default `true`) keeps them in
+Commodity, as classified; `false` counts them as Equity (Broad equity when
+Equity is targeted by sub-class) in drift rows, class totals, drill-downs,
+trades and the new-cash planner. Plan-brief drift, sleeve plans and
+cash-deployment tranches follow the same setting, since it describes what the
+holdings are rather than a target. The setting is in the target editor
+("Count commodity producers' shares as Commodity"). Instrument data is not
+changed either way.
+
 ## Fund ongoing charges (OCF/TER)
 
 Set `ongoing_charge_pct` on the instrument file to the fund's annual ongoing

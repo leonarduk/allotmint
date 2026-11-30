@@ -143,3 +143,10 @@ def test_tranche_larger_than_the_cash_held_is_split_as_new_money(portfolio, plan
     holdings = bucket_holdings(portfolio, split_classes(policy))
     assert result["split"] == suggest_new_cash(holdings, policy, 7000.0, "isa")
     assert result["cash_basis"] == "new_money"
+
+
+def test_plan_targets_keep_the_saved_commodity_producer_setting(plan):
+    saved = AllocationPolicy(targets={"equity": 100.0}, commodity_equities_as_commodity=False)
+    assert target_policy("plan", saved, plan).commodity_equities_as_commodity is False
+    assert target_policy("policy", saved, plan).commodity_equities_as_commodity is False
+    assert target_policy("plan", AllocationPolicy(), plan).commodity_equities_as_commodity is True

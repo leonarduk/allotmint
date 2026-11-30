@@ -768,6 +768,21 @@
     "noPositions": "Sin posiciones",
     "noPriceData": "Sin datos de precios",
     "positions": "Posiciones",
+    "heldThroughFunds": {
+      "title": "Mantenido a través de fondos",
+      "fund": "Fondo",
+      "account": "Cuenta",
+      "weight": "% del fondo",
+      "fundValue": "Su valor en el fondo {{symbol}}",
+      "exposure": "Exposición implícita {{symbol}}",
+      "indirectTotal": "Total a través de fondos",
+      "combinedTotal": "Directo {{direct}} + a través de fondos {{indirect}} = {{total}}",
+      "combinedShare": "El {{pct}} de su exposición a este instrumento es a través de fondos.",
+      "dataAsOf": "Datos a {{date}}; las {{count}} principales posiciones = {{pct}} del fondo",
+      "none": "Ninguno de sus fondos incluye este instrumento entre sus principales posiciones publicadas.",
+      "caveat": "La transparencia solo ve las principales posiciones publicadas de cada fondo, así que si un fondo tiene este instrumento fuera de ellas no se cuenta y la cifra a través de fondos puede subestimar su exposición.",
+      "loadFailed": "No se pudo cargar la exposición a través de fondos: {{message}}"
+    },
     "total": "Total",
     "totalCostIncomplete": "Total no disponible — al menos una posición no tiene una base de coste fiable",
     "priceColumns": {

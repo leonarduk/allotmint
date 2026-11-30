@@ -29,3 +29,50 @@ def test_allocation_route_returns_instrument_breakdown(monkeypatch):
 
 def test_allocation_route_rejects_malformed_ticker():
     assert _client().get("/instrument/allocation", params={"ticker": ".L"}).status_code == 400
+
+
+def test_indirect_exposure_route_combines_visible_owners(monkeypatch):
+    portfolios = {"alice": {"accounts": []}, "bob": {"accounts": []}}
+    monkeypatch.setattr(
+        instrument,
+        "list_portfolios",
+        lambda current_user=None: [
+            {"owner": "alice", "accounts": [{"holdings": [{"ticker": "UKEQ.L"}]}]},
+            {"owner": "bob", "accounts": [{"holdings": [{"ticker": "GSK.L"}]}]},
+            {"owner": "carol", "accounts": [{"holdings": [{"ticker": "WRLD.L"}]}]},
+        ],
+    )
+    monkeypatch.setattr(instrument.look_through, "fund_holds_instrument", lambda f, t: f == "UKEQ.L")
+    monkeypatch.setattr(instrument, "build_owner_portfolio", lambda owner: portfolios[owner])
+    exposures = {
+        "alice": {"direct_value_gbp": 0.0, "funds": [{"fund_ticker": "UKEQ.L", "exposure_gbp": 40.0}]},
+        "bob": {"direct_value_gbp": 100.0, "funds": []},
+    }
+    monkeypatch.setattr(
+        instrument.look_through,
+        "indirect_exposure",
+        lambda pf, tkr: exposures["alice" if pf is portfolios["alice"] else "bob"],
+    )
+
+    resp = _client().get("/instrument/indirect-exposure", params={"ticker": "gsk.l"})
+
+    assert resp.status_code == 200
+    assert resp.json() == {
+        "ticker": "GSK.L",
+        "direct_value_gbp": 100.0,
+        "indirect_value_gbp": 40.0,
+        "total_value_gbp": 140.0,
+        "funds": [{"owner": "alice", "fund_ticker": "UKEQ.L", "exposure_gbp": 40.0}],
+    }
+
+
+def test_indirect_exposure_route_filters_owner_and_rejects_bad_ticker(monkeypatch):
+    monkeypatch.setattr(
+        instrument,
+        "list_portfolios",
+        lambda current_user=None: [{"owner": "bob", "accounts": [{"holdings": [{"ticker": "GSK.L"}]}]}],
+    )
+    body = _client().get("/instrument/indirect-exposure", params={"ticker": "GSK.L", "owner": "alice"}).json()
+    assert body["funds"] == []
+    assert body["total_value_gbp"] == 0.0
+    assert _client().get("/instrument/indirect-exposure", params={"ticker": ".L"}).status_code == 400

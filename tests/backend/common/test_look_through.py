@@ -299,3 +299,138 @@ def test_instrument_allocation_shows_uncovered_part_as_other(monkeypatch):
         {"label": look_through.OTHER_LABEL, "weight_pct": 20.0},
     ]
     assert {r["label"]: r["weight_pct"] for r in result["sectors"]}[look_through.OTHER_LABEL] == 20.0
+
+
+# Indirect exposure through funds (#11476).
+
+UK_BLOCK = {
+    "source": "justetf",
+    "as_of": "2026-10-31",
+    "countries": {"United Kingdom": 100.0},
+    "sectors": {"Health Care": 100.0},
+    "holdings_count": 100,
+    "top_holdings": [
+        {"name": "AstraZeneca PLC", "isin": "GB0009895292", "weight_pct": 8.0},
+        {"name": "GSK PLC", "isin": "GB00BN7SWP63", "weight_pct": 5.0},
+    ],
+}
+# A hand-entered block whose top holdings carry no ISIN.
+NAME_ONLY_BLOCK = {
+    "source": "manual",
+    "source_url": "https://example.com/factsheet.pdf",
+    "as_of": "2026-09-30",
+    "countries": {"United Kingdom": 100.0},
+    "sectors": {"Health Care": 100.0},
+    "top_holdings": [{"name": "GSK plc", "isin": None, "weight_pct": 2.5}],
+}
+EXPOSURE_META = {
+    "GSK.L": {"name": "GSK plc ORD GBP0.3125", "instrumentType": "EQUITY", "isin": "GB00BN7SWP63"},
+    "UKEQ.L": {"name": "UK Equity ETF", "instrumentType": "ETF", "isin": "IE00B0000010", "look_through": UK_BLOCK},
+    "INC.L": {"name": "Income Trust", "instrumentType": "Investment Trust", "look_through": NAME_ONLY_BLOCK},
+    "WRLD.L": META["WRLD.L"],
+}
+
+
+def _owner_portfolio(**accounts):
+    return {
+        "accounts": [
+            {"account_type": acct, "holdings": [{"ticker": t, "name": t, "market_value_gbp": v} for t, v in rows]}
+            for acct, rows in accounts.items()
+        ]
+    }
+
+
+@pytest.fixture
+def exposure_meta(monkeypatch):
+    monkeypatch.setattr(look_through, "get_instrument_meta", lambda t: EXPOSURE_META.get(t, {}))
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("GSK plc ORD GBP0.3125", "GSK"),
+        ("GSK PLC", "GSK"),
+        ("gsk", "GSK"),
+        ("Rio Tinto Ltd.", "RIO TINTO"),
+        ("BT-A", "BT A"),
+        ("PLC", "PLC"),
+    ],
+)
+def test_normalise_holding_name(raw, expected):
+    assert look_through.normalise_holding_name(raw) == expected
+
+
+def test_top_holding_matches_by_isin_before_name():
+    names = {"GSK"}
+    assert look_through.top_holding_matches({"name": "x", "isin": "GB00BN7SWP63"}, "GB00BN7SWP63", names) == "isin"
+    # Both sides have an ISIN and they differ: a similar name is not enough.
+    assert look_through.top_holding_matches({"name": "GSK PLC", "isin": "US0000000001"}, "GB00BN7SWP63", names) is None
+    assert look_through.top_holding_matches({"name": "GSK plc", "isin": None}, "GB00BN7SWP63", names) == "name"
+    assert look_through.top_holding_matches({"name": "GSK PLC", "isin": "GB00BN7SWP63"}, None, names) == "name"
+    assert look_through.top_holding_matches({"name": "Haleon PLC", "isin": None}, None, names) is None
+
+
+@pytest.mark.usefixtures("exposure_meta")
+def test_indirect_exposure_is_fund_value_times_weight_per_account():
+    pf = _owner_portfolio(isa=[("GSK.L", 300.0), ("UKEQ.L", 1000.0)], sipp=[("UKEQ.L", 2000.0), ("INC.L", 400.0)])
+
+    result = look_through.indirect_exposure(pf, "gsk.l")
+
+    rows = [(r["account"], r["fund_ticker"], r["matched_by"], r["exposure_gbp"]) for r in result["funds"]]
+    assert rows == [("sipp", "UKEQ.L", "isin", 100.0), ("isa", "UKEQ.L", "isin", 50.0), ("sipp", "INC.L", "name", 10.0)]
+    assert result["direct_value_gbp"] == 300.0
+    assert result["indirect_value_gbp"] == 160.0
+    assert result["total_value_gbp"] == 460.0
+    sipp = result["funds"][0]
+    assert sipp["weight_pct"] == 5.0
+    assert sipp["fund_value_gbp"] == 2000.0
+    assert sipp["as_of"] == "2026-10-31"
+    assert sipp["source"] == "justetf"
+    assert sipp["top_holdings_count"] == 2
+    assert sipp["top_holdings_weight_pct"] == 13.0
+    assert result["funds"][2]["source_url"] == "https://example.com/factsheet.pdf"
+
+
+@pytest.mark.usefixtures("exposure_meta")
+def test_indirect_exposure_matches_allocation_page_via_funds(monkeypatch):
+    pf = _owner_portfolio(isa=[("GSK.L", 300.0), ("UKEQ.L", 1000.0)])
+    rows = [
+        {"ticker": "GSK.L", "name": "GSK", "market_value_gbp": 300.0},
+        {"ticker": "UKEQ.L", "name": "UK Equity ETF", "market_value_gbp": 1000.0},
+    ]
+    monkeypatch.setattr(look_through, "aggregate_by_ticker", lambda _p: rows)
+
+    allocation = look_through.compute_look_through(pf)
+    gsk = next(h for h in allocation["holdings"] if h["isin"] == "GB00BN7SWP63")
+    exposure = look_through.indirect_exposure(pf, "GSK.L")
+
+    assert exposure["indirect_value_gbp"] == gsk["via_funds_value_gbp"]
+    assert exposure["direct_value_gbp"] == gsk["direct_value_gbp"]
+
+
+@pytest.mark.usefixtures("exposure_meta")
+def test_indirect_exposure_empty_when_no_fund_holds_it():
+    pf = _owner_portfolio(isa=[("GSK.L", 300.0), ("WRLD.L", 1000.0), ("CASH.GBP", 50.0)])
+
+    result = look_through.indirect_exposure(pf, "GSK.L")
+
+    assert result == {"direct_value_gbp": 300.0, "indirect_value_gbp": 0.0, "total_value_gbp": 300.0, "funds": []}
+
+
+@pytest.mark.usefixtures("exposure_meta")
+def test_fund_holds_instrument_prefilter():
+    assert look_through.fund_holds_instrument("UKEQ.L", "GSK.L") is True
+    assert look_through.fund_holds_instrument("WRLD.L", "GSK.L") is False
+    assert look_through.fund_holds_instrument("GSK.L", "GSK.L") is False
+
+
+def test_fund_holdings_with_name_variants_aggregate_as_one(portfolio, monkeypatch):
+    block_a = {**UK_BLOCK, "top_holdings": [{"name": "Acme PLC", "isin": None, "weight_pct": 10.0}]}
+    block_b = {**UK_BLOCK, "top_holdings": [{"name": "ACME plc.", "isin": None, "weight_pct": 20.0}]}
+    meta = {"A.L": {"look_through": block_a}, "B.L": {"look_through": block_b}}
+    monkeypatch.setattr(look_through, "get_instrument_meta", lambda t: meta.get(t, {}))
+
+    result = portfolio(("A.L", 1000.0, None, None), ("B.L", 1000.0, None, None))
+
+    acme = next(h for h in result["holdings"] if h["key"] == "NAME:ACME")
+    assert acme["via_funds_value_gbp"] == 300.0

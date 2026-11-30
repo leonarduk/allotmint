@@ -20,6 +20,9 @@ vi.mock("@/api", () => ({
   getInstrumentIntraday: vi.fn(),
   getLiveQuotes: vi.fn(() => Promise.resolve({ quotes: {} })),
   getInstrumentFxSplit: vi.fn(() => Promise.resolve({ applicable: false })),
+  getInstrumentIndirectExposure: vi.fn(() =>
+    Promise.resolve({ ticker: "", direct_value_gbp: 0, indirect_value_gbp: 0, total_value_gbp: 0, funds: [] }),
+  ),
   searchInstruments: vi.fn(),
   getTransactions: vi.fn(),
   getSeriesReferences: vi.fn(() => Promise.resolve({ can_delete: false })),

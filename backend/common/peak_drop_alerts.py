@@ -86,7 +86,11 @@ def peak_drop(frame: pd.DataFrame) -> Optional[PeakDrop]:
 
 
 def _first_acquired(portfolio: Mapping[str, Any]) -> Dict[str, Optional[date]]:
-    """Held non-cash tickers mapped to their earliest ``acquired_date`` across accounts (``None`` if unknown)."""
+    """Held non-cash tickers mapped to their earliest ``acquired_date`` across accounts.
+
+    ``None`` when any lot's date is unknown: that lot may be the oldest, so the
+    full look-back is used rather than a later known date that could miss its peak.
+    """
     first: Dict[str, Optional[date]] = {}
     for account in portfolio.get("accounts") or []:
         for holding in account.get("holdings") or []:
@@ -99,7 +103,9 @@ def _first_acquired(portfolio: Mapping[str, Any]) -> Dict[str, Optional[date]]:
             acquired = _parse_date(holding.get("acquired_date"))
             if ticker not in first:
                 first[ticker] = acquired
-            elif acquired is not None and (first[ticker] is None or acquired < first[ticker]):
+            elif acquired is None or first[ticker] is None:
+                first[ticker] = None  # an undated lot keeps the start unknown
+            elif acquired < first[ticker]:
                 first[ticker] = acquired
     return first
 

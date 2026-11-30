@@ -191,3 +191,17 @@ def test_one_failing_publish_does_not_suppress_the_other_alerts(monkeypatch):
     portfolios = [_portfolio("alex", [_holding("A.L", "2026-09-01"), _holding("B.L", "2026-09-01")])]
     result = pda.check_peak_drop_alerts(portfolios, TODAY, lambda *a: _frame(("2026-10-12", 100), ("2026-11-27", 50)))
     assert [a["ticker"] for a in result] == ["B.L"]
+
+
+def test_an_undated_lot_keeps_the_full_window_even_beside_a_dated_one():
+    seen = {}
+
+    def load(symbol, exchange, start, end):
+        seen[f"{symbol}.{exchange}"] = start
+        return _frame(("2026-11-27", 10))
+
+    for order in ([None, "2026-10-01"], ["2026-10-01", None]):  # either account order
+        seen.clear()
+        holdings = [_holding("X.L", order[0]), _holding("X.L", order[1])]
+        pda.owner_peak_drop_alerts(_portfolio(holdings=holdings), 10.0, TODAY, load, lambda t: None)
+        assert seen["X.L"] == date(2023, 12, 1)

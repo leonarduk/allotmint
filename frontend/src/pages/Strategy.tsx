@@ -218,7 +218,8 @@ function TargetEditor({
         targets: targetsFromDraft(draft),
         tolerance_pct: parseFloat(tolerance),
         ...(sendFlag ? { cash_with_short_gilts: cashWithShort } : {}),
-        // Sent only when off or being turned back on; the default needs no key.
+        // Sent when unticked, or when a saved false is being ticked back on;
+        // ticked over a default policy sends nothing, so the default needs no key.
         ...(!producersCommodity || !producersAsCommodity(plan.policy)
           ? { commodity_equities_as_commodity: producersCommodity }
           : {}),

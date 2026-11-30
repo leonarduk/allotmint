@@ -385,6 +385,7 @@ def producer_overrides(monkeypatch, tmp_path):
         ({"ticker": "XYZ.L", "commodity_equity": True}, "commodity", True),
         # Only a commodity-class holding can be a producer's shares.
         ({"ticker": "B.N", "instrumentType": "Equity"}, "equity", False),
+        ({"ticker": "B.N", "instrumentType": "Equity"}, None, False),
         # A physical ETC never is, even when marked.
         ({"ticker": "SGLN.L", "instrumentType": "ETC"}, "commodity", False),
         ({"ticker": "XYZ.L", "instrument_type": "ETC", "commodity_equity": True}, "commodity", False),

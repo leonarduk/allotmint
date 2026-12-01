@@ -4355,6 +4355,8 @@
     "otherPartCount_other": "Rest von {{ticker}} ({{count}} weitere Positionen)",
     "otherPartListed": "Rest von {{ticker}} (über {{listed}} aufgeführte Positionen hinaus)",
     "otherPartGrouped": "Rest von {{ticker}} (Barmittel und nicht zugeordnet)",
+    "showAllHoldings": "Alle Positionen anzeigen",
+    "showTopHoldings": "Nur größte Positionen anzeigen",
     "smallerHoldings_one": "Kleinere Positionen ({{count}} weitere)",
     "smallerHoldings_other": "Kleinere Positionen ({{count}} weitere)",
     "cash": "Bargeld",

@@ -4355,6 +4355,8 @@
     "otherPartCount_other": "Resto de {{ticker}} ({{count}} posiciones más)",
     "otherPartListed": "Resto de {{ticker}} (además de {{listed}} posiciones publicadas)",
     "otherPartGrouped": "Resto de {{ticker}} (efectivo y sin clasificar)",
+    "showAllHoldings": "Mostrar todas las posiciones",
+    "showTopHoldings": "Mostrar solo las principales posiciones",
     "smallerHoldings_one": "Posiciones menores ({{count}} más)",
     "smallerHoldings_other": "Posiciones menores ({{count}} más)",
     "cash": "Efectivo",

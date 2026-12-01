@@ -919,7 +919,7 @@ describe("AllocationCharts page", () => {
 
       fireEvent.click(await screen.findByRole("button", { name: "Countries (look-through)" }));
 
-      await waitFor(() => expect(mockGetGroupLookThrough).toHaveBeenCalledWith("all"));
+      await waitFor(() => expect(mockGetGroupLookThrough).toHaveBeenCalledWith("all", { holdingsLimit: undefined }));
       await waitFor(() =>
         expect(screen.getAllByTestId("slice-row").map((el) => el.textContent)).toEqual([
           "United States: 600",
@@ -936,7 +936,7 @@ describe("AllocationCharts page", () => {
 
       render(<AllocationCharts />, "/allocation?view=lt-country&owner=alice");
 
-      await waitFor(() => expect(mockGetOwnerLookThrough).toHaveBeenCalledWith("alice"));
+      await waitFor(() => expect(mockGetOwnerLookThrough).toHaveBeenCalledWith("alice", { holdingsLimit: undefined }));
       await waitFor(() =>
         expect(screen.getAllByTestId("slice-row").map((el) => el.textContent)).toEqual([
           "Japan: 400",

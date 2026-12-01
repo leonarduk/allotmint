@@ -48,7 +48,7 @@ def writes(monkeypatch):
     monkeypatch.setattr(portfolio_routes.portfolio_mod, "build_owner_portfolio", lambda owner, *a, **k: portfolio)
     monkeypatch.setattr(portfolio_utils, "aggregate_by_sector", lambda pf: [{"secret": _SECRET}])
     monkeypatch.setattr(portfolio_utils, "aggregate_by_currency", lambda pf: [{"secret": _SECRET}])
-    monkeypatch.setattr(look_through, "compute_look_through", lambda pf: {"secret": _SECRET})
+    monkeypatch.setattr(look_through, "compute_look_through", lambda pf, *_a, **_k: {"secret": _SECRET})
     monkeypatch.setattr(
         portfolio_routes,
         "risk",

@@ -175,7 +175,7 @@ def test_currency_routes_aggregate_cache_only(monkeypatch, tmp_path, path):
     seen = []
     monkeypatch.setattr(
         "backend.routes.portfolio.portfolio_utils.aggregate_by_currency",
-        lambda data: seen.append(is_cache_only()) or [],
+        lambda data, *_a, **_k: seen.append(is_cache_only()) or [],
     )
 
     assert client.get(path).status_code == 200
@@ -225,7 +225,7 @@ def test_look_through_routes_compute_cache_only(monkeypatch, tmp_path, path):
     seen = []
     monkeypatch.setattr(
         "backend.routes.portfolio.look_through.compute_look_through",
-        lambda data: seen.append(is_cache_only()) or {"total_value_gbp": 0.0},
+        lambda data, *_a, **_k: seen.append(is_cache_only()) or {"total_value_gbp": 0.0},
     )
 
     resp = client.get(path)

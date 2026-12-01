@@ -62,7 +62,7 @@ def test_sibling_endpoints_share_one_build(counting_builder, monkeypatch):
     monkeypatch.setattr(portfolio.portfolio_utils, "aggregate_by_sector", lambda data: [])
     monkeypatch.setattr(portfolio.portfolio_utils, "aggregate_by_region", lambda data: [])
     monkeypatch.setattr(portfolio.portfolio_utils, "aggregate_by_currency", lambda data: [])
-    monkeypatch.setattr(portfolio.look_through, "compute_look_through", lambda data: {})
+    monkeypatch.setattr(portfolio.look_through, "compute_look_through", lambda data, *_a, **_k: {})
     client = _client()
 
     for path in (

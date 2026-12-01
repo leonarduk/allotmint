@@ -1881,6 +1881,8 @@ export interface RebalancePlan {
   unclassified_holdings?: UnclassifiedHolding[];
   unpriced_tickers: string[];
   accounts: RebalanceAccount[];
+  /** Every account the owner has, even when the plan covers only some of them. */
+  available_accounts?: { id: string; label: string }[];
   trades: RebalanceTrade[];
   unfunded_amount: number;
   notes: string[];

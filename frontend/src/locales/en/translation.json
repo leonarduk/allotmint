@@ -4075,6 +4075,11 @@
     "intro": "Choose a target allocation — a built-in strategy, one of your own, or custom targets — then compare your holdings against it and see which rebalancing trades, or which contribution, would bring it back within your tolerance band.",
     "owner": "Portfolio owner",
     "noOwners": "No owners",
+    "accounts": {
+      "label": "Accounts",
+      "all": "All accounts",
+      "help": "Tick one or more accounts to see how just those fit the strategy. Targets stay the same."
+    },
     "loading": "Loading…",
     "saving": "Saving…",
     "notes": "Notes",

@@ -211,3 +211,40 @@ def test_policy_put_keeps_group_positions_flag_when_the_body_omits_it(monkeypatc
 
     back_on = client.put("/rebalance/alex/policy", json={**body, "group_positions_by_ticker": True})
     assert "group_positions_by_ticker" not in back_on.json()
+
+
+def test_select_accounts_narrows_portfolio_and_lists_all():
+    from fastapi import HTTPException
+
+    from backend.routes.rebalance import _select_accounts
+
+    portfolio = {
+        "accounts": [
+            {"account_type": "ISA", "_account_stem": "isa", "value_estimate_gbp": 100.0},
+            {"account_type": "SIPP", "_account_stem": "sipp", "value_estimate_gbp": 300.0},
+        ],
+        "total_value_estimate_gbp": 400.0,
+    }
+    everything = [{"id": "isa", "label": "ISA"}, {"id": "sipp", "label": "SIPP"}]
+
+    same, available = _select_accounts(portfolio, None)
+    assert same is portfolio and available == everything
+
+    narrowed, available = _select_accounts(portfolio, "sipp")
+    assert [a["_account_stem"] for a in narrowed["accounts"]] == ["sipp"]
+    assert narrowed["total_value_estimate_gbp"] == 300.0
+    assert available == everything
+
+    both, _ = _select_accounts(portfolio, "isa,sipp")
+    assert len(both["accounts"]) == 2
+
+    with pytest.raises(HTTPException) as exc:
+        _select_accounts(portfolio, "nope")
+    assert exc.value.status_code == 400
+
+
+def test_plan_route_accepts_accounts_filter(monkeypatch, tmp_path):
+    client = _owner_client(monkeypatch, tmp_path)
+    plan = client.get("/rebalance/alex/plan", params={"accounts": "isa"}).json()
+    assert plan["available_accounts"] == [{"id": "isa", "label": "ISA"}]
+    assert client.get("/rebalance/alex/plan", params={"accounts": "zzz"}).status_code == 400

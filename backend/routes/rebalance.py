@@ -18,6 +18,7 @@ from backend.common.allocation_policy import (
 )
 from backend.common.authz import ensure_owner_access
 from backend.common.errors import raise_owner_not_found
+from backend.common.portfolio_loader import ACCOUNT_STEM_KEY
 from backend.common.sleeve_plan import build_sleeved_plan, sleeve_new_cash
 from backend.common.sleeves import CORE_ID, load_sleeves
 from backend.common.strategies import active_strategy
@@ -89,13 +90,47 @@ def put_policy(
     return policy.to_dict()
 
 
+def _select_accounts(portfolio: Dict[str, Any], accounts: Optional[str]) -> Tuple[Dict[str, Any], list[Dict[str, str]]]:
+    """Restrict ``portfolio`` to the comma-separated account stems in ``accounts``.
+
+    Returns the (possibly narrowed) portfolio and every account the owner has,
+    so the client can keep offering the full list while a subset is selected.
+    """
+    everything = portfolio.get("accounts") or []
+    available = [
+        {"id": str(a.get(ACCOUNT_STEM_KEY)), "label": str(a.get("account_type") or a.get(ACCOUNT_STEM_KEY))}
+        for a in everything
+    ]
+    wanted = {s.strip() for s in (accounts or "").split(",") if s.strip()}
+    if not wanted:
+        return portfolio, available
+    known = {a["id"] for a in available}
+    unknown = sorted(wanted - known)
+    if unknown:
+        raise HTTPException(status_code=400, detail=f"Unknown account(s): {', '.join(unknown)}")
+    chosen = [a for a in everything if a.get(ACCOUNT_STEM_KEY) in wanted]
+    narrowed = dict(portfolio)
+    narrowed["accounts"] = chosen
+    narrowed["total_value_estimate_gbp"] = sum(float(a.get("value_estimate_gbp") or 0.0) for a in chosen)
+    return narrowed, available
+
+
 @router.get("/rebalance/{owner}/plan")
-def get_plan(owner: str, request: Request, identity: Optional[str] = Depends(get_active_user)):
+def get_plan(
+    owner: str,
+    request: Request,
+    accounts: Optional[str] = None,
+    identity: Optional[str] = Depends(get_active_user),
+):
+    """Drift and trades for the owner; ``accounts`` (comma-separated ids) limits it to those accounts."""
     owner, accounts_root = _resolve_owner(request, owner, identity)
     policy = load_allocation_policy(owner, accounts_root)
     setup = load_sleeves(owner, accounts_root)
     core_strategy = active_strategy(owner, accounts_root) if setup.sleeves else None
-    return build_sleeved_plan(_load_portfolio(owner, accounts_root), policy, setup, core_strategy)
+    portfolio, available = _select_accounts(_load_portfolio(owner, accounts_root), accounts)
+    plan = build_sleeved_plan(portfolio, policy, setup, core_strategy)
+    plan["available_accounts"] = available
+    return plan
 
 
 @router.get("/rebalance/{owner}/new-cash")

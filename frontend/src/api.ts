@@ -2928,8 +2928,13 @@ export const saveAllocationPolicy = (owner: string, policy: AllocationPolicy) =>
   });
 
 /** Drift against the stored policy plus per-account trade suggestions. */
-export const getRebalancePlan = (owner: string) =>
-  fetchJson<RebalancePlan>(`${API_BASE}/rebalance/${encodeURIComponent(owner)}/plan`);
+export const getRebalancePlan = (owner: string, accountIds: string[] = []) => {
+  // No ids means every account; otherwise the plan covers just those accounts.
+  const query = accountIds.length
+    ? `?accounts=${encodeURIComponent(accountIds.join(","))}`
+    : "";
+  return fetchJson<RebalancePlan>(`${API_BASE}/rebalance/${encodeURIComponent(owner)}/plan${query}`);
+};
 
 /** Buy-only allocation of a new cash contribution into one account, aimed at one sleeve (default core). */
 export const getNewCashPlan = (owner: string, amount: number, accountId: string, sleeveId?: string) => {

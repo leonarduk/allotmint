@@ -254,7 +254,9 @@ def _owners_exposed(tkr: str, identity: Optional[str], only: Optional[str]) -> L
     A pre-filter only, so portfolios are built just for owners who could be
     exposed: an owner it lets through whose built portfolio has no match
     simply yields no rows. It must stay at least as broad as
-    :func:`look_through.indirect_exposure`, which reads the built portfolio.
+    :func:`look_through.indirect_exposure`, which reads the built portfolio;
+    it is, because :func:`build_owner_portfolio` enriches each holding of
+    ``load_account_record`` one-to-one and adds no tickers of its own.
     """
 
     owners: List[str] = []

@@ -273,7 +273,9 @@ describe('DriftTable positions', () => {
     expect(top[1]).toHaveTextContent('ISA · £350.00 · 35.00%');
     expect(within(top[1]).queryByRole('list')).toBeNull();
 
-    // An account with no price says so inside the row.
+    // Priced in one account and not the other: still totalled from the priced
+    // part, and the unpriced account says so inside the row.
+    expect(top[2]).toHaveTextContent('Total · £50.00 · 5.00%');
     const halfParts = within(top[2]).getByRole('list', {
       name: 'HALF.L by account',
     });

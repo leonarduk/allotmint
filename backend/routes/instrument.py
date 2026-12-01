@@ -260,7 +260,7 @@ class _ExposureFilter:
     """
 
     def __init__(self, tkr: str) -> None:
-        self.tkr = tkr
+        self.tkr = tkr.upper()
         self._identity = look_through.instrument_identity(tkr)
         self._funds: Dict[str, bool] = {}
 

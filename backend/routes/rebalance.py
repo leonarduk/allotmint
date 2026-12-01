@@ -140,12 +140,14 @@ def get_new_cash_plan(
     account: str,
     request: Request,
     sleeve: str = CORE_ID,
+    accounts: Optional[str] = None,
     identity: Optional[str] = Depends(get_active_user),
 ):
     owner, accounts_root = _resolve_owner(request, owner, identity)
     policy = load_allocation_policy(owner, accounts_root)
     setup = load_sleeves(owner, accounts_root)
+    portfolio, _ = _select_accounts(_load_portfolio(owner, accounts_root), accounts)
     try:
-        return sleeve_new_cash(_load_portfolio(owner, accounts_root), policy, setup, sleeve, amount, account)
+        return sleeve_new_cash(portfolio, policy, setup, sleeve, amount, account)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import {
@@ -94,18 +94,27 @@ function useRebalancePlan(owner: string, accountIds: string[]) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const accountsKey = accountIds.join(',');
+  // Only the latest request may update state, so a slow response for an
+  // earlier selection cannot overwrite the current one.
+  const latest = useRef(0);
 
   const reload = useCallback(async () => {
     if (!owner) return;
+    const request = ++latest.current;
     setLoading(true);
     setError(null);
     try {
-      setPlan(await getRebalancePlan(owner, accountsKey ? accountsKey.split(',') : []));
+      const next = await getRebalancePlan(
+        owner,
+        accountsKey ? accountsKey.split(',') : []
+      );
+      if (request === latest.current) setPlan(next);
     } catch (err) {
+      if (request !== latest.current) return;
       setPlan(null);
       setError(t('strategy.loadPlanError', { owner, error: errorText(err) }));
     } finally {
-      setLoading(false);
+      if (request === latest.current) setLoading(false);
     }
   }, [owner, accountsKey, t]);
 
@@ -434,10 +443,13 @@ function NewCashPlanner({
   owner,
   accounts,
   sleeves,
+  accountIds = [],
 }: {
   owner: string;
   accounts: RebalanceAccount[];
   sleeves?: RebalanceSleeveRow[];
+  /** Accounts the page is scoped to; empty means all. */
+  accountIds?: string[];
 }) {
   const { t } = useTranslation();
   const [amount, setAmount] = useState('');
@@ -462,8 +474,8 @@ function NewCashPlanner({
       const value = parseFloat(amount);
       setResult(
         await (sleeves?.length
-          ? getNewCashPlan(owner, value, accountId, sleeveId)
-          : getNewCashPlan(owner, value, accountId))
+          ? getNewCashPlan(owner, value, accountId, sleeveId, accountIds)
+          : getNewCashPlan(owner, value, accountId, undefined, accountIds))
       );
     } catch (err) {
       setResult(null);
@@ -604,7 +616,11 @@ export default function Strategy() {
         ? current.filter((a) => a !== id)
         : [...current, id];
       // Ticking every account is the same as "all".
-      return next.length >= availableAccounts.length ? [] : next;
+      // (Only once the list is known; while it is empty, keep the pick.)
+      return availableAccounts.length > 0 &&
+        next.length >= availableAccounts.length
+        ? []
+        : next;
     });
   const strategies = useStrategies(selectedOwner);
   const reloadStrategies = strategies.reload;
@@ -739,7 +755,8 @@ export default function Strategy() {
             <>
               <SuggestedTrades plan={plan} title={coreTitle} />
               <NewCashPlanner
-                key={selectedOwner}
+                key={`${selectedOwner}:${selectedAccounts.join(',')}`}
+                accountIds={selectedAccounts}
                 owner={selectedOwner}
                 accounts={plan.accounts}
                 sleeves={plan.sleeves}

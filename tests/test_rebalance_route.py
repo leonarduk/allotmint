@@ -248,3 +248,11 @@ def test_plan_route_accepts_accounts_filter(monkeypatch, tmp_path):
     plan = client.get("/rebalance/alex/plan", params={"accounts": "isa"}).json()
     assert plan["available_accounts"] == [{"id": "isa", "label": "ISA"}]
     assert client.get("/rebalance/alex/plan", params={"accounts": "zzz"}).status_code == 400
+
+
+def test_new_cash_route_accepts_accounts_filter(monkeypatch, tmp_path):
+    client = _owner_client(monkeypatch, tmp_path)
+    client.put("/rebalance/alex/policy", json={"targets": {"equity": 50, "bond": 50}})
+    params = {"amount": 100, "account": "isa", "accounts": "isa"}
+    assert client.get("/rebalance/alex/new-cash", params=params).status_code == 200
+    assert client.get("/rebalance/alex/new-cash", params={**params, "accounts": "zzz"}).status_code == 400

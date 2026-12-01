@@ -4082,6 +4082,11 @@
     "intro": "Escolha uma alocação-alvo (uma estratégia integrada, uma sua ou metas personalizadas), compare as suas posições com ela e veja que operações de reequilíbrio, ou que contribuição, a trariam de volta à sua banda de tolerância.",
     "owner": "Titular da carteira",
     "noOwners": "Sem titulares",
+    "accounts": {
+      "label": "Contas",
+      "all": "Todas as contas",
+      "help": "Marque uma ou mais contas para ver como se ajustam à estratégia. As metas não mudam."
+    },
     "loading": "A carregar…",
     "saving": "A guardar…",
     "notes": "Notas",

@@ -42,7 +42,7 @@ import {
   targetsFromDraft,
   type TargetDraft,
 } from '../lib/allocationTargets';
-import { allocationKeyLabel } from '../lib/assetClass';
+import { SUB_ASSET_CLASSES, allocationKeyLabel } from '../lib/assetClass';
 
 const gbp = new Intl.NumberFormat('en-GB', {
   style: 'currency',
@@ -139,9 +139,16 @@ function useStrategies(owner: string) {
   return { data, error, reload };
 }
 
-/** Cash can count with Short gilts only while that sleeve has a target and cash has none (#11463). */
+/**
+ * Cash can count with Short gilts / ultrashort whenever Bond is targeted by
+ * sub-class (the sleeve needs no target of its own) and Cash has none of its
+ * own (#11463, #11493).
+ */
 function canCountCashWithShortGilts(targets: Record<string, number>): boolean {
-  return (targets.short_gilts ?? 0) > 0 && !((targets.cash ?? 0) > 0);
+  const bondBySubClass = (SUB_ASSET_CLASSES.bond ?? []).some(
+    (sub) => (targets[sub.key] ?? 0) > 0
+  );
+  return bondBySubClass && !((targets.cash ?? 0) > 0);
 }
 
 function PolicyToggle({

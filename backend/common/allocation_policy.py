@@ -18,9 +18,15 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Mapping
 
-from backend.common.instrument_classification import ASSET_CLASS_LABELS, ASSET_CLASSES, CASH, normalise_asset_class
+from backend.common.instrument_classification import (
+    ASSET_CLASS_LABELS,
+    ASSET_CLASSES,
+    BOND,
+    CASH,
+    normalise_asset_class,
+)
 from backend.common.settings_file import SettingsUnreadableError, read_settings, settings_path
-from backend.common.sub_asset_class import SHORT_GILTS, SUB_ASSET_CLASS_PARENT, legacy_target_key
+from backend.common.sub_asset_class import SUB_ASSET_CLASS_PARENT, legacy_target_key
 from backend.logging_setup import sanitise_log_value
 
 __all__ = [
@@ -28,6 +34,7 @@ __all__ = [
     "SettingsUnreadableError",
     "carry_cash_with_short_gilts",
     "carry_view_options",
+    "cash_with_short_gilts_allowed",
     "load_allocation_policy",
     "parse_policy",
     "save_allocation_policy",
@@ -162,16 +169,27 @@ def parse_policy(data: Mapping[str, Any]) -> AllocationPolicy:
     )
 
 
+def cash_with_short_gilts_allowed(targets: Mapping[str, float]) -> bool:
+    """Whether cash may be counted in the Short gilts / ultrashort row for these targets (#11493).
+
+    Bond must be targeted by sub-class, so the row exists (the Short gilts
+    sub-class itself needs no target of its own), and Cash must have no target
+    of its own, as the row takes cash in.
+    """
+    bond_by_sub_class = any(SUB_ASSET_CLASS_PARENT.get(key) == BOND for key in targets)
+    return bond_by_sub_class and CASH not in targets
+
+
 def _parse_cash_with_short_gilts(raw: Any, targets: Mapping[str, float]) -> bool:
-    """Validate the flag: it needs a Short gilts target and rules out a separate Cash target."""
+    """Validate the flag against :func:`cash_with_short_gilts_allowed`."""
     if not isinstance(raw, bool):
         raise ValueError("cash_with_short_gilts must be true or false")
     if not raw:
         return False
-    if SHORT_GILTS not in targets:
-        raise ValueError("Count cash with Short gilts / ultrashort only when that sleeve has a target")
     if CASH in targets:
         raise ValueError("Cash is counted in Short gilts / ultrashort, so it cannot have its own target")
+    if not cash_with_short_gilts_allowed(targets):
+        raise ValueError("Count cash with Short gilts / ultrashort only when Bond is targeted by sub-class")
     return True
 
 
@@ -182,9 +200,7 @@ def carry_cash_with_short_gilts(saved: AllocationPolicy, policy: AllocationPolic
     (applying a strategy, copying plan targets), so it is neither lost nor
     left on where it no longer makes sense.
     """
-    policy.cash_with_short_gilts = (
-        saved.cash_with_short_gilts and SHORT_GILTS in policy.targets and CASH not in policy.targets
-    )
+    policy.cash_with_short_gilts = saved.cash_with_short_gilts and cash_with_short_gilts_allowed(policy.targets)
     return policy
 
 

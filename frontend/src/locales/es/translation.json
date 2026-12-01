@@ -4082,6 +4082,11 @@
     "intro": "Elija una asignación objetivo (una estrategia integrada, una propia u objetivos personalizados), compare sus posiciones con ella y vea qué operaciones de reequilibrio, o qué aportación, la devolverían a su banda de tolerancia.",
     "owner": "Titular de la cartera",
     "noOwners": "Sin titulares",
+    "accounts": {
+      "label": "Cuentas",
+      "all": "Todas las cuentas",
+      "help": "Marque una o más cuentas para ver cómo encajan solo esas en la estrategia. Los objetivos no cambian."
+    },
     "loading": "Cargando…",
     "saving": "Guardando…",
     "notes": "Notas",

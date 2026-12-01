@@ -4082,6 +4082,11 @@
     "intro": "Choisissez une allocation cible (une stratégie intégrée, une des vôtres ou des cibles personnalisées), puis comparez vos positions avec elle et voyez quelles opérations de rééquilibrage, ou quel versement, la ramèneraient dans votre bande de tolérance.",
     "owner": "Titulaire du portefeuille",
     "noOwners": "Aucun titulaire",
+    "accounts": {
+      "label": "Comptes",
+      "all": "Tous les comptes",
+      "help": "Cochez un ou plusieurs comptes pour voir comment ils s'accordent à la stratégie. Les cibles restent les mêmes."
+    },
     "loading": "Chargement…",
     "saving": "Enregistrement…",
     "notes": "Notes",

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import {
@@ -87,25 +87,35 @@ function useOwnerSelection() {
   return { owners, ownersError, selectedOwner, selectOwner };
 }
 
-function useRebalancePlan(owner: string) {
+/** An empty `accountIds` means every account. */
+function useRebalancePlan(owner: string, accountIds: string[]) {
   const { t } = useTranslation();
   const [plan, setPlan] = useState<RebalancePlan | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const accountsKey = accountIds.join(',');
+  // Only the latest request may update state, so a slow response for an
+  // earlier selection cannot overwrite the current one.
+  const latest = useRef(0);
 
   const reload = useCallback(async () => {
     if (!owner) return;
+    const request = ++latest.current;
     setLoading(true);
     setError(null);
     try {
-      setPlan(await getRebalancePlan(owner));
+      const next = await (accountsKey
+        ? getRebalancePlan(owner, accountsKey.split(','))
+        : getRebalancePlan(owner));
+      if (request === latest.current) setPlan(next);
     } catch (err) {
+      if (request !== latest.current) return;
       setPlan(null);
       setError(t('strategy.loadPlanError', { owner, error: errorText(err) }));
     } finally {
-      setLoading(false);
+      if (request === latest.current) setLoading(false);
     }
-  }, [owner, t]);
+  }, [owner, accountsKey, t]);
 
   useEffect(() => {
     void reload(); // errors are captured into state inside reload
@@ -439,10 +449,13 @@ function NewCashPlanner({
   owner,
   accounts,
   sleeves,
+  accountIds = [],
 }: {
   owner: string;
   accounts: RebalanceAccount[];
   sleeves?: RebalanceSleeveRow[];
+  /** Accounts the page is scoped to; empty means all. */
+  accountIds?: string[];
 }) {
   const { t } = useTranslation();
   const [amount, setAmount] = useState('');
@@ -466,9 +479,17 @@ function NewCashPlanner({
     try {
       const value = parseFloat(amount);
       setResult(
-        await (sleeves?.length
-          ? getNewCashPlan(owner, value, accountId, sleeveId)
-          : getNewCashPlan(owner, value, accountId))
+        await (accountIds.length
+          ? getNewCashPlan(
+              owner,
+              value,
+              accountId,
+              sleeves?.length ? sleeveId : undefined,
+              accountIds
+            )
+          : sleeves?.length
+            ? getNewCashPlan(owner, value, accountId, sleeveId)
+            : getNewCashPlan(owner, value, accountId))
       );
     } catch (err) {
       setResult(null);
@@ -593,7 +614,28 @@ export default function Strategy() {
   const { t } = useTranslation();
   const { owners, ownersError, selectedOwner, selectOwner } =
     useOwnerSelection();
-  const { plan, loading, error, reload } = useRebalancePlan(selectedOwner);
+  // Empty selection = all accounts (the default); reset when the owner changes.
+  const [selectedAccounts, setSelectedAccounts] = useState<string[]>([]);
+  useEffect(() => {
+    setSelectedAccounts([]);
+  }, [selectedOwner]);
+  const { plan, loading, error, reload } = useRebalancePlan(
+    selectedOwner,
+    selectedAccounts
+  );
+  const availableAccounts = plan?.available_accounts ?? [];
+  const toggleAccount = (id: string) =>
+    setSelectedAccounts((current) => {
+      const next = current.includes(id)
+        ? current.filter((a) => a !== id)
+        : [...current, id];
+      // Ticking every account is the same as "all".
+      // (Only once the list is known; while it is empty, keep the pick.)
+      return availableAccounts.length > 0 &&
+        next.length >= availableAccounts.length
+        ? []
+        : next;
+    });
   const strategies = useStrategies(selectedOwner);
   const reloadStrategies = strategies.reload;
   const hasPolicy = plan != null && Object.keys(plan.policy.targets).length > 0;
@@ -642,6 +684,33 @@ export default function Strategy() {
           </span>
         )}
       </div>
+      {availableAccounts.length > 1 && (
+        <fieldset
+          className="mb-4 flex flex-wrap items-center gap-3"
+          aria-label={t('strategy.accounts.label')}
+        >
+          <legend className="sr-only">{t('strategy.accounts.label')}</legend>
+          <span className="text-sm font-medium">
+            {t('strategy.accounts.label')}
+          </span>
+          <PolicyToggle
+            label={t('strategy.accounts.all')}
+            checked={selectedAccounts.length === 0}
+            onChange={() => setSelectedAccounts([])}
+          />
+          {availableAccounts.map((a) => (
+            <PolicyToggle
+              key={a.id}
+              label={a.label}
+              checked={selectedAccounts.includes(a.id)}
+              onChange={() => toggleAccount(a.id)}
+            />
+          ))}
+          <span className="text-xs text-[var(--surface-muted-color)]">
+            {t('strategy.accounts.help')}
+          </span>
+        </fieldset>
+      )}
       {ownersError && (
         <p className="mb-4 break-words text-sm text-red-600">{ownersError}</p>
       )}
@@ -700,7 +769,8 @@ export default function Strategy() {
             <>
               <SuggestedTrades plan={plan} title={coreTitle} />
               <NewCashPlanner
-                key={selectedOwner}
+                key={`${selectedOwner}:${selectedAccounts.join(',')}`}
+                accountIds={selectedAccounts}
                 owner={selectedOwner}
                 accounts={plan.accounts}
                 sleeves={plan.sleeves}

@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { Link } from 'react-router-dom';
 import { getInstrumentAllocation, refreshInstrumentLookThrough } from '../api';
 import type {
@@ -90,10 +91,7 @@ function useLookThroughFormat(
   return (value) => percent(totalValue > 0 ? (value / totalValue) * 100 : 0, 1);
 }
 
-const holdingName = (
-  h: LookThroughHolding,
-  t: (key: string, opts?: Record<string, unknown>) => string
-) =>
+const holdingName = (h: LookThroughHolding, t: TFunction) =>
   h.kind === 'other'
     ? t('lookThrough.otherInFunds')
     : h.kind === 'rest'
@@ -102,10 +100,7 @@ const holdingName = (
         ? t('lookThrough.cash')
         : h.name;
 
-const otherPartLabel = (
-  part: LookThroughOtherPart,
-  t: (key: string, opts?: Record<string, unknown>) => string
-) =>
+const otherPartLabel = (part: LookThroughOtherPart, t: TFunction) =>
   part.grouped
     ? t('lookThrough.otherPartGrouped', { ticker: part.ticker })
     : part.remaining_count != null

@@ -4082,6 +4082,11 @@
     "intro": "Wählen Sie eine Zielallokation – eine integrierte Strategie, eine eigene oder individuelle Ziele – und vergleichen Sie dann Ihre Bestände damit. So sehen Sie, welche Rebalancing-Trades oder welcher Beitrag sie wieder in Ihr Toleranzband bringen würden.",
     "owner": "Portfolio-Inhaber",
     "noOwners": "Keine Inhaber",
+    "accounts": {
+      "label": "Konten",
+      "all": "Alle Konten",
+      "help": "Wählen Sie ein oder mehrere Konten, um zu sehen, wie nur diese zur Strategie passen. Die Ziele bleiben gleich."
+    },
     "loading": "Wird geladen…",
     "saving": "Wird gespeichert…",
     "notes": "Hinweise",

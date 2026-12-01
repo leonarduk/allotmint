@@ -104,10 +104,9 @@ function useRebalancePlan(owner: string, accountIds: string[]) {
     setLoading(true);
     setError(null);
     try {
-      const next = await getRebalancePlan(
-        owner,
-        accountsKey ? accountsKey.split(',') : []
-      );
+      const next = await (accountsKey
+        ? getRebalancePlan(owner, accountsKey.split(','))
+        : getRebalancePlan(owner));
       if (request === latest.current) setPlan(next);
     } catch (err) {
       if (request !== latest.current) return;
@@ -473,9 +472,17 @@ function NewCashPlanner({
     try {
       const value = parseFloat(amount);
       setResult(
-        await (sleeves?.length
-          ? getNewCashPlan(owner, value, accountId, sleeveId, accountIds)
-          : getNewCashPlan(owner, value, accountId, undefined, accountIds))
+        await (accountIds.length
+          ? getNewCashPlan(
+              owner,
+              value,
+              accountId,
+              sleeves?.length ? sleeveId : undefined,
+              accountIds
+            )
+          : sleeves?.length
+            ? getNewCashPlan(owner, value, accountId, sleeveId)
+            : getNewCashPlan(owner, value, accountId))
       );
     } catch (err) {
       setResult(null);

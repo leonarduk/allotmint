@@ -111,6 +111,8 @@ def _select_accounts(portfolio: Dict[str, Any], accounts: Optional[str]) -> Tupl
     chosen = [a for a in everything if a.get(ACCOUNT_STEM_KEY) in wanted]
     narrowed = dict(portfolio)
     narrowed["accounts"] = chosen
+    # build_owner_portfolio defines the total as exactly the sum of the accounts'
+    # value_estimate_gbp, so recomputing it over the subset keeps the same basis.
     narrowed["total_value_estimate_gbp"] = sum(float(a.get("value_estimate_gbp") or 0.0) for a in chosen)
     return narrowed, available
 

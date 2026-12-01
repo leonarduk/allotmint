@@ -4350,6 +4350,7 @@
     "otherPartCount_one": "Reste de {{ticker}} ({{count}} position de plus)",
     "otherPartCount_other": "Reste de {{ticker}} ({{count}} positions de plus)",
     "otherPartListed": "Reste de {{ticker}} (au-delà de {{listed}} positions publiées)",
+    "otherPartGrouped": "Reste de {{ticker}} (liquidités et non classé)",
     "smallerHoldings_one": "Positions plus petites ({{count}} de plus)",
     "smallerHoldings_other": "Positions plus petites ({{count}} de plus)",
     "cash": "Liquidités",

@@ -106,15 +106,17 @@ const otherPartLabel = (
   part: LookThroughOtherPart,
   t: (key: string, opts?: Record<string, unknown>) => string
 ) =>
-  part.remaining_count != null
-    ? t('lookThrough.otherPartCount', {
-        ticker: part.ticker,
-        count: part.remaining_count,
-      })
-    : t('lookThrough.otherPartListed', {
-        ticker: part.ticker,
-        listed: part.listed_count,
-      });
+  part.grouped
+    ? t('lookThrough.otherPartGrouped', { ticker: part.ticker })
+    : part.remaining_count != null
+      ? t('lookThrough.otherPartCount', {
+          ticker: part.ticker,
+          count: part.remaining_count,
+        })
+      : t('lookThrough.otherPartListed', {
+          ticker: part.ticker,
+          listed: part.listed_count,
+        });
 
 /** The "other in funds" row's per-fund remainders, shown when it is expanded (#11484). */
 function OtherBreakdownRows({
@@ -245,7 +247,8 @@ export function LookThroughHoldingsTable({
                   {h.via_funds_value_gbp ? format(h.via_funds_value_gbp) : '—'}
                 </td>
                 <td style={{ ...cell, fontSize: '0.85em' }}>
-                  {h.kind === 'cash'
+                  {/* Expanded, the per-fund rows below name each fund. */}
+                  {h.kind === 'cash' || (h.kind === 'other' && otherExpanded)
                     ? '—'
                     : h.sources.map((s, i) => (
                         <span key={s.ticker}>

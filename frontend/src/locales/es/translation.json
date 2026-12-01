@@ -4350,6 +4350,7 @@
     "otherPartCount_one": "Resto de {{ticker}} ({{count}} posición más)",
     "otherPartCount_other": "Resto de {{ticker}} ({{count}} posiciones más)",
     "otherPartListed": "Resto de {{ticker}} (además de {{listed}} posiciones publicadas)",
+    "otherPartGrouped": "Resto de {{ticker}} (efectivo y sin clasificar)",
     "smallerHoldings_one": "Posiciones menores ({{count}} más)",
     "smallerHoldings_other": "Posiciones menores ({{count}} más)",
     "cash": "Efectivo",

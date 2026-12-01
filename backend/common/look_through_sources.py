@@ -30,6 +30,7 @@ from __future__ import annotations
 import io
 import logging
 import re
+import warnings
 from datetime import date, datetime
 from typing import Any, Dict, Iterable, List, Optional, Sequence
 
@@ -474,8 +475,11 @@ def _read_workbook_rows(content: bytes, source_url: str) -> List[tuple]:
     from openpyxl import load_workbook
 
     try:
-        sheet = load_workbook(io.BytesIO(content), read_only=True, data_only=True).worksheets[0]
-        return [tuple(r) for r in sheet.iter_rows(values_only=True)]
+        with warnings.catch_warnings():
+            # SPDR workbooks carry no default style; openpyxl warns about it on every read.
+            warnings.filterwarnings("ignore", message="Workbook contains no default style", category=UserWarning)
+            sheet = load_workbook(io.BytesIO(content), read_only=True, data_only=True).worksheets[0]
+            return [tuple(r) for r in sheet.iter_rows(values_only=True)]
     except Exception as exc:  # openpyxl/zipfile raise many types for a body that is not a workbook
         raise LookThroughFetchError(f"{source_url} is not a readable workbook") from exc
 

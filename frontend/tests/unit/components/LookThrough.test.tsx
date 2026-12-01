@@ -274,6 +274,7 @@ describe("LookThroughHoldingsTable other-in-funds breakdown (#11484)", () => {
     other_breakdown: [
       { ticker: "IEFV.L", name: "iShares Value", value_gbp: 500, weight_pct: 50, listed_count: 10, holdings_count: 400, remaining_count: 390 },
       { ticker: "IGLT.L", name: "iShares Gilts", value_gbp: 200, weight_pct: 20, listed_count: 10, holdings_count: null, remaining_count: null },
+      { ticker: "SEGA.L", name: "Euro govt", value_gbp: 1, weight_pct: 0.1, listed_count: 21, holdings_count: 536, remaining_count: null, grouped: true },
     ],
   };
 
@@ -290,13 +291,16 @@ describe("LookThroughHoldingsTable other-in-funds breakdown (#11484)", () => {
     renderTable();
     expect(screen.queryAllByTestId("look-through-other-part")).toHaveLength(0);
 
-    const toggle = screen.getByRole("button", { name: "Show by fund (2 funds)" });
+    const toggle = screen.getByRole("button", { name: "Show by fund (3 funds)" });
     expect(toggle).toHaveAttribute("aria-expanded", "false");
     fireEvent.click(toggle);
 
     const parts = screen.getAllByTestId("look-through-other-part");
-    expect(parts).toHaveLength(2);
+    // The parent row's fund list gives way to the per-fund rows.
+    expect(screen.getAllByRole("link", { name: "IEFV.L" })).toHaveLength(1);
+    expect(parts).toHaveLength(3);
     expect(parts[0]).toHaveTextContent("Rest of IEFV.L (390 more holdings)");
+    expect(parts[2]).toHaveTextContent("Rest of SEGA.L (cash and unclassified)");
     expect(parts[0]).toHaveTextContent("£500");
     expect(parts[1]).toHaveTextContent("Rest of IGLT.L (beyond 10 listed holdings)");
     expect(within(parts[1]).getByRole("link", { name: "IGLT.L" })).toHaveAttribute("href", "/research/IGLT.L");

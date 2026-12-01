@@ -249,8 +249,10 @@ export type LookThroughOtherPart = {
   weight_pct: number;
   listed_count: number;
   holdings_count: number | null;
-  /** Holdings beyond the listed ones; null when the fund's total count is unknown. */
+  /** Holdings beyond the listed ones; null when the fund's total count is unknown or it is grouped. */
   remaining_count: number | null;
+  /** A government bond fund listed by issuer: its remainder is cash or unclassified. */
+  grouped?: boolean;
 };
 
 export type LookThroughFund = {

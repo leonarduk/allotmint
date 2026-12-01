@@ -292,6 +292,7 @@ def _add_fund_holdings(exp: _Exposure, row: Dict[str, Any], value: float, block:
         detail = other.residuals.setdefault(ticker, {"name": str(row.get("name") or ticker), "listed_count": 0})
         detail["listed_count"] = max(detail["listed_count"], listed)
         detail["holdings_count"] = block.get("holdings_count")
+        detail["grouped"] = block.get("holdings_grouping") == GOVERNMENT_GROUPING
 
 
 def _add_fund(exp: _Exposure, row: Dict[str, Any], value: float, block: Dict[str, Any]) -> None:
@@ -383,6 +384,8 @@ def _other_breakdown(h: _Holding, total: float) -> List[Dict[str, Any]]:
     for ticker, value in sorted(h.sources.items(), key=lambda kv: -kv[1]):
         detail = h.residuals.get(ticker, {})
         listed = int(detail.get("listed_count") or 0)
+        # A government-grouped fund lists issuers, not holdings: its remainder is cash/unclassified.
+        grouped = bool(detail.get("grouped"))
         rows.append(
             {
                 "ticker": ticker,
@@ -391,7 +394,8 @@ def _other_breakdown(h: _Holding, total: float) -> List[Dict[str, Any]]:
                 "weight_pct": round(value / total * 100.0, 4) if total else 0.0,
                 "listed_count": listed,
                 "holdings_count": detail.get("holdings_count"),
-                "remaining_count": _remaining_count(listed, detail.get("holdings_count")),
+                "remaining_count": None if grouped else _remaining_count(listed, detail.get("holdings_count")),
+                "grouped": grouped,
             }
         )
     return rows

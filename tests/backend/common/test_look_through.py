@@ -98,6 +98,7 @@ def test_other_row_is_split_by_fund_largest_first(portfolio, monkeypatch):
         "listed_count": 2,
         "holdings_count": 1000,
         "remaining_count": 998,
+        "grouped": False,
     }
     # A fund with no published total count has no remaining count.
     assert parts[1]["value_gbp"] == 300.0
@@ -568,6 +569,8 @@ def test_government_bond_funds_group_by_issuer_and_merge(portfolio, monkeypatch)
     egov = next(p for p in other["other_breakdown"] if p["ticker"] == "EGOV.L")
     assert egov["value_gbp"] == 20.0
     assert egov["listed_count"] == 2
+    assert egov["grouped"] is True
+    assert egov["remaining_count"] is None
     assert sum(h["value_gbp"] for h in result["holdings"]) == pytest.approx(1600.0)
 
 

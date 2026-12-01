@@ -19,6 +19,7 @@ from backend.common.rebalance_plan import (
     _water_fill,
     bucket_holdings,
     build_plan,
+    group_by_ticker,
     split_classes,
     suggest_account_trades,
     suggest_new_cash,
@@ -876,24 +877,49 @@ def test_drift_rows_list_their_positions_by_value_across_accounts():
     plan = build_plan(portfolio, _policy(5, equity=80, commodity=20))
     rows = {row["asset_class"]: row for row in plan["classes"]}
 
+    sipp_iwda = {"account_id": "sipp", "account": "SIPP", "value_gbp": 500.0, "pct": 50.0}
+    isa_vwrl = {"account_id": "isa", "account": "ISA", "value_gbp": 300.0, "pct": 30.0}
     assert rows["equity"]["holdings"] == [
-        {"ticker": "IWDA.L", "name": None, "account_id": "sipp", "account": "SIPP", "value_gbp": 500.0, "pct": 50.0},
-        {
-            "ticker": "VWRL.L",
-            "name": "FTSE All-World",
-            "account_id": "isa",
-            "account": "ISA",
-            "value_gbp": 300.0,
-            "pct": 30.0,
-        },
+        {"ticker": "IWDA.L", "name": None, **sipp_iwda, "accounts": [sipp_iwda]},
+        {"ticker": "VWRL.L", "name": "FTSE All-World", **isa_vwrl, "accounts": [isa_vwrl]},
     ]
-    # Same ticker in two accounts is two positions; ties sort by ticker then account.
+    # Same ticker in two accounts is one position with both accounts in it (#11480).
+    assert rows["commodity"]["holdings"] == [
+        {
+            "ticker": "SGLN.L",
+            "name": "Gold",
+            "account_id": None,
+            "account": None,
+            "value_gbp": 200.0,
+            "pct": 20.0,
+            "accounts": [
+                {"account_id": "isa", "account": "ISA", "value_gbp": 100.0, "pct": 10.0},
+                {"account_id": "sipp", "account": "SIPP", "value_gbp": 100.0, "pct": 10.0},
+            ],
+        }
+    ]
+    for row in rows.values():
+        assert sum(p["value_gbp"] for p in row["holdings"]) == pytest.approx(row["current_value"])
+
+
+def test_drift_rows_list_positions_per_account_when_grouping_is_off():
+    portfolio = _portfolio(
+        ("ISA", [_named("SGLN.L", 100, "commodity", "Gold"), _named("VWRL.L", 300, "equity")]),
+        ("SIPP", [_named("SGLN.L", 100, "commodity", "Gold"), _named("IWDA.L", 500, "equity")]),
+    )
+    policy = AllocationPolicy(targets={"equity": 80, "commodity": 20}, group_positions_by_ticker=False)
+    plan = build_plan(portfolio, policy)
+    rows = {row["asset_class"]: row for row in plan["classes"]}
+    # Ties sort by ticker then account, each with a one-account list.
     assert [(p["account_id"], p["value_gbp"]) for p in rows["commodity"]["holdings"]] == [
         ("isa", 100.0),
         ("sipp", 100.0),
     ]
-    for row in rows.values():
-        assert sum(p["value_gbp"] for p in row["holdings"]) == pytest.approx(row["current_value"])
+    for position in rows["commodity"]["holdings"]:
+        assert position["accounts"] == [{k: position[k] for k in ("account_id", "account", "value_gbp", "pct")}]
+    totals = {row["asset_class"]: row for row in plan["class_totals"]}
+    assert len(totals["commodity"]["holdings"]) == 2
+    assert plan["policy"]["group_positions_by_ticker"] is False
 
 
 def test_sub_class_rows_list_only_their_own_positions():
@@ -967,10 +993,14 @@ def test_class_totals_sum_sub_classes_into_whole_classes():
     assert totals["commodity"]["label"] == "Commodity"
     assert totals["commodity"]["target_pct"] == 20.0
     # All the class's positions, priced ones by value, unpriced last.
-    assert [(p["ticker"], p["account_id"]) for p in totals["commodity"]["holdings"]] == [
-        ("SGLN.L", "isa"),
-        ("CMOD.L", "isa"),
-        ("SGLN.L", "sipp"),
+    # SGLN.L is priced in the ISA and unpriced in the SIPP: one entry, valued from the ISA alone.
+    assert [(p["ticker"], p["account_id"], p["value_gbp"]) for p in totals["commodity"]["holdings"]] == [
+        ("SGLN.L", None, 150.0),
+        ("CMOD.L", "isa", 50.0),
+    ]
+    assert [(a["account_id"], a["value_gbp"]) for a in totals["commodity"]["holdings"][0]["accounts"]] == [
+        ("isa", 150.0),
+        ("sipp", None),
     ]
     assert "in_band" not in totals["equity"]
 
@@ -993,6 +1023,7 @@ def test_class_totals_without_targets_have_no_target_or_drift():
                     "account": "ISA",
                     "value_gbp": 100.0,
                     "pct": 100.0,
+                    "accounts": [{"account_id": "isa", "account": "ISA", "value_gbp": 100.0, "pct": 100.0}],
                 }
             ],
         }
@@ -1080,6 +1111,7 @@ def test_class_totals_combine_a_ticker_held_in_a_sub_class_and_its_no_sub_class_
             "account": "ISA",
             "value_gbp": 200.0,
             "pct": 20.0,
+            "accounts": [{"account_id": "isa", "account": "ISA", "value_gbp": 200.0, "pct": 20.0}],
         }
     ]
 
@@ -1176,18 +1208,22 @@ def test_combined_sleeve_row_includes_cash_and_hides_the_cash_row():
     assert short["current_pct"] == 50.0
     assert short["drift_pct"] == 10.0
     assert short["label"] == "Short gilts / ultrashort + cash"
+    # Cash in both accounts is one position (#11480).
     assert [(p["ticker"], p["account"], p["value_gbp"]) for p in short["holdings"]] == [
-        ("CASH.GBP", "SIPP", 300.0),
+        ("CASH.GBP", None, 350.0),
         ("IGLS.L", "SIPP", 100.0),
-        ("CASH.GBP", "ISA", 50.0),
         ("ERNS.L", "ISA", 50.0),
+    ]
+    assert [(a["account"], a["value_gbp"]) for a in short["holdings"][0]["accounts"]] == [
+        ("SIPP", 300.0),
+        ("ISA", 50.0),
     ]
     # The Bond total takes in the cash too, so it matches its Short gilts row; no Cash total.
     totals = {row["asset_class"]: row for row in plan["class_totals"]}
     assert "cash" not in totals
     assert totals["bond"]["current_value"] == 500.0
     assert totals["bond"]["target_pct"] == 40.0
-    assert len(totals["bond"]["holdings"]) == 4
+    assert len(totals["bond"]["holdings"]) == 3
     assert any("counts as part of Short gilts" in note for note in plan["notes"])
     assert not any("Cash would still be" in note for note in plan["notes"])
 
@@ -1418,3 +1454,85 @@ def test_unmarked_commodity_holdings_never_move():
     plan = build_plan(portfolio, _producer_policy(False, equity=50.0, commodity=50.0))
     totals = {row["asset_class"]: row["current_value"] for row in plan["class_totals"]}
     assert totals == {"equity": 500.0, "commodity": 500.0}
+
+
+# ------------------------------------------------- positions grouped by ticker (#11480)
+
+
+def _pos(ticker, account_id, value, name=None, total=1000.0):
+    return {
+        "ticker": ticker,
+        "name": name,
+        "account_id": account_id,
+        "account": account_id.upper(),
+        "value_gbp": value,
+        "pct": round(value / total * 100.0, 2) if value is not None else None,
+    }
+
+
+def test_group_by_ticker_sums_a_ticker_held_in_two_accounts():
+    grouped = group_by_ticker(
+        [_pos("IEFV.L", "isa", 145.86, "Europe Value"), _pos("IEFV.L", "sipp", 292.07, "Europe Value")], 1000.0
+    )
+    assert grouped == [
+        {
+            "ticker": "IEFV.L",
+            "name": "Europe Value",
+            "account_id": None,
+            "account": None,
+            "value_gbp": 437.93,
+            "pct": 43.79,
+            # Largest account first.
+            "accounts": [
+                {"account_id": "sipp", "account": "SIPP", "value_gbp": 292.07, "pct": 29.21},
+                {"account_id": "isa", "account": "ISA", "value_gbp": 145.86, "pct": 14.59},
+            ],
+        }
+    ]
+
+
+def test_group_by_ticker_keeps_a_single_account_holding_as_it_was():
+    single = _pos("VWRL.L", "isa", 250.0, "All-World")
+    assert group_by_ticker([single], 1000.0) == [
+        {**single, "accounts": [{"account_id": "isa", "account": "ISA", "value_gbp": 250.0, "pct": 25.0}]}
+    ]
+
+
+def test_group_by_ticker_sorts_by_combined_value_with_unpriced_last():
+    grouped = group_by_ticker(
+        [
+            _pos("BIG.L", "isa", 300.0),
+            _pos("SPLIT.L", "isa", 200.0),
+            _pos("SPLIT.L", "sipp", 200.0),
+            _pos("NOPRICE.L", "sipp", None, "Unpriced fund"),
+            _pos("NOPRICE.L", "isa", None),
+            # Priced in one account and not the other: valued from the priced part.
+            _pos("HALF.L", "sipp", None),
+            _pos("HALF.L", "isa", 50.0),
+        ],
+        1000.0,
+    )
+    assert [(p["ticker"], p["value_gbp"], p["pct"]) for p in grouped] == [
+        ("SPLIT.L", 400.0, 40.0),
+        ("BIG.L", 300.0, 30.0),
+        ("HALF.L", 50.0, 5.0),
+        ("NOPRICE.L", None, None),
+    ]
+    half, unpriced = grouped[2], grouped[3]
+    assert [(a["account_id"], a["value_gbp"]) for a in half["accounts"]] == [("isa", 50.0), ("sipp", None)]
+    # An all-unpriced ticker lists its accounts by id, and takes a name from whichever account has one.
+    assert [a["account_id"] for a in unpriced["accounts"]] == ["isa", "sipp"]
+    assert unpriced["name"] == "Unpriced fund"
+
+
+def test_group_positions_by_ticker_defaults_on_and_is_only_saved_when_off(tmp_path):
+    policy = parse_policy({"targets": {"equity": 100}})
+    assert policy.group_positions_by_ticker is True
+    assert "group_positions_by_ticker" not in policy.to_dict()
+    off = parse_policy({"targets": {"equity": 100}, "group_positions_by_ticker": False})
+    assert off.to_dict()["group_positions_by_ticker"] is False
+    (tmp_path / "alex").mkdir()
+    save_allocation_policy("alex", off, tmp_path)
+    assert load_allocation_policy("alex", tmp_path).group_positions_by_ticker is False
+    with pytest.raises(ValueError, match="true or false"):
+        parse_policy({"targets": {"equity": 100}, "group_positions_by_ticker": "no"})

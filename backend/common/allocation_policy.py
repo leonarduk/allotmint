@@ -52,12 +52,17 @@ class AllocationPolicy:
     ``commodity_equity`` (gold miners, oil producers, ...; see
     :func:`backend.common.instrument_classification.is_commodity_equity`)
     count in the Commodity class, as classified, or in Equity (#11468).
+
+    ``group_positions_by_ticker`` lists a holding held in several accounts
+    once in the drift rows' ``holdings``, with each account's value inside
+    it, rather than once per account (#11480). It changes no values.
     """
 
     targets: dict[str, float] = field(default_factory=dict)
     tolerance_pct: float = DEFAULT_TOLERANCE_PCT
     cash_with_short_gilts: bool = False
     commodity_equities_as_commodity: bool = True
+    group_positions_by_ticker: bool = True
 
     def to_dict(self) -> dict[str, Any]:
         data: dict[str, Any] = {"targets": dict(self.targets), "tolerance_pct": self.tolerance_pct}
@@ -66,6 +71,8 @@ class AllocationPolicy:
             data["cash_with_short_gilts"] = True
         if not self.commodity_equities_as_commodity:
             data["commodity_equities_as_commodity"] = False
+        if not self.group_positions_by_ticker:
+            data["group_positions_by_ticker"] = False
         return data
 
 
@@ -143,11 +150,15 @@ def parse_policy(data: Mapping[str, Any]) -> AllocationPolicy:
     commodity_equities = data.get("commodity_equities_as_commodity", True)
     if not isinstance(commodity_equities, bool):
         raise ValueError("commodity_equities_as_commodity must be true or false")
+    group_by_ticker = data.get("group_positions_by_ticker", True)
+    if not isinstance(group_by_ticker, bool):
+        raise ValueError("group_positions_by_ticker must be true or false")
     return AllocationPolicy(
         targets=targets,
         tolerance_pct=tolerance,
         cash_with_short_gilts=cash_with_short_gilts,
         commodity_equities_as_commodity=commodity_equities,
+        group_positions_by_ticker=group_by_ticker,
     )
 
 
@@ -182,9 +193,11 @@ def carry_view_options(saved: AllocationPolicy, policy: AllocationPolicy) -> All
 
     Counting cash with Short gilts follows :func:`carry_cash_with_short_gilts`;
     counting commodity-producer shares as Commodity (#11468) does not depend
-    on the targets, so it is always kept.
+    on the targets, so it is always kept, as is grouping positions by
+    ticker (#11480).
     """
     policy.commodity_equities_as_commodity = saved.commodity_equities_as_commodity
+    policy.group_positions_by_ticker = saved.group_positions_by_ticker
     return carry_cash_with_short_gilts(saved, policy)
 
 

@@ -41,11 +41,13 @@ def sleeve_policy(setup: SleeveSetup, sleeve_id: str, policy: AllocationPolicy) 
     sleeve = next((s for s in setup.sleeves if s.id == sleeve_id), None)
     if sleeve is None:
         raise ValueError(f"Unknown sleeve {sleeve_id!r}")
-    # What counts as Commodity describes the holdings, not a target, so every sleeve shares it (#11468).
+    # What counts as Commodity describes the holdings, not a target, so every sleeve shares it (#11468),
+    # as it shares how positions are listed (#11480).
     return AllocationPolicy(
         targets=dict(sleeve.targets),
         tolerance_pct=policy.tolerance_pct,
         commodity_equities_as_commodity=policy.commodity_equities_as_commodity,
+        group_positions_by_ticker=policy.group_positions_by_ticker,
     )
 
 

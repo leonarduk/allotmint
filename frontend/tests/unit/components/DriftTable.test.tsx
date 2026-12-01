@@ -209,6 +209,77 @@ describe('DriftTable positions', () => {
     expect(within(other).queryByRole('button')).toBeNull();
     expect(within(region).queryByText('Class total')).toBeNull();
   });
+  it('lists a holding in two accounts once, with each account and the combined total (#11480)', () => {
+    const grouped: RebalancePosition = {
+      ticker: 'IEFV.L',
+      name: 'Europe Value',
+      account_id: null,
+      account: null,
+      value_gbp: 450,
+      pct: 45,
+      accounts: [
+        { account_id: 'sipp', account: 'SIPP', value_gbp: 300, pct: 30 },
+        { account_id: 'isa', account: 'ISA', value_gbp: 150, pct: 15 },
+      ],
+    };
+    const half: RebalancePosition = {
+      ticker: 'HALF.L',
+      name: null,
+      account_id: null,
+      account: null,
+      value_gbp: 50,
+      pct: 5,
+      accounts: [
+        { account_id: 'isa', account: 'ISA', value_gbp: 50, pct: 5 },
+        { account_id: 'sipp', account: 'SIPP', value_gbp: null, pct: null },
+      ],
+    };
+    const single: RebalancePosition = {
+      ...position('VWRL.L', 'ISA', 350),
+      accounts: [
+        { account_id: 'isa', account: 'ISA', value_gbp: 350, pct: 35 },
+      ],
+    };
+    const plan = makePlan();
+    plan.classes[0] = {
+      ...plan.classes[0],
+      holdings: [grouped, single, half],
+    };
+    const region = renderTable(plan);
+    fireEvent.click(toggleFor(region, 'Equity'));
+    const list = screen.getByRole('list', { name: 'Positions in Equity' });
+    // Account parts are nested lists, so keep only the list's own items.
+    const top = within(list)
+      .getAllByRole('listitem')
+      .filter((li) => li.parentElement === list);
+    expect(top.map((li) => within(li).getByRole('link').textContent)).toEqual([
+      'IEFV.L',
+      'VWRL.L',
+      'HALF.L',
+    ]);
+
+    // One row for IEFV.L: the combined total, then each account's amount.
+    expect(top[0]).toHaveTextContent('Total · £450.00 · 45.00%');
+    const parts = within(top[0]).getByRole('list', {
+      name: 'IEFV.L by account',
+    });
+    expect(
+      within(parts)
+        .getAllByRole('listitem')
+        .map((li) => li.textContent)
+    ).toEqual(['SIPP £300.00', 'ISA £150.00']);
+
+    // A single-account holding keeps its account · value · % look.
+    expect(top[1]).toHaveTextContent('ISA · £350.00 · 35.00%');
+    expect(within(top[1]).queryByRole('list')).toBeNull();
+
+    // An account with no price says so inside the row.
+    const halfParts = within(top[2]).getByRole('list', {
+      name: 'HALF.L by account',
+    });
+    expect(halfParts).toHaveTextContent('SIPP No price');
+  });
+
   it('gives each table its own row ids when several render on one page', () => {
     render(
       <MemoryRouter>

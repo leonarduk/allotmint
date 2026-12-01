@@ -4079,6 +4079,7 @@
       "startFromCurrent": "Mit aktueller Allokation beginnen",
       "cashWithShortGilts": "Bargeld als Teil von kurzlaufenden Gilts / Ultrashort zählen",
       "commodityEquitiesAsCommodity": "Aktien von Rohstoffproduzenten (Minen-, Ölgesellschaften) als Rohstoffe zählen",
+      "groupPositionsByTicker": "Eine Position in mehreren Konten einmal aufführen, mit dem Betrag je Konto",
       "save": "Ziele speichern"
     },
     "drift": {
@@ -4104,6 +4105,8 @@
       "togglePositions": "{{label}}: Positionen ein- oder ausblenden",
       "positionsIn": "Positionen in {{label}}",
       "noPrice": "Kein Kurs",
+      "combinedTotal": "Gesamt",
+      "byAccount": "{{ticker}} nach Konto",
       "classTotal": "Klasse gesamt"
     },
     "trades": {

@@ -257,7 +257,8 @@ class _ExposureFilter:
     """``filter(held_ticker)``: is ``held_ticker`` the instrument, or a fund whose top holdings list it?
 
     Each fund's look-through block is matched once per request, however many
-    owners and accounts hold it.
+    owners and accounts hold it. Pass canonical tickers (:func:`canonical_ticker`),
+    as :func:`_raw_tickers` and :func:`price_raw_holdings` do.
     """
 
     def __init__(self, tkr: str) -> None:

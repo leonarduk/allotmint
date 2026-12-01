@@ -4350,6 +4350,8 @@
     "otherPartCount_one": "Restante de {{ticker}} ({{count}} posição a mais)",
     "otherPartCount_other": "Restante de {{ticker}} ({{count}} posições a mais)",
     "otherPartListed": "Restante de {{ticker}} (além das {{listed}} posições publicadas)",
+    "smallerHoldings_one": "Posições menores ({{count}} a mais)",
+    "smallerHoldings_other": "Posições menores ({{count}} a mais)",
     "cash": "Dinheiro",
     "holdingsTitle": "Posições subjacentes",
     "holding": "Posição",

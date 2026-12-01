@@ -1,7 +1,15 @@
 """Fetch a fund's country/sector/top-holding breakdown for look-through (#9974).
 
-Two sources, tried in order by :func:`fetch_look_through`:
+Sources, tried in order by :func:`fetch_look_through`:
 
+* **Fund provider holdings file** (#11484) -- when the instrument metadata is
+  passed and the fund's provider publishes a public daily holdings file
+  (State Street SPDR's ``holdings-daily-emea-en-<ticker>-<exchange>.xlsx``),
+  the full constituent list gives country and sector weights over the whole
+  fund and a deep ``top_holdings`` list (largest first, until
+  :data:`PROVIDER_TARGET_COVERAGE_PCT` cumulative weight or
+  :data:`MAX_PROVIDER_HOLDINGS` rows). Requests carry an honest
+  :data:`PROVIDER_USER_AGENT` with no personal details.
 * **Morningstar** -- the ``lt.morningstar.com`` screener resolves an ISIN to a
   SecId, and the ``ITsnapshot`` view of ``security_details`` carries the latest
   portfolio: asset mix, country exposure per sleeve, Morningstar global sector
@@ -19,10 +27,11 @@ normalised into the ``look_through`` block stored in instrument metadata, with
 
 from __future__ import annotations
 
+import io
 import logging
 import re
-from datetime import date
-from typing import Any, Dict, List, Optional
+from datetime import date, datetime
+from typing import Any, Dict, Iterable, List, Optional, Sequence
 
 import requests
 from bs4 import BeautifulSoup
@@ -38,6 +47,10 @@ USER_AGENT = (
 )
 REQUEST_TIMEOUT_S = 30
 MAX_TOP_HOLDINGS = 25
+# Provider holdings files list every constituent; only the largest are stored.
+PROVIDER_USER_AGENT = "AllotMint-lookthrough/1.0 (fund holdings look-through; refreshed on request)"
+MAX_PROVIDER_HOLDINGS = 500
+PROVIDER_TARGET_COVERAGE_PCT = 90.0
 
 FIXED_INCOME_LABEL = "Fixed Income"
 OTHER_LABEL = "Other"
@@ -83,6 +96,11 @@ def source_page_url(source: object, isin: object) -> Optional[str]:
     if source == "justetf":
         return f"{JUSTETF_PROFILE_URL}?isin={query}"
     return None
+
+
+def _clean_isin(value: Any) -> Optional[str]:
+    isin = str(value or "").strip().upper()
+    return isin if len(isin) == 12 and isin[:2].isalpha() and isin[2:].isalnum() else None
 
 
 class LookThroughFetchError(RuntimeError):
@@ -357,14 +375,200 @@ def fetch_justetf(
     return parse_justetf_profile(resp.text, isin, today or date.today())
 
 
-def fetch_look_through(
-    isin: str, session: Optional[requests.Session] = None, today: Optional[date] = None
-) -> Optional[Dict[str, Any]]:
-    """Look-through block for ``isin``: Morningstar first, then justETF; ``None`` if neither covers it.
+# Hand-set choices in a stored block that a refetch keeps (#11484).
+HAND_SET_FIELDS = ("holdings_grouping",)
 
-    A failure from one source is logged and the next source is tried; network
-    errors from the last source propagate to the caller.
+
+def keep_hand_set_fields(block: Dict[str, Any], previous: Any) -> Dict[str, Any]:
+    """``block`` with any :data:`HAND_SET_FIELDS` carried over from the ``previous`` stored block."""
+    if not isinstance(previous, dict):
+        return block
+    kept = {k: previous[k] for k in HAND_SET_FIELDS if previous.get(k)}
+    return {**block, **kept} if kept else block
+
+
+# ──────────────────────────────────────────────────────────────
+# Fund provider holdings files (#11484)
+# ──────────────────────────────────────────────────────────────
+SPDR_HOLDINGS_URL = (
+    "https://www.ssga.com/library-content/products/fund-data/etfs/emea/holdings-daily-emea-en-{code}.xlsx"
+)
+# Exchange suffix -> SPDR file listing codes; a London listing's file can sit under its Xetra code.
+_SPDR_EXCHANGE_CODES = {"DE": ("gy",), "L": ("ln", "gy"), "AS": ("na",), "PA": ("fp",), "MI": ("im",), "SW": ("sw",)}
+
+
+def provider_session() -> requests.Session:
+    """A session identifying AllotMint honestly, for providers' public holdings files."""
+    s = requests.Session()
+    s.headers.update({"User-Agent": PROVIDER_USER_AGENT})
+    return s
+
+
+def provider_for(meta: Dict[str, Any]) -> Optional[str]:
+    """The supported provider publishing ``meta``'s holdings file, or ``None``."""
+    return "spdr" if "SPDR" in str(meta.get("name") or "").upper().split() else None
+
+
+def spdr_holdings_urls(meta: Dict[str, Any]) -> List[str]:
+    """Candidate SPDR holdings-file URLs for ``meta`` (an explicit ``provider_holdings_url`` first)."""
+    override = meta.get("provider_holdings_url")
+    if isinstance(override, str) and override.startswith("https://"):
+        return [override]
+    symbol, _, exchange = str(meta.get("ticker") or "").partition(".")
+    if not re.fullmatch(r"[A-Za-z0-9]{2,8}", symbol):
+        return []
+    codes = _SPDR_EXCHANGE_CODES.get(exchange.upper(), ("gy",))
+    return [SPDR_HOLDINGS_URL.format(code=f"{symbol.lower()}-{code}") for code in codes]
+
+
+def deep_holdings(rows: Iterable[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """The largest ``rows`` until :data:`PROVIDER_TARGET_COVERAGE_PCT` cumulative weight or the row cap."""
+    kept: List[Dict[str, Any]] = []
+    covered = 0.0
+    for row in sorted(rows, key=lambda r: -r["weight_pct"]):
+        if covered >= PROVIDER_TARGET_COVERAGE_PCT or len(kept) >= MAX_PROVIDER_HOLDINGS:
+            break
+        kept.append(row)
+        covered += row["weight_pct"]
+    return kept
+
+
+def _spdr_header(rows: Sequence[Sequence[Any]]) -> Optional[int]:
+    for i, row in enumerate(rows):
+        if row and row[0] == "ISIN" and "Percent of Fund" in row:
+            return i
+    return None
+
+
+def _spdr_meta(rows: Sequence[Sequence[Any]], label: str) -> Optional[str]:
+    for row in rows:
+        if row and row[0] == label and len(row) > 1 and row[1] is not None:
+            return str(row[1]).strip()
+    return None
+
+
+def _spdr_as_of(value: Optional[str]) -> Optional[str]:
+    try:
+        return datetime.strptime(value or "", "%d-%b-%Y").date().isoformat()
+    except ValueError:
+        return None
+
+
+def _spdr_holding(record: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    weight = record.get("Percent of Fund")
+    name = record.get("Security Name")
+    if not isinstance(weight, (int, float)) or weight <= 0 or not name:
+        return None
+    sector = str(record.get("Sector Classification") or "").strip()
+    country = str(record.get("Trade Country Name") or "").strip()
+    return {
+        "name": str(name).strip(),
+        "isin": _clean_isin(record.get("ISIN")),
+        "weight_pct": round(float(weight), 4),
+        "country": country if country and country != "None" else None,
+        "sector": normalise_sector_label(sector) if sector and sector != "Unassigned" else None,
+    }
+
+
+def _read_workbook_rows(content: bytes, source_url: str) -> List[tuple]:
+    from openpyxl import load_workbook
+
+    try:
+        sheet = load_workbook(io.BytesIO(content), read_only=True, data_only=True).worksheets[0]
+        return [tuple(r) for r in sheet.iter_rows(values_only=True)]
+    except Exception as exc:  # openpyxl/zipfile raise many types for a body that is not a workbook
+        raise LookThroughFetchError(f"{source_url} is not a readable workbook") from exc
+
+
+def parse_spdr_holdings(content: bytes, isin: str, today: date, source_url: str) -> Optional[Dict[str, Any]]:
+    """Normalise an SPDR daily holdings workbook into a ``look_through`` block.
+
+    ``None`` when the workbook is for another fund (its ``ISIN:`` cell differs)
+    or lists no weighted holdings.
     """
+    rows = _read_workbook_rows(content, source_url)
+    header_at = _spdr_header(rows)
+    if header_at is None or (_spdr_meta(rows, "ISIN:") or "").upper() != isin.upper():
+        return None
+    header = [str(c or "").strip() for c in rows[header_at]]
+    holdings = [h for r in rows[header_at + 1 :] if (h := _spdr_holding(dict(zip(header, r)))) is not None]
+    if not holdings:
+        return None
+    countries: Dict[str, float] = {}
+    sectors: Dict[str, float] = {}
+    for h in holdings:
+        _add(countries, h["country"] or UNCLASSIFIED_COUNTRY, h["weight_pct"])
+        _add(sectors, h["sector"] or OTHER_LABEL, h["weight_pct"])
+    return {
+        "source": "spdr",
+        "source_id": isin.upper(),
+        "source_url": source_url,
+        "as_of": _spdr_as_of(_spdr_meta(rows, "Holdings As Of:")),
+        "fetched": today.isoformat(),
+        "asset_mix": None,
+        "countries": _round_weights(countries),
+        "sectors": _round_weights(sectors),
+        "top_holdings": deep_holdings(holdings),
+        "holdings_count": len(holdings),
+    }
+
+
+def fetch_spdr(
+    meta: Dict[str, Any], session: Optional[requests.Session] = None, today: Optional[date] = None
+) -> Optional[Dict[str, Any]]:
+    """Look-through block from the fund's SPDR holdings file, or ``None`` if none is found for it."""
+    isin = _clean_isin(meta.get("isin"))
+    if not isin:
+        return None
+    s = session if session is not None else provider_session()
+    for url in spdr_holdings_urls(meta):
+        resp = s.get(url, timeout=REQUEST_TIMEOUT_S)
+        if resp.status_code == 404:
+            continue
+        if resp.status_code != 200:
+            raise LookThroughFetchError(f"{url} returned HTTP {resp.status_code}")
+        block = parse_spdr_holdings(resp.content, isin, today or date.today(), url)
+        if block is not None:
+            return block
+    return None
+
+
+_PROVIDER_FETCHERS = {"spdr": fetch_spdr}
+
+
+def fetch_provider_look_through(
+    meta: Dict[str, Any], session: Optional[requests.Session] = None, today: Optional[date] = None
+) -> Optional[Dict[str, Any]]:
+    """Look-through block from ``meta``'s fund provider holdings file, or ``None`` if unsupported."""
+    provider = provider_for(meta)
+    return _PROVIDER_FETCHERS[provider](meta, session, today) if provider else None
+
+
+def fetch_look_through(
+    isin: str,
+    session: Optional[requests.Session] = None,
+    today: Optional[date] = None,
+    meta: Optional[Dict[str, Any]] = None,
+) -> Optional[Dict[str, Any]]:
+    """Look-through block for ``isin``; ``None`` if no source covers it.
+
+    With ``meta`` (the instrument metadata), the fund provider's own holdings
+    file is tried first (#11484), then Morningstar, then justETF. A failure
+    from one source is logged and the next source is tried; network errors
+    from the last source propagate to the caller.
+    """
+    if meta is not None:
+        try:
+            block = fetch_provider_look_through(meta, today=today)
+        except (requests.RequestException, LookThroughFetchError) as exc:
+            logger.warning(
+                "Provider holdings failed for %s: %s; trying Morningstar",
+                sanitise_log_value(isin),
+                sanitise_log_value(exc),
+            )
+            block = None
+        if block is not None:
+            return block
     s = _session(session)
     try:
         block = fetch_morningstar(isin, s, today)

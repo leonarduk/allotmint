@@ -6,7 +6,7 @@ import {
   LookThroughCoverageNote,
   LookThroughHoldingsTable,
 } from "@/components/LookThrough";
-import { foldWeightRows } from "@/lib/lookThrough";
+import { foldWeightRows, lookThroughSourceName } from "@/lib/lookThrough";
 import { configContext, type ConfigContextValue } from "@/ConfigContext";
 import type { LookThroughExposure, LookThroughHolding } from "@/types";
 
@@ -311,6 +311,29 @@ describe("LookThroughHoldingsTable other-in-funds breakdown (#11484)", () => {
 
     expect(screen.getAllByTestId("look-through-other-part")[0]).toHaveTextContent("50.0%");
     expect(document.body.textContent).not.toMatch(/£/);
+  });
+
+  it("labels the row summing holdings past the table limit with its count", () => {
+    const rest: LookThroughHolding = {
+      ...other,
+      key: "SMALLER-HOLDINGS",
+      name: "Smaller holdings",
+      kind: "rest",
+      count: 412,
+      other_breakdown: undefined,
+    };
+    render(
+      <configContext.Provider value={configWith(false)}>
+        <MemoryRouter>
+          <LookThroughHoldingsTable holdings={[rest]} format={(v) => `£${v}`} totalValue={1000} />
+        </MemoryRouter>
+      </configContext.Provider>,
+    );
+    expect(screen.getByRole("row", { name: /Smaller holdings \(412 more\)/ })).toHaveTextContent("£700");
+  });
+
+  it("names SPDR holdings files as the source", () => {
+    expect(lookThroughSourceName("spdr", "Manual")).toBe("State Street SPDR");
   });
 
   it("has no toggle when the row has no breakdown", () => {

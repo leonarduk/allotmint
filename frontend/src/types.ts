@@ -228,12 +228,15 @@ export type LookThroughHolding = {
   key: string;
   name: string;
   isin: string | null;
-  kind: "security" | "fund" | "cash" | "other";
+  /** "rest" sums the holdings past the table's row limit; "government_bonds" is one issuing government across bond funds (#11484). */
+  kind: "security" | "fund" | "cash" | "other" | "rest" | "government_bonds";
   value_gbp: number;
   weight_pct: number;
   direct_value_gbp: number;
   via_funds_value_gbp: number;
   sources: { ticker: string; value_gbp: number }[];
+  /** Only on the "rest" row: how many holdings it sums. */
+  count?: number;
   /** Only on the "other in funds" row: its value split by fund, largest first (#11484). */
   other_breakdown?: LookThroughOtherPart[];
 };

@@ -4343,6 +4343,8 @@
     "otherPartCount_one": "Rest of {{ticker}} ({{count}} more holding)",
     "otherPartCount_other": "Rest of {{ticker}} ({{count}} more holdings)",
     "otherPartListed": "Rest of {{ticker}} (beyond {{listed}} listed holdings)",
+    "smallerHoldings_one": "Smaller holdings ({{count}} more)",
+    "smallerHoldings_other": "Smaller holdings ({{count}} more)",
     "cash": "Cash",
     "holdingsTitle": "Underlying holdings",
     "holding": "Holding",

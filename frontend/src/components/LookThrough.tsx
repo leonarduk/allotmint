@@ -90,12 +90,17 @@ function useLookThroughFormat(
   return (value) => percent(totalValue > 0 ? (value / totalValue) * 100 : 0, 1);
 }
 
-const holdingName = (h: LookThroughHolding, t: (key: string) => string) =>
+const holdingName = (
+  h: LookThroughHolding,
+  t: (key: string, opts?: Record<string, unknown>) => string
+) =>
   h.kind === 'other'
     ? t('lookThrough.otherInFunds')
-    : h.kind === 'cash'
-      ? t('lookThrough.cash')
-      : h.name;
+    : h.kind === 'rest'
+      ? t('lookThrough.smallerHoldings', { count: h.count ?? 0 })
+      : h.kind === 'cash'
+        ? t('lookThrough.cash')
+        : h.name;
 
 const otherPartLabel = (
   part: LookThroughOtherPart,

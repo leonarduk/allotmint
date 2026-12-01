@@ -53,7 +53,7 @@ def instruments(tmp_path):
 def fetched(monkeypatch):
     calls = []
 
-    def _fetch(isin, session, today):
+    def _fetch(isin, session, today, meta=None):
         calls.append(isin)
         return dict(BLOCK) if isin == "IE00B3RBWM25" else None
 
@@ -99,7 +99,7 @@ def test_recently_fetched_fund_is_skipped_unless_forced(instruments, fetched):
 
 
 def test_fetch_failure_is_reported_in_exit_code(instruments, monkeypatch):
-    def _boom(isin, session, today):
+    def _boom(isin, session, today, meta=None):
         raise script.LookThroughFetchError("HTTP 403")
 
     monkeypatch.setattr(script, "fetch_look_through", _boom)

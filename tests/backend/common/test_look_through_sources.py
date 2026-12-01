@@ -127,7 +127,8 @@ def test_justetf_page_without_breakdown_is_not_covered():
 
 
 class _Resp:
-    def __init__(self, status=200, text="", payload=None, redirect=False):
+    def __init__(self, status=200, text="", payload=None, redirect=False, content=b""):
+        self.content = content
         self.status_code = status
         self.text = text
         self.is_redirect = redirect
@@ -197,3 +198,178 @@ def test_morningstar_cash_sleeve_is_counted_once_even_with_a_country_split():
 
     assert block["countries"] == {"United States": 90.0, "Cash": 10.0}
     assert sum(block["countries"].values()) == pytest.approx(100.0)
+
+
+# ──────────────────────────────────────────────────────────────
+# Fund provider holdings files (#11484)
+# ──────────────────────────────────────────────────────────────
+SPDR_META = {"ticker": "ZPRX.DE", "name": "SPDR MSCI Europe Small Cap Value Weighted UCITS ETF", "isin": "IE00BSPLC298"}
+SPDR_HEADER = (
+    "ISIN",
+    "SEDOL",
+    "Security Name",
+    "Currency",
+    "Number of Shares",
+    "Percent of Fund",
+    "Trade Country Name",
+    "Local Price",
+    "Sector Classification",
+    "Industry Classification",
+    "Base Market Value",
+)
+
+
+def _spdr_workbook(rows, isin="IE00BSPLC298", as_of="30-Nov-2026"):
+    from io import BytesIO
+
+    from openpyxl import Workbook
+
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "holdings"
+    for line in (
+        ("Fund Name:", "SPDR MSCI Europe Small Cap Value Weighted UCITS ETF"),
+        ("ISIN:", isin),
+        ("Ticker Symbol:", "ZPRX GY"),
+        ("Holdings As Of:", as_of),
+        (),
+        SPDR_HEADER,
+        *rows,
+        (),
+        ("Marketing communication",),
+    ):
+        ws.append(line)
+    buf = BytesIO()
+    wb.save(buf)
+    return buf.getvalue()
+
+
+def _spdr_row(isin, name, weight, country="United Kingdom", sector="Industrials"):
+    return (isin, "X", name, "GBP", 1.0, weight, country, 1.0, sector, "Y", 1.0)
+
+
+SPDR_ROWS = [
+    _spdr_row("JE00B8KF9B49", "WPP Plc", 50.0, sector="Communication Services"),
+    _spdr_row("CH0012138605", "Adecco Group AG", 30.0, country="Switzerland"),
+    _spdr_row("DE0007500001", "thyssenkrupp AG", 15.0, country="Germany", sector="Materials"),
+    _spdr_row("FI4000513593", "Kempower Oy", 5.0, country="Finland"),
+    # Cash/FX and futures lines carry "-" instead of a weight and are skipped.
+    ("Unassigned", "Unassigned", "Euro", "EUR", 1.0, "-", "European Union", 1.0, "Unassigned", "Unassigned", 1.0),
+    _spdr_row("IT0005424962", "Amco Class B", 0.0, country="Italy", sector="Unassigned"),
+]
+
+
+def test_parse_spdr_holdings_reads_the_whole_fund():
+    url = "https://example.test/zprx.xlsx"
+    block = src.parse_spdr_holdings(_spdr_workbook(SPDR_ROWS), "IE00BSPLC298", TODAY, url)
+
+    assert block["source"] == "spdr"
+    assert block["source_url"] == url
+    assert block["as_of"] == "2026-11-30"
+    assert block["fetched"] == "2026-10-07"
+    assert block["holdings_count"] == 4
+    assert block["countries"] == {"United Kingdom": 50.0, "Switzerland": 30.0, "Germany": 15.0, "Finland": 5.0}
+    assert block["sectors"]["Industrials"] == 35.0
+    # Top holdings stop once they cover the target share of the fund.
+    assert [h["name"] for h in block["top_holdings"]] == ["WPP Plc", "Adecco Group AG", "thyssenkrupp AG"]
+    assert block["top_holdings"][0] == {
+        "name": "WPP Plc",
+        "isin": "JE00B8KF9B49",
+        "weight_pct": 50.0,
+        "country": "United Kingdom",
+        "sector": "Communication Services",
+    }
+
+
+def test_parse_spdr_holdings_rejects_another_funds_file():
+    assert src.parse_spdr_holdings(_spdr_workbook(SPDR_ROWS, isin="IE00OTHER001"), "IE00BSPLC298", TODAY, "u") is None
+
+
+def test_parse_spdr_holdings_without_weighted_rows_is_not_covered():
+    assert src.parse_spdr_holdings(_spdr_workbook([]), "IE00BSPLC298", TODAY, "u") is None
+
+
+def test_parse_spdr_holdings_raises_on_a_non_workbook_body():
+    with pytest.raises(src.LookThroughFetchError):
+        src.parse_spdr_holdings(b"<html>not a workbook</html>", "IE00BSPLC298", TODAY, "u")
+
+
+def test_parse_spdr_holdings_with_an_unreadable_date_has_no_as_of():
+    block = src.parse_spdr_holdings(_spdr_workbook(SPDR_ROWS, as_of="soon"), "IE00BSPLC298", TODAY, "u")
+    assert block["as_of"] is None
+
+
+def test_deep_holdings_caps_rows(monkeypatch):
+    monkeypatch.setattr(src, "MAX_PROVIDER_HOLDINGS", 2)
+    rows = [{"name": str(i), "weight_pct": 1.0} for i in range(5)]
+    assert len(src.deep_holdings(rows)) == 2
+
+
+def test_spdr_urls_follow_the_listing_and_honour_an_override():
+    base = "https://www.ssga.com/library-content/products/fund-data/etfs/emea/holdings-daily-emea-en-"
+    assert src.spdr_holdings_urls(SPDR_META) == [f"{base}zprx-gy.xlsx"]
+    assert src.spdr_holdings_urls({"ticker": "WCOS.L"}) == [f"{base}wcos-ln.xlsx", f"{base}wcos-gy.xlsx"]
+    override = {"ticker": "WCOS.L", "provider_holdings_url": "https://x.test/f.xlsx"}
+    assert src.spdr_holdings_urls(override) == ["https://x.test/f.xlsx"]
+    assert src.spdr_holdings_urls({"ticker": "../evil.L"}) == []
+
+
+def test_provider_for_recognises_spdr_only():
+    assert src.provider_for(SPDR_META) == "spdr"
+    assert src.provider_for({"name": "iShares Core UK Gilts"}) is None
+    assert src.fetch_provider_look_through({"name": "iShares Core UK Gilts"}) is None
+
+
+def test_fetch_spdr_tries_the_next_listing_after_a_404():
+    workbook = _spdr_workbook(SPDR_ROWS, isin="IE00BYTRR756")
+    session = _Session({"wcos-ln": _Resp(404), "wcos-gy": _Resp(content=workbook)})
+    meta = {"ticker": "WCOS.L", "name": "SPDR MSCI World Consumer Staples", "isin": "IE00BYTRR756"}
+
+    block = src.fetch_spdr(meta, session, TODAY)
+
+    assert block["source_url"].endswith("wcos-gy.xlsx")
+    assert len(session.calls) == 2
+
+
+def test_fetch_spdr_http_error_raises():
+    with pytest.raises(src.LookThroughFetchError):
+        src.fetch_spdr(SPDR_META, _Session({"zprx-gy": _Resp(500)}), TODAY)
+
+
+def test_fetch_spdr_without_isin_or_file_is_not_covered():
+    assert src.fetch_spdr({"ticker": "ZPRX.DE", "name": "SPDR X"}, _Session({}), TODAY) is None
+    assert src.fetch_spdr(SPDR_META, _Session({"zprx-gy": _Resp(404)}), TODAY) is None
+
+
+def test_provider_session_identifies_without_personal_details():
+    agent = src.provider_session().headers["User-Agent"]
+    assert agent.startswith("AllotMint-lookthrough/")
+    assert "@" not in agent
+
+
+def test_fetch_look_through_prefers_the_provider_file(monkeypatch):
+    provider = _Session({"zprx-gy": _Resp(content=_spdr_workbook(SPDR_ROWS))})
+    monkeypatch.setattr(src, "provider_session", lambda: provider)
+    session = _Session({})
+
+    block = src.fetch_look_through("IE00BSPLC298", session, TODAY, meta=SPDR_META)
+
+    assert block["source"] == "spdr"
+    assert session.calls == []  # Morningstar/justETF never asked
+
+
+def test_fetch_look_through_falls_back_when_the_provider_fails(monkeypatch):
+    monkeypatch.setattr(src, "provider_session", lambda: _Session({"zprx-gy": requests.ConnectionError("down")}))
+    session = _Session({"screener": _Resp(payload={"rows": []}), "justetf": _Resp(text=JUSTETF_HTML)})
+
+    assert src.fetch_look_through("IE00BSPLC298", session, TODAY, meta=SPDR_META)["source"] == "justetf"
+
+
+def test_keep_hand_set_fields_carries_the_grouping_over():
+    fresh = {"source": "morningstar"}
+    assert src.keep_hand_set_fields(fresh, {"holdings_grouping": "government"}) == {
+        "source": "morningstar",
+        "holdings_grouping": "government",
+    }
+    assert src.keep_hand_set_fields(fresh, None) is fresh
+    assert src.keep_hand_set_fields(fresh, {"source": "justetf"}) is fresh

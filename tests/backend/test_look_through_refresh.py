@@ -41,7 +41,7 @@ def instruments_dir(tmp_path, monkeypatch):
 
 
 def test_refresh_stores_block_keeping_key_order(instruments_dir, monkeypatch):
-    monkeypatch.setattr(look_through, "fetch_look_through", lambda isin: dict(BLOCK))
+    monkeypatch.setattr(look_through, "fetch_look_through", lambda isin, meta=None: dict(BLOCK))
 
     result = look_through.refresh_instrument_look_through("VWRL.L")
 
@@ -54,9 +54,30 @@ def test_refresh_stores_block_keeping_key_order(instruments_dir, monkeypatch):
     assert list(stored) == ["ticker", "name", "instrumentType", "isin", "look_through"]
 
 
+def test_refresh_passes_metadata_and_keeps_a_hand_set_grouping(instruments_dir, monkeypatch):
+    path = instruments_dir / "L" / "VWRL.json"
+    meta = json.loads(path.read_text(encoding="utf-8"))
+    path.write_text(json.dumps({**meta, "look_through": {"holdings_grouping": "government"}}), encoding="utf-8")
+    instruments.get_instrument_meta.cache_clear()
+    seen = {}
+
+    def _fetch(isin, meta=None):
+        seen["meta"] = meta
+        return dict(BLOCK)
+
+    monkeypatch.setattr(look_through, "fetch_look_through", _fetch)
+
+    look_through.refresh_instrument_look_through("VWRL.L")
+
+    assert seen["meta"]["isin"] == "IE00B3RBWM25"
+    stored = json.loads(path.read_text(encoding="utf-8"))["look_through"]
+    assert stored["holdings_grouping"] == "government"
+    assert stored["source"] == "morningstar"
+
+
 def test_refresh_without_coverage_leaves_file_alone(instruments_dir, monkeypatch):
     before = (instruments_dir / "L" / "VWRL.json").read_text(encoding="utf-8")
-    monkeypatch.setattr(look_through, "fetch_look_through", lambda isin: None)
+    monkeypatch.setattr(look_through, "fetch_look_through", lambda isin, meta=None: None)
 
     result = look_through.refresh_instrument_look_through("VWRL.L")
 

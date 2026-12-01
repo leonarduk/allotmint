@@ -21,8 +21,10 @@ export const lookThroughSourceName = (
 ): string =>
   source === 'justetf'
     ? 'justETF'
-    : source === 'morningstar'
-      ? 'Morningstar'
-      : source === 'manual'
-        ? manualSource
-        : (source ?? '—');
+    : source === 'spdr'
+      ? 'State Street SPDR'
+      : source === 'morningstar'
+        ? 'Morningstar'
+        : source === 'manual'
+          ? manualSource
+          : (source ?? '—');

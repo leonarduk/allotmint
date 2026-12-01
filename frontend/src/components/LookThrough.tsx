@@ -1,11 +1,13 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { Link } from 'react-router-dom';
 import { getInstrumentAllocation, refreshInstrumentLookThrough } from '../api';
 import type {
   InstrumentAllocation,
   LookThroughExposure,
   LookThroughHolding,
+  LookThroughOtherPart,
 } from '../types';
 import { percent } from '../lib/money';
 import { foldWeightRows, lookThroughSourceName } from '../lib/lookThrough';
@@ -89,12 +91,103 @@ function useLookThroughFormat(
   return (value) => percent(totalValue > 0 ? (value / totalValue) * 100 : 0, 1);
 }
 
-const holdingName = (h: LookThroughHolding, t: (key: string) => string) =>
+const holdingName = (h: LookThroughHolding, t: TFunction) =>
   h.kind === 'other'
     ? t('lookThrough.otherInFunds')
-    : h.kind === 'cash'
-      ? t('lookThrough.cash')
-      : h.name;
+    : h.kind === 'rest'
+      ? t('lookThrough.smallerHoldings', { count: h.count ?? 0 })
+      : h.kind === 'cash'
+        ? t('lookThrough.cash')
+        : h.name;
+
+const otherPartLabel = (part: LookThroughOtherPart, t: TFunction) =>
+  part.grouped
+    ? t('lookThrough.otherPartGrouped', { ticker: part.ticker })
+    : part.remaining_count != null
+      ? t('lookThrough.otherPartCount', {
+          ticker: part.ticker,
+          count: part.remaining_count,
+        })
+      : t('lookThrough.otherPartListed', {
+          ticker: part.ticker,
+          listed: part.listed_count,
+        });
+
+/** The "other in funds" row's per-fund remainders, shown when it is expanded (#11484). */
+function OtherBreakdownRows({
+  parts,
+  format,
+}: {
+  parts: LookThroughOtherPart[];
+  format: (value: number) => string;
+}) {
+  const { t } = useTranslation();
+  return (
+    <>
+      {parts.map((part) => (
+        <tr
+          key={part.ticker}
+          data-testid="look-through-other-part"
+          style={{ fontSize: '0.9em', opacity: 0.85 }}
+        >
+          <td style={{ ...cell, paddingLeft: '1.5rem' }} title={part.name}>
+            {otherPartLabel(part, t)}
+          </td>
+          <td style={numCell}>{format(part.value_gbp)}</td>
+          <td style={numCell}>{percent(part.weight_pct)}</td>
+          <td style={numCell}>—</td>
+          <td style={numCell}>{format(part.value_gbp)}</td>
+          <td style={{ ...cell, fontSize: '0.85em' }}>
+            <Link to={`/research/${encodeURIComponent(part.ticker)}`}>
+              {part.ticker}
+            </Link>
+          </td>
+        </tr>
+      ))}
+    </>
+  );
+}
+
+/** Name cell of a holding row; the "other in funds" row gets a toggle for its per-fund split (#11484). */
+function HoldingNameCell({
+  holding,
+  expanded,
+  onToggle,
+}: {
+  holding: LookThroughHolding;
+  expanded: boolean;
+  onToggle: () => void;
+}) {
+  const { t } = useTranslation();
+  const parts = holding.other_breakdown ?? [];
+  if (holding.kind !== 'other' || parts.length === 0) {
+    return <td style={cell}>{holdingName(holding, t)}</td>;
+  }
+  return (
+    <td style={cell}>
+      {holdingName(holding, t)}
+      <div>
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-expanded={expanded}
+          className="text-sm underline"
+          style={{
+            background: 'none',
+            border: 'none',
+            padding: 0,
+            color: 'inherit',
+            cursor: 'pointer',
+          }}
+        >
+          {expanded
+            ? t('lookThrough.otherHideByFund')
+            : t('lookThrough.otherShowByFund', { count: parts.length })}
+        </button>
+      </div>
+    </td>
+  );
+}
 
 /** Underlying holdings across direct shares and funds, with where each exposure comes from (#9974). */
 export function LookThroughHoldingsTable({
@@ -108,6 +201,7 @@ export function LookThroughHoldingsTable({
 }) {
   const { t } = useTranslation();
   const format = useLookThroughFormat(formatValue, totalValue);
+  const [otherExpanded, setOtherExpanded] = useState(false);
   return (
     <div style={{ overflowX: 'auto' }}>
       <table
@@ -130,34 +224,43 @@ export function LookThroughHoldingsTable({
         </thead>
         <tbody>
           {holdings.map((h) => (
-            <tr
-              key={h.key}
-              style={{ borderTop: '1px solid rgba(128,128,128,0.25)' }}
-            >
-              <td style={cell}>{holdingName(h, t)}</td>
-              <td style={{ ...numCell, fontWeight: 600 }}>
-                {format(h.value_gbp)}
-              </td>
-              <td style={numCell}>{percent(h.weight_pct)}</td>
-              <td style={numCell}>
-                {h.direct_value_gbp ? format(h.direct_value_gbp) : '—'}
-              </td>
-              <td style={numCell}>
-                {h.via_funds_value_gbp ? format(h.via_funds_value_gbp) : '—'}
-              </td>
-              <td style={{ ...cell, fontSize: '0.85em' }}>
-                {h.kind === 'cash'
-                  ? '—'
-                  : h.sources.map((s, i) => (
-                      <span key={s.ticker}>
-                        {i > 0 && ', '}
-                        <Link to={`/research/${encodeURIComponent(s.ticker)}`}>
-                          {s.ticker}
-                        </Link>
-                      </span>
-                    ))}
-              </td>
-            </tr>
+            <Fragment key={h.key}>
+              <tr style={{ borderTop: '1px solid rgba(128,128,128,0.25)' }}>
+                <HoldingNameCell
+                  holding={h}
+                  expanded={otherExpanded}
+                  onToggle={() => setOtherExpanded((v) => !v)}
+                />
+                <td style={{ ...numCell, fontWeight: 600 }}>
+                  {format(h.value_gbp)}
+                </td>
+                <td style={numCell}>{percent(h.weight_pct)}</td>
+                <td style={numCell}>
+                  {h.direct_value_gbp ? format(h.direct_value_gbp) : '—'}
+                </td>
+                <td style={numCell}>
+                  {h.via_funds_value_gbp ? format(h.via_funds_value_gbp) : '—'}
+                </td>
+                <td style={{ ...cell, fontSize: '0.85em' }}>
+                  {/* Expanded, the per-fund rows below name each fund. */}
+                  {h.kind === 'cash' || (h.kind === 'other' && otherExpanded)
+                    ? '—'
+                    : h.sources.map((s, i) => (
+                        <span key={s.ticker}>
+                          {i > 0 && ', '}
+                          <Link
+                            to={`/research/${encodeURIComponent(s.ticker)}`}
+                          >
+                            {s.ticker}
+                          </Link>
+                        </span>
+                      ))}
+                </td>
+              </tr>
+              {h.kind === 'other' && otherExpanded && h.other_breakdown && (
+                <OtherBreakdownRows parts={h.other_breakdown} format={format} />
+              )}
+            </Fragment>
           ))}
         </tbody>
       </table>

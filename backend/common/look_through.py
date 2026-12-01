@@ -28,7 +28,12 @@ from typing import Any, Dict, Iterator, List, Optional, Set, Tuple
 from backend.common.country_codes import country_from_isin, country_name
 from backend.common.instrument_classification import COMMODITY, derive_asset_class, exposure_sector, is_fund
 from backend.common.instruments import get_instrument_meta, save_instrument_meta
-from backend.common.look_through_sources import OTHER_LABEL, fetch_look_through, source_page_url
+from backend.common.look_through_sources import (
+    OTHER_LABEL,
+    fetch_look_through,
+    keep_hand_set_fields,
+    source_page_url,
+)
 from backend.common.portfolio_utils import aggregate_by_ticker
 from backend.common.sector_labels import (
     CASH_SECTOR_LABEL,
@@ -42,6 +47,16 @@ NOT_LOOKED_THROUGH = "Not looked through"
 COMMODITIES_COUNTRY = "Commodities"
 OTHER_FUND_HOLDINGS_KEY = "OTHER-IN-FUNDS"
 OTHER_FUND_HOLDINGS_NAME = "Other holdings in funds"
+SMALLER_HOLDINGS_KEY = "SMALLER-HOLDINGS"
+SMALLER_HOLDINGS_NAME = "Smaller holdings"
+# A ``look_through`` block with ``holdings_grouping: "government"`` (a government
+# bond fund) lists its holdings as one line per issuing government, from its
+# country weights, instead of individual bond lines (#11484): every gilt fund
+# then adds to one "United Kingdom government bonds" line.
+GOVERNMENT_GROUPING = "government"
+GOVERNMENT_HOLDING_PREFIX = "GOVT:"
+GOVERNMENT_BONDS_KIND = "government_bonds"
+_NON_GOVERNMENT_COUNTRIES = frozenset({OTHER_LABEL, CASH_SECTOR_LABEL, UNKNOWN_LABEL, "Unclassified"})
 DEFAULT_HOLDINGS_LIMIT = 50
 # Stored weights are % of the whole fund. A map totalling at most this much is
 # read as fractions (a hand-entered 0.6/0.4) and only rescaled; no percentage
@@ -74,6 +89,9 @@ class _Holding:
     direct_value_gbp: float = 0.0
     via_funds_value_gbp: float = 0.0
     sources: Dict[str, float] = field(default_factory=dict)
+    # Only on the "other in funds" line: per fund, ``{"name", "listed_count", "holdings_count"}``
+    # describing the part outside that fund's listed holdings (#11484).
+    residuals: Dict[str, Dict[str, Any]] = field(default_factory=dict)
 
     @property
     def value_gbp(self) -> float:
@@ -226,13 +244,43 @@ def usable_look_through(meta: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     return block
 
 
-def _add_fund_holdings(exp: _Exposure, ticker: str, value: float, block: Dict[str, Any]) -> None:
-    covered = 0.0
+def government_holding_parts(block: Dict[str, Any]) -> List[Tuple[str, str, float]]:
+    """``(key, name, weight_pct)`` per issuing government of a government bond fund (#11484).
+
+    Cash, "Other" and unclassified country buckets are left out, so they fall
+    into the fund's unlisted remainder.
+    """
+    parts = []
+    for label, share in _fund_weights(block, "countries").items():
+        country = _country_label(label) or label
+        if country in _NON_GOVERNMENT_COUNTRIES:
+            continue
+        parts.append((f"{GOVERNMENT_HOLDING_PREFIX}{country}", f"{country} government bonds", share * 100.0))
+    return sorted(parts, key=lambda p: -p[2])
+
+
+def _fund_holding_parts(block: Dict[str, Any]) -> Iterator[Tuple[str, str, Optional[str], float]]:
+    """``(key, name, isin, weight_pct)`` per listed holding of a fund, grouped by government when flagged."""
+    if block.get("holdings_grouping") == GOVERNMENT_GROUPING:
+        for key, name, weight in government_holding_parts(block):
+            yield key, name, None, weight
+        return
     for h, weight in _top_holding_parts(block):
-        covered += weight
         name = str(h["name"]).strip()
         isin = _clean_isin(h.get("isin"))
-        held = exp.holding(top_holding_key(name, isin), name, isin, "security")
+        yield top_holding_key(name, isin), name, isin, weight
+
+
+def _add_fund_holdings(exp: _Exposure, row: Dict[str, Any], value: float, block: Dict[str, Any]) -> None:
+    ticker = row["ticker"]
+    covered = 0.0
+    listed = 0
+    for key, name, isin, weight in _fund_holding_parts(block):
+        covered += weight
+        listed += 1
+        # A government group is not a single stock (concentration alerts count only "security").
+        kind = GOVERNMENT_BONDS_KIND if key.startswith(GOVERNMENT_HOLDING_PREFIX) else "security"
+        held = exp.holding(key, name, isin, kind)
         part = value * weight / 100.0
         held.via_funds_value_gbp += part
         held.sources[ticker] = held.sources.get(ticker, 0.0) + part
@@ -241,6 +289,10 @@ def _add_fund_holdings(exp: _Exposure, ticker: str, value: float, block: Dict[st
         other = exp.holding(OTHER_FUND_HOLDINGS_KEY, OTHER_FUND_HOLDINGS_NAME, None, "other")
         other.via_funds_value_gbp += residual
         other.sources[ticker] = other.sources.get(ticker, 0.0) + residual
+        detail = other.residuals.setdefault(ticker, {"name": str(row.get("name") or ticker), "listed_count": 0})
+        detail["listed_count"] = max(detail["listed_count"], listed)
+        detail["holdings_count"] = block.get("holdings_count")
+        detail["grouped"] = block.get("holdings_grouping") == GOVERNMENT_GROUPING
 
 
 def _add_fund(exp: _Exposure, row: Dict[str, Any], value: float, block: Dict[str, Any]) -> None:
@@ -249,8 +301,8 @@ def _add_fund(exp: _Exposure, row: Dict[str, Any], value: float, block: Dict[str
         exp.add_country(label, value * share)
     for label, share in _fund_weights(block, "sectors").items():
         exp.add_sector(label, value * share)
-    if block.get("top_holdings"):
-        _add_fund_holdings(exp, ticker, value, block)
+    if block.get("top_holdings") or block.get("holdings_grouping") == GOVERNMENT_GROUPING:
+        _add_fund_holdings(exp, row, value, block)
     else:
         # A hand-entered block (country/sector only) lists no holdings: the
         # fund itself stays one line rather than vanishing into "Other".
@@ -319,28 +371,79 @@ def _buckets(weights: Dict[str, float], total: float) -> List[Dict[str, Any]]:
     return sorted(rows, key=lambda r: r["value_gbp"], reverse=True)
 
 
+def _remaining_count(listed: int, holdings_count: Any) -> Optional[int]:
+    """Holdings a fund has beyond the ``listed`` ones, or ``None`` when its total count is unknown."""
+    if not isinstance(holdings_count, (int, float)) or isinstance(holdings_count, bool):
+        return None
+    return max(int(holdings_count) - listed, 0)
+
+
+def _other_breakdown(h: _Holding, total: float) -> List[Dict[str, Any]]:
+    """The "other in funds" line split by fund, largest first (#11484); sums to the line's value."""
+    rows = []
+    for ticker, value in sorted(h.sources.items(), key=lambda kv: -kv[1]):
+        detail = h.residuals.get(ticker, {})
+        listed = int(detail.get("listed_count") or 0)
+        # A government-grouped fund lists issuers, not holdings: its remainder is cash/unclassified.
+        grouped = bool(detail.get("grouped"))
+        rows.append(
+            {
+                "ticker": ticker,
+                "name": detail.get("name") or ticker,
+                "value_gbp": round(value, 2),
+                "weight_pct": round(value / total * 100.0, 4) if total else 0.0,
+                "listed_count": listed,
+                "holdings_count": detail.get("holdings_count"),
+                "remaining_count": None if grouped else _remaining_count(listed, detail.get("holdings_count")),
+                "grouped": grouped,
+            }
+        )
+    return rows
+
+
+def _holding_row(h: _Holding, total: float) -> Dict[str, Any]:
+    row: Dict[str, Any] = {
+        "key": h.key,
+        "name": h.name,
+        "isin": h.isin,
+        "kind": h.kind,
+        "value_gbp": round(h.value_gbp, 2),
+        "weight_pct": round(h.value_gbp / total * 100.0, 4) if total else 0.0,
+        "direct_value_gbp": round(h.direct_value_gbp, 2),
+        "via_funds_value_gbp": round(h.via_funds_value_gbp, 2),
+        "sources": [
+            {"ticker": t, "value_gbp": round(v, 2)} for t, v in sorted(h.sources.items(), key=lambda kv: -kv[1])
+        ],
+    }
+    if h.key == OTHER_FUND_HOLDINGS_KEY:
+        row["other_breakdown"] = _other_breakdown(h, total)
+    return row
+
+
+def _smaller_holdings(hidden: List[_Holding]) -> _Holding:
+    """One line summing the holdings past the table's limit, so the table still sums to the total (#11484)."""
+    rest = _Holding(key=SMALLER_HOLDINGS_KEY, name=SMALLER_HOLDINGS_NAME, isin=None, kind="rest")
+    for h in hidden:
+        rest.direct_value_gbp += h.direct_value_gbp
+        rest.via_funds_value_gbp += h.via_funds_value_gbp
+        for ticker, value in h.sources.items():
+            rest.sources[ticker] = rest.sources.get(ticker, 0.0) + value
+    return rest
+
+
 def _holding_rows(exp: _Exposure, total: float, limit: int) -> List[Dict[str, Any]]:
+    if limit <= 0:
+        return []
     ranked = sorted(exp.holdings.values(), key=lambda h: h.value_gbp, reverse=True)
     other = exp.holdings.get(OTHER_FUND_HOLDINGS_KEY)
-    shown = [h for h in ranked if h.key != OTHER_FUND_HOLDINGS_KEY][:limit]
-    if other is not None and limit > 0:
-        shown.append(other)
-    return [
-        {
-            "key": h.key,
-            "name": h.name,
-            "isin": h.isin,
-            "kind": h.kind,
-            "value_gbp": round(h.value_gbp, 2),
-            "weight_pct": round(h.value_gbp / total * 100.0, 4) if total else 0.0,
-            "direct_value_gbp": round(h.direct_value_gbp, 2),
-            "via_funds_value_gbp": round(h.via_funds_value_gbp, 2),
-            "sources": [
-                {"ticker": t, "value_gbp": round(v, 2)} for t, v in sorted(h.sources.items(), key=lambda kv: -kv[1])
-            ],
-        }
-        for h in shown
-    ]
+    listed = [h for h in ranked if h.key != OTHER_FUND_HOLDINGS_KEY]
+    rows = [_holding_row(h, total) for h in listed[:limit]]
+    hidden = listed[limit:]
+    if hidden:
+        rows.append({**_holding_row(_smaller_holdings(hidden), total), "count": len(hidden)})
+    if other is not None:
+        rows.append(_holding_row(other, total))
+    return rows
 
 
 def compute_look_through(portfolio: Dict[str, Any], holdings_limit: int = DEFAULT_HOLDINGS_LIMIT) -> Dict[str, Any]:
@@ -557,7 +660,10 @@ class LookThroughRefreshError(ValueError):
 
 
 def refresh_instrument_look_through(ticker: str) -> Dict[str, Any]:
-    """Fetch ``ticker``'s look-through data now (Morningstar, then justETF) and store it (#9974).
+    """Fetch ``ticker``'s look-through data now and store it (#9974).
+
+    Sources: the fund provider's own holdings file where supported (#11484),
+    then Morningstar, then justETF. A stored ``holdings_grouping`` is kept.
 
     Returns ``{"updated": bool, "allocation": ...}``; ``updated`` is false when
     no source covers the fund, leaving any stored block untouched. Network and
@@ -570,7 +676,8 @@ def refresh_instrument_look_through(ticker: str) -> Dict[str, Any]:
     isin = _clean_isin(meta.get("isin"))
     if not isin:
         raise LookThroughRefreshError(f"{ticker} has no ISIN to look up")
-    block = fetch_look_through(isin)
+    block = fetch_look_through(isin, meta=meta)
     if block is not None:
+        block = keep_hand_set_fields(block, meta.get("look_through"))
         save_instrument_meta(ticker, {**meta, "look_through": block}, sort_keys=False)
     return {"updated": block is not None, "allocation": instrument_allocation(ticker)}

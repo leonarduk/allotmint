@@ -6,7 +6,7 @@ import {
   LookThroughCoverageNote,
   LookThroughHoldingsTable,
 } from "@/components/LookThrough";
-import { foldWeightRows } from "@/lib/lookThrough";
+import { foldWeightRows, lookThroughSourceName } from "@/lib/lookThrough";
 import { configContext, type ConfigContextValue } from "@/ConfigContext";
 import type { LookThroughExposure, LookThroughHolding } from "@/types";
 
@@ -254,5 +254,101 @@ describe("Look-through relative view (#10022)", () => {
     expect(screen.getByTestId("look-through-coverage")).toHaveTextContent("1 funds (£600) looked through");
     expect(screen.getByTestId("look-through-not-covered")).toHaveTextContent("GBPG.L (£250)");
     expect(screen.getByRole("row", { name: /Apple/ })).toHaveTextContent("£300");
+  });
+});
+
+describe("LookThroughHoldingsTable other-in-funds breakdown (#11484)", () => {
+  const other: LookThroughHolding = {
+    key: "OTHER-IN-FUNDS",
+    name: "Other holdings in funds",
+    isin: null,
+    kind: "other",
+    value_gbp: 700,
+    weight_pct: 70,
+    direct_value_gbp: 0,
+    via_funds_value_gbp: 700,
+    sources: [
+      { ticker: "IEFV.L", value_gbp: 500 },
+      { ticker: "IGLT.L", value_gbp: 200 },
+    ],
+    other_breakdown: [
+      { ticker: "IEFV.L", name: "iShares Value", value_gbp: 500, weight_pct: 50, listed_count: 10, holdings_count: 400, remaining_count: 390 },
+      { ticker: "IGLT.L", name: "iShares Gilts", value_gbp: 200, weight_pct: 20, listed_count: 10, holdings_count: null, remaining_count: null },
+      { ticker: "SEGA.L", name: "Euro govt", value_gbp: 1, weight_pct: 0.1, listed_count: 21, holdings_count: 536, remaining_count: null, grouped: true },
+    ],
+  };
+
+  const renderTable = (relative = false) =>
+    render(
+      <configContext.Provider value={configWith(relative)}>
+        <MemoryRouter>
+          <LookThroughHoldingsTable holdings={[other]} format={(v) => `£${v}`} totalValue={1000} />
+        </MemoryRouter>
+      </configContext.Provider>,
+    );
+
+  it("is collapsed by default and expands into per-fund rows largest first", () => {
+    renderTable();
+    expect(screen.queryAllByTestId("look-through-other-part")).toHaveLength(0);
+
+    const toggle = screen.getByRole("button", { name: "Show by fund (3 funds)" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(toggle);
+
+    const parts = screen.getAllByTestId("look-through-other-part");
+    // The parent row's fund list gives way to the per-fund rows.
+    expect(screen.getAllByRole("link", { name: "IEFV.L" })).toHaveLength(1);
+    expect(parts).toHaveLength(3);
+    expect(parts[0]).toHaveTextContent("Rest of IEFV.L (390 more holdings)");
+    expect(parts[2]).toHaveTextContent("Rest of SEGA.L (cash and unclassified)");
+    expect(parts[0]).toHaveTextContent("£500");
+    expect(parts[1]).toHaveTextContent("Rest of IGLT.L (beyond 10 listed holdings)");
+    expect(within(parts[1]).getByRole("link", { name: "IGLT.L" })).toHaveAttribute("href", "/research/IGLT.L");
+
+    fireEvent.click(screen.getByRole("button", { name: "Hide fund breakdown" }));
+    expect(screen.queryAllByTestId("look-through-other-part")).toHaveLength(0);
+  });
+
+  it("shows per-fund shares, not £, under relative view", () => {
+    renderTable(true);
+    fireEvent.click(screen.getByRole("button", { name: /Show by fund/ }));
+
+    expect(screen.getAllByTestId("look-through-other-part")[0]).toHaveTextContent("50.0%");
+    expect(document.body.textContent).not.toMatch(/£/);
+  });
+
+  it("labels the row summing holdings past the table limit with its count", () => {
+    const rest: LookThroughHolding = {
+      ...other,
+      key: "SMALLER-HOLDINGS",
+      name: "Smaller holdings",
+      kind: "rest",
+      count: 412,
+      other_breakdown: undefined,
+    };
+    render(
+      <configContext.Provider value={configWith(false)}>
+        <MemoryRouter>
+          <LookThroughHoldingsTable holdings={[rest]} format={(v) => `£${v}`} totalValue={1000} />
+        </MemoryRouter>
+      </configContext.Provider>,
+    );
+    expect(screen.getByRole("row", { name: /Smaller holdings \(412 more\)/ })).toHaveTextContent("£700");
+  });
+
+  it("names SPDR holdings files as the source", () => {
+    expect(lookThroughSourceName("spdr", "Manual")).toBe("State Street SPDR");
+  });
+
+  it("has no toggle when the row has no breakdown", () => {
+    const { other_breakdown: _omit, ...plain } = other;
+    render(
+      <configContext.Provider value={configWith(false)}>
+        <MemoryRouter>
+          <LookThroughHoldingsTable holdings={[plain]} format={(v) => `£${v}`} totalValue={1000} />
+        </MemoryRouter>
+      </configContext.Provider>,
+    );
+    expect(screen.queryByRole("button")).toBeNull();
   });
 });

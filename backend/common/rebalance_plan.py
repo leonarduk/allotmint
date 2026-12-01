@@ -393,7 +393,8 @@ def group_by_ticker(positions: Iterable[Mapping[str, Any]], total: float) -> lis
     """Per-account positions combined into one entry per ticker, largest first (#11480).
 
     Each entry's ``accounts`` lists every account holding the ticker, largest
-    first and unpriced last, with that account's ``value_gbp`` and ``pct``.
+    first and unpriced last, with that account's ``value_gbp`` and ``pct`` (both
+    ``None`` for an unpriced account, even when another account prices it).
     The entry's own ``value_gbp`` sums the accounts' priced values and its
     ``pct`` is that sum's share of ``total``; both are ``None`` only when no
     account has a price, and such entries come last. ``account_id`` and

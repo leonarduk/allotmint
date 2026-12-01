@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest';
 import DriftTable from '@/components/DriftTable';
 import type { RebalancePlan, RebalancePosition } from '@/types';
 
+// Built without `accounts`, as older backends sent positions: most tests here
+// therefore also pin the single-account fallback in PositionItem.
 const position = (
   ticker: string,
   account: string,

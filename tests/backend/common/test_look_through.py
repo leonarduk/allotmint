@@ -77,6 +77,56 @@ def test_unpublished_part_of_fund_is_one_residual_line(portfolio):
     assert sum(h["value_gbp"] for h in result["holdings"]) == pytest.approx(1000.0)
 
 
+def test_other_row_is_split_by_fund_largest_first(portfolio, monkeypatch):
+    small_block = {
+        **FUND_BLOCK,
+        "top_holdings": [{"name": "Apple Inc", "isin": "US0378331005", "weight_pct": 40.0}],
+        "holdings_count": None,
+    }
+    meta = {**META, "SMALL.L": {"name": "Small ETF", "instrumentType": "ETF", "look_through": small_block}}
+    monkeypatch.setattr(look_through, "get_instrument_meta", lambda t: meta.get(t, {}))
+    result = portfolio(("WRLD.L", 1000.0, "Multi-sector", "Europe"), ("SMALL.L", 500.0, "Equity", "US"))
+
+    other = result["holdings"][-1]
+    parts = other["other_breakdown"]
+    assert [p["ticker"] for p in parts] == ["WRLD.L", "SMALL.L"]
+    assert parts[0] == {
+        "ticker": "WRLD.L",
+        "name": "World ETF",
+        "value_gbp": 850.0,
+        "weight_pct": pytest.approx(850.0 / 1500.0 * 100.0, abs=1e-4),
+        "listed_count": 2,
+        "holdings_count": 1000,
+        "remaining_count": 998,
+        "grouped": False,
+    }
+    # A fund with no published total count has no remaining count.
+    assert parts[1]["value_gbp"] == 300.0
+    assert parts[1]["listed_count"] == 1
+    assert parts[1]["remaining_count"] is None
+    assert sum(p["value_gbp"] for p in parts) == pytest.approx(other["value_gbp"])
+
+
+def test_fund_held_in_two_accounts_is_one_breakdown_entry(portfolio, monkeypatch):
+    monkeypatch.setattr(
+        look_through,
+        "aggregate_by_ticker",
+        lambda _p: _rows(("WRLD.L", 600.0, "Multi", "EU"), ("WRLD.L", 400.0, "Multi", "EU")),
+    )
+    result = look_through.compute_look_through({"accounts": []})
+
+    parts = result["holdings"][-1]["other_breakdown"]
+    assert [p["ticker"] for p in parts] == ["WRLD.L"]
+    assert parts[0]["value_gbp"] == 850.0
+    assert parts[0]["listed_count"] == 2
+
+
+def test_only_the_other_row_carries_a_breakdown(portfolio):
+    result = portfolio(("WRLD.L", 1000.0, "Multi-sector", "Europe"))
+
+    assert all("other_breakdown" not in h for h in result["holdings"][:-1])
+
+
 def test_fund_without_data_keeps_sector_and_is_reported(portfolio):
     result = portfolio(("INFRA.L", 300.0, "Utilities", "United Kingdom"), ("GOLD.L", 50.0, "Commodities", "Jersey"))
 
@@ -487,3 +537,73 @@ def test_indirect_exposure_skips_unusable_rows_capped_weights_and_zero_values(mo
         ("UKEQ.L", 60.0, 600.0)
     ]
     assert result["funds"][0]["top_holdings_weight_pct"] == 100.0
+
+
+GILT_BLOCK = {
+    "source": "justetf",
+    "holdings_grouping": "government",
+    "countries": {"United Kingdom": 98.0, "Other": 2.0},
+    "sectors": {"Sovereign": 98.0, "Other": 2.0},
+    "top_holdings": [{"name": "UK Treasury 4% 2030", "isin": "GB00BMBL1G81", "weight_pct": 9.0}],
+    "holdings_count": 60,
+}
+EURO_GOVT_BLOCK = {
+    "source": "morningstar",
+    "holdings_grouping": "government",
+    "countries": {"France": 50.0, "DE": 30.0, "Cash": 20.0},
+    "sectors": {"Fixed Income": 80.0, "Cash": 20.0},
+    "top_holdings": [],
+}
+
+
+def test_government_bond_funds_group_by_issuer_and_merge(portfolio, monkeypatch):
+    meta = {
+        **META,
+        "GILT.L": {"name": "Gilts", "instrumentType": "ETF", "look_through": GILT_BLOCK},
+        "SHORT.L": {"name": "Short gilts", "instrumentType": "ETF", "look_through": GILT_BLOCK},
+        "EGOV.L": {"name": "Euro govt", "instrumentType": "ETF", "look_through": EURO_GOVT_BLOCK},
+    }
+    monkeypatch.setattr(look_through, "get_instrument_meta", lambda t: meta.get(t, {}))
+    result = portfolio(
+        ("GILT.L", 1000.0, "Bonds", "UK"), ("SHORT.L", 500.0, "Bonds", "UK"), ("EGOV.L", 100.0, "B", "EU")
+    )
+
+    by_key = {h["key"]: h for h in result["holdings"]}
+    uk = by_key["GOVT:United Kingdom"]
+    assert uk["name"] == "United Kingdom government bonds"
+    assert uk["kind"] == "government_bonds"
+    assert uk["value_gbp"] == 1470.0
+    assert {s["ticker"] for s in uk["sources"]} == {"GILT.L", "SHORT.L"}
+    # Country codes are expanded; cash and "Other" stay in each fund's remainder.
+    assert by_key["GOVT:Germany"]["value_gbp"] == 30.0
+    assert by_key["GOVT:France"]["value_gbp"] == 50.0
+    assert "NAME:UK TREASURY 4 2030" not in by_key and "GB00BMBL1G81" not in by_key
+    other = by_key[look_through.OTHER_FUND_HOLDINGS_KEY]
+    assert other["value_gbp"] == 50.0
+    egov = next(p for p in other["other_breakdown"] if p["ticker"] == "EGOV.L")
+    assert egov["value_gbp"] == 20.0
+    assert egov["listed_count"] == 2
+    assert egov["grouped"] is True
+    assert egov["remaining_count"] is None
+    assert sum(h["value_gbp"] for h in result["holdings"]) == pytest.approx(1600.0)
+
+
+def test_holdings_past_the_limit_are_summed_into_one_row(portfolio, monkeypatch):
+    many = {
+        **FUND_BLOCK,
+        "top_holdings": [{"name": f"Company {i}", "weight_pct": 10.0 - i} for i in range(5)],
+    }
+    meta = {**META, "WRLD.L": {**META["WRLD.L"], "look_through": many}}
+    monkeypatch.setattr(look_through, "get_instrument_meta", lambda t: meta.get(t, {}))
+    monkeypatch.setattr(look_through, "aggregate_by_ticker", lambda _p: _rows(("WRLD.L", 1000.0, "Multi", "EU")))
+
+    result = look_through.compute_look_through({"accounts": []}, holdings_limit=2)
+
+    keys = [h["key"] for h in result["holdings"]]
+    assert keys == ["NAME:COMPANY 0", "NAME:COMPANY 1", look_through.SMALLER_HOLDINGS_KEY, "OTHER-IN-FUNDS"]
+    rest = result["holdings"][2]
+    assert rest["kind"] == "rest"
+    assert rest["count"] == 3
+    assert rest["value_gbp"] == 210.0  # (8 + 7 + 6)% of 1000
+    assert rest["sources"] == [{"ticker": "WRLD.L", "value_gbp": 210.0}]
+    assert sum(h["value_gbp"] for h in result["holdings"]) == pytest.approx(1000.0)

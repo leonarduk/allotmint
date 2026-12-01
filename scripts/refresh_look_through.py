@@ -22,7 +22,12 @@ import requests
 
 from backend.common.instrument_classification import COMMODITY, derive_asset_class, is_fund, overrides_path
 from backend.common.look_through import DEFAULT_MAX_AGE_DAYS, look_through_is_fresh
-from backend.common.look_through_sources import LookThroughFetchError, fetch_look_through, new_session
+from backend.common.look_through_sources import (
+    LookThroughFetchError,
+    fetch_look_through,
+    keep_hand_set_fields,
+    new_session,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -65,7 +70,9 @@ def refresh_file(
     path: Path, meta: dict[str, Any], session: requests.Session, *, today: date, write: bool
 ) -> Optional[dict[str, Any]]:
     """Fetch and (with ``write``) store one fund's block; return it, or ``None`` if no source covers the fund."""
-    block = fetch_look_through(str(meta["isin"]), session, today)
+    block = fetch_look_through(str(meta["isin"]), session, today, meta=meta)
+    if block is not None:
+        block = keep_hand_set_fields(block, meta.get("look_through"))
     if block is not None and write:
         meta["look_through"] = block
         path.write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

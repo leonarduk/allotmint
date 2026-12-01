@@ -39,6 +39,10 @@ stop_process_tree() {
   # Gone by itself: a uvicorn that shut down cleanly stopped its worker, and
   # on Windows its PID may already belong to something else.
   kill -0 "$pid" 2>/dev/null || return 0
+  # Re-read from the still-running process rather than trust the value
+  # captured at start: it is current (e.g. after an `exec`), and can't be a
+  # recycled PID while bash still tracks the process.
+  winpid=$(windows_pid "$pid")
   if [[ -n "$winpid" ]] && command -v taskkill >/dev/null 2>&1; then
     # `//` stops Git Bash rewriting /PID etc. into Windows paths.
     taskkill //PID "$winpid" //T //F >/dev/null 2>&1 || true

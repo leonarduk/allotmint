@@ -97,3 +97,27 @@ def test_an_out_of_range_url_port_is_an_error(tmp_path):
 
     assert result["port"] is None
     assert result["thrown"].startswith("Invalid MCP server port '70000'")
+
+
+# Defines Get-BackendPort from run-all.ps1 the same way and prints its result.
+_CALL_GET_BACKEND_PORT = """
+$ast = [System.Management.Automation.Language.Parser]::ParseFile($env:TEST_RUN_ALL, [ref]$null, [ref]$null)
+$definition = $ast.Find({
+  param($node)
+  $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq 'Get-BackendPort'
+}, $true)
+. ([scriptblock]::Create($definition.Extent.Text))
+Get-BackendPort
+"""
+
+
+@pytest.mark.parametrize(("uvicorn_port", "expected"), [(None, "59430"), ("59431", "59431"), ("bad", "59430")])
+def test_backend_port_follows_uvicorn_port_like_run_backend(tmp_path, uvicorn_port, expected):
+    """run-all.ps1 waits where run-backend.ps1 listens: a pinned UVICORN_PORT, else config (#11482)."""
+    (tmp_path / "config.yaml").write_text("server:\n  uvicorn_port: 59430\n", encoding="utf-8")
+    env = {k: v for k, v in os.environ.items() if k != "UVICORN_PORT"}
+    env["TEST_RUN_ALL"] = str(RUN_ALL)
+    if uvicorn_port is not None:
+        env["UVICORN_PORT"] = uvicorn_port
+    script = f". '{LIB}'; $REPO_ROOT = '{tmp_path}'; {_CALL_GET_BACKEND_PORT}"
+    assert _run_powershell(script, env=env).stdout.strip() == expected

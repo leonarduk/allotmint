@@ -18,7 +18,10 @@ Set-Location $REPO_ROOT
 
 Import-AllotmintEnv $REPO_ROOT
 
+# Where run-backend.ps1 will listen: $env:UVICORN_PORT pins it (#11482),
+# else server.uvicorn_port.
 function Get-BackendPort {
+  if ($env:UVICORN_PORT -and (Test-ValidPort $env:UVICORN_PORT)) { return [int]$env:UVICORN_PORT }
   $match = Select-String -Path (Join-Path $REPO_ROOT 'config.yaml') -Pattern '^\s+uvicorn_port:\s*(\d+)' | Select-Object -First 1
   if ($match) { return [int]$match.Matches[0].Groups[1].Value }
   return 6468

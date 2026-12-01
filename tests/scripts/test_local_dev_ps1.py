@@ -180,10 +180,16 @@ def test_mcp_server_reload_0_and_a_bare_port_do_not_reload():
 
 @pytest.fixture
 def listener():
-    """A socket listening on 0.0.0.0 with SO_REUSEADDR, as uvicorn binds; yields its port."""
+    """A socket listening on all IPv4 interfaces with SO_REUSEADDR, as uvicorn binds; yields its port.
+
+    Reproducing the Windows case in #11482 needs the wildcard address, which is
+    resolved with AI_PASSIVE rather than written as a literal: this only ever
+    runs in a test, on a throwaway port, for the length of one probe.
+    """
     sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-    sock.bind(("0.0.0.0", 0))
+    wildcard = socket.getaddrinfo(None, 0, socket.AF_INET, socket.SOCK_STREAM, 0, socket.AI_PASSIVE)[0][4]
+    sock.bind(wildcard)
     sock.listen(16)
     try:
         yield sock.getsockname()[1]

@@ -12,6 +12,7 @@ from multiprocessing.connection import wait
 
 import pytest
 
+from backend.local_api import parent_watchdog
 from backend.local_api.parent_watchdog import start_parent_watchdog
 
 SPAWN = multiprocessing.get_context("spawn")
@@ -76,3 +77,38 @@ def test_without_the_watchdog_the_worker_is_orphaned():
         # The orphan sleeps 60s and then exits; nothing here can reach it by pid
         # without psutil, so the pipe is just closed.
         reader.close()
+
+
+class _FakeParent:
+    sentinel = 42
+
+
+def test_spawned_worker_starts_a_daemon_watchdog_thread(monkeypatch):
+    started = []
+
+    class _Thread:
+        def __init__(self, target, args, name, daemon):
+            started.append((target, args, name, daemon))
+
+        def start(self):
+            started.append("start")
+
+    monkeypatch.setattr(multiprocessing, "parent_process", lambda: _FakeParent())
+    monkeypatch.setattr(parent_watchdog.threading, "Thread", _Thread)
+
+    assert start_parent_watchdog() is True
+    target, args, name, daemon = started[0]
+    assert (target, args, name, daemon) == (parent_watchdog._exit_when_gone, (42,), "parent-watchdog", True)
+    assert started[1] == "start"
+
+
+def test_watchdog_exits_with_the_orphan_code_once_the_sentinel_fires(monkeypatch):
+    waited, exited = [], []
+    monkeypatch.setattr(parent_watchdog, "wait", lambda sentinels: waited.append(sentinels))
+    monkeypatch.setattr(parent_watchdog.logging, "shutdown", lambda: None)
+    monkeypatch.setattr(parent_watchdog.os, "_exit", exited.append)
+
+    parent_watchdog._exit_when_gone(42)
+
+    assert waited == [[42]]
+    assert exited == [parent_watchdog.ORPHANED_EXIT_CODE]

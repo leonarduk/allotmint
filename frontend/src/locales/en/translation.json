@@ -775,7 +775,8 @@
       "dataAsOf": "Data as of {{date}}; top {{count}} holdings = {{pct}} of fund",
       "none": "None of the funds you hold list this instrument among their published top holdings.",
       "caveat": "Look-through only sees each fund's published top holdings, so a fund that holds this instrument outside its top holdings is not counted and the through-funds figure can understate your exposure.",
-      "loadFailed": "Could not load fund exposure: {{message}}"
+      "loadFailed": "Could not load fund exposure: {{message}}",
+      "timedOut": "Fund exposure is taking longer than usual to load — the server may still be starting up or refreshing prices."
     },
     "total": "Total",
     "totalCostIncomplete": "Total unavailable — at least one position has no reliable cost basis",
@@ -4087,6 +4088,7 @@
       "startFromCurrent": "Start from current allocation",
       "cashWithShortGilts": "Count cash as part of Short gilts / ultrashort",
       "commodityEquitiesAsCommodity": "Count commodity producers' shares (miners, oil companies) as Commodity",
+      "groupPositionsByTicker": "List a holding in several accounts once, with each account's amount",
       "save": "Save targets"
     },
     "drift": {
@@ -4112,6 +4114,8 @@
       "togglePositions": "{{label}}: show or hide positions",
       "positionsIn": "Positions in {{label}}",
       "noPrice": "No price",
+      "combinedTotal": "Total",
+      "byAccount": "{{ticker}} by account",
       "classTotal": "Class total"
     },
     "trades": {

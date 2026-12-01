@@ -312,3 +312,5 @@ def test_sleeves_count_commodity_producers_as_the_core_policy_says(root):
     policy = AllocationPolicy(targets={"equity": 100.0}, commodity_equities_as_commodity=False)
     assert sleeve_policy(setup, sleeve.id, policy).commodity_equities_as_commodity is False
     assert sleeve_policy(setup, sleeve.id, AllocationPolicy()).commodity_equities_as_commodity is True
+    grouped_off = AllocationPolicy(targets={"equity": 100.0}, group_positions_by_ticker=False)
+    assert sleeve_policy(setup, sleeve.id, grouped_off).group_positions_by_ticker is False

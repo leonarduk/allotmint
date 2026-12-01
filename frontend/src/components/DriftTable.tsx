@@ -7,6 +7,7 @@ import type {
   RebalanceClassTotal,
   RebalancePlan,
   RebalancePosition,
+  RebalancePositionAccount,
 } from '../types';
 import { assetClassLabel } from '../lib/assetClass';
 import tableStyles from '../styles/table.module.css';
@@ -120,8 +121,46 @@ function LabelCell({
   );
 }
 
+/** A GBP value, or "No price" for a holding with no GBP price. */
+function Amount({ value }: { value: number | null }) {
+  const { t } = useTranslation();
+  if (value == null)
+    return (
+      <span className="text-amber-600 dark:text-amber-400">
+        {t('strategy.drift.noPrice')}
+      </span>
+    );
+  return <>{gbp.format(value)}</>;
+}
+
+/** Each account's part of a holding held in several accounts (#11480). */
+function AccountBreakdown({
+  ticker,
+  accounts,
+}: {
+  ticker: string;
+  accounts: RebalancePositionAccount[];
+}) {
+  const { t } = useTranslation();
+  return (
+    <ul
+      aria-label={t('strategy.drift.byAccount', { ticker })}
+      className="flex basis-full flex-wrap gap-x-3 pl-3 text-xs tabular-nums"
+    >
+      {accounts.map((a) => (
+        <li key={a.account_id} className="whitespace-nowrap">
+          <span className="text-[var(--surface-muted-color)]">{a.account}</span>{' '}
+          <Amount value={a.value_gbp} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function PositionItem({ position }: { position: RebalancePosition }) {
   const { t } = useTranslation();
+  const accounts = position.accounts ?? [];
+  const multi = accounts.length > 1;
   return (
     <li className="flex flex-wrap items-baseline justify-between gap-x-4 py-0.5">
       <span className="min-w-0 break-words">
@@ -140,19 +179,15 @@ function PositionItem({ position }: { position: RebalancePosition }) {
       </span>
       <span className="whitespace-nowrap tabular-nums">
         <span className="text-[var(--surface-muted-color)]">
-          {position.account}
+          {multi ? t('strategy.drift.combinedTotal') : position.account}
         </span>
         {' · '}
-        {position.value_gbp == null ? (
-          <span className="text-amber-600 dark:text-amber-400">
-            {t('strategy.drift.noPrice')}
-          </span>
-        ) : (
-          <>
-            {gbp.format(position.value_gbp)} · {formatPct(position.pct)}
-          </>
-        )}
+        <Amount value={position.value_gbp} />
+        {position.value_gbp != null && <> · {formatPct(position.pct)}</>}
       </span>
+      {multi && (
+        <AccountBreakdown ticker={position.ticker} accounts={accounts} />
+      )}
     </li>
   );
 }
@@ -182,7 +217,10 @@ function PositionsRow({
           className="sticky left-0 max-w-[calc(100vw-5rem)]"
         >
           {positions.map((p) => (
-            <PositionItem key={`${p.account_id}:${p.ticker}`} position={p} />
+            <PositionItem
+              key={`${p.account_id ?? '*'}:${p.ticker}`}
+              position={p}
+            />
           ))}
         </ul>
       </td>
@@ -364,7 +402,9 @@ function useExpanded() {
 /**
  * Current vs target weight per asset class or sub-class. Each row with
  * positions expands to list them: ticker, account, GBP value and share of
- * the portfolio, largest first.
+ * the portfolio, largest first. A holding held in several accounts (listed
+ * once when the policy groups by ticker, #11480) shows its combined value and
+ * share, with each account's value beneath.
  */
 export default function DriftTable({
   plan,

@@ -170,6 +170,11 @@ function producersAsCommodity(policy: AllocationPolicy): boolean {
   return policy.commodity_equities_as_commodity !== false;
 }
 
+/** A holding in several accounts is listed once unless the policy says otherwise (#11480). */
+function positionsByTicker(policy: AllocationPolicy): boolean {
+  return policy.group_positions_by_ticker !== false;
+}
+
 function TargetEditor({
   owner,
   plan,
@@ -190,6 +195,9 @@ function TargetEditor({
   const [producersCommodity, setProducersCommodity] = useState(() =>
     producersAsCommodity(plan.policy)
   );
+  const [groupByTicker, setGroupByTicker] = useState(() =>
+    positionsByTicker(plan.policy)
+  );
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const current = useMemo(() => currentWeights(plan), [plan]);
@@ -199,6 +207,7 @@ function TargetEditor({
     setTolerance(String(plan.policy.tolerance_pct));
     setCashWithShort(Boolean(plan.policy.cash_with_short_gilts));
     setProducersCommodity(producersAsCommodity(plan.policy));
+    setGroupByTicker(positionsByTicker(plan.policy));
   }, [plan.policy]);
 
   const totalOk = draftTotalOk(draft);
@@ -222,6 +231,10 @@ function TargetEditor({
         // ticked over a default policy sends nothing, so the default needs no key.
         ...(!producersCommodity || !producersAsCommodity(plan.policy)
           ? { commodity_equities_as_commodity: producersCommodity }
+          : {}),
+        // Same rule for grouping positions by ticker (#11480).
+        ...(!groupByTicker || !positionsByTicker(plan.policy)
+          ? { group_positions_by_ticker: groupByTicker }
           : {}),
       });
       await onSaved();
@@ -268,6 +281,11 @@ function TargetEditor({
           label={t('strategy.targets.commodityEquitiesAsCommodity')}
           checked={producersCommodity}
           onChange={setProducersCommodity}
+        />
+        <PolicyToggle
+          label={t('strategy.targets.groupPositionsByTicker')}
+          checked={groupByTicker}
+          onChange={setGroupByTicker}
         />
         <button
           type="button"

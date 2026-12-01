@@ -196,11 +196,18 @@ export function HeldThroughFundsTable({
   );
 }
 
+interface LoadError {
+  message: string;
+  timedOut: boolean;
+}
+
 /** Loads and shows the "Held through funds" breakdown for ``ticker`` (#11476). */
 export function HeldThroughFunds({ ticker }: { ticker: string }) {
   const { t } = useTranslation();
   const [data, setData] = useState<InstrumentIndirectExposure | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<LoadError | null>(null);
+  // Bumped by Retry to re-run the load for the same ticker (#11485).
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -210,15 +217,30 @@ export function HeldThroughFunds({ ticker }: { ticker: string }) {
       .then(setData)
       .catch((err: unknown) => {
         if (controller.signal.aborted) return;
-        setError(err instanceof Error ? err.message : String(err));
+        setError({
+          message: err instanceof Error ? err.message : String(err),
+          // fetchJson tags its own timeout (see api.ts sendAuthenticated).
+          timedOut: Boolean((err as { timeout?: boolean } | null)?.timeout),
+        });
       });
     return () => controller.abort();
-  }, [ticker]);
+  }, [ticker, attempt]);
 
   if (error) {
     return (
       <p role="alert" style={{ color: 'red' }}>
-        {t('instrumentDetail.heldThroughFunds.loadFailed', { message: error })}
+        {error.timedOut
+          ? t('instrumentDetail.heldThroughFunds.timedOut')
+          : t('instrumentDetail.heldThroughFunds.loadFailed', {
+              message: error.message,
+            })}{' '}
+        <button
+          type="button"
+          onClick={() => setAttempt((n) => n + 1)}
+          data-testid="held-through-funds-retry"
+        >
+          {t('common.retry')}
+        </button>
       </p>
     );
   }

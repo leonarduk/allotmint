@@ -781,7 +781,8 @@
       "dataAsOf": "Datos a {{date}}; las {{count}} principales posiciones = {{pct}} del fondo",
       "none": "Ninguno de sus fondos incluye este instrumento entre sus principales posiciones publicadas.",
       "caveat": "La transparencia solo ve las principales posiciones publicadas de cada fondo, así que si un fondo tiene este instrumento fuera de ellas no se cuenta y la cifra a través de fondos puede subestimar su exposición.",
-      "loadFailed": "No se pudo cargar la exposición a través de fondos: {{message}}"
+      "loadFailed": "No se pudo cargar la exposición a través de fondos: {{message}}",
+      "timedOut": "La exposición a través de fondos está tardando más de lo habitual: es posible que el servidor aún se esté iniciando o actualizando precios."
     },
     "total": "Total",
     "totalCostIncomplete": "Total no disponible — al menos una posición no tiene una base de coste fiable",
@@ -4094,6 +4095,7 @@
       "startFromCurrent": "Partir de la asignación actual",
       "cashWithShortGilts": "Contar el efectivo como parte de gilts a corto plazo / ultracorto",
       "commodityEquitiesAsCommodity": "Contar las acciones de productores de materias primas (mineras, petroleras) como Materias primas",
+      "groupPositionsByTicker": "Mostrar una sola vez una posición en varias cuentas, con el importe de cada cuenta",
       "save": "Guardar objetivos"
     },
     "drift": {
@@ -4119,6 +4121,8 @@
       "togglePositions": "{{label}}: mostrar u ocultar posiciones",
       "positionsIn": "Posiciones en {{label}}",
       "noPrice": "Sin precio",
+      "combinedTotal": "Total",
+      "byAccount": "{{ticker}} por cuenta",
       "classTotal": "Total de la clase"
     },
     "trades": {

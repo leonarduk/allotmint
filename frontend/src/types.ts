@@ -1668,6 +1668,12 @@ export interface AllocationPolicy {
    * and a PUT that omits it keeps the saved value.
    */
   commodity_equities_as_commodity?: boolean;
+  /**
+   * List a holding held in several accounts once in the drift table, with
+   * each account's value (#11480). Defaults to true; only sent and returned
+   * when false, and a PUT that omits it keeps the saved value.
+   */
+  group_positions_by_ticker?: boolean;
 }
 
 /** A named target allocation on the strategy page (#9653). */
@@ -1767,16 +1773,32 @@ export interface RebalanceClassRow {
   holdings?: RebalancePosition[];
 }
 
-/** One account's holding of one instrument within a drift row. */
+/** One account's part of a position in a drift row. */
+export interface RebalancePositionAccount {
+  account_id: string;
+  account: string;
+  /** Null when the account's holding has no GBP price. */
+  value_gbp: number | null;
+  pct: number | null;
+}
+
+/**
+ * One instrument within a drift row: held in one account, or, when the
+ * policy groups positions by ticker (#11480), in all the accounts listed in
+ * ``accounts`` with the value and share summed.
+ */
 export interface RebalancePosition {
   ticker: string;
   name: string | null;
-  account_id: string;
-  account: string;
-  /** Null when the holding has no GBP price; it is then left out of the totals. */
+  /** The account holding it; null when several accounts do. */
+  account_id: string | null;
+  account: string | null;
+  /** Null when no account has a GBP price; it is then left out of the totals. */
   value_gbp: number | null;
   /** Share of the plan's total value, the same base as ``current_pct``. */
   pct: number | null;
+  /** Each account's part, largest first; absent from older backends. */
+  accounts?: RebalancePositionAccount[];
 }
 
 /** A whole asset class, with a split class's sub-classes summed. */

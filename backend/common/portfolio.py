@@ -15,7 +15,7 @@ import json
 import logging
 import os
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional
 
 from backend.common.account_models import OwnerSummaryRecord
 from backend.common.approvals import load_approvals
@@ -419,6 +419,42 @@ def _owner_plots(accounts_root: Optional[Path]) -> List[OwnerSummaryRecord]:
     if user is not None:
         return list_plots(accounts_root, current_user=user)
     return list_plots(accounts_root)
+
+
+def price_raw_holdings(raw_portfolio: Dict[str, Any], keep: Callable[[str], bool]) -> Dict[str, Any]:
+    """Price only the holdings of a raw portfolio whose canonical ticker ``keep`` selects (#11485).
+
+    ``raw_portfolio`` is a :func:`~backend.common.portfolio_loader.list_portfolios`
+    entry (the account files as stored). Each kept holding goes through the
+    same :func:`enrich_holding` as :func:`build_owner_portfolio`, from the
+    timeseries cache only, so its ``market_value_gbp`` matches the dashboard's.
+    What that builder adds and a single holding's value does not need -- cost
+    fill-in from transactions, total returns, approvals, trade counts -- is
+    skipped, as is every holding ``keep`` rejects. Accounts with no kept
+    holding are left out. ``account_type`` follows :func:`build_owner_portfolio`.
+    """
+    calc = PricingDateCalculator()
+    price_cache: dict[str, float] = {}
+    accounts: List[Dict[str, Any]] = []
+    with cache_only():
+        for acct in raw_portfolio.get("accounts") or []:
+            if not isinstance(acct, dict):
+                continue
+            kept = [
+                h
+                for h in acct.get("holdings") or []
+                if isinstance(h, dict) and h.get("ticker") and keep(canonical_ticker(h.get("ticker")))
+            ]
+            if not kept:
+                continue
+            stored_type = str(acct.get("account_type") or "").strip()
+            accounts.append(
+                {
+                    "account_type": stored_type or str(acct.get(ACCOUNT_STEM_KEY) or "account").upper(),
+                    "holdings": [enrich_holding(h, calc.today, price_cache, calc=calc) for h in kept],
+                }
+            )
+    return {"owner": raw_portfolio.get("owner"), "accounts": accounts}
 
 
 def build_owner_portfolio(

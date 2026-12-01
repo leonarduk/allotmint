@@ -373,3 +373,15 @@ def test_keep_hand_set_fields_carries_the_grouping_over():
     }
     assert src.keep_hand_set_fields(fresh, None) is fresh
     assert src.keep_hand_set_fields(fresh, {"source": "justetf"}) is fresh
+
+
+def test_fetch_spdr_tries_the_next_listing_after_a_connection_error_and_raises_if_all_fail():
+    workbook = _spdr_workbook(SPDR_ROWS, isin="IE00BYTRR756")
+    meta = {"ticker": "WCOS.L", "name": "SPDR MSCI World Consumer Staples", "isin": "IE00BYTRR756"}
+
+    ok = _Session({"wcos-ln": requests.ConnectionError("down"), "wcos-gy": _Resp(content=workbook)})
+    assert src.fetch_spdr(meta, ok, TODAY)["source_url"].endswith("wcos-gy.xlsx")
+
+    down = _Session({"wcos-ln": requests.ConnectionError("down"), "wcos-gy": requests.ConnectionError("down")})
+    with pytest.raises(requests.ConnectionError):
+        src.fetch_spdr(meta, down, TODAY)

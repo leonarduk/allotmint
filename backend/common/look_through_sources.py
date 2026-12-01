@@ -525,8 +525,13 @@ def fetch_spdr(
     if not isin:
         return None
     s = session if session is not None else provider_session()
+    last_error: Optional[requests.RequestException] = None
     for url in spdr_holdings_urls(meta):
-        resp = s.get(url, timeout=REQUEST_TIMEOUT_S)
+        try:
+            resp = s.get(url, timeout=REQUEST_TIMEOUT_S)
+        except requests.RequestException as exc:
+            last_error = exc  # try the fund's other listing before giving up
+            continue
         if resp.status_code == 404:
             continue
         if resp.status_code != 200:
@@ -534,6 +539,8 @@ def fetch_spdr(
         block = parse_spdr_holdings(resp.content, isin, today or date.today(), url)
         if block is not None:
             return block
+    if last_error is not None:
+        raise last_error
     return None
 
 

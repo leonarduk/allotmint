@@ -107,6 +107,20 @@ def test_other_row_is_split_by_fund_largest_first(portfolio, monkeypatch):
     assert sum(p["value_gbp"] for p in parts) == pytest.approx(other["value_gbp"])
 
 
+def test_fund_held_in_two_accounts_is_one_breakdown_entry(portfolio, monkeypatch):
+    monkeypatch.setattr(
+        look_through,
+        "aggregate_by_ticker",
+        lambda _p: _rows(("WRLD.L", 600.0, "Multi", "EU"), ("WRLD.L", 400.0, "Multi", "EU")),
+    )
+    result = look_through.compute_look_through({"accounts": []})
+
+    parts = result["holdings"][-1]["other_breakdown"]
+    assert [p["ticker"] for p in parts] == ["WRLD.L"]
+    assert parts[0]["value_gbp"] == 850.0
+    assert parts[0]["listed_count"] == 2
+
+
 def test_only_the_other_row_carries_a_breakdown(portfolio):
     result = portfolio(("WRLD.L", 1000.0, "Multi-sector", "Europe"))
 

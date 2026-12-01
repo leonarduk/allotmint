@@ -922,6 +922,19 @@ def test_drift_rows_list_positions_per_account_when_grouping_is_off():
     assert plan["policy"]["group_positions_by_ticker"] is False
 
 
+def test_sub_class_rows_list_positions_per_account_when_grouping_is_off():
+    portfolio = _portfolio(
+        ("ISA", [_named("SGLN.L", 100, "commodity", sub_asset_class="gold"), _named("VWRL.L", 700, "equity")]),
+        ("SIPP", [_named("SGLN.L", 200, "commodity", sub_asset_class="gold")]),
+    )
+    targets = {"equity": 70, "gold": 30}
+    rows = {r["asset_class"]: r for r in build_plan(portfolio, AllocationPolicy(targets=targets))["classes"]}
+    assert [(p["account_id"], p["value_gbp"]) for p in rows["gold"]["holdings"]] == [(None, 300.0)]
+    off = AllocationPolicy(targets=targets, group_positions_by_ticker=False)
+    rows = {r["asset_class"]: r for r in build_plan(portfolio, off)["classes"]}
+    assert [(p["account_id"], p["value_gbp"]) for p in rows["gold"]["holdings"]] == [("sipp", 200.0), ("isa", 100.0)]
+
+
 def test_sub_class_rows_list_only_their_own_positions():
     portfolio = _portfolio(
         (

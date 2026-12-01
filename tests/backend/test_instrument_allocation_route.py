@@ -44,7 +44,7 @@ def test_indirect_exposure_route_combines_visible_owners(monkeypatch):
     )
     monkeypatch.setattr(instrument.look_through, "instrument_identity", lambda t: ("GB00BN7SWP63", {"GSK"}))
     monkeypatch.setattr(instrument.look_through, "fund_holds_instrument", lambda f, t, i=None: f == "UKEQ.L")
-    monkeypatch.setattr(instrument, "build_owner_portfolio", lambda owner: portfolios[owner])
+    monkeypatch.setattr(instrument, "price_raw_holdings", lambda raw, keep: portfolios[raw["owner"]])
     exposures = {
         "alice": {"direct_value_gbp": 0.0, "funds": [{"fund_ticker": "UKEQ.L", "exposure_gbp": 40.0}]},
         "bob": {"direct_value_gbp": 100.0, "funds": []},
@@ -91,12 +91,12 @@ def test_indirect_exposure_route_skips_an_owner_whose_portfolio_fails(monkeypatc
         ],
     )
 
-    def build(owner):
-        if owner == "alice":
+    def build(raw, keep):
+        if raw["owner"] == "alice":
             raise ValueError("bad account file")
         return {"accounts": []}
 
-    monkeypatch.setattr(instrument, "build_owner_portfolio", build)
+    monkeypatch.setattr(instrument, "price_raw_holdings", build)
     monkeypatch.setattr(
         instrument.look_through, "indirect_exposure", lambda pf, tkr: {"direct_value_gbp": 100.0, "funds": []}
     )
@@ -130,7 +130,7 @@ def test_indirect_exposure_route_ignores_malformed_raw_entries(monkeypatch):
             {"owner": "bob", "accounts": ["bad", {"holdings": [None, {"ticker": "GSK.L"}]}]},
         ],
     )
-    monkeypatch.setattr(instrument, "build_owner_portfolio", lambda owner: {"accounts": []})
+    monkeypatch.setattr(instrument, "price_raw_holdings", lambda raw, keep: {"accounts": []})
     monkeypatch.setattr(
         instrument.look_through, "indirect_exposure", lambda pf, tkr: {"direct_value_gbp": 10.0, "funds": []}
     )
@@ -152,7 +152,9 @@ def test_indirect_exposure_route_owner_filter_keeps_only_that_owner(monkeypatch)
         ],
     )
     built = []
-    monkeypatch.setattr(instrument, "build_owner_portfolio", lambda owner: built.append(owner) or {"owner": owner})
+    monkeypatch.setattr(
+        instrument, "price_raw_holdings", lambda raw, keep: built.append(raw["owner"]) or {"owner": raw["owner"]}
+    )
     monkeypatch.setattr(
         instrument.look_through,
         "indirect_exposure",
@@ -164,3 +166,45 @@ def test_indirect_exposure_route_owner_filter_keeps_only_that_owner(monkeypatch)
     assert built == ["bob"]
     assert [r["owner"] for r in body["funds"]] == ["bob"]
     assert body["total_value_gbp"] == 6.0
+
+
+def test_indirect_exposure_route_prices_only_exposed_holdings_without_building_portfolios(monkeypatch):
+    """The route must not build whole owner portfolios (#11485): it ran past the 30s client timeout."""
+    monkeypatch.setattr(instrument.look_through, "instrument_identity", lambda t: ("GB00BN7SWP63", {"GSK"}))
+    checked = []
+
+    def holds(fund, tkr, identity=None):
+        checked.append(fund)
+        return fund == "UKEQ.L"
+
+    monkeypatch.setattr(instrument.look_through, "fund_holds_instrument", holds)
+    monkeypatch.setattr(
+        instrument,
+        "list_portfolios",
+        lambda current_user=None: [
+            {"owner": "alice", "accounts": [{"holdings": [{"ticker": "UKEQ.L"}, {"ticker": "WRLD.L"}]}]},
+            {"owner": "bob", "accounts": [{"holdings": [{"ticker": "UKEQ.L"}, {"ticker": "GSK.L"}]}]},
+        ],
+    )
+
+    def no_full_build(*_args, **_kwargs):
+        raise AssertionError("build_owner_portfolio must not be called")
+
+    monkeypatch.setattr(instrument, "build_owner_portfolio", no_full_build)
+    kept = {}
+
+    def price(raw, keep):
+        kept[raw["owner"]] = sorted(h["ticker"] for a in raw["accounts"] for h in a["holdings"] if keep(h["ticker"]))
+        return {"accounts": []}
+
+    monkeypatch.setattr(instrument, "price_raw_holdings", price)
+    monkeypatch.setattr(
+        instrument.look_through, "indirect_exposure", lambda pf, tkr: {"direct_value_gbp": 0.0, "funds": []}
+    )
+
+    resp = _client().get("/instrument/indirect-exposure", params={"ticker": "GSK.L"})
+
+    assert resp.status_code == 200
+    assert kept == {"alice": ["UKEQ.L"], "bob": ["GSK.L", "UKEQ.L"]}
+    # Each fund's look-through block is matched once per request, not per owner.
+    assert sorted(checked) == ["UKEQ.L", "WRLD.L"]

@@ -30,7 +30,7 @@ from backend.common.fx_return_split import local_fx_return_split
 from backend.common.holding_utils import is_cost_basis_unreliable
 from backend.common.instrument_classification import exposure_sector
 from backend.common.instruments import get_instrument_meta, list_instruments
-from backend.common.portfolio import build_owner_portfolio
+from backend.common.portfolio import build_owner_portfolio, price_raw_holdings
 from backend.common.portfolio_loader import list_portfolios
 from backend.common.portfolio_utils import get_security_meta
 from backend.config import config
@@ -224,9 +224,13 @@ def instrument_indirect_exposure(
     _validate_ticker(tkr)
     rows: List[Dict[str, Any]] = []
     direct = 0.0
-    for name in _owners_exposed(tkr, identity, owner):
+    exposed = _ExposureFilter(tkr)
+    for name, raw in _owners_exposed(exposed, identity, owner):
         try:
-            exposure = look_through.indirect_exposure(build_owner_portfolio(name), tkr)
+            # Only the instrument and the funds listing it are priced (#11485):
+            # building the whole owner portfolio priced every holding and ran
+            # past the client's 30s timeout on a cold or busy backend.
+            exposure = look_through.indirect_exposure(price_raw_holdings(raw, exposed), tkr)
         except Exception as exc:  # noqa: BLE001 -- one bad portfolio must not 500 the page
             logger.warning(
                 "instrument indirect exposure: skipping owner %s for %s: %s",
@@ -248,34 +252,47 @@ def instrument_indirect_exposure(
     }
 
 
-def _owners_exposed(tkr: str, identity: Optional[str], only: Optional[str]) -> List[str]:
-    """Owners visible to ``identity`` whose raw account files hold ``tkr`` or a fund listing it (#11476).
+class _ExposureFilter:
+    """``filter(held_ticker)``: is ``held_ticker`` the instrument, or a fund whose top holdings list it?
 
-    A pre-filter only, so portfolios are built just for owners who could be
-    exposed: an owner it lets through whose built portfolio has no match
-    simply yields no rows. It must stay at least as broad as
-    :func:`look_through.indirect_exposure`, which reads the built portfolio;
-    it is, because :func:`build_owner_portfolio` enriches each holding of
-    ``load_account_record`` one-to-one and adds no tickers of its own.
+    Each fund's look-through block is matched once per request, however many
+    owners and accounts hold it.
     """
 
-    owners: List[str] = []
-    fund_cache: Dict[str, bool] = {}
-    target = look_through.instrument_identity(tkr)
+    def __init__(self, tkr: str) -> None:
+        self.tkr = tkr
+        self._identity = look_through.instrument_identity(tkr)
+        self._funds: Dict[str, bool] = {}
 
-    def exposed(held: str) -> bool:
-        if held == tkr:
+    def __call__(self, held: str) -> bool:
+        held = (held or "").upper()
+        if held == self.tkr:
             return True
-        if held not in fund_cache:
-            fund_cache[held] = look_through.fund_holds_instrument(held, tkr, target)
-        return fund_cache[held]
+        if held not in self._funds:
+            self._funds[held] = look_through.fund_holds_instrument(held, self.tkr, self._identity)
+        return self._funds[held]
 
+
+def _owners_exposed(
+    exposed: _ExposureFilter, identity: Optional[str], only: Optional[str]
+) -> List[tuple[str, Dict[str, Any]]]:
+    """``(owner, raw portfolio)`` for owners visible to ``identity`` holding the instrument or a fund listing it.
+
+    Matching is on the raw account files, so only holdings that could
+    contribute are priced afterwards (:func:`price_raw_holdings`, which keeps
+    holdings by the same ``exposed`` filter). An owner it lets through with no
+    priced match simply yields no rows.
+    """
+
+    owners: List[tuple[str, Dict[str, Any]]] = []
+    seen: set[str] = set()
     for pf in list_portfolios(current_user=identity):
         name = pf.get("owner")
-        if not name or name in owners or (only and name != only):
+        if not name or name in seen or (only and name != only):
             continue
         if any(exposed(t) for t in _raw_tickers(pf)):
-            owners.append(name)
+            seen.add(name)
+            owners.append((name, pf))
     return owners
 
 

@@ -781,7 +781,8 @@
       "dataAsOf": "Dati al {{date}}; prime {{count}} posizioni = {{pct}} del fondo",
       "none": "Nessuno dei tuoi fondi include questo strumento tra le principali posizioni pubblicate.",
       "caveat": "Il look-through vede solo le principali posizioni pubblicate di ogni fondo: se un fondo detiene questo strumento al di fuori di esse non viene conteggiato, quindi il valore tramite fondi può sottostimare la tua esposizione.",
-      "loadFailed": "Impossibile caricare l'esposizione tramite fondi: {{message}}"
+      "loadFailed": "Impossibile caricare l'esposizione tramite fondi: {{message}}",
+      "timedOut": "L'esposizione tramite fondi sta impiegando più del solito a caricarsi: il server potrebbe essere ancora in avvio o in aggiornamento dei prezzi."
     },
     "total": "Totale",
     "totalCostIncomplete": "Totale non disponibile — almeno una posizione non ha un costo base attendibile",

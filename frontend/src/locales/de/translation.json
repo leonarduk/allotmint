@@ -781,7 +781,8 @@
       "dataAsOf": "Daten vom {{date}}; Top-{{count}}-Positionen = {{pct}} des Fonds",
       "none": "Keiner Ihrer Fonds führt dieses Instrument unter seinen veröffentlichten Top-Positionen.",
       "caveat": "Die Durchschau berücksichtigt nur die veröffentlichten Top-Positionen jedes Fonds. Hält ein Fonds dieses Instrument außerhalb seiner Top-Positionen, wird es nicht gezählt, sodass der Wert über Fonds Ihr Engagement unterschätzen kann.",
-      "loadFailed": "Fonds-Engagement konnte nicht geladen werden: {{message}}"
+      "loadFailed": "Fonds-Engagement konnte nicht geladen werden: {{message}}",
+      "timedOut": "Das Fonds-Engagement lädt länger als üblich – der Server startet möglicherweise noch oder aktualisiert Kurse."
     },
     "total": "Gesamt",
     "totalCostIncomplete": "Gesamt nicht verfügbar – mindestens eine Position hat keine verlässliche Einstandsbasis",

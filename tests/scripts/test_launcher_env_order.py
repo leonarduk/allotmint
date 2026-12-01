@@ -54,3 +54,19 @@ def test_ps1_mcp_server_is_not_started_with_a_replacement_environment():
     # PowerShell 7.4+ `Start-Process -Environment` / -UseNewEnvironment would
     # replace the inherited variables the env file set.
     assert not re.search(r"-Environment\b|-UseNewEnvironment\b", body)
+
+
+def test_run_backend_ps1_port_precedence_matches_run_local_api():
+    """-Port, then UVICORN_PORT, then config; an explicit port is pinned (#11482)."""
+    text = RUN_BACKEND.read_text(encoding="utf-8")
+    param = _first_line(text, r"\$PSBoundParameters\.ContainsKey\('Port'\)")
+    env = _first_line(text, r"elseif \(\$env:UVICORN_PORT\)")
+    config = _first_line(text, r"Get-ConfigValue \$cfg @\('server','uvicorn_port'\)")
+    resolve = _first_line(text, r"\$port = Resolve-BackendPort \$requestedPort \$portFixed")
+    assert param < env < config < resolve
+
+
+def test_run_local_api_honours_uvicorn_port_from_the_environment():
+    text = RUN_LOCAL_API.read_text(encoding="utf-8")
+    assert not re.search(r"^\s*UVICORN_PORT=\$\(read_config_value", text, re.MULTILINE)
+    assert re.search(r'resolve_backend_port "\$UVICORN_PORT" "\$BACKEND_PORT_FIXED"', text)

@@ -4,6 +4,11 @@ Run with:  uvicorn backend.local_api.main:app --reload
 """
 
 from backend.app import create_app
+from backend.local_api.parent_watchdog import start_parent_watchdog
+
+# Under `--reload` this module is imported in a worker the reloader spawned;
+# exit with the reloader instead of outliving it and holding its port (#11482).
+start_parent_watchdog()
 
 app = create_app()
 

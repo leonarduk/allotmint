@@ -16,12 +16,16 @@ windows_pid() {
 # windows_pid, empty off Windows. Gives it up to $3 seconds (default 3) to
 # finish on its own first, e.g. after a Ctrl+C that uvicorn also received.
 #
-# On Windows `kill` would end that one process only. A venv's python.exe is a
-# launcher whose job object takes the uvicorn reloader down with it but not
-# the worker the reloader spawned, which then keeps serving on the port. So
-# the whole Windows tree is ended with taskkill, while its parent links are
-# still intact. Elsewhere SIGTERM lets the uvicorn reloader stop its own
-# worker, with SIGKILL after the grace period.
+# Windows has no graceful signal for a native process: Git Bash's `kill` is a
+# TerminateProcess of that one process, the same hard stop taskkill does. It
+# would also cut the tree: a venv's python.exe is a launcher whose job object
+# takes the uvicorn reloader down with it but not the worker the reloader
+# spawned, and once the launcher is gone taskkill /T can no longer find that
+# worker. So on Windows nothing is sent during the grace period (it only lets
+# a Ctrl+C the processes received themselves finish), and then the whole
+# Windows tree is ended with taskkill while its parent links are intact.
+# Elsewhere SIGTERM lets the uvicorn reloader stop its own worker, with
+# SIGKILL after the grace period.
 stop_process_tree() {
   local pid="$1" winpid="$2" grace="${3:-3}" tick
   [[ -n "$pid" ]] || return 0

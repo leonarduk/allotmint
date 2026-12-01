@@ -103,6 +103,13 @@ started_on() {
   started_on "$((CONFIG_PORT + 1))"
 }
 
+@test "a zero-padded UVICORN_PORT is read as decimal, not octal" {
+  export UVICORN_PORT=059422
+  run_script
+  [ "$status" -eq 0 ]
+  started_on 59422
+}
+
 @test "an invalid UVICORN_PORT exits non-zero" {
   export UVICORN_PORT=not-a-port
   run_script

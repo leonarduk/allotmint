@@ -11,7 +11,9 @@ launchers shifted to the next free port while the orphans piled up.
 
 The watchdog closes that gap from the worker's side: it waits on the parent's
 sentinel (a process handle on Windows, a pipe on POSIX) and exits as soon as the
-parent is gone, however it died. A process that was not started by
+parent is gone, however it died. It uses ``os._exit``, so a request in flight
+at that moment gets no response and no ``atexit``/shutdown hooks run; with the
+supervisor gone nothing would route new requests here anyway. A process that was not started by
 ``multiprocessing`` (plain ``uvicorn`` without ``--reload``, ECS, Docker) has no
 parent process object and the watchdog does nothing.
 """

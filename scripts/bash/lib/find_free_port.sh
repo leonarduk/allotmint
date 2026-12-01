@@ -48,6 +48,7 @@ resolve_backend_port() {
     echo "Invalid backend port '$port' (from UVICORN_PORT or server.uvicorn_port; expected 1-65535)." >&2
     return 1
   fi
+  port=$((10#$port)) # "08" is valid, but bash arithmetic would read it as octal
   if [[ -n "$fixed" ]]; then
     if port_in_use "$port"; then
       echo "Port $port is already in use and the backend port is pinned (UVICORN_PORT or UVICORN_PORT_FIXED); not starting a second listener on it. Stop whatever holds it, or pick another port." >&2

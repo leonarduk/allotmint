@@ -8,7 +8,10 @@ setup() {
   source "$LIB"
 }
 
-@test "stop_process_tree stops a running child and its children" {
+# Only the direct child is asserted: off Windows its descendants are left to
+# it (a uvicorn reloader stops its own worker on SIGTERM), and the Windows
+# taskkill //T branch can't run on Linux CI.
+@test "stop_process_tree stops a running child" {
   bash -c 'sleep 60 & wait' &
   local pid=$!
   local winpid

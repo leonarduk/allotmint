@@ -21,7 +21,14 @@ Import-AllotmintEnv $REPO_ROOT
 # Where run-backend.ps1 will listen: $env:UVICORN_PORT pins it (#11482),
 # else server.uvicorn_port.
 function Get-BackendPort {
-  if ($env:UVICORN_PORT -and (Test-ValidPort $env:UVICORN_PORT)) { return [int]$env:UVICORN_PORT }
+  if ($env:UVICORN_PORT) {
+    # run-backend.ps1 refuses an invalid value, so waiting on the config port
+    # would only time out; stop here, before anything is stopped.
+    if (-not (Test-ValidPort $env:UVICORN_PORT)) {
+      throw "Invalid UVICORN_PORT '$($env:UVICORN_PORT)' (expected 1-65535); run-backend.ps1 would not start."
+    }
+    return [int]$env:UVICORN_PORT
+  }
   $match = Select-String -Path (Join-Path $REPO_ROOT 'config.yaml') -Pattern '^\s+uvicorn_port:\s*(\d+)' | Select-Object -First 1
   if ($match) { return [int]$match.Matches[0].Groups[1].Value }
   return 6468

@@ -205,6 +205,92 @@ def instrument_allocation(
     return look_through.instrument_allocation(ticker.strip().upper())
 
 
+@router.get("/indirect-exposure")
+def instrument_indirect_exposure(
+    ticker: Annotated[str, Query(description="Full ticker, e.g. GSK.L")],
+    owner: Annotated[Optional[str], Query(description="Only this owner; default all visible owners")] = None,
+    identity: Annotated[Optional[str], Depends(get_optional_owner_check_identity)] = None,
+) -> Dict[str, Any]:
+    """Exposure to ``ticker`` through funds' published top holdings, per owner and account (#11476).
+
+    Covers the same owners as the direct positions on ``GET /instrument``.
+    Each row is fund value x the fund's top-holding weight in the instrument,
+    matched as the Allocation page's look-through matches holdings. Only each
+    fund's published top holdings are known, so the indirect total can
+    understate. Reads stored metadata only -- never fetches.
+    """
+
+    tkr = ticker.strip().upper()
+    _validate_ticker(tkr)
+    rows: List[Dict[str, Any]] = []
+    direct = 0.0
+    for name in _owners_exposed(tkr, identity, owner):
+        try:
+            exposure = look_through.indirect_exposure(build_owner_portfolio(name), tkr)
+        except Exception as exc:  # noqa: BLE001 -- one bad portfolio must not 500 the page
+            logger.warning(
+                "instrument indirect exposure: skipping owner %s for %s: %s",
+                sanitise_log_value(name),
+                sanitise_log_value(tkr),
+                sanitise_log_value(exc),
+            )
+            continue
+        direct += exposure["direct_value_gbp"]
+        rows.extend({"owner": name, **row} for row in exposure["funds"])
+    rows.sort(key=lambda r: -r["exposure_gbp"])
+    indirect = sum(r["exposure_gbp"] for r in rows)
+    return {
+        "ticker": tkr,
+        "direct_value_gbp": round(direct, 2),
+        "indirect_value_gbp": round(indirect, 2),
+        "total_value_gbp": round(direct + indirect, 2),
+        "funds": rows,
+    }
+
+
+def _owners_exposed(tkr: str, identity: Optional[str], only: Optional[str]) -> List[str]:
+    """Owners visible to ``identity`` whose raw account files hold ``tkr`` or a fund listing it (#11476).
+
+    A pre-filter only, so portfolios are built just for owners who could be
+    exposed: an owner it lets through whose built portfolio has no match
+    simply yields no rows. It must stay at least as broad as
+    :func:`look_through.indirect_exposure`, which reads the built portfolio;
+    it is, because :func:`build_owner_portfolio` enriches each holding of
+    ``load_account_record`` one-to-one and adds no tickers of its own.
+    """
+
+    owners: List[str] = []
+    fund_cache: Dict[str, bool] = {}
+    target = look_through.instrument_identity(tkr)
+
+    def exposed(held: str) -> bool:
+        if held == tkr:
+            return True
+        if held not in fund_cache:
+            fund_cache[held] = look_through.fund_holds_instrument(held, tkr, target)
+        return fund_cache[held]
+
+    for pf in list_portfolios(current_user=identity):
+        name = pf.get("owner")
+        if not name or name in owners or (only and name != only):
+            continue
+        if any(exposed(t) for t in _raw_tickers(pf)):
+            owners.append(name)
+    return owners
+
+
+def _raw_tickers(pf: Dict[str, Any]) -> set[str]:
+    """Upper-cased tickers in a raw portfolio's account files, skipping malformed entries."""
+
+    return {
+        str(h.get("ticker") or "").upper()
+        for acct in pf.get("accounts") or []
+        if isinstance(acct, dict)
+        for h in acct.get("holdings") or []
+        if isinstance(h, dict) and h.get("ticker")
+    }
+
+
 # ────────────────────────────────────────────────────────────────
 # helpers
 # ────────────────────────────────────────────────────────────────

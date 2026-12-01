@@ -20,9 +20,10 @@ This only reads stored metadata; it never fetches from a data source.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from datetime import date, timedelta
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Iterator, List, Optional, Set, Tuple
 
 from backend.common.country_codes import country_from_isin, country_name
 from backend.common.instrument_classification import COMMODITY, derive_asset_class, exposure_sector, is_fund
@@ -109,6 +110,64 @@ def _clean_isin(value: Any) -> Optional[str]:
     return isin if len(isin) == 12 and isin[:2].isalpha() else None
 
 
+# Share-class words: a security name is cut at the first of these, so
+# "GSK plc ORD GBP0.3125" and "GSK PLC" both normalise to "GSK".
+_SHARE_CLASS_WORDS = frozenset({"ORD", "ORDINARY", "SHS", "SHARES", "ADR", "GDR", "REG", "NPV"})
+# Legal-form words dropped from the end of a name.
+_LEGAL_FORM_WORDS = frozenset(
+    {"PLC", "LTD", "LIMITED", "INC", "CORP", "CORPORATION", "CO", "SA", "AG", "NV", "SE", "AB", "ASA", "SPA"}
+)
+
+
+def normalise_holding_name(value: Any) -> str:
+    """Comparable form of a security name or ticker symbol (#11476).
+
+    Upper-cased, punctuation dropped, cut at the first share-class word and
+    stripped of trailing legal-form words. Falls back to the plain upper-cased
+    words when nothing would be left.
+    """
+    words = re.sub(r"[^A-Z0-9]+", " ", str(value or "").upper()).split()
+    kept: List[str] = []
+    for word in words:
+        if word in _SHARE_CLASS_WORDS:
+            break
+        kept.append(word)
+    while kept and kept[-1] in _LEGAL_FORM_WORDS:
+        kept.pop()
+    return " ".join(kept or words)
+
+
+def top_holding_key(name: Any, isin: Optional[str]) -> str:
+    """Aggregation key of a fund's top holding: its ISIN, else its normalised name."""
+    return isin or f"NAME:{normalise_holding_name(name)}"
+
+
+def top_holding_matches(holding: Dict[str, Any], isin: Optional[str], names: Set[str]) -> Optional[str]:
+    """How a fund's top ``holding`` matches an instrument: ``"isin"``, ``"name"`` or ``None``.
+
+    By ISIN when both sides have one; otherwise by normalised name against
+    ``names`` (the instrument's normalised name and ticker symbol).
+    """
+    holding_isin = _clean_isin(holding.get("isin"))
+    if holding_isin and isin:
+        return "isin" if holding_isin == isin else None
+    return "name" if normalise_holding_name(holding.get("name")) in names else None
+
+
+def _top_holding_parts(block: Dict[str, Any]) -> Iterator[Tuple[Dict[str, Any], float]]:
+    """``(holding, weight_pct)`` for each usable top holding, capped so the weights never pass 100."""
+    covered = 0.0
+    for h in block.get("top_holdings") or []:
+        weight = h.get("weight_pct") if isinstance(h, dict) else None
+        if not isinstance(weight, (int, float)) or weight <= 0 or not h.get("name"):
+            continue
+        weight = min(float(weight), 100.0 - covered)
+        if weight <= 0:
+            return
+        covered += weight
+        yield h, weight
+
+
 def _country_label(value: Any) -> Optional[str]:
     """Display country for a ``country``/``region`` value, expanding ISO codes such as ``US``."""
     label = normalise_optional_region(value)
@@ -169,17 +228,11 @@ def usable_look_through(meta: Dict[str, Any]) -> Optional[Dict[str, Any]]:
 
 def _add_fund_holdings(exp: _Exposure, ticker: str, value: float, block: Dict[str, Any]) -> None:
     covered = 0.0
-    for h in block.get("top_holdings") or []:
-        weight = h.get("weight_pct") if isinstance(h, dict) else None
-        name = h.get("name") if isinstance(h, dict) else None
-        if not isinstance(weight, (int, float)) or weight <= 0 or not name:
-            continue
-        weight = min(float(weight), 100.0 - covered)
-        if weight <= 0:
-            break
+    for h, weight in _top_holding_parts(block):
         covered += weight
+        name = str(h["name"]).strip()
         isin = _clean_isin(h.get("isin"))
-        held = exp.holding(isin or f"NAME:{str(name).strip().upper()}", str(name).strip(), isin, "security")
+        held = exp.holding(top_holding_key(name, isin), name, isin, "security")
         part = value * weight / 100.0
         held.via_funds_value_gbp += part
         held.sources[ticker] = held.sources.get(ticker, 0.0) + part
@@ -388,6 +441,114 @@ def instrument_allocation(ticker: str) -> Dict[str, Any]:
         "countries": [{"label": country, "weight_pct": 100.0}],
         "sectors": [{"label": sector, "weight_pct": 100.0}],
         "top_holdings": [holding],
+    }
+
+
+# (fund meta, its look-through block, matched top holdings, summed weight_pct, matched_by)
+_FundMatch = Tuple[Dict[str, Any], Dict[str, Any], List[Dict[str, Any]], float, str]
+InstrumentIdentity = Tuple[Optional[str], Set[str]]
+
+
+def instrument_identity(ticker: str) -> InstrumentIdentity:
+    """``(isin, normalised names)`` that fund top holdings are matched against (#11476)."""
+    meta = get_instrument_meta(ticker) or {}
+    symbol = ticker.rsplit(".", 1)[0]
+    names = {n for n in (normalise_holding_name(meta.get("name")), normalise_holding_name(symbol)) if n}
+    return _clean_isin(meta.get("isin")), names
+
+
+def _fund_match(fund_ticker: str, identity: InstrumentIdentity) -> Optional[_FundMatch]:
+    """Every top holding of ``fund_ticker`` that is the instrument, with their summed weight.
+
+    Only the ``top_holdings`` list is needed, so a block missing its country
+    or sector map still counts here. Every matching row is summed, as the
+    Allocation page sums them under one key.
+    """
+    isin, names = identity
+    meta = get_instrument_meta(fund_ticker) or {}
+    block = meta.get("look_through")
+    if not isinstance(block, dict):
+        return None
+    matched: List[Dict[str, Any]] = []
+    weight = 0.0
+    how = set()
+    for h, w in _top_holding_parts(block):
+        matched_by = top_holding_matches(h, isin, names)
+        if matched_by:
+            matched.append(h)
+            weight += w
+            how.add(matched_by)
+    if not matched:
+        return None
+    # Any ISIN-matched row makes the match an ISIN match; "name" only when no row had one.
+    return meta, block, matched, weight, "isin" if "isin" in how else "name"
+
+
+def _indirect_row(holding: Dict[str, Any], account: str, value: float, match: _FundMatch) -> Dict[str, Any]:
+    meta, block, matched, weight, matched_by = match
+    fund_ticker = str(holding["ticker"]).upper()
+    return {
+        "account": account,
+        "fund_ticker": fund_ticker,
+        "fund_name": holding.get("name") or meta.get("name") or fund_ticker,
+        "holding_name": ", ".join(str(h.get("name")) for h in matched),
+        "matched_by": matched_by,
+        "weight_pct": round(weight, 4),
+        "fund_value_gbp": round(value, 2),
+        "exposure_gbp": round(value * weight / 100.0, 2),
+        "top_holdings_count": len(block.get("top_holdings") or []),
+        "top_holdings_weight_pct": round(sum(w for _h, w in _top_holding_parts(block)), 4),
+        "holdings_count": block.get("holdings_count"),
+        "as_of": block.get("as_of"),
+        "source": block.get("source"),
+        "source_url": block.get("source_url") or source_page_url(block.get("source"), meta.get("isin")),
+    }
+
+
+def fund_holds_instrument(fund_ticker: str, ticker: str, identity: Optional[InstrumentIdentity] = None) -> bool:
+    """True when ``fund_ticker``'s stored top holdings include ``ticker`` (a cheap pre-filter).
+
+    Pass ``identity`` (from :func:`instrument_identity`) when checking many funds.
+    """
+    if fund_ticker.upper() == ticker.upper():
+        return False
+    return _fund_match(fund_ticker, identity or instrument_identity(ticker.upper())) is not None
+
+
+def indirect_exposure(portfolio: Dict[str, Any], ticker: str) -> Dict[str, Any]:
+    """An owner portfolio's exposure to ``ticker``, direct and through funds' top holdings (#11476).
+
+    ``portfolio`` is a built owner portfolio (``accounts`` of priced
+    ``holdings``). Each fund with stored look-through data whose published
+    top holdings include the instrument -- matched as the Allocation page
+    matches holdings (:func:`top_holding_matches`) -- gives one row per
+    account: fund value times the fund's weight in the instrument. Only top
+    holdings are published, so the indirect figure can understate.
+    """
+    target = ticker.upper()
+    identity = instrument_identity(target)
+    direct = 0.0
+    rows: List[Dict[str, Any]] = []
+    for acct in portfolio.get("accounts") or []:
+        account = str(acct.get("account_type") or "account")
+        for h in acct.get("holdings") or []:
+            fund_ticker = str(h.get("ticker") or "").upper()
+            value = float(h.get("market_value_gbp") or 0.0)
+            if not fund_ticker or not value:
+                continue
+            if fund_ticker == target:
+                direct += value
+                continue
+            match = _fund_match(fund_ticker, identity)
+            if match is not None:
+                rows.append(_indirect_row(h, account, value, match))
+    rows.sort(key=lambda r: -r["exposure_gbp"])
+    indirect = sum(r["exposure_gbp"] for r in rows)
+    return {
+        "direct_value_gbp": round(direct, 2),
+        "indirect_value_gbp": round(indirect, 2),
+        "total_value_gbp": round(direct + indirect, 2),
+        "funds": rows,
     }
 
 

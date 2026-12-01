@@ -13,3 +13,16 @@ export const foldWeightRows = (
   const rest = tail.reduce((sum, r) => sum + r.weight_pct, 0);
   return [...head, { label: otherLabel(tail.length), weight_pct: rest }];
 };
+
+/** Display name of a look-through data source (``manualSource`` is the translated label for hand-entered data). */
+export const lookThroughSourceName = (
+  source: string | null | undefined,
+  manualSource: string
+): string =>
+  source === 'justetf'
+    ? 'justETF'
+    : source === 'morningstar'
+      ? 'Morningstar'
+      : source === 'manual'
+        ? manualSource
+        : (source ?? '—');

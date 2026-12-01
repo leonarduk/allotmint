@@ -331,6 +331,38 @@ export type InstrumentTopHolding = {
   sector?: string | null;
 };
 
+/** One fund an owner holds whose published top holdings include the instrument (#11476). */
+export type IndirectExposureFund = {
+  owner: string;
+  account: string;
+  fund_ticker: string;
+  fund_name: string;
+  /** The fund's top-holding row that matched, as the fund names it. */
+  holding_name: string;
+  matched_by: "isin" | "name";
+  /** The fund's weight in the instrument, % of the fund. */
+  weight_pct: number;
+  fund_value_gbp: number;
+  /** fund_value_gbp x weight_pct / 100. */
+  exposure_gbp: number;
+  top_holdings_count: number;
+  /** How much of the fund its published top holdings cover, %. */
+  top_holdings_weight_pct: number;
+  holdings_count: number | null;
+  as_of: string | null;
+  source: string | null;
+  source_url: string | null;
+};
+
+/** `GET /instrument/indirect-exposure` (#11476): exposure through funds' published top holdings. */
+export type InstrumentIndirectExposure = {
+  ticker: string;
+  direct_value_gbp: number;
+  indirect_value_gbp: number;
+  total_value_gbp: number;
+  funds: IndirectExposureFund[];
+};
+
 /** Result of refreshing one fund's look-through data (#9974); `updated` is false when no source covers it. */
 export type InstrumentAllocationRefresh = {
   updated: boolean;

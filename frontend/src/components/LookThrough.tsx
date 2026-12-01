@@ -8,7 +8,7 @@ import type {
   LookThroughHolding,
 } from '../types';
 import { percent } from '../lib/money';
-import { foldWeightRows } from '../lib/lookThrough';
+import { foldWeightRows, lookThroughSourceName } from '../lib/lookThrough';
 import { useConfig } from '../ConfigContext';
 import surfaceStyles from '../styles/surface.module.css';
 
@@ -207,13 +207,7 @@ export function LookThroughCoverageNote({
 }
 
 const sourceName = (source: string | null, t: (key: string) => string) =>
-  source === 'justetf'
-    ? 'justETF'
-    : source === 'morningstar'
-      ? 'Morningstar'
-      : source === 'manual'
-        ? t('lookThrough.manualSource')
-        : (source ?? '—');
+  lookThroughSourceName(source, t('lookThrough.manualSource'));
 
 function AllocationSummary({ data }: { data: InstrumentAllocation }) {
   const { t } = useTranslation();

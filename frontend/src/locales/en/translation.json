@@ -762,6 +762,21 @@
     "noPositions": "No positions",
     "noPriceData": "No price data",
     "positions": "Positions",
+    "heldThroughFunds": {
+      "title": "Held through funds",
+      "fund": "Fund",
+      "account": "Account",
+      "weight": "% of fund",
+      "fundValue": "Your fund value {{symbol}}",
+      "exposure": "Implied exposure {{symbol}}",
+      "indirectTotal": "Total through funds",
+      "combinedTotal": "Direct {{direct}} + through funds {{indirect}} = {{total}}",
+      "combinedShare": "{{pct}} of your exposure to this instrument is through funds.",
+      "dataAsOf": "Data as of {{date}}; top {{count}} holdings = {{pct}} of fund",
+      "none": "None of the funds you hold list this instrument among their published top holdings.",
+      "caveat": "Look-through only sees each fund's published top holdings, so a fund that holds this instrument outside its top holdings is not counted and the through-funds figure can understate your exposure.",
+      "loadFailed": "Could not load fund exposure: {{message}}"
+    },
     "total": "Total",
     "totalCostIncomplete": "Total unavailable — at least one position has no reliable cost basis",
     "priceColumns": {

@@ -83,6 +83,7 @@ import type {
   FundUpkeepProposal,
   InstrumentAllocation,
   InstrumentAllocationRefresh,
+  InstrumentIndirectExposure,
   UserConfig,
   InstrumentMetadata,
   InstrumentGroupDefinition,
@@ -1104,6 +1105,13 @@ export const decideFundUpkeepProposal = (id: string, action: "approve" | "reject
 export const getInstrumentAllocation = (ticker: string, signal?: AbortSignal) =>
   fetchJson<InstrumentAllocation>(
     `${API_BASE}/instrument/allocation?${new URLSearchParams({ ticker }).toString()}`,
+    { signal },
+  );
+
+/** Owners' exposure to one instrument through funds' published top holdings (#11476). */
+export const getInstrumentIndirectExposure = (ticker: string, signal?: AbortSignal) =>
+  fetchJson<InstrumentIndirectExposure>(
+    `${API_BASE}/instrument/indirect-exposure?${new URLSearchParams({ ticker }).toString()}`,
     { signal },
   );
 

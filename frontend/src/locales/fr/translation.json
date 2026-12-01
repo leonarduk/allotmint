@@ -768,6 +768,21 @@
     "noPositions": "Aucune position",
     "noPriceData": "Pas de données de prix",
     "positions": "Positions",
+    "heldThroughFunds": {
+      "title": "Détenu via des fonds",
+      "fund": "Fonds",
+      "account": "Compte",
+      "weight": "% du fonds",
+      "fundValue": "Votre valeur dans le fonds {{symbol}}",
+      "exposure": "Exposition implicite {{symbol}}",
+      "indirectTotal": "Total via des fonds",
+      "combinedTotal": "Direct {{direct}} + via des fonds {{indirect}} = {{total}}",
+      "combinedShare": "{{pct}} de votre exposition à cet instrument passe par des fonds.",
+      "dataAsOf": "Données au {{date}} ; les {{count}} principales positions = {{pct}} du fonds",
+      "none": "Aucun de vos fonds ne compte cet instrument parmi ses principales positions publiées.",
+      "caveat": "La transparisation ne voit que les principales positions publiées de chaque fonds : un fonds qui détient cet instrument en dehors de celles-ci n'est pas compté, et le montant via des fonds peut sous-estimer votre exposition.",
+      "loadFailed": "Impossible de charger l'exposition via des fonds : {{message}}"
+    },
     "total": "Total",
     "totalCostIncomplete": "Total indisponible – au moins une position n'a pas de base de coût fiable",
     "priceColumns": {

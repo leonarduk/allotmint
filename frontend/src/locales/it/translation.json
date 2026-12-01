@@ -4082,6 +4082,11 @@
     "intro": "Scegli un'allocazione obiettivo (una strategia integrata, una tua o obiettivi personalizzati), poi confronta le tue posizioni e scopri quali operazioni di ribilanciamento, o quale contributo, la riporterebbero entro la tua banda di tolleranza.",
     "owner": "Titolare del portafoglio",
     "noOwners": "Nessun titolare",
+    "accounts": {
+      "label": "Conti",
+      "all": "Tutti i conti",
+      "help": "Seleziona uno o più conti per vedere come si adattano alla strategia. Gli obiettivi restano invariati."
+    },
     "loading": "Caricamento…",
     "saving": "Salvataggio…",
     "notes": "Note",

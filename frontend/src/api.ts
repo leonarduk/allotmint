@@ -2928,13 +2928,26 @@ export const saveAllocationPolicy = (owner: string, policy: AllocationPolicy) =>
   });
 
 /** Drift against the stored policy plus per-account trade suggestions. */
-export const getRebalancePlan = (owner: string) =>
-  fetchJson<RebalancePlan>(`${API_BASE}/rebalance/${encodeURIComponent(owner)}/plan`);
+export const getRebalancePlan = (owner: string, accountIds: string[] = []) => {
+  // No ids means every account; otherwise the plan covers just those accounts.
+  const query = accountIds.length
+    ? `?accounts=${encodeURIComponent(accountIds.join(","))}`
+    : "";
+  return fetchJson<RebalancePlan>(`${API_BASE}/rebalance/${encodeURIComponent(owner)}/plan${query}`);
+};
 
 /** Buy-only allocation of a new cash contribution into one account, aimed at one sleeve (default core). */
-export const getNewCashPlan = (owner: string, amount: number, accountId: string, sleeveId?: string) => {
+export const getNewCashPlan = (
+  owner: string,
+  amount: number,
+  accountId: string,
+  sleeveId?: string,
+  accountIds: string[] = [],
+) => {
   const params = new URLSearchParams({ amount: String(amount), account: accountId });
   if (sleeveId) params.set("sleeve", sleeveId);
+  // Same scope as the plan: the target gaps come from just these accounts.
+  if (accountIds.length) params.set("accounts", accountIds.join(","));
   return fetchJson<NewCashPlan>(
     `${API_BASE}/rebalance/${encodeURIComponent(owner)}/new-cash?${params.toString()}`,
   );

@@ -452,7 +452,7 @@ def test_indirect_exposure_sums_every_matching_top_holding(monkeypatch):
 
     assert row["weight_pct"] == 4.0
     assert row["exposure_gbp"] == 40.0
-    assert row["matched_by"] == "name"
+    assert row["matched_by"] == "isin"
     assert row["holding_name"] == "GSK PLC, GSK plc"
 
 
@@ -464,3 +464,26 @@ def test_indirect_exposure_reads_top_holdings_without_country_or_sector_maps(mon
     result = look_through.indirect_exposure(_owner_portfolio(isa=[("UKEQ.L", 1000.0)]), "GSK.L")
 
     assert result["indirect_value_gbp"] == 50.0
+
+
+def test_indirect_exposure_skips_unusable_rows_capped_weights_and_zero_values(monkeypatch):
+    block = {
+        **UK_BLOCK,
+        "top_holdings": [
+            {"name": "No weight", "isin": None},
+            {"name": "GSK PLC", "isin": "GB00BN7SWP63", "weight_pct": 60.0},
+            {"name": "Big Co", "isin": None, "weight_pct": 40.0},
+            # Past 100% of the fund: ignored, so GSK is not counted twice.
+            {"name": "GSK plc", "isin": None, "weight_pct": 5.0},
+        ],
+    }
+    meta = {**EXPOSURE_META, "UKEQ.L": {**EXPOSURE_META["UKEQ.L"], "look_through": block}}
+    monkeypatch.setattr(look_through, "get_instrument_meta", lambda t: meta.get(t, {}))
+    pf = _owner_portfolio(isa=[("UKEQ.L", 1000.0), ("INC.L", 0.0)])
+
+    result = look_through.indirect_exposure(pf, "GSK.L")
+
+    assert [(r["fund_ticker"], r["weight_pct"], r["exposure_gbp"]) for r in result["funds"]] == [
+        ("UKEQ.L", 60.0, 600.0)
+    ]
+    assert result["funds"][0]["top_holdings_weight_pct"] == 100.0

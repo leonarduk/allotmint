@@ -480,7 +480,8 @@ def _fund_match(fund_ticker: str, identity: InstrumentIdentity) -> Optional[_Fun
             how.add(matched_by)
     if not matched:
         return None
-    return meta, block, matched, weight, "isin" if how == {"isin"} else "name"
+    # Any ISIN-matched row makes the match an ISIN match; "name" only when no row had one.
+    return meta, block, matched, weight, "isin" if "isin" in how else "name"
 
 
 def _indirect_row(holding: Dict[str, Any], account: str, value: float, match: _FundMatch) -> Dict[str, Any]:

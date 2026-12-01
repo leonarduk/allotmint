@@ -249,7 +249,13 @@ def instrument_indirect_exposure(
 
 
 def _owners_exposed(tkr: str, identity: Optional[str], only: Optional[str]) -> List[str]:
-    """Owners visible to ``identity`` whose raw account files hold ``tkr`` or a fund listing it (#11476)."""
+    """Owners visible to ``identity`` whose raw account files hold ``tkr`` or a fund listing it (#11476).
+
+    A pre-filter only, so portfolios are built just for owners who could be
+    exposed: an owner it lets through whose built portfolio has no match
+    simply yields no rows. It must stay at least as broad as
+    :func:`look_through.indirect_exposure`, which reads the built portfolio.
+    """
 
     owners: List[str] = []
     fund_cache: Dict[str, bool] = {}

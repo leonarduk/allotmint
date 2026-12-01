@@ -139,3 +139,28 @@ def test_indirect_exposure_route_ignores_malformed_raw_entries(monkeypatch):
 
     assert resp.status_code == 200
     assert resp.json()["direct_value_gbp"] == 10.0
+
+
+def test_indirect_exposure_route_owner_filter_keeps_only_that_owner(monkeypatch):
+    monkeypatch.setattr(instrument.look_through, "instrument_identity", lambda t: ("GB00BN7SWP63", {"GSK"}))
+    monkeypatch.setattr(
+        instrument,
+        "list_portfolios",
+        lambda current_user=None: [
+            {"owner": "alice", "accounts": [{"holdings": [{"ticker": "GSK.L"}]}]},
+            {"owner": "bob", "accounts": [{"holdings": [{"ticker": "GSK.L"}]}]},
+        ],
+    )
+    built = []
+    monkeypatch.setattr(instrument, "build_owner_portfolio", lambda owner: built.append(owner) or {"owner": owner})
+    monkeypatch.setattr(
+        instrument.look_through,
+        "indirect_exposure",
+        lambda pf, tkr: {"direct_value_gbp": 5.0, "funds": [{"fund_ticker": "UKEQ.L", "exposure_gbp": 1.0}]},
+    )
+
+    body = _client().get("/instrument/indirect-exposure", params={"ticker": "GSK.L", "owner": "bob"}).json()
+
+    assert built == ["bob"]
+    assert [r["owner"] for r in body["funds"]] == ["bob"]
+    assert body["total_value_gbp"] == 6.0

@@ -775,7 +775,8 @@
       "dataAsOf": "Data as of {{date}}; top {{count}} holdings = {{pct}} of fund",
       "none": "None of the funds you hold list this instrument among their published top holdings.",
       "caveat": "Look-through only sees each fund's published top holdings, so a fund that holds this instrument outside its top holdings is not counted and the through-funds figure can understate your exposure.",
-      "loadFailed": "Could not load fund exposure: {{message}}"
+      "loadFailed": "Could not load fund exposure: {{message}}",
+      "timedOut": "Fund exposure is taking longer than usual to load — the server may still be starting up or refreshing prices."
     },
     "total": "Total",
     "totalCostIncomplete": "Total unavailable — at least one position has no reliable cost basis",

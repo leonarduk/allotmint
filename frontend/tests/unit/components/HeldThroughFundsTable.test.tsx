@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
 import * as api from '@/api';
@@ -167,5 +167,31 @@ describe('HeldThroughFunds (#11476)', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Could not load fund exposure: boom'
     );
+  });
+
+  it('explains a timeout and reloads on Retry (#11485)', async () => {
+    const timeout = Object.assign(new Error('Request timed out after 30s'), {
+      timeout: true,
+    });
+    mockGetExposure
+      .mockRejectedValueOnce(timeout)
+      .mockResolvedValueOnce(exposure());
+
+    render(
+      <MemoryRouter>
+        <HeldThroughFunds ticker="GSK.L" />
+      </MemoryRouter>
+    );
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('taking longer than usual');
+    expect(alert).not.toHaveTextContent('Request timed out');
+
+    fireEvent.click(screen.getByTestId('held-through-funds-retry'));
+
+    expect(
+      await screen.findByRole('table', { name: 'Held through funds' })
+    ).toBeInTheDocument();
+    expect(mockGetExposure).toHaveBeenCalledTimes(2);
   });
 });

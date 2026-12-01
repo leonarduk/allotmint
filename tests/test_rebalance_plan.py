@@ -1195,8 +1195,10 @@ def test_policy_without_cash_with_short_gilts_keeps_its_old_shape():
 @pytest.mark.parametrize(
     "data, match",
     [
-        ({"targets": {"equity": 60, "intermediate_gilts": 40}, "cash_with_short_gilts": True}, "only when"),
-        ({"targets": {}, "cash_with_short_gilts": True}, "only when"),
+        # Bond targeted only as a whole has no sub-class row to join; nor does no Bond target.
+        ({"targets": {"equity": 60, "bond": 40}, "cash_with_short_gilts": True}, "only when Bond is targeted"),
+        ({"targets": {"equity": 100}, "cash_with_short_gilts": True}, "only when Bond is targeted"),
+        ({"targets": {}, "cash_with_short_gilts": True}, "only when Bond is targeted"),
         ({"targets": {"equity": 50, "short_gilts": 40, "cash": 10}, "cash_with_short_gilts": True}, "own target"),
         ({"targets": {"equity": 60, "short_gilts": 40}, "cash_with_short_gilts": "yes"}, "true or false"),
     ],
@@ -1204,6 +1206,19 @@ def test_policy_without_cash_with_short_gilts_keeps_its_old_shape():
 def test_parse_policy_rejects_invalid_cash_with_short_gilts(data, match):
     with pytest.raises(ValueError, match=match):
         parse_policy(data)
+
+
+@pytest.mark.parametrize(
+    "targets",
+    [
+        {"equity": 60, "intermediate_gilts": 40},  # no short-gilt target (#11493)
+        {"equity": 60, "long_gilts": 20, "corporate_bonds": 20},
+        {"equity": 60, "short_gilts": 40},
+    ],
+)
+def test_cash_with_short_gilts_is_allowed_with_any_bond_sub_class_target(targets):
+    policy = parse_policy({"targets": targets, "cash_with_short_gilts": True})
+    assert policy.cash_with_short_gilts is True
 
 
 def test_cash_with_short_gilts_round_trips(tmp_path):
@@ -1549,3 +1564,73 @@ def test_group_positions_by_ticker_defaults_on_and_is_only_saved_when_off(tmp_pa
     assert load_allocation_policy("alex", tmp_path).group_positions_by_ticker is False
     with pytest.raises(ValueError, match="true or false"):
         parse_policy({"targets": {"equity": 100}, "group_positions_by_ticker": "no"})
+
+
+# ------------------------- cash with short gilts, no short-gilt target (#11493)
+
+
+def _alex_like_portfolio():
+    # Total 1000: equity 400, an ultrashort fund 300, cash 300; intermediate gilts held 0.
+    return _portfolio(
+        (
+            "ISA",
+            [
+                _hs("EQ1", 400, "equity", "broad_equity"),
+                _hs("ERNS.L", 300, "bond", "short_gilts"),
+                _h("CASH.GBP", 300, instrument_type="Cash"),
+            ],
+        )
+    )
+
+
+def _alex_policy(flag=True):
+    # The built-in 80/20: equity and intermediate gilts only, no short-gilt target.
+    return AllocationPolicy(
+        targets={"equity": 80.0, "intermediate_gilts": 20.0}, tolerance_pct=5.0, cash_with_short_gilts=flag
+    )
+
+
+def test_cash_joins_the_ultrashort_row_without_a_short_gilt_target():
+    plan = build_plan(_alex_like_portfolio(), _alex_policy())
+    rows = {row["asset_class"]: row for row in plan["classes"]}
+    assert "cash" not in rows
+    short = rows["short_gilts"]
+    assert short["label"] == "Short gilts / ultrashort + cash"
+    assert short["current_value"] == 600.0 and short["current_pct"] == 60.0
+    assert short["target_pct"] == 0.0 and short["drift_pct"] == 60.0
+    assert sorted(p["ticker"] for p in short["holdings"]) == ["CASH.GBP", "ERNS.L"]
+    assert rows["intermediate_gilts"]["current_value"] == 0.0
+    totals = {row["asset_class"]: row for row in plan["class_totals"]}
+    assert "cash" not in totals and totals["bond"]["current_value"] == 600.0
+    assert any("counts as part of Short gilts" in note for note in plan["notes"])
+
+
+def test_without_the_flag_the_same_portfolio_keeps_cash_separate():
+    plan = build_plan(_alex_like_portfolio(), _alex_policy(flag=False))
+    rows = {row["asset_class"]: row for row in plan["classes"]}
+    assert rows["short_gilts"]["current_value"] == 300.0
+    assert rows["cash"]["current_value"] == 300.0
+
+
+def test_the_ultrashort_row_appears_for_cash_alone_when_no_short_gilt_is_held():
+    portfolio = _portfolio(
+        ("ISA", [_hs("EQ1", 700, "equity", "broad_equity"), _h("CASH.GBP", 300, instrument_type="Cash")])
+    )
+    plan = build_plan(portfolio, _alex_policy())
+    rows = {row["asset_class"]: row for row in plan["classes"]}
+    assert "cash" not in rows  # the cash must not vanish from the table...
+    assert rows["short_gilts"]["current_value"] == 300.0  # ...it sits in the ultrashort row
+    assert [p["ticker"] for p in rows["short_gilts"]["holdings"]] == ["CASH.GBP"]
+
+
+def test_trades_and_new_cash_work_without_a_short_gilt_target():
+    holdings = bucket_holdings(_alex_like_portfolio(), frozenset({"bond"}))
+    result = suggest_account_trades(holdings, _alex_policy())  # used to index a missing short-gilt target
+    assert {t["asset_class"] for t in result["trades"]} <= {"equity", "intermediate_gilts"}
+    assert all(t["action"] == "buy" for t in result["trades"])
+    # Cash is the only spendable money here, so buys never exceed it.
+    assert sum(t["amount"] for t in result["trades"]) <= 300.0 + 0.01
+
+    plan = suggest_new_cash(holdings, _alex_policy(), 100.0, "isa")
+    assert plan["account_id"] == "isa"
+    assert sum(t["amount"] for t in plan["trades"]) + plan["keep_as_cash"] == pytest.approx(100.0)

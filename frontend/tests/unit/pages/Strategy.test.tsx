@@ -780,7 +780,7 @@ describe('Strategy page', () => {
     );
   });
 
-  it('offers counting cash with short gilts only once that sleeve has a target', async () => {
+  it('offers counting cash with short gilts once Bond is targeted by sub-class', async () => {
     mockSaveAllocationPolicy.mockResolvedValue({
       targets: { equity: 75, short_gilts: 25 },
       tolerance_pct: 5,
@@ -814,6 +814,46 @@ describe('Strategy page', () => {
         cash_with_short_gilts: true,
       })
     );
+  });
+
+  it('offers the cash option with only an intermediate-gilt target, but not for Bond as a whole (#11493)', async () => {
+    const toggleName = 'Count cash as part of Short gilts / ultrashort';
+    // The built-in 80/20: Equity and Intermediate gilts, no short-gilt target.
+    mockGetRebalancePlan.mockResolvedValue(
+      makePlan({
+        policy: {
+          targets: { equity: 80, intermediate_gilts: 20 },
+          tolerance_pct: 5,
+        },
+      })
+    );
+    mockSaveAllocationPolicy.mockResolvedValue({
+      targets: { equity: 80, intermediate_gilts: 20 },
+      tolerance_pct: 5,
+      cash_with_short_gilts: true,
+    });
+    await renderPage();
+    const toggle = await screen.findByRole('checkbox', { name: toggleName });
+    fireEvent.click(toggle);
+    fireEvent.click(screen.getByRole('button', { name: 'Save targets' }));
+    await waitFor(() =>
+      expect(mockSaveAllocationPolicy).toHaveBeenCalledWith('alex', {
+        targets: { equity: 80, intermediate_gilts: 20 },
+        tolerance_pct: 5,
+        cash_with_short_gilts: true,
+      })
+    );
+  });
+
+  it('hides the cash option while Bond is targeted only as a whole', async () => {
+    // makePlan's default policy is Equity 60 and Bond 40 as a whole.
+    await renderPage();
+    await screen.findByRole('button', { name: 'Save targets' });
+    expect(
+      screen.queryByRole('checkbox', {
+        name: 'Count cash as part of Short gilts / ultrashort',
+      })
+    ).not.toBeInTheDocument();
   });
 
   it('sends cash_with_short_gilts false when unticking a saved flag', async () => {

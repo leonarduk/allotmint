@@ -26,7 +26,7 @@ import math
 from dataclasses import dataclass, field
 from typing import Any, Iterable, Mapping
 
-from backend.common.allocation_policy import AllocationPolicy
+from backend.common.allocation_policy import AllocationPolicy, cash_with_short_gilts_allowed
 from backend.common.instrument_classification import (
     ASSET_CLASS_LABELS,
     ASSET_CLASSES,
@@ -284,9 +284,13 @@ def class_positions(holdings: Holdings, key: str) -> list[dict[str, Any]]:
 
 
 def cash_in_short_gilts(policy: AllocationPolicy) -> bool:
-    """Whether the cash class counts as part of the ``short_gilts`` sleeve (#11463)."""
+    """Whether the cash class counts as part of the ``short_gilts`` sleeve (#11463).
 
-    return policy.cash_with_short_gilts and SHORT_GILTS in policy.targets
+    The sleeve needs no target of its own, only Bond targeted by sub-class
+    (#11493); without a target its row is measured against 0%.
+    """
+
+    return policy.cash_with_short_gilts and cash_with_short_gilts_allowed(policy.targets)
 
 
 def _row_keys(policy: AllocationPolicy, key: str) -> list[str]:
@@ -344,6 +348,8 @@ def class_drift(holdings: Holdings, policy: AllocationPolicy) -> list[dict[str, 
     # its positions can be listed; they add nothing to values or trades.
     held = {c for a in holdings.accounts for c in (*a.class_values, *a.unpriced_tickers)}
     hidden = {CASH} if cash_in_short_gilts(policy) else set()
+    if CASH in hidden and CASH in held:
+        held.add(SHORT_GILTS)  # the row that now carries the cash must exist even with no short-gilt holding
     keys = [k for k in _bucket_keys(holdings.split) if (k in held or k in policy.targets) and k not in hidden]
     return [_drift_row(holdings, policy, key) for key in keys]
 
@@ -565,7 +571,7 @@ def _cash_funding(
     """
 
     if cash_in_short_gilts(policy):
-        target = policy.targets[SHORT_GILTS]
+        target = policy.targets.get(SHORT_GILTS, 0.0)  # 0 when the sleeve has no target of its own (#11493)
         excess = row_value(holdings, policy, SHORT_GILTS) - target / 100.0 * holdings.total
     else:
         excess = holdings.class_total(CASH) - policy.targets.get(CASH, 0.0) / 100.0 * holdings.total

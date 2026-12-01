@@ -208,3 +208,25 @@ def test_indirect_exposure_route_prices_only_exposed_holdings_without_building_p
     assert kept == {"alice": ["UKEQ.L"], "bob": ["GSK.L", "UKEQ.L"]}
     # Each fund's look-through block is matched once per request, not per owner.
     assert sorted(checked) == ["UKEQ.L", "WRLD.L"]
+
+
+def test_indirect_exposure_route_matches_padded_raw_tickers_canonically(monkeypatch):
+    """A padded EPIC (``BP.``) is pre-filtered as ``BP.L``, the key pricing uses (#11485)."""
+    monkeypatch.setattr(instrument.look_through, "instrument_identity", lambda t: (None, {"BP"}))
+    monkeypatch.setattr(
+        instrument,
+        "list_portfolios",
+        lambda current_user=None: [{"owner": "alice", "accounts": [{"holdings": [{"ticker": "bp."}]}]}],
+    )
+    priced = []
+    monkeypatch.setattr(
+        instrument, "price_raw_holdings", lambda raw, keep: priced.append(keep("BP.L")) or {"accounts": []}
+    )
+    monkeypatch.setattr(
+        instrument.look_through, "indirect_exposure", lambda pf, tkr: {"direct_value_gbp": 0.0, "funds": []}
+    )
+
+    resp = _client().get("/instrument/indirect-exposure", params={"ticker": "BP.L"})
+
+    assert resp.status_code == 200
+    assert priced == [True]

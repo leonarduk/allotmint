@@ -33,6 +33,7 @@ from backend.common.instruments import get_instrument_meta, list_instruments
 from backend.common.portfolio import build_owner_portfolio, price_raw_holdings
 from backend.common.portfolio_loader import list_portfolios
 from backend.common.portfolio_utils import get_security_meta
+from backend.common.ticker_utils import canonical_ticker
 from backend.config import config
 from backend.logging_setup import sanitise_log_value
 from backend.timeseries.cache import load_meta_timeseries_range
@@ -297,10 +298,14 @@ def _owners_exposed(
 
 
 def _raw_tickers(pf: Dict[str, Any]) -> set[str]:
-    """Upper-cased tickers in a raw portfolio's account files, skipping malformed entries."""
+    """Canonical tickers in a raw portfolio's account files, skipping malformed entries.
+
+    Canonical (``BP.`` -> ``BP.L``) as :func:`price_raw_holdings` keys them, so
+    the owner pre-filter and the pricing filter agree on every holding.
+    """
 
     return {
-        str(h.get("ticker") or "").upper()
+        canonical_ticker(h.get("ticker"))
         for acct in pf.get("accounts") or []
         if isinstance(acct, dict)
         for h in acct.get("holdings") or []

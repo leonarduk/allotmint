@@ -292,3 +292,9 @@ def test_apply_keeps_counting_commodity_producers_as_equity(root):
     save_allocation_policy("alex", policy, root)
     assert apply_strategy("alex", "60_40", root).commodity_equities_as_commodity is False
     assert load_allocation_policy("alex", root).commodity_equities_as_commodity is False
+
+
+def test_apply_keeps_grouping_positions_by_ticker_off(root):
+    save_allocation_policy("alex", AllocationPolicy({"equity": 100.0}, 5.0, group_positions_by_ticker=False), root)
+    assert apply_strategy("alex", "60_40", root).group_positions_by_ticker is False
+    assert load_allocation_policy("alex", root).group_positions_by_ticker is False

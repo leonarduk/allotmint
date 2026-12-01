@@ -199,3 +199,15 @@ def test_policy_put_keeps_commodity_equities_flag_when_the_body_omits_it(monkeyp
     back_on = client.put("/rebalance/alex/policy", json={**body, "commodity_equities_as_commodity": True})
     assert "commodity_equities_as_commodity" not in back_on.json()
     assert "commodity_equities_as_commodity" not in client.get("/rebalance/alex/policy").json()
+
+
+def test_policy_put_keeps_group_positions_flag_when_the_body_omits_it(monkeypatch, tmp_path):
+    client = _owner_client(monkeypatch, tmp_path)
+    body = {"targets": {"equity": 100}, "group_positions_by_ticker": False}
+    assert client.put("/rebalance/alex/policy", json=body).json()["group_positions_by_ticker"] is False
+
+    kept = client.put("/rebalance/alex/policy", json={"targets": {"equity": 100}})
+    assert kept.json()["group_positions_by_ticker"] is False
+
+    back_on = client.put("/rebalance/alex/policy", json={**body, "group_positions_by_ticker": True})
+    assert "group_positions_by_ticker" not in back_on.json()

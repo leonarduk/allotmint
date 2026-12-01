@@ -898,6 +898,56 @@ describe('Strategy page', () => {
     );
   });
 
+  const groupToggle =
+    "List a holding in several accounts once, with each account's amount";
+
+  it('sends group_positions_by_ticker false when unticking the default', async () => {
+    mockSaveAllocationPolicy.mockResolvedValue({
+      targets: { equity: 60, bond: 40 },
+      tolerance_pct: 5,
+      group_positions_by_ticker: false,
+    });
+    await renderPage();
+    const toggle = await screen.findByRole('checkbox', { name: groupToggle });
+    expect(toggle).toBeChecked();
+    fireEvent.click(toggle);
+    fireEvent.click(screen.getByRole('button', { name: 'Save targets' }));
+
+    await waitFor(() =>
+      expect(mockSaveAllocationPolicy).toHaveBeenCalledWith('alex', {
+        targets: { equity: 60, bond: 40 },
+        tolerance_pct: 5,
+        group_positions_by_ticker: false,
+      })
+    );
+  });
+
+  it('shows a saved group_positions_by_ticker false and sends true to turn it back on', async () => {
+    const policy = {
+      targets: { equity: 60, bond: 40 },
+      tolerance_pct: 5,
+      group_positions_by_ticker: false,
+    };
+    mockGetRebalancePlan.mockResolvedValue(makePlan({ policy }));
+    mockSaveAllocationPolicy.mockResolvedValue({
+      targets: policy.targets,
+      tolerance_pct: 5,
+    });
+    await renderPage();
+    const toggle = await screen.findByRole('checkbox', { name: groupToggle });
+    expect(toggle).not.toBeChecked();
+    fireEvent.click(toggle);
+    fireEvent.click(screen.getByRole('button', { name: 'Save targets' }));
+
+    await waitFor(() =>
+      expect(mockSaveAllocationPolicy).toHaveBeenCalledWith('alex', {
+        targets: { equity: 60, bond: 40 },
+        tolerance_pct: 5,
+        group_positions_by_ticker: true,
+      })
+    );
+  });
+
   it('opens split classes and shows sub-class drift rows from a sub-class policy', async () => {
     mockGetRebalancePlan.mockResolvedValue(
       makePlan({

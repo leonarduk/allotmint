@@ -4088,6 +4088,7 @@
       "startFromCurrent": "Start from current allocation",
       "cashWithShortGilts": "Count cash as part of Short gilts / ultrashort",
       "commodityEquitiesAsCommodity": "Count commodity producers' shares (miners, oil companies) as Commodity",
+      "groupPositionsByTicker": "List a holding in several accounts once, with each account's amount",
       "save": "Save targets"
     },
     "drift": {
@@ -4113,6 +4114,8 @@
       "togglePositions": "{{label}}: show or hide positions",
       "positionsIn": "Positions in {{label}}",
       "noPrice": "No price",
+      "combinedTotal": "Total",
+      "byAccount": "{{ticker}} by account",
       "classTotal": "Class total"
     },
     "trades": {

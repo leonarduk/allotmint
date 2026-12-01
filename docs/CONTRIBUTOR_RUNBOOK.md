@@ -408,10 +408,55 @@ still race for the same file (last one to finish starting wins) — run
 concurrent instances from separate worktrees/clones instead, each with its
 own `.local/`.
 
-Set `UVICORN_PORT_FIXED=1` to opt out and require the exact configured
-`server.uvicorn_port`, failing loudly instead of shifting to the next free
-port (e.g. if you specifically need the default port and want a clash to be
-an error rather than silently rebinding elsewhere).
+To pin the port instead (#11482), either:
+
+- set `UVICORN_PORT=<port>` (bash and PowerShell) or pass `-Port <port>`
+  (`run-backend.ps1`): that port is used exactly, ahead of
+  `server.uvicorn_port`; or
+- set `UVICORN_PORT_FIXED=1` to require the configured `server.uvicorn_port`.
+
+A pinned port that is already in use stops the script with a non-zero exit
+and `Port N is already in use ...`, rather than shifting. Without that check
+Windows would let a second backend bind the same `0.0.0.0` port silently, and
+requests would keep reaching the first one. Precedence is `-Port`, then
+`UVICORN_PORT`, then `server.uvicorn_port`.
+
+```bash
+UVICORN_PORT=6611 bash scripts/bash/run-local-api.sh   # 6611 or a clear error
+```
+
+#### Restarts creeping up a port (stale listeners on Windows)
+
+Symptom: every restart of the backend lands one port higher (6468, 6469, …),
+and `netstat -ano` shows the earlier ports still `LISTENING` under PIDs that
+no longer exist.
+
+Cause: with `--reload`, uvicorn's reloader binds the port and hands the socket
+to a worker it spawns with `multiprocessing`. If the reloader is killed
+outright (the desktop app stopping a preview, `taskkill /F`, closing the
+window), nothing stopped that worker: it kept the socket and kept serving the
+old code. Windows reports the socket under the dead reloader's PID. Those
+ports are genuinely in use, so the launchers rightly skip them.
+
+What prevents it now:
+
+- The backend's worker exits on its own when its reloader dies
+  (`backend/local_api/parent_watchdog.py`), however the reloader was killed.
+- `run-local-api.sh` stops the backend and MCP server process trees when it
+  exits or gets INT/TERM/HUP (on Windows with `taskkill /T`). A hard kill of
+  the bash process itself runs no trap; the watchdog covers the backend then,
+  but allotmint-pro's MCP server worker can still be left on 8001.
+
+To clear workers orphaned before this fix (or the MCP server's), stop every
+`multiprocessing` child whose parent has exited (add `-WhatIf` to
+`Stop-Process` to preview):
+
+```powershell
+Get-CimInstance Win32_Process -Filter "Name='python.exe'" | Where-Object { $_.CommandLine -match 'spawn_main\(parent_pid=(\d+)' -and -not (Get-Process -Id $Matches[1] -ErrorAction SilentlyContinue) } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
+```
+
+`.\scripts\run-all.ps1` already stops such workers on the usual ports before
+it starts the stack.
 
 ### Minimal local env example
 

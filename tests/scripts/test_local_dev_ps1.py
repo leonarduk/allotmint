@@ -8,6 +8,7 @@ or an AppX/Store install that a non-interactive subprocess cannot spawn).
 
 import os
 import shutil
+import socket
 import subprocess
 import tempfile
 from pathlib import Path
@@ -172,3 +173,63 @@ def test_mcp_server_reloads_on_pro_and_backend_edits():
 def test_mcp_server_reload_0_and_a_bare_port_do_not_reload():
     assert "--reload" not in _mcp_server_arguments("8001 'repo' 'pro'", "0")
     assert "--reload" not in _mcp_server_arguments("8001", None)
+
+
+# --- Backend port choice (#11482) -------------------------------------------
+
+
+@pytest.fixture
+def listener():
+    """A socket listening on 0.0.0.0 with SO_REUSEADDR, as uvicorn binds; yields its port."""
+    sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    sock.bind(("0.0.0.0", 0))
+    sock.listen(16)
+    try:
+        yield sock.getsockname()[1]
+    finally:
+        sock.close()
+
+
+def _free_port() -> int:
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        return sock.getsockname()[1]
+
+
+def test_port_held_on_all_interfaces_is_not_free(listener):
+    """Windows lets a loopback bind succeed next to such a listener; the connect probe sees it."""
+    result = _run_powershell(f". '{LIB}'; Test-PortFree {listener}")
+    assert result.stdout.strip() == "False"
+
+
+def _resolve(requested: str, fixed: bool) -> tuple[str, str]:
+    """Run ``Resolve-BackendPort``; returns (port printed, error message), one of them empty."""
+    script = (
+        f". '{LIB}'; "
+        f"try {{ Resolve-BackendPort '{requested}' ${str(fixed).lower()} }} "
+        'catch { Write-Output "ERROR: $($_.Exception.Message)" }'
+    )
+    out = _run_powershell(script).stdout.strip().splitlines()[-1]
+    return ("", out[len("ERROR: ") :]) if out.startswith("ERROR: ") else (out, "")
+
+
+def test_pinned_free_port_is_used_as_is():
+    port = _free_port()
+    assert _resolve(str(port), True) == (str(port), "")
+
+
+def test_pinned_port_in_use_is_an_error(listener):
+    port, error = _resolve(str(listener), True)
+    assert port == ""
+    assert f"Port {listener} is already in use" in error
+
+
+def test_unpinned_port_in_use_shifts_to_the_next_free_one(listener):
+    port, error = _resolve(str(listener), False)
+    assert error == ""
+    assert int(port) > listener
+
+
+def test_invalid_port_is_an_error():
+    assert "Invalid backend port 'abc'" in _resolve("abc", False)[1]

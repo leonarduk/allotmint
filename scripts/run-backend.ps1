@@ -178,17 +178,6 @@ function Coalesce([object]$value, [object]$fallback) {
   return $fallback
 }
 
-# Finds the first free port at or after $StartPort so multiple local
-# instances (e.g. separate worktrees/clones) can run side by side without
-# clashing (see #5760).
-function Find-FreePort([int]$StartPort, [int]$MaxTries = 100) {
-  $port = $StartPort
-  for ($i = 0; $i -lt $MaxTries; $i++) {
-    if (Test-PortFree $port) { return $port }
-    $port++
-  }
-  return $StartPort
-}
 
 function Read-YamlSimple([string]$path) {
   # Minimal YAML parser supporting nested hashtables via indentation (scalars only; ignores lists)
@@ -381,13 +370,26 @@ if (-not $uvicornAvailable) {
 # ───────────── env + defaults (PS 5.1) ────────
 $env:ALLOTMINT_ENV = Get-ConfigValue $cfg @('server','app_env') 'local'
 $env:DATA_ROOT = Coalesce $env:DATA_ROOT (Coalesce $cfg.paths.data_root 'data')
-$configuredPort = Get-ConfigValue $cfg @('server','uvicorn_port') $Port
-$port      = $configuredPort
-if (-not $env:UVICORN_PORT_FIXED) {
-  $port = Find-FreePort $configuredPort
-  if ($port -ne $configuredPort) {
-    Write-Host "Port $configuredPort is in use; using $port instead" -ForegroundColor Yellow
-  }
+# Backend port (#11482), mirroring scripts/bash/run-local-api.sh: -Port when
+# passed, else $env:UVICORN_PORT, else server.uvicorn_port. An explicit -Port
+# or UVICORN_PORT is pinned (used exactly, never shifted); the configured port
+# is shifted to the next free one (#5760) unless UVICORN_PORT_FIXED is set. A
+# pinned port already in use is an error, not a silent second bind.
+$portFixed = [bool]$env:UVICORN_PORT_FIXED
+if ($PSBoundParameters.ContainsKey('Port')) {
+  $requestedPort = "$Port"
+  $portFixed = $true
+} elseif ($env:UVICORN_PORT) {
+  $requestedPort = $env:UVICORN_PORT
+  $portFixed = $true
+} else {
+  $requestedPort = "$(Get-ConfigValue $cfg @('server','uvicorn_port') 6468)"
+}
+try {
+  $port = Resolve-BackendPort $requestedPort $portFixed
+} catch {
+  Write-Host $_.Exception.Message -ForegroundColor Red
+  exit 1
 }
 
 # Write via a temp file + rename so a concurrent reader (vite.config.ts)

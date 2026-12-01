@@ -80,7 +80,21 @@ function Get-McpServerArguments([int]$Port, [string]$RepoRoot = '', [string]$Pro
 }
 
 # True if nothing is listening on 127.0.0.1:$Port.
+#
+# Connects first, like port_in_use in scripts/bash/lib/find_free_port.sh: on
+# Windows binding 127.0.0.1:<port> succeeds while another process (e.g.
+# uvicorn, which sets SO_REUSEADDR) listens on 0.0.0.0:<port>, so a bind test
+# alone reported a running backend's port as free (#11482). The bind test
+# still catches a listener that does not accept connections.
 function Test-PortFree([int]$Port) {
+  $client = [System.Net.Sockets.TcpClient]::new()
+  try {
+    if ($client.ConnectAsync([System.Net.IPAddress]::Loopback, $Port).Wait(1000)) { return $false }
+  } catch {
+    # Refused: nothing accepts connections there.
+  } finally {
+    $client.Dispose()
+  }
   $listener = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback, $Port)
   try {
     $listener.Start()
@@ -90,6 +104,42 @@ function Test-PortFree([int]$Port) {
   } finally {
     $listener.Stop()
   }
+}
+
+# Finds the first free port at or after $StartPort so multiple local
+# instances (e.g. separate worktrees/clones) can run side by side without
+# clashing (see #5760).
+function Find-FreePort([int]$StartPort, [int]$MaxTries = 100) {
+  $port = $StartPort
+  for ($i = 0; $i -lt $MaxTries; $i++) {
+    if (Test-PortFree $port) { return $port }
+    $port++
+  }
+  return $StartPort
+}
+
+# The port the backend should listen on, starting from $Requested. When $Fixed
+# the port is pinned: $Requested itself, or a terminating error if something
+# already listens there, rather than a silent second bind (on Windows that bind
+# succeeds and the other process keeps answering, #11482). Otherwise the first
+# free port at or after it (#5760). Mirrors resolve_backend_port in
+# scripts/bash/lib/find_free_port.sh.
+function Resolve-BackendPort([string]$Requested, [bool]$Fixed) {
+  if (-not (Test-ValidPort $Requested)) {
+    throw "Invalid backend port '$Requested' (from -Port, UVICORN_PORT or server.uvicorn_port; expected 1-65535)."
+  }
+  $port = [int]$Requested
+  if ($Fixed) {
+    if (-not (Test-PortFree $port)) {
+      throw "Port $port is already in use and the backend port is pinned (-Port, UVICORN_PORT or UVICORN_PORT_FIXED); not starting a second listener on it. Stop whatever holds it, or pick another port."
+    }
+    return $port
+  }
+  $resolved = Find-FreePort $port
+  if ($resolved -ne $port) {
+    Write-Host "Port $port is in use; using $resolved instead" -ForegroundColor Yellow
+  }
+  return $resolved
 }
 
 # What must be stopped to free a port, given its listening PIDs and a snapshot

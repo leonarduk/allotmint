@@ -28,7 +28,7 @@ source "$SCRIPT_DIR/lib/read_config_value.sh"
 CONFIG_FILE="config.yaml"
 APP_ENV=$(read_config_value "$CONFIG_FILE" server.app_env local)
 UVICORN_HOST=$(read_config_value "$CONFIG_FILE" server.uvicorn_host 0.0.0.0)
-UVICORN_PORT=$(read_config_value "$CONFIG_FILE" server.uvicorn_port 6468)
+CONFIG_PORT=$(read_config_value "$CONFIG_FILE" server.uvicorn_port 6468)
 RELOAD=$(read_config_value "$CONFIG_FILE" server.reload true)
 LOG_CONFIG=$(read_config_value "$CONFIG_FILE" paths.log_config backend/logging.ini)
 
@@ -41,16 +41,23 @@ export ALLOTMINT_ENV="$APP_ENV"
 # shellcheck source=scripts/bash/lib/find_free_port.sh
 source "$SCRIPT_DIR/lib/find_free_port.sh"
 
-# Pick a free port starting from the configured one so multiple local
-# instances (e.g. separate worktrees/clones) can run side by side without
-# clashing (see #5760). Explicitly setting UVICORN_PORT in the environment
-# is treated as a hard requirement and is not shifted.
-if [[ -z "${UVICORN_PORT_FIXED:-}" ]]; then
-  RESOLVED_PORT=$(find_free_port "$UVICORN_PORT")
-  if [[ "$RESOLVED_PORT" != "$UVICORN_PORT" ]]; then
-    echo "Port $UVICORN_PORT is in use; using $RESOLVED_PORT instead" >&2
-  fi
-  UVICORN_PORT="$RESOLVED_PORT"
+# Backend port (#11482), mirrored by scripts/run-backend.ps1:
+#   - UVICORN_PORT from the environment wins over server.uvicorn_port, and is
+#     pinned: used exactly as given, never shifted.
+#   - Otherwise start at server.uvicorn_port and take the first free port, so
+#     multiple local instances (separate worktrees/clones) can run side by
+#     side (#5760). UVICORN_PORT_FIXED=1 pins the configured port instead.
+# A pinned port that is already in use stops the script with an error: on
+# Windows a second bind would succeed silently and the other process would
+# keep answering requests meant for this one.
+BACKEND_PORT_FIXED="${UVICORN_PORT_FIXED:-}"
+if [[ -n "${UVICORN_PORT:-}" ]]; then
+  BACKEND_PORT_FIXED=1
+else
+  UVICORN_PORT="$CONFIG_PORT"
+fi
+if ! UVICORN_PORT=$(resolve_backend_port "$UVICORN_PORT" "$BACKEND_PORT_FIXED"); then
+  exit 1
 fi
 
 # Write via a temp file + rename so a concurrent reader (vite.config.ts)
@@ -72,10 +79,29 @@ fi
 
 # shellcheck source=scripts/bash/lib/start_mcp_server.sh
 source "$SCRIPT_DIR/lib/start_mcp_server.sh"
+# shellcheck source=scripts/bash/lib/process_tree.sh
+source "$SCRIPT_DIR/lib/process_tree.sh"
+
 start_local_mcp_server "$REPO_ROOT"
-if [[ -n "$MCP_SERVER_PID" ]]; then
-  trap 'kill "$MCP_SERVER_PID" 2>/dev/null || true' EXIT
-fi
+MCP_SERVER_WINPID=$(windows_pid "$MCP_SERVER_PID")
+BACKEND_PID=""
+BACKEND_WINPID=""
+
+# Stop the MCP server and the backend with this script, however it ends
+# (uvicorn exiting, Ctrl+C, the terminal or the desktop app's preview sending
+# a signal), including the processes they started: a uvicorn --reload worker
+# left behind keeps its port and serves the old code (#11482). A hard kill of
+# this shell (SIGKILL, TerminateProcess) runs no trap; the backend's worker
+# then exits on its own (backend/local_api/parent_watchdog.py).
+cleanup() {
+  trap - EXIT INT TERM HUP
+  stop_process_tree "$BACKEND_PID" "$BACKEND_WINPID"
+  stop_process_tree "$MCP_SERVER_PID" "$MCP_SERVER_WINPID"
+}
+trap cleanup EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 # The backend imports allotmint-pro from the same checkout as the MCP server,
 # so pro-only features (screener, risk, the strategy stress test's
@@ -115,4 +141,14 @@ if [[ "$RELOAD" == "true" ]]; then
   # Reload on pro changes too, not only backend/.
   [[ -n "$BACKEND_PRO_DIR" ]] && CMD+=(--reload-dir "$BACKEND_PRO_DIR/allotmint_pro")
 fi
-"${CMD[@]}"
+# In the background so the traps above run as soon as a signal arrives (bash
+# defers them until a foreground child exits); `wait` then returns its status.
+"${CMD[@]}" &
+BACKEND_PID=$!
+BACKEND_WINPID=$(windows_pid "$BACKEND_PID")
+BACKEND_STATUS=0
+wait "$BACKEND_PID" || BACKEND_STATUS=$?
+# Exited by itself: nothing left to stop, and on Windows its PID may be reused.
+BACKEND_PID=""
+BACKEND_WINPID=""
+exit "$BACKEND_STATUS"

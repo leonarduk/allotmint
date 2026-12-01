@@ -385,3 +385,17 @@ def test_fetch_spdr_tries_the_next_listing_after_a_connection_error_and_raises_i
     down = _Session({"wcos-ln": requests.ConnectionError("down"), "wcos-gy": requests.ConnectionError("down")})
     with pytest.raises(requests.ConnectionError):
         src.fetch_spdr(meta, down, TODAY)
+
+
+def test_parse_spdr_holdings_ignores_a_workbook_without_a_holdings_table():
+    from io import BytesIO
+
+    from openpyxl import Workbook
+
+    wb = Workbook()
+    wb.active.append(("Some other sheet", "no table here"))
+    buf = BytesIO()
+    wb.save(buf)
+
+    assert src.parse_spdr_holdings(buf.getvalue(), "IE00BSPLC298", TODAY, "u") is None
+    assert src._spdr_meta([("Fund Name:", None)], "ISIN:") is None

@@ -77,6 +77,41 @@ def test_unpublished_part_of_fund_is_one_residual_line(portfolio):
     assert sum(h["value_gbp"] for h in result["holdings"]) == pytest.approx(1000.0)
 
 
+def test_other_row_is_split_by_fund_largest_first(portfolio, monkeypatch):
+    small_block = {
+        **FUND_BLOCK,
+        "top_holdings": [{"name": "Apple Inc", "isin": "US0378331005", "weight_pct": 40.0}],
+        "holdings_count": None,
+    }
+    meta = {**META, "SMALL.L": {"name": "Small ETF", "instrumentType": "ETF", "look_through": small_block}}
+    monkeypatch.setattr(look_through, "get_instrument_meta", lambda t: meta.get(t, {}))
+    result = portfolio(("WRLD.L", 1000.0, "Multi-sector", "Europe"), ("SMALL.L", 500.0, "Equity", "US"))
+
+    other = result["holdings"][-1]
+    parts = other["other_breakdown"]
+    assert [p["ticker"] for p in parts] == ["WRLD.L", "SMALL.L"]
+    assert parts[0] == {
+        "ticker": "WRLD.L",
+        "name": "World ETF",
+        "value_gbp": 850.0,
+        "weight_pct": pytest.approx(850.0 / 1500.0 * 100.0, abs=1e-4),
+        "listed_count": 2,
+        "holdings_count": 1000,
+        "remaining_count": 998,
+    }
+    # A fund with no published total count has no remaining count.
+    assert parts[1]["value_gbp"] == 300.0
+    assert parts[1]["listed_count"] == 1
+    assert parts[1]["remaining_count"] is None
+    assert sum(p["value_gbp"] for p in parts) == pytest.approx(other["value_gbp"])
+
+
+def test_only_the_other_row_carries_a_breakdown(portfolio):
+    result = portfolio(("WRLD.L", 1000.0, "Multi-sector", "Europe"))
+
+    assert all("other_breakdown" not in h for h in result["holdings"][:-1])
+
+
 def test_fund_without_data_keeps_sector_and_is_reported(portfolio):
     result = portfolio(("INFRA.L", 300.0, "Utilities", "United Kingdom"), ("GOLD.L", 50.0, "Commodities", "Jersey"))
 

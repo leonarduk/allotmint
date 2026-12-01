@@ -74,6 +74,9 @@ class _Holding:
     direct_value_gbp: float = 0.0
     via_funds_value_gbp: float = 0.0
     sources: Dict[str, float] = field(default_factory=dict)
+    # Only on the "other in funds" line: per fund, ``{"name", "listed_count", "holdings_count"}``
+    # describing the part outside that fund's listed holdings (#11484).
+    residuals: Dict[str, Dict[str, Any]] = field(default_factory=dict)
 
     @property
     def value_gbp(self) -> float:
@@ -226,10 +229,13 @@ def usable_look_through(meta: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     return block
 
 
-def _add_fund_holdings(exp: _Exposure, ticker: str, value: float, block: Dict[str, Any]) -> None:
+def _add_fund_holdings(exp: _Exposure, row: Dict[str, Any], value: float, block: Dict[str, Any]) -> None:
+    ticker = row["ticker"]
     covered = 0.0
+    listed = 0
     for h, weight in _top_holding_parts(block):
         covered += weight
+        listed += 1
         name = str(h["name"]).strip()
         isin = _clean_isin(h.get("isin"))
         held = exp.holding(top_holding_key(name, isin), name, isin, "security")
@@ -241,6 +247,9 @@ def _add_fund_holdings(exp: _Exposure, ticker: str, value: float, block: Dict[st
         other = exp.holding(OTHER_FUND_HOLDINGS_KEY, OTHER_FUND_HOLDINGS_NAME, None, "other")
         other.via_funds_value_gbp += residual
         other.sources[ticker] = other.sources.get(ticker, 0.0) + residual
+        detail = other.residuals.setdefault(ticker, {"name": str(row.get("name") or ticker), "listed_count": 0})
+        detail["listed_count"] = max(detail["listed_count"], listed)
+        detail["holdings_count"] = block.get("holdings_count")
 
 
 def _add_fund(exp: _Exposure, row: Dict[str, Any], value: float, block: Dict[str, Any]) -> None:
@@ -250,7 +259,7 @@ def _add_fund(exp: _Exposure, row: Dict[str, Any], value: float, block: Dict[str
     for label, share in _fund_weights(block, "sectors").items():
         exp.add_sector(label, value * share)
     if block.get("top_holdings"):
-        _add_fund_holdings(exp, ticker, value, block)
+        _add_fund_holdings(exp, row, value, block)
     else:
         # A hand-entered block (country/sector only) lists no holdings: the
         # fund itself stays one line rather than vanishing into "Other".
@@ -319,28 +328,59 @@ def _buckets(weights: Dict[str, float], total: float) -> List[Dict[str, Any]]:
     return sorted(rows, key=lambda r: r["value_gbp"], reverse=True)
 
 
+def _remaining_count(listed: int, holdings_count: Any) -> Optional[int]:
+    """Holdings a fund has beyond the ``listed`` ones, or ``None`` when its total count is unknown."""
+    if not isinstance(holdings_count, (int, float)) or isinstance(holdings_count, bool):
+        return None
+    return max(int(holdings_count) - listed, 0)
+
+
+def _other_breakdown(h: _Holding, total: float) -> List[Dict[str, Any]]:
+    """The "other in funds" line split by fund, largest first (#11484); sums to the line's value."""
+    rows = []
+    for ticker, value in sorted(h.sources.items(), key=lambda kv: -kv[1]):
+        detail = h.residuals.get(ticker, {})
+        listed = int(detail.get("listed_count") or 0)
+        rows.append(
+            {
+                "ticker": ticker,
+                "name": detail.get("name") or ticker,
+                "value_gbp": round(value, 2),
+                "weight_pct": round(value / total * 100.0, 4) if total else 0.0,
+                "listed_count": listed,
+                "holdings_count": detail.get("holdings_count"),
+                "remaining_count": _remaining_count(listed, detail.get("holdings_count")),
+            }
+        )
+    return rows
+
+
+def _holding_row(h: _Holding, total: float) -> Dict[str, Any]:
+    row: Dict[str, Any] = {
+        "key": h.key,
+        "name": h.name,
+        "isin": h.isin,
+        "kind": h.kind,
+        "value_gbp": round(h.value_gbp, 2),
+        "weight_pct": round(h.value_gbp / total * 100.0, 4) if total else 0.0,
+        "direct_value_gbp": round(h.direct_value_gbp, 2),
+        "via_funds_value_gbp": round(h.via_funds_value_gbp, 2),
+        "sources": [
+            {"ticker": t, "value_gbp": round(v, 2)} for t, v in sorted(h.sources.items(), key=lambda kv: -kv[1])
+        ],
+    }
+    if h.key == OTHER_FUND_HOLDINGS_KEY:
+        row["other_breakdown"] = _other_breakdown(h, total)
+    return row
+
+
 def _holding_rows(exp: _Exposure, total: float, limit: int) -> List[Dict[str, Any]]:
     ranked = sorted(exp.holdings.values(), key=lambda h: h.value_gbp, reverse=True)
     other = exp.holdings.get(OTHER_FUND_HOLDINGS_KEY)
     shown = [h for h in ranked if h.key != OTHER_FUND_HOLDINGS_KEY][:limit]
     if other is not None and limit > 0:
         shown.append(other)
-    return [
-        {
-            "key": h.key,
-            "name": h.name,
-            "isin": h.isin,
-            "kind": h.kind,
-            "value_gbp": round(h.value_gbp, 2),
-            "weight_pct": round(h.value_gbp / total * 100.0, 4) if total else 0.0,
-            "direct_value_gbp": round(h.direct_value_gbp, 2),
-            "via_funds_value_gbp": round(h.via_funds_value_gbp, 2),
-            "sources": [
-                {"ticker": t, "value_gbp": round(v, 2)} for t, v in sorted(h.sources.items(), key=lambda kv: -kv[1])
-            ],
-        }
-        for h in shown
-    ]
+    return [_holding_row(h, total) for h in shown]
 
 
 def compute_look_through(portfolio: Dict[str, Any], holdings_limit: int = DEFAULT_HOLDINGS_LIMIT) -> Dict[str, Any]:

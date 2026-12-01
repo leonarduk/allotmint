@@ -234,6 +234,20 @@ export type LookThroughHolding = {
   direct_value_gbp: number;
   via_funds_value_gbp: number;
   sources: { ticker: string; value_gbp: number }[];
+  /** Only on the "other in funds" row: its value split by fund, largest first (#11484). */
+  other_breakdown?: LookThroughOtherPart[];
+};
+
+/** One fund's holdings beyond those it lists, within the "other in funds" row (#11484). */
+export type LookThroughOtherPart = {
+  ticker: string;
+  name: string;
+  value_gbp: number;
+  weight_pct: number;
+  listed_count: number;
+  holdings_count: number | null;
+  /** Holdings beyond the listed ones; null when the fund's total count is unknown. */
+  remaining_count: number | null;
 };
 
 export type LookThroughFund = {

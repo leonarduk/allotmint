@@ -33,7 +33,7 @@ ORPHANED_EXIT_CODE = 3
 
 def _exit_when_gone(sentinel: int) -> None:
     wait([sentinel])
-    logger.warning("uvicorn supervisor exited; stopping this orphaned worker (pid %s)", os.getpid())
+    logger.warning("uvicorn supervisor exited; stopping this orphaned worker")
     logging.shutdown()
     os._exit(ORPHANED_EXIT_CODE)
 

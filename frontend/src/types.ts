@@ -228,6 +228,8 @@ export type LookThroughHolding = {
   key: string;
   name: string;
   isin: string | null;
+  /** Ticker when the position is held directly; links to its details page. */
+  ticker?: string | null;
   /** "rest" sums the holdings past the table's row limit; "government_bonds" is one issuing government across bond funds (#11484). */
   kind: "security" | "fund" | "cash" | "other" | "rest" | "government_bonds";
   value_gbp: number;

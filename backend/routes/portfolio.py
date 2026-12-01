@@ -611,7 +611,11 @@ def portfolio_currencies(
 
 @router.get("/portfolio/{owner}/look-through")
 def portfolio_look_through(
-    owner: str, request: Request, as_of: str | None = None, identity: Optional[str] = Depends(get_owner_check_identity)
+    owner: str,
+    request: Request,
+    as_of: str | None = None,
+    holdings_limit: int = Query(look_through.DEFAULT_HOLDINGS_LIMIT, ge=0, le=look_through.MAX_HOLDINGS_LIMIT),
+    identity: Optional[str] = Depends(get_owner_check_identity),
 ):
     """Real exposure by country, sector and holding, looking through funds (#9974)."""
     accounts_root = resolve_accounts_root(request)
@@ -629,7 +633,7 @@ def portfolio_look_through(
 
     # Page request: aggregation reads cached prices and FX only (#8028).
     with cache_only():
-        return look_through.compute_look_through(portfolio_data)
+        return look_through.compute_look_through(portfolio_data, holdings_limit)
 
 
 @router.get("/var/{owner}")
@@ -848,7 +852,11 @@ def group_currencies(slug: str, as_of: str | None = None):
 
 
 @router.get("/portfolio-group/{slug}/look-through")
-def group_look_through(slug: str, as_of: str | None = None):
+def group_look_through(
+    slug: str,
+    as_of: str | None = None,
+    holdings_limit: int = Query(look_through.DEFAULT_HOLDINGS_LIMIT, ge=0, le=look_through.MAX_HOLDINGS_LIMIT),
+):
     """Real exposure by country, sector and holding, looking through funds (#9974)."""
     try:
         pricing_date = _resolve_pricing_date(as_of)
@@ -856,7 +864,7 @@ def group_look_through(slug: str, as_of: str | None = None):
     except ValueError as exc:
         raise_group_not_found(exc)
     with cache_only():
-        return look_through.compute_look_through(gp)
+        return look_through.compute_look_through(gp, holdings_limit)
 
 
 @router.get("/portfolio-group/{slug}/exposure", response_model=GroupExposureResponse)

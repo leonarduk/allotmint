@@ -58,6 +58,8 @@ GOVERNMENT_HOLDING_PREFIX = "GOVT:"
 GOVERNMENT_BONDS_KIND = "government_bonds"
 _NON_GOVERNMENT_COUNTRIES = frozenset({OTHER_LABEL, CASH_SECTOR_LABEL, UNKNOWN_LABEL, "Unclassified"})
 DEFAULT_HOLDINGS_LIMIT = 50
+# Upper bound a caller may request, so a page can ask for every holding without unbounded payloads.
+MAX_HOLDINGS_LIMIT = 5000
 # Stored weights are % of the whole fund. A map totalling at most this much is
 # read as fractions (a hand-entered 0.6/0.4) and only rescaled; no percentage
 # breakdown plausibly covers so little of a fund.
@@ -89,6 +91,8 @@ class _Holding:
     direct_value_gbp: float = 0.0
     via_funds_value_gbp: float = 0.0
     sources: Dict[str, float] = field(default_factory=dict)
+    # Ticker of the position when it is held directly (it has a research/details page).
+    ticker: Optional[str] = None
     # Only on the "other in funds" line: per fund, ``{"name", "listed_count", "holdings_count"}``
     # describing the part outside that fund's listed holdings (#11484).
     residuals: Dict[str, Dict[str, Any]] = field(default_factory=dict)
@@ -337,6 +341,7 @@ def _add_direct(exp: _Exposure, row: Dict[str, Any], value: float, meta: Dict[st
     exp.add_sector(sector, value)
     held = exp.holding(isin or ticker, str(row.get("name") or ticker), isin, "fund" if fund else "security")
     held.name = str(row.get("name") or held.name)
+    held.ticker = ticker
     held.direct_value_gbp += value
     held.sources[ticker] = held.sources.get(ticker, 0.0) + value
 
@@ -406,6 +411,7 @@ def _holding_row(h: _Holding, total: float) -> Dict[str, Any]:
         "key": h.key,
         "name": h.name,
         "isin": h.isin,
+        "ticker": h.ticker,
         "kind": h.kind,
         "value_gbp": round(h.value_gbp, 2),
         "weight_pct": round(h.value_gbp / total * 100.0, 4) if total else 0.0,

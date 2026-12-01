@@ -1058,9 +1058,13 @@ export const getGroupCurrencyContributions = (
 };
 
 /** Real exposure by country, sector and holding, looking through funds (#9974). */
-export const getGroupLookThrough = (slug: string, opts: { asOf?: string | null } = {}) => {
+export const getGroupLookThrough = (
+  slug: string,
+  opts: { asOf?: string | null; holdingsLimit?: number } = {},
+) => {
   const params = new URLSearchParams();
   if (opts.asOf) params.set("as_of", opts.asOf);
+  if (opts.holdingsLimit != null) params.set("holdings_limit", String(opts.holdingsLimit));
   const qs = params.toString();
   const url = qs
     ? `${API_BASE}/portfolio-group/${slug}/look-through?${qs}`
@@ -1069,9 +1073,13 @@ export const getGroupLookThrough = (slug: string, opts: { asOf?: string | null }
 };
 
 /** Real exposure by country, sector and holding for an owner portfolio (#9974). */
-export const getOwnerLookThrough = (owner: string, opts: { asOf?: string | null } = {}) => {
+export const getOwnerLookThrough = (
+  owner: string,
+  opts: { asOf?: string | null; holdingsLimit?: number } = {},
+) => {
   const params = new URLSearchParams();
   if (opts.asOf) params.set("as_of", opts.asOf);
+  if (opts.holdingsLimit != null) params.set("holdings_limit", String(opts.holdingsLimit));
   const qs = params.toString();
   const url = qs
     ? `${API_BASE}/portfolio/${owner}/look-through?${qs}`

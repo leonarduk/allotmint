@@ -4094,6 +4094,7 @@
       "startFromCurrent": "Partir de l'allocation actuelle",
       "cashWithShortGilts": "Compter les liquidités dans les gilts courts / ultracourts",
       "commodityEquitiesAsCommodity": "Compter les actions de producteurs de matières premières (minières, pétrolières) comme Matières premières",
+      "groupPositionsByTicker": "Afficher une seule fois une position détenue sur plusieurs comptes, avec le montant de chaque compte",
       "save": "Enregistrer les cibles"
     },
     "drift": {
@@ -4119,6 +4120,8 @@
       "togglePositions": "{{label}} : afficher ou masquer les positions",
       "positionsIn": "Positions dans {{label}}",
       "noPrice": "Aucun prix",
+      "combinedTotal": "Total",
+      "byAccount": "{{ticker}} par compte",
       "classTotal": "Total de la classe"
     },
     "trades": {

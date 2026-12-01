@@ -316,6 +316,7 @@ def _drift_row(holdings: Holdings, policy: AllocationPolicy, key: str) -> dict[s
         label = f"{label} + {ASSET_CLASS_LABELS[CASH].lower()}"
     else:
         positions = class_positions(holdings, key)
+    positions = list_positions(positions, holdings.total, policy)
     return {
         "asset_class": key,
         "parent": SUB_ASSET_CLASS_PARENT.get(key, key if key in holdings.split else None),
@@ -334,7 +335,7 @@ def class_drift(holdings: Holdings, policy: AllocationPolicy) -> list[dict[str, 
 
     ``parent`` is set on sub-class rows (and on a split class's "no
     sub-class" row) and is ``None`` on whole-class rows. ``holdings`` lists
-    the positions in the bucket (see :func:`class_positions`). When cash
+    the positions in the bucket (see :func:`list_positions`). When cash
     counts with Short gilts (:func:`cash_in_short_gilts`), the ``short_gilts``
     row includes the cash class and there is no separate cash row.
     """
@@ -378,6 +379,63 @@ def _merge_positions(positions: list[dict[str, Any]], total: float) -> list[dict
     )
 
 
+def _position_order(position: Mapping[str, Any]) -> tuple[bool, float, str, str]:
+    """Largest value first, unpriced last; ties by ticker then account."""
+    value = position["value_gbp"]
+    return (value is None, -(value or 0.0), position["ticker"], position.get("account_id") or "")
+
+
+def _account_entry(position: Mapping[str, Any]) -> dict[str, Any]:
+    return {k: position[k] for k in ("account_id", "account", "value_gbp", "pct")}
+
+
+def group_by_ticker(positions: Iterable[Mapping[str, Any]], total: float) -> list[dict[str, Any]]:
+    """Per-account positions combined into one entry per ticker, largest first (#11480).
+
+    Each entry's ``accounts`` lists every account holding the ticker, largest
+    first and unpriced last, with that account's ``value_gbp`` and ``pct`` (both
+    ``None`` for an unpriced account, even when another account prices it).
+    The entry's own ``value_gbp`` sums the accounts' priced values and its
+    ``pct`` is that sum's share of ``total``; both are ``None`` only when no
+    account has a price, and such entries come last. ``account_id`` and
+    ``account`` are set when one account holds the ticker, ``None`` otherwise.
+    """
+
+    by_ticker: dict[str, list[Mapping[str, Any]]] = {}
+    for position in positions:
+        by_ticker.setdefault(position["ticker"], []).append(position)
+    grouped = []
+    for ticker, parts in by_ticker.items():
+        parts = sorted(parts, key=_position_order)
+        priced = [p["value_gbp"] for p in parts if p["value_gbp"] is not None]
+        value = round(sum(priced), 2) if priced else None
+        single = parts[0] if len(parts) == 1 else None
+        grouped.append(
+            {
+                "ticker": ticker,
+                "name": next((p["name"] for p in parts if p["name"]), None),
+                "account_id": single["account_id"] if single else None,
+                "account": single["account"] if single else None,
+                "value_gbp": value,
+                "pct": round(_pct(value, total), 2) if value is not None else None,
+                "accounts": [_account_entry(p) for p in parts],
+            }
+        )
+    return sorted(grouped, key=_position_order)
+
+
+def list_positions(positions: list[dict[str, Any]], total: float, policy: AllocationPolicy) -> list[dict[str, Any]]:
+    """A drift row's ``holdings``: by ticker when the policy says so, else one per account and ticker.
+
+    Either way each position has an ``accounts`` list; listed per account it
+    holds just that account.
+    """
+
+    if policy.group_positions_by_ticker:
+        return group_by_ticker(positions, total)
+    return [{**p, "accounts": [_account_entry(p)]} for p in positions]
+
+
 def class_totals(holdings: Holdings, policy: AllocationPolicy) -> list[dict[str, Any]]:
     """Whole-class totals, with a split class's sub-class buckets summed (#11459).
 
@@ -408,6 +466,7 @@ def class_totals(holdings: Holdings, policy: AllocationPolicy) -> list[dict[str,
         current_pct = _pct(value, total)
         target_pct = round(sum(targets), 2) if policy.targets else None
         positions = _merge_positions([p for k in keys for p in class_positions(holdings, k)], total)
+        positions = list_positions(positions, total, policy)
         rows.append(
             {
                 "asset_class": asset_class,

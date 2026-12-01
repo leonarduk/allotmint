@@ -8,6 +8,7 @@ import {
   updateCachedInstrumentHistory,
 } from "../hooks/useInstrumentHistory";
 import { InstrumentDetail, InstrumentPositionsTable } from "../components/InstrumentDetail";
+import { HeldThroughFunds } from "../components/HeldThroughFundsTable";
 import { parseCompareParam } from "../components/instrumentCompare";
 import { InstrumentTradeSection } from "../components/InstrumentTradeSection";
 import { InstrumentSleevePicker } from "../components/InstrumentSleevePicker";
@@ -2007,6 +2008,8 @@ export default function InstrumentResearch({ ticker }: InstrumentResearchProps) 
           />
         )
       )}
+
+      {activeTab === "positions" && <HeldThroughFunds ticker={tkr} />}
 
       {activeTab === "positions" && !detailError && !detailLoading && (
         <InstrumentSleevePicker ticker={tkr} positions={positions} />

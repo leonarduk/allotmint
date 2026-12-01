@@ -768,6 +768,21 @@
     "noPositions": "Keine Positionen",
     "noPriceData": "Keine Preisdaten",
     "positions": "Positionen",
+    "heldThroughFunds": {
+      "title": "Über Fonds gehalten",
+      "fund": "Fonds",
+      "account": "Konto",
+      "weight": "% des Fonds",
+      "fundValue": "Ihr Fondswert {{symbol}}",
+      "exposure": "Implizites Engagement {{symbol}}",
+      "indirectTotal": "Summe über Fonds",
+      "combinedTotal": "Direkt {{direct}} + über Fonds {{indirect}} = {{total}}",
+      "combinedShare": "{{pct}} Ihres Engagements in diesem Instrument entfallen auf Fonds.",
+      "dataAsOf": "Daten vom {{date}}; Top-{{count}}-Positionen = {{pct}} des Fonds",
+      "none": "Keiner Ihrer Fonds führt dieses Instrument unter seinen veröffentlichten Top-Positionen.",
+      "caveat": "Die Durchschau berücksichtigt nur die veröffentlichten Top-Positionen jedes Fonds. Hält ein Fonds dieses Instrument außerhalb seiner Top-Positionen, wird es nicht gezählt, sodass der Wert über Fonds Ihr Engagement unterschätzen kann.",
+      "loadFailed": "Fonds-Engagement konnte nicht geladen werden: {{message}}"
+    },
     "total": "Gesamt",
     "totalCostIncomplete": "Gesamt nicht verfügbar – mindestens eine Position hat keine verlässliche Einstandsbasis",
     "priceColumns": {

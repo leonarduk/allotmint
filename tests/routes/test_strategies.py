@@ -150,6 +150,15 @@ def test_only_the_creator_can_change_a_shared_strategy(client, method):
     assert client.get(f"/strategies/alex/{created['id']}").json()["name"] == "Mine"
 
 
+def test_shared_strategy_is_marked_when_fetched_or_matched(client):
+    created = _create(client, targets={"equity": 73, "gold": 27})
+    assert client.get(f"/strategies/bob/{created['id']}").json()["shared_by"] == "alex"
+
+    matched = strategies_common.matching_strategy(created["targets"], "bob", client.settings_path.parent.parent)
+    assert matched is not None
+    assert (matched.id, matched.extra["shared_by"]) == (created["id"], "alex")
+
+
 def test_unreadable_settings_of_another_owner_do_not_hide_own_strategies(client):
     created = _create(client)
     (client.settings_path.parent.parent / "bob" / "settings.json").write_text("{oops")

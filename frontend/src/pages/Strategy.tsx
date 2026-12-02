@@ -18,6 +18,7 @@ import type {
   RebalanceTrade,
   StrategyList,
 } from '../types';
+import AccountPicker from '../components/AccountPicker';
 import CashDeploymentCard from '../components/CashDeploymentCard';
 import DecisionJournal from '../components/DecisionJournal';
 import DriftTable from '../components/DriftTable';
@@ -625,18 +626,6 @@ export default function Strategy() {
     selectedAccounts
   );
   const availableAccounts = plan?.available_accounts ?? [];
-  const toggleAccount = (id: string) =>
-    setSelectedAccounts((current) => {
-      const next = current.includes(id)
-        ? current.filter((a) => a !== id)
-        : [...current, id];
-      // Ticking every account is the same as "all".
-      // (Only once the list is known; while it is empty, keep the pick.)
-      return availableAccounts.length > 0 &&
-        next.length >= availableAccounts.length
-        ? []
-        : next;
-    });
   const strategies = useStrategies(selectedOwner);
   const reloadStrategies = strategies.reload;
   const hasPolicy = plan != null && Object.keys(plan.policy.targets).length > 0;
@@ -714,31 +703,13 @@ export default function Strategy() {
         )}
       </div>
       {availableAccounts.length > 1 && (
-        <fieldset
-          className="mb-4 flex flex-wrap items-center gap-3"
-          aria-label={t('strategy.accounts.label')}
-        >
-          <legend className="sr-only">{t('strategy.accounts.label')}</legend>
-          <span className="text-sm font-medium">
-            {t('strategy.accounts.label')}
-          </span>
-          <PolicyToggle
-            label={t('strategy.accounts.all')}
-            checked={selectedAccounts.length === 0}
-            onChange={() => setSelectedAccounts([])}
-          />
-          {availableAccounts.map((a) => (
-            <PolicyToggle
-              key={a.id}
-              label={a.label}
-              checked={selectedAccounts.includes(a.id)}
-              onChange={() => toggleAccount(a.id)}
-            />
-          ))}
-          <span className="text-xs text-[var(--surface-muted-color)]">
-            {t('strategy.accounts.help')}
-          </span>
-        </fieldset>
+        <AccountPicker
+          label={t('strategy.accounts.label')}
+          help={t('strategy.accounts.help')}
+          accounts={availableAccounts}
+          selected={selectedAccounts}
+          onChange={setSelectedAccounts}
+        />
       )}
       {ownersError && (
         <p className="mb-4 break-words text-sm text-red-600">{ownersError}</p>

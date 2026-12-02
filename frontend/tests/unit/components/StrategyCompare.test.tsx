@@ -121,4 +121,40 @@ describe('strategy comparison', () => {
     expect(screen.queryByText('ONLYJ.L')).not.toBeInTheDocument();
     expect(screen.getByText('BOTH.L')).toBeInTheDocument();
   });
+
+  it('narrows the compared owner to chosen accounts', async () => {
+    const available = [
+      { id: 'isa', label: 'ISA' },
+      { id: 'sipp', label: 'SIPP' },
+    ];
+    mockGetRebalancePlan.mockImplementation(
+      (owner: string, ids: string[] = []) =>
+        Promise.resolve({
+          ...(owner === 'alex' ? alex : joe),
+          available_accounts: available,
+          accounts: available
+            .filter((a) => ids.length === 0 || ids.includes(a.id))
+            .map((a) => ({ ...a, value: 0, cash: 0 })),
+        })
+    );
+    render(
+      <MemoryRouter>
+        <StrategyCompare
+          owner="alex"
+          other="joe"
+          ownerName="Alex"
+          otherName="Joe"
+          accountIds={['isa']}
+          basePlan={alex}
+        />
+      </MemoryRouter>
+    );
+    expect(await screen.findByText('Alex · ISA')).toBeInTheDocument();
+    expect(screen.getByText('Joe · All accounts')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'SIPP' }));
+    expect(await screen.findByText('Joe · SIPP')).toBeInTheDocument();
+    expect(mockGetRebalancePlan).toHaveBeenCalledWith('joe', ['sipp'], 'alex');
+    expect(mockGetRebalancePlan).toHaveBeenCalledWith('alex', ['isa'], 'alex');
+  });
 });

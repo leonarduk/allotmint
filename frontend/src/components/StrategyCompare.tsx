@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { getRebalancePlan } from '../api';
+import AccountPicker from './AccountPicker';
 import { formatStrategyTargets } from '../lib/allocationTargets';
 import {
   compareRows,
@@ -42,6 +43,7 @@ function usePlans(
   owner: string,
   other: string,
   accountIds: string[],
+  otherAccountIds: string[],
   basePlan: RebalancePlan
 ) {
   const [plans, setPlans] = useState<[RebalancePlan, RebalancePlan] | null>(
@@ -49,6 +51,7 @@ function usePlans(
   );
   const [error, setError] = useState<string | null>(null);
   const accountsKey = accountIds.join(',');
+  const otherAccountsKey = otherAccountIds.join(',');
 
   // basePlan changes whenever the page reloads its own plan (new targets,
   // applied strategy), so the comparison follows it.
@@ -57,7 +60,11 @@ function usePlans(
     setError(null);
     Promise.all([
       getRebalancePlan(owner, accountsKey ? accountsKey.split(',') : [], owner),
-      getRebalancePlan(other, [], owner),
+      getRebalancePlan(
+        other,
+        otherAccountsKey ? otherAccountsKey.split(',') : [],
+        owner
+      ),
     ])
       .then((next) => {
         if (!cancelled) setPlans(next);
@@ -70,7 +77,7 @@ function usePlans(
     return () => {
       cancelled = true;
     };
-  }, [owner, other, accountsKey, basePlan]);
+  }, [owner, other, accountsKey, otherAccountsKey, basePlan]);
 
   return { plans, error };
 }
@@ -170,6 +177,19 @@ function ClassRows({
   );
 }
 
+/** "Alex · ISA", from what the plan actually covers. */
+function useSideHeading() {
+  const { t } = useTranslation();
+  return (name: string, plan: RebalancePlan) => {
+    const every = plan.available_accounts?.length ?? 0;
+    const covered =
+      plan.accounts.length < every
+        ? plan.accounts.map((a) => a.label).join(' + ')
+        : t('strategy.accounts.all');
+    return `${name} · ${covered}`;
+  };
+}
+
 function CompareTable({
   plans: [left, right],
   ownerName,
@@ -181,6 +201,7 @@ function CompareTable({
 }) {
   const { t } = useTranslation();
   const [sharedOnly, setSharedOnly] = useState(false);
+  const heading = useSideHeading();
   const rows = useMemo(() => compareRows(left, right), [left, right]);
   const sharedCount = new Set(
     rows.flatMap((r) =>
@@ -213,16 +234,18 @@ function CompareTable({
               <th rowSpan={2} className={`${cell} align-bottom`}>
                 {t('strategy.compare.colTarget')}
               </th>
-              {[ownerName, otherName].map((name, index) => (
-                <th
-                  key={index}
-                  colSpan={3}
-                  scope="colgroup"
-                  className={`px-2 py-1 text-center ${divider}`}
-                >
-                  {name}
-                </th>
-              ))}
+              {[heading(ownerName, left), heading(otherName, right)].map(
+                (name, index) => (
+                  <th
+                    key={index}
+                    colSpan={3}
+                    scope="colgroup"
+                    className={`px-2 py-1 text-center ${divider}`}
+                  >
+                    {name}
+                  </th>
+                )
+              )}
               <th rowSpan={2} className={`${cell} align-bottom ${divider}`}>
                 {t('strategy.compare.colDiff')}
               </th>
@@ -297,7 +320,15 @@ export default function StrategyCompare({
   strategyName?: string;
 }) {
   const { t } = useTranslation();
-  const { plans, error } = usePlans(owner, other, accountIds, basePlan);
+  const [otherAccounts, setOtherAccounts] = useState<string[]>([]);
+  const { plans, error } = usePlans(
+    owner,
+    other,
+    accountIds,
+    otherAccounts,
+    basePlan
+  );
+  const otherAvailable = plans?.[1].available_accounts ?? [];
   const names = { owner: ownerName, other: otherName };
   const title = t('strategy.compare.title', names);
   const targets = basePlan.policy.targets;
@@ -319,6 +350,14 @@ export default function StrategyCompare({
           ? t('strategy.compare.help', names)
           : t('strategy.compare.noTargets', names)}
       </p>
+      {otherAvailable.length > 1 && (
+        <AccountPicker
+          label={t('strategy.compare.accountsFor', { name: otherName })}
+          accounts={otherAvailable}
+          selected={otherAccounts}
+          onChange={setOtherAccounts}
+        />
+      )}
       {error ? (
         <p className="break-words text-sm text-red-600">
           {t('strategy.compare.error', { owner: otherName, error })}

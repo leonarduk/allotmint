@@ -451,6 +451,7 @@ What prevents it now:
   (`.sh` / `.ps1`) clear a worker already orphaned on the MCP port before
   starting the server. By hand:
   `python -m backend.utils.mcp_server_process clear-orphan [--port 8001]`.
+  `clear-orphan` does nothing on macOS/Linux.
 
 To clear other orphaned workers (e.g. ones from before these fixes), stop every
 `multiprocessing` child whose parent has exited (add `-WhatIf` to

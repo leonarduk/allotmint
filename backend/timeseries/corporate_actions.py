@@ -257,7 +257,7 @@ def _read_actions(ticker: str, exchange: str, *, base: str | None = None) -> pd.
     try:
         return _read_stored_actions(ticker, exchange, base=base)
     except UnreadableActionsError as exc:
-        logger.warning("%s", exc)
+        logger.warning("%s", sanitise_log_value(exc))
         return None
 
 

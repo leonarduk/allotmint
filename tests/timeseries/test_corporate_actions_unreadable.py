@@ -81,3 +81,10 @@ def test_price_fetch_survives_an_unreadable_file(monkeypatch, caplog):
         fy._store_actions("ABC", "L", _dividend("2026-12-01", 1.8))
 
     assert "Could not store corporate actions" in caplog.text
+
+
+def test_record_creates_a_missing_file(tmp_path):
+    path = _stored_path(str(tmp_path))
+
+    assert path.startswith(str(tmp_path))
+    assert len(ca.load_corporate_actions("ABC", "L", base=str(tmp_path))) == 1

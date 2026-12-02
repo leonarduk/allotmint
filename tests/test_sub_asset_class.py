@@ -155,7 +155,7 @@ def test_non_splittable_classes_have_no_sub_class():
         ),
         ({"name": "Vanguard FTSE All-World"}, "broad_equity"),
         ({"name": "iShares MSCI World Small Cap"}, "broad_equity"),
-        ({"name": "Fidelity Value Fund"}, "broad_equity"),
+        ({"name": "Fidelity Value Fund"}, "equity_value"),
     ],
 )
 def test_equity_sub_class(meta, expected):
@@ -246,6 +246,11 @@ def test_parent_map_covers_every_sub_class():
         ("iShares Russell 1000 Growth ETF", "equity_growth"),
         ("Baillie Gifford US Growth", "equity_growth"),
         ("JPMorgan Global Growth & Income", "broad_equity"),
+        ("iShares Russell 1000 Value ETF", "equity_value"),
+        ("iShares Edge MSCI Europe Value Factor UCITS ETF", "equity_value"),
+        ("Aberforth Geared Value & Income Trust", "broad_equity"),
+        ("B&M European Value Retail SA", "broad_equity"),
+        ("Avantis Global Small Cap Value UCITS ETF", "small_cap_value"),
         ("VOLUTION GROUP PLC", "broad_equity"),
         ("Vanguard FTSE All-World UCITS ETF", "broad_equity"),
     ],

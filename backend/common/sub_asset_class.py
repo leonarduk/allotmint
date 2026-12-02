@@ -8,7 +8,7 @@ vocabulary (``overseas_government`` has no backtest block yet).
 
 Equity has named sub-classes, ``small_cap_value`` (the Golden Butterfly's
 tilt) and the styles of :data:`EQUITY_STYLES` (``equity_growth``,
-``equity_income``, ``low_volatility``), and a remainder, ``broad_equity``, for
+``equity_value``, ``equity_income``, ``low_volatility``), and a remainder, ``broad_equity``, for
 everything else. A policy that sets no target for a style counts its holdings
 as broad equity (:func:`~backend.common.rebalance_plan.bucket_for_policy`).
 The styles are also allotmint-pro backtest blocks. The backtest
@@ -27,9 +27,10 @@ as a sub-class, so :func:`policy_targets` renames it when a weight set mixes
    over 10 long. Equity is matched on its name and index, first match
    winning: "minimum / low volatility" is ``low_volatility``; "dividend",
    "high yield" or "equity income" is ``equity_income``; "small cap ...
-   value" is ``small_cap_value``; "growth" or "income" is ``equity_growth``
-   or ``equity_income``. A name with both "growth" and "income" is a mixed
-   mandate and, like all other equity, is ``broad_equity``.
+   value" is ``small_cap_value``; "growth", "value" (in a fund's name) or
+   "income" is ``equity_growth``, ``equity_value`` or ``equity_income``. A
+   name with more than one of those is a mixed mandate and, like all other
+   equity, is ``broad_equity``.
 3. ``None`` when nothing matches; callers keep the holding in its parent
    class and report it rather than dropping it.
 """
@@ -48,10 +49,11 @@ logger = logging.getLogger(__name__)
 BROAD_EQUITY = "broad_equity"
 SMALL_CAP_VALUE = "small_cap_value"
 EQUITY_GROWTH = "equity_growth"
+EQUITY_VALUE = "equity_value"
 EQUITY_INCOME = "equity_income"
 LOW_VOLATILITY = "low_volatility"
 #: Equity styles that count as broad equity unless a policy targets them.
-EQUITY_STYLES: tuple[str, ...] = (EQUITY_GROWTH, EQUITY_INCOME, LOW_VOLATILITY)
+EQUITY_STYLES: tuple[str, ...] = (EQUITY_GROWTH, EQUITY_VALUE, EQUITY_INCOME, LOW_VOLATILITY)
 LONG_GILTS = "long_gilts"
 INTERMEDIATE_GILTS = "intermediate_gilts"
 SHORT_GILTS = "short_gilts"
@@ -84,6 +86,7 @@ SUB_ASSET_CLASS_LABELS: dict[str, str] = {
     BROAD_EQUITY: "Broad equity",
     SMALL_CAP_VALUE: "Small-cap value",
     EQUITY_GROWTH: "Equity growth",
+    EQUITY_VALUE: "Equity value",
     EQUITY_INCOME: "Equity income",
     LOW_VOLATILITY: "Low volatility",
     LONG_GILTS: "Long gilts",
@@ -118,6 +121,9 @@ _MATURITY_RANGE_RE = re.compile(r"(\d+(?:\.\d+)?)\s*(?:-\s*(\d+(?:\.\d+)?)|(\+))
 _LOW_VOLATILITY_RE = re.compile(r"\b(?:low|min(?:imum)?)[- ]?(?:vol(?:atility)?|variance)\b", re.IGNORECASE)
 _DIVIDEND_RE = re.compile(r"\bdividends?\b|\bhigh(?:er)? yield\b|\bequity income\b", re.IGNORECASE)
 _GROWTH_RE = re.compile(r"\bgrowth\b", re.IGNORECASE)
+_VALUE_RE = re.compile(r"\bvalue\b", re.IGNORECASE)
+# "Value" is also in company names (B&M European Value Retail), so it needs a fund marker.
+_FUND_RE = re.compile(r"\b(?:etf|ucits|factor|fund|trust|investors|ishares|vanguard)\b", re.IGNORECASE)
 
 
 def _fact(meta: Mapping[str, Any], key: str) -> Any:
@@ -209,11 +215,16 @@ def derive_equity_sub_class(meta: Mapping[str, Any]) -> str:
         return EQUITY_INCOME
     if _SMALL_CAP_VALUE_RE.search(text):
         return SMALL_CAP_VALUE
-    growth = _GROWTH_RE.search(text) is not None
-    income = _INCOME_RE.search(text) is not None
-    if growth != income:
-        return EQUITY_GROWTH if growth else EQUITY_INCOME
-    return BROAD_EQUITY
+    styles = [
+        style
+        for style, matched in (
+            (EQUITY_GROWTH, _GROWTH_RE.search(text)),
+            (EQUITY_VALUE, _VALUE_RE.search(text) and _FUND_RE.search(text)),
+            (EQUITY_INCOME, _INCOME_RE.search(text)),
+        )
+        if matched
+    ]
+    return styles[0] if len(styles) == 1 else BROAD_EQUITY
 
 
 def legacy_target_key(key: str, keys: frozenset[str]) -> str:

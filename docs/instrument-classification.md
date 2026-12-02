@@ -118,7 +118,7 @@ match the asset-class blocks of allotmint-pro's `backtest_portfolio` tool.
 | equity | `low_volatility` | the name or index says "low" or "minimum" volatility or variance (checked first) |
 | equity | `equity_income` | the name or index says "dividend", "high yield" or "equity income" |
 | equity | `small_cap_value` | the name or index says "small cap ... value" ("Small Cap Value", "Small-Cap 600 Value", "SmallCap Value Weighted") |
-| equity | `equity_growth` / `equity_income` | the name or index says "growth" or "income", but not both |
+| equity | `equity_growth` / `equity_value` / `equity_income` | the name or index says exactly one of "growth", "value" (with a fund word such as ETF, UCITS, fund or trust) or "income" |
 | equity | `broad_equity` | every other equity, and any style the policy sets no target for; the backtest calls this sleeve `equity` when it sits beside `small_cap_value` |
 | bond | `index_linked` | name/index mentions inflation-linked, index-linked, linkers or TIPS (so a US TIPS fund is index-linked, not overseas government) |
 | bond | `short_gilts` | name/index mentions ultrashort |

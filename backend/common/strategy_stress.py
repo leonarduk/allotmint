@@ -84,6 +84,7 @@ STAND_INS: dict[str, tuple[str, ...]] = {
     "broad_equity": ("VWRL.L", "IWRD.L", "IOO.N"),
     "small_cap_value": ("IJS.N",),
     "equity_growth": ("IWF.N",),
+    "equity_value": ("IWD.N",),
     "equity_income": ("VHYL.L", "IUKD.L"),
     "low_volatility": ("MINV.L", "USMV.N"),
     "bond": ("IGLT.L",),

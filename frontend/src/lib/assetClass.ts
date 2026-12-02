@@ -75,6 +75,7 @@ export const SUB_ASSET_CLASSES: Record<
     option('broad_equity'),
     option('small_cap_value'),
     option('equity_growth'),
+    option('equity_value'),
     option('equity_income'),
     option('low_volatility'),
   ],

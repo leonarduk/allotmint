@@ -68,6 +68,7 @@ const CLASS_KEYS = new Set([
   'broad_equity',
   'small_cap_value',
   'equity_growth',
+  'equity_value',
   'equity_income',
   'low_volatility',
   'long_gilts',

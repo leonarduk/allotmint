@@ -123,14 +123,25 @@ _BUILTIN_DEFINITIONS: tuple[Strategy, ...] = (
     ),
     Strategy(
         id="equity_styles",
-        name="Equity growth, income and low volatility",
-        targets={"equity_growth": 33.34, "equity_income": 33.33, "low_volatility": 33.33},
-        description="All equity, split equally between growth, income and low-volatility styles.",
+        name="Equity growth, value, income and low volatility",
+        targets={"equity_growth": 25.0, "equity_value": 25.0, "equity_income": 25.0, "low_volatility": 25.0},
+        description="All equity, split equally between growth, value, income and low-volatility styles.",
         source="Illustrative equal-weight style blend with no single published source; no backtest_portfolio preset.",
         uk_mapping=(
-            "Growth: a growth-style equity fund or ETF. Income: an equity income or high-dividend fund. Low "
-            "volatility: a minimum-volatility equity ETF. Holdings are classified by name or a "
-            "sub_asset_class override."
+            "Growth and value: growth-style and value-style equity funds or ETFs. Income: an equity income or "
+            "high-dividend fund. Low volatility: a minimum-volatility equity ETF. Holdings are classified by name "
+            "or a sub_asset_class override."
+        ),
+    ),
+    Strategy(
+        id="equity_growth_value_income",
+        name="Equity growth, value and income",
+        targets={"equity_growth": 33.34, "equity_value": 33.33, "equity_income": 33.33},
+        description="All equity, split equally between growth, value and income styles.",
+        source="Illustrative equal-weight style blend with no single published source; no backtest_portfolio preset.",
+        uk_mapping=(
+            "Growth and value: growth-style and value-style equity funds or ETFs. Income: an equity income or "
+            "high-dividend fund. Holdings are classified by name or a sub_asset_class override."
         ),
     ),
     Strategy(

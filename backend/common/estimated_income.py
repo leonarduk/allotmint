@@ -134,6 +134,7 @@ def _window_is_nil(history: pd.Series, estimate: Optional[IncomeEstimate], since
         return False
     if estimate is not None:
         return True
+    # Like the other trailing windows: the start date is outside, ``today`` inside.
     start, end = since.isoformat(), today.isoformat()
     return not any(
         start < ex_date.date().isoformat() <= end and per_share and per_share == per_share

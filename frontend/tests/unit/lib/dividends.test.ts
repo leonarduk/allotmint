@@ -267,6 +267,20 @@ describe('trailing income that cannot be established (#11513)', () => {
     expect(returns.get('NIL.L')?.pct).toBeCloseTo((5 / 95) * 100);
   });
 
+  it('treats a missing income figure as unknown whatever the flag says', () => {
+    const returns = totalReturnsFromAccounts([
+      account([
+        {
+          ...base,
+          ticker: 'NOINC.L',
+          income_gbp: null,
+          trailing_income_unknown: false,
+        },
+      ]),
+    ]);
+    expect(returns.size).toBe(0);
+  });
+
   it('leaves its value out of the pooled yield', () => {
     expect(yieldsFromAccounts(accounts).get('MIX.L')?.pct).toBeCloseTo(4);
   });

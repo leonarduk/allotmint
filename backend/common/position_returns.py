@@ -233,10 +233,11 @@ def _with_estimated_income(
         entry.income_estimated = True
     elif entry is not None and entry.bot_rows:
         return _with_bot_income(entry)
-    elif unknown:
+    elif not unknown:
+        return entry
+    else:
         entry = replace(entry) if entry is not None else PositionReturn()
-    if unknown:
-        entry.trailing_income_unknown = True
+    entry.trailing_income_unknown = unknown
     return entry
 
 

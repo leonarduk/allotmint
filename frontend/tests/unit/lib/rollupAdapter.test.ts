@@ -602,6 +602,24 @@ describe("toRollupRows", () => {
       expect(row.total_return_pct).toBeNull();
     });
 
+    it("withholds the yield when any lot's income is unknown", () => {
+      const [row] = toRollupRows(
+        toScopedHoldingRows([
+          lot("alice", "ISA", { income_gbp: 4, total_return_gbp: 14, total_return_pct: 14, yield_pct: 4 }),
+          lot("bob", "SIPP", {
+            income_gbp: 0,
+            total_return_gbp: 10,
+            total_return_pct: 10,
+            yield_pct: null,
+            trailing_income_unknown: true,
+          }),
+        ]),
+      );
+
+      expect(row.yield_pct).toBeNull();
+      expect(row.trailing_income_unknown).toBe(true);
+    });
+
     it("withholds the yield rather than guess a missing market value", () => {
       const [row] = toRollupRows(
         toScopedHoldingRows([

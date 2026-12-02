@@ -361,6 +361,12 @@ def test_recorded_income_is_never_unknown(gbx):
     assert _window_unknown(None, txs=txs) is False
 
 
+def test_bot_estimates_before_the_window_leave_it_unknown(gbx):
+    bot = {"date": "2024-11-20", "ticker": "REC.L", "type": "DIVIDEND", "amount_minor": 12900, "estimated": True}
+    bot["reason"] = "Automated dividend import"
+    assert _window_unknown(None, txs=[*HL_TXS, bot]) is True
+
+
 def test_bot_estimates_stand_in_for_a_missing_history(gbx):
     bot = {
         "date": "2025-11-20",

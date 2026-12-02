@@ -232,7 +232,9 @@ def _with_estimated_income(
         entry.trailing_income_gbp = estimate.trailing_gbp
         entry.income_estimated = True
     elif entry is not None and entry.bot_rows:
-        return _with_bot_income(entry)
+        entry = _with_bot_income(entry)
+        # Bot rows from before the window say nothing about what it paid.
+        unknown = unknown and entry.trailing_income_gbp <= _EPS
     elif not unknown:
         return entry
     else:

@@ -231,4 +231,18 @@ describe('yieldsFromAccounts', () => {
     expect(yields.get('A.L')).toEqual({ pct: 2, estimated: true });
     expect(yields.has('B.L')).toBe(false);
   });
+
+  it('weights by known-income value only', () => {
+    const yields = yieldsFromAccounts([
+      account([
+        { ticker: 'A.L', market_value_gbp: 100, yield_pct: 8, income_gbp: 8 },
+        { ticker: 'A.L', market_value_gbp: 400, yield_pct: null },
+        { ticker: 'B.L', market_value_gbp: 400, yield_pct: null },
+      ]),
+    ]);
+
+    // Counting the unknown 400 would report 1.6%, as if it paid nothing.
+    expect(yields.get('A.L')?.pct).toBe(8);
+    expect(yields.has('B.L')).toBe(false);
+  });
 });

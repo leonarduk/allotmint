@@ -127,8 +127,10 @@ export function holdingsFromAccounts(
 
 /**
  * Trailing 12-month yield per held ticker, from the backend's per-position
- * `yield_pct` (#7019), weighted by market value across accounts. A position
- * whose income is unknown, or that has no value, is left out. A null
+ * `yield_pct` (#7019), weighted by market value across accounts. The weights
+ * are known-income value only: a position whose income is unknown (or that has
+ * no value) is left out of both income and value, because yield belongs to the
+ * instrument and counting that value would treat unknown income as zero. A null
  * `yield_pct` with a known `income_gbp` (lifetime income) means nothing was
  * received in the window, so its value still counts. A ticker that received
  * nothing has no entry rather than a 0% yield.

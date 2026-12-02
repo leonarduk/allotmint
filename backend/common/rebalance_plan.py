@@ -39,6 +39,7 @@ from backend.common.portfolio_loader import ACCOUNT_STEM_KEY
 from backend.common.sector_labels import is_cash_instrument
 from backend.common.sub_asset_class import (
     BROAD_EQUITY,
+    EQUITY_STYLES,
     SHORT_GILTS,
     SUB_ASSET_CLASS_LABELS,
     SUB_ASSET_CLASS_PARENT,
@@ -128,14 +129,19 @@ def _holding_value(holding: Mapping[str, Any]) -> float | None:
 
 
 def _holding_class(
-    holding: Mapping[str, Any], ticker: str, split: frozenset[str], commodity_equities_as_commodity: bool = True
+    holding: Mapping[str, Any],
+    ticker: str,
+    split: frozenset[str],
+    commodity_equities_as_commodity: bool = True,
+    targeted: frozenset[str] | None = None,
 ) -> str:
     """Bucket key: the asset class, or its sub-class when that class is split.
 
     A holding of a split class with no recognised sub-class keeps the parent
     key so it is still counted (and reported) rather than dropped. A
     commodity producer's shares (``commodity_equity``) count as broad equity
-    unless ``commodity_equities_as_commodity`` (#11468).
+    unless ``commodity_equities_as_commodity`` (#11468). Given the policy's
+    ``targeted`` keys, an equity style without a target is broad equity.
     """
     if is_cash_instrument(ticker, holding.get("instrument_type")):
         return CASH
@@ -145,7 +151,11 @@ def _holding_class(
     if asset_class not in split:
         return asset_class
     sub_class = str(holding.get("sub_asset_class") or "").strip().lower()
-    return sub_class if SUB_ASSET_CLASS_PARENT.get(sub_class) == asset_class else asset_class
+    if SUB_ASSET_CLASS_PARENT.get(sub_class) != asset_class:
+        return asset_class
+    if targeted is not None and sub_class in EQUITY_STYLES and sub_class not in targeted:
+        return BROAD_EQUITY
+    return sub_class
 
 
 def _account_id(account: Mapping[str, Any], seen: set[str]) -> str:
@@ -172,13 +182,16 @@ def bucket_holdings(
     split: frozenset[str] = frozenset(),
     *,
     commodity_equities_as_commodity: bool = True,
+    targeted: frozenset[str] | None = None,
 ) -> Holdings:
     """Group the portfolio's priced holdings by account and asset class.
 
     Classes in ``split`` are bucketed by sub-class instead (see
     :func:`split_classes`). With ``commodity_equities_as_commodity`` off,
     holdings marked ``commodity_equity`` count as equity (#11468); use
-    :func:`bucket_for_policy` to take both from a policy.
+    :func:`bucket_for_policy` to take both from a policy. With ``targeted``,
+    equity styles outside it count as broad equity; without it every
+    sub-class has its own bucket.
     """
 
     accounts: list[AccountBucket] = []
@@ -192,7 +205,7 @@ def bucket_holdings(
             if not ticker:
                 continue
             value = _holding_value(holding)
-            asset_class = _holding_class(holding, ticker, split, commodity_equities_as_commodity)
+            asset_class = _holding_class(holding, ticker, split, commodity_equities_as_commodity, targeted)
             name = str(holding.get("name") or "").strip() or None
             if value is None:
                 unpriced.add(ticker)
@@ -211,12 +224,13 @@ def bucket_holdings(
 
 
 def bucket_for_policy(portfolio: Mapping[str, Any], policy: AllocationPolicy) -> Holdings:
-    """:func:`bucket_holdings` with the split classes and commodity-equity choice of ``policy``."""
+    """:func:`bucket_holdings` with the split classes, targets and commodity-equity choice of ``policy``."""
 
     return bucket_holdings(
         portfolio,
         split_classes(policy),
         commodity_equities_as_commodity=policy.commodity_equities_as_commodity,
+        targeted=frozenset(policy.targets),
     )
 
 

@@ -17,6 +17,7 @@ from backend.common.rebalance_plan import (
     UNCLASSIFIED,
     InsufficientCashError,
     _water_fill,
+    bucket_for_policy,
     bucket_holdings,
     build_plan,
     group_by_ticker,
@@ -1634,3 +1635,17 @@ def test_trades_and_new_cash_work_without_a_short_gilt_target():
     plan = suggest_new_cash(holdings, _alex_policy(), 100.0, "isa")
     assert plan["account_id"] == "isa"
     assert sum(t["amount"] for t in plan["trades"]) + plan["keep_as_cash"] == pytest.approx(100.0)
+
+
+@pytest.mark.parametrize(
+    "targets, expected",
+    [
+        ({"broad_equity": 100}, {"broad_equity": 300.0}),
+        ({"broad_equity": 50, "equity_income": 50}, {"broad_equity": 200.0, "equity_income": 100.0}),
+    ],
+)
+def test_untargeted_equity_styles_count_as_broad_equity(targets, expected):
+    growth = {**_h("GRW.L", 200, "equity"), "sub_asset_class": "equity_growth"}
+    income = {**_h("INC.L", 100, "equity"), "sub_asset_class": "equity_income"}
+    holdings = bucket_for_policy(_portfolio(("isa", [growth, income])), AllocationPolicy(targets=targets))
+    assert holdings.accounts[0].class_values == expected

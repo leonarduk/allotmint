@@ -232,3 +232,23 @@ def test_override_from_another_class_is_ignored(caplog):
 
 def test_parent_map_covers_every_sub_class():
     assert set(SUB_ASSET_CLASS_PARENT) == {s for subs in SUB_ASSET_CLASSES.values() for s in subs}
+
+
+@pytest.mark.parametrize(
+    "name, expected",
+    [
+        ("iShares MSCI World Minimum Volatility UCITS ETF Acc", "low_volatility"),
+        ("Invesco S&P 500 Low Volatility ETF", "low_volatility"),
+        ("iShares MSCI USA Min Vol Factor ETF", "low_volatility"),
+        ("Vanguard FTSE All World High Dividend Yield UCITS ETF", "equity_income"),
+        ("iShares Core Dividend Growth ETF", "equity_income"),
+        ("Murray Income", "equity_income"),
+        ("iShares Russell 1000 Growth ETF", "equity_growth"),
+        ("Baillie Gifford US Growth", "equity_growth"),
+        ("JPMorgan Global Growth & Income", "broad_equity"),
+        ("VOLUTION GROUP PLC", "broad_equity"),
+        ("Vanguard FTSE All-World UCITS ETF", "broad_equity"),
+    ],
+)
+def test_equity_style_from_name(name, expected):
+    assert resolve_sub_asset_class({"ticker": "X.L", "name": name}, "equity") == expected

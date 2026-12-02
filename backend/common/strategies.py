@@ -122,6 +122,18 @@ _BUILTIN_DEFINITIONS: tuple[Strategy, ...] = (
         uk_mapping=_GLOBAL_EQUITY,
     ),
     Strategy(
+        id="equity_styles",
+        name="Equity growth, income and low volatility",
+        targets={"equity_growth": 33.34, "equity_income": 33.33, "low_volatility": 33.33},
+        description="All equity, split equally between growth, income and low-volatility styles.",
+        source="Illustrative equal-weight style blend with no single published source; no backtest_portfolio preset.",
+        uk_mapping=(
+            "Growth: a growth-style equity fund or ETF. Income: an equity income or high-dividend fund. Low "
+            "volatility: a minimum-volatility equity ETF. Holdings are classified by name or a "
+            "sub_asset_class override."
+        ),
+    ),
+    Strategy(
         id="permanent",
         name="Permanent Portfolio",
         targets={"equity": 25.0, "long_gilts": 25.0, "cash": 25.0, "gold": 25.0},

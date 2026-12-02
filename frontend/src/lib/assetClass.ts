@@ -71,7 +71,13 @@ export const SUB_ASSET_CLASSES: Record<
   string,
   Array<{ key: string; label: string }>
 > = {
-  equity: [option('broad_equity'), option('small_cap_value')],
+  equity: [
+    option('broad_equity'),
+    option('small_cap_value'),
+    option('equity_growth'),
+    option('equity_income'),
+    option('low_volatility'),
+  ],
   bond: [
     option('long_gilts'),
     option('intermediate_gilts'),

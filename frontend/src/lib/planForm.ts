@@ -67,6 +67,9 @@ const CLASS_KEYS = new Set([
   // Policy key the plan's equity maps to beside small_cap_value (#9653).
   'broad_equity',
   'small_cap_value',
+  'equity_growth',
+  'equity_income',
+  'low_volatility',
   'long_gilts',
   'intermediate_gilts',
   'short_gilts',

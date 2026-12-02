@@ -1,0 +1,124 @@
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { RebalancePlan, RebalancePosition } from '@/types';
+import StrategyCompare from '@/components/StrategyCompare';
+import { alignInstruments, compareRows } from '@/lib/strategyCompare';
+
+const mockGetRebalancePlan = vi.hoisted(() => vi.fn());
+vi.mock('@/api', () => ({ getRebalancePlan: mockGetRebalancePlan }));
+
+const position = (
+  ticker: string,
+  value: number,
+  pct: number
+): RebalancePosition => ({
+  ticker,
+  name: null,
+  account_id: 'isa',
+  account: 'ISA',
+  value_gbp: value,
+  pct,
+});
+
+function makePlan(
+  holdings: RebalancePosition[],
+  extra: Partial<RebalancePlan> = {}
+): RebalancePlan {
+  const value = holdings.reduce((sum, h) => sum + (h.value_gbp ?? 0), 0);
+  return {
+    policy: { targets: { equity: 80, bond: 20 }, tolerance_pct: 5 },
+    total_value: value,
+    classes: [
+      {
+        asset_class: 'equity',
+        label: 'Equity',
+        current_value: value,
+        current_pct: 100,
+        target_pct: 80,
+        drift_pct: 20,
+        in_band: false,
+        holdings,
+      },
+    ],
+    unclassified_value: 0,
+    unclassified_pct: 0,
+    unpriced_tickers: [],
+    accounts: [],
+    trades: [],
+    unfunded_amount: 0,
+    notes: [],
+    ...extra,
+  };
+}
+
+const alex = makePlan([
+  position('ONLYA.L', 900, 90),
+  position('BOTH.L', 100, 10),
+]);
+const joe = makePlan([
+  position('BOTH.L', 300, 60),
+  position('ONLYJ.L', 200, 40),
+]);
+
+describe('strategy comparison', () => {
+  beforeEach(() => {
+    mockGetRebalancePlan.mockReset();
+    mockGetRebalancePlan.mockImplementation((owner: string) =>
+      Promise.resolve(owner === 'alex' ? alex : joe)
+    );
+  });
+
+  it('puts shared instruments first on one row and combines accounts', () => {
+    const rows = alignInstruments(
+      [position('X', 10, 1), position('Y', 5, 0.5), position('Y', 5, 0.5)],
+      [position('Y', 7, 2)]
+    );
+    expect(rows.map((r) => r.ticker)).toEqual(['Y', 'X']);
+    expect(rows[0].left).toMatchObject({ value: 10, pct: 1 });
+    expect(rows[0].right).toMatchObject({ value: 7, pct: 2 });
+    expect(rows[1].right).toBeNull();
+  });
+
+  it('treats a class one side lacks as empty and off target', () => {
+    const bond = {
+      asset_class: 'bond',
+      label: 'Bond',
+      current_value: 50,
+      current_pct: 10,
+      target_pct: 20,
+      drift_pct: -10,
+      in_band: false,
+    };
+    const rows = compareRows(
+      makePlan([], { total_value: 500, classes: [bond] }),
+      joe
+    );
+    const row = rows.find((r) => r.key === 'bond');
+    expect(row?.right).toMatchObject({ value: 0, drift: -20, inBand: false });
+  });
+
+  it('measures both owners on the first owner’s targets', async () => {
+    render(
+      <MemoryRouter>
+        <StrategyCompare
+          owner="alex"
+          other="joe"
+          ownerName="Alex"
+          otherName="Joe"
+          accountIds={[]}
+          basePlan={alex}
+        />
+      </MemoryRouter>
+    );
+    const shared = (await screen.findByText('BOTH.L')).closest('tr')!;
+    expect(within(shared).getByText('£100.00')).toBeInTheDocument();
+    expect(within(shared).getByText('£300.00')).toBeInTheDocument();
+    expect(mockGetRebalancePlan).toHaveBeenCalledWith('alex', [], 'alex');
+    expect(mockGetRebalancePlan).toHaveBeenCalledWith('joe', [], 'alex');
+
+    fireEvent.click(screen.getByRole('checkbox'));
+    expect(screen.queryByText('ONLYJ.L')).not.toBeInTheDocument();
+    expect(screen.getByText('BOTH.L')).toBeInTheDocument();
+  });
+});

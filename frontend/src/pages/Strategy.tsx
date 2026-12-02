@@ -24,6 +24,7 @@ import DriftTable from '../components/DriftTable';
 import EmptyState from '../components/EmptyState';
 import PlanBriefCard from '../components/PlanBriefCard';
 import SleevesPanel from '../components/SleevesPanel';
+import StrategyCompare from '../components/StrategyCompare';
 import StrategyLibrary from '../components/StrategyLibrary';
 import StrategyStressPanel from '../components/StrategyStressPanel';
 import TargetFields from '../components/TargetFields';
@@ -642,6 +643,9 @@ export default function Strategy() {
   const current = useMemo(() => (plan ? currentWeights(plan) : {}), [plan]);
   const coreTitle = plan?.sleeves?.length ? t('sleeves.core') : undefined;
   const ownerLookup = useMemo(() => createOwnerDisplayLookup(owners), [owners]);
+  const [compareChoice, setCompareChoice] = useState('');
+  // Comparing an owner with themselves means nothing, so that choice is off.
+  const compareOwner = compareChoice === selectedOwner ? '' : compareChoice;
 
   // Targets and the active strategy's "modified" flag change together.
   // The investment plan panel (PlanPanel) is hidden for now: it did not stay
@@ -678,6 +682,31 @@ export default function Strategy() {
             </option>
           ))}
         </select>
+        {owners.length > 1 && (
+          <>
+            <label
+              className="text-sm font-medium"
+              htmlFor="rebalance-compare-select"
+            >
+              {t('strategy.compare.with')}
+            </label>
+            <select
+              id="rebalance-compare-select"
+              className="rounded border p-1"
+              value={compareOwner}
+              onChange={(e) => setCompareChoice(e.target.value)}
+            >
+              <option value="">{t('strategy.compare.nobody')}</option>
+              {owners
+                .filter((o) => o.owner !== selectedOwner)
+                .map((o) => (
+                  <option key={o.owner} value={o.owner}>
+                    {getOwnerDisplayName(ownerLookup, o.owner)}
+                  </option>
+                ))}
+            </select>
+          </>
+        )}
         {loading && (
           <span className="text-xs text-[var(--surface-muted-color)]">
             {t('strategy.loading')}
@@ -723,6 +752,18 @@ export default function Strategy() {
         <p className="mb-4 break-words text-sm text-red-600">
           {strategies.error}
         </p>
+      )}
+      {compareOwner && plan && (
+        <StrategyCompare
+          key={`compare-${selectedOwner}-${compareOwner}`}
+          owner={selectedOwner}
+          other={compareOwner}
+          ownerName={getOwnerDisplayName(ownerLookup, selectedOwner)}
+          otherName={getOwnerDisplayName(ownerLookup, compareOwner)}
+          accountIds={selectedAccounts}
+          basePlan={plan}
+          strategyName={strategies.data?.active?.name}
+        />
       )}
       {strategies.data && (
         <StrategyLibrary

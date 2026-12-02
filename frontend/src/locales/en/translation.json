@@ -4151,6 +4151,23 @@
       "chooseInstrument": "Choose an instrument",
       "sleeveHeading": "Suggested trades — {{sleeve}} sleeve"
     },
+    "compare": {
+      "with": "Compare with",
+      "nobody": "No one",
+      "title": "{{owner}} vs {{other}} on {{owner}}'s strategy",
+      "targets": "Targets: {{targets}}",
+      "help": "Both are measured against {{owner}}'s targets, across the whole portfolio (sleeves are not split out). {{other}} includes every account.",
+      "noTargets": "{{owner}} has no targets saved, so only current weights are compared.",
+      "colInstrument": "Asset class / instrument",
+      "colTarget": "Target %",
+      "colDiff": "Difference (pp)",
+      "sharedOnly": "Only instruments held by both",
+      "shared": "Shared",
+      "sharedCount": "Instruments in common: {{count}}",
+      "total": "Total",
+      "loading": "Loading comparison…",
+      "error": "Could not compare with {{owner}}: {{error}}"
+    },
     "newCash": {
       "title": "Invest new cash",
       "help": "Plan a contribution without selling anything: the money goes to the most underweight classes first.",

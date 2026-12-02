@@ -2936,11 +2936,13 @@ export const saveAllocationPolicy = (owner: string, policy: AllocationPolicy) =>
   });
 
 /** Drift against the stored policy plus per-account trade suggestions. */
-export const getRebalancePlan = (owner: string, accountIds: string[] = []) => {
+export const getRebalancePlan = (owner: string, accountIds: string[] = [], targetsFrom?: string) => {
   // No ids means every account; otherwise the plan covers just those accounts.
-  const query = accountIds.length
-    ? `?accounts=${encodeURIComponent(accountIds.join(","))}`
-    : "";
+  // ``targetsFrom`` measures the whole portfolio against another owner's targets.
+  const params = new URLSearchParams();
+  if (accountIds.length) params.set("accounts", accountIds.join(","));
+  if (targetsFrom) params.set("targets_from", targetsFrom);
+  const query = params.toString() ? `?${params.toString()}` : "";
   return fetchJson<RebalancePlan>(`${API_BASE}/rebalance/${encodeURIComponent(owner)}/plan${query}`);
 };
 

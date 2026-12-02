@@ -137,7 +137,7 @@ const KEY_ORDER = ASSET_CLASSES.flatMap(({ key }) => [
   key,
   ...(SUB_ASSET_CLASSES[key] ?? []).map((sub) => sub.key),
 ]);
-const keyRank = (key: string) => {
+export const keyRank = (key: string) => {
   const rank = KEY_ORDER.indexOf(key);
   return rank < 0 ? KEY_ORDER.length : rank;
 };

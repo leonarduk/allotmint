@@ -19,6 +19,7 @@ from backend.common.allocation_policy import (
 from backend.common.authz import ensure_owner_access
 from backend.common.errors import raise_owner_not_found
 from backend.common.portfolio_loader import ACCOUNT_STEM_KEY
+from backend.common.rebalance_plan import build_plan
 from backend.common.sleeve_plan import build_sleeved_plan, sleeve_new_cash
 from backend.common.sleeves import CORE_ID, load_sleeves
 from backend.common.strategies import active_strategy
@@ -122,15 +123,25 @@ def get_plan(
     owner: str,
     request: Request,
     accounts: Optional[str] = None,
+    targets_from: Optional[str] = None,
     identity: Optional[str] = Depends(get_active_user),
 ):
-    """Drift and trades for the owner; ``accounts`` (comma-separated ids) limits it to those accounts."""
+    """Drift and trades for the owner; ``accounts`` (comma-separated ids) limits it to those accounts.
+
+    ``targets_from`` measures the whole portfolio against that owner's targets
+    instead, ignoring sleeves, so two owners can be compared on one strategy.
+    The caller needs access to both owners.
+    """
     owner, accounts_root = _resolve_owner(request, owner, identity)
-    policy = load_allocation_policy(owner, accounts_root)
-    setup = load_sleeves(owner, accounts_root)
-    core_strategy = active_strategy(owner, accounts_root) if setup.sleeves else None
+    source = _resolve_owner(request, targets_from, identity)[0] if targets_from else None
     portfolio, available = _select_accounts(_load_portfolio(owner, accounts_root), accounts)
-    plan = build_sleeved_plan(portfolio, policy, setup, core_strategy)
+    if source:
+        plan = build_plan(portfolio, load_allocation_policy(source, accounts_root))
+    else:
+        policy = load_allocation_policy(owner, accounts_root)
+        setup = load_sleeves(owner, accounts_root)
+        core_strategy = active_strategy(owner, accounts_root) if setup.sleeves else None
+        plan = build_sleeved_plan(portfolio, policy, setup, core_strategy)
     plan["available_accounts"] = available
     return plan
 

@@ -1,4 +1,5 @@
 import type { Account, Holding, Transaction } from '../types';
+import type { HoldingRisk } from './dividendRisk';
 import { isCashInstrument } from './instruments';
 import { normalizeDisplayCurrency } from './money';
 
@@ -24,10 +25,14 @@ export interface DividendHoldingRow {
   trailing12m: CurrencyAmounts;
   /** Some of this row is an estimate already counted in booked income (#11086). */
   includesAttributionOnly: boolean;
+  /** Current market value of the position, GBP; null when not known. */
+  marketValueGbp: number | null;
   /** Trailing 12-month yield on the current holding; null when not known. */
   yield12m: HoldingYield | null;
   /** Trailing 12-month total return on the holding; null when not known. */
   totalReturn12m: HoldingTotalReturn | null;
+  /** 12-month volatility and Sharpe of the instrument; null when not known. */
+  risk12m: HoldingRisk | null;
 }
 
 export interface HoldingTotalReturn {
@@ -134,6 +139,28 @@ export function holdingsFromAccounts(
     }
   }
   return held;
+}
+
+/**
+ * Current market value in GBP per held ticker, summed across accounts. If any
+ * open position in a ticker has no value, the ticker has no entry rather than
+ * a figure for only part of the holding.
+ */
+export function marketValuesFromAccounts(
+  accounts: Account[]
+): Map<string, number> {
+  const values = new Map<string, number>();
+  const unknown = new Set<string>();
+  for (const holding of accounts.flatMap((a) => a.holdings ?? [])) {
+    const ticker = holding.ticker?.trim().toUpperCase();
+    // A closed position (no units) holds nothing to value.
+    if (!ticker || holding.units === 0) continue;
+    const value = holding.market_value_gbp ?? 0;
+    if (value <= 0) unknown.add(ticker);
+    else values.set(ticker, (values.get(ticker) ?? 0) + value);
+  }
+  for (const ticker of unknown) values.delete(ticker);
+  return values;
 }
 
 /** For a position with no `yield_pct`: is its income unknown, rather than nil? */
@@ -248,8 +275,10 @@ const emptyHoldingRow = (
   total: {},
   trailing12m: {},
   includesAttributionOnly: false,
+  marketValueGbp: null,
   yield12m: null,
   totalReturn12m: null,
+  risk12m: null,
 });
 
 const sortHoldings = (rows: DividendHoldingRow[]) =>
@@ -271,8 +300,10 @@ export function summariseDividends(
     period: DividendPeriod;
     now?: Date;
     holdings?: Map<string, string | null>;
+    marketValues?: Map<string, number>;
     yields?: Map<string, HoldingYield>;
     totalReturns?: Map<string, HoldingTotalReturn>;
+    risks?: Map<string, HoldingRisk>;
   }
 ): DividendSummary {
   const cutoff = trailingCutoff(options.now ?? new Date());
@@ -336,9 +367,12 @@ export function summariseDividends(
   }
 
   for (const row of holdings.values()) {
+    row.marketValueGbp =
+      (row.ticker ? options.marketValues?.get(row.ticker) : null) ?? null;
     row.yield12m = (row.ticker && options.yields?.get(row.ticker)) || null;
     row.totalReturn12m =
       (row.ticker && options.totalReturns?.get(row.ticker)) || null;
+    row.risk12m = (row.ticker && options.risks?.get(row.ticker)) || null;
   }
 
   // Newest period first; undated payments ("") sort last.

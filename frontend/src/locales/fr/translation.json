@@ -3157,6 +3157,8 @@
       "month": "Mois"
     },
     "trailing12m": "12 derniers mois",
+    "yield12m": "Rendement (12 m)",
+    "yieldNote": "Le rendement correspond aux revenus des 12 derniers mois divisés par la valeur actuelle de la position. Lorsqu'il est marqué est., les revenus sont estimés à partir de l'historique des dividendes et peuvent différer des paiements enregistrés ici.",
     "allTime": "Depuis le début",
     "byPeriod": "Par période",
     "byHolding": "Par position",

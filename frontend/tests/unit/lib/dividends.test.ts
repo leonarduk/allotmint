@@ -3,6 +3,7 @@ import {
   holdingsFromAccounts,
   periodLabel,
   summariseDividends,
+  yieldsFromAccounts,
 } from '@/lib/dividends';
 import type { Account, Transaction } from '@/types';
 
@@ -200,5 +201,48 @@ describe('holdingsFromAccounts', () => {
       ['ABC', 'Abc plc'],
       ['XYZ', null],
     ]);
+  });
+});
+
+describe('yieldsFromAccounts', () => {
+  const account = (holdings: object[]) =>
+    ({ account_type: 'isa', holdings }) as never;
+
+  it('weights a ticker by market value across accounts', () => {
+    const yields = yieldsFromAccounts([
+      account([
+        { ticker: 'a.l', market_value_gbp: 100, yield_pct: 8, income_gbp: 8 },
+      ]),
+      account([
+        {
+          ticker: 'A.L',
+          market_value_gbp: 300,
+          yield_pct: null,
+          // Older income only: nothing in the window, but the value counts.
+          income_gbp: 40,
+          income_estimated: true,
+        },
+        // Income unknown: left out rather than counted as nothing.
+        { ticker: 'A.L', market_value_gbp: 500, yield_pct: null },
+        { ticker: 'B.L', market_value_gbp: 50, yield_pct: null, income_gbp: 0 },
+      ]),
+    ]);
+
+    expect(yields.get('A.L')).toEqual({ pct: 2, estimated: true });
+    expect(yields.has('B.L')).toBe(false);
+  });
+
+  it('weights by known-income value only', () => {
+    const yields = yieldsFromAccounts([
+      account([
+        { ticker: 'A.L', market_value_gbp: 100, yield_pct: 8, income_gbp: 8 },
+        { ticker: 'A.L', market_value_gbp: 400, yield_pct: null },
+        { ticker: 'B.L', market_value_gbp: 400, yield_pct: null },
+      ]),
+    ]);
+
+    // Counting the unknown 400 would report 1.6%, as if it paid nothing.
+    expect(yields.get('A.L')?.pct).toBe(8);
+    expect(yields.has('B.L')).toBe(false);
   });
 });

@@ -3157,6 +3157,8 @@
       "month": "Mese"
     },
     "trailing12m": "Ultimi 12 mesi",
+    "yield12m": "Rendimento (12 m)",
+    "yieldNote": "Il rendimento è il reddito degli ultimi 12 mesi diviso per il valore attuale della posizione. Quando è indicato stim., il reddito è calcolato dallo storico dei dividendi e può differire dai pagamenti registrati qui.",
     "allTime": "Totale",
     "byPeriod": "Per periodo",
     "byHolding": "Per posizione",

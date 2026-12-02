@@ -3150,6 +3150,8 @@
       "month": "Month"
     },
     "trailing12m": "Last 12 months",
+    "yield12m": "Yield (12m)",
+    "yieldNote": "Yield is the last 12 months' income divided by the holding's current value. Where marked est., income is estimated from dividend history, so it can differ from the payments recorded here.",
     "allTime": "All time",
     "byPeriod": "By period",
     "byHolding": "By holding",

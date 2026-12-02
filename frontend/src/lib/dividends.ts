@@ -24,6 +24,15 @@ export interface DividendHoldingRow {
   trailing12m: CurrencyAmounts;
   /** Some of this row is an estimate already counted in booked income (#11086). */
   includesAttributionOnly: boolean;
+  /** Trailing 12-month yield on the current holding; null when not known. */
+  yield12m: HoldingYield | null;
+}
+
+export interface HoldingYield {
+  /** Trailing 12-month income over current market value, as a percentage. */
+  pct: number;
+  /** Some of the income is estimated from dividend history (#10351). */
+  estimated: boolean;
 }
 
 export interface DividendSummary {
@@ -116,6 +125,49 @@ export function holdingsFromAccounts(
   return held;
 }
 
+/**
+ * Trailing 12-month yield per held ticker, from the backend's per-position
+ * `yield_pct` (#7019), weighted by market value across accounts. The weights
+ * are known-income value only: a position whose income is unknown (or that has
+ * no value) is left out of both income and value, because yield belongs to the
+ * instrument and counting that value would treat unknown income as zero. A null
+ * `yield_pct` with a known `income_gbp` (lifetime income) means nothing was
+ * received in the window, so its value still counts. A ticker that received
+ * nothing has no entry rather than a 0% yield.
+ */
+export function yieldsFromAccounts(
+  accounts: Account[]
+): Map<string, HoldingYield> {
+  const pooled = new Map<
+    string,
+    { income: number; value: number; estimated: boolean }
+  >();
+  for (const holding of accounts.flatMap((a) => a.holdings ?? [])) {
+    const ticker = holding.ticker?.trim().toUpperCase();
+    const value = holding.market_value_gbp ?? 0;
+    const pct = holding.yield_pct ?? null;
+    if (!ticker || value <= 0) continue;
+    if (pct === null && holding.income_gbp == null) continue;
+    const pool = pooled.get(ticker) ?? {
+      income: 0,
+      value: 0,
+      estimated: false,
+    };
+    pool.value += value;
+    pool.income += ((pct ?? 0) / 100) * value;
+    pool.estimated ||= holding.income_estimated === true;
+    pooled.set(ticker, pool);
+  }
+  return new Map(
+    [...pooled]
+      .filter(([, pool]) => pool.income > 0)
+      .map(([ticker, { income, value, estimated }]) => [
+        ticker,
+        { pct: (income / value) * 100, estimated },
+      ])
+  );
+}
+
 const emptyHoldingRow = (
   ticker: string | null,
   name: string | null
@@ -127,6 +179,7 @@ const emptyHoldingRow = (
   total: {},
   trailing12m: {},
   includesAttributionOnly: false,
+  yield12m: null,
 });
 
 const sortHoldings = (rows: DividendHoldingRow[]) =>
@@ -148,6 +201,7 @@ export function summariseDividends(
     period: DividendPeriod;
     now?: Date;
     holdings?: Map<string, string | null>;
+    yields?: Map<string, HoldingYield>;
   }
 ): DividendSummary {
   const cutoff = trailingCutoff(options.now ?? new Date());
@@ -208,6 +262,10 @@ export function summariseDividends(
     const existing = holdings.get(ticker);
     if (existing) existing.name = existing.name ?? name;
     else holdings.set(ticker, emptyHoldingRow(ticker, name));
+  }
+
+  for (const row of holdings.values()) {
+    row.yield12m = (row.ticker && options.yields?.get(row.ticker)) || null;
   }
 
   // Newest period first; undated payments ("") sort last.

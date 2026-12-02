@@ -3157,6 +3157,8 @@
       "month": "Monat"
     },
     "trailing12m": "Letzte 12 Monate",
+    "yield12m": "Rendite (12 M.)",
+    "yieldNote": "Die Rendite ist der Ertrag der letzten 12 Monate geteilt durch den aktuellen Wert der Position. Bei „gesch.“ ist der Ertrag aus der Dividendenhistorie geschätzt und kann daher von den hier erfassten Zahlungen abweichen.",
     "allTime": "Gesamt",
     "byPeriod": "Nach Zeitraum",
     "byHolding": "Nach Position",

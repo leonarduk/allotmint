@@ -15,6 +15,16 @@ import {
   type CurrencyAmounts,
   type DividendPeriod,
 } from '../lib/dividends';
+import {
+  nextSort,
+  sortHoldingRows,
+  sortPeriodRows,
+  type HoldingSortKey,
+  type PeriodSortKey,
+  type SortState,
+} from '../lib/dividendSort';
+import SortableHeader from '../components/SortableHeader';
+import { ResearchLink } from '../components/ResearchLink';
 import DividendAttribution from '../components/DividendAttribution';
 import { DEFAULT_GROUP_SLUG } from '../utils/groups';
 import { sanitizeOwners } from '../utils/owners';
@@ -22,12 +32,24 @@ import tableStyles from '../styles/table.module.css';
 
 const PERIODS: DividendPeriod[] = ['taxYear', 'year', 'month'];
 
+const direction = <K extends string>(sort: SortState<K> | null, key: K) => {
+  if (sort?.key !== key) return null;
+  return sort.asc ? 'ascending' : 'descending';
+};
+
 export default function Dividends() {
   const { t } = useTranslation();
   const reporting = useReportingCurrency();
   const [owners, setOwners] = useState<OwnerSummary[]>([]);
   const [owner, setOwner] = useState('');
   const [period, setPeriod] = useState<DividendPeriod>('taxYear');
+
+  const [periodSort, setPeriodSort] = useState<SortState<PeriodSortKey>>({
+    key: 'period',
+    asc: false,
+  });
+  const [holdingSort, setHoldingSort] =
+    useState<SortState<HoldingSortKey> | null>(null);
 
   useEffect(() => {
     getOwners()
@@ -62,6 +84,17 @@ export default function Dividends() {
       }),
     [dividends.data, holdings.data, period]
   );
+
+  // Numbers and dates start largest/newest first; names start A to Z.
+  const periodHeader = (key: PeriodSortKey) => ({
+    direction: direction(periodSort, key),
+    onSort: () => setPeriodSort((current) => nextSort(current, key, false)),
+  });
+  const holdingHeader = (key: HoldingSortKey) => ({
+    direction: direction(holdingSort, key),
+    onSort: () =>
+      setHoldingSort((current) => nextSort(current, key, key === 'ticker')),
+  });
 
   // `paidIn` holds the currencies with real history: a window with no
   // payments then reads as a true zero, while no history at all reads "—".
@@ -176,19 +209,19 @@ export default function Dividends() {
               <table className={tableStyles.table}>
                 <thead>
                   <tr>
-                    <th className={tableStyles.cell}>
+                    <SortableHeader {...periodHeader('period')}>
                       {t(`dividends.periods.${period}`)}
-                    </th>
-                    <th className={`${tableStyles.cell} ${tableStyles.right}`}>
+                    </SortableHeader>
+                    <SortableHeader {...periodHeader('payments')} right>
                       {t('dividends.payments')}
-                    </th>
-                    <th className={`${tableStyles.cell} ${tableStyles.right}`}>
+                    </SortableHeader>
+                    <SortableHeader {...periodHeader('amounts')} right>
                       {t('dividends.received')}
-                    </th>
+                    </SortableHeader>
                   </tr>
                 </thead>
                 <tbody>
-                  {summary.periods.map((row) => (
+                  {sortPeriodRows(summary.periods, periodSort).map((row) => (
                     <tr key={row.period}>
                       <td className={tableStyles.cell}>
                         {row.period || t('dividends.undated')}
@@ -220,29 +253,35 @@ export default function Dividends() {
           <table className={tableStyles.table}>
             <thead>
               <tr>
-                <th className={tableStyles.cell}>{t('dividends.holding')}</th>
-                <th className={`${tableStyles.cell} ${tableStyles.right}`}>
+                <SortableHeader {...holdingHeader('ticker')}>
+                  {t('dividends.holding')}
+                </SortableHeader>
+                <SortableHeader {...holdingHeader('payments')} right>
                   {t('dividends.payments')}
-                </th>
-                <th className={tableStyles.cell}>{t('dividends.lastPaid')}</th>
-                <th className={`${tableStyles.cell} ${tableStyles.right}`}>
+                </SortableHeader>
+                <SortableHeader {...holdingHeader('lastPaid')}>
+                  {t('dividends.lastPaid')}
+                </SortableHeader>
+                <SortableHeader {...holdingHeader('trailing12m')} right>
                   {t('dividends.trailing12m')}
-                </th>
-                <th className={`${tableStyles.cell} ${tableStyles.right}`}>
+                </SortableHeader>
+                <SortableHeader {...holdingHeader('total')} right>
                   {t('dividends.allTime')}
-                </th>
+                </SortableHeader>
               </tr>
             </thead>
             <tbody>
-              {summary.holdings.map((row) => (
+              {sortHoldingRows(summary.holdings, holdingSort).map((row) => (
                 <tr key={row.ticker ?? '__unattributed'}>
                   <td className={tableStyles.cell}>
                     {row.ticker ? (
                       <>
-                        {row.ticker}
-                        {row.name && (
-                          <span style={{ opacity: 0.7 }}> — {row.name}</span>
-                        )}
+                        <ResearchLink symbol={row.ticker}>
+                          {row.ticker}
+                          {row.name && (
+                            <span style={{ opacity: 0.7 }}> — {row.name}</span>
+                          )}
+                        </ResearchLink>
                         {row.includesAttributionOnly && (
                           <span
                             data-testid="dividends-estimated-marker"
@@ -270,7 +309,9 @@ export default function Dividends() {
                       >
                         {row.payments}
                       </td>
-                      <td className={tableStyles.cell}>{row.lastPaid ?? ''}</td>
+                      <td className={`${tableStyles.cell} whitespace-nowrap`}>
+                        {row.lastPaid ?? ''}
+                      </td>
                       <td
                         className={`${tableStyles.cell} ${tableStyles.right}`}
                       >

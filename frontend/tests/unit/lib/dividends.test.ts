@@ -3,6 +3,7 @@ import {
   holdingsFromAccounts,
   periodLabel,
   summariseDividends,
+  totalReturnsFromAccounts,
   yieldsFromAccounts,
 } from '@/lib/dividends';
 import type { Account, Transaction } from '@/types';
@@ -244,5 +245,47 @@ describe('yieldsFromAccounts', () => {
     // Counting the unknown 400 would report 1.6%, as if it paid nothing.
     expect(yields.get('A.L')?.pct).toBe(8);
     expect(yields.has('B.L')).toBe(false);
+  });
+});
+
+describe('totalReturnsFromAccounts', () => {
+  const account = (holdings: object[]) =>
+    ({ account_type: 'isa', holdings }) as never;
+
+  it('pools price change and income over the starting value', () => {
+    const returns = totalReturnsFromAccounts([
+      account([
+        {
+          ticker: 'a.l',
+          market_value_gbp: 110,
+          change_1y_gbp: 10,
+          yield_pct: 10,
+          income_gbp: 11,
+          income_estimated: true,
+          days_held: 900,
+        },
+      ]),
+      account([
+        {
+          ticker: 'A.L',
+          market_value_gbp: 290,
+          change_1y_gbp: -10,
+          yield_pct: null,
+          income_gbp: 0,
+          days_held: 100,
+        },
+        // Unknown income or price change: left out.
+        { ticker: 'A.L', market_value_gbp: 500, change_1y_gbp: 50 },
+        { ticker: 'B.L', market_value_gbp: 50, income_gbp: 0 },
+      ]),
+    ]);
+
+    // (10 + 11 - 10 + 0) / (100 + 300)
+    expect(returns.get('A.L')?.pct).toBeCloseTo(2.75);
+    expect(returns.get('A.L')).toMatchObject({
+      estimated: true,
+      partYear: true,
+    });
+    expect(returns.has('B.L')).toBe(false);
   });
 });

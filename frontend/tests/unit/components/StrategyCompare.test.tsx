@@ -157,4 +157,34 @@ describe('strategy comparison', () => {
     expect(mockGetRebalancePlan).toHaveBeenCalledWith('joe', ['sipp'], 'alex');
     expect(mockGetRebalancePlan).toHaveBeenCalledWith('alex', ['isa'], 'alex');
   });
+
+  it('shows no difference when a held instrument has no price', async () => {
+    const unpriced = {
+      ...position('NOPRICE.L', 0, 0),
+      value_gbp: null,
+      pct: null,
+    };
+    mockGetRebalancePlan.mockImplementation((owner: string) =>
+      Promise.resolve(
+        owner === 'alex'
+          ? makePlan([unpriced])
+          : makePlan([position('NOPRICE.L', 300, 60)])
+      )
+    );
+    render(
+      <MemoryRouter>
+        <StrategyCompare
+          owner="alex"
+          other="joe"
+          ownerName="Alex"
+          otherName="Joe"
+          accountIds={[]}
+          basePlan={alex}
+        />
+      </MemoryRouter>
+    );
+    const row = (await screen.findByText('NOPRICE.L')).closest('tr')!;
+    expect(within(row).getByText('No price')).toBeInTheDocument();
+    expect(within(row).getAllByRole('cell').at(-1)).toHaveTextContent('—');
+  });
 });

@@ -111,6 +111,19 @@ function HoldingCells({ holding }: { holding: CompareHolding | null }) {
   );
 }
 
+/** Not holding it is 0%; holding it with no price leaves the weight unknown. */
+const weightOf = (holding: CompareHolding | null) =>
+  holding ? holding.pct : 0;
+
+function weightDifference(
+  left: CompareHolding | null,
+  right: CompareHolding | null
+): number | null {
+  const a = weightOf(left);
+  const b = weightOf(right);
+  return a == null || b == null ? null : a - b;
+}
+
 function InstrumentRow({ instrument }: { instrument: CompareInstrument }) {
   const { t } = useTranslation();
   const { ticker, name, left, right } = instrument;
@@ -135,7 +148,7 @@ function InstrumentRow({ instrument }: { instrument: CompareInstrument }) {
       <HoldingCells holding={left} />
       <HoldingCells holding={right} />
       <td className={`${cell} ${divider}`}>
-        {formatPp((left?.pct ?? 0) - (right?.pct ?? 0))}
+        {formatPp(weightDifference(left, right))}
       </td>
     </tr>
   );

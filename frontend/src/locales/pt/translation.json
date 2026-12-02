@@ -4360,6 +4360,8 @@
     "otherPartCount_other": "Restante de {{ticker}} ({{count}} posições a mais)",
     "otherPartListed": "Restante de {{ticker}} (além das {{listed}} posições publicadas)",
     "otherPartGrouped": "Restante de {{ticker}} (caixa e não classificado)",
+    "showAllHoldings": "Mostrar todas as posições",
+    "showTopHoldings": "Mostrar apenas as principais posições",
     "smallerHoldings_one": "Posições menores ({{count}} a mais)",
     "smallerHoldings_other": "Posições menores ({{count}} a mais)",
     "cash": "Dinheiro",

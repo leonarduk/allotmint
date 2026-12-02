@@ -117,9 +117,11 @@ const otherPartLabel = (part: LookThroughOtherPart, t: TFunction) =>
 function OtherBreakdownRows({
   parts,
   format,
+  label,
 }: {
   parts: LookThroughOtherPart[];
   format: (value: number) => string;
+  label?: (part: LookThroughOtherPart) => string;
 }) {
   const { t } = useTranslation();
   return (
@@ -131,7 +133,7 @@ function OtherBreakdownRows({
           style={{ fontSize: '0.9em', opacity: 0.85 }}
         >
           <td style={{ ...cell, paddingLeft: '1.5rem' }} title={part.name}>
-            {otherPartLabel(part, t)}
+            {label ? label(part) : otherPartLabel(part, t)}
           </td>
           <td style={numCell}>{format(part.value_gbp)}</td>
           <td style={numCell}>{percent(part.weight_pct)}</td>
@@ -159,9 +161,26 @@ function HoldingNameCell({
   onToggle: () => void;
 }) {
   const { t } = useTranslation();
-  const parts = holding.other_breakdown ?? [];
-  if (holding.kind !== 'other' || parts.length === 0) {
-    return <td style={cell}>{holdingName(holding, t)}</td>;
+  const isRest = holding.kind === 'rest';
+  const parts = isRest ? holding.sources : (holding.other_breakdown ?? []);
+  const tickerLink = holding.ticker ? (
+    <>
+      {' '}
+      <Link
+        to={`/research/${encodeURIComponent(holding.ticker)}`}
+        style={{ fontSize: '0.85em' }}
+      >
+        ({holding.ticker})
+      </Link>
+    </>
+  ) : null;
+  if ((holding.kind !== 'other' && !isRest) || parts.length === 0) {
+    return (
+      <td style={cell}>
+        {holdingName(holding, t)}
+        {tickerLink}
+      </td>
+    );
   }
   return (
     <td style={cell}>
@@ -202,6 +221,7 @@ export function LookThroughHoldingsTable({
   const { t } = useTranslation();
   const format = useLookThroughFormat(formatValue, totalValue);
   const [otherExpanded, setOtherExpanded] = useState(false);
+  const [restExpanded, setRestExpanded] = useState(false);
   return (
     <div style={{ overflowX: 'auto' }}>
       <table
@@ -228,8 +248,12 @@ export function LookThroughHoldingsTable({
               <tr style={{ borderTop: '1px solid rgba(128,128,128,0.25)' }}>
                 <HoldingNameCell
                   holding={h}
-                  expanded={otherExpanded}
-                  onToggle={() => setOtherExpanded((v) => !v)}
+                  expanded={h.kind === 'rest' ? restExpanded : otherExpanded}
+                  onToggle={() =>
+                    h.kind === 'rest'
+                      ? setRestExpanded((v) => !v)
+                      : setOtherExpanded((v) => !v)
+                  }
                 />
                 <td style={{ ...numCell, fontWeight: 600 }}>
                   {format(h.value_gbp)}
@@ -243,7 +267,9 @@ export function LookThroughHoldingsTable({
                 </td>
                 <td style={{ ...cell, fontSize: '0.85em' }}>
                   {/* Expanded, the per-fund rows below name each fund. */}
-                  {h.kind === 'cash' || (h.kind === 'other' && otherExpanded)
+                  {h.kind === 'cash' ||
+                  (h.kind === 'other' && otherExpanded) ||
+                  (h.kind === 'rest' && restExpanded)
                     ? '—'
                     : h.sources.map((s, i) => (
                         <span key={s.ticker}>
@@ -259,6 +285,23 @@ export function LookThroughHoldingsTable({
               </tr>
               {h.kind === 'other' && otherExpanded && h.other_breakdown && (
                 <OtherBreakdownRows parts={h.other_breakdown} format={format} />
+              )}
+              {h.kind === 'rest' && restExpanded && (
+                <OtherBreakdownRows
+                  parts={h.sources.map((s) => ({
+                    ticker: s.ticker,
+                    name: s.ticker,
+                    value_gbp: s.value_gbp,
+                    weight_pct:
+                      totalValue > 0 ? (s.value_gbp / totalValue) * 100 : 0,
+                    listed_count: 0,
+                    holdings_count: null,
+                    remaining_count: null,
+                    grouped: false,
+                  }))}
+                  format={format}
+                  label={(part) => part.ticker}
+                />
               )}
             </Fragment>
           ))}

@@ -257,19 +257,23 @@ const toLookThroughSlices = (
  * covers ``owner`` when one is selected, otherwise the whole ``slug`` group,
  * and is fetched only once ``enabled`` (a look-through view is open).
  */
-function useLookThrough(slug: string, owner: string | null, enabled: boolean) {
+/** Matches the backend's MAX_HOLDINGS_LIMIT: enough to list every underlying holding. */
+const ALL_HOLDINGS_LIMIT = 5000;
+
+function useLookThrough(slug: string, owner: string | null, enabled: boolean, holdingsLimit?: number) {
   const [data, setData] = useState<LookThroughExposure | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     setData(null);
     setError(null);
-  }, [slug, owner]);
+  }, [slug, owner, holdingsLimit]);
 
   useEffect(() => {
     if (!enabled || data !== null) return;
     let cancelled = false;
-    (owner ? getOwnerLookThrough(owner) : getGroupLookThrough(slug))
+    const opts = { holdingsLimit };
+    (owner ? getOwnerLookThrough(owner, opts) : getGroupLookThrough(slug, opts))
       .then((result) => {
         if (cancelled) return;
         setData(result);
@@ -281,7 +285,7 @@ function useLookThrough(slug: string, owner: string | null, enabled: boolean) {
     return () => {
       cancelled = true;
     };
-  }, [enabled, slug, owner, data]);
+  }, [enabled, slug, owner, data, holdingsLimit]);
 
   return { data, error };
 }
@@ -355,10 +359,12 @@ export function AllocationCharts({ slug = "all", owners }: AllocationChartsProps
     view === "currency",
   );
   const isLookThroughView = LOOK_THROUGH_VIEWS.includes(view);
+  const [showAllHoldings, setShowAllHoldings] = useState(false);
   const { data: lookThrough, error: lookThroughError } = useLookThrough(
     resolvedSlug,
     activeOwner,
     isLookThroughView,
+    showAllHoldings ? ALL_HOLDINGS_LIMIT : undefined,
   );
   // Tagged with its group so a switch never shows (or judges ?owner= against)
   // the previous group's portfolio while the new one loads (#10016).
@@ -667,11 +673,22 @@ export function AllocationCharts({ slug = "all", owners }: AllocationChartsProps
       )}
       {view === "lt-holdings" ? (
         lookThrough ? (
-          <LookThroughHoldingsTable
-            holdings={lookThrough.holdings}
-            format={(v) => reporting.format(v)}
-            totalValue={lookThrough.total_value_gbp}
-          />
+          <>
+            <LookThroughHoldingsTable
+              holdings={lookThrough.holdings}
+              format={(v) => reporting.format(v)}
+              totalValue={lookThrough.total_value_gbp}
+            />
+            {(showAllHoldings || lookThrough.holdings.some((h) => h.kind === "rest")) && (
+              <button
+                type="button"
+                className="mt-2 text-sm underline"
+                onClick={() => setShowAllHoldings((v) => !v)}
+              >
+                {showAllHoldings ? t("lookThrough.showTopHoldings") : t("lookThrough.showAllHoldings")}
+              </button>
+            )}
+          </>
         ) : (
           !lookThroughError && <ChartSkeleton height={400} label={t("app.loading")} />
         )

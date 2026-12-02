@@ -4353,6 +4353,8 @@
     "otherPartCount_other": "Rest of {{ticker}} ({{count}} more holdings)",
     "otherPartListed": "Rest of {{ticker}} (beyond {{listed}} listed holdings)",
     "otherPartGrouped": "Rest of {{ticker}} (cash and unclassified)",
+    "showAllHoldings": "Show every holding",
+    "showTopHoldings": "Show top holdings only",
     "smallerHoldings_one": "Smaller holdings ({{count}} more)",
     "smallerHoldings_other": "Smaller holdings ({{count}} more)",
     "cash": "Cash",

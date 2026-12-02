@@ -98,6 +98,20 @@ def test_reference_strategies(strategy_id, expected):
     assert get_strategy("alex", strategy_id).targets == expected
 
 
+@pytest.mark.parametrize(
+    "strategy_id, styles",
+    [
+        ("equity_styles", {"equity_growth", "equity_value", "equity_income", "low_volatility"}),
+        ("equity_growth_value_income", {"equity_growth", "equity_value", "equity_income"}),
+    ],
+)
+def test_equity_style_blends(root, strategy_id, styles):
+    assert strategy_id in {strategy.id for strategy in list_strategies("alex", root)}
+    targets = get_strategy("alex", strategy_id, root).targets
+    assert set(targets) == styles
+    assert sum(targets.values()) == pytest.approx(100.0)
+
+
 def test_builtin_targets_are_distinct(root):
     for strategy in BUILTIN_STRATEGIES:
         assert matching_strategy(strategy.targets, "alex", root) is strategy

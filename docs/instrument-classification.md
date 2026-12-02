@@ -115,8 +115,11 @@ match the asset-class blocks of allotmint-pro's `backtest_portfolio` tool.
 
 | Parent | Sub-class key | Rule (first match wins) |
 | --- | --- | --- |
+| equity | `low_volatility` | the name or index says "low" or "minimum" volatility or variance (checked first) |
+| equity | `equity_income` | the name or index says "dividend", "high yield" or "equity income" |
 | equity | `small_cap_value` | the name or index says "small cap ... value" ("Small Cap Value", "Small-Cap 600 Value", "SmallCap Value Weighted") |
-| equity | `broad_equity` | every other equity; the backtest calls this sleeve `equity` when it sits beside `small_cap_value` |
+| equity | `equity_growth` / `equity_value` / `equity_income` | the name or index says exactly one of "growth", "value" (with a fund word such as ETF, UCITS, fund or trust) or "income" |
+| equity | `broad_equity` | every other equity, and any style the policy sets no target for; the backtest calls this sleeve `equity` when it sits beside `small_cap_value` |
 | bond | `index_linked` | name/index mentions inflation-linked, index-linked, linkers or TIPS (so a US TIPS fund is index-linked, not overseas government) |
 | bond | `short_gilts` | name/index mentions ultrashort |
 | bond | `long_gilts` / `intermediate_gilts` / `short_gilts` | a gilt or UK government fund, banded by `fund_facts.effective_duration_years` (under 3 short, 3-10 intermediate, over 10 long); without a duration, the midpoint of `fund_facts.maturity_band` or a maturity range in the name ("0-5yr", "15+ Year") |

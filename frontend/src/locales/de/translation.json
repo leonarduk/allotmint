@@ -4191,6 +4191,7 @@
     "new": "Neue Strategie",
     "help": "Beim Anwenden einer Strategie wird Ihre Zielallokation auf deren Gewichtungen gesetzt. Integrierte Strategien beschreiben bekannte, veröffentlichte Mischungen; sie sind Referenzpunkte, keine Empfehlungen.",
     "builtinReadOnlyTip": "Integrierte Strategien sind schreibgeschützt. Duplizieren Sie sie, um eine bearbeitbare Kopie zu erstellen.",
+    "sharedReadOnlyTip": "{{owner}} hat diese Strategie erstellt. Dupliziere sie, um eine eigene bearbeitbare Kopie zu erhalten.",
     "confirmReplace": "Ihre aktuellen Ziele durch {{name}} ersetzen?",
     "confirmDelete": "Strategie {{name}} löschen?",
     "applied": "{{name}} angewendet.",
@@ -4217,6 +4218,7 @@
     },
     "row": {
       "builtin": "Integriert",
+      "sharedBy": "Geteilt von {{owner}}",
       "custom": "Benutzerdefiniert",
       "active": "Aktiv",
       "apply": "Anwenden",

@@ -390,6 +390,24 @@ describe('Strategy page', () => {
     ).toBeEnabled();
   });
 
+  it("lets another owner's strategy be applied but not edited or deleted", async () => {
+    mockGetStrategies.mockResolvedValue({
+      strategies: [{ ...MINE, shared_by: 'alex' }],
+      active: null,
+    });
+    await renderPage();
+
+    expect(await screen.findByText('Shared by alex')).toBeInTheDocument();
+    const edit = screen.getByRole('button', { name: 'Edit Mine' });
+    expect(edit).toBeDisabled();
+    expect(edit.parentElement).toHaveAttribute(
+      'title',
+      expect.stringMatching(/alex created this strategy/)
+    );
+    expect(screen.getByRole('button', { name: 'Delete Mine' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Apply Mine' })).toBeEnabled();
+  });
+
   it('applies a strategy after confirming it replaces custom targets, then reloads', async () => {
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
     mockApplyStrategy.mockResolvedValue({});

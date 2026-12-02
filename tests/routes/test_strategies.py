@@ -8,6 +8,7 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
+from backend.common import strategies as strategies_common
 from backend.common.errors import OwnerNotFoundError, PermissionDeniedError
 from backend.routes import rebalance as rebalance_route
 from backend.routes import strategies as strategies_route
@@ -122,11 +123,43 @@ def test_corrupt_settings_is_409(client):
     assert client.settings_path.read_text() == "{oops"
 
 
-def test_strategies_are_owner_scoped(client):
-    _create(client)
-    assert all(s["builtin"] for s in client.get("/strategies/bob").json()["strategies"])
+def test_custom_strategies_are_shared_with_other_owners(client):
+    created = _create(client)
+    assert "shared_by" not in client.get("/strategies/alex").json()["strategies"][-1]
+    listed = client.get("/strategies/bob").json()["strategies"][-1]
+    assert (listed["id"], listed["shared_by"]) == (created["id"], "alex")
+
+    applied = client.post(f"/strategies/bob/{created['id']}/apply")
+    assert applied.status_code == 200, applied.text
+    assert applied.json()["active"]["exists"] is True
+    copy = client.post(f"/strategies/bob/{created['id']}/duplicate")
+    assert copy.status_code == 201, copy.text
+    assert "shared_by" not in copy.json()
+
     stored = json.loads(client.settings_path.read_text())
-    assert len(stored["strategies"]) == 1
+    assert [s["id"] for s in stored["strategies"]] == [created["id"]]
+
+
+@pytest.mark.parametrize("method", ["put", "delete"])
+def test_only_the_creator_can_change_a_shared_strategy(client, method):
+    created = _create(client)
+    kwargs = {"json": {"name": "Hacked"}} if method == "put" else {}
+    resp = getattr(client, method)(f"/strategies/bob/{created['id']}", **kwargs)
+    assert resp.status_code == 403
+    assert "alex" in resp.json()["detail"]
+    assert client.get(f"/strategies/alex/{created['id']}").json()["name"] == "Mine"
+
+
+def test_unreadable_settings_of_another_owner_do_not_hide_own_strategies(client):
+    created = _create(client)
+    (client.settings_path.parent.parent / "bob" / "settings.json").write_text("{oops")
+    assert client.get("/strategies/alex").json()["strategies"][-1]["id"] == created["id"]
+
+
+def test_demo_request_sees_no_other_owners_strategies(client, monkeypatch):
+    _create(client)
+    monkeypatch.setattr(strategies_common, "is_demo_request", lambda: True)
+    assert all(s["builtin"] for s in client.get("/strategies/bob").json()["strategies"])
 
 
 def test_unknown_owner_and_access_denied(client, monkeypatch):

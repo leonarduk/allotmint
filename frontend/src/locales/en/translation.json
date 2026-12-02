@@ -4184,6 +4184,7 @@
     "new": "New strategy",
     "help": "Applying a strategy sets your target allocation to its weights. Built-in strategies describe well-known published mixes; they are reference points, not recommendations.",
     "builtinReadOnlyTip": "Built-in strategies are read-only. Duplicate it to make an editable copy.",
+    "sharedReadOnlyTip": "{{owner}} created this strategy. Duplicate it to make your own editable copy.",
     "confirmReplace": "Replace your current targets with {{name}}?",
     "confirmDelete": "Delete strategy {{name}}?",
     "applied": "Applied {{name}}.",
@@ -4210,6 +4211,7 @@
     },
     "row": {
       "builtin": "Built-in",
+      "sharedBy": "Shared by {{owner}}",
       "custom": "Custom",
       "active": "Active",
       "apply": "Apply",

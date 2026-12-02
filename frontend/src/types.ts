@@ -1717,6 +1717,8 @@ export interface Strategy {
   created?: string;
   updated?: string;
   duplicated_from?: string;
+  /** Set on another owner's strategy: apply or duplicate it, never edit or delete. */
+  shared_by?: string;
 }
 
 /** The strategy last applied to the owner's targets. */

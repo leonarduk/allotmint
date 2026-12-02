@@ -4191,6 +4191,7 @@
     "new": "Nuova strategia",
     "help": "Applicare una strategia imposta la tua allocazione obiettivo sui suoi pesi. Le strategie integrate descrivono mix pubblicati noti; sono punti di riferimento, non raccomandazioni.",
     "builtinReadOnlyTip": "Le strategie integrate sono di sola lettura. Duplicala per creare una copia modificabile.",
+    "sharedReadOnlyTip": "{{owner}} ha creato questa strategia. Duplicala per avere una copia modificabile.",
     "confirmReplace": "Sostituire i tuoi obiettivi attuali con {{name}}?",
     "confirmDelete": "Eliminare la strategia {{name}}?",
     "applied": "{{name}} applicata.",
@@ -4217,6 +4218,7 @@
     },
     "row": {
       "builtin": "Integrata",
+      "sharedBy": "Condivisa da {{owner}}",
       "custom": "Personalizzata",
       "active": "Attiva",
       "apply": "Applica",

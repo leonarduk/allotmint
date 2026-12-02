@@ -3160,7 +3160,7 @@
     "yield12m": "Rendite (12 M.)",
     "totalReturn12m": "Gesamtrendite (12 Monate)",
     "partYearMarker": "Teiljahr",
-    "totalReturnNote": "Die Gesamtrendite ist die Kursänderung plus Erträge der letzten 12 Monate in Prozent des Anfangswerts. Mit Teiljahr markierte Bestände enthalten eine erst in diesem Zeitraum erworbene Position, gemessen ab dem Kaufdatum.",
+    "totalReturnNote": "Die Gesamtrendite ist die Kursänderung plus Erträge der letzten 12 Monate in Prozent des Anfangswerts. Mit Teiljahr markierte Bestände enthalten eine erst in diesem Zeitraum erworbene Position, gemessen ab dem Kaufdatum. Ohne erfasste oder geschätzte Erträge ist es allein die Kursänderung.",
     "yieldNote": "Die Rendite ist der Ertrag der letzten 12 Monate geteilt durch den aktuellen Wert der Position. Bei „gesch.“ ist der Ertrag aus der Dividendenhistorie geschätzt und kann daher von den hier erfassten Zahlungen abweichen.",
     "allTime": "Gesamt",
     "byPeriod": "Nach Zeitraum",

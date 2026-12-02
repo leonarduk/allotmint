@@ -185,8 +185,9 @@ export function yieldsFromAccounts(
  * over the value at the start of the window, pooled across accounts. If any
  * position in a ticker has an unknown value, price change or income, the
  * ticker has no entry rather than a figure for only part of the holding.
- * `income_gbp` is lifetime income, so with a null `yield_pct` it only shows
- * that nothing was received in the window.
+ * `income_gbp` is lifetime income. With it known, a null `yield_pct` means no
+ * income was recorded or estimated in the window, and adds nothing: the
+ * backend does not tell a non-payer from a payer it has no history for.
  */
 export function totalReturnsFromAccounts(
   accounts: Account[]

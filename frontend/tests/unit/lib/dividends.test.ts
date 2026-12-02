@@ -292,7 +292,7 @@ describe('totalReturnsFromAccounts', () => {
     const known = { market_value_gbp: 100, change_1y_gbp: 5, income_gbp: 0 };
     const returns = totalReturnsFromAccounts([
       account(
-        ['NOINC.L', 'NOPX.L', 'NOVAL.L', 'OK.L'].map((ticker) => ({
+        ['NOINC.L', 'NOPX.L', 'NOVAL.L', 'NOSTART.L', 'OK.L'].map((ticker) => ({
           ...known,
           ticker,
         }))
@@ -301,6 +301,8 @@ describe('totalReturnsFromAccounts', () => {
         { ticker: 'NOINC.L', market_value_gbp: 500, change_1y_gbp: 50 },
         { ticker: 'NOPX.L', market_value_gbp: 50, income_gbp: 0 },
         { ticker: 'NOVAL.L', change_1y_gbp: 1, income_gbp: 0 },
+        // No positive value at the start of the window to divide by.
+        { ...known, ticker: 'NOSTART.L', change_1y_gbp: 100 },
       ]),
     ]);
 

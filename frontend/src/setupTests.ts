@@ -14,26 +14,32 @@ import { clearFetchCache } from './utils/fetchCache';
 import { toHaveNoViolations } from 'jest-axe';
 expect.extend(toHaveNoViolations);
 
-// Vitest does not serve public/config.json, so intercept only the runtime
-// config asset request and let all API requests continue through the real fetch.
-const nativeFetch = globalThis.fetch.bind(globalThis);
+// Network guard (#11512): unit tests must never reach a real server. The API
+// base defaults to a developer's local backend, so passing requests through made
+// results depend on what was listening there. Any fetch a test has not mocked
+// rejects here, as a TypeError like a real connection failure. The one exception
+// is the runtime config asset, which Vitest does not serve: it answers 404.
+const requestUrl = (input: RequestInfo | URL) => {
+  if (typeof input === 'string') return input;
+  if (input instanceof URL) return input.href;
 
-const isRuntimeConfigRequest = (input: RequestInfo | URL) => {
-  if (typeof input === 'string') return input === '/config.json';
-  if (input instanceof URL) return input.pathname === '/config.json';
-
-  return input.url.endsWith('/config.json');
+  return input.url;
 };
 
-const createRuntimeConfigResponse = () =>
-  new Response(null, { status: 404 });
+const isRuntimeConfigRequest = (url: string) => url.endsWith('/config.json');
 
 globalThis.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {
-  if (isRuntimeConfigRequest(input)) {
-    return Promise.resolve(createRuntimeConfigResponse());
+  const url = requestUrl(input);
+  if (isRuntimeConfigRequest(url)) {
+    return Promise.resolve(new Response(null, { status: 404 }));
   }
 
-  return nativeFetch(input, init);
+  // Not `instanceof Request`: the patched constructor below breaks that check.
+  const inputMethod = typeof input === 'object' && 'method' in input ? input.method : 'GET';
+  const method = init?.method ?? inputMethod;
+  return Promise.reject(
+    new TypeError(`Unmocked network request in a unit test: ${method} ${url}. Mock fetch or the API call.`),
+  );
 }) as typeof fetch;
 
 // A stable mock function reference matters here: real React Router's

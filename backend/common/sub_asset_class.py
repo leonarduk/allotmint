@@ -118,6 +118,8 @@ _SMALL_CAP_VALUE_RE = re.compile(r"\bsmall[- ]?cap\b[\w\s&-]{0,20}?\bvalue\b", r
 # "0-5yr", "1-10 Years", "15+ Year": maturity range in a band label or name.
 _MATURITY_RANGE_RE = re.compile(r"(\d+(?:\.\d+)?)\s*(?:-\s*(\d+(?:\.\d+)?)|(\+))\s*(?:years?|yrs?)\b", re.IGNORECASE)
 
+# Equity styles. A dividend phrase settles on income outright, so "Dividend Growth"
+# is income; a bare "income" (_INCOME_RE, above) is weighed against growth and value.
 _LOW_VOLATILITY_RE = re.compile(r"\b(?:low|min(?:imum)?)[- ]?(?:vol(?:atility)?|variance)\b", re.IGNORECASE)
 _DIVIDEND_RE = re.compile(r"\bdividends?\b|\bhigh(?:er)? yield\b|\bequity income\b", re.IGNORECASE)
 _GROWTH_RE = re.compile(r"\bgrowth\b", re.IGNORECASE)

@@ -1642,6 +1642,7 @@ def test_trades_and_new_cash_work_without_a_short_gilt_target():
     [
         ({"broad_equity": 100}, {"broad_equity": 300.0}),
         ({"broad_equity": 50, "equity_income": 50}, {"broad_equity": 200.0, "equity_income": 100.0}),
+        ({"broad_equity": 50, "equity_growth": 50}, {"broad_equity": 100.0, "equity_growth": 200.0}),
     ],
 )
 def test_untargeted_equity_styles_count_as_broad_equity(targets, expected):

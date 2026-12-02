@@ -256,7 +256,9 @@ export default function Dividends() {
             tickers={[...(holdings.data?.names.keys() ?? [])]}
             onAttributed={dividends.refetch}
           />
-          <p style={{ opacity: 0.7 }}>{t('dividends.yieldNote')}</p>
+          {!holdings.error && (
+            <p style={{ opacity: 0.7 }}>{t('dividends.yieldNote')}</p>
+          )}
           <table className={tableStyles.table}>
             <thead>
               <tr>

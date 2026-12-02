@@ -218,7 +218,9 @@ describe('yieldsFromAccounts', () => {
           ticker: 'A.L',
           market_value_gbp: 300,
           yield_pct: null,
-          income_gbp: 0,
+          // Older income only: nothing in the window, but the value counts.
+          income_gbp: 40,
+          income_estimated: true,
         },
         // Income unknown: left out rather than counted as nothing.
         { ticker: 'A.L', market_value_gbp: 500, yield_pct: null },
@@ -226,7 +228,7 @@ describe('yieldsFromAccounts', () => {
       ]),
     ]);
 
-    expect(yields.get('A.L')).toEqual({ pct: 2, estimated: false });
+    expect(yields.get('A.L')).toEqual({ pct: 2, estimated: true });
     expect(yields.has('B.L')).toBe(false);
   });
 });

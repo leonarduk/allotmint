@@ -128,8 +128,10 @@ export function holdingsFromAccounts(
 /**
  * Trailing 12-month yield per held ticker, from the backend's per-position
  * `yield_pct` (#7019), weighted by market value across accounts. A position
- * whose income is unknown, or that has no value, is left out; a ticker that
- * received nothing has no entry rather than a 0% yield.
+ * whose income is unknown, or that has no value, is left out. A null
+ * `yield_pct` with a known `income_gbp` (lifetime income) means nothing was
+ * received in the window, so its value still counts. A ticker that received
+ * nothing has no entry rather than a 0% yield.
  */
 export function yieldsFromAccounts(
   accounts: Account[]
@@ -151,7 +153,7 @@ export function yieldsFromAccounts(
     };
     pool.value += value;
     pool.income += ((pct ?? 0) / 100) * value;
-    pool.estimated ||= pct !== null && holding.income_estimated === true;
+    pool.estimated ||= holding.income_estimated === true;
     pooled.set(ticker, pool);
   }
   return new Map(

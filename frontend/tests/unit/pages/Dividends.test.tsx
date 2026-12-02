@@ -218,6 +218,16 @@ describe('Dividends page', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('leaves symbols the research page rejects as plain text', async () => {
+    groupMock.mockResolvedValue(portfolio('all', [['^FTSE', 'FTSE index']]));
+    renderPage();
+
+    expect(await screen.findByText(/\^FTSE/)).toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', { name: /FTSE/ })
+    ).not.toBeInTheDocument();
+  });
+
   it('sorts both tables by any column, keeping blank values last', async () => {
     renderPage();
     await screen.findByText('NOPAY.L');

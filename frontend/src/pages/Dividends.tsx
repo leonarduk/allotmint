@@ -23,6 +23,7 @@ import {
   type PeriodSortKey,
   type SortState,
 } from '../lib/dividendSort';
+import { isLinkableSymbol } from '../lib/researchSymbol';
 import SortableHeader from '../components/SortableHeader';
 import { ResearchLink } from '../components/ResearchLink';
 import DividendAttribution from '../components/DividendAttribution';
@@ -279,7 +280,11 @@ export default function Dividends() {
                   <td className={tableStyles.cell}>
                     {row.ticker ? (
                       <>
-                        <ResearchLink symbol={row.ticker}>
+                        <ResearchLink
+                          symbol={
+                            isLinkableSymbol(row.ticker) ? row.ticker : null
+                          }
+                        >
                           {row.ticker}
                           {row.name && (
                             <span style={{ opacity: 0.7 }}> — {row.name}</span>

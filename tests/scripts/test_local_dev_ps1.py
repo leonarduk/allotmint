@@ -164,7 +164,7 @@ def _mcp_server_arguments(call: str, reload: str | None) -> list[str]:
 
 def test_mcp_server_reloads_on_pro_and_backend_edits():
     args = _mcp_server_arguments("8001 'repo' 'pro'", None)
-    assert args[:7] == ["-m", "uvicorn", "allotmint_pro.mcp_server.app:app", "--host", "127.0.0.1", "--port", "8001"]
+    assert args[:7] == ["-m", "uvicorn", "backend.local_api.mcp_app:app", "--host", "127.0.0.1", "--port", "8001"]
     assert args[7] == "--reload"
     reload_dirs = [Path(args[i + 1]).parts for i, arg in enumerate(args) if arg == "--reload-dir"]
     assert reload_dirs == [("pro", "allotmint_pro"), ("repo", "backend")]
@@ -239,3 +239,20 @@ def test_unpinned_port_in_use_shifts_to_the_next_free_one(listener):
 
 def test_invalid_port_is_an_error():
     assert "Invalid backend port 'abc'" in _resolve("abc", False)[1]
+
+
+# --- Orphaned MCP reload worker (#11522) ------------------------------------
+
+
+@pytest.mark.parametrize(("exit_code", "warns"), [(0, False), (1, True)])
+def test_clear_orphaned_mcp_worker_runs_the_helper_and_only_warns_on_failure(exit_code, warns):
+    # A function stands in for the interpreter: it echoes its arguments and sets the exit code.
+    script = (
+        f". '{LIB}'; function Fake-Python {{ \"args: $args\"; $global:LASTEXITCODE = {exit_code} }}; "
+        "Clear-OrphanedMcpWorker 'Fake-Python' 8123 3>&1; 'done'"
+    )
+    out = _run_powershell(script).stdout
+
+    assert "args: -m backend.utils.mcp_server_process clear-orphan --port 8123" in out
+    assert ("Could not check port 8123" in out) is warns
+    assert out.strip().endswith("done")

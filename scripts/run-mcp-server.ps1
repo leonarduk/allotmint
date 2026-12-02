@@ -55,6 +55,10 @@ if ($Restart -and -not (Test-PortFree $portNumber)) {
 }
 
 if (-not (Test-PortFree $portNumber)) {
+  Clear-OrphanedMcpWorker $python $portNumber
+}
+
+if (-not (Test-PortFree $portNumber)) {
   Write-Host "Port $portNumber is already in use (an MCP server may already be running); pass -Restart to replace it, or another -Port." -ForegroundColor Red
   exit 1
 }

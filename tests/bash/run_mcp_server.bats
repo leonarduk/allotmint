@@ -37,7 +37,7 @@ STUB
 
   [ "$status" -eq 0 ]
   [[ "$output" == *"PYTHONPATH=$REPO_ROOT:$PRO"* ]]
-  [[ "$output" == *"ARGS=allotmint_pro.mcp_server.app:app --host 127.0.0.1 --port 8001"* ]]
+  [[ "$output" == *"ARGS=backend.local_api.mcp_app:app --host 127.0.0.1 --port 8001"* ]]
 }
 
 @test "takes the port from the argument, then MCP_SERVER_PORT" {
@@ -104,4 +104,31 @@ STUB
   [ "$status" -eq 1 ]
   [[ "$output" == *"Port 59314 is already in use"* ]]
   [[ "$output" != *"ARGS="* ]]
+}
+
+@test "checks a busy port for an orphaned reload worker before refusing it (#11522)" {
+  command -v python3 >/dev/null || skip "python3 not available"
+  local real_py
+  real_py=$(command -v python3)
+  "$real_py" -m http.server 59316 --bind 127.0.0.1 >/dev/null 2>&1 &
+  local server_pid=$!
+  source "$REPO_ROOT/scripts/bash/lib/find_free_port.sh"
+  for _ in $(seq 1 50); do
+    port_in_use 59316 && break
+    sleep 0.1
+  done
+  # Records the call and leaves the listener, as for a port that isn't orphaned.
+  cat >"$BATS_TEST_TMPDIR/bin/python" <<EOF
+#!/usr/bin/env bash
+echo "\$*" >"$BATS_TEST_TMPDIR/python.args"
+EOF
+  chmod +x "$BATS_TEST_TMPDIR/bin/python"
+
+  run bash "$SCRIPT" 59316
+  kill "$server_pid"
+
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"Port 59316 is already in use"* ]]
+  run cat "$BATS_TEST_TMPDIR/python.args"
+  [ "$output" = "-m backend.utils.mcp_server_process clear-orphan --port 59316" ]
 }

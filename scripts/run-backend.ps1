@@ -443,8 +443,9 @@ if (-not $offline) {
 # server in the background so the chat drawer (POST /chat) works locally.
 # Skipped for START_MCP_SERVER=0, an MCP_SERVER_URL that isn't plain-HTTP
 # localhost (remote, or https:// this plain-HTTP server can't serve), or no
-# allotmint-pro checkout ($env:ALLOTMINT_PRO_DIR, else ..\allotmint-pro);
-# an already-listening port is assumed to be the server.
+# allotmint-pro checkout ($env:ALLOTMINT_PRO_DIR, else ..\allotmint-pro). An
+# orphaned reload worker on the port is cleared first; any other listener is
+# assumed to be the server.
 function Start-LocalMcpServer {
   if ($env:START_MCP_SERVER -eq '0') { return $null }
 
@@ -469,6 +470,9 @@ function Start-LocalMcpServer {
   }
 
   $env:MCP_SERVER_URL = $mcpUrl
+  if (-not (Test-PortFree $mcpPort)) {
+    Clear-OrphanedMcpWorker $PYTHON $mcpPort
+  }
   if (-not (Test-PortFree $mcpPort)) {
     Write-Host "Port $mcpPort already in use; assuming the MCP server is running at $mcpUrl" -ForegroundColor Yellow
     return $null

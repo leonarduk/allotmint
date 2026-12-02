@@ -49,6 +49,10 @@ if [[ "$RESTART" == "1" ]] && port_in_use "$PORT"; then
 fi
 
 if port_in_use "$PORT"; then
+  clear_orphaned_mcp_worker "$REPO_ROOT" "$PORT"
+fi
+
+if port_in_use "$PORT"; then
   echo "Port $PORT is already in use (an MCP server may already be running); pass --restart to replace it, or another port." >&2
   exit 1
 fi

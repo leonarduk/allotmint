@@ -84,8 +84,9 @@ if ($mcpPort) {
   $services += [pscustomobject]@{
     Name = 'MCP server'; Port = $mcpPort; Url = "http://localhost:$mcpPort/mcp"
     Script = 'run-mcp-server.ps1'; Arguments = @('-Port', $mcpPort); TimeoutSeconds = 300
-    Server = 'allotmint_pro\.mcp_server\.app:app'
-    Marker = 'allotmint_pro\.mcp_server\.app:app|run-mcp-server\.(ps1|sh)|--multiprocessing-fork'
+    # Both targets: the second is how it was started before #11522.
+    Server = '(backend\.local_api\.mcp_app|allotmint_pro\.mcp_server\.app):app'
+    Marker = 'backend\.local_api\.mcp_app:app|allotmint_pro\.mcp_server\.app:app|run-mcp-server\.(ps1|sh)|--multiprocessing-fork'
   }
 }
 $backendPort = Get-BackendPort

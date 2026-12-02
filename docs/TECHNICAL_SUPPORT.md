@@ -75,7 +75,9 @@
   the reason and the new log lines.
 - **What it will stop**: only the process listening on the configured local
   port, and only if its command line contains
-  `allotmint_pro.mcp_server.app:app`. On Windows the venv launcher parent
+  `backend.local_api.mcp_app:app` (or the older
+  `allotmint_pro.mcp_server.app:app`), or it is a reload worker orphaned by a
+  supervisor that has exited (#11522). On Windows the venv launcher parent
   `python.exe` with the same command line is stopped too; a shell or
   `run-backend.ps1` that started it is not. A port held by anything else, or a
   non-localhost `MCP_SERVER_URL`, refuses the restart.

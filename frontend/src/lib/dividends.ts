@@ -1,4 +1,4 @@
-import type { Account, Transaction } from '../types';
+import type { Account, Holding, Transaction } from '../types';
 import { isCashInstrument } from './instruments';
 import { normalizeDisplayCurrency } from './money';
 
@@ -136,6 +136,10 @@ export function holdingsFromAccounts(
   return held;
 }
 
+/** For a position with no `yield_pct`: is its income unknown, rather than nil? */
+const trailingIncomeUnknown = (holding: Holding): boolean =>
+  holding.income_gbp == null || holding.trailing_income_unknown === true;
+
 /**
  * Trailing 12-month yield per held ticker, from the backend's per-position
  * `yield_pct` (#7019), weighted by market value across accounts. The weights
@@ -143,7 +147,8 @@ export function holdingsFromAccounts(
  * no value) is left out of both income and value, because yield belongs to the
  * instrument and counting that value would treat unknown income as zero. A null
  * `yield_pct` with a known `income_gbp` (lifetime income) means nothing was
- * received in the window, so its value still counts. A ticker that received
+ * received in the window, so its value still counts, unless
+ * `trailing_income_unknown` says that can't be told (#11513). A ticker that received
  * nothing has no entry rather than a 0% yield.
  */
 export function yieldsFromAccounts(
@@ -158,7 +163,7 @@ export function yieldsFromAccounts(
     const value = holding.market_value_gbp ?? 0;
     const pct = holding.yield_pct ?? null;
     if (!ticker || value <= 0) continue;
-    if (pct === null && holding.income_gbp == null) continue;
+    if (pct === null && trailingIncomeUnknown(holding)) continue;
     const pool = pooled.get(ticker) ?? {
       income: 0,
       value: 0,
@@ -186,8 +191,8 @@ export function yieldsFromAccounts(
  * position in a ticker has an unknown value, price change or income, the
  * ticker has no entry rather than a figure for only part of the holding.
  * `income_gbp` is lifetime income. With it known, a null `yield_pct` means no
- * income was recorded or estimated in the window, and adds nothing: the
- * backend does not tell a non-payer from a payer it has no history for.
+ * income was received in the window, and adds nothing, unless
+ * `trailing_income_unknown` says that can't be told (#11513).
  */
 export function totalReturnsFromAccounts(
   accounts: Account[]
@@ -204,8 +209,7 @@ export function totalReturnsFromAccounts(
     const value = holding.market_value_gbp ?? 0;
     const change = holding.change_1y_gbp ?? null;
     const pct = holding.yield_pct ?? null;
-    // No yield and no income figure: income is unknown, not zero.
-    const incomeUnknown = pct === null && holding.income_gbp == null;
+    const incomeUnknown = pct === null && trailingIncomeUnknown(holding);
     if (value <= 0 || change === null || incomeUnknown || value <= change) {
       unknown.add(ticker);
       continue;

@@ -23,6 +23,12 @@ module adds, per position, from the account's transactions:
   ``None`` when nothing was received in that window -- an accumulating fund
   or a holding with no recorded payouts has no known yield, not a 0% one.
 
+* ``trailing_income_unknown`` -- True when income in that window can't be
+  established (#11513): no income row names the instrument, and the stored
+  dividend history can neither estimate any nor show that nothing was paid.
+  ``income_gbp`` and ``total_return_gbp`` then count none for it; that is not
+  a claim that none was received.
+
 ``amount_minor`` is treated as GBP pence, as everywhere else that replays
 transactions (see :mod:`backend.common.holdings_rebuild`).  When the account
 has no transactions file every field is ``None``; when the capital gain or any
@@ -37,7 +43,7 @@ from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence
 
 from backend.common.cash_tickers import is_cash_ticker
 from backend.common.dividend_attribution import is_estimated_dividend
-from backend.common.estimated_income import DividendLoader, UnitChanges, estimated_income_gbp, unit_changes
+from backend.common.estimated_income import DividendLoader, UnitChanges, assess_income, unit_changes
 from backend.common.holdings_rebuild import (
     CASH_TICKER,
     Disposal,
@@ -56,6 +62,7 @@ TOTAL_RETURN_FIELDS = (
     "total_return_gbp",
     "total_return_pct",
     "yield_pct",
+    "trailing_income_unknown",
 )
 TRAILING_YIELD_DAYS = 365
 
@@ -68,6 +75,7 @@ class PositionReturn:
     income_rows: int = 0
     income_estimated: bool = False
     trailing_income_gbp: float = 0.0
+    trailing_income_unknown: bool = False
     # Dividend refresh estimates (#11086): kept apart from recorded income and
     # used only when no full-history estimate can be made.
     bot_income_gbp: float = 0.0
@@ -173,6 +181,7 @@ def apply_total_return(holding: Dict[str, Any], entry: Optional[PositionReturn])
     realised = round(entry.realised_gain_gbp, 2) if entry.realised_known else None
     holding["income_gbp"] = income
     holding["income_estimated"] = entry.income_estimated
+    holding["trailing_income_unknown"] = entry.trailing_income_unknown
     holding["realised_gain_gbp"] = realised
 
     gain = _float_or_none(holding.get("gain_gbp"))
@@ -209,33 +218,34 @@ def _with_estimated_income(
     """``entry`` with estimated income when no transaction row names the instrument.
 
     Uses the same ``as_of`` and trailing window as :func:`position_returns`.
+    With neither rows nor an estimate, sets ``trailing_income_unknown`` unless
+    the stored history shows nothing was received in the window.
     """
     if entry is not None and entry.income_rows:
         return entry
-    estimate = None
-    if changes:
-        since = as_of - timedelta(days=TRAILING_YIELD_DAYS)
-        estimate = estimated_income_gbp(
-            ticker, changes, load_dividends=load_dividends, today=as_of, trailing_since=since
-        )
-    if estimate is None or not estimate.total_gbp:
+    since = as_of - timedelta(days=TRAILING_YIELD_DAYS)
+    estimate, unknown = assess_income(ticker, changes or [], since=since, load_dividends=load_dividends, today=as_of)
+    if estimate is not None and estimate.total_gbp:
+        entry = replace(entry) if entry is not None else PositionReturn()
+        entry.income_gbp = estimate.total_gbp
+        # The trailing yield (#7019) comes from the same estimate, over its window.
+        entry.trailing_income_gbp = estimate.trailing_gbp
+        entry.income_estimated = True
+    elif entry is not None and entry.bot_rows:
         return _with_bot_income(entry)
-    entry = replace(entry) if entry is not None else PositionReturn()
-    entry.income_gbp = estimate.total_gbp
-    # The trailing yield (#7019) comes from the same estimate, over its window.
-    entry.trailing_income_gbp = estimate.trailing_gbp
-    entry.income_estimated = True
+    elif unknown:
+        entry = replace(entry) if entry is not None else PositionReturn()
+    if unknown:
+        entry.trailing_income_unknown = True
     return entry
 
 
-def _with_bot_income(entry: Optional[PositionReturn]) -> Optional[PositionReturn]:
-    """``entry`` with the dividend refresh estimates as its (estimated) income, if it has any.
+def _with_bot_income(entry: PositionReturn) -> PositionReturn:
+    """``entry``, which has dividend refresh estimates, with them as its (estimated) income.
 
     The fallback when no stored dividend history can estimate the position:
     the bot's rows are then the only record of its dividends (#11086).
     """
-    if entry is None or not entry.bot_rows:
-        return entry
     entry = replace(entry)
     entry.income_gbp = entry.bot_income_gbp
     entry.trailing_income_gbp = entry.bot_trailing_income_gbp

@@ -248,6 +248,30 @@ describe('yieldsFromAccounts', () => {
   });
 });
 
+describe('trailing income that cannot be established (#11513)', () => {
+  const account = (holdings: object[]) =>
+    ({ account_type: 'isa', holdings }) as never;
+  const base = { market_value_gbp: 100, change_1y_gbp: 5, income_gbp: 0 };
+  const accounts = [
+    account([
+      { ...base, ticker: 'NIL.L', trailing_income_unknown: false },
+      { ...base, ticker: 'UNK.L', trailing_income_unknown: true },
+      { ...base, ticker: 'MIX.L', yield_pct: 4 },
+      { ...base, ticker: 'MIX.L', trailing_income_unknown: true },
+    ]),
+  ];
+
+  it('has no total return, while a known non-payer keeps price change', () => {
+    const returns = totalReturnsFromAccounts(accounts);
+    expect([...returns.keys()]).toEqual(['NIL.L']);
+    expect(returns.get('NIL.L')?.pct).toBeCloseTo((5 / 95) * 100);
+  });
+
+  it('leaves its value out of the pooled yield', () => {
+    expect(yieldsFromAccounts(accounts).get('MIX.L')?.pct).toBeCloseTo(4);
+  });
+});
+
 describe('totalReturnsFromAccounts', () => {
   const account = (holdings: object[]) =>
     ({ account_type: 'isa', holdings }) as never;

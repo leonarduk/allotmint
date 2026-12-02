@@ -289,6 +289,90 @@ def test_unknown_dividend_history_keeps_ledger_income(gbx):
     assert holding["income_estimated"] is False
 
 
+# ── Unknown vs nil income in the trailing window (#11513) ──
+
+
+def _window_unknown(series, *, txs=HL_TXS, ticker="REC.L"):
+    holding = {"ticker": ticker, "market_value_gbp": 2400.0, "gain_gbp": -600.0}
+    attach_total_returns(
+        [holding], txs, lambda t, keys: t if t in keys else None, lambda s, e: series, as_of=date(2026, 10, 7)
+    )
+    return holding["trailing_income_unknown"]
+
+
+def _confirmed(series, day):
+    series.attrs = {"confirmed_from": pd.Timestamp(day)}
+    return series
+
+
+def _no_dividends():
+    return pd.Series(dtype=float, index=pd.DatetimeIndex([]))
+
+
+def test_income_is_unknown_without_a_stored_dividend_history(gbx):
+    assert _window_unknown(None) is True
+
+
+def test_income_is_unknown_for_a_ticker_without_an_exchange(gbx):
+    assert _window_unknown(_no_dividends(), ticker="REC") is True
+
+
+@pytest.mark.parametrize("confirmed_from", [None, "2020-01-01", "2025-10-10"])
+def test_confirmed_non_payer_is_known_nil(gbx, confirmed_from):
+    series = _no_dividends()
+    if confirmed_from:
+        series = _confirmed(series, confirmed_from)
+    assert _window_unknown(series) is False
+    # Even with no dated units to estimate from.
+    assert _window_unknown(series, txs=[]) is False
+
+
+def test_history_confirmed_only_recently_leaves_income_unknown(gbx):
+    assert _window_unknown(_confirmed(_no_dividends(), "2026-09-30")) is True
+
+
+def test_estimated_window_income_is_known(gbx):
+    assert _window_unknown(_confirmed(_dividends(("2025-11-20", 2.15)), "2026-09-30")) is False
+
+
+def test_dividends_only_before_the_window_are_known_nil_within_it(gbx):
+    assert _window_unknown(_dividends(("2025-07-03", 2.5))) is False
+
+
+def test_window_dividend_with_no_dated_units_is_unknown(gbx):
+    assert _window_unknown(_dividends(("2026-07-02", 1.45)), txs=[]) is True
+
+
+def test_window_dividend_before_the_units_were_bought_is_known_nil(gbx):
+    txs = [{"date": "2026-09-01", "ticker": "REC.L", "type": "BUY", "units": 10.0, "price_gbp": 0.5}]
+    assert _window_unknown(_dividends(("2026-07-02", 1.45)), txs=txs) is False
+
+
+def test_window_dividend_that_cannot_be_converted_is_unknown(monkeypatch):
+    def no_currency(symbol, exchange):
+        raise ValueError("no currency")
+
+    monkeypatch.setattr(estimated_income, "_default_currency", no_currency)
+    assert _window_unknown(_dividends(("2026-07-02", 1.45))) is True
+
+
+def test_recorded_income_is_never_unknown(gbx):
+    txs = [*HL_TXS, {"date": "2022-08-01", "ticker": "REC.L", "type": "DIVIDEND", "amount_minor": 6000}]
+    assert _window_unknown(None, txs=txs) is False
+
+
+def test_bot_estimates_stand_in_for_a_missing_history(gbx):
+    bot = {
+        "date": "2025-11-20",
+        "ticker": "REC.L",
+        "type": "DIVIDEND",
+        "amount_minor": 12900,
+        "estimated": True,
+        "reason": "Automated dividend import",
+    }
+    assert _window_unknown(None, txs=[*HL_TXS, bot]) is False
+
+
 def test_estimate_in_pounds_is_not_scaled():
     changes = [("2024-01-01", 10.0)]
     series = _dividends(("2024-06-01", 0.5))

@@ -350,6 +350,12 @@
                           "null"
                         ]
                       },
+                      "trailing_income_unknown": {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      },
                       "current_price_gbp": {
                         "type": [
                           "number",
@@ -796,6 +802,12 @@
                       "yield_pct": {
                         "type": [
                           "number",
+                          "null"
+                        ]
+                      },
+                      "trailing_income_unknown": {
+                        "type": [
+                          "boolean",
                           "null"
                         ]
                       },

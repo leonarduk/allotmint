@@ -49,6 +49,11 @@ export interface Holding {
    * (#7019); null when no income was received in that window.
    */
   yield_pct?: number | null;
+  /**
+   * True when income in that window can't be established (#11513), so a null
+   * yield_pct means unknown, not nothing received.
+   */
+  trailing_income_unknown?: boolean | null;
   current_price_gbp?: number | null;
   current_price_currency?: string | null;
   /** Date of the last known price for this holding */

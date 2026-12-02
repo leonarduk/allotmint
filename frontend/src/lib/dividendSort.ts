@@ -7,7 +7,13 @@ import type {
 export type PeriodSortKey = 'period' | 'payments' | 'amounts';
 
 export type HoldingSortKey =
-  'ticker' | 'payments' | 'lastPaid' | 'trailing12m' | 'total' | 'yield12m';
+  | 'ticker'
+  | 'payments'
+  | 'lastPaid'
+  | 'trailing12m'
+  | 'total'
+  | 'yield12m'
+  | 'totalReturn12m';
 
 export interface SortState<K extends string> {
   key: K;
@@ -88,6 +94,8 @@ const holdingComparators: Record<
   trailing12m: (a, b) => compareAmounts(a.trailing12m, b.trailing12m),
   total: (a, b) => compareAmounts(a.total, b.total),
   yield12m: (a, b) => (a.yield12m?.pct ?? 0) - (b.yield12m?.pct ?? 0),
+  totalReturn12m: (a, b) =>
+    (a.totalReturn12m?.pct ?? 0) - (b.totalReturn12m?.pct ?? 0),
 };
 
 // `payments` counts a holding's whole history, whatever period or window is
@@ -99,6 +107,8 @@ const isMissingHoldingValue =
     if (key === 'lastPaid') return !row.lastPaid;
     // May be estimated from dividend history with no recorded payments.
     if (key === 'yield12m') return !row.yield12m;
+    // From prices, so known for holdings that have never paid.
+    if (key === 'totalReturn12m') return !row.totalReturn12m;
     return row.payments === 0;
   };
 

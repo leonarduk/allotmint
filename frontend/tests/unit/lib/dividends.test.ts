@@ -3,6 +3,7 @@ import {
   holdingsFromAccounts,
   periodLabel,
   summariseDividends,
+  totalReturnsFromAccounts,
   yieldsFromAccounts,
 } from '@/lib/dividends';
 import type { Account, Transaction } from '@/types';
@@ -244,5 +245,67 @@ describe('yieldsFromAccounts', () => {
     // Counting the unknown 400 would report 1.6%, as if it paid nothing.
     expect(yields.get('A.L')?.pct).toBe(8);
     expect(yields.has('B.L')).toBe(false);
+  });
+});
+
+describe('totalReturnsFromAccounts', () => {
+  const account = (holdings: object[]) =>
+    ({ account_type: 'isa', holdings }) as never;
+
+  it('pools price change and income over the starting value', () => {
+    const returns = totalReturnsFromAccounts([
+      account([
+        {
+          ticker: 'a.l',
+          market_value_gbp: 110,
+          change_1y_gbp: 10,
+          yield_pct: 10,
+          income_gbp: 11,
+          income_estimated: true,
+          days_held: 900,
+        },
+      ]),
+      account([
+        {
+          ticker: 'A.L',
+          market_value_gbp: 290,
+          change_1y_gbp: -10,
+          yield_pct: null,
+          // Lifetime income, none of it in the window: adds nothing.
+          income_gbp: 40,
+          days_held: 100,
+        },
+        // A closed position does not hide the figure.
+        { ticker: 'A.L', units: 0, market_value_gbp: 0 },
+      ]),
+    ]);
+
+    // (10 + 11 - 10 + 0) / (100 + 300)
+    expect(returns.get('A.L')?.pct).toBeCloseTo(2.75);
+    expect(returns.get('A.L')).toMatchObject({
+      estimated: true,
+      partYear: true,
+    });
+  });
+
+  it('gives no figure when any position in a ticker has unknown inputs', () => {
+    const known = { market_value_gbp: 100, change_1y_gbp: 5, income_gbp: 0 };
+    const returns = totalReturnsFromAccounts([
+      account(
+        ['NOINC.L', 'NOPX.L', 'NOVAL.L', 'NOSTART.L', 'OK.L'].map((ticker) => ({
+          ...known,
+          ticker,
+        }))
+      ),
+      account([
+        { ticker: 'NOINC.L', market_value_gbp: 500, change_1y_gbp: 50 },
+        { ticker: 'NOPX.L', market_value_gbp: 50, income_gbp: 0 },
+        { ticker: 'NOVAL.L', change_1y_gbp: 1, income_gbp: 0 },
+        // No positive value at the start of the window to divide by.
+        { ...known, ticker: 'NOSTART.L', change_1y_gbp: 100 },
+      ]),
+    ]);
+
+    expect([...returns.keys()]).toEqual(['OK.L']);
   });
 });

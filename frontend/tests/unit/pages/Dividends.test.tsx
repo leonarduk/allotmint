@@ -264,6 +264,39 @@ describe('Dividends page', () => {
     expect(order()).toEqual(['LOW.L', 'HIGH.L', 'NONE.L']);
   });
 
+  it("shows each holding's 12-month total return and sorts on it", async () => {
+    const group = portfolio('all', [
+      ['LOW.L', 'Low'],
+      ['NONE.L', 'None'],
+      ['HIGH.L', 'High'],
+    ]);
+    const changes = [-20, null, 25];
+    group.accounts[0].holdings = group.accounts[0].holdings.map((h, i) => ({
+      ...h,
+      market_value_gbp: 125,
+      income_gbp: 0,
+      change_1y_gbp: changes[i],
+    }));
+    groupMock.mockResolvedValue(group);
+    dividendsMock.mockResolvedValue([]);
+    renderPage();
+
+    const high = (await screen.findByText('HIGH.L')).closest('tr');
+    expect(high).toHaveTextContent('25.00%');
+    const order = () =>
+      screen
+        .getAllByRole('row')
+        .slice(1)
+        .map((row) => row.textContent?.split(' ')[0]);
+    const header = screen.getByRole('button', {
+      name: i18n.t('dividends.totalReturn12m'),
+    });
+    fireEvent.click(header);
+    expect(order()).toEqual(['HIGH.L', 'LOW.L', 'NONE.L']);
+    fireEvent.click(header);
+    expect(order()).toEqual(['LOW.L', 'HIGH.L', 'NONE.L']);
+  });
+
   it('sorts both tables by any column, keeping blank values last', async () => {
     renderPage();
     await screen.findByText('NOPAY.L');

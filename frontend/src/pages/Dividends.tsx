@@ -12,6 +12,7 @@ import { useReportingCurrency } from '../hooks/useReportingCurrency';
 import {
   holdingsFromAccounts,
   summariseDividends,
+  totalReturnsFromAccounts,
   yieldsFromAccounts,
   type CurrencyAmounts,
   type DividendPeriod,
@@ -76,6 +77,7 @@ export default function Dividends() {
     return {
       names: holdingsFromAccounts(accounts),
       yields: yieldsFromAccounts(accounts),
+      totalReturns: totalReturnsFromAccounts(accounts),
     };
   }, [owner]);
   const dividends = useFetch<Transaction[]>(fetchDividends, [fetchDividends]);
@@ -87,6 +89,7 @@ export default function Dividends() {
         period,
         holdings: holdings.data?.names,
         yields: holdings.data?.yields,
+        totalReturns: holdings.data?.totalReturns,
       }),
     [dividends.data, holdings.data, period]
   );
@@ -257,7 +260,10 @@ export default function Dividends() {
             onAttributed={dividends.refetch}
           />
           {!holdings.error && (
-            <p style={{ opacity: 0.7 }}>{t('dividends.yieldNote')}</p>
+            <>
+              <p style={{ opacity: 0.7 }}>{t('dividends.yieldNote')}</p>
+              <p style={{ opacity: 0.7 }}>{t('dividends.totalReturnNote')}</p>
+            </>
           )}
           <table className={tableStyles.table}>
             <thead>
@@ -279,6 +285,9 @@ export default function Dividends() {
                 </SortableHeader>
                 <SortableHeader {...holdingHeader('yield12m')} right>
                   {t('dividends.yield12m')}
+                </SortableHeader>
+                <SortableHeader {...holdingHeader('totalReturn12m')} right>
+                  {t('dividends.totalReturn12m')}
                 </SortableHeader>
               </tr>
             </thead>
@@ -348,6 +357,23 @@ export default function Dividends() {
                       <span style={{ opacity: 0.7 }}>
                         {' '}
                         {t('dividends.estimatedMarker')}
+                      </span>
+                    )}
+                  </td>
+                  <td className={`${tableStyles.cell} ${tableStyles.right}`}>
+                    {row.totalReturn12m
+                      ? percent(row.totalReturn12m.pct)
+                      : t('dividends.none')}
+                    {row.totalReturn12m?.estimated && (
+                      <span style={{ opacity: 0.7 }}>
+                        {' '}
+                        {t('dividends.estimatedMarker')}
+                      </span>
+                    )}
+                    {row.totalReturn12m?.partYear && (
+                      <span style={{ opacity: 0.7 }}>
+                        {' '}
+                        {t('dividends.partYearMarker')}
                       </span>
                     )}
                   </td>

@@ -127,6 +127,10 @@ npm --prefix frontend run coverage
 npm --prefix frontend run build
 ```
 
+Unit tests never reach the network: `frontend/src/setupTests.ts` rejects any
+`fetch` a test has not mocked with `Unmocked network request in a unit test`,
+whether or not a backend is running. Mock `fetch` or the API call instead.
+
 User-visible text in `frontend/src/pages/` and `frontend/src/components/` must
 go through i18n: the lint step runs `i18next/no-literal-string`
 (`frontend/eslint.config.js`) on JSX text and on `title`, `label`,

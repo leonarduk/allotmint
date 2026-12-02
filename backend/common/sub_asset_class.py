@@ -11,7 +11,7 @@ tilt) and the styles of :data:`EQUITY_STYLES` (``equity_growth``,
 ``equity_income``, ``low_volatility``), and a remainder, ``broad_equity``, for
 everything else. A policy that sets no target for a style counts its holdings
 as broad equity (:func:`~backend.common.rebalance_plan.bucket_for_policy`).
-The styles have no backtest block. The backtest
+The styles are also allotmint-pro backtest blocks. The backtest
 calls that remainder plain ``equity``; here the whole-class key cannot double
 as a sub-class, so :func:`policy_targets` renames it when a weight set mixes
 ``equity`` with an equity sub-class.

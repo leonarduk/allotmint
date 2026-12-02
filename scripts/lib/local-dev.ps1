@@ -68,7 +68,7 @@ function Get-McpServerPythonPath([string]$RepoRoot, [string]$ProDir) {
 # JSON/parquet cache writes never trigger it). Mirrors mcp_server_args in
 # scripts/bash/lib/start_mcp_server.sh.
 function Get-McpServerArguments([int]$Port, [string]$RepoRoot = '', [string]$ProDir = '') {
-  $arguments = @('-m', 'uvicorn', 'allotmint_pro.mcp_server.app:app', '--host', '127.0.0.1', '--port', $Port)
+  $arguments = @('-m', 'uvicorn', 'backend.local_api.mcp_app:app', '--host', '127.0.0.1', '--port', $Port)
   if ($RepoRoot -and $ProDir -and $env:MCP_SERVER_RELOAD -ne '0') {
     $arguments += @(
       '--reload',
@@ -77,6 +77,18 @@ function Get-McpServerArguments([int]$Port, [string]$RepoRoot = '', [string]$Pro
     )
   }
   return $arguments
+}
+
+# Stops an MCP reload worker whose reloader has died but which still holds
+# $Port, so the next start doesn't mistake it for a running server and keep
+# serving old code (#11522). Anything else on the port is left alone. Only warns
+# on failure: the caller then finds the port still in use. Run from the repo
+# root. Mirrors clear_orphaned_mcp_worker in scripts/bash/lib/start_mcp_server.sh.
+function Clear-OrphanedMcpWorker([string]$Python, [int]$Port) {
+  & $Python -m backend.utils.mcp_server_process clear-orphan --port $Port | Out-Host
+  if ($LASTEXITCODE -ne 0) {
+    Write-Warning "Could not check port $Port for an orphaned MCP reload worker."
+  }
 }
 
 # True if nothing is listening on 127.0.0.1:$Port.

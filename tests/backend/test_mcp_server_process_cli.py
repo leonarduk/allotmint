@@ -7,7 +7,7 @@ import pytest
 from backend.utils import mcp_server_process as mcp_process
 from backend.utils.mcp_server_process import McpProcessError, PortOwner, ProcessInfo
 
-MCP_COMMAND = f"python.exe -m uvicorn {mcp_process.MCP_SERVER_MARKER} --port 8001"
+MCP_COMMAND = f"python.exe -m uvicorn {mcp_process.MCP_SERVER_TARGET} --port 8001"
 
 
 def _owner(pid: int, command: str, parent: ProcessInfo | None = None) -> PortOwner:

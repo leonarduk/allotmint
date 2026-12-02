@@ -3,7 +3,7 @@
 Connects to allotmint-pro's ``McpServerLambda`` Function URL, signing every
 request with SigV4 (see ``sigv4_auth.py``) since that Function URL uses
 ``AWS_IAM`` auth. A server on localhost (``uvicorn
-allotmint_pro.mcp_server.app:app``) is unauthenticated by design, so it is
+backend.local_api.mcp_app:app``) is unauthenticated by design, so it is
 called unsigned -- local development then needs no AWS credentials.
 
 ``log_tool_call`` is the chat agents' one INFO line per tool call (#10613).

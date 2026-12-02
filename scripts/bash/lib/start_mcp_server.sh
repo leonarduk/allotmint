@@ -10,6 +10,7 @@
 #     server, or an https:// one this plain-HTTP server can't serve).
 #   - no allotmint-pro checkout     -> warn and do nothing; chat stays off.
 #     Looked up at $ALLOTMINT_PRO_DIR, else the sibling ../allotmint-pro.
+#   - port held by an orphaned reload worker (Windows) -> stop it, then start.
 #   - port already listening        -> assume the server is already running.
 #   - otherwise start it, logging to logs/mcp-server.log.
 # MCP_SERVER_URL defaults to http://localhost:${MCP_SERVER_PORT:-8001}/mcp
@@ -37,6 +38,17 @@ backend_pro_dir() {
   mcp_pro_dir "$1"
 }
 
+# Stops an MCP reload worker whose reloader has died but which still holds port
+# $2 (repo root $1), so the next start doesn't mistake it for a running server
+# and keep serving old code (#11522). Anything else on the port is left alone.
+# Only warns on failure: the caller then finds the port still in use.
+clear_orphaned_mcp_worker() {
+  local repo_root="$1" port="$2" py
+  py=$(command -v python || command -v python3) || return 0
+  (cd "$repo_root" && "$py" -m backend.utils.mcp_server_process clear-orphan --port "$port") ||
+    echo "Warning: could not check port $port for an orphaned MCP reload worker." >&2
+}
+
 # Sets MCP_SERVER_ARGS to the uvicorn arguments for the MCP server on
 # 127.0.0.1:$3 (repo root $1, allotmint-pro checkout $2). Reloads on .py edits
 # under allotmint_pro/ and backend/ unless MCP_SERVER_RELOAD=0; uvicorn's default
@@ -44,7 +56,7 @@ backend_pro_dir() {
 # Mirrors Get-McpServerArguments in scripts/lib/local-dev.ps1.
 mcp_server_args() {
   local repo_root="$1" pro_dir="$2" port="$3"
-  MCP_SERVER_ARGS=(allotmint_pro.mcp_server.app:app --host 127.0.0.1 --port "$port")
+  MCP_SERVER_ARGS=(backend.local_api.mcp_app:app --host 127.0.0.1 --port "$port")
   if [[ "${MCP_SERVER_RELOAD:-1}" != "0" ]]; then
     MCP_SERVER_ARGS+=(--reload --reload-dir "$pro_dir/allotmint_pro" --reload-dir "$repo_root/backend")
   fi
@@ -91,6 +103,9 @@ start_local_mcp_server() {
   fi
 
   export MCP_SERVER_URL="$url"
+  if port_in_use "$port"; then
+    clear_orphaned_mcp_worker "$repo_root" "$port"
+  fi
   if port_in_use "$port"; then
     echo "Port $port already in use; assuming the MCP server is running at $MCP_SERVER_URL" >&2
     return 0

@@ -37,7 +37,7 @@ STUB
 
   [ "$status" -eq 0 ]
   [[ "$output" == *"PYTHONPATH=$REPO_ROOT:$PRO"* ]]
-  [[ "$output" == *"ARGS=allotmint_pro.mcp_server.app:app --host 127.0.0.1 --port 8001"* ]]
+  [[ "$output" == *"ARGS=backend.local_api.mcp_app:app --host 127.0.0.1 --port 8001"* ]]
 }
 
 @test "takes the port from the argument, then MCP_SERVER_PORT" {

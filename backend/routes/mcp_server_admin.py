@@ -13,8 +13,10 @@ Safety rules for stopping (see ``backend/utils/mcp_server_process.py``):
 
 - only a local ``MCP_SERVER_URL`` (plain-HTTP localhost) is managed;
 - only the process listening on that port is stopped, and only when its
-  command line names ``allotmint_pro.mcp_server.app:app`` -- plus its parent
-  when that is the Windows venv launcher with the same command line;
+  command line names ``backend.local_api.mcp_app:app`` (or, for a server
+  started the old way, ``allotmint_pro.mcp_server.app:app``) -- plus its parent
+  when that is the Windows venv launcher with the same command line -- or it is
+  a reload worker orphaned by a supervisor that has exited (#11522);
 - a port held by anything else refuses the restart with a reason.
 
 Bad states never raise: they come back as ``reason`` in the response body.

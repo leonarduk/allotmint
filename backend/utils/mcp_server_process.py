@@ -13,6 +13,8 @@ appending its output to ``logs/mcp-server.log``.
 
 Run as ``python -m backend.utils.mcp_server_process stop [--port N]`` to stop
 the server from a shell; the launchers' restart flag uses this.
+``clear-orphan`` stops only a reload worker whose supervisor has died, which
+the launchers run when they find the port already taken (#11522).
 """
 
 from __future__ import annotations
@@ -20,17 +22,23 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import signal
 import socket
 import subprocess
 import sys
 import time
+from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
-# Only a process whose command line contains this is ever stopped.
-MCP_SERVER_MARKER = "allotmint_pro.mcp_server.app:app"
+# What the launchers serve: allotmint-pro's app behind the parent watchdog.
+MCP_SERVER_TARGET = "backend.local_api.mcp_app:app"
+# Only a process whose command line contains one of these (or an orphaned
+# reload worker on the port) is ever stopped. The second is how the server was
+# started before #11522, and still is when run by hand from allotmint-pro.
+MCP_SERVER_MARKERS = (MCP_SERVER_TARGET, "allotmint_pro.mcp_server.app:app")
 
 _LOOKUP_TIMEOUT_SECONDS = 30
 _IS_WINDOWS = sys.platform == "win32"
@@ -48,6 +56,8 @@ $owners = @(Get-NetTCPConnection -LocalPort {port} -ErrorAction SilentlyContinue
 $procs = foreach ($id in $owners) {{
   $p = Get-CimInstance Win32_Process -Filter "ProcessId=$id"
   if ($p) {{ $p; Get-CimInstance Win32_Process -Filter "ProcessId=$($p.ParentProcessId)" }}
+  # A dead owner: its children may hold the socket it passed on to them.
+  else {{ Get-CimInstance Win32_Process -Filter "ParentProcessId=$id" }}
 }}
 $rows = @($procs | Where-Object {{ $_ }} | ForEach-Object {{
   [pscustomobject]@{{
@@ -74,7 +84,7 @@ class ProcessInfo:
 
     @property
     def is_mcp_server(self) -> bool:
-        return MCP_SERVER_MARKER in self.command_line
+        return any(marker in self.command_line for marker in MCP_SERVER_MARKERS)
 
 
 @dataclass(frozen=True)
@@ -83,6 +93,8 @@ class PortOwner:
 
     process: ProcessInfo
     parent: ProcessInfo | None
+    # A reload worker left holding the socket by a supervisor that has exited.
+    orphaned: bool = False
 
     @property
     def is_mcp_server(self) -> bool:
@@ -90,10 +102,14 @@ class PortOwner:
 
         Under ``--reload`` (#11424) the reloader's worker shares its socket, and
         the worker's command line is a ``multiprocessing.spawn`` stub without
-        the marker; its parent, the reloader, carries it.
+        the marker; its parent, the reloader, carries it. An orphaned worker has
+        no parent left to ask, so one holding the MCP port counts as the
+        server's, as it does for ``scripts/run-all.ps1``.
         """
 
-        return self.process.is_mcp_server or (self.parent is not None and self.parent.is_mcp_server)
+        if self.orphaned or self.process.is_mcp_server:
+            return True
+        return self.parent is not None and self.parent.is_mcp_server
 
     def pids_to_stop(self) -> list[int]:
         """The listener, plus its parent when that is the venv launcher.
@@ -157,10 +173,32 @@ def _owners_from_rows(listeners: object, rows: object) -> list[PortOwner]:
         processes[info.pid] = info
     owners = []
     for pid in sorted({int(p) for p in _as_list(listeners)}):
+        if pid not in processes:
+            orphans = _orphaned_workers(pid, list(processes.values()))
+            if orphans:
+                owners.extend(orphans)
+                continue
         info = processes.get(pid) or ProcessInfo(pid=pid, ppid=None, command_line="", started_at=None)
         parent = processes.get(info.ppid) if info.ppid is not None else None
         owners.append(PortOwner(process=info, parent=parent))
     return owners
+
+
+def _orphaned_workers(dead_pid: int, processes: Iterable[ProcessInfo]) -> list[PortOwner]:
+    """The ``multiprocessing`` workers spawned by ``dead_pid``, which has exited.
+
+    Windows reports a socket under the process that created it even after that
+    process dies, while a child that inherited it keeps serving (#11482). Both
+    the child's parent PID and its ``spawn_main(parent_pid=N`` command line
+    must name the dead owner, so no other child of that PID is picked up.
+    """
+
+    stub = re.compile(rf"spawn_main\(parent_pid={dead_pid}\b")
+    return [
+        PortOwner(process=info, parent=None, orphaned=True)
+        for info in sorted(processes, key=lambda p: p.pid)
+        if info.ppid == dead_pid and stub.search(info.command_line)
+    ]
 
 
 def parse_etime(value: str) -> int:
@@ -289,6 +327,24 @@ def stop_mcp_server(port: int) -> list[int]:
     return pids
 
 
+def clear_orphaned_workers(port: int) -> list[int]:
+    """Stop orphaned reload workers holding ``port``; return the PIDs stopped.
+
+    Does nothing, leaving the port alone, unless every holder is orphaned: a
+    running MCP server or another program is never touched. Windows only; on
+    other platforms the lookup never reports an orphan.
+    """
+
+    if not _IS_WINDOWS:
+        return []
+    owners = find_port_owners(port)
+    if not owners or not all(owner.orphaned for owner in owners):
+        return []
+    pids = owner_pids_to_stop(owners)
+    stop_processes(pids, port)
+    return pids
+
+
 def launcher_command(repo_root: Path, port: int) -> list[str]:
     """The foreground launcher script for this platform, as an argv."""
 
@@ -366,20 +422,29 @@ def main(argv: list[str] | None = None) -> int:
         description="Stop the local allotmint-pro MCP server.",
     )
     commands = parser.add_subparsers(dest="command", required=True)
-    stop = commands.add_parser("stop", help="Stop the MCP server listening on the port.")
-    stop.add_argument(
-        "--port",
-        type=int,
-        default=os.environ.get("MCP_SERVER_PORT") or "8001",
-        help="Port the server listens on (default: $MCP_SERVER_PORT, else 8001).",
-    )
+    for name, summary in (
+        ("stop", "Stop the MCP server listening on the port."),
+        ("clear-orphan", "Stop only an orphaned reload worker holding the port."),
+    ):
+        command = commands.add_parser(name, help=summary)
+        command.add_argument(
+            "--port",
+            type=int,
+            default=os.environ.get("MCP_SERVER_PORT") or "8001",
+            help="Port the server listens on (default: $MCP_SERVER_PORT, else 8001).",
+        )
     args = parser.parse_args(argv)
+    clearing = args.command == "clear-orphan"
     try:
-        pids = stop_mcp_server(args.port)
+        pids = clear_orphaned_workers(args.port) if clearing else stop_mcp_server(args.port)
     except McpProcessError as exc:
         print(exc, file=sys.stderr)
         return 1
-    if pids:
+    if clearing:
+        if pids:
+            stopped = ", ".join(map(str, pids))
+            print(f"Cleared an orphaned MCP reload worker on port {args.port} (pid {stopped}).", file=sys.stderr)
+    elif pids:
         print(f"Stopped the MCP server on port {args.port} (pid {', '.join(map(str, pids))}).", file=sys.stderr)
     else:
         print(f"No MCP server is listening on port {args.port}.", file=sys.stderr)

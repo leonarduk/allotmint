@@ -440,14 +440,19 @@ ports are genuinely in use, so the launchers rightly skip them.
 
 What prevents it now:
 
-- The backend's worker exits on its own when its reloader dies
-  (`backend/local_api/parent_watchdog.py`), however the reloader was killed.
+- The backend's and the MCP server's workers exit on their own when their
+  reloader dies (`backend/local_api/parent_watchdog.py`), however the reloader
+  was killed. The launchers serve allotmint-pro's MCP app through
+  `backend.local_api.mcp_app:app` for this (#11522); an MCP server started by
+  hand as `allotmint_pro.mcp_server.app:app` has no watchdog.
 - `run-local-api.sh` stops the backend and MCP server process trees when it
-  exits or gets INT/TERM/HUP (on Windows with `taskkill /T`). A hard kill of
-  the bash process itself runs no trap; the watchdog covers the backend then,
-  but allotmint-pro's MCP server worker can still be left on 8001.
+  exits or gets INT/TERM/HUP (on Windows with `taskkill /T`).
+- On Windows, `run-local-api.sh`, `run-backend.ps1` and `run-mcp-server`
+  (`.sh` / `.ps1`) clear a worker already orphaned on the MCP port before
+  starting the server. By hand:
+  `python -m backend.utils.mcp_server_process clear-orphan [--port 8001]`.
 
-To clear workers orphaned before this fix (or the MCP server's), stop every
+To clear other orphaned workers (e.g. ones from before these fixes), stop every
 `multiprocessing` child whose parent has exited (add `-WhatIf` to
 `Stop-Process` to preview):
 
@@ -480,7 +485,7 @@ server for you in the background (on `http://localhost:8001/mcp`, logging to
 `allotmint-pro` checkout, or `ALLOTMINT_PRO_DIR` pointing at one. They skip it
 when `START_MCP_SERVER=0`, when `MCP_SERVER_URL` points somewhere other than
 localhost, or when the port is already listening (assumed to be a server you
-started yourself). `MCP_SERVER_PORT` changes the port. The MCP server reloads
+started yourself; an orphaned reload worker is cleared instead). `MCP_SERVER_PORT` changes the port. The MCP server reloads
 when a `.py` file under `allotmint_pro/` or `backend/` changes (its own cache
 writes don't trigger it); set `MCP_SERVER_RELOAD=0` to turn that off. Edits to
 allotmint-data JSON still need a restart (`--restart` / `-Restart`).

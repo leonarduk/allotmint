@@ -32,7 +32,10 @@ import tableStyles from '../styles/table.module.css';
 
 const PERIODS: DividendPeriod[] = ['taxYear', 'year', 'month'];
 
-const direction = <K extends string>(sort: SortState<K> | null, key: K) => {
+const direction = <K extends string>(
+  sort: SortState<K> | null,
+  key: K
+): 'ascending' | 'descending' | null => {
   if (sort?.key !== key) return null;
   return sort.asc ? 'ascending' : 'descending';
 };

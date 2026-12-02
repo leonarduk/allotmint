@@ -1319,7 +1319,10 @@ describe("GroupPortfolioView", () => {
     await act(async () => {
       await i18n.changeLanguage(lng);
     });
-    vi.spyOn(global, "fetch").mockRejectedValueOnce(new Error("boom"));
+    // Reject every request: the portfolio fetch is not the first one the view
+    // sends, and anything left unmocked reaches whatever backend is running
+    // locally (#11510).
+    vi.spyOn(global, "fetch").mockRejectedValue(new Error("boom"));
     renderWithConfig(<GroupPortfolioView slug="all" owners={ownerFixtures} />);
     await waitFor(() => screen.getByText(i18n.t("group.loadError")));
     expect(screen.queryByText(/boom/)).not.toBeInTheDocument();

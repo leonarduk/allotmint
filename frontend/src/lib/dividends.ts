@@ -182,8 +182,11 @@ export function yieldsFromAccounts(
 /**
  * Trailing 12-month total return per held ticker: the backend's per-position
  * price change (`change_1y_gbp`, #10746) plus the income behind `yield_pct`,
- * over the value at the start of the window, pooled across accounts. A
- * position whose price change or income is unknown is left out.
+ * over the value at the start of the window, pooled across accounts. If any
+ * position in a ticker has an unknown value, price change or income, the
+ * ticker has no entry rather than a figure for only part of the holding.
+ * `income_gbp` is lifetime income, so with a null `yield_pct` it only shows
+ * that nothing was received in the window.
  */
 export function totalReturnsFromAccounts(
   accounts: Account[]
@@ -192,16 +195,21 @@ export function totalReturnsFromAccounts(
     string,
     { gain: number; start: number; estimated: boolean; partYear: boolean }
   >();
+  const unknown = new Set<string>();
   for (const holding of accounts.flatMap((a) => a.holdings ?? [])) {
     const ticker = holding.ticker?.trim().toUpperCase();
+    // A closed position (no units) holds nothing to measure.
+    if (!ticker || holding.units === 0) continue;
     const value = holding.market_value_gbp ?? 0;
     const change = holding.change_1y_gbp ?? null;
     const pct = holding.yield_pct ?? null;
-    if (!ticker || value <= 0 || change === null) continue;
     // No yield and no income figure: income is unknown, not zero.
-    if (pct === null && holding.income_gbp == null) continue;
+    const incomeUnknown = pct === null && holding.income_gbp == null;
+    if (value <= 0 || change === null || incomeUnknown || value <= change) {
+      unknown.add(ticker);
+      continue;
+    }
     const start = value - change;
-    if (start <= 0) continue;
     const pool = pooled.get(ticker) ?? {
       gain: 0,
       start: 0,
@@ -215,10 +223,12 @@ export function totalReturnsFromAccounts(
     pooled.set(ticker, pool);
   }
   return new Map(
-    [...pooled].map(([ticker, { gain, start, estimated, partYear }]) => [
-      ticker,
-      { pct: (gain / start) * 100, estimated, partYear },
-    ])
+    [...pooled]
+      .filter(([ticker]) => !unknown.has(ticker))
+      .map(([ticker, { gain, start, estimated, partYear }]) => [
+        ticker,
+        { pct: (gain / start) * 100, estimated, partYear },
+      ])
   );
 }
 

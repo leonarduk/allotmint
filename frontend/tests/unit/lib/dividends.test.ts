@@ -271,12 +271,12 @@ describe('totalReturnsFromAccounts', () => {
           market_value_gbp: 290,
           change_1y_gbp: -10,
           yield_pct: null,
-          income_gbp: 0,
+          // Lifetime income, none of it in the window: adds nothing.
+          income_gbp: 40,
           days_held: 100,
         },
-        // Unknown income or price change: left out.
-        { ticker: 'A.L', market_value_gbp: 500, change_1y_gbp: 50 },
-        { ticker: 'B.L', market_value_gbp: 50, income_gbp: 0 },
+        // A closed position does not hide the figure.
+        { ticker: 'A.L', units: 0, market_value_gbp: 0 },
       ]),
     ]);
 
@@ -286,6 +286,24 @@ describe('totalReturnsFromAccounts', () => {
       estimated: true,
       partYear: true,
     });
-    expect(returns.has('B.L')).toBe(false);
+  });
+
+  it('gives no figure when any position in a ticker has unknown inputs', () => {
+    const known = { market_value_gbp: 100, change_1y_gbp: 5, income_gbp: 0 };
+    const returns = totalReturnsFromAccounts([
+      account(
+        ['NOINC.L', 'NOPX.L', 'NOVAL.L', 'OK.L'].map((ticker) => ({
+          ...known,
+          ticker,
+        }))
+      ),
+      account([
+        { ticker: 'NOINC.L', market_value_gbp: 500, change_1y_gbp: 50 },
+        { ticker: 'NOPX.L', market_value_gbp: 50, income_gbp: 0 },
+        { ticker: 'NOVAL.L', change_1y_gbp: 1, income_gbp: 0 },
+      ]),
+    ]);
+
+    expect([...returns.keys()]).toEqual(['OK.L']);
   });
 });

@@ -4191,6 +4191,7 @@
     "new": "Nouvelle stratégie",
     "help": "Appliquer une stratégie fixe votre allocation cible sur ses pondérations. Les stratégies intégrées décrivent des mix publiés bien connus ; ce sont des repères, pas des recommandations.",
     "builtinReadOnlyTip": "Les stratégies intégrées sont en lecture seule. Dupliquez-la pour créer une copie modifiable.",
+    "sharedReadOnlyTip": "{{owner}} a créé cette stratégie. Dupliquez-la pour obtenir votre propre copie modifiable.",
     "confirmReplace": "Remplacer vos cibles actuelles par {{name}} ?",
     "confirmDelete": "Supprimer la stratégie {{name}} ?",
     "applied": "{{name}} appliquée.",
@@ -4217,6 +4218,7 @@
     },
     "row": {
       "builtin": "Intégrée",
+      "sharedBy": "Partagée par {{owner}}",
       "custom": "Personnalisée",
       "active": "Active",
       "apply": "Appliquer",

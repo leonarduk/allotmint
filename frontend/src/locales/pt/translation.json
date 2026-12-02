@@ -4191,6 +4191,7 @@
     "new": "Nova estratégia",
     "help": "Aplicar uma estratégia define a sua alocação-alvo com os respetivos pesos. As estratégias integradas descrevem combinações publicadas bem conhecidas; são pontos de referência, não recomendações.",
     "builtinReadOnlyTip": "As estratégias integradas são só de leitura. Duplique-a para criar uma cópia editável.",
+    "sharedReadOnlyTip": "{{owner}} criou esta estratégia. Duplique-a para ter a sua própria cópia editável.",
     "confirmReplace": "Substituir as suas metas atuais por {{name}}?",
     "confirmDelete": "Eliminar a estratégia {{name}}?",
     "applied": "{{name}} aplicada.",
@@ -4217,6 +4218,7 @@
     },
     "row": {
       "builtin": "Integrada",
+      "sharedBy": "Partilhada por {{owner}}",
       "custom": "Personalizada",
       "active": "Ativa",
       "apply": "Aplicar",

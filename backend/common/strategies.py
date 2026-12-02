@@ -23,6 +23,10 @@ the owner's ``allocation_policy`` and records which strategy it came from.
   owner-scoped and merge-written (:mod:`backend.common.settings_file`), and
   keeping both keys in it lets "apply" update the policy and the
   ``active_strategy`` record in a single write.
+* User strategies are **shared**: every owner under the same accounts root
+  can list, apply and duplicate them. Only the owner whose file holds a
+  strategy can edit or delete it. Others see it with ``shared_by`` naming
+  that owner. A demo-link request sees no other owner's strategies.
 
 ``active_strategy`` stores the id, name and the targets as applied, so the
 page can say whether the policy has been "modified" since, even if the
@@ -39,6 +43,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Mapping, Optional
 
+from backend.auth import is_demo_request
 from backend.common.allocation_policy import (
     POLICY_KEY,
     AllocationPolicy,
@@ -46,6 +51,7 @@ from backend.common.allocation_policy import (
     load_allocation_policy,
     parse_policy,
 )
+from backend.common.data_loader import resolve_default_accounts_root
 from backend.common.settings_file import SettingsUnreadableError, read_settings, settings_path
 from backend.common.sub_asset_class import BROAD_EQUITY, EQUITY, LEGACY_OTHER_COMMODITIES, OTHER_COMMODITIES
 from backend.logging_setup import sanitise_log_value
@@ -54,6 +60,7 @@ logger = logging.getLogger(__name__)
 
 STRATEGIES_KEY = "strategies"
 ACTIVE_KEY = "active_strategy"
+SHARED_BY_KEY = "shared_by"
 USER_ID_PREFIX = "user-"
 MAX_NAME_LENGTH = 80
 MAX_DESCRIPTION_LENGTH = 1000
@@ -67,6 +74,10 @@ class StrategyNotFoundError(LookupError):
 
 class BuiltinStrategyError(PermissionError):
     """A built-in strategy cannot be edited or deleted."""
+
+
+class SharedStrategyError(PermissionError):
+    """Only the owner who created a shared strategy can edit or delete it."""
 
 
 @dataclass(frozen=True)
@@ -461,16 +472,46 @@ def load_user_strategies(owner: str, accounts_root: Optional[Path] = None) -> li
     return _parse_user_list(owner, _raw_user_list(data))
 
 
+def _other_owners(owner: str, accounts_root: Optional[Path]) -> list[str]:
+    """Every other owner under the accounts root that has a ``settings.json``, by name."""
+    if is_demo_request():
+        return []
+    root = Path(accounts_root) if accounts_root else resolve_default_accounts_root()
+    try:
+        names = [path.parent.name for path in root.glob("*/settings.json")]
+    except OSError as exc:
+        logger.warning("Cannot list shared strategies: %s", sanitise_log_value(exc))
+        return []
+    return sorted(name for name in names if name.casefold() != owner.casefold())
+
+
+def load_shared_strategies(owner: str, accounts_root: Optional[Path] = None) -> list[Strategy]:
+    """Other owners' user strategies, each marked with ``shared_by``."""
+    return [
+        replace(strategy, extra={**strategy.extra, SHARED_BY_KEY: other})
+        for other in _other_owners(owner, accounts_root)
+        for strategy in load_user_strategies(other, accounts_root)
+    ]
+
+
+def _all_user_strategies(owner: str, accounts_root: Optional[Path]) -> list[Strategy]:
+    """The owner's strategies, then shared ones; the first of a repeated id wins."""
+    by_id: dict[str, Strategy] = {}
+    for strategy in [*load_user_strategies(owner, accounts_root), *load_shared_strategies(owner, accounts_root)]:
+        by_id.setdefault(strategy.id, strategy)
+    return list(by_id.values())
+
+
 def list_strategies(owner: str, accounts_root: Optional[Path] = None) -> list[Strategy]:
-    """Built-ins first, in their defined order, then the owner's strategies."""
-    return [*BUILTIN_STRATEGIES, *load_user_strategies(owner, accounts_root)]
+    """Built-ins first, in their defined order, then the owner's strategies, then other owners'."""
+    return [*BUILTIN_STRATEGIES, *_all_user_strategies(owner, accounts_root)]
 
 
 def get_strategy(owner: str, strategy_id: str, accounts_root: Optional[Path] = None) -> Strategy:
     builtin = _BUILTINS_BY_ID.get(strategy_id)
     if builtin is not None:
         return builtin
-    for strategy in load_user_strategies(owner, accounts_root):
+    for strategy in _all_user_strategies(owner, accounts_root):
         if strategy.id == strategy_id:
             return strategy
     raise StrategyNotFoundError(f"No strategy with id {strategy_id!r}")
@@ -483,7 +524,7 @@ def _now() -> str:
 def _stored(strategy: Strategy) -> dict[str, Any]:
     """The settings.json form of a user strategy (no built-in-only fields)."""
     data = strategy.to_dict()
-    for key in ("builtin", "source", "uk_mapping"):
+    for key in ("builtin", "source", "uk_mapping", SHARED_BY_KEY):
         data.pop(key, None)
     return data
 
@@ -518,10 +559,15 @@ def _refuse_builtin(strategy_id: str, action: str) -> None:
         raise BuiltinStrategyError(f"Built-in strategy {strategy_id!r} cannot be {action}; duplicate it instead")
 
 
-def _user_index(raw_list: list[Any], strategy_id: str) -> int:
+def _user_index(owner: str, raw_list: list[Any], strategy_id: str, accounts_root: Optional[Path]) -> int:
+    """Position of ``strategy_id`` in the owner's own list; another owner's strategy is refused."""
     for index, raw in enumerate(raw_list):
         if isinstance(raw, Mapping) and raw.get("id") == strategy_id:
             return index
+    for shared in load_shared_strategies(owner, accounts_root):
+        if shared.id == strategy_id:
+            creator = shared.extra[SHARED_BY_KEY]
+            raise SharedStrategyError(f"Strategy {shared.name!r} belongs to {creator}; duplicate it instead")
     raise StrategyNotFoundError(f"No strategy with id {strategy_id!r}")
 
 
@@ -532,7 +578,7 @@ def update_strategy(
     _refuse_builtin(strategy_id, "edited")
     path, data = _settings(owner, accounts_root)
     raw_list = _raw_user_list(data)
-    index = _user_index(raw_list, strategy_id)
+    index = _user_index(owner, raw_list, strategy_id, accounts_root)
     current = raw_list[index]
     merged = {**current, **{k: body[k] for k in ("name", "description", "targets") if k in body}}
     merged["updated"] = _now()
@@ -548,7 +594,7 @@ def delete_strategy(owner: str, strategy_id: str, accounts_root: Optional[Path] 
     _refuse_builtin(strategy_id, "deleted")
     path, data = _settings(owner, accounts_root)
     raw_list = _raw_user_list(data)
-    del raw_list[_user_index(raw_list, strategy_id)]
+    del raw_list[_user_index(owner, raw_list, strategy_id, accounts_root)]
     data[STRATEGIES_KEY] = raw_list
     _write(path, data)
 
@@ -641,7 +687,7 @@ def active_strategy(owner: str, accounts_root: Optional[Path] = None) -> Optiona
 def matching_strategy(
     targets: Mapping[str, float], owner: str, accounts_root: Optional[Path] = None
 ) -> Optional[Strategy]:
-    """The first strategy (built-ins first) whose targets equal ``targets``, if any."""
+    """The first strategy (built-ins, then own, then shared) whose targets equal ``targets``, if any."""
     if not targets:
         return None
     return next((s for s in list_strategies(owner, accounts_root) if same_targets(s.targets, targets)), None)

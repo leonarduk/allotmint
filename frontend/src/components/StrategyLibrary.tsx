@@ -200,7 +200,7 @@ function StrategyEditor({
   );
 }
 
-/** Edit/Delete for a user strategy; disabled with a tooltip for a built-in. */
+/** Edit/Delete for the owner's own strategy; disabled with a tooltip otherwise. */
 function OwnedAction({
   strategy,
   label,
@@ -211,15 +211,17 @@ function OwnedAction({
   onClick: () => void;
 }) {
   const { t } = useTranslation();
+  let readOnlyTip: string | undefined;
+  if (strategy.builtin) readOnlyTip = t('strategyLibrary.builtinReadOnlyTip');
+  else if (strategy.shared_by)
+    readOnlyTip = t('strategyLibrary.sharedReadOnlyTip', {
+      owner: strategy.shared_by,
+    });
   return (
-    <span
-      title={
-        strategy.builtin ? t('strategyLibrary.builtinReadOnlyTip') : undefined
-      }
-    >
+    <span title={readOnlyTip}>
       <button
         type="button"
-        disabled={strategy.builtin}
+        disabled={Boolean(readOnlyTip)}
         onClick={onClick}
         aria-label={`${label} ${strategy.name}`}
         className="rounded bg-[var(--surface-muted-bg)] px-2 py-1 text-sm text-[var(--surface-card-color)] disabled:cursor-not-allowed disabled:opacity-50"
@@ -260,6 +262,11 @@ function StrategyRow({
             </Badge>
           ) : (
             <Badge tone={TONES.custom}>{t('strategyLibrary.row.custom')}</Badge>
+          )}
+          {strategy.shared_by && (
+            <Badge tone={TONES.builtin}>
+              {t('strategyLibrary.row.sharedBy', { owner: strategy.shared_by })}
+            </Badge>
           )}
           {isActive && (
             <Badge tone={TONES.active}>{t('strategyLibrary.row.active')}</Badge>

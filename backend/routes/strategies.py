@@ -2,7 +2,8 @@
 """Owner-scoped strategy library for the strategy page (#9653).
 
 Built-in strategies are read-only: update and delete answer 403 and point at
-duplicate. Access follows the other ``/{owner}`` routes (e.g.
+duplicate. So do another owner's strategies, which every owner can list, apply
+and duplicate. Access follows the other ``/{owner}`` routes (e.g.
 ``/rebalance/{owner}``): the owner must exist under the request's accounts
 root and the caller must pass :func:`backend.common.authz.ensure_owner_access`.
 """
@@ -21,6 +22,7 @@ from backend.common.errors import raise_owner_not_found
 from backend.common.settings_file import SettingsUnreadableError
 from backend.common.strategies import (
     BuiltinStrategyError,
+    SharedStrategyError,
     StrategyNotFoundError,
     active_strategy,
     apply_strategy,
@@ -85,7 +87,7 @@ def _resolve_owner(request: Request, owner: str, identity: Optional[str]) -> Tup
 
 def _http_error(exc: Exception) -> HTTPException:
     """Map a strategy-store error to its HTTP status."""
-    if isinstance(exc, BuiltinStrategyError):
+    if isinstance(exc, (BuiltinStrategyError, SharedStrategyError)):
         return HTTPException(status_code=403, detail=str(exc))
     if isinstance(exc, StrategyNotFoundError):
         return HTTPException(status_code=404, detail=str(exc))
@@ -94,7 +96,7 @@ def _http_error(exc: Exception) -> HTTPException:
     return HTTPException(status_code=400, detail=str(exc))
 
 
-_STORE_ERRORS = (BuiltinStrategyError, StrategyNotFoundError, SettingsUnreadableError, ValueError)
+_STORE_ERRORS = (BuiltinStrategyError, SharedStrategyError, StrategyNotFoundError, SettingsUnreadableError, ValueError)
 
 
 @router.get("/strategies/{owner}")

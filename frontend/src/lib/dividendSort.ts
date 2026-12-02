@@ -8,12 +8,15 @@ export type PeriodSortKey = 'period' | 'payments' | 'amounts';
 
 export type HoldingSortKey =
   | 'ticker'
+  | 'marketValue'
   | 'payments'
   | 'lastPaid'
   | 'trailing12m'
   | 'total'
   | 'yield12m'
-  | 'totalReturn12m';
+  | 'totalReturn12m'
+  | 'volatility12m'
+  | 'sharpe12m';
 
 export interface SortState<K extends string> {
   key: K;
@@ -89,6 +92,7 @@ const holdingComparators: Record<
   Comparator<DividendHoldingRow>
 > = {
   ticker: (a, b) => (a.ticker ?? '').localeCompare(b.ticker ?? ''),
+  marketValue: (a, b) => (a.marketValueGbp ?? 0) - (b.marketValueGbp ?? 0),
   payments: (a, b) => a.payments - b.payments,
   lastPaid: (a, b) => (a.lastPaid ?? '').localeCompare(b.lastPaid ?? ''),
   trailing12m: (a, b) => compareAmounts(a.trailing12m, b.trailing12m),
@@ -96,6 +100,9 @@ const holdingComparators: Record<
   yield12m: (a, b) => (a.yield12m?.pct ?? 0) - (b.yield12m?.pct ?? 0),
   totalReturn12m: (a, b) =>
     (a.totalReturn12m?.pct ?? 0) - (b.totalReturn12m?.pct ?? 0),
+  volatility12m: (a, b) =>
+    (a.risk12m?.volatilityPct ?? 0) - (b.risk12m?.volatilityPct ?? 0),
+  sharpe12m: (a, b) => (a.risk12m?.sharpe ?? 0) - (b.risk12m?.sharpe ?? 0),
 };
 
 // `payments` counts a holding's whole history, whatever period or window is
@@ -105,10 +112,13 @@ const isMissingHoldingValue =
   (key: HoldingSortKey) => (row: DividendHoldingRow) => {
     if (key === 'ticker') return !row.ticker;
     if (key === 'lastPaid') return !row.lastPaid;
+    if (key === 'marketValue') return row.marketValueGbp === null;
     // May be estimated from dividend history with no recorded payments.
     if (key === 'yield12m') return !row.yield12m;
     // From prices, so known for holdings that have never paid.
     if (key === 'totalReturn12m') return !row.totalReturn12m;
+    if (key === 'volatility12m') return !row.risk12m;
+    if (key === 'sharpe12m') return row.risk12m?.sharpe == null;
     return row.payments === 0;
   };
 

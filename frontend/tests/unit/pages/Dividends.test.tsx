@@ -14,6 +14,7 @@ import {
   getGroupPortfolio,
   getOwners,
   getPortfolio,
+  getScreenerRiskReturn,
 } from '@/api';
 
 vi.mock('@/api', () => ({
@@ -22,6 +23,7 @@ vi.mock('@/api', () => ({
   getOwners: vi.fn(),
   getPortfolio: vi.fn(),
   getGbpRate: vi.fn(),
+  getScreenerRiskReturn: vi.fn(),
 }));
 
 const portfolio = (owner: string, tickers: [string, string][]) => ({
@@ -46,8 +48,11 @@ describe('Dividends page', () => {
   const portfolioMock = getPortfolio as unknown as vi.Mock;
   const ownersMock = getOwners as unknown as vi.Mock;
 
+  const riskMock = getScreenerRiskReturn as unknown as vi.Mock;
+
   beforeEach(() => {
     vi.clearAllMocks();
+    riskMock.mockResolvedValue({ rows: [], missing: [], risk_free: {} });
     ownersMock.mockResolvedValue([
       { owner: 'alex', accounts: ['isa'] },
       { owner: 'joe', accounts: ['isa'] },
@@ -334,5 +339,111 @@ describe('Dividends page', () => {
     expect(order()).toEqual([unattributed, 'PAY.L', 'NOPAY.L']);
     clickHeader(holdings, 'dividends.holding');
     expect(order()).toEqual(['NOPAY.L', 'PAY.L', unattributed]);
+  });
+
+  const riskRow = (ticker: string, volatility: number, sharpe: number) => ({
+    ticker,
+    requested: ticker,
+    currency: 'GBP',
+    return_basis: ticker === 'LOW.L' ? 'price' : 'total',
+    last_date: '2026-10-07',
+    windows: { '1': { gbp: { volatility, sharpe }, local: null } },
+  });
+
+  it("shows each holding's 12-month volatility and Sharpe and sorts on them", async () => {
+    groupMock.mockResolvedValue(
+      portfolio('all', [
+        ['LOW.L', 'Low'],
+        ['NONE.L', 'None'],
+        ['HIGH.L', 'High'],
+      ])
+    );
+    dividendsMock.mockResolvedValue([]);
+    riskMock.mockResolvedValue({
+      as_of: '2026-10-07',
+      risk_free: { '1': 0.0378 },
+      rows: [riskRow('LOW.L', 0.1, 1.5), riskRow('HIGH.L', 0.25, -0.5)],
+      missing: ['NONE.L'],
+    });
+    renderPage();
+
+    expect(await screen.findByText('25.00%')).toBeInTheDocument();
+    expect(riskMock).toHaveBeenCalledWith(['HIGH.L', 'LOW.L', 'NONE.L'], {
+      years: [1],
+    });
+    const low = screen.getByText('LOW.L').closest('tr');
+    expect(low).toHaveTextContent(
+      `10.00% ${i18n.t('dividends.priceOnlyMarker')}`
+    );
+    expect(low).toHaveTextContent('1.50');
+    expect(screen.getByText(/3\.78%/)).toBeInTheDocument();
+    const order = () =>
+      screen
+        .getAllByRole('row')
+        .slice(1)
+        .map((row) => row.textContent?.split(' ')[0]);
+    const click = (key: string) =>
+      fireEvent.click(screen.getByRole('button', { name: i18n.t(key) }));
+    click('dividends.volatility12m');
+    expect(order()).toEqual(['HIGH.L', 'LOW.L', 'NONE.L']);
+    click('dividends.sharpe12m');
+    expect(order()).toEqual(['LOW.L', 'HIGH.L', 'NONE.L']);
+  });
+
+  it('hides the risk columns when the deployment lacks the engine', async () => {
+    riskMock.mockRejectedValue(
+      Object.assign(new Error('Payment required'), { status: 402 })
+    );
+    renderPage();
+
+    await screen.findByText('NOPAY.L');
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('button', { name: i18n.t('dividends.sharpe12m') })
+      ).not.toBeInTheDocument()
+    );
+  });
+
+  it('says when the risk figures could not be loaded', async () => {
+    riskMock.mockRejectedValue(new Error('boom'));
+    renderPage();
+
+    expect(
+      await screen.findByText(i18n.t('dividends.riskUnavailable'))
+    ).toBeInTheDocument();
+  });
+
+  it("shows each position's market value across accounts and sorts on it", async () => {
+    const group = portfolio('all', [
+      ['SMALL.L', 'Small'],
+      ['PART.L', 'Part'],
+      ['BIG.L', 'Big'],
+      ['BIG.L', 'Big'],
+      ['PART.L', 'Part'],
+    ]);
+    const values = [50, 70, 1000, 234.5, null];
+    group.accounts[0].holdings = group.accounts[0].holdings.map((h, i) => ({
+      ...h,
+      market_value_gbp: values[i],
+    }));
+    groupMock.mockResolvedValue(group);
+    dividendsMock.mockResolvedValue([]);
+    renderPage();
+
+    const big = (await screen.findByText('BIG.L')).closest('tr');
+    expect(big).toHaveTextContent('£1,234.50');
+    expect(screen.getByText('PART.L').closest('tr')).not.toHaveTextContent('£');
+    const order = () =>
+      screen
+        .getAllByRole('row')
+        .slice(1)
+        .map((row) => row.textContent?.split(' ')[0]);
+    const header = screen.getByRole('button', {
+      name: i18n.t('dividends.marketValue'),
+    });
+    fireEvent.click(header);
+    expect(order()).toEqual(['BIG.L', 'SMALL.L', 'PART.L']);
+    fireEvent.click(header);
+    expect(order()).toEqual(['SMALL.L', 'BIG.L', 'PART.L']);
   });
 });

@@ -8,9 +8,11 @@ import {
 } from '../api';
 import type { OwnerSummary, Transaction } from '../types';
 import { useFetch } from '../hooks/useFetch';
+import { useHoldingRisk } from '../hooks/useHoldingRisk';
 import { useReportingCurrency } from '../hooks/useReportingCurrency';
 import {
   holdingsFromAccounts,
+  marketValuesFromAccounts,
   summariseDividends,
   totalReturnsFromAccounts,
   yieldsFromAccounts,
@@ -30,6 +32,10 @@ import { isLinkableSymbol } from '../lib/researchSymbol';
 import SortableHeader from '../components/SortableHeader';
 import { ResearchLink } from '../components/ResearchLink';
 import DividendAttribution from '../components/DividendAttribution';
+import {
+  DividendRiskCells,
+  DividendRiskNote,
+} from '../components/DividendRisk';
 import { DEFAULT_GROUP_SLUG } from '../utils/groups';
 import { sanitizeOwners } from '../utils/owners';
 import tableStyles from '../styles/table.module.css';
@@ -76,6 +82,7 @@ export default function Dividends() {
       : await getGroupPortfolio(DEFAULT_GROUP_SLUG);
     return {
       names: holdingsFromAccounts(accounts),
+      marketValues: marketValuesFromAccounts(accounts),
       yields: yieldsFromAccounts(accounts),
       totalReturns: totalReturnsFromAccounts(accounts),
     };
@@ -83,15 +90,19 @@ export default function Dividends() {
   const dividends = useFetch<Transaction[]>(fetchDividends, [fetchDividends]);
   const holdings = useFetch(fetchHoldings, [fetchHoldings]);
 
+  const risk = useHoldingRisk(holdings.data?.names.keys() ?? []);
+
   const summary = useMemo(
     () =>
       summariseDividends(dividends.data ?? [], {
         period,
         holdings: holdings.data?.names,
+        marketValues: holdings.data?.marketValues,
         yields: holdings.data?.yields,
         totalReturns: holdings.data?.totalReturns,
+        risks: risk.risks,
       }),
-    [dividends.data, holdings.data, period]
+    [dividends.data, holdings.data, period, risk.risks]
   );
 
   // Numbers and dates start largest/newest first; names start A to Z.
@@ -263,6 +274,7 @@ export default function Dividends() {
             <>
               <p style={{ opacity: 0.7 }}>{t('dividends.yieldNote')}</p>
               <p style={{ opacity: 0.7 }}>{t('dividends.totalReturnNote')}</p>
+              {risk.available && <DividendRiskNote {...risk} />}
             </>
           )}
           <table className={tableStyles.table}>
@@ -270,6 +282,9 @@ export default function Dividends() {
               <tr>
                 <SortableHeader {...holdingHeader('ticker')}>
                   {t('dividends.holding')}
+                </SortableHeader>
+                <SortableHeader {...holdingHeader('marketValue')} right>
+                  {t('dividends.marketValue')}
                 </SortableHeader>
                 <SortableHeader {...holdingHeader('payments')} right>
                   {t('dividends.payments')}
@@ -289,6 +304,16 @@ export default function Dividends() {
                 <SortableHeader {...holdingHeader('totalReturn12m')} right>
                   {t('dividends.totalReturn12m')}
                 </SortableHeader>
+                {risk.available && (
+                  <>
+                    <SortableHeader {...holdingHeader('volatility12m')} right>
+                      {t('dividends.volatility12m')}
+                    </SortableHeader>
+                    <SortableHeader {...holdingHeader('sharpe12m')} right>
+                      {t('dividends.sharpe12m')}
+                    </SortableHeader>
+                  </>
+                )}
               </tr>
             </thead>
             <tbody>
@@ -322,6 +347,11 @@ export default function Dividends() {
                         {t('dividends.unattributed')}
                       </span>
                     )}
+                  </td>
+                  <td className={`${tableStyles.cell} ${tableStyles.right}`}>
+                    {row.marketValueGbp === null
+                      ? t('dividends.none')
+                      : reporting.format(row.marketValueGbp, 'GBP')}
                   </td>
                   {row.payments === 0 ? (
                     <td className={tableStyles.cell} colSpan={4}>
@@ -377,6 +407,7 @@ export default function Dividends() {
                       </span>
                     )}
                   </td>
+                  {risk.available && <DividendRiskCells risk={row.risk12m} />}
                 </tr>
               ))}
             </tbody>

@@ -2,6 +2,7 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
+from backend.common.errors import OwnerNotFoundError
 from backend.common.rebalance import suggest_trades
 
 
@@ -259,3 +260,36 @@ def test_new_cash_route_accepts_accounts_filter(monkeypatch, tmp_path):
     params = {"amount": 100, "account": "isa", "accounts": "isa"}
     assert client.get("/rebalance/alex/new-cash", params=params).status_code == 200
     assert client.get("/rebalance/alex/new-cash", params={**params, "accounts": "zzz"}).status_code == 400
+
+
+def test_plan_targets_from_another_owner(monkeypatch, tmp_path):
+    client = _owner_client(monkeypatch, tmp_path)
+    (tmp_path / "joe").mkdir()
+    client.put("/rebalance/alex/policy", json={"targets": {"equity": 50, "bond": 50}})
+    client.put("/rebalance/joe/policy", json={"targets": {"equity": 100}})
+
+    plan = client.get("/rebalance/joe/plan", params={"targets_from": "alex"}).json()
+    assert plan["policy"]["targets"] == {"equity": 50.0, "bond": 50.0}
+    assert {r["asset_class"]: r["target_pct"] for r in plan["classes"]}["equity"] == 50.0
+    # Joe's own targets are untouched.
+    assert client.get("/rebalance/joe/policy").json()["targets"] == {"equity": 100.0}
+
+    with pytest.raises(OwnerNotFoundError):
+        client.get("/rebalance/joe/plan", params={"targets_from": "nobody"})
+
+
+def test_plan_targets_from_requires_access_to_that_owner(monkeypatch, tmp_path):
+    from fastapi import HTTPException
+
+    from backend.routes import rebalance as rebalance_route
+
+    client = _owner_client(monkeypatch, tmp_path)
+    (tmp_path / "joe").mkdir()
+
+    def only_joe(identity, owner, root):
+        if owner != "joe":
+            raise HTTPException(status_code=403, detail="Forbidden")
+
+    monkeypatch.setattr(rebalance_route, "ensure_owner_access", only_joe)
+    assert client.get("/rebalance/joe/plan").status_code == 200
+    assert client.get("/rebalance/joe/plan", params={"targets_from": "alex"}).status_code == 403

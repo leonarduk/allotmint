@@ -4158,6 +4158,24 @@
       "chooseInstrument": "Choisissez un instrument",
       "sleeveHeading": "Opérations suggérées — poche {{sleeve}}"
     },
+    "compare": {
+      "with": "Comparer avec",
+      "nobody": "Personne",
+      "title": "{{owner}} et {{other}} selon la stratégie de {{owner}}",
+      "targets": "Cibles : {{targets}}",
+      "help": "Les deux sont mesurés par rapport aux cibles de {{owner}} (les poches ne sont pas séparées). Les cases Comptes en haut choisissent ceux de {{owner}} ; choisissez ceux de {{other}} ci-dessous.",
+      "accountsFor": "Comptes de {{name}}",
+      "noTargets": "Aucune cible n'est enregistrée pour {{owner}} : seules les pondérations actuelles sont comparées.",
+      "colInstrument": "Classe d'actifs / instrument",
+      "colTarget": "Cible %",
+      "colDiff": "Différence (pt)",
+      "sharedOnly": "Seulement les instruments détenus par les deux",
+      "shared": "Commun",
+      "sharedCount": "Instruments en commun : {{count}}",
+      "total": "Total",
+      "loading": "Chargement de la comparaison…",
+      "error": "Impossible de comparer avec {{owner}} : {{error}}"
+    },
     "newCash": {
       "title": "Investir de nouvelles liquidités",
       "help": "Planifiez un versement sans rien vendre : l'argent va d'abord aux classes les plus sous-pondérées.",

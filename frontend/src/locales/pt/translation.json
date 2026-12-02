@@ -4158,6 +4158,24 @@
       "chooseInstrument": "Escolha um instrumento",
       "sleeveHeading": "Operações sugeridas — bloco {{sleeve}}"
     },
+    "compare": {
+      "with": "Comparar com",
+      "nobody": "Ninguém",
+      "title": "{{owner}} e {{other}} segundo a estratégia de {{owner}}",
+      "targets": "Objetivos: {{targets}}",
+      "help": "Ambos são medidos face aos objetivos de {{owner}} (as subcarteiras não são separadas). As caixas de contas no topo escolhem as de {{owner}}; escolha abaixo as de {{other}}.",
+      "accountsFor": "Contas de {{name}}",
+      "noTargets": "{{owner}} não tem objetivos guardados, pelo que só se comparam os pesos atuais.",
+      "colInstrument": "Classe de ativo / instrumento",
+      "colTarget": "Objetivo %",
+      "colDiff": "Diferença (pp)",
+      "sharedOnly": "Apenas instrumentos detidos por ambos",
+      "shared": "Em comum",
+      "sharedCount": "Instrumentos em comum: {{count}}",
+      "total": "Total",
+      "loading": "A carregar a comparação…",
+      "error": "Não foi possível comparar com {{owner}}: {{error}}"
+    },
     "newCash": {
       "title": "Investir novo numerário",
       "help": "Planeie uma contribuição sem vender nada: o dinheiro vai primeiro para as classes mais subponderadas.",

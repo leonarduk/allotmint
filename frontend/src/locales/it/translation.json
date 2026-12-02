@@ -4158,6 +4158,24 @@
       "chooseInstrument": "Scegli uno strumento",
       "sleeveHeading": "Operazioni suggerite — comparto {{sleeve}}"
     },
+    "compare": {
+      "with": "Confronta con",
+      "nobody": "Nessuno",
+      "title": "{{owner}} e {{other}} secondo la strategia di {{owner}}",
+      "targets": "Obiettivi: {{targets}}",
+      "help": "Entrambi sono misurati rispetto agli obiettivi di {{owner}} (i comparti non sono separati). Le caselle dei conti in alto scelgono quelli di {{owner}}; scegli sotto quelli di {{other}}.",
+      "accountsFor": "Conti di {{name}}",
+      "noTargets": "{{owner}} non ha obiettivi salvati, quindi si confrontano solo i pesi attuali.",
+      "colInstrument": "Classe di attivo / strumento",
+      "colTarget": "Obiettivo %",
+      "colDiff": "Differenza (pp)",
+      "sharedOnly": "Solo strumenti detenuti da entrambi",
+      "shared": "In comune",
+      "sharedCount": "Strumenti in comune: {{count}}",
+      "total": "Totale",
+      "loading": "Caricamento del confronto…",
+      "error": "Impossibile confrontare con {{owner}}: {{error}}"
+    },
     "newCash": {
       "title": "Investi nuova liquidità",
       "help": "Pianifica un contributo senza vendere nulla: il denaro va prima alle classi più sottopesate.",

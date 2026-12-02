@@ -12,6 +12,7 @@ import { useReportingCurrency } from '../hooks/useReportingCurrency';
 import {
   holdingsFromAccounts,
   summariseDividends,
+  yieldsFromAccounts,
   type CurrencyAmounts,
   type DividendPeriod,
 } from '../lib/dividends';
@@ -23,6 +24,7 @@ import {
   type PeriodSortKey,
   type SortState,
 } from '../lib/dividendSort';
+import { percent } from '../lib/money';
 import { isLinkableSymbol } from '../lib/researchSymbol';
 import SortableHeader from '../components/SortableHeader';
 import { ResearchLink } from '../components/ResearchLink';
@@ -67,16 +69,15 @@ export default function Dividends() {
   );
   // Held tickers let the page list holdings that have never paid, so "no
   // history" is shown as such rather than as a zero amount.
-  const fetchHoldings = useCallback(
-    async () =>
-      holdingsFromAccounts(
-        (owner
-          ? await getPortfolio(owner)
-          : await getGroupPortfolio(DEFAULT_GROUP_SLUG)
-        ).accounts
-      ),
-    [owner]
-  );
+  const fetchHoldings = useCallback(async () => {
+    const { accounts } = owner
+      ? await getPortfolio(owner)
+      : await getGroupPortfolio(DEFAULT_GROUP_SLUG);
+    return {
+      names: holdingsFromAccounts(accounts),
+      yields: yieldsFromAccounts(accounts),
+    };
+  }, [owner]);
   const dividends = useFetch<Transaction[]>(fetchDividends, [fetchDividends]);
   const holdings = useFetch(fetchHoldings, [fetchHoldings]);
 
@@ -84,7 +85,8 @@ export default function Dividends() {
     () =>
       summariseDividends(dividends.data ?? [], {
         period,
-        holdings: holdings.data ?? undefined,
+        holdings: holdings.data?.names,
+        yields: holdings.data?.yields,
       }),
     [dividends.data, holdings.data, period]
   );
@@ -251,9 +253,10 @@ export default function Dividends() {
           {holdings.error && <p>{t('dividends.holdingsUnavailable')}</p>}
           <DividendAttribution
             transactions={dividends.data ?? []}
-            tickers={[...(holdings.data?.keys() ?? [])]}
+            tickers={[...(holdings.data?.names.keys() ?? [])]}
             onAttributed={dividends.refetch}
           />
+          <p style={{ opacity: 0.7 }}>{t('dividends.yieldNote')}</p>
           <table className={tableStyles.table}>
             <thead>
               <tr>
@@ -271,6 +274,9 @@ export default function Dividends() {
                 </SortableHeader>
                 <SortableHeader {...holdingHeader('total')} right>
                   {t('dividends.allTime')}
+                </SortableHeader>
+                <SortableHeader {...holdingHeader('yield12m')} right>
+                  {t('dividends.yield12m')}
                 </SortableHeader>
               </tr>
             </thead>
@@ -332,6 +338,17 @@ export default function Dividends() {
                       </td>
                     </>
                   )}
+                  <td className={`${tableStyles.cell} ${tableStyles.right}`}>
+                    {row.yield12m
+                      ? percent(row.yield12m.pct)
+                      : t('dividends.none')}
+                    {row.yield12m?.estimated && (
+                      <span style={{ opacity: 0.7 }}>
+                        {' '}
+                        {t('dividends.estimatedMarker')}
+                      </span>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>

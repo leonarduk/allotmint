@@ -3157,6 +3157,8 @@
       "month": "Mês"
     },
     "trailing12m": "Últimos 12 meses",
+    "yield12m": "Rendimento (12 m)",
+    "yieldNote": "O rendimento é a receita dos últimos 12 meses dividida pelo valor atual da posição. Quando marcado como est., a receita é estimada a partir do histórico de dividendos e pode diferir dos pagamentos registados aqui.",
     "allTime": "Total",
     "byPeriod": "Por período",
     "byHolding": "Por posição",

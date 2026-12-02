@@ -3,6 +3,7 @@ import {
   holdingsFromAccounts,
   periodLabel,
   summariseDividends,
+  yieldsFromAccounts,
 } from '@/lib/dividends';
 import type { Account, Transaction } from '@/types';
 
@@ -200,5 +201,32 @@ describe('holdingsFromAccounts', () => {
       ['ABC', 'Abc plc'],
       ['XYZ', null],
     ]);
+  });
+});
+
+describe('yieldsFromAccounts', () => {
+  const account = (holdings: object[]) =>
+    ({ account_type: 'isa', holdings }) as never;
+
+  it('weights a ticker by market value across accounts', () => {
+    const yields = yieldsFromAccounts([
+      account([
+        { ticker: 'a.l', market_value_gbp: 100, yield_pct: 8, income_gbp: 8 },
+      ]),
+      account([
+        {
+          ticker: 'A.L',
+          market_value_gbp: 300,
+          yield_pct: null,
+          income_gbp: 0,
+        },
+        // Income unknown: left out rather than counted as nothing.
+        { ticker: 'A.L', market_value_gbp: 500, yield_pct: null },
+        { ticker: 'B.L', market_value_gbp: 50, yield_pct: null, income_gbp: 0 },
+      ]),
+    ]);
+
+    expect(yields.get('A.L')).toEqual({ pct: 2, estimated: false });
+    expect(yields.has('B.L')).toBe(false);
   });
 });

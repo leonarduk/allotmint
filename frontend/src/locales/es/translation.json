@@ -3157,6 +3157,8 @@
       "month": "Mes"
     },
     "trailing12m": "Últimos 12 meses",
+    "yield12m": "Rentabilidad (12 m)",
+    "yieldNote": "La rentabilidad son los ingresos de los últimos 12 meses divididos por el valor actual de la posición. Cuando se marca como est., los ingresos se estiman a partir del historial de dividendos y pueden diferir de los pagos registrados aquí.",
     "allTime": "Total histórico",
     "byPeriod": "Por periodo",
     "byHolding": "Por posición",

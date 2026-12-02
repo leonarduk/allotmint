@@ -228,6 +228,42 @@ describe('Dividends page', () => {
     ).not.toBeInTheDocument();
   });
 
+  it("shows each holding's 12-month yield and sorts on it", async () => {
+    const group = portfolio('all', [
+      ['LOW.L', 'Low'],
+      ['NONE.L', 'None'],
+      ['HIGH.L', 'High'],
+    ]);
+    const yields = [2, null, 8];
+    group.accounts[0].holdings = group.accounts[0].holdings.map((h, i) => ({
+      ...h,
+      market_value_gbp: 100,
+      income_gbp: yields[i] ?? 0,
+      yield_pct: yields[i],
+      income_estimated: i === 2,
+    }));
+    groupMock.mockResolvedValue(group);
+    dividendsMock.mockResolvedValue([]);
+    renderPage();
+
+    const high = (await screen.findByText('HIGH.L')).closest('tr');
+    expect(high).toHaveTextContent(
+      `8.00% ${i18n.t('dividends.estimatedMarker')}`
+    );
+    const order = () =>
+      screen
+        .getAllByRole('row')
+        .slice(1)
+        .map((row) => row.textContent?.split(' ')[0]);
+    const header = screen.getByRole('button', {
+      name: i18n.t('dividends.yield12m'),
+    });
+    fireEvent.click(header);
+    expect(order()).toEqual(['HIGH.L', 'LOW.L', 'NONE.L']);
+    fireEvent.click(header);
+    expect(order()).toEqual(['LOW.L', 'HIGH.L', 'NONE.L']);
+  });
+
   it('sorts both tables by any column, keeping blank values last', async () => {
     renderPage();
     await screen.findByText('NOPAY.L');

@@ -9,6 +9,7 @@ import { setWatchlistSymbols, useWatchlists } from "../lib/watchlistStore";
 import WatchlistBar from "../components/WatchlistBar";
 import { useWatchlistUrlParam } from "../hooks/useWatchlistUrlParam";
 import TableRowsSkeleton from "../components/skeletons/TableRowsSkeleton";
+import { isLinkableSymbol } from "../lib/researchSymbol";
 
 const WATCHLIST_COLUMN_COUNT = 11;
 
@@ -77,16 +78,6 @@ function staleDays(val: string | null, newestMs: number | null): number | null {
 // (mode: 'research', routeSegment: 'research') and App.tsx's route for
 // InstrumentResearch (#7218).
 const INSTRUMENT_ROUTE_PREFIX = "/research/";
-
-// InstrumentResearch only accepts tickers matching this shape (the same
-// regex guards `tkr` in pages/InstrumentResearch.tsx) -- indices (^FTSE), FX
-// pairs (EURGBP=X) and commodity futures (GC=F) fail it and have no research
-// page, while crypto pairs such as BTC-USD pass. Reuse the same rule here so
-// a watchlist row only links through when the research page will accept the
-// symbol (#7218, #7330).
-function isLinkableSymbol(symbol: string): boolean {
-  return /^[A-Za-z0-9.-]{1,10}$/.test(symbol);
-}
 
 // Ticker shapes the quote feed accepts: equities/ETFs (VUSA.L, BRK-B),
 // indices (^FTSE), FX pairs (EURGBP=X), futures (GC=F) and crypto

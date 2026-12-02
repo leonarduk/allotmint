@@ -5,6 +5,7 @@ import {
   waitFor,
   within,
 } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '@/i18n';
 import Dividends from '@/pages/Dividends';
@@ -36,6 +37,8 @@ const portfolio = (owner: string, tickers: [string, string][]) => ({
     },
   ],
 });
+
+const renderPage = () => render(<Dividends />, { wrapper: MemoryRouter });
 
 describe('Dividends page', () => {
   const dividendsMock = getDividends as unknown as vi.Mock;
@@ -80,7 +83,7 @@ describe('Dividends page', () => {
   });
 
   it('shows trailing-12-month and all-time totals, and periods', async () => {
-    render(<Dividends />);
+    renderPage();
 
     expect(
       await screen.findByTestId('dividends-trailing-12m')
@@ -109,7 +112,7 @@ describe('Dividends page', () => {
         currency: 'GBP',
       },
     ]);
-    render(<Dividends />);
+    renderPage();
 
     expect(await screen.findByTestId('dividends-skipped')).toHaveTextContent(
       i18n.t('dividends.skippedNoAmount', { count: 1 })
@@ -139,7 +142,7 @@ describe('Dividends page', () => {
         attribution_only: true,
       },
     ]);
-    render(<Dividends />);
+    renderPage();
 
     expect(await screen.findByTestId('dividends-total')).toHaveTextContent(
       '£5.00'
@@ -153,7 +156,7 @@ describe('Dividends page', () => {
   });
 
   it('marks held instruments with no dividend history instead of showing £0.00', async () => {
-    render(<Dividends />);
+    renderPage();
 
     const row = (await screen.findByText('NOPAY.L')).closest(
       'tr'
@@ -170,7 +173,7 @@ describe('Dividends page', () => {
   });
 
   it('refetches for the selected owner', async () => {
-    render(<Dividends />);
+    renderPage();
     await screen.findByText('NOPAY.L');
     await screen.findByRole('option', { name: 'joe' });
 
@@ -188,15 +191,79 @@ describe('Dividends page', () => {
   it('offers a Retry that refetches after a failed load (#7115)', async () => {
     dividendsMock.mockRejectedValueOnce(new Error('dividends down'));
 
-    render(<Dividends />);
+    renderPage();
 
     expect(await screen.findByText('dividends down')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: i18n.t('common.retry') }));
+    fireEvent.click(
+      screen.getByRole('button', { name: i18n.t('common.retry') })
+    );
 
     expect(
       await screen.findByTestId('dividends-trailing-12m')
     ).toHaveTextContent('£12.50');
     expect(screen.queryByText('dividends down')).not.toBeInTheDocument();
     expect(dividendsMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('links each holding to its research page', async () => {
+    renderPage();
+
+    expect(
+      await screen.findByRole('link', { name: /PAY\.L.*Payer plc/ })
+    ).toHaveAttribute('href', '/research/PAY.L');
+    expect(
+      screen.queryByRole('link', {
+        name: i18n.t('dividends.unattributed'),
+      })
+    ).not.toBeInTheDocument();
+  });
+
+  it('leaves symbols the research page rejects as plain text', async () => {
+    groupMock.mockResolvedValue(portfolio('all', [['^FTSE', 'FTSE index']]));
+    renderPage();
+
+    expect(await screen.findByText(/\^FTSE/)).toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', { name: /FTSE/ })
+    ).not.toBeInTheDocument();
+  });
+
+  it('sorts both tables by any column, keeping blank values last', async () => {
+    renderPage();
+    await screen.findByText('NOPAY.L');
+    const [periods, holdings] = screen.getAllByRole('table');
+    const firstCells = (table: HTMLElement) =>
+      within(table)
+        .getAllByRole('row')
+        .slice(1)
+        .map((row) => within(row).getAllByRole('cell')[0].textContent);
+    const clickHeader = (table: HTMLElement, key: string) =>
+      fireEvent.click(within(table).getByRole('button', { name: i18n.t(key) }));
+
+    const newestFirst = firstCells(periods);
+    clickHeader(periods, 'dividends.periods.taxYear');
+    expect(firstCells(periods)).toEqual([...newestFirst].reverse());
+    clickHeader(periods, 'dividends.received');
+    expect(firstCells(periods)).toEqual(newestFirst);
+
+    const order = () => firstCells(holdings).map((text) => text?.split(' ')[0]);
+    const unattributed = i18n.t('dividends.unattributed').split(' ')[0];
+    for (const key of [
+      'dividends.lastPaid',
+      'dividends.allTime',
+      'dividends.trailing12m',
+      'dividends.payments',
+    ]) {
+      clickHeader(holdings, key);
+      expect(order().at(-1)).toBe('NOPAY.L');
+      clickHeader(holdings, key);
+      expect(order().at(-1)).toBe('NOPAY.L');
+    }
+    clickHeader(holdings, 'dividends.allTime');
+    expect(order()).toEqual(['PAY.L', unattributed, 'NOPAY.L']);
+    clickHeader(holdings, 'dividends.allTime');
+    expect(order()).toEqual([unattributed, 'PAY.L', 'NOPAY.L']);
+    clickHeader(holdings, 'dividends.holding');
+    expect(order()).toEqual(['NOPAY.L', 'PAY.L', unattributed]);
   });
 });

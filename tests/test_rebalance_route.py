@@ -276,3 +276,20 @@ def test_plan_targets_from_another_owner(monkeypatch, tmp_path):
 
     with pytest.raises(OwnerNotFoundError):
         client.get("/rebalance/joe/plan", params={"targets_from": "nobody"})
+
+
+def test_plan_targets_from_requires_access_to_that_owner(monkeypatch, tmp_path):
+    from fastapi import HTTPException
+
+    from backend.routes import rebalance as rebalance_route
+
+    client = _owner_client(monkeypatch, tmp_path)
+    (tmp_path / "joe").mkdir()
+
+    def only_joe(identity, owner, root):
+        if owner != "joe":
+            raise HTTPException(status_code=403, detail="Forbidden")
+
+    monkeypatch.setattr(rebalance_route, "ensure_owner_access", only_joe)
+    assert client.get("/rebalance/joe/plan").status_code == 200
+    assert client.get("/rebalance/joe/plan", params={"targets_from": "alex"}).status_code == 403

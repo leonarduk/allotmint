@@ -95,6 +95,10 @@ _YAHOO_ACTION_COLUMNS = {
 }
 
 
+class UnreadableActionsError(RuntimeError):
+    """A corporate-actions file exists, or may exist, but could not be read."""
+
+
 def empty_actions() -> pd.DataFrame:
     frame = pd.DataFrame({col: pd.Series(dtype="object") for col in ACTION_COLUMNS})
     frame["Date"] = pd.Series(dtype="datetime64[ms]")
@@ -248,6 +252,20 @@ def load_corporate_actions(ticker: str, exchange: str, *, base: str | None = Non
 def _read_actions(ticker: str, exchange: str, *, base: str | None = None) -> pd.DataFrame | None:
     """Stored events, or ``None`` when there is no readable file (absent or unreadable).
 
+    For readers only: a writer must tell the two apart, see :func:`_read_stored_actions`.
+    """
+    try:
+        return _read_stored_actions(ticker, exchange, base=base)
+    except UnreadableActionsError as exc:
+        logger.warning("%s", exc)
+        return None
+
+
+def _read_stored_actions(ticker: str, exchange: str, *, base: str | None = None) -> pd.DataFrame | None:
+    """Stored events, or ``None`` only when there is no file.
+
+    Raises :class:`UnreadableActionsError` for any other read failure, so that a
+    writer never mistakes stored history for none and replaces it (#11524).
     A file's ``confirmed_from`` comes back as ``attrs[CONFIRMED_FROM]`` (a ``Timestamp``).
     """
     root = _actions_root(base)
@@ -265,12 +283,9 @@ def _read_actions(ticker: str, exchange: str, *, base: str | None = None) -> pd.
     except FileNotFoundError:
         return None
     except Exception as exc:
-        logger.warning(
-            "Could not read corporate actions %s: %s",
-            sanitise_log_value(path),
-            sanitise_log_value(exc),
-        )
-        return None
+        raise UnreadableActionsError(
+            f"Could not read corporate actions {sanitise_log_value(path)}: {sanitise_log_value(exc)}"
+        ) from exc
     confirmed = _confirmed_day(frame.attrs, path)
     actions = _normalise(frame)
     actions.attrs = {} if confirmed is None else {CONFIRMED_FROM: confirmed}
@@ -452,13 +467,16 @@ def record_corporate_actions(
     date. Then even an empty frame writes the file (an empty, correctly typed
     one when none is stored yet), so a confirmed non-payer is not read as
     "dividend history unknown". Without it an empty frame writes nothing.
+
+    Raises :class:`UnreadableActionsError`, writing nothing, when the stored
+    file cannot be read. A corrupt file therefore stays until it is repaired.
     """
     if actions is None:
         return False
     window_start = _confirmed_day(actions.attrs, "fetched actions")
     if actions.empty and window_start is None:
         return False
-    stored = _read_actions(ticker, exchange, base=base)
+    stored = _read_stored_actions(ticker, exchange, base=base)
     existing = empty_actions() if stored is None else stored
     merged, changed = merge_actions(existing, actions, label=f"{ticker}.{exchange}")
     confirmed = _merged_confirmed_from(stored, window_start)

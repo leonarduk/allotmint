@@ -89,6 +89,9 @@ const holdingComparators: Record<
   total: (a, b) => compareAmounts(a.total, b.total),
 };
 
+// `payments` counts a holding's whole history, whatever period or window is
+// shown, so 0 means "never paid". A holding with history but nothing in the
+// last 12 months is not missing: it sorts as a true zero.
 const isMissingHoldingValue =
   (key: HoldingSortKey) => (row: DividendHoldingRow) => {
     if (key === 'ticker') return !row.ticker;

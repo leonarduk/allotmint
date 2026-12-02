@@ -63,6 +63,7 @@ export type RollupRow = {
   total_return_gbp?: number | null;
   total_return_pct?: number | null;
   yield_pct?: number | null;
+  trailing_income_unknown?: boolean;
 };
 
 // Running income/total-return sums for one ticker's lots. A field becomes null
@@ -78,6 +79,8 @@ type ReturnSums = {
   // Null when a lot has a yield but no market value to weight it by.
   trailingIncome: number | null;
   hasYield: boolean;
+  // Some lot's income in the yield window can't be established (#11513).
+  trailingUnknown: boolean;
 };
 
 const addKnown = (
@@ -108,6 +111,7 @@ function emptyReturnSums(): ReturnSums {
     invested: 0,
     trailingIncome: 0,
     hasYield: false,
+    trailingUnknown: false,
   };
 }
 
@@ -128,6 +132,8 @@ function addLotReturns(sums: ReturnSums, holding: Holding): void {
         ? null
         : sums.trailingIncome + (holding.yield_pct / 100) * market;
     sums.hasYield = true;
+  } else if (holding.income_gbp === null || holding.trailing_income_unknown === true) {
+    sums.trailingUnknown = true;
   }
 }
 
@@ -139,6 +145,7 @@ type RollupReturns = Pick<
   | "total_return_gbp"
   | "total_return_pct"
   | "yield_pct"
+  | "trailing_income_unknown"
 >;
 
 function finishReturns(sums: ReturnSums, marketValue: number): RollupReturns {
@@ -154,9 +161,14 @@ function finishReturns(sums: ReturnSums, marketValue: number): RollupReturns {
       total !== null && sums.invested !== null && sums.invested > 0
         ? (total / sums.invested) * 100
         : null,
-    // Trailing income over the whole position's value, not an average of yields.
+    // Trailing income over the whole position's value, not an average of yields;
+    // withheld when a lot's is unknown, rather than counted as nothing.
+    trailing_income_unknown: sums.trailingUnknown,
     yield_pct:
-      sums.hasYield && sums.trailingIncome !== null && marketValue > 0
+      sums.hasYield &&
+      !sums.trailingUnknown &&
+      sums.trailingIncome !== null &&
+      marketValue > 0
         ? (sums.trailingIncome / marketValue) * 100
         : null,
   };

@@ -3153,7 +3153,7 @@
     "yield12m": "Yield (12m)",
     "totalReturn12m": "Total return (12 months)",
     "partYearMarker": "part year",
-    "totalReturnNote": "Total return is the price change plus income over the last 12 months, as a percentage of the value at the start. Holdings marked part year include a position first bought within that time, measured from its purchase date. Where no income is recorded or estimated, it is the price change alone.",
+    "totalReturnNote": "Total return is the price change plus income over the last 12 months, as a percentage of the value at the start. Holdings marked part year include a position first bought within that time, measured from its purchase date. Where nothing was received, it is the price change alone; where income can't be established (for example, no dividend history is stored), no figure is shown.",
     "yieldNote": "Yield is the last 12 months' income divided by the holding's current value. Where marked est., income is estimated from dividend history, so it can differ from the payments recorded here.",
     "allTime": "All time",
     "byPeriod": "By period",

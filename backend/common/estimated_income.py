@@ -80,6 +80,68 @@ class IncomeEstimate:
     trailing_gbp: float
 
 
+def assess_income(
+    ticker: str,
+    changes: UnitChanges,
+    *,
+    since: date,
+    load_dividends: Optional[DividendLoader] = None,
+    today: Optional[date] = None,
+) -> Tuple[Optional[IncomeEstimate], bool]:
+    """:func:`estimated_income_gbp`, plus whether income after ``since`` is unknown (#11513).
+
+    It is known when the estimate puts some in that window.  A zero, or no
+    estimate, only means nothing was received when the stored history shows
+    it (see :func:`_window_is_nil`).
+    """
+    history = _stored_history(ticker, load_dividends)
+    if history is None:
+        return None, True
+    today = today or date.today()
+    estimate = estimated_income_gbp(
+        ticker, changes, load_dividends=lambda _s, _e: history, today=today, trailing_since=since
+    )
+    if estimate is not None and estimate.trailing_gbp:
+        return estimate, False
+    return estimate, not _window_is_nil(history, estimate, since, today)
+
+
+def _stored_history(ticker: str, load_dividends: Optional[DividendLoader]) -> Optional[pd.Series]:
+    """Stored dividends for ``ticker``; ``None`` when it has no exchange or no history."""
+    symbol, exchange = split_ticker(ticker)
+    if not symbol or not exchange:
+        return None
+    try:
+        return (load_dividends or _default_loader)(symbol, exchange)
+    except ValueError:  # identifier the store refuses as a file name
+        return None
+
+
+def _window_is_nil(history: pd.Series, estimate: Optional[IncomeEstimate], since: date, today: date) -> bool:
+    """True when ``history`` shows nothing was received after ``since``.
+
+    A history only confirmed from after the window start (#9567) says nothing
+    about the days before that; one with no ``confirmed_from`` is trusted, as
+    for total return (:mod:`backend.timeseries.total_return`).  With an
+    ``estimate``, any ex-date in the window was on units not held.  Without
+    one (units or FX unknown) there must be no ex-date in the window at all.
+    """
+    from backend.timeseries.corporate_actions import CONFIRMED_FROM
+    from backend.timeseries.total_return import CONFIRMED_GRACE
+
+    confirmed = history.attrs.get(CONFIRMED_FROM)
+    if confirmed is not None and pd.Timestamp(confirmed) > pd.Timestamp(since) + CONFIRMED_GRACE:
+        return False
+    if estimate is not None:
+        return True
+    # Like the other trailing windows: the start date is outside, ``today`` inside.
+    start, end = since.isoformat(), today.isoformat()
+    return not any(
+        start < ex_date.date().isoformat() <= end and per_share and per_share == per_share
+        for ex_date, per_share in zip(pd.to_datetime(history.index), history.to_numpy())
+    )
+
+
 def estimated_income_gbp(
     ticker: str,
     changes: UnitChanges,

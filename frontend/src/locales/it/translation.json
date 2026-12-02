@@ -3160,7 +3160,7 @@
     "yield12m": "Rendimento (12 m)",
     "totalReturn12m": "Rendimento totale (12 mesi)",
     "partYearMarker": "anno parziale",
-    "totalReturnNote": "Il rendimento totale è la variazione di prezzo più i proventi degli ultimi 12 mesi, in percentuale del valore iniziale. I titoli segnati come anno parziale includono una posizione acquistata per la prima volta in quel periodo, misurata dalla data di acquisto. Se non ci sono proventi registrati o stimati, è la sola variazione di prezzo.",
+    "totalReturnNote": "Il rendimento totale è la variazione di prezzo più i proventi degli ultimi 12 mesi, in percentuale del valore iniziale. I titoli segnati come anno parziale includono una posizione acquistata per la prima volta in quel periodo, misurata dalla data di acquisto. Se non è stato incassato nulla, è la sola variazione di prezzo; se i proventi non si possono determinare (per esempio senza uno storico dei dividendi salvato), non viene mostrato alcun valore.",
     "yieldNote": "Il rendimento è il reddito degli ultimi 12 mesi diviso per il valore attuale della posizione. Quando è indicato stim., il reddito è calcolato dallo storico dei dividendi e può differire dai pagamenti registrati qui.",
     "allTime": "Totale",
     "byPeriod": "Per periodo",

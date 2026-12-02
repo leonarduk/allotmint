@@ -3160,7 +3160,7 @@
     "yield12m": "Rendement (12 m)",
     "totalReturn12m": "Rendement total (12 mois)",
     "partYearMarker": "année partielle",
-    "totalReturnNote": "Le rendement total est la variation du cours plus les revenus des 12 derniers mois, en pourcentage de la valeur initiale. Les titres marqués année partielle incluent une position achetée pour la première fois durant cette période, mesurée depuis la date d'achat. Sans revenus enregistrés ou estimés, il s'agit de la seule variation du cours.",
+    "totalReturnNote": "Le rendement total est la variation du cours plus les revenus des 12 derniers mois, en pourcentage de la valeur initiale. Les titres marqués année partielle incluent une position achetée pour la première fois durant cette période, mesurée depuis la date d'achat. Si rien n'a été perçu, il s'agit de la seule variation du cours ; si les revenus ne peuvent pas être établis (par exemple, sans historique de dividendes enregistré), aucun chiffre n'est affiché.",
     "yieldNote": "Le rendement correspond aux revenus des 12 derniers mois divisés par la valeur actuelle de la position. Lorsqu'il est marqué est., les revenus sont estimés à partir de l'historique des dividendes et peuvent différer des paiements enregistrés ici.",
     "allTime": "Depuis le début",
     "byPeriod": "Par période",

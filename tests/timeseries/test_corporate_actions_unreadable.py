@@ -88,3 +88,25 @@ def test_record_creates_a_missing_file(tmp_path):
 
     assert path.startswith(str(tmp_path))
     assert len(ca.load_corporate_actions("ABC", "L", base=str(tmp_path))) == 1
+
+
+@pytest.mark.parametrize(
+    ("read_error", "writes"),
+    [(FileNotFoundError("no such key"), 1), (PermissionError("access denied"), 0)],
+)
+def test_s3_store_writes_only_when_the_object_is_missing(monkeypatch, read_error, writes):
+    written: list[str] = []
+    _fail_reads(monkeypatch, read_error)
+    monkeypatch.setattr(pd.DataFrame, "to_parquet", lambda _frame, path, **_kwargs: written.append(path))
+
+    def record():
+        return ca.record_corporate_actions("ABC", "L", _dividend("2026-12-01", 1.8), base="s3://bucket/timeseries")
+
+    if writes:
+        assert record() is True
+    else:
+        with pytest.raises(ca.UnreadableActionsError):
+            record()
+
+    assert len(written) == writes
+    assert all(path.startswith("s3://bucket/timeseries/corporate_actions/") for path in written)

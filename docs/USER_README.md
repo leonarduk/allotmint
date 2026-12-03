@@ -136,6 +136,19 @@ allowance; mark money moved between them as a transfer (`kind`
 an account that already exists is rejected with 409. Account files written
 before this need no changes.
 
+To name an account that already exists, or say which kind an older ISA is, use
+**Edit account** on the owner's portfolio, or call the API:
+
+```bash
+curl -X PATCH http://localhost:6468/accounts/alex/isa -H "Content-Type: application/json"   -d '{"isa_kind": "stocks_and_shares", "display_name": "Old broker ISA"}'
+```
+
+Only those two fields of `accounts/<owner>/<id>.json` change; the id, holdings
+and ledger stay as they are. An omitted field is left alone, a blank
+`display_name` removes the name (an ISA with a kind gets the default name
+instead), a name another account uses is rejected with 422 and `isa_kind` on an
+account that is not an ISA with 400.
+
 ## Filtering group instrument holdings
 
 The group instruments endpoint aggregates holdings across the members of a

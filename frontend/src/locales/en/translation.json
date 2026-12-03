@@ -3030,6 +3030,14 @@
     "invalidEmail": "Please enter a valid email address.",
     "submitFailed": "Something went wrong submitting your request. Please try again."
   },
+  "editAccountForm": {
+    "account": "Account",
+    "isaKindUnset": "Not set",
+    "save": "Save",
+    "saving": "Saving…",
+    "saveFailed": "Something went wrong saving the account. Please try again.",
+    "notFound": "This account can't be edited here."
+  },
   "addAccountForm": {
     "typeRequired": "Please choose or enter an account type.",
     "typeInvalidChars": "Account type may only contain lowercase letters, numbers, '-' and '_'.",
@@ -3900,6 +3908,7 @@
     "exportPdf": "Export PDF",
     "importCsv": "Import CSV",
     "addAccount": "Add account",
+    "editAccount": "Edit account",
     "cancelImport": "Cancel import",
     "viewCompliance": "View compliance warnings",
     "complianceError": "Unable to load compliance warnings.",

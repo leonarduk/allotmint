@@ -28,9 +28,12 @@ from backend.common.account_holdings import (
 from backend.common.account_identity import (
     DISPLAY_NAME_MAX_LENGTH,
     ISA_ACCOUNT_TYPE,
+    ISA_KIND_NAMES,
+    METADATA_FIELDS,
     IsaKind,
     account_ids,
     account_metadata,
+    account_type_group,
     default_display_name,
     next_account_id,
 )
@@ -469,6 +472,16 @@ class AccountCreate(BaseModel):
     currency: str | None = None
     isa_kind: IsaKind | None = None
     display_name: str | None = Field(default=None, max_length=DISPLAY_NAME_MAX_LENGTH)
+
+
+class AccountUpdate(BaseModel):
+    """Body of ``PATCH /accounts/{owner}/{account}``; an omitted field is left as it is."""
+
+    isa_kind: IsaKind | None = None
+    # A blank name removes it; an ISA with a kind then gets its default name.
+    display_name: str | None = Field(default=None, max_length=DISPLAY_NAME_MAX_LENGTH)
+
+    model_config = ConfigDict(extra="forbid")
 
 
 # Metadata/scaffold files that live alongside account holdings JSON but are not
@@ -2039,21 +2052,42 @@ def create_manual_holding(
     return {**result, "status": "saved", "units_before": held, "transaction": persisted}
 
 
-def _owner_account_documents(store: "AccountsStore", owner: str) -> Tuple[set[str], List[Mapping[str, Any]]]:
-    """``(ids in use, account documents)`` for ``owner`` across the global and writable datasets."""
+def _owner_account_documents(
+    store: "AccountsStore", owner: str
+) -> Tuple[set[str], List[Tuple[str, Mapping[str, Any]]]]:
+    """``(ids in use, (filename, account document) pairs)`` for ``owner``, global and writable."""
     filenames: List[str] = []
-    documents: List[Mapping[str, Any]] = []
+    documents: List[Tuple[str, Mapping[str, Any]]] = []
     global_root = _global_accounts_root()
     if global_root is not None and (global_root / owner).is_dir():
         for path in (global_root / owner).glob("*.json"):
             filenames.append(path.name)
             if not _is_non_holdings_file(path.name):
-                documents.append(load_account_holdings_file(path, owner, path.stem))
+                documents.append((path.name, load_account_holdings_file(path, owner, path.stem)))
     for name in store.list_owner_files(owner):
         filenames.append(name)
         if not _is_non_holdings_file(name):
-            documents.append(store.read_document(owner, name) or {})
+            documents.append((name, store.read_document(owner, name) or {}))
     return account_ids(filenames), documents
+
+
+def _used_display_names(documents: Iterable[Tuple[str, Mapping[str, Any]]], except_file: str = "") -> set[str]:
+    """Case-folded display names of ``documents``, leaving out the account in ``except_file``."""
+    return {
+        account_metadata(doc).get("display_name", "").casefold()
+        for name, doc in documents
+        if name.casefold() != except_file.casefold()
+    }
+
+
+def _reject_taken_display_name(name: str, used_names: set[str]) -> None:
+    if name and name.casefold() in used_names:
+        raise HTTPException(status_code=422, detail="An account with that display name already exists")
+
+
+def _reject_isa_kind_on(account_type: str, isa_kind: Optional[str]) -> None:
+    if isa_kind and account_type.casefold() != ISA_ACCOUNT_TYPE:
+        raise HTTPException(status_code=400, detail="isa_kind applies to ISA accounts only")
 
 
 def _account_exists(store: "AccountsStore", owner: str, slug: str) -> bool:
@@ -2075,16 +2109,14 @@ def _plan_new_account(
     type; without it a repeat request is still a 409, so older callers cannot
     create a second account by accident.
     """
-    if payload.isa_kind and slug != ISA_ACCOUNT_TYPE:
-        raise HTTPException(status_code=400, detail="isa_kind applies to ISA accounts only")
+    _reject_isa_kind_on(slug, payload.isa_kind)
     if payload.isa_kind is None and _account_exists(store, owner, slug):
         raise HTTPException(status_code=409, detail="Account already exists")
 
     taken, documents = _owner_account_documents(store, owner)
-    used_names = {account_metadata(doc).get("display_name", "").casefold() for doc in documents}
+    used_names = _used_display_names(documents)
     display_name = (payload.display_name or "").strip()
-    if display_name and display_name.casefold() in used_names:
-        raise HTTPException(status_code=422, detail="An account with that display name already exists")
+    _reject_taken_display_name(display_name, used_names)
     if payload.isa_kind is None:
         return slug, {"display_name": display_name} if display_name else {}
     name = display_name or default_display_name(payload.isa_kind, used_names)
@@ -2132,6 +2164,87 @@ def create_account(
     _write_new_account(store, owner, account, fields)
 
     return {"status": "created", "owner": owner, "account": account, "currency": currency, **metadata}
+
+
+def _account_filename(store: "AccountsStore", owner: str, account: str) -> str:
+    """The writable store's file for ``account``, matched ignoring case; 404 if it has none."""
+    wanted = f"{normalise_account_file_name(account)}.json"
+    matches = [name for name in store.list_owner_files(owner) if name.casefold() == wanted.casefold()]
+    if _is_non_holdings_file(wanted) or not matches:
+        raise HTTPException(status_code=404, detail="Account not found")
+    return wanted if wanted in matches else matches[0]
+
+
+def _plan_account_update(
+    account: str, document: Mapping[str, Any], used_names: set[str], payload: AccountUpdate
+) -> Dict[str, str]:
+    """The ``display_name``/``isa_kind`` ``account`` should have after ``payload``.
+
+    ``used_names`` are those of the owner's other accounts. As on creation, an
+    ISA given a kind and no name gets the kind's default name.
+    """
+    _reject_isa_kind_on(account_type_group(account), payload.isa_kind)
+    fields = account_metadata(document)
+    if payload.isa_kind:
+        fields["isa_kind"] = payload.isa_kind
+    if payload.display_name is not None:
+        name = payload.display_name.strip()
+        # Resending the current name is not a clash, even if the files already share it.
+        if name.casefold() != fields.get("display_name", "").casefold():
+            _reject_taken_display_name(name, used_names)
+        fields["display_name"] = name
+    changing = payload.isa_kind is not None or payload.display_name is not None
+    if changing and not fields.get("display_name") and fields.get("isa_kind") in ISA_KIND_NAMES:
+        fields["display_name"] = default_display_name(fields["isa_kind"], used_names)
+    return {field: value for field, value in fields.items() if value}
+
+
+def _write_account_metadata(
+    store: "AccountsStore", owner: str, filename: str, used_names: set[str], payload: AccountUpdate
+) -> Dict[str, str]:
+    """Apply ``payload`` to ``filename``'s two metadata fields, touching nothing else."""
+    account = filename.removesuffix(".json")
+    unreadable = HTTPException(status_code=409, detail="Account file could not be read")
+    # Checked first: editing an unparseable document would replace its contents.
+    if not store.read_document(owner, filename):
+        raise unreadable
+    with store.edit_document(owner, filename, default={}, trailing_newline=True) as document:
+        if not document:
+            raise unreadable
+        fields = _plan_account_update(account, document, used_names, payload)
+        for field in METADATA_FIELDS:
+            if field in fields:
+                document[field] = fields[field]
+            else:
+                document.pop(field, None)
+    return fields
+
+
+@router.patch("/accounts/{owner}/{account}")
+def update_account(
+    request: Request,
+    owner: str,
+    account: str,
+    payload: AccountUpdate,
+    identity: str | None = Depends(get_active_user),
+) -> dict[str, Any]:
+    """Set or change an existing account's ``display_name`` and ``isa_kind``.
+
+    Nothing else changes: not the account id, holdings or ledger. Returns 404
+    if the writable store has no ``<account>.json``, 400 for ``isa_kind`` on a
+    non-ISA, 422 if ``display_name`` is taken and 409 if the file cannot be
+    read. The caller must be authorised for ``owner``.
+    """
+    owner = _validate_component(owner, "owner")
+    _ensure_owners_access(request, identity, [owner])
+    account = _validate_component(account, "account")
+
+    store = _require_writable_store(request)
+    filename = _account_filename(store, owner, account)
+    _, documents = _owner_account_documents(store, owner)
+    metadata = _write_account_metadata(store, owner, filename, _used_display_names(documents, filename), payload)
+
+    return {"status": "updated", "owner": owner, "account": filename.removesuffix(".json"), **metadata}
 
 
 @router.get("/holdings/manual")

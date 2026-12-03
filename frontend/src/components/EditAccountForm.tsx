@@ -1,0 +1,189 @@
+import { useState } from 'react';
+import type { FormEvent } from 'react';
+import { useTranslation } from 'react-i18next';
+import { updateAccount } from '../api';
+import type { Account, IsaKind } from '../types';
+import { useDemoReadOnly } from '../hooks/useDemoReadOnly';
+import { accountLabel, baseAccountType } from '../utils/accountTypes';
+import {
+  DISPLAY_NAME_MAX_LENGTH,
+  FIELD_CLASS,
+  ISA_KINDS,
+} from './accountFormFields';
+
+type FieldsProps = {
+  owner: string;
+  account: Account;
+  onSaved: () => void;
+  onCancel: () => void;
+};
+
+const storedKind = (account: Account): IsaKind | '' =>
+  ISA_KINDS.find((kind) => kind === account.isa_kind) ?? '';
+
+function errorKey(status: number | undefined): string {
+  if (status === 422) return 'addAccountForm.nameTaken';
+  if (status === 404) return 'editAccountForm.notFound';
+  return 'editAccountForm.saveFailed';
+}
+
+/** The name and, for an ISA, the kind of one account. Only changed fields are sent. */
+function AccountFields({ owner, account, onSaved, onCancel }: FieldsProps) {
+  const { t } = useTranslation();
+  const { demoReadOnly, reason } = useDemoReadOnly();
+  const [kind, setKind] = useState(storedKind(account));
+  const [name, setName] = useState(account.display_name ?? '');
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const isIsa = baseAccountType(account.account_type) === 'isa';
+  const kindChanged = kind !== storedKind(account);
+  const nameChanged = name.trim() !== (account.display_name ?? '').trim();
+
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setError(null);
+    setSubmitting(true);
+    try {
+      await updateAccount(owner, account.account_type, {
+        ...(kindChanged && kind && { isa_kind: kind }),
+        ...(nameChanged && { display_name: name.trim() }),
+      });
+      onSaved();
+    } catch (err) {
+      console.error('Failed to update account', err);
+      setError(t(errorKey((err as { status?: number } | undefined)?.status)));
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-3">
+      {error && (
+        <div
+          role="alert"
+          aria-live="assertive"
+          className="text-sm text-red-500"
+        >
+          {error}
+        </div>
+      )}
+      {isIsa && (
+        <div>
+          <label
+            htmlFor="edit-account-isa-kind"
+            className="mb-1 block text-sm text-gray-300"
+          >
+            {t('addAccountForm.isaKind')}
+          </label>
+          <select
+            id="edit-account-isa-kind"
+            value={kind}
+            onChange={(e) => setKind(e.target.value as IsaKind | '')}
+            className={FIELD_CLASS}
+          >
+            {!storedKind(account) && (
+              <option value="">{t('editAccountForm.isaKindUnset')}</option>
+            )}
+            {ISA_KINDS.map((option) => (
+              <option key={option} value={option}>
+                {t(`addAccountForm.isaKinds.${option}`)}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+      <div>
+        <label
+          htmlFor="edit-account-name"
+          className="mb-1 block text-sm text-gray-300"
+        >
+          {t('addAccountForm.displayName')}
+        </label>
+        <input
+          id="edit-account-name"
+          type="text"
+          value={name}
+          maxLength={DISPLAY_NAME_MAX_LENGTH}
+          onChange={(e) => setName(e.target.value)}
+          placeholder={t('addAccountForm.displayNamePlaceholder')}
+          className={FIELD_CLASS}
+        />
+      </div>
+      <div className="flex gap-2">
+        <button
+          type="submit"
+          disabled={submitting || demoReadOnly || !(kindChanged || nameChanged)}
+          title={reason()}
+          className="rounded bg-blue-600 px-3 py-1 text-white hover:bg-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400 disabled:opacity-60"
+        >
+          {submitting ? t('editAccountForm.saving') : t('editAccountForm.save')}
+        </button>
+        <button
+          type="button"
+          onClick={onCancel}
+          className="rounded border border-gray-700 px-3 py-1 text-white hover:border-gray-500 hover:bg-gray-800"
+        >
+          {t('common.cancel')}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+type Props = {
+  owner: string;
+  accounts: Account[];
+  defaultAccount?: string | null;
+  onSaved: () => void;
+  onCancel: () => void;
+};
+
+/** Set or change an existing account's name and ISA kind (#11559). */
+export function EditAccountForm({
+  owner,
+  accounts,
+  defaultAccount,
+  onSaved,
+  onCancel,
+}: Props) {
+  const { t } = useTranslation();
+  const [chosen, setChosen] = useState(defaultAccount ?? '');
+  const account =
+    accounts.find((item) => item.account_type === chosen) ?? accounts[0];
+  if (!account) return null;
+
+  return (
+    <div className="space-y-3 rounded-lg border border-[var(--surface-card-border)] bg-black/20 p-4">
+      <div>
+        <label
+          htmlFor="edit-account-id"
+          className="mb-1 block text-sm text-gray-300"
+        >
+          {t('editAccountForm.account')}
+        </label>
+        <select
+          id="edit-account-id"
+          value={account.account_type}
+          onChange={(e) => setChosen(e.target.value)}
+          className={FIELD_CLASS}
+        >
+          {accounts.map((item) => (
+            <option key={item.account_type} value={item.account_type}>
+              {accountLabel(item)}
+            </option>
+          ))}
+        </select>
+      </div>
+      <AccountFields
+        key={account.account_type}
+        owner={owner}
+        account={account}
+        onSaved={onSaved}
+        onCancel={onCancel}
+      />
+    </div>
+  );
+}
+
+export default EditAccountForm;

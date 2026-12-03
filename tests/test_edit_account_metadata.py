@@ -152,7 +152,10 @@ def test_invalid_updates_change_nothing(client, owner_dir, account, body, status
     assert _files(owner_dir) == before
 
 
-@pytest.mark.parametrize("content", ["{not json", "\ufeff" + json.dumps(LEGACY_ISA), ""])
+@pytest.mark.parametrize(
+    "content",
+    ["{not json", "\ufeff" + json.dumps(LEGACY_ISA), "", "{}", "[]", '["isa"]', '"isa"', "5", "null"],
+)
 def test_unreadable_account_file_is_not_overwritten(client, owner_dir, content):
     (owner_dir / "isa.json").write_text(content, encoding="utf-8")
     before = _files(owner_dir)

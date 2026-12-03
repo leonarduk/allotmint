@@ -3641,6 +3641,13 @@ export const getPensionProfile = (owner: string) =>
     `${API_BASE}/pension/profile?${new URLSearchParams({ owner }).toString()}`,
   );
 
+/** A defined benefit pension, as its latest statement gives it. */
+export interface PensionDbScheme {
+  name: string;
+  annual_income_gbp: number;
+  normal_retirement_age: number;
+}
+
 /** One line of the current budget. */
 export interface PensionExpenseItem {
   label: string;
@@ -3678,6 +3685,7 @@ export interface PensionForecastSettings {
   current_expenses_monthly?: number;
   /** When present, their total replaces `current_expenses_monthly`. */
   expense_items?: PensionExpenseItem[];
+  db_pensions?: PensionDbScheme[];
   lump_sums?: PensionLumpSum[];
 }
 
@@ -3708,6 +3716,7 @@ export const getPensionForecast = ({
   contributionMonthly,
   desiredIncomeAnnual,
   investmentGrowthPct,
+  dbPensions,
 }: {
   owner: string;
   deathAge: number;
@@ -3717,6 +3726,7 @@ export const getPensionForecast = ({
   contributionMonthly?: number;
   desiredIncomeAnnual?: number;
   investmentGrowthPct?: number;
+  dbPensions?: PensionDbScheme[];
 }) => {
   const params = new URLSearchParams({
     owner,
@@ -3739,6 +3749,12 @@ export const getPensionForecast = ({
   }
   if (investmentGrowthPct !== undefined) {
     params.set("investment_growth_pct", String(investmentGrowthPct));
+  }
+  for (const scheme of dbPensions ?? []) {
+    params.append(
+      "db_pension",
+      `${scheme.annual_income_gbp}:${scheme.normal_retirement_age}`,
+    );
   }
   return fetchJson<PensionForecastResponse>(
     `${API_BASE}/pension/forecast?${params.toString()}`,

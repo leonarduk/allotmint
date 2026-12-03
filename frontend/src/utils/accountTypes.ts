@@ -105,3 +105,15 @@ export function isTaxShelteredAccount(accountType: string): boolean {
     .split(/[^a-z0-9]+/)
     .some((token) => TAX_SHELTERED_ACCOUNT_TOKENS.has(token));
 }
+
+/**
+ * Whether an account_type is an ISA the holder can draw on as their own
+ * savings. A Junior ISA ("jisa") belongs to the child, so it does not count.
+ */
+export function isAdultIsaAccount(accountType: string): boolean {
+  return accountType
+    .trim()
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .some((token) => token === "isa" || token === "lisa");
+}

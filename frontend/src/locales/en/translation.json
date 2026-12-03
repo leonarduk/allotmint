@@ -1551,7 +1551,7 @@
       "cashflowHeading": "Combined cashflow",
       "year": "Year",
       "total": "Combined",
-      "assumptions": "Salary is shown after your pension contribution, income tax and National Insurance, at 2026/27 rates for England, Wales and Northern Ireland; from 2029 only £2,000 a year of salary sacrifice avoids National Insurance. Current expenses apply while anyone is working, then retirement spending of {{target}} a year. The savings balance starts at zero and earns nothing. Tax on pensions, inflation, pay rises and survivor benefits are not modelled. Each pot pays a level 1/20th a year from retirement. Years are whole calendar years, and everyone uses the investment growth chosen above. Relief at source assumes any higher-rate relief is claimed from HMRC.",
+      "assumptions": "Salary is shown after your pension contribution, income tax and National Insurance, at 2026/27 rates for England, Wales and Northern Ireland; from 2029 only £2,000 a year of salary sacrifice avoids National Insurance. Current expenses apply while anyone is working, then retirement spending of {{target}} a year. The savings balance starts from today's ISA value and earns nothing. Tax on pensions, inflation, pay rises and survivor benefits are not modelled. Each pot pays a level 1/20th a year from retirement. Years are whole calendar years, and everyone uses the investment growth chosen above. Relief at source assumes any higher-rate relief is claimed from HMRC.",
       "status": {
         "working": "Age {{age}}, working",
         "retired": "Age {{age}}, retired",
@@ -1559,7 +1559,9 @@
       },
       "surplusSolo": "From {{year}}, once retired, income is {{total}} a year, {{gap}} above your target.",
       "shortfallSolo": "From {{year}}, once retired, income is {{total}} a year, {{gap}} short of your target.",
-      "cashflowHeadingSolo": "Cashflow"
+      "cashflowHeadingSolo": "Cashflow",
+      "isaStart": "Savings balance starts from {{amount}}, today's value of the ISAs held.",
+      "isaFailed": "ISAs could not be read, so the savings balance starts at zero: {{error}}"
     },
     "settings": {
       "autoSaved": "Your settings are saved automatically.",
@@ -1698,6 +1700,16 @@
       "placeholder": "Rent or mortgage",
       "monthly": "Monthly",
       "yearly": "Yearly"
+    },
+    "dbPension": {
+      "heading": "{{name}}: defined benefit pensions",
+      "schemeName": "{{name}}: scheme name",
+      "income": "{{name}}: scheme pension (£/yr)",
+      "startAge": "{{name}}: scheme paid from age",
+      "addLabel": "{{name}}: add scheme",
+      "removeLabel": "{{name}}: remove {{scheme}}",
+      "entry": "{{scheme}}: {{amount}} a year from age {{age}}",
+      "helper": "Enter each scheme's yearly pension from its latest statement and the age it is paid from. It is used as given, without inflation increases or early or late payment adjustments. Add any tax-free lump sum under expected lump sums."
     }
   },
   "portfolio": "Portfolio",

@@ -119,6 +119,11 @@ describe('salary, expenses and lump sums', () => {
     expect(rows[2]).toMatchObject({ total: 5000, spending: 12000, net: -7000 });
   });
 
+  it('starts the balance from existing savings', () => {
+    const [first] = buildCashflow([worker], 12000, 2026, 2000, 100000);
+    expect(first.balance).toBeCloseTo(108319.6);
+  });
+
   it('adds lump sums and keeps a running balance', () => {
     expect(rows.map((r) => Math.round(r.balance))).toEqual([
       8320, 26639, 19639, 12639, 5639,

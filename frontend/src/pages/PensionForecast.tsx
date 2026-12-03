@@ -383,7 +383,9 @@ export default function PensionForecast() {
     return getPensionForecast({
       owner: partner,
       deathAge: saved.death_age ?? DEFAULT_DEATH_AGE,
-      retirementAge: saved.retirement_age,
+      // The default the partner's field shows, as for the owner's own.
+      retirementAge:
+        saved.retirement_age ?? partnerProfile?.state_pension_age,
       statePensionAnnual:
         saved.state_pension_annual ?? FULL_NEW_STATE_PENSION_ANNUAL_GBP,
       contributionMonthly:

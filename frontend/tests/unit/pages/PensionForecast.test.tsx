@@ -280,6 +280,58 @@ describe("PensionForecast page", () => {
     );
   });
 
+  it("forecasts a partner with the retirement age the form shows by default", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+      { owner: "beth", full_name: "Beth Example", accounts: [] },
+    ]);
+    mockGetPensionSettings.mockImplementation((owner: string) =>
+      Promise.resolve(owner === "alex" ? { partner: "beth" } : {}),
+    );
+    mockGetPensionProfile.mockResolvedValue({
+      dob: "1980-01-01",
+      current_age: 46.7,
+      state_pension_age: 68,
+    });
+    mockGetPensionForecast.mockRejectedValue(new Error("stop here"));
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+
+    const age = await screen.findByLabelText(/beth example: retirement age/i);
+    await waitFor(() => expect(age).toHaveValue(68));
+    await userEvent.click(await readyForecastButton());
+
+    expect(mockGetPensionForecast).toHaveBeenCalledWith(
+      expect.objectContaining({ owner: "beth", retirementAge: 68 }),
+    );
+  });
+
+  it("saves a pending change to the owner it was made for when switching", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+      { owner: "beth", full_name: "Beth Example", accounts: [] },
+    ]);
+    mockGetPensionSettings.mockImplementation((owner: string) =>
+      Promise.resolve({ death_age: owner === "alex" ? 95 : 85 }),
+    );
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+
+    fireEvent.change(await screen.findByDisplayValue("95"), {
+      target: { value: "99" },
+    });
+    fireEvent.change(screen.getByRole("combobox", { name: /^owner$/i }), {
+      target: { value: "beth" },
+    });
+
+    await screen.findByDisplayValue("85");
+    expect(mockPutPensionSettings.mock.calls).toEqual([
+      ["alex", { death_age: 99 }],
+    ]);
+  });
+
   it("plans alone unless a partner is chosen, and saves the choice", async () => {
     mockGetOwners.mockResolvedValue([
       { owner: "alex", full_name: "Alex Example", accounts: [] },

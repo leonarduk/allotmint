@@ -2125,12 +2125,8 @@ def _plan_new_account(
 
 def _write_new_account(store: "AccountsStore", owner: str, account: str, fields: Mapping[str, str]) -> None:
     """Create ``<account>.json``; 409 if another request created it first."""
-    with store.edit_document(owner, f"{account}.json", default={}, trailing_newline=True) as document:
-        # Raising inside the block could delete the other request's new file.
-        created = not document
-        if created:
-            document.update({"owner": owner, "account_type": account, **fields, "holdings": []})
-    if not created:
+    document = {"owner": owner, "account_type": account, **fields, "holdings": []}
+    if not store.create_document(owner, f"{account}.json", document):
         raise HTTPException(status_code=409, detail="Account already exists")
 
 

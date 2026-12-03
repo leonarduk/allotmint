@@ -2,8 +2,10 @@
 
 import json
 from datetime import date
+from unittest.mock import Mock
 
 import pytest
+from botocore.exceptions import ClientError
 from fastapi.testclient import TestClient
 
 from backend.allowance_guardian.projection import isa_subscribed_minor
@@ -14,7 +16,7 @@ from backend.common.account_identity import (
     next_account_id,
     read_display_names,
 )
-from backend.common.accounts_store import LocalAccountsStore
+from backend.common.accounts_store import LocalAccountsStore, S3AccountsStore
 from backend.config import config
 from backend.routes import transactions
 
@@ -170,6 +172,41 @@ def test_account_can_be_created_without_a_global_dataset(client, monkeypatch):
 
     assert _create(client).status_code == 201
     assert _create(client).status_code == 409
+
+
+def test_file_that_appears_during_creation_is_not_truncated(tmp_path, monkeypatch):
+    """The other request writes after any existence check this one could have made."""
+    store = LocalAccountsStore(root=tmp_path)
+    path = tmp_path / OWNER / "isa-2.json"
+    _write(path, {"display_name": "First"})
+    monkeypatch.setattr(type(path), "exists", lambda self, **_: False)
+
+    assert store.create_document(OWNER, "isa-2.json", {"display_name": "Second"}) is False
+    assert json.loads(path.read_text())["display_name"] == "First"
+
+
+def test_failed_creation_leaves_no_file(tmp_path):
+    store = LocalAccountsStore(root=tmp_path)
+
+    with pytest.raises(TypeError):
+        store.create_document(OWNER, "isa.json", {"unserialisable": object()})
+
+    assert not (tmp_path / OWNER / "isa.json").exists()
+
+
+@pytest.mark.parametrize("code", ["PreconditionFailed", "ConditionalRequestConflict", "AccessDenied"])
+def test_s3_creation_is_conditional_on_the_object_being_new(code):
+    client = Mock()
+    store = S3AccountsStore(bucket="bucket", client=client)
+    assert store.create_document(OWNER, "isa.json", {}) is True
+    assert client.put_object.call_args.kwargs["IfNoneMatch"] == "*"
+    client.put_object.side_effect = ClientError({"Error": {"Code": code}}, "PutObject")
+
+    if code == "AccessDenied":
+        with pytest.raises(ClientError):
+            store.create_document(OWNER, "isa.json", {})
+    else:
+        assert store.create_document(OWNER, "isa.json", {}) is False
 
 
 def test_account_claimed_meanwhile_is_not_overwritten(tmp_path):

@@ -332,6 +332,82 @@ describe("PensionForecast page", () => {
     ]);
   });
 
+  it("takes pension contributions as a percentage of salary", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+    ]);
+    mockGetPensionForecast.mockRejectedValue(new Error("stop here"));
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+    const button = await readyForecastButton();
+
+    const choose = (label: RegExp, value: string) =>
+      fireEvent.change(screen.getByLabelText(label), { target: { value } });
+    choose(/how your own contribution is entered/i, "percent");
+    // No salary yet, so there is nothing to take 5% of.
+    expect(button).toBeDisabled();
+    choose(/gross salary/i, "60000");
+    choose(/own contribution \(% of salary\)/i, "10");
+    choose(/how the employer's contribution is entered/i, "percent");
+    choose(/employer's contribution \(% of salary\)/i, "6");
+
+    await waitFor(() => expect(button).toBeEnabled());
+    expect(screen.getByText(/£500\.00 a month\./)).toBeInTheDocument();
+    await userEvent.click(button);
+
+    expect(mockGetPensionForecast).toHaveBeenCalledWith(
+      expect.objectContaining({ contributionMonthly: 800 }),
+    );
+    await waitFor(() =>
+      expect(mockPutPensionSettings).toHaveBeenLastCalledWith("alex", {
+        savings_basis: "percent",
+        savings_percent: 10,
+        employer_basis: "percent",
+        employer_percent: 6,
+        current_salary_annual: 60000,
+      }),
+    );
+  });
+
+  it("totals monthly and yearly budget lines into monthly expenses", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+    ]);
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+    await readyForecastButton();
+
+    const type = (label: RegExp, value: string) =>
+      fireEvent.change(screen.getByLabelText(label), { target: { value } });
+    const add = () =>
+      userEvent.click(screen.getByRole("button", { name: /add expense/i }));
+    type(/expense name/i, "Rent");
+    type(/expense cost/i, "1200");
+    await add();
+    type(/expense name/i, "Insurance");
+    type(/expense cost/i, "600");
+    type(/how often it is paid/i, "yearly");
+    await add();
+
+    const total = screen.getByLabelText(/current monthly expenses/i);
+    expect(total).toHaveValue(1250);
+    expect(total).toHaveAttribute("readonly");
+    type(/cost of rent/i, "1000");
+    expect(total).toHaveValue(1050);
+    await userEvent.click(
+      screen.getByRole("button", { name: /remove insurance/i }),
+    );
+    expect(total).toHaveValue(1000);
+
+    await waitFor(() =>
+      expect(mockPutPensionSettings).toHaveBeenLastCalledWith("alex", {
+        expense_items: [{ label: "Rent", amount: 1000, frequency: "monthly" }],
+      }),
+    );
+  });
+
   it("plans alone unless a partner is chosen, and saves the choice", async () => {
     mockGetOwners.mockResolvedValue([
       { owner: "alex", full_name: "Alex Example", accounts: [] },

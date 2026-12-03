@@ -1519,7 +1519,7 @@
     "cash": {
       "salary": "{{name}}: salario bruto (£/año, antes de impuestos)",
       "expenses": "{{name}}: gastos mensuales actuales (£)",
-      "helper": "Salario antes de impuestos, cobrado hasta la jubilación. Tu ahorro mensual es tu aportación a la pensión, incluida la desgravación. Introduce tu parte del gasto actual. Si otra persona lo cubre todo, introduce 0.",
+      "helper": "Salario antes de impuestos, cobrado hasta la jubilación. Tu aportación a la pensión cuenta con la desgravación incluida. Introduce tu parte del gasto actual. Si otra persona lo cubre todo, introduce 0.",
       "lumpHeading": "{{name}}: ingresos puntuales previstos, p. ej. herencias",
       "lumpYear": "{{name}}: año del ingreso",
       "lumpAmount": "{{name}}: importe del ingreso (£)",
@@ -1678,7 +1678,32 @@
     },
     "projectedPot": "Fondo proyectado a los {{age}}",
     "statePensionLabel": "Pensión estatal (£/año)",
-    "title": "Previsión de pensión"
+    "title": "Previsión de pensión",
+    "contribution": {
+      "ownBasis": "{{name}}: cómo se introduce tu aportación",
+      "employerBasis": "{{name}}: cómo se introduce la aportación de la empresa",
+      "amount": "£ al mes",
+      "percent": "% del salario",
+      "ownPercent": "{{name}}: aportación propia (% del salario)",
+      "employerPercent": "{{name}}: aportación de la empresa (% del salario)",
+      "equals": "{{amount}} al mes.",
+      "needsSalary": "Introduce el salario bruto para usar un porcentaje.",
+      "capped": "Limitada por la asignación anual."
+    },
+    "budget": {
+      "heading": "{{name}}: partidas del presupuesto",
+      "placeholder": "Alquiler o hipoteca",
+      "monthly": "Mensual",
+      "yearly": "Anual",
+      "itemName": "{{name}}: nombre del gasto",
+      "itemCost": "{{name}}: importe del gasto (£)",
+      "itemFrequency": "{{name}}: frecuencia de pago",
+      "addLabel": "{{name}}: añadir gasto",
+      "rowCost": "{{name}}: importe de {{item}} (£)",
+      "rowFrequency": "{{name}}: frecuencia de {{item}}",
+      "removeLabel": "{{name}}: quitar {{item}}",
+      "helper": "Al añadir partidas, el gasto mensual es su suma, con los gastos anuales divididos entre 12."
+    }
   },
   "portfolio": "Portafolio",
   "query": {

@@ -1519,7 +1519,7 @@
     "cash": {
       "salary": "{{name}}: Bruttogehalt (£/Jahr, vor Steuern)",
       "expenses": "{{name}}: aktuelle monatliche Ausgaben (£)",
-      "helper": "Gehalt vor Steuern, gezahlt bis zum Ruhestand. Ihr monatlicher Sparbetrag ist Ihr Rentenbeitrag einschließlich Steuervergünstigung. Geben Sie Ihren Anteil an den heutigen Ausgaben ein. Wenn jemand anderes alles trägt, geben Sie 0 ein.",
+      "helper": "Gehalt vor Steuern, gezahlt bis zum Ruhestand. Ihr eigener Rentenbeitrag zählt einschließlich Steuervergünstigung. Geben Sie Ihren Anteil an den heutigen Ausgaben ein. Wenn jemand anderes alles trägt, geben Sie 0 ein.",
       "lumpHeading": "{{name}}: erwartete Einmalzahlungen, z. B. Erbschaften",
       "lumpYear": "{{name}}: Jahr der Einmalzahlung",
       "lumpAmount": "{{name}}: Betrag der Einmalzahlung (£)",
@@ -1678,7 +1678,32 @@
     },
     "projectedPot": "Prognostizierter Topf mit {{age}}",
     "statePensionLabel": "Staatsrente (£/Jahr)",
-    "title": "Rentenprognose"
+    "title": "Rentenprognose",
+    "contribution": {
+      "ownBasis": "{{name}}: Eingabe des eigenen Beitrags",
+      "employerBasis": "{{name}}: Eingabe des Arbeitgeberanteils",
+      "amount": "£ pro Monat",
+      "percent": "% vom Gehalt",
+      "ownPercent": "{{name}}: eigener Beitrag (% vom Gehalt)",
+      "employerPercent": "{{name}}: Arbeitgeberanteil (% vom Gehalt)",
+      "equals": "{{amount}} pro Monat.",
+      "needsSalary": "Geben Sie das Bruttogehalt ein, um einen Prozentsatz zu verwenden.",
+      "capped": "Durch den jährlichen Freibetrag begrenzt."
+    },
+    "budget": {
+      "heading": "{{name}}: Haushaltsposten",
+      "placeholder": "Miete oder Hypothek",
+      "monthly": "Monatlich",
+      "yearly": "Jährlich",
+      "itemName": "{{name}}: Bezeichnung der Ausgabe",
+      "itemCost": "{{name}}: Kosten der Ausgabe (£)",
+      "itemFrequency": "{{name}}: Zahlungsrhythmus",
+      "addLabel": "{{name}}: Ausgabe hinzufügen",
+      "rowCost": "{{name}}: Kosten für {{item}} (£)",
+      "rowFrequency": "{{name}}: Zahlungsrhythmus für {{item}}",
+      "removeLabel": "{{name}}: {{item}} entfernen",
+      "helper": "Sobald Posten erfasst sind, ist der monatliche Betrag deren Summe; jährliche Kosten werden durch 12 geteilt."
+    }
   },
   "portfolio": "Portfolio",
   "query": {

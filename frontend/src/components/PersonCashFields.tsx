@@ -6,10 +6,10 @@ import type {
   PensionProfileResponse,
 } from '../api';
 import { usePensionNumberFields } from '../hooks/usePensionNumberFields';
-import {
-  DEFAULT_MONTHLY_SAVINGS,
-  DEFAULT_PENSION_METHOD,
-} from '../utils/pensionDefaults';
+import { monthlyExpenses } from '../utils/expenses';
+import { monthlyContributions } from '../utils/pensionContributions';
+import { DEFAULT_PENSION_METHOD } from '../utils/pensionDefaults';
+import ExpenseItems from './ExpenseItems';
 import {
   PENSION_METHODS,
   takeHomePay,
@@ -39,6 +39,7 @@ export default function PersonCashFields(props: Props) {
   const { owner, name, settings, update } = props;
   const { t } = useTranslation();
   const fields = usePensionNumberFields(owner, settings, update);
+  const itemised = Boolean(settings.expense_items?.length);
   const money = [
     ['current_salary_annual', 'salary'],
     ['current_expenses_monthly', 'expenses'],
@@ -57,7 +58,13 @@ export default function PersonCashFields(props: Props) {
               type="number"
               min={0}
               className={INPUT_CLASS}
-              value={fields.text(field, undefined)}
+              // With line items the box shows their total instead.
+              readOnly={itemised && field === 'current_expenses_monthly'}
+              value={
+                itemised && field === 'current_expenses_monthly'
+                  ? String(monthlyExpenses(settings))
+                  : fields.text(field, undefined)
+              }
               onChange={(event) => fields.onInput(field, event.target.value)}
             />
           </div>
@@ -66,6 +73,8 @@ export default function PersonCashFields(props: Props) {
       <p className="text-xs text-[var(--surface-muted-color)]">
         {t('pensionForecast.cash.helper')}
       </p>
+      {/* Keyed so a half-typed line never carries over to another owner. */}
+      <ExpenseItems key={`budget-${owner}`} {...props} />
       <PayDeductions {...props} />
       {/* Keyed so a half-typed entry never carries over to another owner. */}
       <LumpSums key={owner} {...props} />
@@ -84,8 +93,7 @@ function PayDeductions(props: Props) {
       ? null
       : takeHomePay({
           gross,
-          contribution:
-            (settings.monthly_savings ?? DEFAULT_MONTHLY_SAVINGS) * 12,
+          contribution: monthlyContributions(settings).own * 12,
           method,
           paysNationalInsurance:
             !profile || profile.current_age < profile.state_pension_age,

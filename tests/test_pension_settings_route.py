@@ -46,6 +46,11 @@ def test_salary_expenses_and_lump_sums_round_trip(client):
     body = {
         "current_salary_annual": 42000,
         "pension_method": "salary_sacrifice",
+        "expense_items": [{"label": "rent", "amount": 1200, "frequency": "monthly"}],
+        "savings_basis": "percent",
+        "savings_percent": 12.5,
+        "employer_basis": "percent",
+        "employer_percent": 8,
         "current_expenses_monthly": 1800,
         "lump_sums": [{"year": 2035, "amount": 50000, "label": "inheritance"}],
     }
@@ -68,6 +73,9 @@ def test_save_replaces_previous_inputs(client):
         {"monthly_savings": 6000},
         {"current_salary_annual": -1},
         {"pension_method": "cash"},
+        {"expense_items": [{"label": "rent", "amount": 1, "frequency": "weekly"}]},
+        {"savings_percent": 101},
+        {"employer_basis": "share"},
         {"lump_sums": [{"year": 2035}]},
         {"career_path": "yolo"},
         {"unknown": 1},

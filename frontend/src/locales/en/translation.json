@@ -1513,7 +1513,7 @@
     "cash": {
       "salary": "{{name}}: gross salary (£/yr, before tax)",
       "expenses": "{{name}}: current monthly expenses (£)",
-      "helper": "Salary before tax, paid until retirement. Your monthly savings figure is your pension contribution, including tax relief. Enter your share of today's spending. If someone else covers all of it, enter 0.",
+      "helper": "Salary before tax, paid until retirement. Your own pension contribution counts including tax relief. Enter your share of today's spending. If someone else covers all of it, enter 0.",
       "lumpHeading": "{{name}}: expected lump sums, e.g. inheritances",
       "lumpYear": "{{name}}: lump sum year",
       "lumpAmount": "{{name}}: lump sum amount (£)",
@@ -1672,7 +1672,32 @@
     },
     "projectedPot": "Projected pot at {{age}}",
     "statePensionLabel": "State pension (£/yr)",
-    "title": "Pension Forecast"
+    "title": "Pension Forecast",
+    "contribution": {
+      "ownBasis": "{{name}}: how your own contribution is entered",
+      "employerBasis": "{{name}}: how the employer's contribution is entered",
+      "amount": "£ a month",
+      "percent": "% of salary",
+      "ownPercent": "{{name}}: own contribution (% of salary)",
+      "employerPercent": "{{name}}: employer's contribution (% of salary)",
+      "equals": "{{amount}} a month.",
+      "needsSalary": "Enter the gross salary to use a percentage.",
+      "capped": "Limited by the annual allowance."
+    },
+    "budget": {
+      "heading": "{{name}}: budget line items",
+      "placeholder": "Rent or mortgage",
+      "monthly": "Monthly",
+      "yearly": "Yearly",
+      "itemName": "{{name}}: expense name",
+      "itemCost": "{{name}}: expense cost (£)",
+      "itemFrequency": "{{name}}: how often it is paid",
+      "addLabel": "{{name}}: add expense",
+      "rowCost": "{{name}}: cost of {{item}} (£)",
+      "rowFrequency": "{{name}}: how often {{item}} is paid",
+      "removeLabel": "{{name}}: remove {{item}}",
+      "helper": "Once you add lines, the monthly expenses figure is their total, with yearly costs divided by 12."
+    }
   },
   "portfolio": "Portfolio",
   "query": {

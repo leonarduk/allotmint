@@ -2,17 +2,10 @@ import { useTranslation } from 'react-i18next';
 import type { PensionForecastSettings, PensionProfileResponse } from '../api';
 import { usePensionNumberFields } from '../hooks/usePensionNumberFields';
 import { retirementDate } from '../utils/pensionCashflow';
-import {
-  DEFAULT_DEATH_AGE,
-  DEFAULT_EMPLOYER_CONTRIBUTION,
-  DEFAULT_MONTHLY_SAVINGS,
-} from '../utils/pensionDefaults';
-import {
-  FULL_NEW_STATE_PENSION_ANNUAL_GBP,
-  PENSION_MONTHLY_ALLOWANCE_GBP,
-} from '../utils/ukPensionFigures';
+import { DEFAULT_DEATH_AGE } from '../utils/pensionDefaults';
+import { FULL_NEW_STATE_PENSION_ANNUAL_GBP } from '../utils/ukPensionFigures';
 import PersonCashFields from './PersonCashFields';
-import { SliderControl } from './SliderControl';
+import ContributionControl from './ContributionControl';
 
 const INPUT_CLASS =
   'w-full rounded-md border border-[var(--surface-card-border)] px-3 py-2 text-sm shadow-sm focus:border-[var(--surface-muted-color)] focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring-color)]';
@@ -74,9 +67,6 @@ export default function PartnerPensionFields({
 }: Props) {
   const { t, i18n } = useTranslation();
   const fields = usePensionNumberFields(owner, settings, update);
-  const savings = settings.monthly_savings ?? DEFAULT_MONTHLY_SAVINGS;
-  const employer =
-    settings.employer_contribution_monthly ?? DEFAULT_EMPLOYER_CONTRIBUTION;
   const retirementText = fields.text(
     'retirement_age',
     profile?.state_pension_age
@@ -88,17 +78,6 @@ export default function PartnerPensionFields({
           { month: 'long', year: 'numeric' }
         )
       : null;
-  // Both contributions share the partner's own annual allowance.
-  const capped = (value: number, other: number) =>
-    Math.max(0, Math.min(value, PENSION_MONTHLY_ALLOWANCE_GBP - other));
-  const sliderProps = {
-    min: 0,
-    max: PENSION_MONTHLY_ALLOWANCE_GBP,
-    step: 50,
-    formatValue: formatMoney,
-    getValueText: formatMoney,
-  };
-
   return (
     <fieldset className="space-y-4 rounded-2xl border border-[var(--surface-card-border)] p-4">
       <legend className="px-1 text-sm font-semibold text-[var(--surface-card-color)]">
@@ -132,23 +111,25 @@ export default function PartnerPensionFields({
         )}
         onChange={(value) => fields.onInput('state_pension_annual', value)}
       />
-      <SliderControl
-        {...sliderProps}
+      <ContributionControl
+        side="own"
+        owner={owner}
+        name={name}
         id="partner-monthly-savings"
         label={t('pensionForecast.combine.monthlySavings', { name })}
-        value={savings}
-        onChange={(value) =>
-          update({ monthly_savings: capped(value, employer) })
-        }
+        settings={settings}
+        update={update}
+        formatMoney={formatMoney}
       />
-      <SliderControl
-        {...sliderProps}
+      <ContributionControl
+        side="employer"
+        owner={owner}
+        name={name}
         id="partner-employer-contribution"
         label={t('pensionForecast.combine.employerContribution', { name })}
-        value={employer}
-        onChange={(value) =>
-          update({ employer_contribution_monthly: capped(value, savings) })
-        }
+        settings={settings}
+        update={update}
+        formatMoney={formatMoney}
       />
       <PersonCashFields
         owner={owner}

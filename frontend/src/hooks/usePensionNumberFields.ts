@@ -10,6 +10,8 @@ const NUMBER_FIELD_LIMITS = {
     max: Number.MAX_SAFE_INTEGER,
     integer: false,
   },
+  savings_percent: { min: 0, max: 100, integer: false },
+  employer_percent: { min: 0, max: 100, integer: false },
   current_salary_annual: {
     min: 0,
     max: Number.MAX_SAFE_INTEGER,

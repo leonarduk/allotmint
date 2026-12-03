@@ -181,8 +181,9 @@ export default function ExpenseItems(props: Props) {
       </p>
       {items.map((item, index) => (
         <ItemRow
-          // Remounted when a line is removed, so no row keeps another's text.
-          key={`${index}-${items.length}`}
+          // Remounted when a line is removed, or once settings arrive and may
+          // swap whose budget shows, so no row keeps another's text.
+          key={`${index}-${items.length}-${loading}`}
           item={item}
           // An edit now would replace a partner's budget before it was read.
           disabled={loading}

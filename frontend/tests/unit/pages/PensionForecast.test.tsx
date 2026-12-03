@@ -501,9 +501,45 @@ describe("PensionForecast page", () => {
       expect(mockGetPensionSettings).toHaveBeenCalledWith("beth"),
     );
     loadPartner({});
-    await waitFor(() => expect(cost).toBeEnabled());
-    expect(frequency).toBeEnabled();
-    expect(remove).toBeEnabled();
+    // The row is redrawn once loading ends, so look its controls up again.
+    await waitFor(() =>
+      expect(screen.getByLabelText(/cost of rent/i)).toBeEnabled(),
+    );
+    expect(screen.getByLabelText(/how often rent is paid/i)).toBeEnabled();
+    expect(
+      screen.getByRole("button", { name: /remove rent/i }),
+    ).toBeEnabled();
+  });
+
+  it("redraws line costs when the partner's budget replaces zero lines", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+      { owner: "beth", full_name: "Beth Example", accounts: [] },
+    ]);
+    const rent = (amount: number) => [
+      { label: "Rent", amount, frequency: "monthly" },
+    ];
+    let loadPartner: (settings: object) => void = () => {};
+    mockGetPensionSettings.mockImplementation((owner: string) =>
+      owner === "alex"
+        ? Promise.resolve({ partner: "beth", expense_items: rent(0) })
+        : new Promise((resolve) => {
+            loadPartner = resolve;
+          }),
+    );
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+
+    expect(await screen.findByLabelText(/cost of rent/i)).toHaveValue(0);
+    await waitFor(() =>
+      expect(mockGetPensionSettings).toHaveBeenCalledWith("beth"),
+    );
+    loadPartner({ expense_items: rent(700) });
+
+    await waitFor(() =>
+      expect(screen.getByLabelText(/cost of rent/i)).toHaveValue(700),
+    );
   });
 
   it("plans alone unless a partner is chosen, and saves the choice", async () => {

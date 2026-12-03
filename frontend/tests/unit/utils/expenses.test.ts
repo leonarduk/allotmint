@@ -35,6 +35,15 @@ describe('householdBudget', () => {
     ).toEqual({ current_expenses_monthly: 900 });
   });
 
+  it("takes the owner's lines over a figure the partner saved", () => {
+    expect(
+      householdBudget(
+        { expense_items: items },
+        { current_expenses_monthly: 1800 }
+      )
+    ).toEqual({ expense_items: items });
+  });
+
   it("takes the partner's when the owner has nothing or only a zero", () => {
     for (const own of [{}, { current_expenses_monthly: 0 }]) {
       expect(householdBudget(own, { expense_items: items })).toEqual({

@@ -32,7 +32,10 @@ export type CashflowRow = {
   spending: number | null;
   /** Income and lump sums less spending; null when either side is unknown. */
   net: number | null;
-  /** Running total of `net`; a year without one only adds its lump sums. */
+  /**
+   * Savings at the start plus each `net`; a year without one only adds its
+   * lump sums.
+   */
   balance: number;
   /** Income less retirement spending; null while anyone is working. */
   gap: number | null;
@@ -127,7 +130,8 @@ export function buildCashflow(
   people: CashflowPerson[],
   retirementSpending: number,
   currentYear: number,
-  currentMonthly?: number
+  currentMonthly?: number,
+  startingSavings = 0
 ): CashflowRow[] {
   const last = Math.max(
     ...people.flatMap((person) =>
@@ -139,7 +143,7 @@ export function buildCashflow(
   const currentSpending =
     currentMonthly === undefined ? null : currentMonthly * 12;
   const rows: CashflowRow[] = [];
-  let balance = 0;
+  let balance = startingSavings;
   for (let year = currentYear; year <= last; year += 1) {
     const row = cashflowYear(
       people,

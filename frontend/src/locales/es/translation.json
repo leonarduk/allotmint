@@ -1557,7 +1557,7 @@
       "cashflowHeading": "Flujo de caja combinado",
       "year": "Año",
       "total": "Combinado",
-      "assumptions": "El salario se muestra tras la aportación a la pensión, el impuesto sobre la renta y la National Insurance, con los tipos de 2026/27 para Inglaterra, Gales e Irlanda del Norte; desde 2029 solo 2.000 £ al año de sacrificio salarial quedan exentas de National Insurance. Mientras alguien trabaje se aplican los gastos actuales; después, un gasto en la jubilación de {{target}} al año. El saldo ahorrado empieza en cero y no genera rendimiento. No se modelan los impuestos sobre las pensiones, la inflación, las subidas de sueldo ni las prestaciones de supervivencia. Cada fondo paga 1/20 al año de forma constante desde la jubilación. Se usan años naturales completos y todos usan el crecimiento de la inversión elegido arriba. Con relief at source se supone que la desgravación a tipos superiores se reclama a HMRC.",
+      "assumptions": "El salario se muestra tras la aportación a la pensión, el impuesto sobre la renta y la National Insurance, con los tipos de 2026/27 para Inglaterra, Gales e Irlanda del Norte; desde 2029 solo 2.000 £ al año de sacrificio salarial quedan exentas de National Insurance. Mientras alguien trabaje se aplican los gastos actuales; después, un gasto en la jubilación de {{target}} al año. El saldo ahorrado parte del valor actual de las ISA y no genera rendimiento. No se modelan los impuestos sobre las pensiones, la inflación, las subidas de sueldo ni las prestaciones de supervivencia. Cada fondo paga 1/20 al año de forma constante desde la jubilación. Se usan años naturales completos y todos usan el crecimiento de la inversión elegido arriba. Con relief at source se supone que la desgravación a tipos superiores se reclama a HMRC.",
       "status": {
         "working": "{{age}} años, trabajando",
         "retired": "{{age}} años, jubilado",
@@ -1565,7 +1565,9 @@
       },
       "surplusSolo": "Desde {{year}}, ya en la jubilación, los ingresos son {{total}} al año, {{gap}} por encima del objetivo.",
       "shortfallSolo": "Desde {{year}}, ya en la jubilación, los ingresos son {{total}} al año, {{gap}} por debajo del objetivo.",
-      "cashflowHeadingSolo": "Flujo de caja"
+      "cashflowHeadingSolo": "Flujo de caja",
+      "isaStart": "El saldo ahorrado parte de {{amount}}, el valor actual de las ISA.",
+      "isaFailed": "No se pudieron leer las ISA, así que el saldo ahorrado empieza en cero: {{error}}"
     },
     "settings": {
       "autoSaved": "Tus ajustes se guardan automáticamente.",
@@ -1704,6 +1706,16 @@
       "placeholder": "Alquiler o hipoteca",
       "monthly": "Mensual",
       "yearly": "Anual"
+    },
+    "dbPension": {
+      "heading": "{{name}}: pensiones de prestación definida",
+      "schemeName": "{{name}}: nombre del plan",
+      "income": "{{name}}: pensión del plan (£/año)",
+      "startAge": "{{name}}: plan pagado desde la edad",
+      "addLabel": "{{name}}: añadir plan",
+      "removeLabel": "{{name}}: quitar {{scheme}}",
+      "entry": "{{scheme}}: {{amount}} al año desde los {{age}} años",
+      "helper": "Indica la pensión anual de cada plan según su último extracto y la edad desde la que se paga. Se usa tal cual, sin subidas por inflación ni ajustes por cobro anticipado o aplazado. Añade cualquier capital libre de impuestos en las sumas esperadas."
     }
   },
   "portfolio": "Portafolio",

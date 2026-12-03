@@ -1,9 +1,12 @@
 import sys
 from types import SimpleNamespace
 
+import pytest
+from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
 import backend.common.data_loader as dl
+import backend.routes.pension as pension_routes
 from backend.app import create_app
 from backend.common.account_models import PersonMetadata
 from backend.common.pension import state_pension_age_uk
@@ -381,3 +384,57 @@ def test_pension_route_includes_db_inputs(monkeypatch):
     body = resp.json()
     assert body["pension_pot_gbp"] == 1000.0
     assert captured["initial_pot"] == 1000.0
+
+
+def test_pension_route_accepts_several_db_pensions(monkeypatch):
+    captured: dict[str, object] = {}
+
+    monkeypatch.setattr(
+        "backend.routes.pension.load_person_metadata",
+        lambda owner, root=None: PersonMetadata(dob="1975-01-01"),
+    )
+    monkeypatch.setattr(
+        "backend.routes.pension.build_owner_portfolio",
+        lambda owner, root=None: {
+            "accounts": [
+                {"account_type": "SIPP", "value_estimate_gbp": 1000.0},
+                {"account_type": "isa", "value_estimate_gbp": 500.0},
+            ]
+        },
+    )
+    monkeypatch.setattr("backend.routes.pension.state_pension_age_uk", lambda dob: 65)
+
+    def fake_forecast(**kwargs):  # pragma: no cover - signature passthrough
+        captured.update(kwargs)
+        return {"forecast": []}
+
+    monkeypatch.setattr("backend.routes.pension.forecast_pension", fake_forecast)
+
+    app = create_app()
+    with TestClient(app) as client:
+        resp = client.get(
+            "/pension/forecast",
+            params={
+                "owner": "fred",
+                "death_age": 85,
+                "db_pension": ["1200:60", "800.5:67"],
+                "state_pension_annual": 9000,
+                "desired_income_annual": 30000,
+            },
+        )
+
+    assert resp.status_code == 200
+    assert captured["db_pensions"] == [
+        {"annual_income_gbp": 1200.0, "normal_retirement_age": 60},
+        {"annual_income_gbp": 800.5, "normal_retirement_age": 67},
+    ]
+    body = resp.json()
+    assert body["pension_pot_gbp"] == 1000.0
+    assert captured["initial_pot"] == 1000.0
+
+
+@pytest.mark.parametrize("value", ["1200", "abc:60", "-1:60", "nan:60", "1200:101", "1200:60.5"])
+def test_db_pension_values_are_validated(value):
+    with pytest.raises(HTTPException) as exc:
+        pension_routes._parse_db_pensions([value])
+    assert exc.value.status_code == 400

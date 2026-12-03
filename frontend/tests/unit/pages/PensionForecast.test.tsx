@@ -701,6 +701,115 @@ describe("PensionForecast page", () => {
     expect(rows[2]).toHaveTextContent("£61,839.20");
   });
 
+  it("starts the savings balance from both people's ISAs", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+      { owner: "beth", full_name: "Beth Example", accounts: [] },
+    ]);
+    mockGetPensionSettings.mockImplementation(async (owner: string) =>
+      owner === "alex" ? { partner: "beth" } : {},
+    );
+    const account = (account_type: string, value_estimate_gbp: number) => ({
+      account_type,
+      currency: "GBP",
+      value_estimate_gbp,
+      holdings: [],
+    });
+    mockGetPortfolio.mockImplementation(async (owner: string) => ({
+      owner,
+      accounts:
+        owner === "alex"
+          ? [account("isa", 20000), account("sipp", 90000)]
+          : [account("stocks-isa", 5000), account("jisa", 700)],
+    }));
+    mockGetPensionForecast.mockResolvedValue({
+      forecast: [{ age: 50, income: 0 }],
+      projected_pot_gbp: 0,
+      pension_pot_gbp: 0,
+      current_age: 50,
+      retirement_age: 67,
+      dob: "1976-03-01",
+      earliest_retirement_age: null,
+    });
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+
+    await screen.findByLabelText(/beth example: retirement age/i);
+    await userEvent.click(await readyForecastButton());
+
+    expect(
+      await screen.findByText(/savings balance starts from £25,000\.00/i),
+    ).toBeInTheDocument();
+  });
+
+  it("says so when ISAs cannot be read, and still forecasts", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+    ]);
+    mockGetPortfolio.mockRejectedValue(new Error("portfolio down"));
+    mockGetPensionForecast.mockResolvedValue({
+      forecast: [{ age: 50, income: 0 }],
+      projected_pot_gbp: 0,
+      pension_pot_gbp: 0,
+      current_age: 50,
+      retirement_age: 67,
+      dob: "1976-03-01",
+      earliest_retirement_age: null,
+    });
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+    await userEvent.click(await readyForecastButton());
+
+    expect(
+      await screen.findByText(/isas could not be read.*portfolio down/i),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("table", { name: /^cashflow$/i }),
+    ).toBeInTheDocument();
+  });
+
+  it("saves several defined benefit pensions and forecasts with them", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+    ]);
+    mockGetPensionForecast.mockRejectedValue(new Error("stop here"));
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+    const button = await readyForecastButton();
+
+    const type = (label: RegExp, value: string) =>
+      fireEvent.change(screen.getByLabelText(label), { target: { value } });
+    for (const [name, income, age] of [
+      ["Old scheme", "9000", "60"],
+      ["New scheme", "4000", "67"],
+    ]) {
+      type(/scheme name/i, name);
+      type(/scheme pension/i, income);
+      type(/scheme paid from age/i, age);
+      await userEvent.click(screen.getByRole("button", { name: /add scheme/i }));
+    }
+
+    expect(
+      screen.getByText("Old scheme: £9,000.00 a year from age 60"),
+    ).toBeInTheDocument();
+    const schemes = [
+      { name: "Old scheme", annual_income_gbp: 9000, normal_retirement_age: 60 },
+      { name: "New scheme", annual_income_gbp: 4000, normal_retirement_age: 67 },
+    ];
+    await waitFor(() =>
+      expect(mockPutPensionSettings).toHaveBeenLastCalledWith("alex", {
+        db_pensions: schemes,
+      }),
+    );
+    await userEvent.click(button);
+    expect(mockGetPensionForecast).toHaveBeenCalledWith(
+      expect.objectContaining({ dbPensions: schemes }),
+    );
+  });
+
   it("does not forecast when the partner's saved settings cannot be read", async () => {
     mockGetOwners.mockResolvedValue([
       { owner: "alex", full_name: "Alex Example", accounts: [] },

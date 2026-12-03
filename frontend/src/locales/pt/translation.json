@@ -1557,7 +1557,7 @@
       "cashflowHeading": "Fluxo de caixa combinado",
       "year": "Ano",
       "total": "Combinado",
-      "assumptions": "O salário é apresentado após a contribuição para a pensão, o imposto sobre o rendimento e a National Insurance, às taxas de 2026/27 para Inglaterra, País de Gales e Irlanda do Norte; a partir de 2029 só 2000 £ por ano de sacrifício salarial ficam isentas de National Insurance. Enquanto alguém trabalhar aplicam-se as despesas atuais; depois, uma despesa na reforma de {{target}} por ano. O saldo poupado começa em zero e não rende. Impostos sobre pensões, inflação, aumentos e prestações de sobrevivência não são modelados. Cada fundo paga 1/20 por ano, de forma constante, a partir da reforma. Contam anos civis completos e todos usam o crescimento do investimento escolhido acima. No relief at source presume-se que o benefício às taxas superiores é pedido à HMRC.",
+      "assumptions": "O salário é apresentado após a contribuição para a pensão, o imposto sobre o rendimento e a National Insurance, às taxas de 2026/27 para Inglaterra, País de Gales e Irlanda do Norte; a partir de 2029 só 2000 £ por ano de sacrifício salarial ficam isentas de National Insurance. Enquanto alguém trabalhar aplicam-se as despesas atuais; depois, uma despesa na reforma de {{target}} por ano. O saldo poupado parte do valor atual das ISA e não rende. Impostos sobre pensões, inflação, aumentos e prestações de sobrevivência não são modelados. Cada fundo paga 1/20 por ano, de forma constante, a partir da reforma. Contam anos civis completos e todos usam o crescimento do investimento escolhido acima. No relief at source presume-se que o benefício às taxas superiores é pedido à HMRC.",
       "status": {
         "working": "{{age}} anos, a trabalhar",
         "retired": "{{age}} anos, reformado",
@@ -1565,7 +1565,9 @@
       },
       "surplusSolo": "A partir de {{year}}, na reforma, o rendimento é de {{total}} por ano, {{gap}} acima do objetivo.",
       "shortfallSolo": "A partir de {{year}}, na reforma, o rendimento é de {{total}} por ano, {{gap}} abaixo do objetivo.",
-      "cashflowHeadingSolo": "Fluxo de caixa"
+      "cashflowHeadingSolo": "Fluxo de caixa",
+      "isaStart": "O saldo poupado parte de {{amount}}, o valor atual das ISA detidas.",
+      "isaFailed": "Não foi possível ler as ISA, pelo que o saldo poupado começa em zero: {{error}}"
     },
     "settings": {
       "autoSaved": "As suas definições são guardadas automaticamente.",
@@ -1704,6 +1706,16 @@
       "placeholder": "Renda ou hipoteca",
       "monthly": "Mensal",
       "yearly": "Anual"
+    },
+    "dbPension": {
+      "heading": "{{name}}: pensões de benefício definido",
+      "schemeName": "{{name}}: nome do plano",
+      "income": "{{name}}: pensão do plano (£/ano)",
+      "startAge": "{{name}}: plano pago a partir da idade",
+      "addLabel": "{{name}}: adicionar plano",
+      "removeLabel": "{{name}}: remover {{scheme}}",
+      "entry": "{{scheme}}: {{amount}} por ano a partir dos {{age}} anos",
+      "helper": "Introduza a pensão anual de cada plano segundo o último extrato e a idade a partir da qual é paga. É usada tal como está, sem atualizações pela inflação nem ajustes por antecipação ou adiamento. Adicione qualquer capital isento de imposto nas quantias esperadas."
     }
   },
   "portfolio": "Portfólio",

@@ -34,6 +34,7 @@ import ContributionControl from "../components/ContributionControl";
 import { monthlyContributions } from "../utils/pensionContributions";
 import { householdBudget, monthlyExpenses, type Budget } from "../utils/expenses";
 import HouseholdBudget from "../components/HouseholdBudget";
+import { isaSavings, type IsaSavings } from "../utils/isaSavings";
 import CombinedPensionCashflow from "../components/CombinedPensionCashflow";
 import type { CashflowPerson } from "../utils/pensionCashflow";
 import {
@@ -94,6 +95,7 @@ export default function PensionForecast() {
     people: CashflowPerson[];
     targetAnnual: number;
     currentMonthly?: number;
+    isas: IsaSavings;
   } | null>(null);
   useEffect(() => setCombined(null), [owner, partner]);
   // Age facts loaded per owner before any forecast runs, so the form can show
@@ -393,6 +395,7 @@ export default function PensionForecast() {
       statePensionAnnual:
         saved.state_pension_annual ?? FULL_NEW_STATE_PENSION_ANNUAL_GBP,
       contributionMonthly: paid.own + paid.employer,
+      dbPensions: saved.db_pensions,
       investmentGrowthPct: selectedCareerPath.investmentGrowthPct,
     }).catch((ex: unknown) => {
       // Say whose forecast failed; the two share one error line.
@@ -431,12 +434,14 @@ export default function PensionForecast() {
         // Employer money goes into the same pot, so it has to be part of the
         // projection -- previously only the employee slider was sent.
         contributionMonthly: totalMonthlyContribution,
+        dbPensions: settings.db_pensions,
         desiredIncomeAnnual: monthlySpending * 12,
         investmentGrowthPct: selectedCareerPath.investmentGrowthPct,
       });
-      const [res, partnerRes] = await Promise.all([
+      const [res, partnerRes, isas] = await Promise.all([
         own,
         partner ? fetchPartnerForecast() : null,
+        isaSavings(partner ? [owner, partner] : [owner]),
       ]);
       const people = [cashflowPerson(owner, res, settings)];
       if (partnerRes) {
@@ -447,10 +452,12 @@ export default function PensionForecast() {
       const hasCash =
         settings.current_salary_annual !== undefined ||
         currentMonthly !== undefined ||
+        !("total" in isas) ||
+        isas.total > 0 ||
         settings.lump_sums !== undefined;
       setCombined(
         partnerRes || hasCash
-          ? { people, currentMonthly, targetAnnual: monthlySpending * 12 }
+          ? { people, currentMonthly, isas, targetAnnual: monthlySpending * 12 }
           : null,
       );
       setData(res.forecast);

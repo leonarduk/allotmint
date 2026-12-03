@@ -1,5 +1,6 @@
 import inspect
 import logging
+import math
 from pathlib import Path
 from typing import Annotated, Optional
 
@@ -129,6 +130,10 @@ def pension_forecast(
             description="Age you plan to stop work; defaults to your UK state pension age",
         ),
     ] = None,
+    db_pension: Annotated[
+        list[str] | None,
+        Query(max_length=20, description="A defined benefit pension as 'annual_income:age'; repeatable"),
+    ] = None,
     identity: Optional[str] = Depends(get_active_user),
 ):
     """Forecast ``owner``'s retirement income; the caller must be authorised for ``owner`` (#11346)."""
@@ -146,7 +151,23 @@ def pension_forecast(
         investment_growth_pct=investment_growth_pct,
         desired_income_annual=desired_income_annual,
         retirement_age=retirement_age,
+        db_pension=db_pension,
     )
+
+
+def _parse_db_pensions(values: list[str]) -> list[dict]:
+    """``"annual_income:normal_retirement_age"`` strings as forecast inputs."""
+    pensions = []
+    for value in values:
+        income_text, _, age_text = value.partition(":")
+        try:
+            income, age = float(income_text), int(age_text)
+        except ValueError:
+            income, age = -1.0, -1
+        if not (math.isfinite(income) and income >= 0 and 0 <= age <= 100):
+            raise HTTPException(status_code=400, detail="db_pension must be 'annual_income:age'")
+        pensions.append({"annual_income_gbp": income, "normal_retirement_age": age})
+    return pensions
 
 
 def forecast_for_owner(
@@ -162,6 +183,7 @@ def forecast_for_owner(
     investment_growth_pct: float = 5.0,
     desired_income_annual: float | None = None,
     retirement_age: int | None = None,
+    db_pension: list[str] | None = None,
 ) -> dict:
     """The ``/pension/forecast`` result for ``owner``, without the route's owner-access check.
 
@@ -219,7 +241,7 @@ def forecast_for_owner(
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     pension_pot = dc_pension_pot_gbp(portfolio.get("accounts", []))
 
-    db_pensions = []
+    db_pensions = _parse_db_pensions(db_pension or [])
     if db_income_annual is not None and db_normal_retirement_age is not None:
         db_pensions.append(
             {

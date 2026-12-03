@@ -16,6 +16,7 @@ import {
   type CashflowPerson,
   type CashflowRow,
 } from '../utils/pensionCashflow';
+import type { IsaSavings } from '../utils/isaSavings';
 
 const PERSON_COLOURS = ['#2563eb', '#10b981'];
 const CELL = 'whitespace-nowrap px-3 py-2 text-right';
@@ -27,6 +28,8 @@ type Props = {
   targetAnnual: number;
   /** What the household spends a month now, if known. */
   currentMonthly?: number;
+  /** What the savings balance starts from. */
+  isas: IsaSavings;
   formatMoney: FormatMoney;
 };
 
@@ -34,6 +37,7 @@ export default function CombinedPensionCashflow({
   people,
   targetAnnual,
   currentMonthly,
+  isas,
   formatMoney,
 }: Props) {
   const { t } = useTranslation();
@@ -41,7 +45,8 @@ export default function CombinedPensionCashflow({
     people,
     targetAnnual,
     new Date().getFullYear(),
-    currentMonthly
+    currentMonthly,
+    'total' in isas ? isas.total : 0
   );
   return (
     <div className="space-y-4">
@@ -54,6 +59,17 @@ export default function CombinedPensionCashflow({
           formatMoney={formatMoney}
         />
       ))}
+      {'total' in isas ? (
+        <p className="text-sm text-[var(--surface-card-color)]">
+          {t('pensionForecast.combine.isaStart', {
+            amount: formatMoney(isas.total),
+          })}
+        </p>
+      ) : (
+        <p role="alert" className="text-sm text-red-600">
+          {t('pensionForecast.combine.isaFailed', { error: isas.error })}
+        </p>
+      )}
       <CashflowChart rows={rows} people={people} formatMoney={formatMoney} />
       <CashflowTable rows={rows} people={people} formatMoney={formatMoney} />
       <p className="text-xs text-[var(--surface-muted-color)]">

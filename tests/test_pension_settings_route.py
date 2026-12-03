@@ -46,6 +46,7 @@ def test_salary_expenses_and_lump_sums_round_trip(client):
     body = {
         "current_salary_annual": 42000,
         "pension_method": "salary_sacrifice",
+        "db_pensions": [{"name": "NHS", "annual_income_gbp": 9000, "normal_retirement_age": 60}],
         "expense_items": [{"label": "rent", "amount": 1200, "frequency": "monthly"}],
         "savings_basis": "percent",
         "savings_percent": 12.5,
@@ -73,6 +74,7 @@ def test_save_replaces_previous_inputs(client):
         {"monthly_savings": 6000},
         {"current_salary_annual": -1},
         {"pension_method": "cash"},
+        {"db_pensions": [{"name": "NHS", "annual_income_gbp": -1, "normal_retirement_age": 60}]},
         {"expense_items": [{"label": "rent", "amount": 1, "frequency": "weekly"}]},
         {"savings_percent": 101},
         {"employer_basis": "share"},

@@ -1557,7 +1557,7 @@
       "cashflowHeading": "Flusso di cassa combinato",
       "year": "Anno",
       "total": "Complessivo",
-      "assumptions": "Lo stipendio è mostrato al netto di contributo pensionistico, imposta sul reddito e National Insurance, con le aliquote 2026/27 per Inghilterra, Galles e Irlanda del Nord; dal 2029 solo 2.000 £ l'anno di sacrificio salariale sono esenti dalla National Insurance. Finché qualcuno lavora valgono le spese attuali, poi una spesa in pensione di {{target}} l'anno. Il saldo risparmi parte da zero e non rende. Imposte sulle pensioni, inflazione, aumenti e prestazioni ai superstiti non sono considerati. Ogni montante paga 1/20 l'anno in modo costante dal pensionamento. Si usano anni solari interi e tutti usano la crescita degli investimenti scelta sopra. Con il relief at source si presume che l'agevolazione alle aliquote superiori sia richiesta all'HMRC.",
+      "assumptions": "Lo stipendio è mostrato al netto di contributo pensionistico, imposta sul reddito e National Insurance, con le aliquote 2026/27 per Inghilterra, Galles e Irlanda del Nord; dal 2029 solo 2.000 £ l'anno di sacrificio salariale sono esenti dalla National Insurance. Finché qualcuno lavora valgono le spese attuali, poi una spesa in pensione di {{target}} l'anno. Il saldo risparmi parte dal valore odierno degli ISA e non rende. Imposte sulle pensioni, inflazione, aumenti e prestazioni ai superstiti non sono considerati. Ogni montante paga 1/20 l'anno in modo costante dal pensionamento. Si usano anni solari interi e tutti usano la crescita degli investimenti scelta sopra. Con il relief at source si presume che l'agevolazione alle aliquote superiori sia richiesta all'HMRC.",
       "status": {
         "working": "{{age}} anni, al lavoro",
         "retired": "{{age}} anni, in pensione",
@@ -1565,7 +1565,9 @@
       },
       "surplusSolo": "Dal {{year}}, in pensione, il reddito è {{total}} l'anno, {{gap}} sopra l'obiettivo.",
       "shortfallSolo": "Dal {{year}}, in pensione, il reddito è {{total}} l'anno, {{gap}} sotto l'obiettivo.",
-      "cashflowHeadingSolo": "Flusso di cassa"
+      "cashflowHeadingSolo": "Flusso di cassa",
+      "isaStart": "Il saldo risparmi parte da {{amount}}, il valore odierno degli ISA posseduti.",
+      "isaFailed": "Impossibile leggere gli ISA, quindi il saldo risparmi parte da zero: {{error}}"
     },
     "settings": {
       "autoSaved": "Le impostazioni vengono salvate automaticamente.",
@@ -1704,6 +1706,16 @@
       "placeholder": "Affitto o mutuo",
       "monthly": "Mensile",
       "yearly": "Annuale"
+    },
+    "dbPension": {
+      "heading": "{{name}}: pensioni a prestazione definita",
+      "schemeName": "{{name}}: nome del piano",
+      "income": "{{name}}: pensione del piano (£/anno)",
+      "startAge": "{{name}}: piano pagato dall'età",
+      "addLabel": "{{name}}: aggiungi piano",
+      "removeLabel": "{{name}}: rimuovi {{scheme}}",
+      "entry": "{{scheme}}: {{amount}} l'anno dall'età di {{age}} anni",
+      "helper": "Inserisci la pensione annua di ogni piano dall'ultimo estratto e l'età da cui è pagata. È usata così com'è, senza rivalutazioni né adeguamenti per anticipo o rinvio. Aggiungi l'eventuale capitale esentasse tra le somme attese."
     }
   },
   "portfolio": "Portfolio",

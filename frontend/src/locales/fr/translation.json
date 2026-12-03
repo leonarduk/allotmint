@@ -1557,7 +1557,7 @@
       "cashflowHeading": "Flux de trésorerie combiné",
       "year": "Année",
       "total": "Combiné",
-      "assumptions": "Le salaire est affiché après cotisation retraite, impôt sur le revenu et National Insurance, aux taux 2026/27 pour l'Angleterre, le pays de Galles et l'Irlande du Nord ; à partir de 2029, seules 2 000 £ de sacrifice salarial par an échappent à la National Insurance. Les dépenses actuelles s'appliquent tant que quelqu'un travaille, puis des dépenses de retraite de {{target}} par an. L'épargne cumulée part de zéro et ne rapporte rien. L'impôt sur les pensions, l'inflation, les augmentations et les prestations de réversion ne sont pas modélisés. Chaque capital verse 1/20 par an, de façon constante, dès la retraite. Les années sont des années civiles entières et tous utilisent la croissance des placements choisie ci-dessus. Avec le relief at source, l'avantage aux taux supérieurs est supposé réclamé auprès du HMRC.",
+      "assumptions": "Le salaire est affiché après cotisation retraite, impôt sur le revenu et National Insurance, aux taux 2026/27 pour l'Angleterre, le pays de Galles et l'Irlande du Nord ; à partir de 2029, seules 2 000 £ de sacrifice salarial par an échappent à la National Insurance. Les dépenses actuelles s'appliquent tant que quelqu'un travaille, puis des dépenses de retraite de {{target}} par an. L'épargne cumulée part de la valeur actuelle des ISA et ne rapporte rien. L'impôt sur les pensions, l'inflation, les augmentations et les prestations de réversion ne sont pas modélisés. Chaque capital verse 1/20 par an, de façon constante, dès la retraite. Les années sont des années civiles entières et tous utilisent la croissance des placements choisie ci-dessus. Avec le relief at source, l'avantage aux taux supérieurs est supposé réclamé auprès du HMRC.",
       "status": {
         "working": "{{age}} ans, en activité",
         "retired": "{{age}} ans, à la retraite",
@@ -1565,7 +1565,9 @@
       },
       "surplusSolo": "À partir de {{year}}, à la retraite, le revenu est de {{total}} par an, soit {{gap}} au-dessus de l'objectif.",
       "shortfallSolo": "À partir de {{year}}, à la retraite, le revenu est de {{total}} par an, soit {{gap}} en dessous de l'objectif.",
-      "cashflowHeadingSolo": "Flux de trésorerie"
+      "cashflowHeadingSolo": "Flux de trésorerie",
+      "isaStart": "L'épargne cumulée part de {{amount}}, la valeur actuelle des ISA détenus.",
+      "isaFailed": "Impossible de lire les ISA, l'épargne cumulée part donc de zéro : {{error}}"
     },
     "settings": {
       "autoSaved": "Vos paramètres sont enregistrés automatiquement.",
@@ -1704,6 +1706,16 @@
       "placeholder": "Loyer ou crédit immobilier",
       "monthly": "Mensuel",
       "yearly": "Annuel"
+    },
+    "dbPension": {
+      "heading": "{{name}} : pensions à prestations définies",
+      "schemeName": "{{name}} : nom du régime",
+      "income": "{{name}} : pension du régime (£/an)",
+      "startAge": "{{name}} : régime versé à partir de l'âge",
+      "addLabel": "{{name}} : ajouter un régime",
+      "removeLabel": "{{name}} : retirer {{scheme}}",
+      "entry": "{{scheme}} : {{amount}} par an à partir de {{age}} ans",
+      "helper": "Saisissez la pension annuelle de chaque régime d'après son dernier relevé et l'âge de versement. Elle est utilisée telle quelle, sans revalorisation ni ajustement pour liquidation anticipée ou différée. Ajoutez tout capital non imposable aux sommes attendues."
     }
   },
   "portfolio": "Portefeuille",

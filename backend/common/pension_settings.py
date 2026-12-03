@@ -42,6 +42,16 @@ class ExpenseItem(BaseModel):
     frequency: Literal["monthly", "yearly"]
 
 
+class DbPension(BaseModel):
+    """A defined benefit pension, as its latest statement gives it."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    name: str = Field(min_length=1, max_length=100)
+    annual_income_gbp: float = Field(ge=0, allow_inf_nan=False)
+    normal_retirement_age: int = Field(ge=0, le=100)
+
+
 class PensionForecastSettings(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -68,6 +78,7 @@ class PensionForecastSettings(BaseModel):
     current_expenses_monthly: Optional[float] = Field(None, ge=0, allow_inf_nan=False)
     #: When present, their total replaces ``current_expenses_monthly``.
     expense_items: Optional[list[ExpenseItem]] = Field(None, max_length=50)
+    db_pensions: Optional[list[DbPension]] = Field(None, max_length=20)
     lump_sums: Optional[list[LumpSum]] = Field(None, max_length=50)
 
     def to_dict(self) -> dict[str, Any]:

@@ -700,6 +700,7 @@ describe("PensionForecast page", () => {
     const monthlySpending = nowWithin.getByLabelText(
       /monthly spending in retirement/i,
     );
+    expect(monthlySpending).toHaveAttribute("max", "10000");
     fireEvent.change(monthlySpending, { target: { value: "3000" } });
 
     const btn = await readyForecastButton();

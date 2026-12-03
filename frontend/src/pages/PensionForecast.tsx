@@ -853,7 +853,7 @@ export default function PensionForecast() {
                       )
                 }
                 min={500}
-                max={6000}
+                max={10000}
                 step={10}
                 value={monthlySpending}
                 onChange={(value) => setMonthlySpending(value)}

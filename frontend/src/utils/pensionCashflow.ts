@@ -91,17 +91,19 @@ const lumpSumsIn = (people: CashflowPerson[], year: number) =>
     .filter((lump) => lump.year === year)
     .reduce((sum, lump) => sum + lump.amount, 0);
 
-/** Current expenses of those still in the plan, or null if none were given. */
+/**
+ * Current expenses of those still in the plan, or null unless each has given
+ * theirs: a partial sum would overstate what is saved.
+ */
 function currentSpending(
   people: CashflowPerson[],
   entries: CashflowEntry[]
 ): number | null {
-  const given = people.flatMap((person, i) =>
-    entries[i].status === 'ended' || person.expensesMonthly === undefined
-      ? []
-      : [person.expensesMonthly * 12]
-  );
-  return given.length ? given.reduce((sum, value) => sum + value, 0) : null;
+  const monthly = people
+    .filter((_, i) => entries[i].status !== 'ended')
+    .map((person) => person.expensesMonthly);
+  if (!monthly.length || monthly.includes(undefined)) return null;
+  return monthly.reduce<number>((sum, value) => sum + (value ?? 0) * 12, 0);
 }
 
 function cashflowYear(

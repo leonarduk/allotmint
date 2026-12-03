@@ -1519,7 +1519,7 @@
     "cash": {
       "salary": "{{name}} : salaire brut (£/an, avant impôts)",
       "expenses": "{{name}} : dépenses mensuelles actuelles (£)",
-      "helper": "Salaire avant impôts, versé jusqu'à la retraite. Votre épargne mensuelle est votre cotisation retraite, avantage fiscal compris. Saisissez votre part des dépenses actuelles.",
+      "helper": "Salaire avant impôts, versé jusqu'à la retraite. Votre épargne mensuelle est votre cotisation retraite, avantage fiscal compris. Saisissez votre part des dépenses actuelles. Si quelqu'un d'autre les prend entièrement en charge, saisissez 0.",
       "lumpHeading": "{{name}} : sommes ponctuelles attendues, p. ex. héritages",
       "lumpYear": "{{name}} : année de la somme",
       "lumpAmount": "{{name}} : montant de la somme (£)",
@@ -1558,7 +1558,7 @@
       "cashflowHeading": "Flux de trésorerie combiné",
       "year": "Année",
       "total": "Combiné",
-      "assumptions": "Le salaire est affiché après cotisation retraite, impôt sur le revenu et National Insurance, aux taux 2026/27 pour l'Angleterre, le pays de Galles et l'Irlande du Nord ; à partir de 2029, seules 2 000 £ de sacrifice salarial par an échappent à la National Insurance. Les dépenses actuelles s'appliquent tant que quelqu'un travaille, puis des dépenses de retraite de {{target}} par an. L'épargne cumulée part de zéro et ne rapporte rien. L'impôt sur les pensions, l'inflation, les augmentations et les prestations de réversion ne sont pas modélisés. Chaque capital verse 1/20 par an, de façon constante, dès la retraite. Les années sont des années civiles entières et tous utilisent la croissance des placements choisie ci-dessus.",
+      "assumptions": "Le salaire est affiché après cotisation retraite, impôt sur le revenu et National Insurance, aux taux 2026/27 pour l'Angleterre, le pays de Galles et l'Irlande du Nord ; à partir de 2029, seules 2 000 £ de sacrifice salarial par an échappent à la National Insurance. Les dépenses actuelles s'appliquent tant que quelqu'un travaille, puis des dépenses de retraite de {{target}} par an. L'épargne cumulée part de zéro et ne rapporte rien. L'impôt sur les pensions, l'inflation, les augmentations et les prestations de réversion ne sont pas modélisés. Chaque capital verse 1/20 par an, de façon constante, dès la retraite. Les années sont des années civiles entières et tous utilisent la croissance des placements choisie ci-dessus. Avec le relief at source, l'avantage aux taux supérieurs est supposé réclamé auprès du HMRC.",
       "status": {
         "working": "{{age}} ans, en activité",
         "retired": "{{age}} ans, à la retraite",

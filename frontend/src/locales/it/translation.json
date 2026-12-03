@@ -1519,7 +1519,7 @@
     "cash": {
       "salary": "{{name}}: stipendio lordo (£/anno, prima delle imposte)",
       "expenses": "{{name}}: spese mensili attuali (£)",
-      "helper": "Stipendio prima delle imposte, percepito fino alla pensione. Il risparmio mensile è il tuo contributo pensionistico, agevolazione fiscale inclusa. Inserisci la tua quota delle spese attuali.",
+      "helper": "Stipendio prima delle imposte, percepito fino alla pensione. Il risparmio mensile è il tuo contributo pensionistico, agevolazione fiscale inclusa. Inserisci la tua quota delle spese attuali. Se le copre interamente un'altra persona, inserisci 0.",
       "lumpHeading": "{{name}}: somme una tantum previste, ad es. eredità",
       "lumpYear": "{{name}}: anno della somma",
       "lumpAmount": "{{name}}: importo della somma (£)",
@@ -1558,7 +1558,7 @@
       "cashflowHeading": "Flusso di cassa combinato",
       "year": "Anno",
       "total": "Complessivo",
-      "assumptions": "Lo stipendio è mostrato al netto di contributo pensionistico, imposta sul reddito e National Insurance, con le aliquote 2026/27 per Inghilterra, Galles e Irlanda del Nord; dal 2029 solo 2.000 £ l'anno di sacrificio salariale sono esenti dalla National Insurance. Finché qualcuno lavora valgono le spese attuali, poi una spesa in pensione di {{target}} l'anno. Il saldo risparmi parte da zero e non rende. Imposte sulle pensioni, inflazione, aumenti e prestazioni ai superstiti non sono considerati. Ogni montante paga 1/20 l'anno in modo costante dal pensionamento. Si usano anni solari interi e tutti usano la crescita degli investimenti scelta sopra.",
+      "assumptions": "Lo stipendio è mostrato al netto di contributo pensionistico, imposta sul reddito e National Insurance, con le aliquote 2026/27 per Inghilterra, Galles e Irlanda del Nord; dal 2029 solo 2.000 £ l'anno di sacrificio salariale sono esenti dalla National Insurance. Finché qualcuno lavora valgono le spese attuali, poi una spesa in pensione di {{target}} l'anno. Il saldo risparmi parte da zero e non rende. Imposte sulle pensioni, inflazione, aumenti e prestazioni ai superstiti non sono considerati. Ogni montante paga 1/20 l'anno in modo costante dal pensionamento. Si usano anni solari interi e tutti usano la crescita degli investimenti scelta sopra. Con il relief at source si presume che l'agevolazione alle aliquote superiori sia richiesta all'HMRC.",
       "status": {
         "working": "{{age}} anni, al lavoro",
         "retired": "{{age}} anni, in pensione",

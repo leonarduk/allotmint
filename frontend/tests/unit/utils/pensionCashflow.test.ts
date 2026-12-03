@@ -132,6 +132,22 @@ describe('salary, expenses and lump sums', () => {
     expect(buildCashflow([late], 12000, 2026)[0].total).toBeCloseTo(34514);
   });
 
+  it('leaves spending open until everyone has given their expenses', () => {
+    const other: CashflowPerson = {
+      ...worker,
+      owner: 'b',
+      expensesMonthly: undefined,
+    };
+    const [partial] = buildCashflow([worker, other], 12000, 2026);
+    expect(partial.spending).toBeNull();
+    expect(partial.net).toBeNull();
+
+    const covered = { ...other, expensesMonthly: 0 };
+    expect(buildCashflow([worker, covered], 12000, 2026)[0].spending).toBe(
+      24000
+    );
+  });
+
   it('leaves working years open when salary or expenses are missing', () => {
     const [first, second] = buildCashflow(
       [{ ...worker, salaryGross: undefined }],

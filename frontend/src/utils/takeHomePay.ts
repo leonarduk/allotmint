@@ -42,7 +42,10 @@ export type TakeHome = {
   takeHome: number;
 };
 
-/** `extension` widens the lower bands, which is how relief at source is given. */
+/**
+ * `extension` widens the lower bands by a relief at source contribution. That
+ * is how relief above the basic rate is given, once the saver claims it.
+ */
 function incomeTax(taxablePay: number, adjustedNet: number, extension: number) {
   const allowance = Math.max(
     0,

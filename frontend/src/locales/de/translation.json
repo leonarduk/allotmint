@@ -1519,7 +1519,7 @@
     "cash": {
       "salary": "{{name}}: Bruttogehalt (£/Jahr, vor Steuern)",
       "expenses": "{{name}}: aktuelle monatliche Ausgaben (£)",
-      "helper": "Gehalt vor Steuern, gezahlt bis zum Ruhestand. Ihr monatlicher Sparbetrag ist Ihr Rentenbeitrag einschließlich Steuervergünstigung. Geben Sie Ihren Anteil an den heutigen Ausgaben ein.",
+      "helper": "Gehalt vor Steuern, gezahlt bis zum Ruhestand. Ihr monatlicher Sparbetrag ist Ihr Rentenbeitrag einschließlich Steuervergünstigung. Geben Sie Ihren Anteil an den heutigen Ausgaben ein. Wenn jemand anderes alles trägt, geben Sie 0 ein.",
       "lumpHeading": "{{name}}: erwartete Einmalzahlungen, z. B. Erbschaften",
       "lumpYear": "{{name}}: Jahr der Einmalzahlung",
       "lumpAmount": "{{name}}: Betrag der Einmalzahlung (£)",
@@ -1558,7 +1558,7 @@
       "cashflowHeading": "Gemeinsamer Cashflow",
       "year": "Jahr",
       "total": "Gemeinsam",
-      "assumptions": "Das Gehalt wird nach Rentenbeitrag, Einkommensteuer und National Insurance angezeigt (Sätze 2026/27 für England, Wales und Nordirland); ab 2029 sind nur 2.000 £ Gehaltsumwandlung pro Jahr von der National Insurance befreit. Solange jemand arbeitet, gelten die aktuellen Ausgaben, danach Ruhestandsausgaben von {{target}} pro Jahr. Das Sparguthaben beginnt bei null und wird nicht verzinst. Rentenbesteuerung, Inflation, Gehaltserhöhungen und Hinterbliebenenleistungen werden nicht berücksichtigt. Jedes Guthaben zahlt ab Rentenbeginn gleichbleibend 1/20 pro Jahr. Es zählen ganze Kalenderjahre, und für alle gilt das oben gewählte Anlagewachstum.",
+      "assumptions": "Das Gehalt wird nach Rentenbeitrag, Einkommensteuer und National Insurance angezeigt (Sätze 2026/27 für England, Wales und Nordirland); ab 2029 sind nur 2.000 £ Gehaltsumwandlung pro Jahr von der National Insurance befreit. Solange jemand arbeitet, gelten die aktuellen Ausgaben, danach Ruhestandsausgaben von {{target}} pro Jahr. Das Sparguthaben beginnt bei null und wird nicht verzinst. Rentenbesteuerung, Inflation, Gehaltserhöhungen und Hinterbliebenenleistungen werden nicht berücksichtigt. Jedes Guthaben zahlt ab Rentenbeginn gleichbleibend 1/20 pro Jahr. Es zählen ganze Kalenderjahre, und für alle gilt das oben gewählte Anlagewachstum. Bei Relief at Source wird angenommen, dass eine höhere Steuervergünstigung beim HMRC beantragt wird.",
       "status": {
         "working": "Alter {{age}}, berufstätig",
         "retired": "Alter {{age}}, im Ruhestand",

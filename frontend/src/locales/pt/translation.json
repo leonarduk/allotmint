@@ -1519,7 +1519,7 @@
     "cash": {
       "salary": "{{name}}: salário bruto (£/ano, antes de impostos)",
       "expenses": "{{name}}: despesas mensais atuais (£)",
-      "helper": "Salário antes de impostos, pago até à reforma. A poupança mensal é a sua contribuição para a pensão, incluindo o benefício fiscal. Introduza a sua parte das despesas atuais.",
+      "helper": "Salário antes de impostos, pago até à reforma. A poupança mensal é a sua contribuição para a pensão, incluindo o benefício fiscal. Introduza a sua parte das despesas atuais. Se outra pessoa as suportar na totalidade, introduza 0.",
       "lumpHeading": "{{name}}: quantias pontuais esperadas, p. ex. heranças",
       "lumpYear": "{{name}}: ano da quantia",
       "lumpAmount": "{{name}}: valor da quantia (£)",
@@ -1558,7 +1558,7 @@
       "cashflowHeading": "Fluxo de caixa combinado",
       "year": "Ano",
       "total": "Combinado",
-      "assumptions": "O salário é apresentado após a contribuição para a pensão, o imposto sobre o rendimento e a National Insurance, às taxas de 2026/27 para Inglaterra, País de Gales e Irlanda do Norte; a partir de 2029 só 2000 £ por ano de sacrifício salarial ficam isentas de National Insurance. Enquanto alguém trabalhar aplicam-se as despesas atuais; depois, uma despesa na reforma de {{target}} por ano. O saldo poupado começa em zero e não rende. Impostos sobre pensões, inflação, aumentos e prestações de sobrevivência não são modelados. Cada fundo paga 1/20 por ano, de forma constante, a partir da reforma. Contam anos civis completos e todos usam o crescimento do investimento escolhido acima.",
+      "assumptions": "O salário é apresentado após a contribuição para a pensão, o imposto sobre o rendimento e a National Insurance, às taxas de 2026/27 para Inglaterra, País de Gales e Irlanda do Norte; a partir de 2029 só 2000 £ por ano de sacrifício salarial ficam isentas de National Insurance. Enquanto alguém trabalhar aplicam-se as despesas atuais; depois, uma despesa na reforma de {{target}} por ano. O saldo poupado começa em zero e não rende. Impostos sobre pensões, inflação, aumentos e prestações de sobrevivência não são modelados. Cada fundo paga 1/20 por ano, de forma constante, a partir da reforma. Contam anos civis completos e todos usam o crescimento do investimento escolhido acima. No relief at source presume-se que o benefício às taxas superiores é pedido à HMRC.",
       "status": {
         "working": "{{age}} anos, a trabalhar",
         "retired": "{{age}} anos, reformado",

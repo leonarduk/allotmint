@@ -1519,7 +1519,7 @@
     "cash": {
       "salary": "{{name}}: salario bruto (£/año, antes de impuestos)",
       "expenses": "{{name}}: gastos mensuales actuales (£)",
-      "helper": "Salario antes de impuestos, cobrado hasta la jubilación. Tu ahorro mensual es tu aportación a la pensión, incluida la desgravación. Introduce tu parte del gasto actual.",
+      "helper": "Salario antes de impuestos, cobrado hasta la jubilación. Tu ahorro mensual es tu aportación a la pensión, incluida la desgravación. Introduce tu parte del gasto actual. Si otra persona lo cubre todo, introduce 0.",
       "lumpHeading": "{{name}}: ingresos puntuales previstos, p. ej. herencias",
       "lumpYear": "{{name}}: año del ingreso",
       "lumpAmount": "{{name}}: importe del ingreso (£)",
@@ -1558,7 +1558,7 @@
       "cashflowHeading": "Flujo de caja combinado",
       "year": "Año",
       "total": "Combinado",
-      "assumptions": "El salario se muestra tras la aportación a la pensión, el impuesto sobre la renta y la National Insurance, con los tipos de 2026/27 para Inglaterra, Gales e Irlanda del Norte; desde 2029 solo 2.000 £ al año de sacrificio salarial quedan exentas de National Insurance. Mientras alguien trabaje se aplican los gastos actuales; después, un gasto en la jubilación de {{target}} al año. El saldo ahorrado empieza en cero y no genera rendimiento. No se modelan los impuestos sobre las pensiones, la inflación, las subidas de sueldo ni las prestaciones de supervivencia. Cada fondo paga 1/20 al año de forma constante desde la jubilación. Se usan años naturales completos y todos usan el crecimiento de la inversión elegido arriba.",
+      "assumptions": "El salario se muestra tras la aportación a la pensión, el impuesto sobre la renta y la National Insurance, con los tipos de 2026/27 para Inglaterra, Gales e Irlanda del Norte; desde 2029 solo 2.000 £ al año de sacrificio salarial quedan exentas de National Insurance. Mientras alguien trabaje se aplican los gastos actuales; después, un gasto en la jubilación de {{target}} al año. El saldo ahorrado empieza en cero y no genera rendimiento. No se modelan los impuestos sobre las pensiones, la inflación, las subidas de sueldo ni las prestaciones de supervivencia. Cada fondo paga 1/20 al año de forma constante desde la jubilación. Se usan años naturales completos y todos usan el crecimiento de la inversión elegido arriba. Con relief at source se supone que la desgravación a tipos superiores se reclama a HMRC.",
       "status": {
         "working": "{{age}} años, trabajando",
         "retired": "{{age}} años, jubilado",

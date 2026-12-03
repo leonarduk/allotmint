@@ -94,4 +94,11 @@ describe('chunk load recovery (#11554)', () => {
   ])('recognises "%s"', (message) => {
     expect(isChunkLoadError(new Error(message))).toBe(true);
   });
+
+  it.each([
+    'Importing a module script failed.',
+    { message: 'Importing a module script failed.' },
+  ])('ignores a thrown value that is not an Error: %o', (thrown) => {
+    expect(isChunkLoadError(thrown)).toBe(false);
+  });
 });

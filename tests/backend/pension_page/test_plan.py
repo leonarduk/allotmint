@@ -83,6 +83,7 @@ def test_partner_household_view(accounts):
     assert result["partner"]["owner"] == "beth"
     # Growth is the selected owner's choice; only they send a desired income.
     assert result["partner"]["inputs"]["investment_growth_pct"] == 3.0
+    assert result["partner"]["input_sources"]["investment_growth_pct"] == "the selected owner's saved page setting"
     assert result["partner"]["forecast"]["desired_income_annual"] is None
     view = result["household"]
     assert view["budget"] == {"current_monthly_gbp": 900.0, "expense_items": None, "from_owner": "beth"}
@@ -173,3 +174,10 @@ def test_isa_failure_is_reported_and_forecast_still_runs(accounts, monkeypatch):
 def test_unknown_override_is_refused(accounts):
     with pytest.raises(plan.PensionPlanError, match="unknown overrides"):
         plan.household_plan("alex", accounts, identity=None, overrides={"salary": 1})
+
+
+def test_total_below_the_saved_employer_part_is_all_employer(accounts):
+    _save(accounts, "alex", {"monthly_savings": 500, "employer_contribution_monthly": 200})
+    result = plan.household_plan("alex", accounts, identity=None, overrides={"contribution_monthly": 150})
+    assert result["owner"]["monthly_contributions"]["employer"] == 150
+    assert result["owner"]["monthly_contributions"]["own"] == 0

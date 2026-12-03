@@ -34,6 +34,8 @@ logger = logging.getLogger(__name__)
 FROM_ARGUMENT = "argument"
 FROM_SAVED = "saved page setting"
 FROM_DEFAULT = "page default"
+#: Prefix for a partner's input that is really the selected owner's choice.
+FROM_OWNER = "the selected owner's"
 
 #: The owner's inputs :func:`household_plan` lets a caller override.
 OVERRIDE_KEYS = frozenset(
@@ -87,7 +89,8 @@ def _contributions(person: Person, overrides: Mapping[str, Any]) -> tuple[dict[s
         )
         source = FROM_SAVED if any(getattr(person.settings, k) is not None for k in keys) else FROM_DEFAULT
         return {**asdict(saved), "total": saved.own + saved.employer}, source
-    # The employer's part is held at the saved figure; the rest counts as the person's own.
+    # The employer's part stays at the saved figure, or the whole total if that is smaller; the
+    # rest counts as the person's own.
     employer = min(saved.employer, total)
     split = {"own": total - employer, "employer": employer, "total": total, "needs_salary": False, "capped": False}
     return split, FROM_ARGUMENT
@@ -326,7 +329,7 @@ def household_plan(
     partner_plan, cash = None, [own_cash]
     if other is not None:
         growth_only = {"investment_growth_pct": household["investment_growth_pct"]}
-        growth_source = {"investment_growth_pct": household_sources["investment_growth_pct"]}
+        growth_source = {"investment_growth_pct": f"{FROM_OWNER} {household_sources['investment_growth_pct']}"}
         partner_plan, partner_cash = _person_plan(other, accounts_root, {}, growth_only, growth_source)
         cash.append(partner_cash)
     view = _household_view(

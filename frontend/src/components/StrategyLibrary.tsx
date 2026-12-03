@@ -364,6 +364,12 @@ export default function StrategyLibrary({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  // Which owner asked to see the full list; switching owner collapses it again.
+  const [expandedFor, setExpandedFor] = useState<string | null>(null);
+  const showAll = expandedFor === owner;
+  const activeStrategy = data.strategies.find((s) => s.id === data.active?.id);
+  const visible =
+    activeStrategy && !showAll ? [activeStrategy] : data.strategies;
 
   async function run(action: () => Promise<string | void>, after?: () => void) {
     setBusy(true);
@@ -389,12 +395,16 @@ export default function StrategyLibrary({
           await applyStrategy(owner, s.id);
           return t('strategyLibrary.applied', { name: s.name });
         },
-        () => onApplied?.(s)
+        () => {
+          setExpandedFor(null);
+          onApplied?.(s);
+        }
       );
     },
     duplicate: (s) =>
       void run(async () => {
         const copy = await duplicateStrategy(owner, s.id);
+        setExpandedFor(owner);
         setEditing({ strategy: copy });
         return t('strategyLibrary.created', { name: copy.name });
       }),
@@ -416,7 +426,10 @@ export default function StrategyLibrary({
   }) {
     const target = editing?.strategy;
     if (target) await updateStrategy(owner, target.id, input);
-    else await createStrategy(owner, input);
+    else {
+      await createStrategy(owner, input);
+      setExpandedFor(owner);
+    }
     setEditing(null);
     await onChanged();
   }
@@ -458,7 +471,7 @@ export default function StrategyLibrary({
         <p className="mb-2 break-words text-sm text-red-600">{error}</p>
       )}
       <ul>
-        {data.strategies.map((s) => (
+        {visible.map((s) => (
           <StrategyRow
             key={s.id}
             strategy={s}
@@ -468,6 +481,18 @@ export default function StrategyLibrary({
           />
         ))}
       </ul>
+      {activeStrategy && data.strategies.length > 1 && (
+        <button
+          type="button"
+          aria-expanded={showAll}
+          onClick={() => setExpandedFor(showAll ? null : owner)}
+          className="mt-2 rounded bg-[var(--surface-muted-bg)] px-3 py-1 text-sm text-[var(--surface-card-color)]"
+        >
+          {showAll
+            ? t('strategyLibrary.showActiveOnly')
+            : t('strategyLibrary.showAll')}
+        </button>
+      )}
     </section>
   );
 }

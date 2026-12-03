@@ -4190,6 +4190,8 @@
     "applied": "Applied {{name}}.",
     "created": "Created {{name}}.",
     "deleted": "Deleted {{name}}.",
+    "showAll": "Show All",
+    "showActiveOnly": "Show active only",
     "active": {
       "label": "Active strategy",
       "prefix": "Active strategy:",

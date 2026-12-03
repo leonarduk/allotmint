@@ -145,6 +145,26 @@ def test_invalid_requests_create_nothing(client, tmp_path, body, status):
     assert not list(tmp_path.glob(f"{OWNER}/*.json"))
 
 
+@pytest.fixture
+def global_isa(tmp_path_factory, monkeypatch):
+    """A named ``isa.json`` held only in a global dataset apart from the writable store."""
+    root = tmp_path_factory.mktemp("global")
+    _write(root / OWNER / "isa.json", {"owner": OWNER, "display_name": "Shared pot", "holdings": []})
+    monkeypatch.setattr(transactions, "_global_accounts_root", lambda: root)
+
+
+def test_global_account_is_not_shadowed(client, tmp_path, global_isa):
+    resp = _create(client)
+
+    assert resp.status_code == 409
+    assert not (tmp_path / OWNER / "isa.json").exists()
+    assert _create(client, isa_kind="cash").json()["account"] == "isa-2"
+
+
+def test_display_name_taken_in_global_dataset_is_rejected(client, global_isa):
+    assert _create(client, isa_kind="cash", display_name="shared POT").status_code == 422
+
+
 def test_account_claimed_meanwhile_is_not_overwritten(tmp_path):
     store = LocalAccountsStore(root=tmp_path)
     _write(tmp_path / OWNER / "isa-2.json", {"owner": OWNER, "display_name": "First"})

@@ -2056,6 +2056,16 @@ def _owner_account_documents(store: "AccountsStore", owner: str) -> Tuple[set[st
     return account_ids(filenames), documents
 
 
+def _account_exists(store: "AccountsStore", owner: str, slug: str) -> bool:
+    """Whether ``<slug>.json`` is in the writable store or the global dataset (a ledger alone is not)."""
+    if store.read_document(owner, f"{slug}.json") is not None:
+        return True
+    global_root = _global_accounts_root()
+    if global_root is None:
+        return False
+    return any(path.stem.casefold() == slug.casefold() for path in (global_root / owner).glob("*.json"))
+
+
 def _plan_new_account(
     store: "AccountsStore", owner: str, slug: str, payload: AccountCreate
 ) -> Tuple[str, Dict[str, str]]:
@@ -2067,7 +2077,7 @@ def _plan_new_account(
     """
     if payload.isa_kind and slug != ISA_ACCOUNT_TYPE:
         raise HTTPException(status_code=400, detail="isa_kind applies to ISA accounts only")
-    if payload.isa_kind is None and store.read_document(owner, f"{slug}.json") is not None:
+    if payload.isa_kind is None and _account_exists(store, owner, slug):
         raise HTTPException(status_code=409, detail="Account already exists")
 
     taken, documents = _owner_account_documents(store, owner)

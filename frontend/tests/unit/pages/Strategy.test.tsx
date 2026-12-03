@@ -460,6 +460,48 @@ describe('Strategy page', () => {
     expect(within(row).getByText('Active')).toBeInTheDocument();
   });
 
+  it('collapses the list to the active strategy until Show All is clicked', async () => {
+    mockGetStrategies.mockResolvedValue(
+      makeStrategies({
+        active: {
+          id: MINE.id,
+          name: MINE.name,
+          builtin: false,
+          exists: true,
+          applied_targets: MINE.targets,
+          applied_at: '2026-10-06T10:00:00+00:00',
+          modified: false,
+          strategy_changed: false,
+        },
+      })
+    );
+    await renderPage();
+    const library = await screen.findByRole('region', { name: 'Strategies' });
+    const applyBuiltin = () =>
+      within(library).queryByRole('button', {
+        name: `Apply ${GB_50_50.name}`,
+      });
+    await strategyRow('Mine');
+    expect(applyBuiltin()).not.toBeInTheDocument();
+
+    fireEvent.click(within(library).getByRole('button', { name: 'Show All' }));
+    expect(applyBuiltin()).toBeInTheDocument();
+
+    fireEvent.click(
+      within(library).getByRole('button', { name: 'Show active only' })
+    );
+    expect(applyBuiltin()).not.toBeInTheDocument();
+  });
+
+  it('lists every strategy, with no Show All, when none is active', async () => {
+    await renderPage();
+    await strategyRow('Mine');
+    await strategyRow(GB_50_50.name);
+    expect(
+      screen.queryByRole('button', { name: 'Show All' })
+    ).not.toBeInTheDocument();
+  });
+
   it('labels targets that came from no strategy as custom', async () => {
     await renderPage();
     expect(await screen.findByLabelText('Active strategy')).toHaveTextContent(

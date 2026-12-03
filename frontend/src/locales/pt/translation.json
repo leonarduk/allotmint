@@ -4197,6 +4197,8 @@
     "applied": "{{name}} aplicada.",
     "created": "{{name}} criada.",
     "deleted": "{{name}} eliminada.",
+    "showAll": "Mostrar todas",
+    "showActiveOnly": "Mostrar apenas a ativa",
     "active": {
       "label": "Estratégia ativa",
       "prefix": "Estratégia ativa:",

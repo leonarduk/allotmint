@@ -4060,6 +4060,32 @@ export const createAccount = (payload: AccountCreateRequest) =>
     body: JSON.stringify(payload),
   });
 
+export interface AccountUpdateRequest {
+  /** ISA accounts only. Omit to leave the stored kind as it is. */
+  isa_kind?: IsaKind;
+  /** Omit to leave the stored name as it is; blank removes it. */
+  display_name?: string;
+}
+
+export interface AccountUpdateResponse {
+  status: string;
+  owner: string;
+  account: string;
+  isa_kind?: IsaKind;
+  display_name?: string;
+}
+
+/** Set or change an existing account's display name and ISA kind (#11559). */
+export const updateAccount = (owner: string, account: string, payload: AccountUpdateRequest) =>
+  fetchJson<AccountUpdateResponse>(
+    `${API_BASE}/accounts/${encodeURIComponent(owner)}/${encodeURIComponent(account)}`,
+    {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    },
+  );
+
 // ───────────── Holdings CSV import ─────────────
 export interface ImportHoldingsCsvResponse {
   path: string;

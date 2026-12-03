@@ -4,12 +4,10 @@ import { useTranslation } from "react-i18next";
 import { createAccount } from "../api";
 import type { IsaKind } from "../types";
 import { useDemoReadOnly } from "../hooks/useDemoReadOnly";
+import { DISPLAY_NAME_MAX_LENGTH, FIELD_CLASS, ISA_KINDS } from "./accountFormFields";
 
 const ACCOUNT_TYPES = ["isa", "sipp", "brokerage", "savings"] as const;
 const ACCOUNT_TYPE_PATTERN = /^[a-z0-9_-]+$/;
-const ISA_KINDS: IsaKind[] = ["stocks_and_shares", "cash"];
-const DISPLAY_NAME_MAX_LENGTH = 60;
-const FIELD_CLASS = "w-full rounded border border-gray-700 bg-gray-800 p-2 text-white";
 
 type IsaFieldsProps = {
   kind: IsaKind;

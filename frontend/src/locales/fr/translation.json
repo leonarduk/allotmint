@@ -3037,6 +3037,14 @@
     "invalidEmail": "Veuillez saisir une adresse e-mail valide.",
     "submitFailed": "Une erreur s’est produite lors de l’envoi de votre demande. Veuillez réessayer."
   },
+  "editAccountForm": {
+    "account": "Compte",
+    "isaKindUnset": "Non défini",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "saveFailed": "Une erreur s'est produite lors de l'enregistrement du compte. Veuillez réessayer.",
+    "notFound": "Ce compte ne peut pas être modifié ici."
+  },
   "addAccountForm": {
     "typeRequired": "Veuillez choisir ou saisir un type de compte.",
     "typeInvalidChars": "Le type de compte ne peut contenir que des minuscules, des chiffres, '-' et '_'.",
@@ -3907,6 +3915,7 @@
     "exportPdf": "Exporter en PDF",
     "importCsv": "Importer un CSV",
     "addAccount": "Ajouter un compte",
+    "editAccount": "Modifier le compte",
     "cancelImport": "Annuler l'importation",
     "viewCompliance": "Voir les alertes de conformité",
     "complianceError": "Impossible de charger les alertes de conformité.",

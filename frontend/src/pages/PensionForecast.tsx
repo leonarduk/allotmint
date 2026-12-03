@@ -13,6 +13,8 @@ import {
   getPensionForecast,
   getPensionProfile,
   getPortfolio,
+  type PensionForecastResponse,
+  type PensionForecastSettings,
   type PensionIncomeBreakdown,
   type PensionProfileResponse,
 } from "../api";
@@ -27,13 +29,16 @@ import { usePensionNumberFields } from "../hooks/usePensionNumberFields";
 import { usePartnerProfile } from "../hooks/usePartnerProfile";
 import { SliderControl } from "../components/SliderControl";
 import PartnerPensionFields from "../components/PartnerPensionFields";
+import PersonCashFields from "../components/PersonCashFields";
+import ContributionControl from "../components/ContributionControl";
+import { monthlyContributions } from "../utils/pensionContributions";
+import { monthlyExpenses } from "../utils/expenses";
 import CombinedPensionCashflow from "../components/CombinedPensionCashflow";
 import type { CashflowPerson } from "../utils/pensionCashflow";
 import {
   DEFAULT_DEATH_AGE,
-  DEFAULT_EMPLOYER_CONTRIBUTION,
-  DEFAULT_MONTHLY_SAVINGS,
   DEFAULT_MONTHLY_SPENDING,
+  DEFAULT_PENSION_METHOD,
 } from "../utils/pensionDefaults";
 import {
   accountTypeLabel,
@@ -75,7 +80,12 @@ export default function PensionForecast() {
   const partnerProfile = usePartnerProfile(partner);
   // A forecast run before the saved inputs arrive would silently use defaults.
   // Nor should a partner whose saved inputs cannot be read.
+  // A percentage with no salary would forecast no contribution at all.
+  const needsSalary =
+    monthlyContributions(settings).needsSalary ||
+    (!!partner && monthlyContributions(partnerPlan.settings).needsSalary);
   const forecastBlocked =
+    needsSalary ||
     ownSettingsLoading ||
     partnerPlan.loading ||
     partnerPlan.error?.kind === "load";
@@ -105,10 +115,10 @@ export default function PensionForecast() {
   );
   const household: Household =
     settings.household ?? (partner ? "couple" : "single");
-  const monthlySavings = settings.monthly_savings ?? DEFAULT_MONTHLY_SAVINGS;
+  const contributions = monthlyContributions(settings);
+  const monthlySavings = contributions.own;
   const monthlySpending = settings.monthly_spending ?? DEFAULT_MONTHLY_SPENDING;
-  const employerContributionMonthly =
-    settings.employer_contribution_monthly ?? DEFAULT_EMPLOYER_CONTRIBUTION;
+  const employerContributionMonthly = contributions.employer;
   const setMonthlySpending = (value: number) =>
     update({ monthly_spending: value });
   const [data, setData] = useState<{ age: number; income: number }[]>([]);
@@ -173,24 +183,6 @@ export default function PensionForecast() {
   );
 
   const totalMonthlyContribution = monthlySavings + employerContributionMonthly;
-
-  // Your and your employer's contributions share one annual allowance
-  // (£60,000/yr = £5,000/month), so each slider is capped at whatever the
-  // other one leaves.
-  const handleMonthlySavingsChange = (value: number) =>
-    update({
-      monthly_savings: Math.max(
-        0,
-        Math.min(value, PENSION_MONTHLY_ALLOWANCE_GBP - employerContributionMonthly),
-      ),
-    });
-  const handleEmployerContributionChange = (value: number) =>
-    update({
-      employer_contribution_monthly: Math.max(
-        0,
-        Math.min(value, PENSION_MONTHLY_ALLOWANCE_GBP - monthlySavings),
-      ),
-    });
 
   useEffect(() => {
     getOwners()
@@ -277,22 +269,22 @@ export default function PensionForecast() {
   const careerPathOptions = [
     {
       id: "steady",
-      label: t("pensionForecast.careerPath.steady.label", "Steady climb"),
-      helper: t("pensionForecast.careerPath.steady.helper", "Lower growth assumption"),
+      label: t("pensionForecast.careerPath.steady.label", "Cautious"),
+      helper: t("pensionForecast.careerPath.steady.helper", "Lower assumed annual growth"),
       investmentGrowthPct: 3,
     },
     {
       id: "balanced",
-      label: t("pensionForecast.careerPath.balanced.label", "Balanced pace"),
-      helper: t("pensionForecast.careerPath.balanced.helper", "Moderate long-term growth"),
+      label: t("pensionForecast.careerPath.balanced.label", "Balanced"),
+      helper: t("pensionForecast.careerPath.balanced.helper", "Moderate assumed annual growth"),
       investmentGrowthPct: 5,
     },
     {
       id: "accelerated",
-      label: t("pensionForecast.careerPath.accelerated.label", "Accelerated path"),
+      label: t("pensionForecast.careerPath.accelerated.label", "Higher risk"),
       helper: t(
         "pensionForecast.careerPath.accelerated.helper",
-        "Higher-risk, higher-reward growth",
+        "Higher assumed annual growth, with more risk",
       ),
       investmentGrowthPct: 7,
     },
@@ -380,6 +372,7 @@ export default function PensionForecast() {
 
   const fetchPartnerForecast = () => {
     const saved = partnerPlan.settings;
+    const paid = monthlyContributions(saved);
     return getPensionForecast({
       owner: partner,
       deathAge: saved.death_age ?? DEFAULT_DEATH_AGE,
@@ -388,9 +381,7 @@ export default function PensionForecast() {
         saved.retirement_age ?? partnerProfile?.state_pension_age,
       statePensionAnnual:
         saved.state_pension_annual ?? FULL_NEW_STATE_PENSION_ANNUAL_GBP,
-      contributionMonthly:
-        (saved.monthly_savings ?? DEFAULT_MONTHLY_SAVINGS) +
-        (saved.employer_contribution_monthly ?? DEFAULT_EMPLOYER_CONTRIBUTION),
+      contributionMonthly: paid.own + paid.employer,
       investmentGrowthPct: selectedCareerPath.investmentGrowthPct,
     }).catch((ex: unknown) => {
       // Say whose forecast failed; the two share one error line.
@@ -398,6 +389,21 @@ export default function PensionForecast() {
       throw new Error(`${ownerName(partner)}: ${message}`);
     });
   };
+
+  const cashflowPerson = (
+    id: string,
+    forecast: PensionForecastResponse,
+    saved: PensionForecastSettings,
+  ): CashflowPerson => ({
+    owner: id,
+    name: ownerName(id),
+    forecast,
+    salaryGross: saved.current_salary_annual,
+    contributionAnnual: monthlyContributions(saved).own * 12,
+    pensionMethod: saved.pension_method ?? DEFAULT_PENSION_METHOD,
+    expensesMonthly: monthlyExpenses(saved),
+    lumpSums: saved.lump_sums,
+  });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -422,14 +428,19 @@ export default function PensionForecast() {
         own,
         partner ? fetchPartnerForecast() : null,
       ]);
+      const people = [cashflowPerson(owner, res, settings)];
+      if (partnerRes) {
+        people.push(cashflowPerson(partner, partnerRes, partnerPlan.settings));
+      }
+      // Alone, the cashflow only adds something once there is cash to show.
+      const hasCash =
+        settings.current_salary_annual !== undefined ||
+        monthlyExpenses(settings) !== undefined ||
+        settings.lump_sums !== undefined;
       setCombined(
-        partnerRes && {
-          people: [
-            { owner, name: ownerName(owner), forecast: res },
-            { owner: partner, name: ownerName(partner), forecast: partnerRes },
-          ],
-          targetAnnual: monthlySpending * 12,
-        },
+        partnerRes || hasCash
+          ? { people, targetAnnual: monthlySpending * 12 }
+          : null,
       );
       setData(res.forecast);
       setProjectedPot(res.projected_pot_gbp);
@@ -753,7 +764,7 @@ export default function PensionForecast() {
             </div>
             <SliderControl
               id="career-path"
-              label={t("pensionForecast.careerPath.label", "Career path")}
+              label={t("pensionForecast.careerPath.label", "Investment growth")}
               min={0}
               max={careerPathOptions.length - 1}
               step={1}
@@ -774,33 +785,31 @@ export default function PensionForecast() {
               }))}
               helper={selectedCareerPath.helper}
             />
-            <SliderControl
+            <ContributionControl
+              side="own"
+              owner={owner}
+              name={ownerName(owner)}
               id="monthly-savings"
               label={t("pensionForecast.monthlySavingsLabel", "Monthly savings")}
-              min={0}
-              max={PENSION_MONTHLY_ALLOWANCE_GBP}
-              step={50}
-              value={monthlySavings}
-              onChange={handleMonthlySavingsChange}
-              formatValue={(value) => currencyFormatter.format(value)}
-              getValueText={(value) => currencyFormatter.format(value)}
-              // £250/£150 starting values below aren't derived from this
-              // owner's actual contributions (not currently available to this
-              // page) -- say so explicitly rather than implying they're the
-              // owner's real numbers (#7211).
+              // £250/£150 starting values aren't derived from this owner's
+              // actual contributions (not currently available to this page) --
+              // say so explicitly rather than implying they're the owner's real
+              // numbers (#7211).
               helper={t("pensionForecast.header.contributionDefaultHelper")}
+              settings={settings}
+              update={update}
+              formatMoney={(value) => currencyFormatter.format(value)}
             />
-            <SliderControl
+            <ContributionControl
+              side="employer"
+              owner={owner}
+              name={ownerName(owner)}
               id="employer-contribution"
               label={t("pensionForecast.employerContributionLabel")}
-              min={0}
-              max={PENSION_MONTHLY_ALLOWANCE_GBP}
-              step={50}
-              value={employerContributionMonthly}
-              onChange={handleEmployerContributionChange}
-              formatValue={(value) => currencyFormatter.format(value)}
-              getValueText={(value) => currencyFormatter.format(value)}
               helper={t("pensionForecast.header.contributionDefaultHelper")}
+              settings={settings}
+              update={update}
+              formatMoney={(value) => currencyFormatter.format(value)}
             />
             <p
               className={`text-xs ${
@@ -828,7 +837,7 @@ export default function PensionForecast() {
                       )
                 }
                 min={500}
-                max={6000}
+                max={10000}
                 step={10}
                 value={monthlySpending}
                 onChange={(value) => setMonthlySpending(value)}
@@ -999,6 +1008,17 @@ export default function PensionForecast() {
               </div>
             </div>
           </div>
+          {owner && (
+            <PersonCashFields
+              owner={owner}
+              name={ownerName(owner)}
+              settings={settings}
+              update={update}
+              profile={profile}
+              loading={ownSettingsLoading}
+              formatMoney={(value) => currencyFormatter.format(value)}
+            />
+          )}
           {partner && (
             <PartnerPensionFields
               owner={partner}
@@ -1006,6 +1026,7 @@ export default function PensionForecast() {
               settings={partnerPlan.settings}
               update={partnerPlan.update}
               profile={partnerProfile}
+              loading={partnerPlan.loading}
               formatMoney={(value) => currencyFormatter.format(value)}
             />
           )}
@@ -1050,7 +1071,7 @@ export default function PensionForecast() {
             />
           )}
           {/* One person's results would mislead against household spending. */}
-          {!combined && (
+          {(!combined || !partner) && (
             <>
           {banner && (
             <div

@@ -136,7 +136,7 @@ describe("PensionForecast page", () => {
     expect(screen.getByLabelText(/^retirement age$/i)).toHaveValue(60);
     expect(screen.getByDisplayValue("9000")).toBeInTheDocument();
     expect(screen.getByLabelText(/monthly savings/i)).toHaveValue("400");
-    expect(screen.getByLabelText(/career path/i)).toHaveValue("2");
+    expect(screen.getByLabelText(/investment growth/i)).toHaveValue("2");
     expect(screen.getByRole("button", { name: /couple/i })).toHaveAttribute(
       "aria-pressed",
       "true",
@@ -332,6 +332,82 @@ describe("PensionForecast page", () => {
     ]);
   });
 
+  it("takes pension contributions as a percentage of salary", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+    ]);
+    mockGetPensionForecast.mockRejectedValue(new Error("stop here"));
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+    const button = await readyForecastButton();
+
+    const choose = (label: RegExp, value: string) =>
+      fireEvent.change(screen.getByLabelText(label), { target: { value } });
+    choose(/how your own contribution is entered/i, "percent");
+    // No salary yet, so there is nothing to take 5% of.
+    expect(button).toBeDisabled();
+    choose(/gross salary/i, "60000");
+    choose(/own contribution \(% of salary\)/i, "10");
+    choose(/how the employer's contribution is entered/i, "percent");
+    choose(/employer's contribution \(% of salary\)/i, "6");
+
+    await waitFor(() => expect(button).toBeEnabled());
+    expect(screen.getByText(/£500\.00 a month\./)).toBeInTheDocument();
+    await userEvent.click(button);
+
+    expect(mockGetPensionForecast).toHaveBeenCalledWith(
+      expect.objectContaining({ contributionMonthly: 800 }),
+    );
+    await waitFor(() =>
+      expect(mockPutPensionSettings).toHaveBeenLastCalledWith("alex", {
+        savings_basis: "percent",
+        savings_percent: 10,
+        employer_basis: "percent",
+        employer_percent: 6,
+        current_salary_annual: 60000,
+      }),
+    );
+  });
+
+  it("totals monthly and yearly budget lines into monthly expenses", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+    ]);
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+    await readyForecastButton();
+
+    const type = (label: RegExp, value: string) =>
+      fireEvent.change(screen.getByLabelText(label), { target: { value } });
+    const add = () =>
+      userEvent.click(screen.getByRole("button", { name: /add expense/i }));
+    type(/expense name/i, "Rent");
+    type(/expense cost/i, "1200");
+    await add();
+    type(/expense name/i, "Insurance");
+    type(/expense cost/i, "600");
+    type(/how often it is paid/i, "yearly");
+    await add();
+
+    const total = screen.getByLabelText(/current monthly expenses/i);
+    expect(total).toHaveValue(1250);
+    expect(total).toHaveAttribute("readonly");
+    type(/cost of rent/i, "1000");
+    expect(total).toHaveValue(1050);
+    await userEvent.click(
+      screen.getByRole("button", { name: /remove insurance/i }),
+    );
+    expect(total).toHaveValue(1000);
+
+    await waitFor(() =>
+      expect(mockPutPensionSettings).toHaveBeenLastCalledWith("alex", {
+        expense_items: [{ label: "Rent", amount: 1000, frequency: "monthly" }],
+      }),
+    );
+  });
+
   it("plans alone unless a partner is chosen, and saves the choice", async () => {
     mockGetOwners.mockResolvedValue([
       { owner: "alex", full_name: "Alex Example", accounts: [] },
@@ -440,6 +516,55 @@ describe("PensionForecast page", () => {
     expect(mockGetPensionForecast).toHaveBeenCalledWith(
       expect.objectContaining({ owner: "beth", retirementAge: 62 }),
     );
+  });
+
+  it("saves salary, expenses and a lump sum, and shows them in a cashflow", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+    ]);
+    mockGetPensionForecast.mockResolvedValue({
+      forecast: [
+        { age: 50, income: 0 },
+        { age: 51, income: 0 },
+      ],
+      projected_pot_gbp: 0,
+      pension_pot_gbp: 0,
+      current_age: 50,
+      retirement_age: 67,
+      dob: "1976-03-01",
+      earliest_retirement_age: null,
+    });
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+    const button = await readyForecastButton();
+
+    const type = (label: RegExp, value: string) =>
+      fireEvent.change(screen.getByLabelText(label), { target: { value } });
+    type(/gross salary/i, "40000");
+    // Default £250 a month pension, taken by net pay.
+    expect(screen.getByText(/take-home: £29,919\.60 a year/i)).toBeInTheDocument();
+    type(/current monthly expenses/i, "2000");
+    type(/lump sum year/i, "2027");
+    type(/lump sum amount/i, "50000");
+    type(/lump sum description/i, "inheritance");
+    await userEvent.click(screen.getByRole("button", { name: /add lump sum/i }));
+
+    await waitFor(() =>
+      expect(mockPutPensionSettings).toHaveBeenLastCalledWith("alex", {
+        current_salary_annual: 40000,
+        current_expenses_monthly: 2000,
+        lump_sums: [{ year: 2027, amount: 50000, label: "inheritance" }],
+      }),
+    );
+    await userEvent.click(button);
+
+    const table = await screen.findByRole("table", { name: /^cashflow$/i });
+    const rows = within(table).getAllByRole("row");
+    // 2026: £29,919.60 - £24,000. 2027 adds the £50,000 lump sum.
+    expect(rows[1]).toHaveTextContent("£5,919.60");
+    expect(rows[2]).toHaveTextContent("£55,919.60");
+    expect(rows[2]).toHaveTextContent("£61,839.20");
   });
 
   it("does not forecast when the partner's saved settings cannot be read", async () => {
@@ -639,10 +764,10 @@ describe("PensionForecast page", () => {
       name: /adjust the plan to match your life today/i,
     });
     const nowWithin = within(nowPanel);
-    const careerPath = nowWithin.getByLabelText(/career path/i) as HTMLInputElement;
-    expect(careerPath).toHaveAttribute("aria-valuetext", "Balanced pace");
+    const careerPath = nowWithin.getByLabelText(/investment growth/i) as HTMLInputElement;
+    expect(careerPath).toHaveAttribute("aria-valuetext", "Balanced");
     fireEvent.change(careerPath, { target: { value: "2" } });
-    expect(careerPath).toHaveAttribute("aria-valuetext", "Accelerated path");
+    expect(careerPath).toHaveAttribute("aria-valuetext", "Higher risk");
 
     fireEvent.change(ownerSelect, { target: { value: "beth" } });
     const monthlySavings = nowWithin.getByLabelText(/monthly savings/i);
@@ -651,6 +776,7 @@ describe("PensionForecast page", () => {
     const monthlySpending = nowWithin.getByLabelText(
       /monthly spending in retirement/i,
     );
+    expect(monthlySpending).toHaveAttribute("max", "10000");
     fireEvent.change(monthlySpending, { target: { value: "3000" } });
 
     const btn = await readyForecastButton();

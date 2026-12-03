@@ -1516,6 +1516,30 @@
     "select": "Selecione um proprietário."
   },
   "pensionForecast": {
+    "cash": {
+      "salary": "{{name}}: salário bruto (£/ano, antes de impostos)",
+      "expenses": "{{name}}: despesas mensais atuais (£)",
+      "helper": "Salário antes de impostos, pago até à reforma. A sua contribuição para a pensão conta com o benefício fiscal incluído. Introduza a sua parte das despesas atuais. Se outra pessoa as suportar na totalidade, introduza 0.",
+      "lumpHeading": "{{name}}: quantias pontuais esperadas, p. ex. heranças",
+      "lumpYear": "{{name}}: ano da quantia",
+      "lumpAmount": "{{name}}: valor da quantia (£)",
+      "lumpLabel": "{{name}}: descrição da quantia",
+      "add": "Adicionar",
+      "addLabel": "{{name}}: adicionar quantia pontual",
+      "remove": "Remover",
+      "removeLabel": "{{name}}: remover a quantia de {{year}}",
+      "lumpColumn": "Quantias pontuais",
+      "spending": "Despesa",
+      "net": "Líquido",
+      "balance": "Saldo poupado",
+      "method": "{{name}}: como é descontada a contribuição",
+      "methods": {
+        "net_pay": "Net pay (antes do imposto sobre o rendimento)",
+        "salary_sacrifice": "Sacrifício salarial",
+        "relief_at_source": "Relief at source (do salário líquido)"
+      },
+      "takeHome": "Líquido: {{takeHome}} por ano ({{monthly}} por mês), após {{pension}} de pensão, {{tax}} de imposto sobre o rendimento e {{ni}} de National Insurance."
+    },
     "combine": {
       "label": "Planear em conjunto com (opcional)",
       "none": "Ninguém – apenas esta pessoa",
@@ -1534,14 +1558,15 @@
       "cashflowHeading": "Fluxo de caixa combinado",
       "year": "Ano",
       "total": "Combinado",
-      "gap": "Face ao objetivo",
-      "target": "Despesa objetivo",
-      "assumptions": "Rendimento anual de pensões face a uma despesa do agregado de {{target}}. Salários, impostos, inflação e prestações de sobrevivência não são modelados. Cada fundo paga 1/20 por ano, de forma constante, a partir da reforma. Ambos usam o percurso de carreira escolhido acima.",
+      "assumptions": "O salário é apresentado após a contribuição para a pensão, o imposto sobre o rendimento e a National Insurance, às taxas de 2026/27 para Inglaterra, País de Gales e Irlanda do Norte; a partir de 2029 só 2000 £ por ano de sacrifício salarial ficam isentas de National Insurance. Enquanto alguém trabalhar aplicam-se as despesas atuais; depois, uma despesa na reforma de {{target}} por ano. O saldo poupado começa em zero e não rende. Impostos sobre pensões, inflação, aumentos e prestações de sobrevivência não são modelados. Cada fundo paga 1/20 por ano, de forma constante, a partir da reforma. Contam anos civis completos e todos usam o crescimento do investimento escolhido acima. No relief at source presume-se que o benefício às taxas superiores é pedido à HMRC.",
       "status": {
         "working": "{{age}} anos, a trabalhar",
         "retired": "{{age}} anos, reformado",
         "ended": "Plano terminado"
-      }
+      },
+      "surplusSolo": "A partir de {{year}}, na reforma, o rendimento é de {{total}} por ano, {{gap}} acima do objetivo.",
+      "shortfallSolo": "A partir de {{year}}, na reforma, o rendimento é de {{total}} por ano, {{gap}} abaixo do objetivo.",
+      "cashflowHeadingSolo": "Fluxo de caixa"
     },
     "settings": {
       "autoSaved": "As suas definições são guardadas automaticamente.",
@@ -1626,17 +1651,17 @@
     "totalMonthlyIncome": "Rendimento mensal total",
     "careerPath": {
       "accelerated": {
-        "helper": "Maior risco, maior retorno",
-        "label": "Caminho acelerado"
+        "helper": "Crescimento anual presumido mais alto, com mais risco",
+        "label": "Risco mais alto"
       },
       "balanced": {
-        "helper": "Crescimento moderado a longo prazo",
-        "label": "Ritmo equilibrado"
+        "helper": "Crescimento anual presumido moderado",
+        "label": "Equilibrado"
       },
-      "label": "Percurso profissional",
+      "label": "Crescimento do investimento",
       "steady": {
-        "helper": "Pressuposto de crescimento mais baixo",
-        "label": "Subida constante"
+        "helper": "Crescimento anual presumido mais baixo",
+        "label": "Prudente"
       }
     },
     "forecastButton": "Prever",
@@ -1653,7 +1678,32 @@
     },
     "projectedPot": "Fundo projetado aos {{age}}",
     "statePensionLabel": "Pensão do Estado (£/ano)",
-    "title": "Previsão de pensão"
+    "title": "Previsão de pensão",
+    "contribution": {
+      "ownBasis": "{{name}}: como introduzir a sua contribuição",
+      "employerBasis": "{{name}}: como introduzir a contribuição do empregador",
+      "amount": "£ por mês",
+      "percent": "% do salário",
+      "ownPercent": "{{name}}: contribuição própria (% do salário)",
+      "employerPercent": "{{name}}: contribuição do empregador (% do salário)",
+      "equals": "{{amount}} por mês.",
+      "needsSalary": "Introduza o salário bruto para usar uma percentagem.",
+      "capped": "Limitado pelo plafond anual."
+    },
+    "budget": {
+      "heading": "{{name}}: rubricas do orçamento",
+      "placeholder": "Renda ou hipoteca",
+      "monthly": "Mensal",
+      "yearly": "Anual",
+      "itemName": "{{name}}: nome da despesa",
+      "itemCost": "{{name}}: valor da despesa (£)",
+      "itemFrequency": "{{name}}: periodicidade do pagamento",
+      "addLabel": "{{name}}: adicionar despesa",
+      "rowCost": "{{name}}: valor de {{item}} (£)",
+      "rowFrequency": "{{name}}: periodicidade de {{item}}",
+      "removeLabel": "{{name}}: remover {{item}}",
+      "helper": "Quando há rubricas, a despesa mensal é o total, com os custos anuais divididos por 12."
+    }
   },
   "portfolio": "Portfólio",
   "query": {

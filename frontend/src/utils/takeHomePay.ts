@@ -1,0 +1,101 @@
+// Income tax and employee (Class 1) National Insurance for 2026/27 in England,
+// Wales and Northern Ireland. Scottish income tax bands are not modelled.
+
+const PERSONAL_ALLOWANCE = 12_570;
+const ALLOWANCE_TAPER_FROM = 100_000;
+const BASIC_RATE_BAND = 37_700;
+const ADDITIONAL_RATE_FROM = 125_140;
+const BASIC_RATE = 0.2;
+const HIGHER_RATE = 0.4;
+const ADDITIONAL_RATE = 0.45;
+const NI_PRIMARY_THRESHOLD = 12_570;
+const NI_UPPER_LIMIT = 50_270;
+const NI_MAIN_RATE = 0.08;
+const NI_UPPER_RATE = 0.02;
+/** From April 2029 only this much sacrificed salary a year avoids NI. */
+const SACRIFICE_NI_CAP_FROM_YEAR = 2029;
+const SACRIFICE_NI_CAP = 2_000;
+
+export type PensionMethod = 'salary_sacrifice' | 'net_pay' | 'relief_at_source';
+
+export const PENSION_METHODS: PensionMethod[] = [
+  'net_pay',
+  'salary_sacrifice',
+  'relief_at_source',
+];
+
+export type PayInput = {
+  gross: number;
+  /** What reaches the pension from this person in a year, tax relief included. */
+  contribution: number;
+  method: PensionMethod;
+  /** False from State Pension age. */
+  paysNationalInsurance: boolean;
+  year: number;
+};
+
+export type TakeHome = {
+  /** What the contribution takes out of pay. */
+  pension: number;
+  incomeTax: number;
+  nationalInsurance: number;
+  takeHome: number;
+};
+
+/**
+ * `extension` widens the lower bands by a relief at source contribution. That
+ * is how relief above the basic rate is given, once the saver claims it. It is
+ * the gross contribution, not just the basic-rate relief the provider claims
+ * (Finance Act 2004 s.192(4)).
+ */
+function incomeTax(taxablePay: number, adjustedNet: number, extension: number) {
+  const allowance = Math.max(
+    0,
+    PERSONAL_ALLOWANCE - Math.max(0, adjustedNet - ALLOWANCE_TAPER_FROM) / 2
+  );
+  const taxable = Math.max(0, taxablePay - allowance);
+  const basicTop = BASIC_RATE_BAND + extension;
+  const higherTop = ADDITIONAL_RATE_FROM + extension;
+  return (
+    BASIC_RATE * Math.min(taxable, basicTop) +
+    HIGHER_RATE * Math.max(0, Math.min(taxable, higherTop) - basicTop) +
+    ADDITIONAL_RATE * Math.max(0, taxable - higherTop)
+  );
+}
+
+const nationalInsurance = (pay: number) =>
+  NI_MAIN_RATE *
+    Math.max(0, Math.min(pay, NI_UPPER_LIMIT) - NI_PRIMARY_THRESHOLD) +
+  NI_UPPER_RATE * Math.max(0, pay - NI_UPPER_LIMIT);
+
+function niablePay({ gross, method, year }: PayInput, contribution: number) {
+  if (method !== 'salary_sacrifice') return gross;
+  const stillCharged =
+    year >= SACRIFICE_NI_CAP_FROM_YEAR
+      ? Math.max(0, contribution - SACRIFICE_NI_CAP)
+      : 0;
+  return gross - contribution + stillCharged;
+}
+
+/** A year's pay after the person's pension contribution, income tax and NI. */
+export function takeHomePay(input: PayInput): TakeHome {
+  const { gross, method } = input;
+  const contribution = Math.min(input.contribution, gross);
+  const atSource = method === 'relief_at_source';
+  const tax = incomeTax(
+    atSource ? gross : gross - contribution,
+    gross - contribution,
+    atSource ? contribution : 0
+  );
+  // At source the saver pays 80% and the provider claims the rest.
+  const pension = atSource ? contribution * (1 - BASIC_RATE) : contribution;
+  const ni = input.paysNationalInsurance
+    ? nationalInsurance(niablePay(input, contribution))
+    : 0;
+  return {
+    pension,
+    incomeTax: tax,
+    nationalInsurance: ni,
+    takeHome: gross - pension - tax - ni,
+  };
+}

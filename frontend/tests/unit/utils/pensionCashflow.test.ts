@@ -17,6 +17,8 @@ function person(
   return {
     owner,
     name: owner,
+    contributionAnnual: 0,
+    pensionMethod: 'net_pay',
     forecast: {
       dob: `${birth}-06-15`,
       retirement_age: retirementAge,
@@ -43,8 +45,8 @@ describe('buildCashflow', () => {
   );
   const row = (year: number) => rows.find((r) => r.year === year)!;
 
-  it('runs from the first retirement to the end of the longest plan', () => {
-    expect(rows[0].year).toBe(2036);
+  it('runs from the current year to the end of the longest plan', () => {
+    expect(rows[0].year).toBe(2026);
     expect(rows[rows.length - 1].year).toBe(2074);
   });
 
@@ -73,8 +75,9 @@ describe('buildCashflow', () => {
     const late = person('d', 1967, 67, 90, 1000);
     late.forecast.dob = '1966-12-20';
     const rows = buildCashflow([late], 0, 2026);
-    expect(rows[0].year).toBe(2034);
-    expect(rows[0].people[0].age).toBe(67);
+    const retired = rows.find((r) => r.people[0].status === 'retired')!;
+    expect(retired.year).toBe(2034);
+    expect(retired.people[0].age).toBe(67);
     expect(rows[rows.length - 1].year).toBe(2056);
   });
 
@@ -96,5 +99,62 @@ describe('incomeMilestones', () => {
       [2045, 23000],
       [2047, 33000],
     ]);
+  });
+});
+
+describe('salary, expenses and lump sums', () => {
+  // Retires in 2028 (age 52 of a 1976 birth).
+  const worker: CashflowPerson = {
+    ...person('a', 1976, 52, 55, 5000),
+    salaryGross: 40000,
+    expensesMonthly: 2000,
+    lumpSums: [{ year: 2027, amount: 10000, label: 'inheritance' }],
+  };
+  const rows = buildCashflow([worker], 12000, 2026);
+
+  it('pays salary and current expenses until retirement', () => {
+    // £40,000 less £5,486 income tax and £2,194.40 National Insurance.
+    expect(rows[0].total).toBeCloseTo(32319.6);
+    expect(rows[0].net).toBeCloseTo(8319.6);
+    expect(rows[0].spending).toBe(24000);
+    expect(rows[2]).toMatchObject({ total: 5000, spending: 12000, net: -7000 });
+  });
+
+  it('adds lump sums and keeps a running balance', () => {
+    expect(rows.map((r) => Math.round(r.balance))).toEqual([
+      8320, 26639, 19639, 12639, 5639,
+    ]);
+  });
+
+  it('stops National Insurance at State Pension age', () => {
+    const late = { ...worker, forecast: { ...worker.forecast } };
+    late.forecast.state_pension_age = 50;
+    expect(buildCashflow([late], 12000, 2026)[0].total).toBeCloseTo(34514);
+  });
+
+  it('leaves spending open until everyone has given their expenses', () => {
+    const other: CashflowPerson = {
+      ...worker,
+      owner: 'b',
+      expensesMonthly: undefined,
+    };
+    const [partial] = buildCashflow([worker, other], 12000, 2026);
+    expect(partial.spending).toBeNull();
+    expect(partial.net).toBeNull();
+
+    const covered = { ...other, expensesMonthly: 0 };
+    expect(buildCashflow([worker, covered], 12000, 2026)[0].spending).toBe(
+      24000
+    );
+  });
+
+  it('leaves working years open when salary or expenses are missing', () => {
+    const [first, second] = buildCashflow(
+      [{ ...worker, salaryGross: undefined }],
+      12000,
+      2026
+    );
+    expect(first.net).toBeNull();
+    expect(second.balance).toBe(10000);
   });
 });

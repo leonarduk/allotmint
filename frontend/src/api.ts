@@ -3641,6 +3641,20 @@ export const getPensionProfile = (owner: string) =>
     `${API_BASE}/pension/profile?${new URLSearchParams({ owner }).toString()}`,
   );
 
+/** One line of the current budget. */
+export interface PensionExpenseItem {
+  label: string;
+  amount: number;
+  frequency: "monthly" | "yearly";
+}
+
+/** Money expected in a given year, such as an inheritance. */
+export interface PensionLumpSum {
+  year: number;
+  amount: number;
+  label: string;
+}
+
 /** Forecast form inputs the owner has changed; absent keys use the page defaults. */
 export interface PensionForecastSettings {
   death_age?: number;
@@ -3653,6 +3667,18 @@ export interface PensionForecastSettings {
   career_path?: "steady" | "balanced" | "accelerated";
   /** Another owner whose forecast is combined with this one. */
   partner?: string;
+  /** Gross pay before tax, received until retirement. */
+  current_salary_annual?: number;
+  pension_method?: "salary_sacrifice" | "net_pay" | "relief_at_source";
+  /** Contributions entered as a share of gross salary rather than an amount. */
+  savings_basis?: "amount" | "percent";
+  employer_basis?: "amount" | "percent";
+  savings_percent?: number;
+  employer_percent?: number;
+  current_expenses_monthly?: number;
+  /** When present, their total replaces `current_expenses_monthly`. */
+  expense_items?: PensionExpenseItem[];
+  lump_sums?: PensionLumpSum[];
 }
 
 const pensionSettingsUrl = (owner: string) =>

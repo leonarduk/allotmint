@@ -1516,6 +1516,30 @@
     "select": "Wählen Sie einen Besitzer."
   },
   "pensionForecast": {
+    "cash": {
+      "salary": "{{name}}: Bruttogehalt (£/Jahr, vor Steuern)",
+      "expenses": "{{name}}: aktuelle monatliche Ausgaben (£)",
+      "helper": "Gehalt vor Steuern, gezahlt bis zum Ruhestand. Ihr eigener Rentenbeitrag zählt einschließlich Steuervergünstigung. Geben Sie Ihren Anteil an den heutigen Ausgaben ein. Wenn jemand anderes alles trägt, geben Sie 0 ein.",
+      "lumpHeading": "{{name}}: erwartete Einmalzahlungen, z. B. Erbschaften",
+      "lumpYear": "{{name}}: Jahr der Einmalzahlung",
+      "lumpAmount": "{{name}}: Betrag der Einmalzahlung (£)",
+      "lumpLabel": "{{name}}: Beschreibung der Einmalzahlung",
+      "add": "Hinzufügen",
+      "addLabel": "{{name}}: Einmalzahlung hinzufügen",
+      "remove": "Entfernen",
+      "removeLabel": "{{name}}: Einmalzahlung {{year}} entfernen",
+      "lumpColumn": "Einmalzahlungen",
+      "spending": "Ausgaben",
+      "net": "Saldo",
+      "balance": "Sparguthaben",
+      "method": "{{name}}: Abzug des Rentenbeitrags",
+      "methods": {
+        "net_pay": "Net Pay (vor Einkommensteuer)",
+        "salary_sacrifice": "Gehaltsumwandlung",
+        "relief_at_source": "Relief at Source (vom Nettogehalt)"
+      },
+      "takeHome": "Netto: {{takeHome}} pro Jahr ({{monthly}} pro Monat), nach {{pension}} Rentenbeitrag, {{tax}} Einkommensteuer und {{ni}} National Insurance."
+    },
     "combine": {
       "label": "Gemeinsam planen mit (optional)",
       "none": "Niemandem – nur diese Person",
@@ -1534,14 +1558,15 @@
       "cashflowHeading": "Gemeinsamer Cashflow",
       "year": "Jahr",
       "total": "Gemeinsam",
-      "gap": "Zum Ziel",
-      "target": "Zielausgaben",
-      "assumptions": "Jährliches Renteneinkommen im Vergleich zu Haushaltsausgaben von {{target}}. Gehälter, Steuern, Inflation und Hinterbliebenenleistungen werden nicht berücksichtigt. Jedes Guthaben zahlt ab Rentenbeginn gleichbleibend 1/20 pro Jahr. Für beide gilt der oben gewählte Karrierepfad.",
+      "assumptions": "Das Gehalt wird nach Rentenbeitrag, Einkommensteuer und National Insurance angezeigt (Sätze 2026/27 für England, Wales und Nordirland); ab 2029 sind nur 2.000 £ Gehaltsumwandlung pro Jahr von der National Insurance befreit. Solange jemand arbeitet, gelten die aktuellen Ausgaben, danach Ruhestandsausgaben von {{target}} pro Jahr. Das Sparguthaben beginnt bei null und wird nicht verzinst. Rentenbesteuerung, Inflation, Gehaltserhöhungen und Hinterbliebenenleistungen werden nicht berücksichtigt. Jedes Guthaben zahlt ab Rentenbeginn gleichbleibend 1/20 pro Jahr. Es zählen ganze Kalenderjahre, und für alle gilt das oben gewählte Anlagewachstum. Bei Relief at Source wird angenommen, dass eine höhere Steuervergünstigung beim HMRC beantragt wird.",
       "status": {
         "working": "Alter {{age}}, berufstätig",
         "retired": "Alter {{age}}, im Ruhestand",
         "ended": "Planung beendet"
-      }
+      },
+      "surplusSolo": "Ab {{year}} im Ruhestand beträgt das Einkommen {{total}} pro Jahr, {{gap}} über deinem Ziel.",
+      "shortfallSolo": "Ab {{year}} im Ruhestand beträgt das Einkommen {{total}} pro Jahr, {{gap}} unter deinem Ziel.",
+      "cashflowHeadingSolo": "Cashflow"
     },
     "settings": {
       "autoSaved": "Ihre Einstellungen werden automatisch gespeichert.",
@@ -1626,17 +1651,17 @@
     "totalMonthlyIncome": "Monatliches Gesamteinkommen",
     "careerPath": {
       "accelerated": {
-        "helper": "Höheres Risiko, höhere Rendite",
-        "label": "Beschleunigter Weg"
+        "helper": "Höheres angenommenes Jahreswachstum mit mehr Risiko",
+        "label": "Höheres Risiko"
       },
       "balanced": {
-        "helper": "Moderates langfristiges Wachstum",
-        "label": "Ausgewogenes Tempo"
+        "helper": "Mittleres angenommenes Jahreswachstum",
+        "label": "Ausgewogen"
       },
-      "label": "Karriereweg",
+      "label": "Anlagewachstum",
       "steady": {
-        "helper": "Niedrigere Wachstumsannahme",
-        "label": "Stetiger Anstieg"
+        "helper": "Niedrigeres angenommenes Jahreswachstum",
+        "label": "Vorsichtig"
       }
     },
     "forecastButton": "Prognose",
@@ -1653,7 +1678,32 @@
     },
     "projectedPot": "Prognostizierter Topf mit {{age}}",
     "statePensionLabel": "Staatsrente (£/Jahr)",
-    "title": "Rentenprognose"
+    "title": "Rentenprognose",
+    "contribution": {
+      "ownBasis": "{{name}}: Eingabe des eigenen Beitrags",
+      "employerBasis": "{{name}}: Eingabe des Arbeitgeberanteils",
+      "amount": "£ pro Monat",
+      "percent": "% vom Gehalt",
+      "ownPercent": "{{name}}: eigener Beitrag (% vom Gehalt)",
+      "employerPercent": "{{name}}: Arbeitgeberanteil (% vom Gehalt)",
+      "equals": "{{amount}} pro Monat.",
+      "needsSalary": "Geben Sie das Bruttogehalt ein, um einen Prozentsatz zu verwenden.",
+      "capped": "Durch den jährlichen Freibetrag begrenzt."
+    },
+    "budget": {
+      "heading": "{{name}}: Haushaltsposten",
+      "placeholder": "Miete oder Hypothek",
+      "monthly": "Monatlich",
+      "yearly": "Jährlich",
+      "itemName": "{{name}}: Bezeichnung der Ausgabe",
+      "itemCost": "{{name}}: Kosten der Ausgabe (£)",
+      "itemFrequency": "{{name}}: Zahlungsrhythmus",
+      "addLabel": "{{name}}: Ausgabe hinzufügen",
+      "rowCost": "{{name}}: Kosten für {{item}} (£)",
+      "rowFrequency": "{{name}}: Zahlungsrhythmus für {{item}}",
+      "removeLabel": "{{name}}: {{item}} entfernen",
+      "helper": "Sobald Posten erfasst sind, ist der monatliche Betrag deren Summe; jährliche Kosten werden durch 12 geteilt."
+    }
   },
   "portfolio": "Portfolio",
   "query": {

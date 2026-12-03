@@ -39,14 +39,14 @@ export default function CombinedPensionCashflow({
     <div className="space-y-4">
       <PeopleSummary people={people} formatMoney={formatMoney} />
       {incomeMilestones(rows).map((row) => (
-        <Verdict key={row.year} row={row} formatMoney={formatMoney} />
+        <Verdict
+          key={row.year}
+          row={row}
+          solo={people.length === 1}
+          formatMoney={formatMoney}
+        />
       ))}
-      <CashflowChart
-        rows={rows}
-        people={people}
-        targetAnnual={targetAnnual}
-        formatMoney={formatMoney}
-      />
+      <CashflowChart rows={rows} people={people} formatMoney={formatMoney} />
       <CashflowTable rows={rows} people={people} formatMoney={formatMoney} />
       <p className="text-xs text-[var(--surface-muted-color)]">
         {t('pensionForecast.combine.assumptions', {
@@ -87,18 +87,25 @@ function PeopleSummary({
           })}
         </li>
       ))}
-      <li className="font-semibold">
-        {t('pensionForecast.combine.combinedPot', { pot: formatMoney(pot) })}
-      </li>
+      {people.length > 1 && (
+        <li className="font-semibold">
+          {t('pensionForecast.combine.combinedPot', { pot: formatMoney(pot) })}
+        </li>
+      )}
     </ul>
   );
 }
 
+const verdictKey = (gap: number, solo: boolean) =>
+  `${gap >= 0 ? 'surplus' : 'shortfall'}${solo ? 'Solo' : ''}`;
+
 function Verdict({
   row,
+  solo,
   formatMoney,
 }: {
   row: CashflowRow;
+  solo: boolean;
   formatMoney: FormatMoney;
 }) {
   const { t } = useTranslation();
@@ -112,7 +119,7 @@ function Verdict({
           : 'border-yellow-300 bg-yellow-50 text-yellow-900'
       }`}
     >
-      {t(`pensionForecast.combine.${gap >= 0 ? 'surplus' : 'shortfall'}`, {
+      {t(`pensionForecast.combine.${verdictKey(gap, solo)}`, {
         year: row.year,
         total: formatMoney(row.total),
         gap: formatMoney(Math.abs(gap)),
@@ -124,13 +131,17 @@ function Verdict({
 function CashflowChart({
   rows,
   people,
-  targetAnnual,
   formatMoney,
-}: Props & { rows: CashflowRow[] }) {
+}: {
+  rows: CashflowRow[];
+  people: CashflowPerson[];
+  formatMoney: FormatMoney;
+}) {
   const { t } = useTranslation();
   const data = rows.map((row) => ({
     year: row.year,
-    target: targetAnnual,
+    spending: row.spending,
+    lumpSum: row.lumpSum,
     ...Object.fromEntries(
       row.people.map((entry, i) => [`person${i}`, Math.round(entry.income)])
     ),
@@ -157,9 +168,15 @@ function CashflowChart({
               fill={PERSON_COLOURS[i % PERSON_COLOURS.length]}
             />
           ))}
+          <Bar
+            dataKey="lumpSum"
+            name={t('pensionForecast.cash.lumpColumn')}
+            stackId="income"
+            fill="#8b5cf6"
+          />
           <Line
-            dataKey="target"
-            name={t('pensionForecast.combine.target')}
+            dataKey="spending"
+            name={t('pensionForecast.cash.spending')}
             stroke="#f59e0b"
             dot={false}
           />
@@ -181,14 +198,20 @@ function CashflowTable({
   const { t } = useTranslation();
   const columns = [
     ...people.map((person) => ({ key: person.owner, label: person.name })),
-    { key: 'total', label: t('pensionForecast.combine.total') },
-    { key: 'gap', label: t('pensionForecast.combine.gap') },
+    { key: 'lumpSum', label: t('pensionForecast.cash.lumpColumn') },
+    { key: 'spending', label: t('pensionForecast.cash.spending') },
+    { key: 'net', label: t('pensionForecast.cash.net') },
+    { key: 'balance', label: t('pensionForecast.cash.balance') },
   ];
+  const optional = (value: number | null) =>
+    value === null ? '—' : formatMoney(value);
   return (
     <div className="max-h-96 overflow-auto rounded-2xl bg-[var(--surface-card-bg)] p-4 shadow-sm">
       <table className="min-w-full text-sm text-[var(--surface-card-color)]">
         <caption className="mb-2 text-left text-lg font-semibold">
-          {t('pensionForecast.combine.cashflowHeading')}
+          {t(
+            `pensionForecast.combine.cashflowHeading${people.length === 1 ? 'Solo' : ''}`
+          )}
         </caption>
         <thead>
           <tr>
@@ -218,11 +241,13 @@ function CashflowTable({
                   </span>
                 </td>
               ))}
-              <td className={`${CELL} font-semibold`}>
-                {formatMoney(row.total)}
-              </td>
               <td className={CELL}>
-                {row.gap == null ? '—' : formatMoney(row.gap)}
+                {row.lumpSum ? formatMoney(row.lumpSum) : '—'}
+              </td>
+              <td className={CELL}>{optional(row.spending)}</td>
+              <td className={CELL}>{optional(row.net)}</td>
+              <td className={`${CELL} font-semibold`}>
+                {formatMoney(row.balance)}
               </td>
             </tr>
           ))}

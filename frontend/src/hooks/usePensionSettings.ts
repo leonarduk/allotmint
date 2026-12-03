@@ -44,7 +44,8 @@ const toError = (
 /**
  * The owner's saved Pension Forecast inputs. `update` applies a change at once
  * and saves it shortly afterwards; a key set to `undefined` reverts to the
- * page default.
+ * page default. `loading` is true until the owner's saved copy has been read
+ * (or has failed to), while `settings` may still be missing saved values.
  */
 export function usePensionSettings(owner: string) {
   const { demoReadOnly } = useAuth();
@@ -56,6 +57,7 @@ export function usePensionSettings(owner: string) {
     settings: PensionForecastSettings;
   }>({ owner: '', settings: {} });
   const [error, setError] = useState<PensionSettingsError | null>(null);
+  const [settledOwner, setSettledOwner] = useState('');
 
   const flush = useCallback((session: Session) => {
     clearTimeout(session.timer);
@@ -84,6 +86,7 @@ export function usePensionSettings(owner: string) {
     sessionRef.current = session;
     setState({ owner, settings: session.settings });
     setError(null);
+    setSettledOwner('');
     if (!owner) return;
     saveQueue
       .then(() => getPensionSettings(owner))
@@ -93,10 +96,13 @@ export function usePensionSettings(owner: string) {
         session.loaded = true;
         if (sessionRef.current !== session) return flush(session);
         setState({ owner, settings: session.settings });
+        setSettledOwner(owner);
         flush(session);
       })
       .catch((ex: unknown) => {
-        if (sessionRef.current === session) setError(toError('load', ex));
+        if (sessionRef.current !== session) return;
+        setError(toError('load', ex));
+        setSettledOwner(owner);
       });
     const flushNow = () => flush(session);
     window.addEventListener('pagehide', flushNow);
@@ -127,5 +133,6 @@ export function usePensionSettings(owner: string) {
 
   const settings: PensionForecastSettings =
     state.owner === owner ? state.settings : {};
-  return { settings, update, error, readOnly: demoReadOnly };
+  const loading = Boolean(owner) && settledOwner !== owner;
+  return { settings, update, error, loading, readOnly: demoReadOnly };
 }

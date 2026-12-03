@@ -58,8 +58,13 @@ export default function PensionForecast() {
   const [owners, setOwners] = useState<OwnerSummary[]>([]);
   const { selectedOwner, setSelectedOwner } = useRoute();
   const [owner, setOwner] = useState("");
-  const { settings, update, error: settingsError, readOnly } =
-    usePensionSettings(owner);
+  const {
+    settings,
+    update,
+    error: settingsError,
+    loading: ownSettingsLoading,
+    readOnly,
+  } = usePensionSettings(owner);
   // Planning together is optional: it needs a saved partner who still exists.
   const partner =
     settings.partner !== owner &&
@@ -68,6 +73,8 @@ export default function PensionForecast() {
       : "";
   const partnerPlan = usePensionSettings(partner);
   const partnerProfile = usePartnerProfile(partner);
+  // A forecast run before the saved inputs arrive would silently use defaults.
+  const settingsLoading = ownSettingsLoading || partnerPlan.loading;
   const [combined, setCombined] = useState<{
     people: CashflowPerson[];
     targetAnnual: number;
@@ -338,7 +345,15 @@ export default function PensionForecast() {
     [ownerAccountDetails],
   );
 
-  const shownSettingsError = settingsError ?? partnerPlan.error;
+  const ownerName = (id: string) =>
+    owners.find((o) => o.owner === id)?.full_name?.trim() || id;
+
+  const shownSettingsError =
+    settingsError ??
+    (partnerPlan.error && {
+      ...partnerPlan.error,
+      message: `${ownerName(partner)}: ${partnerPlan.error.message}`,
+    });
 
   // The forecast's own response (`pensionPot`) always wins once it exists;
   // until then, fall back to the portfolio-derived figure (#7211).
@@ -358,9 +373,6 @@ export default function PensionForecast() {
     retirementAge != null &&
     forecastStatePensionAge != null &&
     retirementAge < forecastStatePensionAge;
-
-  const ownerName = (id: string) =>
-    owners.find((o) => o.owner === id)?.full_name?.trim() || id;
 
   const fetchPartnerForecast = () => {
     const saved = partnerPlan.settings;
@@ -383,6 +395,7 @@ export default function PensionForecast() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (settingsLoading) return;
     try {
       const own = getPensionForecast({
         owner,
@@ -1004,7 +1017,8 @@ export default function PensionForecast() {
             )}
             <button
               type="submit"
-              className="rounded-full bg-blue-600 px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2"
+              disabled={!owner || settingsLoading}
+              className="rounded-full bg-blue-600 disabled:cursor-wait disabled:opacity-60 px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2"
             >
               {t("pensionForecast.forecastButton", "Forecast")}
             </button>

@@ -129,6 +129,14 @@ def test_person_metadata_missing_from_both_prefixes(s3: _FakeS3) -> None:
     assert excinfo.value.response["Error"]["Code"] == "NoSuchKey"
 
 
+def test_person_metadata_reports_an_unreadable_writable_copy(s3: _FakeS3) -> None:
+    s3.denied.add(f"{WRITABLE_PLOTS_PREFIX}sam/person.json")
+
+    with pytest.raises(ClientError) as excinfo:
+        data_loader.load_person_metadata("sam")
+    assert excinfo.value.response["Error"]["Code"] == "AccessDenied"
+
+
 def test_allowed_emails_includes_writable_only_owners(s3: _FakeS3) -> None:
     assert auth._allowed_emails() == {"alex@example.com", "sam@example.com"}
 

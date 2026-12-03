@@ -163,7 +163,8 @@ def _run_forecast(owner: str, accounts_root: Path, values: Mapping[str, Any]) ->
 def _state_pension_age(owner: str, accounts_root: Path) -> Optional[int]:
     """From the dob on file; ``None`` when unusable, which the forecast then reports."""
     try:
-        return state_pension_age_uk(load_person_metadata(owner, accounts_root).dob)
+        dob = load_person_metadata(owner, accounts_root).dob
+        return None if dob is None else state_pension_age_uk(dob)
     except (FileNotFoundError, ValueError, TypeError) as exc:
         logger.warning("No state pension age from the owner's dob: %s", sanitise_log_value(exc))
         return None

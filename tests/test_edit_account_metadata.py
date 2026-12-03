@@ -130,6 +130,16 @@ def test_untouched_blank_metadata_stays_as_stored(client, owner_dir, stored):
     assert _read(owner_dir / "sipp.json")["isa_kind"] == stored
 
 
+def test_non_isa_with_a_stray_kind_is_not_given_an_isa_name(client, owner_dir):
+    _write(owner_dir / "sipp.json", {**_read(owner_dir / "sipp.json"), "isa_kind": "cash", "display_name": "Old"})
+
+    assert _patch(client, "sipp", display_name="").status_code == 200
+
+    saved = _read(owner_dir / "sipp.json")
+    assert not saved.get("display_name")
+    assert saved["isa_kind"] == "cash"
+
+
 def test_numbered_isa_accepts_a_kind(client, owner_dir):
     client.post("/accounts", json={"owner": OWNER, "account_type": "isa", "isa_kind": "cash"})
 

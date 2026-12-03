@@ -2179,7 +2179,8 @@ def _plan_account_update(
     ``used_names`` are those of the owner's other accounts. As on creation, an
     ISA given a kind and no name gets the kind's default name.
     """
-    _reject_isa_kind_on(account_type_group(account), payload.isa_kind)
+    account_type = account_type_group(account)
+    _reject_isa_kind_on(account_type, payload.isa_kind)
     fields = account_metadata(document)
     if payload.isa_kind:
         fields["isa_kind"] = payload.isa_kind
@@ -2190,7 +2191,8 @@ def _plan_account_update(
             _reject_taken_display_name(name, used_names)
         fields["display_name"] = name
     changing = payload.isa_kind is not None or payload.display_name is not None
-    if changing and not fields.get("display_name") and fields.get("isa_kind") in ISA_KIND_NAMES:
+    is_isa = account_type.casefold() == ISA_ACCOUNT_TYPE
+    if is_isa and changing and not fields.get("display_name") and fields.get("isa_kind") in ISA_KIND_NAMES:
         fields["display_name"] = default_display_name(fields["isa_kind"], used_names)
     return {field: value for field, value in fields.items() if value}
 

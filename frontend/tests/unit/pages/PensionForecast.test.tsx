@@ -1,5 +1,5 @@
 import "@/setupTests";
-import { render, screen, within, fireEvent, cleanup } from "@testing-library/react";
+import { render, screen, within, fireEvent, cleanup, waitFor } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { I18nextProvider, initReactI18next } from "react-i18next";
 import { createInstance } from "i18next";
@@ -38,6 +38,8 @@ const mockGetOwners = vi.hoisted(() => vi.fn());
 const mockGetPensionForecast = vi.hoisted(() => vi.fn());
 const mockGetPortfolio = vi.hoisted(() => vi.fn());
 const mockGetPensionProfile = vi.hoisted(() => vi.fn());
+const mockGetPensionSettings = vi.hoisted(() => vi.fn());
+const mockPutPensionSettings = vi.hoisted(() => vi.fn());
 
 vi.mock("@/api", async () => {
   const actual = await vi.importActual<typeof import("@/api")>("@/api");
@@ -47,6 +49,8 @@ vi.mock("@/api", async () => {
     getPensionForecast: mockGetPensionForecast,
     getPortfolio: mockGetPortfolio,
     getPensionProfile: mockGetPensionProfile,
+    getPensionSettings: mockGetPensionSettings,
+    putPensionSettings: mockPutPensionSettings,
   };
 });
 
@@ -90,6 +94,8 @@ describe("PensionForecast page", () => {
       total_value_estimate_gbp: 0,
       accounts: [],
     });
+    mockGetPensionSettings.mockResolvedValue({});
+    mockPutPensionSettings.mockResolvedValue({});
     // Default: no dob on file, so the form falls back to its "unknown" age
     // copy and leaves the retirement age for the backend to default.
     mockGetPensionProfile.mockRejectedValue(
@@ -101,6 +107,169 @@ describe("PensionForecast page", () => {
     cleanup();
     vi.clearAllMocks();
     vi.useRealTimers();
+  });
+
+  it("restores the owner's saved settings", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+    ]);
+    mockGetPensionSettings.mockResolvedValue({
+      death_age: 95,
+      retirement_age: 60,
+      state_pension_annual: 9000,
+      monthly_savings: 400,
+      household: "couple",
+      career_path: "accelerated",
+    });
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+
+    await screen.findByDisplayValue("95");
+    expect(screen.getByLabelText(/^retirement age$/i)).toHaveValue(60);
+    expect(screen.getByDisplayValue("9000")).toBeInTheDocument();
+    expect(screen.getByLabelText(/monthly savings/i)).toHaveValue("400");
+    expect(screen.getByLabelText(/career path/i)).toHaveValue("2");
+    expect(screen.getByRole("button", { name: /couple/i })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(mockPutPensionSettings).not.toHaveBeenCalled();
+  });
+
+  it("saves only the settings the user has changed", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+    ]);
+    mockGetPensionSettings.mockResolvedValue({ death_age: 95 });
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+
+    await screen.findByDisplayValue("95");
+    fireEvent.change(screen.getByLabelText(/monthly savings/i), {
+      target: { value: "500" },
+    });
+
+    await waitFor(() =>
+      expect(mockPutPensionSettings).toHaveBeenCalledWith("alex", {
+        death_age: 95,
+        monthly_savings: 500,
+      }),
+    );
+  });
+
+  it("saves a pending change when the page is left straight away", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+    ]);
+    mockGetPensionSettings.mockResolvedValue({ death_age: 95 });
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    const view = renderWithI18n(<PensionForecast />);
+
+    const input = await screen.findByDisplayValue("95");
+    fireEvent.change(input, { target: { value: "99" } });
+    view.unmount();
+
+    await waitFor(() =>
+      expect(mockPutPensionSettings).toHaveBeenCalledWith("alex", {
+        death_age: 99,
+      }),
+    );
+  });
+
+  it("never overwrites saved settings that failed to load", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+    ]);
+    mockGetPensionSettings.mockRejectedValue(new Error("boom"));
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    const view = renderWithI18n(<PensionForecast />);
+
+    await screen.findByText(/couldn't load your saved settings.*boom/i);
+    fireEvent.change(screen.getByLabelText(/monthly savings/i), {
+      target: { value: "500" },
+    });
+    view.unmount();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(mockPutPensionSettings).not.toHaveBeenCalled();
+  });
+
+  it("plans alone unless a partner is chosen, and saves the choice", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+      { owner: "beth", full_name: "Beth Example", accounts: [] },
+    ]);
+    mockGetPensionSettings.mockResolvedValue({ death_age: 95 });
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+
+    await screen.findByDisplayValue("95");
+    const partner = screen.getByLabelText(/plan together with/i);
+    expect(partner).toHaveValue("");
+    expect(screen.queryByLabelText(/beth example: retirement age/i)).toBeNull();
+
+    await userEvent.selectOptions(partner, "beth");
+
+    expect(
+      screen.getByLabelText(/beth example: retirement age/i),
+    ).toBeInTheDocument();
+    await waitFor(() =>
+      expect(mockPutPensionSettings).toHaveBeenCalledWith("alex", {
+        death_age: 95,
+        partner: "beth",
+      }),
+    );
+  });
+
+  it("forecasts both people with their own retirement ages and shows a combined cashflow", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+      { owner: "beth", full_name: "Beth Example", accounts: [] },
+    ]);
+    mockGetPensionSettings.mockImplementation(async (owner: string) =>
+      owner === "alex"
+        ? { retirement_age: 60, partner: "beth" }
+        : { retirement_age: 62, monthly_savings: 500 },
+    );
+    mockGetPensionForecast.mockImplementation(
+      async ({ retirementAge }: { retirementAge: number }) => ({
+        forecast: [{ age: 70, income: 10000 }],
+        projected_pot_gbp: 100000,
+        pension_pot_gbp: 0,
+        current_age: 50,
+        retirement_age: retirementAge,
+        dob: "1976-03-01",
+        earliest_retirement_age: null,
+        retirement_income_breakdown: { defined_contribution_annual: 5000 },
+      }),
+    );
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+
+    await screen.findByDisplayValue("62");
+    await userEvent.click(screen.getByRole("button", { name: /^forecast$/i }));
+
+    await screen.findByRole("table", { name: /combined cashflow/i });
+    expect(mockGetPensionForecast).toHaveBeenCalledWith(
+      expect.objectContaining({ owner: "alex", retirementAge: 60 }),
+    );
+    expect(mockGetPensionForecast).toHaveBeenCalledWith(
+      expect.objectContaining({
+        owner: "beth",
+        retirementAge: 62,
+        contributionMonthly: 650,
+      }),
+    );
+    expect(screen.getByText(/beth example retires at 62 \(march 2038\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/combined projected pots: £200,000\.00/i)).toBeInTheDocument();
+    // 2046: both aged 70, each with £10,000 + £5,000 against £24,000 spending.
+    expect(screen.getByText(/combined income is £30,000\.00 a year, £6,000\.00 above/i)).toBeInTheDocument();
   });
 
   it("renders owner selector", async () => {
@@ -268,7 +437,7 @@ describe("PensionForecast page", () => {
 
     renderWithI18n(<PensionForecast />);
 
-    await screen.findByText("Beth Example");
+    await screen.findAllByText("Beth Example");
     const form = document.querySelector("form")!;
     const ownerSelect = await within(form).findByLabelText(/owner/i);
     await userEvent.selectOptions(ownerSelect, "beth");

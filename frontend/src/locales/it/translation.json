@@ -1516,6 +1516,38 @@
     "select": "Seleziona un proprietario."
   },
   "pensionForecast": {
+    "combine": {
+      "label": "Pianifica insieme a (facoltativo)",
+      "none": "Nessuno – solo questa persona",
+      "householdSpending": "Spesa mensile della famiglia in pensione",
+      "detailsHeading": "Dati di {{name}}",
+      "retirementAge": "{{name}}: età di pensionamento",
+      "deathAge": "{{name}}: pianifica fino all'età",
+      "statePension": "{{name}}: pensione statale (£/anno)",
+      "monthlySavings": "{{name}}: risparmio mensile",
+      "employerContribution": "{{name}}: contributo del datore di lavoro",
+      "retiresOn": "In pensione da {{date}}",
+      "personSummary": "{{name}} va in pensione a {{age}} anni ({{date}}) con un montante previsto di {{pot}}",
+      "combinedPot": "Montanti previsti complessivi: {{pot}}",
+      "surplus": "Dal {{year}}, con entrambi in pensione, il reddito complessivo è {{total}} l'anno, {{gap}} sopra l'obiettivo.",
+      "shortfall": "Dal {{year}}, con entrambi in pensione, il reddito complessivo è {{total}} l'anno, {{gap}} sotto l'obiettivo.",
+      "cashflowHeading": "Flusso di cassa combinato",
+      "year": "Anno",
+      "total": "Complessivo",
+      "gap": "Rispetto all'obiettivo",
+      "target": "Spesa obiettivo",
+      "assumptions": "Reddito pensionistico annuo rispetto a una spesa familiare di {{target}}. Stipendi, imposte, inflazione e prestazioni ai superstiti non sono considerati. Ogni montante paga 1/20 l'anno in modo costante dal pensionamento. Entrambi usano il percorso di carriera scelto sopra.",
+      "status": {
+        "working": "{{age}} anni, al lavoro",
+        "retired": "{{age}} anni, in pensione",
+        "ended": "Piano concluso"
+      }
+    },
+    "settings": {
+      "autoSaved": "Le impostazioni vengono salvate automaticamente.",
+      "loadFailed": "Impossibile caricare le impostazioni salvate, quindi le modifiche non verranno salvate: {{error}}",
+      "saveFailed": "Impossibile salvare le impostazioni: {{error}}"
+    },
     "relativeViewNotice": "La previsione pensionistica si basa su importi in sterline, quindi è nascosta con la vista relativa attiva. Disattiva la vista relativa per vederla.",
     "ages": {
       "ageNowHelper": "Dalla data di nascita registrata ({{dob}}).",

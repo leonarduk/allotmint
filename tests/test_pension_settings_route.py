@@ -1,0 +1,79 @@
+import json
+
+import pytest
+from fastapi.testclient import TestClient
+
+from backend.app import create_app
+from backend.config import config
+
+
+@pytest.fixture
+def client(tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "accounts_root", tmp_path)
+    monkeypatch.setattr(config, "disable_auth", True)
+    monkeypatch.setattr(config, "skip_snapshot_warm", True)
+    (tmp_path / "alice").mkdir()
+    (tmp_path / "alice" / "person.json").write_text(json.dumps({"owner": "alice"}))
+    return TestClient(create_app())
+
+
+def _put(client, body, owner="alice"):
+    return client.put("/pension/settings", params={"owner": owner}, json=body)
+
+
+def _get(client, owner="alice"):
+    return client.get("/pension/settings", params={"owner": owner})
+
+
+def test_nothing_saved_reads_as_empty(client):
+    resp = _get(client)
+
+    assert resp.status_code == 200
+    assert resp.json() == {}
+
+
+def test_saved_settings_round_trip_and_keep_other_keys(client, tmp_path):
+    path = tmp_path / "alice" / "settings.json"
+    path.write_text(json.dumps({"hold_days_min": 5}))
+    body = {"death_age": 95, "monthly_savings": 400, "career_path": "steady", "household": "couple", "partner": "bob"}
+
+    assert _put(client, body).json() == body
+    assert _get(client).json() == body
+    assert json.loads(path.read_text()) == {"hold_days_min": 5, "pension_forecast": body}
+
+
+def test_save_replaces_previous_inputs(client):
+    _put(client, {"death_age": 95, "retirement_age": 60})
+    _put(client, {"death_age": 92})
+
+    assert _get(client).json() == {"death_age": 92}
+
+
+@pytest.mark.parametrize(
+    "body",
+    [{"death_age": 9}, {"monthly_savings": 6000}, {"career_path": "yolo"}, {"unknown": 1}],
+)
+def test_invalid_input_is_rejected_without_writing(client, tmp_path, body):
+    assert _put(client, body).status_code in (400, 422)
+    assert not (tmp_path / "alice" / "settings.json").exists()
+
+
+@pytest.mark.parametrize("content", ["{not json", '{"pension_forecast": {"death_age": "x"}}'])
+def test_unreadable_settings_are_reported(client, tmp_path, content):
+    (tmp_path / "alice" / "settings.json").write_text(content)
+
+    assert _get(client).status_code == 409
+
+
+def test_corrupt_file_is_never_overwritten(client, tmp_path):
+    path = tmp_path / "alice" / "settings.json"
+    path.write_text("{not json")
+
+    assert _put(client, {"death_age": 95}).status_code == 409
+    assert path.read_text() == "{not json"
+
+
+def test_unknown_owner_is_404(client, tmp_path):
+    assert _get(client, "nobody").status_code == 404
+    assert _put(client, {}, "nobody").status_code == 404
+    assert not (tmp_path / "nobody").exists()

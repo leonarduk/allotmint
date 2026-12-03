@@ -1516,6 +1516,38 @@
     "select": "Seleccione un propietario."
   },
   "pensionForecast": {
+    "combine": {
+      "label": "Planificar junto con (opcional)",
+      "none": "Nadie: solo esta persona",
+      "householdSpending": "Gasto mensual del hogar en la jubilación",
+      "detailsHeading": "Datos de {{name}}",
+      "retirementAge": "{{name}}: edad de jubilación",
+      "deathAge": "{{name}}: planificar hasta la edad",
+      "statePension": "{{name}}: pensión estatal (£/año)",
+      "monthlySavings": "{{name}}: ahorro mensual",
+      "employerContribution": "{{name}}: aportación de la empresa",
+      "retiresOn": "Se jubila en {{date}}",
+      "personSummary": "{{name}} se jubila a los {{age}} ({{date}}) con un fondo previsto de {{pot}}",
+      "combinedPot": "Fondos previstos combinados: {{pot}}",
+      "surplus": "Desde {{year}}, con ambos jubilados, los ingresos combinados son {{total}} al año, {{gap}} por encima del objetivo.",
+      "shortfall": "Desde {{year}}, con ambos jubilados, los ingresos combinados son {{total}} al año, {{gap}} por debajo del objetivo.",
+      "cashflowHeading": "Flujo de caja combinado",
+      "year": "Año",
+      "total": "Combinado",
+      "gap": "Frente al objetivo",
+      "target": "Gasto objetivo",
+      "assumptions": "Ingresos anuales de pensión frente a un gasto del hogar de {{target}}. No se modelan salarios, impuestos, inflación ni prestaciones de supervivencia. Cada fondo paga 1/20 al año de forma constante desde la jubilación. Ambos usan la trayectoria profesional elegida arriba.",
+      "status": {
+        "working": "{{age}} años, trabajando",
+        "retired": "{{age}} años, jubilado",
+        "ended": "Plan finalizado"
+      }
+    },
+    "settings": {
+      "autoSaved": "Tus ajustes se guardan automáticamente.",
+      "loadFailed": "No se pudieron cargar tus ajustes guardados, por lo que los cambios no se guardarán: {{error}}",
+      "saveFailed": "No se pudieron guardar tus ajustes: {{error}}"
+    },
     "relativeViewNotice": "La previsión de pensión se basa en importes en libras, por lo que se oculta con la vista relativa activada. Desactiva la vista relativa para verla.",
     "ages": {
       "ageNowHelper": "Según la fecha de nacimiento registrada ({{dob}}).",

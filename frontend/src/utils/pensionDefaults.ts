@@ -1,0 +1,5 @@
+/** Starting values for Pension Forecast inputs the owner has not changed. */
+export const DEFAULT_DEATH_AGE = 90;
+export const DEFAULT_MONTHLY_SAVINGS = 250;
+export const DEFAULT_EMPLOYER_CONTRIBUTION = 150;
+export const DEFAULT_MONTHLY_SPENDING = 2000;

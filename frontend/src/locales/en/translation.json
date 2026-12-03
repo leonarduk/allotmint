@@ -1510,6 +1510,38 @@
     "select": "Select an owner."
   },
   "pensionForecast": {
+    "combine": {
+      "label": "Plan together with (optional)",
+      "none": "No one – just this person",
+      "householdSpending": "Monthly household spending in retirement",
+      "detailsHeading": "{{name}}'s details",
+      "retirementAge": "{{name}}: retirement age",
+      "deathAge": "{{name}}: plan until age",
+      "statePension": "{{name}}: State Pension (£/yr)",
+      "monthlySavings": "{{name}}: monthly savings",
+      "employerContribution": "{{name}}: employer contribution",
+      "retiresOn": "Retires {{date}}",
+      "personSummary": "{{name}} retires at {{age}} ({{date}}) with a projected pot of {{pot}}",
+      "combinedPot": "Combined projected pots: {{pot}}",
+      "surplus": "From {{year}}, with both retired, combined income is {{total}} a year, {{gap}} above your target.",
+      "shortfall": "From {{year}}, with both retired, combined income is {{total}} a year, {{gap}} short of your target.",
+      "cashflowHeading": "Combined cashflow",
+      "year": "Year",
+      "total": "Combined",
+      "gap": "Vs target",
+      "target": "Target spending",
+      "assumptions": "Annual pension income against household spending of {{target}}. Salaries while working, tax, inflation and survivor benefits are not modelled. Each pot pays a level 1/20th a year from retirement. Both people use the career path chosen above.",
+      "status": {
+        "working": "Age {{age}}, working",
+        "retired": "Age {{age}}, retired",
+        "ended": "Plan ended"
+      }
+    },
+    "settings": {
+      "autoSaved": "Your settings are saved automatically.",
+      "loadFailed": "Couldn't load your saved settings, so changes won't be saved: {{error}}",
+      "saveFailed": "Couldn't save your settings: {{error}}"
+    },
     "relativeViewNotice": "The pension forecast is built from pound amounts, so it is hidden while relative view is on. Turn off relative view to see it.",
     "ages": {
       "ageNowHelper": "From the date of birth on file ({{dob}}).",

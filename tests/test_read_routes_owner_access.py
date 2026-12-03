@@ -88,6 +88,8 @@ _ROUTES = {
     ),
     "pension_profile": lambda o: ("GET", "/pension/profile", {"params": {"owner": o}}),
     "pension_forecast": lambda o: ("GET", "/pension/forecast", {"params": {"owner": o, "death_age": 95}}),
+    "pension_settings": lambda o: ("GET", "/pension/settings", {"params": {"owner": o}}),
+    "pension_settings_save": lambda o: ("PUT", "/pension/settings", {"params": {"owner": o}, "json": {}}),
     "metrics": lambda o: ("GET", f"/metrics/{o}", {}),
 }
 

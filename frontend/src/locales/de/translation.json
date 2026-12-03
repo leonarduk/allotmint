@@ -1516,6 +1516,38 @@
     "select": "Wählen Sie einen Besitzer."
   },
   "pensionForecast": {
+    "combine": {
+      "label": "Gemeinsam planen mit (optional)",
+      "none": "Niemandem – nur diese Person",
+      "householdSpending": "Monatliche Haushaltsausgaben im Ruhestand",
+      "detailsHeading": "Angaben zu {{name}}",
+      "retirementAge": "{{name}}: Rentenalter",
+      "deathAge": "{{name}}: planen bis Alter",
+      "statePension": "{{name}}: staatliche Rente (£/Jahr)",
+      "monthlySavings": "{{name}}: monatliches Sparen",
+      "employerContribution": "{{name}}: Arbeitgeberbeitrag",
+      "retiresOn": "Ruhestand ab {{date}}",
+      "personSummary": "{{name}} geht mit {{age}} in den Ruhestand ({{date}}), voraussichtliches Guthaben {{pot}}",
+      "combinedPot": "Gemeinsames voraussichtliches Guthaben: {{pot}}",
+      "surplus": "Ab {{year}}, wenn beide im Ruhestand sind, beträgt das gemeinsame Einkommen {{total}} pro Jahr, {{gap}} über eurem Ziel.",
+      "shortfall": "Ab {{year}}, wenn beide im Ruhestand sind, beträgt das gemeinsame Einkommen {{total}} pro Jahr, {{gap}} unter eurem Ziel.",
+      "cashflowHeading": "Gemeinsamer Cashflow",
+      "year": "Jahr",
+      "total": "Gemeinsam",
+      "gap": "Zum Ziel",
+      "target": "Zielausgaben",
+      "assumptions": "Jährliches Renteneinkommen im Vergleich zu Haushaltsausgaben von {{target}}. Gehälter, Steuern, Inflation und Hinterbliebenenleistungen werden nicht berücksichtigt. Jedes Guthaben zahlt ab Rentenbeginn gleichbleibend 1/20 pro Jahr. Für beide gilt der oben gewählte Karrierepfad.",
+      "status": {
+        "working": "Alter {{age}}, berufstätig",
+        "retired": "Alter {{age}}, im Ruhestand",
+        "ended": "Planung beendet"
+      }
+    },
+    "settings": {
+      "autoSaved": "Ihre Einstellungen werden automatisch gespeichert.",
+      "loadFailed": "Ihre gespeicherten Einstellungen konnten nicht geladen werden, daher werden Änderungen nicht gespeichert: {{error}}",
+      "saveFailed": "Ihre Einstellungen konnten nicht gespeichert werden: {{error}}"
+    },
     "relativeViewNotice": "Die Rentenprognose basiert auf Pfundbeträgen und ist daher in der relativen Ansicht ausgeblendet. Deaktivieren Sie die relative Ansicht, um sie zu sehen.",
     "ages": {
       "ageNowHelper": "Aus dem hinterlegten Geburtsdatum ({{dob}}).",

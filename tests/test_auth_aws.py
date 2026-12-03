@@ -6,6 +6,7 @@ from types import SimpleNamespace
 import backend.auth as auth
 import backend.common.data_loader as dl
 from backend.common.account_models import PersonMetadata
+from backend.common.data_providers import PLOTS_PREFIX
 
 
 def test_allowed_emails_from_s3(monkeypatch):
@@ -18,7 +19,8 @@ def test_allowed_emails_from_s3(monkeypatch):
 
         def list_objects_v2(**kwargs):
             assert kwargs["Bucket"] == "bucket"
-            assert kwargs["Prefix"] == dl.PLOTS_PREFIX
+            if kwargs["Prefix"] != PLOTS_PREFIX:
+                return {"Contents": []}
             return {
                 "Contents": [
                     {"Key": "accounts/Alice/ISA.json"},
@@ -85,15 +87,15 @@ def test_allowed_emails_s3_handles_pagination(monkeypatch):
             if "ContinuationToken" in kwargs:
                 return {
                     "Contents": [
-                        {"Key": f"{dl.PLOTS_PREFIX}Bob/person.json"},
+                        {"Key": f"{PLOTS_PREFIX}Bob/person.json"},
                     ]
                 }
             return {
                 "IsTruncated": True,
                 "NextContinuationToken": "token",
                 "Contents": [
-                    {"Key": f"{dl.PLOTS_PREFIX}Alice/person.json"},
-                    {"Key": f"{dl.PLOTS_PREFIX}Ignore.txt"},
+                    {"Key": f"{PLOTS_PREFIX}Alice/person.json"},
+                    {"Key": f"{PLOTS_PREFIX}Ignore.txt"},
                 ],
             }
 
@@ -121,7 +123,7 @@ def test_allowed_emails_s3_filters_invalid_entries(monkeypatch):
             if "ContinuationToken" in kwargs:
                 return {
                     "Contents": [
-                        {"Key": f"{dl.PLOTS_PREFIX}Bob/person.json"},
+                        {"Key": f"{PLOTS_PREFIX}Bob/person.json"},
                         {"Key": "wrongprefix/Charlie/person.json"},
                     ]
                 }
@@ -129,8 +131,8 @@ def test_allowed_emails_s3_filters_invalid_entries(monkeypatch):
                 "IsTruncated": True,
                 "NextContinuationToken": "token",
                 "Contents": [
-                    {"Key": f"{dl.PLOTS_PREFIX}Alice/person.json"},
-                    {"Key": f"{dl.PLOTS_PREFIX}Notes.txt"},
+                    {"Key": f"{PLOTS_PREFIX}Alice/person.json"},
+                    {"Key": f"{PLOTS_PREFIX}Notes.txt"},
                 ],
             }
 

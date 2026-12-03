@@ -35,7 +35,7 @@ from stacks.moneyhub_token_store import MoneyhubTokenStore
 
 # S3 prefix (relative to the data bucket) under which per-owner writable account
 # documents are persisted. Kept in sync with
-# ``backend.common.accounts_store.WRITABLE_ACCOUNTS_PREFIX`` via the
+# ``backend.common.data_providers.WRITABLE_ACCOUNTS_PREFIX`` via the
 # ``WRITABLE_ACCOUNTS_PREFIX`` Lambda environment variable below. Deliberately
 # distinct from the read-only ``accounts/`` demo prefix (issue #4275).
 WRITABLE_ACCOUNTS_PREFIX = "writable-accounts"
@@ -595,7 +595,7 @@ class BackendLambdaStack(Stack):
             "DATA_BRANCH": data_branch,
             "TIMESERIES_CACHE_BASE": f"s3://{bucket_name}/timeseries",
             # bot.py:_all_transactions builds S3AccountsStore, whose prefix is
-            # read from this env var at import (backend/common/accounts_store.py).
+            # read from this env var at import (backend/common/data_providers.py).
             "WRITABLE_ACCOUNTS_PREFIX": WRITABLE_ACCOUNTS_PREFIX,
             "PLANS_URI": f"s3://{bucket_name}/{PLANS_PREFIX}",
             "DECISION_JOURNAL_URI": f"s3://{bucket_name}/{DECISION_JOURNAL_PREFIX}",
@@ -683,7 +683,7 @@ class BackendLambdaStack(Stack):
           common/portfolio.py:build_owner_portfolio (owner discovery lists
           accounts/, the price snapshot under prices/), also reached from
           retirement/defaults.py:pension_fee: GetObject, ListBucket on
-          accounts/ and prices/ (as for TradingAgentLambda).
+          accounts/, writable-accounts/ and prices/ (as for TradingAgentLambda).
         - Long-history returns and the gilt yield: long_history.py:
           _read_s3_text and timeseries/boe_rates.py:load_boe_series read the
           timeseries cache: read-only timeseries grant.
@@ -769,9 +769,10 @@ class BackendLambdaStack(Stack):
           and PutObject on bots/*, the only prefix it writes.
         - Owners: bot.py:_owners → common/data_loader.py:list_plots →
           _list_aws_plots → data_providers.py:S3DataProvider.list_plots
-          (list_objects_v2 under accounts/) and load_person_meta
-          (get_object accounts/<owner>/person.json): ListBucket on accounts/
-          and GetObject on accounts/*/person.json only.
+          (list_objects_v2 under accounts/ and writable-accounts/) and
+          load_person_meta (get_object accounts/<owner>/person.json, else the
+          writable copy): ListBucket on both prefixes, GetObject on
+          accounts/*/person.json and writable-accounts/*.
         - Schedules: report.py:run → schedule.py:load_schedule →
           owner_documents.py:OwnerDocumentStore.read →
           S3JSONStorage.load_existing under CONTRIBUTION_SCHEDULES_URI:
@@ -802,7 +803,7 @@ class BackendLambdaStack(Stack):
             # guardian never reads prices, so there is no timeseries grant.
             "TIMESERIES_CACHE_BASE": f"s3://{bucket_name}/timeseries",
             # report.py:_owner_transactions builds S3AccountsStore, whose prefix
-            # is read from this env var at import (backend/common/accounts_store.py).
+            # is read from this env var at import (backend/common/data_providers.py).
             "WRITABLE_ACCOUNTS_PREFIX": WRITABLE_ACCOUNTS_PREFIX,
             "CONTRIBUTION_SCHEDULES_URI": f"s3://{bucket_name}/{CONTRIBUTION_SCHEDULES_PREFIX}",
             "BOTS_STORAGE_URI": f"s3://{bucket_name}/{BOTS_PREFIX}",
@@ -1046,6 +1047,11 @@ class BackendLambdaStack(Stack):
         )
 
         bucket_name = data_bucket.bucket_name
+        # Every function that discovers owners or loads accounts also lists
+        # WRITABLE_ACCOUNTS_PREFIX: S3DataProvider overlays it on accounts/
+        # (#11560), listing it in list_plots, and without ListBucket a missing
+        # writable/<owner>/<account>.json is a 403 instead of the NoSuchKey that
+        # falls back to accounts/. GetObject comes from each role's read grant.
         lambda_list_prefixes = {
             # alerts/, prices/, and instruments/ are included because S3 returns 403
             # (not 404) when a key is absent and the caller lacks s3:ListBucket on
@@ -1148,19 +1154,25 @@ class BackendLambdaStack(Stack):
             # alerts/ lets price_triggers.watched_tickers() tell a missing
             # alerts/price_triggers.json (404) from denied access (403), which
             # otherwise drops every watched ticker from the refresh (#8805).
-            "price_refresh": ("accounts", "alerts", "prices"),
+            "price_refresh": ("accounts", WRITABLE_ACCOUNTS_PREFIX, "alerts", "prices"),
             # trading_agent's run() discovers owners and tickers via
             # list_all_unique_tickers()/list_portfolios() -> list_plots(), which
             # needs ListBucket on accounts/ for the same reason as price_refresh
             # above; without it the Lambda fails at init with AccessDenied
             # (issue #8914).
-            "trading_agent": ("accounts", "prices"),
+            "trading_agent": ("accounts", WRITABLE_ACCOUNTS_PREFIX, "prices"),
             # trend_watch discovers owners via list_plots() (accounts/, as for
             # trading_agent), reads instrument metadata for benchmarks
             # (instruments/, see the backend entry above for why ListBucket
             # matters there) and reads/writes its own documents under
             # trend_watch/ (backend/trend_watch/storage.py, #10476).
-            "trend_watch": ("accounts", "instruments", "prices", "trend_watch"),
+            "trend_watch": (
+                "accounts",
+                WRITABLE_ACCOUNTS_PREFIX,
+                "instruments",
+                "prices",
+                "trend_watch",
+            ),
             # dividend_refresh reads holdings/transactions via AccountsStore
             # (iter_transaction_documents() → ListBucket on writable-accounts/)
             # and writes new DIVIDEND transactions back to the same prefix.
@@ -1169,24 +1181,35 @@ class BackendLambdaStack(Stack):
             # pension_report calls list_portfolios() -> list_plots(), which needs
             # ListBucket on accounts/ for the same reason as price_refresh above
             # (issue #2758).
-            "pension_report": ("accounts",),
+            "pension_report": ("accounts", WRITABLE_ACCOUNTS_PREFIX),
             # MCP server tools read portfolios, instrument metadata, prices and
             # timeseries metadata; same prefixes as allotmint-pro's stack (#11052).
-            "mcp_server": ("accounts", "instruments", "prices", "timeseries/meta"),
+            "mcp_server": (
+                "accounts",
+                WRITABLE_ACCOUNTS_PREFIX,
+                "instruments",
+                "prices",
+                "timeseries/meta",
+            ),
             # plan_brief discovers owners the same way (#10475). plans/:
             # plan_brief/service.py:run_brief → investment_plan.py:load_plan →
             # S3JSONStorage.load_existing, which reads a missing <owner>.json as
             # NoSuchKey (→ PlanNotFoundError, skipped in
             # lambda_api/plan_brief.py:_brief_owner) only with ListBucket here;
             # a 403 would raise instead (#10525).
-            "plan_brief": ("accounts", PLANS_PREFIX),
+            "plan_brief": ("accounts", WRITABLE_ACCOUNTS_PREFIX, PLANS_PREFIX),
             # bots_digest discovers owners the same way and reads run records,
             # digest settings and saved digests under bots/ (#10501).
-            "bots_digest": ("accounts", BOTS_PREFIX),
+            "bots_digest": ("accounts", WRITABLE_ACCOUNTS_PREFIX, BOTS_PREFIX),
             # retirement_readiness lists plans/ for its owners and reads
             # portfolios and the price snapshot like trading_agent (#10510; see
             # _add_retirement_readiness_lambda for the audited call chain).
-            "retirement_readiness": ("accounts", "prices", PLANS_PREFIX),
+            "retirement_readiness": (
+                "accounts",
+                WRITABLE_ACCOUNTS_PREFIX,
+                "prices",
+                PLANS_PREFIX,
+            ),
         }
 
         image_code = _lambda.DockerImageCode.from_image_asset(
@@ -2057,7 +2080,7 @@ class BackendLambdaStack(Stack):
             "DATA_BRANCH": data_branch,
             "TIMESERIES_CACHE_BASE": f"s3://{bucket_name}/timeseries",
             # refresh_dividends() reads/writes via AccountsStore, which reads
-            # this env var at import time (backend/common/accounts_store.py).
+            # this env var at import time (backend/common/data_providers.py).
             "WRITABLE_ACCOUNTS_PREFIX": WRITABLE_ACCOUNTS_PREFIX,
             # See the matching comment on refresh_env above: this function's
             # import chain reaches backend.auth's module-level SECRET_KEY check
@@ -2347,7 +2370,7 @@ class BackendLambdaStack(Stack):
         )
 
         # PlanBriefLambda: read-only on account data and plans (GetObject, plus
-        # ListBucket on accounts/ and plans/ only), and s3:PutObject only under plan_briefs/ -- the
+        # ListBucket on accounts/, writable-accounts/ and plans/ only), and s3:PutObject only under plan_briefs/ -- the
         # brief history it saves (backend/plan_brief/store.py), plus the alerts
         # history object. It never writes plans, allocation policy or accounts.
         self._grant_bucket_access(

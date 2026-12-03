@@ -9,7 +9,14 @@ import pytest
 from botocore.exceptions import ClientError
 
 import backend.common.data_loader as dl
+from backend.common.data_providers import PLOTS_PREFIX, WRITABLE_PLOTS_PREFIX
 from backend.logging_setup import sanitise_log_value
+
+
+def _no_writable_copy(key):
+    """These tests cover the shared ``accounts/`` data: nothing has been written over it."""
+    if key.startswith(WRITABLE_PLOTS_PREFIX):
+        raise ClientError({"Error": {"Code": "NoSuchKey"}}, "get_object")
 
 
 @pytest.fixture
@@ -56,7 +63,8 @@ def test_list_aws_plots(monkeypatch):
 
         def list_objects_v2(**kwargs):
             assert kwargs["Bucket"] == "bucket"
-            assert kwargs["Prefix"] == dl.PLOTS_PREFIX
+            if kwargs["Prefix"] != PLOTS_PREFIX:
+                return {"Contents": []}
             return {
                 "Contents": [
                     {"Key": "accounts/Alice/ISA.json"},
@@ -104,7 +112,8 @@ def test_list_aws_plots_filters_without_auth(monkeypatch):
 
         def list_objects_v2(**kwargs):
             assert kwargs["Bucket"] == "bucket"
-            assert kwargs["Prefix"] == dl.PLOTS_PREFIX
+            if kwargs["Prefix"] != PLOTS_PREFIX:
+                return {"Contents": []}
             return {
                 "Contents": [
                     {"Key": "accounts/Alice/ISA.json"},
@@ -149,7 +158,8 @@ def test_list_aws_plots_blocks_anonymous(monkeypatch, cleanup_boto3_module):
         def list_objects_v2(**kwargs):
             calls["list_objects"] = True
             assert kwargs["Bucket"] == "bucket"
-            assert kwargs["Prefix"] == dl.PLOTS_PREFIX
+            if kwargs["Prefix"] != PLOTS_PREFIX:
+                return {"Contents": []}
             return {"Contents": [{"Key": "accounts/Alice/ISA.json"}]}
 
         return SimpleNamespace(list_objects_v2=list_objects_v2)
@@ -196,7 +206,8 @@ def test_list_aws_plots_filters_special_directories(monkeypatch):
 
         def list_objects_v2(**kwargs):
             assert kwargs["Bucket"] == "bucket"
-            assert kwargs["Prefix"] == dl.PLOTS_PREFIX
+            if kwargs["Prefix"] != PLOTS_PREFIX:
+                return {"Contents": []}
             return {
                 "Contents": [
                     {"Key": "accounts/demo/ISA.json"},
@@ -250,6 +261,8 @@ def test_list_aws_plots_pagination(monkeypatch):
         assert name == "s3"
 
         def list_objects_v2(**kwargs):
+            if kwargs["Prefix"] != PLOTS_PREFIX:
+                return {"Contents": []}
             index = len(calls)
             calls.append(kwargs)
             if index == 0:
@@ -283,6 +296,7 @@ def test_load_account_from_s3(monkeypatch):
         assert name == "s3"
 
         def get_object(Bucket, Key):
+            _no_writable_copy(Key)
             assert Bucket == "bucket"
             assert Key == "accounts/Alice/ISA.json"
             return {"Body": io.BytesIO(b'{"balance": 10}')}
@@ -318,7 +332,7 @@ def test_load_account_falls_back_to_local(tmp_path, monkeypatch, caplog, cleanup
     assert data == {"value": 7}
     assert any(
         "falling back to local file" in record.getMessage()
-        and "s3://bucket/accounts/owner/account.json" in record.getMessage()
+        and f"s3://bucket/{WRITABLE_PLOTS_PREFIX}owner/account.json" in record.getMessage()
         for record in caplog.records
     )
 
@@ -415,6 +429,7 @@ def test_load_account_empty_payload(monkeypatch, cleanup_boto3_module):
         assert name == "s3"
 
         def get_object(Bucket, Key):
+            _no_writable_copy(Key)
             assert Bucket == "bucket"
             assert Key == "accounts/owner/acct.json"
             return {"Body": io.BytesIO(b"   ")}
@@ -437,6 +452,7 @@ def test_load_account_malformed_json_from_s3(monkeypatch, cleanup_boto3_module):
         assert name == "s3"
 
         def get_object(Bucket, Key):
+            _no_writable_copy(Key)
             assert Key == "accounts/owner/acct.json"
             return {"Body": io.BytesIO(b"not valid json {")}
 
@@ -483,6 +499,7 @@ def test_load_person_meta_empty_payload_from_s3(monkeypatch, cleanup_boto3_modul
         assert name == "s3"
 
         def get_object(Bucket, Key):
+            _no_writable_copy(Key)
             assert Key == "accounts/Alice/person.json"
             return {"Body": io.BytesIO(b"   ")}
 
@@ -501,6 +518,7 @@ def test_load_person_meta_malformed_json_from_s3(monkeypatch, cleanup_boto3_modu
         assert name == "s3"
 
         def get_object(Bucket, Key):
+            _no_writable_copy(Key)
             assert Key == "accounts/Alice/person.json"
             return {"Body": io.BytesIO(b"not valid json {")}
 

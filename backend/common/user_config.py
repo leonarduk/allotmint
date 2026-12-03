@@ -85,6 +85,15 @@ def load_user_config(owner: str, accounts_root: Path | None = None) -> UserConfi
     except SettingsUnreadableError as exc:
         logger.warning("Using default user config for %s: %s", sanitise_log_value(owner), sanitise_log_value(exc))
         data = {}
+    return _user_config_from(data)
+
+
+def default_user_config() -> UserConfig:
+    """The configuration of an owner who has saved no ``settings.json``."""
+    return _user_config_from({})
+
+
+def _user_config_from(data: dict[str, object]) -> UserConfig:
     types = _parse_str_list(data.get("approval_exempt_types"))
     if types is None:
         types = config.approval_exempt_types

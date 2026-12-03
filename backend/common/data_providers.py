@@ -17,6 +17,14 @@ logger = logging.getLogger(__name__)
 
 DATA_BUCKET_ENV = "DATA_BUCKET"
 PLOTS_PREFIX = "accounts/"
+# Prefix (relative to the data bucket) under which per-owner writable account
+# documents live.  Kept distinct from the read-only ``accounts/`` demo prefix
+# so writes can never mutate the shared dataset.
+WRITABLE_ACCOUNTS_PREFIX = (os.getenv("WRITABLE_ACCOUNTS_PREFIX") or "writable-accounts").strip("/")
+WRITABLE_PLOTS_PREFIX = f"{WRITABLE_ACCOUNTS_PREFIX}/"
+# Every prefix an account can be discovered under.  ``accounts/`` stays first so
+# an account present in both keeps the spelling it was already listed with.
+ACCOUNT_READ_PREFIXES = (PLOTS_PREFIX, WRITABLE_PLOTS_PREFIX)
 
 
 class MissingData(FileNotFoundError):
@@ -44,6 +52,24 @@ class InvalidPayload(ValueError):
         super().__init__(message)
         self.source = source
         self.reason = reason
+
+
+def person_meta_keys(owner: str) -> tuple[str, str]:
+    """S3 keys of ``owner``'s ``person.json``, in the order to read them.
+
+    ``accounts/`` wins, unlike for account documents: ``S3AccountsStore.ensure_owner``
+    scaffolds a writable ``person.json`` with an empty email and viewers, which
+    must not replace the identity of an owner who already has one (#11560). The
+    writable copy covers owners that exist only there.
+    """
+
+    return f"{PLOTS_PREFIX}{owner}/person.json", f"{WRITABLE_PLOTS_PREFIX}{owner}/person.json"
+
+
+def is_missing_key_error(exc: ClientError) -> bool:
+    """True when ``exc`` says the S3 object does not exist."""
+
+    return str(exc.response.get("Error", {}).get("Code", "")) in {"NoSuchKey", "404", "NotFound"}
 
 
 def _source_label(path: PurePath) -> str:
@@ -139,37 +165,40 @@ class S3DataProvider:
             return client
 
     def load_account(self, owner: str, account: str) -> AccountObject:
-        key = f"{PLOTS_PREFIX}{owner}/{account}.json"
-        obj = self._get_object(key)
-        return AccountObject(
-            owner=owner, account=account, data=_parse_json_body(obj.get("Body"), f"s3://{self.bucket}/{key}")
-        )
+        """Load one account document; a writable copy replaces the ``accounts/`` one."""
+        # The writable store names holdings files in lower case.
+        writable = [f"{WRITABLE_PLOTS_PREFIX}{owner}/{name}.json" for name in dict.fromkeys((account, account.lower()))]
+        data = self._load_first_json([*writable, f"{PLOTS_PREFIX}{owner}/{account}.json"])
+        return AccountObject(owner=owner, account=account, data=data)
 
     def load_person_meta(self, owner: str) -> OwnerMetadata:
-        key = f"{PLOTS_PREFIX}{owner}/person.json"
-        obj = self._get_object(key)
-        data = _parse_json_body(obj.get("Body"), f"s3://{self.bucket}/{key}")
+        data = self._load_first_json(list(person_meta_keys(owner)))
         return OwnerMetadata(owner=owner, metadata=_extract_person_meta(data))
 
     def list_plots(self, current_user: Optional[str] = None) -> List[Dict[str, Any]]:
-        client = self._client()
         owners: Dict[str, List[str]] = {}
+        for prefix in ACCOUNT_READ_PREFIXES:
+            self._collect_accounts(prefix, owners)
+        return [{"owner": owner, "accounts": accounts} for owner, accounts in sorted(owners.items())]
+
+    def _collect_accounts(self, prefix: str, owners: Dict[str, List[str]]) -> None:
+        """Add the accounts under ``prefix`` to ``owners``, de-duplicated case-insensitively."""
+        client = self._client()
         token: str | None = None
 
         while True:
-            params = {"Bucket": self.bucket, "Prefix": PLOTS_PREFIX}
+            params = {"Bucket": self.bucket, "Prefix": prefix}
             if token:
                 params["ContinuationToken"] = token
             try:
                 resp = client.list_objects_v2(**params)
             except Exception as exc:
-                raise ProviderUnavailable(f"Unable to list objects in s3://{self.bucket}/{PLOTS_PREFIX}") from exc
+                raise ProviderUnavailable(f"Unable to list objects in s3://{self.bucket}/{prefix}") from exc
             for item in resp.get("Contents", []):
                 key = item.get("Key", "")
-                if not key.lower().endswith(".json") or not key.startswith(PLOTS_PREFIX):
+                if not key.lower().endswith(".json") or not key.startswith(prefix):
                     continue
-                rel = key[len(PLOTS_PREFIX) :]
-                parts = rel.split("/")
+                parts = key[len(prefix) :].split("/")
                 if len(parts) != 2:
                     continue
                 owner, filename = parts
@@ -184,15 +213,25 @@ class S3DataProvider:
             else:
                 break
 
-        return [{"owner": owner, "accounts": accounts} for owner, accounts in sorted(owners.items())]
+    def _load_first_json(self, keys: List[str]) -> Dict[str, Any]:
+        """Parse the first of ``keys`` that exists; ``MissingData`` when none does."""
+        for key in keys[:-1]:
+            try:
+                return self._load_json(key)
+            except MissingData:
+                continue
+        return self._load_json(keys[-1])
+
+    def _load_json(self, key: str) -> Dict[str, Any]:
+        obj = self._get_object(key)
+        return _parse_json_body(obj.get("Body"), f"s3://{self.bucket}/{key}")
 
     def _get_object(self, key: str) -> Dict[str, Any]:
         client = self._client()
         try:
             return client.get_object(Bucket=self.bucket, Key=key)
         except ClientError as exc:
-            code = str(exc.response.get("Error", {}).get("Code", ""))
-            if code in {"NoSuchKey", "404", "NotFound"}:
+            if is_missing_key_error(exc):
                 raise MissingData(f"s3://{self.bucket}/{key}") from exc
             raise ProviderUnavailable(f"Unable to load s3://{self.bucket}/{key}") from exc
         except BotoCoreError as exc:

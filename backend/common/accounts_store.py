@@ -34,6 +34,7 @@ from typing import Any, Dict, Iterator, List, Optional, Tuple
 
 from backend.common import portfolio as portfolio_mod
 from backend.common import portfolio_loader
+from backend.common.data_providers import WRITABLE_ACCOUNTS_PREFIX
 from backend.common.path_utils import safe_join
 from backend.common.portfolio_cache import invalidate_group_portfolios
 from backend.logging_setup import sanitise_log_value
@@ -50,11 +51,6 @@ else:  # pragma: no cover - Unix
     msvcrt = None  # type: ignore[assignment]
 
 logger = logging.getLogger(__name__)
-
-# Prefix (relative to the data bucket) under which per-owner writable account
-# documents live.  Kept distinct from the read-only ``accounts/`` demo prefix
-# so writes can never mutate the shared dataset.
-WRITABLE_ACCOUNTS_PREFIX = (os.getenv("WRITABLE_ACCOUNTS_PREFIX") or "writable-accounts").strip("/")
 
 
 def _lock_file(f) -> None:

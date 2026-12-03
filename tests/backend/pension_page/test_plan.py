@@ -181,3 +181,11 @@ def test_total_below_the_saved_employer_part_is_all_employer(accounts):
     result = plan.household_plan("alex", accounts, identity=None, overrides={"contribution_monthly": 150})
     assert result["owner"]["monthly_contributions"]["employer"] == 150
     assert result["owner"]["monthly_contributions"]["own"] == 0
+
+
+def test_override_above_the_allowance_is_used_but_noted(accounts):
+    at_cap = plan.household_plan("alex", accounts, identity=None, overrides={"contribution_monthly": 5000})
+    assert at_cap["notes"] == []
+    over = plan.household_plan("alex", accounts, identity=None, overrides={"contribution_monthly": 6000})
+    assert over["owner"]["forecast"]["contribution_annual"] == 72_000
+    assert "above the 5,000.00" in over["notes"][0]

@@ -296,6 +296,20 @@ def _household_view(
     }
 
 
+def _allowance_notes(total: Optional[float]) -> list[str]:
+    """Say when an overriding total is more than the page lets anyone enter.
+
+    It is used as given, as ``/pension/forecast`` does: carry forward can allow more.
+    """
+    if total is None or total <= calc.PENSION_MONTHLY_ALLOWANCE_GBP:
+        return []
+    return [
+        f"The contribution of {total:,.2f} GBP a month is above the {calc.PENSION_MONTHLY_ALLOWANCE_GBP:,.2f} "
+        f"({calc.UK_PENSION_FIGURES_TAX_YEAR} annual allowance / 12) the page caps at. It is used as given; "
+        "carry forward and tax charges are not checked, so the forecast may overstate the pot."
+    ]
+
+
 def household_plan(
     owner: str,
     accounts_root: Path,
@@ -309,9 +323,10 @@ def household_plan(
     ``identity`` must be authorised for ``owner`` (and for a partner who is
     included), as on the HTTP routes. ``overrides`` (keys in
     :data:`OVERRIDE_KEYS`, ``None`` meaning not given) replace the owner's saved
-    inputs; ``contribution_monthly`` is the total paid into the pot and
-    ``db_pensions`` replaces the saved list. The partner's own inputs always come
-    from their saved settings, while growth is the owner's. Raises
+    inputs; ``contribution_monthly`` is the total paid into the pot (noted, not
+    capped, above the page's monthly allowance) and ``db_pensions`` replaces the
+    saved list. The partner's own inputs always come from their saved settings,
+    while growth is the owner's. Raises
     :class:`PensionPlanError` where the page could not forecast.
     """
     overrides = dict(overrides or {})
@@ -325,6 +340,7 @@ def household_plan(
         raise PensionPlanError(f"owner {owner!r} not found")
     selected = _load_person(name, accounts_root)
     other, notes = _resolve_partner(selected, partner, accounts_root, identity)
+    notes += _allowance_notes(overrides.get("contribution_monthly"))
     household, household_sources = _household_inputs(selected, overrides)
     own_plan, own_cash = _person_plan(selected, accounts_root, overrides, household, household_sources)
     partner_plan, cash = None, [own_cash]

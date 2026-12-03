@@ -3,8 +3,8 @@
   "configurations": [
     {
       "name": "backend",
-      "runtimeExecutable": "bash",
-      "runtimeArgs": ["scripts/bash/run-local-api.sh"],
+      "runtimeExecutable": "C:\\Program Files\\Git\\bin\\bash.exe",
+      "runtimeArgs": ["-c", "PATH=\"$PWD/.venv/Scripts:$PATH\" . scripts/bash/run-local-api.sh"],
       "port": 6468
     },
     {

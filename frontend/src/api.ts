@@ -3768,11 +3768,42 @@ export interface RetirementWindow {
   sustainable_income_gbp: number;
 }
 
+/** Where a readiness run input came from. */
+export type RetirementInputSource =
+  | "run"
+  | "saved"
+  | "previous_run"
+  | "default"
+  | "schedule"
+  | "all_in_cost";
+
+/** What a readiness run simulated. Reports stored before #11566 have no `sources` or `db_pensions`. */
+export interface RetirementReadinessInputs {
+  pot_gbp: number;
+  retirement_age: number;
+  death_age: number;
+  state_pension_age?: number;
+  state_pension_annual?: number;
+  contribution_annual?: number;
+  investment_growth_pct?: number;
+  fee_pct?: number | null;
+  db_pensions?: { name: string; annual_income_gbp: number; from_age: number }[];
+  sources?: {
+    retirement_age?: RetirementInputSource;
+    death_age?: RetirementInputSource;
+    state_pension_annual?: RetirementInputSource;
+    contribution_annual?: RetirementInputSource;
+    investment_growth_pct?: RetirementInputSource;
+    fee_pct?: RetirementInputSource;
+    db_pensions?: RetirementInputSource;
+  };
+}
+
 export interface RetirementReadinessReport {
   owner: string;
   run_date: string;
   headline: { survival_pct: number; income_gbp: number | null };
-  inputs: { pot_gbp: number; retirement_age: number; death_age: number };
+  inputs: RetirementReadinessInputs;
   results: {
     projection: {
       projected_pot_nominal_gbp: number;
@@ -3781,7 +3812,7 @@ export interface RetirementReadinessReport {
     };
     simulation: {
       horizon_years: number;
-      windows: { count: number };
+      windows: { count: number; start_years?: number[] };
       sustainable_income: { survival_pct: number; income_gbp: number }[];
       worst: RetirementWindow | null;
       median: RetirementWindow | null;

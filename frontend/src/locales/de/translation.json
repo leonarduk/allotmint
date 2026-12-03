@@ -4810,7 +4810,8 @@
   },
   "retirementReadiness": {
     "heading": "Ruhestandsbereitschaft: historischer Entnahmetest",
-    "description": "Das prognostizierte Vermögen, durch jede historische Renditefolge seit 1871 durchgespielt, in heutigem Geld.",
+    "description": "Das prognostizierte Vermögen, durch historische Renditefolgen durchgespielt, in heutigem Geld.",
+    "descriptionWindows": "Das prognostizierte Vermögen, durch jedes vollständige {{years}}-jährige Zeitfenster historischer Renditen mit Beginn {{first}} bis {{last}} durchgespielt, in heutigem Geld.",
     "running": "Läuft…",
     "runNow": "Jetzt ausführen",
     "empty": "Noch kein Bereitschaftsbericht. Führen Sie ihn aus, um die historischen Zeitfenster durchzuspielen.",
@@ -4830,7 +4831,32 @@
     "dataRevision": "Datenkorrekturen",
     "changed": "Seit dem letzten Lauf geändert: {{label}}",
     "flagsLabel": "Hinweise",
-    "caveatsLabel": "Vorbehalte"
+    "caveatsLabel": "Vorbehalte",
+    "inputs": {
+      "heading": "In diesem Lauf verwendete Eingaben",
+      "retirementAge": "Rentenalter",
+      "deathAge": "Planung bis Alter",
+      "contributions": "Beiträge bis zum Ruhestand",
+      "statePension": "Staatliche Rente",
+      "definedBenefit": "Leistungsorientierte Renten",
+      "growth": "Wachstum vor dem Ruhestand",
+      "fees": "Gebühren im Ruhestand",
+      "yearly": "{{amount}} pro Jahr",
+      "yearlyFrom": "{{amount}} pro Jahr ab Alter {{age}}",
+      "percent": "{{value}} % pro Jahr",
+      "notIncluded": "Nicht enthalten",
+      "noneIncluded": "Keine enthalten",
+      "notModelled": "Nicht berücksichtigt",
+      "scope": "Ausgaben, Gehalt, Einmalzahlungen und ISAs sind nicht Teil dieses Tests. Im Formular gespeicherte Änderungen gelten ab dem nächsten Lauf.",
+      "source": {
+        "run": "für diesen Lauf festgelegt",
+        "saved": "auf dieser Seite gespeichert",
+        "previous_run": "aus einem früheren Lauf",
+        "default": "Standardwert",
+        "schedule": "aus dem Beitragsplan",
+        "all_in_cost": "aus erfassten Kosten"
+      }
+    }
   },
   "admin": {
     "cacheWarming": "Wird nach einem Serverneustart noch geladen: {{count}} bisher gefunden. Die Liste vervollständigt sich automatisch."

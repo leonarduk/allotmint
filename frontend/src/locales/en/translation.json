@@ -4803,7 +4803,8 @@
   },
   "retirementReadiness": {
     "heading": "Retirement readiness: historical drawdown test",
-    "description": "The projected pot replayed through every historical sequence of returns since 1871, in today's money.",
+    "description": "The projected pot replayed through historical sequences of returns, in today's money.",
+    "descriptionWindows": "The projected pot replayed through every complete {{years}}-year window of historical returns starting {{first}} to {{last}}, in today's money.",
     "running": "Running…",
     "runNow": "Run now",
     "empty": "No readiness report yet. Run it to replay the historical windows.",
@@ -4823,7 +4824,32 @@
     "dataRevision": "data revisions",
     "changed": "Changed since the last run: {{label}}",
     "flagsLabel": "Flags",
-    "caveatsLabel": "Caveats"
+    "caveatsLabel": "Caveats",
+    "inputs": {
+      "heading": "Inputs this run used",
+      "retirementAge": "Retirement age",
+      "deathAge": "Plan until age",
+      "contributions": "Contributions until retirement",
+      "statePension": "State Pension",
+      "definedBenefit": "Defined benefit pensions",
+      "growth": "Growth before retirement",
+      "fees": "Fees in retirement",
+      "yearly": "{{amount}} a year",
+      "yearlyFrom": "{{amount}} a year from age {{age}}",
+      "percent": "{{value}}% a year",
+      "notIncluded": "Not included",
+      "noneIncluded": "None included",
+      "notModelled": "Not modelled",
+      "scope": "Spending, salary, lump sums and ISAs are not part of this test. Changes saved in the form apply from the next run.",
+      "source": {
+        "run": "set for this run",
+        "saved": "saved on this page",
+        "previous_run": "from an earlier run",
+        "default": "default",
+        "schedule": "from the contribution schedule",
+        "all_in_cost": "from recorded costs"
+      }
+    }
   },
   "admin": {
     "cacheWarming": "Still loading after a server restart: showing the {{count}} found so far. This list fills in automatically."

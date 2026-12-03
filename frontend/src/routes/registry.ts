@@ -323,6 +323,8 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     section: 'user',
     menuCategory: 'goals',
     priority: 102,
+    // Not developed enough to be useful yet: reachable by URL, not listed.
+    hideFromMenu: true,
     defaultPath: () => '/trail',
     routePath: '/trail',
     lazyComponent: lazyPage(() => import('../pages/Trail')),

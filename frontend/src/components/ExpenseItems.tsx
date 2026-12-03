@@ -19,10 +19,12 @@ type Props = {
 function FrequencySelect({
   label,
   value,
+  disabled,
   onChange,
 }: {
   label: string;
   value: Frequency;
+  disabled?: boolean;
   onChange: (value: Frequency) => void;
 }) {
   const { t } = useTranslation();
@@ -31,6 +33,7 @@ function FrequencySelect({
       aria-label={label}
       className={INPUT_CLASS}
       value={value}
+      disabled={disabled}
       onChange={(event) => onChange(event.target.value as Frequency)}
     >
       {FREQUENCIES.map((frequency) => (
@@ -44,10 +47,12 @@ function FrequencySelect({
 
 function ItemRow({
   item,
+  disabled,
   onChange,
   onRemove,
 }: {
   item: PensionExpenseItem;
+  disabled: boolean;
   onChange: (item: PensionExpenseItem) => void;
   onRemove: () => void;
 }) {
@@ -67,6 +72,7 @@ function ItemRow({
         aria-label={t('pensionForecast.budget.rowCost', values)}
         className={INPUT_CLASS}
         value={amount}
+        disabled={disabled}
         onChange={(event) => {
           const text = event.target.value;
           setAmount(text);
@@ -77,12 +83,14 @@ function ItemRow({
       <FrequencySelect
         label={t('pensionForecast.budget.rowFrequency', values)}
         value={item.frequency}
+        disabled={disabled}
         onChange={(frequency) => onChange({ ...item, frequency })}
       />
       <button
         type="button"
         className="text-xs underline"
         aria-label={t('pensionForecast.budget.removeLabel', values)}
+        disabled={disabled}
         onClick={onRemove}
       >
         {t('pensionForecast.cash.remove')}
@@ -176,6 +184,8 @@ export default function ExpenseItems(props: Props) {
           // Remounted when a line is removed, so no row keeps another's text.
           key={`${index}-${items.length}`}
           item={item}
+          // An edit now would replace a partner's budget before it was read.
+          disabled={loading}
           onChange={(next) =>
             save(items.map((old, i) => (i === index ? next : old)))
           }

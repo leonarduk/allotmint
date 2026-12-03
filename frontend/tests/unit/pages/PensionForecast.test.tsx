@@ -438,6 +438,74 @@ describe("PensionForecast page", () => {
     });
   });
 
+  it("clears the household budget for both, without reviving either copy", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+      { owner: "beth", full_name: "Beth Example", accounts: [] },
+    ]);
+    mockGetPensionSettings.mockImplementation(async (owner: string) =>
+      owner === "alex"
+        ? { partner: "beth", current_expenses_monthly: 1000 }
+        : { current_expenses_monthly: 1800 },
+    );
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+
+    await screen.findByDisplayValue("1000");
+    const total = screen.getByLabelText(/current household expenses/i);
+    await waitFor(() => expect(total).toBeEnabled());
+    fireEvent.change(total, { target: { value: "" } });
+
+    expect(total).toHaveValue(null);
+    await waitFor(() => {
+      for (const owner of ["alex", "beth"]) {
+        const [, saved] = mockPutPensionSettings.mock.calls
+          .filter(([id]) => id === owner)
+          .at(-1)!;
+        expect(saved.current_expenses_monthly).toBeUndefined();
+      }
+    });
+  });
+
+  it("locks saved budget lines until the partner's settings have loaded", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+      { owner: "beth", full_name: "Beth Example", accounts: [] },
+    ]);
+    let loadPartner: (settings: object) => void = () => {};
+    mockGetPensionSettings.mockImplementation((owner: string) =>
+      owner === "alex"
+        ? Promise.resolve({
+            partner: "beth",
+            expense_items: [
+              { label: "Rent", amount: 1000, frequency: "monthly" },
+            ],
+          })
+        : new Promise((resolve) => {
+            loadPartner = resolve;
+          }),
+    );
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+
+    const cost = await screen.findByLabelText(/cost of rent/i);
+    const frequency = screen.getByLabelText(/how often rent is paid/i);
+    const remove = screen.getByRole("button", { name: /remove rent/i });
+    for (const control of [cost, frequency, remove]) {
+      expect(control).toBeDisabled();
+    }
+
+    await waitFor(() =>
+      expect(mockGetPensionSettings).toHaveBeenCalledWith("beth"),
+    );
+    loadPartner({});
+    await waitFor(() => expect(cost).toBeEnabled());
+    expect(frequency).toBeEnabled();
+    expect(remove).toBeEnabled();
+  });
+
   it("plans alone unless a partner is chosen, and saves the choice", async () => {
     mockGetOwners.mockResolvedValue([
       { owner: "alex", full_name: "Alex Example", accounts: [] },

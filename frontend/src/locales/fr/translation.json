@@ -3047,6 +3047,14 @@
     "other": "Autre…",
     "customType": "Type de compte personnalisé",
     "customTypePlaceholder": "p. ex. junior-isa",
+    "isaKind": "Type d’ISA",
+    "isaKinds": {
+      "stocks_and_shares": "ISA actions et parts",
+      "cash": "ISA espèces"
+    },
+    "displayName": "Nom (facultatif)",
+    "displayNamePlaceholder": "p. ex. ISA de précaution",
+    "nameTaken": "Un autre compte porte déjà ce nom. Veuillez en choisir un autre.",
     "currencyOptional": "Devise (facultatif)",
     "creating": "Création…",
     "addAccount": "Ajouter un compte"

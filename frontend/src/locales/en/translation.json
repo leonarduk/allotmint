@@ -3040,6 +3040,14 @@
     "other": "Other…",
     "customType": "Custom account type",
     "customTypePlaceholder": "e.g. junior-isa",
+    "isaKind": "ISA kind",
+    "isaKinds": {
+      "stocks_and_shares": "Stocks & Shares ISA",
+      "cash": "Cash ISA"
+    },
+    "displayName": "Name (optional)",
+    "displayNamePlaceholder": "e.g. Rainy day ISA",
+    "nameTaken": "Another account already has that name. Please choose a different one.",
     "currencyOptional": "Currency (optional)",
     "creating": "Creating…",
     "addAccount": "Add account"

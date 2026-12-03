@@ -2,6 +2,7 @@ import type { ChangeEventHandler } from "react";
 import { useTranslation } from "react-i18next";
 import type { OwnerSummary } from "@/types";
 import { Selector } from "@/components/Selector";
+import { findDisplayName } from "@/utils/accountTypes";
 import { getOwnerDisplayName } from "@/utils/owners";
 import type { TradeSideFilter } from "./transactionTable";
 
@@ -13,6 +14,8 @@ interface TransactionsFiltersProps {
   owners: OwnerSummary[];
   ownerLookup: Map<string, string>;
   accountOptions: string[];
+  /** Display names of the selected owner's accounts that have one. */
+  accountNames?: Record<string, string> | null;
   ownerLabel: string;
   startLabel: string;
   endLabel: string;
@@ -33,6 +36,7 @@ export function TransactionsFilters({
   owners,
   ownerLookup,
   accountOptions,
+  accountNames,
   ownerLabel,
   startLabel,
   endLabel,
@@ -66,7 +70,10 @@ export function TransactionsFilters({
         onChange={onAccountChange}
         options={[
           { value: "", label: t("transactionsFilters.all") },
-          ...accountOptions.map((option) => ({ value: option, label: option })),
+          ...accountOptions.map((option) => ({
+            value: option,
+            label: findDisplayName(accountNames, option) ?? option,
+          })),
         ]}
         disabled={ownerAccountLocked}
       />

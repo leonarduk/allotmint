@@ -116,6 +116,26 @@ If the variable is unset the UI defaults to `http://localhost:6468` (or
   3. `cd cdk && DEPLOY_BACKEND=false npx cdk deploy StaticSiteStack`
   4. To include the backend: `DEPLOY_BACKEND=true npx cdk deploy BackendLambdaStack StaticSiteStack`
 
+## Holding several ISAs
+
+An owner can have any number of cash ISAs and stocks and shares ISAs. Use
+**Add account** on the owner's portfolio, choose **ISA**, pick the kind and
+optionally give it a name, or call the API:
+
+```bash
+curl -X POST http://localhost:6468/accounts -H "Content-Type: application/json" \
+  -d '{"owner": "alex", "account_type": "isa", "isa_kind": "cash", "display_name": "Rainy day"}'
+```
+
+The response's `account` is the new account's id. The first ISA is `isa`;
+further ones are `isa-2`, `isa-3`, and so on. The id names the account's files
+(`accounts/<owner>/isa-2.json` and `isa-2_transactions.json`) and is what
+`POST /transactions` takes as `account`. All of an owner's ISAs share one annual
+allowance; mark money moved between them as a transfer (`kind`
+`isa_transfer_in`) so it is not counted twice. A request without `isa_kind` for
+an account that already exists is rejected with 409. Account files written
+before this need no changes.
+
 ## Filtering group instrument holdings
 
 The group instruments endpoint aggregates holdings across the members of a
@@ -126,7 +146,8 @@ curl http://localhost:6468/portfolio-group/all/instruments
 ```
 
 Use optional `owner` and `account_type` query parameters to narrow the
-aggregation to specific accounts. Repeat a parameter to match multiple values:
+aggregation to specific accounts. `account_type` matches one account id exactly,
+so `ISA` does not include `isa-2`. Repeat a parameter to match multiple values:
 
 ```bash
 curl "http://localhost:6468/portfolio-group/all/instruments?owner=alex&account_type=ISA&account_type=SIPP"

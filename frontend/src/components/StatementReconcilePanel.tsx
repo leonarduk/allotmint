@@ -21,6 +21,8 @@ import { money } from '../lib/money';
 type Props = {
   owner: string;
   accountTypes: string[];
+  /** Display names, keyed by account, for those that have one. */
+  accountNames?: Record<string, string>;
   /** Called after an accepted suggestion has been written to the ledger. */
   onApplied?: () => void;
 };
@@ -330,6 +332,7 @@ function ReconciliationResult({
 export function StatementReconcilePanel({
   owner,
   accountTypes,
+  accountNames,
   onApplied,
 }: Props) {
   const { t } = useTranslation();
@@ -411,7 +414,7 @@ export function StatementReconcilePanel({
           >
             {accountTypes.map((type, index) => (
               <option key={`${type}-${index}`} value={type}>
-                {type}
+                {accountNames?.[type] ?? type}
               </option>
             ))}
           </select>

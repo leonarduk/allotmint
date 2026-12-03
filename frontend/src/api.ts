@@ -1,6 +1,7 @@
 /* src/lib/api.ts ----------------------------------------------------- */
 
 import type {
+  IsaKind,
   GroupPortfolio,
   GroupSummary,
   FxReturnSplit,
@@ -2217,6 +2218,8 @@ export interface ManualHoldingResult {
 
 export interface ManualHoldingAccount {
   account_type: string;
+  display_name?: string;
+  isa_kind?: string;
   currency: string;
   holdings: Array<Record<string, unknown>>;
   holding_count: number;
@@ -4035,6 +4038,9 @@ export interface AccountCreateRequest {
   owner: string;
   account_type: string;
   currency?: string;
+  /** ISA accounts only; lets an owner add another ISA (#11551). */
+  isa_kind?: IsaKind;
+  display_name?: string;
 }
 
 export interface AccountCreateResponse {
@@ -4042,6 +4048,8 @@ export interface AccountCreateResponse {
   owner: string;
   account: string;
   currency: string;
+  isa_kind?: IsaKind;
+  display_name?: string;
 }
 
 /** Create a new, empty portfolio account (e.g. ISA, SIPP) for an owner. */

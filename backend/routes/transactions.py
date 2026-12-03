@@ -25,6 +25,15 @@ from backend.common.account_holdings import (
     normalise_account_file_name,
     read_store_holdings,
 )
+from backend.common.account_identity import (
+    DISPLAY_NAME_MAX_LENGTH,
+    ISA_ACCOUNT_TYPE,
+    IsaKind,
+    account_ids,
+    account_metadata,
+    default_display_name,
+    next_account_id,
+)
 from backend.common.accounts_store import (
     LocalAccountsStore,
     S3AccountsStore,
@@ -453,9 +462,13 @@ class ManualHoldingCreate(BaseModel):
 
 
 class AccountCreate(BaseModel):
+    """Body of ``POST /accounts``; ``isa_kind`` applies to ``account_type`` ``isa`` only."""
+
     owner: str
     account_type: str
     currency: str | None = None
+    isa_kind: IsaKind | None = None
+    display_name: str | None = Field(default=None, max_length=DISPLAY_NAME_MAX_LENGTH)
 
 
 # Metadata/scaffold files that live alongside account holdings JSON but are not
@@ -477,6 +490,7 @@ def _account_payload_summary(payload: Mapping[str, Any]) -> dict[str, Any]:
         "currency": currency,
         "holdings": holdings,
         "holding_count": len(holdings),
+        **account_metadata(payload),
     }
 
 
@@ -2025,46 +2039,89 @@ def create_manual_holding(
     return {**result, "status": "saved", "units_before": held, "transaction": persisted}
 
 
+def _owner_account_documents(store: "AccountsStore", owner: str) -> Tuple[set[str], List[Mapping[str, Any]]]:
+    """``(ids in use, account documents)`` for ``owner`` across the global and writable datasets."""
+    filenames: List[str] = []
+    documents: List[Mapping[str, Any]] = []
+    global_root = _global_accounts_root()
+    if global_root is not None and (global_root / owner).is_dir():
+        for path in (global_root / owner).glob("*.json"):
+            filenames.append(path.name)
+            if not _is_non_holdings_file(path.name):
+                documents.append(load_account_holdings_file(path, owner, path.stem))
+    for name in store.list_owner_files(owner):
+        filenames.append(name)
+        if not _is_non_holdings_file(name):
+            documents.append(store.read_document(owner, name) or {})
+    return account_ids(filenames), documents
+
+
+def _plan_new_account(
+    store: "AccountsStore", owner: str, slug: str, payload: AccountCreate
+) -> Tuple[str, Dict[str, str]]:
+    """``(account id, metadata to store)`` for a new account, rejecting a clash.
+
+    Only an ISA sent with ``isa_kind`` may join an existing account of its
+    type; without it a repeat request is still a 409, so older callers cannot
+    create a second account by accident.
+    """
+    if payload.isa_kind and slug != ISA_ACCOUNT_TYPE:
+        raise HTTPException(status_code=400, detail="isa_kind applies to ISA accounts only")
+    if payload.isa_kind is None and store.read_document(owner, f"{slug}.json") is not None:
+        raise HTTPException(status_code=409, detail="Account already exists")
+
+    taken, documents = _owner_account_documents(store, owner)
+    used_names = {account_metadata(doc).get("display_name", "").casefold() for doc in documents}
+    display_name = (payload.display_name or "").strip()
+    if display_name and display_name.casefold() in used_names:
+        raise HTTPException(status_code=422, detail="An account with that display name already exists")
+    if payload.isa_kind is None:
+        return slug, {"display_name": display_name} if display_name else {}
+    name = display_name or default_display_name(payload.isa_kind, used_names)
+    return next_account_id(slug, taken), {"isa_kind": payload.isa_kind, "display_name": name}
+
+
+def _write_new_account(store: "AccountsStore", owner: str, account: str, fields: Mapping[str, str]) -> None:
+    """Create ``<account>.json``; 409 if another request created it first."""
+    with store.edit_document(owner, f"{account}.json", default={}, trailing_newline=True) as document:
+        # Raising inside the block could delete the other request's new file.
+        created = not document
+        if created:
+            document.update({"owner": owner, "account_type": account, **fields, "holdings": []})
+    if not created:
+        raise HTTPException(status_code=409, detail="Account already exists")
+
+
 @router.post("/accounts", status_code=201)
 def create_account(
     request: Request, payload: AccountCreate, identity: str | None = Depends(get_active_user)
 ) -> dict[str, Any]:
-    """Create an empty named portfolio account for ``payload.owner``.
+    """Create an empty portfolio account for ``payload.owner``.
 
-    Produces a skeleton ``{account_type}.json`` document (owner, account_type,
-    currency, empty holdings) without requiring a holding to be added first.
-    Returns 409 if an account of that type already exists for the owner. The
-    caller must be authorised for ``payload.owner``.
+    Produces a skeleton ``<id>.json`` document without requiring a holding to
+    be added first, and returns the ``id`` as ``account`` (see
+    :mod:`backend.common.account_identity`). The id is the account type,
+    except for a further ISA (``isa-2``, ...), which ``isa_kind`` asks for.
+    Returns 409 if the account already exists and 422 if ``display_name`` is
+    taken. The caller must be authorised for ``payload.owner``.
     """
 
     owner = _validate_component(payload.owner, "owner")
     _ensure_owners_access(request, identity, [owner])
     account_type = _validate_component(payload.account_type, "account_type")
     account_slug = normalise_account_file_name(account_type)
-    filename = f"{account_slug}.json"
-    if _is_non_holdings_file(filename):
+    if _is_non_holdings_file(f"{account_slug}.json"):
         raise HTTPException(status_code=400, detail="Invalid account_type")
 
     store = _require_writable_store(request)
-
-    if store.read_document(owner, filename) is not None:
-        raise HTTPException(status_code=409, detail="Account already exists")
+    account, metadata = _plan_new_account(store, owner, account_slug, payload)
 
     store.ensure_owner(owner)
     currency = (payload.currency or "GBP").strip().upper() or "GBP"
+    fields = {"currency": currency, "last_updated": date.today().isoformat(), **metadata}
+    _write_new_account(store, owner, account, fields)
 
-    with _locked_account_holdings_data(owner, account_slug, store) as (account_payload, _):
-        account_payload["owner"] = owner
-        account_payload["account_type"] = account_slug
-        account_payload["currency"] = currency
-        account_payload["last_updated"] = date.today().isoformat()
-
-    return {
-        "status": "created",
-        "owner": owner,
-        "account": account_slug,
-        "currency": currency,
-    }
+    return {"status": "created", "owner": owner, "account": account, "currency": currency, **metadata}
 
 
 @router.get("/holdings/manual")

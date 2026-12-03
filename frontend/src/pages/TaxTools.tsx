@@ -33,6 +33,7 @@ type HarvestCandidate = {
   ticker: string;
   name: string;
   account: string;
+  accountName?: string | null;
   units: number;
   basisPerUnit: number;
   latestPrice: number;
@@ -259,6 +260,7 @@ function useHarvestCandidates(owner?: string) {
           ticker: holding.ticker,
           name: holding.name,
           account: account.account_type,
+          accountName: account.display_name,
           units: holding.units,
           basisPerUnit,
           latestPrice,
@@ -435,7 +437,7 @@ function TaxHarvestSection() {
                               <span className="font-medium">{candidate.ticker}</span>
                             </span>
                             <span className="text-xs text-[var(--surface-muted-color)]">
-                              {candidate.name} · {candidate.account.toUpperCase()}
+                              {candidate.name} · {candidate.accountName || candidate.account.toUpperCase()}
                             </span>
                           </label>
                         </td>

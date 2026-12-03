@@ -21,7 +21,7 @@ import type {
 import { LookThroughCoverageNote, LookThroughHoldingsTable } from "../components/LookThrough";
 import { translateInstrumentType } from "../lib/instrumentType";
 import { isCashInstrument } from "../lib/instruments";
-import { accountTypeLabel } from "../utils/accountTypes";
+import { accountLabel } from "../utils/accountTypes";
 import { useReportingCurrency } from "../hooks/useReportingCurrency";
 import { ReportingCurrencyNote } from "../components/ReportingCurrencyNote";
 import { useConfig } from "../ConfigContext";
@@ -484,7 +484,7 @@ export function AllocationCharts({ slug = "all", owners }: AllocationChartsProps
         const label = isCash
           ? t("allocation.accountCash", {
               owner: getOwnerDisplayName(ownerLookup, owner, owner),
-              account: accountTypeLabel(acct.account_type),
+              account: accountLabel(acct),
               name,
             })
           : name;

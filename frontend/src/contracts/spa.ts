@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const SPA_RESPONSE_CONTRACT_VERSION = "2026-10-04";
+export const SPA_RESPONSE_CONTRACT_VERSION = "2026-12-03";
 
 const nullableString = z.string().nullable().optional();
 const nullableNumber = z.number().nullable().optional();
@@ -48,6 +48,7 @@ export const ownerSummaryContractSchema = z
     accounts: z.array(z.string()),
     email: nullableString,
     has_transactions_artifact: z.boolean().optional().default(false),
+    account_labels: z.record(z.string(), z.string()).nullable().optional(),
   })
   .strict();
 
@@ -123,6 +124,8 @@ export const accountContractSchema = z
     value_estimate_currency: nullableString,
     holdings: z.array(holdingContractSchema),
     owner: nullableString,
+    display_name: nullableString,
+    isa_kind: nullableString,
   })
   .strict();
 

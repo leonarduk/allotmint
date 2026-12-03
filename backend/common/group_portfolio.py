@@ -16,6 +16,7 @@ from typing import Any, Dict, List
 
 from backend.common import data_loader
 from backend.common import portfolio as owner_portfolio
+from backend.common.account_identity import account_type_group
 from backend.common.account_models import OwnerSummaryRecord
 from backend.common.approvals import load_approvals
 from backend.common.constants import (
@@ -301,7 +302,7 @@ def build_group_portfolio(slug: str, *, pricing_date: date | None = None) -> Dic
 
     subtotals_by_account_type: Dict[str, float] = {}
     for account in merged_accounts:
-        account_type = str(account.get("account_type") or "").strip()
+        account_type = account_type_group(str(account.get("account_type") or "").strip())
         if not account_type:
             continue
         subtotals_by_account_type[account_type] = subtotals_by_account_type.get(account_type, 0.0) + float(

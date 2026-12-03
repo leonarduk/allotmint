@@ -3047,6 +3047,14 @@
     "other": "Andere…",
     "customType": "Benutzerdefinierter Kontotyp",
     "customTypePlaceholder": "z. B. junior-isa",
+    "isaKind": "ISA-Art",
+    "isaKinds": {
+      "stocks_and_shares": "Aktien-ISA",
+      "cash": "Cash-ISA"
+    },
+    "displayName": "Name (optional)",
+    "displayNamePlaceholder": "z. B. Notgroschen-ISA",
+    "nameTaken": "Ein anderes Konto hat diesen Namen bereits. Bitte wählen Sie einen anderen.",
     "currencyOptional": "Währung (optional)",
     "creating": "Wird erstellt…",
     "addAccount": "Konto hinzufügen"

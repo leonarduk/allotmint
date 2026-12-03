@@ -113,6 +113,22 @@
                 "type": "string"
               }
             },
+            "account_labels": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
             "email": {
               "type": [
                 "string",
@@ -209,6 +225,18 @@
                 },
                 "account_type": {
                   "type": "string"
+                },
+                "display_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "isa_kind": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "currency": {
                   "type": "string"
@@ -664,6 +692,18 @@
                 },
                 "account_type": {
                   "type": "string"
+                },
+                "display_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "isa_kind": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "currency": {
                   "type": "string"

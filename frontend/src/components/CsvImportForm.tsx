@@ -20,6 +20,8 @@ const PROVIDERS = [{ value: 'hargreaves', label: 'Hargreaves Lansdown' }];
 type Props = {
   owner: string;
   accountTypes: string[];
+  /** Display names, keyed by account, for those that have one. */
+  accountNames?: Record<string, string>;
   onImported?: () => void;
 };
 
@@ -152,7 +154,7 @@ function ReconciliationPreview({
 }
 
 /** Upload and safely preview or import a CSV of holdings/transactions. */
-export function CsvImportForm({ owner, accountTypes, onImported }: Props) {
+export function CsvImportForm({ owner, accountTypes, accountNames, onImported }: Props) {
   const { t } = useTranslation();
   const { demoReadOnly, reason } = useDemoReadOnly();
   const [account, setAccount] = useState(accountTypes[0] ?? '');
@@ -252,7 +254,7 @@ export function CsvImportForm({ owner, accountTypes, onImported }: Props) {
           >
             {accountTypes.map((type, index) => (
               <option key={`${type}-${index}`} value={type}>
-                {type}
+                {accountNames?.[type] ?? type}
               </option>
             ))}
           </select>

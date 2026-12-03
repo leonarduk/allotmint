@@ -71,27 +71,27 @@ BACKEND_LIST_PREFIXES = (
 # list_portfolios() → S3DataProvider.list_plots() calls list_objects_v2 on that prefix.
 # alerts/ lets refresh_universe() → price_triggers.watched_tickers() tell a missing
 # alerts/price_triggers.json (404) from denied access (403) (#8805).
-PRICE_REFRESH_LIST_PREFIXES = ("accounts", "alerts", "prices")
+PRICE_REFRESH_LIST_PREFIXES = ("accounts", WRITABLE_ACCOUNTS_PREFIX, "alerts", "prices")
 # trading_agent discovers owners/tickers via list_all_unique_tickers() and
 # list_portfolios() → S3DataProvider.list_plots() on accounts/ (#8914).
-TRADING_AGENT_LIST_PREFIXES = ("accounts", "prices")
+TRADING_AGENT_LIST_PREFIXES = ("accounts", WRITABLE_ACCOUNTS_PREFIX, "prices")
 # trend_watch: owner discovery (accounts/), benchmark metadata (instruments/),
 # prices, and its own documents (backend/trend_watch/storage.py, #10476).
-TREND_WATCH_LIST_PREFIXES = ("accounts", "instruments", "prices", "trend_watch")
+TREND_WATCH_LIST_PREFIXES = ("accounts", WRITABLE_ACCOUNTS_PREFIX, "instruments", "prices", "trend_watch")
 # dividend_refresh only touches AccountsStore (writable-accounts/); unlike
 # price_refresh it never calls list_portfolios(), so it needs no accounts/
 # list grant. See backend/common/dividends.py::refresh_dividends() (#2750).
 DIVIDEND_REFRESH_LIST_PREFIXES = (WRITABLE_ACCOUNTS_PREFIX,)
 # bots_digest: owner discovery (accounts/) plus run records, digest settings
 # and saved digests under bots/ (backend/lambda_api/bots_digest.py, #10501).
-BOTS_DIGEST_LIST_PREFIXES = ("accounts", "bots")
+BOTS_DIGEST_LIST_PREFIXES = ("accounts", WRITABLE_ACCOUNTS_PREFIX, "bots")
 # decision_journal: owner listing on plans/ and decision_journal/
 # (OwnerDocumentStore.owners), missing-vs-denied for load_journal, and the
 # writable transactions store (S3AccountsStore.iter_transaction_documents) (#10525).
 DECISION_JOURNAL_LIST_PREFIXES = ("plans", "decision_journal", WRITABLE_ACCOUNTS_PREFIX)
 # retirement_readiness: owners from plans/, portfolios and the price snapshot
 # like trading_agent (backend/retirement/bot.py, #10510).
-RETIREMENT_READINESS_LIST_PREFIXES = ("accounts", "prices", "plans")
+RETIREMENT_READINESS_LIST_PREFIXES = ("accounts", WRITABLE_ACCOUNTS_PREFIX, "prices", "plans")
 # allowance_guardian: owner discovery (S3DataProvider.list_plots on accounts/),
 # missing-vs-denied for a never-saved schedule, and the writable transactions
 # store (S3AccountsStore.iter_transaction_documents) (#10495).
@@ -1242,18 +1242,18 @@ def _fallback_string_literal(source_path: Path, assigned_name: str) -> str:
     )
 
 
-def test_writable_accounts_prefix_matches_backend_accounts_store() -> None:
+def test_writable_accounts_prefix_matches_backend_data_providers() -> None:
     """The CDK stack's WRITABLE_ACCOUNTS_PREFIX literal must match the Python
-    backend's fallback literal in backend.common.accounts_store, since CDK
+    backend's fallback literal in backend.common.data_providers, since CDK
     passes its value into the Lambda's WRITABLE_ACCOUNTS_PREFIX env var and
-    accounts_store only falls back to its own literal when that env var is
+    data_providers only falls back to its own literal when that env var is
     unset. See issue #4323."""
-    accounts_store_path = _backend_common_dir() / "accounts_store.py"
-    backend_prefix = _fallback_string_literal(accounts_store_path, "WRITABLE_ACCOUNTS_PREFIX")
+    providers_path = _backend_common_dir() / "data_providers.py"
+    backend_prefix = _fallback_string_literal(providers_path, "WRITABLE_ACCOUNTS_PREFIX")
 
     assert WRITABLE_ACCOUNTS_PREFIX == backend_prefix, (
         "CDK's WRITABLE_ACCOUNTS_PREFIX ('{}') has drifted from "
-        "backend.common.accounts_store.WRITABLE_ACCOUNTS_PREFIX ('{}')".format(
+        "backend.common.data_providers.WRITABLE_ACCOUNTS_PREFIX ('{}')".format(
             WRITABLE_ACCOUNTS_PREFIX, backend_prefix
         )
     )
@@ -1617,7 +1617,7 @@ def test_plan_brief_lambda_writes_only_under_plan_briefs() -> None:
 
     assert _s3_actions_for_role(template, role) == {"s3:GetObject", "s3:PutObject", "s3:ListBucket"}
     assert _conditions_for_s3_action(template, role, "s3:ListBucket") == [
-        {"StringLike": {"s3:prefix": ["accounts", "accounts/*", "plans", "plans/*"]}}
+        _expected_prefix_condition(("accounts", WRITABLE_ACCOUNTS_PREFIX, "plans"))
     ]
 
 
@@ -2098,3 +2098,34 @@ def test_no_other_lambda_role_is_granted_goals_objects() -> None:
             continue
         for statement in _s3_statements_for_role(template, role_att[0]):
             assert not _mentions_goals_prefix(statement.get("Resource")), (logical_id, statement)
+
+
+@pytest.mark.parametrize(
+    "fragment",
+    (
+        "BackendLambda",
+        "McpServerLambda",
+        "PriceRefreshLambda",
+        "TradingAgentLambda",
+        "TrendWatchLambda",
+        "PensionReportLambda",
+        "BotsDigestLambda",
+        "PlanBriefLambda",
+        "RetirementReadinessLambda",
+        "AllowanceGuardianLambda",
+    ),
+)
+def test_account_reading_lambdas_can_list_and_read_writable_accounts(fragment: str) -> None:
+    """S3DataProvider overlays writable-accounts/ on every owner and account read (#11560)."""
+    template = _stack_template()
+    role = _role_logical_id_for_lambda(template, fragment)
+
+    prefixes = [
+        prefix
+        for condition in _conditions_for_s3_action(template, role, "s3:ListBucket")
+        for prefix in condition["StringLike"]["s3:prefix"]
+    ]
+    assert f"{WRITABLE_ACCOUNTS_PREFIX}/*" in prefixes
+    readable = [str(resource) for resource in _resources_for_s3_action(template, role, "s3:GetObject")]
+    # Either the writable prefix itself or the bucket-wide read grant.
+    assert any(WRITABLE_ACCOUNTS_PREFIX in resource or "'/*'" in resource for resource in readable)

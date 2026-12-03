@@ -162,6 +162,8 @@ def test_mcp_server_lists_only_the_prefixes_its_tools_read(template) -> None:
     assert {p.split("/*")[0].rstrip("/") for p in prefixes} == {
         "timeseries",
         "accounts",
+        # Overlaid on accounts/ by S3DataProvider (#11560).
+        "writable-accounts",
         "instruments",
         "prices",
         "timeseries/meta",

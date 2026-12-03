@@ -32,7 +32,8 @@ except ImportError:  # pragma: no cover - botocore is optional in tests
         """Fallback when botocore isn't installed."""
 
 
-from backend.common.data_loader import DATA_BUCKET_ENV, PLOTS_PREFIX, load_person_metadata, resolve_paths
+from backend.common.data_loader import DATA_BUCKET_ENV, load_person_metadata, resolve_paths
+from backend.common.data_providers import ACCOUNT_READ_PREFIXES
 from backend.config import config, local_login_identity
 from backend.logging_setup import sanitise_log_value
 
@@ -161,6 +162,30 @@ def _configured_allowed_emails() -> Set[str]:
     return {email.strip().lower() for email in configured if isinstance(email, str) and email.strip()}
 
 
+def _s3_owner_slugs(s3: Any, bucket: str) -> Set[str]:
+    """Owners with any JSON document under the account prefixes of ``bucket``."""
+
+    owners: Set[str] = set()
+    for prefix in ACCOUNT_READ_PREFIXES:
+        token: str | None = None
+        while True:
+            params = {"Bucket": bucket, "Prefix": prefix}
+            if token:
+                params["ContinuationToken"] = token
+            resp = s3.list_objects_v2(**params)
+            for item in resp.get("Contents", []):
+                key = item.get("Key", "")
+                if not key.lower().endswith(".json") or not key.startswith(prefix):
+                    continue
+                owner = key[len(prefix) :].split("/")[0]
+                if owner:
+                    owners.add(owner)
+            if not resp.get("IsTruncated"):
+                break
+            token = resp.get("NextContinuationToken")
+    return owners
+
+
 def _allowed_emails() -> Set[str]:
     """Return the set of configured account emails.
 
@@ -186,27 +211,7 @@ def _allowed_emails() -> Set[str]:
             try:
                 import boto3  # type: ignore
 
-                s3 = boto3.client("s3")
-                token: str | None = None
-                while True:
-                    params = {"Bucket": bucket, "Prefix": PLOTS_PREFIX}
-                    if token:
-                        params["ContinuationToken"] = token
-                    resp = s3.list_objects_v2(**params)
-                    for item in resp.get("Contents", []):
-                        key = item.get("Key", "")
-                        if not key.lower().endswith(".json"):
-                            continue
-                        if not key.startswith(PLOTS_PREFIX):
-                            continue
-                        rel = key[len(PLOTS_PREFIX) :]
-                        owner = rel.split("/")[0]
-                        if owner:
-                            owners.add(owner)
-                    if resp.get("IsTruncated"):
-                        token = resp.get("NextContinuationToken")
-                    else:
-                        break
+                owners = _s3_owner_slugs(boto3.client("s3"), bucket)
             except (BotoCoreError, ClientError):
                 logger.exception("Failed to list allowed emails from S3")
                 return emails

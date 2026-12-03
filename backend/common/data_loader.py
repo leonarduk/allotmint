@@ -23,13 +23,14 @@ from backend.common.account_models import (
 )
 from backend.common.data_providers import (
     DATA_BUCKET_ENV,
-    PLOTS_PREFIX,
     InvalidPayload,
     LocalDataProvider,
     MissingData,
     ProviderUnavailable,
     S3DataProvider,
     _safe_json_load,
+    is_missing_key_error,
+    person_meta_keys,
 )
 from backend.common.path_utils import safe_join
 from backend.common.virtual_portfolio import VirtualPortfolio
@@ -877,7 +878,8 @@ def _list_aws_plots(current_user: Optional[str] = None) -> List[Dict[str, Any]]:
         Username of the authenticated user or ``None`` when unauthenticated.
 
     The bucket name is read from the ``DATA_BUCKET`` environment variable and
-    objects are expected under ``accounts/<owner>/<account>.json``. Metadata
+    objects are expected under ``accounts/<owner>/<account>.json``, plus the
+    accounts written by the app under ``writable-accounts/``. Metadata
     files like ``person.json`` are ignored and account names are de-duplicated
     case-insensitively. When authentication is enabled and no user is
     authenticated, no owners are exposed, mirroring the behaviour of the local
@@ -1055,10 +1057,7 @@ def load_person_metadata(owner: str, data_root: Optional[Path] = None) -> Person
 
     bucket = os.getenv(DATA_BUCKET_ENV)
     if config.app_env == "aws" and bucket:
-        key = f"{PLOTS_PREFIX}{owner}/person.json"
-        import boto3  # type: ignore
-
-        obj = boto3.client("s3").get_object(Bucket=bucket, Key=key)
+        key, obj = _get_s3_person_object(bucket, owner)
         body = obj.get("Body")
         txt = body.read().decode("utf-8-sig").strip() if body else ""
         if not txt:
@@ -1071,6 +1070,27 @@ def load_person_metadata(owner: str, data_root: Optional[Path] = None) -> Person
     path = local_root / owner / "person.json"
     data = _safe_json_load(path)
     return PersonMetadata.model_validate(data)
+
+
+def _get_s3_person_object(bucket: str, owner: str) -> Tuple[str, Dict[str, Any]]:
+    """``(key, S3 response)`` for ``owner``'s ``person.json``, see :func:`person_meta_keys`."""
+
+    import boto3  # type: ignore
+    from botocore.exceptions import ClientError
+
+    client = boto3.client("s3")
+    primary, writable = person_meta_keys(owner)
+    try:
+        return primary, client.get_object(Bucket=bucket, Key=primary)
+    except ClientError as exc:
+        if not is_missing_key_error(exc):
+            raise
+        try:
+            return writable, client.get_object(Bucket=bucket, Key=writable)
+        except ClientError as writable_exc:
+            if not is_missing_key_error(writable_exc):
+                raise
+            raise exc from writable_exc
 
 
 def _extract_person_meta(data: Dict[str, Any]) -> Dict[str, Any]:

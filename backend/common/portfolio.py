@@ -15,7 +15,7 @@ import json
 import logging
 import os
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from backend.common.account_models import OwnerSummaryRecord
 from backend.common.approvals import load_approvals
@@ -23,19 +23,19 @@ from backend.common.authz import identity_can_access_owner
 from backend.common.cash_tickers import is_cash_ticker
 from backend.common.data_loader import (
     DATA_BUCKET_ENV,
-    PLOTS_PREFIX,
     list_plots,
     load_account_record,
     request_listing_user,
     resolve_paths,
 )
+from backend.common.data_providers import PLOTS_PREFIX
 from backend.common.holding_utils import enrich_holding
 from backend.common.holdings_rebuild import transaction_cost_hints
 from backend.common.path_utils import safe_join
 from backend.common.portfolio_loader import ACCOUNT_STEM_KEY
 from backend.common.position_returns import attach_total_returns
 from backend.common.ticker_utils import canonical_ticker
-from backend.common.user_config import load_user_config
+from backend.common.user_config import UserConfig, default_user_config, load_user_config
 from backend.config import config
 from backend.logging_setup import sanitise_log_value
 from backend.timeseries.cache import cache_only
@@ -398,6 +398,22 @@ def list_owners(
 
 
 # ─────────────────────── owner-level builder ─────────────────────
+def _owner_rules(owner: str, accounts_root: Optional[Path]) -> Tuple[UserConfig, Dict[str, dt.date]]:
+    """``owner``'s trading settings and approvals, both read from their directory.
+
+    On AWS an owner can exist in S3 alone, for example one created in the
+    deployed UI (#11560), so a missing directory means nothing was saved.
+    Locally the directory is the owner, so its absence still raises.
+    """
+    try:
+        return load_user_config(owner, accounts_root), load_approvals(owner, accounts_root)
+    except FileNotFoundError:
+        if config.app_env != "aws":
+            raise
+        logger.info("No settings directory for owner=%s; using defaults", sanitise_log_value(owner))
+        return default_user_config(), {}
+
+
 def _owner_plots(accounts_root: Optional[Path]) -> List[OwnerSummaryRecord]:
     """List the plots ``build_owner_portfolio`` may build, scoped like ``/owners``.
 
@@ -498,11 +514,10 @@ def build_owner_portfolio(
     accounts_meta = plots[0].accounts
 
     trades_this = count_trades_in_month(owner, today, accounts_root)
-    ucfg = load_user_config(owner, accounts_root)
+    ucfg, approvals = _owner_rules(owner, accounts_root)
     trades_rem = max(0, (ucfg.max_trades_per_month or 0) - trades_this)
 
     price_cache: dict[str, float] = {}
-    approvals = load_approvals(owner, accounts_root)
 
     accounts: List[Dict[str, Any]] = []
     for meta in accounts_meta:

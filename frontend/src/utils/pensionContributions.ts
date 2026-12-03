@@ -100,6 +100,10 @@ export type TaperedAllowance = {
  * so on salary alone the results are:
  *   threshold = salary, less own contributions unless sacrificed
  *   adjusted  = salary plus the employer's own contributions
+ *
+ * Contributions count as planned, except that own contributions take no more
+ * than the standard allowance off threshold income: the page never pays in
+ * more, and a larger figure would hide a taper.
  */
 export function taperedAllowance(
   settings: PensionForecastSettings
@@ -111,7 +115,8 @@ export function taperedAllowance(
   const employer = pennies(planned.employer * 12);
   const sacrificed =
     (settings.pension_method ?? DEFAULT_PENSION_METHOD) === 'salary_sacrifice';
-  const thresholdIncome = sacrificed ? salary : Math.max(0, salary - own);
+  const deducted = Math.min(own, PENSION_ANNUAL_ALLOWANCE_GBP);
+  const thresholdIncome = sacrificed ? salary : Math.max(0, salary - deducted);
   const adjustedIncome = salary + employer;
   if (
     thresholdIncome <= TAPER_THRESHOLD_INCOME_GBP ||

@@ -114,6 +114,15 @@ describe('taperedAllowance', () => {
     expect(monthlyContributions(settings).employer).toBe(5000);
   });
 
+  it('never lets own contributions above the cap hide a taper', () => {
+    expect(contributions(290000, 120000, 0)).toMatchObject({
+      thresholdIncome: 230000,
+      allowance: 45000,
+      contributions: 120000,
+      excess: 75000,
+    });
+  });
+
   it('cannot judge without a salary', () => {
     expect(taperedAllowance({ monthly_savings: 5000 })).toBeNull();
   });

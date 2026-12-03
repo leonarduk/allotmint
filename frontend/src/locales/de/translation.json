@@ -1550,24 +1550,35 @@
       "monthlySavings": "{{name}}: monatliches Sparen",
       "employerContribution": "{{name}}: Arbeitgeberbeitrag",
       "retiresOn": "Ruhestand ab {{date}}",
-      "personSummary": "{{name}} geht mit {{age}} in den Ruhestand ({{date}}), voraussichtliches Guthaben {{pot}}",
+      "personSummary": "{{name}} geht mit {{age}} in den Ruhestand ({{date}}), voraussichtliches Guthaben {{pot}} in heutigem Geld",
       "combinedPot": "Gemeinsames voraussichtliches Guthaben: {{pot}}",
-      "surplus": "Ab {{year}}, wenn beide im Ruhestand sind, beträgt das gemeinsame Einkommen {{total}} pro Jahr, {{gap}} über eurem Ziel.",
-      "shortfall": "Ab {{year}}, wenn beide im Ruhestand sind, beträgt das gemeinsame Einkommen {{total}} pro Jahr, {{gap}} unter eurem Ziel.",
+      "surplus": "Ab {{year}}, wenn beide im Ruhestand sind, beträgt das gemeinsame Einkommen nach Steuern {{total}} pro Jahr, {{gap}} über eurem Ziel von {{spending}}.",
+      "shortfall": "Ab {{year}}, wenn beide im Ruhestand sind, beträgt das gemeinsame Einkommen nach Steuern {{total}} pro Jahr, {{gap}} unter eurem Ziel von {{spending}}.",
       "cashflowHeading": "Gemeinsamer Cashflow",
       "year": "Jahr",
       "total": "Gemeinsam",
-      "assumptions": "Das Gehalt wird nach Rentenbeitrag, Einkommensteuer und National Insurance angezeigt (Sätze 2026/27 für England, Wales und Nordirland); ab 2029 sind nur 2.000 £ Gehaltsumwandlung pro Jahr von der National Insurance befreit. Solange jemand arbeitet, gelten die aktuellen Ausgaben, danach Ruhestandsausgaben von {{target}} pro Jahr. Das Sparguthaben beginnt beim heutigen ISA-Wert und wird nicht verzinst. Rentenbesteuerung, Inflation, Gehaltserhöhungen und Hinterbliebenenleistungen werden nicht berücksichtigt. Jedes Guthaben zahlt ab Rentenbeginn gleichbleibend 1/20 pro Jahr. Es zählen ganze Kalenderjahre, und für alle gilt das oben gewählte Anlagewachstum. Bei Relief at Source wird angenommen, dass eine höhere Steuervergünstigung beim HMRC beantragt wird.",
+      "assumptions": "Alle Beträge in heutigem Geld: Töpfe werden mit {{inflation}} % Inflation pro Jahr umgerechnet; das oben gewählte Anlagewachstum gilt vor Inflation und nach Gebühren. Das Gehalt wird nach Rentenbeitrag, Einkommensteuer und National Insurance angezeigt, Renteneinkommen nach Einkommensteuer (ohne National Insurance), Sätze 2026/27 für England, Wales und Nordirland; Tarifgrenzen und Freibeträge steigen annahmegemäß mit der Inflation. 25 % jeder Entnahme aus dem eigenen Topf sind steuerfrei, bis diese Summe den Pauschalbetrag von 268.275 £ erreicht; bereits entnommenes steuerfreies Geld zählt nicht mit. Ab 2029 sind nur 2.000 £ Gehaltsumwandlung pro Jahr von der National Insurance befreit. Jeder Topf zahlt jährlich 1/20 seines Werts bei Rentenbeginn, jeweils zu Jahresbeginn; der Rest wächst, und die Zahlungen enden, wenn er leer ist. Endet ein Plan, geht der restliche Topf an die andere Person, die ihn mit demselben Jahresbetrag entnimmt, steuerfrei, wenn der Plan vor 75 endete, sonst steuerpflichtig; die staatliche und leistungsorientierte Rente dieses Plans entfallen, und die Haushaltsausgaben sinken auf zwei Drittel. Erbschaftsteuer, Hinterbliebenenrenten und Gehaltserhöhungen werden nicht berücksichtigt. Solange jemand arbeitet, gelten die aktuellen Ausgaben, danach Ruhestandsausgaben von {{target}} pro Jahr. Das Sparguthaben beginnt beim heutigen ISA-Wert und behält diesen Wert in heutigem Geld; Einmalzahlungen gelten in heutigem Geld. Es zählen ganze Kalenderjahre. Bei Relief at Source wird angenommen, dass eine höhere Steuervergünstigung beim HMRC beantragt wird.",
       "status": {
         "working": "Alter {{age}}, berufstätig",
         "retired": "Alter {{age}}, im Ruhestand",
         "ended": "Planung beendet"
       },
-      "surplusSolo": "Ab {{year}} im Ruhestand beträgt das Einkommen {{total}} pro Jahr, {{gap}} über deinem Ziel.",
-      "shortfallSolo": "Ab {{year}} im Ruhestand beträgt das Einkommen {{total}} pro Jahr, {{gap}} unter deinem Ziel.",
+      "surplusSolo": "Ab {{year}}, im Ruhestand, beträgt das Einkommen nach Steuern {{total}} pro Jahr, {{gap}} über dem Ziel von {{spending}}.",
+      "shortfallSolo": "Ab {{year}}, im Ruhestand, beträgt das Einkommen nach Steuern {{total}} pro Jahr, {{gap}} unter dem Ziel von {{spending}}.",
       "cashflowHeadingSolo": "Cashflow",
       "isaStart": "Das Sparguthaben beginnt bei {{amount}}, dem heutigen Wert der gehaltenen ISAs.",
-      "isaFailed": "Die ISAs konnten nicht gelesen werden, daher beginnt das Sparguthaben bei null: {{error}}"
+      "isaFailed": "Die ISAs konnten nicht gelesen werden, daher beginnt das Sparguthaben bei null: {{error}}",
+      "surplusWorking": "Ab {{year}}, solange {{working}} noch arbeitet, beträgt das gemeinsame Einkommen nach Steuern {{total}} pro Jahr, {{gap}} über den aktuellen Ausgaben von {{spending}}.",
+      "shortfallWorking": "Ab {{year}}, solange {{working}} noch arbeitet, beträgt das gemeinsame Einkommen nach Steuern {{total}} pro Jahr, {{gap}} unter den aktuellen Ausgaben von {{spending}}.",
+      "surplusSurvivor": "Ab {{year}}, nach dem Ende des Plans für {{ended}}, beträgt das Einkommen nach Steuern {{total}} pro Jahr, {{gap}} über den Ausgaben von {{spending}} (zwei Drittel des Haushaltswerts).",
+      "shortfallSurvivor": "Ab {{year}}, nach dem Ende des Plans für {{ended}}, beträgt das Einkommen nach Steuern {{total}} pro Jahr, {{gap}} unter den Ausgaben von {{spending}} (zwei Drittel des Haushaltswerts).",
+      "unknownGap": "Ab {{year}} beträgt das Einkommen nach Steuern {{total}} pro Jahr. Für den Vergleich mit den Ausgaben fehlendes Gehalt oder aktuelle Ausgaben eintragen.",
+      "basis": "Das Einkommen ist nach geschätzter Einkommensteuer; 25 % jeder Entnahme aus dem eigenen Topf sind steuerfrei. Alle Beträge in heutigem Geld bei {{inflation}} % Inflation.",
+      "potEmpty": "Der Rententopf von {{name}} ist {{year}} aufgebraucht; danach zahlt er nichts mehr.",
+      "potEmptyCell": "Topf leer",
+      "balanceNegative": "Das Sparguthaben fällt {{year}} unter null: Die Ausgaben übersteigen, was Einkommen und Ersparnisse decken.",
+      "balanceUnknown": "Das Sparguthaben wird ab {{year}} nicht angezeigt: Fehlendes Gehalt oder aktuelle Ausgaben eintragen.",
+      "afterTax": "nach {{tax}} Steuer"
     },
     "settings": {
       "autoSaved": "Ihre Einstellungen werden automatisch gespeichert.",
@@ -1642,14 +1653,14 @@
     "prediction": {
       "earliest": "Geschätztes frühestes Renteneintrittsalter: {{age}}",
       "noBreakdown": "Keine Einkommensaufschlüsselung verfügbar.",
-      "onTrack": "Sie sind auf Kurs: Das prognostizierte Jahreseinkommen von {{total}} erreicht Ihr Ziel von {{desired}}.",
-      "onTrackWithAge": "Sie sind auf Kurs: Das prognostizierte Einkommen von {{total}} erreicht Ihr Ziel von {{desired}} — Sie könnten bereits mit {{age}} Jahren in Rente gehen.",
-      "shortfall": "Das prognostizierte Einkommen lässt eine Lücke von {{shortfallAnnual}} pro Jahr ({{shortfallMonthly}} pro Monat) gegenüber Ihrem Ziel von {{desired}}.",
-      "shortfallWithAge": "Sie könnten bereits mit {{age}} Jahren in Rente gehen, aber Ihr prognostiziertes Einkommen lässt eine Lücke von {{shortfallAnnual}} pro Jahr ({{shortfallMonthly}} pro Monat) gegenüber Ihrem Ziel von {{desired}}."
+      "onTrack": "Sie sind auf Kurs: Das prognostizierte Jahreseinkommen nach geschätzter Steuer von {{total}} erreicht Ihr Ziel von {{desired}}.",
+      "onTrackWithAge": "Sie sind auf Kurs: Das prognostizierte Einkommen nach geschätzter Steuer von {{total}} erreicht Ihr Ziel von {{desired}}. Der Topf allein könnte es vor Steuern ab {{age}} Jahren decken.",
+      "shortfall": "Das prognostizierte Einkommen nach geschätzter Steuer lässt eine Lücke von {{shortfallAnnual}} pro Jahr ({{shortfallMonthly}} pro Monat) gegenüber Ihrem Ziel von {{desired}}.",
+      "shortfallWithAge": "Das prognostizierte Einkommen nach geschätzter Steuer lässt eine Lücke von {{shortfallAnnual}} pro Jahr ({{shortfallMonthly}} pro Monat) gegenüber Ihrem Ziel von {{desired}}. Der Topf allein könnte es vor Steuern ab {{age}} Jahren decken."
     },
     "retirementAge": "Geplantes Renteneintrittsalter: {{age}}",
-    "totalAnnualIncome": "Jährliches Gesamteinkommen",
-    "totalMonthlyIncome": "Monatliches Gesamteinkommen",
+    "totalAnnualIncome": "Jährliches Gesamteinkommen (vor Steuern)",
+    "totalMonthlyIncome": "Monatliches Gesamteinkommen (vor Steuern)",
     "careerPath": {
       "accelerated": {
         "helper": "Höheres angenommenes Jahreswachstum mit mehr Risiko",
@@ -1677,7 +1688,7 @@
       "heading": "Passen Sie den Plan an Ihr heutiges Leben an",
       "kicker": "Jetzt"
     },
-    "projectedPot": "Prognostizierter Topf mit {{age}}",
+    "projectedPot": "Prognostizierter Topf mit {{age}} (heutiges Geld)",
     "statePensionLabel": "Staatsrente (£/Jahr)",
     "title": "Rentenprognose",
     "contribution": {
@@ -1715,7 +1726,7 @@
       "addLabel": "{{name}}: Plan hinzufügen",
       "removeLabel": "{{name}}: {{scheme}} entfernen",
       "entry": "{{scheme}}: {{amount}} pro Jahr ab Alter {{age}}",
-      "helper": "Geben Sie je Plan die Jahresrente laut letzter Mitteilung und das Zahlungsalter ein. Sie wird unverändert verwendet, ohne Inflationsanpassung oder Zu- und Abschläge. Eine steuerfreie Einmalzahlung erfassen Sie unter den erwarteten Einmalzahlungen."
+      "helper": "Geben Sie je Plan die Jahresrente laut letzter Mitteilung und das Zahlungsalter ein. Sie wird unverändert verwendet, in heutigem Geld, als stiege sie mit der Inflation, ohne Zu- und Abschläge. Eine steuerfreie Einmalzahlung erfassen Sie unter den erwarteten Einmalzahlungen."
     }
   },
   "portfolio": "Portfolio",

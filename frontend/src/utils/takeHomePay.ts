@@ -77,16 +77,32 @@ function niablePay({ gross, method, year }: PayInput, contribution: number) {
   return gross - contribution + stillCharged;
 }
 
+type TaxedPay = Pick<PayInput, 'gross' | 'contribution' | 'method'>;
+
+/** Income tax on pay plus `other` taxable income received the same year. */
+function incomeTaxOnPay({ gross, method, ...pay }: TaxedPay, other: number) {
+  const contribution = Math.min(pay.contribution, gross);
+  const atSource = method === 'relief_at_source';
+  return incomeTax(
+    (atSource ? gross : gross - contribution) + other,
+    gross - contribution + other,
+    atSource ? contribution : 0
+  );
+}
+
+/**
+ * The extra income tax on `pension` income received on top of any pay. No
+ * National Insurance is due on pension income.
+ */
+export const pensionIncomeTax = (pay: TaxedPay, pension: number) =>
+  incomeTaxOnPay(pay, pension) - incomeTaxOnPay(pay, 0);
+
 /** A year's pay after the person's pension contribution, income tax and NI. */
 export function takeHomePay(input: PayInput): TakeHome {
   const { gross, method } = input;
   const contribution = Math.min(input.contribution, gross);
   const atSource = method === 'relief_at_source';
-  const tax = incomeTax(
-    atSource ? gross : gross - contribution,
-    gross - contribution,
-    atSource ? contribution : 0
-  );
+  const tax = incomeTaxOnPay(input, 0);
   // At source the saver pays 80% and the provider claims the rest.
   const pension = atSource ? contribution * (1 - BASIC_RATE) : contribution;
   const ni = input.paysNationalInsurance

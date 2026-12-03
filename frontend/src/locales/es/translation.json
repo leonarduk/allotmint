@@ -1550,24 +1550,35 @@
       "monthlySavings": "{{name}}: ahorro mensual",
       "employerContribution": "{{name}}: aportación de la empresa",
       "retiresOn": "Se jubila en {{date}}",
-      "personSummary": "{{name}} se jubila a los {{age}} ({{date}}) con un fondo previsto de {{pot}}",
+      "personSummary": "{{name}} se jubila a los {{age}} ({{date}}) con un fondo previsto de {{pot}} en dinero de hoy",
       "combinedPot": "Fondos previstos combinados: {{pot}}",
-      "surplus": "Desde {{year}}, con ambos jubilados, los ingresos combinados son {{total}} al año, {{gap}} por encima del objetivo.",
-      "shortfall": "Desde {{year}}, con ambos jubilados, los ingresos combinados son {{total}} al año, {{gap}} por debajo del objetivo.",
+      "surplus": "Desde {{year}}, con ambos jubilados, los ingresos combinados después de impuestos son {{total}} al año, {{gap}} por encima del objetivo de {{spending}}.",
+      "shortfall": "Desde {{year}}, con ambos jubilados, los ingresos combinados después de impuestos son {{total}} al año, {{gap}} por debajo del objetivo de {{spending}}.",
       "cashflowHeading": "Flujo de caja combinado",
       "year": "Año",
       "total": "Combinado",
-      "assumptions": "El salario se muestra tras la aportación a la pensión, el impuesto sobre la renta y la National Insurance, con los tipos de 2026/27 para Inglaterra, Gales e Irlanda del Norte; desde 2029 solo 2.000 £ al año de sacrificio salarial quedan exentas de National Insurance. Mientras alguien trabaje se aplican los gastos actuales; después, un gasto en la jubilación de {{target}} al año. El saldo ahorrado parte del valor actual de las ISA y no genera rendimiento. No se modelan los impuestos sobre las pensiones, la inflación, las subidas de sueldo ni las prestaciones de supervivencia. Cada fondo paga 1/20 al año de forma constante desde la jubilación. Se usan años naturales completos y todos usan el crecimiento de la inversión elegido arriba. Con relief at source se supone que la desgravación a tipos superiores se reclama a HMRC.",
+      "assumptions": "Todas las cifras están en dinero de hoy: los fondos se convierten con una inflación del {{inflation}} % anual, y el crecimiento de la inversión elegido arriba se toma antes de inflación y después de comisiones. El salario se muestra tras la aportación a la pensión, el impuesto sobre la renta y la National Insurance, y los ingresos de pensión tras el impuesto sobre la renta (sin National Insurance), con los tipos de 2026/27 para Inglaterra, Gales e Irlanda del Norte, suponiendo que tramos y exenciones suben con la inflación. El 25 % de cada retirada del fondo propio está libre de impuestos hasta que ese total alcance el límite de 268.275 £; no se cuenta el efectivo libre de impuestos ya retirado. Desde 2029 solo 2.000 £ al año de sacrificio salarial quedan exentas de National Insurance. Cada fondo paga cada año 1/20 de su valor al jubilarse, al inicio del año; el resto crece y los pagos cesan cuando se agota. Cuando termina un plan, el fondo restante pasa a la otra persona, que retira la misma cantidad anual, libre de impuestos si el plan terminó antes de los 75 y gravada en caso contrario; la pensión estatal y de prestación definida de ese plan cesan, y el gasto del hogar baja a dos tercios. No se modelan el impuesto de sucesiones, las pensiones de supervivencia ni las subidas de sueldo. Mientras alguien trabaje se aplican los gastos actuales; después, un gasto en la jubilación de {{target}} al año. El saldo ahorrado parte del valor actual de las ISA y conserva ese valor en dinero de hoy; las sumas puntuales se toman en dinero de hoy. Se usan años naturales completos. Con relief at source se supone que la desgravación a tipos superiores se reclama a HMRC.",
       "status": {
         "working": "{{age}} años, trabajando",
         "retired": "{{age}} años, jubilado",
         "ended": "Plan finalizado"
       },
-      "surplusSolo": "Desde {{year}}, ya en la jubilación, los ingresos son {{total}} al año, {{gap}} por encima del objetivo.",
-      "shortfallSolo": "Desde {{year}}, ya en la jubilación, los ingresos son {{total}} al año, {{gap}} por debajo del objetivo.",
+      "surplusSolo": "Desde {{year}}, ya en la jubilación, los ingresos después de impuestos son {{total}} al año, {{gap}} por encima del objetivo de {{spending}}.",
+      "shortfallSolo": "Desde {{year}}, ya en la jubilación, los ingresos después de impuestos son {{total}} al año, {{gap}} por debajo del objetivo de {{spending}}.",
       "cashflowHeadingSolo": "Flujo de caja",
       "isaStart": "El saldo ahorrado parte de {{amount}}, el valor actual de las ISA.",
-      "isaFailed": "No se pudieron leer las ISA, así que el saldo ahorrado empieza en cero: {{error}}"
+      "isaFailed": "No se pudieron leer las ISA, así que el saldo ahorrado empieza en cero: {{error}}",
+      "surplusWorking": "Desde {{year}}, mientras {{working}} sigue trabajando, los ingresos combinados después de impuestos son {{total}} al año, {{gap}} por encima de los gastos actuales de {{spending}}.",
+      "shortfallWorking": "Desde {{year}}, mientras {{working}} sigue trabajando, los ingresos combinados después de impuestos son {{total}} al año, {{gap}} por debajo de los gastos actuales de {{spending}}.",
+      "surplusSurvivor": "Desde {{year}}, tras finalizar el plan de {{ended}}, los ingresos después de impuestos son {{total}} al año, {{gap}} por encima de un gasto de {{spending}} (dos tercios de la cifra del hogar).",
+      "shortfallSurvivor": "Desde {{year}}, tras finalizar el plan de {{ended}}, los ingresos después de impuestos son {{total}} al año, {{gap}} por debajo de un gasto de {{spending}} (dos tercios de la cifra del hogar).",
+      "unknownGap": "Desde {{year}}, los ingresos después de impuestos son {{total}} al año. Indica el sueldo o los gastos actuales que faltan para compararlos con el gasto.",
+      "basis": "Los ingresos son tras el impuesto sobre la renta estimado, con el 25 % de cada retirada del fondo propio libre de impuestos. Todas las cifras en dinero de hoy con una inflación del {{inflation}} %.",
+      "potEmpty": "El fondo de pensión de {{name}} se agota en {{year}}; a partir de entonces no paga nada.",
+      "potEmptyCell": "Fondo agotado",
+      "balanceNegative": "El saldo ahorrado cae por debajo de cero en {{year}}: el gasto supera lo que cubren ingresos y ahorros.",
+      "balanceUnknown": "El saldo ahorrado no se muestra desde {{year}}: indica el sueldo o los gastos actuales que faltan.",
+      "afterTax": "tras {{tax}} de impuestos"
     },
     "settings": {
       "autoSaved": "Tus ajustes se guardan automáticamente.",
@@ -1642,14 +1653,14 @@
     "prediction": {
       "earliest": "Edad estimada de jubilación más temprana: {{age}}",
       "noBreakdown": "No hay desglose de ingresos disponible.",
-      "onTrack": "Va por buen camino: el ingreso anual proyectado de {{total}} alcanza su objetivo de {{desired}}.",
-      "onTrackWithAge": "Va por buen camino: el ingreso proyectado de {{total}} alcanza su objetivo de {{desired}} — podría jubilarse a partir de los {{age}} años.",
-      "shortfall": "El ingreso proyectado deja un déficit de {{shortfallAnnual}} al año ({{shortfallMonthly}} al mes) respecto a su objetivo de {{desired}}.",
-      "shortfallWithAge": "Podría jubilarse a partir de los {{age}} años, pero su ingreso proyectado deja un déficit de {{shortfallAnnual}} al año ({{shortfallMonthly}} al mes) respecto a su objetivo de {{desired}}."
+      "onTrack": "Va por buen camino: el ingreso anual proyectado tras impuestos estimados de {{total}} alcanza su objetivo de {{desired}}.",
+      "onTrackWithAge": "Va por buen camino: el ingreso proyectado tras impuestos estimados de {{total}} alcanza su objetivo de {{desired}}. El fondo por sí solo, antes de impuestos, podría cubrirlo desde los {{age}} años.",
+      "shortfall": "El ingreso proyectado tras impuestos estimados deja un déficit de {{shortfallAnnual}} al año ({{shortfallMonthly}} al mes) respecto a su objetivo de {{desired}}.",
+      "shortfallWithAge": "El ingreso proyectado tras impuestos estimados deja un déficit de {{shortfallAnnual}} al año ({{shortfallMonthly}} al mes) respecto a su objetivo de {{desired}}. El fondo por sí solo, antes de impuestos, podría cubrirlo desde los {{age}} años."
     },
     "retirementAge": "Edad de jubilación prevista: {{age}}",
-    "totalAnnualIncome": "Ingreso anual total",
-    "totalMonthlyIncome": "Ingreso mensual total",
+    "totalAnnualIncome": "Ingreso anual total (antes de impuestos)",
+    "totalMonthlyIncome": "Ingreso mensual total (antes de impuestos)",
     "careerPath": {
       "accelerated": {
         "helper": "Mayor crecimiento anual supuesto, con más riesgo",
@@ -1677,7 +1688,7 @@
       "heading": "Ajusta el plan a tu vida actual",
       "kicker": "Ahora"
     },
-    "projectedPot": "Fondo proyectado a los {{age}}",
+    "projectedPot": "Fondo proyectado a los {{age}} (dinero de hoy)",
     "statePensionLabel": "Pensión estatal (£/año)",
     "title": "Previsión de pensión",
     "contribution": {
@@ -1715,7 +1726,7 @@
       "addLabel": "{{name}}: añadir plan",
       "removeLabel": "{{name}}: quitar {{scheme}}",
       "entry": "{{scheme}}: {{amount}} al año desde los {{age}} años",
-      "helper": "Indica la pensión anual de cada plan según su último extracto y la edad desde la que se paga. Se usa tal cual, sin subidas por inflación ni ajustes por cobro anticipado o aplazado. Añade cualquier capital libre de impuestos en las sumas esperadas."
+      "helper": "Indica la pensión anual de cada plan según su último extracto y la edad desde la que se paga. Se usa tal cual, en dinero de hoy, como si subiera con la inflación, sin ajustes por cobro anticipado o aplazado. Añade cualquier capital libre de impuestos en las sumas esperadas."
     }
   },
   "portfolio": "Portafolio",

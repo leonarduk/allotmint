@@ -13,8 +13,10 @@ import {
   buildCashflow,
   incomeMilestones,
   retirementDate,
+  type CashflowEntry,
   type CashflowPerson,
   type CashflowRow,
+  type CashflowStatus,
 } from '../utils/pensionCashflow';
 import type { IsaSavings } from '../utils/isaSavings';
 
@@ -55,10 +57,16 @@ export default function CombinedPensionCashflow({
         <Verdict
           key={row.year}
           row={row}
-          solo={people.length === 1}
+          people={people}
           formatMoney={formatMoney}
         />
       ))}
+      <p className="text-sm text-[var(--surface-card-color)]">
+        {t('pensionForecast.combine.basis', {
+          inflation: people[0].forecast.inflation_pct ?? 0,
+        })}
+      </p>
+      <Warnings rows={rows} people={people} />
       {'total' in isas ? (
         <p className="text-sm text-[var(--surface-card-color)]">
           {t('pensionForecast.combine.isaStart', {
@@ -75,6 +83,7 @@ export default function CombinedPensionCashflow({
       <p className="text-xs text-[var(--surface-muted-color)]">
         {t('pensionForecast.combine.assumptions', {
           target: formatMoney(targetAnnual),
+          inflation: people[0].forecast.inflation_pct ?? 0,
         })}
       </p>
     </div>
@@ -120,36 +129,96 @@ function PeopleSummary({
   );
 }
 
-const verdictKey = (gap: number, solo: boolean) =>
-  `${gap >= 0 ? 'surplus' : 'shortfall'}${solo ? 'Solo' : ''}`;
+/** Which wording fits a year, and the people it names. */
+function verdictFor(row: CashflowRow, people: CashflowPerson[]) {
+  const names = (status: CashflowStatus) =>
+    people
+      .filter((_, i) => row.people[i].status === status)
+      .map((person) => person.name)
+      .join(', ');
+  const who = { working: names('working'), ended: names('ended') };
+  if (row.gap === null) return { key: 'unknownGap', who };
+  const sign = row.gap >= 0 ? 'surplus' : 'shortfall';
+  const kind = row.survivor
+    ? 'Survivor'
+    : who.working
+      ? 'Working'
+      : people.length === 1
+        ? 'Solo'
+        : '';
+  return { key: `${sign}${kind}`, who };
+}
+
+function verdictColours(gap: number | null) {
+  if (gap === null) return 'border-blue-300 bg-blue-50 text-blue-900';
+  return gap >= 0
+    ? 'border-green-300 bg-green-50 text-green-900'
+    : 'border-yellow-300 bg-yellow-50 text-yellow-900';
+}
 
 function Verdict({
   row,
-  solo,
+  people,
   formatMoney,
 }: {
   row: CashflowRow;
-  solo: boolean;
+  people: CashflowPerson[];
   formatMoney: FormatMoney;
 }) {
   const { t } = useTranslation();
-  const gap = row.gap ?? 0;
+  const { key, who } = verdictFor(row, people);
   return (
     <p
       role="status"
-      className={`rounded-2xl border px-4 py-3 text-sm ${
-        gap >= 0
-          ? 'border-green-300 bg-green-50 text-green-900'
-          : 'border-yellow-300 bg-yellow-50 text-yellow-900'
-      }`}
+      className={`rounded-2xl border px-4 py-3 text-sm ${verdictColours(row.gap)}`}
     >
-      {t(`pensionForecast.combine.${verdictKey(gap, solo)}`, {
+      {t(`pensionForecast.combine.${key}`, {
+        ...who,
         year: row.year,
         total: formatMoney(row.total),
-        gap: formatMoney(Math.abs(gap)),
+        gap: formatMoney(Math.abs(row.gap ?? 0)),
+        spending: formatMoney(row.spending ?? 0),
       })}
     </p>
   );
+}
+
+/** Years in which a pot or the savings can no longer be relied on. */
+function Warnings({
+  rows,
+  people,
+}: {
+  rows: CashflowRow[];
+  people: CashflowPerson[];
+}) {
+  const { t } = useTranslation();
+  const nameOf = (owner: string) =>
+    people.find((person) => person.owner === owner)?.name ?? owner;
+  const negative = rows.find((row) => (row.balance ?? 0) < 0);
+  const unknown = rows.find((row) => row.balance === null);
+  const warnings = [
+    ...rows.flatMap((row) =>
+      row.emptied.map((owner) =>
+        t('pensionForecast.combine.potEmpty', {
+          name: nameOf(owner),
+          year: row.year,
+        })
+      )
+    ),
+    negative &&
+      t('pensionForecast.combine.balanceNegative', { year: negative.year }),
+    unknown &&
+      t('pensionForecast.combine.balanceUnknown', { year: unknown.year }),
+  ].filter((warning): warning is string => !!warning);
+  return warnings.map((warning) => (
+    <p
+      key={warning}
+      role="alert"
+      className="rounded-2xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900"
+    >
+      {warning}
+    </p>
+  ));
 }
 
 function CashflowChart({
@@ -256,27 +325,59 @@ function CashflowTable({
                 {row.year}
               </th>
               {row.people.map((entry, i) => (
-                <td key={people[i].owner} className={CELL}>
-                  {entry.status === 'ended' ? '—' : formatMoney(entry.income)}
-                  <span className="block text-xs text-[var(--surface-muted-color)]">
-                    {t(`pensionForecast.combine.status.${entry.status}`, {
-                      age: entry.age,
-                    })}
-                  </span>
-                </td>
+                <PersonCell
+                  key={people[i].owner}
+                  entry={entry}
+                  formatMoney={formatMoney}
+                />
               ))}
               <td className={CELL}>
                 {row.lumpSum ? formatMoney(row.lumpSum) : '—'}
               </td>
               <td className={CELL}>{optional(row.spending)}</td>
               <td className={CELL}>{optional(row.net)}</td>
-              <td className={`${CELL} font-semibold`}>
-                {formatMoney(row.balance)}
+              <td
+                className={`${CELL} font-semibold ${(row.balance ?? 0) < 0 ? 'text-red-600' : ''}`}
+              >
+                {optional(row.balance)}
               </td>
             </tr>
           ))}
         </tbody>
       </table>
     </div>
+  );
+}
+
+function PersonCell({
+  entry,
+  formatMoney,
+}: {
+  entry: CashflowEntry;
+  formatMoney: FormatMoney;
+}) {
+  const { t } = useTranslation();
+  const note = 'block text-xs text-[var(--surface-muted-color)]';
+  return (
+    <td className={CELL}>
+      {entry.status === 'ended' ? '—' : formatMoney(entry.income)}
+      <span className={note}>
+        {t(`pensionForecast.combine.status.${entry.status}`, {
+          age: entry.age,
+        })}
+      </span>
+      {entry.tax >= 0.5 && (
+        <span className={note}>
+          {t('pensionForecast.combine.afterTax', {
+            tax: formatMoney(entry.tax),
+          })}
+        </span>
+      )}
+      {entry.potEmpty && (
+        <span className="block text-xs text-red-600">
+          {t('pensionForecast.combine.potEmptyCell')}
+        </span>
+      )}
+    </td>
   );
 }

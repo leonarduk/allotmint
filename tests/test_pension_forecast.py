@@ -1,6 +1,9 @@
 import datetime as dt
 
-from backend.common.pension import forecast_pension
+import pytest
+
+from backend.common.pension import DEFAULT_INFLATION_PCT, forecast_pension
+from backend.retirement.readiness import project_real_pot
 
 
 def test_forecast_pre_retirement_without_state():
@@ -63,3 +66,51 @@ def test_forecast_includes_initial_pot():
         today=today,
     )
     assert res["projected_pot_gbp"] == 500.0
+
+
+def test_forecast_states_pot_in_todays_money():
+    today = dt.date(2024, 1, 1)
+    inputs = dict(
+        dob="1984-01-01",
+        retirement_age=60,
+        death_age=90,
+        investment_growth_pct=5.0,
+        initial_pot=100000.0,
+        desired_income_annual=7000.0,
+        today=today,
+    )
+    nominal = forecast_pension(**inputs)
+    real = forecast_pension(**inputs, inflation_pct=2.0)
+    expected = 100000.0 * 1.05**20 / 1.02**20
+    assert nominal["projected_pot_gbp"] == pytest.approx(100000.0 * 1.05**20)
+    assert real["projected_pot_nominal_gbp"] == pytest.approx(nominal["projected_pot_gbp"])
+    assert real["projected_pot_gbp"] == pytest.approx(expected)
+    assert real["retirement_income_breakdown"]["defined_contribution_annual"] == pytest.approx(expected / 20)
+    assert real["retirement_income_total_annual"] == pytest.approx(expected / 20)
+    assert real["earliest_retirement_age"] > nominal["earliest_retirement_age"]
+    assert (real["inflation_pct"], real["investment_growth_pct"]) == (2.0, 5.0)
+
+
+def test_page_forecast_and_readiness_use_the_same_price_basis():
+    today = dt.date(2024, 1, 1)
+    page = forecast_pension(
+        dob="1984-01-01",
+        retirement_age=60,
+        death_age=90,
+        contribution_annual=3000.0,
+        investment_growth_pct=5.0,
+        initial_pot=100000.0,
+        inflation_pct=DEFAULT_INFLATION_PCT,
+        today=today,
+    )
+    readiness_inputs = {
+        "retirement_age": 60,
+        "death_age": 90,
+        "contribution_annual": 3000.0,
+        "investment_growth_pct": 5.0,
+        "pot_gbp": 100000.0,
+        "state_pension_age": 67,
+        "assumed_inflation_pct": DEFAULT_INFLATION_PCT,
+    }
+    readiness = project_real_pot(readiness_inputs, "1984-01-01", today)
+    assert page["projected_pot_gbp"] == pytest.approx(readiness["start_pot_real_gbp"], abs=0.01)

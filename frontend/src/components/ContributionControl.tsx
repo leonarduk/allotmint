@@ -1,7 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import type { PensionForecastSettings } from '../api';
 import { usePensionNumberFields } from '../hooks/usePensionNumberFields';
-import { monthlyContributions } from '../utils/pensionContributions';
+import {
+  monthlyContributions,
+  taperedAllowance,
+} from '../utils/pensionContributions';
 import {
   DEFAULT_EMPLOYER_PERCENT,
   DEFAULT_SAVINGS_PERCENT,
@@ -35,7 +38,8 @@ type Props = {
   /** Id and label of the monthly amount slider. */
   id: string;
   label: string;
-  helper?: string;
+  /** True until the saved inputs arrive, so nothing is called an example. */
+  loading: boolean;
   settings: PensionForecastSettings;
   update: (patch: PensionForecastSettings) => void;
   formatMoney: (value: number) => string;
@@ -76,7 +80,9 @@ export default function ContributionControl(props: Props) {
 
 /** The slider stops at whatever the other contribution leaves of the allowance. */
 function AmountSlider(props: Props) {
-  const { side, settings, update, formatMoney } = props;
+  const { side, settings, update, formatMoney, loading } = props;
+  const { t } = useTranslation();
+  const unsaved = !loading && settings[SIDES[side].amount] === undefined;
   const paid = monthlyContributions(settings);
   const other = side === 'own' ? paid.employer : paid.own;
   return (
@@ -97,7 +103,11 @@ function AmountSlider(props: Props) {
       }
       formatValue={formatMoney}
       getValueText={formatMoney}
-      helper={props.helper}
+      helper={
+        unsaved
+          ? t('pensionForecast.header.contributionDefaultHelper')
+          : undefined
+      }
     />
   );
 }
@@ -136,6 +146,40 @@ function PercentInput(props: Props) {
             })}
         {paid.capped && ` ${t('pensionForecast.contribution.capped')}`}
       </p>
+    </div>
+  );
+}
+
+/** Warns, without changing any saved figure, when salary tapers the allowance. */
+export function TaperWarning({
+  name,
+  settings,
+  formatMoney,
+}: Pick<Props, 'name' | 'settings' | 'formatMoney'>) {
+  const { t } = useTranslation();
+  const taper = taperedAllowance(settings);
+  if (!taper) return null;
+  const values = {
+    name,
+    allowance: formatMoney(taper.allowance),
+    monthly: formatMoney(taper.allowance / 12),
+    threshold: formatMoney(taper.thresholdIncome),
+    adjusted: formatMoney(taper.adjustedIncome),
+    contributions: formatMoney(taper.contributions),
+    excess: formatMoney(taper.excess),
+  };
+  return (
+    <div
+      role="alert"
+      className="space-y-1 rounded-2xl border border-yellow-300 bg-yellow-50 px-4 py-3 text-xs text-yellow-900"
+    >
+      <p className="font-medium">
+        {t('pensionForecast.taper.reduced', values)}
+      </p>
+      <p>
+        {t(`pensionForecast.taper.${taper.excess ? 'over' : 'within'}`, values)}
+      </p>
+      <p>{t('pensionForecast.taper.limits')}</p>
     </div>
   );
 }

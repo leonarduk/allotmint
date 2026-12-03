@@ -1547,7 +1547,7 @@
       "retirementAge": "{{name}}: Rentenalter",
       "deathAge": "{{name}}: planen bis Alter",
       "statePension": "{{name}}: staatliche Rente (£/Jahr)",
-      "monthlySavings": "{{name}}: monatliches Sparen",
+      "monthlySavings": "{{name}}: monatlicher Rentenbeitrag",
       "employerContribution": "{{name}}: Arbeitgeberbeitrag",
       "retiresOn": "Ruhestand ab {{date}}",
       "personSummary": "{{name}} geht mit {{age}} in den Ruhestand ({{date}}), voraussichtliches Guthaben {{pot}}",
@@ -1567,7 +1567,8 @@
       "shortfallSolo": "Ab {{year}} im Ruhestand beträgt das Einkommen {{total}} pro Jahr, {{gap}} unter deinem Ziel.",
       "cashflowHeadingSolo": "Cashflow",
       "isaStart": "Das Sparguthaben beginnt bei {{amount}}, dem heutigen Wert der gehaltenen ISAs.",
-      "isaFailed": "Die ISAs konnten nicht gelesen werden, daher beginnt das Sparguthaben bei null: {{error}}"
+      "isaFailed": "Die ISAs konnten nicht gelesen werden, daher beginnt das Sparguthaben bei null: {{error}}",
+      "breakdownHeading": "{{name}}: Aufschlüsselung des Ruhestandseinkommens mit {{age}}"
     },
     "settings": {
       "autoSaved": "Ihre Einstellungen werden automatisch gespeichert.",
@@ -1587,17 +1588,17 @@
       "statePensionStartsLater": "Bei Ruhestand mit {{retirementAge}} wird Ihre gesetzliche Rente erst ab {{spa}} gezahlt und ist daher im oben angezeigten Einkommen im Ruhestand nicht enthalten."
     },
     "allowance": {
-      "helper": "Sie + Arbeitgeber: {{total}} pro Monat. Die gesamten Beiträge sind durch den jährlichen Rentenfreibetrag von {{monthlyLimit}} pro Monat ({{annualLimit}} pro Jahr, einschließlich Steuererleichterung) begrenzt; er kann bei sehr hohen Einkommen oder nach flexiblem Rentenbezug niedriger sein."
+      "helper": "Sie + Arbeitgeber: {{total}} pro Monat. Diese Seite begrenzt die gesamten Beiträge auf den regulären jährlichen Rentenfreibetrag von {{monthlyLimit}} pro Monat ({{annualLimit}} pro Jahr, einschließlich Steuererleichterung). Ihrer kann niedriger sein: Eine Warnung erscheint, wenn Gehalt und Beiträge ihn abschmelzen. Anderes steuerpflichtiges Einkommen, Übertrag aus Vorjahren und der Money Purchase Annual Allowance (nach flexiblem Rentenbezug) werden nicht geprüft."
     },
     "birthDate": "Geburtsdatum: {{dob}}",
     "currentAge": "Aktuelles Alter: {{age}}",
     "employerContributionLabel": "Arbeitgeberbeitrag",
     "growthAssumption": "Wachstumsannahme (%):",
     "header": {
-      "contributionDefaultHelper": "Beispielhafter Startwert -- passen Sie den Regler an Ihren eigenen Beitrag an.",
+      "contributionDefaultHelper": "Beispielhafter Startwert -- passen Sie den Regler an den tatsächlichen Beitrag an.",
       "deathAgeHelper": "Wie weit in den Ruhestand geplant werden soll. Standard: 90.",
       "deathAgeLabel": "Planen bis Alter",
-      "employeeContribution": "Ihr monatlicher Beitrag",
+      "employeeContribution": "Ihr monatlicher Rentenbeitrag",
       "employerContribution": "Arbeitgeberbeitrag",
       "heading": "Behalten Sie Ihre Beiträge im Blick",
       "includedAccountsHeading": "In dieser Prognose verwendet",
@@ -1668,12 +1669,13 @@
     "forecastButton": "Prognose",
     "future": {
       "heading": "So könnte Ihr Ruhestand aussehen",
-      "kicker": "Ihr zukünftiges Ich"
+      "kicker": "Ihr zukünftiges Ich",
+      "outOfDate": "Die Eingaben haben sich seit dieser Prognose geändert. Drücken Sie „Prognose“, um die Ergebnisse zu aktualisieren."
     },
-    "monthlySavingsLabel": "Monatliche Ersparnisse",
+    "monthlySavingsLabel": "Ihr monatlicher Rentenbeitrag",
     "monthlySpendingLabel": "Monatliche Ausgaben im Ruhestand",
     "now": {
-      "description": "Bewegen Sie die Regler, um zu sehen, wie sich Änderungen bei Sparen und Ausgaben auf Ihren Ruhestand auswirken.",
+      "description": "Ändern Sie Ihre Rentenbeiträge und Ausgaben und drücken Sie dann „Prognose“, um Ihre Ruhestandsprognose zu aktualisieren.",
       "heading": "Passen Sie den Plan an Ihr heutiges Leben an",
       "kicker": "Jetzt"
     },
@@ -1716,6 +1718,12 @@
       "removeLabel": "{{name}}: {{scheme}} entfernen",
       "entry": "{{scheme}}: {{amount}} pro Jahr ab Alter {{age}}",
       "helper": "Geben Sie je Plan die Jahresrente laut letzter Mitteilung und das Zahlungsalter ein. Sie wird unverändert verwendet, ohne Inflationsanpassung oder Zu- und Abschläge. Eine steuerfreie Einmalzahlung erfassen Sie unter den erwarteten Einmalzahlungen."
+    },
+    "taper": {
+      "reduced": "{{name}}: Der jährliche Rentenfreibetrag ist auf {{allowance}} pro Jahr ({{monthly}} pro Monat) abgeschmolzen, ausgehend von einem Threshold Income von {{threshold}} und einem Adjusted Income von {{adjusted}}.",
+      "over": "Die geplanten Beiträge von {{contributions}} pro Jahr liegen {{excess}} darüber. Sofern kein übertragener ungenutzter Freibetrag dies deckt, ist mit einer Steuerbelastung zu rechnen, die die Prognose nicht abzieht. Ihre Angaben wurden nicht geändert.",
+      "within": "Die geplanten Beiträge von {{contributions}} pro Jahr liegen darunter oder genau darauf.",
+      "limits": "Berechnet nur aus Gehalt und diesen Beiträgen (Gehaltsumwandlung nach dem 8. Juli 2015 vereinbart angenommen). Anderes steuerpflichtiges Einkommen, Übertrag aus den letzten 3 Steuerjahren und der Money Purchase Annual Allowance sind nicht berücksichtigt."
     }
   },
   "portfolio": "Portfolio",

@@ -1547,7 +1547,7 @@
       "retirementAge": "{{name}}: età di pensionamento",
       "deathAge": "{{name}}: pianifica fino all'età",
       "statePension": "{{name}}: pensione statale (£/anno)",
-      "monthlySavings": "{{name}}: risparmio mensile",
+      "monthlySavings": "{{name}}: contributo pensionistico mensile",
       "employerContribution": "{{name}}: contributo del datore di lavoro",
       "retiresOn": "In pensione da {{date}}",
       "personSummary": "{{name}} va in pensione a {{age}} anni ({{date}}) con un montante previsto di {{pot}}",
@@ -1567,7 +1567,8 @@
       "shortfallSolo": "Dal {{year}}, in pensione, il reddito è {{total}} l'anno, {{gap}} sotto l'obiettivo.",
       "cashflowHeadingSolo": "Flusso di cassa",
       "isaStart": "Il saldo risparmi parte da {{amount}}, il valore odierno degli ISA posseduti.",
-      "isaFailed": "Impossibile leggere gli ISA, quindi il saldo risparmi parte da zero: {{error}}"
+      "isaFailed": "Impossibile leggere gli ISA, quindi il saldo risparmi parte da zero: {{error}}",
+      "breakdownHeading": "{{name}}: ripartizione del reddito pensionistico a {{age}} anni"
     },
     "settings": {
       "autoSaved": "Le impostazioni vengono salvate automaticamente.",
@@ -1587,17 +1588,17 @@
       "statePensionStartsLater": "Andare in pensione a {{retirementAge}} anni significa che la State Pension non viene pagata fino a {{spa}}, quindi non è inclusa nel reddito alla pensione indicato sopra."
     },
     "allowance": {
-      "helper": "Tu + datore di lavoro: {{total}} al mese. I contributi complessivi sono limitati dall'annual allowance pensionistica di {{monthlyLimit}} al mese ({{annualLimit}} all'anno, sgravi fiscali inclusi); può essere inferiore per chi ha redditi molto alti o dopo aver prelevato una pensione in modo flessibile."
+      "helper": "Tu + datore di lavoro: {{total}} al mese. Questa pagina limita i contributi complessivi all'annual allowance standard di {{monthlyLimit}} al mese ({{annualLimit}} all'anno, sgravi fiscali inclusi). La tua può essere inferiore: compare un avviso se stipendio e contributi la riducono. Altri redditi imponibili, riporto dagli anni precedenti e money purchase annual allowance (dopo un prelievo flessibile) non sono verificati."
     },
     "birthDate": "Data di nascita: {{dob}}",
     "currentAge": "Età attuale: {{age}}",
     "employerContributionLabel": "Contributo del datore di lavoro",
     "growthAssumption": "Ipotesi di crescita (%):",
     "header": {
-      "contributionDefaultHelper": "Valore iniziale di esempio -- regola il cursore in base al tuo contributo effettivo.",
+      "contributionDefaultHelper": "Valore iniziale di esempio -- regola il cursore in base al contributo effettivo.",
       "deathAgeHelper": "Fino a che età pianificare la pensione. Predefinito: 90.",
       "deathAgeLabel": "Pianifica fino all'età di",
-      "employeeContribution": "Il tuo contributo mensile",
+      "employeeContribution": "Il tuo contributo pensionistico mensile",
       "employerContribution": "Contributo del datore di lavoro",
       "heading": "Tieni traccia dei contributi a colpo d’occhio",
       "includedAccountsHeading": "Utilizzati in questa previsione",
@@ -1668,12 +1669,13 @@
     "forecastButton": "Prevedi",
     "future": {
       "heading": "Come potrebbe essere la tua pensione",
-      "kicker": "Il te del futuro"
+      "kicker": "Il te del futuro",
+      "outOfDate": "I dati sono cambiati dopo questa previsione. Premi «Prevedi» per aggiornare i risultati."
     },
-    "monthlySavingsLabel": "Risparmio mensile",
+    "monthlySavingsLabel": "Il tuo contributo pensionistico mensile",
     "monthlySpendingLabel": "Spesa mensile in pensione",
     "now": {
-      "description": "Sposta i cursori per vedere come le variazioni di risparmio e spesa influiscono sulla tua pensione.",
+      "description": "Modifica i contributi pensionistici e le spese, poi premi «Prevedi» per aggiornare le tue prospettive di pensione.",
       "heading": "Adatta il piano alla tua vita di oggi",
       "kicker": "Adesso"
     },
@@ -1716,6 +1718,12 @@
       "removeLabel": "{{name}}: rimuovi {{scheme}}",
       "entry": "{{scheme}}: {{amount}} l'anno dall'età di {{age}} anni",
       "helper": "Inserisci la pensione annua di ogni piano dall'ultimo estratto e l'età da cui è pagata. È usata così com'è, senza rivalutazioni né adeguamenti per anticipo o rinvio. Aggiungi l'eventuale capitale esentasse tra le somme attese."
+    },
+    "taper": {
+      "reduced": "{{name}}: l'annual allowance pensionistica è ridotta a {{allowance}} all'anno ({{monthly}} al mese), in base a un threshold income di {{threshold}} e a un adjusted income di {{adjusted}}.",
+      "over": "I contributi previsti di {{contributions}} all'anno la superano di {{excess}}. Salvo copertura con allowance inutilizzata riportata, è prevedibile un addebito fiscale che la previsione non sottrae. I tuoi dati non sono stati modificati.",
+      "within": "I contributi previsti di {{contributions}} all'anno rientrano nel limite.",
+      "limits": "Calcolato solo da stipendio e questi contributi (sacrificio salariale ritenuto concordato dopo l'8 luglio 2015). Altri redditi imponibili, riporto dai 3 anni fiscali precedenti e money purchase annual allowance non sono inclusi."
     }
   },
   "portfolio": "Portfolio",

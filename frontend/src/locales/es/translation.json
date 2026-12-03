@@ -1547,7 +1547,7 @@
       "retirementAge": "{{name}}: edad de jubilación",
       "deathAge": "{{name}}: planificar hasta la edad",
       "statePension": "{{name}}: pensión estatal (£/año)",
-      "monthlySavings": "{{name}}: ahorro mensual",
+      "monthlySavings": "{{name}}: aportación mensual a la pensión",
       "employerContribution": "{{name}}: aportación de la empresa",
       "retiresOn": "Se jubila en {{date}}",
       "personSummary": "{{name}} se jubila a los {{age}} ({{date}}) con un fondo previsto de {{pot}}",
@@ -1567,7 +1567,8 @@
       "shortfallSolo": "Desde {{year}}, ya en la jubilación, los ingresos son {{total}} al año, {{gap}} por debajo del objetivo.",
       "cashflowHeadingSolo": "Flujo de caja",
       "isaStart": "El saldo ahorrado parte de {{amount}}, el valor actual de las ISA.",
-      "isaFailed": "No se pudieron leer las ISA, así que el saldo ahorrado empieza en cero: {{error}}"
+      "isaFailed": "No se pudieron leer las ISA, así que el saldo ahorrado empieza en cero: {{error}}",
+      "breakdownHeading": "{{name}}: desglose de ingresos de jubilación a los {{age}}"
     },
     "settings": {
       "autoSaved": "Tus ajustes se guardan automáticamente.",
@@ -1587,17 +1588,17 @@
       "statePensionStartsLater": "Jubilarte a los {{retirementAge}} significa que la pensión estatal no se paga hasta los {{spa}}, por lo que no está incluida en los ingresos a la jubilación indicados arriba."
     },
     "allowance": {
-      "helper": "Tú + empleador: {{total}} al mes. Las aportaciones combinadas están limitadas por el límite anual de aportaciones a pensiones de {{monthlyLimit}} al mes ({{annualLimit}} al año, incluida la desgravación fiscal); puede ser menor para quienes tienen ingresos muy altos o si ya has dispuesto de una pensión de forma flexible."
+      "helper": "Tú + empleador: {{total}} al mes. Esta página limita las aportaciones combinadas al límite anual estándar de {{monthlyLimit}} al mes ({{annualLimit}} al año, incluida la desgravación fiscal). El tuyo puede ser menor: aparece un aviso si el salario y las aportaciones lo reducen. No se comprueban otros ingresos imponibles, el remanente de años anteriores ni el límite «money purchase» (tras disponer de una pensión de forma flexible)."
     },
     "birthDate": "Fecha de nacimiento: {{dob}}",
     "currentAge": "Edad actual: {{age}}",
     "employerContributionLabel": "Aportación del empleador",
     "growthAssumption": "Suposición de crecimiento (%):",
     "header": {
-      "contributionDefaultHelper": "Valor de ejemplo inicial -- ajusta el control deslizante a tu propia aportación.",
+      "contributionDefaultHelper": "Valor de ejemplo inicial -- ajusta el control deslizante a la aportación real.",
       "deathAgeHelper": "Hasta qué edad planificar la jubilación. Por defecto, 90.",
       "deathAgeLabel": "Planificar hasta la edad",
-      "employeeContribution": "Tu aportación mensual",
+      "employeeContribution": "Tu aportación mensual a la pensión",
       "employerContribution": "Aportación del empleador",
       "heading": "Controla tus aportaciones de un vistazo",
       "includedAccountsHeading": "Usadas en esta previsión",
@@ -1668,12 +1669,13 @@
     "forecastButton": "Pronosticar",
     "future": {
       "heading": "Cómo podría ser tu jubilación",
-      "kicker": "Tu yo del futuro"
+      "kicker": "Tu yo del futuro",
+      "outOfDate": "Los datos han cambiado desde esta previsión. Pulsa «Pronosticar» para actualizar los resultados."
     },
-    "monthlySavingsLabel": "Ahorro mensual",
+    "monthlySavingsLabel": "Tu aportación mensual a la pensión",
     "monthlySpendingLabel": "Gasto mensual en la jubilación",
     "now": {
-      "description": "Mueve los controles para ver cómo afectan los cambios en tu ahorro y gasto a tu jubilación.",
+      "description": "Cambia tus aportaciones a la pensión y tu gasto y pulsa «Pronosticar» para actualizar tu previsión de jubilación.",
       "heading": "Ajusta el plan a tu vida actual",
       "kicker": "Ahora"
     },
@@ -1716,6 +1718,12 @@
       "removeLabel": "{{name}}: quitar {{scheme}}",
       "entry": "{{scheme}}: {{amount}} al año desde los {{age}} años",
       "helper": "Indica la pensión anual de cada plan según su último extracto y la edad desde la que se paga. Se usa tal cual, sin subidas por inflación ni ajustes por cobro anticipado o aplazado. Añade cualquier capital libre de impuestos en las sumas esperadas."
+    },
+    "taper": {
+      "reduced": "{{name}}: el límite anual de aportaciones se reduce a {{allowance}} al año ({{monthly}} al mes), con un «threshold income» de {{threshold}} y un «adjusted income» de {{adjusted}}.",
+      "over": "Las aportaciones previstas de {{contributions}} al año lo superan en {{excess}}. Salvo que lo cubra el límite no usado de años anteriores, cabe esperar un cargo fiscal que la previsión no descuenta. Tus cifras no se han modificado.",
+      "within": "Las aportaciones previstas de {{contributions}} al año están dentro del límite.",
+      "limits": "Calculado solo con el salario y estas aportaciones (se supone un sacrificio salarial acordado después del 8 de julio de 2015). No se incluyen otros ingresos imponibles, el remanente de los 3 ejercicios anteriores ni el límite «money purchase»."
     }
   },
   "portfolio": "Portafolio",

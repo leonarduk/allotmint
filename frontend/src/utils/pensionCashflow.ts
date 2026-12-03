@@ -17,11 +17,13 @@ export type CashflowRow = {
   gap: number | null;
 };
 
-const birthYear = (person: CashflowPerson) =>
-  Number(person.forecast.dob.slice(0, 4));
+/** The age the forecast series starts at, which is the age today. */
+const startAge = (person: CashflowPerson) =>
+  Math.floor(person.forecast.current_age);
 
-const retirementYear = (person: CashflowPerson) =>
-  birthYear(person) + person.forecast.retirement_age;
+/** The calendar year of an age on the forecast's timeline. */
+const yearAtAge = (person: CashflowPerson, age: number, currentYear: number) =>
+  currentYear + age - startAge(person);
 
 /** The date the person reaches their planned retirement age. */
 export function retirementDate(dob: string, retirementAge: number): Date {
@@ -29,9 +31,9 @@ export function retirementDate(dob: string, retirementAge: number): Date {
   return new Date(year + retirementAge, month - 1, day);
 }
 
-function personYear(person: CashflowPerson, year: number) {
+function personYear(person: CashflowPerson, year: number, currentYear: number) {
   const { forecast } = person;
-  const age = year - birthYear(person);
+  const age = startAge(person) + year - currentYear;
   const entry = forecast.forecast.find((item) => item.age === age);
   if (!entry) return { age, income: 0, status: 'ended' as const };
   const retired = age >= forecast.retirement_age;
@@ -62,23 +64,30 @@ export function incomeMilestones(rows: CashflowRow[]): CashflowRow[] {
 
 /**
  * Household pension income by calendar year, from the first retirement (or the
- * current year) until the last person's plan ends. A person's age in a year is
- * the age they reach during it.
+ * current year) until the last person's plan ends. Ages follow the forecast's
+ * timeline: today's age this year, one more each year after.
  */
 export function buildCashflow(
   people: CashflowPerson[],
   targetAnnual: number,
   currentYear: number
 ): CashflowRow[] {
-  const first = Math.max(currentYear, Math.min(...people.map(retirementYear)));
+  const retirementYears = people.map((person) =>
+    yearAtAge(person, person.forecast.retirement_age, currentYear)
+  );
+  const first = Math.max(currentYear, Math.min(...retirementYears));
   const last = Math.max(
     ...people.flatMap((person) =>
-      person.forecast.forecast.map((item) => birthYear(person) + item.age)
+      person.forecast.forecast.map((item) =>
+        yearAtAge(person, item.age, currentYear)
+      )
     )
   );
   const rows: CashflowRow[] = [];
   for (let year = first; year <= last; year += 1) {
-    const entries = people.map((person) => personYear(person, year));
+    const entries = people.map((person) =>
+      personYear(person, year, currentYear)
+    );
     const total = entries.reduce((sum, entry) => sum + entry.income, 0);
     const working = entries.some((entry) => entry.status === 'working');
     rows.push({

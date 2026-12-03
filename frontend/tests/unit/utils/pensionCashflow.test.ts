@@ -68,6 +68,16 @@ describe('buildCashflow', () => {
     expect(row(2066).gap).toBe(-12000);
   });
 
+  it("keeps to the forecast timeline before this year's birthday", () => {
+    // Born in December 1966 and still 59: the API's series starts at 59.
+    const late = person('d', 1967, 67, 90, 1000);
+    late.forecast.dob = '1966-12-20';
+    const rows = buildCashflow([late], 0, 2026);
+    expect(rows[0].year).toBe(2034);
+    expect(rows[0].people[0].age).toBe(67);
+    expect(rows[rows.length - 1].year).toBe(2056);
+  });
+
   it('starts at the current year when someone has already retired', () => {
     const [first] = buildCashflow([person('c', 1960, 60, 90, 1000)], 0, 2026);
     expect(first.year).toBe(2026);

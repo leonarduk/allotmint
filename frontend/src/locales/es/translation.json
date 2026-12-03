@@ -1723,7 +1723,8 @@
       "reduced": "{{name}}: el límite anual de aportaciones se reduce a {{allowance}} al año ({{monthly}} al mes), con un «threshold income» de {{threshold}} y un «adjusted income» de {{adjusted}}.",
       "over": "Las aportaciones previstas de {{contributions}} al año lo superan en {{excess}}. Salvo que lo cubra el límite no usado de años anteriores, cabe esperar un cargo fiscal que la previsión no descuenta. Tus cifras no se han modificado.",
       "within": "Las aportaciones previstas de {{contributions}} al año están dentro del límite.",
-      "limits": "Calculado solo con el salario y estas aportaciones (se supone un sacrificio salarial acordado después del 8 de julio de 2015). No se incluyen otros ingresos imponibles, el remanente de los 3 ejercicios anteriores ni el límite «money purchase»."
+      "limits": "Calculado solo con el salario y estas aportaciones (salario antes de cualquier sacrificio salarial, que se supone acordado después del 8 de julio de 2015). No se incluyen otros ingresos imponibles, el remanente de los 3 ejercicios anteriores ni el límite «money purchase».",
+      "capped": "La previsión solo cuenta {{limit}} al año de ellas."
     }
   },
   "portfolio": "Portafolio",

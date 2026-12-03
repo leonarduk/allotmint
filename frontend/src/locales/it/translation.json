@@ -1723,7 +1723,8 @@
       "reduced": "{{name}}: l'annual allowance pensionistica è ridotta a {{allowance}} all'anno ({{monthly}} al mese), in base a un threshold income di {{threshold}} e a un adjusted income di {{adjusted}}.",
       "over": "I contributi previsti di {{contributions}} all'anno la superano di {{excess}}. Salvo copertura con allowance inutilizzata riportata, è prevedibile un addebito fiscale che la previsione non sottrae. I tuoi dati non sono stati modificati.",
       "within": "I contributi previsti di {{contributions}} all'anno rientrano nel limite.",
-      "limits": "Calcolato solo da stipendio e questi contributi (sacrificio salariale ritenuto concordato dopo l'8 luglio 2015). Altri redditi imponibili, riporto dai 3 anni fiscali precedenti e money purchase annual allowance non sono inclusi."
+      "limits": "Calcolato solo da stipendio e questi contributi (stipendio indicato prima di qualsiasi sacrificio salariale, ritenuto concordato dopo l'8 luglio 2015). Altri redditi imponibili, riporto dai 3 anni fiscali precedenti e money purchase annual allowance non sono inclusi.",
+      "capped": "La previsione ne conteggia solo {{limit}} all'anno."
     }
   },
   "portfolio": "Portfolio",

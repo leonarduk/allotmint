@@ -9,7 +9,10 @@ import {
   DEFAULT_EMPLOYER_PERCENT,
   DEFAULT_SAVINGS_PERCENT,
 } from '../utils/pensionDefaults';
-import { PENSION_MONTHLY_ALLOWANCE_GBP } from '../utils/ukPensionFigures';
+import {
+  PENSION_ANNUAL_ALLOWANCE_GBP,
+  PENSION_MONTHLY_ALLOWANCE_GBP,
+} from '../utils/ukPensionFigures';
 import { SliderControl } from './SliderControl';
 
 const INPUT_CLASS =
@@ -167,6 +170,7 @@ export function TaperWarning({
     adjusted: formatMoney(taper.adjustedIncome),
     contributions: formatMoney(taper.contributions),
     excess: formatMoney(taper.excess),
+    limit: formatMoney(PENSION_ANNUAL_ALLOWANCE_GBP),
   };
   return (
     <div
@@ -179,6 +183,9 @@ export function TaperWarning({
       <p>
         {t(`pensionForecast.taper.${taper.excess ? 'over' : 'within'}`, values)}
       </p>
+      {taper.contributions > PENSION_ANNUAL_ALLOWANCE_GBP && (
+        <p>{t('pensionForecast.taper.capped', values)}</p>
+      )}
       <p>{t('pensionForecast.taper.limits')}</p>
     </div>
   );

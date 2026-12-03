@@ -1723,7 +1723,8 @@
       "reduced": "{{name}}: Der jährliche Rentenfreibetrag ist auf {{allowance}} pro Jahr ({{monthly}} pro Monat) abgeschmolzen, ausgehend von einem Threshold Income von {{threshold}} und einem Adjusted Income von {{adjusted}}.",
       "over": "Die geplanten Beiträge von {{contributions}} pro Jahr liegen {{excess}} darüber. Sofern kein übertragener ungenutzter Freibetrag dies deckt, ist mit einer Steuerbelastung zu rechnen, die die Prognose nicht abzieht. Ihre Angaben wurden nicht geändert.",
       "within": "Die geplanten Beiträge von {{contributions}} pro Jahr liegen darunter oder genau darauf.",
-      "limits": "Berechnet nur aus Gehalt und diesen Beiträgen (Gehaltsumwandlung nach dem 8. Juli 2015 vereinbart angenommen). Anderes steuerpflichtiges Einkommen, Übertrag aus den letzten 3 Steuerjahren und der Money Purchase Annual Allowance sind nicht berücksichtigt."
+      "limits": "Berechnet nur aus Gehalt und diesen Beiträgen (Gehalt vor jeder Gehaltsumwandlung, die als nach dem 8. Juli 2015 vereinbart angenommen wird). Anderes steuerpflichtiges Einkommen, Übertrag aus den letzten 3 Steuerjahren und der Money Purchase Annual Allowance sind nicht berücksichtigt.",
+      "capped": "Die Prognose selbst rechnet davon nur {{limit}} pro Jahr ein."
     }
   },
   "portfolio": "Portfolio",

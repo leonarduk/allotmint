@@ -1723,7 +1723,8 @@
       "reduced": "{{name}}: o limite anual de pensões é reduzido para {{allowance}} por ano ({{monthly}} por mês), com base num «threshold income» de {{threshold}} e num «adjusted income» de {{adjusted}}.",
       "over": "As contribuições previstas de {{contributions}} por ano excedem-no em {{excess}}. A menos que o limite não utilizado de anos anteriores o cubra, conte com um encargo fiscal que a previsão não deduz. Os seus valores não foram alterados.",
       "within": "As contribuições previstas de {{contributions}} por ano estão dentro do limite.",
-      "limits": "Calculado apenas com o salário e estas contribuições (sacrifício salarial presumido acordado após 8 de julho de 2015). Outros rendimentos tributáveis, o saldo dos 3 anos fiscais anteriores e o limite «money purchase» não estão incluídos."
+      "limits": "Calculado apenas com o salário e estas contribuições (salário indicado antes de qualquer sacrifício salarial, presumido acordado após 8 de julho de 2015). Outros rendimentos tributáveis, o saldo dos 3 anos fiscais anteriores e o limite «money purchase» não estão incluídos.",
+      "capped": "A previsão só considera {{limit}} por ano dessas contribuições."
     }
   },
   "portfolio": "Portfólio",

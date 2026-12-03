@@ -1751,10 +1751,35 @@ describe("PensionForecast page", () => {
     expect(warning).toHaveTextContent(/tapered to £45,000\.00 a year/i);
     expect(warning).toHaveTextContent(/£15,000\.00 over it/i);
     expect(warning).toHaveTextContent(/carry-forward .* not included/i);
+    expect(warning).not.toHaveTextContent(/only counts/i);
     expect(screen.getByLabelText(/monthly pension contribution/i)).toHaveValue(
       "5000",
     );
     expect(mockPutPensionSettings).not.toHaveBeenCalled();
+  });
+
+  it("warns for a partner, and says when the forecast counts less (#11573)", async () => {
+    mockGetOwners.mockResolvedValue(twoOwners);
+    mockGetPensionSettings.mockImplementation(async (owner: string) =>
+      owner === "alex"
+        ? { partner: "beth", current_salary_annual: 100000 }
+        : {
+            current_salary_annual: 250000,
+            employer_basis: "percent",
+            employer_percent: 50,
+            monthly_savings: 0,
+          },
+    );
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+
+    const warning = (await screen.findByText(/tapered to/i)).closest("div")!;
+    // Only Beth's salary tapers; Alex's does not.
+    expect(screen.getAllByText(/tapered to/i)).toHaveLength(1);
+    expect(warning).toHaveTextContent(/beth example: .*£10,000\.00 a year/i);
+    expect(warning).toHaveTextContent(/contributions of £125,000\.00/i);
+    expect(warning).toHaveTextContent(/only counts £60,000\.00 a year/i);
   });
 
   it("caps your and your employer's contributions at the £5,000/month annual allowance combined", async () => {

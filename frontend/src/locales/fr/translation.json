@@ -1723,7 +1723,8 @@
       "reduced": "{{name}} : l'abattement annuel de retraite est réduit à {{allowance}} par an ({{monthly}} par mois), sur la base d'un « threshold income » de {{threshold}} et d'un « adjusted income » de {{adjusted}}.",
       "over": "Les cotisations prévues de {{contributions}} par an le dépassent de {{excess}}. Sauf si un abattement inutilisé reporté le couvre, attendez-vous à une imposition que la prévision ne déduit pas. Vos chiffres n'ont pas été modifiés.",
       "within": "Les cotisations prévues de {{contributions}} par an restent dans cette limite.",
-      "limits": "Calculé uniquement à partir du salaire et de ces cotisations (sacrifice salarial supposé conclu après le 8 juillet 2015). Les autres revenus imposables, le report des 3 années fiscales précédentes et le plafond « money purchase » ne sont pas inclus."
+      "limits": "Calculé uniquement à partir du salaire et de ces cotisations (salaire saisi avant tout sacrifice salarial, supposé conclu après le 8 juillet 2015). Les autres revenus imposables, le report des 3 années fiscales précédentes et le plafond « money purchase » ne sont pas inclus.",
+      "capped": "La prévision elle-même n'en compte que {{limit}} par an."
     }
   },
   "portfolio": "Portefeuille",

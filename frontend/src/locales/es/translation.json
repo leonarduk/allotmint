@@ -1518,8 +1518,7 @@
   "pensionForecast": {
     "cash": {
       "salary": "{{name}}: salario bruto (£/año, antes de impuestos)",
-      "expenses": "{{name}}: gastos mensuales actuales (£)",
-      "helper": "Salario antes de impuestos, cobrado hasta la jubilación. Tu aportación a la pensión cuenta con la desgravación incluida. Introduce tu parte del gasto actual. Si otra persona lo cubre todo, introduce 0.",
+      "helper": "Salario antes de impuestos, cobrado hasta la jubilación. Tu aportación a la pensión cuenta con la desgravación incluida.",
       "lumpHeading": "{{name}}: ingresos puntuales previstos, p. ej. herencias",
       "lumpYear": "{{name}}: año del ingreso",
       "lumpAmount": "{{name}}: importe del ingreso (£)",
@@ -1691,18 +1690,20 @@
       "capped": "Limitada por la asignación anual."
     },
     "budget": {
-      "heading": "{{name}}: partidas del presupuesto",
+      "heading": "Presupuesto del hogar",
+      "total": "Gasto actual del hogar (£/mes)",
+      "helper": "Lo que gasta el hogar ahora, indicado una sola vez para todos en el plan. Al añadir partidas, esta cifra es su suma, con los gastos anuales divididos entre 12.",
+      "lines": "Partidas del presupuesto",
+      "itemName": "Nombre del gasto",
+      "itemCost": "Importe del gasto (£)",
+      "itemFrequency": "Frecuencia de pago",
+      "addLabel": "Añadir gasto",
+      "rowCost": "Importe de {{item}} (£)",
+      "rowFrequency": "Frecuencia de {{item}}",
+      "removeLabel": "Quitar {{item}}",
       "placeholder": "Alquiler o hipoteca",
       "monthly": "Mensual",
-      "yearly": "Anual",
-      "itemName": "{{name}}: nombre del gasto",
-      "itemCost": "{{name}}: importe del gasto (£)",
-      "itemFrequency": "{{name}}: frecuencia de pago",
-      "addLabel": "{{name}}: añadir gasto",
-      "rowCost": "{{name}}: importe de {{item}} (£)",
-      "rowFrequency": "{{name}}: frecuencia de {{item}}",
-      "removeLabel": "{{name}}: quitar {{item}}",
-      "helper": "Al añadir partidas, el gasto mensual es su suma, con los gastos anuales divididos entre 12."
+      "yearly": "Anual"
     }
   },
   "portfolio": "Portafolio",

@@ -107,10 +107,9 @@ describe('salary, expenses and lump sums', () => {
   const worker: CashflowPerson = {
     ...person('a', 1976, 52, 55, 5000),
     salaryGross: 40000,
-    expensesMonthly: 2000,
     lumpSums: [{ year: 2027, amount: 10000, label: 'inheritance' }],
   };
-  const rows = buildCashflow([worker], 12000, 2026);
+  const rows = buildCashflow([worker], 12000, 2026, 2000);
 
   it('pays salary and current expenses until retirement', () => {
     // £40,000 less £5,486 income tax and £2,194.40 National Insurance.
@@ -129,32 +128,30 @@ describe('salary, expenses and lump sums', () => {
   it('stops National Insurance at State Pension age', () => {
     const late = { ...worker, forecast: { ...worker.forecast } };
     late.forecast.state_pension_age = 50;
-    expect(buildCashflow([late], 12000, 2026)[0].total).toBeCloseTo(34514);
+    expect(buildCashflow([late], 12000, 2026, 2000)[0].total).toBeCloseTo(
+      34514
+    );
   });
 
-  it('leaves spending open until everyone has given their expenses', () => {
-    const other: CashflowPerson = {
-      ...worker,
-      owner: 'b',
-      expensesMonthly: undefined,
-    };
-    const [partial] = buildCashflow([worker, other], 12000, 2026);
-    expect(partial.spending).toBeNull();
-    expect(partial.net).toBeNull();
-
-    const covered = { ...other, expensesMonthly: 0 };
-    expect(buildCashflow([worker, covered], 12000, 2026)[0].spending).toBe(
-      24000
+  it('counts the household spending once, however many people share it', () => {
+    const [first] = buildCashflow(
+      [worker, { ...worker, owner: 'b' }],
+      12000,
+      2026,
+      2000
     );
+    expect(first.spending).toBe(24000);
   });
 
   it('leaves working years open when salary or expenses are missing', () => {
     const [first, second] = buildCashflow(
       [{ ...worker, salaryGross: undefined }],
       12000,
-      2026
+      2026,
+      2000
     );
     expect(first.net).toBeNull();
     expect(second.balance).toBe(10000);
+    expect(buildCashflow([worker], 12000, 2026)[0].spending).toBeNull();
   });
 });

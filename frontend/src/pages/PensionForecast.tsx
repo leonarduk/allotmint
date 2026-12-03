@@ -32,7 +32,8 @@ import PartnerPensionFields from "../components/PartnerPensionFields";
 import PersonCashFields from "../components/PersonCashFields";
 import ContributionControl from "../components/ContributionControl";
 import { monthlyContributions } from "../utils/pensionContributions";
-import { monthlyExpenses } from "../utils/expenses";
+import { householdBudget, monthlyExpenses, type Budget } from "../utils/expenses";
+import HouseholdBudget from "../components/HouseholdBudget";
 import CombinedPensionCashflow from "../components/CombinedPensionCashflow";
 import type { CashflowPerson } from "../utils/pensionCashflow";
 import {
@@ -92,6 +93,7 @@ export default function PensionForecast() {
   const [combined, setCombined] = useState<{
     people: CashflowPerson[];
     targetAnnual: number;
+    currentMonthly?: number;
   } | null>(null);
   useEffect(() => setCombined(null), [owner, partner]);
   // Age facts loaded per owner before any forecast runs, so the form can show
@@ -115,6 +117,15 @@ export default function PensionForecast() {
   );
   const household: Household =
     settings.household ?? (partner ? "couple" : "single");
+  const budget = householdBudget(
+    settings,
+    partner ? partnerPlan.settings : undefined,
+  );
+  const updateBudget = (patch: Budget) => {
+    const next = { ...budget, ...patch };
+    update(next);
+    if (partner) partnerPlan.update(next);
+  };
   const contributions = monthlyContributions(settings);
   const monthlySavings = contributions.own;
   const monthlySpending = settings.monthly_spending ?? DEFAULT_MONTHLY_SPENDING;
@@ -401,7 +412,6 @@ export default function PensionForecast() {
     salaryGross: saved.current_salary_annual,
     contributionAnnual: monthlyContributions(saved).own * 12,
     pensionMethod: saved.pension_method ?? DEFAULT_PENSION_METHOD,
-    expensesMonthly: monthlyExpenses(saved),
     lumpSums: saved.lump_sums,
   });
 
@@ -432,14 +442,15 @@ export default function PensionForecast() {
       if (partnerRes) {
         people.push(cashflowPerson(partner, partnerRes, partnerPlan.settings));
       }
+      const currentMonthly = monthlyExpenses(budget);
       // Alone, the cashflow only adds something once there is cash to show.
       const hasCash =
         settings.current_salary_annual !== undefined ||
-        monthlyExpenses(settings) !== undefined ||
+        currentMonthly !== undefined ||
         settings.lump_sums !== undefined;
       setCombined(
         partnerRes || hasCash
-          ? { people, targetAnnual: monthlySpending * 12 }
+          ? { people, currentMonthly, targetAnnual: monthlySpending * 12 }
           : null,
       );
       setData(res.forecast);
@@ -1028,6 +1039,14 @@ export default function PensionForecast() {
               profile={partnerProfile}
               loading={partnerPlan.loading}
               formatMoney={(value) => currencyFormatter.format(value)}
+            />
+          )}
+          {owner && (
+            <HouseholdBudget
+              householdKey={`${owner}+${partner}`}
+              settings={budget}
+              update={updateBudget}
+              loading={ownSettingsLoading || partnerPlan.loading}
             />
           )}
           <div className="flex items-center justify-between gap-3">

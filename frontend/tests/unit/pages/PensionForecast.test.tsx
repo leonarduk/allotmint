@@ -391,7 +391,7 @@ describe("PensionForecast page", () => {
     type(/how often it is paid/i, "yearly");
     await add();
 
-    const total = screen.getByLabelText(/current monthly expenses/i);
+    const total = screen.getByLabelText(/current household expenses/i);
     expect(total).toHaveValue(1250);
     expect(total).toHaveAttribute("readonly");
     type(/cost of rent/i, "1000");
@@ -406,6 +406,104 @@ describe("PensionForecast page", () => {
         expense_items: [{ label: "Rent", amount: 1000, frequency: "monthly" }],
       }),
     );
+  });
+
+  it("keeps one household budget for both people", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+      { owner: "beth", full_name: "Beth Example", accounts: [] },
+    ]);
+    mockGetPensionSettings.mockImplementation(async (owner: string) =>
+      owner === "alex"
+        ? { partner: "beth" }
+        : { current_expenses_monthly: 1800 },
+    );
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+
+    // Only beth has a figure saved, so that is the household's.
+    await screen.findByDisplayValue("1800");
+    const total = screen.getByLabelText(/current household expenses/i);
+    fireEvent.change(total, { target: { value: "2500" } });
+
+    await waitFor(() => {
+      expect(mockPutPensionSettings).toHaveBeenCalledWith("alex", {
+        partner: "beth",
+        current_expenses_monthly: 2500,
+      });
+      expect(mockPutPensionSettings).toHaveBeenCalledWith("beth", {
+        current_expenses_monthly: 2500,
+      });
+    });
+  });
+
+  it("clears the household budget for both, without reviving either copy", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+      { owner: "beth", full_name: "Beth Example", accounts: [] },
+    ]);
+    mockGetPensionSettings.mockImplementation(async (owner: string) =>
+      owner === "alex"
+        ? { partner: "beth", current_expenses_monthly: 1000 }
+        : { current_expenses_monthly: 1800 },
+    );
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+
+    await screen.findByDisplayValue("1000");
+    const total = screen.getByLabelText(/current household expenses/i);
+    await waitFor(() => expect(total).toBeEnabled());
+    fireEvent.change(total, { target: { value: "" } });
+
+    expect(total).toHaveValue(null);
+    await waitFor(() => {
+      for (const owner of ["alex", "beth"]) {
+        const [, saved] = mockPutPensionSettings.mock.calls
+          .filter(([id]) => id === owner)
+          .at(-1)!;
+        expect(saved.current_expenses_monthly).toBeUndefined();
+      }
+    });
+  });
+
+  it("locks saved budget lines until the partner's settings have loaded", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+      { owner: "beth", full_name: "Beth Example", accounts: [] },
+    ]);
+    let loadPartner: (settings: object) => void = () => {};
+    mockGetPensionSettings.mockImplementation((owner: string) =>
+      owner === "alex"
+        ? Promise.resolve({
+            partner: "beth",
+            expense_items: [
+              { label: "Rent", amount: 1000, frequency: "monthly" },
+            ],
+          })
+        : new Promise((resolve) => {
+            loadPartner = resolve;
+          }),
+    );
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+
+    const cost = await screen.findByLabelText(/cost of rent/i);
+    const frequency = screen.getByLabelText(/how often rent is paid/i);
+    const remove = screen.getByRole("button", { name: /remove rent/i });
+    for (const control of [cost, frequency, remove]) {
+      expect(control).toBeDisabled();
+    }
+
+    await waitFor(() =>
+      expect(mockGetPensionSettings).toHaveBeenCalledWith("beth"),
+    );
+    loadPartner({});
+    await waitFor(() => expect(cost).toBeEnabled());
+    expect(frequency).toBeEnabled();
+    expect(remove).toBeEnabled();
   });
 
   it("plans alone unless a partner is chosen, and saves the choice", async () => {
@@ -544,7 +642,7 @@ describe("PensionForecast page", () => {
     type(/gross salary/i, "40000");
     // Default £250 a month pension, taken by net pay.
     expect(screen.getByText(/take-home: £29,919\.60 a year/i)).toBeInTheDocument();
-    type(/current monthly expenses/i, "2000");
+    type(/current household expenses/i, "2000");
     type(/lump sum year/i, "2027");
     type(/lump sum amount/i, "50000");
     type(/lump sum description/i, "inheritance");

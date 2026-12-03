@@ -1,7 +1,7 @@
 import { useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { PensionExpenseItem, PensionForecastSettings } from '../api';
-import { MAX_EXPENSE_ITEMS } from '../utils/expenses';
+import type { PensionExpenseItem } from '../api';
+import { MAX_EXPENSE_ITEMS, type Budget } from '../utils/expenses';
 
 const INPUT_CLASS =
   'w-full rounded-md border border-[var(--surface-card-border)] bg-[var(--surface-card-bg)] px-3 py-2 text-sm text-[var(--surface-card-color)] shadow-sm focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring-color)]';
@@ -10,10 +10,8 @@ const FREQUENCIES = ['monthly', 'yearly'] as const;
 type Frequency = PensionExpenseItem['frequency'];
 
 type Props = {
-  owner: string;
-  name: string;
-  settings: PensionForecastSettings;
-  update: (patch: PensionForecastSettings) => void;
+  settings: Budget;
+  update: (patch: Budget) => void;
   /** True until the saved list has arrived, so it cannot be replaced unseen. */
   loading: boolean;
 };
@@ -21,10 +19,12 @@ type Props = {
 function FrequencySelect({
   label,
   value,
+  disabled,
   onChange,
 }: {
   label: string;
   value: Frequency;
+  disabled?: boolean;
   onChange: (value: Frequency) => void;
 }) {
   const { t } = useTranslation();
@@ -33,6 +33,7 @@ function FrequencySelect({
       aria-label={label}
       className={INPUT_CLASS}
       value={value}
+      disabled={disabled}
       onChange={(event) => onChange(event.target.value as Frequency)}
     >
       {FREQUENCIES.map((frequency) => (
@@ -45,20 +46,20 @@ function FrequencySelect({
 }
 
 function ItemRow({
-  name,
   item,
+  disabled,
   onChange,
   onRemove,
 }: {
-  name: string;
   item: PensionExpenseItem;
+  disabled: boolean;
   onChange: (item: PensionExpenseItem) => void;
   onRemove: () => void;
 }) {
   const { t } = useTranslation();
   // Kept as text so a half-typed cost is not saved or overwritten.
   const [amount, setAmount] = useState(String(item.amount));
-  const values = { name, item: item.label };
+  const values = { item: item.label };
 
   return (
     <div className="grid items-center gap-2 sm:grid-cols-[2fr_1fr_1fr_auto]">
@@ -71,6 +72,7 @@ function ItemRow({
         aria-label={t('pensionForecast.budget.rowCost', values)}
         className={INPUT_CLASS}
         value={amount}
+        disabled={disabled}
         onChange={(event) => {
           const text = event.target.value;
           setAmount(text);
@@ -81,12 +83,14 @@ function ItemRow({
       <FrequencySelect
         label={t('pensionForecast.budget.rowFrequency', values)}
         value={item.frequency}
+        disabled={disabled}
         onChange={(frequency) => onChange({ ...item, frequency })}
       />
       <button
         type="button"
         className="text-xs underline"
         aria-label={t('pensionForecast.budget.removeLabel', values)}
+        disabled={disabled}
         onClick={onRemove}
       >
         {t('pensionForecast.cash.remove')}
@@ -96,11 +100,9 @@ function ItemRow({
 }
 
 function NewItem({
-  name,
   disabled,
   onAdd,
 }: {
-  name: string;
   disabled: boolean;
   onAdd: (item: PensionExpenseItem) => void;
 }) {
@@ -129,7 +131,7 @@ function NewItem({
       <input
         type="text"
         maxLength={100}
-        aria-label={t('pensionForecast.budget.itemName', { name })}
+        aria-label={t('pensionForecast.budget.itemName')}
         placeholder={t('pensionForecast.budget.placeholder')}
         className={INPUT_CLASS}
         value={label}
@@ -139,7 +141,7 @@ function NewItem({
       <input
         type="number"
         min={0}
-        aria-label={t('pensionForecast.budget.itemCost', { name })}
+        aria-label={t('pensionForecast.budget.itemCost')}
         placeholder="£"
         className={INPUT_CLASS}
         value={amount}
@@ -147,7 +149,7 @@ function NewItem({
         onKeyDown={onKeyDown}
       />
       <FrequencySelect
-        label={t('pensionForecast.budget.itemFrequency', { name })}
+        label={t('pensionForecast.budget.itemFrequency')}
         value={frequency}
         onChange={setFrequency}
       />
@@ -156,7 +158,7 @@ function NewItem({
         onClick={add}
         disabled={!valid}
         className="rounded-full border border-[var(--surface-card-border)] px-4 py-2 text-sm font-medium text-[var(--surface-card-color)] disabled:opacity-50"
-        aria-label={t('pensionForecast.budget.addLabel', { name })}
+        aria-label={t('pensionForecast.budget.addLabel')}
       >
         {t('pensionForecast.cash.add')}
       </button>
@@ -164,9 +166,9 @@ function NewItem({
   );
 }
 
-/** One person's current spending as line items, each monthly or yearly. */
+/** Current spending as line items, each monthly or yearly. */
 export default function ExpenseItems(props: Props) {
-  const { name, settings, update, loading } = props;
+  const { settings, update, loading } = props;
   const { t } = useTranslation();
   const items = settings.expense_items ?? [];
   const save = (next: PensionExpenseItem[]) =>
@@ -175,14 +177,15 @@ export default function ExpenseItems(props: Props) {
   return (
     <div className="space-y-2">
       <p className="block text-sm font-medium text-[var(--surface-muted-color)]">
-        {t('pensionForecast.budget.heading', { name })}
+        {t('pensionForecast.budget.lines')}
       </p>
       {items.map((item, index) => (
         <ItemRow
           // Remounted when a line is removed, so no row keeps another's text.
           key={`${index}-${items.length}`}
-          name={name}
           item={item}
+          // An edit now would replace a partner's budget before it was read.
+          disabled={loading}
           onChange={(next) =>
             save(items.map((old, i) => (i === index ? next : old)))
           }
@@ -190,13 +193,9 @@ export default function ExpenseItems(props: Props) {
         />
       ))}
       <NewItem
-        name={name}
         disabled={loading || items.length >= MAX_EXPENSE_ITEMS}
         onAdd={(item) => save([...items, item])}
       />
-      <p className="text-xs text-[var(--surface-muted-color)]">
-        {t('pensionForecast.budget.helper')}
-      </p>
     </div>
   );
 }

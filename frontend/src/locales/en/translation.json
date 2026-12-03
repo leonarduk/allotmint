@@ -1512,8 +1512,7 @@
   "pensionForecast": {
     "cash": {
       "salary": "{{name}}: gross salary (£/yr, before tax)",
-      "expenses": "{{name}}: current monthly expenses (£)",
-      "helper": "Salary before tax, paid until retirement. Your own pension contribution counts including tax relief. Enter your share of today's spending. If someone else covers all of it, enter 0.",
+      "helper": "Salary before tax, paid until retirement. Your own pension contribution counts including tax relief.",
       "lumpHeading": "{{name}}: expected lump sums, e.g. inheritances",
       "lumpYear": "{{name}}: lump sum year",
       "lumpAmount": "{{name}}: lump sum amount (£)",
@@ -1685,18 +1684,20 @@
       "capped": "Limited by the annual allowance."
     },
     "budget": {
-      "heading": "{{name}}: budget line items",
+      "heading": "Household budget",
+      "total": "Current household expenses (£/month)",
+      "helper": "What the household spends now, entered once for everyone in the plan. Once you add lines, this is their total, with yearly costs divided by 12.",
+      "lines": "Budget line items",
+      "itemName": "Expense name",
+      "itemCost": "Expense cost (£)",
+      "itemFrequency": "How often it is paid",
+      "addLabel": "Add expense",
+      "rowCost": "Cost of {{item}} (£)",
+      "rowFrequency": "How often {{item}} is paid",
+      "removeLabel": "Remove {{item}}",
       "placeholder": "Rent or mortgage",
       "monthly": "Monthly",
-      "yearly": "Yearly",
-      "itemName": "{{name}}: expense name",
-      "itemCost": "{{name}}: expense cost (£)",
-      "itemFrequency": "{{name}}: how often it is paid",
-      "addLabel": "{{name}}: add expense",
-      "rowCost": "{{name}}: cost of {{item}} (£)",
-      "rowFrequency": "{{name}}: how often {{item}} is paid",
-      "removeLabel": "{{name}}: remove {{item}}",
-      "helper": "Once you add lines, the monthly expenses figure is their total, with yearly costs divided by 12."
+      "yearly": "Yearly"
     }
   },
   "portfolio": "Portfolio",

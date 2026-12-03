@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { monthlyExpenses } from '@/utils/expenses';
+import { householdBudget, monthlyExpenses } from '@/utils/expenses';
 
 describe('monthlyExpenses', () => {
   it('uses the single figure when there are no line items', () => {
@@ -18,5 +18,34 @@ describe('monthlyExpenses', () => {
         ],
       })
     ).toBe(1041.67);
+  });
+});
+
+describe('householdBudget', () => {
+  const items = [
+    { label: 'rent', amount: 1000, frequency: 'monthly' as const },
+  ];
+
+  it("prefers the owner's spending, even when the partner's differs", () => {
+    expect(
+      householdBudget(
+        { current_expenses_monthly: 900 },
+        { expense_items: items }
+      )
+    ).toEqual({ current_expenses_monthly: 900 });
+  });
+
+  it("takes the partner's when the owner has nothing or only a zero", () => {
+    for (const own of [{}, { current_expenses_monthly: 0 }]) {
+      expect(householdBudget(own, { expense_items: items })).toEqual({
+        expense_items: items,
+      });
+    }
+  });
+
+  it("keeps the owner's zero when the partner has no spending either", () => {
+    expect(householdBudget({ current_expenses_monthly: 0 }, {})).toEqual({
+      current_expenses_monthly: 0,
+    });
   });
 });

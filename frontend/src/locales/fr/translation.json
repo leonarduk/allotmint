@@ -1518,8 +1518,7 @@
   "pensionForecast": {
     "cash": {
       "salary": "{{name}} : salaire brut (£/an, avant impôts)",
-      "expenses": "{{name}} : dépenses mensuelles actuelles (£)",
-      "helper": "Salaire avant impôts, versé jusqu'à la retraite. Votre cotisation retraite compte avantage fiscal compris. Saisissez votre part des dépenses actuelles. Si quelqu'un d'autre les prend entièrement en charge, saisissez 0.",
+      "helper": "Salaire avant impôts, versé jusqu'à la retraite. Votre cotisation retraite compte avantage fiscal compris.",
       "lumpHeading": "{{name}} : sommes ponctuelles attendues, p. ex. héritages",
       "lumpYear": "{{name}} : année de la somme",
       "lumpAmount": "{{name}} : montant de la somme (£)",
@@ -1691,18 +1690,20 @@
       "capped": "Limité par le plafond annuel."
     },
     "budget": {
-      "heading": "{{name}} : postes du budget",
+      "heading": "Budget du foyer",
+      "total": "Dépenses actuelles du foyer (£/mois)",
+      "helper": "Ce que le foyer dépense actuellement, saisi une seule fois pour toutes les personnes du plan. Dès qu'il y a des postes, ce montant est leur total, les coûts annuels étant divisés par 12.",
+      "lines": "Postes du budget",
+      "itemName": "Nom de la dépense",
+      "itemCost": "Montant de la dépense (£)",
+      "itemFrequency": "Fréquence de paiement",
+      "addLabel": "Ajouter une dépense",
+      "rowCost": "Montant de {{item}} (£)",
+      "rowFrequency": "Fréquence de {{item}}",
+      "removeLabel": "Retirer {{item}}",
       "placeholder": "Loyer ou crédit immobilier",
       "monthly": "Mensuel",
-      "yearly": "Annuel",
-      "itemName": "{{name}} : nom de la dépense",
-      "itemCost": "{{name}} : montant de la dépense (£)",
-      "itemFrequency": "{{name}} : fréquence de paiement",
-      "addLabel": "{{name}} : ajouter une dépense",
-      "rowCost": "{{name}} : montant de {{item}} (£)",
-      "rowFrequency": "{{name}} : fréquence de {{item}}",
-      "removeLabel": "{{name}} : retirer {{item}}",
-      "helper": "Dès qu'il y a des postes, la dépense mensuelle est leur total, les coûts annuels étant divisés par 12."
+      "yearly": "Annuel"
     }
   },
   "portfolio": "Portefeuille",

@@ -48,6 +48,19 @@ describe('takeHomePay', () => {
     expect(result.takeHome).toBeCloseTo(41757.4);
   });
 
+  it('extends the bands by the gross contribution at source', () => {
+    // £80,000 is wholly higher rate at the margin: £6,000 gross costs £4,800
+    // from pay and a further 20% of £6,000 comes off the tax bill.
+    const without = pay({ gross: 80000 });
+    const relieved = pay({
+      gross: 80000,
+      contribution: 6000,
+      method: 'relief_at_source',
+    });
+    expect(without.incomeTax - relieved.incomeTax).toBeCloseTo(1200);
+    expect(without.takeHome - relieved.takeHome).toBeCloseTo(3600);
+  });
+
   it('also saves National Insurance through salary sacrifice', () => {
     const result = pay({ contribution: 6000, method: 'salary_sacrifice' });
     expect(result.nationalInsurance).toBeCloseTo(3090.6);

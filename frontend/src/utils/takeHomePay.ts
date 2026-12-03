@@ -44,7 +44,9 @@ export type TakeHome = {
 
 /**
  * `extension` widens the lower bands by a relief at source contribution. That
- * is how relief above the basic rate is given, once the saver claims it.
+ * is how relief above the basic rate is given, once the saver claims it. It is
+ * the gross contribution, not just the basic-rate relief the provider claims
+ * (Finance Act 2004 s.192(4)).
  */
 function incomeTax(taxablePay: number, adjustedNet: number, extension: number) {
   const allowance = Math.max(

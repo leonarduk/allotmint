@@ -1518,8 +1518,7 @@
   "pensionForecast": {
     "cash": {
       "salary": "{{name}}: stipendio lordo (£/anno, prima delle imposte)",
-      "expenses": "{{name}}: spese mensili attuali (£)",
-      "helper": "Stipendio prima delle imposte, percepito fino alla pensione. Il tuo contributo pensionistico si intende con l'agevolazione fiscale inclusa. Inserisci la tua quota delle spese attuali. Se le copre interamente un'altra persona, inserisci 0.",
+      "helper": "Stipendio prima delle imposte, percepito fino alla pensione. Il tuo contributo pensionistico si intende con l'agevolazione fiscale inclusa.",
       "lumpHeading": "{{name}}: somme una tantum previste, ad es. eredità",
       "lumpYear": "{{name}}: anno della somma",
       "lumpAmount": "{{name}}: importo della somma (£)",
@@ -1691,18 +1690,20 @@
       "capped": "Limitato dal plafond annuale."
     },
     "budget": {
-      "heading": "{{name}}: voci di bilancio",
+      "heading": "Bilancio familiare",
+      "total": "Spese familiari attuali (£/mese)",
+      "helper": "Quanto spende oggi la famiglia, indicato una sola volta per tutti nel piano. Quando ci sono voci, questa cifra è il loro totale, con i costi annuali divisi per 12.",
+      "lines": "Voci di bilancio",
+      "itemName": "Nome della spesa",
+      "itemCost": "Importo della spesa (£)",
+      "itemFrequency": "Frequenza di pagamento",
+      "addLabel": "Aggiungi spesa",
+      "rowCost": "Importo di {{item}} (£)",
+      "rowFrequency": "Frequenza di {{item}}",
+      "removeLabel": "Rimuovi {{item}}",
       "placeholder": "Affitto o mutuo",
       "monthly": "Mensile",
-      "yearly": "Annuale",
-      "itemName": "{{name}}: nome della spesa",
-      "itemCost": "{{name}}: importo della spesa (£)",
-      "itemFrequency": "{{name}}: frequenza di pagamento",
-      "addLabel": "{{name}}: aggiungi spesa",
-      "rowCost": "{{name}}: importo di {{item}} (£)",
-      "rowFrequency": "{{name}}: frequenza di {{item}}",
-      "removeLabel": "{{name}}: rimuovi {{item}}",
-      "helper": "Quando ci sono voci, la spesa mensile è il loro totale, con i costi annuali divisi per 12."
+      "yearly": "Annuale"
     }
   },
   "portfolio": "Portfolio",

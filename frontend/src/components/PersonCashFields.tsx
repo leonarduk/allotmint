@@ -6,10 +6,8 @@ import type {
   PensionProfileResponse,
 } from '../api';
 import { usePensionNumberFields } from '../hooks/usePensionNumberFields';
-import { monthlyExpenses } from '../utils/expenses';
 import { monthlyContributions } from '../utils/pensionContributions';
 import { DEFAULT_PENSION_METHOD } from '../utils/pensionDefaults';
-import ExpenseItems from './ExpenseItems';
 import {
   PENSION_METHODS,
   takeHomePay,
@@ -34,47 +32,35 @@ type Props = {
   formatMoney: (value: number) => string;
 };
 
-/** One person's pay and spending before retirement, and expected lump sums. */
+/** One person's pay before retirement, and expected lump sums. */
 export default function PersonCashFields(props: Props) {
   const { owner, name, settings, update } = props;
   const { t } = useTranslation();
   const fields = usePensionNumberFields(owner, settings, update);
-  const itemised = Boolean(settings.expense_items?.length);
-  const money = [
-    ['current_salary_annual', 'salary'],
-    ['current_expenses_monthly', 'expenses'],
-  ] as const;
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-4 sm:grid-cols-2">
-        {money.map(([field, key]) => (
-          <div key={field} className="space-y-2">
-            <label className={LABEL_CLASS} htmlFor={`${owner}-${field}`}>
-              {t(`pensionForecast.cash.${key}`, { name })}
-            </label>
-            <input
-              id={`${owner}-${field}`}
-              type="number"
-              min={0}
-              className={INPUT_CLASS}
-              // With line items the box shows their total instead.
-              readOnly={itemised && field === 'current_expenses_monthly'}
-              value={
-                itemised && field === 'current_expenses_monthly'
-                  ? String(monthlyExpenses(settings))
-                  : fields.text(field, undefined)
-              }
-              onChange={(event) => fields.onInput(field, event.target.value)}
-            />
-          </div>
-        ))}
+      <div className="space-y-2">
+        <label
+          className={LABEL_CLASS}
+          htmlFor={`${owner}-current_salary_annual`}
+        >
+          {t('pensionForecast.cash.salary', { name })}
+        </label>
+        <input
+          id={`${owner}-current_salary_annual`}
+          type="number"
+          min={0}
+          className={INPUT_CLASS}
+          value={fields.text('current_salary_annual', undefined)}
+          onChange={(event) =>
+            fields.onInput('current_salary_annual', event.target.value)
+          }
+        />
+        <p className="text-xs text-[var(--surface-muted-color)]">
+          {t('pensionForecast.cash.helper')}
+        </p>
       </div>
-      <p className="text-xs text-[var(--surface-muted-color)]">
-        {t('pensionForecast.cash.helper')}
-      </p>
-      {/* Keyed so a half-typed line never carries over to another owner. */}
-      <ExpenseItems key={`budget-${owner}`} {...props} />
       <PayDeductions {...props} />
       {/* Keyed so a half-typed entry never carries over to another owner. */}
       <LumpSums key={owner} {...props} />

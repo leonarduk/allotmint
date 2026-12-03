@@ -391,7 +391,7 @@ describe("PensionForecast page", () => {
     type(/how often it is paid/i, "yearly");
     await add();
 
-    const total = screen.getByLabelText(/current monthly expenses/i);
+    const total = screen.getByLabelText(/current household expenses/i);
     expect(total).toHaveValue(1250);
     expect(total).toHaveAttribute("readonly");
     type(/cost of rent/i, "1000");
@@ -406,6 +406,36 @@ describe("PensionForecast page", () => {
         expense_items: [{ label: "Rent", amount: 1000, frequency: "monthly" }],
       }),
     );
+  });
+
+  it("keeps one household budget for both people", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+      { owner: "beth", full_name: "Beth Example", accounts: [] },
+    ]);
+    mockGetPensionSettings.mockImplementation(async (owner: string) =>
+      owner === "alex"
+        ? { partner: "beth" }
+        : { current_expenses_monthly: 1800 },
+    );
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+
+    // Only beth has a figure saved, so that is the household's.
+    await screen.findByDisplayValue("1800");
+    const total = screen.getByLabelText(/current household expenses/i);
+    fireEvent.change(total, { target: { value: "2500" } });
+
+    await waitFor(() => {
+      expect(mockPutPensionSettings).toHaveBeenCalledWith("alex", {
+        partner: "beth",
+        current_expenses_monthly: 2500,
+      });
+      expect(mockPutPensionSettings).toHaveBeenCalledWith("beth", {
+        current_expenses_monthly: 2500,
+      });
+    });
   });
 
   it("plans alone unless a partner is chosen, and saves the choice", async () => {
@@ -544,7 +574,7 @@ describe("PensionForecast page", () => {
     type(/gross salary/i, "40000");
     // Default £250 a month pension, taken by net pay.
     expect(screen.getByText(/take-home: £29,919\.60 a year/i)).toBeInTheDocument();
-    type(/current monthly expenses/i, "2000");
+    type(/current household expenses/i, "2000");
     type(/lump sum year/i, "2027");
     type(/lump sum amount/i, "50000");
     type(/lump sum description/i, "inheritance");

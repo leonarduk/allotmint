@@ -1518,8 +1518,7 @@
   "pensionForecast": {
     "cash": {
       "salary": "{{name}}: salário bruto (£/ano, antes de impostos)",
-      "expenses": "{{name}}: despesas mensais atuais (£)",
-      "helper": "Salário antes de impostos, pago até à reforma. A sua contribuição para a pensão conta com o benefício fiscal incluído. Introduza a sua parte das despesas atuais. Se outra pessoa as suportar na totalidade, introduza 0.",
+      "helper": "Salário antes de impostos, pago até à reforma. A sua contribuição para a pensão conta com o benefício fiscal incluído.",
       "lumpHeading": "{{name}}: quantias pontuais esperadas, p. ex. heranças",
       "lumpYear": "{{name}}: ano da quantia",
       "lumpAmount": "{{name}}: valor da quantia (£)",
@@ -1691,18 +1690,20 @@
       "capped": "Limitado pelo plafond anual."
     },
     "budget": {
-      "heading": "{{name}}: rubricas do orçamento",
+      "heading": "Orçamento familiar",
+      "total": "Despesas atuais do agregado (£/mês)",
+      "helper": "O que o agregado gasta atualmente, indicado uma só vez para todos no plano. Quando há rubricas, este valor é o total, com os custos anuais divididos por 12.",
+      "lines": "Rubricas do orçamento",
+      "itemName": "Nome da despesa",
+      "itemCost": "Valor da despesa (£)",
+      "itemFrequency": "Periodicidade do pagamento",
+      "addLabel": "Adicionar despesa",
+      "rowCost": "Valor de {{item}} (£)",
+      "rowFrequency": "Periodicidade de {{item}}",
+      "removeLabel": "Remover {{item}}",
       "placeholder": "Renda ou hipoteca",
       "monthly": "Mensal",
-      "yearly": "Anual",
-      "itemName": "{{name}}: nome da despesa",
-      "itemCost": "{{name}}: valor da despesa (£)",
-      "itemFrequency": "{{name}}: periodicidade do pagamento",
-      "addLabel": "{{name}}: adicionar despesa",
-      "rowCost": "{{name}}: valor de {{item}} (£)",
-      "rowFrequency": "{{name}}: periodicidade de {{item}}",
-      "removeLabel": "{{name}}: remover {{item}}",
-      "helper": "Quando há rubricas, a despesa mensal é o total, com os custos anuais divididos por 12."
+      "yearly": "Anual"
     }
   },
   "portfolio": "Portfólio",

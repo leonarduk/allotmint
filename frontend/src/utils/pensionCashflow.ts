@@ -10,8 +10,6 @@ export type CashflowPerson = {
   /** This person's own pension contribution while working. */
   contributionAnnual: number;
   pensionMethod: PensionMethod;
-  /** This person's share of what is spent each month before retirement. */
-  expensesMonthly?: number;
   lumpSums?: PensionLumpSum[];
 };
 
@@ -91,34 +89,18 @@ const lumpSumsIn = (people: CashflowPerson[], year: number) =>
     .filter((lump) => lump.year === year)
     .reduce((sum, lump) => sum + lump.amount, 0);
 
-/**
- * Current expenses of those still in the plan, or null unless each has given
- * theirs: a partial sum would overstate what is saved.
- */
-function currentSpending(
-  people: CashflowPerson[],
-  entries: CashflowEntry[]
-): number | null {
-  const monthly = people
-    .filter((_, i) => entries[i].status !== 'ended')
-    .map((person) => person.expensesMonthly);
-  if (!monthly.length || monthly.includes(undefined)) return null;
-  return monthly.reduce<number>((sum, value) => sum + (value ?? 0) * 12, 0);
-}
-
 function cashflowYear(
   people: CashflowPerson[],
   retirementSpending: number,
   year: number,
-  currentYear: number
+  currentYear: number,
+  currentSpending: number | null
 ): Omit<CashflowRow, 'balance'> {
   const entries = people.map((person) => personYear(person, year, currentYear));
   const total = entries.reduce((sum, entry) => sum + entry.income, 0);
   const lumpSum = lumpSumsIn(people, year);
   const working = entries.some((entry) => entry.status === 'working');
-  const spending = working
-    ? currentSpending(people, entries)
-    : retirementSpending;
+  const spending = working ? currentSpending : retirementSpending;
   const salariesKnown = entries.every(
     (entry, i) =>
       entry.status !== 'working' || people[i].salaryGross !== undefined
@@ -138,13 +120,14 @@ function cashflowYear(
 /**
  * Household cashflow by calendar year, from the current year until the last
  * person's plan ends. Ages follow the forecast's timeline: today's age this
- * year, one more each year after. Current expenses apply while anyone is
- * working, retirement spending after.
+ * year, one more each year after. The household's current monthly spending
+ * applies while anyone is working, retirement spending after.
  */
 export function buildCashflow(
   people: CashflowPerson[],
   retirementSpending: number,
-  currentYear: number
+  currentYear: number,
+  currentMonthly?: number
 ): CashflowRow[] {
   const last = Math.max(
     ...people.flatMap((person) =>
@@ -153,10 +136,18 @@ export function buildCashflow(
       )
     )
   );
+  const currentSpending =
+    currentMonthly === undefined ? null : currentMonthly * 12;
   const rows: CashflowRow[] = [];
   let balance = 0;
   for (let year = currentYear; year <= last; year += 1) {
-    const row = cashflowYear(people, retirementSpending, year, currentYear);
+    const row = cashflowYear(
+      people,
+      retirementSpending,
+      year,
+      currentYear,
+      currentSpending
+    );
     balance += row.net ?? row.lumpSum;
     rows.push({ ...row, balance });
   }

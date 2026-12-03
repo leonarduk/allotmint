@@ -25,16 +25,24 @@ type FormatMoney = (value: number) => string;
 type Props = {
   people: CashflowPerson[];
   targetAnnual: number;
+  /** What the household spends a month now, if known. */
+  currentMonthly?: number;
   formatMoney: FormatMoney;
 };
 
 export default function CombinedPensionCashflow({
   people,
   targetAnnual,
+  currentMonthly,
   formatMoney,
 }: Props) {
   const { t } = useTranslation();
-  const rows = buildCashflow(people, targetAnnual, new Date().getFullYear());
+  const rows = buildCashflow(
+    people,
+    targetAnnual,
+    new Date().getFullYear(),
+    currentMonthly
+  );
   return (
     <div className="space-y-4">
       <PeopleSummary people={people} formatMoney={formatMoney} />

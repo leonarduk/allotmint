@@ -10,6 +10,16 @@ const NUMBER_FIELD_LIMITS = {
     max: Number.MAX_SAFE_INTEGER,
     integer: false,
   },
+  current_salary_annual: {
+    min: 0,
+    max: Number.MAX_SAFE_INTEGER,
+    integer: false,
+  },
+  current_expenses_monthly: {
+    min: 0,
+    max: Number.MAX_SAFE_INTEGER,
+    integer: false,
+  },
 } as const;
 
 export type PensionNumberField = keyof typeof NUMBER_FIELD_LIMITS;

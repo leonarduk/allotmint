@@ -42,6 +42,18 @@ def test_saved_settings_round_trip_and_keep_other_keys(client, tmp_path):
     assert json.loads(path.read_text()) == {"hold_days_min": 5, "pension_forecast": body}
 
 
+def test_salary_expenses_and_lump_sums_round_trip(client):
+    body = {
+        "current_salary_annual": 42000,
+        "pension_method": "salary_sacrifice",
+        "current_expenses_monthly": 1800,
+        "lump_sums": [{"year": 2035, "amount": 50000, "label": "inheritance"}],
+    }
+
+    assert _put(client, body).status_code == 200
+    assert _get(client).json() == body
+
+
 def test_save_replaces_previous_inputs(client):
     _put(client, {"death_age": 95, "retirement_age": 60})
     _put(client, {"death_age": 92})
@@ -51,7 +63,15 @@ def test_save_replaces_previous_inputs(client):
 
 @pytest.mark.parametrize(
     "body",
-    [{"death_age": 9}, {"monthly_savings": 6000}, {"career_path": "yolo"}, {"unknown": 1}],
+    [
+        {"death_age": 9},
+        {"monthly_savings": 6000},
+        {"current_salary_annual": -1},
+        {"pension_method": "cash"},
+        {"lump_sums": [{"year": 2035}]},
+        {"career_path": "yolo"},
+        {"unknown": 1},
+    ],
 )
 def test_invalid_input_is_rejected_without_writing(client, tmp_path, body):
     assert _put(client, body).status_code in (400, 422)

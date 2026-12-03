@@ -1516,6 +1516,30 @@
     "select": "Wählen Sie einen Besitzer."
   },
   "pensionForecast": {
+    "cash": {
+      "salary": "{{name}}: Bruttogehalt (£/Jahr, vor Steuern)",
+      "expenses": "{{name}}: aktuelle monatliche Ausgaben (£)",
+      "helper": "Gehalt vor Steuern, gezahlt bis zum Ruhestand. Ihr monatlicher Sparbetrag ist Ihr Rentenbeitrag einschließlich Steuervergünstigung. Geben Sie Ihren Anteil an den heutigen Ausgaben ein.",
+      "lumpHeading": "{{name}}: erwartete Einmalzahlungen, z. B. Erbschaften",
+      "lumpYear": "{{name}}: Jahr der Einmalzahlung",
+      "lumpAmount": "{{name}}: Betrag der Einmalzahlung (£)",
+      "lumpLabel": "{{name}}: Beschreibung der Einmalzahlung",
+      "add": "Hinzufügen",
+      "addLabel": "{{name}}: Einmalzahlung hinzufügen",
+      "remove": "Entfernen",
+      "removeLabel": "{{name}}: Einmalzahlung {{year}} entfernen",
+      "lumpColumn": "Einmalzahlungen",
+      "spending": "Ausgaben",
+      "net": "Saldo",
+      "balance": "Sparguthaben",
+      "method": "{{name}}: Abzug des Rentenbeitrags",
+      "methods": {
+        "net_pay": "Net Pay (vor Einkommensteuer)",
+        "salary_sacrifice": "Gehaltsumwandlung",
+        "relief_at_source": "Relief at Source (vom Nettogehalt)"
+      },
+      "takeHome": "Netto: {{takeHome}} pro Jahr ({{monthly}} pro Monat), nach {{pension}} Rentenbeitrag, {{tax}} Einkommensteuer und {{ni}} National Insurance."
+    },
     "combine": {
       "label": "Gemeinsam planen mit (optional)",
       "none": "Niemandem – nur diese Person",
@@ -1534,14 +1558,15 @@
       "cashflowHeading": "Gemeinsamer Cashflow",
       "year": "Jahr",
       "total": "Gemeinsam",
-      "gap": "Zum Ziel",
-      "target": "Zielausgaben",
-      "assumptions": "Jährliches Renteneinkommen im Vergleich zu Haushaltsausgaben von {{target}}. Gehälter, Steuern, Inflation und Hinterbliebenenleistungen werden nicht berücksichtigt. Jedes Guthaben zahlt ab Rentenbeginn gleichbleibend 1/20 pro Jahr. Für beide gilt der oben gewählte Karrierepfad.",
+      "assumptions": "Das Gehalt wird nach Rentenbeitrag, Einkommensteuer und National Insurance angezeigt (Sätze 2026/27 für England, Wales und Nordirland); ab 2029 sind nur 2.000 £ Gehaltsumwandlung pro Jahr von der National Insurance befreit. Solange jemand arbeitet, gelten die aktuellen Ausgaben, danach Ruhestandsausgaben von {{target}} pro Jahr. Das Sparguthaben beginnt bei null und wird nicht verzinst. Rentenbesteuerung, Inflation, Gehaltserhöhungen und Hinterbliebenenleistungen werden nicht berücksichtigt. Jedes Guthaben zahlt ab Rentenbeginn gleichbleibend 1/20 pro Jahr. Es zählen ganze Kalenderjahre, und für alle gilt das oben gewählte Anlagewachstum.",
       "status": {
         "working": "Alter {{age}}, berufstätig",
         "retired": "Alter {{age}}, im Ruhestand",
         "ended": "Planung beendet"
-      }
+      },
+      "surplusSolo": "Ab {{year}} im Ruhestand beträgt das Einkommen {{total}} pro Jahr, {{gap}} über deinem Ziel.",
+      "shortfallSolo": "Ab {{year}} im Ruhestand beträgt das Einkommen {{total}} pro Jahr, {{gap}} unter deinem Ziel.",
+      "cashflowHeadingSolo": "Cashflow"
     },
     "settings": {
       "autoSaved": "Ihre Einstellungen werden automatisch gespeichert.",
@@ -1626,17 +1651,17 @@
     "totalMonthlyIncome": "Monatliches Gesamteinkommen",
     "careerPath": {
       "accelerated": {
-        "helper": "Höheres Risiko, höhere Rendite",
-        "label": "Beschleunigter Weg"
+        "helper": "Höheres angenommenes Jahreswachstum mit mehr Risiko",
+        "label": "Höheres Risiko"
       },
       "balanced": {
-        "helper": "Moderates langfristiges Wachstum",
-        "label": "Ausgewogenes Tempo"
+        "helper": "Mittleres angenommenes Jahreswachstum",
+        "label": "Ausgewogen"
       },
-      "label": "Karriereweg",
+      "label": "Anlagewachstum",
       "steady": {
-        "helper": "Niedrigere Wachstumsannahme",
-        "label": "Stetiger Anstieg"
+        "helper": "Niedrigeres angenommenes Jahreswachstum",
+        "label": "Vorsichtig"
       }
     },
     "forecastButton": "Prognose",

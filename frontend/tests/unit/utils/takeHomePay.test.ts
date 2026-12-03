@@ -1,0 +1,72 @@
+import { describe, expect, it } from 'vitest';
+
+import { takeHomePay, type PayInput } from '@/utils/takeHomePay';
+
+const pay = (patch: Partial<PayInput>) =>
+  takeHomePay({
+    gross: 60000,
+    contribution: 0,
+    method: 'net_pay',
+    paysNationalInsurance: true,
+    year: 2026,
+    ...patch,
+  });
+
+describe('takeHomePay', () => {
+  it('deducts income tax and National Insurance', () => {
+    const result = pay({});
+    expect(result.incomeTax).toBeCloseTo(11432);
+    expect(result.nationalInsurance).toBeCloseTo(3210.6);
+    expect(result.takeHome).toBeCloseTo(45357.4);
+  });
+
+  it('takes nothing from pay below the thresholds', () => {
+    expect(pay({ gross: 10000 }).takeHome).toBe(10000);
+  });
+
+  it('withdraws the personal allowance above £100,000', () => {
+    expect(pay({ gross: 110000 }).incomeTax).toBeCloseTo(33432);
+  });
+
+  it('charges the additional rate above £125,140', () => {
+    const result = pay({ gross: 160000 });
+    expect(result.incomeTax).toBeCloseTo(58203);
+    expect(result.nationalInsurance).toBeCloseTo(5210.6);
+  });
+
+  it('relieves a net pay contribution from income tax only', () => {
+    const result = pay({ contribution: 6000 });
+    expect(result.pension).toBe(6000);
+    expect(result.incomeTax).toBeCloseTo(9032);
+    expect(result.takeHome).toBeCloseTo(41757.4);
+  });
+
+  it('costs the same at source, with the relief claimed back', () => {
+    const result = pay({ contribution: 6000, method: 'relief_at_source' });
+    expect(result.pension).toBe(4800);
+    expect(result.incomeTax).toBeCloseTo(10232);
+    expect(result.takeHome).toBeCloseTo(41757.4);
+  });
+
+  it('also saves National Insurance through salary sacrifice', () => {
+    const result = pay({ contribution: 6000, method: 'salary_sacrifice' });
+    expect(result.nationalInsurance).toBeCloseTo(3090.6);
+  });
+
+  it('limits the National Insurance saving on sacrifice from 2029', () => {
+    const result = pay({
+      contribution: 6000,
+      method: 'salary_sacrifice',
+      year: 2029,
+    });
+    expect(result.nationalInsurance).toBeCloseTo(3170.6);
+  });
+
+  it('charges no National Insurance from State Pension age', () => {
+    expect(pay({ paysNationalInsurance: false }).nationalInsurance).toBe(0);
+  });
+
+  it('never deducts a contribution larger than the salary', () => {
+    expect(pay({ gross: 0, contribution: 3000 }).takeHome).toBe(0);
+  });
+});

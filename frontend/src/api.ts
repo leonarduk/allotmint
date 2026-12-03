@@ -3641,6 +3641,13 @@ export const getPensionProfile = (owner: string) =>
     `${API_BASE}/pension/profile?${new URLSearchParams({ owner }).toString()}`,
   );
 
+/** Money expected in a given year, such as an inheritance. */
+export interface PensionLumpSum {
+  year: number;
+  amount: number;
+  label: string;
+}
+
 /** Forecast form inputs the owner has changed; absent keys use the page defaults. */
 export interface PensionForecastSettings {
   death_age?: number;
@@ -3653,6 +3660,11 @@ export interface PensionForecastSettings {
   career_path?: "steady" | "balanced" | "accelerated";
   /** Another owner whose forecast is combined with this one. */
   partner?: string;
+  /** Gross pay before tax, received until retirement. */
+  current_salary_annual?: number;
+  pension_method?: "salary_sacrifice" | "net_pay" | "relief_at_source";
+  current_expenses_monthly?: number;
+  lump_sums?: PensionLumpSum[];
 }
 
 const pensionSettingsUrl = (owner: string) =>

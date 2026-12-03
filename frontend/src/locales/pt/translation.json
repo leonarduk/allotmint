@@ -1516,6 +1516,30 @@
     "select": "Selecione um proprietário."
   },
   "pensionForecast": {
+    "cash": {
+      "salary": "{{name}}: salário bruto (£/ano, antes de impostos)",
+      "expenses": "{{name}}: despesas mensais atuais (£)",
+      "helper": "Salário antes de impostos, pago até à reforma. A poupança mensal é a sua contribuição para a pensão, incluindo o benefício fiscal. Introduza a sua parte das despesas atuais.",
+      "lumpHeading": "{{name}}: quantias pontuais esperadas, p. ex. heranças",
+      "lumpYear": "{{name}}: ano da quantia",
+      "lumpAmount": "{{name}}: valor da quantia (£)",
+      "lumpLabel": "{{name}}: descrição da quantia",
+      "add": "Adicionar",
+      "addLabel": "{{name}}: adicionar quantia pontual",
+      "remove": "Remover",
+      "removeLabel": "{{name}}: remover a quantia de {{year}}",
+      "lumpColumn": "Quantias pontuais",
+      "spending": "Despesa",
+      "net": "Líquido",
+      "balance": "Saldo poupado",
+      "method": "{{name}}: como é descontada a contribuição",
+      "methods": {
+        "net_pay": "Net pay (antes do imposto sobre o rendimento)",
+        "salary_sacrifice": "Sacrifício salarial",
+        "relief_at_source": "Relief at source (do salário líquido)"
+      },
+      "takeHome": "Líquido: {{takeHome}} por ano ({{monthly}} por mês), após {{pension}} de pensão, {{tax}} de imposto sobre o rendimento e {{ni}} de National Insurance."
+    },
     "combine": {
       "label": "Planear em conjunto com (opcional)",
       "none": "Ninguém – apenas esta pessoa",
@@ -1534,14 +1558,15 @@
       "cashflowHeading": "Fluxo de caixa combinado",
       "year": "Ano",
       "total": "Combinado",
-      "gap": "Face ao objetivo",
-      "target": "Despesa objetivo",
-      "assumptions": "Rendimento anual de pensões face a uma despesa do agregado de {{target}}. Salários, impostos, inflação e prestações de sobrevivência não são modelados. Cada fundo paga 1/20 por ano, de forma constante, a partir da reforma. Ambos usam o percurso de carreira escolhido acima.",
+      "assumptions": "O salário é apresentado após a contribuição para a pensão, o imposto sobre o rendimento e a National Insurance, às taxas de 2026/27 para Inglaterra, País de Gales e Irlanda do Norte; a partir de 2029 só 2000 £ por ano de sacrifício salarial ficam isentas de National Insurance. Enquanto alguém trabalhar aplicam-se as despesas atuais; depois, uma despesa na reforma de {{target}} por ano. O saldo poupado começa em zero e não rende. Impostos sobre pensões, inflação, aumentos e prestações de sobrevivência não são modelados. Cada fundo paga 1/20 por ano, de forma constante, a partir da reforma. Contam anos civis completos e todos usam o crescimento do investimento escolhido acima.",
       "status": {
         "working": "{{age}} anos, a trabalhar",
         "retired": "{{age}} anos, reformado",
         "ended": "Plano terminado"
-      }
+      },
+      "surplusSolo": "A partir de {{year}}, na reforma, o rendimento é de {{total}} por ano, {{gap}} acima do objetivo.",
+      "shortfallSolo": "A partir de {{year}}, na reforma, o rendimento é de {{total}} por ano, {{gap}} abaixo do objetivo.",
+      "cashflowHeadingSolo": "Fluxo de caixa"
     },
     "settings": {
       "autoSaved": "As suas definições são guardadas automaticamente.",
@@ -1626,17 +1651,17 @@
     "totalMonthlyIncome": "Rendimento mensal total",
     "careerPath": {
       "accelerated": {
-        "helper": "Maior risco, maior retorno",
-        "label": "Caminho acelerado"
+        "helper": "Crescimento anual presumido mais alto, com mais risco",
+        "label": "Risco mais alto"
       },
       "balanced": {
-        "helper": "Crescimento moderado a longo prazo",
-        "label": "Ritmo equilibrado"
+        "helper": "Crescimento anual presumido moderado",
+        "label": "Equilibrado"
       },
-      "label": "Percurso profissional",
+      "label": "Crescimento do investimento",
       "steady": {
-        "helper": "Pressuposto de crescimento mais baixo",
-        "label": "Subida constante"
+        "helper": "Crescimento anual presumido mais baixo",
+        "label": "Prudente"
       }
     },
     "forecastButton": "Prever",

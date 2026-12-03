@@ -11,6 +11,7 @@ import {
   FULL_NEW_STATE_PENSION_ANNUAL_GBP,
   PENSION_MONTHLY_ALLOWANCE_GBP,
 } from '../utils/ukPensionFigures';
+import PersonCashFields from './PersonCashFields';
 import { SliderControl } from './SliderControl';
 
 const INPUT_CLASS =
@@ -22,6 +23,7 @@ type Props = {
   settings: PensionForecastSettings;
   update: (patch: PensionForecastSettings) => void;
   profile: PensionProfileResponse | null;
+  loading: boolean;
   formatMoney: (value: number) => string;
 };
 
@@ -67,6 +69,7 @@ export default function PartnerPensionFields({
   settings,
   update,
   profile,
+  loading,
   formatMoney,
 }: Props) {
   const { t, i18n } = useTranslation();
@@ -146,6 +149,15 @@ export default function PartnerPensionFields({
         onChange={(value) =>
           update({ employer_contribution_monthly: capped(value, savings) })
         }
+      />
+      <PersonCashFields
+        owner={owner}
+        name={name}
+        settings={settings}
+        update={update}
+        profile={profile}
+        loading={loading}
+        formatMoney={formatMoney}
       />
     </fieldset>
   );

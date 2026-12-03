@@ -1510,6 +1510,30 @@
     "select": "Select an owner."
   },
   "pensionForecast": {
+    "cash": {
+      "salary": "{{name}}: gross salary (£/yr, before tax)",
+      "expenses": "{{name}}: current monthly expenses (£)",
+      "helper": "Salary before tax, paid until retirement. Your monthly savings figure is your pension contribution, including tax relief. Enter your share of today's spending.",
+      "lumpHeading": "{{name}}: expected lump sums, e.g. inheritances",
+      "lumpYear": "{{name}}: lump sum year",
+      "lumpAmount": "{{name}}: lump sum amount (£)",
+      "lumpLabel": "{{name}}: lump sum description",
+      "add": "Add",
+      "addLabel": "{{name}}: add lump sum",
+      "remove": "Remove",
+      "removeLabel": "{{name}}: remove lump sum in {{year}}",
+      "lumpColumn": "Lump sums",
+      "spending": "Spending",
+      "net": "Net",
+      "balance": "Savings balance",
+      "method": "{{name}}: how the pension contribution is taken",
+      "methods": {
+        "net_pay": "Net pay (before income tax)",
+        "salary_sacrifice": "Salary sacrifice",
+        "relief_at_source": "Relief at source (from take-home pay)"
+      },
+      "takeHome": "Take-home: {{takeHome}} a year ({{monthly}} a month), after {{pension}} pension, {{tax}} income tax and {{ni}} National Insurance."
+    },
     "combine": {
       "label": "Plan together with (optional)",
       "none": "No one – just this person",
@@ -1528,14 +1552,15 @@
       "cashflowHeading": "Combined cashflow",
       "year": "Year",
       "total": "Combined",
-      "gap": "Vs target",
-      "target": "Target spending",
-      "assumptions": "Annual pension income against household spending of {{target}}. Salaries while working, tax, inflation and survivor benefits are not modelled. Each pot pays a level 1/20th a year from retirement. Both people use the career path chosen above.",
+      "assumptions": "Salary is shown after your pension contribution, income tax and National Insurance, at 2026/27 rates for England, Wales and Northern Ireland; from 2029 only £2,000 a year of salary sacrifice avoids National Insurance. Current expenses apply while anyone is working, then retirement spending of {{target}} a year. The savings balance starts at zero and earns nothing. Tax on pensions, inflation, pay rises and survivor benefits are not modelled. Each pot pays a level 1/20th a year from retirement. Years are whole calendar years, and everyone uses the investment growth chosen above.",
       "status": {
         "working": "Age {{age}}, working",
         "retired": "Age {{age}}, retired",
         "ended": "Plan ended"
-      }
+      },
+      "surplusSolo": "From {{year}}, once retired, income is {{total}} a year, {{gap}} above your target.",
+      "shortfallSolo": "From {{year}}, once retired, income is {{total}} a year, {{gap}} short of your target.",
+      "cashflowHeadingSolo": "Cashflow"
     },
     "settings": {
       "autoSaved": "Your settings are saved automatically.",
@@ -1620,17 +1645,17 @@
     "totalMonthlyIncome": "Total monthly income",
     "careerPath": {
       "accelerated": {
-        "helper": "Higher-risk, higher-reward growth",
-        "label": "Accelerated path"
+        "helper": "Higher assumed annual growth, with more risk",
+        "label": "Higher risk"
       },
       "balanced": {
-        "helper": "Moderate long-term growth",
-        "label": "Balanced pace"
+        "helper": "Moderate assumed annual growth",
+        "label": "Balanced"
       },
-      "label": "Career path",
+      "label": "Investment growth",
       "steady": {
-        "helper": "Lower growth assumption",
-        "label": "Steady climb"
+        "helper": "Lower assumed annual growth",
+        "label": "Cautious"
       }
     },
     "forecastButton": "Forecast",

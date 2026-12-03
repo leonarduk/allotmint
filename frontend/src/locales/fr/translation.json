@@ -1516,6 +1516,30 @@
     "select": "Sélectionnez un propriétaire."
   },
   "pensionForecast": {
+    "cash": {
+      "salary": "{{name}} : salaire brut (£/an, avant impôts)",
+      "expenses": "{{name}} : dépenses mensuelles actuelles (£)",
+      "helper": "Salaire avant impôts, versé jusqu'à la retraite. Votre épargne mensuelle est votre cotisation retraite, avantage fiscal compris. Saisissez votre part des dépenses actuelles.",
+      "lumpHeading": "{{name}} : sommes ponctuelles attendues, p. ex. héritages",
+      "lumpYear": "{{name}} : année de la somme",
+      "lumpAmount": "{{name}} : montant de la somme (£)",
+      "lumpLabel": "{{name}} : description de la somme",
+      "add": "Ajouter",
+      "addLabel": "{{name}} : ajouter une somme ponctuelle",
+      "remove": "Supprimer",
+      "removeLabel": "{{name}} : supprimer la somme de {{year}}",
+      "lumpColumn": "Sommes ponctuelles",
+      "spending": "Dépenses",
+      "net": "Solde annuel",
+      "balance": "Épargne cumulée",
+      "method": "{{name}} : mode de prélèvement de la cotisation",
+      "methods": {
+        "net_pay": "Net pay (avant impôt sur le revenu)",
+        "salary_sacrifice": "Sacrifice salarial",
+        "relief_at_source": "Relief at source (sur le salaire net)"
+      },
+      "takeHome": "Net : {{takeHome}} par an ({{monthly}} par mois), après {{pension}} de retraite, {{tax}} d'impôt sur le revenu et {{ni}} de National Insurance."
+    },
     "combine": {
       "label": "Planifier avec (facultatif)",
       "none": "Personne – uniquement cette personne",
@@ -1534,14 +1558,15 @@
       "cashflowHeading": "Flux de trésorerie combiné",
       "year": "Année",
       "total": "Combiné",
-      "gap": "Écart à l'objectif",
-      "target": "Dépenses cibles",
-      "assumptions": "Revenu de retraite annuel comparé à des dépenses du foyer de {{target}}. Les salaires, l'impôt, l'inflation et les prestations de réversion ne sont pas modélisés. Chaque capital verse 1/20 par an, de façon constante, dès la retraite. Les deux utilisent le parcours de carrière choisi ci-dessus.",
+      "assumptions": "Le salaire est affiché après cotisation retraite, impôt sur le revenu et National Insurance, aux taux 2026/27 pour l'Angleterre, le pays de Galles et l'Irlande du Nord ; à partir de 2029, seules 2 000 £ de sacrifice salarial par an échappent à la National Insurance. Les dépenses actuelles s'appliquent tant que quelqu'un travaille, puis des dépenses de retraite de {{target}} par an. L'épargne cumulée part de zéro et ne rapporte rien. L'impôt sur les pensions, l'inflation, les augmentations et les prestations de réversion ne sont pas modélisés. Chaque capital verse 1/20 par an, de façon constante, dès la retraite. Les années sont des années civiles entières et tous utilisent la croissance des placements choisie ci-dessus.",
       "status": {
         "working": "{{age}} ans, en activité",
         "retired": "{{age}} ans, à la retraite",
         "ended": "Plan terminé"
-      }
+      },
+      "surplusSolo": "À partir de {{year}}, à la retraite, le revenu est de {{total}} par an, soit {{gap}} au-dessus de l'objectif.",
+      "shortfallSolo": "À partir de {{year}}, à la retraite, le revenu est de {{total}} par an, soit {{gap}} en dessous de l'objectif.",
+      "cashflowHeadingSolo": "Flux de trésorerie"
     },
     "settings": {
       "autoSaved": "Vos paramètres sont enregistrés automatiquement.",
@@ -1626,17 +1651,17 @@
     "totalMonthlyIncome": "Revenu mensuel total",
     "careerPath": {
       "accelerated": {
-        "helper": "Risque plus élevé, rendement plus élevé",
-        "label": "Parcours accéléré"
+        "helper": "Croissance annuelle supposée plus forte, avec plus de risque",
+        "label": "Risque plus élevé"
       },
       "balanced": {
-        "helper": "Croissance modérée à long terme",
-        "label": "Rythme équilibré"
+        "helper": "Croissance annuelle supposée modérée",
+        "label": "Équilibré"
       },
-      "label": "Parcours professionnel",
+      "label": "Croissance des placements",
       "steady": {
-        "helper": "Hypothèse de croissance plus faible",
-        "label": "Progression régulière"
+        "helper": "Croissance annuelle supposée plus faible",
+        "label": "Prudent"
       }
     },
     "forecastButton": "Prévoir",

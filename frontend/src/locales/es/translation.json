@@ -1516,6 +1516,30 @@
     "select": "Seleccione un propietario."
   },
   "pensionForecast": {
+    "cash": {
+      "salary": "{{name}}: salario bruto (£/año, antes de impuestos)",
+      "expenses": "{{name}}: gastos mensuales actuales (£)",
+      "helper": "Salario antes de impuestos, cobrado hasta la jubilación. Tu ahorro mensual es tu aportación a la pensión, incluida la desgravación. Introduce tu parte del gasto actual.",
+      "lumpHeading": "{{name}}: ingresos puntuales previstos, p. ej. herencias",
+      "lumpYear": "{{name}}: año del ingreso",
+      "lumpAmount": "{{name}}: importe del ingreso (£)",
+      "lumpLabel": "{{name}}: descripción del ingreso",
+      "add": "Añadir",
+      "addLabel": "{{name}}: añadir ingreso puntual",
+      "remove": "Quitar",
+      "removeLabel": "{{name}}: quitar el ingreso de {{year}}",
+      "lumpColumn": "Ingresos puntuales",
+      "spending": "Gasto",
+      "net": "Neto",
+      "balance": "Saldo ahorrado",
+      "method": "{{name}}: cómo se descuenta la aportación",
+      "methods": {
+        "net_pay": "Net pay (antes del impuesto sobre la renta)",
+        "salary_sacrifice": "Sacrificio salarial",
+        "relief_at_source": "Relief at source (del salario neto)"
+      },
+      "takeHome": "Neto: {{takeHome}} al año ({{monthly}} al mes), tras {{pension}} de pensión, {{tax}} de impuesto sobre la renta y {{ni}} de National Insurance."
+    },
     "combine": {
       "label": "Planificar junto con (opcional)",
       "none": "Nadie: solo esta persona",
@@ -1534,14 +1558,15 @@
       "cashflowHeading": "Flujo de caja combinado",
       "year": "Año",
       "total": "Combinado",
-      "gap": "Frente al objetivo",
-      "target": "Gasto objetivo",
-      "assumptions": "Ingresos anuales de pensión frente a un gasto del hogar de {{target}}. No se modelan salarios, impuestos, inflación ni prestaciones de supervivencia. Cada fondo paga 1/20 al año de forma constante desde la jubilación. Ambos usan la trayectoria profesional elegida arriba.",
+      "assumptions": "El salario se muestra tras la aportación a la pensión, el impuesto sobre la renta y la National Insurance, con los tipos de 2026/27 para Inglaterra, Gales e Irlanda del Norte; desde 2029 solo 2.000 £ al año de sacrificio salarial quedan exentas de National Insurance. Mientras alguien trabaje se aplican los gastos actuales; después, un gasto en la jubilación de {{target}} al año. El saldo ahorrado empieza en cero y no genera rendimiento. No se modelan los impuestos sobre las pensiones, la inflación, las subidas de sueldo ni las prestaciones de supervivencia. Cada fondo paga 1/20 al año de forma constante desde la jubilación. Se usan años naturales completos y todos usan el crecimiento de la inversión elegido arriba.",
       "status": {
         "working": "{{age}} años, trabajando",
         "retired": "{{age}} años, jubilado",
         "ended": "Plan finalizado"
-      }
+      },
+      "surplusSolo": "Desde {{year}}, ya en la jubilación, los ingresos son {{total}} al año, {{gap}} por encima del objetivo.",
+      "shortfallSolo": "Desde {{year}}, ya en la jubilación, los ingresos son {{total}} al año, {{gap}} por debajo del objetivo.",
+      "cashflowHeadingSolo": "Flujo de caja"
     },
     "settings": {
       "autoSaved": "Tus ajustes se guardan automáticamente.",
@@ -1626,17 +1651,17 @@
     "totalMonthlyIncome": "Ingreso mensual total",
     "careerPath": {
       "accelerated": {
-        "helper": "Mayor riesgo, mayor rentabilidad",
-        "label": "Ruta acelerada"
+        "helper": "Mayor crecimiento anual supuesto, con más riesgo",
+        "label": "Mayor riesgo"
       },
       "balanced": {
-        "helper": "Crecimiento moderado a largo plazo",
-        "label": "Ritmo equilibrado"
+        "helper": "Crecimiento anual supuesto moderado",
+        "label": "Equilibrado"
       },
-      "label": "Trayectoria profesional",
+      "label": "Crecimiento de la inversión",
       "steady": {
-        "helper": "Supuesto de crecimiento más bajo",
-        "label": "Ascenso constante"
+        "helper": "Menor crecimiento anual supuesto",
+        "label": "Prudente"
       }
     },
     "forecastButton": "Pronosticar",

@@ -22,6 +22,16 @@ SETTINGS_KEY = "pension_forecast"
 _MAX_MONTHLY_CONTRIBUTION = 5000
 
 
+class LumpSum(BaseModel):
+    """Money expected in a given year, such as an inheritance."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    year: int = Field(ge=1900, le=2200)
+    amount: float = Field(ge=0, allow_inf_nan=False)
+    label: str = Field("", max_length=100)
+
+
 class PensionForecastSettings(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -35,6 +45,13 @@ class PensionForecastSettings(BaseModel):
     #: Another owner whose forecast is combined with this one; absent means plan alone.
     partner: Optional[str] = Field(None, min_length=1, max_length=100)
     career_path: Optional[Literal["steady", "balanced", "accelerated"]] = None
+
+    #: Gross pay before tax, received until retirement.
+    current_salary_annual: Optional[float] = Field(None, ge=0, allow_inf_nan=False)
+    #: How the pension contribution is taken from that pay.
+    pension_method: Optional[Literal["salary_sacrifice", "net_pay", "relief_at_source"]] = None
+    current_expenses_monthly: Optional[float] = Field(None, ge=0, allow_inf_nan=False)
+    lump_sums: Optional[list[LumpSum]] = Field(None, max_length=50)
 
     def to_dict(self) -> dict[str, Any]:
         return self.model_dump(mode="json", exclude_none=True)

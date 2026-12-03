@@ -315,6 +315,28 @@ describe("PensionForecast page", () => {
     );
   });
 
+  it("does not forecast when the partner's saved settings cannot be read", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+      { owner: "beth", full_name: "Beth Example", accounts: [] },
+    ]);
+    mockGetPensionSettings.mockImplementation((owner: string) =>
+      owner === "alex"
+        ? Promise.resolve({ partner: "beth" })
+        : Promise.reject(new Error("unreadable")),
+    );
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+
+    expect(
+      await screen.findByText(/beth example: unreadable/i),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^forecast$/i })).toBeDisabled();
+    fireEvent.submit(document.querySelector("form")!);
+    expect(mockGetPensionForecast).not.toHaveBeenCalled();
+  });
+
   it("renders owner selector", async () => {
     mockGetOwners.mockResolvedValue([
       { owner: "alex", full_name: "Alex Example", accounts: [] },

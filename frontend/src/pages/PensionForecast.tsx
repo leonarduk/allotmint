@@ -74,7 +74,11 @@ export default function PensionForecast() {
   const partnerPlan = usePensionSettings(partner);
   const partnerProfile = usePartnerProfile(partner);
   // A forecast run before the saved inputs arrive would silently use defaults.
-  const settingsLoading = ownSettingsLoading || partnerPlan.loading;
+  // Nor should a partner whose saved inputs cannot be read.
+  const forecastBlocked =
+    ownSettingsLoading ||
+    partnerPlan.loading ||
+    partnerPlan.error?.kind === "load";
   const [combined, setCombined] = useState<{
     people: CashflowPerson[];
     targetAnnual: number;
@@ -395,7 +399,7 @@ export default function PensionForecast() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (settingsLoading) return;
+    if (forecastBlocked) return;
     try {
       const own = getPensionForecast({
         owner,
@@ -1017,8 +1021,8 @@ export default function PensionForecast() {
             )}
             <button
               type="submit"
-              disabled={!owner || settingsLoading}
-              className="rounded-full bg-blue-600 disabled:cursor-wait disabled:opacity-60 px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2"
+              disabled={!owner || forecastBlocked}
+              className="rounded-full bg-blue-600 disabled:cursor-not-allowed disabled:opacity-60 px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2"
             >
               {t("pensionForecast.forecastButton", "Forecast")}
             </button>

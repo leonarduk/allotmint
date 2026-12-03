@@ -165,6 +165,13 @@ def test_display_name_taken_in_global_dataset_is_rejected(client, global_isa):
     assert _create(client, isa_kind="cash", display_name="shared POT").status_code == 422
 
 
+def test_account_can_be_created_without_a_global_dataset(client, monkeypatch):
+    monkeypatch.setattr(transactions, "_global_accounts_root", lambda: None)
+
+    assert _create(client).status_code == 201
+    assert _create(client).status_code == 409
+
+
 def test_account_claimed_meanwhile_is_not_overwritten(tmp_path):
     store = LocalAccountsStore(root=tmp_path)
     _write(tmp_path / OWNER / "isa-2.json", {"owner": OWNER, "display_name": "First"})

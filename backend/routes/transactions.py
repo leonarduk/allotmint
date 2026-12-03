@@ -2211,8 +2211,12 @@ def _write_account_metadata(
     with store.edit_document(owner, filename, default={}, trailing_newline=True) as document:
         if not document:
             raise unreadable
+        before = account_metadata(document)
         fields = _plan_account_update(account, document, used_names, payload)
         for field in METADATA_FIELDS:
+            # Unchanged values stay as stored, including a blank or null one.
+            if fields.get(field) == before.get(field):
+                continue
             if field in fields:
                 document[field] = fields[field]
             else:

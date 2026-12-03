@@ -116,6 +116,20 @@ def test_empty_update_changes_no_values(client, owner_dir):
     assert _read(owner_dir / "isa.json") == LEGACY_ISA
 
 
+@pytest.mark.parametrize("stored", ["", "  ", None])
+def test_untouched_blank_metadata_stays_as_stored(client, owner_dir, stored):
+    document = {**LEGACY_ISA, "display_name": stored, "isa_kind": stored}
+    _write(owner_dir / "isa.json", document)
+
+    assert _patch(client).status_code == 200
+    assert _read(owner_dir / "isa.json") == document
+
+    assert _patch(client, "sipp", display_name="Work pension").status_code == 200
+    _write(owner_dir / "sipp.json", {**_read(owner_dir / "sipp.json"), "isa_kind": stored})
+    assert _patch(client, "sipp", display_name="Pension").status_code == 200
+    assert _read(owner_dir / "sipp.json")["isa_kind"] == stored
+
+
 def test_numbered_isa_accepts_a_kind(client, owner_dir):
     client.post("/accounts", json={"owner": OWNER, "account_type": "isa", "isa_kind": "cash"})
 

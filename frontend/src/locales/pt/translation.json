@@ -1516,6 +1516,38 @@
     "select": "Selecione um proprietário."
   },
   "pensionForecast": {
+    "combine": {
+      "label": "Planear em conjunto com (opcional)",
+      "none": "Ninguém – apenas esta pessoa",
+      "householdSpending": "Despesa mensal do agregado na reforma",
+      "detailsHeading": "Dados de {{name}}",
+      "retirementAge": "{{name}}: idade de reforma",
+      "deathAge": "{{name}}: planear até à idade",
+      "statePension": "{{name}}: pensão do Estado (£/ano)",
+      "monthlySavings": "{{name}}: poupança mensal",
+      "employerContribution": "{{name}}: contribuição da entidade patronal",
+      "retiresOn": "Reforma-se em {{date}}",
+      "personSummary": "{{name}} reforma-se aos {{age}} anos ({{date}}) com um fundo previsto de {{pot}}",
+      "combinedPot": "Fundos previstos combinados: {{pot}}",
+      "surplus": "A partir de {{year}}, com ambos reformados, o rendimento combinado é de {{total}} por ano, {{gap}} acima do objetivo.",
+      "shortfall": "A partir de {{year}}, com ambos reformados, o rendimento combinado é de {{total}} por ano, {{gap}} abaixo do objetivo.",
+      "cashflowHeading": "Fluxo de caixa combinado",
+      "year": "Ano",
+      "total": "Combinado",
+      "gap": "Face ao objetivo",
+      "target": "Despesa objetivo",
+      "assumptions": "Rendimento anual de pensões face a uma despesa do agregado de {{target}}. Salários, impostos, inflação e prestações de sobrevivência não são modelados. Cada fundo paga 1/20 por ano, de forma constante, a partir da reforma. Ambos usam o percurso de carreira escolhido acima.",
+      "status": {
+        "working": "{{age}} anos, a trabalhar",
+        "retired": "{{age}} anos, reformado",
+        "ended": "Plano terminado"
+      }
+    },
+    "settings": {
+      "autoSaved": "As suas definições são guardadas automaticamente.",
+      "loadFailed": "Não foi possível carregar as definições guardadas, pelo que as alterações não serão guardadas: {{error}}",
+      "saveFailed": "Não foi possível guardar as definições: {{error}}"
+    },
     "relativeViewNotice": "A previsão de pensão baseia-se em valores em libras, por isso fica oculta com a vista relativa ativa. Desative a vista relativa para a ver.",
     "ages": {
       "ageNowHelper": "Com base na data de nascimento registada ({{dob}}).",

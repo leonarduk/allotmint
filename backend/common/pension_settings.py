@@ -1,0 +1,61 @@
+"""An owner's saved Pension Forecast form inputs.
+
+Stored under the ``pension_forecast`` key of the owner's ``settings.json``
+(see :mod:`backend.common.settings_file`). Only the inputs the owner has
+changed are stored, so untouched ones keep following the page's defaults
+(e.g. the published State Pension figure for the current tax year).
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any, Literal, Optional
+
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
+
+from backend.common.settings_file import SettingsUnreadableError, read_settings, settings_path
+
+SETTINGS_KEY = "pension_forecast"
+
+#: UK annual allowance (GBP 60,000) as a monthly figure; matches the page's sliders.
+_MAX_MONTHLY_CONTRIBUTION = 5000
+
+
+class PensionForecastSettings(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    death_age: Optional[int] = Field(None, ge=50, le=120)
+    retirement_age: Optional[int] = Field(None, ge=0, le=100)
+    state_pension_annual: Optional[float] = Field(None, ge=0, allow_inf_nan=False)
+    monthly_savings: Optional[int] = Field(None, ge=0, le=_MAX_MONTHLY_CONTRIBUTION)
+    employer_contribution_monthly: Optional[int] = Field(None, ge=0, le=_MAX_MONTHLY_CONTRIBUTION)
+    monthly_spending: Optional[float] = Field(None, ge=0, allow_inf_nan=False)
+    household: Optional[Literal["single", "couple"]] = None
+    #: Another owner whose forecast is combined with this one; absent means plan alone.
+    partner: Optional[str] = Field(None, min_length=1, max_length=100)
+    career_path: Optional[Literal["steady", "balanced", "accelerated"]] = None
+
+    def to_dict(self) -> dict[str, Any]:
+        return self.model_dump(mode="json", exclude_none=True)
+
+
+def load_pension_settings(owner: str, accounts_root: Optional[Path] = None) -> PensionForecastSettings:
+    """The owner's saved inputs; raises :class:`SettingsUnreadableError` if they cannot be read."""
+    path = settings_path(owner, accounts_root)
+    section = read_settings(path).get(SETTINGS_KEY)
+    try:
+        return PensionForecastSettings.model_validate({} if section is None else section)
+    except ValidationError as exc:
+        raise SettingsUnreadableError(f"Invalid pension forecast settings in {path.name}: {exc}") from exc
+
+
+def save_pension_settings(owner: str, settings: PensionForecastSettings, accounts_root: Optional[Path] = None) -> None:
+    """Replace the owner's saved inputs, preserving every other key in ``settings.json``.
+
+    Raises :class:`SettingsUnreadableError` rather than overwriting an unreadable file.
+    """
+    path = settings_path(owner, accounts_root)
+    data = read_settings(path)
+    data[SETTINGS_KEY] = settings.to_dict()
+    path.write_text(json.dumps(data, indent=2, sort_keys=True))

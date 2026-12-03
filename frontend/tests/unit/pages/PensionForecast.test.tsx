@@ -1,5 +1,5 @@
 import "@/setupTests";
-import { render, screen, within, fireEvent, cleanup } from "@testing-library/react";
+import { render, screen, within, fireEvent, cleanup, waitFor } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { I18nextProvider, initReactI18next } from "react-i18next";
 import { createInstance } from "i18next";
@@ -38,6 +38,8 @@ const mockGetOwners = vi.hoisted(() => vi.fn());
 const mockGetPensionForecast = vi.hoisted(() => vi.fn());
 const mockGetPortfolio = vi.hoisted(() => vi.fn());
 const mockGetPensionProfile = vi.hoisted(() => vi.fn());
+const mockGetPensionSettings = vi.hoisted(() => vi.fn());
+const mockPutPensionSettings = vi.hoisted(() => vi.fn());
 
 vi.mock("@/api", async () => {
   const actual = await vi.importActual<typeof import("@/api")>("@/api");
@@ -47,6 +49,8 @@ vi.mock("@/api", async () => {
     getPensionForecast: mockGetPensionForecast,
     getPortfolio: mockGetPortfolio,
     getPensionProfile: mockGetPensionProfile,
+    getPensionSettings: mockGetPensionSettings,
+    putPensionSettings: mockPutPensionSettings,
   };
 });
 
@@ -63,6 +67,13 @@ function renderWithI18n(ui: ReactElement) {
     interpolation: { escapeValue: false },
   });
   return render(<I18nextProvider i18n={i18n}>{ui}</I18nextProvider>);
+}
+
+/** The Forecast button once an owner is chosen and their settings are in. */
+async function readyForecastButton() {
+  const button = screen.getByRole("button", { name: /^forecast$/i });
+  await waitFor(() => expect(button).toBeEnabled());
+  return button;
 }
 
 describe("PensionForecast page", () => {
@@ -90,6 +101,8 @@ describe("PensionForecast page", () => {
       total_value_estimate_gbp: 0,
       accounts: [],
     });
+    mockGetPensionSettings.mockResolvedValue({});
+    mockPutPensionSettings.mockResolvedValue({});
     // Default: no dob on file, so the form falls back to its "unknown" age
     // copy and leaves the retirement age for the backend to default.
     mockGetPensionProfile.mockRejectedValue(
@@ -101,6 +114,354 @@ describe("PensionForecast page", () => {
     cleanup();
     vi.clearAllMocks();
     vi.useRealTimers();
+  });
+
+  it("restores the owner's saved settings", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+    ]);
+    mockGetPensionSettings.mockResolvedValue({
+      death_age: 95,
+      retirement_age: 60,
+      state_pension_annual: 9000,
+      monthly_savings: 400,
+      household: "couple",
+      career_path: "accelerated",
+    });
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+
+    await screen.findByDisplayValue("95");
+    expect(screen.getByLabelText(/^retirement age$/i)).toHaveValue(60);
+    expect(screen.getByDisplayValue("9000")).toBeInTheDocument();
+    expect(screen.getByLabelText(/monthly savings/i)).toHaveValue("400");
+    expect(screen.getByLabelText(/career path/i)).toHaveValue("2");
+    expect(screen.getByRole("button", { name: /couple/i })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(mockPutPensionSettings).not.toHaveBeenCalled();
+  });
+
+  it("saves only the settings the user has changed", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+    ]);
+    mockGetPensionSettings.mockResolvedValue({ death_age: 95 });
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+
+    await screen.findByDisplayValue("95");
+    fireEvent.change(screen.getByLabelText(/monthly savings/i), {
+      target: { value: "500" },
+    });
+
+    await waitFor(() =>
+      expect(mockPutPensionSettings).toHaveBeenCalledWith("alex", {
+        death_age: 95,
+        monthly_savings: 500,
+      }),
+    );
+  });
+
+  it("saves a pending change when the page is left straight away", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+    ]);
+    mockGetPensionSettings.mockResolvedValue({ death_age: 95 });
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    const view = renderWithI18n(<PensionForecast />);
+
+    const input = await screen.findByDisplayValue("95");
+    fireEvent.change(input, { target: { value: "99" } });
+    view.unmount();
+
+    await waitFor(() =>
+      expect(mockPutPensionSettings).toHaveBeenCalledWith("alex", {
+        death_age: 99,
+      }),
+    );
+  });
+
+  it("never overwrites saved settings that failed to load", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+    ]);
+    mockGetPensionSettings.mockRejectedValue(new Error("boom"));
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    const view = renderWithI18n(<PensionForecast />);
+
+    await screen.findByText(/couldn't load your saved settings.*boom/i);
+    fireEvent.change(screen.getByLabelText(/monthly savings/i), {
+      target: { value: "500" },
+    });
+    view.unmount();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(mockPutPensionSettings).not.toHaveBeenCalled();
+  });
+
+  it("tries a failed save again when the page is left", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+    ]);
+    mockGetPensionSettings.mockResolvedValue({ death_age: 95 });
+    mockPutPensionSettings.mockRejectedValueOnce(new Error("offline"));
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    const view = renderWithI18n(<PensionForecast />);
+
+    const input = await screen.findByDisplayValue("95");
+    fireEvent.change(input, { target: { value: "99" } });
+    await screen.findByText(/offline/i);
+    view.unmount();
+
+    await waitFor(() => expect(mockPutPensionSettings).toHaveBeenCalledTimes(2));
+    expect(mockPutPensionSettings).toHaveBeenLastCalledWith("alex", {
+      death_age: 99,
+    });
+  });
+
+  it("tries again when the page is left before a save has failed", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+    ]);
+    mockGetPensionSettings.mockResolvedValue({ death_age: 95 });
+    let failSave: (error: Error) => void = () => {};
+    mockPutPensionSettings.mockImplementationOnce(
+      () =>
+        new Promise((_, reject) => {
+          failSave = reject;
+        }),
+    );
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    const view = renderWithI18n(<PensionForecast />);
+
+    const input = await screen.findByDisplayValue("95");
+    fireEvent.change(input, { target: { value: "99" } });
+    await waitFor(() => expect(mockPutPensionSettings).toHaveBeenCalledTimes(1));
+    view.unmount();
+    failSave(new Error("offline"));
+
+    await waitFor(() => expect(mockPutPensionSettings).toHaveBeenCalledTimes(2));
+  });
+
+  it("never saves a negative contribution for a partner over the allowance", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+      { owner: "beth", full_name: "Beth Example", accounts: [] },
+    ]);
+    mockGetPensionSettings.mockImplementation((owner: string) =>
+      Promise.resolve(
+        owner === "alex" ? { partner: "beth" } : { monthly_savings: 6000 },
+      ),
+    );
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+
+    const button = await screen.findByRole("button", { name: /^forecast$/i });
+    await waitFor(() => expect(button).toBeEnabled());
+    fireEvent.change(
+      await screen.findByLabelText(/beth example: employer contribution/i),
+      { target: { value: "200" } },
+    );
+
+    await waitFor(() =>
+      expect(mockPutPensionSettings).toHaveBeenCalledWith("beth", {
+        monthly_savings: 6000,
+        employer_contribution_monthly: 0,
+      }),
+    );
+  });
+
+  it("forecasts a partner with the retirement age the form shows by default", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+      { owner: "beth", full_name: "Beth Example", accounts: [] },
+    ]);
+    mockGetPensionSettings.mockImplementation((owner: string) =>
+      Promise.resolve(owner === "alex" ? { partner: "beth" } : {}),
+    );
+    mockGetPensionProfile.mockResolvedValue({
+      dob: "1980-01-01",
+      current_age: 46.7,
+      state_pension_age: 68,
+    });
+    mockGetPensionForecast.mockRejectedValue(new Error("stop here"));
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+
+    const age = await screen.findByLabelText(/beth example: retirement age/i);
+    await waitFor(() => expect(age).toHaveValue(68));
+    await userEvent.click(await readyForecastButton());
+
+    expect(mockGetPensionForecast).toHaveBeenCalledWith(
+      expect.objectContaining({ owner: "beth", retirementAge: 68 }),
+    );
+  });
+
+  it("saves a pending change to the owner it was made for when switching", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+      { owner: "beth", full_name: "Beth Example", accounts: [] },
+    ]);
+    mockGetPensionSettings.mockImplementation((owner: string) =>
+      Promise.resolve({ death_age: owner === "alex" ? 95 : 85 }),
+    );
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+
+    fireEvent.change(await screen.findByDisplayValue("95"), {
+      target: { value: "99" },
+    });
+    fireEvent.change(screen.getByRole("combobox", { name: /^owner$/i }), {
+      target: { value: "beth" },
+    });
+
+    await screen.findByDisplayValue("85");
+    expect(mockPutPensionSettings.mock.calls).toEqual([
+      ["alex", { death_age: 99 }],
+    ]);
+  });
+
+  it("plans alone unless a partner is chosen, and saves the choice", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+      { owner: "beth", full_name: "Beth Example", accounts: [] },
+    ]);
+    mockGetPensionSettings.mockResolvedValue({ death_age: 95 });
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+
+    await screen.findByDisplayValue("95");
+    const partner = screen.getByLabelText(/plan together with/i);
+    expect(partner).toHaveValue("");
+    expect(screen.queryByLabelText(/beth example: retirement age/i)).toBeNull();
+
+    await userEvent.selectOptions(partner, "beth");
+
+    expect(
+      screen.getByLabelText(/beth example: retirement age/i),
+    ).toBeInTheDocument();
+    await waitFor(() =>
+      expect(mockPutPensionSettings).toHaveBeenCalledWith("alex", {
+        death_age: 95,
+        partner: "beth",
+      }),
+    );
+  });
+
+  it("forecasts both people with their own retirement ages and shows a combined cashflow", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+      { owner: "beth", full_name: "Beth Example", accounts: [] },
+    ]);
+    mockGetPensionSettings.mockImplementation(async (owner: string) =>
+      owner === "alex"
+        ? { retirement_age: 60, partner: "beth" }
+        : { retirement_age: 62, monthly_savings: 500 },
+    );
+    mockGetPensionForecast.mockImplementation(
+      async ({ retirementAge }: { retirementAge: number }) => ({
+        forecast: [{ age: 70, income: 10000 }],
+        projected_pot_gbp: 100000,
+        pension_pot_gbp: 0,
+        current_age: 50,
+        retirement_age: retirementAge,
+        dob: "1976-03-01",
+        earliest_retirement_age: null,
+        retirement_income_breakdown: { defined_contribution_annual: 5000 },
+      }),
+    );
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+
+    await screen.findByDisplayValue("62");
+    await userEvent.click(await readyForecastButton());
+
+    await screen.findByRole("table", { name: /combined cashflow/i });
+    expect(mockGetPensionForecast).toHaveBeenCalledWith(
+      expect.objectContaining({ owner: "alex", retirementAge: 60 }),
+    );
+    expect(mockGetPensionForecast).toHaveBeenCalledWith(
+      expect.objectContaining({
+        owner: "beth",
+        retirementAge: 62,
+        contributionMonthly: 650,
+      }),
+    );
+    expect(screen.getByText(/beth example retires at 62 \(march 2038\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/combined projected pots: £200,000\.00/i)).toBeInTheDocument();
+    // 2046: both aged 70, each with £10,000 + £5,000 against £24,000 spending.
+    expect(screen.getByText(/combined income is £30,000\.00 a year, £6,000\.00 above/i)).toBeInTheDocument();
+  });
+
+  it("does not forecast until the partner's saved settings have loaded", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+      { owner: "beth", full_name: "Beth Example", accounts: [] },
+    ]);
+    let loadPartner: (settings: object) => void = () => {};
+    mockGetPensionSettings.mockImplementation((owner: string) =>
+      owner === "alex"
+        ? Promise.resolve({ partner: "beth" })
+        : new Promise((resolve) => {
+            loadPartner = resolve;
+          }),
+    );
+    mockGetPensionForecast.mockRejectedValue(new Error("stop here"));
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+
+    await screen.findByLabelText(/beth example: retirement age/i);
+    const button = screen.getByRole("button", { name: /^forecast$/i });
+    expect(button).toBeDisabled();
+    fireEvent.submit(document.querySelector("form")!);
+    expect(mockGetPensionForecast).not.toHaveBeenCalled();
+
+    await waitFor(() =>
+      expect(mockGetPensionSettings).toHaveBeenCalledWith("beth"),
+    );
+    loadPartner({ retirement_age: 62 });
+    await waitFor(() => expect(button).toBeEnabled());
+    await userEvent.click(button);
+
+    expect(mockGetPensionForecast).toHaveBeenCalledWith(
+      expect.objectContaining({ owner: "beth", retirementAge: 62 }),
+    );
+  });
+
+  it("does not forecast when the partner's saved settings cannot be read", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+      { owner: "beth", full_name: "Beth Example", accounts: [] },
+    ]);
+    mockGetPensionSettings.mockImplementation((owner: string) =>
+      owner === "alex"
+        ? Promise.resolve({ partner: "beth" })
+        : Promise.reject(new Error("unreadable")),
+    );
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+
+    expect(
+      await screen.findByText(/beth example: unreadable/i),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^forecast$/i })).toBeDisabled();
+    fireEvent.submit(document.querySelector("form")!);
+    expect(mockGetPensionForecast).not.toHaveBeenCalled();
   });
 
   it("renders owner selector", async () => {
@@ -155,7 +516,7 @@ describe("PensionForecast page", () => {
 
     renderWithI18n(<PensionForecast />);
 
-    const btn = await screen.findByRole("button", { name: /forecast/i });
+    const btn = await readyForecastButton();
     await userEvent.click(btn);
 
     await screen.findByText(/birth date: 2013-03-11/i);
@@ -190,7 +551,7 @@ describe("PensionForecast page", () => {
 
     renderWithI18n(<PensionForecast />);
 
-    const btn = await screen.findByRole("button", { name: /forecast/i });
+    const btn = await readyForecastButton();
     await userEvent.click(btn);
 
     await screen.findByText("Planned retirement age: 67");
@@ -232,7 +593,7 @@ describe("PensionForecast page", () => {
 
     renderWithI18n(<PensionForecast />);
 
-    const btn = await screen.findByRole("button", { name: /forecast/i });
+    const btn = await readyForecastButton();
     await userEvent.click(btn);
 
     await screen.findByText(/birth date: 1984-01-15/i);
@@ -268,7 +629,7 @@ describe("PensionForecast page", () => {
 
     renderWithI18n(<PensionForecast />);
 
-    await screen.findByText("Beth Example");
+    await screen.findAllByText("Beth Example");
     const form = document.querySelector("form")!;
     const ownerSelect = await within(form).findByLabelText(/owner/i);
     await userEvent.selectOptions(ownerSelect, "beth");
@@ -292,7 +653,7 @@ describe("PensionForecast page", () => {
     );
     fireEvent.change(monthlySpending, { target: { value: "3000" } });
 
-    const btn = screen.getByRole("button", { name: /forecast/i });
+    const btn = await readyForecastButton();
     await userEvent.click(btn);
 
     await vi.waitFor(() =>
@@ -383,7 +744,7 @@ describe("PensionForecast page", () => {
 
     renderWithI18n(<PensionForecast />);
 
-    const btn = await screen.findByRole("button", { name: /forecast/i });
+    const btn = await readyForecastButton();
     await userEvent.click(btn);
 
     const futurePanel = screen.getByRole("region", {
@@ -518,7 +879,7 @@ describe("PensionForecast page", () => {
     const monthlySpending = within(form).getByLabelText(/monthly spending in retirement/i);
     fireEvent.change(monthlySpending, { target: { value: "1000" } });
 
-    const btn = screen.getByRole("button", { name: /forecast/i });
+    const btn = await readyForecastButton();
     await userEvent.click(btn);
 
     await screen.findByText(
@@ -557,7 +918,7 @@ describe("PensionForecast page", () => {
     );
     fireEvent.change(monthlySpending, { target: { value: "1000" } });
 
-    const btn = screen.getByRole("button", { name: /forecast/i });
+    const btn = await readyForecastButton();
     await userEvent.click(btn);
 
     // This branch fires *because* projected income misses the target, so the
@@ -590,7 +951,7 @@ describe("PensionForecast page", () => {
     const deathAge = within(form).getByLabelText(/plan until age/i);
     fireEvent.change(deathAge, { target: { value: "50" } });
 
-    const btn = screen.getByRole("button", { name: /forecast/i });
+    const btn = await readyForecastButton();
     await userEvent.click(btn);
 
     // Plain-language copy with no parenthetical retirement age, because none
@@ -630,7 +991,7 @@ describe("PensionForecast page", () => {
     renderWithI18n(<PensionForecast />);
 
     const form = document.querySelector("form")!;
-    const btn = screen.getByRole("button", { name: /forecast/i });
+    const btn = await readyForecastButton();
     await userEvent.click(btn);
     await screen.findByText(/birth date: 1970-01-01/i);
 
@@ -659,7 +1020,7 @@ describe("PensionForecast page", () => {
 
     renderWithI18n(<PensionForecast />);
 
-    const btn = screen.getByRole("button", { name: /forecast/i });
+    const btn = await readyForecastButton();
     await userEvent.click(btn);
 
     await screen.findByText(
@@ -686,7 +1047,7 @@ describe("PensionForecast page", () => {
 
     renderWithI18n(<PensionForecast />);
 
-    const btn = screen.getByRole("button", { name: /forecast/i });
+    const btn = await readyForecastButton();
     await userEvent.click(btn);
 
     await screen.findByText(
@@ -968,7 +1329,7 @@ describe("PensionForecast page", () => {
 
     renderWithI18n(<PensionForecast />);
 
-    await userEvent.click(screen.getByRole("button", { name: /^forecast$/i }));
+    await userEvent.click(await readyForecastButton());
     await screen.findByText("Retirement income breakdown");
     expect(
       screen.queryByText(/state pension isn't paid until/i),
@@ -1073,7 +1434,7 @@ describe("PensionForecast page", () => {
     expect(mockGetPensionProfile).toHaveBeenCalledWith("alex");
 
     fireEvent.change(retirementAge, { target: { value: "60" } });
-    await userEvent.click(screen.getByRole("button", { name: /^forecast$/i }));
+    await userEvent.click(await readyForecastButton());
 
     await vi.waitFor(() =>
       expect(mockGetPensionForecast).toHaveBeenCalledWith(
@@ -1179,7 +1540,7 @@ describe("PensionForecast page", () => {
 
     renderWithI18n(<PensionForecast />);
 
-    const btn = screen.getByRole("button", { name: /forecast/i });
+    const btn = await readyForecastButton();
     await userEvent.click(btn);
 
     await vi.waitFor(() =>

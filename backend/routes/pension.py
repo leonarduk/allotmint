@@ -1,4 +1,6 @@
 import inspect
+import logging
+from pathlib import Path
 from typing import Annotated, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
@@ -13,12 +15,16 @@ from backend.common.pension import (
     forecast_pension,
     state_pension_age_uk,
 )
+from backend.common.pension_settings import PensionForecastSettings, load_pension_settings, save_pension_settings
 from backend.common.portfolio import build_owner_portfolio
-from backend.routes._accounts import resolve_accounts_root
+from backend.common.settings_file import SettingsUnreadableError
+from backend.logging_setup import sanitise_log_value
+from backend.routes._accounts import resolve_accounts_root, resolve_owner_directory
 
 __all__ = ["DEFINED_CONTRIBUTION_ACCOUNT_MARKERS", "forecast_for_owner", "router"]
 
 router = APIRouter(tags=["pension"])
+logger = logging.getLogger(__name__)
 
 
 def _load_dob(owner: str, accounts_root) -> tuple[str, float]:
@@ -53,6 +59,52 @@ def pension_profile(
         "current_age": current_age,
         "state_pension_age": state_pension_age_uk(dob),
     }
+
+
+def _resolve_settings_owner(request: Request, owner: str, identity: Optional[str]) -> tuple[str, Path]:
+    """Canonical owner name and accounts root, once the caller is authorised for them."""
+    accounts_root = resolve_accounts_root(request)
+    owner_dir = resolve_owner_directory(accounts_root, owner)
+    name = owner_dir.name if owner_dir is not None else owner
+    ensure_owner_access(identity, name, accounts_root)
+    if owner_dir is None:
+        raise HTTPException(status_code=404, detail="Owner not found")
+    return name, accounts_root
+
+
+def _unreadable_settings(exc: SettingsUnreadableError) -> HTTPException:
+    logger.warning("Pension forecast settings unreadable: %s", sanitise_log_value(exc))
+    return HTTPException(status_code=409, detail="Owner settings file is unreadable; fix or remove it")
+
+
+@router.get("/pension/settings")
+def get_pension_settings(
+    request: Request,
+    owner: str = Query(..., description="Portfolio owner"),
+    identity: Optional[str] = Depends(get_active_user),
+):
+    """The forecast form inputs ``owner`` has saved; ``{}`` when none."""
+    name, accounts_root = _resolve_settings_owner(request, owner, identity)
+    try:
+        return load_pension_settings(name, accounts_root).to_dict()
+    except SettingsUnreadableError as exc:
+        raise _unreadable_settings(exc) from exc
+
+
+@router.put("/pension/settings")
+def put_pension_settings(
+    request: Request,
+    body: PensionForecastSettings,
+    owner: str = Query(..., description="Portfolio owner"),
+    identity: Optional[str] = Depends(get_active_user),
+):
+    """Replace ``owner``'s saved forecast form inputs."""
+    name, accounts_root = _resolve_settings_owner(request, owner, identity)
+    try:
+        save_pension_settings(name, body, accounts_root)
+    except SettingsUnreadableError as exc:
+        raise _unreadable_settings(exc) from exc
+    return body.to_dict()
 
 
 @router.get("/pension/forecast")

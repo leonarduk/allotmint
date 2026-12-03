@@ -3641,6 +3641,38 @@ export const getPensionProfile = (owner: string) =>
     `${API_BASE}/pension/profile?${new URLSearchParams({ owner }).toString()}`,
   );
 
+/** Forecast form inputs the owner has changed; absent keys use the page defaults. */
+export interface PensionForecastSettings {
+  death_age?: number;
+  retirement_age?: number;
+  state_pension_annual?: number;
+  monthly_savings?: number;
+  employer_contribution_monthly?: number;
+  monthly_spending?: number;
+  household?: "single" | "couple";
+  career_path?: "steady" | "balanced" | "accelerated";
+  /** Another owner whose forecast is combined with this one. */
+  partner?: string;
+}
+
+const pensionSettingsUrl = (owner: string) =>
+  `${API_BASE}/pension/settings?${new URLSearchParams({ owner }).toString()}`;
+
+export const getPensionSettings = (owner: string) =>
+  fetchJson<PensionForecastSettings>(pensionSettingsUrl(owner));
+
+export const putPensionSettings = (
+  owner: string,
+  settings: PensionForecastSettings,
+) =>
+  fetchJson<PensionForecastSettings>(pensionSettingsUrl(owner), {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(settings),
+    // Lets a save started as the page is closed or reloaded still arrive.
+    keepalive: true,
+  });
+
 export const getPensionForecast = ({
   owner,
   deathAge,

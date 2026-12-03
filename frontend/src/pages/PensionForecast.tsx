@@ -22,6 +22,19 @@ import { useRoute } from "../RouteContext";
 import { useConfig } from "../ConfigContext";
 import { sanitizeOwners } from "../utils/owners";
 import { useDefaultOwner } from "../hooks/useDefaultOwner";
+import { usePensionSettings } from "../hooks/usePensionSettings";
+import { usePensionNumberFields } from "../hooks/usePensionNumberFields";
+import { usePartnerProfile } from "../hooks/usePartnerProfile";
+import { SliderControl } from "../components/SliderControl";
+import PartnerPensionFields from "../components/PartnerPensionFields";
+import CombinedPensionCashflow from "../components/CombinedPensionCashflow";
+import type { CashflowPerson } from "../utils/pensionCashflow";
+import {
+  DEFAULT_DEATH_AGE,
+  DEFAULT_EMPLOYER_CONTRIBUTION,
+  DEFAULT_MONTHLY_SAVINGS,
+  DEFAULT_MONTHLY_SPENDING,
+} from "../utils/pensionDefaults";
 import {
   accountTypeLabel,
   countsTowardPensionForecast,
@@ -45,25 +58,59 @@ export default function PensionForecast() {
   const [owners, setOwners] = useState<OwnerSummary[]>([]);
   const { selectedOwner, setSelectedOwner } = useRoute();
   const [owner, setOwner] = useState("");
-  const [deathAge, setDeathAge] = useState(90);
-  // Defaults to the full new State Pension -- a known, published figure --
-  // rather than £0, which silently left the largest retirement income source
-  // most people have out of the forecast. Users with fewer than 35 qualifying
-  // NI years can overwrite it with their own gov.uk forecast.
-  const [statePension, setStatePension] = useState<string>(
-    String(FULL_NEW_STATE_PENSION_ANNUAL_GBP),
-  );
+  const {
+    settings,
+    update,
+    error: settingsError,
+    loading: ownSettingsLoading,
+    readOnly,
+  } = usePensionSettings(owner);
+  // Planning together is optional: it needs a saved partner who still exists.
+  const partner =
+    settings.partner !== owner &&
+    owners.some((o) => o.owner === settings.partner)
+      ? (settings.partner as string)
+      : "";
+  const partnerPlan = usePensionSettings(partner);
+  const partnerProfile = usePartnerProfile(partner);
+  // A forecast run before the saved inputs arrive would silently use defaults.
+  // Nor should a partner whose saved inputs cannot be read.
+  const forecastBlocked =
+    ownSettingsLoading ||
+    partnerPlan.loading ||
+    partnerPlan.error?.kind === "load";
+  const [combined, setCombined] = useState<{
+    people: CashflowPerson[];
+    targetAnnual: number;
+  } | null>(null);
+  useEffect(() => setCombined(null), [owner, partner]);
   // Age facts loaded per owner before any forecast runs, so the form can show
   // "age now" and default the retirement age to the owner's state pension age.
   const [profile, setProfile] = useState<PensionProfileResponse | null>(null);
   const [profileError, setProfileError] = useState<string | null>(null);
-  const [plannedRetirementAge, setPlannedRetirementAge] = useState<string>("");
-  const [household, setHousehold] = useState<Household>("single");
-  const [monthlySavings, setMonthlySavings] = useState(250);
-  const [monthlySpending, setMonthlySpending] = useState(2000);
-  const [employerContributionMonthly, setEmployerContributionMonthly] =
-    useState(150);
-  const [careerPathIndex, setCareerPathIndex] = useState(1);
+  const numberFields = usePensionNumberFields(owner, settings, update);
+  const deathAgeText = numberFields.text("death_age", DEFAULT_DEATH_AGE);
+  const deathAge = Number(deathAgeText);
+  // Defaults to the full new State Pension -- a known, published figure --
+  // rather than £0, which silently left the largest retirement income source
+  // most people have out of the forecast. Users with fewer than 35 qualifying
+  // NI years can overwrite it with their own gov.uk forecast.
+  const statePension = numberFields.text(
+    "state_pension_annual",
+    FULL_NEW_STATE_PENSION_ANNUAL_GBP,
+  );
+  const plannedRetirementAge = numberFields.text(
+    "retirement_age",
+    profile?.state_pension_age,
+  );
+  const household: Household =
+    settings.household ?? (partner ? "couple" : "single");
+  const monthlySavings = settings.monthly_savings ?? DEFAULT_MONTHLY_SAVINGS;
+  const monthlySpending = settings.monthly_spending ?? DEFAULT_MONTHLY_SPENDING;
+  const employerContributionMonthly =
+    settings.employer_contribution_monthly ?? DEFAULT_EMPLOYER_CONTRIBUTION;
+  const setMonthlySpending = (value: number) =>
+    update({ monthly_spending: value });
   const [data, setData] = useState<{ age: number; income: number }[]>([]);
   const [projectedPot, setProjectedPot] = useState<number | null>(null);
   const [pensionPot, setPensionPot] = useState<number | null>(null);
@@ -131,13 +178,19 @@ export default function PensionForecast() {
   // (£60,000/yr = £5,000/month), so each slider is capped at whatever the
   // other one leaves.
   const handleMonthlySavingsChange = (value: number) =>
-    setMonthlySavings(
-      Math.min(value, PENSION_MONTHLY_ALLOWANCE_GBP - employerContributionMonthly),
-    );
+    update({
+      monthly_savings: Math.max(
+        0,
+        Math.min(value, PENSION_MONTHLY_ALLOWANCE_GBP - employerContributionMonthly),
+      ),
+    });
   const handleEmployerContributionChange = (value: number) =>
-    setEmployerContributionMonthly(
-      Math.min(value, PENSION_MONTHLY_ALLOWANCE_GBP - monthlySavings),
-    );
+    update({
+      employer_contribution_monthly: Math.max(
+        0,
+        Math.min(value, PENSION_MONTHLY_ALLOWANCE_GBP - monthlySavings),
+      ),
+    });
 
   useEffect(() => {
     getOwners()
@@ -199,7 +252,6 @@ export default function PensionForecast() {
   useEffect(() => {
     setProfile(null);
     setProfileError(null);
-    setPlannedRetirementAge("");
     if (!owner) return;
     let cancelled = false;
     Promise.resolve()
@@ -207,7 +259,6 @@ export default function PensionForecast() {
       .then((p) => {
         if (cancelled || !p) return;
         setProfile(p);
-        setPlannedRetirementAge(String(p.state_pension_age));
       })
       .catch((ex: any) => {
         if (cancelled) return;
@@ -247,8 +298,11 @@ export default function PensionForecast() {
     },
   ] as const;
 
-  const selectedCareerPath =
-    careerPathOptions[careerPathIndex] ?? careerPathOptions[1];
+  const savedCareerPathIndex = careerPathOptions.findIndex(
+    (option) => option.id === settings.career_path,
+  );
+  const careerPathIndex = savedCareerPathIndex < 0 ? 1 : savedCareerPathIndex;
+  const selectedCareerPath = careerPathOptions[careerPathIndex];
 
   const handleSelectOwner = (value: string) => {
     setOwner(value);
@@ -295,6 +349,16 @@ export default function PensionForecast() {
     [ownerAccountDetails],
   );
 
+  const ownerName = (id: string) =>
+    owners.find((o) => o.owner === id)?.full_name?.trim() || id;
+
+  const shownSettingsError =
+    settingsError ??
+    (partnerPlan.error && {
+      ...partnerPlan.error,
+      message: `${ownerName(partner)}: ${partnerPlan.error.message}`,
+    });
+
   // The forecast's own response (`pensionPot`) always wins once it exists;
   // until then, fall back to the portfolio-derived figure (#7211).
   const displayedPensionPot = pensionPot ?? portfolioPensionPot;
@@ -314,10 +378,32 @@ export default function PensionForecast() {
     forecastStatePensionAge != null &&
     retirementAge < forecastStatePensionAge;
 
+  const fetchPartnerForecast = () => {
+    const saved = partnerPlan.settings;
+    return getPensionForecast({
+      owner: partner,
+      deathAge: saved.death_age ?? DEFAULT_DEATH_AGE,
+      // The default the partner's field shows, as for the owner's own.
+      retirementAge:
+        saved.retirement_age ?? partnerProfile?.state_pension_age,
+      statePensionAnnual:
+        saved.state_pension_annual ?? FULL_NEW_STATE_PENSION_ANNUAL_GBP,
+      contributionMonthly:
+        (saved.monthly_savings ?? DEFAULT_MONTHLY_SAVINGS) +
+        (saved.employer_contribution_monthly ?? DEFAULT_EMPLOYER_CONTRIBUTION),
+      investmentGrowthPct: selectedCareerPath.investmentGrowthPct,
+    }).catch((ex: unknown) => {
+      // Say whose forecast failed; the two share one error line.
+      const message = ex instanceof Error ? ex.message : String(ex);
+      throw new Error(`${ownerName(partner)}: ${message}`);
+    });
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (forecastBlocked) return;
     try {
-      const res = await getPensionForecast({
+      const own = getPensionForecast({
         owner,
         deathAge,
         retirementAge: plannedRetirementAge
@@ -332,6 +418,19 @@ export default function PensionForecast() {
         desiredIncomeAnnual: monthlySpending * 12,
         investmentGrowthPct: selectedCareerPath.investmentGrowthPct,
       });
+      const [res, partnerRes] = await Promise.all([
+        own,
+        partner ? fetchPartnerForecast() : null,
+      ]);
+      setCombined(
+        partnerRes && {
+          people: [
+            { owner, name: ownerName(owner), forecast: res },
+            { owner: partner, name: ownerName(partner), forecast: partnerRes },
+          ],
+          targetAnnual: monthlySpending * 12,
+        },
+      );
       setData(res.forecast);
       setProjectedPot(res.projected_pot_gbp);
       setPensionPot(res.pension_pot_gbp);
@@ -362,6 +461,7 @@ export default function PensionForecast() {
         }),
       );
       setData([]);
+      setCombined(null);
       setEarliestRetirementAge(null);
       setRetirementIncomeBreakdown(null);
       setRetirementIncomeTotal(null);
@@ -629,6 +729,28 @@ export default function PensionForecast() {
             </p>
           </header>
           <div className="space-y-5">
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-[var(--surface-muted-color)]" htmlFor="pension-partner">
+                {t("pensionForecast.combine.label")}
+              </label>
+              <select
+                id="pension-partner"
+                value={partner}
+                onChange={(event) =>
+                  update({ partner: event.target.value || undefined })
+                }
+                className="w-full rounded-md border border-[var(--surface-card-border)] bg-[var(--surface-card-bg)] px-3 py-2 text-sm text-[var(--surface-card-color)]"
+              >
+                <option value="">{t("pensionForecast.combine.none")}</option>
+                {owners
+                  .filter((o) => o.owner !== owner)
+                  .map((o) => (
+                    <option key={o.owner} value={o.owner}>
+                      {ownerName(o.owner)}
+                    </option>
+                  ))}
+              </select>
+            </div>
             <SliderControl
               id="career-path"
               label={t("pensionForecast.careerPath.label", "Career path")}
@@ -636,7 +758,9 @@ export default function PensionForecast() {
               max={careerPathOptions.length - 1}
               step={1}
               value={careerPathIndex}
-              onChange={(value) => setCareerPathIndex(value)}
+              onChange={(value) =>
+                update({ career_path: careerPathOptions[value]?.id })
+              }
               formatValue={(value) => {
                 const option = careerPathOptions[value] ?? selectedCareerPath;
                 return `${option.label} (${option.investmentGrowthPct}%)`;
@@ -695,10 +819,14 @@ export default function PensionForecast() {
             <div className="space-y-3">
               <SliderControl
                 id="monthly-spending"
-                label={t(
-                  "pensionForecast.monthlySpendingLabel",
-                  "Monthly spending in retirement",
-                )}
+                label={
+                  partner
+                    ? t("pensionForecast.combine.householdSpending")
+                    : t(
+                        "pensionForecast.monthlySpendingLabel",
+                        "Monthly spending in retirement",
+                      )
+                }
                 min={500}
                 max={6000}
                 step={10}
@@ -723,7 +851,7 @@ export default function PensionForecast() {
                       key={h}
                       type="button"
                       aria-pressed={household === h}
-                      onClick={() => setHousehold(h)}
+                      onClick={() => update({ household: h })}
                       className={`rounded-full px-3 py-1 font-medium transition ${
                         household === h
                           ? // Active state: intentionally theme-independent dark pill,
@@ -804,7 +932,9 @@ export default function PensionForecast() {
                   type="number"
                   className="w-full rounded-md border border-[var(--surface-card-border)] px-3 py-2 text-sm shadow-sm focus:border-[var(--surface-muted-color)] focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring-color)]"
                   value={plannedRetirementAge}
-                  onChange={(e) => setPlannedRetirementAge(e.target.value)}
+                  onChange={(e) =>
+                    numberFields.onInput("retirement_age", e.target.value)
+                  }
                   min={displayedWholeAge ?? 40}
                   // Matches the backend's `le=100` on retirement_age.
                   max={100}
@@ -833,8 +963,8 @@ export default function PensionForecast() {
                   id="death-age"
                   type="number"
                   className="w-full rounded-md border border-[var(--surface-card-border)] px-3 py-2 text-sm shadow-sm focus:border-[var(--surface-muted-color)] focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring-color)]"
-                  value={deathAge}
-                  onChange={(e) => setDeathAge(Number(e.target.value))}
+                  value={deathAgeText}
+                  onChange={(e) => numberFields.onInput("death_age", e.target.value)}
                   required
                   min={50}
                   max={120}
@@ -853,7 +983,9 @@ export default function PensionForecast() {
                   type="number"
                   className="w-full rounded-md border border-[var(--surface-card-border)] px-3 py-2 text-sm shadow-sm focus:border-[var(--surface-muted-color)] focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring-color)]"
                   value={statePension}
-                  onChange={(e) => setStatePension(e.target.value)}
+                  onChange={(e) =>
+                    numberFields.onInput("state_pension_annual", e.target.value)
+                  }
                   min={0}
                   aria-describedby="state-pension-description"
                 />
@@ -867,10 +999,32 @@ export default function PensionForecast() {
               </div>
             </div>
           </div>
-          <div className="flex items-center justify-end">
+          {partner && (
+            <PartnerPensionFields
+              owner={partner}
+              name={ownerName(partner)}
+              settings={partnerPlan.settings}
+              update={partnerPlan.update}
+              profile={partnerProfile}
+              formatMoney={(value) => currencyFormatter.format(value)}
+            />
+          )}
+          <div className="flex items-center justify-between gap-3">
+            {shownSettingsError ? (
+              <p role="alert" className="text-xs text-red-600">
+                {t(`pensionForecast.settings.${shownSettingsError.kind}Failed`, {
+                  error: shownSettingsError.message,
+                })}
+              </p>
+            ) : (
+              <p className="text-xs text-[var(--surface-muted-color)]">
+                {!readOnly && t("pensionForecast.settings.autoSaved")}
+              </p>
+            )}
             <button
               type="submit"
-              className="rounded-full bg-blue-600 px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2"
+              disabled={!owner || forecastBlocked}
+              className="rounded-full bg-blue-600 disabled:cursor-not-allowed disabled:opacity-60 px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2"
             >
               {t("pensionForecast.forecastButton", "Forecast")}
             </button>
@@ -889,6 +1043,15 @@ export default function PensionForecast() {
             </h2>
           </header>
           {err && <p className="text-sm text-red-600">{err}</p>}
+          {combined && (
+            <CombinedPensionCashflow
+              {...combined}
+              formatMoney={(value) => currencyFormatter.format(value)}
+            />
+          )}
+          {/* One person's results would mislead against household spending. */}
+          {!combined && (
+            <>
           {banner && (
             <div
               className={`rounded-2xl border px-4 py-3 text-sm ${bannerClassName}`}
@@ -1002,26 +1165,14 @@ export default function PensionForecast() {
               </ResponsiveContainer>
             </div>
           )}
+            </>
+          )}
         </section>
       </div>
       {owner && <RetirementReadinessCard owner={owner} />}
     </form>
   );
 }
-
-type SliderControlProps = {
-  id: string;
-  label: string;
-  min: number;
-  max: number;
-  step?: number;
-  value: number;
-  onChange: (value: number) => void;
-  formatValue?: (value: number) => string;
-  getValueText?: (value: number) => string;
-  marks?: Array<{ value: number; label: string }>;
-  helper?: string;
-};
 
 function SnapshotStat({
   label,
@@ -1037,57 +1188,6 @@ function SnapshotStat({
       <dt className="text-sm font-medium text-blue-100">{label}</dt>
       <dd className="mt-2 text-2xl font-semibold">{value}</dd>
       {helper && <p className="mt-1 text-xs text-blue-100">{helper}</p>}
-    </div>
-  );
-}
-
-function SliderControl({
-  id,
-  label,
-  min,
-  max,
-  step = 1,
-  value,
-  onChange,
-  formatValue,
-  getValueText,
-  marks,
-  helper,
-}: SliderControlProps) {
-  const descriptionId = helper ? `${id}-description` : undefined;
-  const displayValue = formatValue ? formatValue(value) : String(value);
-  return (
-    <div className="space-y-2">
-      <div className="flex items-center justify-between gap-3">
-        <label className="text-sm font-medium text-[var(--surface-muted-color)]" htmlFor={id}>
-          {label}
-        </label>
-        <span className="text-sm font-semibold text-[var(--surface-card-color)]">{displayValue}</span>
-      </div>
-      <input
-        id={id}
-        type="range"
-        min={min}
-        max={max}
-        step={step}
-        value={value}
-        onChange={(event) => onChange(Number(event.target.value))}
-        className="w-full accent-blue-600"
-        aria-valuetext={getValueText ? getValueText(value) : undefined}
-        aria-describedby={descriptionId}
-      />
-      {marks && marks.length > 0 && (
-        <div className="flex justify-between text-xs text-[var(--surface-muted-color)]">
-          {marks.map((mark) => (
-            <span key={`${id}-${mark.value}`}>{mark.label}</span>
-          ))}
-        </div>
-      )}
-      {helper && (
-        <p id={descriptionId} className="text-xs text-[var(--surface-muted-color)]">
-          {helper}
-        </p>
-      )}
     </div>
   );
 }

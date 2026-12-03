@@ -179,16 +179,16 @@ export default function PensionForecast() {
   // other one leaves.
   const handleMonthlySavingsChange = (value: number) =>
     update({
-      monthly_savings: Math.min(
-        value,
-        PENSION_MONTHLY_ALLOWANCE_GBP - employerContributionMonthly,
+      monthly_savings: Math.max(
+        0,
+        Math.min(value, PENSION_MONTHLY_ALLOWANCE_GBP - employerContributionMonthly),
       ),
     });
   const handleEmployerContributionChange = (value: number) =>
     update({
-      employer_contribution_monthly: Math.min(
-        value,
-        PENSION_MONTHLY_ALLOWANCE_GBP - monthlySavings,
+      employer_contribution_monthly: Math.max(
+        0,
+        Math.min(value, PENSION_MONTHLY_ALLOWANCE_GBP - monthlySavings),
       ),
     });
 

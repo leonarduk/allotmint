@@ -205,6 +205,81 @@ describe("PensionForecast page", () => {
     expect(mockPutPensionSettings).not.toHaveBeenCalled();
   });
 
+  it("tries a failed save again when the page is left", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+    ]);
+    mockGetPensionSettings.mockResolvedValue({ death_age: 95 });
+    mockPutPensionSettings.mockRejectedValueOnce(new Error("offline"));
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    const view = renderWithI18n(<PensionForecast />);
+
+    const input = await screen.findByDisplayValue("95");
+    fireEvent.change(input, { target: { value: "99" } });
+    await screen.findByText(/offline/i);
+    view.unmount();
+
+    await waitFor(() => expect(mockPutPensionSettings).toHaveBeenCalledTimes(2));
+    expect(mockPutPensionSettings).toHaveBeenLastCalledWith("alex", {
+      death_age: 99,
+    });
+  });
+
+  it("tries again when the page is left before a save has failed", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+    ]);
+    mockGetPensionSettings.mockResolvedValue({ death_age: 95 });
+    let failSave: (error: Error) => void = () => {};
+    mockPutPensionSettings.mockImplementationOnce(
+      () =>
+        new Promise((_, reject) => {
+          failSave = reject;
+        }),
+    );
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    const view = renderWithI18n(<PensionForecast />);
+
+    const input = await screen.findByDisplayValue("95");
+    fireEvent.change(input, { target: { value: "99" } });
+    await waitFor(() => expect(mockPutPensionSettings).toHaveBeenCalledTimes(1));
+    view.unmount();
+    failSave(new Error("offline"));
+
+    await waitFor(() => expect(mockPutPensionSettings).toHaveBeenCalledTimes(2));
+  });
+
+  it("never saves a negative contribution for a partner over the allowance", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+      { owner: "beth", full_name: "Beth Example", accounts: [] },
+    ]);
+    mockGetPensionSettings.mockImplementation((owner: string) =>
+      Promise.resolve(
+        owner === "alex" ? { partner: "beth" } : { monthly_savings: 6000 },
+      ),
+    );
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+
+    const button = await screen.findByRole("button", { name: /^forecast$/i });
+    await waitFor(() => expect(button).toBeEnabled());
+    fireEvent.change(
+      await screen.findByLabelText(/beth example: employer contribution/i),
+      { target: { value: "200" } },
+    );
+
+    await waitFor(() =>
+      expect(mockPutPensionSettings).toHaveBeenCalledWith("beth", {
+        monthly_savings: 6000,
+        employer_contribution_monthly: 0,
+      }),
+    );
+  });
+
   it("plans alone unless a partner is chosen, and saves the choice", async () => {
     mockGetOwners.mockResolvedValue([
       { owner: "alex", full_name: "Alex Example", accounts: [] },

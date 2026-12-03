@@ -87,7 +87,7 @@ export default function PartnerPensionFields({
       : null;
   // Both contributions share the partner's own annual allowance.
   const capped = (value: number, other: number) =>
-    Math.min(value, PENSION_MONTHLY_ALLOWANCE_GBP - other);
+    Math.max(0, Math.min(value, PENSION_MONTHLY_ALLOWANCE_GBP - other));
   const sliderProps = {
     min: 0,
     max: PENSION_MONTHLY_ALLOWANCE_GBP,

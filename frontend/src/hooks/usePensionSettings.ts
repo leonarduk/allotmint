@@ -62,7 +62,6 @@ export function usePensionSettings(owner: string) {
   const flush = useCallback((session: Session) => {
     clearTimeout(session.timer);
     if (!session.loaded || !session.dirty) return;
-    session.dirty = false;
     const body = session.settings;
     const report = (next: PensionSettingsError | null) => {
       if (sessionRef.current === session) setError(next);
@@ -70,7 +69,11 @@ export function usePensionSettings(owner: string) {
     saveQueue = saveQueue
       .then(() => putPensionSettings(session.owner, body))
       .then(
-        () => report(null),
+        () => {
+          // Dirty until confirmed, so leaving the page retries a failed save.
+          if (session.settings === body) session.dirty = false;
+          report(null);
+        },
         (ex: unknown) => report(toError('save', ex))
       );
   }, []);
@@ -116,8 +119,8 @@ export function usePensionSettings(owner: string) {
   const update = useCallback(
     (patch: PensionForecastSettings) => {
       const session = sessionRef.current;
-      // With no owner yet the change still shows; the session never loads, so
-      // it is never saved.
+      // With no owner yet the change still shows. That session never loads; the
+      // first owner adopts the change and saves it.
       session.settings = { ...session.settings, ...patch };
       setState({ owner: session.owner, settings: session.settings });
       if (demoReadOnly) return;

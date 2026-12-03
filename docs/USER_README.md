@@ -140,7 +140,8 @@ To name an account that already exists, or say which kind an older ISA is, use
 **Edit account** on the owner's portfolio, or call the API:
 
 ```bash
-curl -X PATCH http://localhost:6468/accounts/alex/isa -H "Content-Type: application/json"   -d '{"isa_kind": "stocks_and_shares", "display_name": "Old broker ISA"}'
+curl -X PATCH http://localhost:6468/accounts/alex/isa -H "Content-Type: application/json" \
+  -d '{"isa_kind": "stocks_and_shares", "display_name": "Old broker ISA"}'
 ```
 
 Only those two fields of `accounts/<owner>/<id>.json` change; the id, holdings

@@ -53,6 +53,7 @@ TOOLSETS: Dict[str, Tuple[str, ...]] = {
         "get_transactions",
         "summarise_transactions",
         "get_pension_forecast",
+        "get_retirement_readiness",
         "get_allocation",
         "get_investment_plan",
         "backtest_portfolio",

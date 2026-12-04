@@ -1696,6 +1696,7 @@
       "kicker": "Now"
     },
     "projectedPot": "Projected pot at {{age}} (today's money)",
+    "spendingFromBudget": "Starts from your household budget of {{amount}} a month. Change the budget or move the slider to plan a different figure.",
     "statePensionLabel": "State pension (£/yr)",
     "title": "Pension Forecast",
     "contribution": {

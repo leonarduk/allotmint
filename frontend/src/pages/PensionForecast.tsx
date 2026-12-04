@@ -36,7 +36,12 @@ import ContributionControl, { TaperWarning } from "../components/ContributionCon
 import PensionIncomeBreakdownTable from "../components/PensionIncomeBreakdownTable";
 import { monthlyContributions } from "../utils/pensionContributions";
 import { forecastInputsKey } from "../utils/pensionForecastInputs";
-import { householdBudget, monthlyExpenses, type Budget } from "../utils/expenses";
+import {
+  householdBudget,
+  monthlyExpenses,
+  retirementMonthlySpending,
+  type Budget,
+} from "../utils/expenses";
 import HouseholdBudget from "../components/HouseholdBudget";
 import { isaSavings, type IsaSavings } from "../utils/isaSavings";
 import CombinedPensionCashflow from "../components/CombinedPensionCashflow";
@@ -44,7 +49,6 @@ import type { CashflowPerson } from "../utils/pensionCashflow";
 import { netRetirementIncome } from "../utils/pensionPots";
 import {
   DEFAULT_DEATH_AGE,
-  DEFAULT_MONTHLY_SPENDING,
   DEFAULT_PENSION_METHOD,
 } from "../utils/pensionDefaults";
 import {
@@ -136,7 +140,16 @@ export default function PensionForecast() {
   };
   const contributions = monthlyContributions(settings);
   const monthlySavings = contributions.own;
-  const monthlySpending = settings.monthly_spending ?? DEFAULT_MONTHLY_SPENDING;
+  const monthlySpending = retirementMonthlySpending(
+    budget,
+    settings.monthly_spending,
+  );
+  // Shown while the slider shows the budget rather than a saved figure, so the
+  // number on it does not look like something the page invented.
+  const spendingFromBudget =
+    settings.monthly_spending === undefined
+      ? monthlyExpenses(budget) || undefined
+      : undefined;
   const employerContributionMonthly = contributions.employer;
   const setMonthlySpending = (value: number) =>
     update({ monthly_spending: value });
@@ -919,6 +932,15 @@ export default function PensionForecast() {
                 onChange={(value) => setMonthlySpending(value)}
                 formatValue={(value) => currencyFormatter.format(value)}
                 getValueText={(value) => currencyFormatter.format(value)}
+                helper={
+                  spendingFromBudget !== undefined
+                    ? t("pensionForecast.spendingFromBudget", {
+                        amount: currencyFormatter.format(
+                          Math.round(spendingFromBudget),
+                        ),
+                      })
+                    : undefined
+                }
               />
               <fieldset className="space-y-2">
                 <legend className="text-xs font-medium text-[var(--surface-muted-color)]">

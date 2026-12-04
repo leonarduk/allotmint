@@ -1702,6 +1702,7 @@
       "kicker": "Maintenant"
     },
     "projectedPot": "Capital projeté à {{age}} ans (argent d'aujourd'hui)",
+    "spendingFromBudget": "Part de votre budget ménager de {{amount}} par mois. Modifiez le budget ou déplacez le curseur pour prévoir un autre montant.",
     "statePensionLabel": "Pension publique (£/an)",
     "title": "Prévision de retraite",
     "contribution": {

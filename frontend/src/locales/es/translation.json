@@ -1702,6 +1702,7 @@
       "kicker": "Ahora"
     },
     "projectedPot": "Fondo proyectado a los {{age}} (dinero de hoy)",
+    "spendingFromBudget": "Parte de tu presupuesto doméstico de {{amount}} al mes. Cambia el presupuesto o mueve el control para planificar otra cifra.",
     "statePensionLabel": "Pensión estatal (£/año)",
     "title": "Previsión de pensión",
     "contribution": {

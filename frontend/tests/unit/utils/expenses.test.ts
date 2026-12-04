@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { householdBudget, monthlyExpenses } from '@/utils/expenses';
+import {
+  householdBudget,
+  monthlyExpenses,
+  retirementMonthlySpending,
+} from '@/utils/expenses';
+import { DEFAULT_MONTHLY_SPENDING } from '@/utils/pensionDefaults';
 
 describe('monthlyExpenses', () => {
   it('uses the single figure when there are no line items', () => {
@@ -94,5 +99,36 @@ describe('householdBudget', () => {
     expect(householdBudget({ current_expenses_monthly: 0 }, {})).toEqual({
       current_expenses_monthly: 0,
     });
+  });
+});
+
+describe('retirementMonthlySpending', () => {
+  it('keeps a figure saved on the page over the budget', () => {
+    expect(
+      retirementMonthlySpending({ current_expenses_monthly: 1850 }, 2500)
+    ).toBe(2500);
+  });
+
+  it('starts from the household budget when nothing is saved', () => {
+    expect(retirementMonthlySpending({ current_expenses_monthly: 1850 })).toBe(
+      1850
+    );
+  });
+
+  it('rounds a budget with pence to whole pounds', () => {
+    expect(
+      retirementMonthlySpending({
+        expense_items: [
+          { label: 'insurance', amount: 500, frequency: 'yearly' },
+          { label: 'rent', amount: 1341, frequency: 'monthly' },
+        ],
+      })
+    ).toBe(1383);
+  });
+
+  it('falls back to the page default when no budget is entered', () => {
+    for (const budget of [{}, { current_expenses_monthly: 0 }]) {
+      expect(retirementMonthlySpending(budget)).toBe(DEFAULT_MONTHLY_SPENDING);
+    }
   });
 });

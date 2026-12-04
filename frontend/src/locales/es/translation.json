@@ -1529,6 +1529,7 @@
       "removeLabel": "{{name}}: quitar el ingreso de {{year}}",
       "lumpColumn": "Ingresos puntuales",
       "savingsUsed": "Ahorros utilizados",
+      "downloadCsv": "Descargar el desglose anual en CSV",
       "savingsFirst": "Los ahorros cubren primero el déficit de gasto, incluidas las sumas puntuales; los fondos de pensiones cubren el resto.",
       "personAtAge": "{{name}} ({{age}} años)",
       "agesUnderYears": "Las edades bajo cada año siguen el orden de la leyenda.",

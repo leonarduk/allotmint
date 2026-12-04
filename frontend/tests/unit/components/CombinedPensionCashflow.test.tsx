@@ -1,9 +1,9 @@
 import '@/setupTests';
-import { render } from '@testing-library/react';
+import { fireEvent, render } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { I18nextProvider, initReactI18next } from 'react-i18next';
 import { createInstance } from 'i18next';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import en from '@/locales/en/translation.json';
 import CombinedPensionCashflow, {
@@ -218,6 +218,34 @@ describe('CombinedPensionCashflow', () => {
       {}
     );
     expect(text).toContain('The savings balance is not shown from');
+  });
+
+  // The chart is the page's first graph, so its year-by-year figures need to
+  // leave the page for them to be checked line by line.
+  it('downloads the charted years as a CSV', () => {
+    const createObjectURL = vi.fn(() => 'blob:cashflow');
+    vi.spyOn(URL, 'createObjectURL').mockImplementation(createObjectURL);
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+    const downloads: string[] = [];
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(
+      function (this: HTMLAnchorElement) {
+        downloads.push(this.download);
+      }
+    );
+    const { getByRole } = renderWithI18n(
+      <CombinedPensionCashflow
+        people={[person()]}
+        targetAnnual={30000}
+        budget={{ current_expenses_monthly: 2000 }}
+        isas={{ total: 0 }}
+        formatMoney={(value) => `£${value.toFixed(2)}`}
+      />
+    );
+
+    fireEvent.click(getByRole('button', { name: 'Download year-by-year CSV' }));
+
+    expect(createObjectURL).toHaveBeenCalledTimes(1);
+    expect(downloads[0]).toMatch(/^pension-cashflow-\d{4}-\d{4}\.csv$/);
   });
 });
 

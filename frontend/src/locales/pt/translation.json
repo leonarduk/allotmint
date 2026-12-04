@@ -1606,7 +1606,7 @@
       "retirementAgeLabel": "Idade de reforma",
       "retirementAgePlaceholder": "Idade da Pensão Estatal",
       "statePensionStartsLater": "Reformar-se aos {{retirementAge}} significa que a Pensão Estatal só é paga aos {{spa}}, por isso não está incluída no rendimento na reforma acima.",
-      "retirementAgeAccessHelper": "A pensão normalmente não pode ser recebida antes dos {{age}} anos (55, ou 57 a partir de 6 de abril de 2028), por isso {{age}} é a idade mínima que pode escolher. Uma idade de pensão protegida pode permitir acesso mais cedo."
+      "retirementAgeAccessHelper": "A pensão normalmente não pode ser recebida antes dos {{age}} anos (55, ou 57 a partir de 6 de abril de 2028). Pode reformar-se mais cedo: até lá viveria das suas poupanças, por isso não é mostrado rendimento de pensão antes dos {{age}} anos."
     },
     "allowance": {
       "helper": "Você + empregador: {{total}} por mês. Esta página limita as contribuições combinadas ao limite anual normal de pensões de {{monthlyLimit}} por mês ({{annualLimit}} por ano, incluindo benefício fiscal). O seu pode ser inferior: surge um aviso se o salário e as contribuições o reduzirem. Outros rendimentos tributáveis, o saldo de anos anteriores e o limite «money purchase» (após levantamento flexível) não são verificados."

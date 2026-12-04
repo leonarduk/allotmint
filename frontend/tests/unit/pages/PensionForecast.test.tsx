@@ -2087,7 +2087,7 @@ describe("PensionForecast page", () => {
     expect(legend).toContain("Pension pot");
   });
 
-  it("does not offer a retirement age the pension cannot be drawn at", async () => {
+  it("allows a retirement age before the pension can be drawn", async () => {
     mockGetOwners.mockResolvedValue([
       { owner: "alex", full_name: "Alex Example", accounts: [] },
     ]);
@@ -2103,10 +2103,14 @@ describe("PensionForecast page", () => {
     renderWithI18n(<PensionForecast />);
 
     const retirementAge = await screen.findByLabelText(/^retirement age$/i);
-    await waitFor(() => expect(retirementAge).toHaveAttribute("min", "57"));
+    // Retiring before the pot can be drawn is a plan bridged from savings, so
+    // the field floors at the current age rather than the access age (#11608).
+    await waitFor(() =>
+      expect(Number(retirementAge.getAttribute("min"))).toBeLessThan(57),
+    );
     await waitFor(() =>
       expect(
-        screen.getByText(/cannot normally be drawn before age 57/i),
+        screen.getByText(/you would live on savings until then/i),
       ).toBeInTheDocument(),
     );
   });
@@ -2175,19 +2179,6 @@ describe("PensionForecast page", () => {
           retirementAge: null,
         }),
       ).toBe("Death age (50) must be after your retirement age.");
-    });
-
-    // #11570: the backend names the age the pot can be drawn at, which is part
-    // of the message, so the copy follows rather than being fixed.
-    it("explains the minimum pension age the backend names", () => {
-      expect(
-        humanizeForecastError(
-          "retirement_age must be at least the minimum pension age of 57",
-          { deathAge: 90, retirementAge: 55, status: 400 },
-        ),
-      ).toBe(
-        "Retirement age can't be earlier than the minimum pension age of 57, so the pot can be drawn from then. A protected pension age may allow earlier access.",
-      );
     });
 
     it("trims the raw message before lookup so whitespace does not defeat the map", () => {

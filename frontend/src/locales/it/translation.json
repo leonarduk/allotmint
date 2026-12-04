@@ -1606,7 +1606,7 @@
       "retirementAgeLabel": "Età di pensionamento",
       "retirementAgePlaceholder": "Età per la State Pension",
       "statePensionStartsLater": "Andare in pensione a {{retirementAge}} anni significa che la State Pension non viene pagata fino a {{spa}}, quindi non è inclusa nel reddito alla pensione indicato sopra.",
-      "retirementAgeAccessHelper": "La pensione normalmente non può essere riscossa prima dei {{age}} anni (55, o 57 dal 6 aprile 2028), quindi {{age}} è l'età minima selezionabile. Un'età pensionabile protetta può consentire un accesso anticipato."
+      "retirementAgeAccessHelper": "La pensione normalmente non può essere riscossa prima dei {{age}} anni (55, o 57 dal 6 aprile 2028). Puoi andare in pensione prima: fino ad allora vivresti dei tuoi risparmi, quindi nessun reddito pensionistico viene mostrato prima dei {{age}} anni."
     },
     "allowance": {
       "helper": "Tu + datore di lavoro: {{total}} al mese. Questa pagina limita i contributi complessivi all'annual allowance standard di {{monthlyLimit}} al mese ({{annualLimit}} all'anno, sgravi fiscali inclusi). La tua può essere inferiore: compare un avviso se stipendio e contributi la riducono. Altri redditi imponibili, riporto dagli anni precedenti e money purchase annual allowance (dopo un prelievo flessibile) non sono verificati."

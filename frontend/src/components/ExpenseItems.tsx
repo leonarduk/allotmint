@@ -7,9 +7,9 @@ const INPUT_CLASS =
   'w-full rounded-md border border-[var(--surface-card-border)] bg-[var(--surface-card-bg)] px-3 py-2 text-sm text-[var(--surface-card-color)] shadow-sm focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring-color)]';
 const FREQUENCIES = ['monthly', 'yearly'] as const;
 
-//: The years the forecast settings accept for a line's end year.
-const MIN_END_YEAR = 1900;
-const MAX_END_YEAR = 2200;
+//: The years the forecast settings accept for a line's start and end years.
+const MIN_YEAR = 1900;
+const MAX_YEAR = 2200;
 
 type Frequency = PensionExpenseItem['frequency'];
 
@@ -63,13 +63,33 @@ function ItemRow({
   const { t } = useTranslation();
   // Kept as text so a half-typed cost is not saved or overwritten.
   const [amount, setAmount] = useState(String(item.amount));
+  const [startYear, setStartYear] = useState(
+    item.start_year == null ? '' : String(item.start_year)
+  );
   const [endYear, setEndYear] = useState(
     item.end_year == null ? '' : String(item.end_year)
   );
   const values = { item: item.label };
 
+  // A partial year stays in the box but is not saved until it is a real year.
+  const changeYear = (
+    text: string,
+    setText: (value: string) => void,
+    save: (year: number | null) => void
+  ) => {
+    setText(text);
+    if (text === '') {
+      save(null);
+      return;
+    }
+    const year = Number(text);
+    if (Number.isInteger(year) && year >= MIN_YEAR && year <= MAX_YEAR) {
+      save(year);
+    }
+  };
+
   return (
-    <div className="grid items-center gap-2 sm:grid-cols-[2fr_1fr_1fr_1fr_auto]">
+    <div className="grid items-center gap-2 sm:grid-cols-[2fr_1fr_1fr_1fr_1fr_auto]">
       <span className="text-sm text-[var(--surface-card-color)]">
         {item.label}
       </span>
@@ -93,27 +113,37 @@ function ItemRow({
         disabled={disabled}
         onChange={(frequency) => onChange({ ...item, frequency })}
       />
+      {/* Optional: a cost that only begins later, such as a child's school fees. */}
+      <input
+        type="number"
+        min={MIN_YEAR}
+        max={MAX_YEAR}
+        aria-label={t('pensionForecast.budget.rowStartYear', values)}
+        placeholder={t('pensionForecast.budget.startYearPlaceholder')}
+        className={INPUT_CLASS}
+        value={startYear}
+        disabled={disabled}
+        onChange={(event) =>
+          changeYear(event.target.value, setStartYear, (start_year) =>
+            onChange({ ...item, start_year })
+          )
+        }
+      />
       {/* Optional: a mortgage or a time-limited cost stops in the year given. */}
       <input
         type="number"
-        min={MIN_END_YEAR}
-        max={MAX_END_YEAR}
+        min={MIN_YEAR}
+        max={MAX_YEAR}
         aria-label={t('pensionForecast.budget.rowEndYear', values)}
         placeholder={t('pensionForecast.budget.endYearPlaceholder')}
         className={INPUT_CLASS}
         value={endYear}
         disabled={disabled}
-        onChange={(event) => {
-          const text = event.target.value;
-          setEndYear(text);
-          if (text === '') {
-            onChange({ ...item, end_year: null });
-            return;
-          }
-          const year = Number(text);
-          if (Number.isInteger(year) && year >= MIN_END_YEAR && year <= MAX_END_YEAR)
-            onChange({ ...item, end_year: year });
-        }}
+        onChange={(event) =>
+          changeYear(event.target.value, setEndYear, (end_year) =>
+            onChange({ ...item, end_year })
+          )
+        }
       />
       <button
         type="button"

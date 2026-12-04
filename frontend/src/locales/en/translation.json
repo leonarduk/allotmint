@@ -1725,9 +1725,11 @@
       "placeholder": "Rent or mortgage",
       "monthly": "Monthly",
       "yearly": "Yearly",
+      "rowStartYear": "Year {{item}} starts",
+      "startYearPlaceholder": "Starts (year)",
       "rowEndYear": "Year {{item}} ends",
       "endYearPlaceholder": "Ends (year)",
-      "endYearHelper": "You can give a line the year it ends, for a mortgage, school fees or any cost that stops. It stops counting as spending from the year after.",
+      "endYearHelper": "You can give a line the year it starts and the year it ends, for a cost that only begins later, a mortgage, school fees or any cost that stops. It counts from its start year, and stops counting as spending from the year after it ends.",
       "unlistedHelper": "Only the lines you list here count as spending. Anything you leave out is money the plan treats as saved, which makes the savings balance look better than it will be.",
       "missingWarning": "No budget saved yet, so the plan cannot show what you spend. Working years show spending as “—” and the savings balance stays flat. Enter what the household spends now above."
     },

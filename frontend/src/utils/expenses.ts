@@ -33,9 +33,10 @@ export function householdBudget(
  * Current spending a month: the budget's line items when there are any, with
  * yearly costs spread over twelve months, otherwise the single figure entered.
  *
- * Give ``year`` to leave out line items that have ended by then, which is what
- * the cashflow table does so a mortgage payment stops when the mortgage does
- * (#11569). Without it every line counts, which is what the budget form shows.
+ * Give ``year`` to leave out line items that have not started or have ended by
+ * then, which is what the cashflow table does so a mortgage payment stops when
+ * the mortgage does (#11569). Without it every line counts, which is what the
+ * budget form shows.
  */
 export function monthlyExpenses(
   settings: PensionForecastSettings,
@@ -47,10 +48,11 @@ export function monthlyExpenses(
   return Math.round(total * 100) / 100;
 }
 
-/** One line's cost a month, or nothing once the year it ends in has passed. */
+/** One line's cost a month, or nothing before it starts or once it has ended. */
 function lineMonthly(item: PensionExpenseItem, year?: number): number {
-  if (year !== undefined && item.end_year != null && year > item.end_year) {
-    return 0;
+  if (year !== undefined) {
+    if (item.start_year != null && year < item.start_year) return 0;
+    if (item.end_year != null && year > item.end_year) return 0;
   }
   return item.frequency === 'yearly' ? item.amount / 12 : item.amount;
 }

@@ -109,10 +109,11 @@ def test_unknown_owner_is_404(client, tmp_path):
     assert not (tmp_path / "nobody").exists()
 
 
-def test_expense_lines_can_end_in_a_chosen_year(client):
+def test_expense_lines_can_have_start_and_end_years(client):
     body = {
         "expense_items": [
             {"label": "mortgage", "amount": 900, "frequency": "monthly", "end_year": 2035},
+            {"label": "school fees", "amount": 300, "frequency": "monthly", "start_year": 2030},
             {"label": "rent", "amount": 500, "frequency": "monthly"},
         ]
     }
@@ -121,9 +122,10 @@ def test_expense_lines_can_end_in_a_chosen_year(client):
     assert _get(client).json() == body
 
 
-@pytest.mark.parametrize("end_year", [1899, 2201, "soon"])
-def test_an_unusable_end_year_is_rejected(client, tmp_path, end_year):
-    body = {"expense_items": [{"label": "rent", "amount": 1, "frequency": "monthly", "end_year": end_year}]}
+@pytest.mark.parametrize("year_field", ["start_year", "end_year"])
+@pytest.mark.parametrize("year", [1899, 2201, "soon"])
+def test_an_unusable_line_year_is_rejected(client, tmp_path, year_field, year):
+    body = {"expense_items": [{"label": "rent", "amount": 1, "frequency": "monthly", year_field: year}]}
 
     assert _put(client, body).status_code in (400, 422)
     assert not (tmp_path / "alice" / "settings.json").exists()

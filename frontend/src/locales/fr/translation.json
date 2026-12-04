@@ -1528,6 +1528,8 @@
       "remove": "Supprimer",
       "removeLabel": "{{name}} : supprimer la somme de {{year}}",
       "lumpColumn": "Sommes ponctuelles",
+      "personAtAge": "{{name}} ({{age}} ans)",
+      "agesUnderYears": "Les âges sous chaque année suivent l'ordre de la légende.",
       "spending": "Dépenses",
       "net": "Solde annuel",
       "balance": "Épargne cumulée",

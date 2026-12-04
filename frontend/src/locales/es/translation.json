@@ -1530,6 +1530,8 @@
       "lumpColumn": "Ingresos puntuales",
       "savingsUsed": "Ahorros utilizados",
       "downloadCsv": "Descargar el desglose anual en CSV",
+      "downloadYearCsv": "CSV",
+      "downloadYearCsvLabel": "Descargar ingresos y gastos de {{year}} en CSV",
       "savingsFirst": "Los ahorros cubren primero el déficit de gasto, incluidas las sumas puntuales; los fondos de pensiones cubren el resto.",
       "personAtAge": "{{name}} ({{age}} años)",
       "agesUnderYears": "Las edades bajo cada año siguen el orden de la leyenda.",
@@ -1704,6 +1706,7 @@
     },
     "projectedPot": "Fondo proyectado a los {{age}} (dinero de hoy)",
     "spendingFromBudget": "Parte de tu presupuesto doméstico de {{amount}} al mes. Cambia el presupuesto o mueve el control para planificar otra cifra.",
+    "spendingFromLines": "Lo fijan las partidas de tu presupuesto ({{amount}} al mes). Edítalas en Presupuesto del hogar.",
     "statePensionLabel": "Pensión estatal (£/año)",
     "title": "Previsión de pensión",
     "contribution": {

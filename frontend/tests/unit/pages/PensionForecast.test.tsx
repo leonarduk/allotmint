@@ -2008,6 +2008,32 @@ describe("PensionForecast page", () => {
     ).toBeInTheDocument();
   });
 
+  it("lets the budget lines set retirement spending", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+    ]);
+    // A saved figure and line items together: the lines are what the household
+    // spends, so they set retirement spending and the slider only reports them.
+    mockGetPensionSettings.mockResolvedValue({
+      monthly_spending: 3000,
+      expense_items: [
+        { label: "Mortgage", amount: 900, frequency: "monthly" },
+        { label: "Groceries", amount: 400, frequency: "monthly" },
+      ],
+    });
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+    await readyForecastButton();
+
+    const slider = screen.getByLabelText(
+      /monthly spending in retirement/i,
+    ) as HTMLInputElement;
+    expect(slider).toBeDisabled();
+    expect(slider).toHaveValue("1300");
+    expect(screen.getByText(/set by your budget's line items/i)).toBeInTheDocument();
+  });
+
   it("saves the year a budget line ends", async () => {
     mockGetOwners.mockResolvedValue([
       { owner: "alex", full_name: "Alex Example", accounts: [] },
@@ -2179,6 +2205,20 @@ describe("PensionForecast page", () => {
           retirementAge: null,
         }),
       ).toBe("Death age (50) must be after your retirement age.");
+    });
+
+    // #11570: retiring before the pot can be drawn is no longer rejected, so
+    // that old backend detail falls through to the generic input guidance
+    // instead of claiming the age is not allowed.
+    it("no longer claims an early retirement age is not allowed", () => {
+      expect(
+        humanizeForecastError(
+          "retirement_age must be at least the minimum pension age of 57",
+          { deathAge: 90, retirementAge: 55, status: 400 },
+        ),
+      ).toBe(
+        "We couldn't calculate this forecast. Please check your inputs and try again.",
+      );
     });
 
     it("trims the raw message before lookup so whitespace does not defeat the map", () => {

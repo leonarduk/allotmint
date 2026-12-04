@@ -1,0 +1,160 @@
+import '@/setupTests';
+import { render } from '@testing-library/react';
+import type { ReactElement } from 'react';
+import { I18nextProvider, initReactI18next } from 'react-i18next';
+import { createInstance } from 'i18next';
+import { describe, expect, it } from 'vitest';
+
+import en from '@/locales/en/translation.json';
+import CombinedPensionCashflow from '@/components/CombinedPensionCashflow';
+import type { CashflowPerson } from '@/utils/pensionCashflow';
+
+type PersonOptions = {
+  owner?: string;
+  name?: string;
+  /** First age in the forecast series; every later age is included up to now. */
+  currentAge?: number;
+  retirementAge?: number;
+  lastAge?: number;
+  pot?: number;
+  drawdown?: number;
+  salary?: number;
+};
+
+function person({
+  owner = 'alex',
+  name = 'Alex',
+  currentAge = 60,
+  retirementAge = 60,
+  lastAge = 90,
+  pot = 100000,
+  drawdown = 5000,
+  salary,
+}: PersonOptions = {}): CashflowPerson {
+  return {
+    owner,
+    name,
+    salaryGross: salary,
+    contributionAnnual: 0,
+    pensionMethod: 'net_pay',
+    forecast: {
+      dob: `${2026 - currentAge}-06-15`,
+      retirement_age: retirementAge,
+      current_age: currentAge,
+      state_pension_age: 67,
+      projected_pot_gbp: pot,
+      pension_pot_gbp: 0,
+      earliest_retirement_age: null,
+      investment_growth_pct: 3,
+      inflation_pct: 2,
+      retirement_income_breakdown: { defined_contribution_annual: drawdown },
+      forecast: Array.from({ length: lastAge - currentAge + 1 }, (_, i) => ({
+        age: currentAge + i,
+        income: 0,
+      })),
+    },
+  } as unknown as CashflowPerson;
+}
+
+function renderWithI18n(ui: ReactElement) {
+  const i18n = createInstance();
+  i18n.use(initReactI18next).init({
+    lng: 'en',
+    resources: { en: { translation: en } },
+    interpolation: { escapeValue: false },
+  });
+  return render(<I18nextProvider i18n={i18n}>{ui}</I18nextProvider>);
+}
+
+function cashflowText(
+  people: CashflowPerson[],
+  {
+    targetAnnual = 30000,
+    currentMonthly,
+    startingSavings = 0,
+  }: {
+    targetAnnual?: number;
+    currentMonthly?: number;
+    startingSavings?: number;
+  } = {}
+) {
+  const { container } = renderWithI18n(
+    <CombinedPensionCashflow
+      people={people}
+      targetAnnual={targetAnnual}
+      currentMonthly={currentMonthly}
+      isas={{ total: startingSavings }}
+      formatMoney={(value) => `£${value.toFixed(2)}`}
+    />
+  );
+  return container.textContent ?? '';
+}
+
+describe('CombinedPensionCashflow', () => {
+  it('states the tax-free and price-basis assumptions by the verdicts', () => {
+    const text = cashflowText([person()]);
+    expect(text).toContain('25% of each draw from your own pot tax-free');
+    expect(text).toContain("in today's money at 2% inflation");
+    expect(text).toContain('£268,275 lump sum allowance');
+  });
+
+  it('picks the solo verdict when one person is short after tax', () => {
+    const text = cashflowText([person()], { targetAnnual: 30000 });
+    expect(text).toContain('once retired, income after tax is');
+    expect(text).toContain('short of your target of');
+  });
+
+  it('picks the working verdict while one of a couple still works', () => {
+    const text = cashflowText(
+      [
+        person(),
+        person({
+          owner: 'beth',
+          name: 'Beth',
+          retirementAge: 75,
+          salary: 30000,
+        }),
+      ],
+      { currentMonthly: 2000 }
+    );
+    expect(text).toContain('still working, combined income after tax is');
+  });
+
+  it('picks the survivor verdict once a plan has ended', () => {
+    const text = cashflowText(
+      [person({ lastAge: 61 }), person({ owner: 'beth', name: 'Beth' })],
+      { targetAnnual: 30000 }
+    );
+    expect(text).toContain('after the plan for Alex ends');
+    expect(text).toContain('two thirds of the household figure');
+  });
+
+  it('says when income cannot be compared with spending', () => {
+    // A retiree and someone still working with no salary or current expenses.
+    const text = cashflowText([
+      person({ drawdown: 0 }),
+      person({ owner: 'beth', name: 'Beth', retirementAge: 75 }),
+    ]);
+    expect(text).toContain('Enter the missing salary or current expenses');
+  });
+
+  it('warns when a pot runs out', () => {
+    const text = cashflowText([person({ pot: 20000, drawdown: 50000 })]);
+    expect(text).toContain('The pension pot of Alex runs out in');
+  });
+
+  it('warns when the savings balance goes below zero', () => {
+    const text = cashflowText([person({ drawdown: 5000 })], {
+      targetAnnual: 60000,
+    });
+    expect(text).toContain('The savings balance falls below zero in');
+  });
+
+  it('warns when the savings balance cannot be worked out', () => {
+    const text = cashflowText(
+      [person({ drawdown: 0 }), person({ owner: 'beth', retirementAge: 75 })],
+      {}
+    );
+    expect(text).toContain('The savings balance is not shown from');
+  });
+});

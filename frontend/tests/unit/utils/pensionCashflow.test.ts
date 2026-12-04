@@ -187,6 +187,10 @@ describe('survivor', () => {
   it('passes the pot on, with two thirds of the spending', () => {
     const rows = buildCashflow(couple(70), 30000, 2026);
     const after = rows.find((r) => r.year === 2036)!;
+    // In the transfer year the deceased draws nothing: their pensions and
+    // pot are b's, and only b's income counts.
+    expect(after.people[0].income).toBe(0);
+    expect(after.people[0].tax).toBe(0);
     expect(after.people[1].income + after.people[1].tax).toBe(
       10000 + 10000 + 20000
     );
@@ -266,8 +270,10 @@ describe('income tax on pensions', () => {
     p.salaryGross = 40000;
     p.forecast.state_pension_age = 66;
     const [first] = buildCashflow([p], 0, 2026, 1000);
+    // £40,000 pay: £5,486 of tax. The £10,000 State Pension is taxed on top,
+    // still within the basic rate band: £2,000, so £7,486 in all.
     expect(first.people[0].tax).toBeCloseTo(2000);
-    expect(first.total).toBeCloseTo(40000 - 5486 + 8000);
+    expect(first.total).toBeCloseTo(40000 - 5486 + 10000 - 2000);
   });
 });
 

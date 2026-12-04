@@ -330,18 +330,39 @@ def draw_pots(pots: list[Pot], holder: str, retired: bool) -> dict[str, Any]:
     return result
 
 
-def _pay_in(person: CashflowPerson, at: Mapping[str, Any], year: int) -> tuple[dict[str, Any], float]:
+@dataclass(frozen=True)
+class PayInput:
+    """A working year's pay and the pension contribution taken from it (takeHomePay.ts ``PayInput``)."""
+
+    gross: float
+    contribution: float
+    method: str
+    pays_national_insurance: bool
+    year: int
+
+
+def _pay_in(person: CashflowPerson, at: Mapping[str, Any], year: int) -> tuple[PayInput, float]:
     """Pay while working, before any tax on pensions received alongside it (``payIn``)."""
     working = at["status"] == "working"
     state_pension_age = person.forecast.get("state_pension_age")
-    pay = {
-        "gross": (person.salary_gross or 0.0) if working else 0.0,
-        "contribution": (person.contribution_annual or 0.0) if working else 0.0,
-        "method": person.pension_method,
-        "pays_national_insurance": state_pension_age is None or at["age"] < state_pension_age,
-        "year": year,
-    }
-    take_home = take_home_pay(**pay)["take_home"] if working and person.salary_gross is not None else 0.0
+    pay = PayInput(
+        gross=(person.salary_gross or 0.0) if working else 0.0,
+        contribution=(person.contribution_annual or 0.0) if working else 0.0,
+        method=person.pension_method,
+        pays_national_insurance=state_pension_age is None or at["age"] < state_pension_age,
+        year=year,
+    )
+    take_home = (
+        take_home_pay(
+            gross=pay.gross,
+            contribution=pay.contribution,
+            method=pay.method,
+            pays_national_insurance=pay.pays_national_insurance,
+            year=pay.year,
+        )["take_home"]
+        if working and person.salary_gross is not None
+        else 0.0
+    )
     return pay, take_home
 
 
@@ -357,9 +378,9 @@ def _person_year(
     draw = draw_pots(pots, person.owner, status == "retired")
     pay, take_home = _pay_in(person, at, year)
     tax = pension_income_tax(
-        gross=pay["gross"],
-        contribution=pay["contribution"],
-        method=pay["method"],
+        gross=pay.gross,
+        contribution=pay.contribution,
+        method=pay.method,
         pension=at["pension"] + draw["taxable"],
     )
     return (

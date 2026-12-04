@@ -25,14 +25,37 @@ export type Pot = {
   empty: boolean;
 };
 
-/** A year of retirement income after tax, from the forecast's breakdown. */
-export function netRetirementIncome(breakdown: PensionIncomeBreakdown): number {
-  const pot = breakdown.defined_contribution_annual ?? 0;
+/** Tax-free cash in a draw of `paid`, given `alreadyTaken` of the allowance. */
+export function taxFreePart(paid: number, alreadyTaken = 0): number {
+  return Math.min(
+    paid * TAX_FREE_SHARE,
+    Math.max(0, LUMP_SUM_ALLOWANCE - alreadyTaken)
+  );
+}
+
+/**
+ * A year of retirement income after tax, from the forecast's breakdown.
+ *
+ * `projectedPotGbp` caps the draw at the pot's value, as `drawPots` does in
+ * the first retirement year, so the headline and the cashflow table agree on
+ * the same inputs. `taxFreeAlreadyTaken` is the lump sum allowance already
+ * used by earlier draws; the page has no record of cash taken before the
+ * forecast, and says so.
+ */
+export function netRetirementIncome(
+  breakdown: PensionIncomeBreakdown,
+  projectedPotGbp = Infinity,
+  taxFreeAlreadyTaken = 0
+): number {
+  const pot = Math.min(
+    breakdown.defined_contribution_annual ?? 0,
+    projectedPotGbp
+  );
   const gross =
     (breakdown.state_pension_annual ?? 0) +
     (breakdown.defined_benefit_annual ?? 0) +
     pot;
-  const taxFree = Math.min(pot * TAX_FREE_SHARE, LUMP_SUM_ALLOWANCE);
+  const taxFree = taxFreePart(pot, taxFreeAlreadyTaken);
   const noPay = { gross: 0, contribution: 0, method: 'net_pay' as const };
   return gross - pensionIncomeTax(noPay, gross - taxFree);
 }
@@ -59,7 +82,11 @@ export const startingPots = (people: CashflowPerson[]): Pot[] =>
 
 type Holder = { owner: string; age: number; status: CashflowStatus };
 
-/** Pots held by someone whose plan has ended go to the one still living. */
+/**
+ * Pots held by someone whose plan has ended go to the one still living.
+ * The household model has at most two people, so the first person whose plan
+ * has not ended is the survivor; with one person there is nobody to pass to.
+ */
 export function passOnPots(pots: Pot[], people: Holder[]): void {
   const survivor = people.find((person) => person.status !== 'ended');
   if (!survivor) return;
@@ -75,10 +102,7 @@ function taxablePart(pot: Pot, paid: number): number {
   if (pot.passedAtAge !== null) {
     return pot.passedAtAge >= INHERITED_TAXED_FROM_AGE ? paid : 0;
   }
-  const taxFree = Math.min(
-    paid * TAX_FREE_SHARE,
-    LUMP_SUM_ALLOWANCE - pot.taxFreeUsed
-  );
+  const taxFree = taxFreePart(paid, pot.taxFreeUsed);
   pot.taxFreeUsed += taxFree;
   return paid - taxFree;
 }
@@ -98,8 +122,14 @@ export function drawPots(pots: Pot[], holder: string, retired: boolean) {
     if (pot.holder !== holder || (pot.passedAtAge === null && !retired)) {
       continue;
     }
+    // An emptied pot stays empty: growth on a residual must not restart it,
+    // but it is still one of this holder's empty pots.
+    if (pot.empty) {
+      result.potEmpty = true;
+      continue;
+    }
     const paid = Math.min(pot.annualDraw, pot.balance);
-    if (!pot.empty && pot.annualDraw - paid > 0.005) {
+    if (pot.annualDraw - paid > 0.005) {
       pot.empty = true;
       result.emptied.push(pot.owner);
     }

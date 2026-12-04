@@ -532,8 +532,9 @@ export default function PensionForecast() {
       : null;
 
   // Spending is after tax, so income is compared after tax too (#11564).
+  // The pot caps the draw here, as it does in the cashflow table.
   const netIncomeTotal = retirementIncomeBreakdown
-    ? netRetirementIncome(retirementIncomeBreakdown)
+    ? netRetirementIncome(retirementIncomeBreakdown, projectedPot ?? undefined)
     : retirementIncomeTotal;
 
   let banner:

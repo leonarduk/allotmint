@@ -5,7 +5,7 @@ import {
   incomeMilestones,
   type CashflowPerson,
 } from '@/utils/pensionCashflow';
-import { netRetirementIncome } from '@/utils/pensionPots';
+import { LUMP_SUM_ALLOWANCE, netRetirementIncome } from '@/utils/pensionPots';
 
 function person(
   owner: string,
@@ -141,6 +141,22 @@ describe('running the pot down', () => {
     expect(rows.find((r) => r.emptied.length)?.year).toBe(2046);
   });
 
+  it('does not pay again from a pot once it has emptied', () => {
+    // A small pot that cannot cover its yearly draw, with growth to spare.
+    const small = retiree(10);
+    small.forecast.projected_pot_gbp = 20_000;
+    small.forecast.retirement_income_breakdown = {
+      defined_contribution_annual: 50_000,
+    };
+    const rows = buildCashflow([small], 0, 2026);
+    const emptied = rows.find((r) => r.emptied.length)!;
+    const later = rows.filter((r) => r.year > emptied.year);
+    expect(later.length).toBeGreaterThan(0);
+    expect(later.every((r) => r.total === 0)).toBe(true);
+    expect(later.every((r) => r.people[0].potEmpty)).toBe(true);
+    expect(later.every((r) => r.emptied.length === 0)).toBe(true);
+  });
+
   it('flags a savings balance that goes below zero', () => {
     const rows = buildCashflow([retiree(0)], 60000, 2026);
     expect(rows[0].balance).toBeLessThan(0);
@@ -214,6 +230,35 @@ describe('income tax on pensions', () => {
         defined_contribution_annual: 50000,
       })
     ).toBeCloseTo(first.total);
+  });
+
+  it('caps the pot draw at what the pot holds, as the cashflow does', () => {
+    const p = person('r', 1966, 60, 93, 50000);
+    p.forecast.forecast = p.forecast.forecast.map((e) => ({ ...e, income: 0 }));
+    p.forecast.projected_pot_gbp = 20_000;
+    const [first] = buildCashflow([p], 0, 2026);
+    expect(first.total).toBeCloseTo(20_000 - (20_000 - 5_000 - 12_570) * 0.2);
+    expect(
+      netRetirementIncome(
+        p.forecast.retirement_income_breakdown!,
+        p.forecast.projected_pot_gbp
+      )
+    ).toBeCloseTo(first.total);
+  });
+
+  it('counts tax-free cash already taken against the lump sum allowance', () => {
+    const breakdown = {
+      state_pension_annual: 0,
+      defined_contribution_annual: 50_000,
+    };
+    const fresh = netRetirementIncome(breakdown);
+    const exhausted = netRetirementIncome(
+      breakdown,
+      Infinity,
+      LUMP_SUM_ALLOWANCE
+    );
+    // £12,500 was tax-free before; with the allowance used, all £50,000 is taxed.
+    expect(fresh - exhausted).toBeCloseTo(12_500 * 0.2);
   });
 
   it('taxes a pension received alongside salary on top of the salary', () => {

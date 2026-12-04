@@ -20,7 +20,7 @@ from fastapi import HTTPException
 from backend.common.authz import ensure_owner_access
 from backend.common.data_loader import load_person_metadata
 from backend.common.errors import PermissionDeniedError
-from backend.common.pension import state_pension_age_uk
+from backend.common.pension import DEFAULT_INFLATION_PCT, state_pension_age_uk
 from backend.common.pension_settings import PensionForecastSettings, load_pension_settings
 from backend.common.portfolio import build_owner_portfolio
 from backend.common.settings_file import SettingsUnreadableError
@@ -155,7 +155,10 @@ def _run_forecast(owner: str, accounts_root: Path, values: Mapping[str, Any]) ->
     args = {k: v for k, v in values.items() if k != "db_pensions"}
     db_pension = [f"{p['annual_income_gbp']}:{p['normal_retirement_age']}" for p in values["db_pensions"]]
     try:
-        return forecast_for_owner(owner, accounts_root, db_pension=db_pension, **args)
+        # The page's route states pot figures in today's money (#11565).
+        return forecast_for_owner(
+            owner, accounts_root, db_pension=db_pension, inflation_pct=DEFAULT_INFLATION_PCT, **args
+        )
     except HTTPException as exc:
         raise PensionPlanError(f"{owner}: {exc.detail}") from exc
 

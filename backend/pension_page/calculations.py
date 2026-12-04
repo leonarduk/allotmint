@@ -51,6 +51,13 @@ _SACRIFICE_NI_CAP = 2_000
 
 _ISA_TOKENS = frozenset({"isa", "lisa"})
 
+#: Share of each draw from a person's own pot that is free of income tax, and the
+#: most anyone can usually take tax-free in total (gov.uk, 2026/27) (pensionPots.ts).
+TAX_FREE_SHARE = 0.25
+LUMP_SUM_ALLOWANCE = 268_275.0
+#: From this age at death, whoever inherits a pot pays income tax on it.
+INHERITED_TAXED_FROM_AGE = 75
+
 
 def _pennies(value: float) -> float:
     """``Math.round(value * 100) / 100``: halves round up, unlike :func:`round`."""
@@ -154,17 +161,31 @@ def _national_insurance(pay: float) -> float:
     )
 
 
+def _income_tax_on_pay(gross: float, contribution: float, method: str, other: float) -> float:
+    """Income tax on pay plus other income received the same year (takeHomePay.ts ``incomeTaxOnPay``)."""
+    contribution = min(contribution, gross)
+    at_source = method == "relief_at_source"
+    return _income_tax(
+        (gross if at_source else gross - contribution) + other,
+        gross - contribution + other,
+        contribution if at_source else 0.0,
+    )
+
+
+def pension_income_tax(*, gross: float, contribution: float, method: str, pension: float) -> float:
+    """The extra income tax on pension income on top of pay, with no National Insurance (takeHomePay.ts)."""
+    return _income_tax_on_pay(gross, contribution, method, pension) - _income_tax_on_pay(
+        gross, contribution, method, 0.0
+    )
+
+
 def take_home_pay(
     *, gross: float, contribution: float, method: str, pays_national_insurance: bool, year: int
 ) -> dict[str, float]:
     """A year's pay after the person's pension contribution, income tax and NI (takeHomePay.ts)."""
     contribution = min(contribution, gross)
     at_source = method == "relief_at_source"
-    tax = _income_tax(
-        gross if at_source else gross - contribution,
-        gross - contribution,
-        contribution if at_source else 0.0,
-    )
+    tax = _income_tax_on_pay(gross, contribution, method, 0.0)
     pension = contribution * (1 - _BASIC_RATE) if at_source else contribution
     niable = gross
     if method == "salary_sacrifice":
@@ -200,62 +221,209 @@ def retirement_date(dob: str, retirement_age: int) -> dt.date:
         return dt.date(born.year + retirement_age, 3, 1)
 
 
-def _salary_in(person: CashflowPerson, age: int, year: int) -> float:
-    if person.salary_gross is None:
-        return 0.0
-    state_pension_age = person.forecast.get("state_pension_age")
-    return take_home_pay(
-        gross=person.salary_gross,
-        contribution=person.contribution_annual,
-        method=person.pension_method,
-        pays_national_insurance=state_pension_age is None or age < state_pension_age,
-        year=year,
-    )["take_home"]
+def _person_timeline(person: CashflowPerson, year: int, current_year: int) -> dict[str, Any]:
+    """Ages follow the forecast's timeline (pensionCashflow.ts ``timelineIn``).
 
-
-def _person_year(person: CashflowPerson, year: int, current_year: int) -> dict[str, Any]:
+    The forecast series holds state and defined benefit pensions only; a
+    missing entry is past the plan and reported as ended.
+    """
     forecast = person.forecast
     age = math.floor(forecast["current_age"]) + year - current_year
     entry = next((item for item in forecast["forecast"] if item["age"] == age), None)
     if entry is None:
-        return {"owner": person.owner, "age": age, "income": 0.0, "status": "ended"}
-    retired = age >= forecast["retirement_age"]
-    salary = 0.0 if retired else _salary_in(person, age, year)
-    # The forecast series holds state and DB pensions only; DC income starts at retirement.
-    breakdown = forecast.get("retirement_income_breakdown") or {}
-    drawdown = (breakdown.get("defined_contribution_annual") or 0.0) if retired else 0.0
-    return {
-        "owner": person.owner,
-        "age": age,
-        "income": salary + entry["income"] + drawdown,
-        "status": "retired" if retired else "working",
+        status = "ended"
+    else:
+        status = "retired" if age >= forecast["retirement_age"] else "working"
+    return {"age": age, "status": status, "pension": 0.0 if entry is None else entry["income"]}
+
+
+@dataclass
+class Pot:
+    """A pension pot as the cashflow runs it down (pensionPots.ts ``Pot``)."""
+
+    owner: str
+    holder: str
+    balance: float
+    #: Paid at the start of each year while the balance lasts.
+    annual_draw: float
+    #: What a pound left in the pot is worth a year later, above inflation.
+    growth: float
+    #: The owner's age when it passed on; ``None`` while they still hold it.
+    passed_at_age: Optional[int] = None
+    tax_free_used: float = 0.0
+    empty: bool = False
+
+
+def _real_growth(person: CashflowPerson) -> float:
+    return (1 + (person.forecast.get("investment_growth_pct") or 0.0) / 100) / (
+        1 + (person.forecast.get("inflation_pct") or 0.0) / 100
+    )
+
+
+def starting_pots(people: Sequence[CashflowPerson]) -> list[Pot]:
+    """Each person's pot as the forecast projects it at their retirement (``startingPots``)."""
+    pots = []
+    for person in people:
+        breakdown = person.forecast.get("retirement_income_breakdown") or {}
+        pots.append(
+            Pot(
+                owner=person.owner,
+                holder=person.owner,
+                balance=person.forecast["projected_pot_gbp"],
+                annual_draw=breakdown.get("defined_contribution_annual") or 0.0,
+                growth=_real_growth(person),
+            )
+        )
+    return pots
+
+
+def tax_free_part(paid: float, already_taken: float = 0.0) -> float:
+    """Tax-free cash in a draw of ``paid``, given how much of the allowance is used."""
+    return min(paid * TAX_FREE_SHARE, max(0.0, LUMP_SUM_ALLOWANCE - already_taken))
+
+
+def _taxable_part(pot: Pot, paid: float) -> float:
+    if pot.passed_at_age is not None:
+        return paid if pot.passed_at_age >= INHERITED_TAXED_FROM_AGE else 0.0
+    tax_free = tax_free_part(paid, pot.tax_free_used)
+    pot.tax_free_used += tax_free
+    return paid - tax_free
+
+
+def pass_on_pots(pots: list[Pot], people: Sequence[Mapping[str, Any]]) -> None:
+    """Pots held by someone whose plan has ended go to the one still living (``passOnPots``).
+
+    The household model has at most two people, so the first person whose plan
+    has not ended is the survivor; with one person there is nobody to pass to.
+    """
+    survivor = next((person for person in people if person["status"] != "ended"), None)
+    if survivor is None:
+        return
+    for pot in pots:
+        holder = next((person for person in people if person["owner"] == pot.holder), None)
+        if holder is None or holder["status"] != "ended":
+            continue
+        pot.holder = survivor["owner"]
+        if pot.passed_at_age is None:
+            pot.passed_at_age = int(holder["age"])
+
+
+def draw_pots(pots: list[Pot], holder: str, retired: bool) -> dict[str, Any]:
+    """One year's draw from the pots ``holder`` can draw, then growth (``drawPots``)."""
+    result: dict[str, Any] = {"paid": 0.0, "taxable": 0.0, "pot_empty": False, "emptied": []}
+    for pot in pots:
+        if pot.holder != holder or (pot.passed_at_age is None and not retired):
+            continue
+        # An emptied pot stays empty: growth on a residual must not restart it,
+        # but it is still one of this holder's empty pots.
+        if pot.empty:
+            result["pot_empty"] = True
+            continue
+        paid = min(pot.annual_draw, pot.balance)
+        if pot.annual_draw - paid > 0.005:
+            pot.empty = True
+            result["emptied"].append(pot.owner)
+        result["paid"] += paid
+        result["taxable"] += _taxable_part(pot, paid)
+        result["pot_empty"] = result["pot_empty"] or pot.empty
+        pot.balance = (pot.balance - paid) * pot.growth
+    return result
+
+
+def _pay_in(person: CashflowPerson, at: Mapping[str, Any], year: int) -> tuple[dict[str, Any], float]:
+    """Pay while working, before any tax on pensions received alongside it (``payIn``)."""
+    working = at["status"] == "working"
+    state_pension_age = person.forecast.get("state_pension_age")
+    pay = {
+        "gross": (person.salary_gross or 0.0) if working else 0.0,
+        "contribution": (person.contribution_annual or 0.0) if working else 0.0,
+        "method": person.pension_method,
+        "pays_national_insurance": state_pension_age is None or at["age"] < state_pension_age,
+        "year": year,
     }
+    take_home = take_home_pay(**pay)["take_home"] if working and person.salary_gross is not None else 0.0
+    return pay, take_home
 
 
-def _cashflow_year(
-    people: Sequence[CashflowPerson],
+def _person_year(
+    person: CashflowPerson, at: Mapping[str, Any], year: int, pots: list[Pot]
+) -> tuple[dict[str, Any], list[str]]:
+    age, status = at["age"], at["status"]
+    if status == "ended":
+        return (
+            {"owner": person.owner, "age": age, "income": 0.0, "tax": 0.0, "status": status, "pot_empty": False},
+            [],
+        )
+    draw = draw_pots(pots, person.owner, status == "retired")
+    pay, take_home = _pay_in(person, at, year)
+    tax = pension_income_tax(
+        gross=pay["gross"],
+        contribution=pay["contribution"],
+        method=pay["method"],
+        pension=at["pension"] + draw["taxable"],
+    )
+    return (
+        {
+            "owner": person.owner,
+            "age": age,
+            "income": take_home + at["pension"] + draw["paid"] - tax,
+            "tax": tax,
+            "status": status,
+            "pot_empty": draw["pot_empty"],
+        },
+        draw["emptied"],
+    )
+
+
+def _spending_in(
+    entries: Sequence[Mapping[str, Any]],
     retirement_spending: float,
-    year: int,
-    current_year: int,
     current_spending: Optional[float],
-) -> dict[str, Any]:
-    entries = [_person_year(person, year, current_year) for person in people]
+) -> tuple[bool, Optional[float]]:
+    """What the household spends this year: two thirds once a plan has ended (``spendingIn``)."""
+    working = any(entry["status"] == "working" for entry in entries)
+    survivor = any(entry["status"] == "ended" for entry in entries) and any(
+        entry["status"] != "ended" for entry in entries
+    )
+    full = current_spending if working else retirement_spending
+    share = 2 / 3 if survivor else 1
+    return survivor, None if full is None else full * share
+
+
+def _cashflow_year(household: "_Household", year: int) -> dict[str, Any]:
+    people, pots, current_year = household.people, household.pots, household.current_year
+    timelines = [_person_timeline(person, year, current_year) for person in people]
+    pass_on_pots(pots, [{"owner": person.owner, **timeline} for person, timeline in zip(people, timelines)])
+    results = [_person_year(person, timeline, year, pots) for person, timeline in zip(people, timelines)]
+    entries = [entry for entry, _emptied in results]
     total = sum(entry["income"] for entry in entries)
     lump_sum = sum(lump.amount for person in people for lump in person.lump_sums if lump.year == year)
-    working = any(entry["status"] == "working" for entry in entries)
-    spending = current_spending if working else retirement_spending
+    survivor, spending = _spending_in(entries, household.retirement_spending, household.current_spending)
     salaries_known = all(
         entry["status"] != "working" or person.salary_gross is not None for entry, person in zip(entries, people)
     )
+    known = spending is not None and salaries_known
+    stopped = any(entry["status"] != "working" for entry in entries)
     return {
         "year": year,
         "people": entries,
         "total": total,
         "lump_sum": lump_sum,
         "spending": spending,
-        "net": total + lump_sum - spending if spending is not None and salaries_known else None,
-        "gap": None if working else total - retirement_spending,
+        "survivor": survivor,
+        "emptied": [owner for _entry, emptied in results for owner in emptied],
+        "net": total + lump_sum - spending if known else None,
+        "gap": total - spending if stopped and known else None,
     }
+
+
+@dataclass
+class _Household:
+    people: Sequence[CashflowPerson]
+    retirement_spending: float
+    current_spending: Optional[float]
+    current_year: int
+    pots: list[Pot]
 
 
 def build_cashflow(
@@ -268,7 +436,8 @@ def build_cashflow(
     """Household cashflow by calendar year until the last plan ends (pensionCashflow.ts ``buildCashflow``).
 
     ``net`` is ``None`` while spending or a working person's salary is unknown;
-    such a year only adds its lump sums to ``balance``.
+    ``balance`` is ``None`` from the first such year, as on the page. Pots are
+    run down as they are drawn, after income tax.
     """
     last = max(
         (
@@ -278,17 +447,32 @@ def build_cashflow(
         ),
         default=current_year - 1,
     )
-    current_spending = None if current_monthly is None else current_monthly * 12
+    household = _Household(
+        people=people,
+        retirement_spending=retirement_spending,
+        current_spending=None if current_monthly is None else current_monthly * 12,
+        current_year=current_year,
+        pots=starting_pots(people),
+    )
     rows: list[dict[str, Any]] = []
-    balance = starting_savings
+    balance: Optional[float] = starting_savings
     for year in range(current_year, last + 1):
-        row = _cashflow_year(people, retirement_spending, year, current_year, current_spending)
-        balance += row["lump_sum"] if row["net"] is None else row["net"]
+        row = _cashflow_year(household, year)
+        balance = None if balance is None or row["net"] is None else balance + row["net"]
         rows.append({**row, "balance": balance})
     return rows
 
 
+def _situation(row: Mapping[str, Any]) -> tuple[Any, ...]:
+    return (
+        *[entry["status"] for entry in row["people"]],
+        math.floor(row["total"] + 0.5),
+        row["spending"],
+        None if row["gap"] is None else row["gap"] >= 0,
+    )
+
+
 def income_milestones(rows: Sequence[Mapping[str, Any]]) -> list[Mapping[str, Any]]:
-    """The first year everyone is retired, then each year the combined income changes (``incomeMilestones``)."""
-    retired = [row for row in rows if all(entry["status"] == "retired" for entry in row["people"])]
-    return [row for i, row in enumerate(retired) if i == 0 or row["total"] != retired[i - 1]["total"]]
+    """The first year anyone stops working, then each later year whose situation changes (``incomeMilestones``)."""
+    stopped = [row for row in rows if any(entry["status"] != "working" for entry in row["people"])]
+    return [row for i, row in enumerate(stopped) if i == 0 or _situation(row) != _situation(stopped[i - 1])]

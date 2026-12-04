@@ -59,6 +59,8 @@ def test_forecast_query_matches_page(accounts, monkeypatch, case):
     expected = dict(case["query"])
     db = [f"{float(p['annual_income_gbp'])}:{p['normal_retirement_age']}" for p in expected.pop("db_pensions")]
     assert sent[0].pop("db_pension") == db
+    # The page's route, not the page, states pots in today's money (#11565).
+    assert sent[0].pop("inflation_pct") == pension.DEFAULT_INFLATION_PCT
     assert sent[0] == expected
 
 

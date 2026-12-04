@@ -979,7 +979,8 @@ describe("PensionForecast page", () => {
     ]);
     mockGetPensionForecast.mockResolvedValue({
       forecast: [],
-      projected_pot_gbp: 200,
+      // Twenty times the £2,000 draw, as the forecast projects it.
+      projected_pot_gbp: 40000,
       pension_pot_gbp: 123,
       current_age: 30,
       retirement_age: 65,
@@ -1069,8 +1070,8 @@ describe("PensionForecast page", () => {
     expect(futureWithin.getByText("£123.00")).toBeInTheDocument();
     expect(futureWithin.getByText(/projected pot at 65/i)).toBeInTheDocument();
     // projected_pot_gbp already includes the current pot (#10764).
-    expect(futureWithin.getByText("£200.00")).toBeInTheDocument();
-    expect(futureWithin.queryByText("£323.00")).not.toBeInTheDocument();
+    expect(futureWithin.getByText("£40,000.00")).toBeInTheDocument();
+    expect(futureWithin.queryByText("£40,123.00")).not.toBeInTheDocument();
     await screen.findByText("Retirement income breakdown");
     expect(
       screen.getByText(
@@ -1230,7 +1231,8 @@ describe("PensionForecast page", () => {
     ]);
     mockGetPensionForecast.mockResolvedValue({
       forecast: [],
-      projected_pot_gbp: 50,
+      // Twenty times the £1,000 draw, as the forecast projects it.
+      projected_pot_gbp: 20000,
       pension_pot_gbp: 25,
       current_age: 40,
       retirement_age: 67,
@@ -1267,7 +1269,8 @@ describe("PensionForecast page", () => {
     ]);
     mockGetPensionForecast.mockResolvedValue({
       forecast: [],
-      projected_pot_gbp: 50,
+      // Twenty times the £1,000 draw, as the forecast projects it.
+      projected_pot_gbp: 20000,
       pension_pot_gbp: 25,
       current_age: 40,
       retirement_age: 67,

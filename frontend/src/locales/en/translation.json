@@ -1541,7 +1541,7 @@
       "retirementAge": "{{name}}: retirement age",
       "deathAge": "{{name}}: plan until age",
       "statePension": "{{name}}: State Pension (£/yr)",
-      "monthlySavings": "{{name}}: monthly savings",
+      "monthlySavings": "{{name}}: monthly pension contribution",
       "employerContribution": "{{name}}: employer contribution",
       "retiresOn": "Retires {{date}}",
       "personSummary": "{{name}} retires at {{age}} ({{date}}) with a projected pot of {{pot}}",
@@ -1561,7 +1561,8 @@
       "shortfallSolo": "From {{year}}, once retired, income is {{total}} a year, {{gap}} short of your target.",
       "cashflowHeadingSolo": "Cashflow",
       "isaStart": "Savings balance starts from {{amount}}, today's value of the ISAs held.",
-      "isaFailed": "ISAs could not be read, so the savings balance starts at zero: {{error}}"
+      "isaFailed": "ISAs could not be read, so the savings balance starts at zero: {{error}}",
+      "breakdownHeading": "{{name}}: retirement income breakdown at {{age}}"
     },
     "settings": {
       "autoSaved": "Your settings are saved automatically.",
@@ -1581,17 +1582,17 @@
       "statePensionStartsLater": "Retiring at {{retirementAge}} means your State Pension isn't paid until {{spa}}, so it isn't included in the income at retirement above."
     },
     "allowance": {
-      "helper": "You + employer: {{total}} a month. Combined contributions are capped by the pension annual allowance of {{monthlyLimit}} a month ({{annualLimit}} a year, including tax relief); it can be lower for very high earners or once you've drawn a pension flexibly."
+      "helper": "You + employer: {{total}} a month. This page limits combined contributions to the standard pension annual allowance of {{monthlyLimit}} a month ({{annualLimit}} a year, including tax relief). Yours can be lower: a warning appears if salary and contributions taper it. Other taxable income, carry-forward and the money purchase annual allowance (after drawing a pension flexibly) are not checked."
     },
     "birthDate": "Birth date: {{dob}}",
     "currentAge": "Current age: {{age}}",
     "employerContributionLabel": "Employer contribution",
     "growthAssumption": "Growth assumption (%):",
     "header": {
-      "contributionDefaultHelper": "Starting example value -- adjust the slider to match your own contribution.",
+      "contributionDefaultHelper": "Starting example value -- adjust the slider to the real contribution.",
       "deathAgeHelper": "How far into retirement to plan for. Defaults to 90.",
       "deathAgeLabel": "Plan until age",
-      "employeeContribution": "Your monthly contribution",
+      "employeeContribution": "Your monthly pension contribution",
       "employerContribution": "Employer contribution",
       "heading": "Track your contributions at a glance",
       "includedAccountsHeading": "Used in this forecast",
@@ -1662,12 +1663,13 @@
     "forecastButton": "Forecast",
     "future": {
       "heading": "See what retirement could look like",
-      "kicker": "Future you"
+      "kicker": "Future you",
+      "outOfDate": "Inputs have changed since this forecast. Press Forecast to update these results."
     },
-    "monthlySavingsLabel": "Monthly savings",
+    "monthlySavingsLabel": "Your monthly pension contribution",
     "monthlySpendingLabel": "Monthly spending in retirement",
     "now": {
-      "description": "Move the sliders to see how changes to your savings and spending affect your retirement outlook.",
+      "description": "Change your pension contributions and spending, then press Forecast to update your retirement outlook.",
       "heading": "Adjust the plan to match your life today",
       "kicker": "Now"
     },
@@ -1710,6 +1712,13 @@
       "removeLabel": "{{name}}: remove {{scheme}}",
       "entry": "{{scheme}}: {{amount}} a year from age {{age}}",
       "helper": "Enter each scheme's yearly pension from its latest statement and the age it is paid from. It is used as given, without inflation increases or early or late payment adjustments. Add any tax-free lump sum under expected lump sums."
+    },
+    "taper": {
+      "reduced": "{{name}}: the pension annual allowance is tapered to {{allowance}} a year ({{monthly}} a month), based on threshold income of {{threshold}} and adjusted income of {{adjusted}}.",
+      "over": "Planned contributions of {{contributions}} a year are {{excess}} over it. Unless unused allowance carried forward covers this, expect a tax charge, which the forecast does not deduct. Your figures have not been changed.",
+      "within": "Planned contributions of {{contributions}} a year are within it.",
+      "limits": "Worked out from salary and these contributions only (salary entered before any sacrifice, and sacrifice assumed arranged after 8 July 2015). Other taxable income, carry-forward from the previous 3 tax years and the money purchase annual allowance are not included.",
+      "capped": "The forecast itself only counts {{limit}} a year of them."
     }
   },
   "portfolio": "Portfolio",

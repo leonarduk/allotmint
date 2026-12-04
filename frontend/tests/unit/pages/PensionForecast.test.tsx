@@ -135,7 +135,7 @@ describe("PensionForecast page", () => {
     await screen.findByDisplayValue("95");
     expect(screen.getByLabelText(/^retirement age$/i)).toHaveValue(60);
     expect(screen.getByDisplayValue("9000")).toBeInTheDocument();
-    expect(screen.getByLabelText(/monthly savings/i)).toHaveValue("400");
+    expect(screen.getByLabelText(/monthly pension contribution/i)).toHaveValue("400");
     expect(screen.getByLabelText(/investment growth/i)).toHaveValue("2");
     expect(screen.getByRole("button", { name: /couple/i })).toHaveAttribute(
       "aria-pressed",
@@ -154,7 +154,7 @@ describe("PensionForecast page", () => {
     renderWithI18n(<PensionForecast />);
 
     await screen.findByDisplayValue("95");
-    fireEvent.change(screen.getByLabelText(/monthly savings/i), {
+    fireEvent.change(screen.getByLabelText(/monthly pension contribution/i), {
       target: { value: "500" },
     });
 
@@ -196,7 +196,7 @@ describe("PensionForecast page", () => {
     const view = renderWithI18n(<PensionForecast />);
 
     await screen.findByText(/couldn't load your saved settings.*boom/i);
-    fireEvent.change(screen.getByLabelText(/monthly savings/i), {
+    fireEvent.change(screen.getByLabelText(/monthly pension contribution/i), {
       target: { value: "500" },
     });
     view.unmount();
@@ -1013,7 +1013,7 @@ describe("PensionForecast page", () => {
     expect(careerPath).toHaveAttribute("aria-valuetext", "Higher risk");
 
     fireEvent.change(ownerSelect, { target: { value: "beth" } });
-    const monthlySavings = nowWithin.getByLabelText(/monthly savings/i);
+    const monthlySavings = nowWithin.getByLabelText(/monthly pension contribution/i);
     fireEvent.change(monthlySavings, { target: { value: "100" } });
 
     const monthlySpending = nowWithin.getByLabelText(
@@ -1637,6 +1637,151 @@ describe("PensionForecast page", () => {
     ).toBeGreaterThan(0);
   });
 
+  const twoOwners = [
+    { owner: "alex", full_name: "Alex Example", accounts: [] },
+    { owner: "beth", full_name: "Beth Example", accounts: [] },
+  ];
+
+  const retiredForecast = {
+    forecast: [{ age: 70, income: 10000 }],
+    projected_pot_gbp: 100000,
+    pension_pot_gbp: 0,
+    current_age: 50,
+    retirement_age: 60,
+    dob: "1976-03-01",
+    earliest_retirement_age: null,
+    retirement_income_breakdown: {
+      state_pension_annual: 9000,
+      defined_contribution_annual: 3000,
+    },
+    retirement_income_total_annual: 12000,
+  };
+
+  it("calls only unsaved contributions examples (#11574)", async () => {
+    mockGetOwners.mockResolvedValue(twoOwners.slice(0, 1));
+    mockGetPensionSettings.mockResolvedValue({ monthly_savings: 400 });
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+    await readyForecastButton();
+
+    // Only the employer slider is still on its default.
+    expect(screen.getAllByText(/starting example value/i)).toHaveLength(1);
+    fireEvent.change(
+      screen.getByLabelText(en.pensionForecast.employerContributionLabel),
+      { target: { value: "200" } },
+    );
+    expect(screen.queryByText(/starting example value/i)).toBeNull();
+  });
+
+  it("marks results out of date once an input changes (#11574)", async () => {
+    mockGetOwners.mockResolvedValue(twoOwners.slice(0, 1));
+    mockGetPensionForecast.mockResolvedValue(retiredForecast);
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+    await userEvent.click(await readyForecastButton());
+    await screen.findByText(/pension pot/i, { selector: "p" });
+    const outOfDate = en.pensionForecast.future.outOfDate;
+    expect(screen.queryByText(outOfDate)).toBeNull();
+
+    const slider = screen.getByLabelText(/monthly pension contribution/i);
+    fireEvent.change(slider, { target: { value: "600" } });
+    expect(screen.getByText(outOfDate)).toBeInTheDocument();
+    // Back to what was forecast: the results are current again.
+    fireEvent.change(slider, { target: { value: "250" } });
+    expect(screen.queryByText(outOfDate)).toBeNull();
+
+    fireEvent.change(slider, { target: { value: "600" } });
+    await userEvent.click(await readyForecastButton());
+    await waitFor(() => expect(screen.queryByText(outOfDate)).toBeNull());
+  });
+
+  it("drops results when the owner changes (#11574)", async () => {
+    mockGetOwners.mockResolvedValue(twoOwners);
+    mockGetPensionForecast.mockResolvedValue(retiredForecast);
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+    await userEvent.click(await readyForecastButton());
+    await screen.findByRole("table", { name: /retirement income breakdown/i });
+
+    await userEvent.selectOptions(screen.getByLabelText(/^owner$/i), "beth");
+
+    expect(
+      screen.queryByRole("table", { name: /retirement income breakdown/i }),
+    ).toBeNull();
+  });
+
+  it("shows each person's income by source when planning together (#11574)", async () => {
+    mockGetOwners.mockResolvedValue(twoOwners);
+    mockGetPensionSettings.mockImplementation(async (owner: string) =>
+      owner === "alex" ? { partner: "beth" } : {},
+    );
+    mockGetPensionForecast.mockResolvedValue(retiredForecast);
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+    await screen.findByLabelText(/beth example: retirement age/i);
+    await userEvent.click(await readyForecastButton());
+
+    for (const name of ["Alex Example", "Beth Example"]) {
+      const table = await screen.findByRole("table", {
+        name: `${name}: retirement income breakdown at 60`,
+      });
+      expect(within(table).getByText("State pension")).toBeInTheDocument();
+      expect(within(table).getByText("£9,000.00")).toBeInTheDocument();
+    }
+  });
+
+  it("warns of a tapered annual allowance without changing the contribution (#11573)", async () => {
+    mockGetOwners.mockResolvedValue(twoOwners.slice(0, 1));
+    mockGetPensionSettings.mockResolvedValue({
+      current_salary_annual: 290000,
+      monthly_savings: 5000,
+      employer_contribution_monthly: 0,
+    });
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+    await readyForecastButton();
+
+    const warning = screen.getByText(/tapered to/i).closest("div")!;
+    expect(warning).toHaveAttribute("role", "alert");
+    expect(warning).toHaveTextContent(/tapered to £45,000\.00 a year/i);
+    expect(warning).toHaveTextContent(/£15,000\.00 over it/i);
+    expect(warning).toHaveTextContent(/carry-forward .* not included/i);
+    expect(warning).not.toHaveTextContent(/only counts/i);
+    expect(screen.getByLabelText(/monthly pension contribution/i)).toHaveValue(
+      "5000",
+    );
+    expect(mockPutPensionSettings).not.toHaveBeenCalled();
+  });
+
+  it("warns for a partner, and says when the forecast counts less (#11573)", async () => {
+    mockGetOwners.mockResolvedValue(twoOwners);
+    mockGetPensionSettings.mockImplementation(async (owner: string) =>
+      owner === "alex"
+        ? { partner: "beth", current_salary_annual: 100000 }
+        : {
+            current_salary_annual: 250000,
+            employer_basis: "percent",
+            employer_percent: 50,
+            monthly_savings: 0,
+          },
+    );
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+
+    const warning = (await screen.findByText(/tapered to/i)).closest("div")!;
+    // Only Beth's salary tapers; Alex's does not.
+    expect(screen.getAllByText(/tapered to/i)).toHaveLength(1);
+    expect(warning).toHaveTextContent(/beth example: .*£10,000\.00 a year/i);
+    expect(warning).toHaveTextContent(/contributions of £125,000\.00/i);
+    expect(warning).toHaveTextContent(/only counts £60,000\.00 a year/i);
+  });
+
   it("caps your and your employer's contributions at the £5,000/month annual allowance combined", async () => {
     mockGetOwners.mockResolvedValue([
       { owner: "alex", full_name: "Alex Example", accounts: [] },
@@ -1646,7 +1791,7 @@ describe("PensionForecast page", () => {
 
     renderWithI18n(<PensionForecast />);
 
-    const savings = screen.getByLabelText(/monthly savings/i) as HTMLInputElement;
+    const savings = screen.getByLabelText(/monthly pension contribution/i) as HTMLInputElement;
     const employer = screen.getByLabelText(
       en.pensionForecast.employerContributionLabel,
     ) as HTMLInputElement;

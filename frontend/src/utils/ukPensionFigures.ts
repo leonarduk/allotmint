@@ -6,12 +6,22 @@ export const UK_PENSION_FIGURES_TAX_YEAR = "2026/27";
 /**
  * Pension annual allowance: the most that can be paid into pensions in a tax
  * year with tax relief -- your contributions (including tax relief) and your
- * employer's combined. It can be lower (tapered allowance for very high
- * earners, or the £10,000 money purchase annual allowance once a pension has
- * been flexibly accessed), which the form mentions but doesn't model.
+ * employer's combined. It is lower for very high earners (the taper below),
+ * and the £10,000 money purchase annual allowance applies once a pension has
+ * been flexibly accessed, which the form mentions but doesn't model.
  */
 export const PENSION_ANNUAL_ALLOWANCE_GBP = 60_000;
 export const PENSION_MONTHLY_ALLOWANCE_GBP = PENSION_ANNUAL_ALLOWANCE_GBP / 12;
+
+/**
+ * Tapered annual allowance, unchanged since April 2023. It applies only when
+ * threshold income AND adjusted income are both over their limits, and then
+ * takes £1 off for every £2 of adjusted income over its limit.
+ * https://www.gov.uk/guidance/pension-schemes-work-out-your-tapered-annual-allowance
+ */
+export const TAPER_THRESHOLD_INCOME_GBP = 200_000;
+export const TAPER_ADJUSTED_INCOME_GBP = 260_000;
+export const TAPER_MINIMUM_ALLOWANCE_GBP = 10_000;
 
 /** Full new State Pension for 2026/27: £241.30 a week (35 qualifying NI years). */
 export const FULL_NEW_STATE_PENSION_WEEKLY_GBP = 241.3;

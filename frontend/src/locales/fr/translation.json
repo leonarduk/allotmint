@@ -1547,7 +1547,7 @@
       "retirementAge": "{{name}} : âge de départ à la retraite",
       "deathAge": "{{name}} : planifier jusqu'à l'âge",
       "statePension": "{{name}} : pension d'État (£/an)",
-      "monthlySavings": "{{name}} : épargne mensuelle",
+      "monthlySavings": "{{name}} : cotisation retraite mensuelle",
       "employerContribution": "{{name}} : cotisation employeur",
       "retiresOn": "Départ en {{date}}",
       "personSummary": "{{name}} part à la retraite à {{age}} ans ({{date}}) avec un capital prévu de {{pot}}",
@@ -1567,7 +1567,8 @@
       "shortfallSolo": "À partir de {{year}}, à la retraite, le revenu est de {{total}} par an, soit {{gap}} en dessous de l'objectif.",
       "cashflowHeadingSolo": "Flux de trésorerie",
       "isaStart": "L'épargne cumulée part de {{amount}}, la valeur actuelle des ISA détenus.",
-      "isaFailed": "Impossible de lire les ISA, l'épargne cumulée part donc de zéro : {{error}}"
+      "isaFailed": "Impossible de lire les ISA, l'épargne cumulée part donc de zéro : {{error}}",
+      "breakdownHeading": "{{name}} : répartition du revenu de retraite à {{age}} ans"
     },
     "settings": {
       "autoSaved": "Vos paramètres sont enregistrés automatiquement.",
@@ -1587,17 +1588,17 @@
       "statePensionStartsLater": "Partir à la retraite à {{retirementAge}} ans signifie que votre State Pension n'est versée qu'à {{spa}} ans ; elle n'est donc pas incluse dans le revenu à la retraite ci-dessus."
     },
     "allowance": {
-      "helper": "Vous + employeur : {{total}} par mois. Les cotisations combinées sont plafonnées par l'abattement annuel de retraite de {{monthlyLimit}} par mois ({{annualLimit}} par an, allègement fiscal inclus) ; il peut être plus bas pour les très hauts revenus ou si vous avez déjà perçu une retraite de manière flexible."
+      "helper": "Vous + employeur : {{total}} par mois. Cette page plafonne les cotisations combinées à l'abattement annuel standard de {{monthlyLimit}} par mois ({{annualLimit}} par an, allègement fiscal inclus). Le vôtre peut être plus bas : un avertissement apparaît si le salaire et les cotisations le réduisent. Les autres revenus imposables, le report des années précédentes et le plafond « money purchase » (après un retrait flexible) ne sont pas vérifiés."
     },
     "birthDate": "Date de naissance : {{dob}}",
     "currentAge": "Âge actuel : {{age}}",
     "employerContributionLabel": "Contribution de l'employeur",
     "growthAssumption": "Hypothèse de croissance (%) :",
     "header": {
-      "contributionDefaultHelper": "Valeur de départ à titre d'exemple -- ajustez le curseur selon votre propre cotisation.",
+      "contributionDefaultHelper": "Valeur de départ à titre d'exemple -- ajustez le curseur selon la cotisation réelle.",
       "deathAgeHelper": "Jusqu'à quel âge planifier la retraite. Par défaut : 90.",
       "deathAgeLabel": "Planifier jusqu'à l'âge de",
-      "employeeContribution": "Votre cotisation mensuelle",
+      "employeeContribution": "Votre cotisation retraite mensuelle",
       "employerContribution": "Contribution de l'employeur",
       "heading": "Suivez vos cotisations en un coup d’œil",
       "includedAccountsHeading": "Utilisés dans cette projection",
@@ -1668,12 +1669,13 @@
     "forecastButton": "Prévoir",
     "future": {
       "heading": "À quoi pourrait ressembler votre retraite",
-      "kicker": "Vous dans le futur"
+      "kicker": "Vous dans le futur",
+      "outOfDate": "Les données ont changé depuis cette prévision. Appuyez sur « Prévoir » pour actualiser les résultats."
     },
-    "monthlySavingsLabel": "Épargne mensuelle",
+    "monthlySavingsLabel": "Votre cotisation retraite mensuelle",
     "monthlySpendingLabel": "Dépenses mensuelles à la retraite",
     "now": {
-      "description": "Déplacez les curseurs pour voir comment les changements de votre épargne et de vos dépenses influencent votre retraite.",
+      "description": "Modifiez vos cotisations retraite et vos dépenses, puis appuyez sur « Prévoir » pour actualiser vos perspectives de retraite.",
       "heading": "Adaptez le plan à votre vie d'aujourd'hui",
       "kicker": "Maintenant"
     },
@@ -1716,6 +1718,13 @@
       "removeLabel": "{{name}} : retirer {{scheme}}",
       "entry": "{{scheme}} : {{amount}} par an à partir de {{age}} ans",
       "helper": "Saisissez la pension annuelle de chaque régime d'après son dernier relevé et l'âge de versement. Elle est utilisée telle quelle, sans revalorisation ni ajustement pour liquidation anticipée ou différée. Ajoutez tout capital non imposable aux sommes attendues."
+    },
+    "taper": {
+      "reduced": "{{name}} : l'abattement annuel de retraite est réduit à {{allowance}} par an ({{monthly}} par mois), sur la base d'un « threshold income » de {{threshold}} et d'un « adjusted income » de {{adjusted}}.",
+      "over": "Les cotisations prévues de {{contributions}} par an le dépassent de {{excess}}. Sauf si un abattement inutilisé reporté le couvre, attendez-vous à une imposition que la prévision ne déduit pas. Vos chiffres n'ont pas été modifiés.",
+      "within": "Les cotisations prévues de {{contributions}} par an restent dans cette limite.",
+      "limits": "Calculé uniquement à partir du salaire et de ces cotisations (salaire saisi avant tout sacrifice salarial, supposé conclu après le 8 juillet 2015). Les autres revenus imposables, le report des 3 années fiscales précédentes et le plafond « money purchase » ne sont pas inclus.",
+      "capped": "La prévision elle-même n'en compte que {{limit}} par an."
     }
   },
   "portfolio": "Portefeuille",

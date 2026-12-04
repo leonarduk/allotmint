@@ -144,6 +144,7 @@ describe('pension page parity with the backend', () => {
           total: row.total,
           lump_sum: row.lumpSum,
           spending: row.spending,
+          savings_used: row.savingsUsed,
           net: row.net,
           balance: row.balance,
           gap: row.gap,

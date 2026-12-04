@@ -79,7 +79,7 @@ def test_cashflow_matches_page(case):
         assert [e["age"] for e in row["people"]] == expected["ages"]
         assert [e["status"] for e in row["people"]] == expected["statuses"]
         assert [e["income"] for e in row["people"]] == pytest.approx(expected["incomes"])
-        for key in ("year", "total", "lump_sum", "spending", "net", "balance", "gap"):
+        for key in ("year", "total", "lump_sum", "spending", "savings_used", "net", "balance", "gap"):
             assert row[key] == (None if expected[key] is None else pytest.approx(expected[key])), key
     assert [row["year"] for row in calc.income_milestones(rows)] == case["expected_milestone_years"]
 

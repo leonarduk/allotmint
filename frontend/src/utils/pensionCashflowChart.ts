@@ -12,6 +12,8 @@ export type ChartPoint = {
   year: number;
   people: ChartPerson[];
   lumpSum: number;
+  /** Savings drawn this year to cover spending, shown as part of income. */
+  savingsUsed: number;
   spending: number | null;
   net: number | null;
   balance: number | null;
@@ -34,6 +36,7 @@ export function chartPoints(
         income: entry.income,
       })),
       lumpSum: row.lumpSum,
+      savingsUsed: row.savingsUsed,
       spending: row.spending,
       net: row.net,
       balance: row.balance,

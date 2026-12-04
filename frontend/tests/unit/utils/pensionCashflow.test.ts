@@ -85,6 +85,26 @@ describe('buildCashflow', () => {
     ]);
   });
 
+  it('does not grow a working pot that is already projected to retirement', () => {
+    const worker = { ...person('worker', 1976, 60, 90, 5000), salaryGross: 40000 };
+    worker.forecast.investment_growth_pct = 5;
+    const beforeRetirement = buildCashflow([worker], 12000, 2026, 2000).find(
+      (row) => row.year === 2035
+    )!;
+    expect(beforeRetirement.pensionPot).toBeCloseTo(100000, 0);
+  });
+
+  it("does not allocate a shortfall to a working person's pot", () => {
+    const retiree = person('a', 1966, 60, 90, 0);
+    retiree.forecast.projected_pot_gbp = 20000;
+    const worker = { ...person('b', 1976, 70, 90, 50000), salaryGross: 10000 };
+    const [first] = buildCashflow([retiree, worker], 30000, 2026, 3000);
+    // The retired person can draw their own £20,000; the working pot is locked
+    // until that person retires and must not dilute the allocation.
+    expect(first.people[0].income).toBeGreaterThan(15000);
+    expect(first.pensionPot).toBeCloseTo(1000000, 0);
+  });
+
   it("starts each owner's State Pension at their own age and pro-rates the first year", () => {
     const withState = (
       owner: string,

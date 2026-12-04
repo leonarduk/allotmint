@@ -351,8 +351,14 @@ def grow_pots(pots: list[Pot]) -> None:
         pot.balance *= pot.growth
 
 
-def _pot_balance_for(pots: list[Pot], holder: str) -> float:
-    return sum(max(pot.balance, 0.0) for pot in pots if pot.holder == holder and not pot.empty)
+def _pot_balance_for(pots: list[Pot], holder: str, retired: bool) -> float:
+    return sum(
+        max(pot.balance, 0.0)
+        for pot in pots
+        if pot.holder == holder
+        and not pot.empty
+        and (retired or pot.passed_at_age is not None)
+    )
 
 
 @dataclass(frozen=True)
@@ -485,7 +491,10 @@ def _cashflow_year(household: "_Household", year: int) -> dict[str, Any]:
         entries = [_person_entry(base, draws[i], pots) for i, base in enumerate(bases)]
         for _pass in range(20):
             capacities = [
-                0.0 if base["status"] == "ended" else _pot_balance_for(pots, base["person"].owner) for base in bases
+                0.0
+                if base["status"] == "ended"
+                else _pot_balance_for(pots, base["person"].owner, base["status"] == "retired")
+                for base in bases
             ]
             capacity = sum(capacities)
             entries = [_person_entry(base, draws[i], pots) for i, base in enumerate(bases)]
@@ -505,7 +514,10 @@ def _cashflow_year(household: "_Household", year: int) -> dict[str, Any]:
                 )
                 draws[i] = _merge_draw(draws[i], more)
         entries = [_person_entry(base, draws[i], pots) for i, base in enumerate(bases)]
-        grow_pots(pots)
+        retired = {base["person"].owner for base in bases if base["status"] == "retired"}
+        grow_pots(
+            [pot for pot in pots if pot.passed_at_age is not None or pot.holder in retired]
+        )
     total = sum(entry["income"] for entry in entries)
     salaries_known = all(base["status"] != "working" or base["person"].salary_gross is not None for base in bases)
     known = spending is not None and salaries_known

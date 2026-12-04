@@ -1547,7 +1547,7 @@
       "employerContribution": "{{name}}: employer contribution",
       "retiresOn": "Retires {{date}}",
       "personSummary": "{{name}} retires at {{age}} ({{date}}) with a projected pot of {{pot}} in today's money",
-      "statePension": "State Pension {{amount}} a year from age {{age}}",
+      "statePensionSummary": "State Pension {{amount}} a year from age {{age}}",
       "dbPension": "DB pension {{scheme}}: {{amount}} a year from age {{age}}",
       "combinedPot": "Combined projected pots: {{pot}}",
       "surplus": "From {{year}}, with both retired, combined income after tax is {{total}} a year, {{gap}} above your target of {{spending}}.",

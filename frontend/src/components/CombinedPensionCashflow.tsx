@@ -139,7 +139,7 @@ function PeopleSummary({
           {forecast.state_pension_annual != null &&
             forecast.state_pension_age != null && (
               <span className="block text-xs text-[var(--surface-muted-color)]">
-                {t('pensionForecast.combine.statePension', {
+                {t('pensionForecast.combine.statePensionSummary', {
                   amount: formatMoney(forecast.state_pension_annual),
                   age: forecast.state_pension_age,
                 })}

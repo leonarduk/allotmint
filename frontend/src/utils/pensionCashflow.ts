@@ -254,9 +254,14 @@ function personEntry(
 }
 
 /** Spendable pot balance a person can draw from this year. */
-function potBalanceFor(pots: Pot[], holder: string): number {
+function potBalanceFor(pots: Pot[], holder: string, retired: boolean): number {
   return pots
-    .filter((pot) => pot.holder === holder && !pot.empty)
+    .filter(
+      (pot) =>
+        pot.holder === holder &&
+        !pot.empty &&
+        (retired || pot.passedAtAge !== null)
+    )
     .reduce((sum, pot) => sum + Math.max(pot.balance, 0), 0);
 }
 
@@ -337,7 +342,13 @@ function cashflowYear(
   } else {
     for (let pass = 0; pass < 20; pass += 1) {
       const capacities = bases.map((base) =>
-        base.status === 'ended' ? 0 : potBalanceFor(pots, base.person.owner)
+        base.status === 'ended'
+          ? 0
+          : potBalanceFor(
+              pots,
+              base.person.owner,
+              base.status === 'retired'
+            )
       );
       const capacity = capacities.reduce((sum, value) => sum + value, 0);
       entries = bases.map((base, i) => personEntry(base, draws[i], pots));
@@ -363,7 +374,19 @@ function cashflowYear(
     entries = bases.map((base, i) => personEntry(base, draws[i], pots));
     // Need-based draws defer growth so each pot grows once for the year, not
     // once per top-up pass. The illustrative annuity path grows in drawPots.
-    growPots(pots, window.share);
+    // A working person's own pot is already projected to retirement, so it
+    // must not grow again before it can be drawn.
+    const retired = new Set(
+      bases
+        .filter((base) => base.status === 'retired')
+        .map((base) => base.person.owner)
+    );
+    growPots(
+      pots.filter(
+        (pot) => pot.passedAtAge !== null || retired.has(pot.holder)
+      ),
+      window.share
+    );
   }
   const total = entries.reduce((sum, entry) => sum + entry.income, 0);
   const salariesKnown = statuses.every(

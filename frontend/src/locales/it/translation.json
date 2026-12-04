@@ -1553,7 +1553,7 @@
       "employerContribution": "{{name}}: contributo del datore di lavoro",
       "retiresOn": "In pensione da {{date}}",
       "personSummary": "{{name}} va in pensione a {{age}} anni ({{date}}) con un montante previsto di {{pot}} in valuta di oggi",
-      "statePension": "Pensione statale di {{amount}} all’anno dai {{age}} anni",
+      "statePensionSummary": "Pensione statale di {{amount}} all’anno dai {{age}} anni",
       "dbPension": "Pensione aziendale {{scheme}}: {{amount}} all’anno dai {{age}} anni",
       "combinedPot": "Montanti previsti complessivi: {{pot}}",
       "surplus": "Dal {{year}}, con entrambi in pensione, il reddito complessivo al netto delle imposte è {{total}} l'anno, {{gap}} sopra l'obiettivo di {{spending}}.",

@@ -1737,7 +1737,20 @@
       "unlistedHelper": "Só as rubricas aqui indicadas contam como despesa. Tudo o que deixar de fora é tratado como dinheiro poupado, o que faz o saldo parecer melhor do que será.",
       "missingWarning": "Ainda não há orçamento guardado, por isso o plano não consegue mostrar as suas despesas. Nos anos de trabalho a despesa aparece como «—» e o saldo de poupança não muda. Indique acima o que o agregado gasta atualmente.",
       "rowEndYear": "Ano em que {{item}} termina",
-      "endYearPlaceholder": "Termina (ano)"
+      "endYearPlaceholder": "Termina (ano)",
+      "csv": {
+        "helper": "Descarregue este orçamento como ficheiro CSV ou carregue um para substituir as linhas abaixo.",
+        "export": "Exportar orçamento",
+        "import": "Importar orçamento",
+        "imported": "Orçamento importado.",
+        "empty": "Esse ficheiro não tem linhas de orçamento.",
+        "tooMany": "Um orçamento pode ter no máximo {{max}} linhas.",
+        "rowName": "Linha {{row}}: cada linha precisa de um nome.",
+        "rowAmount": "Linha {{row}}: \"{{amount}}\" não é um valor.",
+        "rowFrequency": "Linha {{row}}: \"{{frequency}}\" não é mensal nem anual.",
+        "rowYear": "Linha {{row}}: \"{{year}}\" não é um ano entre 1900 e 2200.",
+        "rowOrder": "Linha {{row}}: a linha termina antes de começar."
+      }
     },
     "dbPension": {
       "heading": "{{name}}: pensões de benefício definido",

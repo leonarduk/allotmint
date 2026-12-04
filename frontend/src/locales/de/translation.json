@@ -1737,7 +1737,20 @@
       "unlistedHelper": "Nur die hier erfassten Posten zählen als Ausgaben. Alles, was Sie weglassen, behandelt der Plan als gespartes Geld, wodurch das Guthaben besser aussieht, als es sein wird.",
       "missingWarning": "Noch kein Budget gespeichert, daher kann der Plan Ihre Ausgaben nicht zeigen. In den Erwerbsjahren stehen die Ausgaben als „—“ und das Guthaben bleibt gleich. Tragen Sie oben ein, was der Haushalt derzeit ausgibt.",
       "rowEndYear": "Jahr, in dem {{item}} endet",
-      "endYearPlaceholder": "Endet (Jahr)"
+      "endYearPlaceholder": "Endet (Jahr)",
+      "csv": {
+        "helper": "Laden Sie dieses Budget als CSV-Datei herunter oder laden Sie eine hoch, um die Zeilen unten zu ersetzen.",
+        "export": "Budget exportieren",
+        "import": "Budget importieren",
+        "imported": "Budget importiert.",
+        "empty": "Diese Datei enthält keine Budgetzeilen.",
+        "tooMany": "Ein Budget kann höchstens {{max}} Zeilen enthalten.",
+        "rowName": "Zeile {{row}}: Jede Zeile braucht einen Namen.",
+        "rowAmount": "Zeile {{row}}: \"{{amount}}\" ist kein Betrag.",
+        "rowFrequency": "Zeile {{row}}: \"{{frequency}}\" ist weder monatlich noch jährlich.",
+        "rowYear": "Zeile {{row}}: \"{{year}}\" ist kein Jahr zwischen 1900 und 2200.",
+        "rowOrder": "Zeile {{row}}: Die Zeile endet, bevor sie beginnt."
+      }
     },
     "dbPension": {
       "heading": "{{name}}: leistungsorientierte Renten",

@@ -84,9 +84,10 @@ def test_run_reuses_forecast_and_stores_report(env):
         report["forecast"]["projected_pot_gbp"], abs=0.01
     )
     projection = report["results"]["projection"]
-    assert projection["years_to_retirement"] == 6
+    # 15 June 2035 less 15 January 2030: 65 months, not six whole years (#11568).
+    assert projection["years_to_retirement"] == pytest.approx(65 / 12, abs=0.01)
     assert projection["start_pot_real_gbp"] == pytest.approx(
-        projection["projected_pot_nominal_gbp"] / 1.02**6, abs=0.01
+        projection["projected_pot_nominal_gbp"] / 1.02 ** (65 / 12), abs=0.01
     )
     simulation = report["results"]["simulation"]
     assert simulation["horizon_years"] == 20
@@ -119,12 +120,12 @@ def test_extra_contribution_with_unchanged_markets_is_all_contributions(env):
     assert change["flows_since_previous_gbp"] == 10000.0
     assert change["change_gbp"] > 0
     assert change["change_gbp"] == pytest.approx(second["headline"]["income_gbp"] - first["headline"]["income_gbp"])
-    assert change["parts_gbp"] == {
-        "data_revision": 0.0,
-        "contributions": change["change_gbp"],
-        "markets": 0.0,
-        "assumptions": 0.0,
-    }
+    parts = change["parts_gbp"]
+    assert parts["data_revision"] == 0.0 and parts["markets"] == 0.0
+    # Running three months later projects a slightly smaller pot from the same
+    # cash, and the split books that passing of time under assumptions (#11568).
+    assert parts["assumptions"] == pytest.approx(0.0, abs=100)
+    assert parts["contributions"] == pytest.approx(change["change_gbp"] - parts["assumptions"], abs=0.01)
     assert second["assumption_changes"] == []
 
 
@@ -133,8 +134,12 @@ def test_pot_growth_without_flows_is_markets(env):
     env.state["pot"] = 90000.0
     second = env.run(dt.date(2030, 4, 15))
     parts = second["attribution"]["parts_gbp"]
-    assert parts["contributions"] == 0.0 and parts["assumptions"] == 0.0
-    assert parts["markets"] == second["attribution"]["change_gbp"] < 0
+    assert parts["contributions"] == 0.0 and parts["data_revision"] == 0.0
+    # The three months between the runs move the projection itself, which the
+    # split books under assumptions (#11568).
+    assert parts["assumptions"] == pytest.approx(0.0, abs=100)
+    assert parts["markets"] == pytest.approx(second["attribution"]["change_gbp"] - parts["assumptions"], abs=0.01)
+    assert second["attribution"]["change_gbp"] < 0
 
 
 def test_changed_assumptions_are_flagged_and_attributed(env):

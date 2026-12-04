@@ -3628,6 +3628,8 @@ export interface PensionForecastResponse {
   retirement_age: number;
   dob: string;
   state_pension_age?: number | null;
+  /** The legislated start date, which lands mid-year for transitional ages. */
+  state_pension_date?: string | null;
   earliest_retirement_age: number | null;
   retirement_income_breakdown?: PensionIncomeBreakdown | null;
   retirement_income_total_annual?: number | null;

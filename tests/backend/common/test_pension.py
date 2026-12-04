@@ -21,9 +21,13 @@ from backend.common.pension import (
         ("1954-10-05", 65),  # last day before the 66 threshold
         ("1954-10-06", 66),
         ("1960-04-05", 66),
-        ("1960-04-06", 67),
+        ("1960-04-06", 66),  # transitional band: 66 years 1 month
+        ("1961-03-05", 66),  # last of that band: 66 years 11 months
+        ("1961-03-06", 67),
         ("1977-04-05", 67),
-        ("1977-04-06", 68),
+        ("1977-04-06", 67),  # transitional band: 67 years 1 month
+        ("1978-04-05", 67),  # last of that band: 67 years 11 months
+        ("1978-04-06", 68),
         ("2050-01-01", 68),  # far future still uses final band
     ],
 )
@@ -41,9 +45,9 @@ def test_state_pension_age_uk_invalid_string() -> None:
     [
         ("1959-12-31", 66),
         ("1960-04-05", 66),
-        ("1960-04-06", 67),
+        ("1960-04-06", 66),  # follows the transitional bands, like state_pension_age_uk
         ("1977-04-05", 67),
-        ("1977-04-06", 68),
+        ("1977-04-06", 67),
         ("2050-01-01", 68),
     ],
 )
@@ -164,15 +168,17 @@ def test_forecast_pension_scenario() -> None:
     incomes = [entry["income"] for entry in result["forecast"]]
     assert ages == [30, 31, 32, 33, 34]
     assert incomes == [0.0, 5000.0, 14000.0, 16000.0, 16000.0]
-    assert result["projected_pot_gbp"] == pytest.approx(15059.2)
+    # Monthly growth over the months from 2 January 2020 to the retirement
+    # date, not two whole years of growth and contributions (#11568).
+    assert result["projected_pot_gbp"] == pytest.approx(14815.096, rel=1e-6)
     assert result["earliest_retirement_age"] == 34
     assert result["retirement_income_breakdown"]["state_pension_annual"] == pytest.approx(9000)
     assert result["retirement_income_breakdown"]["defined_benefit_annual"] == pytest.approx(5000)
     assert result["retirement_income_breakdown"]["defined_contribution_annual"] == pytest.approx(
-        752.96,
+        740.755,
         rel=1e-4,
     )
-    assert result["retirement_income_total_annual"] == pytest.approx(14752.96, rel=1e-4)
+    assert result["retirement_income_total_annual"] == pytest.approx(14740.755, rel=1e-4)
     assert result["state_pension_annual"] == pytest.approx(9000)
     assert result["contribution_annual"] == pytest.approx(2000)
     assert result["desired_income_annual"] == pytest.approx(800)

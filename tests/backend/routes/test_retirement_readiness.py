@@ -141,7 +141,8 @@ def test_two_runs_with_one_contribution_attribute_the_whole_change_to_contributi
     from types import SimpleNamespace
 
     today = dt.date.today()
-    # Birthday about six months away, so no birthday falls between the runs (that would be an assumption change).
+    # Birthdays and 1 January are not the issue any more, but keep the runs
+    # inside one birthday year so the only assumption change is the passage of time.
     dob = (today - dt.timedelta(days=51 * 365 + 180)).isoformat()
     (data_root / "accounts" / "alex" / "person.json").write_text(json.dumps({"owner": "alex", "dob": dob}))
     earlier = today - dt.timedelta(days=30)
@@ -175,11 +176,11 @@ def test_two_runs_with_one_contribution_attribute_the_whole_change_to_contributi
     assert change["change_gbp"] == pytest.approx(
         resp.json()["headline"]["income_gbp"] - first["headline"]["income_gbp"]
     )
-    assert change["parts_gbp"] == {
-        "data_revision": 0.0,
-        "contributions": change["change_gbp"],
-        "markets": 0.0,
-        "assumptions": 0.0,
-    }
+    parts = change["parts_gbp"]
+    assert parts["data_revision"] == 0.0 and parts["markets"] == 0.0
+    # Thirty days less saving from the same cash moves the projection itself,
+    # and the split books that passing of time under assumptions (#11568).
+    assert parts["assumptions"] == pytest.approx(0.0, abs=100)
+    assert parts["contributions"] == pytest.approx(change["change_gbp"] - parts["assumptions"], abs=0.01)
     trend = _client(data_root).get("/retirement-readiness/alex/history").json()["trend"]
     assert [p["pot_gbp"] for p in trend] == [80000.0, 85000.0]

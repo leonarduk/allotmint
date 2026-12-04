@@ -13,7 +13,9 @@ Given:
 Returns dict with fields used in API response.
 """
 
+import calendar
 import datetime as dt
+from dataclasses import dataclass
 from typing import Any, Dict, List, Optional
 
 DEFAULT_ANNUITY_MULTIPLE = 20  # crude capitalisation proxy
@@ -28,26 +30,161 @@ DEFAULT_INFLATION_PCT = 2.0
 DEFINED_CONTRIBUTION_ACCOUNT_MARKERS = ("sipp",)
 
 
-def state_pension_age_uk(dob: str) -> int:
-    """Return UK state pension age in years for a given date of birth.
+@dataclass(frozen=True)
+class StatePensionBand:
+    """A transitional State Pension age band from the gov.uk timetable.
 
-    The schedule is based on currently legislated thresholds and ignores the
-    historic gender differences.  Dates are inclusive of the start and exclusive
-    of the next threshold.
+    The Pensions Act 2014 band states an age in months for each month of birth;
+    the Pensions Act 2007 band states a fixed date instead.  Both are modelled
+    here because a whole-year age of 67 or 68 starts those people up to a year
+    late (#11571).
     """
 
+    first_dob: dt.date
+    last_dob: dt.date
+    #: Age in months at ``first_dob``; each later month of birth adds ``step_months``.
+    first_age_months: int
+    step_months: int
+    #: Set where the statute fixes the dates instead of an age.
+    first_date: Optional[dt.date] = None
+
+
+#: gov.uk state pension age timetable, tables 4 and 5.
+STATE_PENSION_TRANSITIONS: tuple[StatePensionBand, ...] = (
+    # Born 6 Apr 1960 to 5 Mar 1961: 66 years 1 month to 66 years 11 months.
+    StatePensionBand(dt.date(1960, 4, 6), dt.date(1961, 3, 5), 66 * 12 + 1, 1),
+    # Born 6 Apr 1977 to 5 Apr 1978: fixed dates, 6 May 2044 to 6 Mar 2046.
+    StatePensionBand(dt.date(1977, 4, 6), dt.date(1978, 4, 5), 67 * 12 + 1, 2, dt.date(2044, 5, 6)),
+)
+
+
+def _parse_dob(dob: str) -> dt.date:
+    """Parse a ``YYYY-MM-DD`` date of birth, raising ``ValueError`` for anything else."""
     try:
-        birth = dt.date.fromisoformat(dob)
+        return dt.date.fromisoformat(dob)
     except ValueError as exc:
         raise ValueError("Invalid dob") from exc
 
+
+def _add_months(day: dt.date, months: int) -> dt.date:
+    """``day`` moved on by whole months, clamped to the end of the shorter month."""
+    index = day.month - 1 + months
+    year, month = day.year + index // 12, index % 12 + 1
+    return dt.date(year, month, min(day.day, calendar.monthrange(year, month)[1]))
+
+
+def _whole_months(start: dt.date, end: dt.date) -> int:
+    """Whole months completed from ``start`` to ``end``."""
+    months = (end.year - start.year) * 12 + end.month - start.month
+    if end.day < start.day:
+        months -= 1
+    return max(months, 0)
+
+
+def months_between(start: dt.date, end: dt.date) -> float:
+    """Whole and fractional months from ``start`` to ``end``.
+
+    Zero when ``end`` is not later than ``start``, so callers can treat the
+    result as "time left to save" without guarding for a date in the past.
+    """
+    if end <= start:
+        return 0.0
+    months = _whole_months(start, end)
+    anchor = _add_months(start, months)
+    following = _add_months(start, months + 1)
+    return months + (end - anchor).days / (following - anchor).days
+
+
+def _transition_offset(birth: dt.date, first_dob: dt.date) -> int:
+    """Whole months of birth after a band opened; the 1st to 5th belong to the month before."""
+    months = (birth.year - first_dob.year) * 12 + birth.month - first_dob.month
+    if birth.day < first_dob.day:
+        months -= 1
+    return max(months, 0)
+
+
+def _band_for(birth: dt.date) -> Optional[StatePensionBand]:
+    """The transitional band ``birth`` falls in, if any."""
+    for band in STATE_PENSION_TRANSITIONS:
+        if band.first_dob <= birth <= band.last_dob:
+            return band
+    return None
+
+
+def _band_date(band: StatePensionBand, birth: dt.date) -> dt.date:
+    """The legislated State Pension date for a birth inside a transitional band."""
+    offset = _transition_offset(birth, band.first_dob)
+    if band.first_date is not None:
+        return _add_months(band.first_date, band.step_months * offset)
+    return _add_months(birth, band.first_age_months + band.step_months * offset)
+
+
+def _standard_age_months(birth: dt.date) -> int:
+    """The whole band a date of birth outside a transition falls in, in months."""
     if birth < dt.date(1954, 10, 6):
-        return 65
+        return 65 * 12
     if birth < dt.date(1960, 4, 6):
-        return 66
+        return 66 * 12
     if birth < dt.date(1977, 4, 6):
-        return 67
-    return 68
+        return 67 * 12
+    return 68 * 12
+
+
+def state_pension_date(dob: str) -> dt.date:
+    """The day the State Pension starts for this date of birth.
+
+    Exact for the transitional bands, where the timetable starts everyone born
+    in the same month band on the same day or at the same age in months.
+    """
+    birth = _parse_dob(dob)
+    band = _band_for(birth)
+    if band is not None:
+        return _band_date(band, birth)
+    return _add_months(birth, _standard_age_months(birth))
+
+
+def state_pension_age_months(dob: str) -> int:
+    """UK State Pension age in whole months, so the transitional bands fit (#11571).
+
+    Historic gender differences are ignored, as before: born before 6 October
+    1954 gives 65, before 6 April 1960 gives 66, before 6 April 1977 gives 67
+    and everything later gives 68, apart from the bands in
+    :data:`STATE_PENSION_TRANSITIONS`.
+    """
+    birth = _parse_dob(dob)
+    band = _band_for(birth)
+    if band is None:
+        return _standard_age_months(birth)
+    return _whole_months(birth, _band_date(band, birth))
+
+
+def _default_state_start(dob: str, state_start_age: int) -> dt.date:
+    """The State Pension date when the caller gives only a whole-year age.
+
+    A whole-year age is up to a year early inside a transitional band, so the
+    legislated date wins there (#11571); everywhere else it is the birthday at
+    ``state_start_age``.
+    """
+    birth = _parse_dob(dob)
+    band = _band_for(birth)
+    if band is not None:
+        return _band_date(band, birth)
+    return _birthday_in(birth, birth.year + state_start_age)
+
+
+def retirement_date(dob: str, age: int) -> dt.date:
+    """The day ``dob`` reaches ``age``; 29 February falls on 1 March in other years."""
+    birth = _parse_dob(dob)
+    return _birthday_in(birth, birth.year + age)
+
+
+def state_pension_age_uk(dob: str) -> int:
+    """Return UK state pension age in years for a given date of birth.
+
+    The whole years of :func:`state_pension_age_months`; callers that need the
+    transitional bands should use that or :func:`state_pension_date` instead.
+    """
+    return state_pension_age_months(dob) // 12
 
 
 def _birthday_in(dob: dt.date, year: int) -> dt.date:
@@ -83,29 +220,20 @@ def _age_from_dob(dob_str: Optional[str], today: Optional[dt.date] = None) -> Op
 
 
 def state_pension_age(dob_str: Optional[str]) -> Optional[int]:
-    """Return UK state pension age for a given date of birth.
+    """Return the whole-year UK state pension age, or ``None`` for a date it can't read.
 
-    The calculation uses current legislated thresholds:
-
-    - DOB before 6 April 1960  -> age 66
-    - DOB before 6 April 1977  -> age 67
-    - DOB on/after 6 April 1977 -> age 68
-
-    Invalid or missing inputs return ``None``.
+    Shared with :func:`state_pension_age_uk` so the two can't drift (#11571),
+    with the floor of 66 that this older entry point has always reported for
+    the 1950s and earlier cohorts.  Transitional cohorts therefore report the
+    age they reach before their State Pension date, not a year later.
     """
 
     if not dob_str:
         return None
     try:
-        dob = dt.date.fromisoformat(dob_str)
+        return max(state_pension_age_uk(dob_str), 66)
     except ValueError:
         return None
-
-    if dob < dt.date(1960, 4, 6):
-        return 66
-    if dob < dt.date(1977, 4, 6):
-        return 67
-    return 68
 
 
 def estimate_db_pension_value(
@@ -148,6 +276,109 @@ def estimate_db_pension_value(
     }
 
 
+def _projected_pot(
+    initial_pot: float,
+    contribution_annual: float,
+    growth_factor: float,
+    months: float,
+    contribution_months: float,
+) -> float:
+    """Pot after ``months``, with contributions paid for the first ``contribution_months``.
+
+    Growth compounds monthly and only over the months left, so the pot no
+    longer steps by a whole year's growth and contributions on a birthday
+    whatever day the forecast is run (#11568).
+    """
+    if months <= 0:
+        return float(initial_pot)
+    monthly_growth = growth_factor ** (1.0 / 12.0)
+    monthly_contribution = contribution_annual / 12.0
+    funded = max(min(months, contribution_months), 0.0)
+    whole = int(funded)
+    pot = float(initial_pot)
+    for _ in range(whole):
+        pot = (pot + monthly_contribution) * monthly_growth
+    return pot * monthly_growth ** (months - whole)
+
+
+def _state_income(state_income: float, first_day: dt.date, start: dt.date, end: dt.date) -> float:
+    """The State Pension paid in the birthday year running ``start`` to ``end``.
+
+    Pro-rated when the pension date falls inside the year, which is what the
+    transitional cohorts get (#11571).
+    """
+    span = (end - start).days
+    if not span or state_income <= 0:
+        return 0.0
+    paid = max((end - max(first_day, start)).days, 0)
+    return state_income * min(paid / span, 1.0)
+
+
+def _db_income(pensions: list[Dict[str, float]], age: int, default_start_age: int) -> float:
+    """Defined benefit income in payment at whole age ``age``."""
+    total = 0.0
+    for pension in pensions:
+        try:
+            if age >= int(pension.get("normal_retirement_age", default_start_age)):
+                total += float(pension.get("annual_income_gbp", 0.0))
+        except (TypeError, ValueError):
+            continue
+    return total
+
+
+@dataclass(frozen=True)
+class _Plan:
+    """The dated facts a forecast needs to place every row in time."""
+
+    birth: dt.date
+    today: dt.date
+    start_age: int
+    death_age: int
+    retirement_age: int
+    initial_pot: float
+    contribution_annual: float
+    growth_factor: float
+    inflation_factor: float
+    annuity_multiple: float
+    months_to_retirement: float
+
+
+def _affords(plan: _Plan, when: dt.date, desired: float) -> bool:
+    """Whether the pot projected to ``when`` supports ``desired`` in today's money."""
+    months = months_between(plan.today, when)
+    pot = _projected_pot(
+        plan.initial_pot,
+        plan.contribution_annual,
+        plan.growth_factor,
+        months,
+        plan.months_to_retirement,
+    )
+    if not plan.annuity_multiple:
+        return False
+    return pot / plan.inflation_factor ** (months / 12.0) / plan.annuity_multiple >= desired
+
+
+def _income_rows(
+    plan: _Plan,
+    pensions: list[Dict[str, float]],
+    state_income: float,
+    state_start: dt.date,
+    desired: Optional[float],
+) -> tuple[list[Dict[str, float]], Optional[int]]:
+    """One row per birthday year, plus the earliest age the desired income is affordable."""
+    rows: list[Dict[str, float]] = []
+    earliest: Optional[int] = None
+    for age in range(plan.start_age, plan.death_age):
+        start = _birthday_in(plan.birth, plan.birth.year + age)
+        end = _birthday_in(plan.birth, plan.birth.year + age + 1)
+        income = _db_income(pensions, age, plan.retirement_age)
+        income += _state_income(state_income, state_start, start, end)
+        rows.append({"age": age, "income": income})
+        if desired is not None and earliest is None and _affords(plan, end, desired):
+            earliest = age + 1
+    return rows, earliest
+
+
 def forecast_pension(
     *,
     dob: str,
@@ -162,38 +393,38 @@ def forecast_pension(
     initial_pot: float = 0.0,
     today: Optional[dt.date] = None,
     state_pension_age: Optional[int] = None,
+    state_pension_starts: Optional[dt.date] = None,
     inflation_pct: float = 0.0,
 ) -> Dict[str, Any]:
     """Return a simple year-by-year pension income forecast.
 
     Each entry in ``db_pensions`` should contain ``annual_income_gbp`` and
     ``normal_retirement_age`` fields.  The state pension amount, if provided,
-    starts at ``state_pension_age`` (defaulting to ``retirement_age``), so
-    retiring early never brings it forward; it only counts towards the
-    retirement income breakdown if it is already in payment at
-    ``retirement_age``.  ``contribution_annual`` and
-    ``investment_growth_pct`` are used to project the size of a defined
+    starts on ``state_pension_starts`` (defaulting to the ``state_pension_age``
+    birthday, itself defaulting to ``retirement_age``), so retiring early never
+    brings it forward; it only counts towards the retirement income breakdown
+    if its date is already past at ``retirement_age``.  ``contribution_annual``
+    and ``investment_growth_pct`` are used to project the size of a defined
     contribution pot, starting from ``initial_pot``.  ``desired_income_annual``
     is compared against the projected pot (via ``annuity_multiple``) to
     determine the earliest age that the desired income could be supported.
 
-    The forecast runs from the current age (rounded down) up to but excluding
-    ``death_age``.
+    The forecast runs from the age reached this calendar year up to but
+    excluding ``death_age``, so a row belongs to the birthday year it starts
+    and the page lines the rows up with the retirement date whatever day the
+    forecast is run (#11568).
 
-    The pot compounds at the nominal growth rate. With ``inflation_pct`` above
-    zero the pot figures (``projected_pot_gbp``, the defined contribution
-    income and ``earliest_retirement_age``) are stated in today's money, the
-    basis the State Pension, defined benefit and desired income inputs are
-    already in; ``projected_pot_nominal_gbp`` keeps the undeflated pot. The
-    default of zero leaves every figure nominal.
+    The pot compounds monthly over the months left until the retirement date.
+    With ``inflation_pct`` above zero the pot figures (``projected_pot_gbp``,
+    the defined contribution income and ``earliest_retirement_age``) are stated
+    in today's money, the basis the State Pension, defined benefit and desired
+    income inputs are already in; ``projected_pot_nominal_gbp`` keeps the
+    undeflated pot. The default of zero leaves every figure nominal.
     """
 
     today = today or dt.date.today()
-    current_age = _age_from_dob(dob, today)
-    if current_age is None:
-        raise ValueError("Invalid dob")
-
-    start_age = int(current_age)
+    birth = _parse_dob(dob)
+    start_age = today.year - birth.year
     if death_age <= start_age:
         return {
             "forecast": [],
@@ -205,52 +436,39 @@ def forecast_pension(
         }
 
     pensions = db_pensions or []
-    state_start_age = retirement_age if state_pension_age is None else state_pension_age
-    forecast: list[Dict[str, float]] = []
-    pot = initial_pot
-    pot_at_retirement = initial_pot
-    earliest_age: Optional[int] = None
     growth_factor = 1 + investment_growth_pct / 100.0
     inflation_factor = 1 + inflation_pct / 100.0
-    for age in range(start_age, death_age):
-        # update pot for the year
-        if age < retirement_age:
-            pot += contribution_annual
-        pot *= growth_factor
-        if age + 1 == retirement_age:
-            pot_at_retirement = pot
-        if desired_income_annual is not None and earliest_age is None:
-            if pot / inflation_factor ** (age + 1 - start_age) / annuity_multiple >= desired_income_annual:
-                earliest_age = age + 1
-
-        # income forecast (defined benefit + state)
-        income = 0.0
-        if state_pension_annual is not None and age >= state_start_age:
-            income += state_pension_annual
-        for p in pensions:
-            try:
-                start = int(p.get("normal_retirement_age", retirement_age))
-                if age >= start:
-                    income += float(p.get("annual_income_gbp", 0.0))
-            except Exception:
-                continue
-        forecast.append({"age": age, "income": income})
+    retirement_date = _birthday_in(birth, birth.year + retirement_age)
+    state_start_age = retirement_age if state_pension_age is None else state_pension_age
+    state_start = state_pension_starts or _default_state_start(dob, state_start_age)
+    months_to_retirement = months_between(today, retirement_date)
+    pot_at_retirement = _projected_pot(
+        initial_pot,
+        contribution_annual,
+        growth_factor,
+        months_to_retirement,
+        months_to_retirement,
+    )
+    pot_in_basis = pot_at_retirement / inflation_factor ** (months_to_retirement / 12.0)
+    plan = _Plan(
+        birth=birth,
+        today=today,
+        start_age=start_age,
+        death_age=death_age,
+        retirement_age=retirement_age,
+        initial_pot=initial_pot,
+        contribution_annual=contribution_annual,
+        growth_factor=growth_factor,
+        inflation_factor=inflation_factor,
+        annuity_multiple=float(annuity_multiple),
+        months_to_retirement=months_to_retirement,
+    )
+    state_income = float(state_pension_annual or 0.0)
+    forecast, earliest_age = _income_rows(plan, pensions, state_income, state_start, desired_income_annual)
 
     desired_income_value = float(desired_income_annual) if desired_income_annual is not None else None
-    state_income = float(state_pension_annual or 0.0)
-    state_income_at_retirement = state_income if retirement_age >= state_start_age else 0.0
-    db_income_retirement = 0.0
-    for pension in pensions:
-        try:
-            start = int(pension.get("normal_retirement_age", retirement_age))
-        except Exception:
-            continue
-        if retirement_age >= start:
-            try:
-                db_income_retirement += float(pension.get("annual_income_gbp", 0.0))
-            except Exception:
-                continue
-    pot_in_basis = pot_at_retirement / inflation_factor ** max(retirement_age - start_age, 0)
+    state_income_at_retirement = state_income if state_start <= retirement_date else 0.0
+    db_income_retirement = _db_income(pensions, retirement_age, retirement_age)
     dc_income_retirement = pot_in_basis / annuity_multiple if annuity_multiple else 0.0
     breakdown = {
         "state_pension_annual": state_income_at_retirement,
@@ -270,6 +488,7 @@ def forecast_pension(
         "retirement_income_total_annual": total_income,
         "state_pension_annual": state_income,
         "state_pension_age": state_start_age,
+        "state_pension_date": state_start.isoformat(),
         "contribution_annual": float(contribution_annual),
         "desired_income_annual": desired_income_value,
         "annuity_multiple_used": float(annuity_multiple),

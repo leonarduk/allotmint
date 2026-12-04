@@ -36,7 +36,8 @@ export function OwnerAccountTabs({
   onAccountTypeChange,
 }: Props) {
   const { t } = useTranslation();
-  const accountTypes = ownerTabs.find((tab) => tab.value === activeOwner)?.accountTypes;
+  const activeTab = ownerTabs.find((tab) => tab.value === activeOwner);
+  const accountTypes = activeTab?.accountTypes;
   return (
     <>
       <div role="tablist" aria-label={t("query.owners")} style={rowStyle}>
@@ -62,7 +63,7 @@ export function OwnerAccountTabs({
           </button>
         ))}
       </div>
-      {activeOwner && accountTypes && (
+      {activeOwner && activeTab && accountTypes && (
         <div role="tablist" aria-label={`${activeOwner} accounts`} style={rowStyle}>
           <button
             type="button"
@@ -82,7 +83,7 @@ export function OwnerAccountTabs({
               onClick={() => onAccountTypeChange(type)}
               style={tabStyle(activeAccountType === type)}
             >
-              {accountTypeLabel(type)}
+              {activeTab.accountNames?.[type] ?? accountTypeLabel(type)}
             </button>
           ))}
         </div>

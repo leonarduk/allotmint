@@ -47,11 +47,21 @@ const ACCOUNT_TYPE_LABELS: Record<string, string> = {
  */
 const DEFINED_CONTRIBUTION_ACCOUNT_MARKERS = ["sipp"];
 
+/**
+ * The type a numbered account id belongs to: "ISA-2" -> "isa" (#11551). Other
+ * values come back lower-cased and otherwise unchanged.
+ */
+export function baseAccountType(accountType: string): string {
+  return accountType.trim().toLowerCase().replace(/^isa-\d+$/, "isa");
+}
+
 /** Render a raw account_type slug as a human label, e.g. "isa" -> "ISA". */
 export function accountTypeLabel(accountType: string): string {
   const key = accountType.trim().toLowerCase();
   const known = ACCOUNT_TYPE_LABELS[key];
   if (known) return known;
+  const numbered = /^isa-(\d+)$/.exec(key);
+  if (numbered) return `${ACCOUNT_TYPE_LABELS.isa} ${numbered[1]}`;
 
   // Unknown account type: fall back to a title-cased version of the slug
   // rather than the raw lowercase string, so it still reads as a label.
@@ -60,6 +70,38 @@ export function accountTypeLabel(accountType: string): string {
     .filter(Boolean)
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(" ");
+}
+
+/** An account's own display name, else the label for its type. */
+export function accountLabel(account: {
+  account_type: string;
+  display_name?: string | null;
+}): string {
+  return account.display_name?.trim() || accountTypeLabel(account.account_type);
+}
+
+/** `{account_type: display_name}` for the accounts that have a name of their own. */
+export function accountDisplayNames(
+  accounts: ReadonlyArray<{ account_type: string; display_name?: string | null }>,
+): Record<string, string> {
+  const names: Record<string, string> = {};
+  for (const account of accounts) {
+    const name = account.display_name?.trim();
+    if (name) names[account.account_type] = name;
+  }
+  return names;
+}
+
+/**
+ * The display name recorded for `account` in `names`, ignoring case (listings,
+ * ledgers and portfolios spell the same id differently), or undefined.
+ */
+export function findDisplayName(
+  names: Record<string, string> | null | undefined,
+  account: string,
+): string | undefined {
+  const wanted = account.toLowerCase();
+  return Object.entries(names ?? {}).find(([id]) => id.toLowerCase() === wanted)?.[1];
 }
 
 /**

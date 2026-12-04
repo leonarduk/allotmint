@@ -3037,6 +3037,14 @@
     "invalidEmail": "Bitte geben Sie eine gültige E-Mail-Adresse ein.",
     "submitFailed": "Beim Senden Ihrer Anfrage ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut."
   },
+  "editAccountForm": {
+    "account": "Konto",
+    "isaKindUnset": "Nicht festgelegt",
+    "save": "Speichern",
+    "saving": "Wird gespeichert…",
+    "saveFailed": "Beim Speichern des Kontos ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.",
+    "notFound": "Dieses Konto kann hier nicht bearbeitet werden."
+  },
   "addAccountForm": {
     "typeRequired": "Bitte wählen Sie einen Kontotyp oder geben Sie ihn ein.",
     "typeInvalidChars": "Der Kontotyp darf nur Kleinbuchstaben, Ziffern, '-' und '_' enthalten.",
@@ -3047,6 +3055,14 @@
     "other": "Andere…",
     "customType": "Benutzerdefinierter Kontotyp",
     "customTypePlaceholder": "z. B. junior-isa",
+    "isaKind": "ISA-Art",
+    "isaKinds": {
+      "stocks_and_shares": "Aktien-ISA",
+      "cash": "Cash-ISA"
+    },
+    "displayName": "Name (optional)",
+    "displayNamePlaceholder": "z. B. Notgroschen-ISA",
+    "nameTaken": "Ein anderes Konto hat diesen Namen bereits. Bitte wählen Sie einen anderen.",
     "currencyOptional": "Währung (optional)",
     "creating": "Wird erstellt…",
     "addAccount": "Konto hinzufügen"
@@ -3899,6 +3915,7 @@
     "exportPdf": "PDF exportieren",
     "importCsv": "CSV importieren",
     "addAccount": "Konto hinzufügen",
+    "editAccount": "Konto bearbeiten",
     "cancelImport": "Import abbrechen",
     "viewCompliance": "Compliance-Warnungen anzeigen",
     "complianceError": "Compliance-Warnungen konnten nicht geladen werden.",

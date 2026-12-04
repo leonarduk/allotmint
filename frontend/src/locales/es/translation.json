@@ -3037,6 +3037,14 @@
     "invalidEmail": "Introduce un correo electrónico válido.",
     "submitFailed": "Algo salió mal al enviar tu solicitud. Inténtalo de nuevo."
   },
+  "editAccountForm": {
+    "account": "Cuenta",
+    "isaKindUnset": "Sin definir",
+    "save": "Guardar",
+    "saving": "Guardando…",
+    "saveFailed": "Se ha producido un error al guardar la cuenta. Inténtelo de nuevo.",
+    "notFound": "Esta cuenta no se puede editar aquí."
+  },
   "addAccountForm": {
     "typeRequired": "Elige o introduce un tipo de cuenta.",
     "typeInvalidChars": "El tipo de cuenta solo puede contener minúsculas, números, '-' y '_'.",
@@ -3047,6 +3055,14 @@
     "other": "Otro…",
     "customType": "Tipo de cuenta personalizado",
     "customTypePlaceholder": "p. ej. junior-isa",
+    "isaKind": "Clase de ISA",
+    "isaKinds": {
+      "stocks_and_shares": "ISA de acciones y participaciones",
+      "cash": "ISA de efectivo"
+    },
+    "displayName": "Nombre (opcional)",
+    "displayNamePlaceholder": "p. ej. ISA para imprevistos",
+    "nameTaken": "Otra cuenta ya tiene ese nombre. Elige otro.",
     "currencyOptional": "Moneda (opcional)",
     "creating": "Creando…",
     "addAccount": "Añadir cuenta"
@@ -3899,6 +3915,7 @@
     "exportPdf": "Exportar PDF",
     "importCsv": "Importar CSV",
     "addAccount": "Añadir cuenta",
+    "editAccount": "Editar cuenta",
     "cancelImport": "Cancelar importación",
     "viewCompliance": "Ver avisos de cumplimiento",
     "complianceError": "No se pudieron cargar los avisos de cumplimiento.",

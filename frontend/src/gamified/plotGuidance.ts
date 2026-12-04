@@ -8,6 +8,7 @@
  * nothing is invented to create urgency: when the data has nothing to say,
  * the answer is "nothing needs doing".
  */
+import { baseAccountType } from '../utils/accountTypes';
 import i18n from '../i18n';
 import {
   awaitingApprovalCrops,
@@ -214,7 +215,7 @@ const WRAPPER_KEYS: Record<string, string> = {
 
 /** One-sentence explanation of a bed's tax wrapper. */
 export function bedWrapperExplanation(accountType: string): string {
-  const key = WRAPPER_KEYS[accountType.trim().toLowerCase()];
+  const key = WRAPPER_KEYS[baseAccountType(accountType)];
   return i18n.t(`plot.learn.wrapper.${key ?? 'unknown'}`);
 }
 

@@ -8,7 +8,7 @@ import { HoldingsTable } from "./HoldingsTable";
 import { InstrumentDetail } from "./InstrumentDetail";
 import { useInstrumentSelection } from "../hooks/useInstrumentSelection";
 import { formatDateISO } from "../lib/date";
-import { accountTypeLabel } from "../utils/accountTypes";
+import { accountLabel } from "../utils/accountTypes";
 import {
   useReportingCurrency,
   type ReportingCurrency,
@@ -65,11 +65,11 @@ export function AccountBlock({
             type="checkbox"
             checked={selected}
             onChange={onToggle}
-            aria-label={accountTypeLabel(account.account_type)}
+            aria-label={accountLabel(account)}
             className="mr-2"
           />
         )}
-        {accountTypeLabel(account.account_type)} ({account.currency})
+        {accountLabel(account)} ({account.currency})
       </h2>
 
       {selected && (

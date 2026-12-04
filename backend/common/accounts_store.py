@@ -163,6 +163,28 @@ class LocalAccountsStore:
         if pending_error is not None:
             raise pending_error.with_traceback(pending_traceback)
 
+    def create_document(self, owner: str, filename: str, document: Dict[str, Any]) -> bool:
+        """Write ``filename`` only if it is new; ``False``, writing nothing, if it exists."""
+        file_path = safe_join(self._owner_dir(owner, create=True), filename)
+        try:
+            f = file_path.open("x", encoding="utf-8")
+        except FileExistsError:
+            return False
+        try:
+            with f:
+                _lock_file(f)
+                try:
+                    f.write(json.dumps(document, indent=2) + "\n")
+                    f.flush()
+                    os.fsync(f.fileno())
+                finally:
+                    _unlock_file(f)
+        except BaseException:
+            file_path.unlink(missing_ok=True)
+            raise
+        invalidate_group_portfolios()
+        return True
+
     def read_document(self, owner: str, filename: str) -> Optional[Dict[str, Any]]:
         try:
             owner_dir = self._owner_dir(owner, create=False)
@@ -315,7 +337,7 @@ class S3AccountsStore:
             return None
         return loaded if isinstance(loaded, dict) else None
 
-    def _put_document(self, owner: str, filename: str, data: Dict[str, Any]) -> None:
+    def _put_document(self, owner: str, filename: str, data: Dict[str, Any], **conditions: str) -> None:
         key = self._key(owner, filename)
         body = json.dumps(data, indent=2).encode("utf-8")
         self._s3().put_object(
@@ -323,8 +345,21 @@ class S3AccountsStore:
             Key=key,
             Body=body,
             ContentType="application/json",
+            **conditions,
         )
         invalidate_group_portfolios()
+
+    def create_document(self, owner: str, filename: str, document: Dict[str, Any]) -> bool:
+        """Write ``filename`` only if it is new; ``False``, writing nothing, if it exists."""
+        from botocore.exceptions import ClientError
+
+        try:
+            self._put_document(owner, filename, document, IfNoneMatch="*")
+        except ClientError as exc:
+            if exc.response.get("Error", {}).get("Code") in {"PreconditionFailed", "ConditionalRequestConflict"}:
+                return False
+            raise
+        return True
 
     @contextmanager
     def edit_document(

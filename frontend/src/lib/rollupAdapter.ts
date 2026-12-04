@@ -184,7 +184,7 @@ export function toScopedHoldingRows(accounts: Account[]): ScopedHoldingRow[] {
       const row = {
         ...holding,
         owner,
-        source_account: account.account_type,
+        source_account: account.display_name || account.account_type,
         row_key: `${owner}:${account.account_type}:${holding.ticker}:${rowIndex}`,
       };
       rowIndex += 1;

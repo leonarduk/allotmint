@@ -8,6 +8,7 @@
  * portfolio, trail or allowance figure from the API.
  */
 
+import { baseAccountType } from '../utils/accountTypes';
 import type { Account, GroupPortfolio, Holding, Portfolio } from '../types';
 import { isCostBasisUnreliable } from '../lib/costBasis';
 import { isCashInstrument } from '../lib/instruments';
@@ -442,8 +443,7 @@ const BED_ICONS: Record<string, string> = {
 };
 
 export function bedIconFor(accountType: string): string {
-  const key = accountType.trim().toLowerCase();
-  return BED_ICONS[key] ?? '🌱';
+  return BED_ICONS[baseAccountType(accountType)] ?? '🌱';
 }
 
 /** "stocks-isa" → "Stocks Isa"; used as the bed's display name. */
@@ -476,7 +476,7 @@ export function bedFromAccount(account: Account, index: number): Bed {
     // Owner is part of the id because a group portfolio can hold the same
     // account type for several people.
     id: `${account.owner ?? 'plot'}:${type}`,
-    name: bedNameFor(type),
+    name: account.display_name?.trim() || bedNameFor(type),
     accountType: type,
     icon: bedIconFor(type),
     owner: account.owner ?? null,

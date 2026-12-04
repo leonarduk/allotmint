@@ -31,6 +31,7 @@ export const ownerSummarySchema = z.object({
   owner: z.string(),
   full_name: z.string(),
   accounts: z.array(z.string()),
+  account_labels: z.record(z.string(), z.string()).nullable().optional(),
   email: nullableString.optional(),
   has_transactions_artifact: z.boolean(),
 });
@@ -129,6 +130,8 @@ export const holdingContractSchema = z.object({
 export const accountContractSchema = z.object({
   owner: z.string().optional(),
   account_type: z.string(),
+  display_name: nullableString.optional(),
+  isa_kind: nullableString.optional(),
   currency: z.string(),
   last_updated: z.string().nullable().optional(),
   value_estimate_gbp: z.number(),

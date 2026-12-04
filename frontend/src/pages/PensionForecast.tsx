@@ -44,6 +44,7 @@ import {
 } from "../utils/pensionDefaults";
 import {
   accountTypeLabel,
+  findDisplayName,
   countsTowardPensionForecast,
 } from "../utils/accountTypes";
 import { humanizeForecastError } from "../utils/forecastErrors";
@@ -314,10 +315,8 @@ export default function PensionForecast() {
     setSelectedOwner(value);
   };
 
-  const ownerAccounts = useMemo(() => {
-    const ownerSummary = owners.find((o) => o.owner === owner);
-    return ownerSummary?.accounts ?? [];
-  }, [owners, owner]);
+  const ownerSummary = useMemo(() => owners.find((o) => o.owner === owner), [owners, owner]);
+  const ownerAccounts = useMemo(() => ownerSummary?.accounts ?? [], [ownerSummary]);
 
   // Every account type on the owner is still listed here (we deliberately do
   // NOT filter ISAs -- or anything else -- out of the page, per the issue's
@@ -340,10 +339,12 @@ export default function PensionForecast() {
     () =>
       ownerAccounts.map((accountType) => ({
         accountType,
-        label: accountTypeLabel(accountType),
+        label:
+          findDisplayName(ownerSummary?.account_labels, accountType) ??
+          accountTypeLabel(accountType),
         countsTowardForecast: countsTowardPensionForecast(accountType),
       })),
-    [ownerAccounts],
+    [ownerAccounts, ownerSummary],
   );
   const includedAccounts = useMemo(
     () => ownerAccountDetails.filter((account) => account.countsTowardForecast),

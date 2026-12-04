@@ -2,10 +2,59 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { createAccount } from "../api";
+import type { IsaKind } from "../types";
 import { useDemoReadOnly } from "../hooks/useDemoReadOnly";
+import { DISPLAY_NAME_MAX_LENGTH, FIELD_CLASS, ISA_KINDS } from "./accountFormFields";
 
 const ACCOUNT_TYPES = ["isa", "sipp", "brokerage", "savings"] as const;
 const ACCOUNT_TYPE_PATTERN = /^[a-z0-9_-]+$/;
+
+type IsaFieldsProps = {
+  kind: IsaKind;
+  name: string;
+  onKindChange: (kind: IsaKind) => void;
+  onNameChange: (name: string) => void;
+};
+
+/** Which sort of ISA this is, and what to call it. An owner may hold several. */
+function IsaFields({ kind, name, onKindChange, onNameChange }: IsaFieldsProps) {
+  const { t } = useTranslation();
+  return (
+    <>
+      <div>
+        <label htmlFor="add-account-isa-kind" className="mb-1 block text-sm text-gray-300">
+          {t("addAccountForm.isaKind")}
+        </label>
+        <select
+          id="add-account-isa-kind"
+          value={kind}
+          onChange={(e) => onKindChange(e.target.value as IsaKind)}
+          className={FIELD_CLASS}
+        >
+          {ISA_KINDS.map((option) => (
+            <option key={option} value={option}>
+              {t(`addAccountForm.isaKinds.${option}`)}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div>
+        <label htmlFor="add-account-name" className="mb-1 block text-sm text-gray-300">
+          {t("addAccountForm.displayName")}
+        </label>
+        <input
+          id="add-account-name"
+          type="text"
+          value={name}
+          maxLength={DISPLAY_NAME_MAX_LENGTH}
+          onChange={(e) => onNameChange(e.target.value)}
+          placeholder={t("addAccountForm.displayNamePlaceholder")}
+          className={FIELD_CLASS}
+        />
+      </div>
+    </>
+  );
+}
 
 type Props = {
   owner: string;
@@ -19,11 +68,14 @@ export function AddAccountForm({ owner, onCreated, onCancel }: Props) {
   const [accountType, setAccountType] = useState<string>(ACCOUNT_TYPES[0]);
   const [customType, setCustomType] = useState("");
   const [currency, setCurrency] = useState("GBP");
+  const [isaKind, setIsaKind] = useState<IsaKind>(ISA_KINDS[0]);
+  const [displayName, setDisplayName] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   const isCustom = accountType === "other";
   const resolvedType = (isCustom ? customType : accountType).trim().toLowerCase();
+  const isIsa = resolvedType === "isa";
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -44,12 +96,15 @@ export function AddAccountForm({ owner, onCreated, onCancel }: Props) {
         owner,
         account_type: resolvedType,
         currency: currency.trim() || undefined,
+        ...(isIsa && { isa_kind: isaKind, display_name: displayName.trim() || undefined }),
       });
       onCreated(result.account);
     } catch (err) {
       const status = (err as { status?: number } | undefined)?.status;
       if (status === 409) {
         setError(t("addAccountForm.alreadyExists", { type: resolvedType }));
+      } else if (status === 422 && isIsa) {
+        setError(t("addAccountForm.nameTaken"));
       } else if (status === 400) {
         setError(t("addAccountForm.typeNotValid"));
       } else {
@@ -99,6 +154,9 @@ export function AddAccountForm({ owner, onCreated, onCancel }: Props) {
             className="w-full rounded border border-gray-700 bg-gray-800 p-2 text-white"
           />
         </div>
+      )}
+      {isIsa && (
+        <IsaFields kind={isaKind} name={displayName} onKindChange={setIsaKind} onNameChange={setDisplayName} />
       )}
       <div>
         <label htmlFor="add-account-currency" className="mb-1 block text-sm text-gray-300">

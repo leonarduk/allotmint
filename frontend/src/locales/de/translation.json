@@ -1551,6 +1551,7 @@
       "employerContribution": "{{name}}: Arbeitgeberbeitrag",
       "retiresOn": "Ruhestand ab {{date}}",
       "personSummary": "{{name}} geht mit {{age}} in den Ruhestand ({{date}}), voraussichtliches Guthaben {{pot}} in heutigem Geld",
+      "statePension": "Staatliche Rente {{amount}} pro Jahr ab {{age}} Jahren",
       "combinedPot": "Gemeinsames voraussichtliches Guthaben: {{pot}}",
       "surplus": "Ab {{year}}, wenn beide im Ruhestand sind, beträgt das gemeinsame Einkommen nach Steuern {{total}} pro Jahr, {{gap}} über eurem Ziel von {{spending}}.",
       "shortfall": "Ab {{year}}, wenn beide im Ruhestand sind, beträgt das gemeinsame Einkommen nach Steuern {{total}} pro Jahr, {{gap}} unter eurem Ziel von {{spending}}.",
@@ -1745,6 +1746,15 @@
       "within": "Die geplanten Beiträge von {{contributions}} pro Jahr liegen darunter oder genau darauf.",
       "limits": "Berechnet nur aus Gehalt und diesen Beiträgen (Gehalt vor jeder Gehaltsumwandlung, die als nach dem 8. Juli 2015 vereinbart angenommen wird). Anderes steuerpflichtiges Einkommen, Übertrag aus den letzten 3 Steuerjahren und der Money Purchase Annual Allowance sind nicht berücksichtigt.",
       "capped": "Die Prognose selbst rechnet davon nur {{limit}} pro Jahr ein."
+    },
+    "wealth": {
+      "heading": "Rententöpfe und verbleibende Ersparnisse",
+      "helper": "Die gestapelten Balken zeigen den Rententopf jeder Person und die verbleibenden Ersparnisse am Ende jedes Jahres, in heutigem Geld.",
+      "pensionPot": "Verbleibender Rententopf",
+      "pensionFor": "Rententopf von {{name}}",
+      "savings": "Verbleibende Ersparnisse",
+      "savingsUnknown": "Ersparnisse werden ab {{year}} nicht angezeigt: Der Saldo lässt sich nicht berechnen.",
+      "savingsNegative": "Die Ersparnisse fallen {{year}} unter null; das Defizit wird unter null angezeigt."
     },
     "chart": {
       "stateAndDefinedBenefit": "Gesetzliche Rente und leistungsorientierte Rente",

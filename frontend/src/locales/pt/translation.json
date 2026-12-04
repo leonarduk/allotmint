@@ -1551,6 +1551,7 @@
       "employerContribution": "{{name}}: contribuição da entidade patronal",
       "retiresOn": "Reforma-se em {{date}}",
       "personSummary": "{{name}} reforma-se aos {{age}} ({{date}}) com um fundo previsto de {{pot}} em dinheiro de hoje",
+      "statePension": "Pensão estatal de {{amount}} por ano a partir dos {{age}} anos",
       "combinedPot": "Fundos previstos combinados: {{pot}}",
       "surplus": "A partir de {{year}}, com ambos reformados, o rendimento combinado após impostos é de {{total}} por ano, {{gap}} acima do objetivo de {{spending}}.",
       "shortfall": "A partir de {{year}}, com ambos reformados, o rendimento combinado após impostos é de {{total}} por ano, {{gap}} abaixo do objetivo de {{spending}}.",
@@ -1745,6 +1746,15 @@
       "within": "As contribuições previstas de {{contributions}} por ano estão dentro do limite.",
       "limits": "Calculado apenas com o salário e estas contribuições (salário indicado antes de qualquer sacrifício salarial, presumido acordado após 8 de julho de 2015). Outros rendimentos tributáveis, o saldo dos 3 anos fiscais anteriores e o limite «money purchase» não estão incluídos.",
       "capped": "A previsão só considera {{limit}} por ano dessas contribuições."
+    },
+    "wealth": {
+      "heading": "Fundos de pensão e poupança restantes",
+      "helper": "As barras empilhadas mostram o fundo de pensão de cada pessoa e a poupança restante no final de cada ano, em dinheiro de hoje.",
+      "pensionPot": "Fundo de pensão restante",
+      "pensionFor": "Fundo de pensão de {{name}}",
+      "savings": "Poupança restante",
+      "savingsUnknown": "A poupança não é mostrada a partir de {{year}}: o saldo não pode ser calculado.",
+      "savingsNegative": "A poupança fica abaixo de zero em {{year}}; o défice é mostrado abaixo de zero."
     },
     "chart": {
       "stateAndDefinedBenefit": "Pensão estatal e benefício definido",

@@ -3620,6 +3620,10 @@ export interface PensionForecastYear {
   age: number;
   /** State Pension and defined benefit income in payment that year. */
   income: number;
+  /** Defined benefit income in payment that year. */
+  defined_benefit_income?: number;
+  /** State Pension in payment that year, pro-rated in its start year. */
+  state_pension_income?: number;
   /** What the pot itself pays that year, once it can be drawn. */
   pot_income?: number;
   /** `income` plus `pot_income`. */

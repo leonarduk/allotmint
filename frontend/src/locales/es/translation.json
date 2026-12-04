@@ -1551,6 +1551,7 @@
       "employerContribution": "{{name}}: aportación de la empresa",
       "retiresOn": "Se jubila en {{date}}",
       "personSummary": "{{name}} se jubila a los {{age}} ({{date}}) con un fondo previsto de {{pot}} en dinero de hoy",
+      "statePension": "Pensión estatal de {{amount}} al año desde los {{age}} años",
       "combinedPot": "Fondos previstos combinados: {{pot}}",
       "surplus": "Desde {{year}}, con ambos jubilados, los ingresos combinados después de impuestos son {{total}} al año, {{gap}} por encima del objetivo de {{spending}}.",
       "shortfall": "Desde {{year}}, con ambos jubilados, los ingresos combinados después de impuestos son {{total}} al año, {{gap}} por debajo del objetivo de {{spending}}.",
@@ -1745,6 +1746,15 @@
       "within": "Las aportaciones previstas de {{contributions}} al año están dentro del límite.",
       "limits": "Calculado solo con el salario y estas aportaciones (salario antes de cualquier sacrificio salarial, que se supone acordado después del 8 de julio de 2015). No se incluyen otros ingresos imponibles, el remanente de los 3 ejercicios anteriores ni el límite «money purchase».",
       "capped": "La previsión solo cuenta {{limit}} al año de ellas."
+    },
+    "wealth": {
+      "heading": "Fondos de pensiones y ahorros restantes",
+      "helper": "Las barras apiladas muestran el fondo de pensiones de cada persona y los ahorros restantes al final de cada año, en dinero de hoy.",
+      "pensionPot": "Fondo de pensiones restante",
+      "pensionFor": "Fondo de pensiones de {{name}}",
+      "savings": "Ahorros restantes",
+      "savingsUnknown": "Los ahorros no se muestran desde {{year}}: no se puede calcular el saldo.",
+      "savingsNegative": "Los ahorros bajan de cero en {{year}}; el déficit se muestra por debajo de cero."
     },
     "chart": {
       "stateAndDefinedBenefit": "Pensión estatal y prestación definida",

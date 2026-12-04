@@ -1545,13 +1545,14 @@
       "employerContribution": "{{name}}: employer contribution",
       "retiresOn": "Retires {{date}}",
       "personSummary": "{{name}} retires at {{age}} ({{date}}) with a projected pot of {{pot}} in today's money",
+      "statePension": "State Pension {{amount}} a year from age {{age}}",
       "combinedPot": "Combined projected pots: {{pot}}",
       "surplus": "From {{year}}, with both retired, combined income after tax is {{total}} a year, {{gap}} above your target of {{spending}}.",
       "shortfall": "From {{year}}, with both retired, combined income after tax is {{total}} a year, {{gap}} short of your target of {{spending}}.",
       "cashflowHeading": "Combined cashflow",
       "year": "Year",
       "total": "Combined",
-      "assumptions": "All figures are in today's money: pots are converted at {{inflation}}% a year inflation, and the investment growth chosen above is taken as before inflation and after fees. Salary is shown after your pension contribution, income tax and National Insurance, and pension income after income tax (no National Insurance), at 2026/27 rates for England, Wales and Northern Ireland, with bands and allowances assumed to rise with inflation. 25% of each draw from your own pot is tax-free until that total reaches the £268,275 lump sum allowance; tax-free cash already taken is not counted. From 2029 only £2,000 a year of salary sacrifice avoids National Insurance. Each pot pays 1/20th of its value at retirement each year, taken at the start of the year; the rest grows, and payments stop when it is empty. When one plan ends, the remaining pot passes to the other person, who draws it at the same yearly amount, tax-free if the plan ended before age 75 and taxed as income otherwise; the State and defined benefit pensions of that plan stop, and household spending drops to two thirds. Inheritance tax, survivor pensions and pay rises are not modelled. Current expenses apply while anyone is working, then retirement spending of {{target}} a year. The savings balance starts from today's ISA value and keeps that value in today's money; lump sums are taken as today's money. Years are whole calendar years. Relief at source assumes any higher-rate relief is claimed from HMRC.",
+      "assumptions": "All figures are in today's money: pots are converted at {{inflation}}% a year inflation, and the investment growth chosen above is taken as before inflation and after fees. Salary is shown after your pension contribution, income tax and National Insurance, and pension income after income tax (no National Insurance), at 2026/27 rates for England, Wales and Northern Ireland, with bands and allowances assumed to rise with inflation. 25% of each draw from your own pot is tax-free until that total reaches the £268,275 lump sum allowance; tax-free cash already taken is not counted. From 2029 only £2,000 a year of salary sacrifice avoids National Insurance. Each pot pays only the shortfall between spending and State and defined benefit income, taken at the start of the year, and otherwise stays invested; the rest grows, and payments stop when it is empty. When one plan ends, the remaining pot passes to the other person, who draws from it as needed, tax-free if the plan ended before age 75 and taxed as income otherwise; the State and defined benefit pensions of that plan stop, and household spending drops to two thirds. Inheritance tax, survivor pensions and pay rises are not modelled. Current expenses apply while anyone is working, then retirement spending of {{target}} a year. The savings balance starts from today's ISA value and keeps that value in today's money; lump sums are taken as today's money. Years are whole calendar years. Relief at source assumes any higher-rate relief is claimed from HMRC.",
       "status": {
         "working": "Age {{age}}, working",
         "retired": "Age {{age}}, retired",
@@ -1723,10 +1724,19 @@
       "unlistedHelper": "Only the lines you list here count as spending. Anything you leave out is money the plan treats as saved, which makes the savings balance look better than it will be.",
       "missingWarning": "No budget saved yet, so the plan cannot show what you spend. Working years show spending as “—” and the savings balance stays flat. Enter what the household spends now above."
     },
+    "wealth": {
+      "heading": "Pension pots and savings left",
+      "helper": "The stacked bars show each owner's pension pot and the savings left at the end of each year, in today's money.",
+      "pensionPot": "Pension pot left",
+      "pensionFor": "{{name}}'s pension pot",
+      "savings": "Savings left",
+      "savingsUnknown": "Savings are not shown from {{year}}: the balance cannot be worked out.",
+      "savingsNegative": "Savings fall below zero in {{year}}; the deficit is shown below zero."
+    },
     "chart": {
       "stateAndDefinedBenefit": "State Pension and defined benefit",
       "potIncome": "Pension pot",
-      "helper": "The pot line is what the pot pays once it can be drawn: a twentieth of its value each year, in today's money, until it is empty. The other line is State Pension and defined benefit income, which the pot does not change. Retirement spending is the separate slider above, not this total."
+      "helper": "The pot line is what the pot pays once it can be drawn: only the shortfall left after State Pension and defined benefit income when spending is higher, in today's money, until it is empty. The other line is State Pension and defined benefit income, which the pot does not change. Retirement spending is the separate slider above, not this total."
     },
     "dbPension": {
       "heading": "{{name}}: defined benefit pensions",

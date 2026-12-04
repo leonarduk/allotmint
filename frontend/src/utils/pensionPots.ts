@@ -112,13 +112,19 @@ function taxablePart(pot: Pot, paid: number): number {
  * and any passed to them. What is left then grows for the year.
  *
  * `share` is the part of the year still to come, so a table built mid-year
- * draws only that part and grows the rest for it (#11568).
+ * draws only that part and grows the rest for it (#11568). `need` is the
+ * after-tax spending shortfall the pot has to cover; when it is omitted the
+ * old illustrative annuity draw is used for callers without a spending
+ * target (#11590). `grow` is false while the spending shortfall is being
+ * topped up, so one year's growth is applied once rather than per pass.
  */
 export function drawPots(
   pots: Pot[],
   holder: string,
   retired: boolean,
-  share = 1
+  share = 1,
+  need?: number,
+  grow = true
 ) {
   const result = {
     paid: 0,
@@ -136,15 +142,32 @@ export function drawPots(
       result.potEmpty = true;
       continue;
     }
-    const paid = Math.min(pot.annualDraw * share, pot.balance);
-    if (share > 0 && pot.annualDraw - paid / share > 0.005) {
+    const wanted =
+      need === undefined
+        ? pot.annualDraw * share
+        : Math.max(need - result.paid, 0);
+    const paid = Math.min(wanted, pot.balance);
+    const shortfall =
+      need === undefined && share > 0
+        ? pot.annualDraw - paid / share
+        : wanted - paid;
+    if (share > 0 && shortfall > 0.005) {
       pot.empty = true;
       result.emptied.push(pot.owner);
     }
     result.paid += paid;
     result.taxable += taxablePart(pot, paid);
     result.potEmpty ||= pot.empty;
-    pot.balance = (pot.balance - paid) * pot.growth ** share;
+    pot.balance = grow
+      ? (pot.balance - paid) * pot.growth ** share
+      : pot.balance - paid;
   }
   return result;
+}
+
+/** Apply one year's real growth to every pot, once the year's draws are done. */
+export function growPots(pots: Pot[], share = 1): void {
+  for (const pot of pots) {
+    pot.balance *= pot.growth ** share;
+  }
 }

@@ -493,15 +493,19 @@ export default function PensionForecast() {
         );
       }
       const currentMonthly = monthlyExpenses(budget);
-      // Alone, the cashflow only adds something once there is cash to show.
-      const hasCash =
+      // Alone, the cashflow adds something once there is cash or a pension
+      // pot whose drawdown and remaining balance need showing.
+      const hasCashflow =
         settings.current_salary_annual !== undefined ||
         currentMonthly !== undefined ||
         !("total" in isas) ||
         isas.total > 0 ||
-        settings.lump_sums !== undefined;
+        settings.lump_sums !== undefined ||
+        forecasts.some(
+          (person) => person.forecast.projected_pot_gbp > 0,
+        );
       setCombined(
-        partnerRes || hasCash
+        partnerRes || hasCashflow
           ? {
               people: forecasts,
               budget,

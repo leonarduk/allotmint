@@ -97,8 +97,11 @@ def test_forecast_states_pot_in_todays_money():
     assert nominal["projected_pot_gbp"] == pytest.approx(100000.0 * 1.05**20)
     assert real["projected_pot_nominal_gbp"] == pytest.approx(nominal["projected_pot_gbp"])
     assert real["projected_pot_gbp"] == pytest.approx(expected)
-    assert real["retirement_income_breakdown"]["defined_contribution_annual"] == pytest.approx(expected / 20)
-    assert real["retirement_income_total_annual"] == pytest.approx(expected / 20)
+    # With no State or defined benefit income, the pot pays the full £20,000
+    # spending target in today's money rather than a twentieth of the pot
+    # (#11590).
+    assert real["retirement_income_breakdown"]["defined_contribution_annual"] == pytest.approx(20000)
+    assert real["retirement_income_total_annual"] == pytest.approx(20000)
     assert real["earliest_retirement_age"] > nominal["earliest_retirement_age"]
     assert (real["inflation_pct"], real["investment_growth_pct"]) == (2.0, 5.0)
 

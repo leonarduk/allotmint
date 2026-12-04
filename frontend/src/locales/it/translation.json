@@ -1551,6 +1551,7 @@
       "employerContribution": "{{name}}: contributo del datore di lavoro",
       "retiresOn": "In pensione da {{date}}",
       "personSummary": "{{name}} va in pensione a {{age}} anni ({{date}}) con un montante previsto di {{pot}} in valuta di oggi",
+      "statePension": "Pensione statale di {{amount}} all’anno dai {{age}} anni",
       "combinedPot": "Montanti previsti complessivi: {{pot}}",
       "surplus": "Dal {{year}}, con entrambi in pensione, il reddito complessivo al netto delle imposte è {{total}} l'anno, {{gap}} sopra l'obiettivo di {{spending}}.",
       "shortfall": "Dal {{year}}, con entrambi in pensione, il reddito complessivo al netto delle imposte è {{total}} l'anno, {{gap}} sotto l'obiettivo di {{spending}}.",
@@ -1745,6 +1746,15 @@
       "within": "I contributi previsti di {{contributions}} all'anno rientrano nel limite.",
       "limits": "Calcolato solo da stipendio e questi contributi (stipendio indicato prima di qualsiasi sacrificio salariale, ritenuto concordato dopo l'8 luglio 2015). Altri redditi imponibili, riporto dai 3 anni fiscali precedenti e money purchase annual allowance non sono inclusi.",
       "capped": "La previsione ne conteggia solo {{limit}} all'anno."
+    },
+    "wealth": {
+      "heading": "Fondi pensione e risparmi rimanenti",
+      "helper": "Le barre impilate mostrano il fondo pensione di ogni persona e i risparmi rimanenti alla fine di ogni anno, in denaro di oggi.",
+      "pensionPot": "Fondo pensione rimanente",
+      "pensionFor": "Fondo pensione di {{name}}",
+      "savings": "Risparmi rimanenti",
+      "savingsUnknown": "I risparmi non sono mostrati da {{year}}: il saldo non può essere calcolato.",
+      "savingsNegative": "I risparmi scendono sotto zero nel {{year}}; il disavanzo è mostrato sotto lo zero."
     },
     "chart": {
       "stateAndDefinedBenefit": "Pensione statale e prestazione definita",

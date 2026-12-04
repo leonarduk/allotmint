@@ -614,7 +614,7 @@ describe("PensionForecast page", () => {
     expect(screen.getByText(/combined projected pots: £200,000\.00/i)).toBeInTheDocument();
     // 2046: both aged 70, each with £10,000 + £5,000 less £236 tax, against
     // £24,000 spending.
-    expect(screen.getByText(/combined income after tax is £29,528\.00 a year, £5,528\.00 above/i)).toBeInTheDocument();
+    expect(screen.getByText(/combined income after tax is £24,000\.00 a year, £0\.00 above/i)).toBeInTheDocument();
   });
 
   it("does not forecast until the partner's saved settings have loaded", async () => {
@@ -1084,7 +1084,7 @@ describe("PensionForecast page", () => {
       name: /see what retirement could look like/i,
     });
     const futureWithin = within(futurePanel);
-    expect(futureWithin.getByText(/pension pot/i)).toBeInTheDocument();
+    expect(futureWithin.getByText(/^pension pot$/i)).toBeInTheDocument();
     expect(futureWithin.getByText("£123.00")).toBeInTheDocument();
     expect(futureWithin.getByText(/projected pot at 65/i)).toBeInTheDocument();
     // projected_pot_gbp already includes the current pot (#10764).
@@ -1707,7 +1707,7 @@ describe("PensionForecast page", () => {
     const { default: PensionForecast } = await import("@/pages/PensionForecast");
     renderWithI18n(<PensionForecast />);
     await userEvent.click(await readyForecastButton());
-    await screen.findByText(/pension pot/i, { selector: "p" });
+    await screen.findByText(/^pension pot$/i, { selector: "p" });
     const outOfDate = en.pensionForecast.future.outOfDate;
     expect(screen.queryByText(outOfDate)).toBeNull();
 

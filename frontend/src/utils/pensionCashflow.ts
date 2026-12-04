@@ -62,7 +62,11 @@ export type CashflowRow = {
   pensionPot: number;
   /** Each owner's own pot balance left, so the chart can stack them separately. */
   pensionPots: Array<{ owner: string; balance: number }>;
-  /** Income less spending once anyone has stopped; null when not comparable. */
+  /**
+   * Income less spending once anyone has stopped; null when not comparable.
+   * Savings are not income, so a year funded from savings still reads as a
+   * shortfall here; `savingsUsed` says how much of it savings paid.
+   */
   gap: number | null;
   /** True when one of a couple is past their plan and spending drops. */
   survivor: boolean;
@@ -434,7 +438,7 @@ function cashflowYear(
     emptied: draws.flatMap((draw) => draw.emptied),
     savingsUsed,
     net: known ? total + lumpSum - spending : null,
-    gap: stopped && known ? total + savingsUsed - spending : null,
+    gap: stopped && known ? total - spending : null,
   };
 }
 
@@ -484,17 +488,28 @@ export function buildCashflow(
   return rows;
 }
 
+/**
+ * Savings that paid part of this year's income shortfall, which the verdict
+ * names separately from income; 0 in a surplus year.
+ */
+export function savingsCovered(row: CashflowRow): number {
+  if (row.gap === null || row.gap >= 0) return 0;
+  return Math.min(row.savingsUsed, -row.gap);
+}
+
 const situation = (row: CashflowRow) =>
   [
     ...row.people.map((entry) => entry.status),
     Math.round(row.total),
     row.spending,
     row.gap === null ? 'unknown' : row.gap >= 0,
+    Math.round(savingsCovered(row)),
   ].join('|');
 
 /**
  * The first year anyone has stopped working, then each later year in which
- * who is working, combined income, spending or the verdict changes.
+ * who is working, combined income, spending, the verdict or the savings that
+ * paid the shortfall changes.
  */
 export function incomeMilestones(rows: CashflowRow[]): CashflowRow[] {
   const stopped = rows.filter((row) =>

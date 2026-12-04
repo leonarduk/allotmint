@@ -1579,6 +1579,7 @@
       "surplusSurvivor": "Desde {{year}}, tras finalizar el plan de {{ended}}, los ingresos después de impuestos son {{total}} al año, {{gap}} por encima de un gasto de {{spending}} (dos tercios de la cifra del hogar).",
       "shortfallSurvivor": "Desde {{year}}, tras finalizar el plan de {{ended}}, los ingresos después de impuestos son {{total}} al año, {{gap}} por debajo de un gasto de {{spending}} (dos tercios de la cifra del hogar).",
       "unknownGap": "Desde {{year}}, los ingresos después de impuestos son {{total}} al año. Indica el sueldo o los gastos actuales que faltan para compararlos con el gasto.",
+      "savingsCover": "Los ahorros cubren {{amount}} de esa diferencia este año.",
       "basis": "Los ingresos son tras el impuesto sobre la renta estimado, con el 25 % de cada retirada del fondo propio libre de impuestos. Todas las cifras en dinero de hoy con una inflación del {{inflation}} %.",
       "potEmpty": "El fondo de pensión de {{name}} se agota en {{year}}; a partir de entonces no paga nada.",
       "potEmptyCell": "Fondo agotado",

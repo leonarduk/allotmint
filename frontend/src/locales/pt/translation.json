@@ -1579,6 +1579,7 @@
       "surplusSurvivor": "A partir de {{year}}, terminado o plano de {{ended}}, o rendimento após impostos é de {{total}} por ano, {{gap}} acima de uma despesa de {{spending}} (dois terços do valor do agregado).",
       "shortfallSurvivor": "A partir de {{year}}, terminado o plano de {{ended}}, o rendimento após impostos é de {{total}} por ano, {{gap}} abaixo de uma despesa de {{spending}} (dois terços do valor do agregado).",
       "unknownGap": "A partir de {{year}}, o rendimento após impostos é de {{total}} por ano. Indique o salário ou as despesas atuais em falta para o comparar com a despesa.",
+      "savingsCover": "As poupanças cobrem {{amount}} dessa diferença este ano.",
       "basis": "O rendimento é após o imposto sobre o rendimento estimado, com 25% de cada levantamento do próprio fundo isento. Todos os valores em dinheiro de hoje com inflação de {{inflation}}%.",
       "potEmpty": "O fundo de pensão de {{name}} esgota-se em {{year}}; depois disso não paga nada.",
       "potEmptyCell": "Fundo esgotado",

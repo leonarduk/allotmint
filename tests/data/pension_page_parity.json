@@ -629,7 +629,7 @@
           "savings_used": 24000.0,
           "net": -24000.0,
           "balance": 132220.4,
-          "gap": 0.0
+          "gap": -24000
         },
         {
           "year": 2032,
@@ -651,7 +651,7 @@
           "savings_used": 24000.0,
           "net": -24000.0,
           "balance": 108220.4,
-          "gap": 0.0
+          "gap": -24000
         },
         {
           "year": 2033,
@@ -673,7 +673,7 @@
           "savings_used": 24000.0,
           "net": -24000.0,
           "balance": 84220.4,
-          "gap": 0.0
+          "gap": -24000
         },
         {
           "year": 2034,
@@ -695,7 +695,7 @@
           "savings_used": 14000.0,
           "net": -14000.0,
           "balance": 70220.4,
-          "gap": 0.0
+          "gap": -14000
         },
         {
           "year": 2035,
@@ -717,7 +717,7 @@
           "savings_used": 5000.0,
           "net": -5000.0,
           "balance": 65220.399999999994,
-          "gap": 0.0
+          "gap": -5000
         },
         {
           "year": 2036,
@@ -739,7 +739,7 @@
           "savings_used": 5000.0,
           "net": -5000.0,
           "balance": 60220.399999999994,
-          "gap": 0.0
+          "gap": -5000
         },
         {
           "year": 2037,
@@ -761,7 +761,7 @@
           "savings_used": 5000.0,
           "net": -5000.0,
           "balance": 55220.399999999994,
-          "gap": 0.0
+          "gap": -5000
         },
         {
           "year": 2038,
@@ -783,7 +783,7 @@
           "savings_used": 7000.0,
           "net": -7000.0,
           "balance": 48220.399999999994,
-          "gap": 0.0
+          "gap": -7000
         },
         {
           "year": 2039,
@@ -805,7 +805,7 @@
           "savings_used": 7000.0,
           "net": -7000.0,
           "balance": 41220.399999999994,
-          "gap": 0.0
+          "gap": -7000
         }
       ],
       "expected_milestone_years": [
@@ -1009,7 +1009,7 @@
           "savings_used": 0.0,
           "net": 0.0,
           "balance": null,
-          "gap": 0.0
+          "gap": 0
         },
         {
           "year": 2032,
@@ -1028,7 +1028,7 @@
           "savings_used": 0.0,
           "net": 0.0,
           "balance": null,
-          "gap": 0.0
+          "gap": 0
         },
         {
           "year": 2033,
@@ -1047,7 +1047,7 @@
           "savings_used": 0.0,
           "net": 0.0,
           "balance": null,
-          "gap": 0.0
+          "gap": 0
         },
         {
           "year": 2034,
@@ -1066,7 +1066,7 @@
           "savings_used": 0.0,
           "net": 0.0,
           "balance": null,
-          "gap": 0.0
+          "gap": 0
         },
         {
           "year": 2035,
@@ -1085,7 +1085,7 @@
           "savings_used": 0.0,
           "net": 0.0,
           "balance": null,
-          "gap": 0.0
+          "gap": 0
         },
         {
           "year": 2036,
@@ -1104,7 +1104,7 @@
           "savings_used": 0.0,
           "net": 0.0,
           "balance": null,
-          "gap": 0.0
+          "gap": 0
         },
         {
           "year": 2037,
@@ -1123,7 +1123,7 @@
           "savings_used": 0.0,
           "net": 0.0,
           "balance": null,
-          "gap": 0.0
+          "gap": 0
         }
       ],
       "expected_milestone_years": [
@@ -1324,7 +1324,7 @@
           "savings_used": 24000.0,
           "net": -24000.0,
           "balance": 27959.793972602733,
-          "gap": 0.0
+          "gap": -24000
         },
         {
           "year": 2032,
@@ -1343,7 +1343,7 @@
           "savings_used": 24000.0,
           "net": -24000.0,
           "balance": 3959.7939726027325,
-          "gap": 0.0
+          "gap": -24000
         },
         {
           "year": 2033,
@@ -1362,7 +1362,7 @@
           "savings_used": 3959.7939726027325,
           "net": -3959.794813283661,
           "balance": -0.000840680928376969,
-          "gap": -0.000840680928376969
+          "gap": -3959.794813283661
         },
         {
           "year": 2034,

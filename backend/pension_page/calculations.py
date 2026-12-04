@@ -603,7 +603,7 @@ def _cashflow_year(household: "_Household", year: int, savings_available: float)
         "emptied": [owner for draw in draws for owner in draw["emptied"]],
         "savings_used": savings_used,
         "net": total + lump_sum - spending if known else None,
-        "gap": total + savings_used - spending if stopped and known else None,
+        "gap": total - spending if stopped and known else None,
     }
 
 
@@ -659,12 +659,21 @@ def build_cashflow(
     return rows
 
 
+def _savings_covered(row: Mapping[str, Any]) -> float:
+    """Savings that paid part of the year's income shortfall (``savingsCovered``)."""
+    gap = row["gap"]
+    if gap is None or gap >= 0:
+        return 0.0
+    return min(row["savings_used"], -gap)
+
+
 def _situation(row: Mapping[str, Any]) -> tuple[Any, ...]:
     return (
         *[entry["status"] for entry in row["people"]],
         math.floor(row["total"] + 0.5),
         row["spending"],
         None if row["gap"] is None else row["gap"] >= 0,
+        math.floor(_savings_covered(row) + 0.5),
     )
 
 

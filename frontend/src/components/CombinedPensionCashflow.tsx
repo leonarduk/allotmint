@@ -14,6 +14,7 @@ import {
   buildCashflow,
   incomeMilestones,
   retirementDate,
+  savingsCovered,
   type CashflowEntry,
   type CashflowPerson,
   type CashflowRow,
@@ -206,6 +207,9 @@ function Verdict({
 }) {
   const { t } = useTranslation();
   const { key, who } = verdictFor(row, people);
+  // Income alone decides the verdict, so savings that pay the shortfall are
+  // named here rather than making a shortfall year read as a surplus (#11597).
+  const covered = savingsCovered(row);
   return (
     <p
       role="status"
@@ -218,6 +222,14 @@ function Verdict({
         gap: formatMoney(Math.abs(row.gap ?? 0)),
         spending: formatMoney(row.spending ?? 0),
       })}
+      {covered > 0 && (
+        <>
+          {' '}
+          {t('pensionForecast.combine.savingsCover', {
+            amount: formatMoney(covered),
+          })}
+        </>
+      )}
     </p>
   );
 }

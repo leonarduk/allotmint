@@ -1579,6 +1579,7 @@
       "surplusSurvivor": "Ab {{year}}, nach dem Ende des Plans für {{ended}}, beträgt das Einkommen nach Steuern {{total}} pro Jahr, {{gap}} über den Ausgaben von {{spending}} (zwei Drittel des Haushaltswerts).",
       "shortfallSurvivor": "Ab {{year}}, nach dem Ende des Plans für {{ended}}, beträgt das Einkommen nach Steuern {{total}} pro Jahr, {{gap}} unter den Ausgaben von {{spending}} (zwei Drittel des Haushaltswerts).",
       "unknownGap": "Ab {{year}} beträgt das Einkommen nach Steuern {{total}} pro Jahr. Für den Vergleich mit den Ausgaben fehlendes Gehalt oder aktuelle Ausgaben eintragen.",
+      "savingsCover": "Ersparnisse decken {{amount}} dieser Lücke in diesem Jahr.",
       "basis": "Das Einkommen ist nach geschätzter Einkommensteuer; 25 % jeder Entnahme aus dem eigenen Topf sind steuerfrei. Alle Beträge in heutigem Geld bei {{inflation}} % Inflation.",
       "potEmpty": "Der Rententopf von {{name}} ist {{year}} aufgebraucht; danach zahlt er nichts mehr.",
       "potEmptyCell": "Topf leer",

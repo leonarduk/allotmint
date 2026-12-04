@@ -1573,6 +1573,7 @@
       "surplusSurvivor": "From {{year}}, after the plan for {{ended}} ends, income after tax is {{total}} a year, {{gap}} above spending of {{spending}} (two thirds of the household figure).",
       "shortfallSurvivor": "From {{year}}, after the plan for {{ended}} ends, income after tax is {{total}} a year, {{gap}} short of spending of {{spending}} (two thirds of the household figure).",
       "unknownGap": "From {{year}}, income after tax is {{total}} a year. Enter the missing salary or current expenses to compare it with spending.",
+      "savingsCover": "Savings pay {{amount}} of that shortfall this year.",
       "basis": "Income is after estimated income tax, with 25% of each draw from your own pot tax-free. All figures are in today's money at {{inflation}}% inflation.",
       "potEmpty": "The pension pot of {{name}} runs out in {{year}}; after that it pays nothing.",
       "potEmptyCell": "Pot empty",

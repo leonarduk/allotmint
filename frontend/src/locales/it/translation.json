@@ -1579,6 +1579,7 @@
       "surplusSurvivor": "Dal {{year}}, terminato il piano di {{ended}}, il reddito al netto delle imposte è {{total}} l'anno, {{gap}} sopra una spesa di {{spending}} (due terzi della cifra familiare).",
       "shortfallSurvivor": "Dal {{year}}, terminato il piano di {{ended}}, il reddito al netto delle imposte è {{total}} l'anno, {{gap}} sotto una spesa di {{spending}} (due terzi della cifra familiare).",
       "unknownGap": "Dal {{year}} il reddito al netto delle imposte è {{total}} l'anno. Inserisci lo stipendio o le spese attuali mancanti per confrontarlo con la spesa.",
+      "savingsCover": "I risparmi coprono {{amount}} di quella differenza quest'anno.",
       "basis": "Il reddito è al netto dell'imposta sul reddito stimata, con il 25% di ogni prelievo dal proprio montante esente. Tutte le cifre sono in valuta di oggi con un'inflazione del {{inflation}}%.",
       "potEmpty": "Il montante pensionistico di {{name}} si esaurisce nel {{year}}; dopo non paga più nulla.",
       "potEmptyCell": "Montante esaurito",

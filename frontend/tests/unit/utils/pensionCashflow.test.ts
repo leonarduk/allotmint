@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   buildCashflow,
   incomeMilestones,
+  savingsCovered,
   type CashflowPerson,
 } from '@/utils/pensionCashflow';
 import { LUMP_SUM_ALLOWANCE, netRetirementIncome } from '@/utils/pensionPots';
@@ -548,6 +549,16 @@ describe('buildCashflow savings drawdown', () => {
     expect(rows[0].balance).toBeCloseTo(70000);
     // The pot still grows; it is not drawn while savings can pay.
     expect(rows[0].pensionPot).toBeCloseTo(100000);
+  });
+
+  it('keeps the verdict a shortfall when savings pay it', () => {
+    // Savings are not income, so the year still reads as a £30,000
+    // shortfall; the savings that paid it are named separately (#11597).
+    expect(rows[0].total).toBe(0);
+    expect(rows[0].gap).toBe(-30000);
+    expect(savingsCovered(rows[0])).toBe(30000);
+    // A year whose income meets spending has no shortfall to cover.
+    expect(savingsCovered(rows[5])).toBe(0);
   });
 
   it('draws the pot only once the savings are used up', () => {

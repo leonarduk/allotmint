@@ -1699,6 +1699,7 @@
       "kicker": "Jetzt"
     },
     "projectedPot": "Prognostizierter Topf mit {{age}} (heutiges Geld)",
+    "spendingFromBudget": "Beginnt mit Ihrem Haushaltsbudget von {{amount}} pro Monat. Ändern Sie das Budget oder verschieben Sie den Regler, um einen anderen Betrag zu planen.",
     "statePensionLabel": "Staatsrente (£/Jahr)",
     "title": "Rentenprognose",
     "contribution": {

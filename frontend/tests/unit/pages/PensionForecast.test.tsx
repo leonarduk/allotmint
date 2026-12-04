@@ -422,9 +422,10 @@ describe("PensionForecast page", () => {
     const { default: PensionForecast } = await import("@/pages/PensionForecast");
     renderWithI18n(<PensionForecast />);
 
-    // Only beth has a figure saved, so that is the household's.
-    await screen.findByDisplayValue("1800");
-    const total = screen.getByLabelText(/current household expenses/i);
+    // Only beth has a figure saved, so that is the household's. The retirement
+    // slider starts from it too, so find the budget field by its label.
+    const total = await screen.findByLabelText(/current household expenses/i);
+    await waitFor(() => expect(total).toHaveValue(1800));
     fireEvent.change(total, { target: { value: "2500" } });
 
     await waitFor(() => {
@@ -452,8 +453,10 @@ describe("PensionForecast page", () => {
     const { default: PensionForecast } = await import("@/pages/PensionForecast");
     renderWithI18n(<PensionForecast />);
 
-    await screen.findByDisplayValue("1000");
-    const total = screen.getByLabelText(/current household expenses/i);
+    const total = await screen.findByLabelText(
+      /current household expenses/i
+    );
+    await waitFor(() => expect(total).toHaveValue(1000));
     await waitFor(() => expect(total).toBeEnabled());
     fireEvent.change(total, { target: { value: "" } });
 

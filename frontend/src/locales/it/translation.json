@@ -1699,6 +1699,7 @@
       "kicker": "Adesso"
     },
     "projectedPot": "Montante previsto a {{age}} anni (valuta di oggi)",
+    "spendingFromBudget": "Parte dal budget familiare di {{amount}} al mese. Modifica il budget o sposta il cursore per pianificare un altro importo.",
     "statePensionLabel": "Pensione statale (£/anno)",
     "title": "Previsione pensionistica",
     "contribution": {

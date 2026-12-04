@@ -1,4 +1,5 @@
 import type { PensionExpenseItem, PensionForecastSettings } from '../api';
+import { DEFAULT_MONTHLY_SPENDING } from './pensionDefaults';
 
 export const MAX_EXPENSE_ITEMS = 50;
 
@@ -52,4 +53,22 @@ function lineMonthly(item: PensionExpenseItem, year?: number): number {
     return 0;
   }
   return item.frequency === 'yearly' ? item.amount / 12 : item.amount;
+}
+
+/**
+ * Retirement spending a month: the figure saved on the page, otherwise the
+ * household budget already entered, so the forecast starts from what the
+ * household actually spends rather than an invented default. A bare zero budget
+ * is "not entered" (see householdBudget) rather than a plan to spend nothing,
+ * and the slider works in whole pounds.
+ */
+export function retirementMonthlySpending(
+  budget: Budget,
+  saved: number | undefined
+): number {
+  if (saved !== undefined) return saved;
+  const budgetMonthly = monthlyExpenses(budget);
+  return budgetMonthly && budgetMonthly > 0
+    ? Math.round(budgetMonthly)
+    : DEFAULT_MONTHLY_SPENDING;
 }

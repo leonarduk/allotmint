@@ -1699,6 +1699,7 @@
       "kicker": "Agora"
     },
     "projectedPot": "Fundo projetado aos {{age}} (dinheiro de hoje)",
+    "spendingFromBudget": "Começa pelo seu orçamento familiar de {{amount}} por mês. Altere o orçamento ou mova o controlo para planear outro valor.",
     "statePensionLabel": "Pensão do Estado (£/ano)",
     "title": "Previsão de pensão",
     "contribution": {

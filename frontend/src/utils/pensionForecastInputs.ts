@@ -1,9 +1,12 @@
 import type { PensionForecastSettings } from '../api';
-import { householdBudget, monthlyExpenses } from './expenses';
+import {
+  householdBudget,
+  monthlyExpenses,
+  retirementMonthlySpending,
+} from './expenses';
 import { monthlyContributions } from './pensionContributions';
 import {
   DEFAULT_DEATH_AGE,
-  DEFAULT_MONTHLY_SPENDING,
   DEFAULT_PENSION_METHOD,
 } from './pensionDefaults';
 import { FULL_NEW_STATE_PENSION_ANNUAL_GBP } from './ukPensionFigures';
@@ -44,7 +47,7 @@ export function forecastInputsKey(
   return JSON.stringify([
     personInputs(own),
     partner ? personInputs(partner) : null,
-    settings.monthly_spending ?? DEFAULT_MONTHLY_SPENDING,
+    retirementMonthlySpending(budget, settings.monthly_spending),
     settings.career_path ?? 'balanced',
     monthlyExpenses(budget) ?? null,
   ]);

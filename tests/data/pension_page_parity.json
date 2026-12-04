@@ -1426,6 +1426,23 @@
       }
     },
     {
+      "name": "retirement spending starts from the saved budget",
+      "state_pension_age": 67,
+      "settings": {
+        "retirement_age": 60,
+        "current_expenses_monthly": 1850
+      },
+      "query": {
+        "death_age": 90,
+        "retirement_age": 60,
+        "state_pension_annual": 12548,
+        "contribution_monthly": 400,
+        "db_pensions": [],
+        "investment_growth_pct": 5,
+        "desired_income_annual": 22200
+      }
+    },
+    {
       "name": "saved amounts and two defined benefit pensions",
       "state_pension_age": 67,
       "settings": {

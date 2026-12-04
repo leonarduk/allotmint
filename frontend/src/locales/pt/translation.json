@@ -1528,6 +1528,8 @@
       "remove": "Remover",
       "removeLabel": "{{name}}: remover a quantia de {{year}}",
       "lumpColumn": "Quantias pontuais",
+      "savingsUsed": "Poupanças utilizadas",
+      "savingsFirst": "As poupanças cobrem primeiro o défice de despesa, incluindo as quantias pontuais; os fundos de pensão cobrem o resto.",
       "personAtAge": "{{name}} ({{age}} anos)",
       "agesUnderYears": "As idades sob cada ano seguem a ordem da legenda.",
       "spending": "Despesa",

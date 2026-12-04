@@ -56,6 +56,8 @@ export type CashflowRow = {
   net: number | null;
   /** Savings at the start plus each `net`; null from the first year without one. */
   balance: number | null;
+  /** Savings drawn this year to cover spending; not counted as income. */
+  savingsUsed: number;
   /** Total defined contribution pot balance left after this year's draw. */
   pensionPot: number;
   /** Each owner's own pot balance left, so the chart can stack them separately. */
@@ -314,7 +316,8 @@ function spendingIn(
 
 function cashflowYear(
   household: Household,
-  year: number
+  year: number,
+  savingsAvailable: number
 ): Omit<CashflowRow, 'balance'> {
   const { people, pots } = household;
   const window = yearWindow(year, household.today);
@@ -328,6 +331,11 @@ function cashflowYear(
   const { survivor, spending } = spendingIn(household, statuses, window, year);
   const bases = people.map((p, i) => yearBase(p, timelines[i], year, window));
   const draws = bases.map(() => emptyDraw());
+  const salariesKnown = statuses.every(
+    (status, i) => status !== 'working' || people[i].salaryGross !== undefined
+  );
+  const known = spending !== null && salariesKnown;
+  let savingsUsed = 0;
   let entries: (CashflowEntry & { emptied: string[] })[];
   if (spending === null) {
     // No spending figure: keep the old illustrative annuity draw.
@@ -342,6 +350,18 @@ function cashflowYear(
     });
     entries = bases.map((base, i) => personEntry(base, draws[i], pots));
   } else {
+    entries = bases.map((base, i) => personEntry(base, draws[i], pots));
+    if (known) {
+      // Savings pay the spending gap first; a lump sum received this year
+      // reduces the gap before savings are touched. Only the rest is drawn
+      // from the pots.
+      const guaranteed = entries.reduce((sum, entry) => sum + entry.income, 0);
+      const available = Math.max(savingsAvailable, 0);
+      savingsUsed = Math.min(
+        Math.max(spending - guaranteed - lumpSum, 0),
+        available
+      );
+    }
     for (let pass = 0; pass < 20; pass += 1) {
       const capacities = bases.map((base) =>
         base.status === 'ended'
@@ -355,10 +375,10 @@ function cashflowYear(
       const capacity = capacities.reduce((sum, value) => sum + value, 0);
       entries = bases.map((base, i) => personEntry(base, draws[i], pots));
       const total = entries.reduce((sum, entry) => sum + entry.income, 0);
-      // Surplus guaranteed income offsets the household shortfall before any
-      // pot is touched. Drawing only the remaining gap stops one person's DB
-      // surplus from making the savings balance rise (#11590).
-      const gap = spending - (total + lumpSum);
+      // Surplus guaranteed income and savings offset the household shortfall
+      // before any pot is touched. Drawing only the remaining gap stops one
+      // person's DB surplus from making the savings balance rise (#11590).
+      const gap = spending - (total + lumpSum + savingsUsed);
       if (gap <= 0.005 || capacity <= 0) break;
       bases.forEach((base, i) => {
         if (capacities[i] <= 0) return;
@@ -391,10 +411,6 @@ function cashflowYear(
     );
   }
   const total = entries.reduce((sum, entry) => sum + entry.income, 0);
-  const salariesKnown = statuses.every(
-    (status, i) => status !== 'working' || people[i].salaryGross !== undefined
-  );
-  const known = spending !== null && salariesKnown;
   const stopped = statuses.some((status) => status !== 'working');
   const pensionPot = pots.reduce(
     (sum, pot) => sum + Math.max(pot.balance, 0),
@@ -416,8 +432,9 @@ function cashflowYear(
     pensionPots,
     survivor,
     emptied: draws.flatMap((draw) => draw.emptied),
+    savingsUsed,
     net: known ? total + lumpSum - spending : null,
-    gap: stopped && known ? total - spending : null,
+    gap: stopped && known ? total + savingsUsed - spending : null,
   };
 }
 
@@ -460,7 +477,7 @@ export function buildCashflow(
   const rows: CashflowRow[] = [];
   let balance: number | null = startingSavings;
   for (let year = currentYear; year <= last; year += 1) {
-    const row = cashflowYear(household, year);
+    const row = cashflowYear(household, year, Math.max(balance ?? 0, 0));
     balance = balance === null || row.net === null ? null : balance + row.net;
     rows.push({ ...row, balance });
   }

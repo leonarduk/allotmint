@@ -1528,6 +1528,8 @@
       "remove": "Rimuovi",
       "removeLabel": "{{name}}: rimuovi la somma del {{year}}",
       "lumpColumn": "Somme una tantum",
+      "savingsUsed": "Risparmi utilizzati",
+      "savingsFirst": "I risparmi coprono prima il disavanzo di spesa, comprese le somme una tantum; i fondi pensione coprono il resto.",
       "personAtAge": "{{name}} ({{age}} anni)",
       "agesUnderYears": "Le età sotto ogni anno seguono l'ordine della legenda.",
       "spending": "Spese",

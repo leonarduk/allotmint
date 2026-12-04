@@ -347,6 +347,12 @@ export function CashflowTooltip({
             t('pensionForecast.cash.lumpColumn'),
             point.lumpSum
           )}
+        {point.savingsUsed > 0 &&
+          line(
+            'savingsUsed',
+            t('pensionForecast.cash.savingsUsed'),
+            point.savingsUsed
+          )}
         {point.spending !== null &&
           line(
             'spending',
@@ -416,6 +422,12 @@ function CashflowChart({
               stackId="income"
               fill="#8b5cf6"
             />
+            <Bar
+              dataKey="savingsUsed"
+              name={t('pensionForecast.cash.savingsUsed')}
+              stackId="income"
+              fill="#0ea5e9"
+            />
             <Line
               dataKey="spending"
               name={t('pensionForecast.cash.spending')}
@@ -425,6 +437,9 @@ function CashflowChart({
           </ComposedChart>
         </ResponsiveContainer>
       </div>
+      <p className="text-xs text-[var(--surface-muted-color)]">
+        {t('pensionForecast.cash.savingsFirst')}
+      </p>
       {people.length > 1 && (
         <p className="text-xs text-[var(--surface-muted-color)]">
           {t('pensionForecast.cash.agesUnderYears')}

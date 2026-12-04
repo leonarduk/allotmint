@@ -2004,7 +2004,7 @@ describe("PensionForecast page", () => {
       screen.getByText(/anything you leave out is money the plan treats as saved/i),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/you can give a line the year it ends/i),
+      screen.getByText(/you can give a line the year it starts and the year it ends/i),
     ).toBeInTheDocument();
   });
 
@@ -2026,6 +2026,29 @@ describe("PensionForecast page", () => {
       expect(mockPutPensionSettings).toHaveBeenLastCalledWith("alex", {
         expense_items: [
           { label: "Mortgage", amount: 900, frequency: "monthly", end_year: 2035 },
+        ],
+      }),
+    );
+  });
+
+  it("saves the year a budget line starts", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+    ]);
+    mockGetPensionSettings.mockResolvedValue({
+      expense_items: [{ label: "School fees", amount: 600, frequency: "monthly" }],
+    });
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+
+    const startYear = await screen.findByLabelText(/year school fees starts/i);
+    fireEvent.change(startYear, { target: { value: "2030" } });
+
+    await waitFor(() =>
+      expect(mockPutPensionSettings).toHaveBeenLastCalledWith("alex", {
+        expense_items: [
+          { label: "School fees", amount: 600, frequency: "monthly", start_year: 2030 },
         ],
       }),
     );

@@ -63,6 +63,23 @@ describe('buildCashflow', () => {
     expect(retired.pensionPot).toBeLessThan(single[0].pensionPot);
   });
 
+  it('does not draw a pot before the pension access age', () => {
+    const early = person('early', 1976, 55, 90, 5000);
+    early.forecast.pension_access_age = 57;
+    early.forecast.investment_growth_pct = 5;
+    const cashflow = buildCashflow([early], 40000, 2031);
+    const at = (year: number) =>
+      cashflow.find((entry) => entry.year === year)!;
+    // Retired at 55, but the pot is locked until 57: those years show no
+    // income from it and the pot keeps growing instead of being spent.
+    expect(at(2032).people[0].status).toBe('retired');
+    expect(at(2032).people[0].income).toBeCloseTo(0, 0);
+    expect(at(2032).pensionPot).toBeGreaterThan(at(2031).pensionPot);
+    // From 57 the pot can cover the spending gap, so it starts to fall.
+    expect(at(2033).people[0].income).toBeGreaterThan(0);
+    expect(at(2033).pensionPot).toBeLessThan(at(2032).pensionPot);
+  });
+
   it("offsets one person's defined benefit surplus before drawing the other pot", () => {
     const db = person('a', 1966, 60, 90, 0);
     db.forecast.forecast = db.forecast.forecast.map((entry) => ({

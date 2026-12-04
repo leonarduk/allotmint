@@ -429,14 +429,11 @@ export default function PensionForecast() {
   const forecastWholeAge = ageInWholeYears(dob);
   const displayedStatePensionAge =
     forecastStatePensionAge ?? profile?.state_pension_age ?? null;
-  // The pot cannot normally be drawn before this age, so the form does not
-  // offer a retirement age below it (#11570). A protected pension age can beat
-  // it, which the field's helper says.
+  // The pot cannot normally be drawn before this age, but retiring earlier is
+  // allowed: that stretch is bridged from savings, so the field's helper says
+  // the pension starts at this age rather than forbidding it (#11608).
   const pensionAccessAge = profile?.pension_access_age ?? null;
-  const retirementAgeFloor = Math.max(
-    displayedWholeAge ?? 40,
-    pensionAccessAge ?? 0,
-  );
+  const retirementAgeFloor = displayedWholeAge ?? 40;
   const fetchPartnerForecast = () => {
     const saved = partnerPlan.settings;
     const paid = monthlyContributions(saved);

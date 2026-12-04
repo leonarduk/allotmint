@@ -1606,7 +1606,7 @@
       "retirementAgeLabel": "Âge de départ à la retraite",
       "retirementAgePlaceholder": "Âge de la State Pension",
       "statePensionStartsLater": "Partir à la retraite à {{retirementAge}} ans signifie que votre State Pension n'est versée qu'à {{spa}} ans ; elle n'est donc pas incluse dans le revenu à la retraite ci-dessus.",
-      "retirementAgeAccessHelper": "La pension ne peut normalement pas être perçue avant {{age}} ans (55, ou 57 à partir du 6 avril 2028) : {{age}} est donc l'âge le plus tôt possible. Un âge de pension protégé peut autoriser un accès plus tôt."
+      "retirementAgeAccessHelper": "La pension ne peut normalement pas être perçue avant {{age}} ans (55, ou 57 à partir du 6 avril 2028). Un départ plus tôt reste possible : vous vivriez alors de votre épargne, donc aucun revenu de pension n’est affiché avant cet âge."
     },
     "allowance": {
       "helper": "Vous + employeur : {{total}} par mois. Cette page plafonne les cotisations combinées à l'abattement annuel standard de {{monthlyLimit}} par mois ({{annualLimit}} par an, allègement fiscal inclus). Le vôtre peut être plus bas : un avertissement apparaît si le salaire et les cotisations le réduisent. Les autres revenus imposables, le report des années précédentes et le plafond « money purchase » (après un retrait flexible) ne sont pas vérifiés."

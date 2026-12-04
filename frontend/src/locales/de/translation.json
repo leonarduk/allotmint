@@ -1606,7 +1606,7 @@
       "retirementAgeLabel": "Rentenalter",
       "retirementAgePlaceholder": "Alter für gesetzliche Rente",
       "statePensionStartsLater": "Bei Ruhestand mit {{retirementAge}} wird Ihre gesetzliche Rente erst ab {{spa}} gezahlt und ist daher im oben angezeigten Einkommen im Ruhestand nicht enthalten.",
-      "retirementAgeAccessHelper": "Die Rente kann normalerweise erst mit {{age}} bezogen werden (55, bzw. 57 ab 6. April 2028), daher ist {{age}} das früheste wählbare Alter. Ein geschütztes Rentenalter kann einen früheren Bezug erlauben."
+      "retirementAgeAccessHelper": "Die Rente kann normalerweise erst mit {{age}} bezogen werden (55, bzw. 57 ab 6. April 2028). Ein früherer Ruhestand ist trotzdem möglich – bis dahin leben Sie von Ihren Ersparnissen, daher wird vor {{age}} kein Renteneinkommen angezeigt."
     },
     "allowance": {
       "helper": "Sie + Arbeitgeber: {{total}} pro Monat. Diese Seite begrenzt die gesamten Beiträge auf den regulären jährlichen Rentenfreibetrag von {{monthlyLimit}} pro Monat ({{annualLimit}} pro Jahr, einschließlich Steuererleichterung). Ihrer kann niedriger sein: Eine Warnung erscheint, wenn Gehalt und Beiträge ihn abschmelzen. Anderes steuerpflichtiges Einkommen, Übertrag aus Vorjahren und der Money Purchase Annual Allowance (nach flexiblem Rentenbezug) werden nicht geprüft."

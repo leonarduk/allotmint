@@ -354,6 +354,31 @@ def test_forecast_earliest_age_never_precedes_the_minimum_pension_age() -> None:
     assert result["earliest_retirement_age"] == 57
 
 
+def test_forecast_retiring_before_the_pension_access_age_pays_no_pot_income() -> None:
+    # Retiring at 53 is a savings-funded gap, not an error: the pot cannot be
+    # drawn until 57, so the earlier rows carry no pot income and the pot keeps
+    # growing (uncontributed) until drawdown starts (#11608).
+    result = forecast_pension(
+        dob="1975-06-01",
+        retirement_age=53,
+        death_age=90,
+        initial_pot=200000.0,
+        contribution_annual=6000.0,
+        investment_growth_pct=5.0,
+        today=dt.date(2026, 12, 4),
+    )
+
+    rows = {row["age"]: row for row in result["forecast"]}
+    assert result["pension_access_age"] == 57
+    assert all(rows[age]["pot_income"] == 0.0 for age in range(53, 57))
+    assert rows[57]["pot_income"] > 0
+    # Drawdown starts from a pot grown past the retirement date, so it is worth
+    # more at 57 than the pot reported at retirement.
+    assert rows[57]["pot_income"] * result["annuity_multiple_used"] > result["projected_pot_gbp"]
+    # No pot income is shown at retirement either, because none can be paid.
+    assert result["retirement_income_breakdown"]["defined_contribution_annual"] == 0.0
+
+
 def test_forecast_draws_no_pot_while_defined_benefit_covers_spending() -> None:
     result = forecast_pension(
         dob="1972-03-15",

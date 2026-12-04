@@ -405,6 +405,10 @@ class _Plan:
     months_to_retirement: float
     #: No defined contribution pension can be drawn before this day (#11570).
     pension_access_date: dt.date
+    #: The age drawdown starts: ``retirement_age``, or the access age when the
+    #: plan retires earlier and bridges the gap from other savings (#11608).
+    drawdown_age: int
+    months_to_drawdown: float
 
 
 def _affords(plan: _Plan, when: dt.date, desired: float) -> bool:
@@ -436,27 +440,32 @@ def _pot_income_by_age(
     """Today's-money income the pot pays in each drawdown year, until it is empty.
 
     Without a spending target the pot pays ``1 / annuity_multiple`` of its
-    retirement value every year, as an illustration. With one, the pot pays
+    value at drawdown every year, as an illustration. With one, the pot pays
     only the shortfall between that target and the guaranteed State and
     defined benefit income for the year, so it is not drawn while guaranteed
     income already covers spending (#11590). The remainder grows at the
     investment growth rate net of inflation, and payments stop once the pot is
     gone.
+
+    Drawdown starts at the pension access age when the plan retires earlier, so
+    an early retirement is funded from other savings and no pot income is
+    shown before the money can be taken. Contributions stop at the retirement
+    date, so the gap years only grow the pot (#11608).
     """
     if not plan.annuity_multiple or plan.initial_pot <= 0:
         return {}
-    months = plan.months_to_retirement
+    months = plan.months_to_drawdown
     pot = _projected_pot(
         plan.initial_pot,
         plan.contribution_annual,
         plan.growth_factor,
         months,
-        months,
+        plan.months_to_retirement,
     ) / plan.inflation_factor ** (months / 12.0)
     annual = pot / plan.annuity_multiple
     real_growth = plan.growth_factor / plan.inflation_factor
     income: Dict[int, float] = {}
-    for age in range(max(plan.retirement_age, plan.start_age), plan.death_age):
+    for age in range(max(plan.drawdown_age, plan.start_age), plan.death_age):
         if pot <= 0:
             break
         if desired is None:
@@ -561,7 +570,10 @@ def forecast_pension(
     ``earliest_retirement_age`` is never earlier than ``pension_access_age``,
     the age the pot can be drawn from, and each row carries the State and
     defined benefit ``income``, the ``pot_income`` a drawdown pays and their
-    ``total_income`` (#11570).
+    ``total_income`` (#11570). A ``retirement_age`` before that access age is
+    still allowed: the pot is left to grow until the access age, so those
+    earlier rows show no ``pot_income`` because that stretch is funded from
+    other savings, not the pension (#11608).
     """
 
     today = today or dt.date.today()
@@ -588,6 +600,11 @@ def forecast_pension(
     state_start_age = retirement_age if state_pension_age is None else state_pension_age
     state_start = state_pension_starts or _default_state_start(dob, state_start_age)
     months_to_retirement = months_between(today, retirement_date)
+    # The pot cannot be drawn before the access age, so retiring earlier just
+    # means the pot keeps growing, uncontributed, until drawdown starts (#11608).
+    drawdown_age = max(retirement_age, access_age)
+    drawdown_date = _birthday_in(birth, birth.year + drawdown_age)
+    months_to_drawdown = months_between(today, drawdown_date)
     pot_at_retirement = _projected_pot(
         initial_pot,
         contribution_annual,
@@ -609,6 +626,8 @@ def forecast_pension(
         annuity_multiple=float(annuity_multiple),
         months_to_retirement=months_to_retirement,
         pension_access_date=access_date,
+        drawdown_age=drawdown_age,
+        months_to_drawdown=months_to_drawdown,
     )
     state_income = float(state_pension_annual or 0.0)
     forecast, earliest_age = _income_rows(plan, pensions, state_income, state_start, desired_income_annual)
@@ -616,7 +635,9 @@ def forecast_pension(
     desired_income_value = float(desired_income_annual) if desired_income_annual is not None else None
     state_income_at_retirement = state_income if state_start <= retirement_date else 0.0
     db_income_retirement = _db_income(pensions, retirement_age, retirement_age)
-    dc_income_retirement = pot_in_basis / annuity_multiple if annuity_multiple else 0.0
+    dc_income_retirement = 0.0
+    if annuity_multiple and retirement_age >= access_age:
+        dc_income_retirement = pot_in_basis / annuity_multiple
     if desired_income_annual is not None:
         # The breakdown shows what the pot actually pays in the first
         # retirement year under the spending-shortfall rule (#11590).

@@ -440,13 +440,25 @@ def test_db_pension_values_are_validated(value):
     assert exc.value.status_code == 400
 
 
-def test_pension_route_rejects_retirement_age_below_the_minimum_pension_age(monkeypatch):
-    # Born in 1990: the minimum pension age is 57, so a 55th-year retirement
-    # would draw a pot that cannot be touched yet (#11570).
+def test_pension_route_allows_retirement_age_below_the_minimum_pension_age(monkeypatch):
+    # Born in 1990: the minimum pension age is 57, but retiring at 55 is a
+    # savings-funded gap, not an error, so the route passes the age through and
+    # leaves the drawdown timing to the forecast (#11608).
+    called = {}
+
+    def fake_forecast(**kwargs):
+        called.update(kwargs)
+        return {"forecast": [], "projected_pot_gbp": 0.0}
+
     monkeypatch.setattr(
         "backend.routes.pension.load_person_metadata",
         lambda owner, root=None: PersonMetadata(dob="1990-01-01"),
     )
+    monkeypatch.setattr(
+        "backend.routes.pension.build_owner_portfolio",
+        lambda owner, **kw: {"accounts": []},
+    )
+    monkeypatch.setattr("backend.routes.pension.forecast_pension", fake_forecast)
     app = create_app()
     with TestClient(app) as client:
         resp = client.get(
@@ -454,8 +466,9 @@ def test_pension_route_rejects_retirement_age_below_the_minimum_pension_age(monk
             params={"owner": "alice", "death_age": 90, "retirement_age": 55},
         )
 
-    assert resp.status_code == 400
-    assert resp.json()["detail"] == "retirement_age must be at least the minimum pension age of 57"
+    assert resp.status_code == 200
+    assert called["retirement_age"] == 55
+    assert resp.json()["retirement_age"] == 55
 
 
 def test_pension_profile_reports_the_pension_access_age(monkeypatch):

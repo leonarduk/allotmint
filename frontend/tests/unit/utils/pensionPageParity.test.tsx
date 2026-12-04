@@ -132,7 +132,8 @@ describe('pension page parity with the backend', () => {
         item.retirement_spending,
         item.current_year,
         item.current_monthly ?? undefined,
-        item.starting_savings
+        item.starting_savings,
+        item.today ? { today: new Date(`${item.today}T00:00:00`) } : {}
       );
       expect(
         rows.map((row) => ({

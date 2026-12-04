@@ -166,8 +166,10 @@ function pensionIn(person: CashflowPerson, at: Timeline, window: YearWindow) {
   // including the pro-rated State Pension start year. Use that split rather
   // than inferring it from the whole-year age, which understated a DB member's
   // starting-year income.
-  if (at.statePension !== undefined && at.definedBenefit !== undefined) {
-    return (at.statePension + at.definedBenefit) * window.share;
+  if (at.statePension !== undefined || at.definedBenefit !== undefined) {
+    // Either split field means the API supplied the breakdown; a missing half
+    // is no income of that kind, not a reason to fall back to the whole row.
+    return ((at.statePension ?? 0) + (at.definedBenefit ?? 0)) * window.share;
   }
   const annual = person.forecast.state_pension_annual ?? 0;
   const inSeries = at.age >= (person.forecast.state_pension_age ?? Infinity);

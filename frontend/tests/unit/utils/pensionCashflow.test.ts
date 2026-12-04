@@ -105,6 +105,25 @@ describe('buildCashflow', () => {
     expect(first.pensionPot).toBeCloseTo(1000000, 0);
   });
 
+  it('uses a split row when only one half of the split is present', () => {
+    const dbOnly = person('db', 1966, 60, 90, 0);
+    dbOnly.forecast.state_pension_annual = 12000;
+    dbOnly.forecast.state_pension_age = 60;
+    dbOnly.forecast.forecast = dbOnly.forecast.forecast.map((entry) =>
+      entry.age >= 60
+        ? {
+            age: entry.age,
+            income: 5000,
+            defined_benefit_income: 5000,
+          }
+        : entry
+    );
+    const rows = buildCashflow([dbOnly], 0, 2026);
+    // The missing State Pension half means no State Pension in this row, not
+    // a reason to fall back to the whole `income` and add 12,000 again.
+    expect(rows[0].people[0].income).toBeCloseTo(5000, 0);
+  });
+
   it("starts each owner's State Pension at their own age and pro-rates the first year", () => {
     const withState = (
       owner: string,

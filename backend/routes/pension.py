@@ -16,6 +16,7 @@ from backend.common.pension import (
     dc_pension_pot_gbp,
     forecast_pension,
     state_pension_age_uk,
+    state_pension_date,
 )
 from backend.common.pension_settings import PensionForecastSettings, load_pension_settings, save_pension_settings
 from backend.common.portfolio import build_owner_portfolio
@@ -202,6 +203,7 @@ def forecast_for_owner(
     dob, current_age = _load_dob(owner, accounts_root)
 
     state_pension_age = state_pension_age_uk(dob)
+    state_pension_starts = state_pension_date(dob)
     if retirement_age is None:
         retirement_age = state_pension_age
     elif retirement_age < int(current_age):
@@ -274,6 +276,7 @@ def forecast_for_owner(
             desired_income_annual=desired_income_annual,
             initial_pot=pension_pot,
             state_pension_age=state_pension_age,
+            state_pension_starts=state_pension_starts,
             inflation_pct=inflation_pct,
         )
     except ValueError as exc:

@@ -38,7 +38,13 @@ from types import SimpleNamespace
 from typing import Any, Mapping, Optional, Sequence
 
 from backend.common.investment_plan import PlanNotFoundError, load_plan
-from backend.common.pension import DEFINED_CONTRIBUTION_ACCOUNT_MARKERS, _age_from_dob, forecast_pension
+from backend.common.pension import (
+    DEFINED_CONTRIBUTION_ACCOUNT_MARKERS,
+    _age_from_dob,
+    forecast_pension,
+    months_between,
+    retirement_date,
+)
 from backend.logging_setup import sanitise_log_value
 from backend.retirement import agent, defaults, history
 from backend.retirement.drawdown import DefinedBenefit, DrawdownInputs, simulate
@@ -208,14 +214,15 @@ def project_real_pot(inputs: Mapping[str, Any], dob: str, run_date: dt.date) -> 
         today=run_date,
         state_pension_age=inputs["state_pension_age"],
     )
-    # The forecast compounds from int(current age) to retirement; deflate over the same years.
-    current_age = int(age)
-    years_to_retirement = max(inputs["retirement_age"] - current_age, 0)
+    # The forecast compounds over the months left to the retirement date, so
+    # deflate over exactly those months rather than whole years (#11568).
+    months_to_retirement = months_between(run_date, retirement_date(dob, int(inputs["retirement_age"])))
+    years_to_retirement = months_to_retirement / 12.0
     deflator = (1.0 + inputs["assumed_inflation_pct"] / 100.0) ** years_to_retirement
     nominal = float(projected["projected_pot_gbp"])
     return {
         "projected_pot_nominal_gbp": round(nominal, 2),
-        "years_to_retirement": years_to_retirement,
+        "years_to_retirement": round(years_to_retirement, 2),
         "start_pot_real_gbp": round(nominal / deflator, 2),
     }
 

@@ -43,12 +43,14 @@ export default function CombinedPensionCashflow({
   formatMoney,
 }: Props) {
   const { t } = useTranslation();
+  const today = new Date();
   const rows = buildCashflow(
     people,
     targetAnnual,
-    new Date().getFullYear(),
+    today.getFullYear(),
     currentMonthly,
-    'total' in isas ? isas.total : 0
+    'total' in isas ? isas.total : 0,
+    { today }
   );
   return (
     <div className="space-y-4">

@@ -110,8 +110,16 @@ function taxablePart(pot: Pot, paid: number): number {
 /**
  * One year's draw from the pots `holder` can draw: their own once retired,
  * and any passed to them. What is left then grows for the year.
+ *
+ * `share` is the part of the year still to come, so a table built mid-year
+ * draws only that part and grows the rest for it (#11568).
  */
-export function drawPots(pots: Pot[], holder: string, retired: boolean) {
+export function drawPots(
+  pots: Pot[],
+  holder: string,
+  retired: boolean,
+  share = 1
+) {
   const result = {
     paid: 0,
     taxable: 0,
@@ -128,15 +136,15 @@ export function drawPots(pots: Pot[], holder: string, retired: boolean) {
       result.potEmpty = true;
       continue;
     }
-    const paid = Math.min(pot.annualDraw, pot.balance);
-    if (pot.annualDraw - paid > 0.005) {
+    const paid = Math.min(pot.annualDraw * share, pot.balance);
+    if (share > 0 && pot.annualDraw - paid / share > 0.005) {
       pot.empty = true;
       result.emptied.push(pot.owner);
     }
     result.paid += paid;
     result.taxable += taxablePart(pot, paid);
     result.potEmpty ||= pot.empty;
-    pot.balance = (pot.balance - paid) * pot.growth;
+    pot.balance = (pot.balance - paid) * pot.growth ** share;
   }
   return result;
 }

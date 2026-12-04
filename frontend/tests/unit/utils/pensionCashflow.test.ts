@@ -80,19 +80,61 @@ describe('buildCashflow', () => {
   });
 
   it("keeps to the forecast timeline before this year's birthday", () => {
-    // Born in December 1966 and still 59: the API's series starts at 59.
+    // Born in December 1966 and still 59: 2026's row is the age they turn, so
+    // the retirement row is the year of the retirement date (#11568).
     const late = person('d', 1967, 67, 90, 1000);
     late.forecast.dob = '1966-12-20';
     const rows = buildCashflow([late], 0, 2026);
     const retired = rows.find((r) => r.people[0].status === 'retired')!;
-    expect(retired.year).toBe(2034);
+    expect(retired.year).toBe(2033);
     expect(retired.people[0].age).toBe(67);
-    expect(rows[rows.length - 1].year).toBe(2056);
+    expect(rows[rows.length - 1].year).toBe(2055);
   });
 
   it('starts at the current year when someone has already retired', () => {
     const [first] = buildCashflow([person('c', 1960, 60, 90, 1000)], 0, 2026);
     expect(first.year).toBe(2026);
+  });
+
+  it('counts only the rest of the current year for the savings balance', () => {
+    // Built on 4 December 2026: 28 of the year's 365 days are still to come.
+    const worker = { ...person('w', 1976, 60, 90, 0), salaryGross: 40000 };
+    const full = buildCashflow([worker], 12000, 2026, 2000, 100000);
+    const december = buildCashflow([worker], 12000, 2026, 2000, 100000, {
+      today: new Date(2026, 11, 4),
+    });
+    const share = 28 / 365;
+    expect(december[0].total).toBeCloseTo(full[0].total * share);
+    expect(december[0].spending).toBeCloseTo(full[0].spending! * share);
+    expect(december[0].balance).toBeCloseTo(100000 + full[0].net! * share);
+    expect(december[0].net).toBeCloseTo(full[0].net! * share);
+    // Later years are whole calendar years again.
+    expect(december[1].total).toBeCloseTo(full[1].total);
+  });
+
+  it('taxes the part of the current year at the whole year rate', () => {
+    // Born 1956 and retired: £10,000 State Pension and a £5,000 draw in 2026,
+    // so the part year keeps the same tax rate (#11568).
+    const full = buildCashflow([person('r', 1956, 60, 90, 5000)], 0, 2026);
+    const part = buildCashflow([person('r', 1956, 60, 90, 5000)], 0, 2026, undefined, 0, {
+      today: new Date(2026, 11, 4),
+    });
+    const share = 28 / 365;
+    expect(full[0].people[0].tax).toBeGreaterThan(0);
+    expect(part[0].people[0].tax).toBeCloseTo(full[0].people[0].tax * share);
+    expect(part[0].people[0].income).toBeCloseTo(full[0].people[0].income * share);
+  });
+
+  it('starts the State Pension in the year of its legislated date', () => {
+    // Born 6 April 1960: State Pension age is 66 years 1 month, so 6 May 2026,
+    // and 2026 pays from then to the end of the year (#11571).
+    const early = person('s', 1960, 66, 70, 0);
+    early.forecast.dob = '1960-04-06';
+    early.forecast.state_pension_age = 66;
+    early.forecast.state_pension_annual = 12000;
+    early.forecast.state_pension_date = '2026-05-06';
+    const [first] = buildCashflow([early], 0, 2026);
+    expect(first.people[0].income).toBeCloseTo((12000 * 240) / 365, 0);
   });
 });
 

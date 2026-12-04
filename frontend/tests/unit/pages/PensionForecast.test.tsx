@@ -696,10 +696,28 @@ describe("PensionForecast page", () => {
 
     const table = await screen.findByRole("table", { name: /^cashflow$/i });
     const rows = within(table).getAllByRole("row");
-    // 2026: £29,919.60 - £24,000. 2027 adds the £50,000 lump sum.
-    expect(rows[1]).toHaveTextContent("£5,919.60");
-    expect(rows[2]).toHaveTextContent("£55,919.60");
-    expect(rows[2]).toHaveTextContent("£61,839.20");
+    // 2026: £29,919.60 - £24,000, for the rest of this year only (#11568).
+    // 2027 adds the £50,000 lump sum to a whole year.
+    const gbp = (value: number) =>
+      new Intl.NumberFormat(undefined, {
+        style: "currency",
+        currency: "GBP",
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }).format(value);
+    const today = new Date();
+    const yearStart = new Date(2026, 0, 1).getTime();
+    const yearEnd = new Date(2027, 0, 1).getTime();
+    // Whole days, as the table counts them, so daylight saving cannot skew it.
+    const days = (start: number, end: number) =>
+      Math.round((end - start) / 86_400_000);
+    const rest =
+      days(new Date(2026, today.getMonth(), today.getDate()).getTime(), yearEnd) /
+      days(yearStart, yearEnd);
+    const net2026 = 29919.6 * rest - 24000 * rest;
+    expect(rows[1]).toHaveTextContent(gbp(net2026));
+    expect(rows[2]).toHaveTextContent(gbp(55919.6));
+    expect(rows[2]).toHaveTextContent(gbp(net2026 + 55919.6));
   });
 
   it("starts the savings balance from both people's ISAs", async () => {

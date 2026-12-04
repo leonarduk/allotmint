@@ -438,3 +438,54 @@ def test_db_pension_values_are_validated(value):
     with pytest.raises(HTTPException) as exc:
         pension_routes._parse_db_pensions([value])
     assert exc.value.status_code == 400
+
+
+def test_pension_route_rejects_retirement_age_below_the_minimum_pension_age(monkeypatch):
+    # Born in 1990: the minimum pension age is 57, so a 55th-year retirement
+    # would draw a pot that cannot be touched yet (#11570).
+    monkeypatch.setattr(
+        "backend.routes.pension.load_person_metadata",
+        lambda owner, root=None: PersonMetadata(dob="1990-01-01"),
+    )
+    app = create_app()
+    with TestClient(app) as client:
+        resp = client.get(
+            "/pension/forecast",
+            params={"owner": "alice", "death_age": 90, "retirement_age": 55},
+        )
+
+    assert resp.status_code == 400
+    assert resp.json()["detail"] == "retirement_age must be at least the minimum pension age of 57"
+
+
+def test_pension_profile_reports_the_pension_access_age(monkeypatch):
+    monkeypatch.setattr(
+        "backend.routes.pension.load_person_metadata",
+        lambda owner, root=None: PersonMetadata(dob="1975-06-01"),
+    )
+    app = create_app()
+    with TestClient(app) as client:
+        resp = client.get("/pension/profile", params={"owner": "alice"})
+
+    assert resp.status_code == 200
+    assert resp.json()["pension_access_age"] == 57
+
+
+def test_pension_forecast_reports_an_unread_pension_record(monkeypatch, tmp_path):
+    (tmp_path / "pension-forecast.json").write_text("{}")
+    monkeypatch.setattr(
+        "backend.routes.pension.load_person_metadata",
+        lambda owner, root=None: PersonMetadata(dob="1975-01-01"),
+    )
+    monkeypatch.setattr(
+        "backend.routes.pension.build_owner_portfolio",
+        lambda owner, root=None: {"accounts": []},
+    )
+    monkeypatch.setattr("backend.routes.pension.resolve_owner_directory", lambda root, owner: tmp_path)
+
+    app = create_app()
+    with TestClient(app) as client:
+        resp = client.get("/pension/forecast", params={"owner": "alice", "death_age": 90})
+
+    assert resp.status_code == 200
+    assert resp.json()["unread_pension_records"] == ["pension-forecast.json"]

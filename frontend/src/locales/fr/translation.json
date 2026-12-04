@@ -1579,7 +1579,8 @@
       "balanceNegative": "L'épargne cumulée passe sous zéro en {{year}} : les dépenses dépassent ce que couvrent revenus et épargne.",
       "balanceUnknown": "L'épargne cumulée n'est pas affichée à partir de {{year}} : saisissez le salaire ou les dépenses actuelles manquants.",
       "afterTax": "après {{tax}} d'impôt",
-      "breakdownHeading": "{{name}} : répartition du revenu de retraite à {{age}} ans"
+      "breakdownHeading": "{{name}} : répartition du revenu de retraite à {{age}} ans",
+      "missingBudget": "Aucun budget enregistré : les dépenses sont inconnues, les années travaillées affichent « — » et le solde d'épargne ne bouge pas. Saisissez le budget du foyer pour voir si le plan tient."
     },
     "settings": {
       "autoSaved": "Vos paramètres sont enregistrés automatiquement.",
@@ -1596,7 +1597,8 @@
       "retirementAgeHelperNoSpa": "Quand vous cessez de travailler et commencez à percevoir votre retraite. Laissez vide pour utiliser votre âge de la State Pension.",
       "retirementAgeLabel": "Âge de départ à la retraite",
       "retirementAgePlaceholder": "Âge de la State Pension",
-      "statePensionStartsLater": "Partir à la retraite à {{retirementAge}} ans signifie que votre State Pension n'est versée qu'à {{spa}} ans ; elle n'est donc pas incluse dans le revenu à la retraite ci-dessus."
+      "statePensionStartsLater": "Partir à la retraite à {{retirementAge}} ans signifie que votre State Pension n'est versée qu'à {{spa}} ans ; elle n'est donc pas incluse dans le revenu à la retraite ci-dessus.",
+      "retirementAgeAccessHelper": "La pension ne peut normalement pas être perçue avant {{age}} ans (55, ou 57 à partir du 6 avril 2028) : {{age}} est donc l'âge le plus tôt possible. Un âge de pension protégé peut autoriser un accès plus tôt."
     },
     "allowance": {
       "helper": "Vous + employeur : {{total}} par mois. Cette page plafonne les cotisations combinées à l'abattement annuel standard de {{monthlyLimit}} par mois ({{annualLimit}} par an, allègement fiscal inclus). Le vôtre peut être plus bas : un avertissement apparaît si le salaire et les cotisations le réduisent. Les autres revenus imposables, le report des années précédentes et le plafond « money purchase » (après un retrait flexible) ne sont pas vérifiés."
@@ -1622,7 +1624,9 @@
       "pensionPot": "Épargne retraite actuelle",
       "pensionPotFromPortfolio": "D'après les données actuelles de votre portefeuille",
       "statePensionHelper": "La nouvelle pension publique complète pour {{year}} est de {{weekly}} par semaine ({{annual}} par an) et nécessite 35 années de cotisation à la National Insurance. Vérifiez votre propre montant sur gov.uk/check-state-pension et saisissez-le s'il diffère.",
-      "totalContribution": "Cotisations mensuelles totales : {{total}}"
+      "totalContribution": "Cotisations mensuelles totales : {{total}}",
+      "definedBenefitExcluded": "Exclu du capital : {{accounts}}. Une pension à prestations définies verse un revenu et non un capital ; indiquez sa pension annuelle dans les pensions à prestations définies.",
+      "unreadPensionRecord": "Le plan ne lit pas {{files}} dans le dossier de ce titulaire : une pension qui n'y figure que là manque donc au capital. Ajoutez-la comme compte pour l'inclure."
     },
     "incomeBreakdownHeading": "Répartition du revenu de retraite",
     "incomeSources": {
@@ -1718,7 +1722,12 @@
       "removeLabel": "Retirer {{item}}",
       "placeholder": "Loyer ou crédit immobilier",
       "monthly": "Mensuel",
-      "yearly": "Annuel"
+      "yearly": "Annuel",
+      "endYearHelper": "Vous pouvez indiquer l'année où un poste se termine (un crédit immobilier, des frais de scolarité ou toute dépense qui cesse). Il cesse de compter comme dépense à partir de l'année suivante.",
+      "unlistedHelper": "Seuls les postes indiqués ici comptent comme dépenses. Tout ce que vous omettez est traité comme de l'argent épargné, ce qui fait paraître le solde meilleur qu'il ne sera.",
+      "missingWarning": "Aucun budget enregistré pour l'instant : le plan ne peut donc pas afficher vos dépenses. Les années travaillées affichent « — » et le solde d'épargne reste inchangé. Indiquez ci-dessus ce que le foyer dépense actuellement.",
+      "rowEndYear": "Année de fin de {{item}}",
+      "endYearPlaceholder": "Fin (année)"
     },
     "dbPension": {
       "heading": "{{name}} : pensions à prestations définies",
@@ -1736,6 +1745,11 @@
       "within": "Les cotisations prévues de {{contributions}} par an restent dans cette limite.",
       "limits": "Calculé uniquement à partir du salaire et de ces cotisations (salaire saisi avant tout sacrifice salarial, supposé conclu après le 8 juillet 2015). Les autres revenus imposables, le report des 3 années fiscales précédentes et le plafond « money purchase » ne sont pas inclus.",
       "capped": "La prévision elle-même n'en compte que {{limit}} par an."
+    },
+    "chart": {
+      "stateAndDefinedBenefit": "Retraite de l'État et prestations définies",
+      "potIncome": "Capital retraite",
+      "helper": "La ligne du capital indique ce qu'il verse dès qu'il peut être retiré : un vingtième de sa valeur par an, en argent d'aujourd'hui, jusqu'à épuisement. L'autre ligne est la retraite de l'État et les prestations définies, que le capital ne modifie pas. Les dépenses de retraite correspondent au curseur séparé ci-dessus, pas à ce total."
     }
   },
   "portfolio": "Portefeuille",

@@ -1579,7 +1579,8 @@
       "balanceNegative": "O saldo poupado fica abaixo de zero em {{year}}: a despesa excede o que o rendimento e as poupanças cobrem.",
       "balanceUnknown": "O saldo poupado não é apresentado a partir de {{year}}: indique o salário ou as despesas atuais em falta.",
       "afterTax": "após {{tax}} de imposto",
-      "breakdownHeading": "{{name}}: repartição do rendimento de reforma aos {{age}} anos"
+      "breakdownHeading": "{{name}}: repartição do rendimento de reforma aos {{age}} anos",
+      "missingBudget": "Sem orçamento guardado, a despesa é desconhecida: nos anos de trabalho aparece «—» e o saldo de poupança não se altera. Indique o orçamento do agregado para ver se o plano se sustenta."
     },
     "settings": {
       "autoSaved": "As suas definições são guardadas automaticamente.",
@@ -1596,7 +1597,8 @@
       "retirementAgeHelperNoSpa": "Quando deixa de trabalhar e começa a receber a pensão. Deixe em branco para usar a sua idade da Pensão Estatal.",
       "retirementAgeLabel": "Idade de reforma",
       "retirementAgePlaceholder": "Idade da Pensão Estatal",
-      "statePensionStartsLater": "Reformar-se aos {{retirementAge}} significa que a Pensão Estatal só é paga aos {{spa}}, por isso não está incluída no rendimento na reforma acima."
+      "statePensionStartsLater": "Reformar-se aos {{retirementAge}} significa que a Pensão Estatal só é paga aos {{spa}}, por isso não está incluída no rendimento na reforma acima.",
+      "retirementAgeAccessHelper": "A pensão normalmente não pode ser recebida antes dos {{age}} anos (55, ou 57 a partir de 6 de abril de 2028), por isso {{age}} é a idade mínima que pode escolher. Uma idade de pensão protegida pode permitir acesso mais cedo."
     },
     "allowance": {
       "helper": "Você + empregador: {{total}} por mês. Esta página limita as contribuições combinadas ao limite anual normal de pensões de {{monthlyLimit}} por mês ({{annualLimit}} por ano, incluindo benefício fiscal). O seu pode ser inferior: surge um aviso se o salário e as contribuições o reduzirem. Outros rendimentos tributáveis, o saldo de anos anteriores e o limite «money purchase» (após levantamento flexível) não são verificados."
@@ -1622,7 +1624,9 @@
       "pensionPot": "Fundo de aposentadoria atual",
       "pensionPotFromPortfolio": "Dos dados atuais da sua carteira",
       "statePensionHelper": "A nova pensão estatal completa para {{year}} é de {{weekly}} por semana ({{annual}} por ano) e exige 35 anos de contribuições para a National Insurance. Verifique o seu valor em gov.uk/check-state-pension e indique-o se for diferente.",
-      "totalContribution": "Contribuições mensais totais: {{total}}"
+      "totalContribution": "Contribuições mensais totais: {{total}}",
+      "definedBenefitExcluded": "Fora do fundo: {{accounts}}. Uma pensão de benefício definido paga um rendimento em vez de um fundo, por isso indique a pensão anual em pensões de benefício definido.",
+      "unreadPensionRecord": "O plano não lê {{files}} na pasta deste titular, por isso uma pensão registada apenas aí falta no fundo. Adicione-a como conta para a incluir."
     },
     "incomeBreakdownHeading": "Repartição do rendimento de reforma",
     "incomeSources": {
@@ -1718,7 +1722,12 @@
       "removeLabel": "Remover {{item}}",
       "placeholder": "Renda ou hipoteca",
       "monthly": "Mensal",
-      "yearly": "Anual"
+      "yearly": "Anual",
+      "endYearHelper": "Pode indicar o ano em que uma rubrica termina (uma hipoteca, propinas ou qualquer custo que cesse). Deixa de contar como despesa a partir do ano seguinte.",
+      "unlistedHelper": "Só as rubricas aqui indicadas contam como despesa. Tudo o que deixar de fora é tratado como dinheiro poupado, o que faz o saldo parecer melhor do que será.",
+      "missingWarning": "Ainda não há orçamento guardado, por isso o plano não consegue mostrar as suas despesas. Nos anos de trabalho a despesa aparece como «—» e o saldo de poupança não muda. Indique acima o que o agregado gasta atualmente.",
+      "rowEndYear": "Ano em que {{item}} termina",
+      "endYearPlaceholder": "Termina (ano)"
     },
     "dbPension": {
       "heading": "{{name}}: pensões de benefício definido",
@@ -1736,6 +1745,11 @@
       "within": "As contribuições previstas de {{contributions}} por ano estão dentro do limite.",
       "limits": "Calculado apenas com o salário e estas contribuições (salário indicado antes de qualquer sacrifício salarial, presumido acordado após 8 de julho de 2015). Outros rendimentos tributáveis, o saldo dos 3 anos fiscais anteriores e o limite «money purchase» não estão incluídos.",
       "capped": "A previsão só considera {{limit}} por ano dessas contribuições."
+    },
+    "chart": {
+      "stateAndDefinedBenefit": "Pensão estatal e benefício definido",
+      "potIncome": "Fundo de aposentadoria",
+      "helper": "A linha do fundo mostra o que ele paga quando pode ser levantado: um vigésimo do valor por ano, em dinheiro de hoje, até esgotar. A outra linha é a pensão estatal e de benefício definido, que o fundo não altera. A despesa de reforma é o controlo separado acima, não este total."
     }
   },
   "portfolio": "Portfólio",

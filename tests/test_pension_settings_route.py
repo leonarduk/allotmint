@@ -107,3 +107,41 @@ def test_unknown_owner_is_404(client, tmp_path):
     assert _get(client, "nobody").status_code == 404
     assert _put(client, {}, "nobody").status_code == 404
     assert not (tmp_path / "nobody").exists()
+
+
+def test_expense_lines_can_end_in_a_chosen_year(client):
+    body = {
+        "expense_items": [
+            {"label": "mortgage", "amount": 900, "frequency": "monthly", "end_year": 2035},
+            {"label": "rent", "amount": 500, "frequency": "monthly"},
+        ]
+    }
+
+    assert _put(client, body).status_code == 200
+    assert _get(client).json() == body
+
+
+@pytest.mark.parametrize("end_year", [1899, 2201, "soon"])
+def test_an_unusable_end_year_is_rejected(client, tmp_path, end_year):
+    body = {"expense_items": [{"label": "rent", "amount": 1, "frequency": "monthly", "end_year": end_year}]}
+
+    assert _put(client, body).status_code in (400, 422)
+    assert not (tmp_path / "alice" / "settings.json").exists()
+
+
+def test_partner_link_is_saved_on_both_people(client, tmp_path):
+    bob = tmp_path / "bob"
+    bob.mkdir()
+    (bob / "person.json").write_text(json.dumps({"owner": "bob"}))
+    (bob / "settings.json").write_text(json.dumps({"pension_forecast": {"death_age": 90}}))
+
+    _put(client, {"partner": "bob", "current_expenses_monthly": 1800})
+
+    # Each person's other inputs survive, so the household reads the same
+    # whichever of them is selected (#11570).
+    assert _get(client).json() == {"partner": "bob", "current_expenses_monthly": 1800}
+    assert _get(client, "bob").json() == {"death_age": 90, "partner": "alice"}
+
+    # Clearing the link clears it on both sides.
+    _put(client, {"current_expenses_monthly": 1800})
+    assert _get(client, "bob").json() == {"death_age": 90}

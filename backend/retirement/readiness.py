@@ -39,9 +39,9 @@ from typing import Any, Mapping, Optional, Sequence
 
 from backend.common.investment_plan import PlanNotFoundError, load_plan
 from backend.common.pension import (
-    DEFINED_CONTRIBUTION_ACCOUNT_MARKERS,
     _age_from_dob,
     forecast_pension,
+    is_defined_contribution_account,
     months_between,
     retirement_date,
 )
@@ -275,10 +275,10 @@ def pension_flows_between(transactions: list[Any], owner: str, after: dt.date, u
     undated = 0
     for tx in transactions:
         sign = _FLOW_SIGNS.get((tx.type or "").strip().upper())
-        account = (tx.account or "").lower()
+        account = tx.account or ""
         if sign is None or (tx.owner or "").lower() != owner.lower() or tx.amount_minor is None:
             continue
-        if not any(marker in account for marker in DEFINED_CONTRIBUTION_ACCOUNT_MARKERS):
+        if not is_defined_contribution_account(account):
             continue
         day = _row_date(tx)
         if day is None:

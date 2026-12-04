@@ -30,22 +30,37 @@ const ACCOUNT_TYPE_LABELS: Record<string, string> = {
 };
 
 /**
- * Lower-case substrings that mark an account_type as counting toward the
- * defined-contribution pension pot / forecast calculation.
+ * Lower-case account_type tokens that mark a defined contribution pension, so
+ * its value belongs in the pot the forecast projects.
  *
- * This MUST mirror `DEFINED_CONTRIBUTION_ACCOUNT_MARKERS` in
- * `backend/common/pension.py` exactly, including the substring (not exact)
- * match -- that constant is what `dc_pension_pot_gbp` actually uses to
- * compute `pension_pot_gbp` for a real forecast. If this list drifts from
- * the backend's, the frontend's seeded "Current pension pot" figure (see
- * PensionForecast.tsx) and the "used in this forecast" grouping can show
- * numbers/accounts that don't match what a real forecast run returns --
- * this is exactly the kind of mismatch a #7211 follow-up review caught:
- * an account_type of "pension" (not "sipp") is NOT counted by the backend,
- * and "workplace-sipp" / "kz:sipp" (containing "sipp") ARE counted, so an
- * exact-match set here would be wrong in both directions.
+ * This MUST mirror `DEFINED_CONTRIBUTION_ACCOUNT_TOKENS` in
+ * `backend/common/pension.py`, including the token (not exact) match: the
+ * backend's `dc_pension_pot_gbp` is what actually builds `pension_pot_gbp`, so
+ * a drift here would show the owner a pot the forecast does not use. Tokens are
+ * words of the slug split on punctuation, so "sipp", "kz:sipp",
+ * "workplace-sipp" and "personal-pension" all count while "visa" does not.
+ *
+ * A workplace or personal pension typed "pension" is a defined contribution
+ * pot, so it counts (#11572). It used to be left out and the pot started at £0.
  */
-const DEFINED_CONTRIBUTION_ACCOUNT_MARKERS = ["sipp"];
+const DEFINED_CONTRIBUTION_ACCOUNT_TOKENS = ['sipp', 'ssas', 'pension'];
+
+/**
+ * Phrases and tokens that mark a defined benefit scheme. Its value is an income
+ * promise, not a pot, so it must never be counted as pot value (#11572).
+ * Mirrors `DEFINED_BENEFIT_ACCOUNT_MARKERS` / `DEFINED_BENEFIT_ACCOUNT_TOKENS`
+ * in `backend/common/pension.py`.
+ */
+const DEFINED_BENEFIT_ACCOUNT_MARKERS = [
+  'defined-benefit',
+  'defined benefit',
+  'final-salary',
+  'final salary',
+];
+const DEFINED_BENEFIT_ACCOUNT_TOKENS = ['db'];
+
+const accountTokens = (accountType: string): string[] =>
+  accountType.trim().toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
 
 /**
  * The type a numbered account id belongs to: "ISA-2" -> "isa" (#11551). Other
@@ -105,17 +120,40 @@ export function findDisplayName(
 }
 
 /**
+ * What an account_type is for the pension forecast: a defined contribution
+ * pot, a defined benefit scheme (an income promise, never pot value), or
+ * something else such as an ISA.
+ */
+export type PensionAccountKind =
+  | 'defined-contribution'
+  | 'defined-benefit'
+  | 'other';
+
+export function pensionAccountKind(accountType: string): PensionAccountKind {
+  const lower = accountType.trim().toLowerCase();
+  const tokens = accountTokens(lower);
+  if (
+    DEFINED_BENEFIT_ACCOUNT_MARKERS.some((marker) => lower.includes(marker)) ||
+    tokens.some((token) => DEFINED_BENEFIT_ACCOUNT_TOKENS.includes(token))
+  ) {
+    return 'defined-benefit';
+  }
+  return tokens.some((token) =>
+    DEFINED_CONTRIBUTION_ACCOUNT_TOKENS.includes(token),
+  )
+    ? 'defined-contribution'
+    : 'other';
+}
+
+/**
  * Whether an account_type counts toward the pension forecast calculation --
  * i.e. whether the backend's `dc_pension_pot_gbp` would include it. This is
- * a narrower question than "is this conceptually a pension account": an
- * account_type of exactly "pension" does NOT match (the backend only
- * recognises "sipp"-family substrings today), so this function is
- * deliberately named around what it actually decides rather than implying a
- * broader classification it doesn't make.
+ * a narrower question than "is this conceptually a pension account": a
+ * defined benefit scheme is deliberately excluded, because its value is an
+ * income promise rather than money in a pot.
  */
 export function countsTowardPensionForecast(accountType: string): boolean {
-  const key = accountType.trim().toLowerCase();
-  return DEFINED_CONTRIBUTION_ACCOUNT_MARKERS.some((marker) => key.includes(marker));
+  return pensionAccountKind(accountType) === 'defined-contribution';
 }
 
 /**

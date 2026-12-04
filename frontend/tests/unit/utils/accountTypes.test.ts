@@ -3,6 +3,7 @@ import {
   accountTypeLabel,
   countsTowardPensionForecast,
   isTaxShelteredAccount,
+  pensionAccountKind,
 } from "@/utils/accountTypes";
 
 describe("accountTypeLabel", () => {
@@ -30,12 +31,11 @@ describe("accountTypeLabel", () => {
 });
 
 describe("countsTowardPensionForecast", () => {
-  // Mirrors backend/common/pension.py's DEFINED_CONTRIBUTION_ACCOUNT_MARKERS
-  // + dc_pension_pot_gbp exactly: substring match on "sipp", not exact
-  // equality. See tests/backend/common/test_pension.py's
-  // test_dc_pension_pot_gbp_sums_sipp_accounts_only for the backend side of
-  // this same contract.
-  it("matches account_type by substring, like the backend", () => {
+  // Mirrors backend/common/pension.py's DEFINED_CONTRIBUTION_ACCOUNT_TOKENS
+  // + dc_pension_pot_gbp: the slug's words are matched, not the whole string.
+  // See tests/backend/common/test_pension.py for the backend side of this
+  // same contract.
+  it("matches account_type by word, like the backend", () => {
     expect(countsTowardPensionForecast("sipp")).toBe(true);
     expect(countsTowardPensionForecast("kz:sipp")).toBe(true);
     expect(countsTowardPensionForecast("workplace-sipp")).toBe(true);
@@ -46,12 +46,19 @@ describe("countsTowardPensionForecast", () => {
     expect(countsTowardPensionForecast("  Sipp  ")).toBe(true);
   });
 
-  // Regression case from #7211 follow-up review: an account_type of exactly
-  // "pension" reads like a pension but is NOT one of the backend's markers,
-  // so it must NOT be counted here either -- otherwise the frontend's seeded
-  // pot would include a value the backend's own forecast run excludes.
-  it("does not match 'pension' -- the backend only recognises 'sipp'-family markers", () => {
-    expect(countsTowardPensionForecast("pension")).toBe(false);
+  // #11572: a workplace or personal pension typed "pension" is a defined
+  // contribution pot. It used to be left out, so the pot started at £0.
+  it("counts a workplace or personal pension", () => {
+    expect(countsTowardPensionForecast("pension")).toBe(true);
+    expect(countsTowardPensionForecast("personal-pension")).toBe(true);
+    expect(countsTowardPensionForecast("workplace pension")).toBe(true);
+  });
+
+  it("never counts a defined benefit scheme as pot value", () => {
+    expect(countsTowardPensionForecast("db-pension")).toBe(false);
+    expect(countsTowardPensionForecast("defined-benefit")).toBe(false);
+    expect(countsTowardPensionForecast("final-salary-pension")).toBe(false);
+    expect(pensionAccountKind("db-pension")).toBe("defined-benefit");
   });
 
   it("does not match non-pension account types, including unknown ones", () => {
@@ -62,6 +69,15 @@ describe("countsTowardPensionForecast", () => {
     // Unknown type: fails safe to "does not count" rather than accidentally
     // matching via `Set.has` type coercion or similar.
     expect(countsTowardPensionForecast("brokerage")).toBe(false);
+  });
+});
+
+describe("pensionAccountKind", () => {
+  it("separates pots, income promises and everything else", () => {
+    expect(pensionAccountKind("sipp")).toBe("defined-contribution");
+    expect(pensionAccountKind("personal-pension")).toBe("defined-contribution");
+    expect(pensionAccountKind("final-salary-pension")).toBe("defined-benefit");
+    expect(pensionAccountKind("isa")).toBe("other");
   });
 });
 

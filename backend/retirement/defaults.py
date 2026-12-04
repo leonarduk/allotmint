@@ -10,7 +10,7 @@
 Both are optional: with no schedule or no usable cost the monitor runs as
 before (no contribution, gross returns). Nothing here writes any data. Only
 accounts that count towards the forecast's pot
-(:data:`backend.common.pension.DEFINED_CONTRIBUTION_ACCOUNT_MARKERS`) are used,
+(:func:`backend.common.pension.is_defined_contribution_account`) are used,
 so the defaults describe the same pot that is simulated.
 """
 
@@ -25,7 +25,7 @@ from typing import Any, Callable, Iterable, Mapping, Optional
 from pydantic import ValidationError
 
 from backend.allowance_guardian.schedule import ScheduledContribution, load_schedule
-from backend.common.pension import DEFINED_CONTRIBUTION_ACCOUNT_MARKERS
+from backend.common.pension import is_defined_contribution_account
 from backend.logging_setup import sanitise_log_value
 
 logger = logging.getLogger(__name__)
@@ -43,8 +43,7 @@ class Resolved:
 
 
 def _is_dc_account(account: Any) -> bool:
-    name = str(account or "").lower()
-    return any(marker in name for marker in DEFINED_CONTRIBUTION_ACCOUNT_MARKERS)
+    return is_defined_contribution_account(str(account or ""))
 
 
 def _active(item: ScheduledContribution, on: dt.date) -> bool:

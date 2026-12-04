@@ -42,7 +42,7 @@ from __future__ import annotations
 import re
 from typing import Any, Mapping, Optional
 
-from backend.common.pension import DEFINED_CONTRIBUTION_ACCOUNT_MARKERS
+from backend.common.pension import is_defined_contribution_account
 
 # Whole-word comment tags marking an employer or salary-sacrifice DEPOSIT. Mirrors
 # allotmint_pro.mcp_server.transaction_summary.EMPLOYER_COMMENT_TAGS, which decides
@@ -95,8 +95,7 @@ def is_isa_account(account: str) -> bool:
 
 def is_pension_account(account: str) -> bool:
     """True for a defined-contribution pension account (e.g. ``sipp``, ``kz:sipp``)."""
-    name = (account or "").lower()
-    return any(marker in name for marker in DEFINED_CONTRIBUTION_ACCOUNT_MARKERS)
+    return is_defined_contribution_account(account or "")
 
 
 def _isa_deposit_kind(comment: str) -> Optional[str]:

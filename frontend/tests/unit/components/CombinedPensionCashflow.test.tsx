@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 
 import en from '@/locales/en/translation.json';
 import CombinedPensionCashflow from '@/components/CombinedPensionCashflow';
+import type { Budget } from '@/utils/expenses';
 import type { CashflowPerson } from '@/utils/pensionCashflow';
 
 type PersonOptions = {
@@ -71,10 +72,14 @@ function cashflowText(
   {
     targetAnnual = 30000,
     currentMonthly,
+    budget,
     startingSavings = 0,
   }: {
     targetAnnual?: number;
+    /** Shorthand for a budget with only the single monthly figure. */
     currentMonthly?: number;
+    /** The household budget, whose lines can end in a year. */
+    budget?: Budget;
     startingSavings?: number;
   } = {}
 ) {
@@ -82,7 +87,12 @@ function cashflowText(
     <CombinedPensionCashflow
       people={people}
       targetAnnual={targetAnnual}
-      currentMonthly={currentMonthly}
+      budget={
+        budget ??
+        (currentMonthly === undefined
+          ? undefined
+          : { current_expenses_monthly: currentMonthly })
+      }
       isas={{ total: startingSavings }}
       formatMoney={(value) => `£${value.toFixed(2)}`}
     />
@@ -141,6 +151,13 @@ describe('CombinedPensionCashflow', () => {
   it('warns when a pot runs out', () => {
     const text = cashflowText([person({ pot: 20000, drawdown: 50000 })]);
     expect(text).toContain('The pension pot of Alex runs out in');
+  });
+
+  // #11569: with no budget the working years had no spending to compare with,
+  // which looked like a complete plan.
+  it('warns when no budget is saved', () => {
+    const text = cashflowText([person()], { budget: {} });
+    expect(text).toContain('No budget saved, so spending is unknown');
   });
 
   it('warns when the savings balance goes below zero', () => {

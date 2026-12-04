@@ -1,10 +1,10 @@
 from __future__ import annotations
 
-from typing import List
+from typing import Dict, List
 
 from pydantic import BaseModel, ConfigDict, Field
 
-SPA_RESPONSE_CONTRACT_VERSION = "2026-10-04"
+SPA_RESPONSE_CONTRACT_VERSION = "2026-12-03"
 
 
 class SpaContractBase(BaseModel):
@@ -119,6 +119,8 @@ class OwnerSummaryContract(SpaContractBase):
     accounts: List[str]
     email: str | None = None
     has_transactions_artifact: bool = False
+    # ``{account: display_name}`` for the accounts that have one (#11551).
+    account_labels: Dict[str, str] | None = None
 
 
 class GroupSummaryContract(SpaContractBase):
@@ -204,6 +206,9 @@ class AccountContract(SpaContractBase):
     value_estimate_currency: str | None = None
     holdings: List[HoldingContract]
     owner: str | None = None
+    # Set on accounts created with them (#11551); absent on older account files.
+    display_name: str | None = None
+    isa_kind: str | None = None
 
 
 class PortfolioContract(SpaContractBase):

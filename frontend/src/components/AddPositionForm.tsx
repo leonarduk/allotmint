@@ -11,6 +11,8 @@ type AmountMode = 'unitsPrice' | 'value';
 type Props = {
   owner: string;
   accounts: string[];
+  /** Display names, keyed by account, for those that have one. */
+  accountNames?: Record<string, string>;
   defaultAccount?: string;
   onAdded?: () => void;
   onCollapse?: () => void;
@@ -113,6 +115,7 @@ function PreviewSummary({ result }: { result: ManualHoldingResult }) {
 export function AddPositionForm({
   owner,
   accounts,
+  accountNames,
   defaultAccount,
   onAdded,
   onCollapse,
@@ -246,7 +249,7 @@ export function AddPositionForm({
           >
             {accounts.map((acct, index) => (
               <option key={`${acct}-${index}`} value={acct}>
-                {acct}
+                {accountNames?.[acct] ?? acct}
               </option>
             ))}
           </select>

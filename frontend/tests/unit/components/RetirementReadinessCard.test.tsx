@@ -129,6 +129,85 @@ describe('RetirementReadinessCard', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('lists the inputs the run used and the window years replayed (#11566)', async () => {
+    mockLatest.mockResolvedValue({
+      ...report,
+      inputs: {
+        pot_gbp: 110000,
+        retirement_age: 62,
+        death_age: 90,
+        state_pension_age: 68,
+        state_pension_annual: 7000,
+        contribution_annual: 6000,
+        investment_growth_pct: 7,
+        fee_pct: null,
+        db_pensions: [
+          { name: 'Example scheme', annual_income_gbp: 2500, from_age: 60 },
+        ],
+        sources: {
+          retirement_age: 'saved',
+          death_age: 'default',
+          contribution_annual: 'schedule',
+          state_pension_annual: 'previous_run',
+          db_pensions: 'saved',
+        },
+      },
+      results: {
+        ...report.results,
+        simulation: {
+          ...report.results.simulation,
+          windows: { count: 3, start_years: [1928, 1929, 1990] },
+        },
+      },
+    });
+    mockHistory.mockResolvedValue({ owner: 'alex', trend });
+    render(<RetirementReadinessCard owner="alex" />);
+
+    const row = async (key: string) =>
+      screen.findByTestId(`retirement-readiness-input-${key}`);
+    expect(await row('retirementAge')).toHaveTextContent(
+      '62saved on this page'
+    );
+    expect(await row('deathAge')).toHaveTextContent('90default');
+    expect(await row('contributions')).toHaveTextContent(
+      '£6,000.00 a yearfrom the contribution schedule'
+    );
+    expect(await row('statePension')).toHaveTextContent(
+      '£7,000.00 a year from age 68from an earlier run'
+    );
+    // A pension payable before retirement counts from retirement.
+    expect(await row('definedBenefit')).toHaveTextContent(
+      'Example scheme: £2,500.00 a year from age 62'
+    );
+    expect(await row('growth')).toHaveTextContent('7% a year');
+    expect(await row('fees')).toHaveTextContent('Not modelled');
+    expect(
+      screen.getByText(/30-year window .* starting 1928 to 1990/)
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/1871 to/)).not.toBeInTheDocument();
+  });
+
+  it('copes with a report stored before inputs had sources', async () => {
+    mockLatest.mockResolvedValue({
+      ...report,
+      inputs: {
+        pot_gbp: 110000,
+        retirement_age: 60,
+        death_age: 90,
+        state_pension_annual: 0,
+      },
+    });
+    mockHistory.mockResolvedValue({ owner: 'alex', trend });
+    render(<RetirementReadinessCard owner="alex" />);
+    expect(
+      await screen.findByTestId('retirement-readiness-input-statePension')
+    ).toHaveTextContent('Not included');
+    expect(
+      screen.getByTestId('retirement-readiness-input-definedBenefit')
+    ).toHaveTextContent('None included');
+    expect(screen.queryByText(/saved on this page/)).not.toBeInTheDocument();
+  });
+
   it('shows a model narrative when there is one', async () => {
     mockLatest.mockResolvedValue({
       ...report,
@@ -189,7 +268,9 @@ describe('RetirementReadinessCard', () => {
       expect(
         await screen.findByText(/Noch kein Bereitschaftsbericht/)
       ).toBeInTheDocument();
-      expect(screen.getByText(/seit 1871 durchgespielt/)).toBeInTheDocument();
+      expect(
+        screen.getByText(/durch historische Renditefolgen durchgespielt/)
+      ).toBeInTheDocument();
     } finally {
       await i18n.changeLanguage('en');
     }

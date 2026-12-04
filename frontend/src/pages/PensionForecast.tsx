@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import {
   LineChart,
@@ -30,8 +30,10 @@ import { usePartnerProfile } from "../hooks/usePartnerProfile";
 import { SliderControl } from "../components/SliderControl";
 import PartnerPensionFields from "../components/PartnerPensionFields";
 import PersonCashFields from "../components/PersonCashFields";
-import ContributionControl from "../components/ContributionControl";
+import ContributionControl, { TaperWarning } from "../components/ContributionControl";
+import PensionIncomeBreakdownTable from "../components/PensionIncomeBreakdownTable";
 import { monthlyContributions } from "../utils/pensionContributions";
+import { forecastInputsKey } from "../utils/pensionForecastInputs";
 import { householdBudget, monthlyExpenses, type Budget } from "../utils/expenses";
 import HouseholdBudget from "../components/HouseholdBudget";
 import { isaSavings, type IsaSavings } from "../utils/isaSavings";
@@ -45,6 +47,7 @@ import {
 } from "../utils/pensionDefaults";
 import {
   accountTypeLabel,
+  findDisplayName,
   countsTowardPensionForecast,
 } from "../utils/accountTypes";
 import { humanizeForecastError } from "../utils/forecastErrors";
@@ -98,7 +101,6 @@ export default function PensionForecast() {
     currentMonthly?: number;
     isas: IsaSavings;
   } | null>(null);
-  useEffect(() => setCombined(null), [owner, partner]);
   // Age facts loaded per owner before any forecast runs, so the form can show
   // "age now" and default the retirement age to the owner's state pension age.
   const [profile, setProfile] = useState<PensionProfileResponse | null>(null);
@@ -162,6 +164,33 @@ export default function PensionForecast() {
     null,
   );
   const [err, setErr] = useState<string | null>(null);
+  // The inputs behind the results on show, to mark them once something changes.
+  const [forecastKey, setForecastKey] = useState<string | null>(null);
+  const inputsKey = forecastInputsKey(
+    { owner, settings },
+    partner ? { owner: partner, settings: partnerPlan.settings } : undefined,
+  );
+  const stale = forecastKey !== null && forecastKey !== inputsKey;
+  const people = `${owner}+${partner}`;
+  const peopleRef = useRef(people);
+  peopleRef.current = people;
+  // Results never carry over to a different owner or partner.
+  useEffect(() => {
+    setForecastKey(null);
+    setCombined(null);
+    setData([]);
+    setProjectedPot(null);
+    setPensionPot(null);
+    setCurrentAge(null);
+    setRetirementAge(null);
+    setDob(null);
+    setForecastStatePensionAge(null);
+    setEarliestRetirementAge(null);
+    setRetirementIncomeBreakdown(null);
+    setRetirementIncomeTotal(null);
+    setDesiredIncomeUsed(null);
+    setErr(null);
+  }, [people]);
   const { t } = useTranslation();
   const { relativeViewEnabled } = useConfig();
 
@@ -182,16 +211,6 @@ export default function PensionForecast() {
         style: "currency",
         currency: "GBP",
         maximumFractionDigits: 0,
-      }),
-    [],
-  );
-
-  const percentFormatter = useMemo(
-    () =>
-      new Intl.NumberFormat(undefined, {
-        style: "percent",
-        minimumFractionDigits: 0,
-        maximumFractionDigits: 1,
       }),
     [],
   );
@@ -315,10 +334,8 @@ export default function PensionForecast() {
     setSelectedOwner(value);
   };
 
-  const ownerAccounts = useMemo(() => {
-    const ownerSummary = owners.find((o) => o.owner === owner);
-    return ownerSummary?.accounts ?? [];
-  }, [owners, owner]);
+  const ownerSummary = useMemo(() => owners.find((o) => o.owner === owner), [owners, owner]);
+  const ownerAccounts = useMemo(() => ownerSummary?.accounts ?? [], [ownerSummary]);
 
   // Every account type on the owner is still listed here (we deliberately do
   // NOT filter ISAs -- or anything else -- out of the page, per the issue's
@@ -341,10 +358,12 @@ export default function PensionForecast() {
     () =>
       ownerAccounts.map((accountType) => ({
         accountType,
-        label: accountTypeLabel(accountType),
+        label:
+          findDisplayName(ownerSummary?.account_labels, accountType) ??
+          accountTypeLabel(accountType),
         countsTowardForecast: countsTowardPensionForecast(accountType),
       })),
-    [ownerAccounts],
+    [ownerAccounts, ownerSummary],
   );
   const includedAccounts = useMemo(
     () => ownerAccountDetails.filter((account) => account.countsTowardForecast),
@@ -377,13 +396,6 @@ export default function PensionForecast() {
   const forecastWholeAge = ageInWholeYears(dob);
   const displayedStatePensionAge =
     forecastStatePensionAge ?? profile?.state_pension_age ?? null;
-  // The forecast's breakdown only counts the state pension once it's being
-  // paid, so flag when the chosen retirement age comes before it.
-  const statePensionStartsLater =
-    retirementAge != null &&
-    forecastStatePensionAge != null &&
-    retirementAge < forecastStatePensionAge;
-
   const fetchPartnerForecast = () => {
     const saved = partnerPlan.settings;
     const paid = monthlyContributions(saved);
@@ -444,9 +456,13 @@ export default function PensionForecast() {
         partner ? fetchPartnerForecast() : null,
         isaSavings(partner ? [owner, partner] : [owner]),
       ]);
-      const people = [cashflowPerson(owner, res, settings)];
+      // The owner or partner changed while waiting; these are someone else's.
+      if (peopleRef.current !== people) return;
+      const forecasts = [cashflowPerson(owner, res, settings)];
       if (partnerRes) {
-        people.push(cashflowPerson(partner, partnerRes, partnerPlan.settings));
+        forecasts.push(
+          cashflowPerson(partner, partnerRes, partnerPlan.settings),
+        );
       }
       const currentMonthly = monthlyExpenses(budget);
       // Alone, the cashflow only adds something once there is cash to show.
@@ -458,7 +474,12 @@ export default function PensionForecast() {
         settings.lump_sums !== undefined;
       setCombined(
         partnerRes || hasCash
-          ? { people, currentMonthly, isas, targetAnnual: monthlySpending * 12 }
+          ? {
+              people: forecasts,
+              currentMonthly,
+              isas,
+              targetAnnual: monthlySpending * 12,
+            }
           : null,
       );
       setData(res.forecast);
@@ -476,8 +497,10 @@ export default function PensionForecast() {
           ? res.desired_income_annual
           : null,
       );
+      setForecastKey(inputsKey);
       setErr(null);
     } catch (ex: any) {
+      if (peopleRef.current !== people) return;
       const rawMessage = ex instanceof Error ? ex.message : String(ex);
       const status =
         typeof ex?.status === "number" ? (ex.status as number) : undefined;
@@ -498,36 +521,6 @@ export default function PensionForecast() {
       setDesiredIncomeUsed(null);
     }
   };
-
-  const breakdownConfig: Array<{
-    key: keyof PensionIncomeBreakdown;
-    label: string;
-  }> = [
-    {
-      key: "state_pension_annual",
-      label: t("pensionForecast.incomeSources.state"),
-    },
-    {
-      key: "defined_benefit_annual",
-      label: t("pensionForecast.incomeSources.definedBenefit"),
-    },
-    {
-      key: "defined_contribution_annual",
-      label: t("pensionForecast.incomeSources.definedContribution"),
-    },
-  ];
-
-  const breakdownEntries = retirementIncomeBreakdown
-    ? breakdownConfig.map(({ key, label }) => {
-        const annual = Number(retirementIncomeBreakdown[key] ?? 0);
-        const monthly = annual / 12;
-        const share =
-          retirementIncomeTotal && retirementIncomeTotal > 0
-            ? percentFormatter.format(annual / retirementIncomeTotal)
-            : "—";
-        return { key, label, annual, monthly, share };
-      })
-    : [];
 
   const totalAnnualIncomeFormatted =
     retirementIncomeTotal != null
@@ -759,7 +752,7 @@ export default function PensionForecast() {
             <p className="text-sm text-[var(--surface-muted-color)]">
               {t(
                 "pensionForecast.now.description",
-                "Move the sliders to see how changes to your savings and spending affect your retirement outlook.",
+                "Change your pension contributions and spending, then press Forecast to update your retirement outlook.",
               )}
             </p>
           </header>
@@ -814,12 +807,11 @@ export default function PensionForecast() {
               owner={owner}
               name={ownerName(owner)}
               id="monthly-savings"
-              label={t("pensionForecast.monthlySavingsLabel", "Monthly savings")}
-              // £250/£150 starting values aren't derived from this owner's
-              // actual contributions (not currently available to this page) --
-              // say so explicitly rather than implying they're the owner's real
-              // numbers (#7211).
-              helper={t("pensionForecast.header.contributionDefaultHelper")}
+              label={t(
+                "pensionForecast.monthlySavingsLabel",
+                "Your monthly pension contribution",
+              )}
+              loading={ownSettingsLoading}
               settings={settings}
               update={update}
               formatMoney={(value) => currencyFormatter.format(value)}
@@ -830,7 +822,7 @@ export default function PensionForecast() {
               name={ownerName(owner)}
               id="employer-contribution"
               label={t("pensionForecast.employerContributionLabel")}
-              helper={t("pensionForecast.header.contributionDefaultHelper")}
+              loading={ownSettingsLoading}
               settings={settings}
               update={update}
               formatMoney={(value) => currencyFormatter.format(value)}
@@ -849,6 +841,11 @@ export default function PensionForecast() {
                 annualLimit: currencyFormatter.format(PENSION_ANNUAL_ALLOWANCE_GBP),
               })}
             </p>
+            <TaperWarning
+              name={ownerName(owner)}
+              settings={settings}
+              formatMoney={(value) => currencyFormatter.format(value)}
+            />
             <div className="space-y-3">
               <SliderControl
                 id="monthly-spending"
@@ -1096,130 +1093,122 @@ export default function PensionForecast() {
             </h2>
           </header>
           {err && <p className="text-sm text-red-600">{err}</p>}
-          {combined && (
-            <CombinedPensionCashflow
-              {...combined}
-              formatMoney={(value) => currencyFormatter.format(value)}
-            />
-          )}
-          {/* One person's results would mislead against household spending. */}
-          {(!combined || !partner) && (
-            <>
-          {banner && (
-            <div
-              className={`rounded-2xl border px-4 py-3 text-sm ${bannerClassName}`}
+          {stale && (
+            <p
               role="status"
+              className="rounded-2xl border border-yellow-300 bg-yellow-50 px-4 py-3 text-sm font-medium text-yellow-900"
             >
-              {banner.message}
-            </div>
-          )}
-          <div className="space-y-3 text-sm text-[var(--surface-muted-color)]">
-            {currentAge !== null && dob && forecastWholeAge !== null && (
-              <InfoLine
-                label={t("pensionForecast.currentAge", {
-                  age: forecastWholeAge,
-                })}
-                value={t("pensionForecast.birthDate", { dob })}
-              />
-            )}
-            {retirementAge !== null && (
-              <InfoLine
-                label={t("pensionForecast.retirementAge", { age: retirementAge })}
-              />
-            )}
-            {pensionPot !== null && (
-              <InfoLine
-                label={t("pensionForecast.pensionPot")}
-                value={currencyFormatter.format(pensionPot)}
-              />
-            )}
-            {projectedPot !== null && retirementAge !== null && (
-              <InfoLine
-                label={t("pensionForecast.projectedPot", "Projected pot at {{age}}", {
-                  age: retirementAge,
-                })}
-                value={currencyFormatter.format(projectedPot)}
-              />
-            )}
-          </div>
-          {retirementIncomeBreakdown && (
-            <div className="overflow-x-auto rounded-2xl bg-[var(--surface-card-bg)] p-4 shadow-sm">
-              <h3 className="mb-3 text-lg font-semibold text-[var(--surface-card-color)]">
-                {t("pensionForecast.incomeBreakdownHeading")}
-              </h3>
-              <table className="min-w-full divide-y divide-[var(--surface-card-border)] text-sm">
-                <thead>
-                  <tr className="bg-[var(--surface-muted-bg)] text-left">
-                    <th className="px-3 py-2 font-semibold text-[var(--surface-muted-color)]">
-                      {t("pensionForecast.incomeTable.source")}
-                    </th>
-                    <th className="px-3 py-2 text-right font-semibold text-[var(--surface-muted-color)]">
-                      {t("pensionForecast.incomeTable.annual")}
-                    </th>
-                    <th className="px-3 py-2 text-right font-semibold text-[var(--surface-muted-color)]">
-                      {t("pensionForecast.incomeTable.monthly")}
-                    </th>
-                    <th className="px-3 py-2 text-right font-semibold text-[var(--surface-muted-color)]">
-                      {t("pensionForecast.incomeTable.share")}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {breakdownEntries.map(({ key, label, annual, monthly, share }) => (
-                    <tr key={String(key)} className="odd:bg-transparent even:bg-[var(--surface-muted-bg)]">
-                      <td className="px-3 py-2 text-[var(--surface-muted-color)]">{label}</td>
-                      <td className="whitespace-nowrap px-3 py-2 text-right text-[var(--surface-card-color)]">
-                        {currencyFormatter.format(annual)}
-                      </td>
-                      <td className="whitespace-nowrap px-3 py-2 text-right text-[var(--surface-card-color)]">
-                        {currencyFormatter.format(monthly)}
-                      </td>
-                      <td className="whitespace-nowrap px-3 py-2 text-right text-[var(--surface-card-color)]">
-                        {share}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              {statePensionStartsLater && (
-                <p className="mt-3 text-xs text-[var(--surface-muted-color)]">
-                  {t("pensionForecast.ages.statePensionStartsLater", {
-                    retirementAge,
-                    spa: forecastStatePensionAge,
-                  })}
-                </p>
-              )}
-            </div>
-          )}
-          {!retirementIncomeBreakdown && retirementIncomeTotal != null && (
-            <p className="rounded-2xl bg-[var(--surface-card-bg)] p-4 text-sm text-[var(--surface-muted-color)] shadow-sm">
-              {t("pensionForecast.prediction.noBreakdown")}
+              {t("pensionForecast.future.outOfDate")}
             </p>
           )}
-          {retirementIncomeTotal != null && (
-            <div className="rounded-2xl bg-[var(--surface-card-bg)] p-4 text-sm shadow-sm">
-              <p className="font-medium text-[var(--surface-card-color)]">
-                {t("pensionForecast.totalAnnualIncome")}: {totalAnnualIncomeFormatted}
-              </p>
-              <p className="text-[var(--surface-muted-color)]">
-                {t("pensionForecast.totalMonthlyIncome")}: {totalMonthlyIncomeFormatted}
-              </p>
+          <div
+            className={`flex flex-col gap-4 ${stale ? "opacity-60" : ""}`}
+            data-testid="pension-results"
+            data-stale={stale}
+          >
+            {combined && (
+              <CombinedPensionCashflow
+                {...combined}
+                formatMoney={(value) => currencyFormatter.format(value)}
+              />
+            )}
+            {partner &&
+              combined?.people.map(({ owner: id, name, forecast }) =>
+                forecast.retirement_income_breakdown ? (
+                  <PensionIncomeBreakdownTable
+                    key={id}
+                    heading={t("pensionForecast.combine.breakdownHeading", {
+                      name,
+                      age: forecast.retirement_age,
+                    })}
+                    breakdown={forecast.retirement_income_breakdown}
+                    total={forecast.retirement_income_total_annual ?? null}
+                    retirementAge={forecast.retirement_age}
+                    statePensionAge={forecast.state_pension_age ?? null}
+                    formatMoney={(value) => currencyFormatter.format(value)}
+                  />
+                ) : null,
+              )}
+            {/* One person's results would mislead against household spending. */}
+            {(!combined || !partner) && (
+              <>
+            {banner && (
+              <div
+                className={`rounded-2xl border px-4 py-3 text-sm ${bannerClassName}`}
+                role="status"
+              >
+                {banner.message}
+              </div>
+            )}
+            <div className="space-y-3 text-sm text-[var(--surface-muted-color)]">
+              {currentAge !== null && dob && forecastWholeAge !== null && (
+                <InfoLine
+                  label={t("pensionForecast.currentAge", {
+                    age: forecastWholeAge,
+                  })}
+                  value={t("pensionForecast.birthDate", { dob })}
+                />
+              )}
+              {retirementAge !== null && (
+                <InfoLine
+                  label={t("pensionForecast.retirementAge", { age: retirementAge })}
+                />
+              )}
+              {pensionPot !== null && (
+                <InfoLine
+                  label={t("pensionForecast.pensionPot")}
+                  value={currencyFormatter.format(pensionPot)}
+                />
+              )}
+              {projectedPot !== null && retirementAge !== null && (
+                <InfoLine
+                  label={t("pensionForecast.projectedPot", "Projected pot at {{age}}", {
+                    age: retirementAge,
+                  })}
+                  value={currencyFormatter.format(projectedPot)}
+                />
+              )}
             </div>
-          )}
-          {data.length > 0 && (
-            <div className="h-72 rounded-2xl bg-[var(--surface-card-bg)] p-4 shadow-sm">
-              <ResponsiveContainer width="100%" height="100%" minWidth={1} minHeight={1}>
-                <LineChart data={data}>
-                  <XAxis dataKey="age" />
-                  <YAxis />
-                  <Tooltip />
-                  <Line type="monotone" dataKey="income" stroke="#2563eb" dot={false} />
-                </LineChart>
-              </ResponsiveContainer>
-            </div>
-          )}
-            </>
-          )}
+            {retirementIncomeBreakdown && (
+              <PensionIncomeBreakdownTable
+                heading={t("pensionForecast.incomeBreakdownHeading")}
+                breakdown={retirementIncomeBreakdown}
+                total={retirementIncomeTotal}
+                retirementAge={retirementAge}
+                statePensionAge={forecastStatePensionAge}
+                formatMoney={(value) => currencyFormatter.format(value)}
+              />
+            )}
+            {!retirementIncomeBreakdown && retirementIncomeTotal != null && (
+              <p className="rounded-2xl bg-[var(--surface-card-bg)] p-4 text-sm text-[var(--surface-muted-color)] shadow-sm">
+                {t("pensionForecast.prediction.noBreakdown")}
+              </p>
+            )}
+            {retirementIncomeTotal != null && (
+              <div className="rounded-2xl bg-[var(--surface-card-bg)] p-4 text-sm shadow-sm">
+                <p className="font-medium text-[var(--surface-card-color)]">
+                  {t("pensionForecast.totalAnnualIncome")}: {totalAnnualIncomeFormatted}
+                </p>
+                <p className="text-[var(--surface-muted-color)]">
+                  {t("pensionForecast.totalMonthlyIncome")}: {totalMonthlyIncomeFormatted}
+                </p>
+              </div>
+            )}
+            {data.length > 0 && (
+              <div className="h-72 rounded-2xl bg-[var(--surface-card-bg)] p-4 shadow-sm">
+                <ResponsiveContainer width="100%" height="100%" minWidth={1} minHeight={1}>
+                  <LineChart data={data}>
+                    <XAxis dataKey="age" />
+                    <YAxis />
+                    <Tooltip />
+                    <Line type="monotone" dataKey="income" stroke="#2563eb" dot={false} />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+            )}
+              </>
+            )}
+          </div>
         </section>
       </div>
       {owner && <RetirementReadinessCard owner={owner} />}

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ChangeEvent, ChangeEventHandler, FormEvent } from 'react';
 import type { OwnerSummary, Transaction } from '../types';
 import {
+  type ManualHoldingAccount,
   createManualHolding,
   createTransaction,
   deleteTransaction,
@@ -18,6 +19,7 @@ import { useAuth } from '../AuthContext';
 import { useDemoReadOnly } from '../hooks/useDemoReadOnly';
 import { TransactionEditorForm } from './transactions/TransactionEditorForm';
 import { TransactionsFilters } from './transactions/TransactionsFilters';
+import { findDisplayName } from '../utils/accountTypes';
 import {
   buildTransactionPayload,
   createTransactionFormValues,
@@ -58,14 +60,9 @@ export function TransactionsPage({ owners, inputOnly = false }: Props) {
   const [savedTrades, setSavedTrades] = useState<Transaction[] | null>(null);
   const [manualError, setManualError] = useState<string | null>(null);
   const [manualSuccess, setManualSuccess] = useState<string | null>(null);
-  const [manualAccounts, setManualAccounts] = useState<
-    Array<{
-      account_type: string;
-      currency: string;
-      holdings: Array<Record<string, unknown>>;
-      holding_count: number;
-    }>
-  >([]);
+  const [manualAccounts, setManualAccounts] = useState<ManualHoldingAccount[]>(
+    []
+  );
   // The dashboard's cost-basis checklist links here with the holding to
   // fill in (#7825); prefill the set-holding form from those params.
   const [searchParams] = useSearchParams();
@@ -175,6 +172,14 @@ export function TransactionsPage({ owners, inputOnly = false }: Props) {
     );
     return Array.from(options);
   }, [owner, owners]);
+
+  const accountName = useCallback(
+    (ownerId: string, accountId: string) =>
+      findDisplayName(owners.find((entry) => entry.owner === ownerId)?.account_labels, accountId),
+    [owners]
+  );
+  const ownerSummary = owners.find((entry) => entry.owner === owner);
+  const manualOwnerSummary = owners.find((entry) => entry.owner === manualOwner.trim());
 
   const handleOwnerChange = useCallback<ChangeEventHandler<HTMLSelectElement>>(
     (event) => setOwner(event.target.value),
@@ -585,8 +590,16 @@ export function TransactionsPage({ owners, inputOnly = false }: Props) {
             className="mt-1 w-full rounded border border-[var(--surface-card-border)] p-2"
             value={manualAccount}
             onChange={(event) => setManualAccount(event.target.value)}
+            list="manual-account-options"
             placeholder="ISA"
           />
+          <datalist id="manual-account-options">
+            {manualOwnerSummary?.accounts.map((id) => (
+              <option key={id} value={id}>
+                {findDisplayName(manualOwnerSummary.account_labels, id)}
+              </option>
+            ))}
+          </datalist>
         </label>
         <label className="text-sm">
           {t('transactionsPage.ticker')}
@@ -661,7 +674,7 @@ export function TransactionsPage({ owners, inputOnly = false }: Props) {
               >
                 <div className="font-medium">
                   {t('transactionsPage.accountSummary', {
-                    account: entry.account_type.toUpperCase(),
+                    account: entry.display_name ?? entry.account_type.toUpperCase(),
                     holdingCount: entry.holding_count,
                   })}
                 </div>
@@ -690,6 +703,7 @@ export function TransactionsPage({ owners, inputOnly = false }: Props) {
             owners={owners}
             ownerLookup={ownerLookup}
             accountOptions={accountOptions}
+            accountNames={ownerSummary?.account_labels}
             ownerLabel={t('owner.label')}
             startLabel={t('query.start')}
             endLabel={t('query.end')}
@@ -707,7 +721,7 @@ export function TransactionsPage({ owners, inputOnly = false }: Props) {
           <TransactionEditorForm
             values={formValues}
             activeOwner={owner}
-            activeAccount={account}
+            activeAccount={accountName(owner, account) ?? account}
             editingId={editingId}
             hasSelection={hasSelection}
             selectedCount={selectedCount}
@@ -781,6 +795,7 @@ export function TransactionsPage({ owners, inputOnly = false }: Props) {
             <p>{t('common.loading')}</p>
           ) : (
             <TransactionsTable
+              accountName={accountName}
               transactions={paginatedTransactions}
               format={reporting.format}
               ownerLookup={ownerLookup}

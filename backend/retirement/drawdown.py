@@ -4,8 +4,9 @@ Everything is in real terms (today's money). For a window of ``N`` consecutive
 historical years starting in year ``y`` the simulation, each year ``t``:
 
 1. takes this year's income need from the pot at the start of the year:
-   ``income - state_pension`` once ``t >= state_pension_from_year`` (never
-   below zero; a state pension above the income is not added to the pot);
+   ``income`` less the state pension once ``t >= state_pension_from_year`` and
+   each defined benefit pension from its own start year (never below zero;
+   pension income above the income need is not added to the pot);
 2. fails the window if the pot cannot pay that in full;
 3. grows the rest by year ``y + t``'s real return of the plan mix, which is
    rebalanced to the plan weights every year (see
@@ -34,11 +35,24 @@ _BISECTION_STEPS = 100
 
 
 @dataclass(frozen=True)
+class DefinedBenefit:
+    """A defined benefit pension paid from window year ``from_year``, level in real terms."""
+
+    annual: float
+    from_year: int
+
+    def __post_init__(self) -> None:
+        if self.annual < 0 or self.from_year < 0:
+            raise ValueError("a defined benefit pension's income and start year must not be negative")
+
+
+@dataclass(frozen=True)
 class DrawdownInputs:
     start_pot: float
     years: int
     state_pension: float = 0.0
     state_pension_from_year: int = 0
+    defined_benefits: tuple[DefinedBenefit, ...] = ()
 
     def __post_init__(self) -> None:
         if self.years < 1:
@@ -62,6 +76,7 @@ class WindowRun:
 def pot_need(inputs: DrawdownInputs, income: float, t: int) -> float:
     """What the pot pays in year ``t`` for a total real ``income``."""
     pension = inputs.state_pension if t >= inputs.state_pension_from_year else 0.0
+    pension += sum(db.annual for db in inputs.defined_benefits if t >= db.from_year)
     return max(income - pension, 0.0)
 
 
@@ -87,7 +102,7 @@ def window_sustainable_income(inputs: DrawdownInputs, returns: Sequence[float]) 
     """Highest constant real income the window survives, rounded down to the penny."""
     low = 0.0
     # Year 0 alone needs more than the whole pot at this income, so it always fails.
-    high = inputs.start_pot + inputs.state_pension + 1.0
+    high = inputs.start_pot + inputs.state_pension + sum(db.annual for db in inputs.defined_benefits) + 1.0
     for _ in range(_BISECTION_STEPS):
         mid = (low + high) / 2.0
         if run_window(inputs, returns, mid).survived:
@@ -172,6 +187,9 @@ def simulate(
         "start_pot_gbp": round(inputs.start_pot, 2),
         "state_pension_annual_gbp": round(inputs.state_pension, 2),
         "state_pension_from_year": inputs.state_pension_from_year,
+        "defined_benefits": [
+            {"annual_income_gbp": round(db.annual, 2), "from_year": db.from_year} for db in inputs.defined_benefits
+        ],
         "windows": {
             "count": len(windows.start_years),
             "start_years": windows.start_years,

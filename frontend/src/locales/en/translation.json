@@ -1541,7 +1541,7 @@
       "retirementAge": "{{name}}: retirement age",
       "deathAge": "{{name}}: plan until age",
       "statePension": "{{name}}: State Pension (£/yr)",
-      "monthlySavings": "{{name}}: monthly savings",
+      "monthlySavings": "{{name}}: monthly pension contribution",
       "employerContribution": "{{name}}: employer contribution",
       "retiresOn": "Retires {{date}}",
       "personSummary": "{{name}} retires at {{age}} ({{date}}) with a projected pot of {{pot}} in today's money",
@@ -1572,7 +1572,8 @@
       "potEmptyCell": "Pot empty",
       "balanceNegative": "The savings balance falls below zero in {{year}}: spending is more than income and savings can cover.",
       "balanceUnknown": "The savings balance is not shown from {{year}}: enter the missing salary or current expenses.",
-      "afterTax": "after {{tax}} tax"
+      "afterTax": "after {{tax}} tax",
+      "breakdownHeading": "{{name}}: retirement income breakdown at {{age}}"
     },
     "settings": {
       "autoSaved": "Your settings are saved automatically.",
@@ -1592,17 +1593,17 @@
       "statePensionStartsLater": "Retiring at {{retirementAge}} means your State Pension isn't paid until {{spa}}, so it isn't included in the income at retirement above."
     },
     "allowance": {
-      "helper": "You + employer: {{total}} a month. Combined contributions are capped by the pension annual allowance of {{monthlyLimit}} a month ({{annualLimit}} a year, including tax relief); it can be lower for very high earners or once you've drawn a pension flexibly."
+      "helper": "You + employer: {{total}} a month. This page limits combined contributions to the standard pension annual allowance of {{monthlyLimit}} a month ({{annualLimit}} a year, including tax relief). Yours can be lower: a warning appears if salary and contributions taper it. Other taxable income, carry-forward and the money purchase annual allowance (after drawing a pension flexibly) are not checked."
     },
     "birthDate": "Birth date: {{dob}}",
     "currentAge": "Current age: {{age}}",
     "employerContributionLabel": "Employer contribution",
     "growthAssumption": "Growth assumption (%):",
     "header": {
-      "contributionDefaultHelper": "Starting example value -- adjust the slider to match your own contribution.",
+      "contributionDefaultHelper": "Starting example value -- adjust the slider to the real contribution.",
       "deathAgeHelper": "How far into retirement to plan for. Defaults to 90.",
       "deathAgeLabel": "Plan until age",
-      "employeeContribution": "Your monthly contribution",
+      "employeeContribution": "Your monthly pension contribution",
       "employerContribution": "Employer contribution",
       "heading": "Track your contributions at a glance",
       "includedAccountsHeading": "Used in this forecast",
@@ -1673,12 +1674,13 @@
     "forecastButton": "Forecast",
     "future": {
       "heading": "See what retirement could look like",
-      "kicker": "Future you"
+      "kicker": "Future you",
+      "outOfDate": "Inputs have changed since this forecast. Press Forecast to update these results."
     },
-    "monthlySavingsLabel": "Monthly savings",
+    "monthlySavingsLabel": "Your monthly pension contribution",
     "monthlySpendingLabel": "Monthly spending in retirement",
     "now": {
-      "description": "Move the sliders to see how changes to your savings and spending affect your retirement outlook.",
+      "description": "Change your pension contributions and spending, then press Forecast to update your retirement outlook.",
       "heading": "Adjust the plan to match your life today",
       "kicker": "Now"
     },
@@ -1721,6 +1723,13 @@
       "removeLabel": "{{name}}: remove {{scheme}}",
       "entry": "{{scheme}}: {{amount}} a year from age {{age}}",
       "helper": "Enter each scheme's yearly pension from its latest statement and the age it is paid from. It is used as given, in today's money, as if it rises with inflation, with no early or late payment adjustments. Add any tax-free lump sum under expected lump sums."
+    },
+    "taper": {
+      "reduced": "{{name}}: the pension annual allowance is tapered to {{allowance}} a year ({{monthly}} a month), based on threshold income of {{threshold}} and adjusted income of {{adjusted}}.",
+      "over": "Planned contributions of {{contributions}} a year are {{excess}} over it. Unless unused allowance carried forward covers this, expect a tax charge, which the forecast does not deduct. Your figures have not been changed.",
+      "within": "Planned contributions of {{contributions}} a year are within it.",
+      "limits": "Worked out from salary and these contributions only (salary entered before any sacrifice, and sacrifice assumed arranged after 8 July 2015). Other taxable income, carry-forward from the previous 3 tax years and the money purchase annual allowance are not included.",
+      "capped": "The forecast itself only counts {{limit}} a year of them."
     }
   },
   "portfolio": "Portfolio",
@@ -3053,7 +3062,15 @@
     "customTypePlaceholder": "e.g. junior-isa",
     "currencyOptional": "Currency (optional)",
     "creating": "Creating…",
-    "addAccount": "Add account"
+    "addAccount": "Add account",
+    "isaKind": "ISA kind",
+    "isaKinds": {
+      "stocks_and_shares": "Stocks & Shares ISA",
+      "cash": "Cash ISA"
+    },
+    "displayName": "Name (optional)",
+    "displayNamePlaceholder": "e.g. Rainy day ISA",
+    "nameTaken": "Another account already has that name. Please choose a different one."
   },
   "transactionsTable": {
     "rowsPerPage": "Rows per page:",
@@ -3907,7 +3924,8 @@
     "viewCompliance": "View compliance warnings",
     "complianceError": "Unable to load compliance warnings.",
     "reconcileStatement": "Reconcile statement",
-    "closeReconcile": "Close statement reconciliation"
+    "closeReconcile": "Close statement reconciliation",
+    "editAccount": "Edit account"
   },
   "topMoversSummary": {
     "noGroup": "No group selected.",
@@ -4814,7 +4832,7 @@
   },
   "retirementReadiness": {
     "heading": "Retirement readiness: historical drawdown test",
-    "description": "The projected pot replayed through every historical sequence of returns since 1871, in today's money.",
+    "description": "The projected pot replayed through historical sequences of returns, in today's money.",
     "running": "Running…",
     "runNow": "Run now",
     "empty": "No readiness report yet. Run it to replay the historical windows.",
@@ -4834,7 +4852,33 @@
     "dataRevision": "data revisions",
     "changed": "Changed since the last run: {{label}}",
     "flagsLabel": "Flags",
-    "caveatsLabel": "Caveats"
+    "caveatsLabel": "Caveats",
+    "descriptionWindows": "The projected pot replayed through every complete {{years}}-year window of historical returns starting {{first}} to {{last}}, in today's money.",
+    "inputs": {
+      "heading": "Inputs this run used",
+      "retirementAge": "Retirement age",
+      "deathAge": "Plan until age",
+      "contributions": "Contributions until retirement",
+      "statePension": "State Pension",
+      "definedBenefit": "Defined benefit pensions",
+      "growth": "Growth before retirement",
+      "fees": "Fees in retirement",
+      "yearly": "{{amount}} a year",
+      "yearlyFrom": "{{amount}} a year from age {{age}}",
+      "percent": "{{value}}% a year",
+      "notIncluded": "Not included",
+      "noneIncluded": "None included",
+      "notModelled": "Not modelled",
+      "scope": "Spending, salary, lump sums and ISAs are not part of this test. Changes saved in the form apply from the next run.",
+      "source": {
+        "run": "set for this run",
+        "saved": "saved on this page",
+        "previous_run": "from an earlier run",
+        "default": "default",
+        "schedule": "from the contribution schedule",
+        "all_in_cost": "from recorded costs"
+      }
+    }
   },
   "admin": {
     "cacheWarming": "Still loading after a server restart: showing the {{count}} found so far. This list fills in automatically."
@@ -4882,5 +4926,13 @@
   "deleteSeries": {
     "delete": "Delete Series",
     "deleting": "Deleting…"
+  },
+  "editAccountForm": {
+    "account": "Account",
+    "isaKindUnset": "Not set",
+    "save": "Save",
+    "saving": "Saving…",
+    "saveFailed": "Something went wrong saving the account. Please try again.",
+    "notFound": "This account can't be edited here."
   }
 }

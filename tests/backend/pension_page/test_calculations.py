@@ -1,0 +1,78 @@
+"""``backend.pension_page.calculations`` against the cases the frontend also asserts (#11563)."""
+
+import json
+from pathlib import Path
+
+import pytest
+
+from backend.common.pension_settings import LumpSum, PensionForecastSettings
+from backend.pension_page import calculations as calc
+
+PARITY = json.loads((Path(__file__).parents[2] / "data" / "pension_page_parity.json").read_text(encoding="utf-8"))
+
+
+def _settings(data):
+    return PensionForecastSettings.model_validate(data)
+
+
+@pytest.mark.parametrize("case", PARITY["contributions"])
+def test_monthly_contributions_match_page(case):
+    result = calc.monthly_contributions(_settings(case["settings"]))
+    assert {
+        "own": result.own,
+        "employer": result.employer,
+        "needs_salary": result.needs_salary,
+        "capped": result.capped,
+    } == case["expected"]
+
+
+@pytest.mark.parametrize("case", PARITY["budgets"])
+def test_household_budget_matches_page(case):
+    own = _settings(case["own"])
+    partner = None if case["partner"] is None else _settings(case["partner"])
+    chosen = own if calc.household_budget_source(own, partner) == "own" else partner
+    assert calc.monthly_expenses(chosen) == case["expected_monthly"]
+
+
+@pytest.mark.parametrize("case", PARITY["isa_account_types"])
+def test_isa_accounts_match_page(case):
+    assert calc.is_adult_isa_account(case["account_type"]) is case["expected"]
+
+
+def test_isa_value_sums_adult_isas_only():
+    accounts = [
+        {"account_type": "isa", "value_estimate_gbp": 100.0},
+        {"account_type": "jisa", "value_estimate_gbp": 50.0},
+        {"account_type": "sipp", "value_estimate_gbp": 70.0},
+        {"account_type": "stocks-isa", "value_estimate_gbp": None},
+    ]
+    assert calc.isa_value_gbp(accounts) == 100.0
+
+
+@pytest.mark.parametrize("case", PARITY["take_home"])
+def test_take_home_pay_matches_page(case):
+    assert calc.take_home_pay(**case["input"]) == pytest.approx(case["expected"])
+
+
+@pytest.mark.parametrize("case", PARITY["retirement_dates"])
+def test_retirement_date_matches_page(case):
+    assert calc.retirement_date(case["dob"], case["retirement_age"]).isoformat() == case["expected"]
+
+
+@pytest.mark.parametrize("case", PARITY["cashflows"])
+def test_cashflow_matches_page(case):
+    people = [
+        calc.CashflowPerson(**{**p, "lump_sums": tuple(LumpSum.model_validate(lump) for lump in p["lump_sums"])})
+        for p in case["people"]
+    ]
+    rows = calc.build_cashflow(
+        people, case["retirement_spending"], case["current_year"], case["current_monthly"], case["starting_savings"]
+    )
+    assert len(rows) == len(case["expected_rows"])
+    for row, expected in zip(rows, case["expected_rows"]):
+        assert [e["age"] for e in row["people"]] == expected["ages"]
+        assert [e["status"] for e in row["people"]] == expected["statuses"]
+        assert [e["income"] for e in row["people"]] == pytest.approx(expected["incomes"])
+        for key in ("year", "total", "lump_sum", "spending", "net", "balance", "gap"):
+            assert row[key] == (None if expected[key] is None else pytest.approx(expected[key])), key
+    assert [row["year"] for row in calc.income_milestones(rows)] == case["expected_milestone_years"]

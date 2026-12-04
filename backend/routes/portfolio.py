@@ -19,7 +19,7 @@ from typing import Annotated, Any, Dict, List, Optional, Sequence, Tuple
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.security import OAuth2PasswordBearer
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, SerializerFunctionWrapHandler, model_serializer
 
 from backend.auth import get_current_user, get_owner_check_identity, owner_access_enforced_under_disable_auth
 from backend.common import (
@@ -35,6 +35,7 @@ from backend.common import (
     refresh_progress,
 )
 from backend.common import portfolio as portfolio_mod
+from backend.common.account_identity import read_display_names
 from backend.common.account_models import ACCOUNT_METADATA_STEMS, OwnerSummaryRecord, PersonMetadata
 from backend.common.authz import ensure_owner_access
 from backend.common.core_optional import require_core
@@ -156,6 +157,15 @@ class OwnerSummary(BaseModel):
     accounts: List[str]
     email: Optional[str] = None
     has_transactions_artifact: bool = False
+    account_labels: Optional[Dict[str, str]] = None
+
+    @model_serializer(mode="wrap")
+    def _omit_absent_labels(self, handler: SerializerFunctionWrapHandler):
+        """Leave ``account_labels`` out for owners with no named account, as before it existed."""
+        data = handler(self)
+        if data.get("account_labels") is None:
+            data.pop("account_labels", None)
+        return data
 
 
 class GroupSummary(BaseModel):
@@ -430,6 +440,10 @@ def _normalise_owner_entry(
         "full_name": _resolve_full_name(owner, entry, resolved_meta),
         "accounts": accounts,
     }
+
+    labels = read_display_names(owner_dir, accounts)
+    if labels:
+        summary["account_labels"] = labels
 
     artifact_present = _has_transactions_artifact(owner_dir, owner)
     if not meta_provided:

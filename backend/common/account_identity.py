@@ -1,0 +1,99 @@
+"""Identity, kind and display name for an owner's accounts (#11551).
+
+An account's identity is its file stem: ``<owner>/<id>.json`` holds it,
+``<id>_transactions.json`` is its ledger and ``<id>`` is the ``account`` of
+``POST /transactions``. An owner's first ISA is ``isa``; further ones are
+``isa-2``, ``isa-3``, ... The id keeps ``isa`` in it because the rules that
+recognise an ISA go by name (:func:`backend.common.cash_kind.is_isa_account`,
+which the shared annual allowance relies on, and allotmint-pro's copy of it).
+
+``<id>.json`` may also carry ``isa_kind`` and ``display_name``. Both are
+optional: files written before they existed simply have neither.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import re
+from pathlib import Path
+from typing import Any, Collection, Dict, Iterable, Literal, Mapping, Optional
+
+from backend.common.account_models import TRANSACTIONS_STEM_SUFFIX
+from backend.logging_setup import sanitise_log_value
+
+logger = logging.getLogger(__name__)
+
+IsaKind = Literal["cash", "stocks_and_shares"]
+ISA_KIND_NAMES: Dict[str, str] = {"cash": "Cash ISA", "stocks_and_shares": "Stocks & Shares ISA"}
+
+# The only account type an owner may currently hold more than one of.
+ISA_ACCOUNT_TYPE = "isa"
+
+DISPLAY_NAME_MAX_LENGTH = 60
+METADATA_FIELDS = ("display_name", "isa_kind")
+
+_NUMBERED_ISA_RE = re.compile(r"^isa-\d+$", re.IGNORECASE)
+
+
+def account_metadata(document: Mapping[str, Any]) -> Dict[str, str]:
+    """``document``'s ``display_name``/``isa_kind``, leaving out absent or blank ones."""
+    found: Dict[str, str] = {}
+    for field in METADATA_FIELDS:
+        value = document.get(field)
+        if isinstance(value, str) and value.strip():
+            found[field] = value.strip()
+    return found
+
+
+def account_type_group(account_type: str) -> str:
+    """The type an account counts towards in by-type totals: ``ISA-2`` is an ``ISA``."""
+    return "ISA" if _NUMBERED_ISA_RE.fullmatch(account_type) else account_type
+
+
+def account_ids(filenames: Iterable[str]) -> set[str]:
+    """Lower-case ids any of ``filenames`` belongs to, as an account file or a ledger."""
+    ids = set()
+    for name in filenames:
+        stem = name.removesuffix(".json").casefold()
+        ids.add(stem.removesuffix(TRANSACTIONS_STEM_SUFFIX))
+    return ids
+
+
+def next_account_id(base: str, taken: Collection[str]) -> str:
+    """``base`` if free, else the first free ``base-2``, ``base-3``, ... (``taken`` is lower-case)."""
+    candidate, number = base, 1
+    while candidate in taken:
+        number += 1
+        candidate = f"{base}-{number}"
+    return candidate
+
+
+def default_display_name(isa_kind: str, used_names: Collection[str]) -> str:
+    """``Cash ISA``, then ``Cash ISA 2``, ... skipping names in ``used_names`` (case-folded)."""
+    base = ISA_KIND_NAMES[isa_kind]
+    candidate, number = base, 1
+    while candidate.casefold() in used_names:
+        number += 1
+        candidate = f"{base} {number}"
+    return candidate
+
+
+def read_display_names(owner_dir: Optional[Path], stems: Iterable[str]) -> Dict[str, str]:
+    """``{stem: display_name}`` for the accounts in ``owner_dir`` that have one."""
+    if owner_dir is None or not owner_dir.is_dir():
+        return {}
+    files = {path.stem.casefold(): path for path in owner_dir.glob("*.json")}
+    names: Dict[str, str] = {}
+    for stem in stems:
+        path = files.get(stem.casefold())
+        if path is None:
+            continue
+        try:
+            document = json.loads(path.read_text(encoding="utf-8-sig"))
+        except (OSError, ValueError) as exc:
+            logger.warning("No display name from %s: %s", sanitise_log_value(path), sanitise_log_value(exc))
+            continue
+        if isinstance(document, dict) and "display_name" in (found := account_metadata(document)):
+            names[stem] = found["display_name"]
+    return names

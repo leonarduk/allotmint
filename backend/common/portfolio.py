@@ -17,6 +17,7 @@ import os
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
+from backend.common.account_identity import account_metadata
 from backend.common.account_models import OwnerSummaryRecord
 from backend.common.approvals import load_approvals
 from backend.common.authz import identity_can_access_owner
@@ -548,6 +549,7 @@ def build_owner_portfolio(
             "last_updated": raw.last_updated,
             "value_estimate_gbp": val_gbp,
             "holdings": enriched,
+            **account_metadata(raw.model_extra or {}),
         }
         if include_account_stem:
             account[ACCOUNT_STEM_KEY] = str(meta)

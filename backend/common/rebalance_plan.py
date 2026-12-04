@@ -198,7 +198,7 @@ def bucket_holdings(
     unpriced: set[str] = set()
     seen_ids: set[str] = set()
     for index, account in enumerate(portfolio.get("accounts") or []):
-        label = str(account.get("account_type") or f"Account {index + 1}")
+        label = str(account.get("display_name") or account.get("account_type") or f"Account {index + 1}")
         bucket = AccountBucket(id=_account_id(account, seen_ids), label=label)
         for holding in account.get("holdings") or []:
             ticker = str(holding.get("ticker") or "").strip().upper()

@@ -1,6 +1,7 @@
 /* src/lib/api.ts ----------------------------------------------------- */
 
 import type {
+  IsaKind,
   GroupPortfolio,
   GroupSummary,
   FxReturnSplit,
@@ -2217,6 +2218,8 @@ export interface ManualHoldingResult {
 
 export interface ManualHoldingAccount {
   account_type: string;
+  display_name?: string;
+  isa_kind?: string;
   currency: string;
   holdings: Array<Record<string, unknown>>;
   holding_count: number;
@@ -3772,11 +3775,42 @@ export interface RetirementWindow {
   sustainable_income_gbp: number;
 }
 
+/** Where a readiness run input came from. */
+export type RetirementInputSource =
+  | "run"
+  | "saved"
+  | "previous_run"
+  | "default"
+  | "schedule"
+  | "all_in_cost";
+
+/** What a readiness run simulated. Reports stored before #11566 have no `sources` or `db_pensions`. */
+export interface RetirementReadinessInputs {
+  pot_gbp: number;
+  retirement_age: number;
+  death_age: number;
+  state_pension_age?: number;
+  state_pension_annual?: number;
+  contribution_annual?: number;
+  investment_growth_pct?: number;
+  fee_pct?: number | null;
+  db_pensions?: { name: string; annual_income_gbp: number; from_age: number }[];
+  sources?: {
+    retirement_age?: RetirementInputSource;
+    death_age?: RetirementInputSource;
+    state_pension_annual?: RetirementInputSource;
+    contribution_annual?: RetirementInputSource;
+    investment_growth_pct?: RetirementInputSource;
+    fee_pct?: RetirementInputSource;
+    db_pensions?: RetirementInputSource;
+  };
+}
+
 export interface RetirementReadinessReport {
   owner: string;
   run_date: string;
   headline: { survival_pct: number; income_gbp: number | null };
-  inputs: { pot_gbp: number; retirement_age: number; death_age: number };
+  inputs: RetirementReadinessInputs;
   results: {
     projection: {
       projected_pot_nominal_gbp: number;
@@ -3785,7 +3819,7 @@ export interface RetirementReadinessReport {
     };
     simulation: {
       horizon_years: number;
-      windows: { count: number };
+      windows: { count: number; start_years?: number[] };
       sustainable_income: { survival_pct: number; income_gbp: number }[];
       worst: RetirementWindow | null;
       median: RetirementWindow | null;
@@ -4039,6 +4073,9 @@ export interface AccountCreateRequest {
   owner: string;
   account_type: string;
   currency?: string;
+  /** ISA accounts only; lets an owner add another ISA (#11551). */
+  isa_kind?: IsaKind;
+  display_name?: string;
 }
 
 export interface AccountCreateResponse {
@@ -4046,6 +4083,8 @@ export interface AccountCreateResponse {
   owner: string;
   account: string;
   currency: string;
+  isa_kind?: IsaKind;
+  display_name?: string;
 }
 
 /** Create a new, empty portfolio account (e.g. ISA, SIPP) for an owner. */
@@ -4055,6 +4094,32 @@ export const createAccount = (payload: AccountCreateRequest) =>
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
+
+export interface AccountUpdateRequest {
+  /** ISA accounts only. Omit to leave the stored kind as it is. */
+  isa_kind?: IsaKind;
+  /** Omit to leave the stored name as it is; blank removes it. */
+  display_name?: string;
+}
+
+export interface AccountUpdateResponse {
+  status: string;
+  owner: string;
+  account: string;
+  isa_kind?: IsaKind;
+  display_name?: string;
+}
+
+/** Set or change an existing account's display name and ISA kind (#11559). */
+export const updateAccount = (owner: string, account: string, payload: AccountUpdateRequest) =>
+  fetchJson<AccountUpdateResponse>(
+    `${API_BASE}/accounts/${encodeURIComponent(owner)}/${encodeURIComponent(account)}`,
+    {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    },
+  );
 
 // ───────────── Holdings CSV import ─────────────
 export interface ImportHoldingsCsvResponse {

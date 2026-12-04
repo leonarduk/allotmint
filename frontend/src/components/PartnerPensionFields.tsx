@@ -5,7 +5,7 @@ import { retirementDate } from '../utils/pensionCashflow';
 import { DEFAULT_DEATH_AGE } from '../utils/pensionDefaults';
 import { FULL_NEW_STATE_PENSION_ANNUAL_GBP } from '../utils/ukPensionFigures';
 import PersonCashFields from './PersonCashFields';
-import ContributionControl from './ContributionControl';
+import ContributionControl, { TaperWarning } from './ContributionControl';
 
 const INPUT_CLASS =
   'w-full rounded-md border border-[var(--surface-card-border)] px-3 py-2 text-sm shadow-sm focus:border-[var(--surface-muted-color)] focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring-color)]';
@@ -117,6 +117,7 @@ export default function PartnerPensionFields({
         name={name}
         id="partner-monthly-savings"
         label={t('pensionForecast.combine.monthlySavings', { name })}
+        loading={loading}
         settings={settings}
         update={update}
         formatMoney={formatMoney}
@@ -127,10 +128,12 @@ export default function PartnerPensionFields({
         name={name}
         id="partner-employer-contribution"
         label={t('pensionForecast.combine.employerContribution', { name })}
+        loading={loading}
         settings={settings}
         update={update}
         formatMoney={formatMoney}
       />
+      <TaperWarning name={name} settings={settings} formatMoney={formatMoney} />
       <PersonCashFields
         owner={owner}
         name={name}

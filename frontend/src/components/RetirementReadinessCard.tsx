@@ -16,6 +16,7 @@ import {
   type RetirementReadinessReport,
   type RetirementReadinessTrendPoint,
 } from '../api';
+import RetirementReadinessInputs from './RetirementReadinessInputs';
 
 // Retirement readiness monitor (#10484): the stored report's historical
 // drawdown figures, their trend across runs, and a "Run now" button. It only
@@ -84,6 +85,9 @@ export default function RetirementReadinessCard({ owner }: { owner: string }) {
   };
 
   const simulation = report?.results.simulation;
+  // The first and last window actually replayed: a plan mix with a short
+  // series (gold, say) starts well after the data set does.
+  const startYears = simulation?.windows.start_years ?? [];
   const chartData = trend.filter(
     (point) => point.sustainable_income_gbp != null
   );
@@ -106,10 +110,20 @@ export default function RetirementReadinessCard({ owner }: { owner: string }) {
             )}
           </h2>
           <p className="text-sm text-[var(--surface-muted-color)]">
-            {t(
-              'retirementReadiness.description',
-              "The projected pot replayed through every historical sequence of returns since 1871, in today's money."
-            )}
+            {simulation && startYears.length > 0
+              ? t(
+                  'retirementReadiness.descriptionWindows',
+                  "The projected pot replayed through every complete {{years}}-year window of historical returns starting {{first}} to {{last}}, in today's money.",
+                  {
+                    years: simulation.horizon_years,
+                    first: startYears[0],
+                    last: startYears[startYears.length - 1],
+                  }
+                )
+              : t(
+                  'retirementReadiness.description',
+                  "The projected pot replayed through historical sequences of returns, in today's money."
+                )}
           </p>
         </div>
         <button
@@ -143,6 +157,7 @@ export default function RetirementReadinessCard({ owner }: { owner: string }) {
               date: report.run_date,
             })}
           </p>
+          <RetirementReadinessInputs inputs={report.inputs} money={money} />
           <table className="min-w-full text-sm">
             <thead>
               <tr className="text-left text-[var(--surface-muted-color)]">

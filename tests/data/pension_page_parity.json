@@ -1,0 +1,1186 @@
+{
+  "_comment": "Invented values. Asserted by tests/backend/pension_page and frontend/tests/unit/utils/pensionPageParity.test.tsx so backend/pension_page cannot drift from the page (#11563). Expected values come from the frontend implementation.",
+  "contributions": [
+    {
+      "settings": {},
+      "expected": {
+        "own": 250,
+        "employer": 150,
+        "needs_salary": false,
+        "capped": false
+      }
+    },
+    {
+      "settings": {
+        "monthly_savings": 400,
+        "employer_contribution_monthly": 0
+      },
+      "expected": {
+        "own": 400,
+        "employer": 0,
+        "needs_salary": false,
+        "capped": false
+      }
+    },
+    {
+      "settings": {
+        "savings_basis": "percent",
+        "employer_basis": "percent",
+        "current_salary_annual": 41234.5
+      },
+      "expected": {
+        "own": 171.81,
+        "employer": 103.09,
+        "needs_salary": false,
+        "capped": false
+      }
+    },
+    {
+      "settings": {
+        "savings_basis": "percent",
+        "savings_percent": 12.5,
+        "current_salary_annual": 33333.33,
+        "employer_contribution_monthly": 90
+      },
+      "expected": {
+        "own": 347.22,
+        "employer": 90,
+        "needs_salary": false,
+        "capped": false
+      }
+    },
+    {
+      "settings": {
+        "savings_basis": "percent",
+        "employer_basis": "percent",
+        "savings_percent": 60,
+        "employer_percent": 10,
+        "current_salary_annual": 130000
+      },
+      "expected": {
+        "own": 5000,
+        "employer": 0,
+        "needs_salary": false,
+        "capped": true
+      }
+    },
+    {
+      "settings": {
+        "monthly_savings": 5000,
+        "employer_contribution_monthly": 700
+      },
+      "expected": {
+        "own": 5000,
+        "employer": 0,
+        "needs_salary": false,
+        "capped": false
+      }
+    },
+    {
+      "settings": {
+        "employer_basis": "percent"
+      },
+      "expected": {
+        "own": 250,
+        "employer": 0,
+        "needs_salary": true,
+        "capped": false
+      }
+    }
+  ],
+  "budgets": [
+    {
+      "own": {},
+      "partner": null,
+      "expected_monthly": null
+    },
+    {
+      "own": {
+        "current_expenses_monthly": 1500
+      },
+      "partner": null,
+      "expected_monthly": 1500
+    },
+    {
+      "own": {
+        "expense_items": [
+          {
+            "label": "Rent",
+            "amount": 900,
+            "frequency": "monthly"
+          },
+          {
+            "label": "Insurance",
+            "amount": 1000,
+            "frequency": "yearly"
+          }
+        ],
+        "current_expenses_monthly": 1
+      },
+      "partner": null,
+      "expected_monthly": 983.33
+    },
+    {
+      "own": {},
+      "partner": {
+        "current_expenses_monthly": 700
+      },
+      "expected_monthly": 700
+    },
+    {
+      "own": {
+        "current_expenses_monthly": 0
+      },
+      "partner": {
+        "current_expenses_monthly": 700
+      },
+      "expected_monthly": 700
+    },
+    {
+      "own": {
+        "current_expenses_monthly": 0
+      },
+      "partner": {},
+      "expected_monthly": 0
+    },
+    {
+      "own": {
+        "current_expenses_monthly": 800
+      },
+      "partner": {
+        "current_expenses_monthly": 700
+      },
+      "expected_monthly": 800
+    },
+    {
+      "own": {
+        "expense_items": [],
+        "current_expenses_monthly": 650
+      },
+      "partner": {},
+      "expected_monthly": 650
+    }
+  ],
+  "isa_account_types": [
+    {
+      "account_type": "isa",
+      "expected": true
+    },
+    {
+      "account_type": "ISA",
+      "expected": true
+    },
+    {
+      "account_type": "stocks-isa",
+      "expected": true
+    },
+    {
+      "account_type": "kz:isa",
+      "expected": true
+    },
+    {
+      "account_type": "lisa",
+      "expected": true
+    },
+    {
+      "account_type": "jisa",
+      "expected": false
+    },
+    {
+      "account_type": "sipp",
+      "expected": false
+    },
+    {
+      "account_type": "visa",
+      "expected": false
+    },
+    {
+      "account_type": "cash isa",
+      "expected": true
+    },
+    {
+      "account_type": "gia",
+      "expected": false
+    }
+  ],
+  "take_home": [
+    {
+      "input": {
+        "gross": 9000,
+        "contribution": 0,
+        "method": "net_pay",
+        "pays_national_insurance": true,
+        "year": 2026
+      },
+      "expected": {
+        "pension": 0,
+        "income_tax": 0,
+        "national_insurance": 0,
+        "take_home": 9000
+      }
+    },
+    {
+      "input": {
+        "gross": 45000,
+        "contribution": 3000,
+        "method": "net_pay",
+        "pays_national_insurance": true,
+        "year": 2026
+      },
+      "expected": {
+        "pension": 3000,
+        "income_tax": 5886,
+        "national_insurance": 2594.4,
+        "take_home": 33519.6
+      }
+    },
+    {
+      "input": {
+        "gross": 45000,
+        "contribution": 3000,
+        "method": "salary_sacrifice",
+        "pays_national_insurance": true,
+        "year": 2026
+      },
+      "expected": {
+        "pension": 3000,
+        "income_tax": 5886,
+        "national_insurance": 2354.4,
+        "take_home": 33759.6
+      }
+    },
+    {
+      "input": {
+        "gross": 45000,
+        "contribution": 3000,
+        "method": "salary_sacrifice",
+        "pays_national_insurance": true,
+        "year": 2030
+      },
+      "expected": {
+        "pension": 3000,
+        "income_tax": 5886,
+        "national_insurance": 2434.4,
+        "take_home": 33679.6
+      }
+    },
+    {
+      "input": {
+        "gross": 80000,
+        "contribution": 20000,
+        "method": "relief_at_source",
+        "pays_national_insurance": true,
+        "year": 2026
+      },
+      "expected": {
+        "pension": 16000,
+        "income_tax": 15432,
+        "national_insurance": 3610.6,
+        "take_home": 44957.4
+      }
+    },
+    {
+      "input": {
+        "gross": 130000,
+        "contribution": 10000,
+        "method": "net_pay",
+        "pays_national_insurance": false,
+        "year": 2027
+      },
+      "expected": {
+        "pension": 10000,
+        "income_tax": 39432,
+        "national_insurance": 0,
+        "take_home": 80568
+      }
+    },
+    {
+      "input": {
+        "gross": 180000,
+        "contribution": 40000,
+        "method": "relief_at_source",
+        "pays_national_insurance": true,
+        "year": 2026
+      },
+      "expected": {
+        "pension": 32000,
+        "income_tax": 57203,
+        "national_insurance": 5610.6,
+        "take_home": 85186.4
+      }
+    },
+    {
+      "input": {
+        "gross": 2000,
+        "contribution": 5000,
+        "method": "net_pay",
+        "pays_national_insurance": true,
+        "year": 2026
+      },
+      "expected": {
+        "pension": 2000,
+        "income_tax": 0,
+        "national_insurance": 0,
+        "take_home": 0
+      }
+    }
+  ],
+  "retirement_dates": [
+    {
+      "dob": "1980-03-14",
+      "retirement_age": 67,
+      "expected": "2047-03-14"
+    },
+    {
+      "dob": "1976-02-29",
+      "retirement_age": 65,
+      "expected": "2041-03-01"
+    },
+    {
+      "dob": "1980-02-29",
+      "retirement_age": 60,
+      "expected": "2040-02-29"
+    }
+  ],
+  "cashflows": [
+    {
+      "people": [
+        {
+          "owner": "alex",
+          "forecast": {
+            "dob": "1976-06-15",
+            "current_age": 50.4,
+            "retirement_age": 55,
+            "state_pension_age": 58,
+            "projected_pot_gbp": 80000,
+            "retirement_income_breakdown": {
+              "defined_contribution_annual": 4000
+            },
+            "forecast": [
+              {
+                "age": 50,
+                "income": 0
+              },
+              {
+                "age": 51,
+                "income": 0
+              },
+              {
+                "age": 52,
+                "income": 0
+              },
+              {
+                "age": 53,
+                "income": 0
+              },
+              {
+                "age": 54,
+                "income": 0
+              },
+              {
+                "age": 55,
+                "income": 0
+              },
+              {
+                "age": 56,
+                "income": 0
+              },
+              {
+                "age": 57,
+                "income": 0
+              },
+              {
+                "age": 58,
+                "income": 10000
+              },
+              {
+                "age": 59,
+                "income": 10000
+              },
+              {
+                "age": 60,
+                "income": 10000
+              },
+              {
+                "age": 61,
+                "income": 10000
+              }
+            ]
+          },
+          "contribution_annual": 3600,
+          "salary_gross": 45000,
+          "pension_method": "net_pay",
+          "lump_sums": [
+            {
+              "year": 2028,
+              "amount": 5000,
+              "label": "Gift"
+            }
+          ]
+        },
+        {
+          "owner": "beth",
+          "forecast": {
+            "dob": "1980-01-01",
+            "current_age": 46.9,
+            "retirement_age": 50,
+            "state_pension_age": 55,
+            "projected_pot_gbp": 120000,
+            "retirement_income_breakdown": {
+              "defined_contribution_annual": 6000
+            },
+            "forecast": [
+              {
+                "age": 46,
+                "income": 0
+              },
+              {
+                "age": 47,
+                "income": 0
+              },
+              {
+                "age": 48,
+                "income": 0
+              },
+              {
+                "age": 49,
+                "income": 0
+              },
+              {
+                "age": 50,
+                "income": 0
+              },
+              {
+                "age": 51,
+                "income": 0
+              },
+              {
+                "age": 52,
+                "income": 0
+              },
+              {
+                "age": 53,
+                "income": 0
+              },
+              {
+                "age": 54,
+                "income": 0
+              },
+              {
+                "age": 55,
+                "income": 9000
+              },
+              {
+                "age": 56,
+                "income": 9000
+              },
+              {
+                "age": 57,
+                "income": 9000
+              },
+              {
+                "age": 58,
+                "income": 9000
+              },
+              {
+                "age": 59,
+                "income": 9000
+              }
+            ]
+          },
+          "contribution_annual": 1200,
+          "salary_gross": 30000,
+          "pension_method": "salary_sacrifice",
+          "lump_sums": []
+        }
+      ],
+      "retirement_spending": 24000,
+      "current_year": 2026,
+      "current_monthly": 2100,
+      "starting_savings": 15000,
+      "expected_rows": [
+        {
+          "year": 2026,
+          "ages": [
+            50,
+            46
+          ],
+          "incomes": [
+            33039.6,
+            24255.6
+          ],
+          "statuses": [
+            "working",
+            "working"
+          ],
+          "total": 57295.2,
+          "lump_sum": 0,
+          "spending": 25200,
+          "net": 32095.199999999997,
+          "balance": 47095.2,
+          "gap": null
+        },
+        {
+          "year": 2027,
+          "ages": [
+            51,
+            47
+          ],
+          "incomes": [
+            33039.6,
+            24255.6
+          ],
+          "statuses": [
+            "working",
+            "working"
+          ],
+          "total": 57295.2,
+          "lump_sum": 0,
+          "spending": 25200,
+          "net": 32095.199999999997,
+          "balance": 79190.4,
+          "gap": null
+        },
+        {
+          "year": 2028,
+          "ages": [
+            52,
+            48
+          ],
+          "incomes": [
+            33039.6,
+            24255.6
+          ],
+          "statuses": [
+            "working",
+            "working"
+          ],
+          "total": 57295.2,
+          "lump_sum": 5000,
+          "spending": 25200,
+          "net": 37095.2,
+          "balance": 116285.59999999999,
+          "gap": null
+        },
+        {
+          "year": 2029,
+          "ages": [
+            53,
+            49
+          ],
+          "incomes": [
+            33039.6,
+            24255.6
+          ],
+          "statuses": [
+            "working",
+            "working"
+          ],
+          "total": 57295.2,
+          "lump_sum": 0,
+          "spending": 25200,
+          "net": 32095.199999999997,
+          "balance": 148380.8,
+          "gap": null
+        },
+        {
+          "year": 2030,
+          "ages": [
+            54,
+            50
+          ],
+          "incomes": [
+            33039.6,
+            6000
+          ],
+          "statuses": [
+            "working",
+            "retired"
+          ],
+          "total": 39039.6,
+          "lump_sum": 0,
+          "spending": 25200,
+          "net": 13839.599999999999,
+          "balance": 162220.4,
+          "gap": null
+        },
+        {
+          "year": 2031,
+          "ages": [
+            55,
+            51
+          ],
+          "incomes": [
+            4000,
+            6000
+          ],
+          "statuses": [
+            "retired",
+            "retired"
+          ],
+          "total": 10000,
+          "lump_sum": 0,
+          "spending": 24000,
+          "net": -14000,
+          "balance": 148220.4,
+          "gap": -14000
+        },
+        {
+          "year": 2032,
+          "ages": [
+            56,
+            52
+          ],
+          "incomes": [
+            4000,
+            6000
+          ],
+          "statuses": [
+            "retired",
+            "retired"
+          ],
+          "total": 10000,
+          "lump_sum": 0,
+          "spending": 24000,
+          "net": -14000,
+          "balance": 134220.4,
+          "gap": -14000
+        },
+        {
+          "year": 2033,
+          "ages": [
+            57,
+            53
+          ],
+          "incomes": [
+            4000,
+            6000
+          ],
+          "statuses": [
+            "retired",
+            "retired"
+          ],
+          "total": 10000,
+          "lump_sum": 0,
+          "spending": 24000,
+          "net": -14000,
+          "balance": 120220.4,
+          "gap": -14000
+        },
+        {
+          "year": 2034,
+          "ages": [
+            58,
+            54
+          ],
+          "incomes": [
+            14000,
+            6000
+          ],
+          "statuses": [
+            "retired",
+            "retired"
+          ],
+          "total": 20000,
+          "lump_sum": 0,
+          "spending": 24000,
+          "net": -4000,
+          "balance": 116220.4,
+          "gap": -4000
+        },
+        {
+          "year": 2035,
+          "ages": [
+            59,
+            55
+          ],
+          "incomes": [
+            14000,
+            15000
+          ],
+          "statuses": [
+            "retired",
+            "retired"
+          ],
+          "total": 29000,
+          "lump_sum": 0,
+          "spending": 24000,
+          "net": 5000,
+          "balance": 121220.4,
+          "gap": 5000
+        },
+        {
+          "year": 2036,
+          "ages": [
+            60,
+            56
+          ],
+          "incomes": [
+            14000,
+            15000
+          ],
+          "statuses": [
+            "retired",
+            "retired"
+          ],
+          "total": 29000,
+          "lump_sum": 0,
+          "spending": 24000,
+          "net": 5000,
+          "balance": 126220.4,
+          "gap": 5000
+        },
+        {
+          "year": 2037,
+          "ages": [
+            61,
+            57
+          ],
+          "incomes": [
+            14000,
+            15000
+          ],
+          "statuses": [
+            "retired",
+            "retired"
+          ],
+          "total": 29000,
+          "lump_sum": 0,
+          "spending": 24000,
+          "net": 5000,
+          "balance": 131220.4,
+          "gap": 5000
+        },
+        {
+          "year": 2038,
+          "ages": [
+            62,
+            58
+          ],
+          "incomes": [
+            0,
+            15000
+          ],
+          "statuses": [
+            "ended",
+            "retired"
+          ],
+          "total": 15000,
+          "lump_sum": 0,
+          "spending": 24000,
+          "net": -9000,
+          "balance": 122220.4,
+          "gap": -9000
+        },
+        {
+          "year": 2039,
+          "ages": [
+            63,
+            59
+          ],
+          "incomes": [
+            0,
+            15000
+          ],
+          "statuses": [
+            "ended",
+            "retired"
+          ],
+          "total": 15000,
+          "lump_sum": 0,
+          "spending": 24000,
+          "net": -9000,
+          "balance": 113220.4,
+          "gap": -9000
+        }
+      ],
+      "expected_milestone_years": [
+        2031,
+        2034,
+        2035
+      ]
+    },
+    {
+      "people": [
+        {
+          "owner": "alex",
+          "forecast": {
+            "dob": "1976-06-15",
+            "current_age": 50.4,
+            "retirement_age": 55,
+            "state_pension_age": 58,
+            "projected_pot_gbp": 80000,
+            "retirement_income_breakdown": {
+              "defined_contribution_annual": 4000
+            },
+            "forecast": [
+              {
+                "age": 50,
+                "income": 0
+              },
+              {
+                "age": 51,
+                "income": 0
+              },
+              {
+                "age": 52,
+                "income": 0
+              },
+              {
+                "age": 53,
+                "income": 0
+              },
+              {
+                "age": 54,
+                "income": 0
+              },
+              {
+                "age": 55,
+                "income": 0
+              },
+              {
+                "age": 56,
+                "income": 0
+              },
+              {
+                "age": 57,
+                "income": 0
+              },
+              {
+                "age": 58,
+                "income": 10000
+              },
+              {
+                "age": 59,
+                "income": 10000
+              },
+              {
+                "age": 60,
+                "income": 10000
+              },
+              {
+                "age": 61,
+                "income": 10000
+              }
+            ]
+          },
+          "contribution_annual": 3600,
+          "salary_gross": null,
+          "pension_method": "net_pay",
+          "lump_sums": [
+            {
+              "year": 2027,
+              "amount": 800,
+              "label": ""
+            }
+          ]
+        }
+      ],
+      "retirement_spending": 12000,
+      "current_year": 2026,
+      "current_monthly": null,
+      "starting_savings": 0,
+      "expected_rows": [
+        {
+          "year": 2026,
+          "ages": [
+            50
+          ],
+          "incomes": [
+            0
+          ],
+          "statuses": [
+            "working"
+          ],
+          "total": 0,
+          "lump_sum": 0,
+          "spending": null,
+          "net": null,
+          "balance": 0,
+          "gap": null
+        },
+        {
+          "year": 2027,
+          "ages": [
+            51
+          ],
+          "incomes": [
+            0
+          ],
+          "statuses": [
+            "working"
+          ],
+          "total": 0,
+          "lump_sum": 800,
+          "spending": null,
+          "net": null,
+          "balance": 800,
+          "gap": null
+        },
+        {
+          "year": 2028,
+          "ages": [
+            52
+          ],
+          "incomes": [
+            0
+          ],
+          "statuses": [
+            "working"
+          ],
+          "total": 0,
+          "lump_sum": 0,
+          "spending": null,
+          "net": null,
+          "balance": 800,
+          "gap": null
+        },
+        {
+          "year": 2029,
+          "ages": [
+            53
+          ],
+          "incomes": [
+            0
+          ],
+          "statuses": [
+            "working"
+          ],
+          "total": 0,
+          "lump_sum": 0,
+          "spending": null,
+          "net": null,
+          "balance": 800,
+          "gap": null
+        },
+        {
+          "year": 2030,
+          "ages": [
+            54
+          ],
+          "incomes": [
+            0
+          ],
+          "statuses": [
+            "working"
+          ],
+          "total": 0,
+          "lump_sum": 0,
+          "spending": null,
+          "net": null,
+          "balance": 800,
+          "gap": null
+        },
+        {
+          "year": 2031,
+          "ages": [
+            55
+          ],
+          "incomes": [
+            4000
+          ],
+          "statuses": [
+            "retired"
+          ],
+          "total": 4000,
+          "lump_sum": 0,
+          "spending": 12000,
+          "net": -8000,
+          "balance": -7200,
+          "gap": -8000
+        },
+        {
+          "year": 2032,
+          "ages": [
+            56
+          ],
+          "incomes": [
+            4000
+          ],
+          "statuses": [
+            "retired"
+          ],
+          "total": 4000,
+          "lump_sum": 0,
+          "spending": 12000,
+          "net": -8000,
+          "balance": -15200,
+          "gap": -8000
+        },
+        {
+          "year": 2033,
+          "ages": [
+            57
+          ],
+          "incomes": [
+            4000
+          ],
+          "statuses": [
+            "retired"
+          ],
+          "total": 4000,
+          "lump_sum": 0,
+          "spending": 12000,
+          "net": -8000,
+          "balance": -23200,
+          "gap": -8000
+        },
+        {
+          "year": 2034,
+          "ages": [
+            58
+          ],
+          "incomes": [
+            14000
+          ],
+          "statuses": [
+            "retired"
+          ],
+          "total": 14000,
+          "lump_sum": 0,
+          "spending": 12000,
+          "net": 2000,
+          "balance": -21200,
+          "gap": 2000
+        },
+        {
+          "year": 2035,
+          "ages": [
+            59
+          ],
+          "incomes": [
+            14000
+          ],
+          "statuses": [
+            "retired"
+          ],
+          "total": 14000,
+          "lump_sum": 0,
+          "spending": 12000,
+          "net": 2000,
+          "balance": -19200,
+          "gap": 2000
+        },
+        {
+          "year": 2036,
+          "ages": [
+            60
+          ],
+          "incomes": [
+            14000
+          ],
+          "statuses": [
+            "retired"
+          ],
+          "total": 14000,
+          "lump_sum": 0,
+          "spending": 12000,
+          "net": 2000,
+          "balance": -17200,
+          "gap": 2000
+        },
+        {
+          "year": 2037,
+          "ages": [
+            61
+          ],
+          "incomes": [
+            14000
+          ],
+          "statuses": [
+            "retired"
+          ],
+          "total": 14000,
+          "lump_sum": 0,
+          "spending": 12000,
+          "net": 2000,
+          "balance": -15200,
+          "gap": 2000
+        }
+      ],
+      "expected_milestone_years": [
+        2031,
+        2034
+      ]
+    }
+  ],
+  "page_queries": [
+    {
+      "name": "page defaults",
+      "state_pension_age": 67,
+      "settings": {},
+      "query": {
+        "death_age": 90,
+        "retirement_age": 67,
+        "state_pension_annual": 12548,
+        "contribution_monthly": 400,
+        "db_pensions": [],
+        "investment_growth_pct": 5,
+        "desired_income_annual": 24000
+      }
+    },
+    {
+      "name": "saved amounts and two defined benefit pensions",
+      "state_pension_age": 67,
+      "settings": {
+        "death_age": 95,
+        "retirement_age": 60,
+        "state_pension_annual": 0,
+        "monthly_savings": 300,
+        "employer_contribution_monthly": 200,
+        "monthly_spending": 2500,
+        "career_path": "accelerated",
+        "db_pensions": [
+          {
+            "name": "Old scheme",
+            "annual_income_gbp": 4000,
+            "normal_retirement_age": 60
+          },
+          {
+            "name": "Other scheme",
+            "annual_income_gbp": 1500.5,
+            "normal_retirement_age": 65
+          }
+        ]
+      },
+      "query": {
+        "death_age": 95,
+        "retirement_age": 60,
+        "state_pension_annual": 0,
+        "contribution_monthly": 500,
+        "db_pensions": [
+          {
+            "annual_income_gbp": 4000,
+            "normal_retirement_age": 60
+          },
+          {
+            "annual_income_gbp": 1500.5,
+            "normal_retirement_age": 65
+          }
+        ],
+        "investment_growth_pct": 7,
+        "desired_income_annual": 30000
+      }
+    },
+    {
+      "name": "percentages of salary",
+      "state_pension_age": 68,
+      "settings": {
+        "savings_basis": "percent",
+        "employer_basis": "percent",
+        "savings_percent": 8,
+        "current_salary_annual": 36000,
+        "career_path": "steady"
+      },
+      "query": {
+        "death_age": 90,
+        "retirement_age": 68,
+        "state_pension_annual": 12548,
+        "contribution_monthly": 330,
+        "db_pensions": [],
+        "investment_growth_pct": 3,
+        "desired_income_annual": 24000
+      }
+    }
+  ]
+}

@@ -1547,7 +1547,7 @@
       "retirementAge": "{{name}} : âge de départ à la retraite",
       "deathAge": "{{name}} : planifier jusqu'à l'âge",
       "statePension": "{{name}} : pension d'État (£/an)",
-      "monthlySavings": "{{name}} : épargne mensuelle",
+      "monthlySavings": "{{name}} : cotisation retraite mensuelle",
       "employerContribution": "{{name}} : cotisation employeur",
       "retiresOn": "Départ en {{date}}",
       "personSummary": "{{name}} part à la retraite à {{age}} ans ({{date}}) avec un capital prévu de {{pot}} en argent d'aujourd'hui",
@@ -1578,7 +1578,8 @@
       "potEmptyCell": "Capital épuisé",
       "balanceNegative": "L'épargne cumulée passe sous zéro en {{year}} : les dépenses dépassent ce que couvrent revenus et épargne.",
       "balanceUnknown": "L'épargne cumulée n'est pas affichée à partir de {{year}} : saisissez le salaire ou les dépenses actuelles manquants.",
-      "afterTax": "après {{tax}} d'impôt"
+      "afterTax": "après {{tax}} d'impôt",
+      "breakdownHeading": "{{name}} : répartition du revenu de retraite à {{age}} ans"
     },
     "settings": {
       "autoSaved": "Vos paramètres sont enregistrés automatiquement.",
@@ -1598,17 +1599,17 @@
       "statePensionStartsLater": "Partir à la retraite à {{retirementAge}} ans signifie que votre State Pension n'est versée qu'à {{spa}} ans ; elle n'est donc pas incluse dans le revenu à la retraite ci-dessus."
     },
     "allowance": {
-      "helper": "Vous + employeur : {{total}} par mois. Les cotisations combinées sont plafonnées par l'abattement annuel de retraite de {{monthlyLimit}} par mois ({{annualLimit}} par an, allègement fiscal inclus) ; il peut être plus bas pour les très hauts revenus ou si vous avez déjà perçu une retraite de manière flexible."
+      "helper": "Vous + employeur : {{total}} par mois. Cette page plafonne les cotisations combinées à l'abattement annuel standard de {{monthlyLimit}} par mois ({{annualLimit}} par an, allègement fiscal inclus). Le vôtre peut être plus bas : un avertissement apparaît si le salaire et les cotisations le réduisent. Les autres revenus imposables, le report des années précédentes et le plafond « money purchase » (après un retrait flexible) ne sont pas vérifiés."
     },
     "birthDate": "Date de naissance : {{dob}}",
     "currentAge": "Âge actuel : {{age}}",
     "employerContributionLabel": "Contribution de l'employeur",
     "growthAssumption": "Hypothèse de croissance (%) :",
     "header": {
-      "contributionDefaultHelper": "Valeur de départ à titre d'exemple -- ajustez le curseur selon votre propre cotisation.",
+      "contributionDefaultHelper": "Valeur de départ à titre d'exemple -- ajustez le curseur selon la cotisation réelle.",
       "deathAgeHelper": "Jusqu'à quel âge planifier la retraite. Par défaut : 90.",
       "deathAgeLabel": "Planifier jusqu'à l'âge de",
-      "employeeContribution": "Votre cotisation mensuelle",
+      "employeeContribution": "Votre cotisation retraite mensuelle",
       "employerContribution": "Contribution de l'employeur",
       "heading": "Suivez vos cotisations en un coup d’œil",
       "includedAccountsHeading": "Utilisés dans cette projection",
@@ -1679,12 +1680,13 @@
     "forecastButton": "Prévoir",
     "future": {
       "heading": "À quoi pourrait ressembler votre retraite",
-      "kicker": "Vous dans le futur"
+      "kicker": "Vous dans le futur",
+      "outOfDate": "Les données ont changé depuis cette prévision. Appuyez sur « Prévoir » pour actualiser les résultats."
     },
-    "monthlySavingsLabel": "Épargne mensuelle",
+    "monthlySavingsLabel": "Votre cotisation retraite mensuelle",
     "monthlySpendingLabel": "Dépenses mensuelles à la retraite",
     "now": {
-      "description": "Déplacez les curseurs pour voir comment les changements de votre épargne et de vos dépenses influencent votre retraite.",
+      "description": "Modifiez vos cotisations retraite et vos dépenses, puis appuyez sur « Prévoir » pour actualiser vos perspectives de retraite.",
       "heading": "Adaptez le plan à votre vie d'aujourd'hui",
       "kicker": "Maintenant"
     },
@@ -1727,6 +1729,13 @@
       "removeLabel": "{{name}} : retirer {{scheme}}",
       "entry": "{{scheme}} : {{amount}} par an à partir de {{age}} ans",
       "helper": "Saisissez la pension annuelle de chaque régime d'après son dernier relevé et l'âge de versement. Elle est utilisée telle quelle, en argent d'aujourd'hui, comme si elle suivait l'inflation, sans ajustement pour liquidation anticipée ou différée. Ajoutez tout capital non imposable aux sommes attendues."
+    },
+    "taper": {
+      "reduced": "{{name}} : l'abattement annuel de retraite est réduit à {{allowance}} par an ({{monthly}} par mois), sur la base d'un « threshold income » de {{threshold}} et d'un « adjusted income » de {{adjusted}}.",
+      "over": "Les cotisations prévues de {{contributions}} par an le dépassent de {{excess}}. Sauf si un abattement inutilisé reporté le couvre, attendez-vous à une imposition que la prévision ne déduit pas. Vos chiffres n'ont pas été modifiés.",
+      "within": "Les cotisations prévues de {{contributions}} par an restent dans cette limite.",
+      "limits": "Calculé uniquement à partir du salaire et de ces cotisations (salaire saisi avant tout sacrifice salarial, supposé conclu après le 8 juillet 2015). Les autres revenus imposables, le report des 3 années fiscales précédentes et le plafond « money purchase » ne sont pas inclus.",
+      "capped": "La prévision elle-même n'en compte que {{limit}} par an."
     }
   },
   "portfolio": "Portefeuille",
@@ -3060,7 +3069,15 @@
     "customTypePlaceholder": "p. ex. junior-isa",
     "currencyOptional": "Devise (facultatif)",
     "creating": "Création…",
-    "addAccount": "Ajouter un compte"
+    "addAccount": "Ajouter un compte",
+    "isaKind": "Type d’ISA",
+    "isaKinds": {
+      "stocks_and_shares": "ISA actions et parts",
+      "cash": "ISA espèces"
+    },
+    "displayName": "Nom (facultatif)",
+    "displayNamePlaceholder": "p. ex. ISA de précaution",
+    "nameTaken": "Un autre compte porte déjà ce nom. Veuillez en choisir un autre."
   },
   "transactionsTable": {
     "rowsPerPage": "Lignes par page :",
@@ -3914,7 +3931,8 @@
     "viewCompliance": "Voir les alertes de conformité",
     "complianceError": "Impossible de charger les alertes de conformité.",
     "reconcileStatement": "Rapprocher un relevé",
-    "closeReconcile": "Fermer le rapprochement de relevé"
+    "closeReconcile": "Fermer le rapprochement de relevé",
+    "editAccount": "Modifier le compte"
   },
   "topMoversSummary": {
     "noGroup": "Aucun groupe sélectionné.",
@@ -4821,7 +4839,7 @@
   },
   "retirementReadiness": {
     "heading": "Préparation à la retraite : test historique de décaissement",
-    "description": "Le capital projeté rejoué sur chaque séquence historique de rendements depuis 1871, en monnaie d'aujourd'hui.",
+    "description": "Le capital projeté, rejoué sur des séquences historiques de rendements, en argent d'aujourd'hui.",
     "running": "En cours…",
     "runNow": "Lancer maintenant",
     "empty": "Aucun rapport de préparation pour l'instant. Lancez-le pour rejouer les fenêtres historiques.",
@@ -4841,7 +4859,33 @@
     "dataRevision": "révisions de données",
     "changed": "Modifié depuis la dernière exécution : {{label}}",
     "flagsLabel": "Signalements",
-    "caveatsLabel": "Réserves"
+    "caveatsLabel": "Réserves",
+    "descriptionWindows": "Le capital projeté, rejoué sur chaque période complète de {{years}} ans de rendements historiques commençant de {{first}} à {{last}}, en argent d'aujourd'hui.",
+    "inputs": {
+      "heading": "Données utilisées pour cette exécution",
+      "retirementAge": "Âge de la retraite",
+      "deathAge": "Planifier jusqu'à l'âge",
+      "contributions": "Cotisations jusqu'à la retraite",
+      "statePension": "Pension d'État",
+      "definedBenefit": "Pensions à prestations définies",
+      "growth": "Croissance avant la retraite",
+      "fees": "Frais pendant la retraite",
+      "yearly": "{{amount}} par an",
+      "yearlyFrom": "{{amount}} par an à partir de {{age}} ans",
+      "percent": "{{value}} % par an",
+      "notIncluded": "Non incluse",
+      "noneIncluded": "Aucune incluse",
+      "notModelled": "Non modélisés",
+      "scope": "Les dépenses, le salaire, les versements ponctuels et les ISA ne font pas partie de ce test. Les changements enregistrés dans le formulaire s'appliquent à la prochaine exécution.",
+      "source": {
+        "run": "défini pour cette exécution",
+        "saved": "enregistré sur cette page",
+        "previous_run": "d'une exécution précédente",
+        "default": "valeur par défaut",
+        "schedule": "du calendrier de cotisations",
+        "all_in_cost": "des frais enregistrés"
+      }
+    }
   },
   "admin": {
     "cacheWarming": "Chargement en cours après un redémarrage du serveur : {{count}} trouvés pour l'instant. La liste se complète automatiquement."
@@ -4889,5 +4933,13 @@
   "deleteSeries": {
     "delete": "Supprimer la série",
     "deleting": "Suppression…"
+  },
+  "editAccountForm": {
+    "account": "Compte",
+    "isaKindUnset": "Non défini",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "saveFailed": "Une erreur s'est produite lors de l'enregistrement du compte. Veuillez réessayer.",
+    "notFound": "Ce compte ne peut pas être modifié ici."
   }
 }

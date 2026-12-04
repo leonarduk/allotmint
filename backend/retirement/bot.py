@@ -3,7 +3,8 @@
 Registered from :mod:`backend.bots.adapters`. Each run calls
 :func:`backend.retirement.readiness.run` for every owner with a saved
 investment plan (or the one owner a run names) with no overrides, so each
-owner's run repeats their own last settings, and stores each owner's report.
+owner's run tests their saved Pension Forecast inputs, repeating their last
+settings for the rest, and stores each owner's report.
 The full reports stay on ``GET /retirement-readiness/{owner}/latest``; the
 stored run report holds counts only, since the reports carry incomes and pots
 and the Bots page shows run reports to every signed-in user.
@@ -154,8 +155,8 @@ class RetirementReadinessBot:
     )
     kind: BotKind = "ai"
     scope: BotScope = "owner"
-    # Per-owner settings carry over from each owner's previous run (ReadinessSettings), so the
-    # Bots page only holds enabled/cadence.
+    # Per-owner settings come from each owner's saved forecast inputs and previous run
+    # (ReadinessSettings), so the Bots page only holds enabled/cadence.
     settings_model: type[BotSettings] = BotSettings
     # The default monthly cadence never skips a quarterly firing (runner.is_due
     # only skips a second scheduled run in the same calendar month).

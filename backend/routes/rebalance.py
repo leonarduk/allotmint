@@ -99,7 +99,10 @@ def _select_accounts(portfolio: Dict[str, Any], accounts: Optional[str]) -> Tupl
     """
     everything = portfolio.get("accounts") or []
     available = [
-        {"id": str(a.get(ACCOUNT_STEM_KEY)), "label": str(a.get("account_type") or a.get(ACCOUNT_STEM_KEY))}
+        {
+            "id": str(a.get(ACCOUNT_STEM_KEY)),
+            "label": str(a.get("display_name") or a.get("account_type") or a.get(ACCOUNT_STEM_KEY)),
+        }
         for a in everything
     ]
     wanted = {s.strip() for s in (accounts or "").split(",") if s.strip()}

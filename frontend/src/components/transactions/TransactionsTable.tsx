@@ -18,6 +18,8 @@ interface TransactionsTableProps {
   /** Formats GBP amounts in the reporting currency (#9768). */
   format: MoneyFormatter;
   ownerLookup: Map<string, string>;
+  /** The account's display name, when it has one (#11551). */
+  accountName?: (owner: string, account: string) => string | undefined;
   pageSize: number;
   pageSizeOptions: number[];
   showingRangeLabel: string;
@@ -44,6 +46,7 @@ export function TransactionsTable({
   transactions,
   format,
   ownerLookup,
+  accountName,
   pageSize,
   pageSizeOptions,
   showingRangeLabel,
@@ -187,7 +190,10 @@ export function TransactionsTable({
                       transaction.owner ?? "—",
                     )}
                   </td>
-                  <td className={tableStyles.cell}>{transaction.account}</td>
+                  <td className={tableStyles.cell}>
+                    {accountName?.(transaction.owner ?? "", transaction.account ?? "") ??
+                      transaction.account}
+                  </td>
                   <td className={tableStyles.cell}>
                     {/* security_ref is an unresolved Portfolio Performance reference,
                         not a ticker, so only a real ticker links to research. */}

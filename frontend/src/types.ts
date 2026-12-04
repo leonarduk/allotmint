@@ -1,6 +1,8 @@
 export type OwnerSummary = {
   owner: string;
   accounts: string[];
+  /** `{account: display_name}` for the accounts that have one (#11551). */
+  account_labels?: Record<string, string> | null;
   full_name?: string | null;
   email?: string | null;
   has_transactions_artifact?: boolean;
@@ -106,8 +108,12 @@ export interface Holding {
   next_eligible_sell_date?: string | null;
 }
 
+export type IsaKind = "cash" | "stocks_and_shares";
+
 export type Account = {
   account_type: string;
+  display_name?: string | null;
+  isa_kind?: IsaKind | string | null;
   currency: string;
   last_updated?: string | null;
   value_estimate_gbp: number;

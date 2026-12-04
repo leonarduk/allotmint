@@ -9,6 +9,7 @@ import {
   type ScheduledContribution,
 } from "../api";
 import { useDemoReadOnly } from "../hooks/useDemoReadOnly";
+import { findDisplayName } from "../utils/accountTypes";
 import { minorToPounds, poundsToMinor } from "../lib/minorUnits";
 
 const FREQUENCIES: ContributionFrequency[] = ["monthly", "quarterly", "annual"];
@@ -95,13 +96,14 @@ interface RowProps {
   row: DraftRow;
   index: number;
   accounts: string[];
+  accountNames: Record<string, string>;
   disabled: boolean;
   amountInvalid: boolean;
   onChange: (patch: Partial<DraftRow>) => void;
   onRemove: () => void;
 }
 
-function AccountInput({ row, accounts, onChange }: Pick<RowProps, "row" | "accounts" | "onChange">) {
+function AccountInput({ row, accounts, accountNames, onChange }: Pick<RowProps, "row" | "accounts" | "accountNames" | "onChange">) {
   const { t } = useTranslation();
   const change = (account: string) => onChange({ account, source: sourceForAccount(account, row.source) });
   if (!accounts.length) {
@@ -113,7 +115,7 @@ function AccountInput({ row, accounts, onChange }: Pick<RowProps, "row" | "accou
       {!row.account && <option value="">{t("contributionSchedule.chooseAccount")}</option>}
       {options.map((account) => (
         <option key={account} value={account}>
-          {account}
+          {findDisplayName(accountNames, account) ?? account}
         </option>
       ))}
     </select>
@@ -167,7 +169,7 @@ function OptionSelect<T extends string>(props: {
   );
 }
 
-function ScheduleRow({ row, index, accounts, disabled, amountInvalid, onChange, onRemove }: RowProps) {
+function ScheduleRow({ row, index, accounts, accountNames, disabled, amountInvalid, onChange, onRemove }: RowProps) {
   const { t } = useTranslation();
   const helpId = `contribution-${row.key}-source-help`;
   const text = (field: "startDate" | "endDate" | "label") => (e: { target: { value: string } }) =>
@@ -177,7 +179,7 @@ function ScheduleRow({ row, index, accounts, disabled, amountInvalid, onChange, 
       <legend className="px-1 text-sm font-semibold">{t("contributionSchedule.rowLegend", { number: index + 1 })}</legend>
       <div className="grid gap-2 text-sm sm:grid-cols-2 lg:grid-cols-4">
         <Field label={t("contributionSchedule.account")}>
-          <AccountInput row={row} accounts={accounts} onChange={onChange} />
+          <AccountInput row={row} accounts={accounts} accountNames={accountNames} onChange={onChange} />
         </Field>
         <Field label={t("contributionSchedule.amount")}>
           <AmountInput row={row} amountInvalid={amountInvalid} onChange={onChange} />
@@ -215,6 +217,7 @@ function ScheduleRow({ row, index, accounts, disabled, amountInvalid, onChange, 
 function useScheduleDraft(owner: string) {
   const [rows, setRows] = useState<DraftRow[] | null>(null);
   const [accounts, setAccounts] = useState<string[]>([]);
+  const [accountNames, setAccountNames] = useState<Record<string, string>>({});
   const [loadError, setLoadError] = useState(false);
   const keyRef = useRef(0);
   const nextKey = () => keyRef.current++;
@@ -233,17 +236,22 @@ function useScheduleDraft(owner: string) {
     // Account names only seed the account picker; without them the field is free text.
     getOwners()
       .then((owners) => {
-        if (active) setAccounts(owners.find((o) => o.owner === owner)?.accounts ?? []);
+        if (!active) return;
+        const summary = owners.find((o) => o.owner === owner);
+        setAccounts(summary?.accounts ?? []);
+        setAccountNames(summary?.account_labels ?? {});
       })
       .catch(() => {
-        if (active) setAccounts([]);
+        if (!active) return;
+        setAccounts([]);
+        setAccountNames({});
       });
     return () => {
       active = false;
     };
   }, [owner]);
 
-  return { rows, setRows, accounts, loadError, nextKey };
+  return { rows, setRows, accounts, accountNames, loadError, nextKey };
 }
 
 /**
@@ -254,7 +262,7 @@ function useScheduleDraft(owner: string) {
 export default function ContributionScheduleEditor({ owner, onSaved }: { owner: string; onSaved?: () => void }) {
   const { t } = useTranslation();
   const { demoReadOnly, reason } = useDemoReadOnly();
-  const { rows, setRows, accounts, loadError, nextKey } = useScheduleDraft(owner);
+  const { rows, setRows, accounts, accountNames, loadError, nextKey } = useScheduleDraft(owner);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [badAmount, setBadAmount] = useState<number | null>(null);
@@ -306,6 +314,7 @@ export default function ContributionScheduleEditor({ owner, onSaved }: { owner: 
               row={row}
               index={index}
               accounts={accounts}
+              accountNames={accountNames}
               disabled={locked}
               amountInvalid={badAmount === index}
               onChange={(patch) => edit((prev) => prev.map((r) => (r.key === row.key ? { ...r, ...patch } : r)))}

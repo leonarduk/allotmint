@@ -1547,7 +1547,7 @@
       "retirementAge": "{{name}}: edad de jubilación",
       "deathAge": "{{name}}: planificar hasta la edad",
       "statePension": "{{name}}: pensión estatal (£/año)",
-      "monthlySavings": "{{name}}: ahorro mensual",
+      "monthlySavings": "{{name}}: aportación mensual a la pensión",
       "employerContribution": "{{name}}: aportación de la empresa",
       "retiresOn": "Se jubila en {{date}}",
       "personSummary": "{{name}} se jubila a los {{age}} ({{date}}) con un fondo previsto de {{pot}} en dinero de hoy",
@@ -1578,7 +1578,8 @@
       "potEmptyCell": "Fondo agotado",
       "balanceNegative": "El saldo ahorrado cae por debajo de cero en {{year}}: el gasto supera lo que cubren ingresos y ahorros.",
       "balanceUnknown": "El saldo ahorrado no se muestra desde {{year}}: indica el sueldo o los gastos actuales que faltan.",
-      "afterTax": "tras {{tax}} de impuestos"
+      "afterTax": "tras {{tax}} de impuestos",
+      "breakdownHeading": "{{name}}: desglose de ingresos de jubilación a los {{age}}"
     },
     "settings": {
       "autoSaved": "Tus ajustes se guardan automáticamente.",
@@ -1598,17 +1599,17 @@
       "statePensionStartsLater": "Jubilarte a los {{retirementAge}} significa que la pensión estatal no se paga hasta los {{spa}}, por lo que no está incluida en los ingresos a la jubilación indicados arriba."
     },
     "allowance": {
-      "helper": "Tú + empleador: {{total}} al mes. Las aportaciones combinadas están limitadas por el límite anual de aportaciones a pensiones de {{monthlyLimit}} al mes ({{annualLimit}} al año, incluida la desgravación fiscal); puede ser menor para quienes tienen ingresos muy altos o si ya has dispuesto de una pensión de forma flexible."
+      "helper": "Tú + empleador: {{total}} al mes. Esta página limita las aportaciones combinadas al límite anual estándar de {{monthlyLimit}} al mes ({{annualLimit}} al año, incluida la desgravación fiscal). El tuyo puede ser menor: aparece un aviso si el salario y las aportaciones lo reducen. No se comprueban otros ingresos imponibles, el remanente de años anteriores ni el límite «money purchase» (tras disponer de una pensión de forma flexible)."
     },
     "birthDate": "Fecha de nacimiento: {{dob}}",
     "currentAge": "Edad actual: {{age}}",
     "employerContributionLabel": "Aportación del empleador",
     "growthAssumption": "Suposición de crecimiento (%):",
     "header": {
-      "contributionDefaultHelper": "Valor de ejemplo inicial -- ajusta el control deslizante a tu propia aportación.",
+      "contributionDefaultHelper": "Valor de ejemplo inicial -- ajusta el control deslizante a la aportación real.",
       "deathAgeHelper": "Hasta qué edad planificar la jubilación. Por defecto, 90.",
       "deathAgeLabel": "Planificar hasta la edad",
-      "employeeContribution": "Tu aportación mensual",
+      "employeeContribution": "Tu aportación mensual a la pensión",
       "employerContribution": "Aportación del empleador",
       "heading": "Controla tus aportaciones de un vistazo",
       "includedAccountsHeading": "Usadas en esta previsión",
@@ -1679,12 +1680,13 @@
     "forecastButton": "Pronosticar",
     "future": {
       "heading": "Cómo podría ser tu jubilación",
-      "kicker": "Tu yo del futuro"
+      "kicker": "Tu yo del futuro",
+      "outOfDate": "Los datos han cambiado desde esta previsión. Pulsa «Pronosticar» para actualizar los resultados."
     },
-    "monthlySavingsLabel": "Ahorro mensual",
+    "monthlySavingsLabel": "Tu aportación mensual a la pensión",
     "monthlySpendingLabel": "Gasto mensual en la jubilación",
     "now": {
-      "description": "Mueve los controles para ver cómo afectan los cambios en tu ahorro y gasto a tu jubilación.",
+      "description": "Cambia tus aportaciones a la pensión y tu gasto y pulsa «Pronosticar» para actualizar tu previsión de jubilación.",
       "heading": "Ajusta el plan a tu vida actual",
       "kicker": "Ahora"
     },
@@ -1727,6 +1729,13 @@
       "removeLabel": "{{name}}: quitar {{scheme}}",
       "entry": "{{scheme}}: {{amount}} al año desde los {{age}} años",
       "helper": "Indica la pensión anual de cada plan según su último extracto y la edad desde la que se paga. Se usa tal cual, en dinero de hoy, como si subiera con la inflación, sin ajustes por cobro anticipado o aplazado. Añade cualquier capital libre de impuestos en las sumas esperadas."
+    },
+    "taper": {
+      "reduced": "{{name}}: el límite anual de aportaciones se reduce a {{allowance}} al año ({{monthly}} al mes), con un «threshold income» de {{threshold}} y un «adjusted income» de {{adjusted}}.",
+      "over": "Las aportaciones previstas de {{contributions}} al año lo superan en {{excess}}. Salvo que lo cubra el límite no usado de años anteriores, cabe esperar un cargo fiscal que la previsión no descuenta. Tus cifras no se han modificado.",
+      "within": "Las aportaciones previstas de {{contributions}} al año están dentro del límite.",
+      "limits": "Calculado solo con el salario y estas aportaciones (salario antes de cualquier sacrificio salarial, que se supone acordado después del 8 de julio de 2015). No se incluyen otros ingresos imponibles, el remanente de los 3 ejercicios anteriores ni el límite «money purchase».",
+      "capped": "La previsión solo cuenta {{limit}} al año de ellas."
     }
   },
   "portfolio": "Portafolio",
@@ -3060,7 +3069,15 @@
     "customTypePlaceholder": "p. ej. junior-isa",
     "currencyOptional": "Moneda (opcional)",
     "creating": "Creando…",
-    "addAccount": "Añadir cuenta"
+    "addAccount": "Añadir cuenta",
+    "isaKind": "Clase de ISA",
+    "isaKinds": {
+      "stocks_and_shares": "ISA de acciones y participaciones",
+      "cash": "ISA de efectivo"
+    },
+    "displayName": "Nombre (opcional)",
+    "displayNamePlaceholder": "p. ej. ISA para imprevistos",
+    "nameTaken": "Otra cuenta ya tiene ese nombre. Elige otro."
   },
   "transactionsTable": {
     "rowsPerPage": "Filas por página:",
@@ -3914,7 +3931,8 @@
     "viewCompliance": "Ver avisos de cumplimiento",
     "complianceError": "No se pudieron cargar los avisos de cumplimiento.",
     "reconcileStatement": "Conciliar extracto",
-    "closeReconcile": "Cerrar la conciliación del extracto"
+    "closeReconcile": "Cerrar la conciliación del extracto",
+    "editAccount": "Editar cuenta"
   },
   "topMoversSummary": {
     "noGroup": "Ningún grupo seleccionado.",
@@ -4821,7 +4839,7 @@
   },
   "retirementReadiness": {
     "heading": "Preparación para la jubilación: prueba histórica de retiros",
-    "description": "El fondo proyectado reproducido en cada secuencia histórica de rentabilidades desde 1871, en dinero de hoy.",
+    "description": "El fondo proyectado, simulado con secuencias históricas de rentabilidades, en dinero de hoy.",
     "running": "Ejecutando…",
     "runNow": "Ejecutar ahora",
     "empty": "Aún no hay informe de preparación. Ejecútelo para reproducir las ventanas históricas.",
@@ -4841,7 +4859,33 @@
     "dataRevision": "revisiones de datos",
     "changed": "Cambiado desde la última ejecución: {{label}}",
     "flagsLabel": "Avisos",
-    "caveatsLabel": "Salvedades"
+    "caveatsLabel": "Salvedades",
+    "descriptionWindows": "El fondo proyectado, simulado en cada periodo completo de {{years}} años de rentabilidades históricas que comienza entre {{first}} y {{last}}, en dinero de hoy.",
+    "inputs": {
+      "heading": "Datos usados en esta ejecución",
+      "retirementAge": "Edad de jubilación",
+      "deathAge": "Planificar hasta la edad",
+      "contributions": "Aportaciones hasta la jubilación",
+      "statePension": "Pensión estatal",
+      "definedBenefit": "Pensiones de prestación definida",
+      "growth": "Crecimiento antes de la jubilación",
+      "fees": "Comisiones durante la jubilación",
+      "yearly": "{{amount}} al año",
+      "yearlyFrom": "{{amount}} al año desde los {{age}} años",
+      "percent": "{{value}} % al año",
+      "notIncluded": "No incluida",
+      "noneIncluded": "Ninguna incluida",
+      "notModelled": "No se modelan",
+      "scope": "El gasto, el salario, los pagos únicos y las ISA no forman parte de esta prueba. Los cambios guardados en el formulario se aplican a partir de la próxima ejecución.",
+      "source": {
+        "run": "indicado para esta ejecución",
+        "saved": "guardado en esta página",
+        "previous_run": "de una ejecución anterior",
+        "default": "valor predeterminado",
+        "schedule": "del calendario de aportaciones",
+        "all_in_cost": "de los costes registrados"
+      }
+    }
   },
   "admin": {
     "cacheWarming": "Todavía cargando tras reiniciar el servidor: se muestran los {{count}} encontrados hasta ahora. La lista se completa automáticamente."
@@ -4889,5 +4933,13 @@
   "deleteSeries": {
     "delete": "Eliminar serie",
     "deleting": "Eliminando…"
+  },
+  "editAccountForm": {
+    "account": "Cuenta",
+    "isaKindUnset": "Sin definir",
+    "save": "Guardar",
+    "saving": "Guardando…",
+    "saveFailed": "Se ha producido un error al guardar la cuenta. Inténtelo de nuevo.",
+    "notFound": "Esta cuenta no se puede editar aquí."
   }
 }

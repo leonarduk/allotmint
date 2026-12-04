@@ -6,9 +6,12 @@ import { createInstance } from 'i18next';
 import { describe, expect, it } from 'vitest';
 
 import en from '@/locales/en/translation.json';
-import CombinedPensionCashflow from '@/components/CombinedPensionCashflow';
+import CombinedPensionCashflow, {
+  CashflowTooltip,
+} from '@/components/CombinedPensionCashflow';
 import type { Budget } from '@/utils/expenses';
-import type { CashflowPerson } from '@/utils/pensionCashflow';
+import { buildCashflow, type CashflowPerson } from '@/utils/pensionCashflow';
+import { chartPoints } from '@/utils/pensionCashflowChart';
 
 type PersonOptions = {
   owner?: string;
@@ -204,5 +207,50 @@ describe('CombinedPensionCashflow', () => {
       {}
     );
     expect(text).toContain('The savings balance is not shown from');
+  });
+});
+
+// #11586: the chart plotted the year, so a bar labelled with a name said
+// nothing about the age that income was being received at.
+describe('CombinedPensionCashflow chart ages', () => {
+  const people = [
+    person({ currentAge: 60 }),
+    person({ owner: 'beth', name: 'Beth', currentAge: 58 }),
+  ];
+  const rows = buildCashflow(people, 30000, 2026, undefined, 0);
+
+  it("carries each row's own age for the charted year", () => {
+    const points = chartPoints(rows, people);
+    expect(points[0].year).toBe(rows[0].year);
+    expect(points[0].people.map(({ name, age }) => [name, age])).toEqual([
+      ['Alex', 60],
+      ['Beth', 58],
+    ]);
+    expect(points[1].people.map(({ age }) => age)).toEqual([61, 59]);
+  });
+
+  it('names every person with their age in that year in the tooltip', () => {
+    const points = chartPoints(rows, people);
+    const { container } = renderWithI18n(
+      <CashflowTooltip
+        active
+        label={points[0].year}
+        points={points}
+        formatMoney={(value) => `£${value.toFixed(0)}`}
+      />
+    );
+    const text = container.textContent ?? '';
+    expect(text).toContain('Alex (age 60)');
+    expect(text).toContain('Beth (age 58)');
+  });
+
+  it('shows nothing when the tooltip is not hovering a year', () => {
+    const { container } = renderWithI18n(
+      <CashflowTooltip
+        points={chartPoints(rows, people)}
+        formatMoney={(value) => `£${value.toFixed(0)}`}
+      />
+    );
+    expect(container.textContent).toBe('');
   });
 });

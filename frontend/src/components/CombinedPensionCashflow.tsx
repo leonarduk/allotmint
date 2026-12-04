@@ -19,6 +19,7 @@ import {
   type CashflowRow,
   type CashflowStatus,
 } from '../utils/pensionCashflow';
+import { chartPoints, type ChartPoint } from '../utils/pensionCashflowChart';
 import type { IsaSavings } from '../utils/isaSavings';
 import { monthlyExpenses, type Budget } from '../utils/expenses';
 
@@ -247,6 +248,108 @@ function Warnings({
   ));
 }
 
+type AxisTickProps = {
+  x?: number;
+  y?: number;
+  payload?: { value?: number };
+};
+
+/** The year, with everyone's age that year underneath it. */
+function YearAgeTick({
+  x = 0,
+  y = 0,
+  payload,
+  agesByYear,
+}: AxisTickProps & { agesByYear: Map<number, string> }) {
+  const year = payload?.value;
+  const ages = year === undefined ? '' : (agesByYear.get(year) ?? '');
+  return (
+    <g transform={`translate(${x},${y})`}>
+      <text
+        x={0}
+        y={0}
+        dy={10}
+        textAnchor="middle"
+        fill="#6b7280"
+        fontSize={11}
+      >
+        {year}
+      </text>
+      {ages && (
+        <text
+          x={0}
+          y={0}
+          dy={23}
+          textAnchor="middle"
+          fill="#9ca3af"
+          fontSize={10}
+        >
+          {ages}
+        </text>
+      )}
+    </g>
+  );
+}
+
+export function CashflowTooltip({
+  active,
+  label,
+  points,
+  formatMoney,
+}: {
+  active?: boolean;
+  label?: string | number;
+  points: ChartPoint[];
+  formatMoney: FormatMoney;
+}) {
+  const { t } = useTranslation();
+  const point = points.find((candidate) => candidate.year === Number(label));
+  if (!active || !point) return null;
+  const money = 'font-medium text-[var(--surface-card-color)]';
+  const what = 'text-[var(--surface-muted-color)]';
+  const line = (key: string, name: string, value: number) => (
+    <li key={key} className="flex justify-between gap-4">
+      <span className={what}>{name}</span>
+      <span className={money}>{formatMoney(value)}</span>
+    </li>
+  );
+  return (
+    <div className="rounded-xl border border-[var(--surface-border-color)] bg-[var(--surface-card-bg)] px-3 py-2 text-xs shadow-lg">
+      <p className="mb-1 font-semibold text-[var(--surface-card-color)]">
+        {point.year}
+      </p>
+      <ul className="space-y-1">
+        {point.people.map((person) =>
+          line(
+            `person-${person.owner}`,
+            t('pensionForecast.cash.personAtAge', {
+              name: person.name,
+              age: person.age,
+            }),
+            person.income
+          )
+        )}
+        {point.lumpSum > 0 &&
+          line(
+            'lumpSum',
+            t('pensionForecast.cash.lumpColumn'),
+            point.lumpSum
+          )}
+        {point.spending !== null &&
+          line(
+            'spending',
+            t('pensionForecast.cash.spending'),
+            point.spending
+          )}
+        {point.net !== null &&
+          line('net', t('pensionForecast.cash.net'), point.net)}
+        {point.balance !== null &&
+          line('balance', t('pensionForecast.cash.balance'), point.balance)}
+      </ul>
+    </div>
+  );
+}
+
 function CashflowChart({
   rows,
   people,
@@ -257,50 +360,64 @@ function CashflowChart({
   formatMoney: FormatMoney;
 }) {
   const { t } = useTranslation();
-  const data = rows.map((row) => ({
-    year: row.year,
-    spending: row.spending,
-    lumpSum: row.lumpSum,
-    ...Object.fromEntries(
-      row.people.map((entry, i) => [`person${i}`, Math.round(entry.income)])
-    ),
-  }));
+  const points = chartPoints(rows, people);
+  const agesByYear = new Map(
+    points.map((point) => [
+      point.year,
+      point.people.map((person) => person.age).join(' · '),
+    ])
+  );
   return (
-    <div className="h-72 rounded-2xl bg-[var(--surface-card-bg)] p-4 shadow-sm">
-      <ResponsiveContainer
-        width="100%"
-        height="100%"
-        minWidth={1}
-        minHeight={1}
-      >
-        <ComposedChart data={data}>
-          <XAxis dataKey="year" />
-          <YAxis />
-          <Tooltip formatter={(value) => formatMoney(Number(value))} />
-          <Legend />
-          {people.map((person, i) => (
-            <Bar
-              key={person.owner}
-              dataKey={`person${i}`}
-              name={person.name}
-              stackId="income"
-              fill={PERSON_COLOURS[i % PERSON_COLOURS.length]}
+    <div className="space-y-2">
+      <div className="h-72 rounded-2xl bg-[var(--surface-card-bg)] p-4 shadow-sm">
+        <ResponsiveContainer
+          width="100%"
+          height="100%"
+          minWidth={1}
+          minHeight={1}
+        >
+          <ComposedChart data={points}>
+            <XAxis
+              dataKey="year"
+              height={44}
+              tick={<YearAgeTick agesByYear={agesByYear} />}
             />
-          ))}
-          <Bar
-            dataKey="lumpSum"
-            name={t('pensionForecast.cash.lumpColumn')}
-            stackId="income"
-            fill="#8b5cf6"
-          />
-          <Line
-            dataKey="spending"
-            name={t('pensionForecast.cash.spending')}
-            stroke="#f59e0b"
-            dot={false}
-          />
-        </ComposedChart>
-      </ResponsiveContainer>
+            <YAxis />
+            <Tooltip
+              content={
+                <CashflowTooltip points={points} formatMoney={formatMoney} />
+              }
+            />
+            <Legend />
+            {people.map((person, i) => (
+              <Bar
+                key={person.owner}
+                dataKey={`person${i}`}
+                name={person.name}
+                stackId="income"
+                fill={PERSON_COLOURS[i % PERSON_COLOURS.length]}
+              />
+            ))}
+            <Bar
+              dataKey="lumpSum"
+              name={t('pensionForecast.cash.lumpColumn')}
+              stackId="income"
+              fill="#8b5cf6"
+            />
+            <Line
+              dataKey="spending"
+              name={t('pensionForecast.cash.spending')}
+              stroke="#f59e0b"
+              dot={false}
+            />
+          </ComposedChart>
+        </ResponsiveContainer>
+      </div>
+      {people.length > 1 && (
+        <p className="text-xs text-[var(--surface-muted-color)]">
+          {t('pensionForecast.cash.agesUnderYears')}
+        </p>
+      )}
     </div>
   );
 }

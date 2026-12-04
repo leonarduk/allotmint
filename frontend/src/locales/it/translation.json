@@ -1528,6 +1528,8 @@
       "remove": "Rimuovi",
       "removeLabel": "{{name}}: rimuovi la somma del {{year}}",
       "lumpColumn": "Somme una tantum",
+      "personAtAge": "{{name}} ({{age}} anni)",
+      "agesUnderYears": "Le età sotto ogni anno seguono l'ordine della legenda.",
       "spending": "Spese",
       "net": "Netto",
       "balance": "Saldo risparmi",

@@ -457,6 +457,7 @@ export default function PensionForecast() {
     contributionAnnual: monthlyContributions(saved).own * 12,
     pensionMethod: saved.pension_method ?? DEFAULT_PENSION_METHOD,
     lumpSums: saved.lump_sums,
+    dbPensions: saved.db_pensions,
   });
 
   const handleSubmit = async (e: React.FormEvent) => {

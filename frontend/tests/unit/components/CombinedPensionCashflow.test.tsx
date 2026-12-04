@@ -142,6 +142,17 @@ describe('CombinedPensionCashflow', () => {
     expect(text).toContain('State Pension £12548.00 a year from age 68');
   });
 
+  it('lists every defined benefit scheme with its own start age', () => {
+    const lucy = person({ owner: 'lucy', name: 'Lucy' });
+    lucy.dbPensions = [
+      { name: 'NHS 1995', annual_income_gbp: 7162, normal_retirement_age: 60 },
+      { name: 'NHS 2015', annual_income_gbp: 4585, normal_retirement_age: 68 },
+    ];
+    const text = cashflowText([lucy]);
+    expect(text).toContain('DB pension NHS 1995: £7162.00 a year from age 60');
+    expect(text).toContain('DB pension NHS 2015: £4585.00 a year from age 68');
+  });
+
   it('picks the solo verdict when one person is short after tax', () => {
     const text = cashflowText([person()], { targetAnnual: 30000 });
     expect(text).toContain('once retired, income after tax is');

@@ -1554,6 +1554,7 @@
       "retiresOn": "Reforma-se em {{date}}",
       "personSummary": "{{name}} reforma-se aos {{age}} ({{date}}) com um fundo previsto de {{pot}} em dinheiro de hoje",
       "statePension": "Pensão estatal de {{amount}} por ano a partir dos {{age}} anos",
+      "dbPension": "Pensão de empresa {{scheme}}: {{amount}} por ano a partir dos {{age}} anos",
       "combinedPot": "Fundos previstos combinados: {{pot}}",
       "surplus": "A partir de {{year}}, com ambos reformados, o rendimento combinado após impostos é de {{total}} por ano, {{gap}} acima do objetivo de {{spending}}.",
       "shortfall": "A partir de {{year}}, com ambos reformados, o rendimento combinado após impostos é de {{total}} por ano, {{gap}} abaixo do objetivo de {{spending}}.",

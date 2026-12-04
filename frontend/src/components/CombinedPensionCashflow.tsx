@@ -122,7 +122,7 @@ function PeopleSummary({
   );
   return (
     <ul className="space-y-1 text-sm text-[var(--surface-card-color)]">
-      {people.map(({ owner, name, forecast }) => (
+      {people.map(({ owner, name, forecast, dbPensions }) => (
         <li key={owner}>
           {t('pensionForecast.combine.personSummary', {
             name,
@@ -145,6 +145,18 @@ function PeopleSummary({
                 })}
               </span>
             )}
+          {dbPensions?.map((scheme, index) => (
+            <span
+              key={`${scheme.name}-${index}`}
+              className="block text-xs text-[var(--surface-muted-color)]"
+            >
+              {t('pensionForecast.combine.dbPension', {
+                scheme: scheme.name,
+                amount: formatMoney(scheme.annual_income_gbp),
+                age: scheme.normal_retirement_age,
+              })}
+            </span>
+          ))}
         </li>
       ))}
       {people.length > 1 && (

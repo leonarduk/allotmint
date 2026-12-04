@@ -1,4 +1,8 @@
-import type { PensionForecastResponse, PensionLumpSum } from '../api';
+import type {
+  PensionDbScheme,
+  PensionForecastResponse,
+  PensionLumpSum,
+} from '../api';
 import {
   pensionIncomeTax,
   takeHomePay,
@@ -23,6 +27,8 @@ export type CashflowPerson = {
   contributionAnnual: number;
   pensionMethod: PensionMethod;
   lumpSums?: PensionLumpSum[];
+  /** The saved DB schemes, so the results can list each one and its start age. */
+  dbPensions?: PensionDbScheme[];
 };
 
 /** `ended` is past the age the person planned until. */

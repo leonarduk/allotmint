@@ -1554,6 +1554,7 @@
       "retiresOn": "Départ en {{date}}",
       "personSummary": "{{name}} part à la retraite à {{age}} ans ({{date}}) avec un capital prévu de {{pot}} en argent d'aujourd'hui",
       "statePension": "Pension de l’État de {{amount}} par an à partir de {{age}} ans",
+      "dbPension": "Retraite professionnelle {{scheme}} : {{amount}} par an à partir de {{age}} ans",
       "combinedPot": "Capitaux prévus cumulés : {{pot}}",
       "surplus": "À partir de {{year}}, une fois les deux à la retraite, le revenu combiné après impôt est de {{total}} par an, soit {{gap}} au-dessus de l'objectif de {{spending}}.",
       "shortfall": "À partir de {{year}}, une fois les deux à la retraite, le revenu combiné après impôt est de {{total}} par an, soit {{gap}} en dessous de l'objectif de {{spending}}.",

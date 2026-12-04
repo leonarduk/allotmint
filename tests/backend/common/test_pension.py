@@ -445,6 +445,28 @@ def test_forecast_rows_split_state_pension_from_defined_benefit() -> None:
     assert rows[68]["state_pension_income"] == pytest.approx(12548)
 
 
+def test_forecast_includes_every_defined_benefit_scheme_from_its_start_age() -> None:
+    # Lucy's two NHS schemes in the demo household: 1995 from 60, 2015 from 68.
+    result = forecast_pension(
+        dob="1979-02-01",
+        retirement_age=60,
+        death_age=90,
+        db_pensions=[
+            {"annual_income_gbp": 7162.0, "normal_retirement_age": 60},
+            {"annual_income_gbp": 4585.0, "normal_retirement_age": 68},
+        ],
+        initial_pot=0.0,
+        today=dt.date(2026, 12, 4),
+    )
+    rows = {row["age"]: row for row in result["forecast"]}
+
+    assert rows[60]["defined_benefit_income"] == pytest.approx(7162)
+    assert rows[67]["defined_benefit_income"] == pytest.approx(7162)
+    # Both schemes are in payment from 68, and neither is dropped.
+    assert rows[68]["defined_benefit_income"] == pytest.approx(11747)
+    assert rows[89]["defined_benefit_income"] == pytest.approx(11747)
+
+
 def test_forecast_rows_include_the_pot_income() -> None:
     result = forecast_pension(
         dob="1972-03-15",

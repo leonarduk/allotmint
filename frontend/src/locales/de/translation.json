@@ -1554,6 +1554,7 @@
       "retiresOn": "Ruhestand ab {{date}}",
       "personSummary": "{{name}} geht mit {{age}} in den Ruhestand ({{date}}), voraussichtliches Guthaben {{pot}} in heutigem Geld",
       "statePension": "Staatliche Rente {{amount}} pro Jahr ab {{age}} Jahren",
+      "dbPension": "Betriebsrente {{scheme}}: {{amount}} pro Jahr ab {{age}} Jahren",
       "combinedPot": "Gemeinsames voraussichtliches Guthaben: {{pot}}",
       "surplus": "Ab {{year}}, wenn beide im Ruhestand sind, beträgt das gemeinsame Einkommen nach Steuern {{total}} pro Jahr, {{gap}} über eurem Ziel von {{spending}}.",
       "shortfall": "Ab {{year}}, wenn beide im Ruhestand sind, beträgt das gemeinsame Einkommen nach Steuern {{total}} pro Jahr, {{gap}} unter eurem Ziel von {{spending}}.",

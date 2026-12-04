@@ -1554,6 +1554,7 @@
       "retiresOn": "Se jubila en {{date}}",
       "personSummary": "{{name}} se jubila a los {{age}} ({{date}}) con un fondo previsto de {{pot}} en dinero de hoy",
       "statePension": "Pensión estatal de {{amount}} al año desde los {{age}} años",
+      "dbPension": "Pensión de empresa {{scheme}}: {{amount}} al año desde los {{age}} años",
       "combinedPot": "Fondos previstos combinados: {{pot}}",
       "surplus": "Desde {{year}}, con ambos jubilados, los ingresos combinados después de impuestos son {{total}} al año, {{gap}} por encima del objetivo de {{spending}}.",
       "shortfall": "Desde {{year}}, con ambos jubilados, los ingresos combinados después de impuestos son {{total}} al año, {{gap}} por debajo del objetivo de {{spending}}.",

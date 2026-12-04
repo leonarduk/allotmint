@@ -279,7 +279,15 @@ def _household_view(
     people: list[calc.CashflowPerson], budget: Mapping[str, Any], isas: Mapping[str, Any], target_annual: float
 ) -> dict[str, Any]:
     current_monthly = budget["current_monthly_gbp"]
-    rows = calc.build_cashflow(people, target_annual, dt.date.today().year, current_monthly, isas.get("total_gbp", 0.0))
+    today = dt.date.today()
+    rows = calc.build_cashflow(
+        people,
+        target_annual,
+        today.year,
+        current_monthly,
+        isas.get("total_gbp", 0.0),
+        today=today,
+    )
     first = people[0]
     has_cash = (
         first.salary_gross is not None

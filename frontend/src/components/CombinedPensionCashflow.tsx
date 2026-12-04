@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import {
   Bar,
+  BarChart,
   ComposedChart,
   Legend,
   Line,
@@ -56,7 +57,8 @@ export default function CombinedPensionCashflow({
   );
   // Without a budget the working years have no spending to compare with, which
   // used to look like a complete plan with a flat savings balance (#11569).
-  const missingBudget = budget !== undefined && monthlyExpenses(budget) === undefined;
+  const missingBudget =
+    budget !== undefined && monthlyExpenses(budget) === undefined;
   return (
     <div className="space-y-4">
       <PeopleSummary people={people} formatMoney={formatMoney} />
@@ -94,6 +96,7 @@ export default function CombinedPensionCashflow({
         </p>
       )}
       <CashflowChart rows={rows} people={people} formatMoney={formatMoney} />
+      <WealthChart rows={rows} people={people} formatMoney={formatMoney} />
       <CashflowTable rows={rows} people={people} formatMoney={formatMoney} />
       <p className="text-xs text-[var(--surface-muted-color)]">
         {t('pensionForecast.combine.assumptions', {
@@ -119,7 +122,7 @@ function PeopleSummary({
   );
   return (
     <ul className="space-y-1 text-sm text-[var(--surface-card-color)]">
-      {people.map(({ owner, name, forecast }) => (
+      {people.map(({ owner, name, forecast, dbPensions }) => (
         <li key={owner}>
           {t('pensionForecast.combine.personSummary', {
             name,
@@ -133,6 +136,27 @@ function PeopleSummary({
             }),
             pot: formatMoney(forecast.projected_pot_gbp),
           })}
+          {forecast.state_pension_annual != null &&
+            forecast.state_pension_age != null && (
+              <span className="block text-xs text-[var(--surface-muted-color)]">
+                {t('pensionForecast.combine.statePensionSummary', {
+                  amount: formatMoney(forecast.state_pension_annual),
+                  age: forecast.state_pension_age,
+                })}
+              </span>
+            )}
+          {dbPensions?.map((scheme, index) => (
+            <span
+              key={`${scheme.name}-${index}`}
+              className="block text-xs text-[var(--surface-muted-color)]"
+            >
+              {t('pensionForecast.combine.dbPension', {
+                scheme: scheme.name,
+                amount: formatMoney(scheme.annual_income_gbp),
+                age: scheme.normal_retirement_age,
+              })}
+            </span>
+          ))}
         </li>
       ))}
       {people.length > 1 && (
@@ -407,6 +431,97 @@ function CashflowChart({
         </p>
       )}
     </div>
+  );
+}
+
+function WealthChart({
+  rows,
+  people,
+  formatMoney,
+}: {
+  rows: CashflowRow[];
+  people: CashflowPerson[];
+  formatMoney: FormatMoney;
+}) {
+  const { t } = useTranslation();
+  const data = rows.map((row) => ({
+    year: row.year,
+    ...Object.fromEntries(
+      people.map((person) => [
+        `pot_${person.owner}`,
+        Math.round(
+          Math.max(
+            row.pensionPots.find((pot) => pot.owner === person.owner)
+              ?.balance ?? 0,
+            0
+          )
+        ),
+      ])
+    ),
+    savings: row.balance === null ? null : Math.round(row.balance),
+  }));
+  const unknownSavings = rows.find((row) => row.balance === null);
+  const negativeSavings = rows.find((row) => (row.balance ?? 0) < 0);
+  return (
+    <section className="space-y-2" aria-labelledby="pension-wealth-heading">
+      <div>
+        <h3
+          id="pension-wealth-heading"
+          className="text-lg font-semibold text-[var(--surface-card-color)]"
+        >
+          {t('pensionForecast.wealth.heading')}
+        </h3>
+        <p className="text-xs text-[var(--surface-muted-color)]">
+          {t('pensionForecast.wealth.helper')}
+        </p>
+      </div>
+      <div className="h-72 rounded-2xl bg-[var(--surface-card-bg)] p-4 shadow-sm">
+        <ResponsiveContainer
+          width="100%"
+          height="100%"
+          minWidth={1}
+          minHeight={1}
+        >
+          <BarChart data={data} stackOffset="sign">
+            <XAxis dataKey="year" />
+            <YAxis />
+            <Tooltip formatter={(value) => formatMoney(Number(value))} />
+            <Legend />
+            {people.map((person, i) => (
+              <Bar
+                key={person.owner}
+                dataKey={`pot_${person.owner}`}
+                name={t('pensionForecast.wealth.pensionFor', {
+                  name: person.name,
+                })}
+                stackId="wealth"
+                fill={PERSON_COLOURS[i % PERSON_COLOURS.length]}
+              />
+            ))}
+            <Bar
+              dataKey="savings"
+              name={t('pensionForecast.wealth.savings')}
+              stackId="wealth"
+              fill="#8b5cf6"
+            />
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+      {unknownSavings && (
+        <p className="text-xs text-[var(--surface-muted-color)]">
+          {t('pensionForecast.wealth.savingsUnknown', {
+            year: unknownSavings.year,
+          })}
+        </p>
+      )}
+      {negativeSavings && (
+        <p className="text-xs text-red-600">
+          {t('pensionForecast.wealth.savingsNegative', {
+            year: negativeSavings.year,
+          })}
+        </p>
+      )}
+    </section>
   );
 }
 

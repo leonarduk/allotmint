@@ -1,5 +1,6 @@
 """``backend.pension_page.calculations`` against the cases the frontend also asserts (#11563)."""
 
+import datetime as dt
 import json
 from pathlib import Path
 
@@ -66,7 +67,12 @@ def test_cashflow_matches_page(case):
         for p in case["people"]
     ]
     rows = calc.build_cashflow(
-        people, case["retirement_spending"], case["current_year"], case["current_monthly"], case["starting_savings"]
+        people,
+        case["retirement_spending"],
+        case["current_year"],
+        case["current_monthly"],
+        case["starting_savings"],
+        today=dt.date.fromisoformat(case["today"]) if case.get("today") else None,
     )
     assert len(rows) == len(case["expected_rows"])
     for row, expected in zip(rows, case["expected_rows"]):
@@ -76,3 +82,23 @@ def test_cashflow_matches_page(case):
         for key in ("year", "total", "lump_sum", "spending", "net", "balance", "gap"):
             assert row[key] == (None if expected[key] is None else pytest.approx(expected[key])), key
     assert [row["year"] for row in calc.income_milestones(rows)] == case["expected_milestone_years"]
+
+
+def test_cashflow_treats_a_missing_split_half_as_zero():
+    person = calc.CashflowPerson(
+        owner="alex",
+        forecast={
+            "dob": "1966-06-15",
+            "current_age": 60.0,
+            "retirement_age": 60,
+            "state_pension_age": 60,
+            "state_pension_annual": 12000.0,
+            "projected_pot_gbp": 0.0,
+            "retirement_income_breakdown": {},
+            "forecast": [{"age": 60, "income": 5000, "defined_benefit_income": 5000}],
+        },
+    )
+    rows = calc.build_cashflow([person], 0, 2026)
+    # The split is present, so the missing State Pension half is zero; the legacy
+    # fallback would have added the full 12,000 annual State Pension again.
+    assert rows[0]["people"][0]["income"] == pytest.approx(5000)

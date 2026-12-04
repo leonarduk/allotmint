@@ -428,12 +428,20 @@ def _affords(plan: _Plan, when: dt.date, desired: float) -> bool:
     return pot / plan.inflation_factor ** (months / 12.0) / plan.annuity_multiple >= desired
 
 
-def _pot_income_by_age(plan: _Plan) -> Dict[int, float]:
+def _pot_income_by_age(
+    plan: _Plan,
+    guaranteed_income: Optional[Dict[int, float]] = None,
+    desired: Optional[float] = None,
+) -> Dict[int, float]:
     """Today's-money income the pot pays in each drawdown year, until it is empty.
 
-    Mirrors the cashflow table: each person pays ``1 / annuity_multiple`` of the
-    pot they retire with every year, the remainder grows at the investment
-    growth rate net of inflation, and payments stop once the pot is gone.
+    Without a spending target the pot pays ``1 / annuity_multiple`` of its
+    retirement value every year, as an illustration. With one, the pot pays
+    only the shortfall between that target and the guaranteed State and
+    defined benefit income for the year, so it is not drawn while guaranteed
+    income already covers spending (#11590). The remainder grows at the
+    investment growth rate net of inflation, and payments stop once the pot is
+    gone.
     """
     if not plan.annuity_multiple or plan.initial_pot <= 0:
         return {}
@@ -451,8 +459,13 @@ def _pot_income_by_age(plan: _Plan) -> Dict[int, float]:
     for age in range(max(plan.retirement_age, plan.start_age), plan.death_age):
         if pot <= 0:
             break
-        draw = min(annual, pot)
-        income[age] = draw
+        if desired is None:
+            draw = min(annual, pot)
+        else:
+            guaranteed = (guaranteed_income or {}).get(age, 0.0)
+            draw = min(max(desired - guaranteed, 0.0), pot)
+        if draw > 0:
+            income[age] = draw
         pot = (pot - draw) * real_growth
     return income
 
@@ -472,14 +485,32 @@ def _income_rows(
     """
     rows: list[Dict[str, float]] = []
     earliest: Optional[int] = None
-    pot_income = _pot_income_by_age(plan)
+    guaranteed: Dict[int, float] = {}
+    defined: Dict[int, float] = {}
+    state: Dict[int, float] = {}
     for age in range(plan.start_age, plan.death_age):
         start = _birthday_in(plan.birth, plan.birth.year + age)
         end = _birthday_in(plan.birth, plan.birth.year + age + 1)
-        income = _db_income(pensions, age, plan.retirement_age)
-        income += _state_income(state_income, state_start, start, end)
+        defined[age] = _db_income(pensions, age, plan.retirement_age)
+        state[age] = _state_income(state_income, state_start, start, end)
+        guaranteed[age] = defined[age] + state[age]
+    pot_income = _pot_income_by_age(plan, guaranteed, desired)
+    for age in range(plan.start_age, plan.death_age):
+        end = _birthday_in(plan.birth, plan.birth.year + age + 1)
+        income = guaranteed[age]
         drawn = pot_income.get(age, 0.0)
-        rows.append({"age": age, "income": income, "pot_income": drawn, "total_income": income + drawn})
+        rows.append(
+            {
+                "age": age,
+                "income": income,
+                # Split the guaranteed income so the cashflow chart can show
+                # each owner's State Pension from its own start date (#11590).
+                "defined_benefit_income": defined[age],
+                "state_pension_income": state[age],
+                "pot_income": drawn,
+                "total_income": income + drawn,
+            }
+        )
         if desired is not None and earliest is None and _affords(plan, end, desired):
             earliest = age + 1
     return rows, earliest
@@ -586,6 +617,13 @@ def forecast_pension(
     state_income_at_retirement = state_income if state_start <= retirement_date else 0.0
     db_income_retirement = _db_income(pensions, retirement_age, retirement_age)
     dc_income_retirement = pot_in_basis / annuity_multiple if annuity_multiple else 0.0
+    if desired_income_annual is not None:
+        # The breakdown shows what the pot actually pays in the first
+        # retirement year under the spending-shortfall rule (#11590).
+        dc_income_retirement = next(
+            (row["pot_income"] for row in forecast if row["age"] == retirement_age),
+            0.0,
+        )
     breakdown = {
         "state_pension_annual": state_income_at_retirement,
         "defined_benefit_annual": db_income_retirement,

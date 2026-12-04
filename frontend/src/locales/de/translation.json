@@ -1553,13 +1553,15 @@
       "employerContribution": "{{name}}: Arbeitgeberbeitrag",
       "retiresOn": "Ruhestand ab {{date}}",
       "personSummary": "{{name}} geht mit {{age}} in den Ruhestand ({{date}}), voraussichtliches Guthaben {{pot}} in heutigem Geld",
+      "statePensionSummary": "Staatliche Rente {{amount}} pro Jahr ab {{age}} Jahren",
+      "dbPension": "Betriebsrente {{scheme}}: {{amount}} pro Jahr ab {{age}} Jahren",
       "combinedPot": "Gemeinsames voraussichtliches Guthaben: {{pot}}",
       "surplus": "Ab {{year}}, wenn beide im Ruhestand sind, beträgt das gemeinsame Einkommen nach Steuern {{total}} pro Jahr, {{gap}} über eurem Ziel von {{spending}}.",
       "shortfall": "Ab {{year}}, wenn beide im Ruhestand sind, beträgt das gemeinsame Einkommen nach Steuern {{total}} pro Jahr, {{gap}} unter eurem Ziel von {{spending}}.",
       "cashflowHeading": "Gemeinsamer Cashflow",
       "year": "Jahr",
       "total": "Gemeinsam",
-      "assumptions": "Alle Beträge in heutigem Geld: Töpfe werden mit {{inflation}} % Inflation pro Jahr umgerechnet; das oben gewählte Anlagewachstum gilt vor Inflation und nach Gebühren. Das Gehalt wird nach Rentenbeitrag, Einkommensteuer und National Insurance angezeigt, Renteneinkommen nach Einkommensteuer (ohne National Insurance), Sätze 2026/27 für England, Wales und Nordirland; Tarifgrenzen und Freibeträge steigen annahmegemäß mit der Inflation. 25 % jeder Entnahme aus dem eigenen Topf sind steuerfrei, bis diese Summe den Pauschalbetrag von 268.275 £ erreicht; bereits entnommenes steuerfreies Geld zählt nicht mit. Ab 2029 sind nur 2.000 £ Gehaltsumwandlung pro Jahr von der National Insurance befreit. Jeder Topf zahlt jährlich 1/20 seines Werts bei Rentenbeginn, jeweils zu Jahresbeginn; der Rest wächst, und die Zahlungen enden, wenn er leer ist. Endet ein Plan, geht der restliche Topf an die andere Person, die ihn mit demselben Jahresbetrag entnimmt, steuerfrei, wenn der Plan vor 75 endete, sonst steuerpflichtig; die staatliche und leistungsorientierte Rente dieses Plans entfallen, und die Haushaltsausgaben sinken auf zwei Drittel. Erbschaftsteuer, Hinterbliebenenrenten und Gehaltserhöhungen werden nicht berücksichtigt. Solange jemand arbeitet, gelten die aktuellen Ausgaben, danach Ruhestandsausgaben von {{target}} pro Jahr. Das Sparguthaben beginnt beim heutigen ISA-Wert und behält diesen Wert in heutigem Geld; Einmalzahlungen gelten in heutigem Geld. Es zählen ganze Kalenderjahre. Bei Relief at Source wird angenommen, dass eine höhere Steuervergünstigung beim HMRC beantragt wird.",
+      "assumptions": "Alle Beträge in heutigem Geld: Töpfe werden mit {{inflation}} % Inflation pro Jahr umgerechnet; das oben gewählte Anlagewachstum gilt vor Inflation und nach Gebühren. Das Gehalt wird nach Rentenbeitrag, Einkommensteuer und National Insurance angezeigt, Renteneinkommen nach Einkommensteuer (ohne National Insurance), Sätze 2026/27 für England, Wales und Nordirland; Tarifgrenzen und Freibeträge steigen annahmegemäß mit der Inflation. 25 % jeder Entnahme aus dem eigenen Topf sind steuerfrei, bis diese Summe den Pauschalbetrag von 268.275 £ erreicht; bereits entnommenes steuerfreies Geld zählt nicht mit. Ab 2029 sind nur 2.000 £ Gehaltsumwandlung pro Jahr von der National Insurance befreit. Jeder Topf zahlt nur die Lücke zwischen den Ausgaben und der staatlichen sowie betrieblichen Rente, jeweils zu Jahresbeginn, und bleibt ansonsten investiert; der Rest wächst, und die Zahlungen enden, wenn er leer ist. Endet ein Plan, geht der restliche Topf an die andere Person, die ihn nach Bedarf entnimmt, steuerfrei, wenn der Plan vor 75 endete, sonst steuerpflichtig; die staatliche und leistungsorientierte Rente dieses Plans entfallen, und die Haushaltsausgaben sinken auf zwei Drittel. Erbschaftsteuer, Hinterbliebenenrenten und Gehaltserhöhungen werden nicht berücksichtigt. Solange jemand arbeitet, gelten die aktuellen Ausgaben, danach Ruhestandsausgaben von {{target}} pro Jahr. Das Sparguthaben beginnt beim heutigen ISA-Wert und behält diesen Wert in heutigem Geld; Einmalzahlungen gelten in heutigem Geld. Es zählen ganze Kalenderjahre. Bei Relief at Source wird angenommen, dass eine höhere Steuervergünstigung beim HMRC beantragt wird.",
       "status": {
         "working": "Alter {{age}}, berufstätig",
         "retired": "Alter {{age}}, im Ruhestand",
@@ -1748,10 +1750,19 @@
       "limits": "Berechnet nur aus Gehalt und diesen Beiträgen (Gehalt vor jeder Gehaltsumwandlung, die als nach dem 8. Juli 2015 vereinbart angenommen wird). Anderes steuerpflichtiges Einkommen, Übertrag aus den letzten 3 Steuerjahren und der Money Purchase Annual Allowance sind nicht berücksichtigt.",
       "capped": "Die Prognose selbst rechnet davon nur {{limit}} pro Jahr ein."
     },
+    "wealth": {
+      "heading": "Rententöpfe und verbleibende Ersparnisse",
+      "helper": "Die gestapelten Balken zeigen den Rententopf jeder Person und die verbleibenden Ersparnisse am Ende jedes Jahres, in heutigem Geld.",
+      "pensionPot": "Verbleibender Rententopf",
+      "pensionFor": "Rententopf von {{name}}",
+      "savings": "Verbleibende Ersparnisse",
+      "savingsUnknown": "Ersparnisse werden ab {{year}} nicht angezeigt: Der Saldo lässt sich nicht berechnen.",
+      "savingsNegative": "Die Ersparnisse fallen {{year}} unter null; das Defizit wird unter null angezeigt."
+    },
     "chart": {
       "stateAndDefinedBenefit": "Gesetzliche Rente und leistungsorientierte Rente",
       "potIncome": "Rententopf",
-      "helper": "Die Topflinie zeigt, was der Topf auszahlt, sobald er verfügbar ist: ein Zwanzigstel seines Werts pro Jahr in heutigem Geld, bis er leer ist. Die andere Linie ist die gesetzliche und leistungsorientierte Rente, die der Topf nicht verändert. Die Ausgaben im Ruhestand sind der separate Regler oben, nicht diese Summe."
+      "helper": "Die Topflinie zeigt, was der Topf auszahlt, sobald er verfügbar ist: nur die Lücke, die nach der gesetzlichen und leistungsorientierten Rente bleibt, wenn die Ausgaben höher sind, in heutigem Geld, bis er leer ist. Die andere Linie ist die gesetzliche und leistungsorientierte Rente, die der Topf nicht verändert. Die Ausgaben im Ruhestand sind der separate Regler oben, nicht diese Summe."
     }
   },
   "portfolio": "Portfolio",

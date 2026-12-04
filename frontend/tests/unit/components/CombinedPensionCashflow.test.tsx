@@ -111,6 +111,48 @@ describe('CombinedPensionCashflow', () => {
     expect(text).toContain('£268,275 lump sum allowance');
   });
 
+  it('shows the pension pot and savings left by year', () => {
+    const text = cashflowText([person()], {
+      targetAnnual: 30000,
+      startingSavings: 50000,
+    });
+    expect(text).toContain('Pension pots and savings left');
+    expect(text).toContain("Alex's pension pot");
+    expect(text).toContain('Savings left');
+  });
+
+  it("stacks each owner's pension pot separately", () => {
+    const text = cashflowText([
+      person(),
+      person({ owner: 'lucy', name: 'Lucy', pot: 200000 }),
+    ]);
+    expect(text).toContain("Alex's pension pot");
+    expect(text).toContain("Lucy's pension pot");
+  });
+
+  it("shows each owner's State Pension amount and start age", () => {
+    const alex = person();
+    alex.forecast.state_pension_annual = 12548;
+    alex.forecast.state_pension_age = 67;
+    const lucy = person({ owner: 'lucy', name: 'Lucy' });
+    lucy.forecast.state_pension_annual = 12548;
+    lucy.forecast.state_pension_age = 68;
+    const text = cashflowText([alex, lucy]);
+    expect(text).toContain('State Pension £12548.00 a year from age 67');
+    expect(text).toContain('State Pension £12548.00 a year from age 68');
+  });
+
+  it('lists every defined benefit scheme with its own start age', () => {
+    const lucy = person({ owner: 'lucy', name: 'Lucy' });
+    lucy.dbPensions = [
+      { name: 'NHS 1995', annual_income_gbp: 7162, normal_retirement_age: 60 },
+      { name: 'NHS 2015', annual_income_gbp: 4585, normal_retirement_age: 68 },
+    ];
+    const text = cashflowText([lucy]);
+    expect(text).toContain('DB pension NHS 1995: £7162.00 a year from age 60');
+    expect(text).toContain('DB pension NHS 2015: £4585.00 a year from age 68');
+  });
+
   it('picks the solo verdict when one person is short after tax', () => {
     const text = cashflowText([person()], { targetAnnual: 30000 });
     expect(text).toContain('once retired, income after tax is');

@@ -221,6 +221,22 @@ def retirement_date(dob: str, retirement_age: int) -> dt.date:
         return dt.date(born.year + retirement_age, 3, 1)
 
 
+def _year_window(year: int, today: Optional[dt.date]) -> dict[str, Any]:
+    """The part of the calendar year still to come, and its share of the year (``yearWindow``)."""
+    january = dt.date(year, 1, 1)
+    year_end = dt.date(year + 1, 1, 1)
+    start = dt.date(year, today.month, today.day) if today is not None and today.year == year else january
+    days = (year_end - january).days
+    return {"start": start, "end": year_end, "days": days, "share": (year_end - start).days / days}
+
+
+def _share_from(window: Mapping[str, Any], start: dt.date) -> float:
+    """The share of a year from ``start`` onwards, so a mid-year start pays a part year."""
+    later = max(window["start"], start)
+    days = (window["end"] - later).days
+    return max(0.0, min(1.0, days / window["days"]))
+
+
 def _person_timeline(person: CashflowPerson, year: int, current_year: int) -> dict[str, Any]:
     """Ages follow the forecast's timeline (pensionCashflow.ts ``timelineIn``).
 
@@ -234,7 +250,13 @@ def _person_timeline(person: CashflowPerson, year: int, current_year: int) -> di
         status = "ended"
     else:
         status = "retired" if age >= forecast["retirement_age"] else "working"
-    return {"age": age, "status": status, "pension": 0.0 if entry is None else entry["income"]}
+    return {
+        "age": age,
+        "status": status,
+        "pension": 0.0 if entry is None else entry["income"],
+        "state_pension": None if entry is None else entry.get("state_pension_income"),
+        "defined_benefit": None if entry is None else entry.get("defined_benefit_income"),
+    }
 
 
 @dataclass
@@ -308,8 +330,22 @@ def pass_on_pots(pots: list[Pot], people: Sequence[Mapping[str, Any]]) -> None:
             pot.passed_at_age = int(holder["age"])
 
 
-def draw_pots(pots: list[Pot], holder: str, retired: bool) -> dict[str, Any]:
-    """One year's draw from the pots ``holder`` can draw, then growth (``drawPots``)."""
+def draw_pots(
+    pots: list[Pot],
+    holder: str,
+    retired: bool,
+    need: Optional[float] = None,
+    grow: bool = True,
+    share: float = 1.0,
+) -> dict[str, Any]:
+    """One year's draw from the pots ``holder`` can draw, then growth (``drawPots``).
+
+    ``need`` is the after-tax spending shortfall; when it is omitted the
+    illustrative annuity draw is used. ``grow`` is false while the household
+    shortfall is being topped up, so growth is applied once per year. ``share``
+    is the part of the year still to come, so a table built mid-year draws and
+    grows only that part (#11568).
+    """
     result: dict[str, Any] = {"paid": 0.0, "taxable": 0.0, "pot_empty": False, "emptied": []}
     for pot in pots:
         if pot.holder != holder or (pot.passed_at_age is None and not retired):
@@ -319,15 +355,34 @@ def draw_pots(pots: list[Pot], holder: str, retired: bool) -> dict[str, Any]:
         if pot.empty:
             result["pot_empty"] = True
             continue
-        paid = min(pot.annual_draw, pot.balance)
-        if pot.annual_draw - paid > 0.005:
+        wanted = pot.annual_draw * share if need is None else max(need - result["paid"], 0.0)
+        paid = min(wanted, pot.balance)
+        if need is None:
+            shortfall = pot.annual_draw - paid / share if share > 0 else 0.0
+        else:
+            shortfall = wanted - paid
+        if share > 0 and shortfall > 0.005:
             pot.empty = True
             result["emptied"].append(pot.owner)
         result["paid"] += paid
         result["taxable"] += _taxable_part(pot, paid)
         result["pot_empty"] = result["pot_empty"] or pot.empty
-        pot.balance = (pot.balance - paid) * pot.growth
+        pot.balance = (pot.balance - paid) * (pot.growth**share if grow else 1.0)
     return result
+
+
+def grow_pots(pots: list[Pot], share: float = 1.0) -> None:
+    """Apply one year's real growth to every pot (``growPots``)."""
+    for pot in pots:
+        pot.balance *= pot.growth**share
+
+
+def _pot_balance_for(pots: list[Pot], holder: str, retired: bool) -> float:
+    return sum(
+        max(pot.balance, 0.0)
+        for pot in pots
+        if pot.holder == holder and not pot.empty and (retired or pot.passed_at_age is not None)
+    )
 
 
 @dataclass(frozen=True)
@@ -366,40 +421,94 @@ def _pay_in(person: CashflowPerson, at: Mapping[str, Any], year: int) -> tuple[P
     return pay, take_home
 
 
-def _person_year(
-    person: CashflowPerson, at: Mapping[str, Any], year: int, pots: list[Pot]
-) -> tuple[dict[str, Any], list[str]]:
-    age, status = at["age"], at["status"]
-    if status == "ended":
-        return (
-            {"owner": person.owner, "age": age, "income": 0.0, "tax": 0.0, "status": status, "pot_empty": False},
-            [],
-        )
-    draw = draw_pots(pots, person.owner, status == "retired")
+def _state_pension_start(person: CashflowPerson) -> Optional[dt.date]:
+    """The day the State Pension starts, when the API gives the legislated date."""
+    value = person.forecast.get("state_pension_date")
+    return None if not value else dt.date.fromisoformat(str(value)[:10])
+
+
+def _pension_in(person: CashflowPerson, at: Mapping[str, Any], window: Mapping[str, Any]) -> float:
+    """State Pension and defined benefit income in this row (``pensionIn``)."""
+    state = at.get("state_pension")
+    defined = at.get("defined_benefit")
+    if state is not None or defined is not None:
+        return (float(state or 0.0) + float(defined or 0.0)) * window["share"]
+    annual = person.forecast.get("state_pension_annual") or 0.0
+    in_series = at["age"] >= (person.forecast.get("state_pension_age") or math.inf)
+    start = _state_pension_start(person)
+    defined_income = max(float(at["pension"]) - (annual if in_series else 0.0), 0.0)
+    if start is None:
+        state_income = (annual if in_series else 0.0) * window["share"]
+    else:
+        state_income = annual * _share_from(window, start)
+    return defined_income * window["share"] + state_income
+
+
+def _year_base(person: CashflowPerson, at: Mapping[str, Any], year: int, window: Mapping[str, Any]) -> dict[str, Any]:
     pay, take_home = _pay_in(person, at, year)
-    tax = pension_income_tax(
-        gross=pay.gross,
-        contribution=pay.contribution,
-        method=pay.method,
-        pension=at["pension"] + draw["taxable"],
-    )
-    return (
-        {
+    return {
+        "person": person,
+        "age": at["age"],
+        "status": at["status"],
+        "pay": pay,
+        "take_home": take_home,
+        "pension": _pension_in(person, at, window),
+        # Tax the part of a year at the whole year's rate, so its row stays in
+        # proportion to the year it belongs to (#11568).
+        "whole": 1 / window["share"] if window["share"] > 0 else 0.0,
+        "share": window["share"],
+    }
+
+
+def _empty_draw() -> dict[str, Any]:
+    return {"paid": 0.0, "taxable": 0.0, "pot_empty": False, "emptied": []}
+
+
+def _merge_draw(left: dict[str, Any], right: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "paid": left["paid"] + right["paid"],
+        "taxable": left["taxable"] + right["taxable"],
+        "pot_empty": left["pot_empty"] or right["pot_empty"],
+        "emptied": [*left["emptied"], *right["emptied"]],
+    }
+
+
+def _person_entry(base: Mapping[str, Any], draw: Mapping[str, Any], pots: list[Pot]) -> dict[str, Any]:
+    person, age, status = base["person"], base["age"], base["status"]
+    if status == "ended":
+        return {
             "owner": person.owner,
             "age": age,
-            "income": take_home + at["pension"] + draw["paid"] - tax,
-            "tax": tax,
+            "income": 0.0,
+            "tax": 0.0,
             "status": status,
-            "pot_empty": draw["pot_empty"],
-        },
-        draw["emptied"],
+            "pot_empty": False,
+        }
+    pay = base["pay"]
+    tax = (
+        pension_income_tax(
+            gross=pay.gross,
+            contribution=pay.contribution,
+            method=pay.method,
+            pension=(base["pension"] + draw["taxable"]) * base["whole"],
+        )
+        * base["share"]
     )
+    return {
+        "owner": person.owner,
+        "age": age,
+        "income": base["take_home"] * base["share"] + base["pension"] + draw["paid"] - tax,
+        "tax": tax,
+        "status": status,
+        "pot_empty": draw["pot_empty"] or any(pot.holder == person.owner and pot.empty for pot in pots),
+    }
 
 
 def _spending_in(
     entries: Sequence[Mapping[str, Any]],
     retirement_spending: float,
     current_spending: Optional[float],
+    window_share: float,
 ) -> tuple[bool, Optional[float]]:
     """What the household spends this year: two thirds once a plan has ended (``spendingIn``)."""
     working = any(entry["status"] == "working" for entry in entries)
@@ -408,23 +517,74 @@ def _spending_in(
     )
     full = current_spending if working else retirement_spending
     share = 2 / 3 if survivor else 1
-    return survivor, None if full is None else full * share
+    return survivor, None if full is None else full * share * window_share
 
 
 def _cashflow_year(household: "_Household", year: int) -> dict[str, Any]:
     people, pots, current_year = household.people, household.pots, household.current_year
+    window = _year_window(year, household.today)
     timelines = [_person_timeline(person, year, current_year) for person in people]
     pass_on_pots(pots, [{"owner": person.owner, **timeline} for person, timeline in zip(people, timelines)])
-    results = [_person_year(person, timeline, year, pots) for person, timeline in zip(people, timelines)]
-    entries = [entry for entry, _emptied in results]
-    total = sum(entry["income"] for entry in entries)
+    statuses = [timeline["status"] for timeline in timelines]
     lump_sum = sum(lump.amount for person in people for lump in person.lump_sums if lump.year == year)
-    survivor, spending = _spending_in(entries, household.retirement_spending, household.current_spending)
-    salaries_known = all(
-        entry["status"] != "working" or person.salary_gross is not None for entry, person in zip(entries, people)
+    survivor, spending = _spending_in(
+        [{"status": status} for status in statuses],
+        household.retirement_spending,
+        household.current_spending,
+        window["share"],
     )
+    bases = [_year_base(person, timeline, year, window) for person, timeline in zip(people, timelines)]
+    draws = [_empty_draw() for _ in bases]
+    if spending is None:
+        for i, base in enumerate(bases):
+            if base["status"] == "ended":
+                continue
+            draws[i] = draw_pots(
+                pots,
+                base["person"].owner,
+                base["status"] == "retired",
+                share=window["share"],
+            )
+        entries = [_person_entry(base, draws[i], pots) for i, base in enumerate(bases)]
+    else:
+        entries = [_person_entry(base, draws[i], pots) for i, base in enumerate(bases)]
+        for _pass in range(20):
+            capacities = [
+                (
+                    0.0
+                    if base["status"] == "ended"
+                    else _pot_balance_for(pots, base["person"].owner, base["status"] == "retired")
+                )
+                for base in bases
+            ]
+            capacity = sum(capacities)
+            entries = [_person_entry(base, draws[i], pots) for i, base in enumerate(bases)]
+            total = sum(entry["income"] for entry in entries)
+            gap = spending - (total + lump_sum)
+            if gap <= 0.005 or capacity <= 0:
+                break
+            for i, base in enumerate(bases):
+                if capacities[i] <= 0:
+                    continue
+                more = draw_pots(
+                    pots,
+                    base["person"].owner,
+                    base["status"] == "retired",
+                    gap * capacities[i] / capacity,
+                    False,
+                    window["share"],
+                )
+                draws[i] = _merge_draw(draws[i], more)
+        entries = [_person_entry(base, draws[i], pots) for i, base in enumerate(bases)]
+        retired = {base["person"].owner for base in bases if base["status"] == "retired"}
+        grow_pots(
+            [pot for pot in pots if pot.passed_at_age is not None or pot.holder in retired],
+            window["share"],
+        )
+    total = sum(entry["income"] for entry in entries)
+    salaries_known = all(base["status"] != "working" or base["person"].salary_gross is not None for base in bases)
     known = spending is not None and salaries_known
-    stopped = any(entry["status"] != "working" for entry in entries)
+    stopped = any(status != "working" for status in statuses)
     return {
         "year": year,
         "people": entries,
@@ -432,7 +592,7 @@ def _cashflow_year(household: "_Household", year: int) -> dict[str, Any]:
         "lump_sum": lump_sum,
         "spending": spending,
         "survivor": survivor,
-        "emptied": [owner for _entry, emptied in results for owner in emptied],
+        "emptied": [owner for draw in draws for owner in draw["emptied"]],
         "net": total + lump_sum - spending if known else None,
         "gap": total - spending if stopped and known else None,
     }
@@ -445,6 +605,7 @@ class _Household:
     current_spending: Optional[float]
     current_year: int
     pots: list[Pot]
+    today: Optional[dt.date] = None
 
 
 def build_cashflow(
@@ -453,12 +614,15 @@ def build_cashflow(
     current_year: int,
     current_monthly: Optional[float] = None,
     starting_savings: float = 0.0,
+    today: Optional[dt.date] = None,
 ) -> list[dict[str, Any]]:
     """Household cashflow by calendar year until the last plan ends (pensionCashflow.ts ``buildCashflow``).
 
     ``net`` is ``None`` while spending or a working person's salary is unknown;
     ``balance`` is ``None`` from the first such year, as on the page. Pots are
-    run down as they are drawn, after income tax.
+    run down as they are drawn, after income tax. ``today`` limits the current
+    year to the part of it still to come, so a mid-year run matches the page
+    (#11568).
     """
     last = max(
         (
@@ -474,6 +638,7 @@ def build_cashflow(
         current_spending=None if current_monthly is None else current_monthly * 12,
         current_year=current_year,
         pots=starting_pots(people),
+        today=today,
     )
     rows: list[dict[str, Any]] = []
     balance: Optional[float] = starting_savings

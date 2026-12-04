@@ -14,6 +14,7 @@ from backend.common.pension import (
     pension_ytd_return,
     state_pension_age,
     state_pension_age_uk,
+    state_pension_date,
     unread_pension_records,
 )
 
@@ -180,11 +181,10 @@ def test_forecast_pension_scenario() -> None:
     assert result["pension_access_age"] == 57
     assert result["retirement_income_breakdown"]["state_pension_annual"] == pytest.approx(9000)
     assert result["retirement_income_breakdown"]["defined_benefit_annual"] == pytest.approx(5000)
-    assert result["retirement_income_breakdown"]["defined_contribution_annual"] == pytest.approx(
-        740.755,
-        rel=1e-4,
-    )
-    assert result["retirement_income_total_annual"] == pytest.approx(14740.755, rel=1e-4)
+    # The defined benefit income already covers the £800 spending target, so
+    # the pot is not drawn (#11590).
+    assert result["retirement_income_breakdown"]["defined_contribution_annual"] == pytest.approx(0)
+    assert result["retirement_income_total_annual"] == pytest.approx(14000)
     assert result["state_pension_annual"] == pytest.approx(9000)
     assert result["contribution_annual"] == pytest.approx(2000)
     assert result["desired_income_annual"] == pytest.approx(800)
@@ -352,6 +352,119 @@ def test_forecast_earliest_age_never_precedes_the_minimum_pension_age() -> None:
     assert result["pension_access_age"] == 57
     assert result["pension_access_date"] == "2032-06-01"
     assert result["earliest_retirement_age"] == 57
+
+
+def test_forecast_draws_no_pot_while_defined_benefit_covers_spending() -> None:
+    result = forecast_pension(
+        dob="1972-03-15",
+        retirement_age=60,
+        death_age=70,
+        db_pensions=[{"annual_income_gbp": 30000, "normal_retirement_age": 60}],
+        desired_income_annual=25000,
+        initial_pot=500000.0,
+        investment_growth_pct=0.0,
+        today=dt.date(2027, 3, 16),
+    )
+    rows = {row["age"]: row for row in result["forecast"]}
+
+    assert rows[60]["income"] == pytest.approx(30000)
+    assert rows[60]["pot_income"] == 0
+    assert rows[60]["total_income"] == pytest.approx(30000)
+    assert result["retirement_income_breakdown"]["defined_contribution_annual"] == 0
+    assert result["retirement_income_total_annual"] == pytest.approx(30000)
+
+
+def test_forecast_draws_only_the_spending_shortfall() -> None:
+    result = forecast_pension(
+        dob="1972-03-15",
+        retirement_age=60,
+        death_age=70,
+        db_pensions=[{"annual_income_gbp": 20000, "normal_retirement_age": 60}],
+        desired_income_annual=26000,
+        initial_pot=500000.0,
+        investment_growth_pct=0.0,
+        today=dt.date(2027, 3, 16),
+    )
+    rows = {row["age"]: row for row in result["forecast"]}
+
+    assert rows[60]["income"] == pytest.approx(20000)
+    assert rows[60]["pot_income"] == pytest.approx(6000)
+    assert rows[60]["total_income"] == pytest.approx(26000)
+    assert result["retirement_income_breakdown"]["defined_contribution_annual"] == pytest.approx(6000)
+    assert result["retirement_income_total_annual"] == pytest.approx(26000)
+
+
+def test_forecast_caps_the_shortfall_at_the_pot_balance() -> None:
+    result = forecast_pension(
+        dob="1972-03-15",
+        retirement_age=60,
+        death_age=70,
+        desired_income_annual=26000,
+        initial_pot=10000.0,
+        investment_growth_pct=0.0,
+        today=dt.date(2027, 3, 16),
+    )
+    rows = {row["age"]: row for row in result["forecast"]}
+
+    assert rows[60]["pot_income"] == pytest.approx(10000)
+    assert rows[60]["total_income"] == pytest.approx(10000)
+    assert rows[61]["pot_income"] == 0
+
+
+@pytest.mark.parametrize(
+    "dob, expected_age, expected_date",
+    [
+        # Steve in the local household data.
+        ("1975-03-31", 67, dt.date(2042, 3, 31)),
+        # Lucy in the local household data.
+        ("1979-02-01", 68, dt.date(2047, 2, 1)),
+    ],
+)
+def test_state_pension_starts_at_each_owners_own_age(dob: str, expected_age: int, expected_date: dt.date) -> None:
+    assert state_pension_age_uk(dob) == expected_age
+    assert state_pension_date(dob) == expected_date
+
+
+def test_forecast_rows_split_state_pension_from_defined_benefit() -> None:
+    result = forecast_pension(
+        dob="1975-03-31",
+        retirement_age=60,
+        death_age=95,
+        state_pension_annual=12548.0,
+        state_pension_age=67,
+        state_pension_starts=dt.date(2042, 3, 31),
+        initial_pot=0.0,
+        today=dt.date(2026, 12, 4),
+    )
+    rows = {row["age"]: row for row in result["forecast"]}
+
+    assert rows[66]["state_pension_income"] == 0
+    assert rows[66]["defined_benefit_income"] == 0
+    # The State Pension starts on his 67th birthday, so that birthday year is full.
+    assert rows[67]["state_pension_income"] == pytest.approx(12548)
+    assert rows[68]["state_pension_income"] == pytest.approx(12548)
+
+
+def test_forecast_includes_every_defined_benefit_scheme_from_its_start_age() -> None:
+    # Lucy's two NHS schemes in the demo household: 1995 from 60, 2015 from 68.
+    result = forecast_pension(
+        dob="1979-02-01",
+        retirement_age=60,
+        death_age=90,
+        db_pensions=[
+            {"annual_income_gbp": 7162.0, "normal_retirement_age": 60},
+            {"annual_income_gbp": 4585.0, "normal_retirement_age": 68},
+        ],
+        initial_pot=0.0,
+        today=dt.date(2026, 12, 4),
+    )
+    rows = {row["age"]: row for row in result["forecast"]}
+
+    assert rows[60]["defined_benefit_income"] == pytest.approx(7162)
+    assert rows[67]["defined_benefit_income"] == pytest.approx(7162)
+    # Both schemes are in payment from 68, and neither is dropped.
+    assert rows[68]["defined_benefit_income"] == pytest.approx(11747)
+    assert rows[89]["defined_benefit_income"] == pytest.approx(11747)
 
 
 def test_forecast_rows_include_the_pot_income() -> None:

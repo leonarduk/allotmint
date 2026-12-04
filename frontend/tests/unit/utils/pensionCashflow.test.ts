@@ -51,6 +51,113 @@ describe('buildCashflow', () => {
     expect(rows[rows.length - 1].year).toBe(2074);
   });
 
+  it("reports the pension pot left after each year's draw", () => {
+    const single = buildCashflow(
+      [person('a', 1976, 60, 90, 5000)],
+      30000,
+      2026
+    );
+    expect(single[0].pensionPot).toBe(100000);
+    const retired = single.find((entry) => entry.year === 2036)!;
+    expect(retired.pensionPot).toBeLessThan(single[0].pensionPot);
+  });
+
+  it("offsets one person's defined benefit surplus before drawing the other pot", () => {
+    const db = person('a', 1966, 60, 90, 0);
+    db.forecast.forecast = db.forecast.forecast.map((entry) => ({
+      ...entry,
+      income: 40000,
+    }));
+    const pot = person('b', 1966, 60, 90, 5000);
+    pot.forecast.forecast = pot.forecast.forecast.map((entry) => ({
+      ...entry,
+      income: 0,
+    }));
+    const [first] = buildCashflow([db, pot], 30000, 2026);
+    // The DB income covers spending after tax, so the other person's pot is
+    // left untouched and the surplus correctly raises savings.
+    expect(first.total).toBeGreaterThan(30000);
+    expect(first.net).toBeGreaterThan(0);
+    expect(first.pensionPot).toBeCloseTo(100000, 0);
+    expect(first.pensionPots).toEqual([
+      { owner: 'a', balance: 0 },
+      { owner: 'b', balance: 100000 },
+    ]);
+  });
+
+  it('does not grow a working pot that is already projected to retirement', () => {
+    const worker = { ...person('worker', 1976, 60, 90, 5000), salaryGross: 40000 };
+    worker.forecast.investment_growth_pct = 5;
+    const beforeRetirement = buildCashflow([worker], 12000, 2026, 2000).find(
+      (row) => row.year === 2035
+    )!;
+    expect(beforeRetirement.pensionPot).toBeCloseTo(100000, 0);
+  });
+
+  it("does not allocate a shortfall to a working person's pot", () => {
+    const retiree = person('a', 1966, 60, 90, 0);
+    retiree.forecast.projected_pot_gbp = 20000;
+    const worker = { ...person('b', 1976, 70, 90, 50000), salaryGross: 10000 };
+    const [first] = buildCashflow([retiree, worker], 30000, 2026, 3000);
+    // The retired person can draw their own £20,000; the working pot is locked
+    // until that person retires and must not dilute the allocation.
+    expect(first.people[0].income).toBeGreaterThan(15000);
+    expect(first.pensionPot).toBeCloseTo(1000000, 0);
+  });
+
+  it('uses a split row when only one half of the split is present', () => {
+    const dbOnly = person('db', 1966, 60, 90, 0);
+    dbOnly.forecast.state_pension_annual = 12000;
+    dbOnly.forecast.state_pension_age = 60;
+    dbOnly.forecast.forecast = dbOnly.forecast.forecast.map((entry) =>
+      entry.age >= 60
+        ? {
+            age: entry.age,
+            income: 5000,
+            defined_benefit_income: 5000,
+          }
+        : entry
+    );
+    const rows = buildCashflow([dbOnly], 0, 2026);
+    // The missing State Pension half means no State Pension in this row, not
+    // a reason to fall back to the whole `income` and add 12,000 again.
+    expect(rows[0].people[0].income).toBeCloseTo(5000, 0);
+  });
+
+  it("starts each owner's State Pension at their own age and pro-rates the first year", () => {
+    const withState = (
+      owner: string,
+      birth: number,
+      stateAge: number,
+      stateDate: string
+    ) => {
+      const retiree = person(owner, birth, 60, 95, 0);
+      retiree.forecast.state_pension_annual = 12548;
+      retiree.forecast.state_pension_age = stateAge;
+      retiree.forecast.state_pension_date = stateDate;
+      retiree.forecast.forecast = retiree.forecast.forecast.map((entry) => ({
+        ...entry,
+        income: entry.age >= stateAge ? 12548 : 0,
+        state_pension_income: entry.age >= stateAge ? 12548 : 0,
+        defined_benefit_income: 0,
+      }));
+      return retiree;
+    };
+    const rows = buildCashflow(
+      [withState('steve', 1975, 67, '2042-03-31'), withState('lucy', 1979, 68, '2047-02-01')],
+      0,
+      2026
+    );
+
+    const steveStart = rows.find((row) => row.year === 2042)!;
+    expect(steveStart.people[0].income).toBeCloseTo(12548, 0);
+    expect(steveStart.people[1].income).toBe(0);
+
+    const lucyStart = rows.find((row) => row.year === 2047)!;
+    expect(lucyStart.people[0].income).toBeCloseTo(12548, 0);
+    expect(lucyStart.people[1].income).toBeCloseTo(12548, 0);
+  });
+
   it('gives no gap while one of them is still working', () => {
     expect(row(2036).people.map((p) => p.status)).toEqual([
       'retired',
@@ -61,22 +168,26 @@ describe('buildCashflow', () => {
     expect(row(2036).gap).toBeNull();
   });
 
-  it('adds pot drawdown and state pension for both, after income tax', () => {
-    // a: £10,000 State Pension and £3,750 of the £5,000 draw are taxable,
-    // £1,180 over the allowance; b: £16,000 taxable, £3,430 over.
-    expect(row(2047).people.map((p) => p.tax)).toEqual([236, 686]);
-    expect(row(2047).total).toBe(33000 - 922);
-    expect(row(2047).gap).toBe(2078);
+  it("funds each retired person's spending shortfall after income tax", () => {
+    // The household's £30,000 target is met from two £10,000 State
+    // Pensions and the remaining £10,000 drawn from the pots. The split
+    // between the two pots is by remaining balance, so their tax differs.
+    expect(row(2047).total).toBeCloseTo(30000, 0);
+    expect(row(2047).gap).toBeCloseTo(0, 0);
+    expect(row(2047).people.reduce((sum, p) => sum + p.tax, 0)).toBeCloseTo(
+      678,
+      0
+    );
   });
 
   it("stops a person's pensions after their plan ends", () => {
     expect(row(2066).people[0].status).toBe('ended');
     expect(row(2066).people[0].income).toBe(0);
-    // b's own pot paid its twentieth and last full year in 2064.
-    expect(row(2066).total).toBe(10000);
+    // The pots are exhausted by then, so only b's State Pension is left.
+    expect(row(2066).total).toBeCloseTo(10000, 0);
     expect(row(2066).survivor).toBe(true);
     expect(row(2066).spending).toBe(20000);
-    expect(row(2066).gap).toBe(-10000);
+    expect(row(2066).gap).toBeCloseTo(-10000, 0);
   });
 
   it("keeps to the forecast timeline before this year's birthday", () => {
@@ -115,14 +226,23 @@ describe('buildCashflow', () => {
   it('taxes the part of the current year at the whole year rate', () => {
     // Born 1956 and retired: £10,000 State Pension and a £5,000 draw in 2026,
     // so the part year keeps the same tax rate (#11568).
-    const full = buildCashflow([person('r', 1956, 60, 90, 5000)], 0, 2026);
-    const part = buildCashflow([person('r', 1956, 60, 90, 5000)], 0, 2026, undefined, 0, {
-      today: new Date(2026, 11, 4),
-    });
+    const full = buildCashflow([person('r', 1956, 60, 90, 5000)], 15000, 2026);
+    const part = buildCashflow(
+      [person('r', 1956, 60, 90, 5000)],
+      15000,
+      2026,
+      undefined,
+      0,
+      {
+        today: new Date(2026, 11, 4),
+      }
+    );
     const share = 28 / 365;
     expect(full[0].people[0].tax).toBeGreaterThan(0);
     expect(part[0].people[0].tax).toBeCloseTo(full[0].people[0].tax * share);
-    expect(part[0].people[0].income).toBeCloseTo(full[0].people[0].income * share);
+    expect(part[0].people[0].income).toBeCloseTo(
+      full[0].people[0].income * share
+    );
   });
 
   it('starts the State Pension in the year of its legislated date', () => {
@@ -147,11 +267,10 @@ describe('incomeMilestones', () => {
   const years = incomeMilestones(rows).map((r) => r.year);
 
   it('starts when the first of them retires', () => {
-    expect(years.slice(0, 4)).toEqual([2036, 2043, 2045, 2047]);
+    expect(years.slice(0, 4)).toEqual([2036, 2043, 2045, 2063]);
   });
 
   it('keeps going after the first plan ends', () => {
-    // a's plan ends in 2066; b's pot has been empty since 2065.
     expect(years).toContain(2066);
     expect(years[years.length - 1]).toBe(2066);
   });
@@ -166,31 +285,27 @@ describe('running the pot down', () => {
     return p;
   };
 
-  it('pays a £1,000,000 pot at £50,000 for 29 full years at 3%', () => {
+  it('funds the spending target and leaves the rest of the pot invested', () => {
     const rows = buildCashflow([retiree(3)], 40000, 2026);
-    const full = rows.filter(
-      (r) => r.people[0].income + r.people[0].tax >= 49999
-    );
-    expect(full).toHaveLength(29);
-    const emptied = rows.filter((r) => r.emptied.length);
-    expect(emptied.map((r) => [r.year, r.emptied])).toEqual([[2055, ['r']]]);
-    expect(rows[rows.length - 1].total).toBe(0);
-    expect(rows[rows.length - 1].people[0].potEmpty).toBe(true);
+    expect(rows[0].total).toBeCloseTo(40000, 0);
+    expect(rows[0].pensionPot).toBeLessThan(1_000_000);
+    expect(rows.every((r) => r.emptied.length === 0)).toBe(true);
   });
 
-  it('grows what is left only by growth above inflation', () => {
-    const rows = buildCashflow([retiree(5, 5)], 40000, 2026);
-    expect(rows.find((r) => r.emptied.length)?.year).toBe(2046);
+  it('keeps the remaining pot flat when growth matches inflation', () => {
+    const rows = buildCashflow([retiree(5, 5)], 0, 2026);
+    expect(rows[1].pensionPot).toBeCloseTo(rows[0].pensionPot);
+    expect(rows.some((r) => r.emptied.length)).toBe(false);
   });
 
   it('does not pay again from a pot once it has emptied', () => {
-    // A small pot that cannot cover its yearly draw, with growth to spare.
+    // A small pot that cannot cover the spending target, with growth to spare.
     const small = retiree(10);
     small.forecast.projected_pot_gbp = 20_000;
     small.forecast.retirement_income_breakdown = {
       defined_contribution_annual: 50_000,
     };
-    const rows = buildCashflow([small], 0, 2026);
+    const rows = buildCashflow([small], 50000, 2026);
     const emptied = rows.find((r) => r.emptied.length)!;
     const later = rows.filter((r) => r.year > emptied.year);
     expect(later.length).toBeGreaterThan(0);
@@ -200,22 +315,25 @@ describe('running the pot down', () => {
   });
 
   it('flags a savings balance that goes below zero', () => {
-    const rows = buildCashflow([retiree(0)], 60000, 2026);
+    const small = retiree(0);
+    small.forecast.projected_pot_gbp = 20_000;
+    const rows = buildCashflow([small], 60000, 2026);
     expect(rows[0].balance).toBeLessThan(0);
   });
 
   it('stops tax-free draws at the lump sum allowance', () => {
-    // 25% of £400,000 is £100,000: two full years and £68,275 of the third.
     const rich = retiree(0);
     rich.forecast.projected_pot_gbp = 8_000_000;
     rich.forecast.retirement_income_breakdown = {
       defined_contribution_annual: 400000,
     };
-    const [first, , third, fourth] = buildCashflow([rich], 0, 2026);
-    expect(third.people[0].tax - first.people[0].tax).toBeCloseTo(
-      (100000 - 68275) * 0.45
+    const [first, , third, fourth] = buildCashflow([rich], 400000, 2026);
+    // The third full draw uses up the remaining allowance, so the fourth is
+    // entirely taxable and its tax stops rising.
+    expect(third.people[0].tax).toBeGreaterThan(first.people[0].tax);
+    expect(Math.abs(fourth.people[0].tax - third.people[0].tax)).toBeLessThan(
+      10
     );
-    expect(fourth.people[0].tax - first.people[0].tax).toBeCloseTo(45000);
   });
 });
 
@@ -233,24 +351,24 @@ describe('survivor', () => {
     // pot are b's, and only b's income counts.
     expect(after.people[0].income).toBe(0);
     expect(after.people[0].tax).toBe(0);
-    expect(after.people[1].income + after.people[1].tax).toBe(
-      10000 + 10000 + 20000
-    );
+    expect(after.people[1].income).toBeCloseTo(20000, 0);
     expect(after.spending).toBe(20000);
-    // Under 75 at the end of the plan: the inherited draw is untaxed.
-    expect(after.people[1].tax).toBe(986);
+    // Under 75 at the end of the plan: the inherited draw is untaxed, and
+    // £10,000 State Pension is below the personal allowance.
+    expect(after.people[1].tax).toBe(0);
   });
 
   it('taxes an inherited draw when the plan ended at 75 or over', () => {
     const rows = buildCashflow(couple(80), 30000, 2026);
     const after = rows.find((r) => r.year === 2046)!;
-    // a's pot paid its last twentieth in 2045; only b's State Pension is left.
-    expect(after.people[1].income).toBe(10000);
+    expect(after.people[1].income).toBeCloseTo(20000, 0);
     const early = person('a', 1966, 60, 76, 20000);
     const taxed = buildCashflow([early, couple(80)[1]], 30000, 2026);
     const year = taxed.find((r) => r.year === 2042)!;
-    // £10,000 State Pension, £7,500 of b's draw and all £20,000 inherited.
-    expect(year.people[1].tax).toBeCloseTo((37500 - 12570) * 0.2);
+    // £10,000 State Pension plus a grossed-up inherited draw of £11,857.50
+    // leaves £20,000 after tax, so £1,857.50 is taxed.
+    expect(year.people[1].income).toBeCloseTo(20000, 0);
+    expect(year.people[1].tax).toBeCloseTo(1857.5, 1);
   });
 
   it('keeps a single person at full spending', () => {
@@ -268,22 +386,17 @@ describe('income tax on pensions', () => {
       income: 12548,
     }));
     const [first] = buildCashflow([p], 55000, 2026);
-    expect(first.total).toBeCloseTo(55052.4, 0);
-    expect(first.gap).toBeCloseTo(52.4, 0);
-    expect(
-      netRetirementIncome({
-        state_pension_annual: 12548,
-        defined_contribution_annual: 50000,
-      })
-    ).toBeCloseTo(first.total);
+    expect(first.total).toBeCloseTo(55000, 0);
+    expect(first.gap).toBeCloseTo(0, 0);
   });
 
   it('caps the pot draw at what the pot holds, as the cashflow does', () => {
     const p = person('r', 1966, 60, 93, 50000);
     p.forecast.forecast = p.forecast.forecast.map((e) => ({ ...e, income: 0 }));
     p.forecast.projected_pot_gbp = 20_000;
-    const [first] = buildCashflow([p], 0, 2026);
+    const [first] = buildCashflow([p], 50000, 2026);
     expect(first.total).toBeCloseTo(20_000 - (20_000 - 5_000 - 12_570) * 0.2);
+    expect(first.gap).toBeCloseTo(first.total! - 50000, 0);
     expect(
       netRetirementIncome(
         p.forecast.retirement_income_breakdown!,
@@ -333,7 +446,9 @@ describe('salary, expenses and lump sums', () => {
     expect(rows[0].total).toBeCloseTo(32319.6);
     expect(rows[0].net).toBeCloseTo(8319.6);
     expect(rows[0].spending).toBe(24000);
-    expect(rows[2]).toMatchObject({ total: 5000, spending: 12000, net: -7000 });
+    // Retired with a £5,000 nominal draw but £12,000 of spending, the pot
+    // now covers the whole target, so the savings balance stays flat.
+    expect(rows[2]).toMatchObject({ total: 12000, spending: 12000, net: 0 });
   });
 
   it('starts the balance from existing savings', () => {
@@ -343,7 +458,7 @@ describe('salary, expenses and lump sums', () => {
 
   it('adds lump sums and keeps a running balance', () => {
     expect(rows.map((r) => Math.round(r.balance))).toEqual([
-      8320, 26639, 19639, 12639, 5639,
+      8320, 26639, 26639, 26639, 26639,
     ]);
   });
 
@@ -376,7 +491,7 @@ describe('salary, expenses and lump sums', () => {
     expect(rows[0].net).toBeNull();
     // The 2027 lump sum and the later known years do not revive it.
     expect(rows.map((r) => r.balance)).toEqual([null, null, null, null, null]);
-    expect(rows[2].net).toBe(-7000);
+    expect(rows[2].net).toBe(0);
     expect(buildCashflow([worker], 12000, 2026)[0].spending).toBeNull();
   });
 });

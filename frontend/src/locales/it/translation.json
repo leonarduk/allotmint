@@ -1737,7 +1737,20 @@
       "unlistedHelper": "Solo le voci indicate qui contano come spesa. Tutto ciò che lasci fuori è trattato come denaro risparmiato, il che fa sembrare il saldo migliore di quanto sarà.",
       "missingWarning": "Nessun bilancio salvato: il piano non può mostrare le tue spese. Negli anni lavorativi la spesa è «—» e il saldo risparmi non cambia. Indica sopra quanto spende oggi la famiglia.",
       "rowEndYear": "Anno in cui termina {{item}}",
-      "endYearPlaceholder": "Termina (anno)"
+      "endYearPlaceholder": "Termina (anno)",
+      "csv": {
+        "helper": "Scarica questo budget come file CSV oppure caricane uno per sostituire le righe qui sotto.",
+        "export": "Esporta budget",
+        "import": "Importa budget",
+        "imported": "Budget importato.",
+        "empty": "Il file non contiene righe di budget.",
+        "tooMany": "Un budget può contenere al massimo {{max}} righe.",
+        "rowName": "Riga {{row}}: ogni riga deve avere un nome.",
+        "rowAmount": "Riga {{row}}: \"{{amount}}\" non è un importo.",
+        "rowFrequency": "Riga {{row}}: \"{{frequency}}\" non è mensile né annuale.",
+        "rowYear": "Riga {{row}}: \"{{year}}\" non è un anno tra 1900 e 2200.",
+        "rowOrder": "Riga {{row}}: la riga termina prima di iniziare."
+      }
     },
     "dbPension": {
       "heading": "{{name}}: pensioni a prestazione definita",

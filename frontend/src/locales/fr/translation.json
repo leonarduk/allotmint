@@ -1737,7 +1737,20 @@
       "unlistedHelper": "Seuls les postes indiqués ici comptent comme dépenses. Tout ce que vous omettez est traité comme de l'argent épargné, ce qui fait paraître le solde meilleur qu'il ne sera.",
       "missingWarning": "Aucun budget enregistré pour l'instant : le plan ne peut donc pas afficher vos dépenses. Les années travaillées affichent « — » et le solde d'épargne reste inchangé. Indiquez ci-dessus ce que le foyer dépense actuellement.",
       "rowEndYear": "Année de fin de {{item}}",
-      "endYearPlaceholder": "Fin (année)"
+      "endYearPlaceholder": "Fin (année)",
+      "csv": {
+        "helper": "Téléchargez ce budget au format CSV, ou importez un fichier pour remplacer les lignes ci-dessous.",
+        "export": "Exporter le budget",
+        "import": "Importer un budget",
+        "imported": "Budget importé.",
+        "empty": "Ce fichier ne contient aucune ligne de budget.",
+        "tooMany": "Un budget peut contenir au maximum {{max}} lignes.",
+        "rowName": "Ligne {{row}} : chaque ligne doit avoir un nom.",
+        "rowAmount": "Ligne {{row}} : \"{{amount}}\" n’est pas un montant.",
+        "rowFrequency": "Ligne {{row}} : \"{{frequency}}\" n’est ni mensuel ni annuel.",
+        "rowYear": "Ligne {{row}} : \"{{year}}\" n’est pas une année entre 1900 et 2200.",
+        "rowOrder": "Ligne {{row}} : la ligne se termine avant de commencer."
+      }
     },
     "dbPension": {
       "heading": "{{name}} : pensions à prestations définies",

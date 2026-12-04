@@ -1731,7 +1731,20 @@
       "endYearPlaceholder": "Ends (year)",
       "endYearHelper": "You can give a line the year it starts and the year it ends, for a cost that only begins later, a mortgage, school fees or any cost that stops. It counts from its start year, and stops counting as spending from the year after it ends.",
       "unlistedHelper": "Only the lines you list here count as spending. Anything you leave out is money the plan treats as saved, which makes the savings balance look better than it will be.",
-      "missingWarning": "No budget saved yet, so the plan cannot show what you spend. Working years show spending as “—” and the savings balance stays flat. Enter what the household spends now above."
+      "missingWarning": "No budget saved yet, so the plan cannot show what you spend. Working years show spending as “—” and the savings balance stays flat. Enter what the household spends now above.",
+      "csv": {
+        "helper": "Download this budget as a CSV file, or upload one to replace the lines below.",
+        "export": "Export budget",
+        "import": "Import budget",
+        "imported": "Budget imported.",
+        "empty": "That file has no budget lines in it.",
+        "tooMany": "A budget can hold at most {{max}} lines.",
+        "rowName": "Row {{row}}: every line needs a name.",
+        "rowAmount": "Row {{row}}: \"{{amount}}\" is not an amount.",
+        "rowFrequency": "Row {{row}}: \"{{frequency}}\" is not monthly or yearly.",
+        "rowYear": "Row {{row}}: \"{{year}}\" is not a year between 1900 and 2200.",
+        "rowOrder": "Row {{row}}: the line ends before it starts."
+      }
     },
     "wealth": {
       "heading": "Pension pots and savings left",

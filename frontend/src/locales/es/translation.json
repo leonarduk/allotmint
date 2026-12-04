@@ -1737,7 +1737,20 @@
       "unlistedHelper": "Solo las partidas que indique aquí cuentan como gasto. Todo lo que deje fuera se trata como dinero ahorrado, lo que hace que el saldo parezca mejor de lo que será.",
       "missingWarning": "Aún no hay presupuesto guardado, así que el plan no puede mostrar sus gastos. Los años de trabajo muestran el gasto como «—» y el saldo de ahorros no cambia. Indique arriba lo que gasta el hogar ahora.",
       "rowEndYear": "Año en que termina {{item}}",
-      "endYearPlaceholder": "Termina (año)"
+      "endYearPlaceholder": "Termina (año)",
+      "csv": {
+        "helper": "Descarga este presupuesto como archivo CSV o sube uno para sustituir las líneas de abajo.",
+        "export": "Exportar presupuesto",
+        "import": "Importar presupuesto",
+        "imported": "Presupuesto importado.",
+        "empty": "Ese archivo no contiene líneas de presupuesto.",
+        "tooMany": "Un presupuesto puede tener como máximo {{max}} líneas.",
+        "rowName": "Fila {{row}}: cada línea necesita un nombre.",
+        "rowAmount": "Fila {{row}}: \"{{amount}}\" no es un importe.",
+        "rowFrequency": "Fila {{row}}: \"{{frequency}}\" no es mensual ni anual.",
+        "rowYear": "Fila {{row}}: \"{{year}}\" no es un año entre 1900 y 2200.",
+        "rowOrder": "Fila {{row}}: la línea termina antes de empezar."
+      }
     },
     "dbPension": {
       "heading": "{{name}}: pensiones de prestación definida",

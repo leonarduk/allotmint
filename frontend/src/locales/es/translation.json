@@ -1606,7 +1606,7 @@
       "retirementAgeLabel": "Edad de jubilación",
       "retirementAgePlaceholder": "Edad de pensión estatal",
       "statePensionStartsLater": "Jubilarte a los {{retirementAge}} significa que la pensión estatal no se paga hasta los {{spa}}, por lo que no está incluida en los ingresos a la jubilación indicados arriba.",
-      "retirementAgeAccessHelper": "La pensión no suele poder cobrarse antes de los {{age}} años (55, o 57 desde el 6 de abril de 2028). Puedes jubilarte antes: hasta entonces vivirías de tus ahorros, así que no se muestra ingreso de pensión antes de esa edad."
+      "retirementAgeAccessHelper": "La pensión no suele poder cobrarse antes de los {{age}} años (55, o 57 desde el 6 de abril de 2028). Puedes jubilarte antes: hasta entonces vivirías de tus ahorros, así que no se muestra ingreso de pensión antes de los {{age}} años."
     },
     "allowance": {
       "helper": "Tú + empleador: {{total}} al mes. Esta página limita las aportaciones combinadas al límite anual estándar de {{monthlyLimit}} al mes ({{annualLimit}} al año, incluida la desgravación fiscal). El tuyo puede ser menor: aparece un aviso si el salario y las aportaciones lo reducen. No se comprueban otros ingresos imponibles, el remanente de años anteriores ni el límite «money purchase» (tras disponer de una pensión de forma flexible)."

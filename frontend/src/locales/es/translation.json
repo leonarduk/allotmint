@@ -1528,6 +1528,8 @@
       "remove": "Quitar",
       "removeLabel": "{{name}}: quitar el ingreso de {{year}}",
       "lumpColumn": "Ingresos puntuales",
+      "personAtAge": "{{name}} ({{age}} años)",
+      "agesUnderYears": "Las edades bajo cada año siguen el orden de la leyenda.",
       "spending": "Gasto",
       "net": "Neto",
       "balance": "Saldo ahorrado",

@@ -1528,6 +1528,8 @@
       "remove": "Remover",
       "removeLabel": "{{name}}: remover a quantia de {{year}}",
       "lumpColumn": "Quantias pontuais",
+      "personAtAge": "{{name}} ({{age}} anos)",
+      "agesUnderYears": "As idades sob cada ano seguem a ordem da legenda.",
       "spending": "Despesa",
       "net": "Líquido",
       "balance": "Saldo poupado",

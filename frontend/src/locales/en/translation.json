@@ -1522,6 +1522,8 @@
       "remove": "Remove",
       "removeLabel": "{{name}}: remove lump sum in {{year}}",
       "lumpColumn": "Lump sums",
+      "personAtAge": "{{name}} (age {{age}})",
+      "agesUnderYears": "Ages under each year are in the legend order.",
       "spending": "Spending",
       "net": "Net",
       "balance": "Savings balance",

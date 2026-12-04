@@ -1529,6 +1529,7 @@
       "removeLabel": "{{name}}: Einmalzahlung {{year}} entfernen",
       "lumpColumn": "Einmalzahlungen",
       "savingsUsed": "Verwendete Ersparnisse",
+      "downloadCsv": "Jährliche Aufstellung als CSV herunterladen",
       "savingsFirst": "Ersparnisse decken zuerst die Ausgabenlücke, auch aus Einmalzahlungen; die Rententöpfe decken den Rest.",
       "personAtAge": "{{name}} (Alter {{age}})",
       "agesUnderYears": "Die Altersangaben unter den Jahren folgen der Reihenfolge der Legende.",

@@ -1523,6 +1523,7 @@
       "removeLabel": "{{name}}: remove lump sum in {{year}}",
       "lumpColumn": "Lump sums",
       "savingsUsed": "Savings used",
+      "downloadCsv": "Download year-by-year CSV",
       "savingsFirst": "Savings pay the spending gap first, including any lump sums received; pension pots cover what is left.",
       "personAtAge": "{{name}} (age {{age}})",
       "agesUnderYears": "Ages under each year are in the legend order.",

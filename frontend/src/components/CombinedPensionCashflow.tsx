@@ -21,6 +21,7 @@ import {
   type CashflowStatus,
 } from '../utils/pensionCashflow';
 import { chartPoints, type ChartPoint } from '../utils/pensionCashflowChart';
+import { downloadCashflowCsv } from '../lib/pensionCashflowCsv';
 import type { IsaSavings } from '../utils/isaSavings';
 import { monthlyExpenses, type Budget } from '../utils/expenses';
 
@@ -399,6 +400,15 @@ function CashflowChart({
   );
   return (
     <div className="space-y-2">
+      <div className="flex justify-end">
+        <button
+          type="button"
+          className="rounded-full border border-[var(--surface-card-border)] px-4 py-2 text-sm font-medium text-[var(--surface-card-color)]"
+          onClick={() => downloadCashflowCsv(rows, people)}
+        >
+          {t('pensionForecast.cash.downloadCsv')}
+        </button>
+      </div>
       <div className="h-72 rounded-2xl bg-[var(--surface-card-bg)] p-4 shadow-sm">
         <ResponsiveContainer
           width="100%"

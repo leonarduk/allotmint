@@ -1529,6 +1529,7 @@
       "removeLabel": "{{name}} : supprimer la somme de {{year}}",
       "lumpColumn": "Sommes ponctuelles",
       "savingsUsed": "Épargne utilisée",
+      "downloadCsv": "Télécharger le détail annuel en CSV",
       "savingsFirst": "L'épargne couvre d'abord le déficit de dépenses, y compris les sommes ponctuelles ; les pots de pension couvrent le reste.",
       "personAtAge": "{{name}} ({{age}} ans)",
       "agesUnderYears": "Les âges sous chaque année suivent l'ordre de la légende.",

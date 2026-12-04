@@ -4836,7 +4836,8 @@
   },
   "retirementReadiness": {
     "heading": "Preparazione alla pensione: test storico dei prelievi",
-    "description": "Il capitale previsto simulato su ogni sequenza storica di rendimenti dal 1871, in valori odierni.",
+    "description": "Il montante previsto, simulato su sequenze storiche di rendimenti, in denaro di oggi.",
+    "descriptionWindows": "Il montante previsto, simulato su ogni finestra completa di {{years}} anni di rendimenti storici con inizio dal {{first}} al {{last}}, in denaro di oggi.",
     "running": "In esecuzione…",
     "runNow": "Esegui ora",
     "empty": "Nessun report di preparazione ancora. Eseguilo per simulare le finestre storiche.",
@@ -4856,7 +4857,32 @@
     "dataRevision": "revisioni dei dati",
     "changed": "Modificato dall'ultima esecuzione: {{label}}",
     "flagsLabel": "Segnalazioni",
-    "caveatsLabel": "Avvertenze"
+    "caveatsLabel": "Avvertenze",
+    "inputs": {
+      "heading": "Dati usati in questa esecuzione",
+      "retirementAge": "Età di pensionamento",
+      "deathAge": "Pianifica fino all'età",
+      "contributions": "Contributi fino al pensionamento",
+      "statePension": "Pensione statale",
+      "definedBenefit": "Pensioni a prestazione definita",
+      "growth": "Crescita prima del pensionamento",
+      "fees": "Commissioni durante la pensione",
+      "yearly": "{{amount}} all'anno",
+      "yearlyFrom": "{{amount}} all'anno dai {{age}} anni",
+      "percent": "{{value}}% all'anno",
+      "notIncluded": "Non inclusa",
+      "noneIncluded": "Nessuna inclusa",
+      "notModelled": "Non considerate",
+      "scope": "Spese, stipendio, somme una tantum e ISA non fanno parte di questo test. Le modifiche salvate nel modulo si applicano dalla prossima esecuzione.",
+      "source": {
+        "run": "impostato per questa esecuzione",
+        "saved": "salvato in questa pagina",
+        "previous_run": "da un'esecuzione precedente",
+        "default": "valore predefinito",
+        "schedule": "dal piano dei contributi",
+        "all_in_cost": "dai costi registrati"
+      }
+    }
   },
   "admin": {
     "cacheWarming": "Caricamento in corso dopo il riavvio del server: mostrati i {{count}} trovati finora. L'elenco si completa automaticamente."

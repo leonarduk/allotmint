@@ -4836,7 +4836,8 @@
   },
   "retirementReadiness": {
     "heading": "Preparación para la jubilación: prueba histórica de retiros",
-    "description": "El fondo proyectado reproducido en cada secuencia histórica de rentabilidades desde 1871, en dinero de hoy.",
+    "description": "El fondo proyectado, simulado con secuencias históricas de rentabilidades, en dinero de hoy.",
+    "descriptionWindows": "El fondo proyectado, simulado en cada periodo completo de {{years}} años de rentabilidades históricas que comienza entre {{first}} y {{last}}, en dinero de hoy.",
     "running": "Ejecutando…",
     "runNow": "Ejecutar ahora",
     "empty": "Aún no hay informe de preparación. Ejecútelo para reproducir las ventanas históricas.",
@@ -4856,7 +4857,32 @@
     "dataRevision": "revisiones de datos",
     "changed": "Cambiado desde la última ejecución: {{label}}",
     "flagsLabel": "Avisos",
-    "caveatsLabel": "Salvedades"
+    "caveatsLabel": "Salvedades",
+    "inputs": {
+      "heading": "Datos usados en esta ejecución",
+      "retirementAge": "Edad de jubilación",
+      "deathAge": "Planificar hasta la edad",
+      "contributions": "Aportaciones hasta la jubilación",
+      "statePension": "Pensión estatal",
+      "definedBenefit": "Pensiones de prestación definida",
+      "growth": "Crecimiento antes de la jubilación",
+      "fees": "Comisiones durante la jubilación",
+      "yearly": "{{amount}} al año",
+      "yearlyFrom": "{{amount}} al año desde los {{age}} años",
+      "percent": "{{value}} % al año",
+      "notIncluded": "No incluida",
+      "noneIncluded": "Ninguna incluida",
+      "notModelled": "No se modelan",
+      "scope": "El gasto, el salario, los pagos únicos y las ISA no forman parte de esta prueba. Los cambios guardados en el formulario se aplican a partir de la próxima ejecución.",
+      "source": {
+        "run": "indicado para esta ejecución",
+        "saved": "guardado en esta página",
+        "previous_run": "de una ejecución anterior",
+        "default": "valor predeterminado",
+        "schedule": "del calendario de aportaciones",
+        "all_in_cost": "de los costes registrados"
+      }
+    }
   },
   "admin": {
     "cacheWarming": "Todavía cargando tras reiniciar el servidor: se muestran los {{count}} encontrados hasta ahora. La lista se completa automáticamente."

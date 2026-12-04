@@ -4836,7 +4836,8 @@
   },
   "retirementReadiness": {
     "heading": "Préparation à la retraite : test historique de décaissement",
-    "description": "Le capital projeté rejoué sur chaque séquence historique de rendements depuis 1871, en monnaie d'aujourd'hui.",
+    "description": "Le capital projeté, rejoué sur des séquences historiques de rendements, en argent d'aujourd'hui.",
+    "descriptionWindows": "Le capital projeté, rejoué sur chaque période complète de {{years}} ans de rendements historiques commençant de {{first}} à {{last}}, en argent d'aujourd'hui.",
     "running": "En cours…",
     "runNow": "Lancer maintenant",
     "empty": "Aucun rapport de préparation pour l'instant. Lancez-le pour rejouer les fenêtres historiques.",
@@ -4856,7 +4857,32 @@
     "dataRevision": "révisions de données",
     "changed": "Modifié depuis la dernière exécution : {{label}}",
     "flagsLabel": "Signalements",
-    "caveatsLabel": "Réserves"
+    "caveatsLabel": "Réserves",
+    "inputs": {
+      "heading": "Données utilisées pour cette exécution",
+      "retirementAge": "Âge de la retraite",
+      "deathAge": "Planifier jusqu'à l'âge",
+      "contributions": "Cotisations jusqu'à la retraite",
+      "statePension": "Pension d'État",
+      "definedBenefit": "Pensions à prestations définies",
+      "growth": "Croissance avant la retraite",
+      "fees": "Frais pendant la retraite",
+      "yearly": "{{amount}} par an",
+      "yearlyFrom": "{{amount}} par an à partir de {{age}} ans",
+      "percent": "{{value}} % par an",
+      "notIncluded": "Non incluse",
+      "noneIncluded": "Aucune incluse",
+      "notModelled": "Non modélisés",
+      "scope": "Les dépenses, le salaire, les versements ponctuels et les ISA ne font pas partie de ce test. Les changements enregistrés dans le formulaire s'appliquent à la prochaine exécution.",
+      "source": {
+        "run": "défini pour cette exécution",
+        "saved": "enregistré sur cette page",
+        "previous_run": "d'une exécution précédente",
+        "default": "valeur par défaut",
+        "schedule": "du calendrier de cotisations",
+        "all_in_cost": "des frais enregistrés"
+      }
+    }
   },
   "admin": {
     "cacheWarming": "Chargement en cours après un redémarrage du serveur : {{count}} trouvés pour l'instant. La liste se complète automatiquement."

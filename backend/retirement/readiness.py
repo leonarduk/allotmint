@@ -14,14 +14,17 @@ One run:
 5. asks the narrative step (:mod:`backend.retirement.agent`) to describe the
    deterministic results, and stores the run.
 
-Settings not passed in are taken from the previous run, then the defaults
-below, so a scheduled run repeats the owner's last choices. A
+Settings not passed in are taken from what the owner has saved on the Pension
+Forecast page (:mod:`backend.retirement.saved_forecast`, #11566), then from
+the previous run, then the defaults below, so a run tests the saved plan and a
+scheduled run repeats the owner's last choices for everything the page has not
+saved. Defined benefit pensions come from the saved page inputs only. A
 ``contribution_annual`` or ``fee_pct`` still unset after that comes from the
 owner's recorded contribution schedule and all-in costs
-(:mod:`backend.retirement.defaults`, #10510); those defaults are reported in
-``inputs`` but never stored as settings, so they never override an explicit
-choice and are re-read on every run. Nothing in the owner's plan, profile or
-account data is written.
+(:mod:`backend.retirement.defaults`, #10510). Saved page values and those
+defaults are reported in ``inputs`` (with each value's source) but never
+stored in the run's ``settings``, so they are re-read on every run. Nothing in
+the owner's plan, profile, saved settings or account data is written.
 """
 
 from __future__ import annotations
@@ -32,15 +35,16 @@ import logging
 from dataclasses import asdict, dataclass, field, fields, replace
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Any, Mapping, Optional
+from typing import Any, Mapping, Optional, Sequence
 
 from backend.common.investment_plan import PlanNotFoundError, load_plan
 from backend.common.pension import DEFINED_CONTRIBUTION_ACCOUNT_MARKERS, _age_from_dob, forecast_pension
 from backend.logging_setup import sanitise_log_value
 from backend.retirement import agent, defaults, history
-from backend.retirement.drawdown import DrawdownInputs, simulate
+from backend.retirement.drawdown import DefinedBenefit, DrawdownInputs, simulate
 from backend.retirement.long_history import LONG_HISTORY_PARTS, LongHistory, LongHistoryError, load_long_history
 from backend.retirement.mapping import data_notes, plan_real_returns
+from backend.retirement.saved_forecast import SavedForecast, SavedForecastError, load_saved_forecast
 
 logger = logging.getLogger(__name__)
 
@@ -49,8 +53,13 @@ ADVISER_NOTE = (
     "drawdown, withdrawal levels and pension tax should be taken with a regulated financial adviser."
 )
 NO_STATE_PENSION_NOTE = (
-    "No state pension is included: state_pension_annual was not set, so the pot pays the whole income "
-    "for life. Set it (e.g. from your gov.uk forecast) to include it from state pension age."
+    "No state pension is included in this test. To include it from state pension age, enter your figure "
+    "(e.g. from your gov.uk forecast) in the State Pension field on the Pension Forecast page, then run again."
+)
+DB_PENSION_CAVEAT = (
+    "Each defined benefit pension is counted from its normal retirement age (or from retirement, if later) at "
+    "the saved yearly figure, in today's money and rising with inflation; a scheme with capped or no increases "
+    "would pay less."
 )
 CPI_FLAG_THRESHOLD_PP = 1.0
 GILT_SERIES = "IUDMNPY"
@@ -73,12 +82,20 @@ class ReadinessSettings:
     fee_pct: Optional[float] = None
 
     @classmethod
-    def resolve(cls, overrides: Mapping[str, Any], previous: Optional[Mapping[str, Any]]) -> "ReadinessSettings":
-        """``overrides`` (non-None values) over the previous run's settings over the defaults."""
-        stored = dict((previous or {}).get("settings") or {})
+    def resolve(
+        cls,
+        overrides: Mapping[str, Any],
+        previous: Optional[Mapping[str, Any]],
+        saved: Optional[Mapping[str, Any]] = None,
+    ) -> "ReadinessSettings":
+        """``overrides`` over ``saved`` page values over the previous run's settings over the defaults.
+
+        A ``None`` value never overrides.
+        """
         known = {f.name for f in fields(cls)}
-        merged = {k: v for k, v in stored.items() if k in known}
-        merged.update({k: v for k, v in overrides.items() if k in known and v is not None})
+        merged: dict[str, Any] = {}
+        for layer in ((previous or {}).get("settings"), saved, overrides):
+            merged.update({k: v for k, v in (layer or {}).items() if k in known and v is not None})
         settings = cls(**merged)
         if not settings.survival_levels or any(not 0 < p <= 100 for p in settings.survival_levels):
             raise ValueError("survival_levels must be one or more percentages in (0, 100]")
@@ -87,12 +104,37 @@ class ReadinessSettings:
         return settings
 
 
+#: The run settings whose source is reported in ``inputs``.
+_SOURCED_SETTINGS = ("retirement_age", "death_age", "state_pension_annual", "investment_growth_pct")
+
+
+def setting_sources(
+    overrides: Mapping[str, Any], saved: Mapping[str, Any], effective: ReadinessSettings
+) -> dict[str, str]:
+    """Where each reported setting came from: ``run``, ``saved``, ``previous_run`` or ``default``.
+
+    A previous run's stored value counts as ``default`` when it equals the default.
+    """
+    unset = ReadinessSettings()
+    sources = {}
+    for name in (*_SOURCED_SETTINGS, "contribution_annual", "fee_pct"):
+        if overrides.get(name) is not None:
+            sources[name] = "run"
+        elif saved.get(name) is not None:
+            sources[name] = "saved"
+        else:
+            sources[name] = "default" if getattr(effective, name) == getattr(unset, name) else "previous_run"
+    return sources
+
+
 def _stub_request() -> Any:
     # resolve_accounts_root only reads (and caches on) request.app.state.
     return SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace()))
 
 
-def run_forecast(owner: str, settings: ReadinessSettings, request: Any = None) -> dict:
+def run_forecast(
+    owner: str, settings: ReadinessSettings, request: Any = None, db_pensions: Sequence[Mapping[str, Any]] = ()
+) -> dict:
     """The ``/pension/forecast`` result for these settings (every parameter passed explicitly).
 
     Uses the route's own forecast without its owner-access check: the run
@@ -113,6 +155,7 @@ def run_forecast(owner: str, settings: ReadinessSettings, request: Any = None) -
             contribution_annual=settings.contribution_annual,
             investment_growth_pct=settings.investment_growth_pct,
             retirement_age=settings.retirement_age,
+            db_pension=[f"{p['annual_income_gbp']}:{p['from_age']}" for p in db_pensions],
         )
     except HTTPException as exc:
         raise ReadinessError(f"pension forecast failed: {exc.detail}") from exc
@@ -123,6 +166,7 @@ def build_inputs(
     settings: ReadinessSettings,
     weights: Mapping[str, float],
     sources: Optional[Mapping[str, Optional[str]]] = None,
+    db_pensions: Sequence[Mapping[str, Any]] = (),
 ) -> dict:
     """The run's inputs: everything :func:`evaluate` needs besides the dob and the long history.
 
@@ -136,6 +180,7 @@ def build_inputs(
         "death_age": int(settings.death_age),
         "state_pension_age": int(forecast["state_pension_age"]),
         "state_pension_annual": float(settings.state_pension_annual or 0.0),
+        "db_pensions": [dict(pension) for pension in db_pensions],
         "contribution_annual": float(forecast.get("contribution_annual") or 0.0),
         "contribution_source": sources.get("contribution_annual"),
         "fee_pct": None if settings.fee_pct is None else float(settings.fee_pct),
@@ -184,6 +229,10 @@ def evaluate(inputs: Mapping[str, Any], dob: str, run_date: dt.date, long_histor
         years=inputs["death_age"] - inputs["retirement_age"],
         state_pension=inputs["state_pension_annual"],
         state_pension_from_year=max(inputs["state_pension_age"] - inputs["retirement_age"], 0),
+        defined_benefits=tuple(
+            DefinedBenefit(float(p["annual_income_gbp"]), max(int(p["from_age"]) - inputs["retirement_age"], 0))
+            for p in inputs.get("db_pensions") or []
+        ),
     )
     simulation = simulate(returns.real_returns, drawdown_inputs, inputs["survival_levels"], inputs["floor_gbp"])
     levels = simulation["sustainable_income"]
@@ -247,6 +296,7 @@ _TRACKED_INPUTS = {
     "death_age": "planning horizon (age)",
     "state_pension_annual": "state pension amount",
     "state_pension_age": "state pension age",
+    "db_pensions": "defined benefit pensions",
     "weights_pct": "plan target allocation",
     "assumed_inflation_pct": "assumed inflation",
     "investment_growth_pct": "forecast growth assumption",
@@ -260,11 +310,12 @@ def assumption_changes(previous: Optional[Mapping[str, Any]], inputs: Mapping[st
     """Inputs that changed since the previous run, old and new values side by side."""
     if not previous:
         return []
-    before = previous.get("inputs") or {}
+    # Runs stored before #11566 had no defined benefit pensions.
+    before = {"db_pensions": [], **(previous.get("inputs") or {})}
     return [
         {"input": key, "label": label, "previous": before.get(key), "current": inputs.get(key)}
         for key, label in _TRACKED_INPUTS.items()
-        if key in before and before.get(key) != inputs.get(key)
+        if key in before and key in inputs and before[key] != inputs[key]
     ]
 
 
@@ -315,7 +366,9 @@ def _fee_caveat(fee_pct: Optional[float]) -> str:
     )
 
 
-def caveats(results: Mapping[str, Any], long_history: LongHistory, fee_pct: Optional[float] = None) -> list[str]:
+def caveats(
+    results: Mapping[str, Any], long_history: LongHistory, fee_pct: Optional[float] = None, has_db: bool = False
+) -> list[str]:
     mapping = results["mapping"]
     proxy_text = "; ".join(f"{p['class']} ({p['weight_pct']}%): {p['proxy']}" for p in mapping["proxies"]) or "none"
     first, last = long_history.years[0], long_history.years[-1]
@@ -327,6 +380,7 @@ def caveats(results: Mapping[str, Any], long_history: LongHistory, fee_pct: Opti
         _fee_caveat(fee_pct),
         "The starting pot is the forecast's projected pot at retirement, converted to today's money at the "
         "assumed inflation rate; incomes are in today's money and rise with inflation.",
+        *([DB_PENSION_CAVEAT] if has_db else []),
         ADVISER_NOTE,
     ]
 
@@ -419,6 +473,106 @@ def fill_defaults(
 _FORECAST_KEYS = ("pension_pot_gbp", "projected_pot_gbp", "current_age", "retirement_age", "state_pension_age")
 
 
+@dataclass(frozen=True)
+class Prepared:
+    """What a run simulates: the settings to store, the forecast, the inputs and the notes on them."""
+
+    stored: ReadinessSettings
+    forecast: dict
+    inputs: dict
+    notes: list[str]
+
+
+def _saved_forecast(owner: str, accounts_root: Path) -> SavedForecast:
+    try:
+        return load_saved_forecast(owner, accounts_root)
+    except SavedForecastError as exc:
+        raise ReadinessError(str(exc)) from exc
+
+
+def prepare(
+    owner: str,
+    overrides: Mapping[str, Any],
+    previous: Optional[Mapping[str, Any]],
+    *,
+    request: Any,
+    run_date: dt.date,
+    load_transactions: Any,
+) -> Prepared:
+    """Resolve the run's settings against the owner's saved inputs and records, and re-run the forecast."""
+    stored = ReadinessSettings.resolve(overrides, previous)
+    accounts_root = _accounts_root(request)
+    weights = _plan_weights(owner, accounts_root)
+    saved = _saved_forecast(owner, accounts_root)
+    settings = ReadinessSettings.resolve(overrides, previous, saved.settings)
+    sources = setting_sources(overrides, saved.settings, settings)
+    effective, filled, default_notes = fill_defaults(
+        owner, settings, accounts_root=accounts_root, run_date=run_date, load_transactions=load_transactions
+    )
+    notes = [*saved.notes, *default_notes]
+    if sources["contribution_annual"] == "saved":
+        filled["contribution_annual"] = "saved_forecast"
+        notes += saved.contribution_notes
+    for name, origin in filled.items():
+        if origin is not None and origin not in ("settings", "saved_forecast"):
+            sources[name] = origin
+    forecast = run_forecast(owner, effective, request, saved.db_pensions)
+    inputs = build_inputs(forecast, effective, weights, filled, saved.db_pensions)
+    inputs["sources"] = {**sources, "db_pensions": "saved" if saved.db_pensions else "default"}
+    return Prepared(stored, forecast, inputs, notes)
+
+
+def _evaluate_run(prepared: Prepared, run_date: dt.date, long_history: LongHistory) -> dict:
+    """:func:`evaluate` for the prepared inputs, with the run's own data notes added."""
+    inputs, forecast = prepared.inputs, prepared.forecast
+    results = evaluate(inputs, str(forecast["dob"]), run_date, long_history)
+    results["data_notes"].extend(prepared.notes)
+    if not inputs["state_pension_annual"]:
+        results["data_notes"].append(NO_STATE_PENSION_NOTE)
+    if abs(results["projection"]["projected_pot_nominal_gbp"] - float(forecast["projected_pot_gbp"])) > 1.0:
+        results["data_notes"].append("The forecast's projected pot differs from the one simulated; check the run date.")
+    return results
+
+
+def _build_report(
+    owner: str,
+    prepared: Prepared,
+    previous: Optional[Mapping[str, Any]],
+    run_date: dt.date,
+    long_history: LongHistory,
+    load_transactions: Any,
+) -> dict:
+    """The stored report, without its narrative and storage outcome."""
+    inputs = prepared.inputs
+    results = _evaluate_run(prepared, run_date, long_history)
+    context = {
+        "dob": str(prepared.forecast["dob"]),
+        "run_date": run_date,
+        "long_history": long_history,
+        "load_transactions": load_transactions,
+    }
+    report: dict[str, Any] = {
+        "owner": owner,
+        "run_date": run_date.isoformat(),
+        "settings": asdict(prepared.stored),
+        "inputs": inputs,
+        "forecast": {key: prepared.forecast.get(key) for key in _FORECAST_KEYS},
+        "headline": results["headline"],
+        "results": results,
+        "attribution": _attribution(previous, inputs, results, owner, context),
+        "assumption_changes": assumption_changes(previous, inputs),
+        "market": market_facts(long_history, inputs),
+        "caveats": caveats(results, long_history, inputs["fee_pct"], bool(inputs["db_pensions"])),
+        "data_source": {
+            "long_history": "/".join(LONG_HISTORY_PARTS),
+            "years": [long_history.years[0], long_history.years[-1]] if long_history.years else [],
+            "basis": long_history.basis,
+        },
+    }
+    report["digest_items"] = digest_items(report)
+    return report
+
+
 def run(
     owner: str,
     *,
@@ -433,46 +587,15 @@ def run(
     """Run the monitor for ``owner`` and (by default) store the report; returns the report."""
     run_date = today or dt.date.today()
     previous = history.previous_run(owner, run_date.isoformat())
-    settings = ReadinessSettings.resolve(overrides or {}, previous)
     try:
         long_history = long_history or load_long_history()
     except LongHistoryError as exc:
         raise ReadinessError(str(exc)) from exc
-    accounts_root = _accounts_root(request)
-    weights = _plan_weights(owner, accounts_root)
     transactions = functools.cache(load_transactions or _load_transactions)
-    effective, sources, default_notes = fill_defaults(
-        owner, settings, accounts_root=accounts_root, run_date=run_date, load_transactions=transactions
+    prepared = prepare(
+        owner, overrides or {}, previous, request=request, run_date=run_date, load_transactions=transactions
     )
-    forecast = run_forecast(owner, effective, request)
-    inputs = build_inputs(forecast, effective, weights, sources)
-    dob = str(forecast["dob"])
-    context = {"dob": dob, "run_date": run_date, "long_history": long_history, "load_transactions": transactions}
-    results = evaluate(inputs, dob, run_date, long_history)
-    results["data_notes"].extend(default_notes)
-    if not inputs["state_pension_annual"]:
-        results["data_notes"].append(NO_STATE_PENSION_NOTE)
-    if abs(results["projection"]["projected_pot_nominal_gbp"] - float(forecast["projected_pot_gbp"])) > 1.0:
-        results["data_notes"].append("The forecast's projected pot differs from the one simulated; check the run date.")
-    report: dict[str, Any] = {
-        "owner": owner,
-        "run_date": run_date.isoformat(),
-        "settings": asdict(settings),
-        "inputs": inputs,
-        "forecast": {key: forecast.get(key) for key in _FORECAST_KEYS},
-        "headline": results["headline"],
-        "results": results,
-        "attribution": _attribution(previous, inputs, results, owner, context),
-        "assumption_changes": assumption_changes(previous, inputs),
-        "market": market_facts(long_history, inputs),
-        "caveats": caveats(results, long_history, inputs["fee_pct"]),
-        "data_source": {
-            "long_history": "/".join(LONG_HISTORY_PARTS),
-            "years": [long_history.years[0], long_history.years[-1]] if long_history.years else [],
-            "basis": long_history.basis,
-        },
-    }
-    report["digest_items"] = digest_items(report)
+    report = _build_report(owner, prepared, previous, run_date, long_history, transactions)
     report["narrative"] = agent.write_narrative(report, llm=narrative_llm)
     report["storage"] = _store(owner, report) if save else {"stored": False, "reason": "not requested"}
     return report

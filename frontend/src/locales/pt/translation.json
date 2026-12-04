@@ -4836,7 +4836,8 @@
   },
   "retirementReadiness": {
     "heading": "Preparação para a reforma: teste histórico de levantamentos",
-    "description": "O fundo projetado reproduzido em cada sequência histórica de rendibilidades desde 1871, em dinheiro de hoje.",
+    "description": "O montante projetado, simulado em sequências históricas de rendibilidades, em dinheiro de hoje.",
+    "descriptionWindows": "O montante projetado, simulado em cada período completo de {{years}} anos de rendibilidades históricas com início entre {{first}} e {{last}}, em dinheiro de hoje.",
     "running": "A executar…",
     "runNow": "Executar agora",
     "empty": "Ainda não há relatório de preparação. Execute-o para reproduzir as janelas históricas.",
@@ -4856,7 +4857,32 @@
     "dataRevision": "revisões de dados",
     "changed": "Alterado desde a última execução: {{label}}",
     "flagsLabel": "Alertas",
-    "caveatsLabel": "Ressalvas"
+    "caveatsLabel": "Ressalvas",
+    "inputs": {
+      "heading": "Dados usados nesta execução",
+      "retirementAge": "Idade de reforma",
+      "deathAge": "Planear até à idade",
+      "contributions": "Contribuições até à reforma",
+      "statePension": "Pensão do Estado",
+      "definedBenefit": "Pensões de benefício definido",
+      "growth": "Crescimento antes da reforma",
+      "fees": "Comissões durante a reforma",
+      "yearly": "{{amount}} por ano",
+      "yearlyFrom": "{{amount}} por ano a partir dos {{age}} anos",
+      "percent": "{{value}}% por ano",
+      "notIncluded": "Não incluída",
+      "noneIncluded": "Nenhuma incluída",
+      "notModelled": "Não consideradas",
+      "scope": "Despesas, salário, montantes únicos e ISA não fazem parte deste teste. As alterações guardadas no formulário aplicam-se a partir da próxima execução.",
+      "source": {
+        "run": "definido para esta execução",
+        "saved": "guardado nesta página",
+        "previous_run": "de uma execução anterior",
+        "default": "valor predefinido",
+        "schedule": "do plano de contribuições",
+        "all_in_cost": "dos custos registados"
+      }
+    }
   },
   "admin": {
     "cacheWarming": "Ainda carregando após reiniciar o servidor: mostrando os {{count}} encontrados até agora. A lista é completada automaticamente."

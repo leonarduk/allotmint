@@ -5,6 +5,7 @@ from __future__ import annotations
 import pytest
 
 from backend.retirement.drawdown import (
+    DefinedBenefit,
     DrawdownInputs,
     historical_windows,
     income_at_survival,
@@ -161,3 +162,23 @@ def test_floor_breach_after_withdrawal_is_counted_even_if_growth_recovers():
     result = simulate({1: 10.0}, DrawdownInputs(1000, 1), survival_levels=(100,), floor_gbp=500)
     # The single window sustains the whole pot (income 1,000), dipping to 0 before growth.
     assert result["floor"]["windows_below_floor"] == 1
+
+
+def test_defined_benefit_pensions_reduce_withdrawals_from_their_own_start_years():
+    # 1,000 pot, 3 years, 0% real, pensions of 120 from year 1 and 180 from year 2:
+    # I + (I - 120) + (I - 300) = 1,000  =>  I = 473.33.
+    inputs = DrawdownInputs(1000, 3, defined_benefits=(DefinedBenefit(120, 1), DefinedBenefit(180, 2)))
+    assert window_sustainable_income(inputs, [0.0, 0.0, 0.0]) == 473.33
+
+
+def test_defined_benefit_pension_adds_to_the_state_pension():
+    # An empty pot sustains exactly the guaranteed income paid from year 0.
+    inputs = DrawdownInputs(0, 2, state_pension=300, defined_benefits=(DefinedBenefit(200, 0),))
+    assert window_sustainable_income(inputs, [0.0, 0.0]) == 500.00
+    assert simulate({2000: 0.0, 2001: 0.0}, inputs)["defined_benefits"] == [{"annual_income_gbp": 200, "from_year": 0}]
+
+
+@pytest.mark.parametrize("annual, from_year", [(-1, 0), (1, -1)])
+def test_negative_defined_benefit_rejected(annual, from_year):
+    with pytest.raises(ValueError, match="defined benefit"):
+        DefinedBenefit(annual, from_year)

@@ -1579,7 +1579,8 @@
       "balanceNegative": "Il saldo risparmi scende sotto zero nel {{year}}: la spesa supera quanto coprono reddito e risparmi.",
       "balanceUnknown": "Il saldo risparmi non è mostrato dal {{year}}: inserisci lo stipendio o le spese attuali mancanti.",
       "afterTax": "dopo {{tax}} di imposte",
-      "breakdownHeading": "{{name}}: ripartizione del reddito pensionistico a {{age}} anni"
+      "breakdownHeading": "{{name}}: ripartizione del reddito pensionistico a {{age}} anni",
+      "missingBudget": "Nessun bilancio salvato, quindi la spesa è sconosciuta: negli anni lavorativi è «—» e il saldo risparmi non si muove. Indica il bilancio familiare per vedere se il piano regge."
     },
     "settings": {
       "autoSaved": "Le impostazioni vengono salvate automaticamente.",
@@ -1596,7 +1597,8 @@
       "retirementAgeHelperNoSpa": "Quando smetti di lavorare e inizi a prelevare la pensione. Lascia vuoto per usare la tua età per la State Pension.",
       "retirementAgeLabel": "Età di pensionamento",
       "retirementAgePlaceholder": "Età per la State Pension",
-      "statePensionStartsLater": "Andare in pensione a {{retirementAge}} anni significa che la State Pension non viene pagata fino a {{spa}}, quindi non è inclusa nel reddito alla pensione indicato sopra."
+      "statePensionStartsLater": "Andare in pensione a {{retirementAge}} anni significa che la State Pension non viene pagata fino a {{spa}}, quindi non è inclusa nel reddito alla pensione indicato sopra.",
+      "retirementAgeAccessHelper": "La pensione normalmente non può essere riscossa prima dei {{age}} anni (55, o 57 dal 6 aprile 2028), quindi {{age}} è l'età minima selezionabile. Un'età pensionabile protetta può consentire un accesso anticipato."
     },
     "allowance": {
       "helper": "Tu + datore di lavoro: {{total}} al mese. Questa pagina limita i contributi complessivi all'annual allowance standard di {{monthlyLimit}} al mese ({{annualLimit}} all'anno, sgravi fiscali inclusi). La tua può essere inferiore: compare un avviso se stipendio e contributi la riducono. Altri redditi imponibili, riporto dagli anni precedenti e money purchase annual allowance (dopo un prelievo flessibile) non sono verificati."
@@ -1622,7 +1624,9 @@
       "pensionPot": "Montante pensionistico attuale",
       "pensionPotFromPortfolio": "Dai dati attuali del tuo portafoglio",
       "statePensionHelper": "La nuova pensione statale piena per il {{year}} è di {{weekly}} a settimana ({{annual}} all'anno) e richiede 35 anni di contributi National Insurance. Verifica il tuo importo su gov.uk/check-state-pension e inseriscilo se è diverso.",
-      "totalContribution": "Contributi mensili totali: {{total}}"
+      "totalContribution": "Contributi mensili totali: {{total}}",
+      "definedBenefitExcluded": "Escluso dal montante: {{accounts}}. Una pensione a prestazione definita paga un reddito anziché un montante: indica la pensione annua tra le pensioni a prestazione definita.",
+      "unreadPensionRecord": "Il piano non legge {{files}} nella cartella di questo titolare, quindi una pensione registrata solo lì manca dal montante. Aggiungila come conto per includerla."
     },
     "incomeBreakdownHeading": "Ripartizione del reddito pensionistico",
     "incomeSources": {
@@ -1718,7 +1722,12 @@
       "removeLabel": "Rimuovi {{item}}",
       "placeholder": "Affitto o mutuo",
       "monthly": "Mensile",
-      "yearly": "Annuale"
+      "yearly": "Annuale",
+      "endYearHelper": "Puoi indicare l'anno in cui una voce termina (un mutuo, le rette scolastiche o qualsiasi costo che cessa). Smette di contare come spesa dall'anno successivo.",
+      "unlistedHelper": "Solo le voci indicate qui contano come spesa. Tutto ciò che lasci fuori è trattato come denaro risparmiato, il che fa sembrare il saldo migliore di quanto sarà.",
+      "missingWarning": "Nessun bilancio salvato: il piano non può mostrare le tue spese. Negli anni lavorativi la spesa è «—» e il saldo risparmi non cambia. Indica sopra quanto spende oggi la famiglia.",
+      "rowEndYear": "Anno in cui termina {{item}}",
+      "endYearPlaceholder": "Termina (anno)"
     },
     "dbPension": {
       "heading": "{{name}}: pensioni a prestazione definita",
@@ -1736,6 +1745,11 @@
       "within": "I contributi previsti di {{contributions}} all'anno rientrano nel limite.",
       "limits": "Calcolato solo da stipendio e questi contributi (stipendio indicato prima di qualsiasi sacrificio salariale, ritenuto concordato dopo l'8 luglio 2015). Altri redditi imponibili, riporto dai 3 anni fiscali precedenti e money purchase annual allowance non sono inclusi.",
       "capped": "La previsione ne conteggia solo {{limit}} all'anno."
+    },
+    "chart": {
+      "stateAndDefinedBenefit": "Pensione statale e prestazione definita",
+      "potIncome": "Montante pensionistico",
+      "helper": "La linea del montante mostra quanto paga una volta disponibile: un ventesimo del valore ogni anno, in valuta di oggi, finché non si esaurisce. L'altra linea è la pensione statale e a prestazione definita, che il montante non modifica. La spesa per la pensione è il cursore separato qui sopra, non questo totale."
     }
   },
   "portfolio": "Portfolio",

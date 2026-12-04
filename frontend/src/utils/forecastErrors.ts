@@ -26,7 +26,8 @@ export type ForecastErrorContext = {
  * - Known backend detail strings (e.g. `"death_age must exceed
  *   retirement_age"`, `"missing or invalid dob"`) are mapped to
  *   plain-language copy, using `context` to fill in specifics like the
- *   submitted death age and the known retirement age.
+ *   submitted death age and the known retirement age. The minimum pension
+ *   age is part of the message, so it is matched by shape.
  * - Unrecognised 4xx errors are described as an input problem, since the
  *   request itself was rejected as invalid.
  * - Everything else (5xx, timeouts, network failures) is passed through
@@ -62,6 +63,15 @@ export function humanizeForecastError(
 
   const handler = knownDetailMessages[rawMessage.trim()];
   if (handler) return handler(context);
+
+  // The backend names the age it applies, which varies from 55 to 57 with the
+  // date of birth, so this one is matched by shape (#11570).
+  const belowMinimumAge = rawMessage
+    .trim()
+    .match(/^retirement_age must be at least the minimum pension age of (\d+)$/);
+  if (belowMinimumAge) {
+    return `Retirement age can't be earlier than the minimum pension age of ${belowMinimumAge[1]}, so the pot can be drawn from then. A protected pension age may allow earlier access.`;
+  }
 
   // Only an unrecognised *client* error is safely described as an input
   // problem. Everything else -- a 5xx, a timeout, a network failure -- is

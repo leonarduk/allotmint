@@ -8,10 +8,13 @@ from backend.common.pension import (
     dc_pension_pot_gbp,
     estimate_db_pension_value,
     forecast_pension,
+    pension_access_age,
+    pension_access_date,
     pension_shortfall_vs_target,
     pension_ytd_return,
     state_pension_age,
     state_pension_age_uk,
+    unread_pension_records,
 )
 
 
@@ -171,7 +174,10 @@ def test_forecast_pension_scenario() -> None:
     # Monthly growth over the months from 2 January 2020 to the retirement
     # date, not two whole years of growth and contributions (#11568).
     assert result["projected_pot_gbp"] == pytest.approx(14815.096, rel=1e-6)
-    assert result["earliest_retirement_age"] == 34
+    # The pot cannot be drawn before the minimum pension age, and this plan ends
+    # at 35, so no affordable retirement age is offered (#11570).
+    assert result["earliest_retirement_age"] is None
+    assert result["pension_access_age"] == 57
     assert result["retirement_income_breakdown"]["state_pension_annual"] == pytest.approx(9000)
     assert result["retirement_income_breakdown"]["defined_benefit_annual"] == pytest.approx(5000)
     assert result["retirement_income_breakdown"]["defined_contribution_annual"] == pytest.approx(
@@ -305,3 +311,90 @@ def test_pension_shortfall_vs_target_short_of_goal() -> None:
     assert result["shortfall_gbp"] == pytest.approx(60000)
     assert result["shortfall_pct"] == pytest.approx(37.5)
     assert result["on_track"] is False
+
+
+@pytest.mark.parametrize(
+    "dob, expected",
+    [
+        ("1972-06-01", 55),  # turns 55 in 2027, before the rise
+        ("1973-04-05", 55),  # turns 55 on 5 April 2028, the day before the rise
+        ("1973-04-06", 57),  # turns 55 on the day the minimum becomes 57
+        ("1975-06-01", 57),  # the issue's example: not 53, not 55 (#11570)
+        ("1990-01-01", 57),
+        ("2000-02-29", 57),
+    ],
+)
+def test_pension_access_age_follows_the_2028_rise(dob: str, expected: int) -> None:
+    assert pension_access_age(dob) == expected
+
+
+def test_pension_access_date_is_the_birthday_at_that_age() -> None:
+    assert pension_access_date("1972-06-01") == dt.date(2027, 6, 1)
+    assert pension_access_date("1975-06-01") == dt.date(2032, 6, 1)
+    # 29 February falls on 1 March in other years, as every other birthday does.
+    assert pension_access_date("2000-02-29") == dt.date(2057, 3, 1)
+
+
+def test_forecast_earliest_age_never_precedes_the_minimum_pension_age() -> None:
+    # The issue's invented example: born 1 June 1975, a pot that could pay the
+    # target well before the minimum. It used to answer 53 (#11570).
+    result = forecast_pension(
+        dob="1975-06-01",
+        retirement_age=57,
+        death_age=90,
+        initial_pot=500000.0,
+        contribution_annual=24000.0,
+        investment_growth_pct=5.0,
+        desired_income_annual=30000.0,
+        today=dt.date(2026, 12, 4),
+    )
+
+    assert result["pension_access_age"] == 57
+    assert result["pension_access_date"] == "2032-06-01"
+    assert result["earliest_retirement_age"] == 57
+
+
+def test_forecast_rows_include_the_pot_income() -> None:
+    result = forecast_pension(
+        dob="1972-03-15",
+        retirement_age=60,
+        death_age=70,
+        initial_pot=500000.0,
+        investment_growth_pct=5.0,
+        today=dt.date(2027, 3, 16),
+        inflation_pct=2.0,
+    )
+    rows = {row["age"]: row for row in result["forecast"]}
+
+    # Nothing is drawn before retirement, then a twentieth of the pot a year.
+    assert rows[59]["pot_income"] == 0.0
+    assert rows[60]["pot_income"] == pytest.approx(result["projected_pot_gbp"] / DEFAULT_ANNUITY_MULTIPLE)
+    assert rows[60]["total_income"] == pytest.approx(rows[60]["income"] + rows[60]["pot_income"])
+
+
+def test_dc_pension_pot_gbp_counts_every_defined_contribution_pension() -> None:
+    accounts = [
+        {"account_type": "sipp", "value_estimate_gbp": 5000},
+        {"account_type": "workplace-sipp", "value_estimate_gbp": 1000},
+        # A workplace or personal pension is a pot too, whatever its slug (#11572).
+        {"account_type": "pension", "value_estimate_gbp": 2000},
+        {"account_type": "personal-pension", "value_estimate_gbp": 300},
+        {"account_type": "isa", "value_estimate_gbp": 9000},
+    ]
+    assert dc_pension_pot_gbp(accounts) == pytest.approx(8300)
+
+
+def test_dc_pension_pot_gbp_never_counts_a_defined_benefit_scheme() -> None:
+    accounts = [
+        {"account_type": "db-pension", "value_estimate_gbp": 4000},
+        {"account_type": "final-salary-pension", "value_estimate_gbp": 5000},
+        {"account_type": "sipp", "value_estimate_gbp": 100},
+    ]
+    assert dc_pension_pot_gbp(accounts) == pytest.approx(100)
+
+
+def test_unread_pension_records_names_the_metadata_files(tmp_path) -> None:
+    (tmp_path / "pension-forecast.json").write_text("{}")
+
+    assert unread_pension_records(tmp_path) == ["pension-forecast.json"]
+    assert unread_pension_records(None) == []

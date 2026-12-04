@@ -86,7 +86,9 @@ def test_forecast_states_pot_in_todays_money():
         death_age=90,
         investment_growth_pct=5.0,
         initial_pot=100000.0,
-        desired_income_annual=7000.0,
+        # High enough that the earliest age the pot supports is above the
+        # minimum pension age in both bases, so the comparison is about money.
+        desired_income_annual=20000.0,
         today=today,
     )
     nominal = forecast_pension(**inputs)

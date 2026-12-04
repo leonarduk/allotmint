@@ -5,6 +5,7 @@ import {
   type PensionMethod,
 } from './takeHomePay';
 import { drawPots, passOnPots, startingPots, type Pot } from './pensionPots';
+import { monthlyExpenses, type Budget } from './expenses';
 
 export type CashflowPerson = {
   owner: string;
@@ -193,23 +194,34 @@ const lumpSumsIn = (people: CashflowPerson[], year: number) =>
 type Household = {
   people: CashflowPerson[];
   retirementSpending: number;
-  currentSpending: number | null;
+  /** Current spending, a month at a time or as the budget whose lines can end. */
+  current?: Budget | number;
   /** The day the table is built; the current year counts only the rest of it. */
   today?: Date;
   pots: Pot[];
 };
 
+/** What the household spends a year now, leaving out lines that have ended. */
+function currentSpendingIn(household: Household, year: number): number | null {
+  const { current } = household;
+  if (current === undefined) return null;
+  const monthly =
+    typeof current === 'number' ? current : monthlyExpenses(current, year);
+  return monthly === undefined ? null : monthly * 12;
+}
+
 function spendingIn(
   household: Household,
   entries: CashflowEntry[],
-  window: YearWindow
+  window: YearWindow,
+  year: number
 ) {
   const working = entries.some((entry) => entry.status === 'working');
   const survivor =
     entries.some((entry) => entry.status === 'ended') &&
     entries.some((entry) => entry.status !== 'ended');
   const full = working
-    ? household.currentSpending
+    ? currentSpendingIn(household, year)
     : household.retirementSpending;
   const share = survivor ? SURVIVOR_SPENDING_SHARE : 1;
   return {
@@ -236,7 +248,7 @@ function cashflowYear(
   const entries = results.map(({ emptied: _, ...entry }) => entry);
   const total = entries.reduce((sum, entry) => sum + entry.income, 0);
   const lumpSum = lumpSumsIn(people, year);
-  const { survivor, spending } = spendingIn(household, entries, window);
+  const { survivor, spending } = spendingIn(household, entries, window, year);
   const salariesKnown = entries.every(
     (entry, i) =>
       entry.status !== 'working' || people[i].salaryGross !== undefined
@@ -264,6 +276,9 @@ function cashflowYear(
  * spending applies while anyone is working, retirement spending after. Pots
  * are run down as they are drawn.
  *
+ * `current` is either a monthly figure or the budget it comes from; given the
+ * budget, a line that ends in a year stops counting from the next one (#11569).
+ *
  * `options.today` limits the current year to the part of it still to come, so
  * a December run does not add a whole year's income and spending to the
  * savings balance (#11568). Without it every row is a whole calendar year.
@@ -272,7 +287,7 @@ export function buildCashflow(
   people: CashflowPerson[],
   retirementSpending: number,
   currentYear: number,
-  currentMonthly?: number,
+  current?: Budget | number,
   startingSavings = 0,
   options: { today?: Date } = {}
 ): CashflowRow[] {
@@ -287,7 +302,7 @@ export function buildCashflow(
   const household: Household = {
     people,
     retirementSpending,
-    currentSpending: currentMonthly === undefined ? null : currentMonthly * 12,
+    current,
     today: options.today,
     pots: startingPots(people),
   };

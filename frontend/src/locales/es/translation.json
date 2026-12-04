@@ -1579,7 +1579,8 @@
       "balanceNegative": "El saldo ahorrado cae por debajo de cero en {{year}}: el gasto supera lo que cubren ingresos y ahorros.",
       "balanceUnknown": "El saldo ahorrado no se muestra desde {{year}}: indica el sueldo o los gastos actuales que faltan.",
       "afterTax": "tras {{tax}} de impuestos",
-      "breakdownHeading": "{{name}}: desglose de ingresos de jubilación a los {{age}}"
+      "breakdownHeading": "{{name}}: desglose de ingresos de jubilación a los {{age}}",
+      "missingBudget": "No hay presupuesto guardado, así que el gasto es desconocido: los años de trabajo muestran «—» y el saldo de ahorros no se mueve. Indique el presupuesto del hogar para ver si el plan se sostiene."
     },
     "settings": {
       "autoSaved": "Tus ajustes se guardan automáticamente.",
@@ -1596,7 +1597,8 @@
       "retirementAgeHelperNoSpa": "Cuando dejas de trabajar y empiezas a cobrar tu pensión. Déjalo en blanco para usar tu edad de pensión estatal.",
       "retirementAgeLabel": "Edad de jubilación",
       "retirementAgePlaceholder": "Edad de pensión estatal",
-      "statePensionStartsLater": "Jubilarte a los {{retirementAge}} significa que la pensión estatal no se paga hasta los {{spa}}, por lo que no está incluida en los ingresos a la jubilación indicados arriba."
+      "statePensionStartsLater": "Jubilarte a los {{retirementAge}} significa que la pensión estatal no se paga hasta los {{spa}}, por lo que no está incluida en los ingresos a la jubilación indicados arriba.",
+      "retirementAgeAccessHelper": "La pensión no suele poder cobrarse antes de los {{age}} años (55, o 57 desde el 6 de abril de 2028), así que {{age}} es la edad mínima que puede elegir. Una edad de pensión protegida puede permitir un acceso anterior."
     },
     "allowance": {
       "helper": "Tú + empleador: {{total}} al mes. Esta página limita las aportaciones combinadas al límite anual estándar de {{monthlyLimit}} al mes ({{annualLimit}} al año, incluida la desgravación fiscal). El tuyo puede ser menor: aparece un aviso si el salario y las aportaciones lo reducen. No se comprueban otros ingresos imponibles, el remanente de años anteriores ni el límite «money purchase» (tras disponer de una pensión de forma flexible)."
@@ -1622,7 +1624,9 @@
       "pensionPot": "Fondo de pensión actual",
       "pensionPotFromPortfolio": "De los datos actuales de tu cartera",
       "statePensionHelper": "La nueva pensión pública completa para {{year}} es de {{weekly}} a la semana ({{annual}} al año) y requiere 35 años cotizados a la National Insurance. Consulta tu cifra en gov.uk/check-state-pension e introdúcela si es distinta.",
-      "totalContribution": "Aportaciones mensuales totales: {{total}}"
+      "totalContribution": "Aportaciones mensuales totales: {{total}}",
+      "definedBenefitExcluded": "Fuera del fondo: {{accounts}}. Una pensión de prestación definida paga una renta en lugar de un fondo, así que indique su pensión anual en pensiones de prestación definida.",
+      "unreadPensionRecord": "El plan no lee {{files}} en la carpeta de este titular, así que una pensión registrada solo allí falta en el fondo. Añádala como cuenta para incluirla."
     },
     "incomeBreakdownHeading": "Desglose de ingresos de jubilación",
     "incomeSources": {
@@ -1718,7 +1722,12 @@
       "removeLabel": "Quitar {{item}}",
       "placeholder": "Alquiler o hipoteca",
       "monthly": "Mensual",
-      "yearly": "Anual"
+      "yearly": "Anual",
+      "endYearHelper": "Puede indicar el año en que termina una partida (una hipoteca, las cuotas escolares o cualquier gasto que acabe). Deja de contar como gasto a partir del año siguiente.",
+      "unlistedHelper": "Solo las partidas que indique aquí cuentan como gasto. Todo lo que deje fuera se trata como dinero ahorrado, lo que hace que el saldo parezca mejor de lo que será.",
+      "missingWarning": "Aún no hay presupuesto guardado, así que el plan no puede mostrar sus gastos. Los años de trabajo muestran el gasto como «—» y el saldo de ahorros no cambia. Indique arriba lo que gasta el hogar ahora.",
+      "rowEndYear": "Año en que termina {{item}}",
+      "endYearPlaceholder": "Termina (año)"
     },
     "dbPension": {
       "heading": "{{name}}: pensiones de prestación definida",
@@ -1736,6 +1745,11 @@
       "within": "Las aportaciones previstas de {{contributions}} al año están dentro del límite.",
       "limits": "Calculado solo con el salario y estas aportaciones (salario antes de cualquier sacrificio salarial, que se supone acordado después del 8 de julio de 2015). No se incluyen otros ingresos imponibles, el remanente de los 3 ejercicios anteriores ni el límite «money purchase».",
       "capped": "La previsión solo cuenta {{limit}} al año de ellas."
+    },
+    "chart": {
+      "stateAndDefinedBenefit": "Pensión estatal y prestación definida",
+      "potIncome": "Fondo de pensión",
+      "helper": "La línea del fondo muestra lo que paga cuando puede retirarse: un veinteavo de su valor cada año, en dinero de hoy, hasta agotarse. La otra línea es la pensión estatal y de prestación definida, que el fondo no modifica. El gasto de jubilación es el control separado de arriba, no este total."
     }
   },
   "portfolio": "Portafolio",

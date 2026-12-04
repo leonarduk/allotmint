@@ -19,6 +19,44 @@ describe('monthlyExpenses', () => {
       })
     ).toBe(1041.67);
   });
+
+  // #11569: a line can end in a chosen year, so a mortgage stops when it is
+  // paid off instead of going on until the plan ends.
+  it('leaves out a line from the year after the one it ends in', () => {
+    const budget = {
+      expense_items: [
+        {
+          label: 'mortgage',
+          amount: 900,
+          frequency: 'monthly' as const,
+          end_year: 2035,
+        },
+        { label: 'rent', amount: 500, frequency: 'monthly' as const },
+      ],
+    };
+
+    expect(monthlyExpenses(budget)).toBe(1400);
+    expect(monthlyExpenses(budget, 2035)).toBe(1400);
+    expect(monthlyExpenses(budget, 2036)).toBe(500);
+  });
+
+  it('spreads a yearly line that has ended over nothing', () => {
+    expect(
+      monthlyExpenses(
+        {
+          expense_items: [
+            {
+              label: 'school fees',
+              amount: 1200,
+              frequency: 'yearly',
+              end_year: 2030,
+            },
+          ],
+        },
+        2031
+      )
+    ).toBe(0);
+  });
 });
 
 describe('householdBudget', () => {

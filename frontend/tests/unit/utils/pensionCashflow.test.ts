@@ -380,3 +380,32 @@ describe('salary, expenses and lump sums', () => {
     expect(buildCashflow([worker], 12000, 2026)[0].spending).toBeNull();
   });
 });
+
+describe('buildCashflow with a budget', () => {
+  // a retires in 2036 (age 60).
+  const people = [person('a', 1976, 60, 90, 5000)];
+  const budget = {
+    expense_items: [
+      {
+        label: 'Mortgage',
+        amount: 900,
+        frequency: 'monthly' as const,
+        end_year: 2030,
+      },
+      { label: 'Food', amount: 500, frequency: 'monthly' as const },
+    ],
+  };
+  const rows = buildCashflow(people, 30000, 2026, budget);
+  const row = (year: number) => rows.find((r) => r.year === year)!;
+
+  it('sums the running budget lines while anyone is working', () => {
+    expect(row(2026).spending).toBe((900 + 500) * 12);
+  });
+
+  // #11569: a line that ends in 2030 stops counting from the next year, so
+  // the savings balance is not short by a payment that has finished.
+  it('leaves out a line once the year it ends has passed', () => {
+    expect(row(2030).spending).toBe((900 + 500) * 12);
+    expect(row(2031).spending).toBe(500 * 12);
+  });
+});

@@ -1986,6 +1986,148 @@ describe("PensionForecast page", () => {
     ).toBeInTheDocument();
   });
 
+  it("warns that no budget is saved and that unlisted spending counts as saved", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+    ]);
+    mockGetPensionSettings.mockResolvedValue({ death_age: 95 });
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+
+    await screen.findByDisplayValue("95");
+    expect(screen.getByText(/no budget saved yet/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/anything you leave out is money the plan treats as saved/i),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/you can give a line the year it ends/i),
+    ).toBeInTheDocument();
+  });
+
+  it("saves the year a budget line ends", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+    ]);
+    mockGetPensionSettings.mockResolvedValue({
+      expense_items: [{ label: "Mortgage", amount: 900, frequency: "monthly" }],
+    });
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+
+    const endYear = await screen.findByLabelText(/year mortgage ends/i);
+    fireEvent.change(endYear, { target: { value: "2035" } });
+
+    await waitFor(() =>
+      expect(mockPutPensionSettings).toHaveBeenLastCalledWith("alex", {
+        expense_items: [
+          { label: "Mortgage", amount: 900, frequency: "monthly", end_year: 2035 },
+        ],
+      }),
+    );
+  });
+
+  it("plots the pot income beside the State Pension and defined benefit line", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+    ]);
+    mockGetPensionForecast.mockResolvedValue({
+      forecast: [
+        { age: 50, income: 0, pot_income: 0, total_income: 0 },
+        { age: 67, income: 11500, pot_income: 9000, total_income: 20500 },
+      ],
+      projected_pot_gbp: 180000,
+      pension_pot_gbp: 180000,
+      current_age: 50,
+      retirement_age: 67,
+      dob: "1976-03-01",
+      earliest_retirement_age: null,
+    });
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+    await userEvent.click(await readyForecastButton());
+
+    // #11570: the chart used to plot State and defined benefit income alone,
+    // so the pot's own income was missing from the picture.
+    expect(
+      await screen.findByText(/the pot line is what the pot pays/i),
+    ).toBeInTheDocument();
+    const legend = Array.from(
+      document.querySelectorAll(".recharts-legend-item-text"),
+    ).map((item) => item.textContent);
+    expect(legend).toContain("State Pension and defined benefit");
+    expect(legend).toContain("Pension pot");
+  });
+
+  it("does not offer a retirement age the pension cannot be drawn at", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+    ]);
+    mockGetPensionSettings.mockResolvedValue({});
+    mockGetPensionProfile.mockResolvedValue({
+      dob: "1975-06-01",
+      current_age: 51,
+      state_pension_age: 67,
+      pension_access_age: 57,
+    });
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+
+    const retirementAge = await screen.findByLabelText(/^retirement age$/i);
+    await waitFor(() => expect(retirementAge).toHaveAttribute("min", "57"));
+    await waitFor(() =>
+      expect(
+        screen.getByText(/cannot normally be drawn before age 57/i),
+      ).toBeInTheDocument(),
+    );
+  });
+
+  it("says when a pension record in the folder is not read", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+    ]);
+    mockGetPensionForecast.mockResolvedValue({
+      forecast: [{ age: 50, income: 0 }],
+      projected_pot_gbp: 0,
+      pension_pot_gbp: 0,
+      current_age: 50,
+      retirement_age: 67,
+      dob: "1976-03-01",
+      earliest_retirement_age: null,
+      unread_pension_records: ["pension-forecast.json"],
+    });
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+    await userEvent.click(await readyForecastButton());
+
+    expect(
+      await screen.findByText(/does not read pension-forecast\.json/i),
+    ).toBeInTheDocument();
+  });
+
+  it("lists a defined benefit account as left out of the pot", async () => {
+    mockGetOwners.mockResolvedValue([
+      {
+        owner: "alex",
+        full_name: "Alex Example",
+        accounts: ["final-salary-pension"],
+      },
+    ]);
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+
+    // #11572: a defined benefit scheme is an income promise, so it must not be
+    // silently treated as a pot of £0.
+    expect(
+      await screen.findByText(/left out of the pot: Final Salary Pension/i),
+    ).toBeInTheDocument();
+  });
+
   // The extraction of `humanizeForecastError` into `@/utils/forecastErrors`
   // is a pure refactor: the page's behaviour is unchanged, and these tests
   // exercise the shared utility directly so its contract stays pinned even
@@ -2007,6 +2149,19 @@ describe("PensionForecast page", () => {
           retirementAge: null,
         }),
       ).toBe("Death age (50) must be after your retirement age.");
+    });
+
+    // #11570: the backend names the age the pot can be drawn at, which is part
+    // of the message, so the copy follows rather than being fixed.
+    it("explains the minimum pension age the backend names", () => {
+      expect(
+        humanizeForecastError(
+          "retirement_age must be at least the minimum pension age of 57",
+          { deathAge: 90, retirementAge: 55, status: 400 },
+        ),
+      ).toBe(
+        "Retirement age can't be earlier than the minimum pension age of 57, so the pot can be drawn from then. A protected pension age may allow earlier access.",
+      );
     });
 
     it("trims the raw message before lookup so whitespace does not defeat the map", () => {

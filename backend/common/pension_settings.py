@@ -33,13 +33,18 @@ class LumpSum(BaseModel):
 
 
 class ExpenseItem(BaseModel):
-    """One line of the current budget."""
+    """One line of the current budget.
+
+    ``end_year`` stops the line once that year has passed, so a mortgage or a
+    time-limited cost does not go on paying until the plan ends (#11569).
+    """
 
     model_config = ConfigDict(extra="forbid")
 
     label: str = Field(min_length=1, max_length=100)
     amount: float = Field(ge=0, allow_inf_nan=False)
     frequency: Literal["monthly", "yearly"]
+    end_year: Optional[int] = Field(None, ge=1900, le=2200)
 
 
 class DbPension(BaseModel):

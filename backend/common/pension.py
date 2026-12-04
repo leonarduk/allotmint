@@ -15,7 +15,9 @@ Returns dict with fields used in API response.
 
 import calendar
 import datetime as dt
+import re
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 DEFAULT_ANNUITY_MULTIPLE = 20  # crude capitalisation proxy
@@ -23,11 +25,24 @@ DEFAULT_ANNUITY_MULTIPLE = 20  # crude capitalisation proxy
 #: (the retirement readiness default is the same).
 DEFAULT_INFLATION_PCT = 2.0
 
-# Lower-case substrings that indicate a defined contribution account whose value
-# should be treated as part of the pension pot.  New data files should stick to
-# one of these identifiers (e.g. "sipp" or vendor-prefixed variants such as
-# "kz:sipp") so that they are included automatically.
-DEFINED_CONTRIBUTION_ACCOUNT_MARKERS = ("sipp",)
+#: Earliest age a defined contribution pension can normally be drawn: the
+#: Normal Minimum Pension Age.
+MINIMUM_PENSION_AGE = 55
+#: From this date the minimum rises to :data:`MINIMUM_PENSION_AGE_FROM_2028`.
+MINIMUM_PENSION_AGE_RISE_DATE = dt.date(2028, 4, 6)
+MINIMUM_PENSION_AGE_FROM_2028 = 57
+
+# Lower-case account_type tokens that mark a defined contribution pension whose
+# value belongs in the pension pot.  Matched against the slug split on
+# non-alphanumerics, so "sipp", "kz:sipp", "workplace-sipp" and
+# "personal-pension" all count while an unrelated slug such as "visa" does not
+# (#11572). The frontend mirrors this in `frontend/src/utils/accountTypes.ts`.
+DEFINED_CONTRIBUTION_ACCOUNT_TOKENS = frozenset({"sipp", "ssas", "pension"})
+
+#: Phrases and tokens that mark a defined benefit scheme. Its value is an income
+#: promise rather than a pot, so it must never be added to the pot (#11572).
+DEFINED_BENEFIT_ACCOUNT_MARKERS = ("defined-benefit", "defined benefit", "final-salary", "final salary")
+DEFINED_BENEFIT_ACCOUNT_TOKENS = frozenset({"db"})
 
 
 @dataclass(frozen=True)
@@ -56,6 +71,31 @@ STATE_PENSION_TRANSITIONS: tuple[StatePensionBand, ...] = (
     # Born 6 Apr 1977 to 5 Apr 1978: fixed dates, 6 May 2044 to 6 Mar 2046.
     StatePensionBand(dt.date(1977, 4, 6), dt.date(1978, 4, 5), 67 * 12 + 1, 2, dt.date(2044, 5, 6)),
 )
+
+
+def _account_tokens(account_type: str) -> set[str]:
+    """The lower-case words of an ``account_type`` slug, split on punctuation."""
+    return {token for token in re.split(r"[^a-z0-9]+", (account_type or "").strip().lower()) if token}
+
+
+def is_defined_benefit_account(account_type: str) -> bool:
+    """True when ``account_type`` names a defined benefit scheme rather than a pot."""
+    lowered = (account_type or "").strip().lower()
+    if any(marker in lowered for marker in DEFINED_BENEFIT_ACCOUNT_MARKERS):
+        return True
+    return bool(_account_tokens(lowered) & DEFINED_BENEFIT_ACCOUNT_TOKENS)
+
+
+def is_defined_contribution_account(account_type: str) -> bool:
+    """True when ``account_type`` is a defined contribution pension whose value is pot money.
+
+    The single classifier behind :func:`dc_pension_pot_gbp`, so an account is
+    counted in exactly one place and a defined benefit scheme is never added to
+    a pot (#11572).
+    """
+    if is_defined_benefit_account(account_type):
+        return False
+    return bool(_account_tokens(account_type) & DEFINED_CONTRIBUTION_ACCOUNT_TOKENS)
 
 
 def _parse_dob(dob: str) -> dt.date:
@@ -185,6 +225,28 @@ def state_pension_age_uk(dob: str) -> int:
     transitional bands should use that or :func:`state_pension_date` instead.
     """
     return state_pension_age_months(dob) // 12
+
+
+def _access_age(birth: dt.date) -> int:
+    """The Normal Minimum Pension Age in force on the day ``birth`` turns 55."""
+    early = _birthday_in(birth, birth.year + MINIMUM_PENSION_AGE)
+    return MINIMUM_PENSION_AGE if early < MINIMUM_PENSION_AGE_RISE_DATE else MINIMUM_PENSION_AGE_FROM_2028
+
+
+def pension_access_age(dob: str) -> int:
+    """The age this date of birth can normally draw a defined contribution pension.
+
+    55 for anyone who reaches 55 before 6 April 2028 and 57 from then. A
+    protected pension age, held by some schemes, can allow an earlier draw,
+    which is why any limit built on this is worded as a normal minimum (#11570).
+    """
+    return _access_age(_parse_dob(dob))
+
+
+def pension_access_date(dob: str) -> dt.date:
+    """The day :func:`pension_access_age` is reached."""
+    birth = _parse_dob(dob)
+    return _birthday_in(birth, birth.year + _access_age(birth))
 
 
 def _birthday_in(dob: dt.date, year: int) -> dt.date:
@@ -341,10 +403,18 @@ class _Plan:
     inflation_factor: float
     annuity_multiple: float
     months_to_retirement: float
+    #: No defined contribution pension can be drawn before this day (#11570).
+    pension_access_date: dt.date
 
 
 def _affords(plan: _Plan, when: dt.date, desired: float) -> bool:
-    """Whether the pot projected to ``when`` supports ``desired`` in today's money."""
+    """Whether the pot projected to ``when`` supports ``desired`` in today's money.
+
+    A date before the pension can be accessed never does, so the earliest age a
+    forecast offers is one the money can actually be taken at (#11570).
+    """
+    if when < plan.pension_access_date:
+        return False
     months = months_between(plan.today, when)
     pot = _projected_pot(
         plan.initial_pot,
@@ -358,6 +428,35 @@ def _affords(plan: _Plan, when: dt.date, desired: float) -> bool:
     return pot / plan.inflation_factor ** (months / 12.0) / plan.annuity_multiple >= desired
 
 
+def _pot_income_by_age(plan: _Plan) -> Dict[int, float]:
+    """Today's-money income the pot pays in each drawdown year, until it is empty.
+
+    Mirrors the cashflow table: each person pays ``1 / annuity_multiple`` of the
+    pot they retire with every year, the remainder grows at the investment
+    growth rate net of inflation, and payments stop once the pot is gone.
+    """
+    if not plan.annuity_multiple or plan.initial_pot <= 0:
+        return {}
+    months = plan.months_to_retirement
+    pot = _projected_pot(
+        plan.initial_pot,
+        plan.contribution_annual,
+        plan.growth_factor,
+        months,
+        months,
+    ) / plan.inflation_factor ** (months / 12.0)
+    annual = pot / plan.annuity_multiple
+    real_growth = plan.growth_factor / plan.inflation_factor
+    income: Dict[int, float] = {}
+    for age in range(max(plan.retirement_age, plan.start_age), plan.death_age):
+        if pot <= 0:
+            break
+        draw = min(annual, pot)
+        income[age] = draw
+        pot = (pot - draw) * real_growth
+    return income
+
+
 def _income_rows(
     plan: _Plan,
     pensions: list[Dict[str, float]],
@@ -365,15 +464,22 @@ def _income_rows(
     state_start: dt.date,
     desired: Optional[float],
 ) -> tuple[list[Dict[str, float]], Optional[int]]:
-    """One row per birthday year, plus the earliest age the desired income is affordable."""
+    """One row per birthday year, plus the earliest age the desired income is affordable.
+
+    ``income`` is the State and defined benefit income in payment that year;
+    ``pot_income`` is what the pot itself pays, so the two together
+    (``total_income``) are the row's retirement income (#11570).
+    """
     rows: list[Dict[str, float]] = []
     earliest: Optional[int] = None
+    pot_income = _pot_income_by_age(plan)
     for age in range(plan.start_age, plan.death_age):
         start = _birthday_in(plan.birth, plan.birth.year + age)
         end = _birthday_in(plan.birth, plan.birth.year + age + 1)
         income = _db_income(pensions, age, plan.retirement_age)
         income += _state_income(state_income, state_start, start, end)
-        rows.append({"age": age, "income": income})
+        drawn = pot_income.get(age, 0.0)
+        rows.append({"age": age, "income": income, "pot_income": drawn, "total_income": income + drawn})
         if desired is not None and earliest is None and _affords(plan, end, desired):
             earliest = age + 1
     return rows, earliest
@@ -420,17 +526,26 @@ def forecast_pension(
     in today's money, the basis the State Pension, defined benefit and desired
     income inputs are already in; ``projected_pot_nominal_gbp`` keeps the
     undeflated pot. The default of zero leaves every figure nominal.
+
+    ``earliest_retirement_age`` is never earlier than ``pension_access_age``,
+    the age the pot can be drawn from, and each row carries the State and
+    defined benefit ``income``, the ``pot_income`` a drawdown pays and their
+    ``total_income`` (#11570).
     """
 
     today = today or dt.date.today()
     birth = _parse_dob(dob)
     start_age = today.year - birth.year
+    access_age = _access_age(birth)
+    access_date = _birthday_in(birth, birth.year + access_age)
     if death_age <= start_age:
         return {
             "forecast": [],
             "projected_pot_gbp": float(initial_pot),
             "projected_pot_nominal_gbp": float(initial_pot),
             "earliest_retirement_age": None,
+            "pension_access_age": access_age,
+            "pension_access_date": access_date.isoformat(),
             "inflation_pct": float(inflation_pct),
             "investment_growth_pct": float(investment_growth_pct),
         }
@@ -462,6 +577,7 @@ def forecast_pension(
         inflation_factor=inflation_factor,
         annuity_multiple=float(annuity_multiple),
         months_to_retirement=months_to_retirement,
+        pension_access_date=access_date,
     )
     state_income = float(state_pension_annual or 0.0)
     forecast, earliest_age = _income_rows(plan, pensions, state_income, state_start, desired_income_annual)
@@ -484,6 +600,8 @@ def forecast_pension(
         "inflation_pct": float(inflation_pct),
         "investment_growth_pct": float(investment_growth_pct),
         "earliest_retirement_age": earliest_age,
+        "pension_access_age": access_age,
+        "pension_access_date": access_date.isoformat(),
         "retirement_income_breakdown": breakdown,
         "retirement_income_total_annual": total_income,
         "state_pension_annual": state_income,
@@ -495,19 +613,32 @@ def forecast_pension(
     }
 
 
+#: Owner-folder metadata files that hold pension figures. They are deliberately
+#: not account files (#10788), and the forecast does not read them, so it has to
+#: say when one is present and unused (#11572).
+PENSION_RECORD_STEMS = ("pension-forecast", "pension_forecast")
+
+
+def unread_pension_records(owner_dir: Optional[Path]) -> List[str]:
+    """Names of pension metadata files in ``owner_dir`` that the forecast ignores."""
+    if owner_dir is None:
+        return []
+    return [f"{stem}.json" for stem in PENSION_RECORD_STEMS if (owner_dir / f"{stem}.json").is_file()]
+
+
 def dc_pension_pot_gbp(accounts: List[Dict[str, Any]]) -> float:
     """Sum ``value_estimate_gbp`` across defined-contribution pension accounts.
 
-    An account is treated as a DC pension pot when its ``account_type``
-    contains one of :data:`DEFINED_CONTRIBUTION_ACCOUNT_MARKERS`. Shared by
-    ``backend.routes.pension`` and the scheduled pension report Lambda so the
-    pot-value derivation only lives in one place.
+    An account is treated as a DC pension pot when :func:`is_defined_contribution_account`
+    says its ``account_type`` is one, and a defined benefit scheme never is.
+    Shared by ``backend.routes.pension`` and the scheduled pension report Lambda
+    so the pot-value derivation only lives in one place (#11572).
     """
     total = 0.0
     for account in accounts:
-        account_type = str(account.get("account_type", "")).lower()
-        if any(marker in account_type for marker in DEFINED_CONTRIBUTION_ACCOUNT_MARKERS):
-            total += float(account.get("value_estimate_gbp") or 0.0)
+        if not is_defined_contribution_account(str(account.get("account_type", ""))):
+            continue
+        total += float(account.get("value_estimate_gbp") or 0.0)
     return total
 
 

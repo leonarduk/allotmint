@@ -19,6 +19,7 @@ import {
   type CashflowStatus,
 } from '../utils/pensionCashflow';
 import type { IsaSavings } from '../utils/isaSavings';
+import { monthlyExpenses, type Budget } from '../utils/expenses';
 
 const PERSON_COLOURS = ['#2563eb', '#10b981'];
 const CELL = 'whitespace-nowrap px-3 py-2 text-right';
@@ -28,8 +29,8 @@ type FormatMoney = (value: number) => string;
 type Props = {
   people: CashflowPerson[];
   targetAnnual: number;
-  /** What the household spends a month now, if known. */
-  currentMonthly?: number;
+  /** What the household spends now; a line item can end part-way through. */
+  budget?: Budget;
   /** What the savings balance starts from. */
   isas: IsaSavings;
   formatMoney: FormatMoney;
@@ -38,7 +39,7 @@ type Props = {
 export default function CombinedPensionCashflow({
   people,
   targetAnnual,
-  currentMonthly,
+  budget,
   isas,
   formatMoney,
 }: Props) {
@@ -48,10 +49,13 @@ export default function CombinedPensionCashflow({
     people,
     targetAnnual,
     today.getFullYear(),
-    currentMonthly,
+    budget,
     'total' in isas ? isas.total : 0,
     { today }
   );
+  // Without a budget the working years have no spending to compare with, which
+  // used to look like a complete plan with a flat savings balance (#11569).
+  const missingBudget = budget !== undefined && monthlyExpenses(budget) === undefined;
   return (
     <div className="space-y-4">
       <PeopleSummary people={people} formatMoney={formatMoney} />
@@ -68,6 +72,14 @@ export default function CombinedPensionCashflow({
           inflation: people[0].forecast.inflation_pct ?? 0,
         })}
       </p>
+      {missingBudget && (
+        <p
+          role="alert"
+          className="rounded-2xl border border-yellow-300 bg-yellow-50 px-4 py-3 text-sm text-yellow-900"
+        >
+          {t('pensionForecast.combine.missingBudget')}
+        </p>
+      )}
       <Warnings rows={rows} people={people} />
       {'total' in isas ? (
         <p className="text-sm text-[var(--surface-card-color)]">

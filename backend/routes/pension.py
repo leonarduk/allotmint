@@ -11,12 +11,13 @@ from backend.common.authz import ensure_owner_access
 from backend.common.data_loader import load_person_metadata
 from backend.common.pension import (
     DEFAULT_INFLATION_PCT,
-    DEFINED_CONTRIBUTION_ACCOUNT_MARKERS,
     _age_from_dob,
     dc_pension_pot_gbp,
     forecast_pension,
+    pension_access_age,
     state_pension_age_uk,
     state_pension_date,
+    unread_pension_records,
 )
 from backend.common.pension_settings import PensionForecastSettings, load_pension_settings, save_pension_settings
 from backend.common.portfolio import build_owner_portfolio
@@ -24,7 +25,7 @@ from backend.common.settings_file import SettingsUnreadableError
 from backend.logging_setup import sanitise_log_value
 from backend.routes._accounts import resolve_accounts_root, resolve_owner_directory
 
-__all__ = ["DEFINED_CONTRIBUTION_ACCOUNT_MARKERS", "forecast_for_owner", "router"]
+__all__ = ["forecast_for_owner", "router"]
 
 router = APIRouter(tags=["pension"])
 logger = logging.getLogger(__name__)
@@ -61,6 +62,7 @@ def pension_profile(
         "dob": dob,
         "current_age": current_age,
         "state_pension_age": state_pension_age_uk(dob),
+        "pension_access_age": pension_access_age(dob),
     }
 
 
@@ -78,6 +80,45 @@ def _resolve_settings_owner(request: Request, owner: str, identity: Optional[str
 def _unreadable_settings(exc: SettingsUnreadableError) -> HTTPException:
     logger.warning("Pension forecast settings unreadable: %s", sanitise_log_value(exc))
     return HTTPException(status_code=409, detail="Owner settings file is unreadable; fix or remove it")
+
+
+def _write_partner_link(
+    owner: str,
+    other: Optional[str],
+    link: Optional[str],
+    accounts_root,
+    identity: Optional[str],
+) -> None:
+    """Point ``other``'s saved partner at ``owner``, or clear the link they no longer hold.
+
+    The budget is one household figure saved on both people, so a link held by
+    one of them alone showed the whole household budget against the other's
+    salary alone when they were selected (#11570). A partner with no folder, no
+    access or unreadable settings is left untouched: the owner's own save has
+    already landed.
+    """
+    if not other or other == owner:
+        return
+    other_dir = resolve_owner_directory(accounts_root, other)
+    if other_dir is None:
+        return
+    try:
+        ensure_owner_access(identity, other_dir.name, accounts_root)
+    except HTTPException:
+        return
+    try:
+        settings = load_pension_settings(other_dir.name, accounts_root)
+    except SettingsUnreadableError as exc:
+        logger.warning("Partner link not saved for %s: %s", sanitise_log_value(other_dir.name), sanitise_log_value(exc))
+        return
+    # Clearing only undoes our own link; their own choice is left alone.
+    if settings.partner == link or (link is None and settings.partner != owner):
+        return
+    settings.partner = link
+    try:
+        save_pension_settings(other_dir.name, settings, accounts_root)
+    except SettingsUnreadableError as exc:
+        logger.warning("Partner link not saved for %s: %s", sanitise_log_value(other_dir.name), sanitise_log_value(exc))
 
 
 @router.get("/pension/settings")
@@ -101,12 +142,16 @@ def put_pension_settings(
     owner: str = Query(..., description="Portfolio owner"),
     identity: Optional[str] = Depends(get_active_user),
 ):
-    """Replace ``owner``'s saved forecast form inputs."""
+    """Replace ``owner``'s saved forecast form inputs, and link a partner both ways."""
     name, accounts_root = _resolve_settings_owner(request, owner, identity)
     try:
+        previous = load_pension_settings(name, accounts_root)
         save_pension_settings(name, body, accounts_root)
     except SettingsUnreadableError as exc:
         raise _unreadable_settings(exc) from exc
+    if previous.partner != body.partner:
+        _write_partner_link(name, previous.partner, None, accounts_root, identity)
+        _write_partner_link(name, body.partner, name, accounts_root, identity)
     return body.to_dict()
 
 
@@ -204,10 +249,18 @@ def forecast_for_owner(
 
     state_pension_age = state_pension_age_uk(dob)
     state_pension_starts = state_pension_date(dob)
+    minimum_age = pension_access_age(dob)
     if retirement_age is None:
         retirement_age = state_pension_age
     elif retirement_age < int(current_age):
         raise HTTPException(status_code=400, detail="retirement_age must not be before current_age")
+    elif retirement_age < minimum_age:
+        # The pot cannot be drawn before this age, so paying it at once from an
+        # earlier retirement age was a promise the scheme cannot keep (#11570).
+        raise HTTPException(
+            status_code=400,
+            detail=f"retirement_age must be at least the minimum pension age of {minimum_age}",
+        )
     if death_age <= retirement_age:
         raise HTTPException(status_code=400, detail="death_age must exceed retirement_age")
 
@@ -288,6 +341,9 @@ def forecast_for_owner(
             "current_age": current_age,
             "dob": dob,
             "pension_pot_gbp": pension_pot,
+            # A pension recorded in this metadata file is not read, so the page
+            # has to say it is missing from the pot (#11572).
+            "unread_pension_records": unread_pension_records(resolve_owner_directory(accounts_root, owner)),
         }
     )
     return result

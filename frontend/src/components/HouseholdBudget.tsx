@@ -22,6 +22,7 @@ export default function HouseholdBudget({
   const { t } = useTranslation();
   const fields = usePensionNumberFields(householdKey, settings, update);
   const itemised = Boolean(settings.expense_items?.length);
+  const missingBudget = !loading && monthlyExpenses(settings) === undefined;
 
   return (
     <fieldset className="space-y-4 rounded-2xl border border-[var(--surface-card-border)] p-4">
@@ -55,6 +56,24 @@ export default function HouseholdBudget({
         <p className="text-xs text-[var(--surface-muted-color)]">
           {t('pensionForecast.budget.helper')}
         </p>
+        {/* A line can stop in a chosen year, so a mortgage does not go on
+            paying until the plan ends (#11569). */}
+        <p className="text-xs text-[var(--surface-muted-color)]">
+          {t('pensionForecast.budget.endYearHelper')}
+        </p>
+        {/* Anything left out is money the plan assumes is saved, so the page
+            has to say so rather than let the balance look complete (#11569). */}
+        <p className="text-xs text-[var(--surface-muted-color)]">
+          {t('pensionForecast.budget.unlistedHelper')}
+        </p>
+        {missingBudget && (
+          <p
+            role="alert"
+            className="rounded-2xl border border-yellow-300 bg-yellow-50 px-3 py-2 text-sm text-yellow-900"
+          >
+            {t('pensionForecast.budget.missingWarning')}
+          </p>
+        )}
       </div>
       {/* Keyed so a half-typed line never carries over to another household. */}
       <ExpenseItems

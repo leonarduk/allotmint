@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import {
   LineChart,
   Line,
+  Legend,
   ResponsiveContainer,
   XAxis,
   YAxis,
@@ -15,6 +16,7 @@ import {
   getPortfolio,
   type PensionForecastResponse,
   type PensionForecastSettings,
+  type PensionForecastYear,
   type PensionIncomeBreakdown,
   type PensionProfileResponse,
 } from "../api";
@@ -49,6 +51,7 @@ import {
   accountTypeLabel,
   findDisplayName,
   countsTowardPensionForecast,
+  pensionAccountKind,
 } from "../utils/accountTypes";
 import { humanizeForecastError } from "../utils/forecastErrors";
 import RetirementReadinessCard from "../components/RetirementReadinessCard";
@@ -98,7 +101,7 @@ export default function PensionForecast() {
   const [combined, setCombined] = useState<{
     people: CashflowPerson[];
     targetAnnual: number;
-    currentMonthly?: number;
+    budget?: Budget;
     isas: IsaSavings;
   } | null>(null);
   // Age facts loaded per owner before any forecast runs, so the form can show
@@ -137,7 +140,7 @@ export default function PensionForecast() {
   const employerContributionMonthly = contributions.employer;
   const setMonthlySpending = (value: number) =>
     update({ monthly_spending: value });
-  const [data, setData] = useState<{ age: number; income: number }[]>([]);
+  const [data, setData] = useState<PensionForecastYear[]>([]);
   const [projectedPot, setProjectedPot] = useState<number | null>(null);
   const [pensionPot, setPensionPot] = useState<number | null>(null);
   // Seeded from the owner's portfolio on mount/owner change so the snapshot
@@ -160,6 +163,8 @@ export default function PensionForecast() {
   const [retirementIncomeTotal, setRetirementIncomeTotal] = useState<
     number | null
   >(null);
+  // Pension metadata files in the owner's folder the forecast does not read.
+  const [unreadPensionRecords, setUnreadPensionRecords] = useState<string[]>([]);
   const [desiredIncomeUsed, setDesiredIncomeUsed] = useState<number | null>(
     null,
   );
@@ -188,6 +193,7 @@ export default function PensionForecast() {
     setEarliestRetirementAge(null);
     setRetirementIncomeBreakdown(null);
     setRetirementIncomeTotal(null);
+    setUnreadPensionRecords([]);
     setDesiredIncomeUsed(null);
     setErr(null);
   }, [people]);
@@ -356,21 +362,35 @@ export default function PensionForecast() {
   // decides what counts).
   const ownerAccountDetails = useMemo(
     () =>
-      ownerAccounts.map((accountType) => ({
-        accountType,
-        label:
-          findDisplayName(ownerSummary?.account_labels, accountType) ??
-          accountTypeLabel(accountType),
-        countsTowardForecast: countsTowardPensionForecast(accountType),
-      })),
+      ownerAccounts.map((accountType) => {
+        const kind = pensionAccountKind(accountType);
+        return {
+          accountType,
+          kind,
+          label:
+            findDisplayName(ownerSummary?.account_labels, accountType) ??
+            accountTypeLabel(accountType),
+          countsTowardForecast: kind === "defined-contribution",
+        };
+      }),
     [ownerAccounts, ownerSummary],
   );
   const includedAccounts = useMemo(
     () => ownerAccountDetails.filter((account) => account.countsTowardForecast),
     [ownerAccountDetails],
   );
+  // A defined benefit scheme is an income promise, not pot money, so it is
+  // listed as left out rather than shown as an account with no value (#11572).
+  const definedBenefitAccounts = useMemo(
+    () => ownerAccountDetails.filter((account) => account.kind === "defined-benefit"),
+    [ownerAccountDetails],
+  );
   const otherAccounts = useMemo(
-    () => ownerAccountDetails.filter((account) => !account.countsTowardForecast),
+    () =>
+      ownerAccountDetails.filter(
+        (account) =>
+          !account.countsTowardForecast && account.kind !== "defined-benefit",
+      ),
     [ownerAccountDetails],
   );
 
@@ -396,6 +416,14 @@ export default function PensionForecast() {
   const forecastWholeAge = ageInWholeYears(dob);
   const displayedStatePensionAge =
     forecastStatePensionAge ?? profile?.state_pension_age ?? null;
+  // The pot cannot normally be drawn before this age, so the form does not
+  // offer a retirement age below it (#11570). A protected pension age can beat
+  // it, which the field's helper says.
+  const pensionAccessAge = profile?.pension_access_age ?? null;
+  const retirementAgeFloor = Math.max(
+    displayedWholeAge ?? 40,
+    pensionAccessAge ?? 0,
+  );
   const fetchPartnerForecast = () => {
     const saved = partnerPlan.settings;
     const paid = monthlyContributions(saved);
@@ -476,7 +504,7 @@ export default function PensionForecast() {
         partnerRes || hasCash
           ? {
               people: forecasts,
-              currentMonthly,
+              budget,
               isas,
               targetAnnual: monthlySpending * 12,
             }
@@ -492,6 +520,7 @@ export default function PensionForecast() {
       setEarliestRetirementAge(res.earliest_retirement_age);
       setRetirementIncomeBreakdown(res.retirement_income_breakdown ?? null);
       setRetirementIncomeTotal(res.retirement_income_total_annual ?? null);
+      setUnreadPensionRecords(res.unread_pension_records ?? []);
       setDesiredIncomeUsed(
         res.desired_income_annual !== undefined
           ? res.desired_income_annual
@@ -518,6 +547,7 @@ export default function PensionForecast() {
       setEarliestRetirementAge(null);
       setRetirementIncomeBreakdown(null);
       setRetirementIncomeTotal(null);
+      setUnreadPensionRecords([]);
       setDesiredIncomeUsed(null);
     }
   };
@@ -708,7 +738,26 @@ export default function PensionForecast() {
                   </ul>
                 </div>
               )}
+              {definedBenefitAccounts.length > 0 && (
+                <p className="text-xs text-blue-100">
+                  {t("pensionForecast.header.definedBenefitExcluded", {
+                    accounts: definedBenefitAccounts
+                      .map((account) => account.label)
+                      .join(", "),
+                  })}
+                </p>
+              )}
             </>
+          )}
+          {unreadPensionRecords.length > 0 && (
+            <p
+              role="alert"
+              className="rounded-2xl border border-yellow-300 bg-yellow-50 px-4 py-3 text-sm text-yellow-900"
+            >
+              {t("pensionForecast.header.unreadPensionRecord", {
+                files: unreadPensionRecords.join(", "),
+              })}
+            </p>
           )}
         </div>
         <dl className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -966,7 +1015,7 @@ export default function PensionForecast() {
                   onChange={(e) =>
                     numberFields.onInput("retirement_age", e.target.value)
                   }
-                  min={displayedWholeAge ?? 40}
+                  min={retirementAgeFloor}
                   // Matches the backend's `le=100` on retirement_age.
                   max={100}
                   placeholder={t("pensionForecast.ages.retirementAgePlaceholder")}
@@ -979,6 +1028,13 @@ export default function PensionForecast() {
                       })
                     : t("pensionForecast.ages.retirementAgeHelperNoSpa")}
                 </p>
+                {pensionAccessAge != null && (
+                  <p className="text-xs text-[var(--surface-muted-color)]">
+                    {t("pensionForecast.ages.retirementAgeAccessHelper", {
+                      age: pensionAccessAge,
+                    })}
+                  </p>
+                )}
               </div>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -1196,15 +1252,36 @@ export default function PensionForecast() {
               </div>
             )}
             {data.length > 0 && (
-              <div className="h-72 rounded-2xl bg-[var(--surface-card-bg)] p-4 shadow-sm">
-                <ResponsiveContainer width="100%" height="100%" minWidth={1} minHeight={1}>
-                  <LineChart data={data}>
-                    <XAxis dataKey="age" />
-                    <YAxis />
-                    <Tooltip />
-                    <Line type="monotone" dataKey="income" stroke="#2563eb" dot={false} />
-                  </LineChart>
-                </ResponsiveContainer>
+              <div className="space-y-2">
+                <div className="h-72 rounded-2xl bg-[var(--surface-card-bg)] p-4 shadow-sm">
+                  <ResponsiveContainer width="100%" height="100%" minWidth={1} minHeight={1}>
+                    <LineChart data={data}>
+                      <XAxis dataKey="age" />
+                      <YAxis />
+                      <Tooltip />
+                      <Legend />
+                      {/* The pot is drawn down from retirement; without its own
+                          line the chart looked like the whole income (#11570). */}
+                      <Line
+                        type="monotone"
+                        dataKey="income"
+                        name={t("pensionForecast.chart.stateAndDefinedBenefit")}
+                        stroke="#2563eb"
+                        dot={false}
+                      />
+                      <Line
+                        type="monotone"
+                        dataKey="pot_income"
+                        name={t("pensionForecast.chart.potIncome")}
+                        stroke="#10b981"
+                        dot={false}
+                      />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </div>
+                <p className="text-xs text-[var(--surface-muted-color)]">
+                  {t("pensionForecast.chart.helper")}
+                </p>
               </div>
             )}
               </>

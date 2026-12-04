@@ -3616,8 +3616,18 @@ export interface PensionIncomeBreakdown {
   defined_contribution_annual?: number | null;
 }
 
+export interface PensionForecastYear {
+  age: number;
+  /** State Pension and defined benefit income in payment that year. */
+  income: number;
+  /** What the pot itself pays that year, once it can be drawn. */
+  pot_income?: number;
+  /** `income` plus `pot_income`. */
+  total_income?: number;
+}
+
 export interface PensionForecastResponse {
-  forecast: { age: number; income: number }[];
+  forecast: PensionForecastYear[];
   /** In today's money when `inflation_pct` is above zero. */
   projected_pot_gbp: number;
   projected_pot_nominal_gbp?: number;
@@ -3630,6 +3640,9 @@ export interface PensionForecastResponse {
   state_pension_age?: number | null;
   /** The legislated start date, which lands mid-year for transitional ages. */
   state_pension_date?: string | null;
+  /** The age the pot can normally be drawn from: 55, or 57 from 6 April 2028. */
+  pension_access_age?: number | null;
+  pension_access_date?: string | null;
   earliest_retirement_age: number | null;
   retirement_income_breakdown?: PensionIncomeBreakdown | null;
   retirement_income_total_annual?: number | null;
@@ -3637,12 +3650,16 @@ export interface PensionForecastResponse {
   contribution_annual?: number | null;
   desired_income_annual?: number | null;
   annuity_multiple_used?: number | null;
+  /** Pension metadata files in the owner's folder that the forecast does not read. */
+  unread_pension_records?: string[];
 }
 
 export interface PensionProfileResponse {
   dob: string;
   current_age: number;
   state_pension_age: number;
+  /** The age the pot can normally be drawn from. */
+  pension_access_age?: number | null;
 }
 
 export const getPensionProfile = (owner: string) =>
@@ -3662,6 +3679,8 @@ export interface PensionExpenseItem {
   label: string;
   amount: number;
   frequency: "monthly" | "yearly";
+  /** The line stops once this year has passed; absent means it never ends. */
+  end_year?: number | null;
 }
 
 /** Money expected in a given year, such as an inheritance. */

@@ -1579,7 +1579,8 @@
       "balanceNegative": "Das Sparguthaben fällt {{year}} unter null: Die Ausgaben übersteigen, was Einkommen und Ersparnisse decken.",
       "balanceUnknown": "Das Sparguthaben wird ab {{year}} nicht angezeigt: Fehlendes Gehalt oder aktuelle Ausgaben eintragen.",
       "afterTax": "nach {{tax}} Steuer",
-      "breakdownHeading": "{{name}}: Aufschlüsselung des Ruhestandseinkommens mit {{age}}"
+      "breakdownHeading": "{{name}}: Aufschlüsselung des Ruhestandseinkommens mit {{age}}",
+      "missingBudget": "Kein Budget gespeichert, daher sind die Ausgaben unbekannt: In den Erwerbsjahren stehen sie als „—“ und das Guthaben bewegt sich nicht. Erfassen Sie das Haushaltsbudget, um zu sehen, ob der Plan trägt."
     },
     "settings": {
       "autoSaved": "Ihre Einstellungen werden automatisch gespeichert.",
@@ -1596,7 +1597,8 @@
       "retirementAgeHelperNoSpa": "Wann Sie aufhören zu arbeiten und mit dem Bezug Ihrer Rente beginnen. Leer lassen, um Ihr Alter für die gesetzliche Rente zu verwenden.",
       "retirementAgeLabel": "Rentenalter",
       "retirementAgePlaceholder": "Alter für gesetzliche Rente",
-      "statePensionStartsLater": "Bei Ruhestand mit {{retirementAge}} wird Ihre gesetzliche Rente erst ab {{spa}} gezahlt und ist daher im oben angezeigten Einkommen im Ruhestand nicht enthalten."
+      "statePensionStartsLater": "Bei Ruhestand mit {{retirementAge}} wird Ihre gesetzliche Rente erst ab {{spa}} gezahlt und ist daher im oben angezeigten Einkommen im Ruhestand nicht enthalten.",
+      "retirementAgeAccessHelper": "Die Rente kann normalerweise erst mit {{age}} bezogen werden (55, bzw. 57 ab 6. April 2028), daher ist {{age}} das früheste wählbare Alter. Ein geschütztes Rentenalter kann einen früheren Bezug erlauben."
     },
     "allowance": {
       "helper": "Sie + Arbeitgeber: {{total}} pro Monat. Diese Seite begrenzt die gesamten Beiträge auf den regulären jährlichen Rentenfreibetrag von {{monthlyLimit}} pro Monat ({{annualLimit}} pro Jahr, einschließlich Steuererleichterung). Ihrer kann niedriger sein: Eine Warnung erscheint, wenn Gehalt und Beiträge ihn abschmelzen. Anderes steuerpflichtiges Einkommen, Übertrag aus Vorjahren und der Money Purchase Annual Allowance (nach flexiblem Rentenbezug) werden nicht geprüft."
@@ -1622,7 +1624,9 @@
       "pensionPot": "Aktueller Rententopf",
       "pensionPotFromPortfolio": "Aus Ihren aktuellen Portfoliodaten",
       "statePensionHelper": "Die volle neue gesetzliche Rente für {{year}} beträgt {{weekly}} pro Woche ({{annual}} pro Jahr) und setzt 35 Beitragsjahre zur National Insurance voraus. Prüfen Sie Ihren eigenen Betrag unter gov.uk/check-state-pension und tragen Sie ihn ein, falls er abweicht.",
-      "totalContribution": "Gesamte monatliche Beiträge: {{total}}"
+      "totalContribution": "Gesamte monatliche Beiträge: {{total}}",
+      "definedBenefitExcluded": "Nicht im Topf enthalten: {{accounts}}. Eine leistungsorientierte Rente zahlt ein Einkommen statt eines Topfs, daher tragen Sie die jährliche Rente unter leistungsorientierte Renten ein.",
+      "unreadPensionRecord": "Der Plan liest {{files}} im Ordner dieses Eigentümers nicht, daher fehlt eine nur dort erfasste Rente im Topf. Fügen Sie sie als Konto hinzu, um sie einzubeziehen."
     },
     "incomeBreakdownHeading": "Aufschlüsselung des Ruhestandseinkommens",
     "incomeSources": {
@@ -1718,7 +1722,12 @@
       "removeLabel": "{{item}} entfernen",
       "placeholder": "Miete oder Hypothek",
       "monthly": "Monatlich",
-      "yearly": "Jährlich"
+      "yearly": "Jährlich",
+      "endYearHelper": "Sie können für einen Posten das Jahr angeben, in dem er endet, etwa eine Hypothek, Schulgeld oder jede Kostenposition, die wegfällt. Ab dem Jahr danach zählt er nicht mehr als Ausgabe.",
+      "unlistedHelper": "Nur die hier erfassten Posten zählen als Ausgaben. Alles, was Sie weglassen, behandelt der Plan als gespartes Geld, wodurch das Guthaben besser aussieht, als es sein wird.",
+      "missingWarning": "Noch kein Budget gespeichert, daher kann der Plan Ihre Ausgaben nicht zeigen. In den Erwerbsjahren stehen die Ausgaben als „—“ und das Guthaben bleibt gleich. Tragen Sie oben ein, was der Haushalt derzeit ausgibt.",
+      "rowEndYear": "Jahr, in dem {{item}} endet",
+      "endYearPlaceholder": "Endet (Jahr)"
     },
     "dbPension": {
       "heading": "{{name}}: leistungsorientierte Renten",
@@ -1736,6 +1745,11 @@
       "within": "Die geplanten Beiträge von {{contributions}} pro Jahr liegen darunter oder genau darauf.",
       "limits": "Berechnet nur aus Gehalt und diesen Beiträgen (Gehalt vor jeder Gehaltsumwandlung, die als nach dem 8. Juli 2015 vereinbart angenommen wird). Anderes steuerpflichtiges Einkommen, Übertrag aus den letzten 3 Steuerjahren und der Money Purchase Annual Allowance sind nicht berücksichtigt.",
       "capped": "Die Prognose selbst rechnet davon nur {{limit}} pro Jahr ein."
+    },
+    "chart": {
+      "stateAndDefinedBenefit": "Gesetzliche Rente und leistungsorientierte Rente",
+      "potIncome": "Rententopf",
+      "helper": "Die Topflinie zeigt, was der Topf auszahlt, sobald er verfügbar ist: ein Zwanzigstel seines Werts pro Jahr in heutigem Geld, bis er leer ist. Die andere Linie ist die gesetzliche und leistungsorientierte Rente, die der Topf nicht verändert. Die Ausgaben im Ruhestand sind der separate Regler oben, nicht diese Summe."
     }
   },
   "portfolio": "Portfolio",

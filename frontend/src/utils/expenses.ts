@@ -1,4 +1,4 @@
-import type { PensionForecastSettings } from '../api';
+import type { PensionExpenseItem, PensionForecastSettings } from '../api';
 
 export const MAX_EXPENSE_ITEMS = 50;
 
@@ -31,16 +31,25 @@ export function householdBudget(
 /**
  * Current spending a month: the budget's line items when there are any, with
  * yearly costs spread over twelve months, otherwise the single figure entered.
+ *
+ * Give ``year`` to leave out line items that have ended by then, which is what
+ * the cashflow table does so a mortgage payment stops when the mortgage does
+ * (#11569). Without it every line counts, which is what the budget form shows.
  */
 export function monthlyExpenses(
-  settings: PensionForecastSettings
+  settings: PensionForecastSettings,
+  year?: number
 ): number | undefined {
   const items = settings.expense_items;
   if (!items?.length) return settings.current_expenses_monthly;
-  const total = items.reduce(
-    (sum, item) =>
-      sum + (item.frequency === 'yearly' ? item.amount / 12 : item.amount),
-    0
-  );
+  const total = items.reduce((sum, item) => sum + lineMonthly(item, year), 0);
   return Math.round(total * 100) / 100;
+}
+
+/** One line's cost a month, or nothing once the year it ends in has passed. */
+function lineMonthly(item: PensionExpenseItem, year?: number): number {
+  if (year !== undefined && item.end_year != null && year > item.end_year) {
+    return 0;
+  }
+  return item.frequency === 'yearly' ? item.amount / 12 : item.amount;
 }

@@ -1572,6 +1572,7 @@
       "potEmptyCell": "Pot empty",
       "balanceNegative": "The savings balance falls below zero in {{year}}: spending is more than income and savings can cover.",
       "balanceUnknown": "The savings balance is not shown from {{year}}: enter the missing salary or current expenses.",
+      "missingBudget": "No budget saved, so spending is unknown: working years show spending as “—” and the savings balance does not move. Enter the household budget to see whether the plan holds.",
       "afterTax": "after {{tax}} tax",
       "breakdownHeading": "{{name}}: retirement income breakdown at {{age}}"
     },
@@ -1588,6 +1589,7 @@
       "ageNowUnknown": "Add a date of birth to this owner's profile to see it.",
       "retirementAgeHelper": "When you stop work and start drawing your pension. Defaults to your State Pension age ({{spa}}), which is when the State Pension starts whatever you choose. Private pensions can usually be accessed from 55 (57 from April 2028).",
       "retirementAgeHelperNoSpa": "When you stop work and start drawing your pension. Leave blank to use your State Pension age.",
+      "retirementAgeAccessHelper": "The pension cannot normally be drawn before age {{age}} (55, or 57 from 6 April 2028), so the earliest age you can choose is {{age}}. A protected pension age can allow earlier access.",
       "retirementAgeLabel": "Retirement age",
       "retirementAgePlaceholder": "State pension age",
       "statePensionStartsLater": "Retiring at {{retirementAge}} means your State Pension isn't paid until {{spa}}, so it isn't included in the income at retirement above."
@@ -1607,12 +1609,14 @@
       "employerContribution": "Employer contribution",
       "heading": "Track your contributions at a glance",
       "includedAccountsHeading": "Used in this forecast",
-      "includedAccountsHelper": "Only pension accounts (SIPP and similar) count toward the figures on this page. Other accounts are shown below for context and don't affect them.",
+      "includedAccountsHelper": "Only defined contribution pensions (a SIPP, or a workplace or personal pension) count toward the figures on this page. A defined benefit scheme pays an income instead, so it is listed below; other accounts are shown for context and don't affect them.",
       "kicker": "Your pension snapshot",
       "noLinkedPots": "No accounts found for this owner yet.",
       "noPensionAccounts": "No pension accounts linked for this owner yet.",
       "notAvailable": "Shown after you run a forecast",
       "otherAccountsHeading": "Other accounts (for reference -- not included in this forecast)",
+      "definedBenefitExcluded": "Left out of the pot: {{accounts}}. A defined benefit scheme pays an income rather than a pot, so enter its yearly pension under defined benefit pensions to count it.",
+      "unreadPensionRecord": "The forecast does not read {{files}} in this owner's folder, so a pension recorded only there is missing from the pot. Add it as an account to include it.",
       "pensionPot": "Current pension pot",
       "pensionPotFromPortfolio": "From your latest portfolio data",
       "statePensionHelper": "Full new State Pension for {{year}} is {{weekly}} a week ({{annual}} a year), which needs 35 qualifying years of National Insurance. Check your own figure at gov.uk/check-state-pension and enter it if it differs.",
@@ -1712,7 +1716,17 @@
       "removeLabel": "Remove {{item}}",
       "placeholder": "Rent or mortgage",
       "monthly": "Monthly",
-      "yearly": "Yearly"
+      "yearly": "Yearly",
+      "rowEndYear": "Year {{item}} ends",
+      "endYearPlaceholder": "Ends (year)",
+      "endYearHelper": "You can give a line the year it ends, for a mortgage, school fees or any cost that stops. It stops counting as spending from the year after.",
+      "unlistedHelper": "Only the lines you list here count as spending. Anything you leave out is money the plan treats as saved, which makes the savings balance look better than it will be.",
+      "missingWarning": "No budget saved yet, so the plan cannot show what you spend. Working years show spending as “—” and the savings balance stays flat. Enter what the household spends now above."
+    },
+    "chart": {
+      "stateAndDefinedBenefit": "State Pension and defined benefit",
+      "potIncome": "Pension pot",
+      "helper": "The pot line is what the pot pays once it can be drawn: a twentieth of its value each year, in today's money, until it is empty. The other line is State Pension and defined benefit income, which the pot does not change. Retirement spending is the separate slider above, not this total."
     },
     "dbPension": {
       "heading": "{{name}}: defined benefit pensions",

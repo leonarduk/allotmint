@@ -420,9 +420,7 @@ def test_forecast_caps_the_shortfall_at_the_pot_balance() -> None:
         ("1979-02-01", 68, dt.date(2047, 2, 1)),
     ],
 )
-def test_state_pension_starts_at_each_owners_own_age(
-    dob: str, expected_age: int, expected_date: dt.date
-) -> None:
+def test_state_pension_starts_at_each_owners_own_age(dob: str, expected_age: int, expected_date: dt.date) -> None:
     assert state_pension_age_uk(dob) == expected_age
     assert state_pension_date(dob) == expected_date
 

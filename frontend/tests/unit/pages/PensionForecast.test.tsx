@@ -612,8 +612,9 @@ describe("PensionForecast page", () => {
     );
     expect(screen.getByText(/beth example retires at 62 \(march 2038\)/i)).toBeInTheDocument();
     expect(screen.getByText(/combined projected pots: £200,000\.00/i)).toBeInTheDocument();
-    // 2046: both aged 70, each with £10,000 + £5,000 against £24,000 spending.
-    expect(screen.getByText(/combined income is £30,000\.00 a year, £6,000\.00 above/i)).toBeInTheDocument();
+    // 2046: both aged 70, each with £10,000 + £5,000 less £236 tax, against
+    // £24,000 spending.
+    expect(screen.getByText(/combined income after tax is £29,528\.00 a year, £5,528\.00 above/i)).toBeInTheDocument();
   });
 
   it("does not forecast until the partner's saved settings have loaded", async () => {
@@ -978,7 +979,8 @@ describe("PensionForecast page", () => {
     ]);
     mockGetPensionForecast.mockResolvedValue({
       forecast: [],
-      projected_pot_gbp: 200,
+      // Twenty times the £2,000 draw, as the forecast projects it.
+      projected_pot_gbp: 40000,
       pension_pot_gbp: 123,
       current_age: 30,
       retirement_age: 65,
@@ -1068,12 +1070,12 @@ describe("PensionForecast page", () => {
     expect(futureWithin.getByText("£123.00")).toBeInTheDocument();
     expect(futureWithin.getByText(/projected pot at 65/i)).toBeInTheDocument();
     // projected_pot_gbp already includes the current pot (#10764).
-    expect(futureWithin.getByText("£200.00")).toBeInTheDocument();
-    expect(futureWithin.queryByText("£323.00")).not.toBeInTheDocument();
+    expect(futureWithin.getByText("£40,000.00")).toBeInTheDocument();
+    expect(futureWithin.queryByText("£40,123.00")).not.toBeInTheDocument();
     await screen.findByText("Retirement income breakdown");
     expect(
       screen.getByText(
-        "You're on track: projected income of £15,000.00 meets your desired £14,000.00 — you could retire as early as age 64.",
+        "You're on track: projected income after estimated tax of £14,614.00 meets your desired £14,000.00. The pot alone, before tax, could cover it from age 64.",
       ),
     ).toBeInTheDocument();
     expect(screen.getByText("State pension")).toBeInTheDocument();
@@ -1083,10 +1085,14 @@ describe("PensionForecast page", () => {
     expect(screen.getByText("£750.00")).toBeInTheDocument();
     expect(screen.getByText("60%", { exact: false })).toBeInTheDocument();
     expect(
-      screen.getByText("Total annual income: £15,000.00", { exact: true }),
+      screen.getByText("Total annual income (before tax): £15,000.00", {
+        exact: true,
+      }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText("Total monthly income: £1,250.00", { exact: true }),
+      screen.getByText("Total monthly income (before tax): £1,250.00", {
+        exact: true,
+      }),
     ).toBeInTheDocument();
   });
 
@@ -1225,7 +1231,8 @@ describe("PensionForecast page", () => {
     ]);
     mockGetPensionForecast.mockResolvedValue({
       forecast: [],
-      projected_pot_gbp: 50,
+      // Twenty times the £1,000 draw, as the forecast projects it.
+      projected_pot_gbp: 20000,
       pension_pot_gbp: 25,
       current_age: 40,
       retirement_age: 67,
@@ -1252,7 +1259,7 @@ describe("PensionForecast page", () => {
     await userEvent.click(btn);
 
     await screen.findByText(
-      "Projected income leaves a shortfall of £5,000.00 per year (£416.67 per month) against your desired £12,000.00.",
+      "Projected income after estimated tax leaves a shortfall of £5,000.00 per year (£416.67 per month) against your desired £12,000.00.",
     );
   });
 
@@ -1262,7 +1269,8 @@ describe("PensionForecast page", () => {
     ]);
     mockGetPensionForecast.mockResolvedValue({
       forecast: [],
-      projected_pot_gbp: 50,
+      // Twenty times the £1,000 draw, as the forecast projects it.
+      projected_pot_gbp: 20000,
       pension_pot_gbp: 25,
       current_age: 40,
       retirement_age: 67,
@@ -1293,7 +1301,7 @@ describe("PensionForecast page", () => {
     // This branch fires *because* projected income misses the target, so the
     // copy must not also promise the target is reached at that age.
     await screen.findByText(
-      "You could retire as early as age 55, but your projected income leaves a shortfall of £5,000.00 per year (£416.67 per month) against your desired £12,000.00.",
+      "Projected income after estimated tax leaves a shortfall of £5,000.00 per year (£416.67 per month) against your desired £12,000.00. The pot alone, before tax, could cover it from age 55.",
     );
   });
 

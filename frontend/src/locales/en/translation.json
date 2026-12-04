@@ -1544,24 +1544,35 @@
       "monthlySavings": "{{name}}: monthly pension contribution",
       "employerContribution": "{{name}}: employer contribution",
       "retiresOn": "Retires {{date}}",
-      "personSummary": "{{name}} retires at {{age}} ({{date}}) with a projected pot of {{pot}}",
+      "personSummary": "{{name}} retires at {{age}} ({{date}}) with a projected pot of {{pot}} in today's money",
       "combinedPot": "Combined projected pots: {{pot}}",
-      "surplus": "From {{year}}, with both retired, combined income is {{total}} a year, {{gap}} above your target.",
-      "shortfall": "From {{year}}, with both retired, combined income is {{total}} a year, {{gap}} short of your target.",
+      "surplus": "From {{year}}, with both retired, combined income after tax is {{total}} a year, {{gap}} above your target of {{spending}}.",
+      "shortfall": "From {{year}}, with both retired, combined income after tax is {{total}} a year, {{gap}} short of your target of {{spending}}.",
       "cashflowHeading": "Combined cashflow",
       "year": "Year",
       "total": "Combined",
-      "assumptions": "Salary is shown after your pension contribution, income tax and National Insurance, at 2026/27 rates for England, Wales and Northern Ireland; from 2029 only £2,000 a year of salary sacrifice avoids National Insurance. Current expenses apply while anyone is working, then retirement spending of {{target}} a year. The savings balance starts from today's ISA value and earns nothing. Tax on pensions, inflation, pay rises and survivor benefits are not modelled. Each pot pays a level 1/20th a year from retirement. Years are whole calendar years, and everyone uses the investment growth chosen above. Relief at source assumes any higher-rate relief is claimed from HMRC.",
+      "assumptions": "All figures are in today's money: pots are converted at {{inflation}}% a year inflation, and the investment growth chosen above is taken as before inflation and after fees. Salary is shown after your pension contribution, income tax and National Insurance, and pension income after income tax (no National Insurance), at 2026/27 rates for England, Wales and Northern Ireland, with bands and allowances assumed to rise with inflation. 25% of each draw from your own pot is tax-free until that total reaches the £268,275 lump sum allowance; tax-free cash already taken is not counted. From 2029 only £2,000 a year of salary sacrifice avoids National Insurance. Each pot pays 1/20th of its value at retirement each year, taken at the start of the year; the rest grows, and payments stop when it is empty. When one plan ends, the remaining pot passes to the other person, who draws it at the same yearly amount, tax-free if the plan ended before age 75 and taxed as income otherwise; the State and defined benefit pensions of that plan stop, and household spending drops to two thirds. Inheritance tax, survivor pensions and pay rises are not modelled. Current expenses apply while anyone is working, then retirement spending of {{target}} a year. The savings balance starts from today's ISA value and keeps that value in today's money; lump sums are taken as today's money. Years are whole calendar years. Relief at source assumes any higher-rate relief is claimed from HMRC.",
       "status": {
         "working": "Age {{age}}, working",
         "retired": "Age {{age}}, retired",
         "ended": "Plan ended"
       },
-      "surplusSolo": "From {{year}}, once retired, income is {{total}} a year, {{gap}} above your target.",
-      "shortfallSolo": "From {{year}}, once retired, income is {{total}} a year, {{gap}} short of your target.",
+      "surplusSolo": "From {{year}}, once retired, income after tax is {{total}} a year, {{gap}} above your target of {{spending}}.",
+      "shortfallSolo": "From {{year}}, once retired, income after tax is {{total}} a year, {{gap}} short of your target of {{spending}}.",
       "cashflowHeadingSolo": "Cashflow",
       "isaStart": "Savings balance starts from {{amount}}, today's value of the ISAs held.",
       "isaFailed": "ISAs could not be read, so the savings balance starts at zero: {{error}}",
+      "surplusWorking": "From {{year}}, with {{working}} still working, combined income after tax is {{total}} a year, {{gap}} above current expenses of {{spending}}.",
+      "shortfallWorking": "From {{year}}, with {{working}} still working, combined income after tax is {{total}} a year, {{gap}} short of current expenses of {{spending}}.",
+      "surplusSurvivor": "From {{year}}, after the plan for {{ended}} ends, income after tax is {{total}} a year, {{gap}} above spending of {{spending}} (two thirds of the household figure).",
+      "shortfallSurvivor": "From {{year}}, after the plan for {{ended}} ends, income after tax is {{total}} a year, {{gap}} short of spending of {{spending}} (two thirds of the household figure).",
+      "unknownGap": "From {{year}}, income after tax is {{total}} a year. Enter the missing salary or current expenses to compare it with spending.",
+      "basis": "Income is after estimated income tax, with 25% of each draw from your own pot tax-free. All figures are in today's money at {{inflation}}% inflation.",
+      "potEmpty": "The pension pot of {{name}} runs out in {{year}}; after that it pays nothing.",
+      "potEmptyCell": "Pot empty",
+      "balanceNegative": "The savings balance falls below zero in {{year}}: spending is more than income and savings can cover.",
+      "balanceUnknown": "The savings balance is not shown from {{year}}: enter the missing salary or current expenses.",
+      "afterTax": "after {{tax}} tax",
       "breakdownHeading": "{{name}}: retirement income breakdown at {{age}}"
     },
     "settings": {
@@ -1637,14 +1648,14 @@
     "prediction": {
       "earliest": "Estimated earliest retirement age: {{age}}",
       "noBreakdown": "No income breakdown available.",
-      "onTrack": "You're on track: projected annual income of {{total}} meets your desired {{desired}}.",
-      "onTrackWithAge": "You're on track: projected income of {{total}} meets your desired {{desired}} — you could retire as early as age {{age}}.",
-      "shortfall": "Projected income leaves a shortfall of {{shortfallAnnual}} per year ({{shortfallMonthly}} per month) against your desired {{desired}}.",
-      "shortfallWithAge": "You could retire as early as age {{age}}, but your projected income leaves a shortfall of {{shortfallAnnual}} per year ({{shortfallMonthly}} per month) against your desired {{desired}}."
+      "onTrack": "You're on track: projected annual income after estimated tax of {{total}} meets your desired {{desired}}.",
+      "onTrackWithAge": "You're on track: projected income after estimated tax of {{total}} meets your desired {{desired}}. The pot alone, before tax, could cover it from age {{age}}.",
+      "shortfall": "Projected income after estimated tax leaves a shortfall of {{shortfallAnnual}} per year ({{shortfallMonthly}} per month) against your desired {{desired}}.",
+      "shortfallWithAge": "Projected income after estimated tax leaves a shortfall of {{shortfallAnnual}} per year ({{shortfallMonthly}} per month) against your desired {{desired}}. The pot alone, before tax, could cover it from age {{age}}."
     },
     "retirementAge": "Planned retirement age: {{age}}",
-    "totalAnnualIncome": "Total annual income",
-    "totalMonthlyIncome": "Total monthly income",
+    "totalAnnualIncome": "Total annual income (before tax)",
+    "totalMonthlyIncome": "Total monthly income (before tax)",
     "careerPath": {
       "accelerated": {
         "helper": "Higher assumed annual growth, with more risk",
@@ -1673,7 +1684,7 @@
       "heading": "Adjust the plan to match your life today",
       "kicker": "Now"
     },
-    "projectedPot": "Projected pot at {{age}}",
+    "projectedPot": "Projected pot at {{age}} (today's money)",
     "statePensionLabel": "State pension (£/yr)",
     "title": "Pension Forecast",
     "contribution": {
@@ -1711,7 +1722,7 @@
       "addLabel": "{{name}}: add scheme",
       "removeLabel": "{{name}}: remove {{scheme}}",
       "entry": "{{scheme}}: {{amount}} a year from age {{age}}",
-      "helper": "Enter each scheme's yearly pension from its latest statement and the age it is paid from. It is used as given, without inflation increases or early or late payment adjustments. Add any tax-free lump sum under expected lump sums."
+      "helper": "Enter each scheme's yearly pension from its latest statement and the age it is paid from. It is used as given, in today's money, as if it rises with inflation, with no early or late payment adjustments. Add any tax-free lump sum under expected lump sums."
     },
     "taper": {
       "reduced": "{{name}}: the pension annual allowance is tapered to {{allowance}} a year ({{monthly}} a month), based on threshold income of {{threshold}} and adjusted income of {{adjusted}}.",
@@ -3039,14 +3050,6 @@
     "invalidEmail": "Please enter a valid email address.",
     "submitFailed": "Something went wrong submitting your request. Please try again."
   },
-  "editAccountForm": {
-    "account": "Account",
-    "isaKindUnset": "Not set",
-    "save": "Save",
-    "saving": "Saving…",
-    "saveFailed": "Something went wrong saving the account. Please try again.",
-    "notFound": "This account can't be edited here."
-  },
   "addAccountForm": {
     "typeRequired": "Please choose or enter an account type.",
     "typeInvalidChars": "Account type may only contain lowercase letters, numbers, '-' and '_'.",
@@ -3057,6 +3060,9 @@
     "other": "Other…",
     "customType": "Custom account type",
     "customTypePlaceholder": "e.g. junior-isa",
+    "currencyOptional": "Currency (optional)",
+    "creating": "Creating…",
+    "addAccount": "Add account",
     "isaKind": "ISA kind",
     "isaKinds": {
       "stocks_and_shares": "Stocks & Shares ISA",
@@ -3064,10 +3070,7 @@
     },
     "displayName": "Name (optional)",
     "displayNamePlaceholder": "e.g. Rainy day ISA",
-    "nameTaken": "Another account already has that name. Please choose a different one.",
-    "currencyOptional": "Currency (optional)",
-    "creating": "Creating…",
-    "addAccount": "Add account"
+    "nameTaken": "Another account already has that name. Please choose a different one."
   },
   "transactionsTable": {
     "rowsPerPage": "Rows per page:",
@@ -3917,12 +3920,12 @@
     "exportPdf": "Export PDF",
     "importCsv": "Import CSV",
     "addAccount": "Add account",
-    "editAccount": "Edit account",
     "cancelImport": "Cancel import",
     "viewCompliance": "View compliance warnings",
     "complianceError": "Unable to load compliance warnings.",
     "reconcileStatement": "Reconcile statement",
-    "closeReconcile": "Close statement reconciliation"
+    "closeReconcile": "Close statement reconciliation",
+    "editAccount": "Edit account"
   },
   "topMoversSummary": {
     "noGroup": "No group selected.",
@@ -4830,7 +4833,6 @@
   "retirementReadiness": {
     "heading": "Retirement readiness: historical drawdown test",
     "description": "The projected pot replayed through historical sequences of returns, in today's money.",
-    "descriptionWindows": "The projected pot replayed through every complete {{years}}-year window of historical returns starting {{first}} to {{last}}, in today's money.",
     "running": "Running…",
     "runNow": "Run now",
     "empty": "No readiness report yet. Run it to replay the historical windows.",
@@ -4851,6 +4853,7 @@
     "changed": "Changed since the last run: {{label}}",
     "flagsLabel": "Flags",
     "caveatsLabel": "Caveats",
+    "descriptionWindows": "The projected pot replayed through every complete {{years}}-year window of historical returns starting {{first}} to {{last}}, in today's money.",
     "inputs": {
       "heading": "Inputs this run used",
       "retirementAge": "Retirement age",
@@ -4923,5 +4926,13 @@
   "deleteSeries": {
     "delete": "Delete Series",
     "deleting": "Deleting…"
+  },
+  "editAccountForm": {
+    "account": "Account",
+    "isaKindUnset": "Not set",
+    "save": "Save",
+    "saving": "Saving…",
+    "saveFailed": "Something went wrong saving the account. Please try again.",
+    "notFound": "This account can't be edited here."
   }
 }

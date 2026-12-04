@@ -39,6 +39,7 @@ import HouseholdBudget from "../components/HouseholdBudget";
 import { isaSavings, type IsaSavings } from "../utils/isaSavings";
 import CombinedPensionCashflow from "../components/CombinedPensionCashflow";
 import type { CashflowPerson } from "../utils/pensionCashflow";
+import { netRetirementIncome } from "../utils/pensionPots";
 import {
   DEFAULT_DEATH_AGE,
   DEFAULT_MONTHLY_SPENDING,
@@ -530,27 +531,33 @@ export default function PensionForecast() {
       ? currencyFormatter.format(retirementIncomeTotal / 12)
       : null;
 
+  // Spending is after tax, so income is compared after tax too (#11564).
+  // The pot caps the draw here, as it does in the cashflow table.
+  const netIncomeTotal = retirementIncomeBreakdown
+    ? netRetirementIncome(retirementIncomeBreakdown, projectedPot ?? undefined)
+    : retirementIncomeTotal;
+
   let banner:
     | { variant: "success" | "warning" | "info"; message: string }
     | null = null;
-  if (desiredIncomeUsed != null && retirementIncomeTotal != null) {
-    if (retirementIncomeTotal >= desiredIncomeUsed) {
+  if (desiredIncomeUsed != null && netIncomeTotal != null) {
+    if (netIncomeTotal >= desiredIncomeUsed) {
       banner = {
         variant: "success",
         message:
           earliestRetirementAge != null
             ? t("pensionForecast.prediction.onTrackWithAge", {
-                total: currencyFormatter.format(retirementIncomeTotal),
+                total: currencyFormatter.format(netIncomeTotal),
                 desired: currencyFormatter.format(desiredIncomeUsed),
                 age: earliestRetirementAge,
               })
             : t("pensionForecast.prediction.onTrack", {
-                total: currencyFormatter.format(retirementIncomeTotal),
+                total: currencyFormatter.format(netIncomeTotal),
                 desired: currencyFormatter.format(desiredIncomeUsed),
               }),
       };
     } else {
-      const shortfallAnnual = desiredIncomeUsed - retirementIncomeTotal;
+      const shortfallAnnual = desiredIncomeUsed - netIncomeTotal;
       banner = {
         variant: "warning",
         message:

@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { takeHomePay, type PayInput } from '@/utils/takeHomePay';
+import {
+  pensionIncomeTax,
+  takeHomePay,
+  type PayInput,
+} from '@/utils/takeHomePay';
 
 const pay = (patch: Partial<PayInput>) =>
   takeHomePay({
@@ -81,5 +85,19 @@ describe('takeHomePay', () => {
 
   it('never deducts a contribution larger than the salary', () => {
     expect(pay({ gross: 0, contribution: 3000 }).takeHome).toBe(0);
+  });
+});
+
+describe('pensionIncomeTax', () => {
+  const noPay = { gross: 0, contribution: 0, method: 'net_pay' as const };
+
+  it('charges income tax above the personal allowance', () => {
+    expect(pensionIncomeTax(noPay, 12570)).toBe(0);
+    expect(pensionIncomeTax(noPay, 62548)).toBeCloseTo(12451.2);
+  });
+
+  it('taxes a pension at the rate the salary has reached', () => {
+    const pay = { gross: 60000, contribution: 0, method: 'net_pay' as const };
+    expect(pensionIncomeTax(pay, 10000)).toBeCloseTo(4000);
   });
 });

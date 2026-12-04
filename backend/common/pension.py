@@ -17,6 +17,9 @@ import datetime as dt
 from typing import Any, Dict, List, Optional
 
 DEFAULT_ANNUITY_MULTIPLE = 20  # crude capitalisation proxy
+#: Inflation the pension forecast page uses to state the pot in today's money
+#: (the retirement readiness default is the same).
+DEFAULT_INFLATION_PCT = 2.0
 
 # Lower-case substrings that indicate a defined contribution account whose value
 # should be treated as part of the pension pot.  New data files should stick to
@@ -159,6 +162,7 @@ def forecast_pension(
     initial_pot: float = 0.0,
     today: Optional[dt.date] = None,
     state_pension_age: Optional[int] = None,
+    inflation_pct: float = 0.0,
 ) -> Dict[str, Any]:
     """Return a simple year-by-year pension income forecast.
 
@@ -175,6 +179,13 @@ def forecast_pension(
 
     The forecast runs from the current age (rounded down) up to but excluding
     ``death_age``.
+
+    The pot compounds at the nominal growth rate. With ``inflation_pct`` above
+    zero the pot figures (``projected_pot_gbp``, the defined contribution
+    income and ``earliest_retirement_age``) are stated in today's money, the
+    basis the State Pension, defined benefit and desired income inputs are
+    already in; ``projected_pot_nominal_gbp`` keeps the undeflated pot. The
+    default of zero leaves every figure nominal.
     """
 
     today = today or dt.date.today()
@@ -187,7 +198,10 @@ def forecast_pension(
         return {
             "forecast": [],
             "projected_pot_gbp": float(initial_pot),
+            "projected_pot_nominal_gbp": float(initial_pot),
             "earliest_retirement_age": None,
+            "inflation_pct": float(inflation_pct),
+            "investment_growth_pct": float(investment_growth_pct),
         }
 
     pensions = db_pensions or []
@@ -197,6 +211,7 @@ def forecast_pension(
     pot_at_retirement = initial_pot
     earliest_age: Optional[int] = None
     growth_factor = 1 + investment_growth_pct / 100.0
+    inflation_factor = 1 + inflation_pct / 100.0
     for age in range(start_age, death_age):
         # update pot for the year
         if age < retirement_age:
@@ -205,7 +220,7 @@ def forecast_pension(
         if age + 1 == retirement_age:
             pot_at_retirement = pot
         if desired_income_annual is not None and earliest_age is None:
-            if pot / annuity_multiple >= desired_income_annual:
+            if pot / inflation_factor ** (age + 1 - start_age) / annuity_multiple >= desired_income_annual:
                 earliest_age = age + 1
 
         # income forecast (defined benefit + state)
@@ -235,7 +250,8 @@ def forecast_pension(
                 db_income_retirement += float(pension.get("annual_income_gbp", 0.0))
             except Exception:
                 continue
-    dc_income_retirement = pot_at_retirement / annuity_multiple if annuity_multiple else 0.0
+    pot_in_basis = pot_at_retirement / inflation_factor ** max(retirement_age - start_age, 0)
+    dc_income_retirement = pot_in_basis / annuity_multiple if annuity_multiple else 0.0
     breakdown = {
         "state_pension_annual": state_income_at_retirement,
         "defined_benefit_annual": db_income_retirement,
@@ -245,7 +261,10 @@ def forecast_pension(
 
     return {
         "forecast": forecast,
-        "projected_pot_gbp": float(pot_at_retirement),
+        "projected_pot_gbp": float(pot_in_basis),
+        "projected_pot_nominal_gbp": float(pot_at_retirement),
+        "inflation_pct": float(inflation_pct),
+        "investment_growth_pct": float(investment_growth_pct),
         "earliest_retirement_age": earliest_age,
         "retirement_income_breakdown": breakdown,
         "retirement_income_total_annual": total_income,

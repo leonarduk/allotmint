@@ -3618,7 +3618,11 @@ export interface PensionIncomeBreakdown {
 
 export interface PensionForecastResponse {
   forecast: { age: number; income: number }[];
+  /** In today's money when `inflation_pct` is above zero. */
   projected_pot_gbp: number;
+  projected_pot_nominal_gbp?: number;
+  inflation_pct?: number;
+  investment_growth_pct?: number;
   pension_pot_gbp: number;
   current_age: number;
   retirement_age: number;

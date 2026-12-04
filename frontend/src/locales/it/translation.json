@@ -1550,24 +1550,35 @@
       "monthlySavings": "{{name}}: contributo pensionistico mensile",
       "employerContribution": "{{name}}: contributo del datore di lavoro",
       "retiresOn": "In pensione da {{date}}",
-      "personSummary": "{{name}} va in pensione a {{age}} anni ({{date}}) con un montante previsto di {{pot}}",
+      "personSummary": "{{name}} va in pensione a {{age}} anni ({{date}}) con un montante previsto di {{pot}} in valuta di oggi",
       "combinedPot": "Montanti previsti complessivi: {{pot}}",
-      "surplus": "Dal {{year}}, con entrambi in pensione, il reddito complessivo è {{total}} l'anno, {{gap}} sopra l'obiettivo.",
-      "shortfall": "Dal {{year}}, con entrambi in pensione, il reddito complessivo è {{total}} l'anno, {{gap}} sotto l'obiettivo.",
+      "surplus": "Dal {{year}}, con entrambi in pensione, il reddito complessivo al netto delle imposte è {{total}} l'anno, {{gap}} sopra l'obiettivo di {{spending}}.",
+      "shortfall": "Dal {{year}}, con entrambi in pensione, il reddito complessivo al netto delle imposte è {{total}} l'anno, {{gap}} sotto l'obiettivo di {{spending}}.",
       "cashflowHeading": "Flusso di cassa combinato",
       "year": "Anno",
       "total": "Complessivo",
-      "assumptions": "Lo stipendio è mostrato al netto di contributo pensionistico, imposta sul reddito e National Insurance, con le aliquote 2026/27 per Inghilterra, Galles e Irlanda del Nord; dal 2029 solo 2.000 £ l'anno di sacrificio salariale sono esenti dalla National Insurance. Finché qualcuno lavora valgono le spese attuali, poi una spesa in pensione di {{target}} l'anno. Il saldo risparmi parte dal valore odierno degli ISA e non rende. Imposte sulle pensioni, inflazione, aumenti e prestazioni ai superstiti non sono considerati. Ogni montante paga 1/20 l'anno in modo costante dal pensionamento. Si usano anni solari interi e tutti usano la crescita degli investimenti scelta sopra. Con il relief at source si presume che l'agevolazione alle aliquote superiori sia richiesta all'HMRC.",
+      "assumptions": "Tutte le cifre sono in valuta di oggi: i montanti sono convertiti con un'inflazione del {{inflation}}% l'anno, e la crescita degli investimenti scelta sopra si intende prima dell'inflazione e al netto dei costi. Lo stipendio è mostrato al netto di contributo pensionistico, imposta sul reddito e National Insurance, e il reddito da pensione al netto dell'imposta sul reddito (senza National Insurance), con le aliquote 2026/27 per Inghilterra, Galles e Irlanda del Nord, supponendo che scaglioni e franchigie seguano l'inflazione. Il 25% di ogni prelievo dal proprio montante è esente finché tale totale raggiunge il limite di 268.275 £; il contante esente già prelevato non è contato. Dal 2029 solo 2.000 £ l'anno di sacrificio salariale sono esenti dalla National Insurance. Ogni montante paga ogni anno 1/20 del valore al pensionamento, a inizio anno; il resto cresce e i pagamenti cessano quando è esaurito. Quando un piano termina, il montante residuo passa all'altra persona, che preleva lo stesso importo annuo, esente se il piano è terminato prima dei 75 anni e tassato altrimenti; la pensione statale e quella a benefici definiti di quel piano cessano, e la spesa familiare scende a due terzi. Imposta di successione, pensioni ai superstiti e aumenti non sono considerati. Finché qualcuno lavora valgono le spese attuali, poi una spesa in pensione di {{target}} l'anno. Il saldo risparmi parte dal valore odierno degli ISA e mantiene tale valore in valuta di oggi; le somme una tantum sono in valuta di oggi. Si usano anni solari interi. Con il relief at source si presume che l'agevolazione alle aliquote superiori sia richiesta all'HMRC.",
       "status": {
         "working": "{{age}} anni, al lavoro",
         "retired": "{{age}} anni, in pensione",
         "ended": "Piano concluso"
       },
-      "surplusSolo": "Dal {{year}}, in pensione, il reddito è {{total}} l'anno, {{gap}} sopra l'obiettivo.",
-      "shortfallSolo": "Dal {{year}}, in pensione, il reddito è {{total}} l'anno, {{gap}} sotto l'obiettivo.",
+      "surplusSolo": "Dal {{year}}, in pensione, il reddito al netto delle imposte è {{total}} l'anno, {{gap}} sopra l'obiettivo di {{spending}}.",
+      "shortfallSolo": "Dal {{year}}, in pensione, il reddito al netto delle imposte è {{total}} l'anno, {{gap}} sotto l'obiettivo di {{spending}}.",
       "cashflowHeadingSolo": "Flusso di cassa",
       "isaStart": "Il saldo risparmi parte da {{amount}}, il valore odierno degli ISA posseduti.",
       "isaFailed": "Impossibile leggere gli ISA, quindi il saldo risparmi parte da zero: {{error}}",
+      "surplusWorking": "Dal {{year}}, mentre {{working}} lavora ancora, il reddito complessivo al netto delle imposte è {{total}} l'anno, {{gap}} sopra le spese attuali di {{spending}}.",
+      "shortfallWorking": "Dal {{year}}, mentre {{working}} lavora ancora, il reddito complessivo al netto delle imposte è {{total}} l'anno, {{gap}} sotto le spese attuali di {{spending}}.",
+      "surplusSurvivor": "Dal {{year}}, terminato il piano di {{ended}}, il reddito al netto delle imposte è {{total}} l'anno, {{gap}} sopra una spesa di {{spending}} (due terzi della cifra familiare).",
+      "shortfallSurvivor": "Dal {{year}}, terminato il piano di {{ended}}, il reddito al netto delle imposte è {{total}} l'anno, {{gap}} sotto una spesa di {{spending}} (due terzi della cifra familiare).",
+      "unknownGap": "Dal {{year}} il reddito al netto delle imposte è {{total}} l'anno. Inserisci lo stipendio o le spese attuali mancanti per confrontarlo con la spesa.",
+      "basis": "Il reddito è al netto dell'imposta sul reddito stimata, con il 25% di ogni prelievo dal proprio montante esente. Tutte le cifre sono in valuta di oggi con un'inflazione del {{inflation}}%.",
+      "potEmpty": "Il montante pensionistico di {{name}} si esaurisce nel {{year}}; dopo non paga più nulla.",
+      "potEmptyCell": "Montante esaurito",
+      "balanceNegative": "Il saldo risparmi scende sotto zero nel {{year}}: la spesa supera quanto coprono reddito e risparmi.",
+      "balanceUnknown": "Il saldo risparmi non è mostrato dal {{year}}: inserisci lo stipendio o le spese attuali mancanti.",
+      "afterTax": "dopo {{tax}} di imposte",
       "breakdownHeading": "{{name}}: ripartizione del reddito pensionistico a {{age}} anni"
     },
     "settings": {
@@ -1643,14 +1654,14 @@
     "prediction": {
       "earliest": "Età stimata di pensionamento più precoce: {{age}}",
       "noBreakdown": "Nessuna ripartizione del reddito disponibile.",
-      "onTrack": "Sei sulla buona strada: il reddito annuo previsto di {{total}} raggiunge il tuo obiettivo di {{desired}}.",
-      "onTrackWithAge": "Sei sulla buona strada: il reddito previsto di {{total}} raggiunge il tuo obiettivo di {{desired}} — potresti andare in pensione già a {{age}} anni.",
-      "shortfall": "Il reddito previsto lascia un ammanco di {{shortfallAnnual}} all'anno ({{shortfallMonthly}} al mese) rispetto al tuo obiettivo di {{desired}}.",
-      "shortfallWithAge": "Potresti andare in pensione già a {{age}} anni, ma il reddito previsto lascia un ammanco di {{shortfallAnnual}} all'anno ({{shortfallMonthly}} al mese) rispetto al tuo obiettivo di {{desired}}."
+      "onTrack": "Sei sulla buona strada: il reddito annuo previsto al netto delle imposte stimate di {{total}} raggiunge il tuo obiettivo di {{desired}}.",
+      "onTrackWithAge": "Sei sulla buona strada: il reddito previsto al netto delle imposte stimate di {{total}} raggiunge il tuo obiettivo di {{desired}}. Il solo montante, al lordo delle imposte, potrebbe coprirlo dai {{age}} anni.",
+      "shortfall": "Il reddito previsto al netto delle imposte stimate lascia un ammanco di {{shortfallAnnual}} all'anno ({{shortfallMonthly}} al mese) rispetto al tuo obiettivo di {{desired}}.",
+      "shortfallWithAge": "Il reddito previsto al netto delle imposte stimate lascia un ammanco di {{shortfallAnnual}} all'anno ({{shortfallMonthly}} al mese) rispetto al tuo obiettivo di {{desired}}. Il solo montante, al lordo delle imposte, potrebbe coprirlo dai {{age}} anni."
     },
     "retirementAge": "Età pensionistica prevista: {{age}}",
-    "totalAnnualIncome": "Reddito annuo totale",
-    "totalMonthlyIncome": "Reddito mensile totale",
+    "totalAnnualIncome": "Reddito annuo totale (al lordo delle imposte)",
+    "totalMonthlyIncome": "Reddito mensile totale (al lordo delle imposte)",
     "careerPath": {
       "accelerated": {
         "helper": "Crescita annua ipotizzata più alta, con più rischio",
@@ -1679,7 +1690,7 @@
       "heading": "Adatta il piano alla tua vita di oggi",
       "kicker": "Adesso"
     },
-    "projectedPot": "Montante previsto a {{age}} anni",
+    "projectedPot": "Montante previsto a {{age}} anni (valuta di oggi)",
     "statePensionLabel": "Pensione statale (£/anno)",
     "title": "Previsione pensionistica",
     "contribution": {
@@ -1717,7 +1728,7 @@
       "addLabel": "{{name}}: aggiungi piano",
       "removeLabel": "{{name}}: rimuovi {{scheme}}",
       "entry": "{{scheme}}: {{amount}} l'anno dall'età di {{age}} anni",
-      "helper": "Inserisci la pensione annua di ogni piano dall'ultimo estratto e l'età da cui è pagata. È usata così com'è, senza rivalutazioni né adeguamenti per anticipo o rinvio. Aggiungi l'eventuale capitale esentasse tra le somme attese."
+      "helper": "Inserisci la pensione annua di ogni piano dall'ultimo estratto e l'età da cui è pagata. È usata così com'è, in valuta di oggi, come se seguisse l'inflazione, senza adeguamenti per anticipo o rinvio. Aggiungi l'eventuale capitale esentasse tra le somme attese."
     },
     "taper": {
       "reduced": "{{name}}: l'annual allowance pensionistica è ridotta a {{allowance}} all'anno ({{monthly}} al mese), in base a un threshold income di {{threshold}} e a un adjusted income di {{adjusted}}.",
@@ -3046,14 +3057,6 @@
     "invalidEmail": "Inserisci un indirizzo email valido.",
     "submitFailed": "Qualcosa è andato storto nell’invio della richiesta. Riprova."
   },
-  "editAccountForm": {
-    "account": "Conto",
-    "isaKindUnset": "Non impostato",
-    "save": "Salva",
-    "saving": "Salvataggio…",
-    "saveFailed": "Si è verificato un errore durante il salvataggio del conto. Riprova.",
-    "notFound": "Questo conto non può essere modificato qui."
-  },
   "addAccountForm": {
     "typeRequired": "Scegli o inserisci un tipo di conto.",
     "typeInvalidChars": "Il tipo di conto può contenere solo lettere minuscole, numeri, '-' e '_'.",
@@ -3064,6 +3067,9 @@
     "other": "Altro…",
     "customType": "Tipo di conto personalizzato",
     "customTypePlaceholder": "es. junior-isa",
+    "currencyOptional": "Valuta (facoltativo)",
+    "creating": "Creazione…",
+    "addAccount": "Aggiungi conto",
     "isaKind": "Tipo di ISA",
     "isaKinds": {
       "stocks_and_shares": "ISA azionario",
@@ -3071,10 +3077,7 @@
     },
     "displayName": "Nome (facoltativo)",
     "displayNamePlaceholder": "es. ISA per imprevisti",
-    "nameTaken": "Un altro conto ha già questo nome. Scegline uno diverso.",
-    "currencyOptional": "Valuta (facoltativo)",
-    "creating": "Creazione…",
-    "addAccount": "Aggiungi conto"
+    "nameTaken": "Un altro conto ha già questo nome. Scegline uno diverso."
   },
   "transactionsTable": {
     "rowsPerPage": "Righe per pagina:",
@@ -3924,12 +3927,12 @@
     "exportPdf": "Esporta PDF",
     "importCsv": "Importa CSV",
     "addAccount": "Aggiungi conto",
-    "editAccount": "Modifica conto",
     "cancelImport": "Annulla importazione",
     "viewCompliance": "Visualizza avvisi di conformità",
     "complianceError": "Impossibile caricare gli avvisi di conformità.",
     "reconcileStatement": "Riconcilia estratto conto",
-    "closeReconcile": "Chiudi la riconciliazione dell'estratto"
+    "closeReconcile": "Chiudi la riconciliazione dell'estratto",
+    "editAccount": "Modifica conto"
   },
   "topMoversSummary": {
     "noGroup": "Nessun gruppo selezionato.",
@@ -4837,7 +4840,6 @@
   "retirementReadiness": {
     "heading": "Preparazione alla pensione: test storico dei prelievi",
     "description": "Il montante previsto, simulato su sequenze storiche di rendimenti, in denaro di oggi.",
-    "descriptionWindows": "Il montante previsto, simulato su ogni finestra completa di {{years}} anni di rendimenti storici con inizio dal {{first}} al {{last}}, in denaro di oggi.",
     "running": "In esecuzione…",
     "runNow": "Esegui ora",
     "empty": "Nessun report di preparazione ancora. Eseguilo per simulare le finestre storiche.",
@@ -4858,6 +4860,7 @@
     "changed": "Modificato dall'ultima esecuzione: {{label}}",
     "flagsLabel": "Segnalazioni",
     "caveatsLabel": "Avvertenze",
+    "descriptionWindows": "Il montante previsto, simulato su ogni finestra completa di {{years}} anni di rendimenti storici con inizio dal {{first}} al {{last}}, in denaro di oggi.",
     "inputs": {
       "heading": "Dati usati in questa esecuzione",
       "retirementAge": "Età di pensionamento",
@@ -4930,5 +4933,13 @@
   "deleteSeries": {
     "delete": "Elimina serie",
     "deleting": "Eliminazione…"
+  },
+  "editAccountForm": {
+    "account": "Conto",
+    "isaKindUnset": "Non impostato",
+    "save": "Salva",
+    "saving": "Salvataggio…",
+    "saveFailed": "Si è verificato un errore durante il salvataggio del conto. Riprova.",
+    "notFound": "Questo conto non può essere modificato qui."
   }
 }

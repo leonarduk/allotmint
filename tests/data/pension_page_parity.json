@@ -602,7 +602,7 @@
           "spending": 25200,
           "net": 13839.599999999999,
           "balance": 162220.4,
-          "gap": null
+          "gap": 13839.599999999999
         },
         {
           "year": 2031,
@@ -674,19 +674,19 @@
             54
           ],
           "incomes": [
-            14000,
+            13914,
             6000
           ],
           "statuses": [
             "retired",
             "retired"
           ],
-          "total": 20000,
+          "total": 19914,
           "lump_sum": 0,
           "spending": 24000,
-          "net": -4000,
-          "balance": 116220.4,
-          "gap": -4000
+          "net": -4086,
+          "balance": 116134.4,
+          "gap": -4086
         },
         {
           "year": 2035,
@@ -695,19 +695,19 @@
             55
           ],
           "incomes": [
-            14000,
-            15000
+            13914,
+            14814
           ],
           "statuses": [
             "retired",
             "retired"
           ],
-          "total": 29000,
+          "total": 28728,
           "lump_sum": 0,
           "spending": 24000,
-          "net": 5000,
-          "balance": 121220.4,
-          "gap": 5000
+          "net": 4728,
+          "balance": 120862.4,
+          "gap": 4728
         },
         {
           "year": 2036,
@@ -716,19 +716,19 @@
             56
           ],
           "incomes": [
-            14000,
-            15000
+            13914,
+            14814
           ],
           "statuses": [
             "retired",
             "retired"
           ],
-          "total": 29000,
+          "total": 28728,
           "lump_sum": 0,
           "spending": 24000,
-          "net": 5000,
-          "balance": 126220.4,
-          "gap": 5000
+          "net": 4728,
+          "balance": 125590.4,
+          "gap": 4728
         },
         {
           "year": 2037,
@@ -737,19 +737,19 @@
             57
           ],
           "incomes": [
-            14000,
-            15000
+            13914,
+            14814
           ],
           "statuses": [
             "retired",
             "retired"
           ],
-          "total": 29000,
+          "total": 28728,
           "lump_sum": 0,
           "spending": 24000,
-          "net": 5000,
-          "balance": 131220.4,
-          "gap": 5000
+          "net": 4728,
+          "balance": 130318.4,
+          "gap": 4728
         },
         {
           "year": 2038,
@@ -759,18 +759,18 @@
           ],
           "incomes": [
             0,
-            15000
+            18814
           ],
           "statuses": [
             "ended",
             "retired"
           ],
-          "total": 15000,
+          "total": 18814,
           "lump_sum": 0,
-          "spending": 24000,
-          "net": -9000,
-          "balance": 122220.4,
-          "gap": -9000
+          "spending": 16000,
+          "net": 2814,
+          "balance": 133132.4,
+          "gap": 2814
         },
         {
           "year": 2039,
@@ -780,24 +780,26 @@
           ],
           "incomes": [
             0,
-            15000
+            18814
           ],
           "statuses": [
             "ended",
             "retired"
           ],
-          "total": 15000,
+          "total": 18814,
           "lump_sum": 0,
-          "spending": 24000,
-          "net": -9000,
-          "balance": 113220.4,
-          "gap": -9000
+          "spending": 16000,
+          "net": 2814,
+          "balance": 135946.4,
+          "gap": 2814
         }
       ],
       "expected_milestone_years": [
+        2030,
         2031,
         2034,
-        2035
+        2035,
+        2038
       ]
     },
     {
@@ -896,7 +898,7 @@
           "lump_sum": 0,
           "spending": null,
           "net": null,
-          "balance": 0,
+          "balance": null,
           "gap": null
         },
         {
@@ -914,7 +916,7 @@
           "lump_sum": 800,
           "spending": null,
           "net": null,
-          "balance": 800,
+          "balance": null,
           "gap": null
         },
         {
@@ -932,7 +934,7 @@
           "lump_sum": 0,
           "spending": null,
           "net": null,
-          "balance": 800,
+          "balance": null,
           "gap": null
         },
         {
@@ -950,7 +952,7 @@
           "lump_sum": 0,
           "spending": null,
           "net": null,
-          "balance": 800,
+          "balance": null,
           "gap": null
         },
         {
@@ -968,7 +970,7 @@
           "lump_sum": 0,
           "spending": null,
           "net": null,
-          "balance": 800,
+          "balance": null,
           "gap": null
         },
         {
@@ -986,7 +988,7 @@
           "lump_sum": 0,
           "spending": 12000,
           "net": -8000,
-          "balance": -7200,
+          "balance": null,
           "gap": -8000
         },
         {
@@ -1004,7 +1006,7 @@
           "lump_sum": 0,
           "spending": 12000,
           "net": -8000,
-          "balance": -15200,
+          "balance": null,
           "gap": -8000
         },
         {
@@ -1022,7 +1024,7 @@
           "lump_sum": 0,
           "spending": 12000,
           "net": -8000,
-          "balance": -23200,
+          "balance": null,
           "gap": -8000
         },
         {
@@ -1031,17 +1033,17 @@
             58
           ],
           "incomes": [
-            14000
+            13914
           ],
           "statuses": [
             "retired"
           ],
-          "total": 14000,
+          "total": 13914,
           "lump_sum": 0,
           "spending": 12000,
-          "net": 2000,
-          "balance": -21200,
-          "gap": 2000
+          "net": 1914,
+          "balance": null,
+          "gap": 1914
         },
         {
           "year": 2035,
@@ -1049,17 +1051,17 @@
             59
           ],
           "incomes": [
-            14000
+            13914
           ],
           "statuses": [
             "retired"
           ],
-          "total": 14000,
+          "total": 13914,
           "lump_sum": 0,
           "spending": 12000,
-          "net": 2000,
-          "balance": -19200,
-          "gap": 2000
+          "net": 1914,
+          "balance": null,
+          "gap": 1914
         },
         {
           "year": 2036,
@@ -1067,17 +1069,17 @@
             60
           ],
           "incomes": [
-            14000
+            13914
           ],
           "statuses": [
             "retired"
           ],
-          "total": 14000,
+          "total": 13914,
           "lump_sum": 0,
           "spending": 12000,
-          "net": 2000,
-          "balance": -17200,
-          "gap": 2000
+          "net": 1914,
+          "balance": null,
+          "gap": 1914
         },
         {
           "year": 2037,
@@ -1085,17 +1087,17 @@
             61
           ],
           "incomes": [
-            14000
+            13914
           ],
           "statuses": [
             "retired"
           ],
-          "total": 14000,
+          "total": 13914,
           "lump_sum": 0,
           "spending": 12000,
-          "net": 2000,
-          "balance": -15200,
-          "gap": 2000
+          "net": 1914,
+          "balance": null,
+          "gap": 1914
         }
       ],
       "expected_milestone_years": [

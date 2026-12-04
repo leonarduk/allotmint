@@ -3,6 +3,7 @@ from pathlib import Path
 from pytest import MonkeyPatch
 
 from backend.common.account_models import PersonMetadata
+from backend.common.pension import DEFAULT_INFLATION_PCT
 from backend.config import config
 from backend.routes import pension
 
@@ -25,9 +26,10 @@ def test_pension_forecast_counts_prefixed_sipp_accounts(monkeypatch: MonkeyPatch
     )
     monkeypatch.setattr("backend.routes.pension._age_from_dob", lambda dob: 40)
     monkeypatch.setattr("backend.routes.pension.state_pension_age_uk", lambda dob: 67)
+    sent = {}
     monkeypatch.setattr(
         "backend.routes.pension.forecast_pension",
-        lambda **kwargs: {"projection": []},
+        lambda **kwargs: sent.update(kwargs) or {"projection": []},
     )
     monkeypatch.setattr("backend.routes.pension.resolve_accounts_root", lambda req: Path("."))
 
@@ -54,3 +56,5 @@ def test_pension_forecast_counts_prefixed_sipp_accounts(monkeypatch: MonkeyPatch
     )
 
     assert result["pension_pot_gbp"] == 10000.0
+    # The page states pots in today's money, so the route asks for that (#11565).
+    assert sent["inflation_pct"] == DEFAULT_INFLATION_PCT

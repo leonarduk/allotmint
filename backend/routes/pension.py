@@ -10,6 +10,7 @@ from backend.auth import get_active_user
 from backend.common.authz import ensure_owner_access
 from backend.common.data_loader import load_person_metadata
 from backend.common.pension import (
+    DEFAULT_INFLATION_PCT,
     DEFINED_CONTRIBUTION_ACCOUNT_MARKERS,
     _age_from_dob,
     dc_pension_pot_gbp,
@@ -136,7 +137,10 @@ def pension_forecast(
     ] = None,
     identity: Optional[str] = Depends(get_active_user),
 ):
-    """Forecast ``owner``'s retirement income; the caller must be authorised for ``owner`` (#11346)."""
+    """Forecast ``owner``'s retirement income; the caller must be authorised for ``owner`` (#11346).
+
+    Pot figures are in today's money at :data:`DEFAULT_INFLATION_PCT` (#11565).
+    """
     accounts_root = resolve_accounts_root(request)
     ensure_owner_access(identity, owner, accounts_root)
     return forecast_for_owner(
@@ -152,6 +156,7 @@ def pension_forecast(
         desired_income_annual=desired_income_annual,
         retirement_age=retirement_age,
         db_pension=db_pension,
+        inflation_pct=DEFAULT_INFLATION_PCT,
     )
 
 
@@ -184,12 +189,15 @@ def forecast_for_owner(
     desired_income_annual: float | None = None,
     retirement_age: int | None = None,
     db_pension: list[str] | None = None,
+    inflation_pct: float = 0.0,
 ) -> dict:
     """The ``/pension/forecast`` result for ``owner``, without the route's owner-access check.
 
     For callers that have already checked access or run as a system job, such
     as the retirement readiness monitor (backend/retirement/readiness.py,
-    #10510). Raises ``HTTPException`` for bad input, as the route does.
+    #10510). Pot figures are nominal unless ``inflation_pct`` is given (the
+    readiness run deflates them itself). Raises ``HTTPException`` for bad
+    input, as the route does.
     """
     dob, current_age = _load_dob(owner, accounts_root)
 
@@ -266,6 +274,7 @@ def forecast_for_owner(
             desired_income_annual=desired_income_annual,
             initial_pot=pension_pot,
             state_pension_age=state_pension_age,
+            inflation_pct=inflation_pct,
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc

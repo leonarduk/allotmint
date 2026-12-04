@@ -1550,24 +1550,35 @@
       "monthlySavings": "{{name}} : cotisation retraite mensuelle",
       "employerContribution": "{{name}} : cotisation employeur",
       "retiresOn": "Départ en {{date}}",
-      "personSummary": "{{name}} part à la retraite à {{age}} ans ({{date}}) avec un capital prévu de {{pot}}",
+      "personSummary": "{{name}} part à la retraite à {{age}} ans ({{date}}) avec un capital prévu de {{pot}} en argent d'aujourd'hui",
       "combinedPot": "Capitaux prévus cumulés : {{pot}}",
-      "surplus": "À partir de {{year}}, une fois les deux à la retraite, le revenu combiné est de {{total}} par an, soit {{gap}} au-dessus de l'objectif.",
-      "shortfall": "À partir de {{year}}, une fois les deux à la retraite, le revenu combiné est de {{total}} par an, soit {{gap}} en dessous de l'objectif.",
+      "surplus": "À partir de {{year}}, une fois les deux à la retraite, le revenu combiné après impôt est de {{total}} par an, soit {{gap}} au-dessus de l'objectif de {{spending}}.",
+      "shortfall": "À partir de {{year}}, une fois les deux à la retraite, le revenu combiné après impôt est de {{total}} par an, soit {{gap}} en dessous de l'objectif de {{spending}}.",
       "cashflowHeading": "Flux de trésorerie combiné",
       "year": "Année",
       "total": "Combiné",
-      "assumptions": "Le salaire est affiché après cotisation retraite, impôt sur le revenu et National Insurance, aux taux 2026/27 pour l'Angleterre, le pays de Galles et l'Irlande du Nord ; à partir de 2029, seules 2 000 £ de sacrifice salarial par an échappent à la National Insurance. Les dépenses actuelles s'appliquent tant que quelqu'un travaille, puis des dépenses de retraite de {{target}} par an. L'épargne cumulée part de la valeur actuelle des ISA et ne rapporte rien. L'impôt sur les pensions, l'inflation, les augmentations et les prestations de réversion ne sont pas modélisés. Chaque capital verse 1/20 par an, de façon constante, dès la retraite. Les années sont des années civiles entières et tous utilisent la croissance des placements choisie ci-dessus. Avec le relief at source, l'avantage aux taux supérieurs est supposé réclamé auprès du HMRC.",
+      "assumptions": "Tous les montants sont en argent d'aujourd'hui : les capitaux sont convertis avec une inflation de {{inflation}} % par an, et la croissance des placements choisie ci-dessus s'entend avant inflation et après frais. Le salaire est affiché après cotisation retraite, impôt sur le revenu et National Insurance, et les pensions après impôt sur le revenu (sans National Insurance), aux taux 2026/27 pour l'Angleterre, le pays de Galles et l'Irlande du Nord, les tranches et abattements étant supposés suivre l'inflation. 25 % de chaque retrait de son propre capital sont non imposables jusqu'à ce que ce total atteigne le plafond de 268 275 £ ; le capital non imposable déjà retiré n'est pas compté. À partir de 2029, seules 2 000 £ de sacrifice salarial par an échappent à la National Insurance. Chaque capital verse chaque année 1/20 de sa valeur à la retraite, en début d'année ; le reste croît et les versements cessent quand il est épuisé. Quand un plan se termine, le capital restant revient à l'autre personne, qui retire le même montant annuel, non imposable si le plan s'est terminé avant 75 ans et imposé sinon ; la pension d'État et la pension à prestations définies de ce plan cessent, et les dépenses du foyer tombent aux deux tiers. Les droits de succession, les pensions de réversion et les augmentations ne sont pas modélisés. Les dépenses actuelles s'appliquent tant que quelqu'un travaille, puis des dépenses de retraite de {{target}} par an. L'épargne cumulée part de la valeur actuelle des ISA et conserve cette valeur en argent d'aujourd'hui ; les sommes ponctuelles sont en argent d'aujourd'hui. Les années sont des années civiles entières. Avec le relief at source, l'avantage aux taux supérieurs est supposé réclamé auprès du HMRC.",
       "status": {
         "working": "{{age}} ans, en activité",
         "retired": "{{age}} ans, à la retraite",
         "ended": "Plan terminé"
       },
-      "surplusSolo": "À partir de {{year}}, à la retraite, le revenu est de {{total}} par an, soit {{gap}} au-dessus de l'objectif.",
-      "shortfallSolo": "À partir de {{year}}, à la retraite, le revenu est de {{total}} par an, soit {{gap}} en dessous de l'objectif.",
+      "surplusSolo": "À partir de {{year}}, à la retraite, le revenu après impôt est de {{total}} par an, soit {{gap}} au-dessus de l'objectif de {{spending}}.",
+      "shortfallSolo": "À partir de {{year}}, à la retraite, le revenu après impôt est de {{total}} par an, soit {{gap}} en dessous de l'objectif de {{spending}}.",
       "cashflowHeadingSolo": "Flux de trésorerie",
       "isaStart": "L'épargne cumulée part de {{amount}}, la valeur actuelle des ISA détenus.",
       "isaFailed": "Impossible de lire les ISA, l'épargne cumulée part donc de zéro : {{error}}",
+      "surplusWorking": "À partir de {{year}}, tant que {{working}} travaille encore, le revenu combiné après impôt est de {{total}} par an, soit {{gap}} au-dessus des dépenses actuelles de {{spending}}.",
+      "shortfallWorking": "À partir de {{year}}, tant que {{working}} travaille encore, le revenu combiné après impôt est de {{total}} par an, soit {{gap}} en dessous des dépenses actuelles de {{spending}}.",
+      "surplusSurvivor": "À partir de {{year}}, après la fin du plan de {{ended}}, le revenu après impôt est de {{total}} par an, soit {{gap}} au-dessus de dépenses de {{spending}} (deux tiers du montant du foyer).",
+      "shortfallSurvivor": "À partir de {{year}}, après la fin du plan de {{ended}}, le revenu après impôt est de {{total}} par an, soit {{gap}} en dessous de dépenses de {{spending}} (deux tiers du montant du foyer).",
+      "unknownGap": "À partir de {{year}}, le revenu après impôt est de {{total}} par an. Saisissez le salaire ou les dépenses actuelles manquants pour le comparer aux dépenses.",
+      "basis": "Le revenu est après impôt sur le revenu estimé, 25 % de chaque retrait de son propre capital étant non imposables. Tous les montants sont en argent d'aujourd'hui avec une inflation de {{inflation}} %.",
+      "potEmpty": "Le capital retraite de {{name}} est épuisé en {{year}} ; il ne verse plus rien ensuite.",
+      "potEmptyCell": "Capital épuisé",
+      "balanceNegative": "L'épargne cumulée passe sous zéro en {{year}} : les dépenses dépassent ce que couvrent revenus et épargne.",
+      "balanceUnknown": "L'épargne cumulée n'est pas affichée à partir de {{year}} : saisissez le salaire ou les dépenses actuelles manquants.",
+      "afterTax": "après {{tax}} d'impôt",
       "breakdownHeading": "{{name}} : répartition du revenu de retraite à {{age}} ans"
     },
     "settings": {
@@ -1643,14 +1654,14 @@
     "prediction": {
       "earliest": "Âge estimé de départ le plus tôt : {{age}}",
       "noBreakdown": "Aucune répartition de revenu disponible.",
-      "onTrack": "Vous êtes sur la bonne voie : le revenu annuel projeté de {{total}} atteint votre objectif de {{desired}}.",
-      "onTrackWithAge": "Vous êtes sur la bonne voie : le revenu projeté de {{total}} atteint votre objectif de {{desired}} — vous pourriez partir à la retraite dès l’âge de {{age}} ans.",
-      "shortfall": "Le revenu projeté laisse un déficit de {{shortfallAnnual}} par an ({{shortfallMonthly}} par mois) par rapport à votre objectif de {{desired}}.",
-      "shortfallWithAge": "Vous pourriez partir à la retraite dès l’âge de {{age}} ans, mais votre revenu projeté laisse un déficit de {{shortfallAnnual}} par an ({{shortfallMonthly}} par mois) par rapport à votre objectif de {{desired}}."
+      "onTrack": "Vous êtes sur la bonne voie : le revenu annuel projeté après impôt estimé de {{total}} atteint votre objectif de {{desired}}.",
+      "onTrackWithAge": "Vous êtes sur la bonne voie : le revenu projeté après impôt estimé de {{total}} atteint votre objectif de {{desired}}. Le capital seul, avant impôt, pourrait le couvrir dès {{age}} ans.",
+      "shortfall": "Le revenu projeté après impôt estimé laisse un déficit de {{shortfallAnnual}} par an ({{shortfallMonthly}} par mois) par rapport à votre objectif de {{desired}}.",
+      "shortfallWithAge": "Le revenu projeté après impôt estimé laisse un déficit de {{shortfallAnnual}} par an ({{shortfallMonthly}} par mois) par rapport à votre objectif de {{desired}}. Le capital seul, avant impôt, pourrait le couvrir dès {{age}} ans."
     },
     "retirementAge": "Âge de retraite prévu : {{age}}",
-    "totalAnnualIncome": "Revenu annuel total",
-    "totalMonthlyIncome": "Revenu mensuel total",
+    "totalAnnualIncome": "Revenu annuel total (avant impôt)",
+    "totalMonthlyIncome": "Revenu mensuel total (avant impôt)",
     "careerPath": {
       "accelerated": {
         "helper": "Croissance annuelle supposée plus forte, avec plus de risque",
@@ -1679,7 +1690,7 @@
       "heading": "Adaptez le plan à votre vie d'aujourd'hui",
       "kicker": "Maintenant"
     },
-    "projectedPot": "Capital projeté à {{age}} ans",
+    "projectedPot": "Capital projeté à {{age}} ans (argent d'aujourd'hui)",
     "statePensionLabel": "Pension publique (£/an)",
     "title": "Prévision de retraite",
     "contribution": {
@@ -1717,7 +1728,7 @@
       "addLabel": "{{name}} : ajouter un régime",
       "removeLabel": "{{name}} : retirer {{scheme}}",
       "entry": "{{scheme}} : {{amount}} par an à partir de {{age}} ans",
-      "helper": "Saisissez la pension annuelle de chaque régime d'après son dernier relevé et l'âge de versement. Elle est utilisée telle quelle, sans revalorisation ni ajustement pour liquidation anticipée ou différée. Ajoutez tout capital non imposable aux sommes attendues."
+      "helper": "Saisissez la pension annuelle de chaque régime d'après son dernier relevé et l'âge de versement. Elle est utilisée telle quelle, en argent d'aujourd'hui, comme si elle suivait l'inflation, sans ajustement pour liquidation anticipée ou différée. Ajoutez tout capital non imposable aux sommes attendues."
     },
     "taper": {
       "reduced": "{{name}} : l'abattement annuel de retraite est réduit à {{allowance}} par an ({{monthly}} par mois), sur la base d'un « threshold income » de {{threshold}} et d'un « adjusted income » de {{adjusted}}.",
@@ -3046,14 +3057,6 @@
     "invalidEmail": "Veuillez saisir une adresse e-mail valide.",
     "submitFailed": "Une erreur s’est produite lors de l’envoi de votre demande. Veuillez réessayer."
   },
-  "editAccountForm": {
-    "account": "Compte",
-    "isaKindUnset": "Non défini",
-    "save": "Enregistrer",
-    "saving": "Enregistrement…",
-    "saveFailed": "Une erreur s'est produite lors de l'enregistrement du compte. Veuillez réessayer.",
-    "notFound": "Ce compte ne peut pas être modifié ici."
-  },
   "addAccountForm": {
     "typeRequired": "Veuillez choisir ou saisir un type de compte.",
     "typeInvalidChars": "Le type de compte ne peut contenir que des minuscules, des chiffres, '-' et '_'.",
@@ -3064,6 +3067,9 @@
     "other": "Autre…",
     "customType": "Type de compte personnalisé",
     "customTypePlaceholder": "p. ex. junior-isa",
+    "currencyOptional": "Devise (facultatif)",
+    "creating": "Création…",
+    "addAccount": "Ajouter un compte",
     "isaKind": "Type d’ISA",
     "isaKinds": {
       "stocks_and_shares": "ISA actions et parts",
@@ -3071,10 +3077,7 @@
     },
     "displayName": "Nom (facultatif)",
     "displayNamePlaceholder": "p. ex. ISA de précaution",
-    "nameTaken": "Un autre compte porte déjà ce nom. Veuillez en choisir un autre.",
-    "currencyOptional": "Devise (facultatif)",
-    "creating": "Création…",
-    "addAccount": "Ajouter un compte"
+    "nameTaken": "Un autre compte porte déjà ce nom. Veuillez en choisir un autre."
   },
   "transactionsTable": {
     "rowsPerPage": "Lignes par page :",
@@ -3924,12 +3927,12 @@
     "exportPdf": "Exporter en PDF",
     "importCsv": "Importer un CSV",
     "addAccount": "Ajouter un compte",
-    "editAccount": "Modifier le compte",
     "cancelImport": "Annuler l'importation",
     "viewCompliance": "Voir les alertes de conformité",
     "complianceError": "Impossible de charger les alertes de conformité.",
     "reconcileStatement": "Rapprocher un relevé",
-    "closeReconcile": "Fermer le rapprochement de relevé"
+    "closeReconcile": "Fermer le rapprochement de relevé",
+    "editAccount": "Modifier le compte"
   },
   "topMoversSummary": {
     "noGroup": "Aucun groupe sélectionné.",
@@ -4837,7 +4840,6 @@
   "retirementReadiness": {
     "heading": "Préparation à la retraite : test historique de décaissement",
     "description": "Le capital projeté, rejoué sur des séquences historiques de rendements, en argent d'aujourd'hui.",
-    "descriptionWindows": "Le capital projeté, rejoué sur chaque période complète de {{years}} ans de rendements historiques commençant de {{first}} à {{last}}, en argent d'aujourd'hui.",
     "running": "En cours…",
     "runNow": "Lancer maintenant",
     "empty": "Aucun rapport de préparation pour l'instant. Lancez-le pour rejouer les fenêtres historiques.",
@@ -4858,6 +4860,7 @@
     "changed": "Modifié depuis la dernière exécution : {{label}}",
     "flagsLabel": "Signalements",
     "caveatsLabel": "Réserves",
+    "descriptionWindows": "Le capital projeté, rejoué sur chaque période complète de {{years}} ans de rendements historiques commençant de {{first}} à {{last}}, en argent d'aujourd'hui.",
     "inputs": {
       "heading": "Données utilisées pour cette exécution",
       "retirementAge": "Âge de la retraite",
@@ -4930,5 +4933,13 @@
   "deleteSeries": {
     "delete": "Supprimer la série",
     "deleting": "Suppression…"
+  },
+  "editAccountForm": {
+    "account": "Compte",
+    "isaKindUnset": "Non défini",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "saveFailed": "Une erreur s'est produite lors de l'enregistrement du compte. Veuillez réessayer.",
+    "notFound": "Ce compte ne peut pas être modifié ici."
   }
 }

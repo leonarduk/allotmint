@@ -101,6 +101,9 @@ export function GlossaryProvider({
  * /metrics-explained href — so middle-click, "open in new tab" and the
  * no-provider fallback all still work — but a plain left click opens the
  * overlay instead of navigating.
+ *
+ * Renders nothing when the overlay is disabled: the route goes with the same
+ * flag, so a link there would be a dead end.
  */
 export function GlossaryLink({
   to,
@@ -122,6 +125,11 @@ export function GlossaryLink({
   const glossary = useGlossary();
   const inRouterContext = useInRouterContext();
   const overridesNavigation = Boolean(glossary?.enabled) && isGlossaryPath(to);
+
+  // Where the glossary is switched off, the route is not mounted either: render
+  // nothing rather than a link to a dead end (#7476, #11616). Outside the app
+  // (no provider, e.g. an isolated component test) keep the link.
+  if (glossary && !glossary.enabled && isGlossaryPath(to)) return null;
 
   function handleClick(event: MouseEvent<HTMLAnchorElement>) {
     onClick?.(event);
@@ -179,7 +187,10 @@ function GlossaryModal({
   // The page underneath may carry the portfolio in the path (/performance/alice)
   // rather than the query, and the link that opened the overlay may carry a
   // range the page keeps in state (PerformanceDashboard's "since" picker), so
-  // precedence is link, then current URL, then path.
+  // precedence is link, then current URL, then path. A portfolio kept only in
+  // another component's state, with neither a path segment nor a query, is
+  // deliberately left out: the surface then says it has no context rather than
+  // guessing a portfolio.
   const context = useMemo(() => {
     const fromQuery = glossaryContextParams(searchParams);
     return {
@@ -190,6 +201,10 @@ function GlossaryModal({
     };
   }, [searchParams, pathname, overrides]);
 
+  // z-[60]: one step above the app's other overlays, which all use z-50
+  // (Modal.tsx, ReportBuilder.tsx, RightRail.tsx), so the glossary can open over
+  // an instrument drawer or a drill-down. The provider also renders after Root,
+  // so it paints last even where a page styles its own layers.
   return (
     <Modal
       onClose={onClose}

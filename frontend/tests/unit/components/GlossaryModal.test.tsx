@@ -125,17 +125,23 @@ describe('glossary overlay (#11616)', () => {
     }
   });
 
-  it('stays a plain link, and opens nothing, where advanced analytics is off', () => {
+  it('hides every glossary link where advanced analytics is off', () => {
+    // The route is not mounted there, so a link would be a dead end — the same
+    // class of bug as #7476.
     renderInApp(
-      <GlossaryLink to="/metrics-explained">Glossary</GlossaryLink>,
+      <>
+        <GlossaryLink to="/metrics-explained">Glossary</GlossaryLink>
+        <InfoTip label="What does RSI mean?" to="/metrics-explained#rsi">
+          RSI measures momentum.
+        </InfoTip>
+      </>,
       { enabled: false }
     );
 
-    const link = screen.getByRole('link', { name: 'Glossary' });
-    expect(link).toHaveAttribute('href', '/metrics-explained');
-
-    fireEvent.click(link);
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    // The tip still explains the term; only its link to the glossary goes away.
+    expect(screen.getByText('RSI measures momentum.')).toBeInTheDocument();
   });
 
   it('opens from an InfoTip "Learn more" affordance', () => {

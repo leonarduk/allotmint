@@ -83,7 +83,12 @@ export function GlossarySurface({
   // and the page cannot fight over the same ids if both are ever mounted.
   useEffect(() => {
     if (!anchor) return;
-    const target = rootRef.current?.querySelector<HTMLElement>(`[id="${anchor}"]`);
+    // Matched by id rather than with a `[id="..."]` selector: the fragment is
+    // decoded from the URL, and escaping it correctly is not worth the risk for
+    // a list this size.
+    const target = Array.from(
+      rootRef.current?.querySelectorAll<HTMLElement>("[id]") ?? [],
+    ).find((element) => element.id === anchor);
     target?.scrollIntoView?.({ block: "start" });
   }, [anchor]);
 

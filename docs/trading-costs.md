@@ -29,7 +29,8 @@ was due because the trade is a sale, a fund deal or a US share.
 
 Platform fees are shown as **one year on today's holdings** under today's tariff.
 Past platform fees are not replayed; `FEES` rows already in the ledger are listed
-by year.
+by year. The annual figure reads unknown if any holding is unvalued or
+unclassified, or sits in an account type no tariff covers.
 
 A trade is not priced, with the reason shown, when there is no sourced tariff for
 its date, the instrument record has no `instrumentType` (an asset class alone does

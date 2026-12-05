@@ -180,6 +180,23 @@ def test_an_unvalued_holding_makes_the_platform_fee_unknown():
     assert (fee["annual_gbp"], fee["reason"], fee["unknown_holdings"]) == (None, "holdings_unknown", ["MYSTERY.L"])
 
 
+def test_holdings_in_an_unsupported_account_make_the_platform_fee_unknown():
+    mixed = {**accounts(), "lisa": Account("lisa", None, "GBP", "Lifetime ISA", "Fictional Acme")}
+    held = {**HELD, "lisa": HELD["isa"]}
+
+    fee = only_platform(report([], held=held, account_map=mixed))["platform_fee"]
+
+    assert (fee["annual_gbp"], fee["reason"]) == (None, "account_type_unsupported")
+
+
+def test_a_flat_owner_fee_is_charged_once():
+    flat = book(entry("a", platform_fee={"basis": "owner_flat", "annual_gbp": 12}))
+
+    fee = only_platform(report([], flat, HELD))["platform_fee"]
+
+    assert fee["annual_gbp"] == 12
+
+
 def test_a_whole_value_rate_is_chosen_by_total_investments():
     rules = {
         "basis": "owner_total_value",

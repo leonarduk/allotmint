@@ -14,7 +14,7 @@ from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional, Seque
 from backend.trading_costs.platform_fees import AccountValue, account_value, annual_platform_fee, portfolio_value
 from backend.trading_costs.replay import DATED, DealHistory, Priced, ReplayContext, price_all, replay_platform
 from backend.trading_costs.tariffs import TariffBook
-from backend.trading_costs.trades import Account, MetaLookup, Trade, collect_trades, number, supported_account_type
+from backend.trading_costs.trades import Account, MetaLookup, Trade, collect_trades, number
 
 NOT_COVERED = (
     "instrument_availability",
@@ -171,7 +171,7 @@ def build_report(
     values = [
         account_value(account, holdings.get(key, []), lookup)
         for key, account in accounts.items()
-        if account.currency == "GBP" and supported_account_type(account.account_type) and holdings.get(key)
+        if account.currency == "GBP" and holdings.get(key)
     ]
     context = ReplayContext(book, DealHistory.of(trades), portfolio_value(values), today)
     checks = _own_checks(context, trades)

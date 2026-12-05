@@ -100,6 +100,8 @@ def annual_platform_fee(
     unknown = [ticker for item in accounts for ticker in item.unknown]
     if unknown:
         return _unknown_fee("holdings_unknown", unknown)
+    if any(item.account.account_type is None for item in accounts):
+        return _unknown_fee("account_type_unsupported")
     tariffs, reason = _tariffs_today(book, platform_id, accounts, portfolio_value(accounts), today)
     if reason:
         return _unknown_fee(reason)

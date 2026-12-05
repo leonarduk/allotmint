@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as api from "@/api";
 import { AuthContext } from "@/AuthContext";
 import AccountManagement from "@/pages/AccountManagement";
+import { downloadCsvText } from "@/utils/downloadCsvText";
 
 vi.mock("@/api", () => ({
   getOwners: vi.fn(),
@@ -20,8 +21,11 @@ vi.mock("@/api", () => ({
   updateTransaction: vi.fn(),
   createAccount: vi.fn(),
   updateAccount: vi.fn(),
+  exportTransactionsCsv: vi.fn(),
+  importTransactionsCsv: vi.fn(),
   getProviders: vi.fn(),
 }));
+vi.mock("@/utils/downloadCsvText", () => ({ downloadCsvText: vi.fn() }));
 
 const owners = [
   { owner: "alice", full_name: "Alice Example", accounts: ["isa", "isa-2"], has_transactions_artifact: true },
@@ -91,6 +95,8 @@ describe("Account management page", () => {
     vi.mocked(api.deleteAccount).mockReset();
     vi.mocked(api.deleteOwner).mockReset();
     vi.mocked(api.deleteTransaction).mockReset();
+    vi.mocked(api.importTransactionsCsv).mockReset();
+    vi.mocked(api.getPortfolio).mockClear();
   });
 
   it("lists household users, their accounts and the selected account's transactions", async () => {
@@ -273,6 +279,107 @@ describe("Account management page", () => {
       date: "2026-01-02",
       reason: "monthly top up",
     });
+  });
+
+  it("opens the add form above the transaction list (#11641)", async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    await screen.findByText(/monthly top up/);
+    await user.click(screen.getByRole("button", { name: /Add transaction/i }));
+
+    const form = screen.getByRole("combobox", { name: "Type" });
+    const table = screen.getByRole("table");
+    expect(form.compareDocumentPosition(table) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("exports the selected account's transactions", async () => {
+    const user = userEvent.setup();
+    vi.mocked(api.exportTransactionsCsv).mockResolvedValue("date,type\r\n");
+    renderPage();
+
+    await screen.findByText(/monthly top up/);
+    await user.click(screen.getByRole("button", { name: "Export CSV" }));
+
+    expect(api.exportTransactionsCsv).toHaveBeenCalledWith("alice", "isa");
+    await waitFor(() => expect(downloadCsvText).toHaveBeenCalledWith("date,type\r\n", "alice-isa-transactions.csv"));
+  });
+
+  it("previews an import and writes only after confirmation", async () => {
+    const user = userEvent.setup();
+    const preview = {
+      dry_run: true,
+      counts: { new: 1, duplicate: 0, error: 1 },
+      rows: [
+        { line: 2, status: "new", message: null, warning: null, date: "2026-01-03", type: "DEPOSIT", ticker: null, units: null, price_gbp: null, amount_minor: 500 },
+        { line: 3, status: "error", message: "date is required", warning: null, date: null, type: "DEPOSIT", ticker: null, units: null, price_gbp: null, amount_minor: 1 },
+      ],
+    };
+    vi.mocked(api.importTransactionsCsv)
+      .mockResolvedValueOnce(preview as never)
+      .mockResolvedValue({ ...preview, dry_run: false } as never);
+    renderPage();
+    const file = new File(["date,type"], "rows.csv", { type: "text/csv" });
+
+    await screen.findByText(/monthly top up/);
+    await user.click(screen.getByRole("button", { name: "Import CSV" }));
+    await user.upload(screen.getByLabelText("CSV file"), file);
+
+    expect(await screen.findByText("date is required")).toBeInTheDocument();
+    expect(api.importTransactionsCsv).toHaveBeenCalledTimes(1);
+    expect(api.importTransactionsCsv).toHaveBeenCalledWith("alice", "isa", file, true);
+
+    await user.click(screen.getByRole("button", { name: "Import 1 transaction" }));
+
+    expect(await screen.findByText("Imported 1 transaction.")).toBeInTheDocument();
+    expect(api.importTransactionsCsv).toHaveBeenLastCalledWith("alice", "isa", file, false);
+  });
+
+  it("keeps the account and the result when a rebuild changes the id's case", async () => {
+    const user = userEvent.setup();
+    const preview = { dry_run: true, counts: { new: 1, duplicate: 0, error: 0 }, rows: [] };
+    vi.mocked(api.importTransactionsCsv)
+      .mockResolvedValueOnce(preview as never)
+      .mockResolvedValue({ ...preview, dry_run: false } as never);
+    renderPage();
+
+    await screen.findByText(/monthly top up/);
+    await user.click(screen.getByRole("button", { name: /Main ISA/ }));
+    vi.mocked(api.getPortfolio).mockResolvedValue({
+      ...portfolio,
+      accounts: portfolio.accounts.map((entry) => ({ ...entry, account_type: entry.account_type.toUpperCase() })),
+    } as never);
+    await user.click(screen.getByRole("button", { name: "Import CSV" }));
+    await user.upload(screen.getByLabelText("CSV file"), new File(["date,type"], "rows.csv", { type: "text/csv" }));
+    await user.click(await screen.findByRole("button", { name: "Import 1 transaction" }));
+
+    await waitFor(() => expect(api.getPortfolio).toHaveBeenCalledTimes(2));
+    expect(await screen.findByText("Imported 1 transaction.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Main ISA/ })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("shows why a file was refused and offers nothing to import", async () => {
+    const user = userEvent.setup();
+    vi.mocked(api.importTransactionsCsv).mockRejectedValue(new Error("Missing column: type"));
+    renderPage();
+
+    await screen.findByText(/monthly top up/);
+    await user.click(screen.getByRole("button", { name: "Import CSV" }));
+    await user.upload(screen.getByLabelText("CSV file"), new File(["date"], "bad.csv", { type: "text/csv" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Missing column: type");
+    expect(screen.queryByRole("button", { name: /^Import \d/ })).not.toBeInTheDocument();
+  });
+
+  it("closes the import panel when another account is selected", async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    await screen.findByText(/monthly top up/);
+    await user.click(screen.getByRole("button", { name: "Import CSV" }));
+    await user.click(screen.getByRole("button", { name: /Main ISA/ }));
+
+    expect(screen.queryByLabelText("CSV file")).not.toBeInTheDocument();
   });
 
   it("links each account's provider beside its button and lists providers", async () => {

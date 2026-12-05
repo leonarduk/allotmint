@@ -1845,7 +1845,7 @@ def _remove_appended(
         index = _find_appended(transactions, start, rows)
         if index is None:
             logger.error(
-                "Could not find the rows a cost-basis import appended to %s/%s; not removing them",
+                "Could not find the rows an import appended to %s/%s; not removing them",
                 sanitise_log_value(owner),
                 sanitise_log_value(tx_account),
             )

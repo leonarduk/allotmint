@@ -24,6 +24,8 @@ from xml.sax.saxutils import escape
 from mcp.types import Tool
 from openpyxl import Workbook
 
+from backend.common.csv_safety import FORMULA_PREFIXES, is_number
+
 TOOL_NAME = "export_file"
 
 MAX_ROWS = 5000
@@ -89,8 +91,6 @@ Cell = Any
 _FILENAME_UNSAFE = re.compile(r"[^A-Za-z0-9 _.-]+")
 # Characters XML 1.0 does not allow (all C0 controls except tab, LF and CR).
 _XML_INVALID = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
-# A spreadsheet treats text starting with one of these as a formula.
-_FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
 
 
 def call(arguments: Mapping[str, Any]) -> Tuple[str, bool, Optional[ExportedFile]]:
@@ -161,17 +161,9 @@ def _text(cell: Cell) -> str:
 def _neutralise_formula(value: str) -> str:
     """Stop a spreadsheet running text such as ``=HYPERLINK(...)`` as a formula."""
 
-    if not value.startswith(_FORMULA_PREFIXES) or _is_number(value):
+    if not value.startswith(FORMULA_PREFIXES) or is_number(value):
         return value
     return "'" + value
-
-
-def _is_number(value: str) -> bool:
-    try:
-        float(value)
-    except ValueError:
-        return False
-    return True
 
 
 def _render_csv(columns: Sequence[str], rows: Sequence[Sequence[Cell]], _title: Optional[str]) -> bytes:

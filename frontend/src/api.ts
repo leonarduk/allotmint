@@ -4284,6 +4284,51 @@ export const updateCashTransaction = (id: string, payload: CashTransactionUpdate
     body: JSON.stringify(payload),
   });
 
+// ───────────── Account transactions CSV (#11641) ─────────────
+export type TransactionCsvStatus = "new" | "duplicate" | "error";
+
+export interface TransactionCsvRow {
+  line: number;
+  status: TransactionCsvStatus;
+  message: string | null;
+  warning: string | null;
+  date: string | null;
+  type: string | null;
+  ticker: string | null;
+  units: number | null;
+  price_gbp: number | null;
+  amount_minor: number | null;
+}
+
+export interface TransactionCsvImportResponse {
+  dry_run: boolean;
+  counts: Record<TransactionCsvStatus, number>;
+  rows: TransactionCsvRow[];
+}
+
+const accountTransactionsUrl = (owner: string, account: string) =>
+  `${API_BASE}/accounts/${encodeURIComponent(owner)}/${encodeURIComponent(account)}/transactions`;
+
+/** One account's ledger as CSV text, in the format the import reads back. */
+export const exportTransactionsCsv = (owner: string, account: string) =>
+  fetchText(`${accountTransactionsUrl(owner, account)}.csv`);
+
+/** Preview (`dryRun`) or import a CSV into one account; only new rows are ever written. */
+export const importTransactionsCsv = (
+  owner: string,
+  account: string,
+  file: File,
+  dryRun: boolean,
+): Promise<TransactionCsvImportResponse> => {
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("dry_run", String(dryRun));
+  return fetchJson<TransactionCsvImportResponse>(`${accountTransactionsUrl(owner, account)}/import-csv`, {
+    method: "POST",
+    body: formData,
+  });
+};
+
 // ───────────── Holdings CSV import ─────────────
 export interface ImportHoldingsCsvResponse {
   path: string;

@@ -168,3 +168,36 @@ and rows skipped; it is not a flat array:
 Persistence is atomic for the accepted rows in one request. If any write
 fails, transactions already written by that import are removed and affected
 portfolios are rebuilt before the error is returned.
+
+## Account CSV export and import
+
+The Account management page (`/accounts`) exports and imports one account's
+ledger. Format and rules: `backend/common/ledger_csv.py`.
+
+- `GET /accounts/{owner}/{account}/transactions.csv` downloads the ledger.
+- `POST /accounts/{owner}/{account}/transactions/import-csv` (multipart `file`,
+  `dry_run`, default `true`) reports every row as `new`, `duplicate` or
+  `error`; with `dry_run=false` the new rows are appended and holdings and cash
+  are rebuilt.
+
+Columns: `date` and `type` are required; the others are `ticker`, `units`,
+`price_gbp`, `amount_minor` (pence), `fees` (total charge), `stamp_duty` and
+`fx_charge` (parts of `fees`), `reason`, `comments`, `external_id`, `kind`,
+`currency`, `price`, `shares`, `security_ref` and `extra` (JSON holding any
+other stored field).
+
+- A row is a duplicate if the account already holds a row with the same
+  `external_id`, or with the same date, type, instrument, quantity, price,
+  amount and fees (notes are ignored; repeats are counted, so two identical
+  rows in the file match only as many as the account holds). An `external_id`
+  on another of the owner's accounts also counts. Rows whose external ids both
+  exist and differ are not matched; to import a second, otherwise identical
+  transaction alongside one that has an id, give it its own `external_id`.
+- `synthetic` (the balancing rows AllotMint writes) is accepted only on a row
+  of that shape: `date`, `type` `BUY` or `SELL`, `ticker` and `units`.
+- Rows the app marks `estimated`, `attribution_only`, `attributed_sweep` or
+  `cost_estimate` are exported but cannot be imported.
+- A cash ISA rejects instrument rows; future-dated rows are rejected.
+- Text a spreadsheet would run as a formula is exported with a leading
+  apostrophe, which import removes.
+- Ledger-level settings such as `trade_cash_effects` are not in the file.

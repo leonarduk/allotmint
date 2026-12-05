@@ -14,6 +14,7 @@ from fastapi.testclient import TestClient
 
 import backend.routes._accounts as account_utils
 import backend.routes.approvals as approvals
+from backend.app import create_app
 from backend.common.data_loader import ResolvedPaths
 from backend.common.errors import AppError
 from backend.config import config
@@ -248,3 +249,25 @@ def test_delete_approval_missing_owner(tmp_path: Path) -> None:
     resp = client.request("DELETE", "/accounts/missing/approvals", json={"ticker": "ADM.L"})
     assert resp.status_code == 404
     assert resp.json() == {"detail": "Owner not found"}
+
+
+def test_delete_approval_through_full_app(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """``DELETE /accounts/{owner}/{account}`` must not shadow the approvals route.
+
+    Only the assembled app can catch this: a bare app holding just the approvals
+    router has no competing path.
+    """
+    owner_dir = tmp_path / "bob"
+    owner_dir.mkdir()
+    (owner_dir / "approvals.json").write_text(
+        json.dumps({"approvals": [{"ticker": "PFE", "approved_on": "2024-06-04"}]})
+    )
+    monkeypatch.setattr(config, "accounts_root", tmp_path)
+    monkeypatch.setattr(config, "disable_auth", True)
+    client = TestClient(create_app())
+
+    resp = client.request("DELETE", "/accounts/bob/approvals", json={"ticker": "PFE"})
+
+    assert resp.status_code == 200, resp.text
+    assert resp.json() == {"approvals": []}
+    assert json.loads((owner_dir / "approvals.json").read_text()) == {"approvals": []}

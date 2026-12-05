@@ -107,6 +107,9 @@ def register_routers(app: FastAPI, cfg: Config) -> None:
     app.include_router(timeseries_edit_router)
     app.include_router(timeseries_admin_router, dependencies=protected)
     app.include_router(data_explorer_router, dependencies=protected)
+    # Must precede transactions_router: its DELETE /accounts/{owner}/{account}
+    # would otherwise capture DELETE /accounts/{owner}/approvals.
+    app.include_router(approvals_router, dependencies=protected)
     app.include_router(transactions_router)
     app.include_router(transactions_csv_router)
     app.include_router(account_providers_router, dependencies=protected)
@@ -157,7 +160,6 @@ def register_routers(app: FastAPI, cfg: Config) -> None:
     app.include_router(movers_router)
     app.include_router(models_router)
     app.include_router(user_config_router, dependencies=protected)
-    app.include_router(approvals_router, dependencies=protected)
     app.include_router(aws_costs_admin_router, dependencies=protected)
     app.include_router(data_sync_router, dependencies=protected)
     app.include_router(events_router)

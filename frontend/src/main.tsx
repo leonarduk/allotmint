@@ -121,7 +121,7 @@ const FAMILY_MVP_ROUTE_GATES: ReadonlyArray<{
   { mode: 'reports', path: '/reports' },
   { mode: 'taxtools', path: '/tax-tools' },
   { mode: 'trail', path: '/trail' },
-  { mode: 'trade-compliance', path: '/trade-compliance' },
+  { mode: 'trade-compliance', path: '/trade-compliance/:owner?' },
 ];
 
 const routeMarkerStyle: CSSProperties = {

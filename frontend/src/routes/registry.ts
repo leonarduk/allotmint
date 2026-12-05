@@ -387,7 +387,7 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     menuCategory: 'goals',
     priority: 110,
     defaultPath: () => '/trade-compliance',
-    routePath: '/trade-compliance',
+    routePath: '/trade-compliance/:owner?',
     lazyComponent: lazyPage(() => import('../pages/TradeCompliance')),
   },
   {

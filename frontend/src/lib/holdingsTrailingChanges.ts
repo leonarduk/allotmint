@@ -62,6 +62,9 @@ const isNum = (value: unknown): value is number =>
  * % change of several positions together: their value now over their value at
  * the window start. Positions with no known change are left out of both. For
  * 1D this equals Day Change % (day change / (value - day change)).
+ *
+ * A total loss (-100%) leaves no value to recover its starting value from, so
+ * mixed with other positions the combined figure is unknown, not theirs alone.
  */
 export function combinedChangePct<T extends WeighedRow>(
   rows: T[],
@@ -69,13 +72,19 @@ export function combinedChangePct<T extends WeighedRow>(
 ): number | null {
   let now = 0;
   let start = 0;
+  let totalLoss = false;
   for (const row of rows) {
     const pct = pctOf(row);
     const value = row.market_value_gbp;
-    if (!isNum(pct) || pct <= -100 || !isNum(value)) continue;
+    if (!isNum(pct) || !isNum(value)) continue;
+    if (pct <= -100) {
+      totalLoss = true;
+      continue;
+    }
     now += value;
     start += value / (1 + pct / 100);
   }
+  if (totalLoss) return start ? null : -100;
   return start ? (now / start - 1) * 100 : null;
 }
 

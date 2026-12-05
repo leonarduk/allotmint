@@ -45,6 +45,13 @@ describe('trailing holding changes (#11628)', () => {
     expect(combinedChangePct([rows[2]], (row) => row.pct)).toBeNull();
   });
 
+  it('withholds a total that cannot weigh a total loss', () => {
+    const lost = { market_value_gbp: 0, pct: -100 };
+    const held = { market_value_gbp: 100, pct: 0 };
+    expect(combinedChangePct([lost, held], (row) => row.pct)).toBeNull();
+    expect(combinedChangePct([lost, lost], (row) => row.pct)).toBe(-100);
+  });
+
   it('gives a rollup row the combined 1D of its lots and the instrument windows', () => {
     const lots = [lot({}), lot({ day_change_gbp: null })];
     const [row] = withTrailingChanges([{ ticker: 'AAA.L' }], lots, [

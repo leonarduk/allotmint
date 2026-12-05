@@ -12,7 +12,7 @@ import importlib.util
 import os
 from dataclasses import dataclass
 from datetime import date, datetime, timezone
-from typing import Callable, Literal, Optional, Tuple
+from typing import Any, Callable, Dict, Literal, Optional, Tuple
 
 from backend.common.feed_status import FeedRecord
 from backend.config import Config
@@ -64,9 +64,10 @@ def _data_sync_configured(_cfg: Config) -> bool:
     return bool(os.getenv("DATA_SYNC_REPO") and token)
 
 
-_PRICE = {"offline_applies": True, "action_path": "/dataadmin"}
-_NEWS = {"refreshed_by": "On request, cached"}
-_FUNDS = {"refreshed_by": "Fund upkeep run, admin refresh"}
+# ``Dict[str, Any]``: mypy cannot check a ``**`` splat of mixed value types.
+_PRICE: Dict[str, Any] = {"offline_applies": True, "action_path": "/dataadmin"}
+_NEWS: Dict[str, Any] = {"refreshed_by": "On request, cached"}
+_FUNDS: Dict[str, Any] = {"refreshed_by": "Fund upkeep run, admin refresh"}
 
 FEEDS: Tuple[Feed, ...] = (
     Feed(

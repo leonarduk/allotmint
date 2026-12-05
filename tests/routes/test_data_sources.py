@@ -41,10 +41,11 @@ def test_lists_every_feed_without_calling_a_provider(client, monkeypatch):
 
     feeds = _feeds(client)
 
-    expected = {"yahoo-prices", "stooq", "alphavantage-prices", "ft", "fx", "boe", "fred", "news-google"}
+    expected = {"yahoo-prices", "yahoo-quotes", "yahoo-dividends", "stooq", "alphavantage-prices", "ft", "fx"}
+    expected |= {"boe", "fred", "news-alphavantage", "news-yahoo", "news-google"}
     expected |= {"morningstar", "justetf", "spdr", "trust-nav", "fundamentals", "brave-search"}
     expected |= {"moneyhub", "alpaca", "github-data-sync"}
-    assert expected <= set(feeds)
+    assert set(feeds) == expected
     assert feeds["boe"]["state"] == "never_run"
     assert feeds["moneyhub"]["last_success"] is None
 
@@ -88,6 +89,7 @@ def test_missing_key_and_secrets(client, monkeypatch):
     response = client.get("/data-sources")
 
     assert SECRET not in response.text
+    assert "<url> refused <redacted>" in response.text
 
 
 def test_unreadable_status_is_unknown_not_never_run(client, monkeypatch):

@@ -53,6 +53,14 @@ def test_failure_streak_accumulates_across_writes_and_success_ends_it():
     assert feed_status.load_record("fx").consecutive_failures == 0
 
 
+def test_repeated_writes_by_one_process_count_each_failure_once():
+    for _ in range(3):
+        feed_status.record_failure("fx", "down")
+        feed_status.flush()
+
+    assert feed_status.load_record("fx").consecutive_failures == 3
+
+
 def test_a_failed_write_does_not_reach_the_fetch(monkeypatch, caplog):
     def broken(_feed_id):
         raise OSError("disk full")

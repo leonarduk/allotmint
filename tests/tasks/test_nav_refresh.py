@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 import pytest
 
 import backend.tasks.nav_refresh as nav_task
+from backend.common import feed_status
 from backend.common.core_optional import CoreFeatureUnavailableError
 from backend.config import build_config
 
@@ -172,6 +173,13 @@ def test_run_passes_rate_limit_settings_and_logs_each_ticker(monkeypatch, caplog
     assert failed and failed[0].levelno == logging.WARNING
     updated = [r for r in caplog.records if "HFEL.L" in r.getMessage()]
     assert updated and updated[0].levelno == logging.INFO
+
+
+@pytest.mark.parametrize("results, attempted", [([], False), (REPORT["results"][:1], True)])
+def test_feed_status_is_recorded_only_when_a_trust_was_looked_at(results, attempted):
+    nav_task._record_feed_status({"results": results})
+
+    assert (feed_status.load_record("trust-nav").last_success is not None) is attempted
 
 
 def test_main_prints_report_and_fails_on_failed_trusts(monkeypatch, capsys):

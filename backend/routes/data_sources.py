@@ -145,8 +145,10 @@ def _report(feed: Feed) -> FeedReport:
         disabled_reason=disabled_reason(feed, config),
         newest_data=newest,
         last_bot_run=_last_bot_run(feed),
+        cooldown_seconds=signals.get("cooldown_seconds", 0),
+        quota_used=signals.get("quota_used"),
+        quota_limit=signals.get("quota_limit"),
         **asdict(record),
-        **signals,
     )
 
 

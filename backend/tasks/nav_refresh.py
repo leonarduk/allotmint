@@ -77,6 +77,8 @@ def run_nav_refresh(cfg: Optional[Config] = None) -> Dict[str, Any]:
 
 def _record_feed_status(report: Dict[str, Any]) -> None:
     rows = report.get("results", [])
+    if not rows:
+        return  # no trust was looked at, so nothing is known about the feed
     failed = [row for row in rows if row.get("outcome") == "failed"]
     if failed:
         feed_status.record_failure("trust-nav", f"{len(failed)} of {len(rows)} trusts failed to refresh")

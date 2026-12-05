@@ -569,8 +569,8 @@ def fetch_look_through(
     from one source is logged and the next source is tried; network errors
     from the last source propagate to the caller.
     """
-    if meta is not None:
-        provider = provider_for(meta)
+    provider = provider_for(meta) if meta is not None else None
+    if meta is not None and provider is not None:
         try:
             block = fetch_provider_look_through(meta, today=today)
             if block is not None:

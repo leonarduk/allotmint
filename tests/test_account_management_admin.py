@@ -9,6 +9,8 @@ from fastapi.testclient import TestClient
 from backend import importers
 from backend.app import create_app
 from backend.common.accounts_store import LocalAccountsStore
+from backend.common.data_loader import load_hidden_demo_owner
+from backend.common.portfolio import _hidden_demo_plots
 from backend.config import config
 from backend.routes.transactions import Transaction
 
@@ -379,3 +381,67 @@ def test_deleting_an_account_with_an_unreadable_ledger_is_a_409(client, accounts
 
     assert client.delete(f"/accounts/{OWNER}/sipp", params={"force": "true"}).status_code == 409
     assert (accounts_root / OWNER / "sipp.json").exists()
+
+
+@pytest.fixture
+def demo_dir(accounts_root, monkeypatch):
+    """A demo owner beside a real one, with an empty ISA and metadata files (#11640)."""
+    monkeypatch.setattr(config, "demo_identity", "demo")
+    directory = accounts_root / "demo"
+    _write(directory / "person.json", {"owner": "demo", "full_name": "Demo Account", "holdings": [], "viewers": []})
+    _write(directory / "isa.json", {"owner": "demo", "account_type": "isa", "holdings": []})
+    _write(directory / "demo_transactions.json", {"account_type": "demo", "transactions": []})
+    for name in ("approvals", "approval_requests", "settings", "config", "notes", "pension-forecast"):
+        _write(directory / f"{name}.json", {})
+    return directory
+
+
+def _listed_owners(client):
+    return {entry["owner"] for entry in client.get("/owners").json()}
+
+
+def test_the_demo_owner_portfolio_shows_its_accounts_beside_real_owners(client, demo_dir):
+    resp = client.get("/portfolio/demo")
+
+    assert resp.status_code == 200
+    assert [account["account_type"] for account in resp.json()["accounts"]] == ["isa"]
+
+
+def test_metadata_files_are_not_named_as_accounts_blocking_removal(client, demo_dir):
+    resp = client.delete("/owners/demo")
+
+    assert resp.status_code == 409
+    assert resp.json()["detail"] == "Owner still holds accounts: isa.json"
+
+
+def test_the_demo_owner_can_be_emptied_and_then_removed(client, demo_dir):
+    assert client.delete("/accounts/demo/isa").status_code == 200
+    assert "demo" in _listed_owners(client)
+    assert client.get("/portfolio/demo").json()["accounts"] == []
+
+    assert client.delete("/owners/demo").status_code == 200
+
+    assert not demo_dir.exists()
+    assert _listed_owners(client) == {OWNER}
+    assert client.get("/portfolio/demo").status_code == 404
+
+
+@pytest.mark.parametrize(
+    "narrowing", ["backend.auth.is_demo_request", "backend.auth.owner_access_enforced_under_disable_auth"]
+)
+def test_a_hidden_demo_owner_is_not_built_where_access_is_narrowed(accounts_root, demo_dir, monkeypatch, narrowing):
+    monkeypatch.setattr(config, "disable_auth", True)
+    monkeypatch.setattr(narrowing, lambda: True)
+
+    assert _hidden_demo_plots("demo", accounts_root) == []
+
+
+def test_a_hidden_demo_owner_is_not_built_with_auth_enabled(accounts_root, demo_dir, monkeypatch):
+    monkeypatch.setattr(config, "disable_auth", False)
+
+    assert _hidden_demo_plots("demo", accounts_root) == []
+
+
+def test_only_a_demo_alias_is_recovered_as_a_hidden_owner(accounts_root, demo_dir):
+    assert load_hidden_demo_owner(OWNER, accounts_root) is None
+    assert load_hidden_demo_owner("demo", accounts_root).accounts == ["isa"]

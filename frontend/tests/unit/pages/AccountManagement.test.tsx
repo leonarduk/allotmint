@@ -165,6 +165,31 @@ describe("Account management page", () => {
     confirmSpy.mockRestore();
   });
 
+  it("does not report a failed account load as having no accounts (#11640)", async () => {
+    vi.mocked(api.getPortfolio).mockRejectedValue(Object.assign(new Error("Owner not found"), { status: 404 }));
+    renderPage();
+
+    expect(await screen.findByText("This user's accounts could not be loaded.")).toBeInTheDocument();
+    expect(screen.queryByText(/No accounts yet/)).not.toBeInTheDocument();
+  });
+
+  it("clears an earlier refusal when a removal is tried again (#11640)", async () => {
+    const user = userEvent.setup();
+    const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(true);
+    vi.mocked(api.deleteOwner)
+      .mockRejectedValueOnce(Object.assign(new Error("Owner still holds accounts: isa.json"), { status: 409 }))
+      .mockResolvedValue({ status: "deleted", owner: "alice" } as never);
+    renderPage();
+
+    await screen.findByRole("button", { name: /Rainy day/ });
+    await user.click(screen.getByRole("button", { name: "Remove user" }));
+    await screen.findByRole("alert");
+    await user.click(screen.getByRole("button", { name: "Remove user" }));
+
+    await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument());
+    confirmSpy.mockRestore();
+  });
+
   it("removes an account only after the confirmation", async () => {
     const user = userEvent.setup();
     const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(true);

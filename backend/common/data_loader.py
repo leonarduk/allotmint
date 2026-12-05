@@ -483,6 +483,23 @@ def _load_demo_owner(root: Path) -> Optional[Dict[str, Any]]:
     return None
 
 
+def load_hidden_demo_owner(owner: str, root: Path) -> Optional[OwnerSummaryRecord]:
+    """The demo owner stored as ``root/<owner>``, which ``list_plots`` may leave out (#11640).
+
+    ``list_plots`` hides demo owners beside real ones so aggregates skip them,
+    yet ``/owners`` still offers one for selection. ``None`` for any other
+    owner. It does no access check: the caller must.
+    """
+
+    if owner.lower() not in {alias.lower() for alias in demo_identity_aliases()}:
+        return None
+    record = _get_local_owner_index(root).owners.get(owner.casefold())
+    if record is None or record.owner != owner:
+        return None
+    summary = _build_owner_summary(owner, list(record.accounts), _extract_person_meta(record.meta))
+    return OwnerSummaryRecord.model_validate(summary)
+
+
 def _merge_accounts(base: Dict[str, Any], extra: Optional[Dict[str, Any]]) -> None:
     """Merge account names from ``extra`` into ``base`` in-place."""
 

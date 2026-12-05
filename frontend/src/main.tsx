@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type ReactNode,
 } from 'react';
 import { createRoot } from 'react-dom/client';
 import { HelmetProvider } from 'react-helmet-async';
@@ -43,6 +44,7 @@ import DisabledFeature from './components/DisabledFeature';
 import AppHeader from './components/AppHeader';
 import { CHAT_WINDOW_PATH } from './utils/chatWindow';
 import DemoReadOnlyBanner from './components/DemoReadOnlyBanner';
+import { GlossaryProvider } from './components/GlossaryModal';
 import WorkspaceTabBar from './components/WorkspaceTabBar';
 import {
   RemountOnTabRefresh,
@@ -619,6 +621,22 @@ export function Root({
   );
 }
 
+/**
+ * Hosts the glossary overlay (#11616). It needs the Router for the current
+ * location and the config for the advanced-analytics gate, so it sits just
+ * inside BrowserRouter and leaves Root to own routing only.
+ */
+function GlossaryOverlayHost({ children }: { children: ReactNode }) {
+  const { tabs, disabledTabs } = useConfig();
+  return (
+    <GlossaryProvider
+      enabled={isAdvancedAnalyticsEnabled(tabs, disabledTabs)}
+    >
+      {children}
+    </GlossaryProvider>
+  );
+}
+
 const rootEl = document.getElementById('root');
 if (!rootEl) throw new Error('Root element not found');
 
@@ -759,7 +777,9 @@ void bootstrapRuntimeConfig()
               <AuthProvider>
                 <UserProvider>
                   <BrowserRouter>
-                    <Root />
+                    <GlossaryOverlayHost>
+                      <Root />
+                    </GlossaryOverlayHost>
                   </BrowserRouter>
                   <ToastContainer autoClose={5000} />
                 </UserProvider>

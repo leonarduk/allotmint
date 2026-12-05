@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type MouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useInRouterContext } from 'react-router-dom';
+import { GlossaryLink } from './GlossaryModal';
 import styles from './InfoTip.module.css';
 
 interface InfoTipProps {
@@ -10,9 +10,9 @@ interface InfoTipProps {
   children: string;
   /**
    * Optional path to a fuller explanation, e.g. "/metrics-explained#max-drawdown".
-   * Rendered as a "Learn more" link inside the popover, via react-router's
-   * Link when a Router is present (avoids a full page reload) and a plain
-   * anchor otherwise (e.g. component tests rendered without a Router).
+   * Inside the app this opens the glossary overlay on that entry rather than
+   * navigating away from the page (#11616); the rendered href is still the
+   * /metrics-explained URL, so new-tab and non-router use keep working.
    */
   to?: string;
 }
@@ -57,7 +57,6 @@ export default function InfoTip({ label, children, to }: InfoTipProps) {
   const rootRef = useRef<HTMLSpanElement>(null);
   const popoverRef = useRef<HTMLSpanElement>(null);
   const { t } = useTranslation();
-  const inRouterContext = useInRouterContext();
 
   useEffect(() => {
     if (!open) return undefined;
@@ -123,8 +122,8 @@ export default function InfoTip({ label, children, to }: InfoTipProps) {
         }`}
       >
         {children}
-        {to && inRouterContext && (
-          <Link
+        {to && (
+          <GlossaryLink
             to={to}
             className={styles.infoTipLink}
             onClick={(event: MouseEvent<HTMLAnchorElement>) =>
@@ -132,18 +131,7 @@ export default function InfoTip({ label, children, to }: InfoTipProps) {
             }
           >
             {t('common.learnMore', 'Learn more')}
-          </Link>
-        )}
-        {to && !inRouterContext && (
-          <a
-            href={to}
-            className={styles.infoTipLink}
-            onClick={(event: MouseEvent<HTMLAnchorElement>) =>
-              event.stopPropagation()
-            }
-          >
-            {t('common.learnMore', 'Learn more')}
-          </a>
+          </GlossaryLink>
         )}
       </span>
     </span>

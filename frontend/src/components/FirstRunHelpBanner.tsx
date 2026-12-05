@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { GlossaryLink } from './GlossaryModal';
 import { useTranslation } from 'react-i18next';
 import { useConfig } from '../ConfigContext';
 import { isModeEnabled } from '../pageManifest';
+import { isAdvancedAnalyticsEnabled } from '../routes/registry';
 import { visibleHelpPages } from '../lib/helpPages';
 import { loadJSON, saveJSON } from '../utils/storage';
 
@@ -25,6 +27,10 @@ export function FirstRunHelpBanner() {
   );
 
   if (dismissed || !isModeEnabled('help', tabs, disabledTabs)) return null;
+
+  // The glossary only exists where the advanced-analytics routes are mounted;
+  // don't offer a link that would land on nothing (#7476, #11616).
+  const glossaryEnabled = isAdvancedAnalyticsEnabled(tabs, disabledTabs);
 
   const keyPages = visibleHelpPages(tabs, disabledTabs).filter((entry) =>
     KEY_PAGE_PATHS.includes(entry.path)
@@ -85,9 +91,11 @@ export function FirstRunHelpBanner() {
             <Link to="/help" className="px-1 py-1 font-semibold">
               {t('firstRunHelp.openHelp', 'Open Help & Getting Started')}
             </Link>
-            <Link to="/metrics-explained" className="px-1 py-1">
-              {t('help.glossaryLink', 'Open the metrics glossary')}
-            </Link>
+            {glossaryEnabled && (
+              <GlossaryLink to="/metrics-explained" className="px-1 py-1">
+                {t('help.glossaryLink', 'Open the metrics glossary')}
+              </GlossaryLink>
+            )}
           </div>
         </div>
         <button type="button" onClick={dismiss} className="shrink-0">

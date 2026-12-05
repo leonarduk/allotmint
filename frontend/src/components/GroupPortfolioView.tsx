@@ -93,6 +93,7 @@ import { FirstRunHelpBanner } from "./FirstRunHelpBanner";
 import { SinceLastVisitDigest } from "./SinceLastVisitDigest";
 import { PricingAsOf } from "./PricingAsOf";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { GlossaryLink } from "./GlossaryModal";
 import { readRouteScopeQuery } from "../routes/registry";
 import { useViewportWidth } from "../hooks/useViewportWidth";
 import { useOwnerSleeveControl } from "../hooks/useOwnerSleeveControl";
@@ -1362,8 +1363,8 @@ export function GroupPortfolioView({ slug, owners, onTradeInfo }: Props) {
 
       {!portfolioLoading && isAllPositions && enableAdvancedAnalytics && (
         <div style={{ marginBottom: "1rem" }}>
-          <a
-            href="/metrics-explained"
+          <GlossaryLink
+            to="/metrics-explained"
             style={{
               color: "#60a5fa",
               fontSize: "0.85rem",
@@ -1371,7 +1372,7 @@ export function GroupPortfolioView({ slug, owners, onTradeInfo }: Props) {
             }}
           >
             {t("dashboard.metricsExplanationLink")}
-          </a>
+          </GlossaryLink>
         </div>
       )}
 

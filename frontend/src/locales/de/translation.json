@@ -5004,6 +5004,7 @@
     "interestBooked": "{{amount}} für {{period}} gebucht. Erscheint im Journal als generierte Zinsen.",
     "interestAlreadyBooked": "Zinsen für {{period}} sind bereits gebucht.",
     "interestNoBalance": "Nichts für {{period}} gebucht: Das Konto hält kein Bargeld.",
+    "interestCashNotInLedger": "Nichts für {{period}} gebucht: Das Bargeld des Kontos ist nicht in seinen Transaktionen erfasst. Erfassen Sie zuerst die Anfangseinzahlung.",
     "interestAlreadyRecorded": "Nichts für {{period}} gebucht: Zinsen aus Ihrem Kontoauszug decken den Zeitraum bereits ab.",
     "interestRoundsToZero": "Nichts für {{period}} gebucht: Der Betrag rundet auf null.",
     "interestSkipped": "Nichts für {{period}} gebucht.",

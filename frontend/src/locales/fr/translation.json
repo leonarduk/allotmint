@@ -5004,6 +5004,7 @@
     "interestBooked": "{{amount}} comptabilisés pour {{period}}. Ils apparaissent comme intérêts générés.",
     "interestAlreadyBooked": "Les intérêts de {{period}} sont déjà comptabilisés.",
     "interestNoBalance": "Rien de comptabilisé pour {{period}} : le compte ne détient pas d'espèces.",
+    "interestCashNotInLedger": "Rien de comptabilisé pour {{period}} : les espèces du compte ne figurent pas dans ses transactions. Ajoutez d'abord le dépôt initial.",
     "interestAlreadyRecorded": "Rien de comptabilisé pour {{period}} : les intérêts de votre relevé couvrent déjà la période.",
     "interestRoundsToZero": "Rien de comptabilisé pour {{period}} : le montant s'arrondit à zéro.",
     "interestSkipped": "Rien de comptabilisé pour {{period}}.",

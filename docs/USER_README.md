@@ -184,7 +184,9 @@ a manual entry cannot claim to be generated and an edit cannot strip the mark.
 Booking is once per account and period. A second call reports
 `already_booked`; a period your statement interest already covers is `skipped`
 with `skip_reason: interest_already_recorded`; a period with no cash earns
-`no_cash_balance`. `dry_run: true` returns the amount without writing it. The
+`no_cash_balance`. The balance comes from the account's transactions: a
+`CASH.GBP` holding that no transaction accounts for is `skipped` with
+`cash_not_in_ledger` (record the opening deposit first). `dry_run: true` returns the amount without writing it. The
 **interest-generator** bot runs this daily for every account whose chosen day is
 today.
 

@@ -255,9 +255,9 @@ class TransactionContract(SpaContractBase):
     attributed_sweep: bool = False
     # A "use current price as cost" estimate row (#10095).
     cost_estimate: bool = False
-    # Interest this app booked from the account's own rate (#11617): present
-    # only on generated rows, which is what tells them from statement interest.
-    generated_interest: bool | None = None
+    # Interest this app booked from the account's own rate (#11617): true only
+    # on generated rows, which is what tells them from statement interest.
+    generated_interest: bool = False
     generated_interest_rate: float | None = None
     generated_interest_period: str | None = None
     instrument_name: str | None = None

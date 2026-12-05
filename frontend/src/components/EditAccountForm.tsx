@@ -17,6 +17,8 @@ type FieldsProps = {
   account: Account;
   onSaved: () => void;
   onCancel: () => void;
+  booked: boolean;
+  onBooked: () => void;
 };
 
 const storedKind = (account: Account): IsaKind | '' =>
@@ -33,6 +35,7 @@ const SKIP_REASON_KEYS: Record<string, string> = {
   no_cash_balance: 'editAccountForm.interestNoBalance',
   interest_already_recorded: 'editAccountForm.interestAlreadyRecorded',
   rounds_to_zero: 'editAccountForm.interestRoundsToZero',
+  cash_not_in_ledger: 'editAccountForm.interestCashNotInLedger',
 };
 
 /** A rate/day box: blank means "not set", which the API takes as a clear. */
@@ -42,7 +45,8 @@ function numberOrNull(value: string): number | null {
 }
 
 /** The name and, for an ISA, the kind of one account. Only changed fields are sent. */
-function AccountFields({ owner, account, onSaved, onCancel }: FieldsProps) {
+function AccountFields(props: FieldsProps) {
+  const { owner, account, onSaved, onCancel, booked, onBooked } = props;
   const { t } = useTranslation();
   const { demoReadOnly, reason } = useDemoReadOnly();
   const [kind, setKind] = useState(storedKind(account));
@@ -95,7 +99,8 @@ function AccountFields({ owner, account, onSaved, onCancel }: FieldsProps) {
         ...(typedRate !== null && { rate: typedRate }),
       });
       setInterestNote(describeGeneration(result));
-      if (result.status === 'booked') onSaved();
+      // Not onSaved: that closes the form and the result with it.
+      if (result.status === 'booked') onBooked();
     } catch (err) {
       console.error('Failed to generate interest', err);
       setError(t('editAccountForm.interestFailed'));
@@ -251,7 +256,7 @@ function AccountFields({ owner, account, onSaved, onCancel }: FieldsProps) {
           onClick={onCancel}
           className="rounded border border-gray-700 px-3 py-1 text-white hover:border-gray-500 hover:bg-gray-800"
         >
-          {t('common.cancel')}
+          {t(booked ? 'common.close' : 'common.cancel')}
         </button>
       </div>
       <div className="space-y-2 border-t border-[var(--surface-card-border)] pt-3">
@@ -302,6 +307,8 @@ export function EditAccountForm({
 }: Props) {
   const { t } = useTranslation();
   const [chosen, setChosen] = useState(defaultAccount ?? '');
+  // A booking changed the ledger: closing the form must then refresh the page.
+  const [booked, setBooked] = useState(false);
   const account =
     accounts.find((item) => item.account_type === chosen) ?? accounts[0];
   if (!account) return null;
@@ -333,7 +340,9 @@ export function EditAccountForm({
         owner={owner}
         account={account}
         onSaved={onSaved}
-        onCancel={onCancel}
+        onCancel={booked ? onSaved : onCancel}
+        booked={booked}
+        onBooked={() => setBooked(true)}
       />
     </div>
   );

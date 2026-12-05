@@ -5004,6 +5004,7 @@
     "interestBooked": "Registrati {{amount}} per {{period}}. Compaiono nel registro come interessi generati.",
     "interestAlreadyBooked": "Gli interessi per {{period}} sono già registrati.",
     "interestNoBalance": "Niente registrato per {{period}}: il conto non ha liquidità.",
+    "interestCashNotInLedger": "Niente registrato per {{period}}: la liquidità del conto non risulta nelle sue transazioni. Aggiungi prima il deposito iniziale.",
     "interestAlreadyRecorded": "Niente registrato per {{period}}: gli interessi dell'estratto conto coprono già il periodo.",
     "interestRoundsToZero": "Niente registrato per {{period}}: l'importo si arrotonda a zero.",
     "interestSkipped": "Niente registrato per {{period}}.",

@@ -12,7 +12,11 @@ The guards, in the order they are applied:
   period means the work is already done, whoever asks again;
 * real interest wins -- if the owner's statement already booked ``INTEREST``
   inside the period, nothing is added on top of it;
-* a period earns nothing on a balance that is zero or negative.
+* a period earns nothing on a balance that is zero or negative. The balance is
+  the ledger's: a ``CASH.GBP`` holding no ledger row accounts for is reported as
+  such rather than accrued on, because booking a first cash row hands
+  ``CASH.GBP`` to the rebuild, which would replace that holding with the
+  interest alone.
 
 Only :func:`book_entry` writes, so ``dry_run`` exercises every guard and the
 amount without touching the ledger.
@@ -23,10 +27,10 @@ from __future__ import annotations
 import logging
 from dataclasses import dataclass
 from datetime import date
-from typing import Any, Dict, List, Mapping, Optional
+from typing import Any, Dict, List, Mapping, Optional, Tuple
 
 from backend.common.account_models import TRANSACTIONS_STEM_SUFFIX
-from backend.common.holdings_rebuild import drop_future_dated, replay_transactions
+from backend.common.holdings_rebuild import CASH_TICKER, Replay, drop_future_dated, replay_transactions
 from backend.interest.accrual import (
     InterestPeriod,
     InterestSettingsError,
@@ -50,6 +54,7 @@ PREVIEWED = "previewed"
 
 #: Why a period earned nothing, as a stable code the route and bot report.
 SKIP_NO_BALANCE = "no_cash_balance"
+SKIP_CASH_NOT_IN_LEDGER = "cash_not_in_ledger"
 SKIP_ROUNDS_TO_ZERO = "rounds_to_zero"
 SKIP_REAL_INTEREST = "interest_already_recorded"
 
@@ -165,16 +170,14 @@ def generate_interest(
     currency = str(document.get("currency") or "GBP").strip().upper() or "GBP"
 
     ledger = read_ledger(store, owner, account)
-    already = find_generated_interest(ledger, period)
-    if already is not None:
-        existing = ledger[already]
-        return _result(owner, account, ALREADY_BOOKED, period, rate, 0, existing, index=already)
-    if find_booked_interest(ledger, period) is not None:
-        return _result(owner, account, SKIPPED, period, rate, 0, skip_reason=SKIP_REAL_INTEREST)
+    if _covering_index(ledger, period) is not None:
+        return _covered_result(owner, account, ledger, period, rate)
 
-    balance_minor = cash_balance_minor(ledger, period.end)
+    replayed = replay_cash(ledger, period.end)
+    balance_minor = int(round(replayed.cash * 100))
     if balance_minor <= 0:
-        return _result(owner, account, SKIPPED, period, rate, balance_minor, skip_reason=SKIP_NO_BALANCE)
+        reason = _no_balance_reason(replayed, document)
+        return _result(owner, account, SKIPPED, period, rate, balance_minor, skip_reason=reason)
     amount_minor = compute_interest_minor(balance_minor, rate, period.days)
     if amount_minor <= 0:
         return _result(owner, account, SKIPPED, period, rate, balance_minor, skip_reason=SKIP_ROUNDS_TO_ZERO)
@@ -184,7 +187,9 @@ def generate_interest(
     )
     if dry_run:
         return _result(owner, account, PREVIEWED, period, rate, balance_minor, entry=entry)
-    index = book_entry(store, owner, account, entry)
+    index, appended = book_entry(store, owner, account, entry, period)
+    if not appended:
+        return _covered_result(owner, account, read_ledger(store, owner, account), period, rate)
     logger.info(
         "Booked generated interest of %s pence for %s/%s period %s",
         sanitise_log_value(amount_minor),
@@ -195,19 +200,52 @@ def generate_interest(
     return _result(owner, account, BOOKED, period, rate, balance_minor, entry=entry, index=index)
 
 
-def cash_balance_minor(transactions: List[Mapping[str, Any]], as_of: date) -> int:
-    """``transactions``' cash balance in pence as of ``as_of``.
+def replay_cash(transactions: List[Mapping[str, Any]], as_of: date) -> Replay:
+    """``transactions`` replayed as of ``as_of``, for the cash balance interest accrues on.
 
     The same replay the holdings rebuild uses, so the interest basis agrees with
-    the ``CASH.GBP`` the owner sees. Interest rows are cash movers themselves,
-    which is why a booked period lifts the next period's balance.
+    the ``CASH.GBP`` the rebuild writes. Interest rows are cash movers
+    themselves, which is why a booked period lifts the next period's balance.
     """
-    replayed = replay_transactions(drop_future_dated(transactions, as_of=as_of, warn=False), warn=False)
-    return int(round(replayed.cash * 100))
+    return replay_transactions(drop_future_dated(transactions, as_of=as_of, warn=False), warn=False)
 
 
-def book_entry(store: Any, owner: str, account: str, entry: Mapping[str, Any]) -> int:
-    """Append ``entry`` to ``account``'s ledger and rebuild; return its index.
+def _no_balance_reason(replayed: Replay, document: Mapping[str, Any]) -> str:
+    """Why there is nothing to accrue on: no cash, or cash the ledger knows nothing of."""
+    if replayed.cash_seen:
+        return SKIP_NO_BALANCE
+    for holding in document.get("holdings") or []:
+        if str(holding.get("ticker") or "").upper() == CASH_TICKER and float(holding.get("units") or 0) > 0:
+            return SKIP_CASH_NOT_IN_LEDGER
+    return SKIP_NO_BALANCE
+
+
+def _covering_index(ledger: List[Mapping[str, Any]], period: InterestPeriod) -> Optional[int]:
+    """Index of the row that already accounts for ``period``'s interest, generated or real."""
+    generated = find_generated_interest(ledger, period)
+    return generated if generated is not None else find_booked_interest(ledger, period)
+
+
+def _covered_result(
+    owner: str, account: str, ledger: List[Mapping[str, Any]], period: InterestPeriod, rate: float
+) -> GenerationResult:
+    """The result for a period ``ledger`` already accounts for."""
+    index = find_generated_interest(ledger, period)
+    if index is None:
+        return _result(owner, account, SKIPPED, period, rate, 0, skip_reason=SKIP_REAL_INTEREST)
+    return _result(owner, account, ALREADY_BOOKED, period, rate, 0, ledger[index], index=index)
+
+
+def book_entry(
+    store: Any, owner: str, account: str, entry: Mapping[str, Any], period: InterestPeriod
+) -> Tuple[int, bool]:
+    """Append ``entry`` to ``account``'s ledger and rebuild; return ``(index, appended)``.
+
+    The period is checked again while the ledger is held for writing, so of two
+    calls that both passed the earlier check only one appends; the other gets
+    ``appended=False`` and the index of the row that covers the period. The local
+    store locks the file for this; the S3 store has no lock, so there the check
+    only narrows the window.
 
     A failed rebuild removes the row again, the way
     ``backend.routes.transactions._persist_transaction`` keeps a half-written
@@ -224,21 +262,28 @@ def book_entry(store: Any, owner: str, account: str, entry: Mapping[str, Any]) -
         if not isinstance(entries, list):
             entries = []
             data["transactions"] = entries
-        entries.append(dict(entry))
-        index = len(entries) - 1
+        covered = _covering_index(entries, period)
+        if covered is not None:
+            return_index, appended = covered, False
+        else:
+            entries.append(dict(entry))
+            return_index, appended = len(entries) - 1, True
+    if not appended:
+        return return_index, False
     try:
         store.rebuild_portfolio(owner, account)
     except Exception:
-        _drop_entry(store, owner, filename, index)
+        _drop_entry(store, owner, filename, entry["external_id"])
         raise
-    return index
+    return return_index, True
 
 
-def _drop_entry(store: Any, owner: str, filename: str, index: int) -> None:
+def _drop_entry(store: Any, owner: str, filename: str, external_id: str) -> None:
+    """Remove the generated row ``external_id``, wherever other writes have left it."""
     with store.edit_document(owner, filename, default={}) as data:
         entries = data.get("transactions")
-        if isinstance(entries, list) and index < len(entries):
-            entries.pop(index)
+        if isinstance(entries, list):
+            data["transactions"] = [row for row in entries if row.get("external_id") != external_id]
 
 
 def _resolve_rate(override: Optional[float], settings: Any) -> float:

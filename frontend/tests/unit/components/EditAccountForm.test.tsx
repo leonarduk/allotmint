@@ -172,6 +172,9 @@ describe('interest on an account (#11617)', () => {
 
     expect(await screen.findByText(/GBP 3.49 for 2026-12/)).toBeInTheDocument();
     expect(generateAccountInterest).toHaveBeenCalledWith('alice', 'ISA', { rate: 4.25 });
+    // The form stays open so the result can be read; closing it refreshes.
+    expect(onSaved).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: /close/i }));
     expect(onSaved).toHaveBeenCalled();
   });
 

@@ -151,7 +151,11 @@ def _get_moneyhub_client() -> MoneyhubClient:
 # rejected for sending them back.
 # ``attributed_sweep`` (#10060) is likewise set only by the attribute-dividend
 # route, never taken from a body.
-_BOT_ONLY_FIELDS = frozenset({"estimated", "attribution_only", "attributed_sweep", COST_ESTIMATE_FLAG})
+# The generated-interest provenance (#11617) is written only by
+# backend.interest.generate, so an imported row never carries it either.
+_BOT_ONLY_FIELDS = frozenset(
+    {"estimated", "attribution_only", "attributed_sweep", COST_ESTIMATE_FLAG, *GENERATED_LEDGER_FIELDS}
+)
 
 
 class Transaction(BaseModel):
@@ -194,6 +198,10 @@ class Transaction(BaseModel):
     # Written only by POST /holdings/cost-basis/estimate (#10095): the price is
     # the market price when the estimate was made, not a purchase price.
     cost_estimate: bool = False
+    # Written only by interest generation (#11617); declared so reads keep it.
+    generated_interest: bool = False
+    generated_interest_rate: float | None = None
+    generated_interest_period: str | None = None
     instrument_name: str | None = None
     # Derived on read for SELL transactions (Section 104 average cost); never stored.
     realised_gain_gbp: float | None = None

@@ -4997,6 +4997,7 @@
     "interestBooked": "Booked {{amount}} for {{period}}. It appears in the ledger as generated interest.",
     "interestAlreadyBooked": "Interest for {{period}} is already booked.",
     "interestNoBalance": "Nothing booked for {{period}}: the account holds no cash.",
+    "interestCashNotInLedger": "Nothing booked for {{period}}: the account's cash is not recorded in its transactions. Add the opening deposit first.",
     "interestAlreadyRecorded": "Nothing booked for {{period}}: interest from your statement already covers it.",
     "interestRoundsToZero": "Nothing booked for {{period}}: the amount rounds to zero.",
     "interestSkipped": "Nothing booked for {{period}}.",

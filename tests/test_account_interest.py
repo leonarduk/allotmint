@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 
 from backend.app import create_app
 from backend.bots.registry import BotRunContext
+from backend.common import ledger_performance as lp
 from backend.common.accounts_store import LocalAccountsStore
 from backend.config import config
 from backend.interest import accrual
@@ -16,9 +17,11 @@ from backend.interest.generate import (
     ALREADY_BOOKED,
     BOOKED,
     PREVIEWED,
+    SKIP_CASH_NOT_IN_LEDGER,
     SKIP_NO_BALANCE,
     SKIP_REAL_INTEREST,
     SKIPPED,
+    book_entry,
 )
 
 OWNER = "alice"
@@ -296,7 +299,84 @@ def test_unknown_account_and_future_dates_are_rejected(client, owner_dir):
     assert future.status_code == 400
 
 
+def test_cash_the_ledger_knows_nothing_of_is_reported_not_accrued(client, owner_dir):
+    _seed(owner_dir, transactions=[])
+    document = _read(owner_dir / f"{ACCOUNT}.json")
+    document["holdings"] = [{"ticker": "CASH.GBP", "units": 500.0}]
+    _write(owner_dir / f"{ACCOUNT}.json", document)
+
+    body = _generate(client).json()
+
+    assert (body["status"], body["skip_reason"]) == (SKIPPED, SKIP_CASH_NOT_IN_LEDGER)
+    assert _ledger(owner_dir) == []
+    assert _read(owner_dir / f"{ACCOUNT}.json")["holdings"] == document["holdings"]
+
+
+@pytest.mark.parametrize("generated", [True, False])
+def test_a_period_covered_while_waiting_to_write_is_not_booked_again(store, owner_dir, generated):
+    _seed(owner_dir)
+    period = accrual.interest_period(date.today(), 5)
+    entry = accrual.generated_interest_entry(
+        account=ACCOUNT, period=period, rate_pct=RATE_PCT, amount_minor=349, currency="GBP"
+    )
+    # What the other writer appended after this one passed the unlocked check.
+    other = entry if generated else {"type": "INTEREST", "date": period.end.isoformat(), "amount_minor": 900}
+    document = _read(owner_dir / f"{ACCOUNT}_transactions.json")
+    document["transactions"].append(other)
+    _write(owner_dir / f"{ACCOUNT}_transactions.json", document)
+
+    index, appended = book_entry(store, OWNER, ACCOUNT, entry, period)
+
+    assert (index, appended) == (1, False)
+    assert len(_ledger(owner_dir)) == 2
+
+
+def test_a_failed_rebuild_removes_the_generated_row(store, owner_dir, monkeypatch):
+    _seed(owner_dir)
+    period = accrual.interest_period(date.today(), 5)
+    entry = accrual.generated_interest_entry(
+        account=ACCOUNT, period=period, rate_pct=RATE_PCT, amount_minor=349, currency="GBP"
+    )
+
+    def fail(owner, account):
+        raise RuntimeError("rebuild failed")
+
+    monkeypatch.setattr(store, "rebuild_portfolio", fail)
+
+    with pytest.raises(RuntimeError):
+        book_entry(store, OWNER, ACCOUNT, entry, period)
+
+    assert [row["type"] for row in _ledger(owner_dir)] == ["DEPOSIT"]
+
+
+def test_generated_interest_is_return_not_a_contribution():
+    period = accrual.interest_period(date(2026, 2, 5), 5)
+    entry = accrual.generated_interest_entry(
+        account=ACCOUNT, period=period, rate_pct=RATE_PCT, amount_minor=3_000, currency="GBP"
+    )
+    deposit = {"type": "DEPOSIT", "date": "2026-01-05", "amount_minor": DEPOSIT_MINOR}
+    ledger = lp.AccountLedger(ACCOUNT, [deposit, entry], True)
+
+    perf = lp.build_ledger_performance([ledger], date(2026, 2, 27), price_loader=lambda *_: None)
+
+    assert lp.chained_return(perf.returns, None, date(2026, 2, 27)) == pytest.approx(30 / 1000)
+    assert perf.flows.sum() == pytest.approx(1000.0)
+
+
 # ─────────────────────────── provenance ───────────────────────────
+
+
+def test_transaction_listing_keeps_the_provenance(client, owner_dir):
+    _seed(owner_dir)
+    period = _generate(client).json()["period"]
+
+    rows = client.get("/transactions", params={"owner": OWNER}).json()
+
+    marked = [row for row in rows if row["generated_interest"]]
+    assert [(row["generated_interest_rate"], row["generated_interest_period"]) for row in marked] == [
+        (RATE_PCT, period)
+    ]
+    assert len(rows) == 2
 
 
 def test_manual_entry_cannot_claim_to_be_generated(client, owner_dir):

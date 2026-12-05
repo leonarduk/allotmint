@@ -42,6 +42,22 @@ interface TransactionsTableProps {
   onDelete: (transaction: Transaction) => void;
 }
 
+/** Marks interest this app booked, so it never reads as a bank credit (#11617). */
+function GeneratedBadge({ transaction }: { transaction: Transaction }) {
+  const { t } = useTranslation();
+  const rate = transaction.generated_interest_rate;
+  const period = transaction.generated_interest_period;
+  return (
+    <span
+      className="ml-2 inline-block rounded border border-amber-500 px-1 text-xs text-amber-500"
+      title={t("transactionsTable.generatedTitle", { rate, period })}
+    >
+      {t("transactionsTable.generated")}
+      {rate != null && ` · ${rate}%`}
+    </span>
+  );
+}
+
 export function TransactionsTable({
   transactions,
   format,
@@ -206,7 +222,12 @@ export function TransactionsTable({
                     )}
                   </td>
                   <td className={tableStyles.cell}>{transaction.instrument_name || ""}</td>
-                  <td className={tableStyles.cell}>{transaction.type || transaction.kind}</td>
+                  <td className={tableStyles.cell}>
+                    {transaction.type || transaction.kind}
+                    {transaction.generated_interest && (
+                      <GeneratedBadge transaction={transaction} />
+                    )}
+                  </td>
                   <td className={`${tableStyles.cell} ${tableStyles.right}`}>
                     {formatTransactionAmount(transaction, format)}
                   </td>

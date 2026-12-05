@@ -490,6 +490,23 @@ describe("Account management page", () => {
     expect(screen.getByRole("button", { name: /Import/i })).toBeDisabled();
     expect(screen.getByText(/can't be recorded yet/)).toBeInTheDocument();
   });
+
+  it("shows a ledger's pounds cash as pounds on an account that names another currency (#11662)", async () => {
+    vi.mocked(api.getPortfolio).mockResolvedValue({
+      ...portfolio,
+      accounts: [
+        {
+          account_type: "savings",
+          currency: "USD",
+          holdings: [{ ticker: "CASH.GBP", name: "Cash (GBP)", units: 105, market_value_gbp: 105, instrument_type: "cash" }],
+        },
+      ],
+    } as never);
+    renderPage();
+
+    const button = await screen.findByRole("button", { name: /savings/i, pressed: true });
+    expect(within(button.closest("li")!).getByText("Total cash: £105.00")).toBeInTheDocument();
+  });
 });
 
 describe("Account management deep links (#11661)", () => {

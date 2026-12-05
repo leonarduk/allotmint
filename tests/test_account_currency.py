@@ -226,6 +226,31 @@ def test_a_transaction_cannot_be_moved_onto_it(client, owner_dir):
     _unchanged(owner_dir, before)
 
 
+def test_a_cost_estimate_cannot_be_recorded(client, owner_dir):
+    _usd_account(owner_dir)
+    before = _snapshot(owner_dir)
+
+    body = {"owner": OWNER, "account": "savings", "ticker": "AAA.L"}
+    resp = client.post("/holdings/cost-basis/estimate", json=body)
+
+    assert resp.status_code == 400
+    assert resp.json()["detail"] == ac.NON_STERLING_LEDGER_DETAIL
+    _unchanged(owner_dir, before)
+
+
+def test_an_older_ledger_row_can_still_be_corrected_and_stays_pounds(client, owner_dir):
+    _account(owner_dir, "savings", currency="USD")
+    _ledger(owner_dir, "savings", _deposit())
+
+    body = {"owner": OWNER, "account": "savings", "reason": "fix", "amount_minor": 20_000}
+    resp = client.put(f"/transactions/{OWNER}:savings:0", json=body)
+
+    assert resp.status_code == 200, resp.text
+    rebuilt = _read(owner_dir / "savings.json")
+    assert rebuilt["currency"] == "USD"
+    assert [(h["ticker"], h["units"]) for h in rebuilt["holdings"]] == [("CASH.GBP", 200.0)]
+
+
 def test_a_ledger_csv_cannot_be_imported(client, owner_dir):
     _usd_account(owner_dir)
     before = _snapshot(owner_dir)

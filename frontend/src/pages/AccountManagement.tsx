@@ -634,7 +634,9 @@ function AccountTotals({ account }: { account: Account }) {
   const reporting = useReportingCurrency();
   const totals = computePortfolioTotals([account]);
   const rate = account.interest_rate?.trim();
-  const foreign = isForeign(account);
+  // Pounds cash can only come from a ledger written before the account was
+  // fenced (#11662), so it is shown as pounds, not as an empty foreign balance.
+  const foreign = isForeign(account) && !(account.holdings ?? []).some((h) => h.ticker?.toUpperCase() === "CASH.GBP");
   const cash = reporting.format(totals.totalCash);
   return (
     <div className="mt-1 text-xs text-gray-400">

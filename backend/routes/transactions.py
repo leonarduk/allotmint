@@ -37,6 +37,7 @@ from backend.common.account_identity import (
     account_type_group,
     default_display_name,
     is_cash_only_account,
+    is_instrument_row,
     next_account_id,
 )
 from backend.common.accounts_store import (
@@ -46,6 +47,7 @@ from backend.common.accounts_store import (
 from backend.common.admin import is_admin_identity
 from backend.common.authz import ensure_owner_access
 from backend.common.cash_kind import classify_cash_kind
+from backend.common.cash_tickers import is_cash_ticker
 from backend.common.core_optional import require_core
 from backend.common.cost_basis_import import (
     CostBasisCsvError,
@@ -652,7 +654,9 @@ def _scope_update_to_type(existing: Mapping[str, object], update: Mapping[str, o
         missing = [field for field in _REQUIRED_TRADE_UPDATE_FIELDS if update.get(field) is None]
         if missing:
             raise HTTPException(status_code=422, detail=f"{', '.join(missing)} required to edit a trade")
-        return dict(update)
+        # As on create, a trade never takes ``amount_minor`` from the body: the
+        # holdings rebuild would read it as the settled cash.
+        return {key: value for key, value in update.items() if key != "amount_minor"}
 
     scoped = {key: value for key, value in update.items() if key not in _TRADE_SHAPE_FIELDS}
     for field in _TRADE_SHAPE_FIELDS:
@@ -946,38 +950,47 @@ def _drop_unset_breakdown(tx_data: Dict[str, Any]) -> None:
             tx_data.pop(field, None)
 
 
-def _is_trade_type(tx_type: object) -> bool:
-    return str(tx_type or "").upper() in get_args(ManualTradeType)
+_CASH_ISA_DETAIL = "A cash ISA accepts only cash transactions"
 
 
 def _account_document(store: "AccountsStore", owner: str, account: str) -> Optional[Mapping[str, Any]]:
-    """``owner``'s holdings document for ``account``, matched ignoring case; None if absent."""
-    for name in dict.fromkeys((account, account.lower())):
-        document = store.read_document(owner, f"{name}.json")
-        if document is not None:
-            return document
+    """``owner``'s holdings document for ``account``, matched ignoring case; None if absent.
+
+    Writable store first, then the read-only global dataset: a write to an
+    account that so far exists only there must obey its ``isa_kind`` too.
+    """
+    wanted = f"{normalise_account_file_name(account)}.json".casefold()
+    for name in store.list_owner_files(owner):
+        if name.casefold() == wanted:
+            return store.read_document(owner, name)
+    global_root = _global_accounts_root()
+    if global_root is not None:
+        for path in (global_root / owner).glob("*.json"):
+            if path.name.casefold() == wanted:
+                return load_account_holdings_file(path, owner, path.stem)
     return None
 
 
-def _reject_instrument_on_cash_isa(store: "AccountsStore", owner: str, account: str, tx_type: object) -> None:
-    """400 when ``tx_type`` is a trade aimed at a cash ISA, which is cash-only (#11615).
+def _is_cash_isa(store: "AccountsStore", owner: str, account: str) -> bool:
+    document = _account_document(store, owner, account)
+    return document is not None and is_cash_only_account(document)
+
+
+def _reject_instrument_on_cash_isa(store: "AccountsStore", owner: str, account: str, row: Mapping[str, Any]) -> None:
+    """400 when ``row`` concerns an instrument and targets a cash ISA, which is cash-only (#11615).
 
     A cash ISA's ``isa_kind`` is a constraint on its ledger, not only a label:
     the SPA hides trade entry for these accounts, and this keeps the API from
     accepting one anyway.
     """
-    if not _is_trade_type(tx_type):
-        return
-    document = _account_document(store, owner, account)
-    if document is not None and is_cash_only_account(document):
-        raise HTTPException(status_code=400, detail="A cash ISA accepts only cash transactions")
+    if is_instrument_row(row) and _is_cash_isa(store, owner, account):
+        raise HTTPException(status_code=400, detail=_CASH_ISA_DETAIL)
 
 
-def _reject_holding_on_cash_isa(store: "AccountsStore", owner: str, account: str) -> None:
-    """400 when a manual holding targets a cash ISA, which holds no instruments (#11615)."""
-    document = _account_document(store, owner, account)
-    if document is not None and is_cash_only_account(document):
-        raise HTTPException(status_code=400, detail="A cash ISA accepts only cash transactions")
+def _reject_holding_on_cash_isa(store: "AccountsStore", owner: str, account: str, ticker: str) -> None:
+    """400 when a non-cash manual holding targets a cash ISA, which holds no instruments (#11615)."""
+    if not is_cash_ticker(ticker) and _is_cash_isa(store, owner, account):
+        raise HTTPException(status_code=400, detail=_CASH_ISA_DETAIL)
 
 
 def _validate_create_shape(tx_data: Dict[str, Any]) -> None:
@@ -1032,7 +1045,7 @@ def create_transaction(
     _drop_unset_breakdown(tx_data)
 
     account = _transactions_account_name(owner, account, store)
-    _reject_instrument_on_cash_isa(store, owner, account, tx_data.get("type"))
+    _reject_instrument_on_cash_isa(store, owner, account, tx_data)
 
     return _persist_transaction(store, owner, account, tx_data)
 
@@ -1097,9 +1110,10 @@ def update_transaction(
         existing = transactions[index]
 
         tx_data = _scope_update_to_type(existing, tx_data)
-        # The stored type counts too: a trade moved into a cash ISA keeps its
+        # The stored fields count too: a trade moved into a cash ISA keeps its
         # stored BUY/SELL when the body omits ``type``.
-        _reject_instrument_on_cash_isa(store, new_owner, new_account, tx_data.get("type") or existing.get("type"))
+        merged = {**existing, **{key: value for key, value in tx_data.items() if value is not None}}
+        _reject_instrument_on_cash_isa(store, new_owner, new_account, merged)
         if same_location:
             updated_entry = _prepare_updated_transaction(existing, tx_data)
             transactions[index] = updated_entry
@@ -1215,6 +1229,7 @@ def attribute_dividend(
     owner = _validate_component(owner, "owner")
     _ensure_owners_access(request, identity, [owner])
     account = _find_transaction_account(owner, _validate_component(account_raw, "account"), store)
+    _reject_instrument_on_cash_isa(store, owner, account, {"type": "DIVIDEND"})
     parts = [(canonical_ticker(part.ticker.strip()), part.amount_minor) for part in body.parts]
 
     with _locked_transactions_data(owner, account, store) as (data, _):
@@ -1424,6 +1439,19 @@ def _plan_import_row(row: Transaction, owner: str | None, account: str | None) -
     return row_owner, row_account, tx_data
 
 
+def _skip_cash_isa_rows(
+    store: "AccountsStore", planned: List[_PlannedImportRow], skipped: List[Dict[str, Any]]
+) -> List[_PlannedImportRow]:
+    """``planned`` without the instrument rows aimed at a cash ISA, which go to ``skipped`` (#11615)."""
+    kept: List[_PlannedImportRow] = []
+    for owner, account, tx_data in planned:
+        if is_instrument_row(tx_data) and _is_cash_isa(store, owner, account):
+            skipped.append({**tx_data, "owner": owner, "account": account, "skip_reason": _CASH_ISA_DETAIL})
+        else:
+            kept.append((owner, account, tx_data))
+    return kept
+
+
 def _persist_import_rows(store: "AccountsStore", planned: List[_PlannedImportRow]) -> List[Dict[str, Any]]:
     """Persist every planned row, rolling all of them back if one write fails."""
     persisted: List[Dict[str, Any]] = []
@@ -1503,7 +1531,7 @@ async def import_transactions(
             planned.append(plan)
 
     _ensure_owners_access(request, identity, (row_owner for row_owner, _account, _data in planned))
-    persisted = _persist_import_rows(store, planned)
+    persisted = _persist_import_rows(store, _skip_cash_isa_rows(store, planned, skipped))
 
     _schedule_guardian_run(background_tasks, persisted, None)
     return {"persisted": persisted, "skipped": skipped}
@@ -1585,6 +1613,8 @@ def import_moneyhub_transactions(
             tx_data = _tx_data_from_parsed(row)
         except ImportPriceCurrencyError as exc:
             skipped.append({**row.model_dump(mode="json"), "skip_reason": str(exc)})
+            continue
+        if not _skip_cash_isa_rows(store, [(owner, row_account, tx_data)], skipped):
             continue
         if row_account not in file_accounts:
             file_accounts[row_account] = _transactions_account_name(owner, row_account, store)
@@ -2075,7 +2105,7 @@ def create_manual_holding(
     tx_date = _manual_tx_date(payload)
 
     store = _require_writable_store(request)
-    _reject_holding_on_cash_isa(store, owner, account)
+    _reject_holding_on_cash_isa(store, owner, account, ticker)
     units, price = _manual_holding_units_and_price(payload, ticker)
     price_warning = _manual_price_warning(ticker, price)
     result: dict[str, Any] = {
@@ -2228,6 +2258,18 @@ def _account_filename(store: "AccountsStore", owner: str, account: str) -> str:
     return wanted if wanted in matches else matches[0]
 
 
+def _reject_cash_kind_over_investments(
+    store: "AccountsStore", owner: str, account: str, document: Mapping[str, Any], isa_kind: Optional[str]
+) -> None:
+    """400 when an ISA that holds or has traded instruments would be marked cash (#11615)."""
+    if isa_kind != CASH_ISA_KIND or is_cash_only_account(document):
+        return
+    holdings = document.get("holdings") or []
+    rows = (*holdings, *_ledger_transactions(store, owner, account))
+    if any(isinstance(row, Mapping) and is_instrument_row(row) for row in rows):
+        raise HTTPException(status_code=400, detail="This ISA has investments, so it cannot become a cash ISA")
+
+
 def _plan_account_update(
     account: str, document: Mapping[str, Any], used_names: set[str], payload: AccountUpdate
 ) -> Dict[str, str]:
@@ -2268,6 +2310,7 @@ def _write_account_metadata(
         if not document:
             raise unreadable
         before = account_metadata(document)
+        _reject_cash_kind_over_investments(store, owner, account, document, payload.isa_kind)
         fields = _plan_account_update(account, document, used_names, payload)
         for field in METADATA_FIELDS:
             # Unchanged values stay as stored, including a blank or null one.
@@ -2310,18 +2353,29 @@ def update_account(
 
 def _ledger_transactions(store: "AccountsStore", owner: str, account: str) -> List[Any]:
     """The entries in ``account``'s ledger, without creating one when it is absent."""
-    document = store.read_document(owner, f"{account}_transactions.json") or {}
+    ledger = find_transactions_account(store, owner, account)
+    if ledger is None:
+        return []
+    document = store.read_document(owner, f"{ledger}_transactions.json")
+    if document is None:
+        raise HTTPException(status_code=409, detail="Transactions file could not be read")
     transactions = document.get("transactions")
     return transactions if isinstance(transactions, list) else []
 
 
+def _delete_document(store: "AccountsStore", owner: str, filename: str) -> None:
+    """Delete a document known to exist; 500 if the store reports it did not go."""
+    if not store.delete_document(owner, filename):
+        logger.error("Could not delete %s for %s", sanitise_log_value(filename), sanitise_log_value(owner))
+        raise HTTPException(status_code=500, detail="Failed to delete the account")
+
+
 def _delete_account_files(store: "AccountsStore", owner: str, account: str) -> None:
-    """Remove ``account``'s ledger and holdings document; 404 if the ledger cannot go."""
-    if not store.delete_document(owner, f"{account}_transactions.json"):
-        # A holdings account without a ledger is fine; a store that cannot
-        # delete is not, and leaving the account half-removed is worse.
-        logger.debug("No ledger to delete for %s/%s", sanitise_log_value(owner), sanitise_log_value(account))
-    store.delete_document(owner, f"{account}.json")
+    """Remove ``account``'s ledger, if it has one, then its holdings document."""
+    ledger = find_transactions_account(store, owner, account)
+    if ledger is not None:
+        _delete_document(store, owner, f"{ledger}_transactions.json")
+    _delete_document(store, owner, f"{account}.json")
 
 
 @router.delete("/accounts/{owner}/{account}")
@@ -2381,8 +2435,15 @@ def _require_admin(identity: Optional[str]) -> None:
 
 
 def _account_files(store: "AccountsStore", owner: str) -> List[str]:
-    """``owner``'s account documents in the writable store, ignoring metadata files."""
-    return [name for name in store.list_owner_files(owner) if not _is_non_holdings_file(name)]
+    """``owner``'s account documents, and ledgers that still hold rows, in the writable store."""
+    found: List[str] = []
+    for name in store.list_owner_files(owner):
+        if name.endswith("_transactions.json"):
+            if _ledger_transactions(store, owner, name.removesuffix("_transactions.json")):
+                found.append(name)
+        elif not _is_non_holdings_file(name):
+            found.append(name)
+    return found
 
 
 @router.post("/owners", status_code=201)
@@ -2399,7 +2460,8 @@ def create_owner(
     _require_admin(identity)
     owner = _validate_component(payload.owner, "owner")
     store = _require_writable_store(request)
-    if store.owner_exists(owner):
+    global_root = _global_accounts_root()
+    if store.owner_exists(owner) or (global_root is not None and (global_root / owner).is_dir()):
         raise HTTPException(status_code=409, detail="Owner already exists")
 
     full_name = (payload.full_name or "").strip()
@@ -2441,7 +2503,8 @@ def delete_owner(request: Request, owner: str, identity: str | None = Depends(ge
             detail=f"Owner still holds accounts: {', '.join(accounts)}",
         )
 
-    store.delete_owner(owner)
+    if not store.delete_owner(owner):
+        raise HTTPException(status_code=500, detail="Failed to delete the owner")
     return {"status": "deleted", "owner": owner}
 
 

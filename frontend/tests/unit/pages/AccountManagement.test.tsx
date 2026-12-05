@@ -120,6 +120,51 @@ describe("Account management page", () => {
     expect(screen.getByRole("option", { name: "BUY" })).toBeInTheDocument();
   });
 
+  it("offers no dividend entry on a cash ISA (#11615)", async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.click(await screen.findByRole("button", { name: /Add transaction/i }));
+
+    expect(screen.queryByRole("option", { name: "Dividend" })).not.toBeInTheDocument();
+  });
+
+  it("keeps a saved cash row's type, which the API cannot change", async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    await screen.findByText(/monthly top up/);
+    await user.click(screen.getByRole("button", { name: "Edit transaction" }));
+
+    expect(screen.getByRole("combobox", { name: "Type" })).toBeDisabled();
+  });
+
+  it("closes an open editor when another account is selected", async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    await screen.findByText(/monthly top up/);
+    await user.click(screen.getByRole("button", { name: "Edit transaction" }));
+    await user.click(screen.getByRole("button", { name: /Main ISA/ }));
+
+    expect(screen.queryByRole("combobox", { name: "Type" })).not.toBeInTheDocument();
+  });
+
+  it("shows why the API refused to remove a user", async () => {
+    const user = userEvent.setup();
+    const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(true);
+    vi.mocked(api.deleteOwner).mockRejectedValue(
+      Object.assign(new Error("Owner still holds accounts: isa.json"), { status: 409 }),
+    );
+    renderPage();
+
+    await screen.findByRole("button", { name: /Rainy day/ });
+    await user.click(screen.getByRole("button", { name: "Remove user" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Owner still holds accounts: isa.json");
+    confirmSpy.mockRestore();
+  });
+
   it("removes an account only after the confirmation", async () => {
     const user = userEvent.setup();
     const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(true);

@@ -432,6 +432,7 @@ class S3AccountsStore:
         if self.read_document(owner, filename) is None:
             return False
         self._s3().delete_object(Bucket=self.bucket, Key=self._key(owner, filename))
+        invalidate_group_portfolios()
         return True
 
     def delete_owner(self, owner: str) -> bool:
@@ -444,7 +445,14 @@ class S3AccountsStore:
         # delete_objects caps a batch at 1000 keys.
         for start in range(0, len(keys), 1000):
             batch = [{"Key": key} for key in keys[start : start + 1000]]
-            client.delete_objects(Bucket=self.bucket, Delete={"Objects": batch})
+            response = client.delete_objects(Bucket=self.bucket, Delete={"Objects": batch})
+            # A refused key does not raise; it is only listed here.
+            errors = response.get("Errors")
+            if errors:
+                raise RuntimeError(
+                    f"S3 refused to delete {len(errors)} objects under {prefix}: {errors[0].get('Code')}"
+                )
+        invalidate_group_portfolios()
         return True
 
     def iter_transaction_documents(self) -> Iterator[Tuple[str, str, Dict[str, Any]]]:

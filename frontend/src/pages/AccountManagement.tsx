@@ -33,6 +33,9 @@ const isTradeRow = (row: Transaction) => row.type === "BUY" || row.type === "SEL
 const pounds = (minor?: number | null) => ((minor ?? 0) / 100).toFixed(2);
 const todayIso = () => new Date().toISOString().slice(0, 10);
 const statusOf = (error: unknown) => (error as { status?: number } | undefined)?.status ?? 0;
+// An API error's message is the backend's `detail`, which says what to fix.
+const errorText = (error: unknown) =>
+  statusOf(error) && error instanceof Error && error.message ? error.message : `HTTP ${statusOf(error)}`;
 
 type TransactionDraft = {
   type: CashTransactionType | "BUY" | "SELL";
@@ -105,6 +108,12 @@ function TransactionForm({ owner, account, row, onSaved, onCancel }: Transaction
   const { t } = useTranslation();
   const { demoReadOnly, reason: disabledReason } = useDemoReadOnly();
   const cashOnly = isCashIsa(account);
+  const editingTrade = row ? isTradeRow(row) : false;
+  // A saved cash row keeps its type (the API takes no cash type on update), and
+  // a saved trade can only swap between buy and sell.
+  const lockedType = row && !editingTrade ? (row.type ?? "") : null;
+  // A cash ISA earns interest; it holds nothing that could pay a dividend.
+  const cashTypes = cashOnly ? CASH_TYPES.filter((type) => type !== "DIVIDEND") : CASH_TYPES;
   const [draft, setDraft] = useState<TransactionDraft>({
     type: (row?.type as TransactionDraft["type"] | null) ?? "DEPOSIT",
     date: row?.date ?? todayIso(),
@@ -132,7 +141,7 @@ function TransactionForm({ owner, account, row, onSaved, onCancel }: Transaction
         err instanceof Error && (err.message === "amount" || err.message === "reason")
           ? `accountManagement.${err.message === "amount" ? "amountRequired" : "reasonRequired"}`
           : null;
-      setError(t("accountManagement.failed", { error: key ? t(key) : `HTTP ${statusOf(err)}` }));
+      setError(t("accountManagement.failed", { error: key ? t(key) : errorText(err) }));
     } finally {
       setBusy(false);
     }
@@ -158,14 +167,19 @@ function TransactionForm({ owner, account, row, onSaved, onCancel }: Transaction
             id={field("tx-type")}
             value={draft.type}
             onChange={(event) => update({ type: event.target.value as TransactionDraft["type"] })}
+            disabled={lockedType !== null}
             className={FIELD}
           >
-            {CASH_TYPES.map((type) => (
-              <option key={type} value={type}>
-                {t(`accountManagement.cashTypes.${type}`)}
-              </option>
-            ))}
-            {!cashOnly && (
+            {lockedType !== null && !(cashTypes as string[]).includes(lockedType) && (
+              <option value={lockedType}>{lockedType}</option>
+            )}
+            {!editingTrade &&
+              cashTypes.map((type) => (
+                <option key={type} value={type}>
+                  {t(`accountManagement.cashTypes.${type}`)}
+                </option>
+              ))}
+            {!cashOnly && lockedType === null && (
               <>
                 <option value="BUY">BUY</option>
                 <option value="SELL">SELL</option>
@@ -307,7 +321,7 @@ function NewOwnerForm({ onCreated, onCancel }: NewOwnerFormProps) {
       });
       onCreated();
     } catch (err) {
-      setError(t("accountManagement.failed", { error: `HTTP ${statusOf(err)}` }));
+      setError(t("accountManagement.failed", { error: errorText(err) }));
     } finally {
       setBusy(false);
     }
@@ -388,7 +402,7 @@ function useAccountManagementData() {
   const [error, setError] = useState<string | null>(null);
 
   const fail = useCallback(
-    (err: unknown) => setError(t("accountManagement.failed", { error: `HTTP ${statusOf(err)}` })),
+    (err: unknown) => setError(t("accountManagement.failed", { error: errorText(err) })),
     [t],
   );
 
@@ -440,10 +454,19 @@ function useAccountManagementData() {
     void loadTransactions(owner, accountName);
   }, [owner, accountName, loadTransactions]);
 
+  // Drop the previous user's accounts and rows at once, so nothing on screen can
+  // act on them under the newly selected user.
+  const selectOwner = useCallback((next: string) => {
+    setOwner(next);
+    setPortfolio(null);
+    setAccountName("");
+    setRows([]);
+  }, []);
+
   return {
     owners,
     owner,
-    setOwner,
+    selectOwner,
     portfolio,
     accountName,
     setAccountName,
@@ -669,11 +692,18 @@ export function AccountManagement() {
     void data.loadTransactions(data.owner, data.accountName);
   }, [data]);
 
+  // An open editor belongs to the selection it was opened on: saved against
+  // another account, an edit would move the row there.
+  function closeEditors() {
+    setPanel(null);
+    setEditingRow(null);
+  }
+
   async function removeOwner() {
     if (!window.confirm(t("accountManagement.removeUserConfirm", { owner: data.owner }))) return;
     try {
       await deleteOwner(data.owner);
-      data.setOwner("");
+      data.selectOwner("");
       await data.loadOwners();
     } catch (err) {
       data.fail(err);
@@ -726,7 +756,10 @@ export function AccountManagement() {
       <UsersCard
         owners={data.owners}
         owner={data.owner}
-        onSelect={data.setOwner}
+        onSelect={(next) => {
+          closeEditors();
+          data.selectOwner(next);
+        }}
         adding={panel === "new-user"}
         onAdd={() => setPanel(panel === "new-user" ? null : "new-user")}
         onRemove={() => void removeOwner()}
@@ -744,7 +777,10 @@ export function AccountManagement() {
       <AccountsCard
         accounts={accounts}
         selected={data.accountName}
-        onSelect={data.setAccountName}
+        onSelect={(next) => {
+          closeEditors();
+          data.setAccountName(next);
+        }}
         adding={panel === "add-account"}
         onAdd={() => setPanel(panel === "add-account" ? null : "add-account")}
         onEdit={() => setPanel(panel === "edit-account" ? null : "edit-account")}

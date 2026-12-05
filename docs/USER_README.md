@@ -154,10 +154,13 @@ select shows `cash` alone.
 
 ## Cash-only cash ISAs
 
-A cash ISA accepts cash movements only (deposits, withdrawals, interest, fees
-and dividends). Posting a `BUY`/`SELL` transaction, or a manual holding, to an
-account whose `isa_kind` is `cash` is rejected with 400, and the SPA's
-transaction editor offers no trade fields for those accounts.
+A cash ISA accepts cash movements only (deposits, withdrawals, interest and
+fees). Posting a `BUY`, `SELL` or `DIVIDEND` transaction, or a non-cash manual
+holding, to an account whose `isa_kind` is `cash` is rejected with 400, and the
+SPA's transaction editor offers no trade or dividend entry for those accounts.
+CSV and Moneyhub imports skip such rows and report them, a holdings CSV with
+investments is refused, and an ISA that holds or has traded investments cannot be
+marked `cash`.
 
 ## Account management
 
@@ -166,7 +169,7 @@ transactions. It is the only place the app creates accounts.
 
 - **Users** — `POST /owners` adds one (its `person.json` records the name and
   email that admit the identity at login); `DELETE /owners/{owner}` removes one
-  and is refused with 409 while that owner still holds accounts.
+  and is refused with 409 while that owner still holds accounts or transactions.
 - **Accounts** — add, rename and remove. `DELETE /accounts/{owner}/{account}`
   is refused with 409 while the ledger still has transactions; `force=true`
   deletes those transactions with the account.

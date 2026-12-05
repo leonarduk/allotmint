@@ -351,3 +351,23 @@ def test_failed_rebuild_rolls_the_rows_back(env, monkeypatch):
 
     assert _stored(owner_dir, "isa") == ROWS
     assert len(calls) == 2
+
+
+def test_rollback_removes_only_its_own_rows(env, monkeypatch):
+    client, owner_dir = env
+    other = {"date": "2024-03-01", "type": "DEPOSIT", "amount_minor": 9}
+    calls = []
+
+    def rebuild(self, owner, account):
+        calls.append(account)
+        if len(calls) == 1:
+            # Meanwhile another write drops the first row and appends one.
+            _account(owner_dir, "isa", [*_stored(owner_dir, "isa")[1:], other], isa_kind="stocks_and_shares")
+            raise RuntimeError("boom")
+
+    monkeypatch.setattr("backend.common.accounts_store.LocalAccountsStore.rebuild_portfolio", rebuild)
+
+    with pytest.raises(RuntimeError):
+        _import(client, "isa", _csv("date,type,amount_minor", "2024-02-01,DEPOSIT,1"), dry_run=False)
+
+    assert _stored(owner_dir, "isa") == [*ROWS[1:], other]

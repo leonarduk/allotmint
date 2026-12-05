@@ -135,12 +135,6 @@ def _plan(
     return planned
 
 
-def _remove_appended(store: Any, owner: str, ledger: str, start: int, count: int) -> None:
-    with ledger_routes._locked_transactions_data(owner, ledger, store) as (data, _file):
-        del data["transactions"][start : start + count]
-    store.rebuild_portfolio(owner, ledger)
-
-
 def _seed(document: Dict[str, Any], inherited: Dict[str, Any]) -> None:
     """Copy the read-only ledger into a new writable one, which replaces it on every read."""
     document.update({key: value for key, value in inherited.items() if key not in ("owner", "account_type")})
@@ -170,7 +164,8 @@ def _write(store: Any, owner: str, account: str, data: bytes) -> List[ledger_csv
     try:
         store.rebuild_portfolio(owner, ledger)
     except Exception:
-        _remove_appended(store, owner, ledger, start, len(additions))
+        ledger_routes._remove_appended(store, owner, ledger, start, additions)
+        store.rebuild_portfolio(owner, ledger)
         raise
     return planned
 

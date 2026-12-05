@@ -435,7 +435,6 @@ export function Root({
     fetchConfig(0, { manual: true });
   }, [fetchConfig]);
 
-  const isPublicSupportRoute = location.pathname === '/support';
   const isPublicCreateAccountRoute = location.pathname === '/create-account';
 
   if (configLoading || retryScheduled) {
@@ -476,12 +475,7 @@ export function Root({
     );
   }
 
-  if (
-    needsAuth &&
-    !authed &&
-    !isPublicSupportRoute &&
-    !isPublicCreateAccountRoute
-  ) {
+  if (needsAuth && !authed && !isPublicCreateAccountRoute) {
     const awsUiAuthEnabled =
       resolvedAwsUiAuth?.enabled === true ||
       resolvedAwsUiAuth?.enabled === 'true';

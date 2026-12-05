@@ -3942,6 +3942,14 @@ export const checkPortfolioHealth = () =>
     { method: "POST" },
   );
 
+/** Send free text to the configured Telegram chat (admin only, #11624). */
+export const sendTelegramMessage = (text: string) =>
+  fetchJson<{ status: string }>(`${API_BASE}/support/telegram`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text }),
+  });
+
 /**
  * Fetch recent backend log output for the Support page's Logs panel.
  *

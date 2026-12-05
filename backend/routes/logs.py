@@ -5,12 +5,14 @@ from pathlib import Path
 
 import boto3
 from botocore.exceptions import ClientError
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import PlainTextResponse
 
 from backend.config import config
+from backend.routes._admin import require_deployment_admin
 
-router = APIRouter(prefix="/logs", tags=["logs"])
+# Raw log lines are operator data, so admin only (#11624).
+router = APIRouter(prefix="/logs", tags=["logs"], dependencies=[Depends(require_deployment_admin)])
 
 _DEFAULT_LINES = 200
 

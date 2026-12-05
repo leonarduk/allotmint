@@ -8,6 +8,7 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
+import backend.routes._admin as admin_gate
 import backend.routes.bots as bots_route
 from backend.agent import trading_agent
 from backend.auth import get_active_user
@@ -171,7 +172,7 @@ def test_no_allowlist_denies_everyone_off_local(monkeypatch):
 
 
 def test_demo_request_cannot_manage(monkeypatch):
-    monkeypatch.setattr(bots_route, "is_demo_request", lambda: True)
+    monkeypatch.setattr(admin_gate, "is_demo_request", lambda: True)
     client = _client(monkeypatch)
     assert client.post("/bots/trading-agent/run").status_code == 403
 

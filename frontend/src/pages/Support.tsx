@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
-  API_BASE,
   getConfig,
   getMcpTools,
   getOwners,
@@ -11,6 +10,7 @@ import {
   updateConfig,
   checkPortfolioHealth,
   getLogs,
+  sendTelegramMessage,
   type Finding,
   refreshPrices,
   getRefreshPricesProgress,
@@ -494,12 +494,7 @@ export default function Support() {
   async function send() {
     setStatus("sending");
     try {
-      const res = await fetch(`${API_BASE}/support/telegram`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: message }),
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      await sendTelegramMessage(message);
       setStatus("sent");
       setMessage("");
     } catch {

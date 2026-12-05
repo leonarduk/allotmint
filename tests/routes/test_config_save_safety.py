@@ -11,6 +11,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from backend.routes import config as routes_config
+from backend.routes._admin import require_deployment_admin
 
 _CONFIG = """\
 # Header comment
@@ -58,6 +59,8 @@ def client():
     app = FastAPI()
     app.include_router(routes_config.router)
     app.include_router(routes_config.write_router)
+    # These cover saving; the admin gate is in test_support_admin_access.py.
+    app.dependency_overrides[require_deployment_admin] = lambda: None
     return TestClient(app)
 
 

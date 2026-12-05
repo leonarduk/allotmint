@@ -218,7 +218,9 @@ describe('Root login behaviour', () => {
     expect(screen.queryByText(/google login is not configured/i)).toBeNull();
   });
 
-  it('keeps the support route reachable when auth is enforced but Google sign-in is unavailable', async () => {
+  // #11624: the signed-out Support page could not save anything (PUT /config
+  // needs sign-in), so it is no longer a way past a misconfigured login.
+  it('does not show the support route signed out when auth is enforced but Google sign-in is unavailable', async () => {
     vi.doMock('react-dom/client', () => ({
       createRoot: () => ({ render: vi.fn() }),
     }));
@@ -249,7 +251,9 @@ describe('Root login behaviour', () => {
       </BrowserRouter>
     );
 
-    expect(await screen.findByTestId('support-page')).toBeInTheDocument();
-    expect(screen.queryByText(/google login is not configured/i)).toBeNull();
+    expect(
+      await screen.findByText(/google login is not configured/i)
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId('support-page')).toBeNull();
   });
 });

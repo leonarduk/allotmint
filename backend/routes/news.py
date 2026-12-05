@@ -629,7 +629,7 @@ def _log_alpha_notice(ticker: str, data: Dict[str, Any]) -> None:
                 "AlphaVantage returned no news feed for %s (%s): %s",
                 sanitise_log_value(ticker),
                 key,
-                sanitise_log_value(message),
+                sanitise_log_value(feed_status.redact_error(message, cfg.alpha_vantage_key)),
             )
             return
 
@@ -677,8 +677,9 @@ def fetch_news_alpha(ticker: str) -> List[Dict[str, str]]:
         "sort": "LATEST",
         "apikey": cfg.alpha_vantage_key,
     }
-    resp = requests.get(BASE_URL, params=params, timeout=10)
-    resp.raise_for_status()
+    with feed_status.redacted_request_errors(cfg.alpha_vantage_key):
+        resp = requests.get(BASE_URL, params=params, timeout=10)
+        resp.raise_for_status()
     data = resp.json()
     feed = data.get("feed") or []
     if not feed:

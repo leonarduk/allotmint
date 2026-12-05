@@ -10,6 +10,7 @@ import boto3
 import requests
 
 from backend import config_module
+from backend.common.feed_status import redacted_request_errors
 
 cfg = getattr(config_module, "settings", config_module.config)
 config = cfg
@@ -26,8 +27,9 @@ def fetch_quote(symbol: str, api_key: str | None = None) -> Dict[str, Any]:
         raise RuntimeError("Alpha Vantage fetching disabled via config")
     key = api_key or cfg.alpha_vantage_key or "demo"
     params = {"function": "GLOBAL_QUOTE", "symbol": symbol, "apikey": key}
-    resp = requests.get(BASE_URL, params=params, timeout=10)
-    resp.raise_for_status()
+    with redacted_request_errors(key):
+        resp = requests.get(BASE_URL, params=params, timeout=10)
+        resp.raise_for_status()
     data = resp.json().get("Global Quote", {})
     price = data.get("05. price")
     volume = data.get("06. volume")

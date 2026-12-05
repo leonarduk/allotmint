@@ -20,10 +20,12 @@ import os
 import re
 import threading
 import time
+from contextlib import contextmanager
 from dataclasses import asdict, dataclass, fields
 from datetime import datetime, timezone
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Iterator, Optional
 
+import requests
 from botocore.exceptions import BotoCoreError, ClientError
 
 from backend.bots.store import storage_base
@@ -97,13 +99,17 @@ def _storage(feed_id: str) -> JSONStorage:
     return get_storage(f"{base}/{feed_id}.json", param_type="String")
 
 
-def redact_error(error: object) -> str:
-    """``error`` as one short line with URLs, query strings and secrets removed."""
+def redact_error(error: object, *extra_secrets: Optional[str]) -> str:
+    """``error`` as one short line with URLs, query strings and secrets removed.
+
+    ``extra_secrets`` are credentials the caller holds that may not be in the
+    environment or config, e.g. an ``api_key`` argument.
+    """
     if isinstance(error, BaseException):
         text = f"{type(error).__name__}: {error}"
     else:
         text = str(error)
-    secrets = [os.getenv(name) for name in SECRET_ENV_VARS] + [config.alpha_vantage_key]
+    secrets = [*extra_secrets, config.alpha_vantage_key, *(os.getenv(name) for name in SECRET_ENV_VARS)]
     for secret in secrets:
         if secret and len(secret) >= 4:
             text = text.replace(secret, "<redacted>")
@@ -111,6 +117,21 @@ def redact_error(error: object) -> str:
     text = _PATH_QUERY_RE.sub("<url>", text)
     text = _SECRET_PARAM_RE.sub(r"\1<redacted>", text)
     return " ".join(sanitise_log_value(text).split())[:MAX_ERROR_CHARS]
+
+
+@contextmanager
+def redacted_request_errors(*secrets: Optional[str]) -> Iterator[None]:
+    """Re-raise a ``requests`` error from the block with its message redacted (#11629).
+
+    ``requests`` puts the full URL, query string included, in its messages. The
+    type and ``response`` are kept; the original is dropped from the traceback.
+    Wrap only the request and ``raise_for_status``: the JSON decode error of
+    ``requests`` cannot be rebuilt this way.
+    """
+    try:
+        yield
+    except requests.RequestException as exc:
+        raise type(exc)(redact_error(str(exc), *secrets), response=exc.response) from None
 
 
 def is_provider_fault(exc: BaseException) -> bool:

@@ -139,13 +139,14 @@ def fetch_alphavantage_timeseries_range(
     logger.debug("Fetching Alpha Vantage data for %s from %s to %s", sanitise_log_value(symbol), start_date, end_date)
     validate_external_url(BASE_URL)
     try:
-        response = requests.get(BASE_URL, params=params, timeout=30, allow_redirects=False)
+        with feed_status.redacted_request_errors(key):
+            response = requests.get(BASE_URL, params=params, timeout=30, allow_redirects=False)
 
-        if response.status_code == 429:
-            retry_after = _parse_retry_after(response, "")
-            raise AlphaVantageRateLimitError("Rate limit exceeded", retry_after)
+            if response.status_code == 429:
+                retry_after = _parse_retry_after(response, "")
+                raise AlphaVantageRateLimitError("Rate limit exceeded", retry_after)
 
-        response.raise_for_status()
+            response.raise_for_status()
         data = response.json()
         if "Time Series (Daily)" not in data:
             message = (
@@ -155,8 +156,13 @@ def fetch_alphavantage_timeseries_range(
                 or data.get("Message")
                 or "Unexpected response"
             )
-            logger.debug("Alpha Vantage raw response for %s: %s", sanitise_log_value(symbol), data)
+            logger.debug(
+                "Alpha Vantage raw response for %s: %s",
+                sanitise_log_value(symbol),
+                sanitise_log_value(feed_status.redact_error(data, key)),
+            )
             lower_msg = message.lower()
+            message = feed_status.redact_error(message, key)  # the notice can echo the key
             if any(k in lower_msg for k in ["frequency", "limit", "try again"]):
                 retry_after = _parse_retry_after(response, lower_msg)
                 raise AlphaVantageRateLimitError(message, retry_after)
@@ -184,7 +190,11 @@ def fetch_alphavantage_timeseries_range(
         return df[["Date", "Open", "High", "Low", "Close", "Volume", "Ticker", "Source"]]
     except Exception as e:
         feed_status.record_if_provider_fault("alphavantage-prices", e)
-        logger.error("Failed to fetch Alpha Vantage data for %s: %s", sanitise_log_value(symbol), sanitise_log_value(e))
+        logger.error(
+            "Failed to fetch Alpha Vantage data for %s: %s",
+            sanitise_log_value(symbol),
+            sanitise_log_value(feed_status.redact_error(e, key)),
+        )
         raise
 
 

@@ -76,6 +76,40 @@ vi.mock('@/api', () => ({
   confirmDecision: vi.fn(),
 }));
 
+describe('generated interest in the ledger (#11617)', () => {
+  it('marks only the row this app generated, with its rate and period', async () => {
+    getTransactionsMock.mockResolvedValueOnce([
+      {
+        id: 'alex:isa:0',
+        owner: 'alex',
+        account: 'isa',
+        type: 'INTEREST',
+        amount_minor: 349,
+        currency: 'GBP',
+        date: '2024-01-05',
+        generated_interest: true,
+        generated_interest_rate: 4.25,
+        generated_interest_period: '2024-01',
+      },
+      {
+        id: 'alex:isa:1',
+        owner: 'alex',
+        account: 'isa',
+        type: 'INTEREST',
+        amount_minor: 900,
+        currency: 'GBP',
+        date: '2024-01-06',
+      },
+    ] as never);
+    render(<TransactionsPage owners={[]} />);
+
+    const badge = await screen.findByText(/Generated · 4\.25% · 2024-01/);
+
+    expect(badge).toHaveAttribute('title', expect.stringContaining('2024-01'));
+    expect(screen.getAllByText(/Generated ·/)).toHaveLength(1);
+  });
+});
+
 describe('TransactionsPage', () => {
   const getEditButtonForTicker = (ticker: string): HTMLButtonElement => {
     const tickerCell = screen.getByText(ticker);

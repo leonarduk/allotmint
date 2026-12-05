@@ -121,6 +121,10 @@ export type Account = {
   account_type: string;
   display_name?: string | null;
   isa_kind?: IsaKind | string | null;
+  /** Annual interest rate percent this account earns, as metadata text (#11617). */
+  interest_rate?: string | null;
+  /** Day of the month interest is generated on, 1-28 (#11617). */
+  interest_day?: string | null;
   /** Id of an entry in `GET /account-providers` (#11643). */
   provider_id?: string | null;
   currency: string;
@@ -974,6 +978,14 @@ export interface Transaction {
   attributed_sweep?: boolean;
   /** Written by "use current price as cost": the price is an estimate, not what was paid (#10095). */
   cost_estimate?: boolean;
+  /**
+   * Interest this app booked from the account's own rate (#11617), with the
+   * rate and period it was generated from. Absent on interest imported from a
+   * statement, which is what keeps the two apart.
+   */
+  generated_interest?: boolean;
+  generated_interest_rate?: number | null;
+  generated_interest_period?: string | null;
   /**
    * Derived by the backend for SELL rows using Section 104 average cost.
    * `realised_gain_gbp` is null when some units sold have no known cost

@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { updateAccount } from '../api';
+import { generateAccountInterest, updateAccount } from '../api';
+import type { InterestGenerationResponse } from '../api';
 import type { Account, IsaKind } from '../types';
 import { useDemoReadOnly } from '../hooks/useDemoReadOnly';
 import { accountLabel, baseAccountType } from '../utils/accountTypes';
@@ -20,6 +21,8 @@ type FieldsProps = {
   account: Account;
   onSaved: () => void;
   onCancel: () => void;
+  booked: boolean;
+  onBooked: () => void;
 };
 
 const storedKind = (account: Account): IsaKind | '' =>
@@ -31,19 +34,86 @@ function errorKey(status: number | undefined): string {
   return 'editAccountForm.saveFailed';
 }
 
-/** One account's name, provider and, for an ISA, kind. Only changed fields are sent. */
-function AccountFields({ owner, account, onSaved, onCancel }: FieldsProps) {
+/** Why a period earned nothing, as translation keys (#11617). */
+const SKIP_REASON_KEYS: Record<string, string> = {
+  no_cash_balance: 'editAccountForm.interestNoBalance',
+  interest_already_recorded: 'editAccountForm.interestAlreadyRecorded',
+  rounds_to_zero: 'editAccountForm.interestRoundsToZero',
+  cash_not_in_ledger: 'editAccountForm.interestCashNotInLedger',
+};
+
+/** A rate/day box: blank means "not set", which the API takes as a clear. */
+function numberOrNull(value: string): number | null {
+  const text = value.trim();
+  return text === '' ? null : Number(text);
+}
+
+/** One account's name, provider, interest and, for an ISA, kind. Only changed fields are sent. */
+function AccountFields(props: FieldsProps) {
+  const { owner, account, onSaved, onCancel, booked, onBooked } = props;
   const { t } = useTranslation();
   const { demoReadOnly, reason } = useDemoReadOnly();
   const [kind, setKind] = useState(storedKind(account));
   const [name, setName] = useState(account.display_name ?? '');
+  const [rate, setRate] = useState(account.interest_rate ?? '');
+  const [day, setDay] = useState(account.interest_day ?? '');
   const providerList = useProviders();
   const provider = useProviderChoice(providerList.providers, account.provider_id);
   const [error, setError] = useState<string | null>(null);
+  const [interestNote, setInterestNote] = useState<string | null>(null);
+  const [generating, setGenerating] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const isIsa = baseAccountType(account.account_type) === 'isa';
   const kindChanged = kind !== storedKind(account);
   const nameChanged = name.trim() !== (account.display_name ?? '').trim();
+  const rateChanged = rate.trim() !== (account.interest_rate ?? '');
+  const dayChanged = day.trim() !== (account.interest_day ?? '');
+  // Rates are percents up to 25, days are whole days 1-28 (see backend
+  // interest/accrual.py): validated here so a typo is not a round trip.
+  const rateInvalid =
+    rate.trim() !== '' &&
+    (!Number.isFinite(Number(rate)) || Number(rate) <= 0 || Number(rate) > 25);
+  const dayInvalid =
+    day.trim() !== '' && (!/^\d+$/.test(day.trim()) || Number(day) < 1 || Number(day) > 28);
+  const interestInvalid = rateInvalid || dayInvalid;
+  const interestChanged = rateChanged || dayChanged;
+
+  function describeGeneration(result: InterestGenerationResponse): string {
+    if (result.status === 'booked') {
+      return t('editAccountForm.interestBooked', {
+        amount: `${account.currency ?? 'GBP'} ${(result.amount_minor / 100).toFixed(2)}`,
+        period: result.period,
+      });
+    }
+    if (result.status === 'already_booked') {
+      return t('editAccountForm.interestAlreadyBooked', { period: result.period });
+    }
+    return t(SKIP_REASON_KEYS[result.skip_reason ?? ''] ?? 'editAccountForm.interestSkipped', {
+      period: result.period,
+    });
+  }
+
+  async function handleGenerate() {
+    setError(null);
+    setInterestNote(null);
+    setGenerating(true);
+    try {
+      // A rate typed but not yet saved still applies to this booking, so the
+      // owner can see what a new rate would earn before committing to it.
+      const typedRate = numberOrNull(rate);
+      const result = await generateAccountInterest(owner, account.account_type, {
+        ...(typedRate !== null && { rate: typedRate }),
+      });
+      setInterestNote(describeGeneration(result));
+      // Not onSaved: that closes the form and the result with it.
+      if (result.status === 'booked') onBooked();
+    } catch (err) {
+      console.error('Failed to generate interest', err);
+      setError(t('editAccountForm.interestFailed'));
+    } finally {
+      setGenerating(false);
+    }
+  }
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -53,6 +123,8 @@ function AccountFields({ owner, account, onSaved, onCancel }: FieldsProps) {
       await updateAccount(owner, account.account_type, {
         ...(kindChanged && kind && { isa_kind: kind }),
         ...(nameChanged && { display_name: name.trim() }),
+        ...(rateChanged && { interest_rate: numberOrNull(rate) }),
+        ...(dayChanged && { interest_day: numberOrNull(day) }),
         ...(provider.changed && { provider: provider.name }),
       });
       if (provider.changed) notifyProvidersChanged();
@@ -125,10 +197,70 @@ function AccountFields({ owner, account, onSaved, onCancel }: FieldsProps) {
         />
       </div>
       <ProviderField idPrefix="edit-account" list={providerList} choice={provider} />
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div>
+          <label
+            htmlFor="edit-account-interest-rate"
+            className="mb-1 block text-sm text-gray-300"
+          >
+            {t('editAccountForm.interestRate')}
+          </label>
+          <input
+            id="edit-account-interest-rate"
+            type="number"
+            inputMode="decimal"
+            min={0}
+            max={25}
+            step="0.01"
+            value={rate}
+            onChange={(e) => setRate(e.target.value)}
+            aria-invalid={rateInvalid}
+            placeholder="0.00"
+            className={FIELD_CLASS}
+          />
+          <p className="mt-1 text-xs text-gray-400">
+            {t('editAccountForm.interestRateHint')}
+          </p>
+        </div>
+        <div>
+          <label
+            htmlFor="edit-account-interest-day"
+            className="mb-1 block text-sm text-gray-300"
+          >
+            {t('editAccountForm.interestDay')}
+          </label>
+          <input
+            id="edit-account-interest-day"
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={28}
+            step={1}
+            value={day}
+            onChange={(e) => setDay(e.target.value)}
+            aria-invalid={dayInvalid}
+            placeholder="1"
+            className={FIELD_CLASS}
+          />
+          <p className="mt-1 text-xs text-gray-400">
+            {t('editAccountForm.interestDayHint')}
+          </p>
+        </div>
+      </div>
+      {interestInvalid && (
+        <p role="alert" className="text-sm text-red-500">
+          {t('editAccountForm.interestInvalid')}
+        </p>
+      )}
       <div className="flex gap-2">
         <button
           type="submit"
-          disabled={submitting || demoReadOnly || !(kindChanged || nameChanged || provider.changed)}
+          disabled={
+            submitting ||
+            demoReadOnly ||
+            !(kindChanged || nameChanged || provider.changed || interestChanged) ||
+            interestInvalid
+          }
           title={reason()}
           className="rounded bg-blue-600 px-3 py-1 text-white hover:bg-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400 disabled:opacity-60"
         >
@@ -139,8 +271,34 @@ function AccountFields({ owner, account, onSaved, onCancel }: FieldsProps) {
           onClick={onCancel}
           className="rounded border border-gray-700 px-3 py-1 text-white hover:border-gray-500 hover:bg-gray-800"
         >
-          {t('common.cancel')}
+          {t(booked ? 'common.close' : 'common.cancel')}
         </button>
+      </div>
+      <div className="space-y-2 border-t border-[var(--surface-card-border)] pt-3">
+        <p className="text-sm text-gray-400">
+          {t('editAccountForm.interestGenerateHint')}
+        </p>
+        <button
+          type="button"
+          onClick={handleGenerate}
+          disabled={
+            generating ||
+            demoReadOnly ||
+            interestInvalid ||
+            !(rate.trim() !== '' || account.interest_rate)
+          }
+          title={reason()}
+          className="rounded border border-gray-700 px-3 py-1 text-white hover:border-gray-500 hover:bg-gray-800 disabled:opacity-60"
+        >
+          {generating
+            ? t('editAccountForm.interestGenerating')
+            : t('editAccountForm.interestGenerate')}
+        </button>
+        {interestNote && (
+          <p role="status" className="text-sm text-gray-300">
+            {interestNote}
+          </p>
+        )}
       </div>
     </form>
   );
@@ -164,6 +322,8 @@ export function EditAccountForm({
 }: Props) {
   const { t } = useTranslation();
   const [chosen, setChosen] = useState(defaultAccount ?? '');
+  // A booking changed the ledger: closing the form must then refresh the page.
+  const [booked, setBooked] = useState(false);
   const account =
     accounts.find((item) => item.account_type === chosen) ?? accounts[0];
   if (!account) return null;
@@ -195,7 +355,9 @@ export function EditAccountForm({
         owner={owner}
         account={account}
         onSaved={onSaved}
-        onCancel={onCancel}
+        onCancel={booked ? onSaved : onCancel}
+        booked={booked}
+        onBooked={() => setBooked(true)}
       />
     </div>
   );

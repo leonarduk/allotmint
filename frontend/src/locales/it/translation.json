@@ -3448,7 +3448,9 @@
     "empty": "Nessuna transazione trovata.",
     "selectTransaction": "Seleziona transazione {{id}}",
     "edit": "Modifica",
-    "delete": "Elimina"
+    "delete": "Elimina",
+    "generated": "Generato",
+    "generatedTitle": "Interessi generati da AllotMint al {{rate}}% per {{period}}"
   },
   "transactionEditor": {
     "appliesTo": "Si applica a",
@@ -5289,7 +5291,23 @@
     "save": "Salva",
     "saving": "Salvataggio…",
     "saveFailed": "Si è verificato un errore durante il salvataggio del conto. Riprova.",
-    "notFound": "Questo conto non può essere modificato qui."
+    "notFound": "Questo conto non può essere modificato qui.",
+    "interestRate": "Tasso d'interesse (% annuo)",
+    "interestRateHint": "Quanto rende questo conto all'anno, in percentuale. Lasciare vuoto se non frutta interessi.",
+    "interestDay": "Giorno d'interesse",
+    "interestDayHint": "Giorno del mese in cui vengono registrati gli interessi, da 1 a 28.",
+    "interestInvalid": "Inserire un tasso tra 0 e 25 e un giorno intero tra 1 e 28.",
+    "interestGenerate": "Genera interessi",
+    "interestGenerating": "Registrazione…",
+    "interestGenerateHint": "Registra gli interessi maturati da questo conto fino a oggi, contrassegnati come generati.",
+    "interestBooked": "Registrati {{amount}} per {{period}}. Compaiono nel registro come interessi generati.",
+    "interestAlreadyBooked": "Gli interessi per {{period}} sono già registrati.",
+    "interestNoBalance": "Niente registrato per {{period}}: il conto non ha liquidità.",
+    "interestCashNotInLedger": "Niente registrato per {{period}}: la liquidità del conto non risulta nelle sue transazioni. Aggiungi prima il deposito iniziale.",
+    "interestAlreadyRecorded": "Niente registrato per {{period}}: gli interessi dell'estratto conto coprono già il periodo.",
+    "interestRoundsToZero": "Niente registrato per {{period}}: l'importo si arrotonda a zero.",
+    "interestSkipped": "Niente registrato per {{period}}.",
+    "interestFailed": "Impossibile generare gli interessi. Riprova."
   },
   "providers": {
     "title": "Fornitori",

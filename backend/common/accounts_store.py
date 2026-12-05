@@ -35,7 +35,7 @@ from typing import Any, Dict, Iterator, List, Optional, Tuple
 
 from backend.common import portfolio as portfolio_mod
 from backend.common import portfolio_loader
-from backend.common.data_providers import WRITABLE_ACCOUNTS_PREFIX
+from backend.common.data_providers import DATA_BUCKET_ENV, WRITABLE_ACCOUNTS_PREFIX
 from backend.common.path_utils import safe_join
 from backend.common.portfolio_cache import invalidate_group_portfolios
 from backend.logging_setup import sanitise_log_value
@@ -545,8 +545,28 @@ class S3AccountsStore:
                 return
 
 
+def resolve_store_without_request() -> "LocalAccountsStore | S3AccountsStore":
+    """The writable accounts store for code with no HTTP request (#11617).
+
+    Mirrors ``backend.routes.transactions.resolve_writable_store``, which reads
+    per-request overrides a scheduled bot or a CLI run has none of: those callers
+    get the environment's own store.
+    """
+    from backend.config import config
+
+    if config.app_env == "aws":
+        bucket = os.getenv(DATA_BUCKET_ENV)
+        if bucket:
+            return S3AccountsStore(bucket=bucket)
+        # Sanitised, so the log audit needs no entry in log_sanitization_baseline.txt.
+        logger.warning("%s is not set; falling back to the local accounts store.", sanitise_log_value(DATA_BUCKET_ENV))
+    root = config.accounts_root
+    return LocalAccountsStore(root=Path(root) if root else None)
+
+
 __all__ = [
     "WRITABLE_ACCOUNTS_PREFIX",
     "LocalAccountsStore",
     "S3AccountsStore",
+    "resolve_store_without_request",
 ]

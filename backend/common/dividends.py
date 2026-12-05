@@ -41,22 +41,20 @@ Design notes / known v1 limitations
 from __future__ import annotations
 
 import logging
-import os
 from datetime import date, datetime, timedelta
-from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import TYPE_CHECKING, Any, Dict, List, Optional
 
 import yfinance as yf
 
 from backend.common import feed_status
-from backend.common.accounts_store import LocalAccountsStore, S3AccountsStore
 from backend.common.currency import CurrencyNormaliser
-from backend.common.data_loader import DATA_BUCKET_ENV
 from backend.common.dividend_attribution import ESTIMATED_DIVIDEND_REASON, ESTIMATED_KEY, mark_attribution_only
 from backend.common.instruments import get_instrument_meta
 from backend.common.portfolio_loader import get_units_as_of
-from backend.config import config
 from backend.logging_setup import sanitise_log_value
+
+if TYPE_CHECKING:  # the store types are only named in annotations here
+    from backend.common.accounts_store import LocalAccountsStore, S3AccountsStore
 
 logger = logging.getLogger(__name__)
 
@@ -70,17 +68,13 @@ _DEFAULT_LOOKBACK_DAYS = 90
 def _resolve_store() -> "LocalAccountsStore | S3AccountsStore":
     """Return the writable accounts store for the current environment.
 
-    Mirrors ``backend.routes.transactions.resolve_writable_store`` but has no
-    ``Request`` to read overrides from, since this runs outside an HTTP
-    request (scheduled Lambda / CLI invocation).
+    Delegates to :func:`backend.common.accounts_store.resolve_store_without_request`,
+    shared with the interest bot: this runs outside an HTTP request (scheduled
+    Lambda / CLI invocation), so it has no per-request overrides to read.
     """
-    if config.app_env == "aws":
-        bucket = os.getenv(DATA_BUCKET_ENV)
-        if bucket:
-            return S3AccountsStore(bucket=bucket)
-        logger.warning("%s is not set; falling back to local accounts store.", DATA_BUCKET_ENV)
-    root = config.accounts_root
-    return LocalAccountsStore(root=Path(root) if root else None)
+    from backend.common.accounts_store import resolve_store_without_request
+
+    return resolve_store_without_request()
 
 
 def _parse_date(value: Any) -> Optional[date]:

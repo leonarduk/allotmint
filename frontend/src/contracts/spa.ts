@@ -126,6 +126,10 @@ export const accountContractSchema = z
     owner: nullableString,
     display_name: nullableString,
     isa_kind: nullableString,
+    // The account's own interest settings, as metadata text (#11617). Optional:
+    // an account without them omits both rather than sending null.
+    interest_rate: nullableString.optional(),
+    interest_day: nullableString.optional(),
     provider_id: nullableString,
   })
   .strict();
@@ -170,6 +174,11 @@ export const transactionContractSchema = z
     estimated: z.boolean().optional().default(false),
     attribution_only: z.boolean().optional().default(false),
     attributed_sweep: z.boolean().optional().default(false),
+    // Interest booked from the account's own rate, and how (#11617): present
+    // only on generated rows, which is what tells them from statement interest.
+    generated_interest: z.boolean().optional(),
+    generated_interest_rate: nullableNumber.optional(),
+    generated_interest_period: nullableString.optional(),
     instrument_name: nullableString,
     realised_gain_gbp: nullableNumber,
     cost_basis_gbp: nullableNumber,

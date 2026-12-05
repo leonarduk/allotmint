@@ -211,6 +211,9 @@ class AccountContract(SpaContractBase):
     # Set on accounts created with them (#11551); absent on older account files.
     display_name: str | None = None
     isa_kind: str | None = None
+    # The account's own interest settings, as metadata text (#11617).
+    interest_rate: str | None = None
+    interest_day: str | None = None
     # Id of an entry in ``GET /account-providers`` (#11643).
     provider_id: str | None = None
 
@@ -256,6 +259,11 @@ class TransactionContract(SpaContractBase):
     attributed_sweep: bool = False
     # A "use current price as cost" estimate row (#10095).
     cost_estimate: bool = False
+    # Interest this app booked from the account's own rate (#11617): true only
+    # on generated rows, which is what tells them from statement interest.
+    generated_interest: bool = False
+    generated_interest_rate: float | None = None
+    generated_interest_period: str | None = None
     instrument_name: str | None = None
     realised_gain_gbp: float | None = None
     cost_basis_gbp: float | None = None

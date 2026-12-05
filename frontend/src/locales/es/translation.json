@@ -3448,7 +3448,9 @@
     "empty": "No se encontraron transacciones.",
     "selectTransaction": "Seleccionar transacción {{id}}",
     "edit": "Editar",
-    "delete": "Eliminar"
+    "delete": "Eliminar",
+    "generated": "Generado",
+    "generatedTitle": "Intereses generados por AllotMint al {{rate}} % para {{period}}"
   },
   "transactionEditor": {
     "appliesTo": "Se aplica a",
@@ -5289,7 +5291,23 @@
     "save": "Guardar",
     "saving": "Guardando…",
     "saveFailed": "Se ha producido un error al guardar la cuenta. Inténtelo de nuevo.",
-    "notFound": "Esta cuenta no se puede editar aquí."
+    "notFound": "Esta cuenta no se puede editar aquí.",
+    "interestRate": "Tipo de interés (% anual)",
+    "interestRateHint": "Lo que esta cuenta rinde al año, en porcentaje. Déjelo vacío si no paga intereses.",
+    "interestDay": "Día de interés",
+    "interestDayHint": "Día del mes en que se registran los intereses, del 1 al 28.",
+    "interestInvalid": "Introduzca un tipo entre 0 y 25 y un día entero entre 1 y 28.",
+    "interestGenerate": "Generar intereses",
+    "interestGenerating": "Registrando…",
+    "interestGenerateHint": "Registra los intereses que esta cuenta ha devengado hasta hoy, marcados como generados.",
+    "interestBooked": "Registrados {{amount}} para {{period}}. Aparecen en el libro como intereses generados.",
+    "interestAlreadyBooked": "Los intereses de {{period}} ya están registrados.",
+    "interestNoBalance": "Nada registrado para {{period}}: la cuenta no tiene efectivo.",
+    "interestCashNotInLedger": "Nada registrado para {{period}}: el efectivo de la cuenta no figura en sus transacciones. Añade primero el depósito inicial.",
+    "interestAlreadyRecorded": "Nada registrado para {{period}}: los intereses de su extracto ya lo cubren.",
+    "interestRoundsToZero": "Nada registrado para {{period}}: el importe se redondea a cero.",
+    "interestSkipped": "Nada registrado para {{period}}.",
+    "interestFailed": "No se pudieron generar los intereses. Inténtelo de nuevo."
   },
   "providers": {
     "title": "Proveedores",

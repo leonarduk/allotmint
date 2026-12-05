@@ -3448,7 +3448,9 @@
     "empty": "Aucune transaction trouvée.",
     "selectTransaction": "Sélectionner la transaction {{id}}",
     "edit": "Modifier",
-    "delete": "Supprimer"
+    "delete": "Supprimer",
+    "generated": "Généré",
+    "generatedTitle": "Intérêts générés par AllotMint à {{rate}} % pour {{period}}"
   },
   "transactionEditor": {
     "appliesTo": "S’applique à",
@@ -5289,7 +5291,23 @@
     "save": "Enregistrer",
     "saving": "Enregistrement…",
     "saveFailed": "Une erreur s'est produite lors de l'enregistrement du compte. Veuillez réessayer.",
-    "notFound": "Ce compte ne peut pas être modifié ici."
+    "notFound": "Ce compte ne peut pas être modifié ici.",
+    "interestRate": "Taux d'intérêt (% annuel)",
+    "interestRateHint": "Ce que ce compte rapporte par an, en pourcentage. Laissez vide s'il ne rapporte rien.",
+    "interestDay": "Jour d'intérêt",
+    "interestDayHint": "Jour du mois où les intérêts sont comptabilisés, de 1 à 28.",
+    "interestInvalid": "Saisissez un taux entre 0 et 25 et un jour entier entre 1 et 28.",
+    "interestGenerate": "Générer les intérêts",
+    "interestGenerating": "Comptabilisation…",
+    "interestGenerateHint": "Comptabilise les intérêts acquis par ce compte jusqu'à aujourd'hui, marqués comme générés.",
+    "interestBooked": "{{amount}} comptabilisés pour {{period}}. Ils apparaissent comme intérêts générés.",
+    "interestAlreadyBooked": "Les intérêts de {{period}} sont déjà comptabilisés.",
+    "interestNoBalance": "Rien de comptabilisé pour {{period}} : le compte ne détient pas d'espèces.",
+    "interestCashNotInLedger": "Rien de comptabilisé pour {{period}} : les espèces du compte ne figurent pas dans ses transactions. Ajoutez d'abord le dépôt initial.",
+    "interestAlreadyRecorded": "Rien de comptabilisé pour {{period}} : les intérêts de votre relevé couvrent déjà la période.",
+    "interestRoundsToZero": "Rien de comptabilisé pour {{period}} : le montant s'arrondit à zéro.",
+    "interestSkipped": "Rien de comptabilisé pour {{period}}.",
+    "interestFailed": "Impossible de générer les intérêts. Veuillez réessayer."
   },
   "providers": {
     "title": "Fournisseurs",

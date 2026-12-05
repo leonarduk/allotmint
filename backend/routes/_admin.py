@@ -22,7 +22,11 @@ _FORBIDDEN_DETAIL = "Admin access required"
 
 
 def _admin_emails() -> set[str]:
-    """``ADMIN_EMAILS`` when set (as ``backend.common.admin``), else ``allowed_emails``."""
+    """``ADMIN_EMAILS`` when set (as ``backend.common.admin``), else ``allowed_emails``.
+
+    This only picks admins among callers who may already sign in:
+    :func:`backend.auth.get_active_user` refuses an unprovisioned email first.
+    """
 
     raw = os.getenv("ADMIN_EMAILS", "")
     admins = {e.strip().lower() for e in raw.split(",") if e.strip()}

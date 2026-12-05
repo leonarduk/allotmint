@@ -148,6 +148,15 @@ def test_admin_emails_replaces_the_allowed_emails_list(make_client, monkeypatch)
     assert client.get("/logs", headers=_signed_in(MEMBER)).status_code == 200
 
 
+def test_admin_emails_does_not_admit_an_unprovisioned_email_on_lambda(make_client, monkeypatch):
+    client = make_client(disable_auth=True, app_env="aws")
+    outsider = "outsider@example.com"
+    monkeypatch.setenv("ADMIN_EMAILS", outsider)
+    response = client.get("/logs", headers=_gateway_id_token(outsider))
+    assert response.status_code == 403
+    assert response.json()["detail"] == "Unauthorized email"
+
+
 def test_no_allowlist_means_nobody_when_auth_applies(make_client, monkeypatch):
     client = make_client(disable_auth=False)
     monkeypatch.setattr(config, "allowed_emails", None)

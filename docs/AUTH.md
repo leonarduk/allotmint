@@ -642,6 +642,10 @@ settings use the same rule). `GET /config` stays public.
   `ADMIN_EMAILS` or, when that is unset, `allowed_emails`. With neither
   configured nobody is admin. Signed-out callers get 401 when the app does its
   own sign-in (on AWS, API Gateway rejects them first); other users get 403.
+- `ADMIN_EMAILS` only picks admins from the accounts that may already sign in:
+  it grants no access by itself. List each admin in `allowed_emails` too (or
+  give them a provisioned account), or they are refused as an unknown email
+  before the admin check runs.
 - Demo tokens are always refused.
 
 The SPA's `/support` page now sits behind the sign-in wall whenever sign-in is

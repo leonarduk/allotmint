@@ -39,5 +39,6 @@ PRICE_CHANGE_WINDOWS = {
     "change_7d_pct": 7,
     "change_30d_pct": 30,
     "change_90d_pct": 90,
+    "change_180d_pct": 180,
     "change_1y_pct": 365,
 }

@@ -40,7 +40,7 @@ from backend.common.account_identity import (
     is_instrument_row,
     next_account_id,
 )
-from backend.common.account_providers import PROVIDER_NAME_MAX_LENGTH, ensure_provider
+from backend.common.account_providers import PROVIDER_NAME_MAX_LENGTH, confirm_provider, ensure_provider
 from backend.common.accounts_store import (
     LocalAccountsStore,
     S3AccountsStore,
@@ -2248,11 +2248,15 @@ def create_account(
 
     store.ensure_owner(owner)
     # Resolved only once the request is known to be valid, so a rejected one adds no provider.
-    if provider := (payload.provider or "").strip():
-        metadata = {**metadata, "provider_id": ensure_provider(store, provider)}
+    name = (payload.provider or "").strip()
+    provider = ensure_provider(store, name) if name else None
+    if provider:
+        metadata = {**metadata, "provider_id": provider["id"]}
     currency = (payload.currency or "GBP").strip().upper() or "GBP"
     fields = {"currency": currency, "last_updated": date.today().isoformat(), **metadata}
     _write_new_account(store, owner, account, fields)
+    if provider:
+        confirm_provider(store, provider)
 
     return {"status": "created", "owner": owner, "account": account, "currency": currency, **metadata}
 
@@ -2305,14 +2309,19 @@ def _plan_account_update(
     return {field: value for field, value in fields.items() if value}
 
 
-def _apply_provider(store: "AccountsStore", fields: Dict[str, str], provider: Optional[str]) -> None:
-    """Point ``fields`` at ``provider`` (a name); blank removes it and ``None`` leaves it."""
-    if provider is None:
-        return
-    if provider.strip():
-        fields["provider_id"] = ensure_provider(store, provider)
-    else:
+def _apply_provider(store: "AccountsStore", fields: Dict[str, str], name: Optional[str]) -> Optional[Dict[str, str]]:
+    """Point ``fields`` at the provider called ``name`` and return it.
+
+    A blank name removes the provider and ``None`` leaves it; both return ``None``.
+    """
+    if name is None:
+        return None
+    if not name.strip():
         fields.pop("provider_id", None)
+        return None
+    provider = ensure_provider(store, name)
+    fields["provider_id"] = provider["id"]
+    return provider
 
 
 def _write_account_metadata(
@@ -2330,7 +2339,7 @@ def _write_account_metadata(
         before = account_metadata(document)
         _reject_cash_kind_over_investments(store, owner, account, document, payload.isa_kind)
         fields = _plan_account_update(account, document, used_names, payload)
-        _apply_provider(store, fields, payload.provider)
+        provider = _apply_provider(store, fields, payload.provider)
         for field in METADATA_FIELDS:
             # Unchanged values stay as stored, including a blank or null one.
             if fields.get(field) == before.get(field):
@@ -2339,6 +2348,8 @@ def _write_account_metadata(
                 document[field] = fields[field]
             else:
                 document.pop(field, None)
+    if provider:
+        confirm_provider(store, provider)
     return fields
 
 

@@ -1,5 +1,6 @@
 """Account providers: the shared list, accounts referring to it, and its URLs (#11643)."""
 
+import hashlib
 import io
 import json
 from datetime import date
@@ -12,12 +13,16 @@ from backend.app import create_app
 from backend.common.account_providers import (
     PROVIDERS_FILE,
     clean_provider_url,
+    confirm_provider,
     ensure_provider,
     new_provider_id,
     read_providers,
+    update_providers,
 )
 from backend.common.accounts_store import S3AccountsStore
+from backend.common.conditional_store import FileStore, PreconditionFailed
 from backend.config import config
+from backend.routes import account_providers as provider_routes
 
 TODAY = date.today().isoformat()
 
@@ -252,28 +257,118 @@ def test_provider_ids_are_unique_slugs():
 
 
 class _FakeS3:
-    """Enough of the S3 client for a root document: get and (conditional) put."""
+    """Enough of the S3 client for one root document: get and conditional put."""
 
     def __init__(self):
         self.objects = {}
+        self.before_put = []
+
+    @staticmethod
+    def _etag(body):
+        return hashlib.md5(body).hexdigest()
 
     def get_object(self, Bucket, Key):
         if Key not in self.objects:
             raise ClientError({"Error": {"Code": "NoSuchKey"}}, "GetObject")
-        return {"Body": io.BytesIO(self.objects[Key])}
+        body = self.objects[Key]
+        return {"Body": io.BytesIO(body), "ETag": self._etag(body)}
 
-    def put_object(self, Bucket, Key, Body, ContentType, IfNoneMatch=None):
-        if IfNoneMatch and Key in self.objects:
+    def put_object(self, Bucket, Key, Body, ContentType, IfNoneMatch=None, IfMatch=None):
+        if self.before_put:
+            self.before_put.pop(0)()
+        held = self.objects.get(Key)
+        if (IfNoneMatch and held is not None) or (IfMatch and (held is None or self._etag(held) != IfMatch)):
             raise ClientError({"Error": {"Code": "PreconditionFailed"}}, "PutObject")
         self.objects[Key] = Body
 
 
-def test_s3_list_lives_at_the_root_of_the_writable_prefix():
+def _s3_store():
     fake = _FakeS3()
-    store = S3AccountsStore(bucket="b", client=fake)
+    return fake, S3AccountsStore(bucket="b", client=fake)
 
-    assert ensure_provider(store, "Example Bank") == "example-bank"
-    assert ensure_provider(store, "Other") == "other"
+
+def _ids(store):
+    return [p["id"] for p in read_providers(store)]
+
+
+def test_s3_list_lives_at_the_root_of_the_writable_prefix():
+    fake, store = _s3_store()
+
+    assert ensure_provider(store, "Example Bank")["id"] == "example-bank"
+    assert ensure_provider(store, "Other")["id"] == "other"
 
     assert list(fake.objects) == [f"writable-accounts/{PROVIDERS_FILE}"]
-    assert [p["id"] for p in read_providers(store)] == ["example-bank", "other"]
+    assert _ids(store) == ["example-bank", "other"]
+
+
+@pytest.mark.parametrize("already_saved", [False, True])
+def test_a_concurrent_addition_is_not_lost(already_saved):
+    fake, store = _s3_store()
+    if already_saved:
+        ensure_provider(store, "First")
+    # Another writer saves between this one's read and its write.
+    fake.before_put.append(lambda: ensure_provider(store, "Rival"))
+
+    ensure_provider(store, "Mine")
+
+    assert {"rival", "mine"} <= set(_ids(store))
+
+
+def test_confirming_always_changes_the_stored_list():
+    fake, store = _s3_store()
+    provider = ensure_provider(store, "Example Bank")
+    before = dict(fake.objects)
+
+    confirm_provider(store, provider)
+
+    assert fake.objects != before
+    assert _ids(store) == ["example-bank"]
+
+
+def test_confirming_restores_a_provider_removed_meanwhile():
+    _, store = _s3_store()
+    provider = ensure_provider(store, "Example Bank")
+    update_providers(store, lambda entries: entries.clear())
+
+    confirm_provider(store, provider)
+
+    assert read_providers(store) == [provider]
+
+
+def test_removal_recounts_when_an_account_takes_the_provider_meanwhile(client, accounts_root, monkeypatch):
+    client.post("/account-providers", json={"name": "Example Bank"})
+    count = provider_routes._accounts_using
+    calls = []
+
+    def count_then_lose_the_race(store, provider_id):
+        used = count(store, provider_id)
+        if not calls:
+            _create_account(client, "alice", provider="Example Bank")
+        calls.append(used)
+        return used
+
+    monkeypatch.setattr(provider_routes, "_accounts_using", count_then_lose_the_race)
+
+    response = client.delete("/account-providers/example-bank")
+
+    assert response.status_code == 409
+    assert calls == [0, 1]
+    assert [p["id"] for p in _providers(client)] == ["example-bank"]
+
+
+def test_a_list_that_keeps_changing_is_not_overwritten(client, monkeypatch):
+    def lose(self, key, data, *, expect_tag):
+        raise PreconditionFailed()
+
+    monkeypatch.setattr(FileStore, "write", lose)
+
+    assert client.post("/account-providers", json={"name": "Example Bank"}).status_code == 409
+
+
+def test_patch_keeps_an_omitted_url_and_rejects_a_blank_name(client):
+    client.post("/account-providers", json={"name": "Example Bank", "url": "https://example.com"})
+
+    renamed = client.patch("/account-providers/example-bank", json={"name": "Renamed"})
+
+    assert renamed.json()["url"] == "https://example.com"
+    assert client.patch("/account-providers/example-bank", json={"name": "  "}).status_code == 422

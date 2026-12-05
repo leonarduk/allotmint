@@ -8,19 +8,30 @@ root of the writable accounts store (``accounts/providers.json`` locally,
 
 ``<account>.json`` refers to a provider by ``provider_id``, which never changes,
 so renaming a provider or editing its URL applies to every account using it.
+
+Every write to the list is conditional on it not having changed since it was
+read (:mod:`backend.common.conditional_store`), so concurrent writers, on S3
+too, cannot drop each other's changes. ``revision`` rises with each write so
+that even a write leaving the list as it was counts as a change.
 """
 
 from __future__ import annotations
 
+import json
+import logging
 import re
-from contextlib import contextmanager
-from typing import TYPE_CHECKING, Any, Collection, Dict, Iterator, List, Mapping, Optional
+from typing import Any, Callable, Collection, Dict, List, Mapping, Optional, Tuple, TypeVar
 from urllib.parse import urlsplit
 
-if TYPE_CHECKING:  # pragma: no cover - typing only
-    from backend.common.accounts_store import LocalAccountsStore, S3AccountsStore
+from backend.common.accounts_store import LocalAccountsStore, S3AccountsStore
+from backend.common.conditional_store import ConditionalStore, FileStore, PreconditionFailed, S3Store
+from backend.logging_setup import sanitise_log_value
 
-    AccountsStore = LocalAccountsStore | S3AccountsStore
+logger = logging.getLogger(__name__)
+
+AccountsStore = LocalAccountsStore | S3AccountsStore
+_Result = TypeVar("_Result")
+_WRITE_ATTEMPTS = 10
 
 PROVIDERS_FILE = "providers.json"
 PROVIDER_NAME_MAX_LENGTH = 60
@@ -30,6 +41,10 @@ _URL_SCHEMES = frozenset({"http", "https"})
 
 class ProvidersUnreadableError(RuntimeError):
     """``providers.json`` exists but does not hold a provider list; it is left untouched."""
+
+
+class ProvidersBusyError(RuntimeError):
+    """The list kept changing under a write, which was therefore not made."""
 
 
 def clean_provider_name(name: str) -> str:
@@ -87,28 +102,61 @@ def public_provider(entry: Mapping[str, Any]) -> Dict[str, str]:
     return found
 
 
-def read_providers(store: "AccountsStore") -> List[Dict[str, str]]:
-    """Every provider, ordered by name; empty when none has been saved yet."""
-    document = store.read_root_document(PROVIDERS_FILE) or {}
-    entries = document.get("providers")
-    if not isinstance(entries, list):
+def _documents(store: AccountsStore) -> ConditionalStore:
+    """Conditional access to the files at ``store``'s root."""
+    if isinstance(store, S3AccountsStore):
+        return S3Store(bucket=store.bucket, prefix=store.prefix, client=store.client)
+    if store.root is None:
+        raise ProvidersUnreadableError("accounts root not configured")
+    return FileStore(root=store.root)
+
+
+def _load(documents: ConditionalStore) -> Tuple[Dict[str, Any], Optional[str]]:
+    """``(document, tag)``; an empty list and no tag when nothing is saved yet."""
+    stored = documents.read(PROVIDERS_FILE)
+    if stored is None:
+        return {"providers": []}, None
+    unreadable = ProvidersUnreadableError(f"{PROVIDERS_FILE} could not be read")
+    try:
+        document = json.loads(stored.data.decode("utf-8-sig"))
+    except ValueError as exc:
+        raise unreadable from exc
+    if not isinstance(document, dict) or not isinstance(document.get("providers"), list):
+        raise unreadable
+    return document, stored.tag
+
+
+def read_providers(store: AccountsStore) -> List[Dict[str, str]]:
+    """Every provider, ordered by name; empty when none has been saved or the file is not a list."""
+    try:
+        entries = _load(_documents(store))[0]["providers"]
+    except ProvidersUnreadableError as exc:
+        logger.warning("No providers: %s", sanitise_log_value(exc))
         return []
     return sorted((public_provider(e) for e in entries if _is_entry(e)), key=lambda p: p["name"].casefold())
 
 
-@contextmanager
-def edit_providers(store: "AccountsStore") -> Iterator[List[Any]]:
-    """The stored list, saved on a clean exit.
+def update_providers(store: AccountsStore, change: Callable[[List[Any]], _Result]) -> _Result:
+    """Apply ``change`` to the stored list and save it, returning what ``change`` did.
 
-    Raises :class:`ProvidersUnreadableError` rather than replacing a file that
-    cannot be read: every account's ``provider_id`` depends on it.
+    If someone else saved meanwhile, ``change`` runs again on their list. An
+    exception from it saves nothing. Raises :class:`ProvidersUnreadableError`
+    rather than replacing a file that cannot be read: every account's
+    ``provider_id`` depends on it.
     """
-    store.create_root_document(PROVIDERS_FILE, {"providers": []})
-    with store.edit_root_document(PROVIDERS_FILE, default={}) as document:
-        entries = document.get("providers")
-        if not isinstance(entries, list):
-            raise ProvidersUnreadableError(f"{PROVIDERS_FILE} could not be read")
-        yield entries
+    documents = _documents(store)
+    for _ in range(_WRITE_ATTEMPTS):
+        document, tag = _load(documents)
+        result = change(document["providers"])
+        revision = document.get("revision")
+        document["revision"] = revision + 1 if isinstance(revision, int) else 1
+        data = (json.dumps(document, indent=2) + "\n").encode("utf-8")
+        try:
+            documents.write(PROVIDERS_FILE, data, expect_tag=tag)
+        except PreconditionFailed:
+            continue
+        return result
+    raise ProvidersBusyError("The provider list is being changed; try again")
 
 
 def find_by_name(entries: List[Any], name: str) -> Optional[Dict[str, Any]]:
@@ -140,12 +188,30 @@ def append_provider(entries: List[Any], name: str, url: Optional[str] = None) ->
     return entry
 
 
-def ensure_provider(store: "AccountsStore", name: str) -> str:
-    """The id of the provider called ``name`` (ignoring case), adding it if there is none."""
+def ensure_provider(store: AccountsStore, name: str) -> Dict[str, str]:
+    """The provider called ``name`` (ignoring case), adding it if there is none.
+
+    Once the account referring to it is saved, call :func:`confirm_provider`.
+    """
     cleaned = clean_provider_name(name)
     existing = find_by_name(read_providers(store), cleaned)
     if existing:
-        return existing["id"]
-    with edit_providers(store) as entries:
-        entry = find_by_name(entries, cleaned) or append_provider(entries, cleaned)
-    return entry["id"]
+        return existing
+    return update_providers(
+        store, lambda entries: dict(find_by_name(entries, cleaned) or append_provider(entries, cleaned))
+    )
+
+
+def confirm_provider(store: AccountsStore, provider: Mapping[str, str]) -> None:
+    """Settle a race with removal, after an account referring to ``provider`` is saved.
+
+    A removal counts the accounts using a provider and then writes the list.
+    Writing it here makes a removal that counted before the account was saved
+    lose that write and count again; one that has already landed is undone.
+    """
+
+    def keep(entries: List[Any]) -> None:
+        if find_by_id(entries, provider["id"]) is None:
+            entries.append(dict(provider))
+
+    update_providers(store, keep)

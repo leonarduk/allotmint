@@ -8,8 +8,7 @@ lead, so those routes are for the deployment admin.
 
 from __future__ import annotations
 
-from contextlib import contextmanager
-from typing import Any, Callable, Dict, Iterator, List, Optional, TypeVar
+from typing import Any, Callable, Dict, List, Optional, TypeVar
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field
@@ -18,17 +17,19 @@ from backend.auth import is_demo_request
 from backend.common.account_providers import (
     PROVIDER_NAME_MAX_LENGTH,
     PROVIDER_URL_MAX_LENGTH,
+    AccountsStore,
+    ProvidersBusyError,
     ProvidersUnreadableError,
     append_provider,
     clean_provider_name,
     clean_provider_url,
-    edit_providers,
     find_by_id,
     find_by_name,
     public_provider,
     read_providers,
+    update_providers,
 )
-from backend.common.accounts_store import LocalAccountsStore, S3AccountsStore
+from backend.common.conditional_store import StoreUnavailable
 from backend.routes._admin import require_deployment_admin
 from backend.routes.transactions import (
     _owner_account_documents,
@@ -39,7 +40,7 @@ from backend.routes.transactions import (
 router = APIRouter(tags=["account-providers"])
 
 _Cleaned = TypeVar("_Cleaned")
-AccountsStore = LocalAccountsStore | S3AccountsStore
+_Result = TypeVar("_Result")
 
 
 class ProviderCreate(BaseModel):
@@ -68,13 +69,15 @@ def _checked(clean: Callable[[str], _Cleaned], value: str) -> _Cleaned:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
-@contextmanager
-def _editing(store: AccountsStore) -> Iterator[List[Any]]:
+def _update(store: AccountsStore, change: Callable[[List[Any]], _Result]) -> _Result:
     try:
-        with edit_providers(store) as entries:
-            yield entries
+        return update_providers(store, change)
     except ProvidersUnreadableError as exc:
         raise HTTPException(status_code=500, detail=str(exc)) from exc
+    except ProvidersBusyError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except StoreUnavailable as exc:
+        raise HTTPException(status_code=503, detail="The provider list is unavailable") from exc
 
 
 def _reject_taken_name(entries: List[Any], name: str, own_id: Optional[str] = None) -> None:
@@ -106,7 +109,10 @@ def list_providers(request: Request) -> Dict[str, Any]:
     if is_demo_request():
         return {"providers": []}
     store, _ = resolve_writable_store(request)
-    return {"providers": read_providers(store)}
+    try:
+        return {"providers": read_providers(store)}
+    except StoreUnavailable as exc:
+        raise HTTPException(status_code=503, detail="The provider list is unavailable") from exc
 
 
 @router.post("/account-providers", status_code=201, dependencies=[Depends(require_deployment_admin)])
@@ -114,10 +120,12 @@ def create_provider(request: Request, payload: ProviderCreate) -> Dict[str, str]
     """Add a provider; 409 if the name is taken, 422 for a bad name or URL."""
     name = _checked(clean_provider_name, payload.name)
     url = _checked(clean_provider_url, payload.url or "")
-    with _editing(_require_writable_store(request)) as entries:
+
+    def add(entries: List[Any]) -> Dict[str, Any]:
         _reject_taken_name(entries, name)
-        entry = append_provider(entries, name, url)
-    return public_provider(entry)
+        return append_provider(entries, name, url)
+
+    return public_provider(_update(_require_writable_store(request), add))
 
 
 @router.patch("/account-providers/{provider_id}", dependencies=[Depends(require_deployment_admin)])
@@ -125,7 +133,8 @@ def update_provider(request: Request, provider_id: str, payload: ProviderUpdate)
     """Rename a provider or set or clear its URL; accounts using it follow."""
     name = None if payload.name is None else _checked(clean_provider_name, payload.name)
     url = None if payload.url is None else _checked(clean_provider_url, payload.url)
-    with _editing(_require_writable_store(request)) as entries:
+
+    def change(entries: List[Any]) -> Dict[str, Any]:
         entry = _require_entry(entries, provider_id)
         if name is not None:
             _reject_taken_name(entries, name, own_id=provider_id)
@@ -135,20 +144,26 @@ def update_provider(request: Request, provider_id: str, payload: ProviderUpdate)
                 entry["url"] = url
             else:
                 entry.pop("url", None)
-    return public_provider(entry)
+        return entry
+
+    return public_provider(_update(_require_writable_store(request), change))
 
 
 @router.delete("/account-providers/{provider_id}", dependencies=[Depends(require_deployment_admin)])
 def delete_provider(request: Request, provider_id: str) -> Dict[str, str]:
     """Remove a provider no account uses; 409 while any does, leaving them all unchanged."""
     store = _require_writable_store(request)
-    _require_entry(read_providers(store), provider_id)
-    if used := _accounts_using(store, provider_id):
-        noun = "account" if used == 1 else "accounts"
-        raise HTTPException(
-            status_code=409,
-            detail=f"Provider is used by {used} {noun}; change or clear their provider first",
-        )
-    with _editing(store) as entries:
-        entries.remove(_require_entry(entries, provider_id))
+
+    def remove(entries: List[Any]) -> None:
+        entry = _require_entry(entries, provider_id)
+        # Counted inside the update, so it is counted again if the list changes first.
+        if used := _accounts_using(store, provider_id):
+            noun = "account" if used == 1 else "accounts"
+            raise HTTPException(
+                status_code=409,
+                detail=f"Provider is used by {used} {noun}; change or clear their provider first",
+            )
+        entries.remove(entry)
+
+    _update(store, remove)
     return {"status": "deleted", "id": provider_id}

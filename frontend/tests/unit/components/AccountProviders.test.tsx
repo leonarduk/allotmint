@@ -79,7 +79,7 @@ describe("account provider links (#11643)", () => {
     expect(api.getProviders).not.toHaveBeenCalled();
   });
 
-  it.each(["javascript:alert(1)", "data:text/html,hi", "ftp://example.com", "//example.com", "https://", ""])(
+  it.each(["javascript:alert(1)", "data:text/html,hi", "ftp://example.com", "//example.com", "https://", "", "https://user:pw@example.com", "https://example.com\\@evil.example"])(
     "never links to %j",
     (url) => {
       expect(webUrl(url)).toBeNull();

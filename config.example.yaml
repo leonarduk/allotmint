@@ -108,6 +108,7 @@ ui:
     transactions: true
     dividends: true
     riskreturn: true
+    tradingcosts: true
     screener: true
     trading: true
     timeseries: true

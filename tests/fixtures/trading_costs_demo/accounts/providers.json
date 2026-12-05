@@ -1,0 +1,9 @@
+{
+  "revision": 1,
+  "providers": [
+    {
+      "id": "hargreaves-lansdown",
+      "name": "Hargreaves Lansdown"
+    }
+  ]
+}

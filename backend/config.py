@@ -83,6 +83,8 @@ class TabsConfig:
     dividends: bool = True
     # Returns vs Volatility scatter at /returns-volatility.
     riskreturn: bool = True
+    # Trading costs: what trades cost and a tariff replay at /trading-costs (#11670).
+    tradingcosts: bool = True
     research: bool = True
     # Plot mode: the optional gamified skin served at /plot in the SPA.
     plot: bool = True

@@ -10,6 +10,7 @@ import {
   deleteAccount,
   deleteOwner,
   deleteTransaction,
+  exportTransactionsCsv,
   getOwners,
   getPortfolio,
   getTransactions,
@@ -18,9 +19,11 @@ import {
 } from "../api";
 import { AddAccountForm } from "../components/AddAccountForm";
 import { EditAccountForm } from "../components/EditAccountForm";
+import { TransactionCsvImport } from "../components/TransactionCsvImport";
 import { useDemoReadOnly } from "../hooks/useDemoReadOnly";
 import type { Account, OwnerSummary, Portfolio, Transaction } from "../types";
 import { accountLabel } from "../utils/accountTypes";
+import { downloadCsvText } from "../utils/downloadCsvText";
 
 const CASH_TYPES: CashTransactionType[] = ["DEPOSIT", "WITHDRAWAL", "INTEREST", "FEES", "DIVIDEND"];
 const FIELD = "w-full rounded border border-gray-700 bg-gray-800 p-2 text-white";
@@ -29,6 +32,9 @@ const BUTTON =
 const CARD = "mb-6 rounded-lg border border-[var(--surface-card-border)] bg-gray-900/70 p-4";
 
 const isCashIsa = (account: Account) => account.isa_kind === "cash";
+// A ledger write rebuilds the account file with an upper-cased `account_type`,
+// so account ids are compared ignoring case.
+const sameAccount = (account: Account, id: string) => account.account_type.toLowerCase() === id.toLowerCase();
 const isTradeRow = (row: Transaction) => row.type === "BUY" || row.type === "SELL";
 const pounds = (minor?: number | null) => ((minor ?? 0) / 100).toFixed(2);
 const todayIso = () => new Date().toISOString().slice(0, 10);
@@ -194,6 +200,9 @@ function TransactionForm({ owner, account, row, onSaved, onCancel }: Transaction
           <input
             id={field("tx-date")}
             type="date"
+            // The form opens above the list, so focusing it brings it into view
+            // when a row far down the page was edited.
+            autoFocus
             value={draft.date}
             max={todayIso()}
             onChange={(event) => update({ date: event.target.value })}
@@ -389,7 +398,7 @@ function NewOwnerForm({ onCreated, onCancel }: NewOwnerFormProps) {
     </form>
   );
 }
-type Panel = "new-user" | "add-account" | "edit-account" | "add-tx" | null;
+type Panel = "new-user" | "add-account" | "edit-account" | "add-tx" | "import-tx" | null;
 
 /** Owners → accounts → transactions for the page, loaded per selection. */
 function useAccountManagementData() {
@@ -422,7 +431,7 @@ function useAccountManagementData() {
         const next = target ? await getPortfolio(target) : null;
         setPortfolio(next);
         setAccountName((current) =>
-          next?.accounts.some((entry) => entry.account_type === current)
+          next?.accounts.some((entry) => sameAccount(entry, current))
             ? current
             : next?.accounts[0]?.account_type ?? "",
         );
@@ -554,7 +563,7 @@ type AccountsCardProps = {
 function AccountsCard({ accounts, selected, onSelect, onAdd, onEdit, onRemove, adding, children }: AccountsCardProps) {
   const { t } = useTranslation();
   const { demoReadOnly, reason: disabledReason } = useDemoReadOnly();
-  const current = accounts.find((entry) => entry.account_type === selected) ?? null;
+  const current = accounts.find((entry) => sameAccount(entry, selected)) ?? null;
   return (
     <section className={CARD}>
       <div className="mb-3 flex flex-wrap items-center gap-2">
@@ -591,9 +600,9 @@ function AccountsCard({ accounts, selected, onSelect, onAdd, onEdit, onRemove, a
             <li key={entry.account_type}>
               <button
                 type="button"
-                aria-pressed={entry.account_type === selected}
+                aria-pressed={sameAccount(entry, selected)}
                 onClick={() => onSelect(entry.account_type)}
-                className={`${BUTTON} ${entry.account_type === selected ? "bg-gray-800" : ""}`}
+                className={`${BUTTON} ${sameAccount(entry, selected) ? "bg-gray-800" : ""}`}
               >
                 {accountLabel(entry)}
                 {isCashIsa(entry) ? ` · ${t("addAccountForm.isaKinds.cash")}` : ""}
@@ -612,12 +621,17 @@ type TransactionsCardProps = {
   onAdd: () => void;
   onEdit: (row: Transaction) => void;
   onDelete: (row: Transaction) => void;
+  onImport: () => void;
+  onExport: () => void;
   adding: boolean;
+  importing: boolean;
+  /** The open editor or import panel, shown between the header and the list. */
   children?: ReactNode;
 };
 
 /** The selected account's ledger, with add/edit/delete for each row. */
-function TransactionsCard({ account, rows, onAdd, onEdit, onDelete, adding, children }: TransactionsCardProps) {
+function TransactionsCard(props: TransactionsCardProps) {
+  const { account, rows, onAdd, onEdit, onDelete, onImport, onExport, adding, importing, children } = props;
   const { t } = useTranslation();
   const { demoReadOnly, reason: disabledReason } = useDemoReadOnly();
   return (
@@ -627,16 +641,31 @@ function TransactionsCard({ account, rows, onAdd, onEdit, onDelete, adding, chil
           {t("accountManagement.transactions")}
           {account ? ` · ${accountLabel(account)}` : ""}
         </h2>
-        <button
-          type="button"
-          onClick={onAdd}
-          disabled={!account || adding || demoReadOnly}
-          title={disabledReason()}
-          className={`ml-auto ${BUTTON}`}
-        >
-          + {t("accountManagement.addTransaction")}
-        </button>
+        <span className="ml-auto flex flex-wrap gap-2">
+          <button type="button" onClick={onExport} disabled={!account} className={BUTTON}>
+            {t("accountManagement.csv.export")}
+          </button>
+          <button
+            type="button"
+            onClick={onImport}
+            disabled={!account || importing || demoReadOnly}
+            title={disabledReason()}
+            className={BUTTON}
+          >
+            {t("accountManagement.csv.import")}
+          </button>
+          <button
+            type="button"
+            onClick={onAdd}
+            disabled={!account || adding || demoReadOnly}
+            title={disabledReason()}
+            className={BUTTON}
+          >
+            + {t("accountManagement.addTransaction")}
+          </button>
+        </span>
       </div>
+      {children}
       {rows.length === 0 ? (
         <p className="text-sm text-gray-400">{t("accountManagement.noTransactions")}</p>
       ) : (
@@ -674,7 +703,6 @@ function TransactionsCard({ account, rows, onAdd, onEdit, onDelete, adding, chil
           </tbody>
         </table>
       )}
-      {children}
     </section>
   );
 }
@@ -685,7 +713,7 @@ export function AccountManagement() {
   const [panel, setPanel] = useState<Panel>(null);
   const [editingRow, setEditingRow] = useState<Transaction | null>(null);
   const accounts = data.portfolio?.accounts ?? [];
-  const account = accounts.find((entry) => entry.account_type === data.accountName) ?? null;
+  const account = accounts.find((entry) => sameAccount(entry, data.accountName)) ?? null;
 
   const reload = useCallback(() => {
     void data.loadPortfolio(data.owner);
@@ -738,6 +766,15 @@ export function AccountManagement() {
       reload();
     } catch (err) {
       data.fail(err);
+    }
+  }
+
+  async function exportRows(target: Account) {
+    try {
+      const csv = await exportTransactionsCsv(data.owner, target.account_type);
+      downloadCsvText(csv, `${data.owner}-${target.account_type}-transactions.csv`);
+    } catch (err) {
+      data.setError(t("accountManagement.csv.exportFailed", { error: errorText(err) }));
     }
   }
 
@@ -827,9 +864,26 @@ export function AccountManagement() {
           setEditingRow(row);
         }}
         onDelete={(row) => void removeRow(row)}
+        importing={panel === "import-tx"}
+        onImport={() => {
+          setEditingRow(null);
+          setPanel("import-tx");
+        }}
+        onExport={() => account && void exportRows(account)}
       >
+        {account && panel === "import-tx" && (
+          <div className="mb-3">
+            <TransactionCsvImport
+              key={`${data.owner}:${data.accountName}`}
+              owner={data.owner}
+              account={data.accountName}
+              onImported={reload}
+              onClose={() => setPanel(null)}
+            />
+          </div>
+        )}
         {account && (panel === "add-tx" || editingRow) && (
-          <div className="mt-3">
+          <div className="mb-3">
             <TransactionForm
               key={editingRow?.id ?? "new"}
               owner={data.owner}

@@ -63,7 +63,7 @@ export default function Support() {
         </h1>
       </header>
       <ViewTabs view={view} onSelect={location.showView} />
-      {view === 'status' && <StatusView />}
+      {view === 'status' && <StatusView onMcpRestarted={form.mcp.refresh} />}
       {view === 'diagnostics' && <DiagnosticsView />}
       {view === 'settings' && (
         <SettingsView

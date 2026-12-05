@@ -30,6 +30,11 @@ export function useMcpSwitches() {
     if (!requested) reload();
   }, [requested, reload]);
 
+  /** Re-list after a server restart, if a list was ever asked for. */
+  const refresh = useCallback(() => {
+    if (requested) reload();
+  }, [requested, reload]);
+
   const tools = response?.tools ?? [];
   const toolsets = response?.toolsets ?? [];
   const savedValue = (id: string): boolean | undefined => {
@@ -39,5 +44,5 @@ export function useMcpSwitches() {
     return list.find((item) => item.name === name)?.enabled;
   };
 
-  return { tools, toolsets, error, reload, ensureLoaded, savedValue };
+  return { tools, toolsets, error, reload, refresh, ensureLoaded, savedValue };
 }

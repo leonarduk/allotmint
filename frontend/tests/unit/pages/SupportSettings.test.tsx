@@ -604,4 +604,18 @@ describe('Support settings', () => {
       await screen.findByRole('button', { name: /^Save / })
     ).toBeInTheDocument();
   });
+
+  it('offers one control for the local login override (#11625)', async () => {
+    mockGetConfig.mockResolvedValue({
+      local_login_email: 'alex@example.com',
+      tabs: {},
+    });
+    openGroup('signin');
+    await screen.findByLabelText(en.support.localLogin.label);
+    expect(screen.getAllByText('local_login_email')).toHaveLength(1);
+    expect(screen.queryByRole('textbox')).toBeNull();
+    expect(
+      screen.getByRole('combobox', { name: en.support.localLogin.label })
+    ).toBeInTheDocument();
+  });
 });

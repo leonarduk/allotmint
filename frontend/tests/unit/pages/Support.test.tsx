@@ -16,6 +16,7 @@ const mockGetMcpTools = vi.hoisted(() => vi.fn());
 const mockGetAppUpdateStatus = vi.hoisted(() => vi.fn());
 const mockGetMcpServerStatus = vi.hoisted(() => vi.fn());
 const mockGetDataSyncStatus = vi.hoisted(() => vi.fn());
+const mockRestartMcpServer = vi.hoisted(() => vi.fn());
 const mockClearFetchCache = vi.hoisted(() => vi.fn());
 
 vi.mock("@/utils/fetchCache", async () => {
@@ -40,6 +41,7 @@ vi.mock("@/api", async () => {
     getAppUpdateStatus: mockGetAppUpdateStatus,
     getMcpServerStatus: mockGetMcpServerStatus,
     getDataSyncStatus: mockGetDataSyncStatus,
+    restartMcpServer: mockRestartMcpServer,
   };
 });
 
@@ -633,5 +635,32 @@ describe("Support page", () => {
     );
     expect(mockGetMcpServerStatus).toHaveBeenCalledTimes(1);
     expect(await screen.findByText(en.support.settings.mcpUnavailable)).toBeInTheDocument();
+  });
+
+  it("re-lists MCP tools after the server is restarted (#11625)", async () => {
+    mockGetMcpServerStatus.mockResolvedValue({
+      can_restart: true,
+      port: 8001,
+      running: true,
+      code_changed: false,
+      code_changes: [],
+    });
+    mockRestartMcpServer.mockResolvedValue({
+      restarted: true,
+      pid: 1,
+      tool_count: 2,
+      log_lines: [],
+    });
+    renderSupport("?view=settings&group=chat");
+    await screen.findByLabelText("get_portfolio");
+    const open = (view: "status" | "settings") =>
+      userEvent.click(screen.getByRole("button", { name: en.support.settings.views[view] }));
+    await open("status");
+    await userEvent.click(screen.getByRole("button", { name: en.support.settings.mcpCheck }));
+    await userEvent.click(
+      await screen.findByRole("button", { name: en.support.mcpServer.restart }),
+    );
+    await userEvent.click(screen.getByRole("button", { name: en.support.mcpServer.confirm }));
+    await waitFor(() => expect(mockGetMcpTools).toHaveBeenCalledTimes(2));
   });
 });

@@ -47,7 +47,11 @@ function RelatedPages() {
   );
 }
 
-export default function StatusView() {
+export default function StatusView({
+  onMcpRestarted,
+}: {
+  onMcpRestarted: () => void;
+}) {
   const { t } = useTranslation();
   const online = typeof navigator !== 'undefined' ? navigator.onLine : true;
   return (
@@ -57,7 +61,7 @@ export default function StatusView() {
         {online ? t('support.onlineYes') : t('support.onlineNo')}
       </p>
       <AppUpdateSection />
-      <McpServerSection checkOnDemand />
+      <McpServerSection checkOnDemand onRestarted={onMcpRestarted} />
       <DataSyncSection />
       <PriceRefreshCard />
       <HealthCard />

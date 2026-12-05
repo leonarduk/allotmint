@@ -152,7 +152,8 @@ def _write(store: Any, owner: str, account: str, data: bytes) -> List[ledger_csv
     with ledger_routes._locked_transactions_data(owner, ledger, store) as (document, _file):
         stored = document["transactions"]
         # Re-planned against what is there now, so a concurrent write is not duplicated.
-        planned = _plan(store, owner, account, data, _rows_of(document) if had_ledger else existing)
+        # A new, empty document keeps ``existing``: the read-only dataset's rows.
+        planned = _plan(store, owner, account, data, _rows_of(document) if had_ledger or stored else existing)
         additions = [item.row for item in planned if item.status == ledger_csv.NEW]
         start = len(stored)
         stored.extend(additions)

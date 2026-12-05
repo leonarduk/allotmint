@@ -288,6 +288,22 @@ def test_unreadable_ledger_is_never_overwritten(env):
     assert path.read_text(encoding="utf-8") == "{broken"
 
 
+def test_a_ledger_created_during_the_import_is_not_duplicated(env, monkeypatch):
+    client, owner_dir = env
+    row = {"date": "2024-02-01", "type": "DEPOSIT", "amount_minor": 1}
+
+    def ensure_owner(self, owner):
+        # Another writer creates the ledger between the first plan and the lock.
+        _write(owner_dir / "isa-2_transactions.json", {"owner": OWNER, "account_type": "isa-2", "transactions": [row]})
+
+    monkeypatch.setattr("backend.common.accounts_store.LocalAccountsStore.ensure_owner", ensure_owner)
+
+    response = _import(client, "isa-2", _csv("date,type,amount_minor", "2024-02-01,DEPOSIT,1"), dry_run=False)
+
+    assert response.json()["counts"] == {"new": 0, "duplicate": 1, "error": 0}
+    assert _stored(owner_dir, "isa-2") == [row]
+
+
 def test_failed_rebuild_rolls_the_rows_back(env, monkeypatch):
     client, owner_dir = env
     calls = []

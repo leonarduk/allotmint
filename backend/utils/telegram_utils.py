@@ -111,7 +111,11 @@ def send_message(text: str) -> None:
             logger.warning("Timeout sending Telegram message", extra={"skip_telegram": True})
             return
         except req_exc.RequestException as exc:
-            logger.warning("Error sending Telegram message: %s", sanitise_log_value(exc), extra={"skip_telegram": True})
+            logger.warning(
+                "Error sending Telegram message: %s",
+                sanitise_log_value(redact_token(str(exc))),
+                extra={"skip_telegram": True},
+            )
             return
 
         if resp.status_code == 429:
@@ -132,7 +136,11 @@ def send_message(text: str) -> None:
         try:
             resp.raise_for_status()
         except req_exc.RequestException as exc:
-            logger.warning("Error sending Telegram message: %s", sanitise_log_value(exc), extra={"skip_telegram": True})
+            logger.warning(
+                "Error sending Telegram message: %s",
+                sanitise_log_value(redact_token(str(exc))),
+                extra={"skip_telegram": True},
+            )
             return
 
         RECENT_MESSAGES[text] = time.time()

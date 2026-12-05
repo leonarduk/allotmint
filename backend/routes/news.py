@@ -26,6 +26,7 @@ from backend.common.url_validator import validate_external_url
 from backend.logging_setup import sanitise_log_value
 from backend.utils import page_cache
 from backend.utils.lazy_import import lazy_import
+from backend.utils.redaction import redact_secrets, redacted_request_errors
 
 # Only needed for the Yahoo fallback, so keep it off the import path
 # (Lambda cold start), matching how ``market.py`` loads yfinance.
@@ -609,7 +610,7 @@ def _log_alpha_notice(ticker: str, data: Dict[str, Any]) -> None:
                 "AlphaVantage returned no news feed for %s (%s): %s",
                 sanitise_log_value(ticker),
                 key,
-                sanitise_log_value(message),
+                sanitise_log_value(redact_secrets(message, cfg.alpha_vantage_key)),
             )
             return
 
@@ -657,8 +658,9 @@ def fetch_news_alpha(ticker: str) -> List[Dict[str, str]]:
         "sort": "LATEST",
         "apikey": cfg.alpha_vantage_key,
     }
-    resp = requests.get(BASE_URL, params=params, timeout=10)
-    resp.raise_for_status()
+    with redacted_request_errors(cfg.alpha_vantage_key):
+        resp = requests.get(BASE_URL, params=params, timeout=10)
+        resp.raise_for_status()
     data = resp.json()
     feed = data.get("feed") or []
     if not feed:

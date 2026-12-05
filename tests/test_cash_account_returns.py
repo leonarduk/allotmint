@@ -22,6 +22,11 @@ INTEREST = _row("2026-03-02", "INTEREST", 1_000)
 CASH_DOC = {"account_type": "ISA-2", "currency": "GBP", "holdings": [{"ticker": "CASH.GBP", "units": 10010}]}
 
 
+@pytest.mark.parametrize("ticker", ["CASH", "cash.gbp", "GBP.CASH"])
+def test_every_spelling_of_sterling_cash_counts(ticker):
+    assert is_cash_only_ledger([DEPOSIT], {**CASH_DOC, "holdings": [{"ticker": ticker, "units": 1}]})
+
+
 def test_deposits_and_interest_in_a_cash_account_are_cash_only():
     assert is_cash_only_ledger([DEPOSIT, INTEREST, _row("2026-03-03", "WITHDRAWAL", 500)], CASH_DOC)
 
@@ -33,6 +38,7 @@ def test_deposits_and_interest_in_a_cash_account_are_cash_only():
         ([DEPOSIT, INTEREST], None),
         ([DEPOSIT, INTEREST], {**CASH_DOC, "currency": "USD"}),
         ([DEPOSIT, INTEREST], {**CASH_DOC, "holdings": [{"ticker": "VOD.L", "units": 1}]}),
+        ([DEPOSIT, INTEREST], {**CASH_DOC, "holdings": [{"ticker": "CASH.USD", "units": 1}]}),
         ([DEPOSIT, _row("2026-02-02", "DIVIDEND", 100)], CASH_DOC),
         ([DEPOSIT, _row("2026-02-02", "FEES", 100)], CASH_DOC),
         ([DEPOSIT, _row("2026-02-02", "INTEREST", 100, ticker="VOD.L")], CASH_DOC),

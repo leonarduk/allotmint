@@ -18,7 +18,6 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any, Mapping, Optional, Sequence
 
-from backend.common.cash_tickers import is_cash_ticker
 from backend.common.holdings_rebuild import CASH_TICKER, _instrument_key
 from backend.logging_setup import sanitise_log_value
 
@@ -27,6 +26,9 @@ logger = logging.getLogger(__name__)
 #: The only rows a cash-only ledger may hold, and how each moves the balance.
 _CASH_ONLY_SIGNS = {"DEPOSIT": 1, "WITHDRAWAL": -1, "INTEREST": 1}
 _HALF_PENNY_MINOR = 0.5
+#: Holding tickers that are sterling cash. Ledger rows replay as pounds, so a
+#: foreign (or pence) cash balance is not one they can reproduce.
+_STERLING_CASH_TICKERS = frozenset({"CASH", "CASH.GBP", "GBP.CASH"})
 
 
 def read_account_document(owner_dir: Path, account: str) -> Optional[Mapping[str, Any]]:
@@ -56,9 +58,13 @@ def is_cash_only_ledger(transactions: Sequence[Mapping[str, Any]], document: Opt
     if document is None or str(document.get("currency") or "GBP").strip().upper() != "GBP":
         return False
     holdings = document.get("holdings") or []
-    if not all(isinstance(h, Mapping) and is_cash_ticker(h.get("ticker")) for h in holdings):
+    if not all(isinstance(h, Mapping) and _is_sterling_cash(h.get("ticker")) for h in holdings):
         return False
     return _is_complete_cash_history(transactions)
+
+
+def _is_sterling_cash(ticker: object) -> bool:
+    return str(ticker or "").strip().upper() in _STERLING_CASH_TICKERS
 
 
 def _is_complete_cash_history(transactions: Sequence[Mapping[str, Any]]) -> bool:

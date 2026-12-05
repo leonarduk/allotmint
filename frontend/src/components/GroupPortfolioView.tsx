@@ -526,8 +526,14 @@ export function GroupPortfolioView({ slug, owners, onTradeInfo }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [ownerSlugsKey, asOfOverride]);
-  const accountTotalReturn = useAccountTotalReturns(expandedOwners, TOTAL_RETURN_DAYS, asOfOverride);
+    // ``portfolio``: a refetch (after an import or edit) may change the ledgers.
+  }, [ownerSlugsKey, asOfOverride, portfolio]);
+  const accountTotalReturn = useAccountTotalReturns(
+    expandedOwners,
+    TOTAL_RETURN_DAYS,
+    asOfOverride,
+    portfolio,
+  );
 
   // The group's one-year TWR for the summary sentence (#7826), fetched only
   // once the portfolio has loaded so it never competes with that request.

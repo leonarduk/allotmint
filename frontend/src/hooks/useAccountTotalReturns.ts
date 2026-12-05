@@ -17,11 +17,14 @@ const requestKey = (owner: string, days: number) => `${owner}:${days}`;
  * accounts are on screen. The returned lookup gives ``undefined`` while a
  * figure loads and ``null`` when the account has none: no ledger, a failed
  * request, or an ``account_type`` shared by several of the owner's accounts.
+ * A new ``revision`` (the refetched portfolio) discards what was loaded, so an
+ * import or edit is reflected.
  */
 export function useAccountTotalReturns(
   owners: ReadonlySet<string>,
   windows: readonly number[],
-  asOf: string | null
+  asOf: string | null,
+  revision: unknown
 ) {
   const [loaded, setLoaded] = useState<Loaded>({});
   const requested = useRef(new Set<string>());
@@ -31,7 +34,7 @@ export function useAccountTotalReturns(
     generation.current += 1;
     requested.current = new Set();
     setLoaded({});
-  }, [asOf]);
+  }, [asOf, revision]);
 
   useEffect(() => {
     const current = generation.current;
@@ -56,7 +59,7 @@ export function useAccountTotalReturns(
           });
       }
     }
-  }, [owners, windows, asOf]);
+  }, [owners, windows, asOf, revision]);
 
   return useCallback(
     (

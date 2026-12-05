@@ -172,6 +172,30 @@ function RestartOutcome({ result }: { result: McpServerRestartResult }) {
   );
 }
 
+function CheckPrompt({
+  busy,
+  onCheck,
+}: {
+  busy: boolean;
+  onCheck: () => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div className="rounded border border-black/10 p-3">
+      <h4 className="mb-1 font-semibold">{t('support.mcpServer.title')}</h4>
+      <p className="mb-2 text-sm">{t('support.settings.mcpOnDemand')}</p>
+      <button
+        type="button"
+        onClick={onCheck}
+        disabled={busy}
+        className="rounded bg-blue-600 px-3 py-1 text-sm text-white disabled:opacity-50"
+      >
+        {busy ? t('support.mcpServer.checking') : t('support.settings.mcpCheck')}
+      </button>
+    </div>
+  );
+}
+
 /**
  * Status and restart of the local allotmint-pro MCP server (#9654).
  *
@@ -181,8 +205,11 @@ function RestartOutcome({ result }: { result: McpServerRestartResult }) {
  */
 export default function McpServerSection({
   onRestarted,
+  checkOnDemand = false,
 }: {
   onRestarted?: () => void;
+  /** Wait for a click before asking about the server (#11625). */
+  checkOnDemand?: boolean;
 }) {
   const { t } = useTranslation();
   const [supported, setSupported] = useState<boolean | null>(null);
@@ -208,8 +235,8 @@ export default function McpServerSection({
   }, []);
 
   useEffect(() => {
-    void loadStatus();
-  }, [loadStatus]);
+    if (!checkOnDemand) void loadStatus();
+  }, [checkOnDemand, loadStatus]);
 
   async function handleRefresh() {
     setBusy('checking');
@@ -234,7 +261,17 @@ export default function McpServerSection({
     }
   }
 
-  if (!supported) return null;
+  if (supported === null && checkOnDemand) {
+    return <CheckPrompt busy={busy !== null} onCheck={handleRefresh} />;
+  }
+  if (!supported) {
+    // Asked for by a click, so say why nothing came back.
+    return checkOnDemand ? (
+      <p role="status" className="text-sm">
+        {t('support.settings.mcpUnavailable')}
+      </p>
+    ) : null;
+  }
 
   return (
     <div className="mt-3 rounded border border-black/10 p-3">

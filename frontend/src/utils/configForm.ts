@@ -40,6 +40,8 @@ export interface ConfigSaveError {
   message: string;
   /** Config key the backend rejected, e.g. "trading_agent" for "trading_agent.rsi_buy". */
   key: string | null;
+  /** The full rejected name, dotted for an entry of an object setting. */
+  field: string | null;
 }
 
 export function toConfigSaveError(err: unknown): ConfigSaveError {
@@ -47,5 +49,6 @@ export function toConfigSaveError(err: unknown): ConfigSaveError {
   return {
     message: err instanceof Error ? err.message : String(err),
     key: typeof field === 'string' ? field.split('.')[0] : null,
+    field: typeof field === 'string' ? field : null,
   };
 }

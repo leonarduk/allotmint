@@ -2196,7 +2196,8 @@ describe("App", () => {
       </MemoryRouter>,
     );
 
-    expect(await screen.findByRole("navigation")).toBeInTheDocument();
+    // The app menu, plus the page's own view tabs (#11625).
+    expect(await screen.findAllByRole("navigation")).not.toHaveLength(0);
     expect(
       await screen.findByRole("heading", { name: /Configuration/i })
     ).toBeInTheDocument();

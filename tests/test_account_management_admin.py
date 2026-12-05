@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 from backend import importers
 from backend.app import create_app
 from backend.common.accounts_store import LocalAccountsStore
-from backend.common.data_loader import load_hidden_demo_owner
+from backend.common.data_loader import list_plots, load_hidden_demo_owner
 from backend.common.portfolio import _hidden_demo_plots
 from backend.config import config
 from backend.routes.transactions import Transaction
@@ -440,6 +440,17 @@ def test_a_hidden_demo_owner_is_not_built_with_auth_enabled(accounts_root, demo_
     monkeypatch.setattr(config, "disable_auth", False)
 
     assert _hidden_demo_plots("demo", accounts_root) == []
+
+
+def test_a_hidden_demo_owner_is_built_where_nothing_narrows_access(accounts_root, demo_dir):
+    assert [plot.owner for plot in _hidden_demo_plots("demo", accounts_root)] == ["demo"]
+
+
+def test_the_recovered_demo_owner_stays_out_of_aggregates(client, accounts_root, demo_dir):
+    assert client.get("/portfolio/demo").status_code == 200
+
+    assert "demo" not in {plot.owner for plot in list_plots(accounts_root)}
+    assert "demo" not in client.get("/portfolio-group/all").json()["members"]
 
 
 def test_only_a_demo_alias_is_recovered_as_a_hidden_owner(accounts_root, demo_dir):

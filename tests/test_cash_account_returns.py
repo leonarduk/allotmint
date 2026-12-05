@@ -6,7 +6,7 @@ import json
 import pytest
 
 from backend.common import holding_utils, ledger_performance, portfolio_utils
-from backend.common.cash_ledgers import is_cash_only_ledger
+from backend.common.cash_ledgers import is_cash_only_ledger, read_account_document
 from backend.config import config
 from backend.utils.pricing_dates import PricingDateCalculator
 
@@ -53,6 +53,20 @@ def test_deposits_and_interest_in_a_cash_account_are_cash_only():
 )
 def test_anything_else_is_not_cash_only(rows, document):
     assert not is_cash_only_ledger(rows, document)
+
+
+def test_account_document_is_matched_ignoring_case(tmp_path):
+    (tmp_path / "isa.json").write_text(json.dumps(CASH_DOC), encoding="utf-8")
+
+    assert read_account_document(tmp_path, "ISA") == CASH_DOC
+
+
+@pytest.mark.parametrize("content", [None, "{not json", "[]"])
+def test_account_document_that_cannot_be_used_is_none(tmp_path, content):
+    if content is not None:
+        (tmp_path / "isa.json").write_text(content, encoding="utf-8")
+
+    assert read_account_document(tmp_path, "isa") is None
 
 
 @pytest.fixture

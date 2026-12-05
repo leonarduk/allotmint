@@ -103,7 +103,7 @@ def price_trade(context: ReplayContext, platform_id: str, trade: Trade, mode: st
     dealing, reason = dealing_fee(tariff, instrument.instrument_class, instrument.market or "uk", prior)
     if reason:
         return _unpriced(reason, tariff)
-    fx = 0.0
+    fx: Optional[float] = 0.0
     if instrument.fx_applies:
         fx, reason = fx_fee(tariff, trade.consideration_gbp)
         if reason:

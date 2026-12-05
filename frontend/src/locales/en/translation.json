@@ -142,6 +142,7 @@
       "dataadmin": "Data Admin",
       "dataexplorer": "Data Explorer",
       "dataquality": "Data Quality",
+      "datasources": "Data sources",
       "dividends": "Dividends",
       "group": "Group",
       "help": "Help",
@@ -222,6 +223,49 @@
       "amount": "Amount"
     },
     "total": "Total"
+  },
+  "dataSources": {
+    "intro": "External data feeds and when each last worked. Opening this page does not call any provider. Cooldowns and news quotas cover this server only.",
+    "reload": "Reload",
+    "offline": "Offline mode is on: market data feeds are not being called.",
+    "notAuthorized": "You are not authorised to view data sources.",
+    "loadError": "Failed to load data sources.",
+    "noKey": "None needed",
+    "configured": "Configured",
+    "missing": "Not set",
+    "notRecorded": "Not recorded",
+    "never": "never",
+    "lastAttempt": "Last attempt",
+    "lastSuccess": "Last success",
+    "lastFailure": "Last failure",
+    "failureStreak": "Failures in a row: {{total}}",
+    "newestData": "Newest stored data",
+    "cooldown": "Cooling down for about {{minutes}} min",
+    "quota": "Requests today: {{used}} of {{limit}}",
+    "lastRun": "Last bot run",
+    "columns": {
+      "feed": "Feed",
+      "state": "State",
+      "key": "Key or setting",
+      "refresh": "Refresh",
+      "results": "Results",
+      "signals": "Other signals"
+    },
+    "state": {
+      "ok": "OK",
+      "stale": "Stale",
+      "failing": "Failing",
+      "cooling_down": "Cooling down",
+      "disabled": "Disabled",
+      "not_configured": "Not configured",
+      "never_run": "Never run",
+      "not_tracked": "Not tracked",
+      "unknown": "Unknown"
+    },
+    "reason": {
+      "offline": "Offline mode",
+      "setting_off": "Switched off in config"
+    }
   },
   "dataQuality": {
     "title": "Data Quality",

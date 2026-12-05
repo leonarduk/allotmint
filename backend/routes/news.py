@@ -21,6 +21,7 @@ import requests
 from fastapi import APIRouter, BackgroundTasks, HTTPException, Query
 
 from backend import config_module
+from backend.common import feed_status
 from backend.common.instruments import _build_yahoo_symbol, get_instrument_meta
 from backend.common.url_validator import validate_external_url
 from backend.logging_setup import sanitise_log_value
@@ -216,6 +217,22 @@ def _can_request_news() -> bool:
     alpha = bool(cfg.alpha_vantage_key) and _ALPHA_QUOTA.available()
     yahoo = _yahoo_cooldown.remaining() <= 0 and _YAHOO_QUOTA.available()
     return alpha or yahoo or _GOOGLE_QUOTA.available()
+
+
+def provider_signals(feed_id: str) -> Dict[str, int]:
+    """Today's request budget (and cooldown) of the news provider behind ``feed_id``; ``{}`` otherwise.
+
+    Reads this process's counters only; nothing is requested.
+    """
+
+    quotas = {"news-alphavantage": _ALPHA_QUOTA, "news-yahoo": _YAHOO_QUOTA, "news-google": _GOOGLE_QUOTA}
+    quota = quotas.get(feed_id)
+    if quota is None:
+        return {}
+    signals = {"quota_used": quota.load()["count"], "quota_limit": quota.limit}
+    if feed_id == "news-yahoo":
+        signals["cooldown_seconds"] = int(_yahoo_cooldown.remaining())
+    return signals
 
 
 def _isoformat(dt: Optional[datetime]) -> Optional[str]:
@@ -499,6 +516,7 @@ def fetch_news_yahoo(ticker: str) -> List[Dict[str, str]]:
     )
     if resp.status_code == 429:
         seconds = _yahoo_cooldown.trip(resp.headers.get("Retry-After"))
+        feed_status.record_failure("news-yahoo", "HTTP 429 rate limited")
         logging.getLogger(__name__).warning(
             "Yahoo news rate-limited (429) for %s; skipping Yahoo for %d seconds",
             sanitise_log_value(clean_ticker),
@@ -507,6 +525,7 @@ def fetch_news_yahoo(ticker: str) -> List[Dict[str, str]]:
         return []
     resp.raise_for_status()
     data = resp.json()
+    feed_status.record_success("news-yahoo")
     items = data.get("news", [])
     out: List[Dict[str, str]] = []
     for item in items:
@@ -534,6 +553,7 @@ def fetch_news_google(ticker: str) -> List[Dict[str, str]]:
     resp = requests.get(endpoint, params=params, timeout=10, allow_redirects=False)
     resp.raise_for_status()
     root = ET.fromstring(resp.text)
+    feed_status.record_success("news-google")
     out: List[Dict[str, str]] = []
     for item in root.findall(".//item"):
         news_item = _make_news_item(
@@ -663,7 +683,14 @@ def fetch_news_alpha(ticker: str) -> List[Dict[str, str]]:
     feed = data.get("feed") or []
     if not feed:
         _log_alpha_notice(ticker, data)
+        # AlphaVantage answers 200 with a notice when it throttles or refuses.
+        notice = data.get("Note") or data.get("Information")
+        if notice:
+            feed_status.record_failure("news-alphavantage", notice)
+        else:
+            feed_status.record_success("news-alphavantage")
         return []
+    feed_status.record_success("news-alphavantage")
     enriched: List[Dict[str, str]] = []
     for item in feed:
         news_item = _make_news_item(
@@ -709,16 +736,18 @@ def _fetch_from_providers(ticker: str) -> List[Dict[str, str]]:
         if items:
             return items
     except Exception as exc:  # pragma: no cover - defensive
+        feed_status.record_failure("news-alphavantage", exc)
         logging.getLogger(__name__).error(
             "Failed to fetch news for %s: %s", sanitise_log_value(ticker), sanitise_log_value(exc)
         )
 
-    for fetcher in (fetch_news_yahoo, fetch_news_google):
+    for feed_id, fetcher in (("news-yahoo", fetch_news_yahoo), ("news-google", fetch_news_google)):
         try:
             items = fetcher(ticker)
             if items:
                 return items
         except Exception as exc:  # pragma: no cover - defensive
+            feed_status.record_failure(feed_id, exc)
             logging.getLogger(__name__).error(
                 "Fallback news fetch failed for %s: %s", sanitise_log_value(ticker), sanitise_log_value(exc)
             )

@@ -11,7 +11,7 @@ from types import SimpleNamespace
 import pandas as pd
 import pytest
 
-from backend.common import dividends
+from backend.common import dividends, feed_status
 from backend.common.accounts_store import LocalAccountsStore
 
 
@@ -163,6 +163,7 @@ def test_refresh_dividends_empty_series_is_not_treated_as_skip(tmp_path, monkeyp
     assert summary["dividends_created"] == 0
     assert summary["skipped_tickers"] == []
     assert summary["tickers_processed"] == 1
+    assert feed_status.load_record("yahoo-dividends").last_success is not None
 
 
 def test_refresh_dividends_ignores_declarations_older_than_lookback_on_first_run(tmp_path, monkeypatch):

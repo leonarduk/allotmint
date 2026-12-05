@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -23,6 +23,7 @@ import { computePortfolioTotals } from "../components/PortfolioSummary";
 import { TransactionCsvImport } from "../components/TransactionCsvImport";
 import { ProviderLink } from "../components/ProviderLink";
 import { ProvidersCard } from "../components/ProvidersCard";
+import { useAccountSelection, useOwnerSelection, type UnknownSelection } from "../hooks/useAccountSelection";
 import { useDemoReadOnly } from "../hooks/useDemoReadOnly";
 import { useReportingCurrency } from "../hooks/useReportingCurrency";
 import type { Account, OwnerSummary, Portfolio, Transaction } from "../types";
@@ -404,90 +405,122 @@ function NewOwnerForm({ onCreated, onCancel }: NewOwnerFormProps) {
 }
 type Panel = "new-user" | "add-account" | "edit-account" | "add-tx" | "import-tx" | null;
 
-/** Owners → accounts → transactions for the page, loaded per selection. */
+/** One owner's portfolio, never shown under another owner. */
+function useOwnerPortfolio(owner: string, fail: (err: unknown) => void) {
+  const [loaded, setLoaded] = useState<{ owner: string; portfolio: Portfolio | null; failed: boolean } | null>(null);
+  // Only the latest request counts: a slow reply for the previous user must
+  // not replace the one now on screen.
+  const latest = useRef(0);
+
+  const loadPortfolio = useCallback(
+    async (target: string) => {
+      const request = ++latest.current;
+      try {
+        const next = target ? await getPortfolio(target) : null;
+        if (request === latest.current) setLoaded({ owner: target, portfolio: next, failed: false });
+      } catch (err) {
+        if (request !== latest.current) return;
+        setLoaded((current) => ({
+          owner: target,
+          portfolio: current?.owner === target ? current.portfolio : null,
+          failed: true,
+        }));
+        fail(err);
+      }
+    },
+    [fail],
+  );
+
+  useEffect(() => {
+    void loadPortfolio(owner);
+  }, [owner, loadPortfolio]);
+
+  const current = loaded?.owner === owner ? loaded : null;
+  return { portfolio: current?.portfolio ?? null, loadFailed: current?.failed ?? false, loadPortfolio };
+}
+
+/** The selected account's ledger, never shown under another account. */
+function useAccountTransactions(owner: string, accountName: string, fail: (err: unknown) => void) {
+  const [loaded, setLoaded] = useState<{ key: string; rows: Transaction[] }>({ key: "", rows: [] });
+  const latest = useRef(0);
+  const keyOf = (target: string, account: string) => `${target}:${account}`.toLowerCase();
+
+  const loadTransactions = useCallback(
+    async (target: string, account: string) => {
+      const request = ++latest.current;
+      try {
+        const rows = target && account ? await getTransactions({ owner: target, account }) : [];
+        if (request === latest.current) setLoaded({ key: keyOf(target, account), rows });
+      } catch (err) {
+        if (request === latest.current) fail(err);
+      }
+    },
+    [fail],
+  );
+
+  useEffect(() => {
+    void loadTransactions(owner, accountName);
+  }, [owner, accountName, loadTransactions]);
+
+  return { rows: loaded.key === keyOf(owner, accountName) ? loaded.rows : [], loadTransactions };
+}
+
+/**
+ * Owners → accounts → transactions for the page, loaded per selection. The
+ * selection lives in the URL (`?owner=&account=`), so it can be linked to.
+ */
 function useAccountManagementData() {
   const { t } = useTranslation();
   const [owners, setOwners] = useState<OwnerSummary[]>([]);
-  const [owner, setOwner] = useState("");
-  const [portfolio, setPortfolio] = useState<Portfolio | null>(null);
-  const [loadFailed, setLoadFailed] = useState(false);
-  const [accountName, setAccountName] = useState("");
-  const [rows, setRows] = useState<Transaction[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   const fail = useCallback(
     (err: unknown) => setError(t("accountManagement.failed", { error: errorText(err) })),
     [t],
   );
+  const reportUnknown = useCallback(
+    ({ kind, value }: UnknownSelection) =>
+      setError(t(`accountManagement.${kind === "owner" ? "unknownUser" : "unknownAccount"}`, { value })),
+    [t],
+  );
 
   const loadOwners = useCallback(async () => {
     try {
-      const next = await getOwners();
-      setOwners(next);
-      setOwner((current) => current || next[0]?.owner || "");
+      setOwners(await getOwners());
     } catch (err) {
       fail(err);
     }
   }, [fail]);
 
-  const loadPortfolio = useCallback(
-    async (target: string) => {
-      try {
-        const next = target ? await getPortfolio(target) : null;
-        setLoadFailed(false);
-        setPortfolio(next);
-        setAccountName((current) =>
-          next?.accounts.some((entry) => sameAccount(entry, current))
-            ? current
-            : next?.accounts[0]?.account_type ?? "",
-        );
-      } catch (err) {
-        setLoadFailed(true);
-        fail(err);
-      }
-    },
-    [fail],
-  );
-
-  const loadTransactions = useCallback(
-    async (target: string, account: string) => {
-      try {
-        setRows(target && account ? await getTransactions({ owner: target, account }) : []);
-      } catch (err) {
-        fail(err);
-      }
-    },
-    [fail],
-  );
-
   useEffect(() => {
     void loadOwners();
   }, [loadOwners]);
-  useEffect(() => {
-    void loadPortfolio(owner);
-  }, [owner, loadPortfolio]);
-  useEffect(() => {
-    void loadTransactions(owner, accountName);
-  }, [owner, accountName, loadTransactions]);
 
-  // Drop the previous user's accounts and rows at once, so nothing on screen can
-  // act on them under the newly selected user.
-  const selectOwner = useCallback((next: string) => {
-    setOwner(next);
-    setPortfolio(null);
-    setLoadFailed(false);
-    setAccountName("");
-    setRows([]);
-  }, []);
+  const selection = useOwnerSelection(owners);
+  const { owner, select } = selection;
+  const { portfolio, loadFailed, loadPortfolio } = useOwnerPortfolio(owner, fail);
+  const accountName = useAccountSelection(selection, portfolio?.accounts ?? null, reportUnknown);
+  const { rows, loadTransactions } = useAccountTransactions(owner, accountName, fail);
+
+  // Drop a removed user from the list at once, so the page does not fall back
+  // to them while the list is read again.
+  const forgetOwner = useCallback(
+    (removed: string) => {
+      setOwners((current) => current.filter((entry) => entry.owner !== removed));
+      select("");
+    },
+    [select],
+  );
 
   return {
     owners,
     owner,
-    selectOwner,
+    selectOwner: select,
+    forgetOwner,
     portfolio,
     loadFailed,
     accountName,
-    setAccountName,
+    setAccountName: (next: string) => select(owner, next),
     rows,
     error,
     setError,
@@ -496,6 +529,20 @@ function useAccountManagementData() {
     loadPortfolio,
     loadTransactions,
   };
+}
+
+/**
+ * Run `close` when the selection moves off an account. The page's own pickers
+ * close editors themselves; this covers a change that arrives through the URL.
+ */
+function useOnLeavingAccount(owner: string, accountName: string, close: () => void) {
+  const previous = useRef({ owner, accountName });
+  useEffect(() => {
+    const was = previous.current;
+    previous.current = { owner, accountName };
+    const moved = was.owner !== owner || was.accountName.toLowerCase() !== accountName.toLowerCase();
+    if (was.accountName && moved) close();
+  }, [owner, accountName, close]);
 }
 type UsersCardProps = {
   owners: OwnerSummary[];
@@ -755,6 +802,12 @@ export function AccountManagement() {
   const accounts = data.portfolio?.accounts ?? [];
   const account = accounts.find((entry) => sameAccount(entry, data.accountName)) ?? null;
 
+  const closeAccountEditors = useCallback(() => {
+    setPanel((current) => (current === "new-user" ? current : null));
+    setEditingRow(null);
+  }, []);
+  useOnLeavingAccount(data.owner, data.accountName, closeAccountEditors);
+
   const reload = useCallback(() => {
     data.setError(null);
     void data.loadPortfolio(data.owner);
@@ -783,7 +836,7 @@ export function AccountManagement() {
     clearError();
     try {
       await deleteOwner(data.owner);
-      data.selectOwner("");
+      data.forgetOwner(data.owner);
       await data.loadOwners();
     } catch (err) {
       data.fail(err);
@@ -932,7 +985,7 @@ export function AccountManagement() {
         {account && panel === "import-tx" && (
           <div className="mb-3">
             <TransactionCsvImport
-              key={`${data.owner}:${data.accountName}`}
+              key={`${data.owner}:${data.accountName.toLowerCase()}`}
               owner={data.owner}
               account={data.accountName}
               onImported={reload}

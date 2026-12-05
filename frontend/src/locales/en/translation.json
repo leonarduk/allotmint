@@ -5,6 +5,8 @@
     "close": "Close {{date}}"
   },
   "accountManagement": {
+    "unknownUser": "There is no household user \"{{value}}\", so another is shown.",
+    "unknownAccount": "This user has no account \"{{value}}\", so another is shown.",
     "csv": {
       "export": "Export CSV",
       "import": "Import CSV",

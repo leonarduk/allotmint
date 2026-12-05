@@ -61,6 +61,11 @@ export function readRouteScopeQuery(search: string): RouteScopeQuery {
   };
 }
 
+/** The Account management page with one household user's account selected. */
+export function accountPagePath(owner: string, account: string): string {
+  return `/accounts?${new URLSearchParams({ owner, account })}`;
+}
+
 const lazyPage = (loader: Parameters<typeof lazy>[0]) => lazy(loader);
 const routeContext = ({
   owner,

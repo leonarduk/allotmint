@@ -1,5 +1,6 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { Link, MemoryRouter, useLocation } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import * as api from "@/api";
@@ -69,8 +70,18 @@ const rows = [
 
 type User = ReturnType<typeof userEvent.setup>;
 
-function renderPage() {
+let search = "";
+// Reports the query, and offers a navigation the page's own pickers did not
+// make (setupTests stubs `useNavigate`, so it is a link).
+function RouterProbe() {
+  search = useLocation().search;
+  return <Link to="/accounts?owner=alice&account=isa-2">elsewhere</Link>;
+}
+
+function renderPage(url = "/accounts") {
   return render(
+    <MemoryRouter initialEntries={[url]}>
+    <RouterProbe />
     <AuthContext.Provider
       value={{
         user: null,
@@ -82,7 +93,8 @@ function renderPage() {
       }}
     >
       <AccountManagement />
-    </AuthContext.Provider>,
+    </AuthContext.Provider>
+    </MemoryRouter>,
   );
 }
 
@@ -439,7 +451,126 @@ describe("Account management page", () => {
     expect(within(stocksAccount).queryByText(/Interest rate/)).not.toBeInTheDocument();
 
     // The totals sit under the account's provider line, not inside its button.
-    const link = within(cashAccount).getByRole("link", { name: "Example Bank" });
+    // The provider list is read after the account appears, so wait for it.
+    const link = await within(cashAccount).findByRole("link", { name: "Example Bank" });
     expect(link.compareDocumentPosition(cashLine) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+});
+
+describe("Account management deep links (#11661)", () => {
+  const household = [
+    ...owners,
+    { owner: "bob", full_name: "Bob Example", accounts: ["isa", "isa-2"], has_transactions_artifact: true },
+  ];
+
+  beforeEach(() => {
+    vi.mocked(api.getOwners).mockReset().mockResolvedValue(household as never);
+    vi.mocked(api.getProviders).mockResolvedValue({ providers: [] });
+    vi.mocked(api.getPortfolio)
+      .mockReset()
+      .mockImplementation(async (owner: string) => ({ ...portfolio, owner }) as never);
+    vi.mocked(api.getTransactions).mockReset().mockResolvedValue(rows as never);
+    vi.mocked(api.deleteAccount).mockReset();
+    vi.mocked(api.deleteOwner).mockReset();
+  });
+
+  const pressed = (name: RegExp) => screen.findByRole("button", { name, pressed: true });
+  const params = () => Object.fromEntries(new URLSearchParams(search));
+  const userSelect = () => screen.getByLabelText("Select a household user");
+
+  it("opens on the user and account named in the URL", async () => {
+    renderPage("/accounts?owner=bob&account=isa-2");
+
+    expect(await pressed(/Main ISA/)).toBeInTheDocument();
+    expect(userSelect()).toHaveValue("bob");
+    await waitFor(() => expect(api.getTransactions).toHaveBeenLastCalledWith({ owner: "bob", account: "isa-2" }));
+    expect(api.getPortfolio).not.toHaveBeenCalledWith("alice");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("matches ids ignoring case and rewrites the URL to the real ones", async () => {
+    renderPage("/accounts?owner=BOB&account=ISA-2");
+
+    expect(await pressed(/Main ISA/)).toBeInTheDocument();
+    await waitFor(() => expect(params()).toEqual({ owner: "bob", account: "isa-2" }));
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("keeps the URL in step with the selection", async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await waitFor(() => expect(params()).toEqual({ owner: "alice", account: "isa" }));
+
+    await user.click(await screen.findByRole("button", { name: /Main ISA/ }));
+    await waitFor(() => expect(params()).toEqual({ owner: "alice", account: "isa-2" }));
+
+    await user.selectOptions(userSelect(), "bob");
+    await waitFor(() => expect(params()).toEqual({ owner: "bob", account: "isa" }));
+  });
+
+  it("falls back and says so when the user is unknown, ignoring the linked account", async () => {
+    renderPage("/accounts?owner=nobody&account=isa-2");
+
+    expect(await screen.findByRole("alert")).toHaveTextContent('There is no household user "nobody"');
+    expect(await pressed(/Rainy day/)).toBeInTheDocument();
+    await waitFor(() => expect(params()).toEqual({ owner: "alice", account: "isa" }));
+  });
+
+  it("falls back and says so when the account is unknown", async () => {
+    renderPage("/accounts?owner=bob&account=sipp");
+
+    expect(await screen.findByRole("alert")).toHaveTextContent('This user has no account "sipp"');
+    expect(userSelect()).toHaveValue("bob");
+    expect(await pressed(/Rainy day/)).toBeInTheDocument();
+    await waitFor(() => expect(params()).toEqual({ owner: "bob", account: "isa" }));
+  });
+
+  it("keeps the linked account when the portfolio cannot be read", async () => {
+    vi.mocked(api.getPortfolio).mockRejectedValue(new Error("down"));
+    renderPage("/accounts?owner=bob&account=isa-2");
+
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(params()).toEqual({ owner: "bob", account: "isa-2" });
+  });
+
+  it("closes an open editor when the URL moves to another account", async () => {
+    const user = userEvent.setup();
+    renderPage("/accounts?owner=alice&account=isa");
+    await screen.findByText(/monthly top up/);
+    await user.click(screen.getByRole("button", { name: "+ Add transaction" }));
+    expect(screen.getByLabelText("Reason")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("link", { name: "elsewhere" }));
+
+    expect(await pressed(/Main ISA/)).toBeInTheDocument();
+    expect(screen.queryByLabelText("Reason")).not.toBeInTheDocument();
+  });
+
+  it("moves off a removed account without calling the link bad", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    renderPage("/accounts?owner=alice&account=isa-2");
+    await pressed(/Main ISA/);
+    vi.mocked(api.getPortfolio).mockResolvedValue({ ...portfolio, accounts: [portfolio.accounts[0]] } as never);
+
+    await user.click(screen.getByRole("button", { name: "Remove account" }));
+
+    await waitFor(() => expect(params()).toEqual({ owner: "alice", account: "isa" }));
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    vi.mocked(window.confirm).mockRestore();
+  });
+
+  it("moves off a removed user without calling the link bad", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    renderPage("/accounts?owner=alice&account=isa");
+    await pressed(/Rainy day/);
+    vi.mocked(api.getOwners).mockResolvedValue([household[1]] as never);
+
+    await user.click(screen.getByRole("button", { name: "Remove user" }));
+
+    await waitFor(() => expect(params()).toEqual({ owner: "bob", account: "isa" }));
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    vi.mocked(window.confirm).mockRestore();
   });
 });

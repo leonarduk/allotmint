@@ -80,7 +80,7 @@ generalisation to per-area gating.
 | Local API + frontend | Daily development against local/demo data | `bash scripts/bash/run-local-api.sh` | `npm --prefix frontend run dev` | Usually disabled via `auth.disable_auth: true` | Local `data/` or configured `DATA_ROOT` |
 | Local auth-enabled | Verify Google sign-in and protected routes before deploy | `bash scripts/bash/run-local-api.sh` with auth env/config set | `npm --prefix frontend run dev` | Enabled | Local data plus Google OAuth configuration |
 | Test mode | Fast automated validation while editing | `pytest` / frontend Vitest | n/a | Usually mocked or disabled in tests | Fixtures under `tests/` and sample repo data |
-| Smoke mode | End-to-end checks against a running stack | Existing backend/frontend deployment or local stack | Existing backend/frontend deployment or local stack | Optional token depending on target | Uses configured smoke identity and available account data |
+| Smoke mode | End-to-end checks against a running stack | Existing backend/frontend deployment or local stack | Existing backend/frontend deployment or local stack | Optional token depending on target | Uses the configured smoke identity only |
 | AWS / deployment checks | Validate packaging and deploy-specific assumptions | CDK/deploy scripts | frontend build/deploy scripts | Enabled in production-style environments | S3-backed data and deployment env vars |
 
 There is also a third, additive auth path — a scoped, read-only demo link
@@ -746,6 +746,8 @@ make lint
 ## 8. Smoke mode
 
 Smoke mode assumes there is already a reachable backend and, for combined checks, a reachable frontend.
+
+The backend smoke checks write data, so they only ever act as the smoke identity (`demo`), never as another owner the backend lists. Start the backend on the bundled fixtures (`DATA_ROOT=data`); against a data root without that account the run stops at the preflight check.
 
 ### Run backend smoke checks only
 

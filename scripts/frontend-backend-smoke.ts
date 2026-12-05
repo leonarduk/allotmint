@@ -831,34 +831,6 @@ const SAMPLE_PATH_VALUES: Record<string, string> = {
   sector: 'Energy',
 };
 
-function chooseFixtureOwner(payload: unknown): string | null {
-  if (!Array.isArray(payload)) {
-    return null;
-  }
-
-  for (const entry of payload) {
-    if (!entry || typeof entry !== 'object') {
-      continue;
-    }
-    const owner = typeof (entry as { owner?: unknown }).owner === 'string' ? (entry as { owner: string }).owner.trim() : '';
-    if (owner && owner.toLowerCase() !== 'demo') {
-      return owner;
-    }
-  }
-
-  for (const entry of payload) {
-    if (!entry || typeof entry !== 'object') {
-      continue;
-    }
-    const owner = typeof (entry as { owner?: unknown }).owner === 'string' ? (entry as { owner: string }).owner.trim() : '';
-    if (owner) {
-      return owner;
-    }
-  }
-
-  return null;
-}
-
 function chooseFixtureGroup(payload: unknown): string | null {
   if (!Array.isArray(payload)) {
     return null;
@@ -910,18 +882,9 @@ async function resolveFixtures(base: string): Promise<SmokeFixtures> {
     taskId: 'log_in',
     transactionId: '1',
     virtualPortfolioId: sampleVirtualPortfolioCreateId,
-    virtualPortfolioDeleteId: '1',
+    // Only ever delete a portfolio this run created, never one that was already there.
+    virtualPortfolioDeleteId: 'smoke-vp-delete',
   };
-
-  try {
-    const ownersRes = await fetch(`${base}/owners`, { method: 'GET' });
-    if (ownersRes.ok) {
-      fixtures.owner = chooseFixtureOwner(await ownersRes.json()) ?? fixtures.owner;
-      fixtures.user = fixtures.owner;
-    }
-  } catch {
-    // Fall back to the configured identity when owner discovery is unavailable.
-  }
 
   try {
     const groupsRes = await fetch(`${base}/groups`, { method: 'GET' });
@@ -959,6 +922,9 @@ async function resolveFixtures(base: string): Promise<SmokeFixtures> {
           if (!entry || typeof entry !== 'object') {
             continue;
           }
+          if ((entry as { owner?: unknown }).owner !== fixtures.owner) {
+            continue;
+          }
           const id = typeof (entry as { id?: unknown }).id === 'string' ? (entry as { id: string }).id.trim() : '';
           if (id) {
             fixtures.transactionId = id;
@@ -969,34 +935,6 @@ async function resolveFixtures(base: string): Promise<SmokeFixtures> {
     }
   } catch {
     // Fall back to the default transaction id when discovery is unavailable.
-  }
-
-  try {
-    const vpRes = await fetch(`${base}/virtual-portfolios`, { method: 'GET' });
-    if (vpRes.ok) {
-      const payload = await vpRes.json();
-      if (Array.isArray(payload)) {
-        let fallbackId: string | null = null;
-        for (const entry of payload) {
-          if (!entry || typeof entry !== 'object') {
-            continue;
-          }
-          const id = String((entry as { id?: unknown }).id ?? '').trim();
-          if (id) {
-            fallbackId ??= id;
-            if (id !== sampleVirtualPortfolioCreateId) {
-              fixtures.virtualPortfolioDeleteId = id;
-              break;
-            }
-          }
-        }
-        if (fixtures.virtualPortfolioDeleteId === '1' && fallbackId) {
-          fixtures.virtualPortfolioDeleteId = fallbackId;
-        }
-      }
-    }
-  } catch {
-    // Fall back to the default virtual portfolio id when discovery is unavailable.
   }
 
   return fixtures;
@@ -1114,6 +1052,12 @@ export async function runSmoke(base: string) {
   }
 
   const fixtures = await resolveFixtures(normalizedBase);
+  const demoRes = await fetch(`${normalizedBase}/portfolio/${encodeURIComponent(fixtures.owner)}`, { method: 'GET' });
+  if (demoRes.status === 404) {
+    throw new Error(
+      `Preflight check failed: the backend has no '${fixtures.owner}' account. Smoke tests only use the demo account bundled in this repo; start the backend with DATA_ROOT=data.`,
+    );
+  }
   if (fixtures.virtualPortfolioDeleteId === fixtures.virtualPortfolioId) {
     fixtures.virtualPortfolioDeleteId = 'smoke-vp-delete';
   }

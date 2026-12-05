@@ -121,7 +121,7 @@ const FAMILY_MVP_ROUTE_GATES: ReadonlyArray<{
   { mode: 'reports', path: '/reports' },
   { mode: 'taxtools', path: '/tax-tools' },
   { mode: 'trail', path: '/trail' },
-  { mode: 'trade-compliance', path: '/trade-compliance' },
+  { mode: 'trade-compliance', path: '/trade-compliance/:owner?' },
 ];
 
 const routeMarkerStyle: CSSProperties = {
@@ -435,7 +435,6 @@ export function Root({
     fetchConfig(0, { manual: true });
   }, [fetchConfig]);
 
-  const isPublicSupportRoute = location.pathname === '/support';
   const isPublicCreateAccountRoute = location.pathname === '/create-account';
 
   if (configLoading || retryScheduled) {
@@ -476,12 +475,7 @@ export function Root({
     );
   }
 
-  if (
-    needsAuth &&
-    !authed &&
-    !isPublicSupportRoute &&
-    !isPublicCreateAccountRoute
-  ) {
+  if (needsAuth && !authed && !isPublicCreateAccountRoute) {
     const awsUiAuthEnabled =
       resolvedAwsUiAuth?.enabled === true ||
       resolvedAwsUiAuth?.enabled === 'true';

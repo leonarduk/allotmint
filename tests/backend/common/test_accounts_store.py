@@ -703,3 +703,97 @@ def test_save_user_config_invalidates_group_portfolio_cache(tmp_path):
     # Hold-day and exemption rules feed enrich_holding too (#7664).
     portfolio_cache.cached_group_portfolio("all", None, lambda: builds.append(1) or {"slug": "all"})
     assert builds == [1]
+
+
+# ---------------------------------------------------------------------------
+# Deleting documents and owners (#11615)
+# ---------------------------------------------------------------------------
+
+
+class _FakeS3WithDelete(_FakeS3):
+    """Adds the delete calls; ``refuse`` makes ``delete_objects`` report an error."""
+
+    def __init__(self, refuse: bool = False) -> None:
+        super().__init__()
+        self.refuse = refuse
+        self.batches: list[int] = []
+
+    def delete_object(self, Bucket: str, Key: str):  # noqa: N803
+        self.objects.pop(Key, None)
+
+    def delete_objects(self, Bucket: str, Delete: dict):  # noqa: N803
+        self.batches.append(len(Delete["Objects"]))
+        if self.refuse:
+            return {"Errors": [{"Code": "AccessDenied"}]}
+        for item in Delete["Objects"]:
+            self.objects.pop(item["Key"], None)
+        return {}
+
+
+@pytest.fixture
+def invalidations(monkeypatch):
+    calls: list[bool] = []
+    monkeypatch.setattr("backend.common.accounts_store.invalidate_group_portfolios", lambda: calls.append(True))
+    return calls
+
+
+def test_s3_store_delete_document(invalidations):
+    fake = _FakeS3WithDelete()
+    store = S3AccountsStore(bucket="data-bucket", client=fake)
+    store.ensure_owner("alice")
+    invalidations.clear()
+
+    assert store.delete_document("alice", "isa.json") is False
+    assert invalidations == []
+    assert store.delete_document("alice", "person.json") is True
+    assert fake.objects == {}
+    assert invalidations == [True]
+
+
+def test_s3_store_delete_owner_batches_and_leaves_others(invalidations):
+    fake = _FakeS3WithDelete()
+    store = S3AccountsStore(bucket="data-bucket", client=fake)
+    fake.objects = {f"{WRITABLE_ACCOUNTS_PREFIX}/alice/{i}.json": b"{}" for i in range(1001)}
+    other = f"{WRITABLE_ACCOUNTS_PREFIX}/alice-2/person.json"
+    fake.objects[other] = b"{}"
+
+    assert store.delete_owner("alice") is True
+    assert fake.batches == [1000, 1]
+    assert list(fake.objects) == [other]
+    assert invalidations == [True]
+    assert store.delete_owner("alice") is False
+
+
+def test_s3_store_delete_owner_raises_when_s3_refuses(invalidations):
+    fake = _FakeS3WithDelete(refuse=True)
+    store = S3AccountsStore(bucket="data-bucket", client=fake)
+    fake.objects = {f"{WRITABLE_ACCOUNTS_PREFIX}/alice/person.json": b"{}"}
+
+    with pytest.raises(RuntimeError, match="AccessDenied"):
+        store.delete_owner("alice")
+    assert invalidations == []
+
+
+def test_local_store_deletes_document_and_owner(tmp_path, invalidations):
+    store = LocalAccountsStore(root=tmp_path)
+    store.ensure_owner("alice")
+    invalidations.clear()
+
+    assert store.delete_document("alice", "isa.json") is False
+    assert store.delete_document("alice", "person.json") is True
+    assert store.delete_owner("alice") is True
+    assert store.delete_owner("alice") is False
+    assert invalidations == [True, True]
+
+
+@pytest.mark.parametrize("root_kind", ["global", "unconfigured"])
+def test_local_store_refuses_to_delete_without_a_writable_root(tmp_path, root_kind):
+    (tmp_path / "alice").mkdir()
+    (tmp_path / "alice" / "person.json").write_text("{}", encoding="utf-8")
+    store = (
+        LocalAccountsStore(root=tmp_path, is_global=True) if root_kind == "global" else LocalAccountsStore(root=None)
+    )
+
+    assert store.delete_document("alice", "person.json") is False
+    assert store.delete_owner("alice") is False
+    assert (tmp_path / "alice" / "person.json").exists()

@@ -16,7 +16,8 @@ LEGACY_ISA = {
     "account_type": "ISA",
     "currency": "GBP",
     "last_updated": "2020-01-01",
-    "holdings": [{"ticker": "VWRL.L", "units": 3, "cost_basis_gbp": 30.0}],
+    # Cash only, so the ISA may be marked either kind (#11615).
+    "holdings": [{"ticker": "CASH.GBP", "units": 30, "cost_basis_gbp": 30.0}],
     "note": "kept as it is",
 }
 
@@ -86,13 +87,33 @@ def test_legacy_isa_gets_a_kind_and_name_and_nothing_else_changes(client, owner_
     assert accounts["ISA"]["display_name"] == "Rainy day"
 
 
+@pytest.mark.parametrize(
+    "evidence",
+    [
+        {"isa.json": {**LEGACY_ISA, "holdings": [{"ticker": "VWRL.L", "units": 3}]}},
+        {"ISA_transactions.json": {"transactions": [{"type": "SELL", "ticker": "VWRL.L", "units": 3}]}},
+    ],
+)
+def test_an_isa_with_investments_cannot_be_marked_cash(client, owner_dir, evidence):
+    for name, document in evidence.items():
+        _write(owner_dir / name, document)
+    before = _files(owner_dir)
+
+    resp = _patch(client, isa_kind="cash")
+
+    assert resp.status_code == 400
+    assert resp.json()["detail"] == "This ISA has investments, so it cannot become a cash ISA"
+    assert _files(owner_dir) == before
+
+
 def test_omitted_fields_are_left_as_they_are(client, owner_dir):
     _patch(client, isa_kind="cash", display_name="Rainy day")
 
-    assert _patch(client, isa_kind="stocks_and_shares").json()["display_name"] == "Rainy day"
-    renamed = _patch(client, display_name="Broker").json()
+    # A cash ISA keeps its kind (#11615), so only the name is resent here.
+    assert _patch(client, display_name="Broker").json()["isa_kind"] == "cash"
+    renamed = _patch(client, isa_kind="cash").json()
 
-    assert (renamed["isa_kind"], renamed["display_name"]) == ("stocks_and_shares", "Broker")
+    assert (renamed["isa_kind"], renamed["display_name"]) == ("cash", "Broker")
 
 
 def test_kind_without_a_name_takes_the_default_name(client, owner_dir):
@@ -142,8 +163,10 @@ def test_non_isa_with_a_stray_kind_is_not_given_an_isa_name(client, owner_dir):
 
 def test_numbered_isa_accepts_a_kind(client, owner_dir):
     client.post("/accounts", json={"owner": OWNER, "account_type": "isa", "isa_kind": "cash"})
+    client.post("/accounts", json={"owner": OWNER, "account_type": "isa", "isa_kind": "stocks_and_shares"})
 
-    assert _patch(client, "isa-2", isa_kind="stocks_and_shares").status_code == 200
+    # Towards cash is the allowed direction: only a cash ISA is locked (#11615).
+    assert _patch(client, "isa-2", isa_kind="cash").status_code == 200
 
 
 def test_own_name_can_be_resent_and_recased(client, owner_dir):

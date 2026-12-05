@@ -156,9 +156,10 @@ def test_lambda_roles_granted_expected_s3_actions_without_wildcards(template):
 
     s3:DeleteObject is explicitly checked for absence: the PR #2574 regression
     was caused by grant_read_write emitting DeleteObject as a side-effect of
-    the broader grant. This test prevents that from recurring. The one
-    deliberate grant, deleting saved chat history (#8870), is scoped to
-    chat/* and so is excluded below.
+    the broader grant. This test prevents that from recurring. The two
+    deliberate grants, deleting saved chat history (#8870) and removing
+    accounts (#11615), are scoped to chat/* and writable-accounts/* and so are
+    excluded below.
     """
     policies = template.find_resources("AWS::IAM::Policy")
     all_actions: list[str] = []
@@ -175,7 +176,8 @@ def test_lambda_roles_granted_expected_s3_actions_without_wildcards(template):
             stmt_resources = stmt.get("Resource", [])
             if not isinstance(stmt_resources, list):
                 stmt_resources = [stmt_resources]
-            if stmt_resources and all(json.dumps(r).endswith('/chat/*"]]}') for r in stmt_resources):
+            scoped = ('/chat/*"]]}', '/writable-accounts/*"]]}')
+            if stmt_resources and all(json.dumps(r).endswith(scoped) for r in stmt_resources):
                 actions = [a for a in actions if a != "s3:DeleteObject"]
             all_actions.extend(actions)
 

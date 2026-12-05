@@ -764,8 +764,8 @@ def test_lambda_roles_do_not_have_s3_delete_permissions() -> None:
     for fragment in role_fragments:
         role = _role_logical_id_for_lambda(template, fragment)
         actions = _s3_actions_for_role(template, role)
-        # The one exception: BackendLambda deletes saved chat history, on
-        # chat/* only, asserted in test_backend_lambda_can_delete_only_chat_history.
+        # The one exception: BackendLambda deletes saved chat history and removed
+        # accounts, asserted in test_backend_lambda_delete_is_scoped_to_chat_and_accounts.
         allowed = {"s3:DeleteObject"} if fragment == "BackendLambda" else set()
         assert (forbidden - allowed).isdisjoint(
             actions
@@ -1375,17 +1375,18 @@ def test_grant_bucket_access_raises_on_no_permissions() -> None:
         )
 
 
-def test_backend_lambda_can_delete_only_chat_history() -> None:
-    """DeleteObject serves "Delete my chat history" (#8870) and reaches chat/* only."""
+def test_backend_lambda_delete_is_scoped_to_chat_and_accounts() -> None:
+    """DeleteObject serves chat history (#8870) and account removal (#11615), nothing wider."""
     template = _stack_template()
     backend_role = _role_logical_id_for_lambda(template, "BackendLambda")
 
     delete_resources = _resources_for_s3_action(template, backend_role, "s3:DeleteObject")
-    assert delete_resources, "BackendLambda needs s3:DeleteObject for chat history"
+    prefixes = set()
     for resource in delete_resources:
-        assert resource.endswith("/chat/*']]}") or resource.endswith("/chat/*"), (
-            f"BackendLambda s3:DeleteObject must be scoped to chat/*, got {resource}"
-        )
+        matched = [p for p in ("chat", "writable-accounts") if resource.rstrip("']}").endswith(f"/{p}/*")]
+        assert matched, f"BackendLambda s3:DeleteObject is wider than expected: {resource}"
+        prefixes.update(matched)
+    assert prefixes == {"chat", "writable-accounts"}
 
     list_conditions = _conditions_for_s3_action(template, backend_role, "s3:ListBucket")
     assert {"StringLike": {"s3:prefix": ["chat", "chat/*"]}} in list_conditions

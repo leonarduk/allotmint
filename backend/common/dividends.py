@@ -46,6 +46,7 @@ from typing import TYPE_CHECKING, Any, Dict, List, Optional
 
 import yfinance as yf
 
+from backend.common import feed_status
 from backend.common.currency import CurrencyNormaliser
 from backend.common.dividend_attribution import ESTIMATED_DIVIDEND_REASON, ESTIMATED_KEY, mark_attribution_only
 from backend.common.instruments import get_instrument_meta
@@ -127,6 +128,7 @@ def _fetch_new_dividends(ticker: str, *, since: Optional[date]) -> Optional[List
     try:
         series = yf.Ticker(ticker).dividends
     except Exception as exc:  # pragma: no cover - defensive; provider errors vary
+        feed_status.record_if_provider_fault("yahoo-dividends", exc)
         logger.warning(
             "yfinance dividend fetch failed for %s: %s",
             sanitise_log_value(ticker),
@@ -134,6 +136,8 @@ def _fetch_new_dividends(ticker: str, *, since: Optional[date]) -> Optional[List
         )
         return None
 
+    if series is not None:
+        feed_status.record_success("yahoo-dividends")  # an empty series is an answer too
     if series is None or series.empty:
         # An empty series does not distinguish "unrecognised ticker" from
         # "recognised ticker that simply doesn't pay dividends" (e.g. most

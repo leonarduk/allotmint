@@ -5,6 +5,7 @@ from functools import lru_cache
 import pandas as pd
 import yfinance as yf
 
+from backend.common import feed_status
 from backend.logging_setup import sanitise_log_value
 
 logger = logging.getLogger(__name__)
@@ -65,8 +66,10 @@ def fetch_fx_rate_range_live(base: str, quote: str, start_date: date, end_date: 
         if not df.empty:
             df.reset_index(inplace=True)
             df["Date"] = pd.to_datetime(df["Date"]).dt.date
+            feed_status.record_success("fx")
             return df[["Date", "Close"]].rename(columns={"Close": "Rate"}).copy()
     except Exception as exc:
+        feed_status.record_if_provider_fault("fx", exc)
         logger.info(
             "FX fetch failed for %s/%s: %s",
             sanitise_log_value(base),

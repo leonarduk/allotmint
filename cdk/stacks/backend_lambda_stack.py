@@ -380,10 +380,26 @@ class BackendLambdaStack(Stack):
         )
 
     @staticmethod
+    def _grant_account_delete(fn: _lambda.DockerImageFunction, *, bucket: s3.IBucket) -> None:
+        """Let the API remove accounts and household users (#11615), under writable-accounts/ only.
+
+        Used by ``routes/transactions.py:delete_account`` and ``delete_owner``
+        through ``S3AccountsStore.delete_document`` / ``delete_owner``. The
+        matching Get, Put and ListBucket come from the grants above.
+        """
+
+        fn.add_to_role_policy(
+            iam.PolicyStatement(
+                actions=["s3:DeleteObject"],
+                resources=[bucket.arn_for_objects(f"{WRITABLE_ACCOUNTS_PREFIX}/*")],
+            )
+        )
+
+    @staticmethod
     def _grant_chat_history_access(fn: _lambda.DockerImageFunction, *, bucket: s3.IBucket) -> None:
         """Grant the saved-chat store (#8870) its object and list access, on chat/ only.
 
-        DeleteObject is granted nowhere else. ListBucket serves "Delete my
+        The only other DeleteObject is :meth:`_grant_account_delete`. ListBucket serves "Delete my
         chat history" (listing a user's archive) and makes a missing
         conversation a 404 rather than a 403.
         """
@@ -1427,6 +1443,7 @@ class BackendLambdaStack(Stack):
         )
         self._grant_timeseries_cache_access(backend_fn, bucket=data_bucket, allow_put=True)
         self._grant_chat_history_access(backend_fn, bucket=data_bucket)
+        self._grant_account_delete(backend_fn, bucket=data_bucket)
         # Explicit goals/* grant (#11292). It overlaps the bucket-wide grant above
         # today, but pins what the goals routes need if that grant is ever narrowed.
         self._grant_goals_access(backend_fn, bucket=data_bucket)

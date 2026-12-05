@@ -8,12 +8,14 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
+from backend.routes._admin import require_deployment_admin
 from backend.utils.telegram_utils import send_message
 
-router = APIRouter(prefix="/support", tags=["support"])
+# Operator actions, so admin only (#11624).
+router = APIRouter(prefix="/support", tags=["support"], dependencies=[Depends(require_deployment_admin)])
 
 logger = logging.getLogger(__name__)
 

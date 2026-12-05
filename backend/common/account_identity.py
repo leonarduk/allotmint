@@ -23,6 +23,7 @@ from pathlib import Path
 from typing import Any, Collection, Dict, Iterable, Literal, Mapping, Optional
 
 from backend.common.account_models import TRANSACTIONS_STEM_SUFFIX
+from backend.common.cash_tickers import is_cash_ticker
 from backend.logging_setup import sanitise_log_value
 
 logger = logging.getLogger(__name__)
@@ -45,6 +46,11 @@ METADATA_FIELDS = ("display_name", "isa_kind", INTEREST_RATE_FIELD, INTEREST_DAY
 # Published as text like the rest of the metadata, but stored or hand-written as
 # either a number or a numeric string.
 NUMERIC_METADATA_FIELDS = frozenset({INTEREST_RATE_FIELD, INTEREST_DAY_FIELD})
+# A cash ISA may hold cash movements only (#11615). Unlike the other kinds it
+# is a constraint on the ledger, not just a label, so the write routes check it.
+CASH_ISA_KIND = "cash"
+# Row types that always concern an instrument, whatever other fields they carry.
+_INSTRUMENT_ROW_TYPES = frozenset({"BUY", "PURCHASE", "SELL", "DIVIDEND"})
 
 _NUMBERED_ISA_RE = re.compile(r"^isa-\d+$", re.IGNORECASE)
 
@@ -82,6 +88,18 @@ def _metadata_number(value: Any) -> str:
     else:
         return ""
     return f"{number:g}" if math.isfinite(number) else ""
+
+
+def is_cash_only_account(document: Mapping[str, Any]) -> bool:
+    """Whether ``document`` is a cash ISA, which holds cash movements only (#11615)."""
+    return account_metadata(document).get("isa_kind") == CASH_ISA_KIND
+
+
+def is_instrument_row(row: Mapping[str, Any]) -> bool:
+    """Whether a ledger row is a trade, a dividend or a movement of non-cash units."""
+    if str(row.get("type") or "").upper() in _INSTRUMENT_ROW_TYPES:
+        return True
+    return bool(row.get("units")) and not is_cash_ticker(str(row.get("ticker") or ""))
 
 
 def account_type_group(account_type: str) -> str:

@@ -4,6 +4,53 @@
     "delayed": "Verzögert {{time}}",
     "close": "Schluss {{date}}"
   },
+  "accountManagement": {
+    "title": "Kontoverwaltung",
+    "subtitle": "Haushaltsbenutzer und Konten hinzufügen oder entfernen und die Buchungen je Konto verwalten.",
+    "users": "Haushaltsbenutzer",
+    "addUser": "Benutzer hinzufügen",
+    "userId": "Benutzer-ID",
+    "userIdHint": "Nur Kleinbuchstaben, Ziffern, - oder _",
+    "fullName": "Vollständiger Name",
+    "email": "E-Mail",
+    "removeUser": "Benutzer entfernen",
+    "removeUserConfirm": "{{owner}} entfernen? Die Konten müssen zuerst entfernt werden.",
+    "accounts": "Konten",
+    "addAccount": "Konto hinzufügen",
+    "editAccount": "Konto bearbeiten",
+    "removeAccount": "Konto entfernen",
+    "removeAccountConfirm": "{{account}} und alle zugehörigen Buchungen entfernen?",
+    "removeAccountWithTransactions": "Dieses Konto hat noch Buchungen. Konto und alle Buchungen entfernen?",
+    "transactions": "Buchungen",
+    "addTransaction": "Buchung hinzufügen",
+    "editTransaction": "Buchung bearbeiten",
+    "removeTransaction": "Löschen",
+    "removeTransactionConfirm": "Diese Buchung löschen?",
+    "date": "Datum",
+    "amount": "Betrag (£)",
+    "type": "Typ",
+    "reason": "Grund",
+    "comments": "Notizen",
+    "ticker": "Ticker",
+    "units": "Anteile",
+    "price": "Preis (£)",
+    "save": "Speichern",
+    "saving": "Wird gespeichert…",
+    "cashOnlyNotice": "Ein Cash-ISA akzeptiert nur Barzahlungen.",
+    "noAccounts": "Noch keine Konten. Fügen Sie eines hinzu, um Buchungen zu erfassen.",
+    "noTransactions": "Noch keine Buchungen auf diesem Konto.",
+    "selectUser": "Haushaltsbenutzer auswählen",
+    "failed": "Nicht gespeichert: {{error}}",
+    "cashTypes": {
+      "DEPOSIT": "Einzahlung",
+      "WITHDRAWAL": "Auszahlung",
+      "INTEREST": "Zinsen",
+      "FEES": "Gebühren",
+      "DIVIDEND": "Dividende"
+    },
+    "amountRequired": "Bitte einen Betrag größer als null eingeben.",
+    "reasonRequired": "Bitte einen Grund für diese Buchung angeben."
+  },
   "addPosition": {
     "title": "Position hinzufügen",
     "account": "Konto",
@@ -134,6 +181,7 @@
       "preferences": "Einstellungen"
     },
     "modes": {
+      "accounts": "Konten",
       "alertsettings": "Alarm-Einstellungen",
       "allocation": "Allokation",
       "awscosts": "AWS-Kosten",
@@ -142,6 +190,7 @@
       "dataadmin": "Datenverwaltung",
       "dataexplorer": "Datei-Explorer",
       "dataquality": "Datenqualität",
+      "datasources": "Datenquellen",
       "dividends": "Dividenden",
       "group": "Gruppe",
       "help": "Hilfe",
@@ -228,6 +277,49 @@
       "amount": "Betrag"
     },
     "total": "Gesamt"
+  },
+  "dataSources": {
+    "intro": "Externe Datenfeeds und wann jeder zuletzt funktioniert hat. Das Öffnen dieser Seite ruft keinen Anbieter auf. Wartezeiten und Nachrichtenkontingente gelten nur für diesen Server.",
+    "reload": "Neu laden",
+    "offline": "Der Offline-Modus ist aktiv: Marktdatenfeeds werden nicht abgerufen.",
+    "notAuthorized": "Sie sind nicht berechtigt, die Datenquellen anzusehen.",
+    "loadError": "Datenquellen konnten nicht geladen werden.",
+    "noKey": "Keiner nötig",
+    "configured": "Konfiguriert",
+    "missing": "Nicht gesetzt",
+    "notRecorded": "Nicht erfasst",
+    "never": "nie",
+    "lastAttempt": "Letzter Versuch",
+    "lastSuccess": "Letzter Erfolg",
+    "lastFailure": "Letzter Fehler",
+    "failureStreak": "Fehler in Folge: {{total}}",
+    "newestData": "Neueste gespeicherte Daten",
+    "cooldown": "Pausiert noch etwa {{minutes}} Min.",
+    "quota": "Anfragen heute: {{used}} von {{limit}}",
+    "lastRun": "Letzter Bot-Lauf",
+    "columns": {
+      "feed": "Feed",
+      "state": "Status",
+      "key": "Schlüssel oder Einstellung",
+      "refresh": "Aktualisierung",
+      "results": "Ergebnisse",
+      "signals": "Weitere Signale"
+    },
+    "state": {
+      "ok": "OK",
+      "stale": "Veraltet",
+      "failing": "Fehlerhaft",
+      "cooling_down": "Pausiert",
+      "disabled": "Deaktiviert",
+      "not_configured": "Nicht konfiguriert",
+      "never_run": "Nie ausgeführt",
+      "not_tracked": "Nicht erfasst",
+      "unknown": "Unbekannt"
+    },
+    "reason": {
+      "offline": "Offline-Modus",
+      "setting_off": "In der Konfiguration ausgeschaltet"
+    }
   },
   "dataQuality": {
     "title": "Datenqualität",
@@ -2121,6 +2213,7 @@
     "config": {
       "otherParams": "Weitere Parameter",
       "otherSwitches": "Andere Schalter",
+      "readOnlyObject": "Hier schreibgeschützt. Bearbeiten Sie config.yaml, um diese Einstellungen zu ändern.",
       "save": "Speichern",
       "tabsEnabled": "Tabs aktiviert",
       "title": "Schalter & Parameter",

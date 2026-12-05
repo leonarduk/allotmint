@@ -41,6 +41,7 @@ export interface TabsConfig {
   dataadmin: boolean;
   dataexplorer: boolean;
   dataquality: boolean;
+  datasources: boolean;
   virtual: boolean;
   research: boolean;
   support: boolean;
@@ -136,6 +137,7 @@ const freeDefaultTabs: TabsConfig = {
   reports: false,
   scenario: true,
   dataquality: true,
+  datasources: true,
   plot: true,
   awscosts: true,
   // Not a named TabsConfig property (falls back to the string index

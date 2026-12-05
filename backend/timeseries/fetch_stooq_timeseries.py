@@ -1,11 +1,12 @@
 import logging
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from io import StringIO
 from time import monotonic
 
 import pandas as pd
 import requests
 
+from backend.common import feed_status
 from backend.config import config
 from backend.logging_setup import sanitise_log_value
 from backend.timeseries.ticker_validator import is_valid_ticker, record_skipped_ticker
@@ -69,6 +70,7 @@ def _record_stooq_responded() -> None:
 
 def _handle_stooq_timeout(exc: Exception, full_ticker: str) -> pd.DataFrame:
     """Apply the per-ticker skip or global cooldown for a timeout/connection error."""
+    feed_status.record_failure("stooq", exc)
     if isinstance(exc, requests.exceptions.ReadTimeout):
         host_down = _record_read_timeout(full_ticker)
     else:
@@ -86,6 +88,14 @@ def _handle_stooq_timeout(exc: Exception, full_ticker: str) -> pd.DataFrame:
             sanitise_log_value(full_ticker),
         )
     return pd.DataFrame(columns=STANDARD_COLUMNS)
+
+
+def stooq_cooldown_seconds() -> int:
+    """Seconds for which this process is skipping Stooq altogether; 0 when it is not."""
+    if date.today() <= STOOQ_DISABLED_UNTIL:
+        resumes = datetime.combine(STOOQ_DISABLED_UNTIL + timedelta(days=1), datetime.min.time())
+        return max(0, int((resumes - datetime.now()).total_seconds()))
+    return max(0, int(_STOOQ_UNREACHABLE_UNTIL - monotonic()))
 
 
 def get_stooq_suffix(exchange: str) -> str:
@@ -156,6 +166,8 @@ def fetch_stooq_timeseries_range(ticker: str, exchange: str, start_date: date, e
             timeout=config.stooq_timeout or 10,
         )
         if not response.ok:
+            if response.status_code >= 500 or response.status_code in (401, 403, 429):
+                feed_status.record_failure("stooq", f"HTTP {response.status_code}")
             raise Exception(f"HTTP error {response.status_code} for {full_ticker}")
         # Only a successful response shows the host is healthy; an error page
         # between read timeouts must not hold off the global cooldown.
@@ -164,6 +176,7 @@ def fetch_stooq_timeseries_range(ticker: str, exchange: str, start_date: date, e
         if "Exceeded the daily hits limit" in response.text:
             logger.warning("Stooq: Exceeded the daily hits limit")
             STOOQ_DISABLED_UNTIL = date.today() + timedelta(days=1)
+            feed_status.record_failure("stooq", "Exceeded the daily hits limit")
             raise StooqRateLimitError("Exceeded the daily hits limit")
 
         df = pd.read_csv(StringIO(response.text))
@@ -183,6 +196,7 @@ def fetch_stooq_timeseries_range(ticker: str, exchange: str, start_date: date, e
         df["Source"] = "Stooq"
         # Significant figures, not fixed dp, matching the other providers (#9456).
         round_price_columns(df)
+        feed_status.record_success("stooq")
 
         return df[["Date", "Open", "High", "Low", "Close", "Volume", "Ticker", "Source"]]
 

@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
-  API_BASE,
   getConfig,
   getMcpTools,
   getOwners,
@@ -11,6 +10,7 @@ import {
   updateConfig,
   checkPortfolioHealth,
   getLogs,
+  sendTelegramMessage,
   type Finding,
   refreshPrices,
   getRefreshPricesProgress,
@@ -31,6 +31,14 @@ import { orderedTabPlugins, type TabPluginId } from "../tabPlugins";
 import { usePriceRefresh } from "../PriceRefreshContext";
 import { useDefaultOwner } from "../hooks/useDefaultOwner";
 import { sanitizeOwners } from "../utils/owners";
+import {
+  type ConfigSaveError,
+  type ConfigState,
+  textKeys,
+  toConfigSaveError,
+  toConfigState,
+  toPayloadValue,
+} from "../utils/configForm";
 import { APP_TAB_NAME } from "../tabNames";
 
 const TAB_KEYS = orderedTabPlugins.map((p) => p.id) as TabPluginId[];
@@ -67,21 +75,6 @@ function configDescriptionId(key: string): string {
   return `${configParamId(key)}-description`;
 }
 
-type ConfigValue = string | boolean | Record<string, unknown>;
-type ConfigState = Record<string, ConfigValue>;
-
-function toConfigState(cfg: Record<string, unknown>): ConfigState {
-  const entries: ConfigState = {};
-  Object.entries(cfg).forEach(([k, v]) => {
-    if (v && typeof v === "object" && !Array.isArray(v)) {
-      entries[k] = v as Record<string, unknown>;
-    } else {
-      entries[k] = typeof v === "boolean" ? v : v == null ? "" : String(v);
-    }
-  });
-  return entries;
-}
-
 function toTabState(cfg: Record<string, unknown>): Record<TabPluginId, boolean> {
   const tabConfig =
     cfg.tabs && typeof cfg.tabs === "object" ? (cfg.tabs as Record<string, unknown>) : {};
@@ -107,6 +100,12 @@ export default function Support() {
   };
   const describedBy = (key: string): string | undefined =>
     describeConfigKey(key) ? configDescriptionId(key) : undefined;
+  const renderFieldError = (key: string) =>
+    configError?.key === key ? (
+      <p role="alert" className="text-sm text-red-600">
+        {configError.message}
+      </p>
+    ) : null;
   const { refreshConfig } = useConfig();
   const { setUser } = useAuth();
   const { setProfile } = useUser();
@@ -121,6 +120,8 @@ export default function Support() {
   const [savedConfig, setSavedConfig] = useState<ConfigState>({});
   const [savedTabs, setSavedTabs] = useState<Record<TabPluginId, boolean>>(EMPTY_TABS);
   const [configStatus, setConfigStatus] = useState<string | null>(null);
+  const [configError, setConfigError] = useState<ConfigSaveError | null>(null);
+  const savedTextKeys = useRef<Set<string>>(new Set());
   const [mcpTools, setMcpTools] = useState<McpToolSwitch[]>([]);
   const [savedMcpTools, setSavedMcpTools] = useState<Record<string, boolean>>({});
   const [mcpToolsets, setMcpToolsets] = useState<McpToolsetSwitch[]>([]);
@@ -257,6 +258,7 @@ export default function Support() {
     getConfig()
       .then((cfg) => {
         const entries = toConfigState(cfg as Record<string, unknown>);
+        savedTextKeys.current = textKeys(cfg as Record<string, unknown>);
         setConfig(entries);
         setSavedConfig(entries);
         const rawLocalLogin = (cfg as Record<string, unknown>)[
@@ -438,36 +440,14 @@ export default function Support() {
   async function saveConfig(e: React.FormEvent) {
     e.preventDefault();
     setConfigStatus("saving");
+    setConfigError(null);
     const payload: Record<string, unknown> = {};
     const ui: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(config)) {
       if (k === "tabs" || MCP_SECTION_KEYS.has(k)) continue; // rebuilt from toggle state
       if (v === savedConfig[k]) continue; // unchanged -- see savedConfig
+      const parsedVal = toPayloadValue(v, savedTextKeys.current.has(k));
       if (UI_KEYS.has(k)) {
-        const parsedVal = (() => {
-          if (typeof v === "string") {
-            try {
-              return JSON.parse(v);
-            } catch {
-              return v;
-            }
-          }
-          return v;
-        })();
-        ui[k] = parsedVal;
-        continue;
-      }
-      const parsedVal = (() => {
-        if (typeof v === "string") {
-          try {
-            return JSON.parse(v);
-          } catch {
-            return v;
-          }
-        }
-        return v;
-      })();
-      if (k === "relative_view_enabled" || k === "theme") {
         ui[k] = parsedVal;
       } else {
         payload[k] = parsedVal;
@@ -496,6 +476,7 @@ export default function Support() {
       await refreshConfig();
       const fresh = await getConfig();
       const entries = toConfigState(fresh as Record<string, unknown>);
+      savedTextKeys.current = textKeys(fresh as Record<string, unknown>);
       setConfig(entries);
       setSavedConfig(entries);
       const freshTabs = toTabState(fresh as Record<string, unknown>);
@@ -503,7 +484,9 @@ export default function Support() {
       setSavedTabs(freshTabs);
       loadMcpTools();
       setConfigStatus("saved");
-    } catch {
+    } catch (err) {
+      console.error("Failed to save config", err);
+      setConfigError(toConfigSaveError(err));
       setConfigStatus("error");
     }
   }
@@ -511,12 +494,7 @@ export default function Support() {
   async function send() {
     setStatus("sending");
     try {
-      const res = await fetch(`${API_BASE}/support/telegram`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: message }),
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      await sendTelegramMessage(message);
       setStatus("sent");
       setMessage("");
     } catch {
@@ -809,6 +787,7 @@ export default function Support() {
                         {key}
                       </label>
                       {renderConfigDescription(key, "ml-5")}
+                      {renderFieldError(key)}
                     </div>
                   ))}
               </div>
@@ -850,6 +829,17 @@ export default function Support() {
                           </label>
                         ))}
                       </div>
+                    ) : typeof value === "object" ? (
+                      // A text box would save the object back as a string and
+                      // reset every setting inside it (#11623).
+                      <div role="group" aria-label={key}>
+                        <p className="font-medium">{key}</p>
+                        {renderConfigDescription(key, "mb-1")}
+                        <p className="text-xs opacity-80">{t("support.config.readOnlyObject")}</p>
+                        <pre className="overflow-auto whitespace-pre-wrap rounded bg-black/5 p-2 text-xs">
+                          {JSON.stringify(value, null, 2)}
+                        </pre>
+                      </div>
                     ) : (
                       <>
                         <label htmlFor={configParamId(key)} className="block font-medium">
@@ -866,6 +856,7 @@ export default function Support() {
                         />
                       </>
                     )}
+                    {renderFieldError(key)}
                   </div>
                 ))}
             </div>
@@ -884,6 +875,7 @@ export default function Support() {
               {configStatus === "error" && (
                 <span className="ml-2 text-red-600">
                   {t("support.status.error")}
+                  {configError && `: ${configError.message}`}
                 </span>
               )}
               {configStatus === "saving" && (

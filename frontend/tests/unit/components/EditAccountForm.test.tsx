@@ -78,15 +78,23 @@ describe('editing an existing account (#11559)', () => {
     expect(screen.getByLabelText(/isa kind/i)).toHaveValue('cash');
     expect(nameField()).toHaveValue('Rainy day');
 
-    fireEvent.change(screen.getByLabelText(/isa kind/i), {
-      target: { value: 'stocks_and_shares' },
-    });
+    fireEvent.change(nameField(), { target: { value: 'Rainy day 2' } });
     fireEvent.click(save());
 
     await waitFor(() => expect(updateAccount).toHaveBeenCalled());
     expect(updateAccount).toHaveBeenCalledWith('alice', 'ISA-2', {
-      isa_kind: 'stocks_and_shares',
+      display_name: 'Rainy day 2',
     });
+  });
+
+  it('keeps a cash ISA on the cash kind (#11615)', () => {
+    renderForm('ISA-2');
+
+    const kind = screen.getByLabelText(/isa kind/i);
+    expect(kind).toBeDisabled();
+    expect(screen.getByRole('option', { name: /cash/i })).toBeInTheDocument();
+    expect(screen.queryByRole('option', { name: /stocks/i })).not.toBeInTheDocument();
+    expect(screen.getByText(/A cash ISA accepts cash transactions only/)).toBeInTheDocument();
   });
 
   it('offers no ISA kind for other accounts', () => {

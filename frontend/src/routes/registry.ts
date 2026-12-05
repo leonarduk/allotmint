@@ -281,6 +281,16 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     lazyComponent: lazyPage(() => import('../pages/DataQuality')),
   },
   {
+    mode: 'datasources',
+    routeSegment: 'data-sources',
+    section: 'support',
+    menuCategory: 'operations',
+    priority: 91,
+    defaultPath: () => '/data-sources',
+    routePath: '/data-sources',
+    lazyComponent: lazyPage(() => import('../pages/DataSources')),
+  },
+  {
     mode: 'awscosts',
     routeSegment: 'aws-costs',
     section: 'support',
@@ -365,6 +375,17 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     defaultPath: () => '/settings',
   },
   {
+    // Household users, their accounts and each account's transactions in one
+    // place; account creation lives here and not in the group view (#11615).
+    mode: 'accounts',
+    routeSegment: 'accounts',
+    section: 'user',
+    menuCategory: 'preferences',
+    priority: 109,
+    defaultPath: () => '/accounts',
+    routePath: '/accounts',
+  },
+  {
     mode: 'pension',
     routeSegment: 'pension',
     section: 'user',
@@ -387,7 +408,7 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     menuCategory: 'goals',
     priority: 110,
     defaultPath: () => '/trade-compliance',
-    routePath: '/trade-compliance',
+    routePath: '/trade-compliance/:owner?',
     lazyComponent: lazyPage(() => import('../pages/TradeCompliance')),
   },
   {

@@ -98,6 +98,9 @@ backend/common/storage.py::S3JSONStorage.load::logger.warning('S3 load failed fo
 # len(adjustments) is always an int (a count of synthetic transactions just
 # built in this function) and can't carry attacker-controlled string content.
 backend/common/transaction_reconciliation.py::reconcile_transactions_with_holdings::logger.info('Injecting %d synthetic transaction(s) for %s/%s', len(adjustments), sanitise_log_value(owner_dir.name), sanitise_log_value(stem))
+# type(value).__name__ is a Python builtin type name ("str", "list", ...), never
+# the config value itself, so it can't carry attacker-controlled content.
+backend/config.py::_parse_alpha_vantage_enabled::logger.warning('Ignoring alpha_vantage_enabled: expected true or false, got %s', type(value).__name__)
 # type(val).__name__ is a Python builtin type name ("str", "list", ...), never
 # the config value itself, so it can't carry attacker-controlled content.
 backend/config.py::_parse_error_summary::logger.warning('Ignoring error_summary: expected a mapping such as {default_command: [...]}, got %s', type(val).__name__)
@@ -142,7 +145,6 @@ backend/timeseries/cache.py::_s3_head_object::logger.warning('Unable to read S3 
 backend/timeseries/cache.py::_s3_object_mtime::logger.warning('S3 cache metadata for %s is missing LastModified', _sanitize_for_log(cache))
 backend/timeseries/cache.py::_save_parquet::logger.debug('Saved cache to %s (%s rows)', path, len(df))
 backend/timeseries/cache.py::_split_s3_cache_uri::logger.warning('Invalid S3 timeseries cache path: %s', _sanitize_for_log(cache))
-backend/timeseries/fetch_alphavantage_timeseries.py::fetch_alphavantage_timeseries_range::logger.debug('Alpha Vantage raw response for %s: %s', sanitise_log_value(symbol), data)
 backend/timeseries/fetch_alphavantage_timeseries.py::fetch_alphavantage_timeseries_range::logger.debug('Fetching Alpha Vantage data for %s from %s to %s', sanitise_log_value(symbol), start_date, end_date)
 backend/timeseries/fetch_meta_timeseries.py::_metadata_entry_exists_in_directory::logger.debug('is_dir check failed for %s: %s', directory, exc)
 backend/timeseries/fetch_meta_timeseries.py::_sanitize_metadata_symbol::logger.warning('Rejected oversized metadata identifier (len=%d)', len(cleaned))

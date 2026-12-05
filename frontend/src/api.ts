@@ -3942,6 +3942,14 @@ export const checkPortfolioHealth = () =>
     { method: "POST" },
   );
 
+/** Send free text to the configured Telegram chat (admin only, #11624). */
+export const sendTelegramMessage = (text: string) =>
+  fetchJson<{ status: string }>(`${API_BASE}/support/telegram`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text }),
+  });
+
 /**
  * Fetch recent backend log output for the Support page's Logs panel.
  *
@@ -4189,6 +4197,101 @@ export const generateAccountInterest = (
       body: JSON.stringify(payload),
     },
   );
+
+export interface DeleteAccountResponse {
+  status: string;
+  owner: string;
+  account: string;
+  transactions_deleted: number;
+}
+
+/**
+ * Remove an account and its ledger (#11615). The API refuses with 409 while
+ * the account still has transactions unless `force` is set, so the caller has
+ * to confirm that history is going with it.
+ */
+export const deleteAccount = (owner: string, account: string, force = false) =>
+  fetchJson<DeleteAccountResponse>(
+    `${API_BASE}/accounts/${encodeURIComponent(owner)}/${encodeURIComponent(account)}${force ? "?force=true" : ""}`,
+    { method: "DELETE" },
+  );
+
+// ───────────── Household users (owners) ─────────────
+export interface OwnerCreateRequest {
+  owner: string;
+  full_name?: string;
+  /** Recorded in `person.json`, which is what admits the identity at login. */
+  email?: string;
+}
+
+export interface OwnerCreateResponse {
+  status: string;
+  owner: string;
+  full_name?: string;
+  email?: string;
+}
+
+/** Add a household user (admin-only, #11615). */
+export const createOwner = (payload: OwnerCreateRequest) =>
+  fetchJson<OwnerCreateResponse>(`${API_BASE}/owners`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+
+/**
+ * Remove a household user (admin-only, #11615). The API refuses with 409 while
+ * the owner still holds accounts, so accounts are removed first, deliberately.
+ */
+export const deleteOwner = (owner: string) =>
+  fetchJson<{ status: string; owner: string }>(
+    `${API_BASE}/owners/${encodeURIComponent(owner)}`,
+    { method: "DELETE" },
+  );
+
+// ───────────── Cash transactions ─────────────
+/** Cash movement types `POST /transactions` accepts without an instrument. */
+export type CashTransactionType = "DEPOSIT" | "WITHDRAWAL" | "INTEREST" | "FEES" | "DIVIDEND";
+
+export interface CashTransactionPayload {
+  owner: string;
+  account: string;
+  date: string;
+  type: CashTransactionType;
+  /** Positive pence; the type gives the direction. */
+  amount_minor: number;
+  reason: string;
+  comments?: string;
+  ticker?: string;
+}
+
+export interface CashTransactionUpdatePayload {
+  owner: string;
+  account: string;
+  amount_minor?: number;
+  date?: string;
+  reason?: string;
+  comments?: string;
+}
+
+/** Record a cash movement (no instrument) against any account (#11615). */
+export const createCashTransaction = (payload: CashTransactionPayload) =>
+  fetchJson<Transaction>(`${API_BASE}/transactions`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+
+/**
+ * Edit a cash row. `type` is deliberately not sent: the API keeps the stored
+ * type, and sending one would make it demand the trade fields instead.
+ */
+export const updateCashTransaction = (id: string, payload: CashTransactionUpdatePayload) =>
+  fetchJson<Transaction>(`${API_BASE}/transactions/${encodeURIComponent(id)}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
 
 // ───────────── Holdings CSV import ─────────────
 export interface ImportHoldingsCsvResponse {
@@ -4754,6 +4857,50 @@ export interface BotDetail extends BotSummary {
   settings_schema: BotSettingsSchema;
   can_manage: boolean;
 }
+
+export type FeedState =
+  | "ok"
+  | "stale"
+  | "failing"
+  | "cooling_down"
+  | "disabled"
+  | "not_configured"
+  | "never_run"
+  | "not_tracked"
+  | "unknown";
+
+/** One external data feed on the Data sources page (#11621). */
+export interface DataFeed {
+  id: string;
+  name: string;
+  supplies: string;
+  refreshed_by: string;
+  action_path: string | null;
+  requires: string | null;
+  configured: boolean | null;
+  state: FeedState;
+  disabled_reason: "offline" | "setting_off" | null;
+  last_attempt: string | null;
+  last_success: string | null;
+  last_failure: string | null;
+  last_error: string | null;
+  consecutive_failures: number;
+  newest_data: string | null;
+  cooldown_seconds: number;
+  quota_used: number | null;
+  quota_limit: number | null;
+  last_bot_run: { id: string; status: string; started_at: string } | null;
+}
+
+export interface DataSourcesReport {
+  generated_at: string;
+  offline_mode: boolean;
+  feeds: DataFeed[];
+}
+
+/** GET /data-sources: every external data feed and its state (admins only). */
+export const getDataSources = (): Promise<DataSourcesReport> =>
+  fetchJson<DataSourcesReport>(`${API_BASE}/data-sources`);
 
 const botUrl = (id: string) => `${API_BASE}/bots/${encodeURIComponent(id)}`;
 

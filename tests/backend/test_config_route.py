@@ -12,6 +12,9 @@ from backend.routes import config as routes_config
 def _setup_config(monkeypatch, tmp_path: Path, content: str = "auth:\n  google_auth_enabled: false\n") -> Path:
     config_path = tmp_path / "config.yaml"
     config_path.write_text(content)
+    # A local run without sign-in, where PUT /config needs no caller (#11624).
+    monkeypatch.setenv("APP_ENV", "local")
+    monkeypatch.setenv("DISABLE_AUTH", "true")
     monkeypatch.setattr(routes_config, "_project_config_path", lambda: config_path)
     monkeypatch.setattr(routes_config.config_module, "_project_config_path", lambda: config_path)
     routes_config.config_module.load_config.cache_clear()

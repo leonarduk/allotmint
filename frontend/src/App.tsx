@@ -42,6 +42,7 @@ import ScenarioTester from './pages/ScenarioTester';
 import UserConfigPage from './pages/UserConfig';
 import BackendUnavailableCard from './components/BackendUnavailableCard';
 import DisabledFeature from './components/DisabledFeature';
+import AccountManagement from './pages/AccountManagement';
 import Reports from './pages/Reports';
 import ReportTemplateCreator from './pages/ReportTemplateCreator';
 import AllocationCharts from './pages/AllocationCharts';
@@ -784,6 +785,7 @@ export default function App({ onLogout }: AppProps) {
         {mode === 'taxtools' && <TaxTools />}
         {mode === 'support' && <Support />}
         {mode === 'settings' && <UserConfigPage selectedOwner={selectedOwner} />}
+        {mode === 'accounts' && <AccountManagement />}
         {mode === 'scenario' && <ScenarioTester />}
         {mode === 'research' && (
           <Suspense fallback={<ChartSkeleton height={400} label={t('app.loading')} />}>

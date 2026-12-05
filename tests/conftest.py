@@ -179,6 +179,16 @@ def isolate_bots_storage(tmp_path, monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def reset_feed_status():
+    """Drop feed status events a previous test held in memory (#11621)."""
+    from backend.common import feed_status
+
+    feed_status.reset_memory()
+    yield
+    feed_status.reset_memory()
+
+
+@pytest.fixture(autouse=True)
 def isolate_instrument_notes(tmp_path, monkeypatch):
     """Keep instrument-note storage off ``data/`` and off any faked S3 bucket."""
     monkeypatch.setenv("INSTRUMENT_NOTES_URI", f"file://{tmp_path / 'instrument_notes.json'}")

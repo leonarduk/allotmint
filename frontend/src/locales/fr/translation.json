@@ -4,6 +4,53 @@
     "delayed": "Différé {{time}}",
     "close": "Clôture {{date}}"
   },
+  "accountManagement": {
+    "title": "Gestion des comptes",
+    "subtitle": "Ajoutez ou supprimez des utilisateurs et des comptes du foyer, et gérez les opérations de chaque compte.",
+    "users": "Utilisateurs du foyer",
+    "addUser": "Ajouter un utilisateur",
+    "userId": "Identifiant",
+    "userIdHint": "Minuscules, chiffres, - ou _ uniquement",
+    "fullName": "Nom complet",
+    "email": "E-mail",
+    "removeUser": "Supprimer l'utilisateur",
+    "removeUserConfirm": "Supprimer {{owner}} ? Ses comptes doivent d'abord être supprimés.",
+    "accounts": "Comptes",
+    "addAccount": "Ajouter un compte",
+    "editAccount": "Modifier le compte",
+    "removeAccount": "Supprimer le compte",
+    "removeAccountConfirm": "Supprimer {{account}} et toutes ses opérations ?",
+    "removeAccountWithTransactions": "Ce compte contient encore des opérations. Le supprimer avec toutes ses opérations ?",
+    "transactions": "Opérations",
+    "addTransaction": "Ajouter une opération",
+    "editTransaction": "Modifier l'opération",
+    "removeTransaction": "Supprimer",
+    "removeTransactionConfirm": "Supprimer cette opération ?",
+    "date": "Date",
+    "amount": "Montant (£)",
+    "type": "Type",
+    "reason": "Motif",
+    "comments": "Notes",
+    "ticker": "Ticker",
+    "units": "Parts",
+    "price": "Prix (£)",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "cashOnlyNotice": "Une ISA en espèces n'accepte que des opérations en espèces.",
+    "noAccounts": "Aucun compte pour l'instant. Ajoutez-en un pour commencer.",
+    "noTransactions": "Aucune opération sur ce compte pour l'instant.",
+    "selectUser": "Sélectionnez un utilisateur du foyer",
+    "failed": "Non enregistré : {{error}}",
+    "cashTypes": {
+      "DEPOSIT": "Dépôt",
+      "WITHDRAWAL": "Retrait",
+      "INTEREST": "Intérêts",
+      "FEES": "Frais",
+      "DIVIDEND": "Dividende"
+    },
+    "amountRequired": "Saisissez un montant supérieur à zéro.",
+    "reasonRequired": "Ajoutez un motif pour cette opération."
+  },
   "addPosition": {
     "title": "Ajouter une position",
     "account": "Compte",
@@ -134,6 +181,7 @@
       "preferences": "Paramètres"
     },
     "modes": {
+      "accounts": "Comptes",
       "alertsettings": "Paramètres d'alerte",
       "allocation": "Allocation",
       "awscosts": "Coûts AWS",
@@ -142,6 +190,7 @@
       "dataadmin": "Administration des données",
       "dataexplorer": "Explorateur de fichiers",
       "dataquality": "Qualité des données",
+      "datasources": "Sources de données",
       "dividends": "Dividendes",
       "group": "Groupe",
       "help": "Aide",
@@ -228,6 +277,49 @@
       "amount": "Montant"
     },
     "total": "Total"
+  },
+  "dataSources": {
+    "intro": "Flux de données externes et date de leur dernier fonctionnement. L’ouverture de cette page n’appelle aucun fournisseur. Les pauses et les quotas d’actualités ne concernent que ce serveur.",
+    "reload": "Recharger",
+    "offline": "Le mode hors ligne est activé : les flux de marché ne sont pas appelés.",
+    "notAuthorized": "Vous n’êtes pas autorisé à consulter les sources de données.",
+    "loadError": "Impossible de charger les sources de données.",
+    "noKey": "Aucune requise",
+    "configured": "Configuré",
+    "missing": "Non défini",
+    "notRecorded": "Non enregistré",
+    "never": "jamais",
+    "lastAttempt": "Dernière tentative",
+    "lastSuccess": "Dernier succès",
+    "lastFailure": "Dernier échec",
+    "failureStreak": "Échecs consécutifs : {{total}}",
+    "newestData": "Données stockées les plus récentes",
+    "cooldown": "En pause pendant environ {{minutes}} min",
+    "quota": "Requêtes aujourd’hui : {{used}} sur {{limit}}",
+    "lastRun": "Dernière exécution du bot",
+    "columns": {
+      "feed": "Flux",
+      "state": "État",
+      "key": "Clé ou réglage",
+      "refresh": "Actualisation",
+      "results": "Résultats",
+      "signals": "Autres signaux"
+    },
+    "state": {
+      "ok": "OK",
+      "stale": "Périmé",
+      "failing": "En échec",
+      "cooling_down": "En pause",
+      "disabled": "Désactivé",
+      "not_configured": "Non configuré",
+      "never_run": "Jamais exécuté",
+      "not_tracked": "Non suivi",
+      "unknown": "Inconnu"
+    },
+    "reason": {
+      "offline": "Mode hors ligne",
+      "setting_off": "Désactivé dans la configuration"
+    }
   },
   "dataQuality": {
     "title": "Qualité des données",
@@ -2121,6 +2213,7 @@
     "config": {
       "otherParams": "Autres paramètres",
       "otherSwitches": "Autres commutateurs",
+      "readOnlyObject": "En lecture seule ici. Modifiez config.yaml pour changer ces paramètres.",
       "save": "Enregistrer",
       "tabsEnabled": "Onglets activés",
       "title": "Commutateurs et paramètres",

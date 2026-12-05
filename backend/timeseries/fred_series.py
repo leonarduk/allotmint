@@ -32,6 +32,7 @@ from datetime import date, timedelta
 import pandas as pd
 import requests
 
+from backend.common import feed_status
 from backend.logging_setup import sanitise_log_value
 from backend.timeseries import cache as _ts_cache
 
@@ -187,6 +188,14 @@ def _refresh_one(code: str, today: date) -> int:
     return _append_new_dates(code, existing, parse_fred_csv(fetch_fred_csv(code, start), code))
 
 
+def _record_feed_status(failures: dict[str, str], requested: int) -> None:
+    if not failures:
+        feed_status.record_success("fred")
+        return
+    code, error = next(iter(failures.items()))
+    feed_status.record_failure("fred", f"{len(failures)} of {requested} series failed; {code}: {error}")
+
+
 def refresh_fred_series(codes: list[str] | None = None, *, today: date | None = None) -> dict[str, int]:
     """Fetch and append new FRED observations; return rows added per refreshed series code.
 
@@ -207,6 +216,7 @@ def refresh_fred_series(codes: list[str] | None = None, *, today: date | None = 
         except (requests.RequestException, FredFetchError) as exc:
             failures[code] = str(exc)
             logger.warning("FRED series %s refresh failed: %s", sanitise_log_value(code), sanitise_log_value(exc))
+    _record_feed_status(failures, len(codes))
     if failures and not added:
         raise FredFetchError(f"Every FRED series refresh failed: {failures}")
     logger.info("FRED series refreshed: %s", sanitise_log_value(added))

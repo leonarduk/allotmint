@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any, List, Mapping, Optional
 
 from backend import importers
+from backend.common.account_currency import NON_STERLING_LEDGER_DETAIL, is_sterling_account
 from backend.common.account_identity import is_cash_only_account
 from backend.common.accounts_store import LocalAccountsStore
 from backend.common.cash_tickers import is_cash_ticker
@@ -393,6 +394,10 @@ def update_from_csv(
         else:
             if isinstance(loaded, dict):
                 existing = loaded
+
+    if not is_sterling_account(existing):
+        # Broker exports are in pounds, and would add CASH.GBP to the account (#11662).
+        raise ValueError(NON_STERLING_LEDGER_DETAIL)
 
     if is_cash_only_account(existing) and any(not is_cash_ticker(str(h["ticker"])) for h in imported):
         raise ValueError("A cash ISA accepts only cash transactions")

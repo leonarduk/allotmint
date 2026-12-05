@@ -204,6 +204,7 @@ def import_transactions_csv(
     rebuilt; the others are never written.
     """
     store, owner, account = _target(request, identity, owner, account)
+    ledger_routes._reject_ledger_write_on_non_sterling(store, owner, account)
     data = file.file.read(MAX_UPLOAD_BYTES + 1)
     if len(data) > MAX_UPLOAD_BYTES:
         raise HTTPException(status_code=413, detail="The file is larger than 5 MB")

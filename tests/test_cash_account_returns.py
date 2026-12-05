@@ -8,6 +8,7 @@ import pytest
 from backend.common import holding_utils, ledger_performance, portfolio_utils
 from backend.common.cash_ledgers import is_cash_only_ledger
 from backend.config import config
+from backend.utils.pricing_dates import PricingDateCalculator
 
 END = dt.date(2026, 3, 13)  # a Friday
 
@@ -35,6 +36,8 @@ def test_deposits_and_interest_in_a_cash_account_are_cash_only():
         ([DEPOSIT, _row("2026-02-02", "DIVIDEND", 100)], CASH_DOC),
         ([DEPOSIT, _row("2026-02-02", "FEES", 100)], CASH_DOC),
         ([DEPOSIT, _row("2026-02-02", "INTEREST", 100, ticker="VOD.L")], CASH_DOC),
+        # A row naming a security without a ticker is not a cash row either.
+        ([DEPOSIT, _row("2026-02-02", "INTEREST", 100, name="Vodafone Group")], CASH_DOC),
         ([DEPOSIT, _row("2026-02-02", "WITHDRAWAL", 2_000_000)], CASH_DOC),
         ([INTEREST], CASH_DOC),  # no opening money behind the interest
         ([_row("2026-01-02", "INTEREST", 100), DEPOSIT], CASH_DOC),
@@ -100,3 +103,11 @@ def test_cash_holdings_have_no_period_change(ticker, currency):
     assert {key: out[key] for key in holding_utils.PERIOD_CHANGE_WINDOWS} == dict.fromkeys(
         holding_utils.PERIOD_CHANGE_WINDOWS
     )
+
+
+def test_cash_listing_has_no_period_change_even_with_a_price():
+    calc = PricingDateCalculator(today=dt.date(2026, 3, 16))
+
+    out = holding_utils._period_changes("CASH", "USD", 100, 0.75, calc.reporting_date, None, calc)
+
+    assert out == dict.fromkeys(holding_utils.PERIOD_CHANGE_WINDOWS)

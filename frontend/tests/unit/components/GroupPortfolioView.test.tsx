@@ -663,14 +663,16 @@ describe("GroupPortfolioView", () => {
   });
 
   it("shows each account's total return once the owner is expanded (#11663)", async () => {
-    const account = (accountType: string, value: number) => ({
+    const account = (accountType: string, value: number, displayName?: string) => ({
       owner: "alice",
       account_type: accountType,
+      // Figures match on account_type, whatever the row is labelled.
+      display_name: displayName,
       value_estimate_gbp: value,
       holdings: [{ units: 1, market_value_gbp: value }],
     });
     const fetchMock = mockAllFetches(
-      { name: "At a glance", accounts: [account("ISA-2", 10010), account("sipp", 500)] },
+      { name: "At a glance", accounts: [account("ISA-2", 10010, "Rainy day saver"), account("sipp", 500)] },
       {
         accountReturns: {
           "alice:365": [{ account_type: "isa-2", total_return_gbp: 10, total_return_pct: 0.001 }],
@@ -692,7 +694,7 @@ describe("GroupPortfolioView", () => {
         .getAllByRole("cell")
         .map((cell) => cell.textContent?.trim());
     await waitFor(() =>
-      expect(cellsFor(/^ISA 2/).slice(-4)).toEqual(["£10.00", "0.10%", "£12.00", "0.12%"]),
+      expect(cellsFor(/^Rainy day saver/).slice(-4)).toEqual(["£10.00", "0.10%", "£12.00", "0.12%"]),
     );
     // No ledger for the SIPP: a dash, never a zero return.
     expect(cellsFor(/^SIPP/).slice(-4)).toEqual(["—", "—", "—", "—"]);

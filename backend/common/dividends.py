@@ -47,6 +47,7 @@ from typing import TYPE_CHECKING, Any, Dict, List, Optional
 import yfinance as yf
 
 from backend.common import feed_status
+from backend.common.account_currency import is_sterling_account
 from backend.common.currency import CurrencyNormaliser
 from backend.common.dividend_attribution import ESTIMATED_DIVIDEND_REASON, ESTIMATED_KEY, mark_attribution_only
 from backend.common.instruments import get_instrument_meta
@@ -206,6 +207,10 @@ def refresh_dividends() -> Dict[str, Any]:
         holdings_doc = (
             store.read_document(owner, f"{account.lower()}.json") or store.read_document(owner, f"{account}.json") or {}
         )
+        # Rows are written in pounds, which a non-sterling account cannot take (#11662).
+        if not is_sterling_account(holdings_doc):
+            logger.info("dividend refresh skips non-sterling account %s", sanitise_log_value(f"{owner}/{account}"))
+            continue
         tickers = sorted(
             {str(h.get("ticker")).upper() for h in holdings_doc.get("holdings", []) or [] if h.get("ticker")}
         )

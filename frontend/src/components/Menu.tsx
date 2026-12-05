@@ -19,6 +19,7 @@ import {
   MENU_CATEGORY_ORDER,
 } from '../pageManifest';
 import { APP_TAB_NAME, OPERATIONS_TAB_NAME } from '../tabNames';
+import { GlossaryLink } from './GlossaryModal';
 import AppVersion from './AppVersion';
 
 interface MenuProps {
@@ -312,10 +313,14 @@ export default function Menu({
                   ))}
                   {category.id === 'preferences' && (
                     <li key="glossary">
-                      <Link
+                      {/* Opens the glossary overlay rather than navigating away
+                          from the page the user is on (#11616), so the menu
+                          closes itself once the overlay is up. */}
+                      <GlossaryLink
                         ref={assignFirstFocusable}
                         role="menuitem"
                         to="/metrics-explained"
+                        onClick={() => setOpenCategory(null)}
                         className={`block min-h-11 w-full rounded px-3 py-2 text-sm transition-colors duration-150 focus:outline-none focus-visible:ring ${
                           location.pathname === '/metrics-explained'
                             ? 'font-semibold text-[var(--menu-text-active)]!'
@@ -323,7 +328,7 @@ export default function Menu({
                         }`}
                       >
                         {t('app.glossaryLink', 'Glossary')}
-                      </Link>
+                      </GlossaryLink>
                     </li>
                   )}
                   {category.id === 'preferences' &&

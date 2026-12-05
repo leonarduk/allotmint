@@ -461,8 +461,40 @@ describe("PerformanceDashboard", () => {
       "xirr",
       "cumulative-return",
     ]) {
-      expect(hrefs).toContain(`/metrics-explained#${anchor}`);
+      expect(hrefs).toContain(`/metrics-explained?days=365#${anchor}`);
     }
+  });
+
+  // #11616: the range picker keeps its selection in state, so the glossary
+  // links have to carry it — otherwise the overlay explains a different window
+  // from the one on screen.
+  it("carries the selected range into its glossary links (#11616)", async () => {
+    const { container } = render(
+      <MemoryRouter>
+        <PerformanceDashboard owner="jane" />
+      </MemoryRouter>,
+    );
+    await screen.findByTestId("reporting-date-summary");
+
+    const glossaryHrefs = () =>
+      Array.from(container.querySelectorAll("a"))
+        .map((a) => a.getAttribute("href") ?? "")
+        .filter((href) => href.startsWith("/metrics-explained"));
+
+    expect(glossaryHrefs()).toContain(
+      "/metrics-explained?days=365#alpha-vs-benchmark",
+    );
+
+    await userEvent.selectOptions(screen.getByRole("combobox"), "30");
+    expect(glossaryHrefs()).toContain(
+      "/metrics-explained?days=30#alpha-vs-benchmark",
+    );
+
+    // "Max" is sent to the API as a 100-year window, so the link says the same.
+    await userEvent.selectOptions(screen.getByRole("combobox"), "0");
+    expect(glossaryHrefs()).toContain(
+      "/metrics-explained?days=36500#max-drawdown",
+    );
   });
 
   describe("drawdown and non-finite edge cases (#8570 review)", () => {

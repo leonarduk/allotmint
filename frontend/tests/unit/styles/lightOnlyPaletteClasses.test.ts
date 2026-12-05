@@ -33,10 +33,11 @@ const LIGHT_ONLY = [
   /(?<![\w-])divide-(?:slate|gray)-\d+/g,
 ];
 
-// MetricsExplanation renders fixed dark panels (`bg-slate-900/60`) whose
-// table dividers are intentionally dark-only.
+// GlossarySurface renders fixed dark panels (`bg-slate-900/60`) whose table
+// dividers are intentionally dark-only. The content lives here rather than in
+// pages/MetricsExplanation.tsx, which now only frames it (#11616).
 const ALLOWED: Record<string, string[]> = {
-  [path.join('pages', 'MetricsExplanation.tsx')]: [
+  [path.join('components', 'GlossarySurface.tsx')]: [
     'divide-slate-700',
     'divide-slate-800',
   ],

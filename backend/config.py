@@ -64,6 +64,7 @@ class TabsConfig:
     owner: bool = True
     dataadmin: bool = True
     dataquality: bool = True
+    datasources: bool = True
     dataexplorer: bool = True
     awscosts: bool = True
     virtual: bool = True

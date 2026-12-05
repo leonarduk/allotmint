@@ -37,6 +37,7 @@ from typing import Any, Dict, Iterable, List, Optional, Sequence
 import requests
 from bs4 import BeautifulSoup
 
+from backend.common import feed_status
 from backend.common.country_codes import country_name
 from backend.common.sector_labels import CASH_SECTOR_LABEL, normalise_sector_label
 from backend.logging_setup import sanitise_log_value
@@ -569,9 +570,13 @@ def fetch_look_through(
     from the last source propagate to the caller.
     """
     if meta is not None:
+        provider = provider_for(meta)
         try:
             block = fetch_provider_look_through(meta, today=today)
+            if block is not None:
+                feed_status.record_success(provider)
         except (requests.RequestException, LookThroughFetchError) as exc:
+            feed_status.record_failure(provider, exc)
             logger.warning(
                 "Provider holdings failed for %s: %s; trying Morningstar",
                 sanitise_log_value(isin),
@@ -583,7 +588,9 @@ def fetch_look_through(
     s = _session(session)
     try:
         block = fetch_morningstar(isin, s, today)
+        feed_status.record_success("morningstar")
     except (requests.RequestException, LookThroughFetchError) as exc:
+        feed_status.record_failure("morningstar", exc)
         logger.warning(
             "Morningstar look-through failed for %s: %s; trying justETF",
             sanitise_log_value(isin),
@@ -592,4 +599,10 @@ def fetch_look_through(
         block = None
     if block is not None:
         return block
-    return fetch_justetf(isin, s, today)
+    try:
+        block = fetch_justetf(isin, s, today)
+    except (requests.RequestException, LookThroughFetchError) as exc:
+        feed_status.record_failure("justetf", exc)
+        raise
+    feed_status.record_success("justetf")
+    return block

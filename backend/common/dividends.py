@@ -48,6 +48,7 @@ from typing import Any, Dict, List, Optional
 
 import yfinance as yf
 
+from backend.common import feed_status
 from backend.common.accounts_store import LocalAccountsStore, S3AccountsStore
 from backend.common.currency import CurrencyNormaliser
 from backend.common.data_loader import DATA_BUCKET_ENV
@@ -133,6 +134,7 @@ def _fetch_new_dividends(ticker: str, *, since: Optional[date]) -> Optional[List
     try:
         series = yf.Ticker(ticker).dividends
     except Exception as exc:  # pragma: no cover - defensive; provider errors vary
+        feed_status.record_if_provider_fault("yahoo-dividends", exc)
         logger.warning(
             "yfinance dividend fetch failed for %s: %s",
             sanitise_log_value(ticker),
@@ -150,6 +152,7 @@ def _fetch_new_dividends(ticker: str, *, since: Optional[date]) -> Optional[List
         # from the provider call above is treated as unrecognised/skipped.
         return []
 
+    feed_status.record_success("yahoo-dividends")
     cutoff = since or (date.today() - timedelta(days=_DEFAULT_LOOKBACK_DAYS))
     declarations: List[Dict[str, Any]] = []
     for ts, amount in series.items():

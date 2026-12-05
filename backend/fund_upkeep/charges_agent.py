@@ -28,6 +28,7 @@ from urllib.parse import urlparse
 import httpx
 import requests
 
+from backend.common import feed_status
 from backend.common.fund_charges import ONGOING_CHARGE_KEY, ongoing_charge_pct
 from backend.common.instruments import get_instrument_meta
 from backend.config import Config
@@ -154,13 +155,18 @@ class ReadOnlyToolbox:
     def search_web(self, query: str) -> str:
         if not self._brave_key:
             raise ValueError(f"web search is not configured ({BRAVE_KEY_ENV} is unset)")
-        response = self._session.get(
-            BRAVE_SEARCH_URL,
-            params={"q": query, "count": "8"},
-            headers={"X-Subscription-Token": self._brave_key, "Accept": "application/json"},
-            timeout=REQUEST_TIMEOUT_S,
-        )
-        response.raise_for_status()
+        try:
+            response = self._session.get(
+                BRAVE_SEARCH_URL,
+                params={"q": query, "count": "8"},
+                headers={"X-Subscription-Token": self._brave_key, "Accept": "application/json"},
+                timeout=REQUEST_TIMEOUT_S,
+            )
+            response.raise_for_status()
+        except requests.RequestException as exc:
+            feed_status.record_failure("brave-search", exc)
+            raise
+        feed_status.record_success("brave-search")
         results = (response.json().get("web") or {}).get("results") or []
         return json.dumps([{k: r.get(k) for k in ("title", "url", "description")} for r in results[:8]])
 

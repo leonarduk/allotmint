@@ -15,6 +15,7 @@ from typing import Any, Iterable, Optional
 
 import requests
 
+from backend.common import feed_status
 from backend.logging_setup import sanitise_log_value
 
 logger = logging.getLogger(__name__)
@@ -103,7 +104,9 @@ def resolve_sec_id(isin: str, exchange: str, currency: Optional[str]) -> Optiona
         return None
     try:
         rows = _fetch_rows(isin)
+        feed_status.record_success("morningstar")
     except (requests.RequestException, ValueError) as exc:
+        feed_status.record_if_provider_fault("morningstar", exc)
         logger.warning("Morningstar lookup failed for %s: %s", sanitise_log_value(isin), sanitise_log_value(exc))
         return None
     sec_id = select_sec_id(rows, exchange, currency)

@@ -26,6 +26,7 @@ from datetime import date, timedelta
 import pandas as pd
 import requests
 
+from backend.common import feed_status
 from backend.logging_setup import sanitise_log_value
 from backend.timeseries import cache as _ts_cache
 
@@ -206,7 +207,12 @@ def refresh_boe_series(codes: list[str] | None = None, *, today: date | None = N
     start = min(starts)
     if start > today:
         return {code: 0 for code in codes}
-    parsed = parse_boe_csv(fetch_boe_csv(codes, start, today), codes)
+    try:
+        parsed = parse_boe_csv(fetch_boe_csv(codes, start, today), codes)
+    except Exception as exc:
+        feed_status.record_failure("boe", exc)
+        raise
+    feed_status.record_success("boe")
     added = {code: _append_new_dates(code, existing[code], parsed[code]) for code in codes}
     logger.info("Bank of England series refreshed from %s: %s", sanitise_log_value(start), sanitise_log_value(added))
     return added

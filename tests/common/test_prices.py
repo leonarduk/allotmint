@@ -7,6 +7,7 @@ import logging
 import sys
 import time
 from datetime import UTC, date, datetime, timedelta
+from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict, List
 from unittest.mock import Mock
@@ -14,7 +15,7 @@ from unittest.mock import Mock
 import pandas as pd
 import pytest
 
-from backend.common import prices
+from backend.common import holding_utils, prices
 
 
 def test_close_on_returns_value_from_timeseries(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -43,6 +44,7 @@ def test_close_on_handles_close_column_and_conversion_errors(
 ) -> None:
     sample_date = date(2024, 1, 5)
 
+    monkeypatch.setattr(holding_utils, "get_instrument_meta", lambda *_: {"currency": "GBP"})
     monkeypatch.setattr(prices, "_nearest_weekday", lambda d, forward=False: sample_date)
 
     def fake_load_numeric(sym: str, exch: str, start_date: date, end_date: date) -> pd.DataFrame:
@@ -1080,3 +1082,43 @@ def test_refresh_prices_reports_running_until_persistence_finishes(tmp_path, mon
 
     assert seen == {"fx": True, "persist": True}
     assert refresh_progress.snapshot()["running"] is False
+
+
+_REPO_PENCE_TICKERS = sorted(
+    symbol
+    for symbol, factor in json.loads(
+        (Path(__file__).resolve().parents[2] / "data" / "scaling_overrides.json").read_text()
+    )["L"].items()
+    if factor == 0.01
+)
+
+
+@pytest.mark.parametrize("currency", ["GBP", "GBX"])
+@pytest.mark.parametrize("symbol", _REPO_PENCE_TICKERS)
+def test_get_price_snapshot_scales_past_closes_like_the_latest(
+    monkeypatch: pytest.MonkeyPatch, symbol: str, currency: str
+) -> None:
+    """Latest and past closes of a pence line share one unit (#11649).
+
+    The past close used to skip the scaling override, so a GBP-tagged line
+    quoted in pence (GSK.L) showed about -99% in every window.
+    """
+    ticker = f"{symbol}.L"
+    last_trading_day = prices.PricingDateCalculator(weekday_func=prices._nearest_weekday).reporting_date
+
+    def fake_range(*args, **kwargs) -> pd.DataFrame:
+        end = kwargs["end_date"]
+        pence = 2020.0 if end >= last_trading_day else 2000.0
+        return pd.DataFrame({"Date": [end], "Close": [pence]})
+
+    monkeypatch.setattr(holding_utils, "load_meta_timeseries_range", fake_range)
+    monkeypatch.setattr(prices, "load_meta_timeseries_range", fake_range)
+    monkeypatch.setattr(holding_utils, "get_instrument_meta", lambda *_: {"currency": currency})
+    monkeypatch.setattr(holding_utils, "get_scaling_override", lambda *_: 0.01)
+    monkeypatch.setattr(prices, "load_live_prices", lambda tickers: {})
+
+    info = prices.get_price_snapshot([ticker])[ticker]
+
+    assert info["last_price"] == pytest.approx(20.20)
+    for key in prices.PRICE_CHANGE_WINDOWS:
+        assert info[key] == pytest.approx(1.0), key

@@ -21,6 +21,7 @@ from backend.interest.generate import (
     SKIP_NO_BALANCE,
     SKIP_REAL_INTEREST,
     SKIPPED,
+    account_documents,
     book_entry,
 )
 
@@ -496,3 +497,11 @@ def test_a_second_run_in_the_same_period_books_nothing(store, owner_dir, monkeyp
 
     assert again.report["booked"] == []
     assert len([row for row in _ledger(owner_dir) if row.get("generated_interest")]) == 1
+
+
+def test_the_bot_looks_only_at_account_files(store, owner_dir):
+    _seed(owner_dir)
+    for name in ("person.json", "approval_requests.json", "pension_forecast.json"):
+        _write(owner_dir / name, {})
+
+    assert account_documents(store, OWNER) == [ACCOUNT]

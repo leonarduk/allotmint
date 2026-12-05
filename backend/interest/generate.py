@@ -29,7 +29,7 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Any, Dict, List, Mapping, Optional, Tuple
 
-from backend.common.account_models import TRANSACTIONS_STEM_SUFFIX
+from backend.common.account_models import is_account_file_stem
 from backend.common.holdings_rebuild import CASH_TICKER, Replay, drop_future_dated, replay_transactions
 from backend.interest.accrual import (
     GENERATED_RATE_FIELD,
@@ -58,9 +58,6 @@ SKIP_NO_BALANCE = "no_cash_balance"
 SKIP_CASH_NOT_IN_LEDGER = "cash_not_in_ledger"
 SKIP_ROUNDS_TO_ZERO = "rounds_to_zero"
 SKIP_REAL_INTEREST = "interest_already_recorded"
-
-#: Owner-level files that sit in the account directory but are not accounts.
-NON_ACCOUNT_DOCUMENTS = frozenset({"person.json", "settings.json", "approvals.json"})
 
 
 class InterestError(Exception):
@@ -119,14 +116,8 @@ class GenerationResult:
 
 def account_documents(store: Any, owner: str) -> List[str]:
     """``owner``'s holdings account stems -- not ledgers, not owner-level files."""
-    stems: List[str] = []
-    for name in store.list_owner_files(owner):
-        if not name.endswith(".json") or name.endswith(f"{TRANSACTIONS_STEM_SUFFIX}.json"):
-            continue
-        if name in NON_ACCOUNT_DOCUMENTS:
-            continue
-        stems.append(name.removesuffix(".json"))
-    return stems
+    names = (name for name in store.list_owner_files(owner) if name.endswith(".json"))
+    return [stem for stem in (name.removesuffix(".json") for name in names) if is_account_file_stem(stem)]
 
 
 def read_account_document(store: Any, owner: str, account: str) -> Optional[Mapping[str, Any]]:

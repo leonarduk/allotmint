@@ -206,3 +206,23 @@ def test_lambda_handler_propagates_missing_allotmint_pro(monkeypatch):
 def test_lambda_handler_returns_counts(monkeypatch):
     monkeypatch.setattr(nav_task, "run_nav_refresh", lambda: REPORT)
     assert nav_task.lambda_handler({}, None) == {"counts": REPORT["counts"]}
+
+
+def test_a_run_that_raises_marks_the_nav_feed_as_failed(monkeypatch):
+    def broken(_portfolios, *, fetch):
+        raise RuntimeError("manager site changed")
+
+    monkeypatch.setitem(
+        sys.modules, "allotmint_pro.screener.nav_refresh", types.SimpleNamespace(refresh_held_trust_navs=broken)
+    )
+    monkeypatch.setitem(
+        sys.modules,
+        "allotmint_pro.screener.nav_sources",
+        types.SimpleNamespace(CachedFetcher=lambda **_kwargs: None),
+    )
+    monkeypatch.setattr("backend.common.portfolio_loader.list_portfolios", lambda: [])
+
+    with pytest.raises(RuntimeError):
+        nav_task.run_nav_refresh(_cfg())
+
+    assert "manager site changed" in feed_status.load_record("trust-nav").last_error

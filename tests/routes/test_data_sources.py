@@ -1,6 +1,6 @@
 """``GET /data-sources`` (#11621)."""
 
-from datetime import date
+from datetime import date, datetime, timezone
 
 import pandas as pd
 import pytest
@@ -9,6 +9,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from backend.auth import get_active_user
+from backend.bots.runs import RunRecord, save_run
 from backend.common import feed_status, prices
 from backend.config import config
 from backend.routes import data_sources
@@ -126,3 +127,24 @@ def test_non_admin_is_refused(client, monkeypatch):
     client.app.dependency_overrides[get_active_user] = lambda: "someone@example.com"
 
     assert client.get("/data-sources").status_code == 403
+
+
+def test_the_last_bot_run_is_reported(client):
+    started = datetime(2026, 1, 2, tzinfo=timezone.utc)
+    save_run(RunRecord(id="run-1", bot_id="price-refresh", trigger="manual", status="ok", started_at=started))
+
+    run = _feeds(client)["boe"]["last_bot_run"]
+
+    assert (run["id"], run["status"]) == ("price-refresh", "ok")
+
+
+def test_unreadable_data_and_run_history_do_not_break_the_page(client, monkeypatch):
+    def unreadable(*_args, **_kwargs):
+        raise OSError("denied")
+
+    monkeypatch.setattr(boe_rates, "load_boe_series", unreadable)
+    monkeypatch.setattr(data_sources, "list_runs", unreadable)
+
+    row = _feeds(client)["boe"]
+
+    assert (row["newest_data"], row["last_bot_run"]) == (None, None)

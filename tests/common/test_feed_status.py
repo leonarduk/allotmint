@@ -165,3 +165,10 @@ def test_offline_disabled_and_unconfigured_are_not_failures(monkeypatch):
 
     monkeypatch.setattr(config, "offline_mode", True)
     assert disabled_reason(FEED_BY_ID["boe"], config) == "offline"
+
+
+def test_a_feed_whose_last_success_is_old_is_stale(monkeypatch):
+    monkeypatch.setattr(config, "offline_mode", False)
+    record = FeedRecord(last_attempt="2026-03-01T00:00:00+00:00", last_success="2026-03-01T00:00:00+00:00")
+
+    assert feed_state(FEED_BY_ID["yahoo-prices"], config, record, today=TODAY) == "stale"

@@ -1530,6 +1530,8 @@
       "lumpColumn": "Somme una tantum",
       "savingsUsed": "Risparmi utilizzati",
       "downloadCsv": "Scarica il dettaglio annuale in CSV",
+      "downloadYearCsv": "CSV",
+      "downloadYearCsvLabel": "Scarica entrate e uscite del {{year}} in CSV",
       "savingsFirst": "I risparmi coprono prima il disavanzo di spesa, comprese le somme una tantum; i fondi pensione coprono il resto.",
       "personAtAge": "{{name}} ({{age}} anni)",
       "agesUnderYears": "Le età sotto ogni anno seguono l'ordine della legenda.",
@@ -1704,6 +1706,7 @@
     },
     "projectedPot": "Montante previsto a {{age}} anni (valuta di oggi)",
     "spendingFromBudget": "Parte dal budget familiare di {{amount}} al mese. Modifica il budget o sposta il cursore per pianificare un altro importo.",
+    "spendingFromLines": "Definito dalle voci del tuo budget ({{amount}} al mese). Modificale in Budget familiare.",
     "statePensionLabel": "Pensione statale (£/anno)",
     "title": "Previsione pensionistica",
     "contribution": {

@@ -10,6 +10,8 @@ type SliderControlProps = {
   getValueText?: (value: number) => string;
   marks?: Array<{ value: number; label: string }>;
   helper?: string;
+  /** True when something else sets the value, so the slider only reports it. */
+  disabled?: boolean;
 };
 
 export function SliderControl({
@@ -24,6 +26,7 @@ export function SliderControl({
   getValueText,
   marks,
   helper,
+  disabled = false,
 }: SliderControlProps) {
   const descriptionId = helper ? `${id}-description` : undefined;
   const displayValue = formatValue ? formatValue(value) : String(value);
@@ -48,7 +51,8 @@ export function SliderControl({
         step={step}
         value={value}
         onChange={(event) => onChange(Number(event.target.value))}
-        className="w-full accent-blue-600"
+        disabled={disabled}
+        className="w-full accent-blue-600 disabled:opacity-60"
         aria-valuetext={getValueText ? getValueText(value) : undefined}
         aria-describedby={descriptionId}
       />

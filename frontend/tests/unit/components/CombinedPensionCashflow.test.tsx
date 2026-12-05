@@ -142,6 +142,35 @@ describe('CombinedPensionCashflow', () => {
     expect(text).toContain('State Pension £12548.00 a year from age 68');
   });
 
+  it('offers a download for each year in the table', () => {
+    vi.spyOn(URL, 'createObjectURL').mockImplementation(() => 'blob:year');
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+    const clicked: HTMLAnchorElement[] = [];
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(
+      function (this: HTMLAnchorElement) {
+        clicked.push(this);
+      }
+    );
+
+    const { getByRole } = renderWithI18n(
+      <CombinedPensionCashflow
+        people={[person()]}
+        targetAnnual={30000}
+        isas={{ total: 0 }}
+        formatMoney={(value) => `£${value.toFixed(2)}`}
+      />
+    );
+
+    fireEvent.click(
+      getByRole('button', {
+        name: /download 2026 income and outgoings as csv/i,
+      })
+    );
+
+    expect(clicked[0]?.download).toBe('pension-cashflow-2026.csv');
+    vi.restoreAllMocks();
+  });
+
   it('lists every defined benefit scheme with its own start age', () => {
     const lucy = person({ owner: 'lucy', name: 'Lucy' });
     lucy.dbPensions = [

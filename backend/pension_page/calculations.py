@@ -118,6 +118,16 @@ def monthly_expenses(settings: PensionForecastSettings) -> Optional[float]:
     return _expense_total(settings.current_expenses_monthly, settings.expense_items)
 
 
+def _expense_items_monthly(items: Sequence[ExpenseItem], year: int) -> float:
+    """The lines being paid in ``year``, a month at a time (expenses.ts ``monthlyExpenses``)."""
+    active = (
+        item
+        for item in items
+        if (item.start_year is None or year >= item.start_year) and (item.end_year is None or year <= item.end_year)
+    )
+    return _pennies(sum(item.amount / 12 if item.frequency == "yearly" else item.amount for item in active))
+
+
 def household_budget_source(own: PensionForecastSettings, partner: Optional[PensionForecastSettings]) -> str:
     """Whose saved budget the household shares: ``"own"`` or ``"partner"`` (expenses.ts ``householdBudget``)."""
     if partner is None:
@@ -509,13 +519,24 @@ def _spending_in(
     retirement_spending: float,
     current_spending: Optional[float],
     window_share: float,
+    current_items: Optional[Sequence[ExpenseItem]] = None,
+    year: Optional[int] = None,
 ) -> tuple[bool, Optional[float]]:
-    """What the household spends this year: two thirds once a plan has ended (``spendingIn``)."""
+    """What the household spends this year: two thirds once a plan has ended (``spendingIn``).
+
+    A budget kept as line items is the household's spending in every year,
+    retirement included, so a mortgage stops when the mortgage does rather than
+    the whole budget giving way to one retirement figure.
+    """
     working = any(entry["status"] == "working" for entry in entries)
     survivor = any(entry["status"] == "ended" for entry in entries) and any(
         entry["status"] != "ended" for entry in entries
     )
-    full = current_spending if working else retirement_spending
+    if current_items and year is not None:
+        # The page rounds the month before scaling it to a year, so match that.
+        full: Optional[float] = _expense_items_monthly(current_items, year) * 12
+    else:
+        full = current_spending if working else retirement_spending
     share = 2 / 3 if survivor else 1
     return survivor, None if full is None else full * share * window_share
 
@@ -532,6 +553,8 @@ def _cashflow_year(household: "_Household", year: int, savings_available: float)
         household.retirement_spending,
         household.current_spending,
         window["share"],
+        household.current_items,
+        year,
     )
     bases = [_year_base(person, timeline, year, window) for person, timeline in zip(people, timelines)]
     draws = [_empty_draw() for _ in bases]
@@ -615,6 +638,8 @@ class _Household:
     current_year: int
     pots: list[Pot]
     today: Optional[dt.date] = None
+    #: The budget's lines, which set spending in every year when there are any.
+    current_items: Optional[Sequence[ExpenseItem]] = None
 
 
 def build_cashflow(
@@ -624,6 +649,7 @@ def build_cashflow(
     current_monthly: Optional[float] = None,
     starting_savings: float = 0.0,
     today: Optional[dt.date] = None,
+    current_items: Optional[Sequence[ExpenseItem]] = None,
 ) -> list[dict[str, Any]]:
     """Household cashflow by calendar year until the last plan ends (pensionCashflow.ts ``buildCashflow``).
 
@@ -649,6 +675,7 @@ def build_cashflow(
         current_year=current_year,
         pots=starting_pots(people),
         today=today,
+        current_items=current_items,
     )
     rows: list[dict[str, Any]] = []
     balance: Optional[float] = starting_savings

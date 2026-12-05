@@ -1530,6 +1530,8 @@
       "lumpColumn": "Quantias pontuais",
       "savingsUsed": "Poupanças utilizadas",
       "downloadCsv": "Descarregar o detalhe anual em CSV",
+      "downloadYearCsv": "CSV",
+      "downloadYearCsvLabel": "Descarregar entradas e saídas de {{year}} em CSV",
       "savingsFirst": "As poupanças cobrem primeiro o défice de despesa, incluindo as quantias pontuais; os fundos de pensão cobrem o resto.",
       "personAtAge": "{{name}} ({{age}} anos)",
       "agesUnderYears": "As idades sob cada ano seguem a ordem da legenda.",
@@ -1704,6 +1706,7 @@
     },
     "projectedPot": "Fundo projetado aos {{age}} (dinheiro de hoje)",
     "spendingFromBudget": "Começa pelo seu orçamento familiar de {{amount}} por mês. Altere o orçamento ou mova o controlo para planear outro valor.",
+    "spendingFromLines": "Definido pelas rubricas do seu orçamento ({{amount}} por mês). Edite-as em Orçamento familiar.",
     "statePensionLabel": "Pensão do Estado (£/ano)",
     "title": "Previsão de pensão",
     "contribution": {

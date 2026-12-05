@@ -1530,6 +1530,8 @@
       "lumpColumn": "Sommes ponctuelles",
       "savingsUsed": "Épargne utilisée",
       "downloadCsv": "Télécharger le détail annuel en CSV",
+      "downloadYearCsv": "CSV",
+      "downloadYearCsvLabel": "Télécharger les entrées et sorties de {{year}} en CSV",
       "savingsFirst": "L'épargne couvre d'abord le déficit de dépenses, y compris les sommes ponctuelles ; les pots de pension couvrent le reste.",
       "personAtAge": "{{name}} ({{age}} ans)",
       "agesUnderYears": "Les âges sous chaque année suivent l'ordre de la légende.",
@@ -1704,6 +1706,7 @@
     },
     "projectedPot": "Capital projeté à {{age}} ans (argent d'aujourd'hui)",
     "spendingFromBudget": "Part de votre budget ménager de {{amount}} par mois. Modifiez le budget ou déplacez le curseur pour prévoir un autre montant.",
+    "spendingFromLines": "Défini par les lignes de votre budget ({{amount}} par mois). Modifiez-les dans Budget du foyer.",
     "statePensionLabel": "Pension publique (£/an)",
     "title": "Prévision de retraite",
     "contribution": {

@@ -48,13 +48,29 @@ export function monthlyExpenses(
   return Math.round(total * 100) / 100;
 }
 
+/** True while a line is being paid: from its start year until after its end year. */
+export function expenseItemActive(
+  item: PensionExpenseItem,
+  year: number
+): boolean {
+  if (item.start_year != null && year < item.start_year) return false;
+  if (item.end_year != null && year > item.end_year) return false;
+  return true;
+}
+
 /** One line's cost a month, or nothing before it starts or once it has ended. */
 function lineMonthly(item: PensionExpenseItem, year?: number): number {
-  if (year !== undefined) {
-    if (item.start_year != null && year < item.start_year) return 0;
-    if (item.end_year != null && year > item.end_year) return 0;
-  }
+  if (year !== undefined && !expenseItemActive(item, year)) return 0;
   return item.frequency === 'yearly' ? item.amount / 12 : item.amount;
+}
+
+/** A line's cost for a whole year, as the year download lists it. */
+export function expenseItemAnnual(
+  item: PensionExpenseItem,
+  year: number
+): number {
+  if (!expenseItemActive(item, year)) return 0;
+  return item.frequency === 'yearly' ? item.amount : item.amount * 12;
 }
 
 /**
@@ -68,8 +84,14 @@ export function retirementMonthlySpending(
   budget: Budget,
   saved: number | undefined
 ): number {
-  if (saved !== undefined) return saved;
   const budgetMonthly = monthlyExpenses(budget);
+  // A budget kept as line items is what the household actually spends, so it
+  // sets retirement spending in every year, including the years after work
+  // ends. A saved figure only fills in for a budget without lines.
+  if (budget.expense_items?.length && budgetMonthly && budgetMonthly > 0) {
+    return Math.round(budgetMonthly);
+  }
+  if (saved !== undefined) return saved;
   return budgetMonthly && budgetMonthly > 0
     ? Math.round(budgetMonthly)
     : DEFAULT_MONTHLY_SPENDING;

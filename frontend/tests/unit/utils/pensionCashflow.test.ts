@@ -590,3 +590,55 @@ describe('buildCashflow savings drawdown', () => {
     expect(rows[5].pensionPot).toBeLessThan(rows[4].pensionPot);
   });
 });
+
+describe('a budget kept as line items', () => {
+  // a retires in 2036 (age 60); the mortgage ends in 2035.
+  const budget = {
+    expense_items: [
+      {
+        label: 'Mortgage',
+        amount: 900,
+        frequency: 'monthly' as const,
+        end_year: 2035,
+      },
+      { label: 'Groceries', amount: 400, frequency: 'monthly' as const },
+    ],
+  };
+  const rows = buildCashflow(
+    [person('a', 1976, 60, 90, 5000)],
+    24000,
+    2026,
+    budget
+  );
+  const row = (year: number) => rows.find((r) => r.year === year)!;
+
+  it('keeps the lines after retirement instead of one retirement figure', () => {
+    expect(row(2036).spending).toBeCloseTo(400 * 12);
+  });
+
+  it('stops a line from the year it ends', () => {
+    expect(row(2035).spending).toBeCloseTo((900 + 400) * 12);
+    expect(row(2036).spending).toBeCloseTo(400 * 12);
+  });
+
+  it('lists each line as an outgoing and adds up to the year spending', () => {
+    const outgoings = row(2035).lines.filter(
+      (line) => line.direction === 'outgoing'
+    );
+    const total = outgoings.reduce((sum, line) => sum + line.amount, 0);
+
+    expect(outgoings.map((line) => line.item)).toEqual([
+      'Mortgage',
+      'Groceries',
+    ]);
+    expect(total).toBeCloseTo(row(2035).spending ?? 0);
+  });
+
+  it("adds up its income lines to the row's income and lump sums", () => {
+    const income = row(2036).lines
+      .filter((line) => line.direction === 'income')
+      .reduce((sum, line) => sum + line.amount, 0);
+
+    expect(income).toBeCloseTo(row(2036).total + row(2036).lumpSum);
+  });
+});

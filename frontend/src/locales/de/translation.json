@@ -1530,6 +1530,8 @@
       "lumpColumn": "Einmalzahlungen",
       "savingsUsed": "Verwendete Ersparnisse",
       "downloadCsv": "Jährliche Aufstellung als CSV herunterladen",
+      "downloadYearCsv": "CSV",
+      "downloadYearCsvLabel": "Einnahmen und Ausgaben für {{year}} als CSV herunterladen",
       "savingsFirst": "Ersparnisse decken zuerst die Ausgabenlücke, auch aus Einmalzahlungen; die Rententöpfe decken den Rest.",
       "personAtAge": "{{name}} (Alter {{age}})",
       "agesUnderYears": "Die Altersangaben unter den Jahren folgen der Reihenfolge der Legende.",
@@ -1704,6 +1706,7 @@
     },
     "projectedPot": "Prognostizierter Topf mit {{age}} (heutiges Geld)",
     "spendingFromBudget": "Beginnt mit Ihrem Haushaltsbudget von {{amount}} pro Monat. Ändern Sie das Budget oder verschieben Sie den Regler, um einen anderen Betrag zu planen.",
+    "spendingFromLines": "Wird durch die Posten Ihres Budgets festgelegt ({{amount}} pro Monat). Ändern Sie sie im Haushaltsbudget.",
     "statePensionLabel": "Staatsrente (£/Jahr)",
     "title": "Rentenprognose",
     "contribution": {

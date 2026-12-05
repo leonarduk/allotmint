@@ -146,10 +146,14 @@ def _household_inputs(
     # run here has to send the same figure.
     saved_spending = owner.settings.monthly_spending
     spending_source = FROM_SAVED
-    if saved_spending is None:
-        budget_monthly = _budget(owner, partner)["current_monthly_gbp"]
-        if budget_monthly:
-            saved_spending, spending_source = math.floor(budget_monthly + 0.5), "the household budget"
+    budget = _budget(owner, partner)
+    budget_monthly = budget["current_monthly_gbp"]
+    if budget["expense_items"] and budget_monthly:
+        # A budget kept as lines is what the household spends, retirement
+        # included, so it sets the planned figure even when one was saved.
+        saved_spending, spending_source = math.floor(budget_monthly + 0.5), "the household budget"
+    elif saved_spending is None and budget_monthly:
+        saved_spending, spending_source = math.floor(budget_monthly + 0.5), "the household budget"
     desired, desired_source = _pick(
         overrides,
         "desired_income_annual",
@@ -292,6 +296,7 @@ def _household_view(
     people: list[calc.CashflowPerson], budget: Mapping[str, Any], isas: Mapping[str, Any], target_annual: float
 ) -> dict[str, Any]:
     current_monthly = budget["current_monthly_gbp"]
+    items = budget["expense_items"]
     today = dt.date.today()
     rows = calc.build_cashflow(
         people,
@@ -300,6 +305,7 @@ def _household_view(
         current_monthly,
         isas.get("total_gbp", 0.0),
         today=today,
+        current_items=None if items is None else [calc.ExpenseItem(**item) for item in items],
     )
     first = people[0]
     has_cash = (

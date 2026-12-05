@@ -15,7 +15,7 @@ import {
   startingPots,
   type Pot,
 } from './pensionPots';
-import { monthlyExpenses, type Budget } from './expenses';
+import { expenseItemAnnual, monthlyExpenses, type Budget } from './expenses';
 
 export type CashflowPerson = {
   owner: string;
@@ -45,6 +45,18 @@ export type CashflowEntry = {
   potEmpty: boolean;
 };
 
+/** One item of a year's money in or out. */
+export type CashflowLine = {
+  /** Money in or money out. */
+  direction: 'income' | 'outgoing';
+  /** Whose line it is; null when the household shares it. */
+  person: string | null;
+  /** What it is, as the year download names it. */
+  item: string;
+  /** Pounds for the year, in the same part-year and survivor basis as the row. */
+  amount: number;
+};
+
 export type CashflowRow = {
   year: number;
   people: CashflowEntry[];
@@ -72,6 +84,8 @@ export type CashflowRow = {
   survivor: boolean;
   /** Whose pension pot first falls short this year. */
   emptied: string[];
+  /** Every item behind the year's money in and out, for the year download. */
+  lines: CashflowLine[];
 };
 
 /** Share of household spending that continues after the first plan ends. */
@@ -161,13 +175,18 @@ function payIn(person: CashflowPerson, at: Timeline, year: number) {
     year,
   };
   const takeHome =
-    working && person.salaryGross !== undefined
-      ? takeHomePay(input).takeHome
-      : 0;
+    working && person.salaryGross !== undefined ? takeHomePay(input) : null;
   return { input, takeHome };
 }
 
-function pensionIn(person: CashflowPerson, at: Timeline, window: YearWindow) {
+/** State Pension and defined benefit income for the year, and each part. */
+type PensionIn = { total: number; state: number; defined: number };
+
+function pensionIn(
+  person: CashflowPerson,
+  at: Timeline,
+  window: YearWindow
+): PensionIn {
   // The API now splits the row into State Pension and defined benefit income,
   // including the pro-rated State Pension start year. Use that split rather
   // than inferring it from the whole-year age, which understated a DB member's
@@ -175,7 +194,11 @@ function pensionIn(person: CashflowPerson, at: Timeline, window: YearWindow) {
   if (at.statePension !== undefined || at.definedBenefit !== undefined) {
     // Either split field means the API supplied the breakdown; a missing half
     // is no income of that kind, not a reason to fall back to the whole row.
-    return ((at.statePension ?? 0) + (at.definedBenefit ?? 0)) * window.share;
+    return {
+      total: ((at.statePension ?? 0) + (at.definedBenefit ?? 0)) * window.share,
+      state: (at.statePension ?? 0) * window.share,
+      defined: (at.definedBenefit ?? 0) * window.share,
+    };
   }
   const annual = person.forecast.state_pension_annual ?? 0;
   const inSeries = at.age >= (person.forecast.state_pension_age ?? Infinity);
@@ -185,7 +208,7 @@ function pensionIn(person: CashflowPerson, at: Timeline, window: YearWindow) {
     start === null
       ? (inSeries ? annual : 0) * window.share
       : annual * shareFrom(window, start);
-  return defined * window.share + state;
+  return { total: defined * window.share + state, state, defined };
 }
 
 type YearBase = {
@@ -193,7 +216,7 @@ type YearBase = {
   age: number;
   status: CashflowStatus;
   pay: ReturnType<typeof payIn>;
-  pension: number;
+  pension: PensionIn;
   whole: number;
   share: number;
 };
@@ -254,23 +277,93 @@ function personEntry(
   base: YearBase,
   draw: Draw,
   pots: Pot[]
-): CashflowEntry & { emptied: string[] } {
+): CashflowEntry & { emptied: string[]; lines: CashflowLine[] } {
   const { person, age, status, pay, pension, whole, share } = base;
   if (status === 'ended') {
-    return { age, status, income: 0, tax: 0, potEmpty: false, emptied: [] };
+    return {
+      age,
+      status,
+      income: 0,
+      tax: 0,
+      potEmpty: false,
+      emptied: [],
+      lines: [],
+    };
   }
   const tax =
-    pensionIncomeTax(pay.input, (pension + draw.taxable) * whole) * share;
+    pensionIncomeTax(pay.input, (pension.total + draw.taxable) * whole) *
+    share;
   return {
     age,
     status,
-    income: pay.takeHome * share + pension + draw.paid - tax,
+    income:
+      (pay.takeHome?.takeHome ?? 0) * share + pension.total + draw.paid - tax,
     tax,
     potEmpty:
       draw.potEmpty ||
       pots.some((pot) => pot.holder === person.owner && pot.empty),
     emptied: draw.emptied,
+    lines: personLines(base, draw, tax),
   };
+}
+
+/** What a saved defined benefit scheme is called in the year download. */
+const dbSchemeName = (scheme: PensionDbScheme) =>
+  scheme.name?.trim()
+    ? `DB pension - ${scheme.name.trim()}`
+    : `DB pension (from ${scheme.normal_retirement_age})`;
+
+/** One line per saved scheme, from the year its own retirement age is reached. */
+function dbSchemeLines(
+  person: CashflowPerson,
+  age: number,
+  share: number
+): CashflowLine[] {
+  return (person.dbPensions ?? [])
+    .filter((scheme) => age >= scheme.normal_retirement_age)
+    .map((scheme) => ({
+      direction: 'income' as const,
+      person: person.name,
+      item: dbSchemeName(scheme),
+      amount: scheme.annual_income_gbp * share,
+    }))
+    .filter((line) => Math.abs(line.amount) >= 0.005);
+}
+
+/** Every item behind a person's income this year, including the tax taken. */
+function personLines(
+  base: YearBase,
+  draw: Draw,
+  tax: number
+): CashflowLine[] {
+  const { person, age, pay, pension, share } = base;
+  const lines: CashflowLine[] = [];
+  const add = (item: string, amount: number) => {
+    if (Math.abs(amount) >= 0.005) {
+      lines.push({ direction: 'income', person: person.name, item, amount });
+    }
+  };
+  // Gross pay less what is taken before it arrives nets to the row's income.
+  if (pay.takeHome) {
+    add('Salary gross', pay.input.gross * share);
+    add('Pension contribution', -pay.takeHome.pension * share);
+    add('Income tax on salary', -pay.takeHome.incomeTax * share);
+    add('National Insurance', -pay.takeHome.nationalInsurance * share);
+  }
+  add('State Pension', pension.state);
+  const schemes = dbSchemeLines(person, age, share);
+  lines.push(...schemes);
+  // A forecast can hold defined benefit income that the saved schemes no
+  // longer name, such as one removed after the forecast was cached. Show the
+  // difference as its own line rather than losing it from the total.
+  const named = schemes.reduce((sum, scheme) => sum + scheme.amount, 0);
+  add(
+    schemes.length ? 'DB pension (other)' : 'DB pension',
+    pension.defined - named
+  );
+  add('DC pot draw', draw.paid);
+  add('Income tax on pensions', -tax);
+  return lines;
 }
 
 /** Spendable pot balance a person can draw from this year. */
@@ -310,6 +403,47 @@ function currentSpendingIn(household: Household, year: number): number | null {
   return monthly === undefined ? null : monthly * 12;
 }
 
+/** What the household spends this year before the survivor and part-year shares. */
+function spendingBasis(
+  household: Household,
+  working: boolean,
+  year: number
+): { total: number | null; lines: CashflowLine[] } {
+  const { current } = household;
+  const items = typeof current === 'object' ? (current.expense_items ?? []) : [];
+  // A budget kept as line items is the household's spending in every year, so
+  // a retirement year is still the itemised budget: a mortgage stops when the
+  // mortgage does, rather than the whole budget giving way to one figure.
+  if (items.length > 0) {
+    return {
+      total: currentSpendingIn(household, year),
+      lines: items
+        .filter((item) => expenseItemAnnual(item, year) !== 0)
+        .map((item) => ({
+          direction: 'outgoing' as const,
+          person: null,
+          item: item.label,
+          amount: expenseItemAnnual(item, year),
+        })),
+    };
+  }
+  const total = working
+    ? currentSpendingIn(household, year)
+    : household.retirementSpending;
+  if (total === null) return { total, lines: [] };
+  return {
+    total,
+    lines: [
+      {
+        direction: 'outgoing',
+        person: null,
+        item: working ? 'Household spending' : 'Retirement spending',
+        amount: total,
+      },
+    ],
+  };
+}
+
 function spendingIn(
   household: Household,
   statuses: CashflowStatus[],
@@ -320,13 +454,13 @@ function spendingIn(
   const survivor =
     statuses.some((status) => status === 'ended') &&
     statuses.some((status) => status !== 'ended');
-  const full = working
-    ? currentSpendingIn(household, year)
-    : household.retirementSpending;
   const share = survivor ? SURVIVOR_SPENDING_SHARE : 1;
+  const basis = spendingBasis(household, working, year);
+  const scale = share * window.share;
   return {
     survivor,
-    spending: full === null ? null : full * share * window.share,
+    spending: basis.total === null ? null : basis.total * scale,
+    lines: basis.lines.map((line) => ({ ...line, amount: line.amount * scale })),
   };
 }
 
@@ -344,7 +478,12 @@ function cashflowYear(
   );
   const statuses = timelines.map((timeline) => timeline.status);
   const lumpSum = lumpSumsIn(people, year);
-  const { survivor, spending } = spendingIn(household, statuses, window, year);
+  const { survivor, spending, lines: spendingLines } = spendingIn(
+    household,
+    statuses,
+    window,
+    year
+  );
   const bases = people.map((p, i) => yearBase(p, timelines[i], year, window));
   const draws = bases.map(() => emptyDraw());
   const salariesKnown = statuses.every(
@@ -352,7 +491,10 @@ function cashflowYear(
   );
   const known = spending !== null && salariesKnown;
   let savingsUsed = 0;
-  let entries: (CashflowEntry & { emptied: string[] })[];
+  let entries: (CashflowEntry & {
+    emptied: string[];
+    lines: CashflowLine[];
+  })[];
   const retired = new Set(
     bases
       .filter((base) => base.status === 'retired')
@@ -448,7 +590,29 @@ function cashflowYear(
     savingsUsed,
     net: known ? total + lumpSum - spending : null,
     gap: stopped && known ? total - spending : null,
+    lines: [
+      ...entries.flatMap((entry) => entry.lines),
+      ...lumpSumLines(people, year),
+      ...spendingLines,
+    ],
   };
+}
+
+/** One line per labelled lump sum received this year. */
+function lumpSumLines(
+  people: CashflowPerson[],
+  year: number
+): CashflowLine[] {
+  return people.flatMap((person) =>
+    (person.lumpSums ?? [])
+      .filter((lump) => lump.year === year && Math.abs(lump.amount) >= 0.005)
+      .map((lump) => ({
+        direction: 'income' as const,
+        person: person.name,
+        item: `Lump sum - ${lump.label}`,
+        amount: lump.amount,
+      }))
+  );
 }
 
 /**
@@ -497,10 +661,7 @@ export function buildCashflow(
   return rows;
 }
 
-/**
- * Savings that paid part of this year's income shortfall, which the verdict
- * names separately from income; 0 in a surplus year.
- */
+/** Savings that paid part of a year's income shortfall, for the verdict. */
 export function savingsCovered(row: CashflowRow): number {
   if (row.gap === null || row.gap >= 0) return 0;
   return Math.min(row.savingsUsed, -row.gap);
@@ -517,8 +678,7 @@ const situation = (row: CashflowRow) =>
 
 /**
  * The first year anyone has stopped working, then each later year in which
- * who is working, combined income, spending, the verdict or the savings that
- * paid the shortfall changes.
+ * who is working, combined income, spending or the verdict changes.
  */
 export function incomeMilestones(rows: CashflowRow[]): CashflowRow[] {
   const stopped = rows.filter((row) =>

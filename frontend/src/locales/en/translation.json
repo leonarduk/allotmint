@@ -1524,6 +1524,8 @@
       "lumpColumn": "Lump sums",
       "savingsUsed": "Savings used",
       "downloadCsv": "Download year-by-year CSV",
+      "downloadYearCsv": "CSV",
+      "downloadYearCsvLabel": "Download {{year}} income and outgoings as CSV",
       "savingsFirst": "Savings pay the spending gap first, including any lump sums received; pension pots cover what is left.",
       "personAtAge": "{{name}} (age {{age}})",
       "agesUnderYears": "Ages under each year are in the legend order.",
@@ -1698,6 +1700,7 @@
     },
     "projectedPot": "Projected pot at {{age}} (today's money)",
     "spendingFromBudget": "Starts from your household budget of {{amount}} a month. Change the budget or move the slider to plan a different figure.",
+    "spendingFromLines": "Set by your budget's line items ({{amount}} a month). Edit them under Household budget to change it.",
     "statePensionLabel": "State pension (£/yr)",
     "title": "Pension Forecast",
     "contribution": {

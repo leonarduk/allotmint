@@ -144,10 +144,12 @@ export default function PensionForecast() {
     budget,
     settings.monthly_spending,
   );
+  const itemisedBudget = Boolean(budget.expense_items?.length);
   // Shown while the slider shows the budget rather than a saved figure, so the
-  // number on it does not look like something the page invented.
+  // number on it does not look like something the page invented. A budget kept
+  // as line items always sets spending, so there is no saved figure to explain.
   const spendingFromBudget =
-    settings.monthly_spending === undefined
+    !itemisedBudget && settings.monthly_spending === undefined
       ? monthlyExpenses(budget) || undefined
       : undefined;
   const employerContributionMonthly = contributions.employer;
@@ -927,16 +929,23 @@ export default function PensionForecast() {
                 step={10}
                 value={monthlySpending}
                 onChange={(value) => setMonthlySpending(value)}
+                disabled={itemisedBudget}
                 formatValue={(value) => currencyFormatter.format(value)}
                 getValueText={(value) => currencyFormatter.format(value)}
                 helper={
-                  spendingFromBudget !== undefined
-                    ? t("pensionForecast.spendingFromBudget", {
+                  itemisedBudget
+                    ? t("pensionForecast.spendingFromLines", {
                         amount: currencyFormatter.format(
-                          Math.round(spendingFromBudget),
+                          Math.round(monthlySpending),
                         ),
                       })
-                    : undefined
+                    : spendingFromBudget !== undefined
+                      ? t("pensionForecast.spendingFromBudget", {
+                          amount: currencyFormatter.format(
+                            Math.round(spendingFromBudget),
+                          ),
+                        })
+                      : undefined
                 }
               />
               <fieldset className="space-y-2">
@@ -977,8 +986,9 @@ export default function PensionForecast() {
                         key={standard}
                         type="button"
                         aria-pressed={selected}
+                        disabled={itemisedBudget}
                         onClick={() => setMonthlySpending(monthly)}
-                        className={`rounded-xl border px-3 py-2 text-left text-xs transition ${
+                        className={`rounded-xl border px-3 py-2 text-left text-xs transition disabled:opacity-60 ${
                           selected
                             ? // Selected state: theme-independent blue accent border on
                             // theme-aware surface fill/text so it stays legible in dark mode.

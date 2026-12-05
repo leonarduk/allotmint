@@ -20,9 +20,12 @@ from backend.interest.generate import (
     SKIP_CASH_NOT_IN_LEDGER,
     SKIP_NO_BALANCE,
     SKIP_REAL_INTEREST,
+    SKIP_ROUNDS_TO_ZERO,
     SKIPPED,
+    InterestError,
     account_documents,
     book_entry,
+    generate_interest,
 )
 
 OWNER = "alice"
@@ -505,3 +508,93 @@ def test_the_bot_looks_only_at_account_files(store, owner_dir):
         _write(owner_dir / name, {})
 
     assert account_documents(store, OWNER) == [ACCOUNT]
+
+
+# ─────────────────────────── edge cases ───────────────────────────
+
+
+@pytest.mark.parametrize("value", [True, 0, 29, "5"])
+def test_unusable_interest_days_are_rejected(value):
+    with pytest.raises(accrual.InterestSettingsError):
+        accrual.validate_day(value)
+
+
+def test_values_that_are_not_dates_or_numbers_are_unset():
+    assert accrual.validate_day(5) == 5
+    assert accrual.parse_iso_date(date(2026, 12, 1)) == date(2026, 12, 1)
+    assert [accrual.parse_iso_date(value) for value in (None, "2026", "not-a-date!")] == [None, None, None]
+    assert accrual.interest_settings({"interest_rate": True, "interest_day": True}) == accrual.InterestSettings()
+    assert accrual.interest_settings({"interest_rate": [4], "interest_day": "x"}) == accrual.InterestSettings()
+
+
+@pytest.mark.parametrize("rate,day", [(30, 5), ("junk", None)])
+def test_an_unusable_stored_rate_cannot_be_booked(client, owner_dir, rate, day):
+    _seed(owner_dir, rate=rate, day=day)
+
+    assert _generate(client).status_code == 400
+
+
+def test_a_balance_whose_interest_rounds_to_nothing_is_skipped(client, owner_dir):
+    deposit = {"type": "DEPOSIT", "date": (date.today() - timedelta(days=60)).isoformat(), "amount_minor": 1}
+    _seed(owner_dir, transactions=[deposit])
+
+    body = _generate(client).json()
+
+    assert (body["status"], body["skip_reason"]) == (SKIPPED, SKIP_ROUNDS_TO_ZERO)
+    assert len(_ledger(owner_dir)) == 1
+
+
+def test_generating_for_a_missing_account_is_a_404(store, owner_dir):
+    with pytest.raises(InterestError) as error:
+        generate_interest(store, OWNER, "nowhere")
+
+    assert error.value.status_code == 404
+
+
+def test_a_portfolio_publishes_the_interest_settings(client, owner_dir):
+    _seed(owner_dir)
+
+    accounts = client.get(f"/portfolio/{OWNER}").json()["accounts"]
+
+    assert (accounts[0]["interest_rate"], accounts[0]["interest_day"]) == ("4.25", "5")
+
+
+def test_bot_skips_a_rate_without_a_day(store, owner_dir, monkeypatch):
+    _seed(owner_dir, day=None)
+    monkeypatch.setattr("backend.common.accounts_store.resolve_store_without_request", lambda: store)
+
+    result = InterestGeneratorBot().run(_context(), InterestGeneratorBot().default_settings())
+
+    assert (result.status, result.report["booked"]) == ("skipped", [])
+
+
+@pytest.mark.parametrize(
+    "raised,reported", [(InterestError("no rate"), "no rate"), (RuntimeError("boom"), "RuntimeError")]
+)
+def test_bot_reports_an_account_it_could_not_book(store, owner_dir, monkeypatch, raised, reported):
+    _seed(owner_dir, day=date.today().day)
+    monkeypatch.setattr("backend.common.accounts_store.resolve_store_without_request", lambda: store)
+
+    def fail(*args, **kwargs):
+        raise raised
+
+    monkeypatch.setattr("backend.interest.bot.generate_interest", fail)
+    context = _context()
+    context.owner = OWNER
+
+    result = InterestGeneratorBot().run(context, InterestGeneratorBot().default_settings())
+
+    assert result.status == "failed"
+    assert result.report["failed"] == [{"owner": OWNER, "account": ACCOUNT, "error": reported}]
+
+
+def test_bot_run_survives_an_unlistable_store(store, monkeypatch):
+    def fail():
+        raise OSError("unreadable")
+
+    monkeypatch.setattr(store, "list_owners", fail)
+    monkeypatch.setattr("backend.common.accounts_store.resolve_store_without_request", lambda: store)
+
+    result = InterestGeneratorBot().run(_context(), InterestGeneratorBot().default_settings())
+
+    assert result.status == "skipped"

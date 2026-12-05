@@ -351,6 +351,17 @@ export type OwnerTotalReturn = {
   total_return_pct: number | null;
 };
 
+/** Total return per account of an owner, for accounts with a ledger (#11663). */
+export type AccountTotalReturns = {
+  owner: string;
+  days: number;
+  accounts: {
+    account_type: string;
+    total_return_gbp: number | null;
+    total_return_pct: number | null;
+  }[];
+};
+
 /** A fund data value proposed by the upkeep bot, awaiting the owner's approval (#10482). */
 export type FundUpkeepProposal = {
   id: string;

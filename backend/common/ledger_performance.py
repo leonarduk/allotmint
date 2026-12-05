@@ -26,7 +26,8 @@ and stay in ``V``, so they count as return rather than as flows.
 
 An account whose ledger does not record trade settlements in cash (no
 ``trade_cash_effects`` flag, see ``holdings_rebuild``) cannot reproduce a cash
-balance. For such an account cash is left out of ``V``, buys/sells are treated
+balance (unless it only ever holds cash, see
+:mod:`backend.common.cash_ledgers`). For such an account cash is left out of ``V``, buys/sells are treated
 as external flows and income is paid out through ``I``, i.e. a
 securities-plus-income return.
 """
@@ -39,12 +40,14 @@ import math
 from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import date, timedelta
+from pathlib import Path
 from typing import Any, Callable, Dict, Iterable, Mapping, Sequence, TypeVar, cast
 
 import numpy as np
 import pandas as pd
 
 from backend.common import holdings_rebuild
+from backend.common.cash_ledgers import is_cash_only_ledger, read_account_document
 from backend.common.cash_tickers import is_cash_ticker
 from backend.common.data_loader import resolve_paths
 from backend.common.dividend_attribution import is_attribution_only
@@ -145,6 +148,15 @@ class _Events:
     names: dict[str, str] = field(default_factory=dict)
 
 
+def _tracks_cash(
+    data: Mapping[str, Any], transactions: Sequence[Mapping[str, Any]], owner_dir: Path, account: str
+) -> bool:
+    """The ledger's ``trade_cash_effects`` flag; unset, True for a cash-only account (#11663)."""
+    if TRADE_CASH_FLAG in data:
+        return data[TRADE_CASH_FLAG] is True
+    return is_cash_only_ledger(transactions, read_account_document(owner_dir, account))
+
+
 def load_owner_ledgers(owner: str) -> list[AccountLedger]:
     """Read ``<accounts_root>/<owner>/*_transactions.json``, one ledger per account.
 
@@ -170,8 +182,15 @@ def load_owner_ledgers(owner: str) -> list[AccountLedger]:
             continue
         transactions = [tx for tx in data.get("transactions") or [] if isinstance(tx, dict)]
         account = path.name.removesuffix("_transactions.json")
-        ledgers.append(AccountLedger(account, transactions, data.get(TRADE_CASH_FLAG) is True))
+        ledgers.append(AccountLedger(account, transactions, _tracks_cash(data, transactions, owner_dir, account)))
     return ledgers
+
+
+def ledger_account_type(owner: str, ledger: AccountLedger) -> str:
+    """The ``account_type`` of the account ``ledger`` belongs to; its file stem when unrecorded."""
+    root = resolve_paths(config.repo_root, config.accounts_root).accounts_root
+    document = read_account_document(safe_join(root, owner), ledger.account)
+    return str((document or {}).get("account_type") or ledger.account)
 
 
 # ──────────────────────────────────────────────────────────────
@@ -641,6 +660,11 @@ def chained_return(returns: pd.Series, after: date | None, through: date) -> flo
     if window.size == 0:
         return None
     return float(np.prod(1.0 + window) - 1.0)
+
+
+def has_capital(perf: LedgerPerformance, after: date | None) -> bool:
+    """Whether any day in ``(after, perf.end]`` opened with money to earn a return on."""
+    return bool((_window(perf.denominators, after, perf.end) > _MIN_CAPITAL_GBP).any())
 
 
 def annualise(total: float | None, days: int) -> float | None:

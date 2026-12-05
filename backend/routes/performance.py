@@ -228,6 +228,28 @@ def owner_total_return(
     }
 
 
+@router.get("/performance/{owner}/total-return/accounts")
+@handle_owner_not_found
+@_shares_performance_inputs
+def owner_account_total_returns(
+    owner: str,
+    request: Request,
+    days: int = 365,
+    as_of: str | None = None,
+    identity: Optional[str] = Depends(get_owner_check_identity),
+):
+    """Return each of ``owner``'s accounts' total return over ``days`` (#11663).
+
+    Accounts without a transaction ledger are not listed.
+    """
+    owner = _authorised_owner(owner, request, identity)
+    try:
+        accounts = portfolio_utils.compute_account_total_returns(owner, days, pricing_date=_resolve_as_of(as_of))
+    except FileNotFoundError:
+        raise_owner_not_found(owner)
+    return {"owner": owner, "days": days, "accounts": accounts}
+
+
 @router.get("/performance/{owner}/xirr")
 @handle_owner_not_found
 @_shares_performance_inputs

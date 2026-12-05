@@ -155,6 +155,8 @@ const mockAllFetches = (
     liveQuotes?: Record<string, any>;
     // Keyed by owner, or by "owner:days" for one window only.
     totalReturns?: Record<string, { total_return_gbp: number | null; total_return_pct: number | null }>;
+    // Per-account figures (#11663), keyed by "owner:days".
+    accountReturns?: Record<string, any[]>;
     // Group one-year TWR (#7826); unset falls through to the portfolio payload.
     twr?: { time_weighted_return: number | null; partial?: boolean };
   } = {},
@@ -168,6 +170,7 @@ const mockAllFetches = (
     regionContributions = [],
     liveQuotes = {},
     totalReturns = {},
+    accountReturns = {},
     twr,
   } = options;
   const { alpha = 0, trackingError = 0, maxDrawdown = 0 } = metrics ?? {};
@@ -272,6 +275,14 @@ const mockAllFetches = (
           { ticker: "AAA", name: "AAA", action: "buy", reason: "" },
         ],
       } as Response);
+    }
+    if (url.includes("/total-return/accounts")) {
+      const parsed = new URL(url);
+      const owner = decodeURIComponent(parsed.pathname.split("/").slice(-3)[0]);
+      const days = Number(parsed.searchParams.get("days"));
+      const accounts = accountReturns[`${owner}:${days}`];
+      if (!accounts) return Promise.reject(new Error(`no account returns for ${owner}`));
+      return Promise.resolve({ ok: true, json: async () => ({ owner, days, accounts }) } as Response);
     }
     if (url.includes("/total-return")) {
       const parsed = new URL(url);
@@ -649,6 +660,43 @@ describe("GroupPortfolioView", () => {
     expect(cellsFor("Bob Example").slice(10, 14)).toEqual(["—", "—", "—", "—"]);
     expect(consoleWarnSpy).toHaveBeenCalledWith("1Y total return unavailable for bob", expect.any(Error));
     expect(consoleWarnSpy).toHaveBeenCalledWith("3Y total return unavailable for bob", expect.any(Error));
+  });
+
+  it("shows each account's total return once the owner is expanded (#11663)", async () => {
+    const account = (accountType: string, value: number) => ({
+      owner: "alice",
+      account_type: accountType,
+      value_estimate_gbp: value,
+      holdings: [{ units: 1, market_value_gbp: value }],
+    });
+    const fetchMock = mockAllFetches(
+      { name: "At a glance", accounts: [account("ISA-2", 10010), account("sipp", 500)] },
+      {
+        accountReturns: {
+          "alice:365": [{ account_type: "isa-2", total_return_gbp: 10, total_return_pct: 0.001 }],
+          "alice:1095": [{ account_type: "isa-2", total_return_gbp: 12, total_return_pct: 0.0012 }],
+        },
+      },
+    );
+    const requestedAccounts = () =>
+      fetchMock.mock.calls.filter(([input]) => String(input).includes("/total-return/accounts"));
+
+    renderWithConfig(<GroupPortfolioView slug="all" owners={ownerFixtures} />);
+    const ownerRow = (await screen.findByRole("cell", { name: /Alice Example/ })).closest("tr")!;
+    expect(requestedAccounts()).toHaveLength(0);
+
+    await userEvent.click(ownerRow);
+
+    const cellsFor = (name: RegExp) =>
+      within(screen.getByRole("cell", { name }).closest("tr")!)
+        .getAllByRole("cell")
+        .map((cell) => cell.textContent?.trim());
+    await waitFor(() =>
+      expect(cellsFor(/^ISA 2/).slice(-4)).toEqual(["£10.00", "0.10%", "£12.00", "0.12%"]),
+    );
+    // No ledger for the SIPP: a dash, never a zero return.
+    expect(cellsFor(/^SIPP/).slice(-4)).toEqual(["—", "—", "—", "—"]);
+    expect(requestedAccounts()).toHaveLength(2);
   });
 
   it("renders the pricing as-of date", async () => {

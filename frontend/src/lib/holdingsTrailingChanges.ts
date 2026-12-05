@@ -116,8 +116,11 @@ export function withTrailingChanges<T extends Holding | { ticker: string }>(
   }
   return rows.map((row) => {
     const instrument = byTicker.get(row.ticker);
-    const isLot = 'day_change_gbp' in row;
-    const own = isLot ? [row as Holding] : (lotsByTicker.get(row.ticker) ?? []);
+    // Only a rollup row carries lot_count; any other row is itself a lot.
+    const own =
+      'lot_count' in row
+        ? (lotsByTicker.get(row.ticker) ?? [])
+        : [row as Holding];
     return {
       ...row,
       trailing_1d_pct: combinedChangePct(own, dayChangePct),

@@ -11,9 +11,27 @@ vi.mock('@/api', async () => {
     getInstrumentDetail: vi.fn(() =>
       Promise.resolve({ mini: { 7: [], 30: [], 180: [] } })
     ),
+    getGroupPortfolio: vi.fn(() =>
+      Promise.resolve({
+        name: 'Everyone',
+        accounts: [
+          {
+            owner: 'a',
+            account_type: 'isa',
+            holdings: [
+              { ticker: 'UP', name: 'UP', units: 1, market_value_gbp: 100 },
+            ],
+          },
+        ],
+      })
+    ),
+    getCachedGroupInstruments: vi.fn(() =>
+      Promise.resolve([{ ticker: 'UP', change_180d_pct: 12.5 }])
+    ),
   };
 });
 
+import { GroupPortfolioView } from '@/components/GroupPortfolioView';
 import { HoldingsTable } from '@/components/HoldingsTable';
 import {
   COLUMN_VISIBILITY_STORAGE_KEY,
@@ -130,6 +148,33 @@ describe('HoldingsTable trailing % change columns (#11628)', () => {
       expect(rowFor('DOWN')).toHaveTextContent('-16.7%');
     }
   );
+
+  it('fills the instrument windows in the group view’s flat rows', async () => {
+    localStorage.setItem(
+      COLUMN_VISIBILITY_STORAGE_KEY,
+      JSON.stringify({ change_6m: true })
+    );
+    render(
+      <MemoryRouter>
+        <GroupPortfolioView slug="all" />
+      </MemoryRouter>
+    );
+    await userEvent.click(await screen.findByRole('radio', { name: 'Flat' }));
+    expect(screen.getByRole('radio', { name: 'Flat' })).toBeChecked();
+    expect((await screen.findAllByText('12.5%')).length).toBeGreaterThan(0);
+  });
+
+  it('only calls the longer windows unavailable for past dates', () => {
+    localStorage.setItem(
+      COLUMN_VISIBILITY_STORAGE_KEY,
+      JSON.stringify({ change_1d: true, change_6m: true })
+    );
+    renderTable();
+    const title = (name: RegExp) =>
+      screen.getByRole('columnheader', { name }).getAttribute('title');
+    expect(title(/1D % change/)).not.toMatch(/past dates/);
+    expect(title(/6M % change/)).toMatch(/past dates/);
+  });
 
   it('shows a dash for missing history and sorts it last both ways', async () => {
     localStorage.setItem(

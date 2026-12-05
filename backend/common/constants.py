@@ -35,6 +35,9 @@ DAYS_HELD = "days_held"
 
 
 # Trailing price-change windows exposed on instrument rows: field -> days back.
+# There is deliberately no 1-day window: the holdings table derives 1D from each
+# holding's day change, so it cannot disagree with the Day Change shown beside
+# it, and so follows live quotes and dated valuations as that does (#11628).
 PRICE_CHANGE_WINDOWS = {
     "change_7d_pct": 7,
     "change_30d_pct": 30,

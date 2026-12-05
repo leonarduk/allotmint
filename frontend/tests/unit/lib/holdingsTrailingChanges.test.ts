@@ -54,9 +54,11 @@ describe('trailing holding changes (#11628)', () => {
 
   it('gives a rollup row the combined 1D of its lots and the instrument windows', () => {
     const lots = [lot({}), lot({ day_change_gbp: null })];
-    const [row] = withTrailingChanges([{ ticker: 'AAA.L' }], lots, [
-      instrument,
-    ]);
+    const [row] = withTrailingChanges(
+      [{ ticker: 'AAA.L', lot_count: 2 }],
+      lots,
+      [instrument]
+    );
     expect(row.trailing_1d_pct).toBeCloseTo(10);
     expect(row.trailing_7d_pct).toBe(1);
     expect(row.trailing_30d_pct).toBe(2);

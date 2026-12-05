@@ -11,6 +11,9 @@ import {
   ISA_KINDS,
   offeredIsaKinds,
 } from './accountFormFields';
+import { ProviderField } from './ProviderField';
+import { notifyProvidersChanged, useProviders } from '../hooks/useProviders';
+import { useProviderChoice } from '../hooks/useProviderChoice';
 
 type FieldsProps = {
   owner: string;
@@ -28,12 +31,14 @@ function errorKey(status: number | undefined): string {
   return 'editAccountForm.saveFailed';
 }
 
-/** The name and, for an ISA, the kind of one account. Only changed fields are sent. */
+/** One account's name, provider and, for an ISA, kind. Only changed fields are sent. */
 function AccountFields({ owner, account, onSaved, onCancel }: FieldsProps) {
   const { t } = useTranslation();
   const { demoReadOnly, reason } = useDemoReadOnly();
   const [kind, setKind] = useState(storedKind(account));
   const [name, setName] = useState(account.display_name ?? '');
+  const providerList = useProviders();
+  const provider = useProviderChoice(providerList.providers, account.provider_id);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const isIsa = baseAccountType(account.account_type) === 'isa';
@@ -48,7 +53,9 @@ function AccountFields({ owner, account, onSaved, onCancel }: FieldsProps) {
       await updateAccount(owner, account.account_type, {
         ...(kindChanged && kind && { isa_kind: kind }),
         ...(nameChanged && { display_name: name.trim() }),
+        ...(provider.changed && { provider: provider.name }),
       });
+      if (provider.changed) notifyProvidersChanged();
       onSaved();
     } catch (err) {
       console.error('Failed to update account', err);
@@ -117,10 +124,11 @@ function AccountFields({ owner, account, onSaved, onCancel }: FieldsProps) {
           className={FIELD_CLASS}
         />
       </div>
+      <ProviderField idPrefix="edit-account" list={providerList} choice={provider} />
       <div className="flex gap-2">
         <button
           type="submit"
-          disabled={submitting || demoReadOnly || !(kindChanged || nameChanged)}
+          disabled={submitting || demoReadOnly || !(kindChanged || nameChanged || provider.changed)}
           title={reason()}
           className="rounded bg-blue-600 px-3 py-1 text-white hover:bg-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400 disabled:opacity-60"
         >

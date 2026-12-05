@@ -123,8 +123,25 @@ class LocalAccountsStore:
         default: Dict[str, Any],
         trailing_newline: bool = False,
     ) -> Iterator[Dict[str, Any]]:
-        owner_dir = self._owner_dir(owner, create=True)
-        file_path = safe_join(owner_dir, filename)
+        file_path = safe_join(self._owner_dir(owner, create=True), filename)
+        with self._edit_file(file_path, default=default, trailing_newline=trailing_newline) as data:
+            yield data
+
+    @contextmanager
+    def edit_root_document(self, filename: str, *, default: Dict[str, Any]) -> Iterator[Dict[str, Any]]:
+        """:meth:`edit_document` for a file shared by all owners, at the store's root."""
+        with self._edit_file(self._root_file(filename), default=default, trailing_newline=True) as data:
+            yield data
+
+    def _root_file(self, filename: str) -> Path:
+        if self.root is None:
+            raise FileNotFoundError("accounts root not configured")
+        return safe_join(self.root, filename)
+
+    @contextmanager
+    def _edit_file(
+        self, file_path: Path, *, default: Dict[str, Any], trailing_newline: bool
+    ) -> Iterator[Dict[str, Any]]:
         file_existed = file_path.exists()
         mode = "r+" if file_existed else "w+"
         committed = False
@@ -166,7 +183,13 @@ class LocalAccountsStore:
 
     def create_document(self, owner: str, filename: str, document: Dict[str, Any]) -> bool:
         """Write ``filename`` only if it is new; ``False``, writing nothing, if it exists."""
-        file_path = safe_join(self._owner_dir(owner, create=True), filename)
+        return self._create_file(safe_join(self._owner_dir(owner, create=True), filename), document)
+
+    def create_root_document(self, filename: str, document: Dict[str, Any]) -> bool:
+        """:meth:`create_document` for a file at the store's root."""
+        return self._create_file(self._root_file(filename), document)
+
+    def _create_file(self, file_path: Path, document: Dict[str, Any]) -> bool:
         try:
             f = file_path.open("x", encoding="utf-8")
         except FileExistsError:
@@ -192,6 +215,17 @@ class LocalAccountsStore:
             file_path = safe_join(owner_dir, filename)
         except (FileNotFoundError, ValueError):
             return None
+        return self._read_file(file_path)
+
+    def read_root_document(self, filename: str) -> Optional[Dict[str, Any]]:
+        try:
+            file_path = self._root_file(filename)
+        except (FileNotFoundError, ValueError):
+            return None
+        return self._read_file(file_path)
+
+    @staticmethod
+    def _read_file(file_path: Path) -> Optional[Dict[str, Any]]:
         if not file_path.exists():
             return None
         try:
@@ -333,9 +367,14 @@ class S3AccountsStore:
         return f"{self.prefix}/{owner}/{filename}"
 
     def read_document(self, owner: str, filename: str) -> Optional[Dict[str, Any]]:
+        return self._read_key(self._key(owner, filename))
+
+    def read_root_document(self, filename: str) -> Optional[Dict[str, Any]]:
+        return self._read_key(f"{self.prefix}/{filename}")
+
+    def _read_key(self, key: str) -> Optional[Dict[str, Any]]:
         from botocore.exceptions import BotoCoreError, ClientError
 
-        key = self._key(owner, filename)
         try:
             obj = self._s3().get_object(Bucket=self.bucket, Key=key)
         except ClientError as exc:
@@ -368,7 +407,9 @@ class S3AccountsStore:
         return loaded if isinstance(loaded, dict) else None
 
     def _put_document(self, owner: str, filename: str, data: Dict[str, Any], **conditions: str) -> None:
-        key = self._key(owner, filename)
+        self._put_key(self._key(owner, filename), data, **conditions)
+
+    def _put_key(self, key: str, data: Dict[str, Any], **conditions: str) -> None:
         body = json.dumps(data, indent=2).encode("utf-8")
         self._s3().put_object(
             Bucket=self.bucket,
@@ -381,10 +422,17 @@ class S3AccountsStore:
 
     def create_document(self, owner: str, filename: str, document: Dict[str, Any]) -> bool:
         """Write ``filename`` only if it is new; ``False``, writing nothing, if it exists."""
+        return self._create_key(self._key(owner, filename), document)
+
+    def create_root_document(self, filename: str, document: Dict[str, Any]) -> bool:
+        """:meth:`create_document` for a file at the store's root."""
+        return self._create_key(f"{self.prefix}/{filename}", document)
+
+    def _create_key(self, key: str, document: Dict[str, Any]) -> bool:
         from botocore.exceptions import ClientError
 
         try:
-            self._put_document(owner, filename, document, IfNoneMatch="*")
+            self._put_key(key, document, IfNoneMatch="*")
         except ClientError as exc:
             if exc.response.get("Error", {}).get("Code") in {"PreconditionFailed", "ConditionalRequestConflict"}:
                 return False
@@ -407,6 +455,13 @@ class S3AccountsStore:
         data = _coerce_document(existing if existing is not None else None, default)
         yield data
         self._put_document(owner, filename, data)
+
+    @contextmanager
+    def edit_root_document(self, filename: str, *, default: Dict[str, Any]) -> Iterator[Dict[str, Any]]:
+        """:meth:`edit_document` for a file shared by all owners, at the store's root."""
+        data = _coerce_document(self.read_root_document(filename), default)
+        yield data
+        self._put_key(f"{self.prefix}/{filename}", data)
 
     def list_owner_files(self, owner: str) -> List[str]:
         prefix = f"{self.prefix}/{owner}/"

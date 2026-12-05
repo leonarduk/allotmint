@@ -5077,5 +5077,22 @@
     "saving": "Saving…",
     "saveFailed": "Something went wrong saving the account. Please try again.",
     "notFound": "This account can't be edited here."
+  },
+  "providers": {
+    "title": "Providers",
+    "subtitle": "Banks, platforms and pension companies, shared by all household users.",
+    "add": "Add provider",
+    "edit": "Edit",
+    "remove": "Remove",
+    "removeConfirm": "Remove the provider {{name}}?",
+    "name": "Provider name",
+    "url": "Website (optional)",
+    "empty": "No providers yet. Add one here, or when adding an account.",
+    "label": "Provider",
+    "field": "Provider (optional)",
+    "none": "None",
+    "new": "New provider…",
+    "loadFailed": "The provider list could not be loaded.",
+    "failed": "Not saved: {{error}}"
   }
 }

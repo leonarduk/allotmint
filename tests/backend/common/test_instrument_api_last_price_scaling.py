@@ -1,10 +1,13 @@
 """``last_price_gbp`` must be in pounds for pence-override tickers (#11653)."""
 
+import datetime as dt
+
 import pandas as pd
 import pytest
 
 from backend.common import holding_utils, portfolio_utils
 from backend.common import instrument_api as ia
+from backend.timeseries.cache import cache_only
 
 
 @pytest.fixture
@@ -46,3 +49,24 @@ def test_price_and_changes_does_not_rescale_snapshot_price(pence_line, monkeypat
     monkeypatch.setattr(portfolio_utils, "_PRICE_SNAPSHOT", {"GSK.L": {"last_price": 19.0}})
 
     assert ia._price_and_changes("GSK.L")["last_price_gbp"] == pytest.approx(19.0)
+
+
+def test_gbp_close_is_memoized_apart_from_the_stored_close(pence_line, monkeypatch):
+    loads = []
+    load = ia.load_meta_timeseries_range
+
+    def counting_load(*args, **kwargs):
+        loads.append(args)
+        return load(*args, **kwargs)
+
+    monkeypatch.setattr(ia, "load_meta_timeseries_range", counting_load)
+    day = dt.date(2024, 3, 1)
+    ia._close_on_cache_only.cache_clear()
+
+    with cache_only():
+        assert ia._close_on("GSK", "L", day) == pytest.approx(1900.0)
+        assert ia._gbp_close_on("GSK", "L", day) == pytest.approx(19.0)
+        assert ia._gbp_close_on("GSK", "L", day) == pytest.approx(19.0)
+    ia._close_on_cache_only.cache_clear()
+
+    assert len(loads) == 2

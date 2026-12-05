@@ -142,6 +142,7 @@
       "dataadmin": "Datenverwaltung",
       "dataexplorer": "Datei-Explorer",
       "dataquality": "Datenqualität",
+      "datasources": "Datenquellen",
       "dividends": "Dividenden",
       "group": "Gruppe",
       "help": "Hilfe",
@@ -228,6 +229,49 @@
       "amount": "Betrag"
     },
     "total": "Gesamt"
+  },
+  "dataSources": {
+    "intro": "Externe Datenfeeds und wann jeder zuletzt funktioniert hat. Das Öffnen dieser Seite ruft keinen Anbieter auf. Wartezeiten und Nachrichtenkontingente gelten nur für diesen Server.",
+    "reload": "Neu laden",
+    "offline": "Der Offline-Modus ist aktiv: Marktdatenfeeds werden nicht abgerufen.",
+    "notAuthorized": "Sie sind nicht berechtigt, die Datenquellen anzusehen.",
+    "loadError": "Datenquellen konnten nicht geladen werden.",
+    "noKey": "Keiner nötig",
+    "configured": "Konfiguriert",
+    "missing": "Nicht gesetzt",
+    "notRecorded": "Nicht erfasst",
+    "never": "nie",
+    "lastAttempt": "Letzter Versuch",
+    "lastSuccess": "Letzter Erfolg",
+    "lastFailure": "Letzter Fehler",
+    "failureStreak": "Fehler in Folge: {{total}}",
+    "newestData": "Neueste gespeicherte Daten",
+    "cooldown": "Pausiert noch etwa {{minutes}} Min.",
+    "quota": "Anfragen heute: {{used}} von {{limit}}",
+    "lastRun": "Letzter Bot-Lauf",
+    "columns": {
+      "feed": "Feed",
+      "state": "Status",
+      "key": "Schlüssel oder Einstellung",
+      "refresh": "Aktualisierung",
+      "results": "Ergebnisse",
+      "signals": "Weitere Signale"
+    },
+    "state": {
+      "ok": "OK",
+      "stale": "Veraltet",
+      "failing": "Fehlerhaft",
+      "cooling_down": "Pausiert",
+      "disabled": "Deaktiviert",
+      "not_configured": "Nicht konfiguriert",
+      "never_run": "Nie ausgeführt",
+      "not_tracked": "Nicht erfasst",
+      "unknown": "Unbekannt"
+    },
+    "reason": {
+      "offline": "Offline-Modus",
+      "setting_off": "In der Konfiguration ausgeschaltet"
+    }
   },
   "dataQuality": {
     "title": "Datenqualität",
@@ -2121,6 +2165,7 @@
     "config": {
       "otherParams": "Weitere Parameter",
       "otherSwitches": "Andere Schalter",
+      "readOnlyObject": "Hier schreibgeschützt. Bearbeiten Sie config.yaml, um diese Einstellungen zu ändern.",
       "save": "Speichern",
       "tabsEnabled": "Tabs aktiviert",
       "title": "Schalter & Parameter",

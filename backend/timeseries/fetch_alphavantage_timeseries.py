@@ -6,6 +6,7 @@ import pandas as pd
 import requests
 
 from backend import config_module
+from backend.common import feed_status
 from backend.common.url_validator import validate_external_url
 from backend.logging_setup import sanitise_log_value
 from backend.timeseries.ticker_validator import is_valid_ticker, record_skipped_ticker
@@ -178,9 +179,11 @@ def fetch_alphavantage_timeseries_range(
 
         df["Ticker"] = symbol
         df["Source"] = "AlphaVantage"
+        feed_status.record_success("alphavantage-prices")
 
         return df[["Date", "Open", "High", "Low", "Close", "Volume", "Ticker", "Source"]]
     except Exception as e:
+        feed_status.record_if_provider_fault("alphavantage-prices", e)
         logger.error("Failed to fetch Alpha Vantage data for %s: %s", sanitise_log_value(symbol), sanitise_log_value(e))
         raise
 

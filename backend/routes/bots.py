@@ -72,6 +72,10 @@ def _require_admin(identity: Optional[str] = Depends(get_active_user)) -> Option
     return identity
 
 
+# For other admin-only routes that share this rule (Data sources, #11621).
+require_admin = _require_admin
+
+
 def _bot_or_404(bot_id: str) -> Bot:
     try:
         return get_bot(bot_id)

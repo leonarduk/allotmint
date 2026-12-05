@@ -18,6 +18,8 @@ import math
 import time
 from typing import Any, Dict, Mapping, Optional
 
+from backend.common import feed_status
+
 # (marketState, currentTradingPeriod key), checked in this order.
 _SESSIONS = (("PRE", "pre"), ("REGULAR", "regular"), ("POST", "post"))
 
@@ -105,12 +107,18 @@ def chart_quote(ticker: Any) -> Dict[str, Any]:
     so callers keep their existing per-symbol error handling.
     """
 
-    history = ticker.history(period="1d", interval="1d", auto_adjust=False)
-    metadata: Mapping[str, Any] = ticker.get_history_metadata() or {}
+    try:
+        history = ticker.history(period="1d", interval="1d", auto_adjust=False)
+        metadata: Mapping[str, Any] = ticker.get_history_metadata() or {}
+    except Exception as exc:
+        feed_status.record_if_provider_fault("yahoo-quotes", exc)
+        raise
 
     price = _price_or_none(metadata.get("regularMarketPrice"))
     if price is None:
         price = _last_row_value(history, "Close")
+    if price is not None:
+        feed_status.record_success("yahoo-quotes")
     previous_close = _price_or_none(metadata.get("chartPreviousClose"))
     if previous_close is None:
         previous_close = _price_or_none(metadata.get("previousClose"))

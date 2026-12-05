@@ -15,6 +15,7 @@ from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 
 from backend import config
+from backend.common import feed_status
 from backend.logging_setup import sanitise_log_value
 from backend.utils.currency_utils import currency_from_isin
 from backend.utils.timeseries_helpers import STANDARD_COLUMNS, _is_isin, round_price_columns
@@ -67,7 +68,11 @@ def fetch_ft_timeseries_range(
     )
     url = template.format(ticker=ticker)
     logger.info("Navigating to %s", sanitise_log_value(url))
-    driver = init_driver(headless=headless, user_agent=user_agent)
+    try:
+        driver = init_driver(headless=headless, user_agent=user_agent)
+    except Exception as exc:
+        feed_status.record_failure("ft", exc)
+        raise
 
     try:
         driver.get(url)
@@ -107,10 +112,14 @@ def fetch_ft_timeseries_range(
                 df[col] = None
         # Significant figures, not fixed dp, matching the other providers (#9456).
         round_price_columns(df)
+        feed_status.record_success("ft")
 
         return df[STANDARD_COLUMNS]
 
     except Exception as e:
+        # A wait timeout is also what an unlisted ISIN looks like, so it does not count.
+        if type(e).__name__ == "WebDriverException" or feed_status.is_provider_fault(e):
+            feed_status.record_failure("ft", e)
         logger.warning("FT fetch failed for %s: %s", sanitise_log_value(ticker), sanitise_log_value(e))
         return pd.DataFrame(columns=STANDARD_COLUMNS)
 

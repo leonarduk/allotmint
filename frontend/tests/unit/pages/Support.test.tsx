@@ -449,6 +449,80 @@ describe("Support page", () => {
     expect(mockUpdateConfig).toHaveBeenCalledWith({ count: 7 });
   });
 
+  it("shows object settings read-only instead of as [object Object] (#11623)", async () => {
+    mockGetConfig.mockResolvedValue({
+      theme: "system",
+      trading_agent: { rsi_buy: 25 },
+      trend_watch: { min_signals: 3 },
+      tabs: { group: true },
+    });
+    render(<Support />, { wrapper: MemoryRouter });
+    await expandSection(en.support.config.title);
+
+    const group = await screen.findByRole("group", { name: "trading_agent" });
+    expect(group).toHaveTextContent('"rsi_buy": 25');
+    expect(group).toHaveTextContent(en.support.config.readOnlyObject);
+    expect(screen.getByRole("group", { name: "trend_watch" })).toHaveTextContent("min_signals");
+    expect(screen.queryByRole("textbox", { name: "trading_agent" })).toBeNull();
+    expect(screen.queryByDisplayValue("[object Object]")).toBeNull();
+  });
+
+  it("keeps text settings as text and reads other inputs as JSON (#11623)", async () => {
+    mockGetConfig.mockResolvedValue({
+      count: 5,
+      repo_name: "abc",
+      cleared: "x",
+      theme: "system",
+      tabs: { group: true },
+    });
+    mockUpdateConfig.mockResolvedValue(undefined);
+    render(<Support />, { wrapper: MemoryRouter });
+    await expandSection(en.support.config.title);
+
+    const edits: [string, string][] = [
+      ["count", "8"],
+      ["repo_name", "123"],
+      ["cleared", "null"],
+    ];
+    for (const [name, text] of edits) {
+      const input = await screen.findByRole("textbox", { name });
+      await act(async () => {
+        await userEvent.clear(input);
+        await userEvent.type(input, text);
+      });
+    }
+    await act(async () => {
+      await userEvent.click(screen.getByRole("button", { name: en.support.config.save }));
+    });
+
+    expect(mockUpdateConfig).toHaveBeenCalledWith({ count: 8, repo_name: "123", cleared: null });
+  });
+
+  it("shows the server's reason next to the rejected setting (#11623)", async () => {
+    const reason = "uvicorn_port: must be a whole number from 1 to 65535, got 'abc'";
+    mockGetConfig.mockResolvedValue({ uvicorn_port: 5, theme: "system", tabs: { group: true } });
+    mockUpdateConfig.mockRejectedValue(
+      Object.assign(new Error(reason), { body: { detail: reason, field: "uvicorn_port" } }),
+    );
+    render(<Support />, { wrapper: MemoryRouter });
+    await expandSection(en.support.config.title);
+
+    const input = await screen.findByRole("textbox", { name: "uvicorn_port" });
+    await act(async () => {
+      await userEvent.clear(input);
+      await userEvent.type(input, "abc");
+    });
+    await act(async () => {
+      await userEvent.click(screen.getByRole("button", { name: en.support.config.save }));
+    });
+
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent(reason);
+    expect(input.parentElement).toContainElement(alert);
+    expect(screen.getByText(`${en.support.status.error}: ${reason}`)).toBeInTheDocument();
+    expect(input).toHaveValue("abc");
+  });
+
   it("does not re-send local_login_email on Save after the override was changed (#7933)", async () => {
     window.history.replaceState(null, "", "#local-login-override");
     mockGetOwners.mockResolvedValue([

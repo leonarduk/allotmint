@@ -35,6 +35,7 @@ class ConfigTabsContract(SpaContractBase):
     owner: bool
     dataadmin: bool
     dataquality: bool
+    datasources: bool
     dataexplorer: bool
     awscosts: bool
     virtual: bool

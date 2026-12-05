@@ -64,6 +64,7 @@ class TabsConfig:
     owner: bool = True
     dataadmin: bool = True
     dataquality: bool = True
+    datasources: bool = True
     dataexplorer: bool = True
     awscosts: bool = True
     virtual: bool = True
@@ -231,7 +232,7 @@ class Config:
     fx_reference_currencies: Optional[List[str]] = None
     default_sector_region: str = "US"
 
-    alpha_vantage_enabled: Optional[bool] = None
+    alpha_vantage_enabled: bool = False
     alpha_vantage_key: Optional[str] = None
     fundamentals_cache_ttl_seconds: Optional[int] = None
     # Max age (days) of an investment trust NAV before its premium/discount is
@@ -354,6 +355,18 @@ def _coerce_bool_with_default(value: Any, *, key: str, default: bool) -> bool:
     if isinstance(value, bool):
         return value
     raise ConfigValidationError(f"'{key}' must be a boolean when provided")
+
+
+def _parse_alpha_vantage_enabled(value: Any) -> bool:
+    """Return ``alpha_vantage_enabled``, treating anything but a boolean as off.
+
+    The key was never loaded before #11623, so an existing file may hold any
+    value; warn rather than fail startup. ``PUT /config`` only accepts booleans.
+    """
+    if value is not None and not isinstance(value, bool):
+        logger.warning("Ignoring alpha_vantage_enabled: expected true or false, got %s", type(value).__name__)
+        return False
+    return bool(value)
 
 
 def _flatten_dict(src: Dict[str, Any], dst: Dict[str, Any]) -> None:
@@ -828,6 +841,7 @@ def build_config(data: Dict[str, Any], *, check_google_auth: bool = True) -> Con
         fx_history_start=str(data["fx_history_start"]) if data.get("fx_history_start") else None,
         fx_reference_currencies=_parse_str_list(data.get("fx_reference_currencies")),
         default_sector_region=data.get("default_sector_region", "US"),
+        alpha_vantage_enabled=_parse_alpha_vantage_enabled(data.get("alpha_vantage_enabled")),
         alpha_vantage_key=data.get("alpha_vantage_key"),
         fundamentals_cache_ttl_seconds=data.get("fundamentals_cache_ttl_seconds"),
         nav_max_age_days=_parse_optional_positive_int(data.get("nav_max_age_days"), key="nav_max_age_days"),

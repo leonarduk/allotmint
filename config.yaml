@@ -116,6 +116,7 @@ ui:
     logs: true
     plot: true
     dataquality: true
+    datasources: true
     awscosts: true
     help: true
     research: true

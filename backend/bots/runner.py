@@ -35,6 +35,7 @@ from backend.auth import system_job_context
 from backend.bots.registry import Bot, BotRunContext, BotSettings, Cadence, RunResult, RunTrigger, Schedule, get_bot
 from backend.bots.runs import RunRecord, get_run, latest_run, list_runs, new_run_id, save_run
 from backend.bots.settings import load_settings
+from backend.common import feed_status
 from backend.config import config
 from backend.logging_setup import sanitise_exception_traceback, sanitise_log_value
 
@@ -310,6 +311,10 @@ def execute(
         if reraise:
             raise
         return failed, None
+    finally:
+        # Feed events are written at most once a minute; a Lambda may freeze
+        # as soon as the run ends, so write what the run left in memory.
+        feed_status.flush()
 
     finished = _safe_save(_finish(record, result, _now()))
     logger.info(

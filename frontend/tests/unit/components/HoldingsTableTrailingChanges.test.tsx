@@ -15,9 +15,16 @@ vi.mock('@/api', async () => {
 });
 
 import { HoldingsTable } from '@/components/HoldingsTable';
-import { COLUMN_VISIBILITY_STORAGE_KEY } from '@/lib/holdingsColumns';
-import { withTrailingChanges } from '@/lib/holdingsTrailingChanges';
-import type { Holding, InstrumentSummary } from '@/types';
+import {
+  COLUMN_VISIBILITY_STORAGE_KEY,
+  RELATIVE_VIEW_HIDDEN,
+} from '@/lib/holdingsColumns';
+import { toRollupRows, toScopedHoldingRows } from '@/lib/rollupAdapter';
+import {
+  TRAILING_CHANGE_COLUMNS,
+  withTrailingChanges,
+} from '@/lib/holdingsTrailingChanges';
+import type { Account, Holding, InstrumentSummary } from '@/types';
 
 const HEADERS = [
   '1D % change',
@@ -88,6 +95,41 @@ describe('HoldingsTable trailing % change columns (#11628)', () => {
     renderTable({ showTrailingChanges: false });
     expect(screen.queryByText('6M % change')).not.toBeInTheDocument();
   });
+
+  it('keeps the columns in relative view, as they hold no money', () => {
+    for (const { key } of TRAILING_CHANGE_COLUMNS) {
+      expect(RELATIVE_VIEW_HIDDEN.has(key)).toBe(false);
+    }
+  });
+
+  it.each(['flat', 'rollup'])(
+    'shows a 1D change with the sign of the day change in %s rows',
+    (mode) => {
+      localStorage.setItem(
+        COLUMN_VISIBILITY_STORAGE_KEY,
+        JSON.stringify({ change_1d: true })
+      );
+      const scoped = toScopedHoldingRows([
+        {
+          owner: 'a',
+          account_type: 'isa',
+          holdings: [
+            { ...lot('UP', 'A'), day_change_gbp: 20 },
+            { ...lot('DOWN', 'C'), day_change_gbp: -20 },
+          ],
+        } as Account,
+      ]);
+      const shown = mode === 'flat' ? scoped : toRollupRows(scoped);
+      renderTable({
+        holdings: withTrailingChanges(shown, scoped, []),
+        rollupMode: mode === 'rollup',
+      });
+      const rowFor = (ticker: string) =>
+        tableRows().find((row) => row.textContent?.includes(ticker));
+      expect(rowFor('UP')).toHaveTextContent('25.0%');
+      expect(rowFor('DOWN')).toHaveTextContent('-16.7%');
+    }
+  );
 
   it('shows a dash for missing history and sorts it last both ways', async () => {
     localStorage.setItem(

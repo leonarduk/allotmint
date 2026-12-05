@@ -65,6 +65,30 @@ describe('takeHomePay', () => {
     expect(without.takeHome - relieved.takeHome).toBeCloseTo(3600);
   });
 
+  it('tapers the allowance on income net of the gross contribution at source', () => {
+    // £6,000 includes relief; £4,800 leaves pay. Adjusted net income is
+    // £110,000 - £6,000 = £104,000, so the allowance is £10,570. At source the
+    // whole salary stays taxable: £110,000 - £10,570 = £99,430, of which the
+    // extended £43,700 band is basic rate and £55,730 is higher rate.
+    const result = pay({
+      gross: 110000,
+      contribution: 6000,
+      method: 'relief_at_source',
+    });
+    expect(result.pension).toBe(4800);
+    expect(result.incomeTax).toBeCloseTo(31032);
+    expect(result.takeHome).toBeCloseTo(69957.4);
+  });
+
+  it('caps an at source contribution at the salary', () => {
+    // 80% of the capped £60,000 leaves pay. Tax (all at basic rate in the
+    // extended band) and NI are still due, so take-home is below zero.
+    const result = pay({ contribution: 70000, method: 'relief_at_source' });
+    expect(result.pension).toBe(48000);
+    expect(result.incomeTax).toBeCloseTo(9486);
+    expect(result.takeHome).toBeCloseTo(-696.6);
+  });
+
   it('also saves National Insurance through salary sacrifice', () => {
     const result = pay({ contribution: 6000, method: 'salary_sacrifice' });
     expect(result.nationalInsurance).toBeCloseTo(3090.6);

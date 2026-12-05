@@ -9,6 +9,7 @@ from typing import Any, Dict, List, Optional
 
 import yaml
 from fastapi import APIRouter, HTTPException
+from fastapi.responses import JSONResponse
 
 from backend import config_module
 from backend.config import (
@@ -16,8 +17,10 @@ from backend.config import (
     _project_config_path,
     validate_google_auth,
 )
+from backend.config_validation import ConfigFieldError, validate_config_changes
 from backend.contracts_spa import ConfigContract
 from backend.logging_setup import sanitise_log_value
+from backend.utils.yaml_edit import YamlEditError, write_yaml_preserving
 
 _TRUE_STRINGS = {"1", "true", "yes"}
 _FALSE_STRINGS = {"0", "false", "no"}
@@ -169,6 +172,28 @@ def _route_flat_keys_into_sections(incoming: Dict[str, Any], stored: Dict[str, A
     return routed, routed_keys
 
 
+def _check_incoming(payload: Dict[str, Any], incoming: Dict[str, Any], stored: Dict[str, Any]) -> None:
+    """Raise :class:`ConfigFieldError` if the update would damage a setting."""
+    # Checked on the raw payload: normalising replaces a non-mapping ``ui`` or
+    # ``auth`` with an empty section, which would report success and save nothing.
+    for name in ("ui", "auth"):
+        if name in payload and not isinstance(payload[name], dict):
+            raise ConfigFieldError(name, f"must be a group of named settings, got {payload[name]!r}")
+    validate_config_changes(incoming, stored)
+
+
+def _drop_added_placeholders(persisted: Dict[str, Any], stored: Dict[str, Any]) -> None:
+    """Remove the empty ``ui``/``auth`` entries that normalising adds to a file without them."""
+    stored_auth = stored.get("auth")
+    auth = persisted.get("auth")
+    if isinstance(auth, dict) and auth.get("google_auth_enabled") is None:
+        if not isinstance(stored_auth, dict) or "google_auth_enabled" not in stored_auth:
+            auth.pop("google_auth_enabled", None)
+    for name in ("ui", "auth"):
+        if persisted.get(name) == {} and name not in stored:
+            persisted.pop(name)
+
+
 @router.get("")
 def read_config() -> Dict[str, Any]:
     """Return the full application configuration."""
@@ -277,8 +302,8 @@ def _migrate_legacy_mcp_tools(incoming: Dict[str, Any], merged: Dict[str, Any]) 
     merged_mcp["mcp_tools"] = migrate_legacy_tool_switches(merged_mcp["mcp_tools"])
 
 
-@write_router.put("")
-def update_config(payload: Dict[str, Any]) -> Dict[str, Any]:
+@write_router.put("", response_model=None)
+def update_config(payload: Dict[str, Any]) -> Dict[str, Any] | JSONResponse:
     """Update configuration values and persist them to ``config.yaml``."""
     path: Path = _project_config_path()
     stored_data: Dict[str, Any] = {}
@@ -310,6 +335,12 @@ def update_config(payload: Dict[str, Any]) -> Dict[str, Any]:
         incoming, routed_keys = _route_flat_keys_into_sections(
             _normalise_config_structure(incoming_payload), existing_data
         )
+        try:
+            _check_incoming(incoming_payload, incoming, existing_data)
+        except ConfigFieldError as exc:
+            logger.error("Rejected invalid config update: %s", sanitise_log_value(exc))
+            # ``field`` lets the Support page put the message next to the input.
+            return JSONResponse(status_code=400, content={"detail": str(exc), "field": exc.field})
         deep_merge(data, incoming)
         _migrate_legacy_mcp_tools(incoming, data)
         # A stale top-level duplicate of a routed key is dead (the section
@@ -423,9 +454,12 @@ def update_config(payload: Dict[str, Any]) -> Dict[str, Any]:
         )
 
     if has_changes:
+        _drop_added_placeholders(persisted_data, stored_data)
         try:
-            with path.open("w", encoding="utf-8") as fh:
-                yaml.safe_dump(persisted_data, fh, sort_keys=False)
+            write_yaml_preserving(path, persisted_data)
+        except YamlEditError as exc:
+            logger.error("Could not edit config file: %s", sanitise_log_value(exc))
+            raise HTTPException(500, f"Could not save without damaging config.yaml ({exc}); edit the file by hand.")
         except Exception as exc:
             raise HTTPException(500, f"Failed to write config: {exc}")
 

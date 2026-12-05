@@ -424,9 +424,9 @@ async def test_update_config_empty_payload_env_toggle_requires_client_id(
 async def test_update_config_type_error_returns_generic_message(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    """A TypeError from validate_config_data (e.g. an unknown key in the
-    ``trading_agent`` section) must not leak internal Python details such as
-    class or argument names into the 400 response body."""
+    """A TypeError from validate_config_data (e.g. an unknown key already in
+    the stored ``trading_agent`` section) must not leak internal Python details
+    such as class or argument names into the 400 response body."""
     config_path = tmp_path / "config.yaml"
     _write_config(config_path, {"auth": {"disable_auth": True}})
     monkeypatch.setattr(routes_config, "_project_config_path", lambda: config_path)
@@ -438,7 +438,7 @@ async def test_update_config_type_error_returns_generic_message(
     monkeypatch.setattr(routes_config.config_module, "validate_config_data", _raise_type_error)
 
     with pytest.raises(HTTPException) as exc:
-        routes_config.update_config({"trading_agent": {"foo": "bar"}})
+        routes_config.update_config({"base_currency": "USD"})
 
     assert exc.value.status_code == 400
     detail = exc.value.detail

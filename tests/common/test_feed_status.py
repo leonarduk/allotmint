@@ -55,8 +55,10 @@ def test_failure_streak_accumulates_across_writes_and_success_ends_it():
 
 
 def test_repeated_writes_by_one_process_count_each_failure_once():
-    for _ in range(3):
+    for expected in range(1, 4):
         feed_status.record_failure("fx", "down")
+        # Reading between writes must not feed the merged count back into memory.
+        assert feed_status.load_record("fx").consecutive_failures == expected
         feed_status.flush()
 
     assert feed_status.load_record("fx").consecutive_failures == 3

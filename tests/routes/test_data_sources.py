@@ -1,5 +1,7 @@
 """``GET /data-sources`` (#11621)."""
 
+from datetime import date
+
 import pandas as pd
 import pytest
 import requests
@@ -11,6 +13,7 @@ from backend.common import feed_status, prices
 from backend.config import config
 from backend.routes import data_sources
 from backend.timeseries import boe_rates, fred_series
+from backend.timeseries.fetch_stooq_timeseries import StooqRateLimitError, fetch_stooq_timeseries_range
 
 SECRET = "SECRETKEY987"
 
@@ -65,6 +68,22 @@ def test_forced_rates_failure_shows_as_failing_while_prices_refresh(client, monk
         assert feeds[feed_id]["state"] == "failing"
         assert feeds[feed_id]["last_failure"]
         assert "no route to host" in feeds[feed_id]["last_error"]
+
+
+def test_stooq_daily_limit_shows_as_cooling_down(client, monkeypatch):
+    limited = requests.Response()
+    limited.status_code = 200
+    limited._content = b"Exceeded the daily hits limit"
+    monkeypatch.setattr("backend.timeseries.fetch_stooq_timeseries.STOOQ_DISABLED_UNTIL", date.min)
+    monkeypatch.setattr("backend.timeseries.fetch_stooq_timeseries.is_valid_ticker", lambda *_args: True)
+    monkeypatch.setattr(requests, "get", lambda *_args, **_kwargs: limited)
+
+    with pytest.raises(StooqRateLimitError):
+        fetch_stooq_timeseries_range("VOD", "L", date(2026, 1, 1), date(2026, 1, 2))
+
+    row = _feeds(client)["stooq"]
+    assert row["state"] == "cooling_down"
+    assert row["cooldown_seconds"] > 0
 
 
 def test_newest_stored_date_is_reported(client, monkeypatch):

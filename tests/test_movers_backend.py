@@ -74,7 +74,7 @@ def test_top_movers_min_weight(monkeypatch):
         lambda t, latest: (t.split(".", 1)[0], t.split(".", 1)[1] if "." in t else "L"),
     )
     monkeypatch.setattr(ia, "_LATEST_PRICES", {})
-    monkeypatch.setattr(ia, "_close_on", lambda sym, ex, d: 100.0)
+    monkeypatch.setattr(ia, "_gbp_close_on", lambda sym, ex, d: 100.0)
     monkeypatch.setattr(
         ia,
         "price_change_pct",
@@ -135,7 +135,7 @@ def test_top_movers_fetches_prices_concurrently(monkeypatch):
         lambda t, latest: (t.split(".", 1)[0], t.split(".", 1)[1] if "." in t else "L"),
     )
     monkeypatch.setattr(ia, "_LATEST_PRICES", {})
-    monkeypatch.setattr(ia, "_close_on", lambda sym, ex, d: 100.0)
+    monkeypatch.setattr(ia, "_gbp_close_on", lambda sym, ex, d: 100.0)
     monkeypatch.setattr(ia, "get_security_meta", lambda t: {"name": t})
 
     tickers = [f"T{i}.L" for i in range(6)]

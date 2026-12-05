@@ -340,7 +340,9 @@ def update_config(payload: Dict[str, Any]) -> Dict[str, Any] | JSONResponse:
         except ConfigFieldError as exc:
             logger.error("Rejected invalid config update: %s", sanitise_log_value(exc))
             # ``field`` lets the Support page put the message next to the input.
-            return JSONResponse(status_code=400, content={"detail": str(exc), "field": exc.field})
+            # Built from the validator's own wording, never the exception's text.
+            detail = f"{exc.field}: {exc.reason}"
+            return JSONResponse(status_code=400, content={"detail": detail, "field": exc.field})
         deep_merge(data, incoming)
         _migrate_legacy_mcp_tools(incoming, data)
         # A stale top-level duplicate of a routed key is dead (the section

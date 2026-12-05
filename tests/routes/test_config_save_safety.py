@@ -106,6 +106,12 @@ def test_bad_value_is_rejected_and_file_unchanged(config_path, client, payload, 
     assert config_path.read_bytes() == before
 
 
+def test_rejection_detail_names_the_setting_and_the_expected_value(config_path, client):
+    response = client.put("/config", json={"nav_refresh_time": "99:99"})
+
+    assert response.json()["detail"] == "nav_refresh_time: must be a 24-hour HH:MM time, got '99:99'"
+
+
 def test_uneditable_file_returns_500_and_is_left_alone(config_path, client):
     # Changing an anchored value would change its alias too, so it is refused.
     config_path.write_text("market_data:\n  stooq_timeout: &t 10\nstooq_copy: *t\n", encoding="utf-8")

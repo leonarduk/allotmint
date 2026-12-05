@@ -29,6 +29,7 @@ class ConfigFieldError(ConfigValidationError):
     def __init__(self, field: str, reason: str) -> None:
         super().__init__(f"{field}: {reason}")
         self.field = field
+        self.reason = reason
 
 
 Rule = Callable[[str, Any], None]
@@ -122,14 +123,14 @@ def _iso_date(field: str, value: Any) -> None:
         _fail(field, "a date as YYYY-MM-DD", value)
 
 
-def _existing_parser(parser: Callable[..., Any], **kwargs: Any) -> Rule:
-    """Reuse a loader parser, attaching the field name to its error."""
+def _existing_parser(parser: Callable[..., Any], expected: str, **kwargs: Any) -> Rule:
+    """Reuse a loader parser, reporting a rejected value like the other rules."""
 
     def check(field: str, value: Any) -> None:
         try:
             parser(value, key=field, **kwargs)
         except ConfigValidationError as exc:
-            raise ConfigFieldError(field, str(exc)) from exc
+            raise ConfigFieldError(field, f"must be {expected}, got {value!r}") from exc
 
     return check
 
@@ -277,11 +278,13 @@ FIELD_RULES: Dict[str, Rule] = {
     # A fraction, not a percentage: 0.04 is 4%.
     "risk_free_rate": _optional(_number(lambda n: -1 < n < 1, "a fraction between -1 and 1 (0.04 for 4%)")),
     "fx_history_start": _optional(_iso_date),
-    "demo_link_ttl_hours": _existing_parser(_parse_positive_int, default=72),
-    "nav_max_age_days": _existing_parser(_parse_optional_positive_int),
-    "nav_refresh_time": _existing_parser(_parse_hh_mm, default="18:30"),
-    "nav_refresh_request_interval_seconds": _existing_parser(_parse_non_negative, default=2.0),
-    "nav_refresh_cache_ttl_seconds": _existing_parser(_parse_non_negative, default=3600.0),
+    "demo_link_ttl_hours": _existing_parser(_parse_positive_int, "a positive whole number", default=72),
+    "nav_max_age_days": _existing_parser(_parse_optional_positive_int, "a positive whole number"),
+    "nav_refresh_time": _existing_parser(_parse_hh_mm, "a 24-hour HH:MM time", default="18:30"),
+    "nav_refresh_request_interval_seconds": _existing_parser(
+        _parse_non_negative, "a number of at least 0", default=2.0
+    ),
+    "nav_refresh_cache_ttl_seconds": _existing_parser(_parse_non_negative, "a number of at least 0", default=3600.0),
     "error_summary": _optional(_mapping),
 }
 

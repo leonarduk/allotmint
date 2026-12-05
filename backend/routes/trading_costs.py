@@ -16,6 +16,7 @@ from backend.common.account_providers import read_providers
 from backend.common.authz import ensure_owner_access
 from backend.common.errors import log_owner_not_found
 from backend.common.instruments import get_instrument_meta, resolve_instrument_ticker
+from backend.common.portfolio_loader import ACCOUNT_STEM_KEY
 from backend.logging_setup import sanitise_log_value
 from backend.routes import get_active_user
 from backend.routes._accounts import resolve_accounts_root, resolve_owner_directory
@@ -47,7 +48,8 @@ def _accounts(
     holdings: Dict[str, List[Mapping[str, Any]]] = {}
     for item in portfolio.get("accounts") or []:
         raw_type = str(item.get("account_type") or "")
-        key = raw_type.lower()
+        # Ledger rows name an account by its file stem, which ``account_type`` may not match.
+        key = str(item[ACCOUNT_STEM_KEY]).lower()
         accounts[key] = Account(
             key=key,
             account_type=supported_account_type(raw_type),
@@ -80,7 +82,7 @@ def owner_trading_costs(owner: str, request: Request, user: Optional[str] = Depe
     providers = {p["id"]: p["name"] for p in read_providers(store)}
     with cache_only():
         try:
-            portfolio = portfolio_mod.build_owner_portfolio(owner, accounts_root)
+            portfolio = portfolio_mod.build_owner_portfolio(owner, accounts_root, include_account_stem=True)
         except FileNotFoundError as exc:
             log_owner_not_found(owner)
             raise HTTPException(status_code=404, detail="Owner not found") from exc

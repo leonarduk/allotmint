@@ -64,6 +64,8 @@ _CASH_TYPES = frozenset(
     {"DEPOSIT", "WITHDRAWAL", "DIVIDEND", "DIVIDENDS", "INTEREST", "FEES", "FEE", "FEES_REFUND", "INTEREST_CHARGE"}
 )
 _KNOWN_TYPES = _TRADE_TYPES | _MOVEMENT_TYPES | _CASH_TYPES
+# Everything :mod:`backend.common.transaction_reconciliation` puts on a balancing row.
+_BALANCING_FIELDS = frozenset({"date", "type", "ticker", "units", "synthetic"})
 _NON_NEGATIVE = ("units", "price_gbp", "price", "fees", "stamp_duty", "fx_charge")
 
 CASH_ISA_REASON = "A cash ISA accepts only cash transactions"
@@ -276,6 +278,17 @@ def _number_error(row: Mapping[str, Any]) -> Optional[str]:
     return breakdown_error(row.get("fees"), row.get("stamp_duty"), row.get("fx_charge"))
 
 
+def _synthetic_error(tx_type: str, row: Mapping[str, Any]) -> Optional[str]:
+    """``synthetic`` marks the app's own balancing rows, so a file may only carry
+    it on a row of exactly that shape: a bare unit adjustment."""
+    if not row.get("synthetic"):
+        return None
+    fields = {key for key, value in row.items() if value is not None}
+    if row["synthetic"] is True and tx_type in ("BUY", "SELL") and fields <= _BALANCING_FIELDS:
+        return None
+    return "synthetic marks AllotMint's own balancing rows: only date, type BUY or SELL, ticker and units"
+
+
 def _needs_value(tx_type: str, row: Mapping[str, Any]) -> bool:
     """Whether a row must say what it was worth. A balancing row the app wrote
     itself (``synthetic``) and a movement of cash units never do."""
@@ -307,7 +320,7 @@ def row_error(row: Mapping[str, Any], latest: date, *, cash_only: bool) -> Optio
         return f"Rows marked {', '.join(flagged)} are written by AllotMint itself and cannot be imported"
     tx_type = str(row.get("type") or "").strip().upper()
     error = _date_error(row.get("date"), latest) or (None if tx_type else "type is required")
-    error = error or _number_error(row) or _shape_error(tx_type, row)
+    error = error or _synthetic_error(tx_type, row) or _number_error(row) or _shape_error(tx_type, row)
     if error is None and cash_only and is_instrument_row(row):
         return CASH_ISA_REASON
     return error
@@ -357,24 +370,37 @@ class _Ledger:
             if row.get("external_id"):
                 self.by_external_id[str(row["external_id"])].append(index)
 
-    def claim(self, candidates: Sequence[int], accepts) -> bool:
+    def claim(self, candidates: Sequence[int], accepts) -> Optional[Mapping[str, Any]]:
+        """The first unclaimed candidate ``accepts`` takes, now used up."""
         for index in candidates:
             if index in self.unused and accepts(self.rows[index]):
                 self.unused.discard(index)
-                return True
-        return False
+                return self.rows[index]
+        return None
 
     def claim_exact(self, row: Mapping[str, Any]) -> bool:
         wanted = _comparable(row)
-        return self.claim(self.by_economics.get(_economic_key(row), []), lambda held: held == wanted)
+        return self.claim(self.by_economics.get(_economic_key(row), []), lambda held: held == wanted) is not None
 
-    def claim_similar(self, row: Mapping[str, Any]) -> bool:
-        """The same movement, unless both rows carry external ids that differ."""
+    def claim_similar(self, row: Mapping[str, Any]) -> Optional[Mapping[str, Any]]:
+        """The same movement, unless both rows carry external ids that differ.
+
+        An id on one side only is not a difference: a statement with ids must
+        still match rows typed in by hand, and a hand-made file rows imported
+        with ids.
+        """
         own = row.get("external_id")
         return self.claim(
             self.by_economics.get(_economic_key(row), []),
             lambda held: not (own and held.get("external_id") and held["external_id"] != own),
         )
+
+
+def _similar_message(row: Mapping[str, Any], held: Mapping[str, Any]) -> str:
+    message = "Matches a transaction already on this account"
+    if row.get("external_id") or not held.get("external_id"):
+        return message
+    return f"{message} (external id {held['external_id']}); if this is another one, give it its own external_id"
 
 
 def _mark_duplicates(rows: Sequence[ImportRow], ledger: _Ledger, elsewhere: Mapping[str, str]) -> None:
@@ -394,8 +420,8 @@ def _mark_duplicates(rows: Sequence[ImportRow], ledger: _Ledger, elsewhere: Mapp
                 item.status, item.message = DUPLICATE, f"This external id is already on {elsewhere[external_id]}"
             elif external_id and external_id in seen:
                 item.status, item.message = DUPLICATE, "This external id appears earlier in the file"
-            elif ledger.claim_similar(item.row):
-                item.status, item.message = DUPLICATE, "Matches a transaction already on this account"
+            elif (held := ledger.claim_similar(item.row)) is not None:
+                item.status, item.message = DUPLICATE, _similar_message(item.row, held)
         if external_id:
             seen.add(external_id)
 

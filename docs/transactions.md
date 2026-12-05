@@ -190,7 +190,11 @@ other stored field).
   `external_id`, or with the same date, type, instrument, quantity, price,
   amount and fees (notes are ignored; repeats are counted, so two identical
   rows in the file match only as many as the account holds). An `external_id`
-  on another of the owner's accounts also counts.
+  on another of the owner's accounts also counts. Rows whose external ids both
+  exist and differ are not matched; to import a second, otherwise identical
+  transaction alongside one that has an id, give it its own `external_id`.
+- `synthetic` (the balancing rows AllotMint writes) is accepted only on a row
+  of that shape: `date`, `type` `BUY` or `SELL`, `ticker` and `units`.
 - Rows the app marks `estimated`, `attribution_only`, `attributed_sweep` or
   `cost_estimate` are exported but cannot be imported.
 - A cash ISA rejects instrument rows; future-dated rows are rejected.

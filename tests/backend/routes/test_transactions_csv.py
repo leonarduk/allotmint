@@ -39,7 +39,6 @@ ROWS = [
         "security_ref": "ref-9",
         "shares": 200000000,
         "amount_minor": 4000.0,
-        "synthetic": True,
         "instrument_name": "-Example Fund",
     },
 ]
@@ -279,6 +278,41 @@ def test_a_row_differing_only_in_notes_is_a_duplicate(env):
     data = _csv("date,type,amount_minor,reason", "2024-01-02,DEPOSIT,500000,reworded")
 
     assert _import(client, "isa", data).json()["rows"][0]["status"] == "duplicate"
+
+
+@pytest.mark.parametrize(
+    "row",
+    [
+        "2024-02-01,BUY,AAA.L,1,2,,true",
+        "2024-02-01,BUY,AAA.L,1,,100,true",
+        "2024-02-01,DEPOSIT,,,,100,true",
+        "2024-02-01,BUY,AAA.L,1,,,1",
+    ],
+)
+def test_a_file_cannot_pass_other_rows_off_as_balancing_rows(env, row):
+    client, owner_dir = env
+    fields, flag = row.rsplit(",", 1)
+    data = _csv("date,type,ticker,units,price_gbp,amount_minor,extra", f'{fields},"{{""synthetic"": {flag}}}"')
+
+    body = _import(client, "isa-2", data, dry_run=False).json()
+
+    assert body["rows"][0]["status"] == "error"
+    assert "synthetic" in body["rows"][0]["message"]
+    assert not (owner_dir / "isa-2_transactions.json").exists()
+
+
+def test_a_row_without_the_held_rows_external_id_says_how_to_import_it(env):
+    client, owner_dir = env
+    header = "date,type,ticker,units,price_gbp,fees,external_id"
+    line = "2024-01-03,BUY,AAA.L,10.5,12.3456,6.5,"
+
+    row = _import(client, "isa", _csv(header, line)).json()["rows"][0]
+
+    assert row["status"] == "duplicate"
+    assert "ext-1" in row["message"] and "give it its own external_id" in row["message"]
+    body = _import(client, "isa", _csv(header, f"{line}ext-other"), dry_run=False).json()
+    assert body["counts"]["new"] == 1
+    assert len(_stored(owner_dir, "isa")) == len(ROWS) + 1
 
 
 def test_unrecognised_type_is_imported_with_a_warning(env):

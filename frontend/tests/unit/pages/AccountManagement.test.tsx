@@ -62,6 +62,8 @@ const rows = [
   },
 ];
 
+type User = ReturnType<typeof userEvent.setup>;
+
 function renderPage() {
   return render(
     <AuthContext.Provider
@@ -162,6 +164,30 @@ describe("Account management page", () => {
     await user.click(screen.getByRole("button", { name: "Remove user" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Owner still holds accounts: isa.json");
+    confirmSpy.mockRestore();
+  });
+
+  it.each([
+    ["another user is selected", (user: User) => user.selectOptions(screen.getByRole("combobox", { name: "Select a household user" }), "bob")],
+    ["another account is selected", (user: User) => user.click(screen.getByRole("button", { name: /Main ISA/ }))],
+    ["an editor is opened", (user: User) => user.click(screen.getByRole("button", { name: "Edit account" }))],
+    ["another removal starts", (user: User) => user.click(screen.getByRole("button", { name: "Remove account" }))],
+  ])("clears a failed action's error when %s (#11642)", async (_case, act) => {
+    const user = userEvent.setup();
+    const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(true);
+    vi.mocked(api.getOwners).mockResolvedValue([...owners, { ...owners[0], owner: "bob", full_name: "Bob Example" }] as never);
+    vi.mocked(api.deleteOwner).mockRejectedValue(
+      Object.assign(new Error("Owner still holds accounts: isa.json"), { status: 409 }),
+    );
+    vi.mocked(api.deleteAccount).mockResolvedValue({ status: "deleted" } as never);
+    renderPage();
+
+    await screen.findByRole("button", { name: /Rainy day/ });
+    await user.click(screen.getByRole("button", { name: "Remove user" }));
+    await screen.findByRole("alert");
+    await act(user);
+
+    await waitFor(() => expect(screen.queryByText(/Owner still holds accounts/)).not.toBeInTheDocument());
     confirmSpy.mockRestore();
   });
 

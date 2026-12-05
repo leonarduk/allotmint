@@ -98,6 +98,7 @@ const report = (accounts: CashDragAccount[]): CashDragReport => ({
     accounts_not_counted: 0,
   },
   accounts,
+  unvalued_accounts: [],
 });
 
 const renderPage = () => render(<CashDrag />, { wrapper: MemoryRouter });

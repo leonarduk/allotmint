@@ -48,7 +48,7 @@ from backend.cash_drag.rules import (
 )
 from backend.common import portfolio as portfolio_mod
 from backend.common.account_identity import INTEREST_RATE_FIELD
-from backend.common.cash_tickers import cash_ticker_currency
+from backend.common.cash_tickers import cash_ticker_currency, is_cash_ticker
 from backend.common.investment_plan import PlanNotFoundError, load_plan
 from backend.common.portfolio_loader import ACCOUNT_STEM_KEY
 from backend.common.rebalance_plan import bucket_holdings
@@ -300,6 +300,21 @@ def plan_cash_target(owner: str, portfolio: Mapping[str, Any], accounts_root: Pa
     }
 
 
+def unvalued_cash(portfolio: Mapping[str, Any], listed: set[str]) -> list[dict[str, str]]:
+    """Accounts holding cash with no sterling value (no FX rate), which would otherwise just be missing."""
+    found = []
+    for account in portfolio.get("accounts") or []:
+        account_id = str(account.get(ACCOUNT_STEM_KEY))
+        unpriced = any(
+            is_cash_ticker(h.get("ticker")) and h.get("market_value_gbp") is None and h.get("units")
+            for h in account.get("holdings") or []
+        )
+        if unpriced and account_id not in listed:
+            label = str(account.get("display_name") or account.get("account_type") or account_id)
+            found.append({"account_id": account_id, "account": label})
+    return found
+
+
 def _totals(rows: list[dict[str, Any]]) -> dict[str, Any]:
     compared = [row for row in rows if row["difference_gbp"] is not None]
     return {
@@ -384,4 +399,5 @@ def build_report(
         "plan_cash": plan_cash_target(owner, portfolio, accounts_root),
         "totals": _totals(rows),
         "accounts": rows,
+        "unvalued_accounts": unvalued_cash(portfolio, {row["account_id"] for row in rows}),
     }

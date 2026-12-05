@@ -170,8 +170,17 @@ def test_non_sterling_accounts_and_foreign_cash_are_not_compared(household):
 
     assert rows["brokerage"]["status"] == "not_compared_currency"
     assert rows["brokerage"]["candidates"] == []
-    if "savings" in rows:  # foreign cash needs a stored FX rate to have a sterling value at all
-        assert rows["savings"]["comparable_gbp"] == 0.0
+    assert rows["savings"]["comparable_gbp"] == 0.0
+    assert rows["savings"]["foreign_cash_gbp"] > 0
+
+
+def test_cash_with_no_sterling_value_is_named_not_dropped(household):
+    household.account("savings", 10_000, currency="CHF", cash_ticker="CASH.CHF")
+
+    result = report(household)
+
+    assert result["accounts"] == []
+    assert [item["account_id"] for item in result["unvalued_accounts"]] == ["savings"]
 
 
 def test_platform_rate_is_shown_with_any_disagreement(household):

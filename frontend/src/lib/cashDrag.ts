@@ -114,6 +114,7 @@ export interface CashDragReport {
     accounts_not_counted: number;
   };
   accounts: CashDragAccount[];
+  unvalued_accounts: { account_id: string; account: string }[];
 }
 
 export const ratePct = (value: number) => `${value.toFixed(2)}%`;

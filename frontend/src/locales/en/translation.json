@@ -5002,6 +5002,7 @@
     "strategyMethodology": "Strategies (from the Strategy page) are priced on one stand-in fund per asset class, such as VWRL.L for equity or PHAU.L for gold, with dividends reinvested where stored, rebalanced daily to their target weights. Cash earns the configured risk-free rate. A strategy is only plotted when every asset class has prices for the whole period."
   },
   "cashDrag": {
+    "unvalued": "Not compared, because their cash has no sterling value yet (no exchange rate): {{accounts}}.",
     "title": "Cash Drag",
     "description": "Idle cash in each account, the rate recorded for it, cited and dated rates its wrapper allows, and the yearly difference. Information and arithmetic only.",
     "disclaimer": "Information and arithmetic only, not advice. Differences are gross, over one year, before tax and charges, and assume the rates stay as listed.",

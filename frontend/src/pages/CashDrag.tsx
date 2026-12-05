@@ -136,6 +136,13 @@ function Report({ owner, access }: { owner: string; access: CashDragAccess }) {
       <Totals report={report} />
       <Context report={report} />
       {report.accounts.length === 0 && <p>{t('cashDrag.noAccounts')}</p>}
+      {report.unvalued_accounts.length > 0 && (
+        <p>
+          {t('cashDrag.unvalued', {
+            accounts: report.unvalued_accounts.map((a) => a.account).join(', '),
+          })}
+        </p>
+      )}
       {report.accounts.map((account) => (
         <CashDragAccountCard
           key={account.account_id}

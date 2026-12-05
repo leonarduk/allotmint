@@ -5009,6 +5009,7 @@
     "strategyMethodology": "Las estrategias (de la página Estrategia) se valoran con un fondo sustituto por clase de activo, como VWRL.L para renta variable o PHAU.L para oro, con dividendos reinvertidos cuando están guardados, y se reequilibran a diario a sus pesos objetivo. El efectivo rinde el tipo libre de riesgo configurado. Una estrategia solo se muestra cuando todas sus clases de activo tienen precios para todo el periodo."
   },
   "cashDrag": {
+    "unvalued": "No comparadas porque su efectivo aún no tiene valor en libras (sin tipo de cambio): {{accounts}}.",
     "title": "Coste del efectivo",
     "description": "Efectivo sin invertir en cada cuenta, su tipo registrado, tipos citados y fechados que permite el tipo de cuenta y la diferencia anual. Solo información y cálculo.",
     "disclaimer": "Solo información y cálculo, no asesoramiento. Las diferencias son brutas, a un año, antes de impuestos y comisiones, y suponen que los tipos no cambian.",

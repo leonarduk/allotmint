@@ -4,7 +4,8 @@ import { useTranslation } from "react-i18next";
 import { createAccount } from "../api";
 import type { IsaKind } from "../types";
 import { useDemoReadOnly } from "../hooks/useDemoReadOnly";
-import { DISPLAY_NAME_MAX_LENGTH, FIELD_CLASS, ISA_KINDS } from "./accountFormFields";
+import { DISPLAY_NAME_MAX_LENGTH, FIELD_CLASS, ISA_KINDS, isIsaType } from "./accountFormFields";
+import { CurrencyField } from "./CurrencyField";
 import { ProviderField } from "./ProviderField";
 import { notifyProvidersChanged, useProviders } from "../hooks/useProviders";
 import { useProviderChoice } from "../hooks/useProviderChoice";
@@ -81,6 +82,7 @@ export function AddAccountForm({ owner, onCreated, onCancel }: Props) {
   const isCustom = accountType === "other";
   const resolvedType = (isCustom ? customType : accountType).trim().toLowerCase();
   const isIsa = resolvedType === "isa";
+  const sterlingOnly = isIsaType(resolvedType);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -100,7 +102,7 @@ export function AddAccountForm({ owner, onCreated, onCancel }: Props) {
       const result = await createAccount({
         owner,
         account_type: resolvedType,
-        currency: currency.trim() || undefined,
+        currency: sterlingOnly ? "GBP" : currency,
         ...(isIsa && { isa_kind: isaKind, display_name: displayName.trim() || undefined }),
         ...(provider.name && { provider: provider.name }),
       });
@@ -166,20 +168,12 @@ export function AddAccountForm({ owner, onCreated, onCancel }: Props) {
         <IsaFields kind={isaKind} name={displayName} onKindChange={setIsaKind} onNameChange={setDisplayName} />
       )}
       <ProviderField idPrefix="add-account" list={providerList} choice={provider} />
-      <div>
-        <label htmlFor="add-account-currency" className="mb-1 block text-sm text-gray-300">
-          {t("addAccountForm.currencyOptional")}
-        </label>
-        <input
-          id="add-account-currency"
-          type="text"
-          value={currency}
-          onChange={(e) => setCurrency(e.target.value.toUpperCase())}
-          placeholder="GBP"
-          maxLength={3}
-          className="w-24 rounded border border-gray-700 bg-gray-800 p-2 text-white"
-        />
-      </div>
+      <CurrencyField
+        id="add-account-currency"
+        value={sterlingOnly ? "GBP" : currency}
+        onChange={setCurrency}
+        lockedReason={sterlingOnly ? t("accountCurrency.isaSterling") : undefined}
+      />
       <div className="flex gap-2">
         <button
           type="submit"

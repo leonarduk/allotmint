@@ -43,6 +43,7 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from typing import Any, Callable, Mapping, Sequence
 
+from backend.common.account_currency import account_currency, is_sterling_account
 from backend.common.dividend_attribution import is_attribution_only
 from backend.common.ticker_utils import canonical_ticker
 from backend.logging_setup import sanitise_log_value
@@ -551,6 +552,17 @@ def _holdings_by_ticker(old_holdings: Sequence[Mapping[str, Any]]) -> dict[str, 
     return previous
 
 
+def _rebuilt_currency(tx_data: Mapping[str, Any], existing: Mapping[str, Any]) -> str:
+    """The rebuilt document's currency.
+
+    A non-sterling account keeps its own: the ledger takes no rows for it
+    (#11662), so a ledger file's currency must not turn it back into a GBP one.
+    """
+    if not is_sterling_account(existing):
+        return account_currency(existing)
+    return str(tx_data.get("currency") or existing.get("currency") or "GBP")
+
+
 def rebuild_holdings_document(
     tx_data: Mapping[str, Any],
     owner: str,
@@ -591,7 +603,7 @@ def rebuild_holdings_document(
         {
             "owner": owner,
             "account_type": account.upper(),
-            "currency": str(tx_data.get("currency") or existing.get("currency") or "GBP"),
+            "currency": _rebuilt_currency(tx_data, existing),
             "last_updated": date.today().isoformat(),
             "holdings": ordered,
         }

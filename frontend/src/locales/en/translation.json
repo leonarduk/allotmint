@@ -3404,6 +3404,19 @@
     "invalidEmail": "Please enter a valid email address.",
     "submitFailed": "Something went wrong submitting your request. Please try again."
   },
+  "accountCurrency": {
+    "label": "Currency",
+    "isaSterling": "UK ISA rules require cash held in an ISA to be in sterling.",
+    "notEmpty": "To change the currency, the account must have no holdings or transactions.",
+    "balance": "Cash balance ({{currency}})",
+    "balanceHint": "Set the balance here. It is converted to GBP in totals.",
+    "conflict": "The currency or balance can't be changed because this account has holdings or transactions.",
+    "noInterestBooking": "Interest can't be booked yet for accounts that aren't in GBP.",
+    "noTransactions": "Transactions can't be recorded yet for accounts that aren't in GBP. Set the cash balance under Edit account.",
+    "cashConverted": "Total cash: {{amount}} ({{converted}})",
+    "cashApproximate": "Total cash: {{amount}} (about {{converted}}, at an approximate rate)",
+    "cashUnconverted": "Total cash: {{amount}} (no exchange rate, left out of totals)"
+  },
   "addAccountForm": {
     "typeRequired": "Please choose or enter an account type.",
     "typeInvalidChars": "Account type may only contain lowercase letters, numbers, '-' and '_'.",
@@ -3414,7 +3427,6 @@
     "other": "Other…",
     "customType": "Custom account type",
     "customTypePlaceholder": "e.g. junior-isa",
-    "currencyOptional": "Currency (optional)",
     "creating": "Creating…",
     "addAccount": "Add account",
     "isaKind": "ISA kind",

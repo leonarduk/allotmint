@@ -3411,6 +3411,19 @@
     "invalidEmail": "Bitte geben Sie eine gültige E-Mail-Adresse ein.",
     "submitFailed": "Beim Senden Ihrer Anfrage ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut."
   },
+  "accountCurrency": {
+    "label": "Währung",
+    "isaSterling": "Nach britischen ISA-Regeln muss Bargeld in einem ISA in Pfund Sterling gehalten werden.",
+    "notEmpty": "Um die Währung zu ändern, darf das Konto keine Bestände oder Transaktionen haben.",
+    "balance": "Kontostand ({{currency}})",
+    "balanceHint": "Geben Sie den Kontostand hier ein. In Summen wird er in GBP umgerechnet.",
+    "conflict": "Währung oder Kontostand können nicht geändert werden, da das Konto Bestände oder Transaktionen hat.",
+    "noInterestBooking": "Für Konten, die nicht in GBP geführt werden, können noch keine Zinsen gebucht werden.",
+    "noTransactions": "Für Konten, die nicht in GBP geführt werden, können noch keine Transaktionen erfasst werden. Setzen Sie den Kontostand unter „Konto bearbeiten“.",
+    "cashConverted": "Bargeld gesamt: {{amount}} ({{converted}})",
+    "cashApproximate": "Bargeld gesamt: {{amount}} (etwa {{converted}}, zu einem Näherungskurs)",
+    "cashUnconverted": "Bargeld gesamt: {{amount}} (kein Wechselkurs, nicht in Summen enthalten)"
+  },
   "addAccountForm": {
     "typeRequired": "Bitte wählen Sie einen Kontotyp oder geben Sie ihn ein.",
     "typeInvalidChars": "Der Kontotyp darf nur Kleinbuchstaben, Ziffern, '-' und '_' enthalten.",
@@ -3421,7 +3434,6 @@
     "other": "Andere…",
     "customType": "Benutzerdefinierter Kontotyp",
     "customTypePlaceholder": "z. B. junior-isa",
-    "currencyOptional": "Währung (optional)",
     "creating": "Wird erstellt…",
     "addAccount": "Konto hinzufügen",
     "isaKind": "ISA-Art",

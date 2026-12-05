@@ -10,8 +10,13 @@ import {
   DISPLAY_NAME_MAX_LENGTH,
   FIELD_CLASS,
   ISA_KINDS,
+  accountCurrency,
+  isIsaType,
+  isSterling,
+  nativeCash,
   offeredIsaKinds,
 } from './accountFormFields';
+import { CurrencyField } from './CurrencyField';
 import { ProviderField } from './ProviderField';
 import { notifyProvidersChanged, useProviders } from '../hooks/useProviders';
 import { useProviderChoice } from '../hooks/useProviderChoice';
@@ -28,15 +33,102 @@ type FieldsProps = {
 const storedKind = (account: Account): IsaKind | '' =>
   ISA_KINDS.find((kind) => kind === account.isa_kind) ?? '';
 
-function errorKey(status: number | undefined): string {
+function errorKey(status: number | undefined, currencySent: boolean): string {
+  if (status === 409 && currencySent) return 'accountCurrency.conflict';
   if (status === 422) return 'addAccountForm.nameTaken';
   if (status === 404) return 'editAccountForm.notFound';
   return 'editAccountForm.saveFailed';
 }
 
+/** The stored balance of a non-sterling account, as the box shows it. */
+const storedBalance = (account: Account): string => {
+  const balance = nativeCash(account);
+  return balance ? String(balance) : '';
+};
+
+/**
+ * The currency choice and, for a non-sterling account, its cash balance, which
+ * is set here because the ledger records pounds only (#11662).
+ */
+function useCurrencyFields(account: Account) {
+  const stored = accountCurrency(account);
+  const [currency, setCurrency] = useState(stored);
+  const [balance, setBalance] = useState(storedBalance(account));
+  const currencyChanged = currency !== stored;
+  const foreign = !isSterling(currency);
+  const typed = balance.trim();
+  const before = currencyChanged ? '' : storedBalance(account);
+  const balanceChanged = foreign && typed !== before;
+  const invalid =
+    foreign && typed !== '' && !(Number.isFinite(Number(typed)) && Number(typed) >= 0);
+  return {
+    currency,
+    balance,
+    foreign,
+    invalid,
+    setBalance,
+    setCurrency: (next: string) => {
+      setCurrency(next);
+      setBalance(next === stored ? storedBalance(account) : '');
+    },
+    changed: currencyChanged || balanceChanged,
+    payload: {
+      ...(currencyChanged && { currency }),
+      ...(balanceChanged && { cash_balance: Number(typed || 0) }),
+    },
+  };
+}
+
+type CurrencySectionProps = {
+  account: Account;
+  fields: ReturnType<typeof useCurrencyFields>;
+};
+
+function CurrencySection({ account, fields }: CurrencySectionProps) {
+  const { t } = useTranslation();
+  const stored = accountCurrency(account);
+  let lockedReason: string | undefined;
+  if (isIsaType(account.account_type) && isSterling(stored)) {
+    lockedReason = t('accountCurrency.isaSterling');
+  } else if ((account.holdings ?? []).length > 0) {
+    lockedReason = t('accountCurrency.notEmpty');
+  }
+  return (
+    <>
+      <CurrencyField
+        id="edit-account-currency"
+        value={fields.currency}
+        onChange={fields.setCurrency}
+        lockedReason={lockedReason}
+      />
+      {fields.foreign && (
+        <div>
+          <label htmlFor="edit-account-cash-balance" className="mb-1 block text-sm text-gray-300">
+            {t('accountCurrency.balance', { currency: fields.currency })}
+          </label>
+          <input
+            id="edit-account-cash-balance"
+            type="number"
+            inputMode="decimal"
+            min={0}
+            step="0.01"
+            value={fields.balance}
+            onChange={(e) => fields.setBalance(e.target.value)}
+            aria-invalid={fields.invalid}
+            placeholder="0.00"
+            className={FIELD_CLASS}
+          />
+          <p className="mt-1 text-xs text-gray-400">{t('accountCurrency.balanceHint')}</p>
+        </div>
+      )}
+    </>
+  );
+}
+
 /** Why a period earned nothing, as translation keys (#11617). */
 const SKIP_REASON_KEYS: Record<string, string> = {
   no_cash_balance: 'editAccountForm.interestNoBalance',
+  non_sterling_account: 'accountCurrency.noInterestBooking',
   interest_already_recorded: 'editAccountForm.interestAlreadyRecorded',
   rounds_to_zero: 'editAccountForm.interestRoundsToZero',
   cash_not_in_ledger: 'editAccountForm.interestCashNotInLedger',
@@ -48,7 +140,7 @@ function numberOrNull(value: string): number | null {
   return text === '' ? null : Number(text);
 }
 
-/** One account's name, provider, interest and, for an ISA, kind. Only changed fields are sent. */
+/** One account's name, provider, currency, interest and, for an ISA, kind. Only changed fields are sent. */
 function AccountFields(props: FieldsProps) {
   const { owner, account, onSaved, onCancel, booked, onBooked } = props;
   const { t } = useTranslation();
@@ -59,6 +151,7 @@ function AccountFields(props: FieldsProps) {
   const [day, setDay] = useState(account.interest_day ?? '');
   const providerList = useProviders();
   const provider = useProviderChoice(providerList.providers, account.provider_id);
+  const money = useCurrencyFields(account);
   const [error, setError] = useState<string | null>(null);
   const [interestNote, setInterestNote] = useState<string | null>(null);
   const [generating, setGenerating] = useState(false);
@@ -126,12 +219,14 @@ function AccountFields(props: FieldsProps) {
         ...(rateChanged && { interest_rate: numberOrNull(rate) }),
         ...(dayChanged && { interest_day: numberOrNull(day) }),
         ...(provider.changed && { provider: provider.name }),
+        ...money.payload,
       });
       if (provider.changed) notifyProvidersChanged();
       onSaved();
     } catch (err) {
       console.error('Failed to update account', err);
-      setError(t(errorKey((err as { status?: number } | undefined)?.status)));
+      const status = (err as { status?: number } | undefined)?.status;
+      setError(t(errorKey(status, money.changed)));
     } finally {
       setSubmitting(false);
     }
@@ -197,6 +292,7 @@ function AccountFields(props: FieldsProps) {
         />
       </div>
       <ProviderField idPrefix="edit-account" list={providerList} choice={provider} />
+      <CurrencySection account={account} fields={money} />
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
           <label
@@ -258,8 +354,9 @@ function AccountFields(props: FieldsProps) {
           disabled={
             submitting ||
             demoReadOnly ||
-            !(kindChanged || nameChanged || provider.changed || interestChanged) ||
-            interestInvalid
+            !(kindChanged || nameChanged || provider.changed || interestChanged || money.changed) ||
+            interestInvalid ||
+            money.invalid
           }
           title={reason()}
           className="rounded bg-blue-600 px-3 py-1 text-white hover:bg-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400 disabled:opacity-60"
@@ -274,32 +371,38 @@ function AccountFields(props: FieldsProps) {
           {t(booked ? 'common.close' : 'common.cancel')}
         </button>
       </div>
-      <div className="space-y-2 border-t border-[var(--surface-card-border)] pt-3">
-        <p className="text-sm text-gray-400">
-          {t('editAccountForm.interestGenerateHint')}
-        </p>
-        <button
-          type="button"
-          onClick={handleGenerate}
-          disabled={
-            generating ||
-            demoReadOnly ||
-            interestInvalid ||
-            !(rate.trim() !== '' || account.interest_rate)
-          }
-          title={reason()}
-          className="rounded border border-gray-700 px-3 py-1 text-white hover:border-gray-500 hover:bg-gray-800 disabled:opacity-60"
-        >
-          {generating
-            ? t('editAccountForm.interestGenerating')
-            : t('editAccountForm.interestGenerate')}
-        </button>
-        {interestNote && (
-          <p role="status" className="text-sm text-gray-300">
-            {interestNote}
+      {isSterling(accountCurrency(account)) ? (
+        <div className="space-y-2 border-t border-[var(--surface-card-border)] pt-3">
+          <p className="text-sm text-gray-400">
+            {t('editAccountForm.interestGenerateHint')}
           </p>
-        )}
-      </div>
+          <button
+            type="button"
+            onClick={handleGenerate}
+            disabled={
+              generating ||
+              demoReadOnly ||
+              interestInvalid ||
+              !(rate.trim() !== '' || account.interest_rate)
+            }
+            title={reason()}
+            className="rounded border border-gray-700 px-3 py-1 text-white hover:border-gray-500 hover:bg-gray-800 disabled:opacity-60"
+          >
+            {generating
+              ? t('editAccountForm.interestGenerating')
+              : t('editAccountForm.interestGenerate')}
+          </button>
+          {interestNote && (
+            <p role="status" className="text-sm text-gray-300">
+              {interestNote}
+            </p>
+          )}
+        </div>
+      ) : (
+        <p className="border-t border-[var(--surface-card-border)] pt-3 text-sm text-gray-400">
+          {t('accountCurrency.noInterestBooking')}
+        </p>
+      )}
     </form>
   );
 }

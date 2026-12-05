@@ -20,6 +20,14 @@ from pydantic_core import PydanticCustomError
 from backend import importers
 from backend.auth import get_active_user, get_owner_check_identity
 from backend.common import data_loader, moneyhub_tokens
+from backend.common.account_currency import (
+    NON_STERLING_LEDGER_DETAIL,
+    UnsupportedCurrencyError,
+    account_currency,
+    is_sterling_account,
+    requested_currency,
+    with_cash_balance,
+)
 from backend.common.account_holdings import (
     load_account_holdings_file,
     normalise_account_file_name,
@@ -163,6 +171,10 @@ def _get_moneyhub_client() -> MoneyhubClient:
 _BOT_ONLY_FIELDS = frozenset(
     {"estimated", "attribution_only", "attributed_sweep", COST_ESTIMATE_FLAG, *GENERATED_LEDGER_FIELDS}
 )
+
+
+# Far above any real balance; keeps a typo from overflowing totals.
+CASH_BALANCE_MAX = 1_000_000_000_000
 
 
 class Transaction(BaseModel):
@@ -546,6 +558,10 @@ class AccountUpdate(BaseModel):
     interest_day: Optional[int] = Field(default=None, ge=INTEREST_DAY_MIN, le=INTEREST_DAY_MAX)
     # A provider's name, added to the shared list if new; blank removes it (#11643).
     provider: str | None = Field(default=None, max_length=PROVIDER_NAME_MAX_LENGTH)
+    # GBP, USD or EUR; only an account with no holdings or ledger rows changes (#11662).
+    currency: str | None = Field(default=None, max_length=3)
+    # The cash held in a non-sterling account, in that currency; 0 removes it (#11662).
+    cash_balance: float | None = Field(default=None, ge=0, le=CASH_BALANCE_MAX, allow_inf_nan=False)
 
     model_config = ConfigDict(extra="forbid")
 
@@ -1058,6 +1074,18 @@ def _reject_holding_on_cash_isa(store: "AccountsStore", owner: str, account: str
         raise HTTPException(status_code=400, detail=_CASH_ISA_DETAIL)
 
 
+def _is_non_sterling(store: "AccountsStore", owner: str, account: str) -> bool:
+    """Whether ``account`` is held in a currency the pounds-only ledger cannot record (#11662)."""
+    document = _account_document(store, owner, account)
+    return document is not None and not is_sterling_account(document)
+
+
+def _reject_ledger_write_on_non_sterling(store: "AccountsStore", owner: str, account: str) -> None:
+    """400 when a write would add pounds to a non-sterling account (#11662)."""
+    if _is_non_sterling(store, owner, account):
+        raise HTTPException(status_code=400, detail=NON_STERLING_LEDGER_DETAIL)
+
+
 def _validate_create_shape(tx_data: Dict[str, Any]) -> None:
     """Check ``tx_data`` has the fields its type needs, and drop the ones it cannot use.
 
@@ -1110,6 +1138,7 @@ def create_transaction(
     _drop_unset_breakdown(tx_data)
 
     account = _transactions_account_name(owner, account, store)
+    _reject_ledger_write_on_non_sterling(store, owner, account)
     _reject_instrument_on_cash_isa(store, owner, account, tx_data)
 
     return _persist_transaction(store, owner, account, tx_data)
@@ -1179,6 +1208,9 @@ def update_transaction(
         # stored BUY/SELL when the body omits ``type``.
         merged = {**existing, **{key: value for key, value in tx_data.items() if value is not None}}
         _reject_instrument_on_cash_isa(store, new_owner, new_account, merged)
+        if not same_location:
+            # Rows already on a non-sterling account may be corrected; none may move onto one.
+            _reject_ledger_write_on_non_sterling(store, new_owner, new_account)
         if same_location:
             updated_entry = _prepare_updated_transaction(existing, tx_data)
             transactions[index] = updated_entry
@@ -1504,16 +1536,24 @@ def _plan_import_row(row: Transaction, owner: str | None, account: str | None) -
     return row_owner, row_account, tx_data
 
 
-def _skip_cash_isa_rows(
+def _skip_refused_rows(
     store: "AccountsStore", planned: List[_PlannedImportRow], skipped: List[Dict[str, Any]]
 ) -> List[_PlannedImportRow]:
-    """``planned`` without the instrument rows aimed at a cash ISA, which go to ``skipped`` (#11615)."""
+    """``planned`` without the rows their account refuses, which go to ``skipped``.
+
+    A non-sterling account takes no ledger rows (#11662); a cash ISA takes no
+    instrument rows (#11615).
+    """
     kept: List[_PlannedImportRow] = []
     for owner, account, tx_data in planned:
-        if is_instrument_row(tx_data) and _is_cash_isa(store, owner, account):
-            skipped.append({**tx_data, "owner": owner, "account": account, "skip_reason": _CASH_ISA_DETAIL})
+        if _is_non_sterling(store, owner, account):
+            reason = NON_STERLING_LEDGER_DETAIL
+        elif is_instrument_row(tx_data) and _is_cash_isa(store, owner, account):
+            reason = _CASH_ISA_DETAIL
         else:
             kept.append((owner, account, tx_data))
+            continue
+        skipped.append({**tx_data, "owner": owner, "account": account, "skip_reason": reason})
     return kept
 
 
@@ -1596,7 +1636,7 @@ async def import_transactions(
             planned.append(plan)
 
     _ensure_owners_access(request, identity, (row_owner for row_owner, _account, _data in planned))
-    persisted = _persist_import_rows(store, _skip_cash_isa_rows(store, planned, skipped))
+    persisted = _persist_import_rows(store, _skip_refused_rows(store, planned, skipped))
 
     _schedule_guardian_run(background_tasks, persisted, None)
     return {"persisted": persisted, "skipped": skipped}
@@ -1679,7 +1719,7 @@ def import_moneyhub_transactions(
         except ImportPriceCurrencyError as exc:
             skipped.append({**row.model_dump(mode="json"), "skip_reason": str(exc)})
             continue
-        if not _skip_cash_isa_rows(store, [(owner, row_account, tx_data)], skipped):
+        if not _skip_refused_rows(store, [(owner, row_account, tx_data)], skipped):
             continue
         if row_account not in file_accounts:
             file_accounts[row_account] = _transactions_account_name(owner, row_account, store)
@@ -1802,7 +1842,11 @@ def _plan_account_lots(
     rows: List[Dict[str, Any]] = []
     updated: List[Dict[str, Any]] = []
     skipped: List[Dict[str, Any]] = []
+    non_sterling = _is_non_sterling(store, owner, account)
     for lots in by_ticker.values():
+        if non_sterling:
+            skipped.extend(_lot_skip(lot, NON_STERLING_LEDGER_DETAIL, account) for lot in lots)
+            continue
         txs, reason = plan_cost_basis_lots(transactions, holdings, lots[0].ticker, lots)
         if reason:
             skipped.extend(_lot_skip(lot, reason, account) for lot in lots)
@@ -2027,6 +2071,7 @@ def estimate_cost_basis(
     if not ticker:
         raise HTTPException(status_code=400, detail="ticker is required")
     store = _require_writable_store(request)
+    _reject_ledger_write_on_non_sterling(store, owner, account)
     price = _current_price_gbp(ticker)
     day = date.today().isoformat()
     tx_account = _transactions_account_name(owner, account, store)
@@ -2135,6 +2180,24 @@ def _manual_holding_plan(
     return tx_account, held, tx
 
 
+def _reject_currency_change_by_holding(
+    store: "AccountsStore", owner: str, account: str, currency: Optional[str]
+) -> None:
+    """400 when a manual holding names a currency other than its account's (#11662).
+
+    Saving a holding must not re-denominate an account: that goes through
+    ``PATCH /accounts``, which checks the account is empty. An account created
+    by the save is sterling, since the holding is recorded in pounds.
+    """
+    if not (currency or "").strip():
+        return
+    named = {"currency": currency}
+    document = _account_document(store, owner, normalise_account_file_name(account))
+    expected = account_currency(document)
+    if account_currency(named) != expected:
+        raise HTTPException(status_code=400, detail=f"This holding is recorded against a {expected} account")
+
+
 @router.post("/holdings/manual")
 def create_manual_holding(
     request: Request, payload: ManualHoldingCreate, identity: str | None = Depends(get_active_user)
@@ -2170,6 +2233,8 @@ def create_manual_holding(
     tx_date = _manual_tx_date(payload)
 
     store = _require_writable_store(request)
+    _reject_ledger_write_on_non_sterling(store, owner, account)
+    _reject_currency_change_by_holding(store, owner, account, payload.currency)
     _reject_holding_on_cash_isa(store, owner, account, ticker)
     units, price = _manual_holding_units_and_price(payload, ticker)
     price_warning = _manual_price_warning(ticker, price)
@@ -2303,6 +2368,7 @@ def create_account(
     if _is_non_holdings_file(f"{account_slug}.json"):
         raise HTTPException(status_code=400, detail="Invalid account_type")
 
+    currency = _requested_account_currency(payload.currency, account_slug)
     store = _require_writable_store(request)
     account, metadata = _plan_new_account(store, owner, account_slug, payload)
 
@@ -2312,7 +2378,6 @@ def create_account(
     provider = ensure_provider(store, name) if name else None
     if provider:
         metadata = {**metadata, "provider_id": provider["id"]}
-    currency = (payload.currency or "GBP").strip().upper() or "GBP"
     fields = {"currency": currency, "last_updated": date.today().isoformat(), **metadata}
     _write_new_account(store, owner, account, fields)
     if provider:
@@ -2403,6 +2468,48 @@ def _apply_provider(store: "AccountsStore", fields: Dict[str, str], name: Option
     return provider
 
 
+def _requested_account_currency(value: Optional[str], account: str) -> str:
+    """:func:`~backend.common.account_currency.requested_currency`, refusing with a 400."""
+    try:
+        return requested_currency(value, account)
+    except UnsupportedCurrencyError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from None
+
+
+def _apply_currency_update(
+    store: "AccountsStore", owner: str, account: str, document: Dict[str, Any], payload: AccountUpdate
+) -> None:
+    """Apply ``payload``'s currency and cash balance to ``document`` (#11662).
+
+    Existing holdings and ledger rows are amounts in the old currency (the
+    ledger's are pounds), and nothing converts them, so a currency change is
+    409 unless the account has neither. A cash balance is set directly only on
+    a non-sterling account with no ledger; a sterling account's cash comes from
+    its transactions.
+    """
+    if payload.currency is None and payload.cash_balance is None:
+        return
+    rows = _ledger_transactions(store, owner, account)
+    if payload.currency is not None:
+        currency = _requested_account_currency(payload.currency, account)
+        if currency != account_currency(document):
+            if rows or document.get("holdings"):
+                raise HTTPException(
+                    status_code=409,
+                    detail="The currency can only be changed while the account has no holdings or transactions",
+                )
+            document["currency"] = currency
+    if payload.cash_balance is None:
+        return
+    if is_sterling_account(document):
+        raise HTTPException(status_code=400, detail="A GBP account's cash comes from its transactions")
+    if rows:
+        raise HTTPException(status_code=409, detail="This account has transactions, so its cash cannot be set directly")
+    holdings = list(document.get("holdings") or [])
+    document["holdings"] = with_cash_balance(holdings, account_currency(document), payload.cash_balance)
+    document["last_updated"] = date.today().isoformat()
+
+
 def _write_account_metadata(
     store: "AccountsStore", owner: str, filename: str, used_names: set[str], payload: AccountUpdate
 ) -> Dict[str, str]:
@@ -2416,6 +2523,7 @@ def _write_account_metadata(
         if not document:
             raise unreadable
         before = account_metadata(document)
+        _apply_currency_update(store, owner, account, document, payload)
         _reject_cash_kind_over_investments(store, owner, account, document, payload.isa_kind)
         fields = _plan_account_update(account, document, used_names, payload)
         provider = _apply_provider(store, fields, payload.provider)
@@ -2440,9 +2548,11 @@ def update_account(
     payload: AccountUpdate,
     identity: str | None = Depends(get_active_user),
 ) -> dict[str, Any]:
-    """Set or change an existing account's ``display_name``, ``isa_kind`` and provider.
+    """Set or change an existing account's ``display_name``, ``isa_kind``, provider and currency.
 
-    Nothing else changes: not the account id, holdings or ledger. Returns 404
+    The account id and ledger never change, and holdings only through
+    ``cash_balance`` on a non-sterling account (see
+    :func:`_apply_currency_update` for that and for ``currency``). Returns 404
     if the writable store has no ``<account>.json``, 400 for ``isa_kind`` on a
     non-ISA or for moving a cash ISA to another kind, 422 if ``display_name``
     is taken and 409 if the file cannot be read. The caller must be authorised
@@ -2457,7 +2567,8 @@ def update_account(
     _, documents = _owner_account_documents(store, owner)
     metadata = _write_account_metadata(store, owner, filename, _used_display_names(documents, filename), payload)
 
-    return {"status": "updated", "owner": owner, "account": filename.removesuffix(".json"), **metadata}
+    changed = {} if payload.currency is None else {"currency": account_currency({"currency": payload.currency})}
+    return {"status": "updated", "owner": owner, "account": filename.removesuffix(".json"), **metadata, **changed}
 
 
 @router.post("/accounts/{owner}/{account}/interest/generate")

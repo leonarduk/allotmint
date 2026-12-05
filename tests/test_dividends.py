@@ -98,6 +98,20 @@ def test_refresh_dividends_creates_new_dividend_transaction(tmp_path, monkeypatc
     assert new_divs[0]["currency"] == "GBP"
 
 
+def test_refresh_dividends_leaves_a_non_sterling_account_alone(tmp_path, monkeypatch):
+    _make_holding("alice", "sipp", "AAA.L", 100, tmp_path)
+    holdings_file = tmp_path / "alice" / "sipp.json"
+    holdings_file.write_text(json.dumps({**json.loads(holdings_file.read_text()), "currency": "USD"}))
+    _store(tmp_path, monkeypatch)
+    monkeypatch.setattr(dividends.yf, "Ticker", lambda ticker: pytest.fail("no provider call expected"))
+    before = _read_transactions(tmp_path, "alice", "sipp")
+
+    summary = dividends.refresh_dividends()
+
+    assert (summary["accounts_processed"], summary["dividends_created"]) == (0, 0)
+    assert _read_transactions(tmp_path, "alice", "sipp") == before
+
+
 def test_refresh_dividends_is_idempotent_on_rerun(tmp_path, monkeypatch):
     _make_holding("alice", "isa", "AAA.L", 100, tmp_path)
     _store(tmp_path, monkeypatch)

@@ -3,6 +3,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { createAccount, updateAccount } from '@/api';
 import { AddAccountForm } from '@/components/AddAccountForm';
 import { EditAccountForm } from '@/components/EditAccountForm';
+import { computePortfolioTotals } from '@/components/PortfolioSummary';
 import type { Account } from '@/types';
 
 vi.mock('@/api', async (importOriginal) => ({
@@ -119,5 +120,18 @@ describe('account currency (#11662)', () => {
     fireEvent.click(save());
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/can't be changed/i);
+  });
+
+  it('leaves dollars with no rate out of portfolio totals', () => {
+    const unvalued = account('savings', {
+      currency: 'USD',
+      holdings: [{ ticker: 'CASH.USD', name: 'Cash (USD)', units: 250, market_value_gbp: null, fx_rate_source: 'missing' }],
+    });
+    const sterling = account('current', {
+      value_estimate_gbp: 100,
+      holdings: [{ ticker: 'CASH.GBP', name: 'Cash (GBP)', units: 100, market_value_gbp: 100 }],
+    });
+
+    expect(computePortfolioTotals([unvalued, sterling])).toMatchObject({ totalValue: 100, totalCash: 100, totalStockValue: 0 });
   });
 });

@@ -263,6 +263,23 @@ def test_a_manual_holding_cannot_re_denominate_an_account(client, owner_dir):
     _unchanged(owner_dir, before)
 
 
+@pytest.mark.parametrize("currency,status", [("GBP", 200), ("USD", 400)])
+def test_a_manual_holding_creating_an_account_must_be_sterling(client, owner_dir, currency, status):
+    body = {
+        "owner": OWNER,
+        "account": "savings",
+        "ticker": "CASH.GBP",
+        "units": 10,
+        "price_gbp": 1,
+        "currency": currency,
+    }
+
+    resp = client.post("/holdings/manual", json=body)
+
+    assert resp.status_code == status, resp.text
+    assert (owner_dir / "savings.json").exists() is (status == 200)
+
+
 def test_a_broker_holdings_export_is_refused(owner_dir, tmp_path, monkeypatch):
     _usd_account(owner_dir)
     before = _snapshot(owner_dir)

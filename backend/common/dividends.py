@@ -142,6 +142,8 @@ def _fetch_new_dividends(ticker: str, *, since: Optional[date]) -> Optional[List
         )
         return None
 
+    if series is not None:
+        feed_status.record_success("yahoo-dividends")  # an empty series is an answer too
     if series is None or series.empty:
         # An empty series does not distinguish "unrecognised ticker" from
         # "recognised ticker that simply doesn't pay dividends" (e.g. most
@@ -152,7 +154,6 @@ def _fetch_new_dividends(ticker: str, *, since: Optional[date]) -> Optional[List
         # from the provider call above is treated as unrecognised/skipped.
         return []
 
-    feed_status.record_success("yahoo-dividends")
     cutoff = since or (date.today() - timedelta(days=_DEFAULT_LOOKBACK_DAYS))
     declarations: List[Dict[str, Any]] = []
     for ts, amount in series.items():

@@ -5,7 +5,8 @@ from datetime import date
 import pytest
 import requests
 
-from backend.common import feed_status
+from backend.bots import runner
+from backend.common import dividends, feed_status
 from backend.common.data_feeds import FEEDS, disabled_reason, feed_state
 from backend.common.feed_status import FeedRecord
 from backend.config import config
@@ -59,6 +60,20 @@ def test_repeated_writes_by_one_process_count_each_failure_once():
         feed_status.flush()
 
     assert feed_status.load_record("fx").consecutive_failures == 3
+
+
+def test_a_bot_run_writes_the_events_it_left_in_memory(monkeypatch):
+    def refresh():
+        feed_status.record_success("yahoo-dividends")
+        feed_status.record_failure("yahoo-dividends", "boom")  # throttled: held in memory
+        raise RuntimeError("run failed")
+
+    monkeypatch.setattr(dividends, "refresh_dividends", refresh)
+
+    runner.execute("dividend-refresh", "manual")
+    feed_status.reset_memory()
+
+    assert feed_status.load_record("yahoo-dividends").last_error == "boom"
 
 
 def test_a_failed_write_does_not_reach_the_fetch(monkeypatch, caplog):

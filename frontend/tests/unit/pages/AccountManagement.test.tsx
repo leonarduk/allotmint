@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -177,5 +177,65 @@ describe("Account management page", () => {
     expect(confirmSpy).toHaveBeenCalled();
     expect(api.deleteAccount).toHaveBeenCalledWith("alice", "isa");
     confirmSpy.mockRestore();
+  });
+
+  it("lets a user with no accounts create their first one", async () => {
+    const user = userEvent.setup();
+    vi.mocked(api.getPortfolio).mockResolvedValue({ ...portfolio, accounts: [] } as never);
+    vi.mocked(api.createAccount).mockResolvedValue({ account: "isa" } as never);
+    renderPage();
+
+    await screen.findByRole("option", { name: "Alice Example" });
+    await user.click(screen.getByRole("button", { name: /Add account/ }));
+    await user.type(screen.getByRole("textbox", { name: /name/i }), "First ISA");
+    await user.click(screen.getByRole("button", { name: "Add account" }));
+
+    expect(api.createAccount).toHaveBeenCalledWith(expect.objectContaining({ owner: "alice" }));
+  });
+
+  it("creates a household user with a lower-cased id", async () => {
+    const user = userEvent.setup();
+    vi.mocked(api.createOwner).mockResolvedValue({ status: "created" } as never);
+    renderPage();
+
+    await user.click(await screen.findByRole("button", { name: /Add user/ }));
+    await user.type(screen.getByRole("textbox", { name: "User id" }), "Bob");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(api.createOwner).toHaveBeenCalledWith({ owner: "bob" });
+  });
+
+  it("forces the removal of an account with transactions only after a second confirmation", async () => {
+    const user = userEvent.setup();
+    const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(true);
+    vi.mocked(api.deleteAccount)
+      .mockRejectedValueOnce(Object.assign(new Error("has transactions"), { status: 409 }))
+      .mockResolvedValue({ status: "deleted" } as never);
+    renderPage();
+
+    await screen.findByRole("button", { name: /Rainy day/ });
+    await user.click(screen.getByRole("button", { name: "Remove account" }));
+
+    await waitFor(() => expect(api.deleteAccount).toHaveBeenLastCalledWith("alice", "isa", true));
+    expect(confirmSpy).toHaveBeenCalledTimes(2);
+    confirmSpy.mockRestore();
+  });
+
+  it("saves an edit to a cash row without sending its type", async () => {
+    const user = userEvent.setup();
+    vi.mocked(api.updateCashTransaction).mockResolvedValue({} as never);
+    renderPage();
+
+    await screen.findByText(/monthly top up/);
+    await user.click(screen.getByRole("button", { name: "Edit transaction" }));
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(api.updateCashTransaction).toHaveBeenCalledWith("alice:isa:0", {
+      owner: "alice",
+      account: "isa",
+      amount_minor: 10000,
+      date: "2026-01-02",
+      reason: "monthly top up",
+    });
   });
 });

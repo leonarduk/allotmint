@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 
 from backend import importers
 from backend.app import create_app
+from backend.common.accounts_store import LocalAccountsStore
 from backend.config import config
 from backend.routes.transactions import Transaction
 
@@ -334,3 +335,47 @@ def test_a_new_owner_is_listed_and_can_create_a_first_account(client):
     assert "bob" in [entry["owner"] for entry in client.get("/owners").json()]
     assert client.get("/portfolio/bob").json()["accounts"] == []
     assert client.post("/accounts", json={"owner": "bob", "account_type": "isa"}).status_code == 201
+
+
+def test_dividend_attribution_is_refused_on_a_cash_isa(client, accounts_root):
+    ledger = accounts_root / OWNER / "isa_transactions.json"
+    _write(ledger, {"transactions": [{"date": TODAY, "type": "DIVIDEND", "amount_minor": 100}]})
+    before = _read(ledger)
+
+    resp = client.post(
+        f"/transactions/{OWNER}:isa:0/attribute-dividend",
+        json={"parts": [{"ticker": "AAA.L", "amount_minor": 100}]},
+    )
+
+    assert resp.status_code == 400
+    assert _read(ledger) == before
+
+
+@pytest.mark.parametrize(
+    ("method", "path"),
+    [("post", "/owners"), ("delete", f"/owners/{OWNER}")],
+)
+def test_only_an_admin_may_create_or_remove_owners(client, accounts_root, monkeypatch, method, path):
+    monkeypatch.setattr("backend.routes.transactions.is_admin_identity", lambda identity: False)
+
+    resp = client.request(method, path, json={"owner": "bob"})
+
+    assert resp.status_code == 403
+    assert (accounts_root / OWNER).is_dir()
+    assert not (accounts_root / "bob").exists()
+
+
+@pytest.mark.parametrize("path", [f"/accounts/{OWNER}/sipp", "/owners/bob"])
+def test_a_delete_the_store_does_not_perform_is_a_500(client, accounts_root, monkeypatch, path):
+    _write(accounts_root / "bob" / "person.json", {"owner": "bob"})
+    monkeypatch.setattr(LocalAccountsStore, "delete_document", lambda self, owner, filename: False)
+    monkeypatch.setattr(LocalAccountsStore, "delete_owner", lambda self, owner: False)
+
+    assert client.delete(path).status_code == 500
+
+
+def test_deleting_an_account_with_an_unreadable_ledger_is_a_409(client, accounts_root):
+    (accounts_root / OWNER / "sipp_transactions.json").write_text("not json", encoding="utf-8")
+
+    assert client.delete(f"/accounts/{OWNER}/sipp", params={"force": "true"}).status_code == 409
+    assert (accounts_root / OWNER / "sipp.json").exists()

@@ -45,6 +45,7 @@ owner-scoped item) and rounds `created` to whole seconds.
 | `data-steward` | System: issues with a fix available (medium) |
 | `trend-watch` | Per owner: holdings to review (medium); the owner's check failed (high) |
 | `cash-deployment` | Per owner: tranches overdue (high) and due now (medium); the owner's check failed (high) |
+| `cash-drag` | Per owner: accounts with idle cash (medium); the owner's check failed (high). System: rate list entries out of date (medium), rate data unreadable (high), bonus rates ending or ended (low) |
 | `decision-journal` | Per owner: trades not yet logged (low); reviews ready (info) |
 
 Every bot also gets the failed-run item above. Owner-scoped items name the

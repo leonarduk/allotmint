@@ -92,9 +92,28 @@ counts **no** cash ISA product for a stocks and shares ISA (or an ISA with no
 type recorded). Re-check the regulations and update the rules file when they are
 published. The 22% charge is stated but not deducted.
 
+## Bot and digest items
+
+The `cash-drag` bot ([`bot.py`](../backend/cash_drag/bot.py), #11678) is
+read-only and reports [digest items](BOTS_DIGEST.md). It runs from the Bots
+page, and daily at 05:00 UTC on a local server that lists it in
+`local_bot_schedule`. There is no EventBridge rule for it yet.
+
+| Item | Seen by | When |
+|---|---|---|
+| Idle cash in N accounts | The owner | The amount to compare is at least GBP 1 and the cash has a known arrival date `min_idle_days` (30) or more days ago. |
+| Rate list entries out of date | Admins | Any entry is older than the list's `max_age_days`. |
+| Rate data cannot be read | Admins | The rate list or rules file is missing or invalid. |
+| Bonus rate ends / ended | Admins | A listed entry's `bonus_end_date` is within `bonus_notice_days` (30), or past. |
+
+Items and the stored run report carry counts and dates, never balances, and no
+advice. Cash with no known arrival date produces no idle item. Accounts do not
+record which product they hold, so a bonus item is about the list entry, not
+about anyone's account. The bot reads the rate list from the data root, so a
+`?max_age_days=` used on the page does not apply to it.
+
 ## Not covered yet
 
 * Interest foregone over time from daily balances, and money market funds you
   hold (they are not literal cash).
-* Scheduled bot and digest items (idle cash, stale list, bonus expiry).
 * Flexible ISAs, tax on interest, deposit-protection exposure, and non-GBP rates.

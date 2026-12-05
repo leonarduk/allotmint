@@ -178,4 +178,21 @@ describe('McpServerSection', () => {
       'A restart is already in progress.'
     );
   });
+
+  it('asks nothing until clicked when checking on demand (#11625)', async () => {
+    mockGetMcpServerStatus.mockResolvedValue(runningStatus);
+    render(<McpServerSection checkOnDemand />);
+    expect(mockGetMcpServerStatus).not.toHaveBeenCalled();
+    await click('Check status');
+    expect(screen.getByText(/Running on port 8001/)).toBeInTheDocument();
+  });
+
+  it('shows why an on-demand check failed', async () => {
+    mockGetMcpServerStatus.mockRejectedValue(
+      Object.assign(new Error('Backend unreachable'), { status: 500 })
+    );
+    render(<McpServerSection checkOnDemand />);
+    await click('Check status');
+    expect(screen.getByRole('alert')).toHaveTextContent('Backend unreachable');
+  });
 });

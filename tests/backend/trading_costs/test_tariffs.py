@@ -46,6 +46,22 @@ def test_a_negative_charge_is_refused():
         book(entry("a", fx={"bands": [{"up_to_gbp": None, "rate_pct": -1}]}))
 
 
+def test_an_entry_without_a_plan_may_not_overlap_a_named_plan():
+    with pytest.raises(TariffError, match="same dates"):
+        book(entry("a"), entry("b", plan="Fictional Plus"))
+
+
+@pytest.mark.parametrize(
+    "ceilings",
+    [[None, 1000], [2000, 1000, None], [1000, 1000, None], [1000], []],
+)
+def test_band_tables_that_are_out_of_order_or_closed_are_refused(ceilings):
+    bands = [{"up_to_gbp": ceiling, "rate_pct": 1.0} for ceiling in ceilings]
+
+    with pytest.raises(TariffError, match="bands"):
+        book(entry("a", fx={"bands": bands}))
+
+
 def test_banded_charge_applies_each_rate_to_its_slice_only():
     bands = [{"up_to_gbp": 1000, "rate_pct": 2.0}, {"up_to_gbp": None, "rate_pct": 1.0}]
 

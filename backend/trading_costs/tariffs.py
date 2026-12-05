@@ -120,6 +120,30 @@ def _check_amounts(entry_id: str, node: Any) -> None:
             raise TariffError(f"tariff {entry_id!r}: charges must be finite and not negative")
 
 
+def _check_bands(entry_id: str, node: Any) -> None:
+    """Every band table must rise and end open, or part of a value is mis-charged."""
+    pending = [node]
+    while pending:
+        item = pending.pop()
+        if isinstance(item, list):
+            pending.extend(item)
+        elif isinstance(item, Mapping):
+            pending.extend(item.values())
+            for key in ("bands", "fund_bands"):
+                if key in item and not _bands_rise_and_end_open(item[key]):
+                    raise TariffError(f"tariff {entry_id!r}: {key} must rise by up_to_gbp and end with null")
+
+
+def _bands_rise_and_end_open(bands: Any) -> bool:
+    if not isinstance(bands, list) or not bands or not all(isinstance(b, Mapping) for b in bands):
+        return False
+    ceilings = [b.get("up_to_gbp") for b in bands]
+    closed = ceilings[:-1]
+    if ceilings[-1] is not None or not all(isinstance(c, (int, float)) for c in closed):
+        return False
+    return all(low < high for low, high in zip(closed, closed[1:]))
+
+
 def parse_tariff(entry: Mapping[str, Any]) -> Tariff:
     for key in ("id", "platform_id", "platform", "source_url", "verified_by"):
         if not isinstance(entry.get(key), str) or not entry[key].strip():
@@ -132,6 +156,7 @@ def parse_tariff(entry: Mapping[str, Any]) -> Tariff:
     if end is not None and end < start:
         raise TariffError(f"tariff {entry['id']!r}: effective_to is before effective_from")
     _check_amounts(entry["id"], dict(entry))
+    _check_bands(entry["id"], dict(entry))
     return Tariff(
         id=entry["id"],
         platform_id=entry["platform_id"],
@@ -148,7 +173,8 @@ def parse_tariff(entry: Mapping[str, Any]) -> Tariff:
 def _overlaps(first: Tariff, second: Tariff) -> bool:
     if first.platform_id != second.platform_id or not set(first.account_types) & set(second.account_types):
         return False
-    if first.raw.get("plan") != second.raw.get("plan"):
+    plans = (first.raw.get("plan"), second.raw.get("plan"))
+    if None not in plans and plans[0] != plans[1]:
         return False
     return first.effective_from <= (second.effective_to or date.max) and second.effective_from <= (
         first.effective_to or date.max

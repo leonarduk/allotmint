@@ -59,7 +59,7 @@ is an error, not a fallback.
 | `effective_from_basis` | Why that start date |
 | `plan`, `portfolio_value_up_to_gbp`, `portfolio_value_above_gbp` | Value-dependent plans |
 | `dealing` | `fund`, `uk`, `us`, `other`: lists of `{min_prior_month_deals, fee_gbp}`; optional `free_trades_per_month` |
-| `fx` | `{bands: [{up_to_gbp, rate_pct}]}`, each rate on its slice of the trade; `null` if not sourced |
+| `fx` | `{bands: [{up_to_gbp, rate_pct}]}`, each rate on its slice of the trade; ceilings rise and the last is `null` (the same applies to every band table). `null` if not sourced |
 | `platform_fee` | `basis` of `per_account`, `owner_flat` or `owner_total_value`; `null` if not sourced |
 | `source_url`, `supporting_sources`, `as_of`, `verified_by` | Where and when the figures were read, and by whom |
 

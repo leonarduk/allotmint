@@ -73,6 +73,7 @@ def client():
         ({"trend_watch": {"min_signals": 0}}, "trend_watch.min_signals"),
         ({"market_data": "x"}, "market_data"),
         ({"ui": "x"}, "ui"),
+        ({"server": {"ui": "x"}}, "ui"),
         ({"tabs": "x"}, "tabs"),
         ({"cors": "x"}, "cors"),
         ({"uvicorn_port": "abc"}, "uvicorn_port"),
@@ -102,6 +103,18 @@ def test_bad_value_is_rejected_and_file_unchanged(config_path, client, payload, 
     assert response.status_code == 400, response.text
     assert response.json()["field"] == field
     assert field in response.json()["detail"]
+    assert config_path.read_bytes() == before
+
+
+def test_uneditable_file_returns_500_and_is_left_alone(config_path, client):
+    # Changing an anchored value would change its alias too, so it is refused.
+    config_path.write_text("market_data:\n  stooq_timeout: &t 10\nstooq_copy: *t\n", encoding="utf-8")
+    before = config_path.read_bytes()
+
+    response = client.put("/config", json={"stooq_timeout": 3})
+
+    assert response.status_code == 500
+    assert "edit the file by hand" in response.json()["detail"]
     assert config_path.read_bytes() == before
 
 

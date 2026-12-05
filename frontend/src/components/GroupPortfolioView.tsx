@@ -88,6 +88,7 @@ import {
 import { createPieLabelRenderers } from "../lib/pieLabels";
 import { BadgeCheck, LineChart, Shield } from "lucide-react";
 import { toRollupRows, toScopedHoldingRows } from "../lib/rollupAdapter";
+import { withTrailingChanges } from "../lib/holdingsTrailingChanges";
 import { OwnerPortfolioActions } from "./OwnerPortfolioActions";
 import { FirstRunHelpBanner } from "./FirstRunHelpBanner";
 import { SinceLastVisitDigest } from "./SinceLastVisitDigest";
@@ -645,7 +646,9 @@ export function GroupPortfolioView({ slug, owners, onTradeInfo }: Props) {
   }, [portfolio?.as_of, asOfOverride]);
 
   useEffect(() => {
-    if (!slug || displayMode === "flat") {
+    // Flat rows need these too, for their trailing % changes (#11628). Family
+    // MVP is always flat and offers no column choice, so it skips the request.
+    if (!slug || familyMvpEnabled) {
       setInstrumentRows(null);
       setInstrumentLoading(false);
       setInstrumentError(null);
@@ -692,7 +695,7 @@ export function GroupPortfolioView({ slug, owners, onTradeInfo }: Props) {
     accountFilter,
     loadGroupInstruments,
     asOfOverride,
-    displayMode,
+    familyMvpEnabled,
     instrumentRefreshVersion,
   ]);
 
@@ -793,6 +796,12 @@ export function GroupPortfolioView({ slug, owners, onTradeInfo }: Props) {
     () => toRollupRows(scopedRows, instrumentRows ?? [], portfolio?.as_of),
     [scopedRows, instrumentRows, portfolio?.as_of],
   );
+  const tableRows = useMemo(() => {
+    const instruments = instrumentRows ?? [];
+    return displayMode === "flat"
+      ? withTrailingChanges(scopedRows, scopedRows, instruments)
+      : withTrailingChanges(rollupRows, scopedRows, instruments);
+  }, [displayMode, scopedRows, rollupRows, instrumentRows]);
   const showAccount = useMemo(
     () => new Set(filteredAccounts.map((account) => account.account_type)).size > 1,
     [filteredAccounts],
@@ -1754,7 +1763,7 @@ export function GroupPortfolioView({ slug, owners, onTradeInfo }: Props) {
         />
       )}
 
-      {!portfolioLoading && displayMode !== "flat" && instrumentError && (
+      {!portfolioLoading && instrumentError && (
         <p style={{ color: "red" }}>
           {t("common.error")}: {instrumentError.message}
         </p>
@@ -1786,7 +1795,8 @@ export function GroupPortfolioView({ slug, owners, onTradeInfo }: Props) {
             </div>
           )}
           <HoldingsTable
-            holdings={displayMode === "flat" ? scopedRows : rollupRows}
+            holdings={tableRows}
+            showTrailingChanges={!familyMvpEnabled}
             rollupMode={displayMode !== "flat"}
             showAccount={showAccount}
             groupingMode={

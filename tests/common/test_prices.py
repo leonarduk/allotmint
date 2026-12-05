@@ -69,6 +69,7 @@ def test_get_price_snapshot_uses_latest_and_live(monkeypatch: pytest.MonkeyPatch
     seven_day = last_trading_day - timedelta(days=7)
     thirty_day = last_trading_day - timedelta(days=30)
     ninety_day = last_trading_day - timedelta(days=90)
+    six_months = last_trading_day - timedelta(days=180)
     one_year = last_trading_day - timedelta(days=365)
 
     monkeypatch.setattr(prices, "_load_latest_closes", lambda tickers: {ticker: (118.5, last_trading_day)})
@@ -78,7 +79,7 @@ def test_get_price_snapshot_uses_latest_and_live(monkeypatch: pytest.MonkeyPatch
     monkeypatch.setattr(prices.instrument_api, "_resolve_full_ticker", lambda full, latest: ("ABC", "L"))
 
     requested_dates: List[date] = []
-    price_lookup = {seven_day: 100.0, thirty_day: 90.0, ninety_day: 80.0, one_year: 60.0}
+    price_lookup = {seven_day: 100.0, thirty_day: 90.0, ninety_day: 80.0, six_months: 70.0, one_year: 60.0}
 
     def fake_close_on(sym: str, exch: str, requested_date: date) -> float:
         requested_dates.append(requested_date)
@@ -96,8 +97,9 @@ def test_get_price_snapshot_uses_latest_and_live(monkeypatch: pytest.MonkeyPatch
     assert info["change_7d_pct"] == pytest.approx((120.5 / 100.0 - 1.0) * 100.0)
     assert info["change_30d_pct"] == pytest.approx((120.5 / 90.0 - 1.0) * 100.0)
     assert info["change_90d_pct"] == pytest.approx((120.5 / 80.0 - 1.0) * 100.0)
+    assert info["change_180d_pct"] == pytest.approx((120.5 / 70.0 - 1.0) * 100.0)
     assert info["change_1y_pct"] == pytest.approx((120.5 / 60.0 - 1.0) * 100.0)
-    assert requested_dates == [seven_day, thirty_day, ninety_day, one_year]
+    assert requested_dates == [seven_day, thirty_day, ninety_day, six_months, one_year]
 
     requested_dates.clear()
     old_timestamp = now - timedelta(minutes=20)
@@ -118,7 +120,7 @@ def test_get_price_snapshot_uses_latest_and_live(monkeypatch: pytest.MonkeyPatch
     assert stale_info["change_7d_pct"] == pytest.approx((120.5 / 100.0 - 1.0) * 100.0)
     assert stale_info["change_30d_pct"] == pytest.approx((120.5 / 90.0 - 1.0) * 100.0)
     assert stale_info["change_1y_pct"] == pytest.approx((120.5 / 60.0 - 1.0) * 100.0)
-    assert requested_dates == [seven_day, thirty_day, ninety_day, one_year]
+    assert requested_dates == [seven_day, thirty_day, ninety_day, six_months, one_year]
 
 
 def test_get_price_snapshot_handles_missing_live_fields(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -180,7 +182,7 @@ def test_get_price_snapshot_defaults_to_cached_close(monkeypatch: pytest.MonkeyP
         requested.append((sym, exch, requested_date))
         if requested_date == seven_day:
             return 88.0
-        if requested_date in (thirty_day, last_trading_day - timedelta(days=90)):
+        if requested_date in (thirty_day, *(last_trading_day - timedelta(days=days) for days in (90, 180))):
             return None
         if requested_date == last_trading_day - timedelta(days=365):
             return 66.0
@@ -204,6 +206,7 @@ def test_get_price_snapshot_defaults_to_cached_close(monkeypatch: pytest.MonkeyP
         (base, "L", seven_day),
         (base, "L", thirty_day),
         (base, "L", last_trading_day - timedelta(days=90)),
+        (base, "L", last_trading_day - timedelta(days=180)),
         (base, "L", last_trading_day - timedelta(days=365)),
     ]
 
@@ -283,6 +286,7 @@ def test_get_price_snapshot_uses_prior_weekday_on_weekend(monkeypatch: pytest.Mo
     expected_7d_anchor = expected_last_trading_day - timedelta(days=7)
     expected_30d_anchor = expected_last_trading_day - timedelta(days=30)
     expected_90d_anchor = expected_last_trading_day - timedelta(days=90)
+    expected_6m_anchor = expected_last_trading_day - timedelta(days=180)
     expected_1y_anchor = expected_last_trading_day - timedelta(days=365)
 
     class FakeDate(date):
@@ -307,7 +311,13 @@ def test_get_price_snapshot_uses_prior_weekday_on_weekend(monkeypatch: pytest.Mo
     info = snapshot[ticker]
 
     assert info["last_price_date"] == expected_last_trading_day.isoformat()
-    assert requested_dates == [expected_7d_anchor, expected_30d_anchor, expected_90d_anchor, expected_1y_anchor]
+    assert requested_dates == [
+        expected_7d_anchor,
+        expected_30d_anchor,
+        expected_90d_anchor,
+        expected_6m_anchor,
+        expected_1y_anchor,
+    ]
 
 
 def test_load_latest_prices_defaults_to_l(monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture) -> None:

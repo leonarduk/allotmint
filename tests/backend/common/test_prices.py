@@ -150,6 +150,7 @@ def test_get_price_snapshot_handles_stale_and_missing_data(monkeypatch: pytest.M
     seven_day = last_trading_day - timedelta(days=7)
     thirty_day = last_trading_day - timedelta(days=30)
     ninety_day = last_trading_day - timedelta(days=90)
+    six_months = last_trading_day - timedelta(days=180)
     one_year = last_trading_day - timedelta(days=365)
 
     close_lookup: dict[tuple[str, str, date], float | None] = {
@@ -202,7 +203,7 @@ def test_get_price_snapshot_handles_stale_and_missing_data(monkeypatch: pytest.M
     assert requested == [
         (sym, exch, anchor)
         for sym, exch in (("ABC", "L"), ("DEF", "N"), ("GHI", "L"))
-        for anchor in (seven_day, thirty_day, ninety_day, one_year)
+        for anchor in (seven_day, thirty_day, ninety_day, six_months, one_year)
     ]
 
 

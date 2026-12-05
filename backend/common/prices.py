@@ -9,6 +9,7 @@ Price utilities driven entirely by the live portfolio universe
         "change_7d_pct":   ...,
         "change_30d_pct":  ...,
         "change_90d_pct":  ...,
+        "change_180d_pct": ...,
         "change_1y_pct":   ...,
         "last_price_date": "YYYY-MM-DD",
         "last_price_time": "YYYY-MM-DDTHH:MM:SSZ",

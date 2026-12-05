@@ -191,6 +191,7 @@ export type InstrumentSummary = {
   change_7d_pct?: number | null;
   change_30d_pct?: number | null;
   change_90d_pct?: number | null;
+  change_180d_pct?: number | null;
   change_1y_pct?: number | null;
 };
 

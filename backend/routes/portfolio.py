@@ -38,6 +38,7 @@ from backend.common import portfolio as portfolio_mod
 from backend.common.account_identity import read_display_names
 from backend.common.account_models import ACCOUNT_METADATA_STEMS, OwnerSummaryRecord, PersonMetadata
 from backend.common.authz import ensure_owner_access
+from backend.common.constants import PRICE_CHANGE_WINDOWS
 from backend.common.core_optional import require_core
 from backend.common.errors import log_owner_not_found
 from backend.common.portfolio_cache import cached_group_portfolio, invalidate_group_portfolios
@@ -827,7 +828,13 @@ def group_instruments(
 
     # Page request: aggregation reads cached prices and FX only (#8028).
     with cache_only():
-        return portfolio_utils.aggregate_by_ticker(portfolio_for_aggregation)
+        rows = portfolio_utils.aggregate_by_ticker(portfolio_for_aggregation)
+    return _without_price_changes(rows) if as_of else rows
+
+
+def _without_price_changes(rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Blank the trailing % changes: they end today, so a dated request has none (#11628)."""
+    return [{**row, **dict.fromkeys(PRICE_CHANGE_WINDOWS)} for row in rows]
 
 
 @router.get("/portfolio-group/{slug}/sectors")

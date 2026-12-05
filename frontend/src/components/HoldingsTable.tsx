@@ -54,6 +54,20 @@ import {
   type ColumnPreset,
   type ColumnVisibility,
 } from "../lib/holdingsColumns";
+import {
+  TRAILING_CHANGE_COLUMNS,
+  TRAILING_CHANGE_FIELDS,
+  isTrailingChangeColumn,
+  sortGroupsByChange,
+  trailingChangeField,
+  type TrailingChangeField,
+  type TrailingChanges,
+} from "../lib/holdingsTrailingChanges";
+import {
+  TrailingChangeCells,
+  TrailingChangeHeaders,
+  TrailingChangeTotalCells,
+} from "./HoldingsTrailingChangeCells";
 import { getVirtualSpacerHeights } from "./instrumentTable/virtualPadding";
 import { HoldingSleeveCell, type SleeveControl } from "./HoldingSleeveCell";
 import {
@@ -88,7 +102,8 @@ type HoldingsSortKey =
   | "forward_7d_change_pct"
   | "forward_30d_change_pct"
   | "weight_pct"
-  | "days_held";
+  | "days_held"
+  | TrailingChangeField;
 
 // HoldingsTable sorts on its own row keys; createGroups orders groups by
 // RowWithCost keys. Translate so groups sort by their totals (#8529). Weight %
@@ -107,11 +122,18 @@ const GROUP_SORT_KEYS: Record<HoldingsSortKey, keyof RowWithCost | null> = {
   forward_30d_change_pct: "change_30d_pct",
   weight_pct: "market_value_gbp",
   days_held: null,
+  // Trailing % groups are ordered by sortGroupsByChange, on their own weighting.
+  trailing_1d_pct: null,
+  trailing_7d_pct: null,
+  trailing_30d_pct: null,
+  trailing_90d_pct: null,
+  trailing_180d_pct: null,
+  trailing_1y_pct: null,
 };
 
 type IndexedGroupRow = RowWithCost & { __holdingsIndex: number };
 
-type HoldingsTableRow = Holding & {
+type HoldingsTableRow = Holding & Partial<TrailingChanges> & {
   source_account?: string;
   row_key?: string;
   grouping?: string | null;
@@ -139,6 +161,8 @@ type Props = {
   liveQuotes?: Record<string, LiveQuote>;
   /** One owner's sleeves: adds a sleeve picker column to flat, per-lot rows (#9839). */
   sleeveControl?: SleeveControl;
+  /** Offers the trailing % change columns; the rows must carry their figures (#11628). */
+  showTrailingChanges?: boolean;
 };
 
 const NO_LIVE_QUOTES: Record<string, LiveQuote> = {};
@@ -187,6 +211,7 @@ export function HoldingsTable({
   categoryDefinitions = [],
   liveQuotes = NO_LIVE_QUOTES,
   sleeveControl,
+  showTrailingChanges = false,
 }: Props) {
   // RollupRow is the adapter's deliberately presentation-neutral shape. Its
   // nullable lot-only fields are rendered the same way as absent Holding fields.
@@ -233,7 +258,10 @@ export function HoldingsTable({
     useState<ColumnVisibility>(loadColumnVisibility);
   const activeColumnPreset = matchingPreset(visibleColumns);
   const show = (key: ColumnKey) =>
-    visibleColumns[key] && !(relativeViewEnabled && RELATIVE_VIEW_HIDDEN.has(key));
+    visibleColumns[key] &&
+    !(relativeViewEnabled && RELATIVE_VIEW_HIDDEN.has(key)) &&
+    (showTrailingChanges || !isTrailingChangeColumn(key));
+  const trailingChangeColumns = TRAILING_CHANGE_COLUMNS.filter(({ key }) => show(key));
   // Tags are per ticker, so only flat per-lot rows get the picker (never rollup or grouped rows).
   const sleeves = !rollupMode && groupingMode === "flat" ? sleeveControl : undefined;
   const trailingColumnCount = TRAILING_COLUMNS.filter(show).length + (sleeves ? 1 : 0);
@@ -414,7 +442,12 @@ export function HoldingsTable({
   });
 
   // sort
-  const { sorted: sortedRows, sortKey, asc, handleSort } = useSortableTable(filtered, "ticker");
+  const { sorted: sortedRows, sortKey, asc, handleSort } = useSortableTable(
+    filtered,
+    "ticker",
+    true,
+    TRAILING_CHANGE_FIELDS,
+  );
   const sortBy = (key: HoldingsSortKey) => handleSort(key);
 
   const totals = useMemo(
@@ -502,7 +535,7 @@ export function HoldingsTable({
       change_30d_pct: row.change_30d_pct ?? row.forward_30d_change_pct ?? null,
     })) as RowWithCost[];
 
-    return createGroups(
+    const created = createGroups(
       groupingRows,
       GROUP_SORT_KEYS[sortKey as HoldingsSortKey],
       asc,
@@ -518,6 +551,8 @@ export function HoldingsTable({
       },
       categoryLookup,
     );
+    const changeField = trailingChangeField(sortKey as string);
+    return changeField ? sortGroupsByChange(created, changeField, asc) : created;
   }, [asc, categoryLookup, effectiveGroupingMode, sortKey, sortedRows, t]);
   const overallGroupTotals = useMemo(
     () =>
@@ -544,6 +579,11 @@ export function HoldingsTable({
     ["income", t("holdingsTable.columns.income", { symbol: reporting.symbol })],
     ["price", t("holdingsTable.columns.price", { symbol: reporting.symbol })],
     ["cost", t("holdingsTable.columns.cost", { symbol: reporting.symbol })],
+    ...(showTrailingChanges
+      ? TRAILING_CHANGE_COLUMNS.map(
+          ({ key, labelKey }): [ColumnKey, string] => [key, t(labelKey)],
+        )
+      : []),
     ["weight_pct", t("holdingsTable.columns.weightPct")],
     ["trend", t("holdingsTable.columns.trend")],
     ["ccy", t("holdingsTable.columns.ccy")],
@@ -783,6 +823,11 @@ export function HoldingsTable({
             {percent(group.totals.change30dPct, 1)}
           </td>
         )}
+        <TrailingChangeTotalCells
+          columns={trailingChangeColumns}
+          rows={group.rows}
+          className={`${tableStyles.cell} ${tableStyles.groupCell} ${tableStyles.right}`}
+        />
         {show("weight_pct") && (
           <td className={`${tableStyles.cell} ${tableStyles.groupCell} ${tableStyles.right}`}>
             {percent(groupWeight, 1)}
@@ -1035,6 +1080,12 @@ export function HoldingsTable({
                 {sortKey === "forward_30d_change_pct" ? (asc ? " ▲" : " ▼") : ""}
               </th>
             )}
+            <TrailingChangeHeaders
+              columns={trailingChangeColumns}
+              sortKey={sortKey as string}
+              asc={asc}
+              onSort={sortBy}
+            />
             {show("weight_pct") && (
               <th
                 className={`${tableStyles.cell} ${tableStyles.right} ${tableStyles.clickable}`}
@@ -1285,6 +1336,11 @@ export function HoldingsTable({
                     {percent(h.forward_30d_change_pct ?? null, 1)}
                   </td>
                 )}
+                <TrailingChangeCells
+                  columns={trailingChangeColumns}
+                  row={h}
+                  getClassName={getPerformanceClass}
+                />
                 {show("weight_pct") && (
                   <td className={`${tableStyles.cell} ${tableStyles.right}`}>
                     {percent(h.weight_pct ?? 0, 1)}
@@ -1483,6 +1539,12 @@ export function HoldingsTable({
             {showForward30d && (
               <td className={`${tableStyles.cell} ${tableStyles.right} font-semibold`}>—</td>
             )}
+            <TrailingChangeTotalCells
+              columns={trailingChangeColumns}
+              rows={sortedRows}
+              className={`${tableStyles.cell} ${tableStyles.right} font-semibold`}
+              getClassName={getPerformanceClass}
+            />
             {show("weight_pct") && (
               <td className={`${tableStyles.cell} ${tableStyles.right} font-semibold`}>
                 {percent(totals.weight, 1)}

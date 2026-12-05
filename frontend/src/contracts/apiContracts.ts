@@ -132,6 +132,7 @@ export const accountContractSchema = z.object({
   account_type: z.string(),
   display_name: nullableString.optional(),
   isa_kind: nullableString.optional(),
+  provider_id: nullableString.optional(),
   currency: z.string(),
   last_updated: z.string().nullable().optional(),
   value_estimate_gbp: z.number(),

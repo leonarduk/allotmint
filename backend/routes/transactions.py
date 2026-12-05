@@ -40,6 +40,8 @@ from backend.common.account_identity import (
     is_instrument_row,
     next_account_id,
 )
+from backend.common.account_models import is_account_file_stem
+from backend.common.account_providers import PROVIDER_NAME_MAX_LENGTH, confirm_provider, ensure_provider
 from backend.common.accounts_store import (
     LocalAccountsStore,
     S3AccountsStore,
@@ -480,6 +482,8 @@ class AccountCreate(BaseModel):
     currency: str | None = None
     isa_kind: IsaKind | None = None
     display_name: str | None = Field(default=None, max_length=DISPLAY_NAME_MAX_LENGTH)
+    # A provider's name; one not yet in the shared list is added to it (#11643).
+    provider: str | None = Field(default=None, max_length=PROVIDER_NAME_MAX_LENGTH)
 
 
 class AccountUpdate(BaseModel):
@@ -488,17 +492,15 @@ class AccountUpdate(BaseModel):
     isa_kind: IsaKind | None = None
     # A blank name removes it; an ISA with a kind then gets its default name.
     display_name: str | None = Field(default=None, max_length=DISPLAY_NAME_MAX_LENGTH)
+    # A provider's name, added to the shared list if new; blank removes it (#11643).
+    provider: str | None = Field(default=None, max_length=PROVIDER_NAME_MAX_LENGTH)
 
     model_config = ConfigDict(extra="forbid")
 
 
-# Metadata/scaffold files that live alongside account holdings JSON but are not
-# themselves holdings accounts.
-_NON_HOLDINGS_FILES = frozenset({"person.json", "settings.json", "approvals.json"})
-
-
 def _is_non_holdings_file(name: str) -> bool:
-    return name.endswith("_transactions.json") or name in _NON_HOLDINGS_FILES
+    """True for metadata and ledger files, by the rule account discovery uses (#11640)."""
+    return not is_account_file_stem(name.removesuffix(".json"))
 
 
 def _account_payload_summary(payload: Mapping[str, Any]) -> dict[str, Any]:
@@ -2242,9 +2244,16 @@ def create_account(
     account, metadata = _plan_new_account(store, owner, account_slug, payload)
 
     store.ensure_owner(owner)
+    # Resolved only once the request is known to be valid, so a rejected one adds no provider.
+    name = (payload.provider or "").strip()
+    provider = ensure_provider(store, name) if name else None
+    if provider:
+        metadata = {**metadata, "provider_id": provider["id"]}
     currency = (payload.currency or "GBP").strip().upper() or "GBP"
     fields = {"currency": currency, "last_updated": date.today().isoformat(), **metadata}
     _write_new_account(store, owner, account, fields)
+    if provider:
+        confirm_provider(store, provider)
 
     return {"status": "created", "owner": owner, "account": account, "currency": currency, **metadata}
 
@@ -2297,10 +2306,25 @@ def _plan_account_update(
     return {field: value for field, value in fields.items() if value}
 
 
+def _apply_provider(store: "AccountsStore", fields: Dict[str, str], name: Optional[str]) -> Optional[Dict[str, str]]:
+    """Point ``fields`` at the provider called ``name`` and return it.
+
+    A blank name removes the provider and ``None`` leaves it; both return ``None``.
+    """
+    if name is None:
+        return None
+    if not name.strip():
+        fields.pop("provider_id", None)
+        return None
+    provider = ensure_provider(store, name)
+    fields["provider_id"] = provider["id"]
+    return provider
+
+
 def _write_account_metadata(
     store: "AccountsStore", owner: str, filename: str, used_names: set[str], payload: AccountUpdate
 ) -> Dict[str, str]:
-    """Apply ``payload`` to ``filename``'s two metadata fields, touching nothing else."""
+    """Apply ``payload`` to ``filename``'s metadata fields, touching nothing else."""
     account = filename.removesuffix(".json")
     unreadable = HTTPException(status_code=409, detail="Account file could not be read")
     # Checked first: editing an unparseable document would replace its contents.
@@ -2312,6 +2336,7 @@ def _write_account_metadata(
         before = account_metadata(document)
         _reject_cash_kind_over_investments(store, owner, account, document, payload.isa_kind)
         fields = _plan_account_update(account, document, used_names, payload)
+        provider = _apply_provider(store, fields, payload.provider)
         for field in METADATA_FIELDS:
             # Unchanged values stay as stored, including a blank or null one.
             if fields.get(field) == before.get(field):
@@ -2320,6 +2345,8 @@ def _write_account_metadata(
                 document[field] = fields[field]
             else:
                 document.pop(field, None)
+    if provider:
+        confirm_provider(store, provider)
     return fields
 
 
@@ -2331,7 +2358,7 @@ def update_account(
     payload: AccountUpdate,
     identity: str | None = Depends(get_active_user),
 ) -> dict[str, Any]:
-    """Set or change an existing account's ``display_name`` and ``isa_kind``.
+    """Set or change an existing account's ``display_name``, ``isa_kind`` and provider.
 
     Nothing else changes: not the account id, holdings or ledger. Returns 404
     if the writable store has no ``<account>.json``, 400 for ``isa_kind`` on a

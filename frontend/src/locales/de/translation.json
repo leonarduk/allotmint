@@ -61,6 +61,7 @@
     "save": "Speichern",
     "saving": "Wird gespeichert…",
     "cashOnlyNotice": "Ein Cash-ISA akzeptiert nur Barzahlungen.",
+    "accountsUnavailable": "Die Konten dieses Benutzers konnten nicht geladen werden.",
     "noAccounts": "Noch keine Konten. Fügen Sie eines hinzu, um Buchungen zu erfassen.",
     "noTransactions": "Noch keine Buchungen auf diesem Konto.",
     "selectUser": "Haushaltsbenutzer auswählen",
@@ -5108,5 +5109,22 @@
     "saving": "Wird gespeichert…",
     "saveFailed": "Beim Speichern des Kontos ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.",
     "notFound": "Dieses Konto kann hier nicht bearbeitet werden."
+  },
+  "providers": {
+    "title": "Anbieter",
+    "subtitle": "Banken, Plattformen und Rentenanbieter, gemeinsam für alle Haushaltsmitglieder.",
+    "add": "Anbieter hinzufügen",
+    "edit": "Bearbeiten",
+    "remove": "Entfernen",
+    "removeConfirm": "Anbieter {{name}} entfernen?",
+    "name": "Name des Anbieters",
+    "url": "Website (optional)",
+    "empty": "Noch keine Anbieter. Hier oder beim Anlegen eines Kontos hinzufügen.",
+    "label": "Anbieter",
+    "field": "Anbieter (optional)",
+    "none": "Keiner",
+    "new": "Neuer Anbieter…",
+    "loadFailed": "Die Anbieterliste konnte nicht geladen werden.",
+    "failed": "Nicht gespeichert: {{error}}"
   }
 }

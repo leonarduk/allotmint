@@ -61,6 +61,7 @@
     "save": "Salva",
     "saving": "Salvataggio…",
     "cashOnlyNotice": "Un ISA in contanti accetta solo operazioni in contanti.",
+    "accountsUnavailable": "Impossibile caricare i conti di questo utente.",
     "noAccounts": "Nessun conto ancora. Aggiungine uno per iniziare.",
     "noTransactions": "Nessuna operazione su questo conto.",
     "selectUser": "Seleziona un utente della famiglia",
@@ -5108,5 +5109,22 @@
     "saving": "Salvataggio…",
     "saveFailed": "Si è verificato un errore durante il salvataggio del conto. Riprova.",
     "notFound": "Questo conto non può essere modificato qui."
+  },
+  "providers": {
+    "title": "Fornitori",
+    "subtitle": "Banche, piattaforme e fondi pensione, condivisi da tutti i membri della famiglia.",
+    "add": "Aggiungi fornitore",
+    "edit": "Modifica",
+    "remove": "Rimuovi",
+    "removeConfirm": "Rimuovere il fornitore {{name}}?",
+    "name": "Nome del fornitore",
+    "url": "Sito web (facoltativo)",
+    "empty": "Ancora nessun fornitore. Aggiungine uno qui o quando crei un conto.",
+    "label": "Fornitore",
+    "field": "Fornitore (facoltativo)",
+    "none": "Nessuno",
+    "new": "Nuovo fornitore…",
+    "loadFailed": "Impossibile caricare l’elenco dei fornitori.",
+    "failed": "Non salvato: {{error}}"
   }
 }

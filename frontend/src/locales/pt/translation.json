@@ -61,6 +61,7 @@
     "save": "Guardar",
     "saving": "A guardar…",
     "cashOnlyNotice": "Uma ISA de dinheiro só aceita transações em dinheiro.",
+    "accountsUnavailable": "Não foi possível carregar as contas deste utilizador.",
     "noAccounts": "Ainda sem contas. Adicione uma para começar.",
     "noTransactions": "Ainda sem transações nesta conta.",
     "selectUser": "Selecione um utilizador do agregado",
@@ -5108,5 +5109,22 @@
     "saving": "A guardar…",
     "saveFailed": "Ocorreu um erro ao guardar a conta. Tente novamente.",
     "notFound": "Esta conta não pode ser editada aqui."
+  },
+  "providers": {
+    "title": "Fornecedores",
+    "subtitle": "Bancos, plataformas e gestoras de pensões, partilhados por todos os membros do agregado.",
+    "add": "Adicionar fornecedor",
+    "edit": "Editar",
+    "remove": "Remover",
+    "removeConfirm": "Remover o fornecedor {{name}}?",
+    "name": "Nome do fornecedor",
+    "url": "Site (opcional)",
+    "empty": "Ainda não há fornecedores. Adicione um aqui ou ao criar uma conta.",
+    "label": "Fornecedor",
+    "field": "Fornecedor (opcional)",
+    "none": "Nenhum",
+    "new": "Novo fornecedor…",
+    "loadFailed": "Não foi possível carregar a lista de fornecedores.",
+    "failed": "Não guardado: {{error}}"
   }
 }

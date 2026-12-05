@@ -61,6 +61,7 @@
     "save": "Guardar",
     "saving": "Guardando…",
     "cashOnlyNotice": "Una ISA de efectivo solo acepta transacciones en efectivo.",
+    "accountsUnavailable": "No se pudieron cargar las cuentas de este usuario.",
     "noAccounts": "Aún no hay cuentas. Añade una para empezar a registrar transacciones.",
     "noTransactions": "Aún no hay transacciones en esta cuenta.",
     "selectUser": "Selecciona un usuario del hogar",
@@ -5108,5 +5109,22 @@
     "saving": "Guardando…",
     "saveFailed": "Se ha producido un error al guardar la cuenta. Inténtelo de nuevo.",
     "notFound": "Esta cuenta no se puede editar aquí."
+  },
+  "providers": {
+    "title": "Proveedores",
+    "subtitle": "Bancos, plataformas y gestoras de pensiones, compartidos por todos los miembros del hogar.",
+    "add": "Añadir proveedor",
+    "edit": "Editar",
+    "remove": "Quitar",
+    "removeConfirm": "¿Quitar el proveedor {{name}}?",
+    "name": "Nombre del proveedor",
+    "url": "Sitio web (opcional)",
+    "empty": "Aún no hay proveedores. Añade uno aquí o al crear una cuenta.",
+    "label": "Proveedor",
+    "field": "Proveedor (opcional)",
+    "none": "Ninguno",
+    "new": "Nuevo proveedor…",
+    "loadFailed": "No se pudo cargar la lista de proveedores.",
+    "failed": "No guardado: {{error}}"
   }
 }

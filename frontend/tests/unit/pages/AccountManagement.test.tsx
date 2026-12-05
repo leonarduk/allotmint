@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -23,6 +23,7 @@ vi.mock("@/api", () => ({
   updateAccount: vi.fn(),
   exportTransactionsCsv: vi.fn(),
   importTransactionsCsv: vi.fn(),
+  getProviders: vi.fn(),
 }));
 vi.mock("@/utils/downloadCsvText", () => ({ downloadCsvText: vi.fn() }));
 
@@ -88,6 +89,7 @@ function renderPage() {
 describe("Account management page", () => {
   beforeEach(() => {
     vi.mocked(api.getOwners).mockResolvedValue(owners as never);
+    vi.mocked(api.getProviders).mockResolvedValue({ providers: [] });
     vi.mocked(api.getPortfolio).mockResolvedValue(portfolio as never);
     vi.mocked(api.getTransactions).mockResolvedValue(rows as never);
     vi.mocked(api.deleteAccount).mockReset();
@@ -171,6 +173,14 @@ describe("Account management page", () => {
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Owner still holds accounts: isa.json");
     confirmSpy.mockRestore();
+  });
+
+  it("does not report a failed account load as having no accounts (#11640)", async () => {
+    vi.mocked(api.getPortfolio).mockRejectedValue(Object.assign(new Error("Owner not found"), { status: 404 }));
+    renderPage();
+
+    expect(await screen.findByText("This user's accounts could not be loaded.")).toBeInTheDocument();
+    expect(screen.queryByText(/No accounts yet/)).not.toBeInTheDocument();
   });
 
   it.each([
@@ -370,5 +380,23 @@ describe("Account management page", () => {
     await user.click(screen.getByRole("button", { name: /Main ISA/ }));
 
     expect(screen.queryByLabelText("CSV file")).not.toBeInTheDocument();
+  });
+
+  it("links each account's provider beside its button and lists providers", async () => {
+    vi.mocked(api.getProviders).mockResolvedValue({
+      providers: [{ id: "example-bank", name: "Example Bank", url: "https://example.com/" }],
+    });
+    vi.mocked(api.getPortfolio).mockResolvedValue({
+      ...portfolio,
+      accounts: [{ ...portfolio.accounts[0], provider_id: "example-bank" }, portfolio.accounts[1]],
+    } as never);
+    renderPage();
+
+    const account = (await screen.findByRole("button", { name: /Rainy day/ })).closest("li")!;
+    const link = await within(account).findByRole("link", { name: "Example Bank" });
+
+    expect(link).toHaveAttribute("href", "https://example.com/");
+    expect(within(account).getByRole("button", { name: /Rainy day/ })).not.toContainElement(link);
+    expect(screen.getByRole("heading", { name: "Providers" })).toBeInTheDocument();
   });
 });

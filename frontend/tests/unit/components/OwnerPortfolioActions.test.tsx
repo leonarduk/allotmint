@@ -30,8 +30,9 @@ describe("OwnerPortfolioActions", () => {
   });
 
   // Issue #7411: the portfolio action bar is the primary entry point for
-  // "Add holding" / "Import CSV" / "Add account" — these must disable
-  // themselves for a demo-scoped session.
+  // "Add holding" / "Import CSV" — these must disable themselves for a
+  // demo-scoped session. Account creation moved to /accounts (#11615), so it
+  // is no longer part of this bar.
   it("disables the mutating action buttons when demoReadOnly is true", () => {
     render(
       <AuthContext.Provider
@@ -50,14 +51,11 @@ describe("OwnerPortfolioActions", () => {
 
     const addPosition = screen.getByRole("button", { name: /add position/i });
     const importCsv = screen.getByRole("button", { name: /import csv/i });
-    const addAccount = screen.getByRole("button", { name: /add account/i });
 
     expect(addPosition).toBeDisabled();
     expect(importCsv).toBeDisabled();
-    expect(addAccount).toBeDisabled();
     expect(addPosition).toHaveAttribute("title");
     expect(importCsv).toHaveAttribute("title");
-    expect(addAccount).toHaveAttribute("title");
   });
 
   it("leaves the action buttons enabled for an ordinary signed-in session", () => {
@@ -65,6 +63,12 @@ describe("OwnerPortfolioActions", () => {
 
     expect(screen.getByRole("button", { name: /add position/i })).toBeEnabled();
     expect(screen.getByRole("button", { name: /import csv/i })).toBeEnabled();
-    expect(screen.getByRole("button", { name: /add account/i })).toBeEnabled();
+  });
+
+  it("no longer offers account creation on the group page (#11615)", () => {
+    render(<OwnerPortfolioActions {...baseProps} />);
+
+    expect(screen.queryByRole("button", { name: /add account/i })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /edit account/i })).toBeInTheDocument();
   });
 });

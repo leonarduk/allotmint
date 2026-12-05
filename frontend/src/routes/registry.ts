@@ -375,6 +375,17 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     defaultPath: () => '/settings',
   },
   {
+    // Household users, their accounts and each account's transactions in one
+    // place; account creation lives here and not in the group view (#11615).
+    mode: 'accounts',
+    routeSegment: 'accounts',
+    section: 'user',
+    menuCategory: 'preferences',
+    priority: 109,
+    defaultPath: () => '/accounts',
+    routePath: '/accounts',
+  },
+  {
     mode: 'pension',
     routeSegment: 'pension',
     section: 'user',

@@ -119,8 +119,8 @@ If the variable is unset the UI defaults to `http://localhost:6468` (or
 ## Holding several ISAs
 
 An owner can have any number of cash ISAs and stocks and shares ISAs. Use
-**Add account** on the owner's portfolio, choose **ISA**, pick the kind and
-optionally give it a name, or call the API:
+**Account management** (`/accounts`, in the Settings menu) to add one: choose
+**ISA**, pick the kind and optionally give it a name, or call the API:
 
 ```bash
 curl -X POST http://localhost:6468/accounts -H "Content-Type: application/json" \
@@ -148,7 +148,33 @@ Only those two fields of `accounts/<owner>/<id>.json` change; the id, holdings
 and ledger stay as they are. An omitted field is left alone, a blank
 `display_name` removes the name (an ISA with a kind gets the default name
 instead), a name another account uses is rejected with 422 and `isa_kind` on an
-account that is not an ISA with 400.
+account that is not an ISA with 400. A cash ISA cannot become
+`stocks_and_shares` (400): its ledger takes cash movements only, so the kind
+select shows `cash` alone.
+
+## Cash-only cash ISAs
+
+A cash ISA accepts cash movements only (deposits, withdrawals, interest and
+fees). Posting a `BUY`, `SELL` or `DIVIDEND` transaction, or a non-cash manual
+holding, to an account whose `isa_kind` is `cash` is rejected with 400, and the
+SPA's transaction editor offers no trade or dividend entry for those accounts.
+CSV and Moneyhub imports skip such rows and report them, a holdings CSV with
+investments is refused, and an ISA that holds or has traded investments cannot be
+marked `cash`.
+
+## Account management
+
+`/accounts` lists household users, each user's accounts, and each account's
+transactions. It is the only place the app creates accounts.
+
+- **Users** — `POST /owners` adds one (its `person.json` records the name and
+  email that admit the identity at login); `DELETE /owners/{owner}` removes one
+  and is refused with 409 while that owner still holds accounts or transactions.
+- **Accounts** — add, rename and remove. `DELETE /accounts/{owner}/{account}`
+  is refused with 409 while the ledger still has transactions; `force=true`
+  deletes those transactions with the account.
+- **Transactions** — add, edit and delete cash rows on any account; trades can
+  be added, edited and deleted on accounts that are not cash ISAs.
 
 ## Filtering group instrument holdings
 

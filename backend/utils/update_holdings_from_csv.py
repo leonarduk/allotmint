@@ -10,7 +10,9 @@ from pathlib import Path
 from typing import Any, List, Mapping, Optional
 
 from backend import importers
+from backend.common.account_identity import is_cash_only_account
 from backend.common.accounts_store import LocalAccountsStore
+from backend.common.cash_tickers import is_cash_ticker
 from backend.common.instruments import resolve_instrument_ticker
 from backend.common.ledger_transfers import (
     CSV_IMPORT_REASON,
@@ -391,6 +393,9 @@ def update_from_csv(
         else:
             if isinstance(loaded, dict):
                 existing = loaded
+
+    if is_cash_only_account(existing) and any(not is_cash_ticker(str(h["ticker"])) for h in imported):
+        raise ValueError("A cash ISA accepts only cash transactions")
 
     raw_stored = existing.get("holdings")
     stored_holdings = raw_stored if isinstance(raw_stored, list) else []

@@ -190,6 +190,7 @@
       "dataadmin": "Administração de dados",
       "dataexplorer": "Explorador de arquivos",
       "dataquality": "Qualidade dos dados",
+      "datasources": "Fontes de dados",
       "dividends": "Dividendos",
       "group": "Grupo",
       "help": "Ajuda",
@@ -276,6 +277,49 @@
       "amount": "Montante"
     },
     "total": "Total"
+  },
+  "dataSources": {
+    "intro": "Fontes de dados externas e quando cada uma funcionou pela última vez. Abrir esta página não chama nenhum fornecedor. As pausas e as quotas de notícias dizem respeito apenas a este servidor.",
+    "reload": "Recarregar",
+    "offline": "O modo offline está ativo: as fontes de mercado não são chamadas.",
+    "notAuthorized": "Não tem autorização para ver as fontes de dados.",
+    "loadError": "Não foi possível carregar as fontes de dados.",
+    "noKey": "Nenhuma necessária",
+    "configured": "Configurado",
+    "missing": "Não definido",
+    "notRecorded": "Não registado",
+    "never": "nunca",
+    "lastAttempt": "Última tentativa",
+    "lastSuccess": "Último sucesso",
+    "lastFailure": "Última falha",
+    "failureStreak": "Falhas seguidas: {{total}}",
+    "newestData": "Dados guardados mais recentes",
+    "cooldown": "Em pausa durante cerca de {{minutes}} min",
+    "quota": "Pedidos hoje: {{used}} de {{limit}}",
+    "lastRun": "Última execução do bot",
+    "columns": {
+      "feed": "Fonte",
+      "state": "Estado",
+      "key": "Chave ou definição",
+      "refresh": "Atualização",
+      "results": "Resultados",
+      "signals": "Outros sinais"
+    },
+    "state": {
+      "ok": "OK",
+      "stale": "Desatualizado",
+      "failing": "A falhar",
+      "cooling_down": "Em pausa",
+      "disabled": "Desativado",
+      "not_configured": "Não configurado",
+      "never_run": "Nunca executado",
+      "not_tracked": "Não acompanhado",
+      "unknown": "Desconhecido"
+    },
+    "reason": {
+      "offline": "Modo offline",
+      "setting_off": "Desligado na configuração"
+    }
   },
   "dataQuality": {
     "title": "Qualidade dos dados",
@@ -2169,6 +2213,7 @@
     "config": {
       "otherParams": "Outros parâmetros",
       "otherSwitches": "Outros interruptores",
+      "readOnlyObject": "Apenas de leitura aqui. Edite config.yaml para alterar estas definições.",
       "save": "Salvar",
       "tabsEnabled": "Abas ativadas",
       "title": "Interruptores e parâmetros",

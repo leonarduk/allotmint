@@ -7,7 +7,9 @@ import re
 from datetime import date
 
 import pytest
+import requests
 
+from backend.common import feed_status
 from backend.fund_upkeep import charges_agent, proposals
 
 TODAY = date(2026, 10, 9)
@@ -303,3 +305,16 @@ def test_configured_step_uses_bedrock_only_for_the_bedrock_provider(monkeypatch,
 
     assert step is not None
     assert (step is sentinel) is expect_bedrock
+
+
+def test_a_failed_search_marks_brave_search_as_failed(catalogue):
+    class Unreachable:
+        def get(self, url, **_kwargs):
+            raise requests.ConnectionError("down")
+
+    box = charges_agent.ReadOnlyToolbox(session=Unreachable(), brave_api_key="test-key")
+
+    with pytest.raises(requests.ConnectionError):
+        box.search_web("anything")
+
+    assert feed_status.load_record("brave-search").consecutive_failures == 1

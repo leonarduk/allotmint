@@ -190,6 +190,7 @@
       "dataadmin": "Administration des données",
       "dataexplorer": "Explorateur de fichiers",
       "dataquality": "Qualité des données",
+      "datasources": "Sources de données",
       "dividends": "Dividendes",
       "group": "Groupe",
       "help": "Aide",
@@ -276,6 +277,49 @@
       "amount": "Montant"
     },
     "total": "Total"
+  },
+  "dataSources": {
+    "intro": "Flux de données externes et date de leur dernier fonctionnement. L’ouverture de cette page n’appelle aucun fournisseur. Les pauses et les quotas d’actualités ne concernent que ce serveur.",
+    "reload": "Recharger",
+    "offline": "Le mode hors ligne est activé : les flux de marché ne sont pas appelés.",
+    "notAuthorized": "Vous n’êtes pas autorisé à consulter les sources de données.",
+    "loadError": "Impossible de charger les sources de données.",
+    "noKey": "Aucune requise",
+    "configured": "Configuré",
+    "missing": "Non défini",
+    "notRecorded": "Non enregistré",
+    "never": "jamais",
+    "lastAttempt": "Dernière tentative",
+    "lastSuccess": "Dernier succès",
+    "lastFailure": "Dernier échec",
+    "failureStreak": "Échecs consécutifs : {{total}}",
+    "newestData": "Données stockées les plus récentes",
+    "cooldown": "En pause pendant environ {{minutes}} min",
+    "quota": "Requêtes aujourd’hui : {{used}} sur {{limit}}",
+    "lastRun": "Dernière exécution du bot",
+    "columns": {
+      "feed": "Flux",
+      "state": "État",
+      "key": "Clé ou réglage",
+      "refresh": "Actualisation",
+      "results": "Résultats",
+      "signals": "Autres signaux"
+    },
+    "state": {
+      "ok": "OK",
+      "stale": "Périmé",
+      "failing": "En échec",
+      "cooling_down": "En pause",
+      "disabled": "Désactivé",
+      "not_configured": "Non configuré",
+      "never_run": "Jamais exécuté",
+      "not_tracked": "Non suivi",
+      "unknown": "Inconnu"
+    },
+    "reason": {
+      "offline": "Mode hors ligne",
+      "setting_off": "Désactivé dans la configuration"
+    }
   },
   "dataQuality": {
     "title": "Qualité des données",
@@ -2169,6 +2213,7 @@
     "config": {
       "otherParams": "Autres paramètres",
       "otherSwitches": "Autres commutateurs",
+      "readOnlyObject": "En lecture seule ici. Modifiez config.yaml pour changer ces paramètres.",
       "save": "Enregistrer",
       "tabsEnabled": "Onglets activés",
       "title": "Commutateurs et paramètres",

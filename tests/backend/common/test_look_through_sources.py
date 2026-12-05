@@ -5,6 +5,7 @@ from datetime import date
 import pytest
 import requests
 
+from backend.common import feed_status
 from backend.common import look_through_sources as src
 
 TODAY = date(2026, 10, 7)
@@ -356,6 +357,7 @@ def test_fetch_look_through_prefers_the_provider_file(monkeypatch):
 
     assert block["source"] == "spdr"
     assert session.calls == []  # Morningstar/justETF never asked
+    assert feed_status.load_record("spdr").last_success is not None
 
 
 def test_fetch_look_through_falls_back_when_the_provider_fails(monkeypatch):

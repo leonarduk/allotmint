@@ -33,6 +33,7 @@ export type Mode =
   | "scenario"
   | "createaccount"
   | "dataquality"
+  | "datasources"
   | "plot"
   | "help"
   | "awscosts"
@@ -73,6 +74,7 @@ export const MODES: Mode[] = [
   "scenario",
   "createaccount",
   "dataquality",
+  "datasources",
   "plot",
   "help",
   "awscosts",

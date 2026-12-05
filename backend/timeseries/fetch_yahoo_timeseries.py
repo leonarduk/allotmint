@@ -5,6 +5,7 @@ from datetime import date, datetime, timedelta
 import pandas as pd
 import yfinance as yf
 
+from backend.common import feed_status
 from backend.common.yahoo_symbols import get_yahoo_suffix, with_yahoo_suffix, yahoo_symbol_for
 from backend.logging_setup import sanitise_log_value
 from backend.timeseries.corporate_actions import (
@@ -115,14 +116,19 @@ def fetch_yahoo_history(
     Rows are labelled ``label`` (the app's ticker) when given, else ``full_ticker``.
     """
     stock = yf.Ticker(full_ticker)
-    raw = stock.history(
-        start=start_date,
-        end=end_date + pd.Timedelta(days=1),  # include end_date
-        interval="1d",
-        **YAHOO_HISTORY_KWARGS,
-    )
+    try:
+        raw = stock.history(
+            start=start_date,
+            end=end_date + pd.Timedelta(days=1),  # include end_date
+            interval="1d",
+            **YAHOO_HISTORY_KWARGS,
+        )
+    except Exception as exc:
+        feed_status.record_if_provider_fault("yahoo-prices", exc)
+        raise
     if raw.empty:
         raise ValueError(f"No data returned for {full_ticker} between {start_date} and {end_date}")
+    feed_status.record_success("yahoo-prices")
     actions = actions_from_history(raw, currency=_history_currency(stock), source="Yahoo", window_start=start_date)
     return normalize_history(raw, label or full_ticker, "Yahoo"), actions
 

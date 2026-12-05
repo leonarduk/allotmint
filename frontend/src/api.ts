@@ -4808,6 +4808,50 @@ export interface BotDetail extends BotSummary {
   can_manage: boolean;
 }
 
+export type FeedState =
+  | "ok"
+  | "stale"
+  | "failing"
+  | "cooling_down"
+  | "disabled"
+  | "not_configured"
+  | "never_run"
+  | "not_tracked"
+  | "unknown";
+
+/** One external data feed on the Data sources page (#11621). */
+export interface DataFeed {
+  id: string;
+  name: string;
+  supplies: string;
+  refreshed_by: string;
+  action_path: string | null;
+  requires: string | null;
+  configured: boolean | null;
+  state: FeedState;
+  disabled_reason: "offline" | "setting_off" | null;
+  last_attempt: string | null;
+  last_success: string | null;
+  last_failure: string | null;
+  last_error: string | null;
+  consecutive_failures: number;
+  newest_data: string | null;
+  cooldown_seconds: number;
+  quota_used: number | null;
+  quota_limit: number | null;
+  last_bot_run: { id: string; status: string; started_at: string } | null;
+}
+
+export interface DataSourcesReport {
+  generated_at: string;
+  offline_mode: boolean;
+  feeds: DataFeed[];
+}
+
+/** GET /data-sources: every external data feed and its state (admins only). */
+export const getDataSources = (): Promise<DataSourcesReport> =>
+  fetchJson<DataSourcesReport>(`${API_BASE}/data-sources`);
+
 const botUrl = (id: string) => `${API_BASE}/bots/${encodeURIComponent(id)}`;
 
 /** GET /bots: every bot with its last run and next due time. */

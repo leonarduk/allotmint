@@ -60,9 +60,10 @@ describe('Root Family MVP route gating', () => {
         createRoot: () => ({ render: vi.fn() }),
       }));
       mockApi({
-        getOwners: vi
-          .fn()
-          .mockResolvedValue([{ owner: 'alice', accounts: [] }]),
+        getOwners: vi.fn().mockResolvedValue([
+          { owner: 'bob', accounts: [] },
+          { owner: 'alice', accounts: [] },
+        ]),
         getTransactionsWithCompliance,
       });
       vi.doMock('@/ConfigContext', async (importOriginal) => {
@@ -90,6 +91,9 @@ describe('Root Family MVP route gating', () => {
       expect(screen.queryByTestId('app-shell-path')).not.toBeInTheDocument();
       if (path.endsWith('/alice')) {
         expect(getTransactionsWithCompliance).toHaveBeenCalledWith('alice');
+        // Not the first option, so this proves the URL's owner is selected.
+        await screen.findByRole('option', { name: 'alice' });
+        expect(screen.getByRole('combobox')).toHaveValue('alice');
       }
     }
   );

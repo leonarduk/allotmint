@@ -399,4 +399,47 @@ describe("Account management page", () => {
     expect(within(account).getByRole("button", { name: /Rainy day/ })).not.toContainElement(link);
     expect(screen.getByRole("heading", { name: "Providers" })).toBeInTheDocument();
   });
+
+  it("shows each account's cash, stock value and interest rate below its provider line (#11617)", async () => {
+    vi.mocked(api.getProviders).mockResolvedValue({
+      providers: [{ id: "example-bank", name: "Example Bank", url: "https://example.com/" }],
+    });
+    vi.mocked(api.getPortfolio).mockResolvedValue({
+      ...portfolio,
+      accounts: [
+        {
+          ...portfolio.accounts[0],
+          provider_id: "example-bank",
+          interest_rate: "4.5",
+          holdings: [
+            { ticker: "CASH.GBP", name: "Cash", units: 1000, market_value_gbp: 1000, instrument_type: "cash" },
+          ],
+        },
+        {
+          ...portfolio.accounts[1],
+          holdings: [
+            { ticker: "CASH.GBP", name: "Cash", units: 100, market_value_gbp: 100, instrument_type: "cash" },
+            { ticker: "VWRL.L", name: "Vanguard", units: 10, market_value_gbp: 900, instrument_type: "etf" },
+          ],
+        },
+      ],
+    } as never);
+    renderPage();
+
+    const cashAccount = (await screen.findByRole("button", { name: /Rainy day/ })).closest("li")!;
+    const cashLine = within(cashAccount).getByText("Total cash: £1,000.00");
+    expect(within(cashAccount).getByText("Interest rate: 4.5% AER")).toBeInTheDocument();
+    // A cash account holds no stocks, so it has no stocks line.
+    expect(within(cashAccount).queryByText(/Total stocks/)).not.toBeInTheDocument();
+
+    const stocksAccount = screen.getByRole("button", { name: /Main ISA/ }).closest("li")!;
+    expect(within(stocksAccount).getByText("Total cash: £100.00")).toBeInTheDocument();
+    expect(within(stocksAccount).getByText("Total stocks: £900.00")).toBeInTheDocument();
+    // No rate set, so there is nothing to say about interest.
+    expect(within(stocksAccount).queryByText(/Interest rate/)).not.toBeInTheDocument();
+
+    // The totals sit under the account's provider line, not inside its button.
+    const link = within(cashAccount).getByRole("link", { name: "Example Bank" });
+    expect(link.compareDocumentPosition(cashLine) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
 });

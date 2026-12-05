@@ -19,10 +19,12 @@ import {
 } from "../api";
 import { AddAccountForm } from "../components/AddAccountForm";
 import { EditAccountForm } from "../components/EditAccountForm";
+import { computePortfolioTotals } from "../components/PortfolioSummary";
 import { TransactionCsvImport } from "../components/TransactionCsvImport";
 import { ProviderLink } from "../components/ProviderLink";
 import { ProvidersCard } from "../components/ProvidersCard";
 import { useDemoReadOnly } from "../hooks/useDemoReadOnly";
+import { useReportingCurrency } from "../hooks/useReportingCurrency";
 import type { Account, OwnerSummary, Portfolio, Transaction } from "../types";
 import { accountLabel } from "../utils/accountTypes";
 import { downloadCsvText } from "../utils/downloadCsvText";
@@ -555,6 +557,30 @@ function UsersCard({ owners, owner, onSelect, adding, onAdd, onRemove, children 
   );
 }
 
+/**
+ * What an account is worth, under its provider line (#11617): the cash it
+ * holds, its stock value (a cash account holds none) and the rate it earns.
+ */
+function AccountTotals({ account }: { account: Account }) {
+  const { t } = useTranslation();
+  const reporting = useReportingCurrency();
+  const totals = computePortfolioTotals([account]);
+  const rate = account.interest_rate?.trim();
+  return (
+    <div className="mt-1 text-xs text-gray-400">
+      <span className="block">
+        {t("accountManagement.accountCash", { amount: reporting.format(totals.totalCash) })}
+      </span>
+      {!isCashIsa(account) && (
+        <span className="block">
+          {t("accountManagement.accountStocks", { amount: reporting.format(totals.totalStockValue) })}
+        </span>
+      )}
+      {rate && <span className="block">{t("accountManagement.accountInterest", { rate })}</span>}
+    </div>
+  );
+}
+
 type AccountsCardProps = {
   accounts: Account[];
   /** The accounts could not be read, so an empty list says nothing about them. */
@@ -620,6 +646,7 @@ function AccountsCard({ accounts, loadFailed, selected, onSelect, onAdd, onEdit,
               </button>
               {/* Beside the button, not in it: a link cannot nest inside one. */}
               <ProviderLink providerId={entry.provider_id} className="mt-1 block text-xs" />
+              <AccountTotals account={entry} />
             </li>
           ))}
         </ul>

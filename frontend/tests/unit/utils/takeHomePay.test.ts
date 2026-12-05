@@ -66,8 +66,10 @@ describe('takeHomePay', () => {
   });
 
   it('tapers the allowance on income net of the gross contribution at source', () => {
-    // Adjusted net income is £110,000 - £6,000 = £104,000, so the allowance is
-    // £10,570. Basic rate on the extended £43,700 band, higher rate on £55,730.
+    // £6,000 includes relief; £4,800 leaves pay. Adjusted net income is
+    // £110,000 - £6,000 = £104,000, so the allowance is £10,570. At source the
+    // whole salary stays taxable: £110,000 - £10,570 = £99,430, of which the
+    // extended £43,700 band is basic rate and £55,730 is higher rate.
     const result = pay({
       gross: 110000,
       contribution: 6000,

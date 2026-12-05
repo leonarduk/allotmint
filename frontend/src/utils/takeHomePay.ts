@@ -83,10 +83,10 @@ type TaxedPay = Pick<PayInput, 'gross' | 'contribution' | 'method'>;
 function incomeTaxOnPay({ gross, method, ...pay }: TaxedPay, other: number) {
   const contribution = Math.min(pay.contribution, gross);
   const atSource = method === 'relief_at_source';
-  // Adjusted net income, which sets the allowance taper, is reduced by the gross
-  // contribution whatever the method. At source that is the amount paid plus
-  // basic-rate relief, the same figure that extends the bands.
-  // https://www.gov.uk/guidance/adjusted-net-income
+  // `contribution` includes any tax relief (see PayInput): at source the saver
+  // pays only 80% of it. That gross figure reduces adjusted net income, which
+  // sets the allowance taper, and also extends the bands. Taxable pay is not
+  // reduced at source. https://www.gov.uk/guidance/adjusted-net-income
   return incomeTax(
     (atSource ? gross : gross - contribution) + other,
     gross - contribution + other,

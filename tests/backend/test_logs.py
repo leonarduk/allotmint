@@ -4,12 +4,15 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from backend.config import config
+from backend.routes._admin import require_deployment_admin
 from backend.routes.logs import router
 
 
 def create_app():
     app = FastAPI()
     app.include_router(router)
+    # These cover log reading; the admin gate is in tests/routes/test_support_admin_access.py.
+    app.dependency_overrides[require_deployment_admin] = lambda: None
     return app
 
 

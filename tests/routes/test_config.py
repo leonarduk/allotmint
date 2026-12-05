@@ -5,6 +5,7 @@ import yaml
 from fastapi.testclient import TestClient
 
 from backend.app import create_app
+from backend.auth import decode_token
 from backend.config import reload_config
 from backend.routes import config as routes_config
 
@@ -14,11 +15,12 @@ def _setup_config(
 ):
     """Write ``content`` to a temporary config file and patch paths.
 
-    ``PUT /config`` is auth-protected unless auth is disabled (#11064), so the
-    write-behaviour tests run with ``DISABLE_AUTH=true`` by default.
+    ``PUT /config`` is admin only unless this is a local run without sign-in
+    (#11064, #11624), so the write-behaviour tests run as one by default.
     """
     config_path = tmp_path / "config.yaml"
     config_path.write_text(content)
+    monkeypatch.setenv("APP_ENV", "local")
     monkeypatch.setenv("DISABLE_AUTH", "true" if disable_auth else "false")
     monkeypatch.setattr(sys.modules["backend.config"], "_project_config_path", lambda: config_path)
     monkeypatch.setattr(routes_config, "_project_config_path", lambda: config_path)
@@ -223,6 +225,7 @@ def test_put_config_succeeds_with_token_when_auth_enabled(monkeypatch, tmp_path)
     config_path = _setup_config(monkeypatch, tmp_path, disable_auth=False)
     client = TestClient(create_app())
     token = client.post("/token", json={"id_token": "good"}).json()["access_token"]
+    monkeypatch.setenv("ADMIN_EMAILS", decode_token(token))
 
     resp = client.put(
         "/config",

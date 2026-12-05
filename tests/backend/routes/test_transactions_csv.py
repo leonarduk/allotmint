@@ -199,6 +199,37 @@ def test_bad_rows_are_reported_and_only_good_ones_written(env):
     assert _stored(owner_dir, "isa-2") == [{"date": "2024-02-01", "type": "DEPOSIT", "amount_minor": 1000}]
 
 
+@pytest.mark.parametrize("column", ["amount_minor", "quantity"])
+def test_a_number_too_large_for_arithmetic_is_a_bad_row(env, column):
+    client, _ = env
+    huge = "9" * 400
+    if column == "quantity":
+        data = _csv("date,type,extra", f'2024-02-01,BUY,"{{""quantity"": {huge}}}"')
+    else:
+        data = _csv("date,type,amount_minor", f"2024-02-01,DEPOSIT,{huge}")
+
+    response = _import(client, "isa-2", data)
+
+    assert response.json()["rows"][0]["message"] == f"{column} is too large"
+
+
+def test_import_keeps_the_history_of_a_read_only_ledger(env, tmp_path, monkeypatch):
+    client, owner_dir = env
+    shared = tmp_path / "shared"
+    (shared / OWNER).mkdir(parents=True)
+    old = {"date": "2023-01-01", "type": "DEPOSIT", "amount_minor": 100}
+    _write(shared / OWNER / "isa-2_transactions.json", {"trade_cash_effects": True, "transactions": [old]})
+    monkeypatch.setattr("backend.routes.transactions._global_accounts_root", lambda: shared)
+
+    response = _import(client, "isa-2", _csv("date,type,amount_minor", "2024-02-01,DEPOSIT,50"), dry_run=False)
+
+    assert response.json()["counts"]["new"] == 1
+    document = json.loads((owner_dir / "isa-2_transactions.json").read_text(encoding="utf-8"))
+    assert document["transactions"] == [old, {"date": "2024-02-01", "type": "DEPOSIT", "amount_minor": 50}]
+    assert document["trade_cash_effects"] is True
+    assert _holdings(owner_dir, "isa-2")["CASH.GBP"] == pytest.approx(1.5)
+
+
 def test_cash_isa_takes_cash_rows_only(env):
     client, owner_dir = env
     data = _csv(

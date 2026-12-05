@@ -46,21 +46,22 @@ def _rows_of(document: Any) -> List[Dict[str, Any]]:
     return [row for row in rows if isinstance(row, dict)] if isinstance(rows, list) else []
 
 
-def _global_rows(owner: str, account: str) -> List[Dict[str, Any]]:
-    """The read-only dataset's ledger for ``account``, if it has one."""
+def _global_document(owner: str, account: str) -> Dict[str, Any]:
+    """The read-only dataset's ledger for ``account``; empty if it has none."""
     root = ledger_routes._global_accounts_root()
     if root is None:
-        return []
+        return {}
     wanted = f"{account}_transactions.json".casefold()
     for path in (root / owner).glob("*_transactions.json"):
         if path.name.casefold() != wanted:
             continue
         try:
-            return _rows_of(json.loads(path.read_text(encoding="utf-8-sig")))
+            document = json.loads(path.read_text(encoding="utf-8-sig"))
+            return document if isinstance(document, dict) else {}
         except (OSError, ValueError) as exc:
             logger.error("Unreadable ledger %s: %s", sanitise_log_value(path), sanitise_log_value(exc))
             raise HTTPException(status_code=409, detail="Transactions file could not be read") from None
-    return []
+    return {}
 
 
 def _ledger_rows(store: Any, owner: str, account: str) -> List[Dict[str, Any]]:
@@ -71,7 +72,7 @@ def _ledger_rows(store: Any, owner: str, account: str) -> List[Dict[str, Any]]:
     """
     ledger = find_transactions_account(store, owner, account)
     if ledger is None:
-        return _global_rows(owner, account)
+        return _rows_of(_global_document(owner, account))
     document = store.read_document(owner, f"{ledger}_transactions.json")
     if document is None:
         raise HTTPException(status_code=409, detail="Transactions file could not be read")
@@ -140,20 +141,29 @@ def _remove_appended(store: Any, owner: str, ledger: str, start: int, count: int
     store.rebuild_portfolio(owner, ledger)
 
 
+def _seed(document: Dict[str, Any], inherited: Dict[str, Any]) -> None:
+    """Copy the read-only ledger into a new writable one, which replaces it on every read."""
+    document.update({key: value for key, value in inherited.items() if key not in ("owner", "account_type")})
+    if not isinstance(document.get("transactions"), list):
+        document["transactions"] = []
+
+
 def _write(store: Any, owner: str, account: str, data: bytes) -> List[ledger_csv.ImportRow]:
     """Append the file's new rows and rebuild once; planned under the ledger's lock."""
-    existing = _ledger_rows(store, owner, account)
-    planned = _plan(store, owner, account, data, existing)
+    planned = _plan(store, owner, account, data, _ledger_rows(store, owner, account))
     if not any(item.status == ledger_csv.NEW for item in planned):
         return planned
     ledger = ledger_routes._transactions_account_name(owner, account, store)
     had_ledger = find_transactions_account(store, owner, account) is not None
+    # Read before locking: locally the read-only root can be the file being locked.
+    inherited = {} if had_ledger else _global_document(owner, account)
     store.ensure_owner(owner)
     with ledger_routes._locked_transactions_data(owner, ledger, store) as (document, _file):
+        if not had_ledger and not document["transactions"]:
+            _seed(document, inherited)
         stored = document["transactions"]
         # Re-planned against what is there now, so a concurrent write is not duplicated.
-        # A new, empty document keeps ``existing``: the read-only dataset's rows.
-        planned = _plan(store, owner, account, data, _rows_of(document) if had_ledger or stored else existing)
+        planned = _plan(store, owner, account, data, _rows_of(document))
         additions = [item.row for item in planned if item.status == ledger_csv.NEW]
         start = len(stored)
         stored.extend(additions)

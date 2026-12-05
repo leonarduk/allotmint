@@ -150,9 +150,20 @@ def _parse_number(column: str, text: str) -> Any:
         value = int(text) if _INTEGER_RE.fullmatch(text) else float(text)
     except ValueError:
         raise ValueError(f"{column} is not a number: {text!r}") from None
-    if not math.isfinite(value):
+    if isinstance(value, float) and not math.isfinite(value):
         raise ValueError(f"{column} is not a finite number")
     return value
+
+
+def _overflows(value: Any) -> bool:
+    """Whether ``value`` is an integer too large for the float arithmetic done on it."""
+    try:
+        float(value)
+    except OverflowError:
+        return True
+    except (TypeError, ValueError):
+        return False
+    return False
 
 
 def _parse_extra(text: str) -> Dict[str, Any]:
@@ -191,6 +202,9 @@ def _parse_record(header: Sequence[str], cells: Sequence[str]) -> Dict[str, Any]
         if clash:
             raise ValueError(f"extra repeats the column {', '.join(clash)}")
         row.update(extra)
+    for column in sorted(_NUMBER_COLUMNS | {"quantity"}):
+        if _overflows(row.get(column)):
+            raise ValueError(f"{column} is too large")
     tx_type = row.get("type")
     if isinstance(tx_type, str) and tx_type.upper() in _KNOWN_TYPES:
         row["type"] = tx_type.upper()

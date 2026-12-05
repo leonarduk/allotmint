@@ -95,7 +95,7 @@ import { SinceLastVisitDigest } from "./SinceLastVisitDigest";
 import { PricingAsOf } from "./PricingAsOf";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { GlossaryLink } from "./GlossaryModal";
-import { readRouteScopeQuery } from "../routes/registry";
+import { accountPagePath, isModeEnabled, readRouteScopeQuery } from "../routes/registry";
 import { useViewportWidth } from "../hooks/useViewportWidth";
 import { useOwnerSleeveControl } from "../hooks/useOwnerSleeveControl";
 
@@ -373,7 +373,10 @@ export function GroupPortfolioView({ slug, owners, onTradeInfo }: Props) {
     relativeViewEnabled,
     enableAdvancedAnalytics = true,
     familyMvpEnabled,
+    tabs,
+    disabledTabs,
   } = useConfig();
+  const accountsPageEnabled = isModeEnabled("accounts", tabs, disabledTabs);
   const reporting = useReportingCurrency();
   const [asOfOverride, setAsOfOverride] = useState<string | null>(null);
   const [instrumentRefreshVersion, setInstrumentRefreshVersion] = useState(0);
@@ -845,6 +848,8 @@ export function GroupPortfolioView({ slug, owners, onTradeInfo }: Props) {
       periods: PeriodTotals;
       accounts: {
         key: string;
+        owner: string;
+        accountType: string;
         label: string;
         value: number;
         dayChange: number;
@@ -878,6 +883,8 @@ export function GroupPortfolioView({ slug, owners, onTradeInfo }: Props) {
 
       const accountEntry = {
         key: `${owner}-${entry.accounts.length}`,
+        owner: acct.owner ?? "",
+        accountType: acct.account_type ?? "",
         label: accountLabel,
         value: acct.value_estimate_gbp ?? 0,
         dayChange: 0,
@@ -1661,7 +1668,11 @@ export function GroupPortfolioView({ slug, owners, onTradeInfo }: Props) {
                           className={tableStyles.cell}
                           style={{ paddingLeft: "1.75rem", fontSize: "0.9rem" }}
                         >
-                          {acct.label}
+                          {accountsPageEnabled && acct.accountType && acct.owner ? (
+                            <Link to={accountPagePath(acct.owner, acct.accountType)}>{acct.label}</Link>
+                          ) : (
+                            acct.label
+                          )}
                         </td>
                     <td className={`${tableStyles.cell} ${tableStyles.right}`}>
                       {relativeViewEnabled

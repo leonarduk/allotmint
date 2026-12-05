@@ -5,6 +5,8 @@
     "close": "Chiusura {{date}}"
   },
   "accountManagement": {
+    "unknownUser": "Non esiste l'utente \"{{value}}\", quindi ne viene mostrato un altro.",
+    "unknownAccount": "Questo utente non ha il conto \"{{value}}\", quindi ne viene mostrato un altro.",
     "csv": {
       "export": "Esporta CSV",
       "import": "Importa CSV",

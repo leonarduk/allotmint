@@ -5,6 +5,8 @@
     "close": "Clôture {{date}}"
   },
   "accountManagement": {
+    "unknownUser": "Aucun utilisateur du foyer « {{value}} » : un autre est affiché.",
+    "unknownAccount": "Cet utilisateur n'a pas de compte « {{value}} » : un autre est affiché.",
     "csv": {
       "export": "Exporter en CSV",
       "import": "Importer un CSV",

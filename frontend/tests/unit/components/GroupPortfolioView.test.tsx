@@ -330,6 +330,48 @@ const mockAllFetches = (
 };
 
 describe("GroupPortfolioView", () => {
+  describe("account links in the owner table (#11661)", () => {
+    const accounts = [
+      { owner: "alice", account_type: "isa", display_name: "Rainy day", value_estimate_gbp: 100, holdings: [] },
+      { owner: "alice", account_type: "isa-2", display_name: "Main ISA", value_estimate_gbp: 200, holdings: [] },
+    ];
+
+    const expandAlice = async (config: Partial<AppConfig> = {}) => {
+      mockAllFetches({ name: "At a glance", accounts });
+      renderWithConfig(<GroupPortfolioView slug="all" owners={ownerFixtures} />, config);
+      const table = await waitFor(() => {
+        const found = screen.getAllByRole("table").find((entry) => within(entry).queryByText("Alice Example"));
+        expect(found).toBeTruthy();
+        return found!;
+      });
+      await userEvent.click(within(table).getByText("Alice Example"));
+      return table;
+    };
+
+    it("links each account to the accounts page by its own id", async () => {
+      const table = await expandAlice();
+
+      expect(within(table).getByRole("link", { name: "Rainy day (GBP)" })).toHaveAttribute(
+        "href",
+        "/accounts?owner=alice&account=isa",
+      );
+      expect(within(table).getByRole("link", { name: "Main ISA (GBP)" })).toHaveAttribute(
+        "href",
+        "/accounts?owner=alice&account=isa-2",
+      );
+
+      await userEvent.click(within(table).getByText("Alice Example"));
+      expect(within(table).queryByRole("link", { name: "Main ISA (GBP)" })).not.toBeInTheDocument();
+    });
+
+    it("shows plain names when the accounts tab is disabled", async () => {
+      const table = await expandAlice({ disabledTabs: ["accounts"] });
+
+      expect(within(table).getByText("Main ISA (GBP)")).toBeInTheDocument();
+      expect(within(table).queryByRole("link", { name: "Main ISA (GBP)" })).not.toBeInTheDocument();
+    });
+  });
+
   it("links gain contribution to the matching allocation dimension", async () => {
     mockAllFetches(
       { name: "At a glance", accounts: [] },

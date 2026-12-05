@@ -397,6 +397,7 @@ function useAccountManagementData() {
   const [owners, setOwners] = useState<OwnerSummary[]>([]);
   const [owner, setOwner] = useState("");
   const [portfolio, setPortfolio] = useState<Portfolio | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [accountName, setAccountName] = useState("");
   const [rows, setRows] = useState<Transaction[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -420,6 +421,7 @@ function useAccountManagementData() {
     async (target: string) => {
       try {
         const next = target ? await getPortfolio(target) : null;
+        setLoadFailed(false);
         setPortfolio(next);
         setAccountName((current) =>
           next?.accounts.some((entry) => entry.account_type === current)
@@ -427,6 +429,7 @@ function useAccountManagementData() {
             : next?.accounts[0]?.account_type ?? "",
         );
       } catch (err) {
+        setLoadFailed(true);
         fail(err);
       }
     },
@@ -459,6 +462,7 @@ function useAccountManagementData() {
   const selectOwner = useCallback((next: string) => {
     setOwner(next);
     setPortfolio(null);
+    setLoadFailed(false);
     setAccountName("");
     setRows([]);
   }, []);
@@ -468,6 +472,7 @@ function useAccountManagementData() {
     owner,
     selectOwner,
     portfolio,
+    loadFailed,
     accountName,
     setAccountName,
     rows,
@@ -541,6 +546,8 @@ function UsersCard({ owners, owner, onSelect, adding, onAdd, onRemove, children 
 
 type AccountsCardProps = {
   accounts: Account[];
+  /** The accounts could not be read, so an empty list says nothing about them. */
+  loadFailed: boolean;
   selected: string;
   onSelect: (account: string) => void;
   onAdd: () => void;
@@ -551,7 +558,7 @@ type AccountsCardProps = {
 };
 
 /** One owner's accounts: add, edit, remove and pick the one to work on. */
-function AccountsCard({ accounts, selected, onSelect, onAdd, onEdit, onRemove, adding, children }: AccountsCardProps) {
+function AccountsCard({ accounts, loadFailed, selected, onSelect, onAdd, onEdit, onRemove, adding, children }: AccountsCardProps) {
   const { t } = useTranslation();
   const { demoReadOnly, reason: disabledReason } = useDemoReadOnly();
   const current = accounts.find((entry) => entry.account_type === selected) ?? null;
@@ -584,7 +591,9 @@ function AccountsCard({ accounts, selected, onSelect, onAdd, onEdit, onRemove, a
         </span>
       </div>
       {accounts.length === 0 ? (
-        <p className="text-sm text-gray-400">{t("accountManagement.noAccounts")}</p>
+        <p className="text-sm text-gray-400">
+          {t(loadFailed ? "accountManagement.accountsUnavailable" : "accountManagement.noAccounts")}
+        </p>
       ) : (
         <ul className="flex flex-wrap gap-2">
           {accounts.map((entry) => (
@@ -791,6 +800,7 @@ export function AccountManagement() {
       </UsersCard>
       <AccountsCard
         accounts={accounts}
+        loadFailed={data.loadFailed}
         selected={data.accountName}
         onSelect={(next) => {
           closeEditors();

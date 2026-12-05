@@ -37,6 +37,7 @@
     "save": "Salva",
     "saving": "Salvataggio…",
     "cashOnlyNotice": "Un ISA in contanti accetta solo operazioni in contanti.",
+    "accountsUnavailable": "Impossibile caricare i conti di questo utente.",
     "noAccounts": "Nessun conto ancora. Aggiungine uno per iniziare.",
     "noTransactions": "Nessuna operazione su questo conto.",
     "selectUser": "Seleziona un utente della famiglia",

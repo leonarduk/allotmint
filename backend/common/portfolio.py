@@ -26,7 +26,9 @@ from backend.common.data_loader import (
     DATA_BUCKET_ENV,
     list_plots,
     load_account_record,
+    load_hidden_demo_owner,
     request_listing_user,
+    resolve_default_accounts_root,
     resolve_paths,
 )
 from backend.common.data_providers import PLOTS_PREFIX
@@ -438,6 +440,24 @@ def _owner_plots(accounts_root: Optional[Path]) -> List[OwnerSummaryRecord]:
     return list_plots(accounts_root)
 
 
+def _hidden_demo_plots(owner: str, accounts_root: Optional[Path]) -> List[OwnerSummaryRecord]:
+    """The demo owner's own plot when ``list_plots`` hid it from an open local listing (#11640).
+
+    Only where nothing narrows who may read: local files, ``disable_auth``
+    without ``ENFORCE_OWNER_ACCESS``, and not a demo-token request.
+    """
+
+    # Imported lazily because ``backend.auth`` imports back into this module.
+    from backend.auth import is_demo_request, owner_access_enforced_under_disable_auth
+
+    if config.app_env == "aws" or not config.disable_auth:
+        return []
+    if owner_access_enforced_under_disable_auth() or is_demo_request():
+        return []
+    plot = load_hidden_demo_owner(owner, accounts_root or resolve_default_accounts_root())
+    return [plot] if plot else []
+
+
 def price_raw_holdings(raw_portfolio: Dict[str, Any], keep: Callable[[str], bool]) -> Dict[str, Any]:
     """Price only the holdings of a raw portfolio whose canonical ticker ``keep`` selects (#11485).
 
@@ -498,7 +518,7 @@ def build_owner_portfolio(
     pricing_date = calc.reporting_date
 
     all_plots = _owner_plots(accounts_root)
-    plots = [p for p in all_plots if p.owner == owner]
+    plots = [p for p in all_plots if p.owner == owner] or _hidden_demo_plots(owner, accounts_root)
     if not plots:
         # Diagnostics for #5286: performance/tracking-error and its sibling
         # endpoints report this as a generic 404 "Owner not found", which is

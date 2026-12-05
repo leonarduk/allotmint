@@ -3411,6 +3411,19 @@
     "invalidEmail": "Introduce un correo electrónico válido.",
     "submitFailed": "Algo salió mal al enviar tu solicitud. Inténtalo de nuevo."
   },
+  "accountCurrency": {
+    "label": "Divisa",
+    "isaSterling": "Las normas de las ISA del Reino Unido exigen que el efectivo de una ISA esté en libras esterlinas.",
+    "notEmpty": "Para cambiar la divisa, la cuenta no puede tener posiciones ni transacciones.",
+    "balance": "Saldo en efectivo ({{currency}})",
+    "balanceHint": "Indica el saldo aquí. En los totales se convierte a GBP.",
+    "conflict": "No se puede cambiar la divisa ni el saldo porque la cuenta tiene posiciones o transacciones.",
+    "noInterestBooking": "Todavía no se pueden registrar intereses en cuentas que no están en GBP.",
+    "noTransactions": "Todavía no se pueden registrar transacciones en cuentas que no están en GBP. Indica el saldo en Editar cuenta.",
+    "cashConverted": "Efectivo total: {{amount}} ({{converted}})",
+    "cashApproximate": "Efectivo total: {{amount}} (aproximadamente {{converted}}, con un tipo aproximado)",
+    "cashUnconverted": "Efectivo total: {{amount}} (sin tipo de cambio, excluido de los totales)"
+  },
   "addAccountForm": {
     "typeRequired": "Elige o introduce un tipo de cuenta.",
     "typeInvalidChars": "El tipo de cuenta solo puede contener minúsculas, números, '-' y '_'.",
@@ -3421,7 +3434,6 @@
     "other": "Otro…",
     "customType": "Tipo de cuenta personalizado",
     "customTypePlaceholder": "p. ej. junior-isa",
-    "currencyOptional": "Moneda (opcional)",
     "creating": "Creando…",
     "addAccount": "Añadir cuenta",
     "isaKind": "Clase de ISA",

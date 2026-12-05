@@ -455,6 +455,41 @@ describe("Account management page", () => {
     const link = await within(cashAccount).findByRole("link", { name: "Example Bank" });
     expect(link.compareDocumentPosition(cashLine) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
+
+  it.each([
+    { holding: { market_value_gbp: 800, fx_rate_source: "cache" }, line: "Total cash: US$1,000.00 (£800.00)" },
+    {
+      holding: { market_value_gbp: 800, fx_rate_source: "fallback" },
+      line: "Total cash: US$1,000.00 (about £800.00, at an approximate rate)",
+    },
+    {
+      holding: { market_value_gbp: null, fx_rate_source: "missing" },
+      line: "Total cash: US$1,000.00 (no exchange rate, left out of totals)",
+    },
+  ])("shows dollar cash in dollars and never as pounds: $line (#11662)", async ({ holding, line }) => {
+    const user = userEvent.setup();
+    vi.mocked(api.getPortfolio).mockResolvedValue({
+      ...portfolio,
+      accounts: [
+        {
+          account_type: "savings",
+          currency: "USD",
+          holdings: [{ ticker: "CASH.USD", name: "Cash (USD)", units: 1000, instrument_type: "cash", ...holding }],
+        },
+      ],
+    } as never);
+    renderPage();
+
+    const button = await screen.findByRole("button", { name: /savings/i, pressed: true });
+    const card = button.closest("li")!;
+    const shown = within(card).getByText((_, node) => node?.tagName === "SPAN" && /Total cash/.test(node.textContent ?? ""));
+    // Intl writes USD as "$" or "US$" depending on the locale data.
+    expect(shown.textContent?.replace("US$", "$")).toBe(line.replace("US$", "$"));
+    await user.click(button);
+    expect(screen.getByRole("button", { name: /Add transaction/i })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /Import/i })).toBeDisabled();
+    expect(screen.getByText(/can't be recorded yet/)).toBeInTheDocument();
+  });
 });
 
 describe("Account management deep links (#11661)", () => {

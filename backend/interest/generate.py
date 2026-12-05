@@ -29,6 +29,7 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Any, Dict, List, Mapping, Optional, Tuple
 
+from backend.common.account_currency import account_currency, is_sterling_account
 from backend.common.account_models import is_account_file_stem
 from backend.common.holdings_rebuild import CASH_TICKER, Replay, drop_future_dated, replay_transactions
 from backend.interest.accrual import (
@@ -56,6 +57,8 @@ PREVIEWED = "previewed"
 #: Why a period earned nothing, as a stable code the route and bot report.
 SKIP_NO_BALANCE = "no_cash_balance"
 SKIP_CASH_NOT_IN_LEDGER = "cash_not_in_ledger"
+# Interest is booked as a ledger row, and the ledger is pounds-only (#11662).
+SKIP_NON_STERLING = "non_sterling_account"
 SKIP_ROUNDS_TO_ZERO = "rounds_to_zero"
 SKIP_REAL_INTEREST = "interest_already_recorded"
 
@@ -159,7 +162,9 @@ def generate_interest(
     settings = interest_settings(document)
     rate = _resolve_rate(rate_pct, settings)
     period = interest_period(as_of or date.today(), settings.day)
-    currency = str(document.get("currency") or "GBP").strip().upper() or "GBP"
+    if not is_sterling_account(document):
+        return _result(owner, account, SKIPPED, period, rate, 0, skip_reason=SKIP_NON_STERLING)
+    currency = account_currency(document)
 
     ledger = read_ledger(store, owner, account)
     if _covering_index(ledger, period) is not None:

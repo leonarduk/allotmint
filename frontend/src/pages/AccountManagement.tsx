@@ -17,6 +17,7 @@ import {
   updateCashTransaction,
   updateTransaction,
 } from "../api";
+import { accountCurrency, isSterling, nativeCash } from "../components/accountFormFields";
 import { AddAccountForm } from "../components/AddAccountForm";
 import { EditAccountForm } from "../components/EditAccountForm";
 import { computePortfolioTotals } from "../components/PortfolioSummary";
@@ -28,6 +29,7 @@ import { useDemoReadOnly } from "../hooks/useDemoReadOnly";
 import { useReportingCurrency } from "../hooks/useReportingCurrency";
 import type { Account, OwnerSummary, Portfolio, Transaction } from "../types";
 import { accountLabel } from "../utils/accountTypes";
+import { money } from "../lib/money";
 import { downloadCsvText } from "../utils/downloadCsvText";
 
 const CASH_TYPES: CashTransactionType[] = ["DEPOSIT", "WITHDRAWAL", "INTEREST", "FEES", "DIVIDEND"];
@@ -37,6 +39,7 @@ const BUTTON =
 const CARD = "mb-6 rounded-lg border border-[var(--surface-card-border)] bg-gray-900/70 p-4";
 
 const isCashIsa = (account: Account) => account.isa_kind === "cash";
+const isForeign = (account: Account) => !isSterling(accountCurrency(account));
 // A ledger write rebuilds the account file with an upper-cased `account_type`,
 // so account ids are compared ignoring case.
 const sameAccount = (account: Account, id: string) => account.account_type.toLowerCase() === id.toLowerCase();
@@ -605,6 +608,24 @@ function UsersCard({ owners, owner, onSelect, adding, onAdd, onRemove, children 
 }
 
 /**
+ * A non-sterling account's cash in its own currency, with what it is worth in
+ * the reporting currency. With no exchange rate it is not shown as worth
+ * nothing: it says it is left out of totals (#11662).
+ */
+function ForeignCash({ account, converted }: { account: Account; converted: string }) {
+  const { t } = useTranslation();
+  const currency = accountCurrency(account);
+  const amount = money(nativeCash(account), currency);
+  const cash = (account.holdings ?? []).filter((holding) => holding.ticker?.toUpperCase() === `CASH.${currency}`);
+  if (cash.some((holding) => holding.market_value_gbp == null)) {
+    return <>{t("accountCurrency.cashUnconverted", { amount })}</>;
+  }
+  const approximate = cash.some((holding) => holding.fx_rate_source === "fallback");
+  const key = approximate ? "accountCurrency.cashApproximate" : "accountCurrency.cashConverted";
+  return <>{t(key, { amount, converted })}</>;
+}
+
+/**
  * What an account is worth, under its provider line (#11617): the cash it
  * holds, its stock value (a cash account holds none) and the rate it earns.
  */
@@ -613,12 +634,14 @@ function AccountTotals({ account }: { account: Account }) {
   const reporting = useReportingCurrency();
   const totals = computePortfolioTotals([account]);
   const rate = account.interest_rate?.trim();
+  const foreign = isForeign(account);
+  const cash = reporting.format(totals.totalCash);
   return (
     <div className="mt-1 text-xs text-gray-400">
       <span className="block">
-        {t("accountManagement.accountCash", { amount: reporting.format(totals.totalCash) })}
+        {foreign ? <ForeignCash account={account} converted={cash} /> : t("accountManagement.accountCash", { amount: cash })}
       </span>
-      {!isCashIsa(account) && (
+      {!isCashIsa(account) && (!foreign || totals.totalStockValue !== 0) && (
         <span className="block">
           {t("accountManagement.accountStocks", { amount: reporting.format(totals.totalStockValue) })}
         </span>
@@ -721,6 +744,8 @@ function TransactionsCard(props: TransactionsCardProps) {
   const { account, rows, onAdd, onEdit, onDelete, onImport, onExport, adding, importing, children } = props;
   const { t } = useTranslation();
   const { demoReadOnly, reason: disabledReason } = useDemoReadOnly();
+  // The ledger records pounds, so a non-sterling account takes no new rows (#11662).
+  const noLedger = account !== null && isForeign(account);
   return (
     <section className={CARD}>
       <div className="mb-3 flex flex-wrap items-center gap-2">
@@ -735,7 +760,7 @@ function TransactionsCard(props: TransactionsCardProps) {
           <button
             type="button"
             onClick={onImport}
-            disabled={!account || importing || demoReadOnly}
+            disabled={!account || noLedger || importing || demoReadOnly}
             title={disabledReason()}
             className={BUTTON}
           >
@@ -744,7 +769,7 @@ function TransactionsCard(props: TransactionsCardProps) {
           <button
             type="button"
             onClick={onAdd}
-            disabled={!account || adding || demoReadOnly}
+            disabled={!account || noLedger || adding || demoReadOnly}
             title={disabledReason()}
             className={BUTTON}
           >
@@ -752,6 +777,7 @@ function TransactionsCard(props: TransactionsCardProps) {
           </button>
         </span>
       </div>
+      {noLedger && <p className="mb-2 text-sm text-gray-400">{t("accountCurrency.noTransactions")}</p>}
       {children}
       {rows.length === 0 ? (
         <p className="text-sm text-gray-400">{t("accountManagement.noTransactions")}</p>

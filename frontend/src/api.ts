@@ -4144,10 +4144,15 @@ export interface AccountUpdateRequest {
   interest_day?: number | null;
   /** A provider's name, added if new. Omit to leave it; blank removes it. */
   provider?: string;
+  /** GBP, USD or EUR; only an account with no holdings or transactions changes (#11662). */
+  currency?: string;
+  /** A non-sterling account's cash, in that currency; 0 removes it. */
+  cash_balance?: number;
 }
 
 export interface AccountUpdateResponse {
   status: string;
+  currency?: string;
   owner: string;
   account: string;
   isa_kind?: IsaKind;

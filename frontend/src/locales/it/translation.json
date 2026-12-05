@@ -3411,6 +3411,19 @@
     "invalidEmail": "Inserisci un indirizzo email valido.",
     "submitFailed": "Qualcosa è andato storto nell’invio della richiesta. Riprova."
   },
+  "accountCurrency": {
+    "label": "Valuta",
+    "isaSterling": "Le regole ISA del Regno Unito richiedono che la liquidità di un ISA sia in sterline.",
+    "notEmpty": "Per cambiare valuta, il conto non deve avere posizioni né transazioni.",
+    "balance": "Saldo di cassa ({{currency}})",
+    "balanceHint": "Imposta qui il saldo. Nei totali viene convertito in GBP.",
+    "conflict": "Non è possibile cambiare valuta o saldo perché il conto ha posizioni o transazioni.",
+    "noInterestBooking": "Non è ancora possibile registrare interessi per i conti non in GBP.",
+    "noTransactions": "Non è ancora possibile registrare transazioni per i conti non in GBP. Imposta il saldo in Modifica conto.",
+    "cashConverted": "Liquidità totale: {{amount}} ({{converted}})",
+    "cashApproximate": "Liquidità totale: {{amount}} (circa {{converted}}, a un tasso approssimativo)",
+    "cashUnconverted": "Liquidità totale: {{amount}} (nessun tasso di cambio, esclusa dai totali)"
+  },
   "addAccountForm": {
     "typeRequired": "Scegli o inserisci un tipo di conto.",
     "typeInvalidChars": "Il tipo di conto può contenere solo lettere minuscole, numeri, '-' e '_'.",
@@ -3421,7 +3434,6 @@
     "other": "Altro…",
     "customType": "Tipo di conto personalizzato",
     "customTypePlaceholder": "es. junior-isa",
-    "currencyOptional": "Valuta (facoltativo)",
     "creating": "Creazione…",
     "addAccount": "Aggiungi conto",
     "isaKind": "Tipo di ISA",

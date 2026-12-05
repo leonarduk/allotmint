@@ -186,6 +186,30 @@ transactions. It is the only place the app creates accounts.
   Removing one that any account uses is refused with 409. Accounts without a
   provider, including those naming one in their display name, are unchanged.
 
+## Account currency
+
+An account is held in GBP (the default, and what a file with no `currency`
+means), USD or EUR, chosen on the add and edit forms or as `currency` on
+`POST /accounts` and `PATCH /accounts/{owner}/{account}`. An ISA must be GBP,
+because UK ISA rules require its cash to be in sterling
+([ISA Regulations 1998 reg. 6(4)](https://www.legislation.gov.uk/uksi/1998/1870/regulation/6)).
+The currency can only be changed while the account has no holdings and no
+transactions (409 otherwise): nothing converts existing amounts.
+
+The ledger records pounds only, so a USD or EUR account does not take
+transactions yet. Its cash balance is set on the account instead:
+
+```bash
+curl -X PATCH http://localhost:6468/accounts/alex/sipp -H "Content-Type: application/json"   -d '{"currency": "USD", "cash_balance": 1000}'
+```
+
+It is stored as a `CASH.USD` or `CASH.EUR` holding and converted to GBP in
+totals at the cached FX rate; with no cached rate an approximate constant is
+used and marked as such, and with neither the balance is left unvalued. Adding
+or moving a transaction onto such an account, CSV and holdings imports, manual
+holdings and cost-basis entries are refused, and interest generation is skipped
+(`skip_reason: non_sterling_account`).
+
 ## Account interest
 
 An account can carry its own annual rate and the day of the month interest is

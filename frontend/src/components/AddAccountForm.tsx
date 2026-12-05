@@ -5,6 +5,9 @@ import { createAccount } from "../api";
 import type { IsaKind } from "../types";
 import { useDemoReadOnly } from "../hooks/useDemoReadOnly";
 import { DISPLAY_NAME_MAX_LENGTH, FIELD_CLASS, ISA_KINDS } from "./accountFormFields";
+import { ProviderField } from "./ProviderField";
+import { notifyProvidersChanged, useProviders } from "../hooks/useProviders";
+import { useProviderChoice } from "../hooks/useProviderChoice";
 
 const ACCOUNT_TYPES = ["isa", "sipp", "brokerage", "savings"] as const;
 const ACCOUNT_TYPE_PATTERN = /^[a-z0-9_-]+$/;
@@ -70,6 +73,8 @@ export function AddAccountForm({ owner, onCreated, onCancel }: Props) {
   const [currency, setCurrency] = useState("GBP");
   const [isaKind, setIsaKind] = useState<IsaKind>(ISA_KINDS[0]);
   const [displayName, setDisplayName] = useState("");
+  const providerList = useProviders();
+  const provider = useProviderChoice(providerList.providers);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -97,7 +102,9 @@ export function AddAccountForm({ owner, onCreated, onCancel }: Props) {
         account_type: resolvedType,
         currency: currency.trim() || undefined,
         ...(isIsa && { isa_kind: isaKind, display_name: displayName.trim() || undefined }),
+        ...(provider.name && { provider: provider.name }),
       });
+      if (provider.name) notifyProvidersChanged();
       onCreated(result.account);
     } catch (err) {
       const status = (err as { status?: number } | undefined)?.status;
@@ -158,6 +165,7 @@ export function AddAccountForm({ owner, onCreated, onCancel }: Props) {
       {isIsa && (
         <IsaFields kind={isaKind} name={displayName} onKindChange={setIsaKind} onNameChange={setDisplayName} />
       )}
+      <ProviderField idPrefix="add-account" list={providerList} choice={provider} />
       <div>
         <label htmlFor="add-account-currency" className="mb-1 block text-sm text-gray-300">
           {t("addAccountForm.currencyOptional")}

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const SPA_RESPONSE_CONTRACT_VERSION = "2026-12-03";
+export const SPA_RESPONSE_CONTRACT_VERSION = "2026-12-05";
 
 const nullableString = z.string().nullable().optional();
 const nullableNumber = z.number().nullable().optional();
@@ -130,6 +130,7 @@ export const accountContractSchema = z
     // an account without them omits both rather than sending null.
     interest_rate: nullableString.optional(),
     interest_day: nullableString.optional(),
+    provider_id: nullableString,
   })
   .strict();
 

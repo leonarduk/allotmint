@@ -18,6 +18,8 @@ import {
 } from "../api";
 import { AddAccountForm } from "../components/AddAccountForm";
 import { EditAccountForm } from "../components/EditAccountForm";
+import { ProviderLink } from "../components/ProviderLink";
+import { ProvidersCard } from "../components/ProvidersCard";
 import { useDemoReadOnly } from "../hooks/useDemoReadOnly";
 import type { Account, OwnerSummary, Portfolio, Transaction } from "../types";
 import { accountLabel } from "../utils/accountTypes";
@@ -607,6 +609,8 @@ function AccountsCard({ accounts, loadFailed, selected, onSelect, onAdd, onEdit,
                 {accountLabel(entry)}
                 {isCashIsa(entry) ? ` · ${t("addAccountForm.isaKinds.cash")}` : ""}
               </button>
+              {/* Beside the button, not in it: a link cannot nest inside one. */}
+              <ProviderLink providerId={entry.provider_id} className="mt-1 block text-xs" />
             </li>
           ))}
         </ul>
@@ -839,6 +843,7 @@ export function AccountManagement() {
           </div>
         )}
       </AccountsCard>
+      <ProvidersCard />
       <TransactionsCard
         account={account}
         rows={data.rows}

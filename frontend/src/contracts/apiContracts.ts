@@ -135,6 +135,7 @@ export const accountContractSchema = z.object({
   // The account's own interest settings, as metadata text (#11617).
   interest_rate: nullableString.optional(),
   interest_day: nullableString.optional(),
+  provider_id: nullableString.optional(),
   currency: z.string(),
   last_updated: z.string().nullable().optional(),
   value_estimate_gbp: z.number(),

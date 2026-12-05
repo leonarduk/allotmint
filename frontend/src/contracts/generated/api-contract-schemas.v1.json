@@ -250,6 +250,12 @@
                     "null"
                   ]
                 },
+                "provider_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "currency": {
                   "type": "string"
                 },
@@ -724,6 +730,12 @@
                   ]
                 },
                 "interest_day": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "provider_id": {
                   "type": [
                     "string",
                     "null"

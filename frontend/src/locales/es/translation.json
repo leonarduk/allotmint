@@ -5103,5 +5103,22 @@
     "interestRoundsToZero": "Nada registrado para {{period}}: el importe se redondea a cero.",
     "interestSkipped": "Nada registrado para {{period}}.",
     "interestFailed": "No se pudieron generar los intereses. Inténtelo de nuevo."
+  },
+  "providers": {
+    "title": "Proveedores",
+    "subtitle": "Bancos, plataformas y gestoras de pensiones, compartidos por todos los miembros del hogar.",
+    "add": "Añadir proveedor",
+    "edit": "Editar",
+    "remove": "Quitar",
+    "removeConfirm": "¿Quitar el proveedor {{name}}?",
+    "name": "Nombre del proveedor",
+    "url": "Sitio web (opcional)",
+    "empty": "Aún no hay proveedores. Añade uno aquí o al crear una cuenta.",
+    "label": "Proveedor",
+    "field": "Proveedor (opcional)",
+    "none": "Ninguno",
+    "new": "Nuevo proveedor…",
+    "loadFailed": "No se pudo cargar la lista de proveedores.",
+    "failed": "No guardado: {{error}}"
   }
 }

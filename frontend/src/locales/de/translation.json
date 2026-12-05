@@ -5103,5 +5103,22 @@
     "interestRoundsToZero": "Nichts für {{period}} gebucht: Der Betrag rundet auf null.",
     "interestSkipped": "Nichts für {{period}} gebucht.",
     "interestFailed": "Zinsen konnten nicht gebucht werden. Bitte versuchen Sie es erneut."
+  },
+  "providers": {
+    "title": "Anbieter",
+    "subtitle": "Banken, Plattformen und Rentenanbieter, gemeinsam für alle Haushaltsmitglieder.",
+    "add": "Anbieter hinzufügen",
+    "edit": "Bearbeiten",
+    "remove": "Entfernen",
+    "removeConfirm": "Anbieter {{name}} entfernen?",
+    "name": "Name des Anbieters",
+    "url": "Website (optional)",
+    "empty": "Noch keine Anbieter. Hier oder beim Anlegen eines Kontos hinzufügen.",
+    "label": "Anbieter",
+    "field": "Anbieter (optional)",
+    "none": "Keiner",
+    "new": "Neuer Anbieter…",
+    "loadFailed": "Die Anbieterliste konnte nicht geladen werden.",
+    "failed": "Nicht gespeichert: {{error}}"
   }
 }

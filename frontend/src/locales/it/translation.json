@@ -5103,5 +5103,22 @@
     "interestRoundsToZero": "Niente registrato per {{period}}: l'importo si arrotonda a zero.",
     "interestSkipped": "Niente registrato per {{period}}.",
     "interestFailed": "Impossibile generare gli interessi. Riprova."
+  },
+  "providers": {
+    "title": "Fornitori",
+    "subtitle": "Banche, piattaforme e fondi pensione, condivisi da tutti i membri della famiglia.",
+    "add": "Aggiungi fornitore",
+    "edit": "Modifica",
+    "remove": "Rimuovi",
+    "removeConfirm": "Rimuovere il fornitore {{name}}?",
+    "name": "Nome del fornitore",
+    "url": "Sito web (facoltativo)",
+    "empty": "Ancora nessun fornitore. Aggiungine uno qui o quando crei un conto.",
+    "label": "Fornitore",
+    "field": "Fornitore (facoltativo)",
+    "none": "Nessuno",
+    "new": "Nuovo fornitore…",
+    "loadFailed": "Impossibile caricare l’elenco dei fornitori.",
+    "failed": "Non salvato: {{error}}"
   }
 }

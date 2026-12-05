@@ -43,6 +43,7 @@ from backend.common.account_identity import (
     next_account_id,
 )
 from backend.common.account_models import is_account_file_stem
+from backend.common.account_providers import PROVIDER_NAME_MAX_LENGTH, confirm_provider, ensure_provider
 from backend.common.accounts_store import (
     LocalAccountsStore,
     S3AccountsStore,
@@ -529,6 +530,8 @@ class AccountCreate(BaseModel):
     currency: str | None = None
     isa_kind: IsaKind | None = None
     display_name: str | None = Field(default=None, max_length=DISPLAY_NAME_MAX_LENGTH)
+    # A provider's name; one not yet in the shared list is added to it (#11643).
+    provider: str | None = Field(default=None, max_length=PROVIDER_NAME_MAX_LENGTH)
 
 
 class AccountUpdate(BaseModel):
@@ -541,6 +544,8 @@ class AccountUpdate(BaseModel):
     # Sending one as null clears it; omitting it keeps the stored value.
     interest_rate: Optional[float] = Field(default=None, gt=INTEREST_RATE_MIN_PCT, le=INTEREST_RATE_MAX_PCT)
     interest_day: Optional[int] = Field(default=None, ge=INTEREST_DAY_MIN, le=INTEREST_DAY_MAX)
+    # A provider's name, added to the shared list if new; blank removes it (#11643).
+    provider: str | None = Field(default=None, max_length=PROVIDER_NAME_MAX_LENGTH)
 
     model_config = ConfigDict(extra="forbid")
 
@@ -2302,9 +2307,16 @@ def create_account(
     account, metadata = _plan_new_account(store, owner, account_slug, payload)
 
     store.ensure_owner(owner)
+    # Resolved only once the request is known to be valid, so a rejected one adds no provider.
+    name = (payload.provider or "").strip()
+    provider = ensure_provider(store, name) if name else None
+    if provider:
+        metadata = {**metadata, "provider_id": provider["id"]}
     currency = (payload.currency or "GBP").strip().upper() or "GBP"
     fields = {"currency": currency, "last_updated": date.today().isoformat(), **metadata}
     _write_new_account(store, owner, account, fields)
+    if provider:
+        confirm_provider(store, provider)
 
     return {"status": "created", "owner": owner, "account": account, "currency": currency, **metadata}
 
@@ -2376,10 +2388,25 @@ def _apply_interest_update(fields: Dict[str, str], payload: AccountUpdate) -> No
             fields[field] = f"{value:g}"
 
 
+def _apply_provider(store: "AccountsStore", fields: Dict[str, str], name: Optional[str]) -> Optional[Dict[str, str]]:
+    """Point ``fields`` at the provider called ``name`` and return it.
+
+    A blank name removes the provider and ``None`` leaves it; both return ``None``.
+    """
+    if name is None:
+        return None
+    if not name.strip():
+        fields.pop("provider_id", None)
+        return None
+    provider = ensure_provider(store, name)
+    fields["provider_id"] = provider["id"]
+    return provider
+
+
 def _write_account_metadata(
     store: "AccountsStore", owner: str, filename: str, used_names: set[str], payload: AccountUpdate
 ) -> Dict[str, str]:
-    """Apply ``payload`` to ``filename``'s two metadata fields, touching nothing else."""
+    """Apply ``payload`` to ``filename``'s metadata fields, touching nothing else."""
     account = filename.removesuffix(".json")
     unreadable = HTTPException(status_code=409, detail="Account file could not be read")
     # Checked first: editing an unparseable document would replace its contents.
@@ -2391,6 +2418,7 @@ def _write_account_metadata(
         before = account_metadata(document)
         _reject_cash_kind_over_investments(store, owner, account, document, payload.isa_kind)
         fields = _plan_account_update(account, document, used_names, payload)
+        provider = _apply_provider(store, fields, payload.provider)
         for field in METADATA_FIELDS:
             # Unchanged values stay as stored, including a blank or null one.
             if fields.get(field) == before.get(field):
@@ -2399,6 +2427,8 @@ def _write_account_metadata(
                 document[field] = fields[field]
             else:
                 document.pop(field, None)
+    if provider:
+        confirm_provider(store, provider)
     return fields
 
 
@@ -2410,7 +2440,7 @@ def update_account(
     payload: AccountUpdate,
     identity: str | None = Depends(get_active_user),
 ) -> dict[str, Any]:
-    """Set or change an existing account's ``display_name`` and ``isa_kind``.
+    """Set or change an existing account's ``display_name``, ``isa_kind`` and provider.
 
     Nothing else changes: not the account id, holdings or ledger. Returns 404
     if the writable store has no ``<account>.json``, 400 for ``isa_kind`` on a

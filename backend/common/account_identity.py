@@ -7,9 +7,10 @@ An account's identity is its file stem: ``<owner>/<id>.json`` holds it,
 recognise an ISA go by name (:func:`backend.common.cash_kind.is_isa_account`,
 which the shared annual allowance relies on, and allotmint-pro's copy of it).
 
-``<id>.json`` may also carry ``isa_kind``, ``display_name``, ``interest_rate``
-and ``interest_day``. All four are optional: files written before they existed
-simply have none of them, and the interest pair only drives generated interest
+``<id>.json`` may also carry ``isa_kind``, ``display_name``, ``provider_id``
+(see :mod:`backend.common.account_providers`), ``interest_rate`` and
+``interest_day``. All are optional: files written before they existed simply
+have none, and the interest pair only drives generated interest
 (:mod:`backend.interest.accrual`, #11617).
 """
 
@@ -41,7 +42,7 @@ DISPLAY_NAME_MAX_LENGTH = 60
 # month interest is booked on, so generated interest can be reproduced (#11617).
 INTEREST_RATE_FIELD = "interest_rate"
 INTEREST_DAY_FIELD = "interest_day"
-METADATA_FIELDS = ("display_name", "isa_kind", INTEREST_RATE_FIELD, INTEREST_DAY_FIELD)
+METADATA_FIELDS = ("display_name", "isa_kind", "provider_id", INTEREST_RATE_FIELD, INTEREST_DAY_FIELD)
 
 # Published as text like the rest of the metadata, but stored or hand-written as
 # either a number or a numeric string.

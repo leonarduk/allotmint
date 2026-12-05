@@ -12,6 +12,9 @@ import {
   ISA_KINDS,
   offeredIsaKinds,
 } from './accountFormFields';
+import { ProviderField } from './ProviderField';
+import { notifyProvidersChanged, useProviders } from '../hooks/useProviders';
+import { useProviderChoice } from '../hooks/useProviderChoice';
 
 type FieldsProps = {
   owner: string;
@@ -45,7 +48,7 @@ function numberOrNull(value: string): number | null {
   return text === '' ? null : Number(text);
 }
 
-/** The name and, for an ISA, the kind of one account. Only changed fields are sent. */
+/** One account's name, provider, interest and, for an ISA, kind. Only changed fields are sent. */
 function AccountFields(props: FieldsProps) {
   const { owner, account, onSaved, onCancel, booked, onBooked } = props;
   const { t } = useTranslation();
@@ -54,6 +57,8 @@ function AccountFields(props: FieldsProps) {
   const [name, setName] = useState(account.display_name ?? '');
   const [rate, setRate] = useState(account.interest_rate ?? '');
   const [day, setDay] = useState(account.interest_day ?? '');
+  const providerList = useProviders();
+  const provider = useProviderChoice(providerList.providers, account.provider_id);
   const [error, setError] = useState<string | null>(null);
   const [interestNote, setInterestNote] = useState<string | null>(null);
   const [generating, setGenerating] = useState(false);
@@ -120,7 +125,9 @@ function AccountFields(props: FieldsProps) {
         ...(nameChanged && { display_name: name.trim() }),
         ...(rateChanged && { interest_rate: numberOrNull(rate) }),
         ...(dayChanged && { interest_day: numberOrNull(day) }),
+        ...(provider.changed && { provider: provider.name }),
       });
+      if (provider.changed) notifyProvidersChanged();
       onSaved();
     } catch (err) {
       console.error('Failed to update account', err);
@@ -189,6 +196,7 @@ function AccountFields(props: FieldsProps) {
           className={FIELD_CLASS}
         />
       </div>
+      <ProviderField idPrefix="edit-account" list={providerList} choice={provider} />
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
           <label
@@ -250,7 +258,7 @@ function AccountFields(props: FieldsProps) {
           disabled={
             submitting ||
             demoReadOnly ||
-            !(kindChanged || nameChanged || interestChanged) ||
+            !(kindChanged || nameChanged || provider.changed || interestChanged) ||
             interestInvalid
           }
           title={reason()}

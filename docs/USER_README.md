@@ -175,6 +175,16 @@ transactions. It is the only place the app creates accounts.
   deletes those transactions with the account.
 - **Transactions** — add, edit and delete cash rows on any account; trades can
   be added, edited and deleted on accounts that are not cash ISAs.
+- **Providers** — the bank, platform or pension company holding an account. The
+  add and edit forms offer the existing ones or take a new name (`provider` on
+  `POST /accounts` and `PATCH /accounts/{owner}/{account}`; blank removes it).
+  One list is shared by all users, in `accounts/providers.json`
+  (`writable-accounts/providers.json` in S3), and accounts refer to it by
+  `provider_id`, so a rename applies everywhere. Managing the list
+  (`POST`/`PATCH`/`DELETE /account-providers`) is for the deployment admin. A
+  provider may have an `http`/`https` website, which its name then links to.
+  Removing one that any account uses is refused with 409. Accounts without a
+  provider, including those naming one in their display name, are unchanged.
 
 ## Account interest
 

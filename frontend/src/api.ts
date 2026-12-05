@@ -2,6 +2,7 @@
 
 import type {
   IsaKind,
+  Provider,
   GroupPortfolio,
   GroupSummary,
   FxReturnSplit,
@@ -4111,6 +4112,8 @@ export interface AccountCreateRequest {
   /** ISA accounts only; lets an owner add another ISA (#11551). */
   isa_kind?: IsaKind;
   display_name?: string;
+  /** A provider's name; one not yet listed is added (#11643). */
+  provider?: string;
 }
 
 export interface AccountCreateResponse {
@@ -4139,6 +4142,8 @@ export interface AccountUpdateRequest {
   interest_rate?: number | null;
   /** Day of the month interest is booked on, 1-28. Omit to keep it; null clears it. */
   interest_day?: number | null;
+  /** A provider's name, added if new. Omit to leave it; blank removes it. */
+  provider?: string;
 }
 
 export interface AccountUpdateResponse {
@@ -4213,6 +4218,34 @@ export interface DeleteAccountResponse {
 export const deleteAccount = (owner: string, account: string, force = false) =>
   fetchJson<DeleteAccountResponse>(
     `${API_BASE}/accounts/${encodeURIComponent(owner)}/${encodeURIComponent(account)}${force ? "?force=true" : ""}`,
+    { method: "DELETE" },
+  );
+
+// ───────────── Account providers ─────────────
+/** The provider list every household user shares (#11643). */
+export const getProviders = () =>
+  fetchJson<{ providers: Provider[] }>(`${API_BASE}/account-providers`);
+
+/** Add a provider (admin-only). 409 when the name is taken. */
+export const createProvider = (payload: { name: string; url?: string }) =>
+  fetchJson<Provider>(`${API_BASE}/account-providers`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+
+/** Rename a provider or change its URL (admin-only); a blank `url` removes it. */
+export const updateProvider = (id: string, payload: { name?: string; url?: string }) =>
+  fetchJson<Provider>(`${API_BASE}/account-providers/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+
+/** Remove a provider (admin-only). The API refuses with 409 while an account uses it. */
+export const deleteProvider = (id: string) =>
+  fetchJson<{ status: string; id: string }>(
+    `${API_BASE}/account-providers/${encodeURIComponent(id)}`,
     { method: "DELETE" },
   );
 

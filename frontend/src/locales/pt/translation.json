@@ -5103,5 +5103,22 @@
     "interestRoundsToZero": "Nada registado para {{period}}: o montante arredonda para zero.",
     "interestSkipped": "Nada registado para {{period}}.",
     "interestFailed": "Não foi possível gerar os juros. Tente novamente."
+  },
+  "providers": {
+    "title": "Fornecedores",
+    "subtitle": "Bancos, plataformas e gestoras de pensões, partilhados por todos os membros do agregado.",
+    "add": "Adicionar fornecedor",
+    "edit": "Editar",
+    "remove": "Remover",
+    "removeConfirm": "Remover o fornecedor {{name}}?",
+    "name": "Nome do fornecedor",
+    "url": "Site (opcional)",
+    "empty": "Ainda não há fornecedores. Adicione um aqui ou ao criar uma conta.",
+    "label": "Fornecedor",
+    "field": "Fornecedor (opcional)",
+    "none": "Nenhum",
+    "new": "Novo fornecedor…",
+    "loadFailed": "Não foi possível carregar a lista de fornecedores.",
+    "failed": "Não guardado: {{error}}"
   }
 }

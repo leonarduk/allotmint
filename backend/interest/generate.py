@@ -215,10 +215,20 @@ def _no_balance_reason(replayed: Replay, document: Mapping[str, Any]) -> str:
     """Why there is nothing to accrue on: no cash, or cash the ledger knows nothing of."""
     if replayed.cash_seen:
         return SKIP_NO_BALANCE
-    for holding in document.get("holdings") or []:
-        if str(holding.get("ticker") or "").upper() == CASH_TICKER and float(holding.get("units") or 0) > 0:
-            return SKIP_CASH_NOT_IN_LEDGER
+    if any(_holds_cash(holding) for holding in document.get("holdings") or []):
+        return SKIP_CASH_NOT_IN_LEDGER
     return SKIP_NO_BALANCE
+
+
+def _holds_cash(holding: Mapping[str, Any]) -> bool:
+    """Whether ``holding`` is a positive cash balance; unreadable units are logged and not counted."""
+    if str(holding.get("ticker") or "").upper() != CASH_TICKER:
+        return False
+    try:
+        return float(holding.get("units") or 0) > 0
+    except (TypeError, ValueError):
+        logger.warning("Unreadable cash units in a holdings document: %s", sanitise_log_value(holding.get("units")))
+        return False
 
 
 def _covering_index(ledger: List[Mapping[str, Any]], period: InterestPeriod) -> Optional[int]:

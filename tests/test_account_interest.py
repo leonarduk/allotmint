@@ -320,6 +320,18 @@ def test_cash_the_ledger_knows_nothing_of_is_reported_not_accrued(client, owner_
     assert _read(owner_dir / f"{ACCOUNT}.json")["holdings"] == document["holdings"]
 
 
+def test_unreadable_cash_units_do_not_fail_the_generation(client, owner_dir):
+    _seed(owner_dir, transactions=[])
+    document = _read(owner_dir / f"{ACCOUNT}.json")
+    document["holdings"] = [{"ticker": "CASH.GBP", "units": "n/a"}]
+    _write(owner_dir / f"{ACCOUNT}.json", document)
+
+    resp = _generate(client)
+
+    assert resp.status_code == 200
+    assert (resp.json()["status"], resp.json()["skip_reason"]) == (SKIPPED, SKIP_NO_BALANCE)
+
+
 @pytest.mark.parametrize("generated", [True, False])
 def test_a_period_covered_while_waiting_to_write_is_not_booked_again(store, owner_dir, generated):
     _seed(owner_dir)

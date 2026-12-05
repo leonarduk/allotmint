@@ -77,7 +77,7 @@ vi.mock('@/api', () => ({
 }));
 
 describe('generated interest in the ledger (#11617)', () => {
-  it('marks only the row this app generated, with its rate', async () => {
+  it('marks only the row this app generated, with its rate and period', async () => {
     getTransactionsMock.mockResolvedValueOnce([
       {
         id: 'alex:isa:0',
@@ -103,7 +103,7 @@ describe('generated interest in the ledger (#11617)', () => {
     ] as never);
     render(<TransactionsPage owners={[]} />);
 
-    const badge = await screen.findByText(/Generated · 4\.25%/);
+    const badge = await screen.findByText(/Generated · 4\.25% · 2024-01/);
 
     expect(badge).toHaveAttribute('title', expect.stringContaining('2024-01'));
     expect(screen.getAllByText(/Generated ·/)).toHaveLength(1);

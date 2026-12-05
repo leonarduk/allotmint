@@ -54,6 +54,7 @@ function GeneratedBadge({ transaction }: { transaction: Transaction }) {
     >
       {t("transactionsTable.generated")}
       {rate != null && ` · ${rate}%`}
+      {period && ` · ${period}`}
     </span>
   );
 }

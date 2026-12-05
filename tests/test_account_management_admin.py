@@ -442,6 +442,13 @@ def test_a_hidden_demo_owner_is_not_built_with_auth_enabled(accounts_root, demo_
     assert _hidden_demo_plots("demo", accounts_root) == []
 
 
+def test_a_hidden_demo_owner_is_not_built_on_aws(accounts_root, demo_dir, monkeypatch):
+    monkeypatch.setattr(config, "disable_auth", True)
+    monkeypatch.setattr(config, "app_env", "aws")
+
+    assert _hidden_demo_plots("demo", accounts_root) == []
+
+
 def test_a_hidden_demo_owner_is_built_where_nothing_narrows_access(accounts_root, demo_dir):
     assert [plot.owner for plot in _hidden_demo_plots("demo", accounts_root)] == ["demo"]
 

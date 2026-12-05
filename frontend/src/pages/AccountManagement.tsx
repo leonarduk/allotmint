@@ -697,20 +697,31 @@ export function AccountManagement() {
   const account = accounts.find((entry) => entry.account_type === data.accountName) ?? null;
 
   const reload = useCallback(() => {
+    data.setError(null);
     void data.loadPortfolio(data.owner);
     void data.loadTransactions(data.owner, data.accountName);
   }, [data]);
 
+  // The page banner reports the last action, so the next one starts without it:
+  // left up, it reads as being about whatever is on screen now (#11642).
+  const clearError = () => data.setError(null);
+
+  function togglePanel(next: Panel) {
+    clearError();
+    setPanel(panel === next ? null : next);
+  }
+
   // An open editor belongs to the selection it was opened on: saved against
   // another account, an edit would move the row there.
   function closeEditors() {
+    clearError();
     setPanel(null);
     setEditingRow(null);
   }
 
   async function removeOwner() {
     if (!window.confirm(t("accountManagement.removeUserConfirm", { owner: data.owner }))) return;
-    data.setError(null);
+    clearError();
     try {
       await deleteOwner(data.owner);
       data.selectOwner("");
@@ -723,7 +734,7 @@ export function AccountManagement() {
   async function removeAccount(target: Account) {
     const values = { account: accountLabel(target) };
     if (!window.confirm(t("accountManagement.removeAccountConfirm", values))) return;
-    data.setError(null);
+    clearError();
     try {
       await deleteAccount(data.owner, target.account_type);
     } catch (err) {
@@ -744,7 +755,7 @@ export function AccountManagement() {
 
   async function removeRow(row: Transaction) {
     if (!row.id || !window.confirm(t("accountManagement.removeTransactionConfirm"))) return;
-    data.setError(null);
+    clearError();
     try {
       await deleteTransaction(row.id);
       reload();
@@ -773,12 +784,13 @@ export function AccountManagement() {
           data.selectOwner(next);
         }}
         adding={panel === "new-user"}
-        onAdd={() => setPanel(panel === "new-user" ? null : "new-user")}
+        onAdd={() => togglePanel("new-user")}
         onRemove={() => void removeOwner()}
       >
         {panel === "new-user" && (
           <NewOwnerForm
             onCreated={() => {
+              clearError();
               setPanel(null);
               void data.loadOwners();
             }}
@@ -795,8 +807,8 @@ export function AccountManagement() {
           data.setAccountName(next);
         }}
         adding={panel === "add-account"}
-        onAdd={() => setPanel(panel === "add-account" ? null : "add-account")}
-        onEdit={() => setPanel(panel === "edit-account" ? null : "edit-account")}
+        onAdd={() => togglePanel("add-account")}
+        onEdit={() => togglePanel("edit-account")}
         onRemove={(target) => void removeAccount(target)}
       >
         {panel === "add-account" && data.owner && (
@@ -833,9 +845,10 @@ export function AccountManagement() {
         adding={panel === "add-tx" || editingRow !== null}
         onAdd={() => {
           setEditingRow(null);
-          setPanel(panel === "add-tx" ? null : "add-tx");
+          togglePanel("add-tx");
         }}
         onEdit={(row) => {
+          clearError();
           setPanel(null);
           setEditingRow(row);
         }}

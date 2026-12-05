@@ -238,6 +238,18 @@
                     "null"
                   ]
                 },
+                "interest_rate": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "interest_day": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "currency": {
                   "type": "string"
                 },
@@ -700,6 +712,18 @@
                   ]
                 },
                 "isa_kind": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "interest_rate": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "interest_day": {
                   "type": [
                     "string",
                     "null"
@@ -1223,6 +1247,21 @@
             },
             "cost_estimate": {
               "type": "boolean"
+            },
+            "generated_interest": {
+              "type": "boolean"
+            },
+            "generated_interest_rate": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "generated_interest_period": {
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "instrument_name": {
               "type": [

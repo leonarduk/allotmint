@@ -27,6 +27,8 @@ from backend.common.account_holdings import (
 )
 from backend.common.account_identity import (
     DISPLAY_NAME_MAX_LENGTH,
+    INTEREST_DAY_FIELD,
+    INTEREST_RATE_FIELD,
     ISA_ACCOUNT_TYPE,
     ISA_KIND_NAMES,
     METADATA_FIELDS,
@@ -66,6 +68,14 @@ from backend.common.ticker_utils import canonical_ticker, normalise_filter_ticke
 from backend.common.trade_fees import FEE_BREAKDOWN_FIELDS, breakdown_error
 from backend.config import config
 from backend.integrations.moneyhub_api import MoneyhubClient, MoneyhubNotConfiguredError
+from backend.interest.accrual import (
+    GENERATED_LEDGER_FIELDS,
+    INTEREST_DAY_MAX,
+    INTEREST_DAY_MIN,
+    INTEREST_RATE_MAX_PCT,
+    INTEREST_RATE_MIN_PCT,
+)
+from backend.interest.generate import InterestError, generate_interest
 from backend.logging_setup import sanitise_log_value
 from backend.routes._accounts import resolve_accounts_root
 from backend.utils import update_holdings_from_csv
@@ -349,6 +359,26 @@ ManualTradeType = Literal["BUY", "SELL"]
 ManualCashType = Literal["DEPOSIT", "WITHDRAWAL", "DIVIDEND", "INTEREST", "FEES"]
 
 
+def _reject_generated_ledger_fields(data: Any) -> Any:
+    """Reject generated-interest provenance fields on a manual body (#11617).
+
+    ``backend.interest.generate`` is the only writer of those fields. Accepting
+    them here would let a client pass a row off as generated interest, and a
+    later edit strip the marker from one that is.
+    """
+    if isinstance(data, Mapping):
+        found = sorted(GENERATED_LEDGER_FIELDS.intersection(data))
+        if found:
+            # A custom error, not ValueError: its context carries no exception
+            # object, so the 422 response stays JSON-serialisable.
+            raise PydanticCustomError(
+                "generated_interest_field",
+                "{fields} is set by interest generation, not by a manual entry",
+                {"fields": ", ".join(found)},
+            )
+    return data
+
+
 class TransactionCreate(BaseModel):
     owner: str
     account: str
@@ -368,6 +398,11 @@ class TransactionCreate(BaseModel):
     comments: Optional[str] = None
     reason: Optional[str] = None
     external_id: Optional[str] = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def _reject_generated_fields(cls, data: Any) -> Any:
+        return _reject_generated_ledger_fields(data)
 
     @model_validator(mode="after")
     def _check_fee_breakdown(self) -> "TransactionCreate":
@@ -413,6 +448,11 @@ class TransactionUpdate(BaseModel):
     comments: Optional[str] = None
     reason: Optional[str] = None
     external_id: Optional[str] = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def _reject_generated_fields(cls, data: Any) -> Any:
+        return _reject_generated_ledger_fields(data)
 
     @model_validator(mode="after")
     def _check_fee_breakdown(self) -> "TransactionUpdate":
@@ -480,8 +520,23 @@ class AccountUpdate(BaseModel):
     isa_kind: IsaKind | None = None
     # A blank name removes it; an ISA with a kind then gets its default name.
     display_name: str | None = Field(default=None, max_length=DISPLAY_NAME_MAX_LENGTH)
+    # Annual rate and the day of the month interest is booked on (#11617).
+    # Sending one as null clears it; omitting it keeps the stored value.
+    interest_rate: Optional[float] = Field(default=None, gt=INTEREST_RATE_MIN_PCT, le=INTEREST_RATE_MAX_PCT)
+    interest_day: Optional[int] = Field(default=None, ge=INTEREST_DAY_MIN, le=INTEREST_DAY_MAX)
 
     model_config = ConfigDict(extra="forbid")
+
+
+class InterestGenerationRequest(BaseModel):
+    """Body of ``POST /accounts/{owner}/{account}/interest/generate`` (#11617)."""
+
+    # The day the period closes on; defaults to today.
+    date: Optional[_Date] = None
+    # Books at this rate instead of the account's stored one, for one period.
+    rate: Optional[float] = Field(default=None, gt=INTEREST_RATE_MIN_PCT, le=INTEREST_RATE_MAX_PCT)
+    # Return the amount and the row without writing anything.
+    dry_run: bool = False
 
 
 # Metadata/scaffold files that live alongside account holdings JSON but are not
@@ -2194,7 +2249,26 @@ def _plan_account_update(
     is_isa = account_type.casefold() == ISA_ACCOUNT_TYPE
     if is_isa and changing and not fields.get("display_name") and fields.get("isa_kind") in ISA_KIND_NAMES:
         fields["display_name"] = default_display_name(fields["isa_kind"], used_names)
+    _apply_interest_update(fields, payload)
     return {field: value for field, value in fields.items() if value}
+
+
+def _apply_interest_update(fields: Dict[str, str], payload: AccountUpdate) -> None:
+    """Apply the interest settings ``payload`` explicitly sends (#11617).
+
+    An omitted field keeps its stored value; one sent as ``null`` clears it.
+    ``model_fields_set`` is what tells the two apart, since both arrive as None.
+    """
+    for field, value in (
+        (INTEREST_RATE_FIELD, payload.interest_rate),
+        (INTEREST_DAY_FIELD, payload.interest_day),
+    ):
+        if field not in payload.model_fields_set:
+            continue
+        if value is None:
+            fields.pop(field, None)
+        else:
+            fields[field] = f"{value:g}"
 
 
 def _write_account_metadata(
@@ -2247,6 +2321,40 @@ def update_account(
     metadata = _write_account_metadata(store, owner, filename, _used_display_names(documents, filename), payload)
 
     return {"status": "updated", "owner": owner, "account": filename.removesuffix(".json"), **metadata}
+
+
+@router.post("/accounts/{owner}/{account}/interest/generate")
+def generate_account_interest(
+    request: Request,
+    owner: str,
+    account: str,
+    payload: InterestGenerationRequest,
+    identity: str | None = Depends(get_active_user),
+) -> dict[str, Any]:
+    """Book the interest ``account``'s own rate earns for the chosen day (#11617).
+
+    The row is an ordinary ``INTEREST`` cash row plus the generated-interest
+    marker, so it counts as income everywhere statement interest does while
+    staying distinguishable from it. It is idempotent per account and period: a
+    second call for the same period reports ``already_booked`` and writes
+    nothing, as does a period the owner's statement interest already covers.
+    ``dry_run`` returns the amount without writing. Returns 404 for an unknown
+    account and 400 when there is no rate to book at. The caller must be
+    authorised for ``owner``.
+    """
+    owner = _validate_component(owner, "owner")
+    _ensure_owners_access(request, identity, [owner])
+    account = _validate_component(account, "account")
+    when = payload.date or date.today()
+    _reject_future_date(when)
+
+    store = _require_writable_store(request)
+    stem = _account_filename(store, owner, account).removesuffix(".json")
+    try:
+        result = generate_interest(store, owner, stem, as_of=when, rate_pct=payload.rate, dry_run=payload.dry_run)
+    except InterestError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.detail) from exc
+    return result.as_response()
 
 
 @router.get("/holdings/manual")

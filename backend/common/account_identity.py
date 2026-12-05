@@ -7,14 +7,17 @@ An account's identity is its file stem: ``<owner>/<id>.json`` holds it,
 recognise an ISA go by name (:func:`backend.common.cash_kind.is_isa_account`,
 which the shared annual allowance relies on, and allotmint-pro's copy of it).
 
-``<id>.json`` may also carry ``isa_kind`` and ``display_name``. Both are
-optional: files written before they existed simply have neither.
+``<id>.json`` may also carry ``isa_kind``, ``display_name``, ``interest_rate``
+and ``interest_day``. All four are optional: files written before they existed
+simply have none of them, and the interest pair only drives generated interest
+(:mod:`backend.interest.accrual`, #11617).
 """
 
 from __future__ import annotations
 
 import json
 import logging
+import math
 import re
 from pathlib import Path
 from typing import Any, Collection, Dict, Iterable, Literal, Mapping, Optional
@@ -31,19 +34,54 @@ ISA_KIND_NAMES: Dict[str, str] = {"cash": "Cash ISA", "stocks_and_shares": "Stoc
 ISA_ACCOUNT_TYPE = "isa"
 
 DISPLAY_NAME_MAX_LENGTH = 60
-METADATA_FIELDS = ("display_name", "isa_kind")
+
+# Account settings that are published as metadata rather than held in the ledger.
+# ``interest_rate`` is an annual percentage and ``interest_day`` the day of the
+# month interest is booked on, so generated interest can be reproduced (#11617).
+INTEREST_RATE_FIELD = "interest_rate"
+INTEREST_DAY_FIELD = "interest_day"
+METADATA_FIELDS = ("display_name", "isa_kind", INTEREST_RATE_FIELD, INTEREST_DAY_FIELD)
+
+# Published as text like the rest of the metadata, but stored or hand-written as
+# either a number or a numeric string.
+NUMERIC_METADATA_FIELDS = frozenset({INTEREST_RATE_FIELD, INTEREST_DAY_FIELD})
 
 _NUMBERED_ISA_RE = re.compile(r"^isa-\d+$", re.IGNORECASE)
 
 
 def account_metadata(document: Mapping[str, Any]) -> Dict[str, str]:
-    """``document``'s ``display_name``/``isa_kind``, leaving out absent or blank ones."""
+    """``document``'s published metadata fields, leaving out absent or blank ones.
+
+    The numeric fields (``interest_rate``/``interest_day``) come out as text, so
+    a hand-written ``4.25`` and a stored ``"4.25"`` read the same.
+    """
     found: Dict[str, str] = {}
     for field in METADATA_FIELDS:
         value = document.get(field)
-        if isinstance(value, str) and value.strip():
-            found[field] = value.strip()
+        text = _metadata_number(value) if field in NUMERIC_METADATA_FIELDS else _metadata_text(value)
+        if text:
+            found[field] = text
     return found
+
+
+def _metadata_text(value: Any) -> str:
+    return value.strip() if isinstance(value, str) else ""
+
+
+def _metadata_number(value: Any) -> str:
+    """``value`` as metadata text: ``4.25``/``"4.25"`` -> ``"4.25"``, junk -> ``""``."""
+    if isinstance(value, bool):
+        return ""
+    if isinstance(value, (int, float)):
+        number = float(value)
+    elif isinstance(value, str):
+        try:
+            number = float(value.strip())
+        except ValueError:
+            return ""
+    else:
+        return ""
+    return f"{number:g}" if math.isfinite(number) else ""
 
 
 def account_type_group(account_type: str) -> str:

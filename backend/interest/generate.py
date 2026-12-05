@@ -1,0 +1,280 @@
+"""Book generated interest on one account, from its own rate and day (#11617).
+
+:func:`generate_interest` is the single path that writes a generated interest
+row: the HTTP route (:func:`backend.routes.transactions.generate_account_interest`)
+and the scheduled bot both call it, so they cannot disagree about the amount,
+the period or the guards.
+
+The guards, in the order they are applied:
+
+* the account must exist and have a rate (or be given one for this booking);
+* one generation per account *and period* -- an existing generated row for the
+  period means the work is already done, whoever asks again;
+* real interest wins -- if the owner's statement already booked ``INTEREST``
+  inside the period, nothing is added on top of it;
+* a period earns nothing on a balance that is zero or negative.
+
+Only :func:`book_entry` writes, so ``dry_run`` exercises every guard and the
+amount without touching the ledger.
+"""
+
+from __future__ import annotations
+
+import logging
+from dataclasses import dataclass
+from datetime import date
+from typing import Any, Dict, List, Mapping, Optional
+
+from backend.common.account_models import TRANSACTIONS_STEM_SUFFIX
+from backend.common.holdings_rebuild import drop_future_dated, replay_transactions
+from backend.interest.accrual import (
+    InterestPeriod,
+    InterestSettingsError,
+    compute_interest_minor,
+    find_booked_interest,
+    find_generated_interest,
+    generated_interest_entry,
+    interest_period,
+    interest_settings,
+    validate_rate,
+)
+from backend.logging_setup import sanitise_log_value
+
+logger = logging.getLogger(__name__)
+
+#: Outcomes a caller has to tell apart.
+BOOKED = "booked"
+ALREADY_BOOKED = "already_booked"
+SKIPPED = "skipped"
+PREVIEWED = "previewed"
+
+#: Why a period earned nothing, as a stable code the route and bot report.
+SKIP_NO_BALANCE = "no_cash_balance"
+SKIP_ROUNDS_TO_ZERO = "rounds_to_zero"
+SKIP_REAL_INTEREST = "interest_already_recorded"
+
+#: Owner-level files that sit in the account directory but are not accounts.
+NON_ACCOUNT_DOCUMENTS = frozenset({"person.json", "settings.json", "approvals.json"})
+
+
+class InterestError(Exception):
+    """A generation that cannot run at all, with the HTTP status it deserves."""
+
+    def __init__(self, detail: str, status_code: int = 400) -> None:
+        super().__init__(detail)
+        self.detail = detail
+        self.status_code = status_code
+
+
+@dataclass(frozen=True)
+class GenerationResult:
+    """What one generation did (or would do, when ``dry_run``)."""
+
+    owner: str
+    account: str
+    status: str
+    period_key: str
+    period_start: date
+    period_end: date
+    days: int
+    balance_minor: int
+    rate_pct: float
+    amount_minor: int
+    index: Optional[int] = None
+    skip_reason: Optional[str] = None
+    entry: Optional[Mapping[str, Any]] = None
+
+    @property
+    def booked(self) -> bool:
+        return self.status == BOOKED
+
+    def as_response(self) -> Dict[str, Any]:
+        """The route's JSON body: the row it booked, or why it booked none."""
+        payload: Dict[str, Any] = {
+            "status": self.status,
+            "owner": self.owner,
+            "account": self.account,
+            "period": self.period_key,
+            "period_start": self.period_start.isoformat(),
+            "period_end": self.period_end.isoformat(),
+            "days": self.days,
+            "rate_pct": self.rate_pct,
+            "balance_minor": self.balance_minor,
+            "amount_minor": self.amount_minor,
+        }
+        if self.index is not None:
+            payload["transaction_id"] = f"{self.owner}:{self.account}:{self.index}"
+        if self.skip_reason is not None:
+            payload["skip_reason"] = self.skip_reason
+        if self.entry is not None:
+            payload["transaction"] = dict(self.entry)
+        return payload
+
+
+def account_documents(store: Any, owner: str) -> List[str]:
+    """``owner``'s holdings account stems -- not ledgers, not owner-level files."""
+    stems: List[str] = []
+    for name in store.list_owner_files(owner):
+        if not name.endswith(".json") or name.endswith(f"{TRANSACTIONS_STEM_SUFFIX}.json"):
+            continue
+        if name in NON_ACCOUNT_DOCUMENTS:
+            continue
+        stems.append(name.removesuffix(".json"))
+    return stems
+
+
+def read_account_document(store: Any, owner: str, account: str) -> Optional[Mapping[str, Any]]:
+    """``account``'s holdings document, matched ignoring case; None when absent."""
+    for name in dict.fromkeys((account, account.lower())):
+        document = store.read_document(owner, f"{name}.json")
+        if document is not None:
+            return document
+    return None
+
+
+def read_ledger(store: Any, owner: str, account: str) -> List[Mapping[str, Any]]:
+    """``account``'s ledger entries, without creating a ledger when it has none."""
+    document = store.read_document(owner, f"{account}_transactions.json") or {}
+    entries = document.get("transactions")
+    return entries if isinstance(entries, list) else []
+
+
+def generate_interest(
+    store: Any,
+    owner: str,
+    account: str,
+    *,
+    as_of: Optional[date] = None,
+    rate_pct: Optional[float] = None,
+    dry_run: bool = False,
+) -> GenerationResult:
+    """Book (or preview) the interest ``account`` earns for the period to ``as_of``.
+
+    ``account`` is the resolved account file stem. ``rate_pct`` overrides the
+    account's stored rate for this one booking, so an owner can model a rate
+    change without editing the account first. Raises :class:`InterestError` when
+    the account cannot be booked at all; a period with nothing to book is
+    reported as :data:`SKIPPED` instead, so a scheduled run stays green.
+    """
+    document = read_account_document(store, owner, account)
+    if document is None:
+        raise InterestError("Account not found", status_code=404)
+    settings = interest_settings(document)
+    rate = _resolve_rate(rate_pct, settings)
+    period = interest_period(as_of or date.today(), settings.day)
+    currency = str(document.get("currency") or "GBP").strip().upper() or "GBP"
+
+    ledger = read_ledger(store, owner, account)
+    already = find_generated_interest(ledger, period)
+    if already is not None:
+        existing = ledger[already]
+        return _result(owner, account, ALREADY_BOOKED, period, rate, 0, existing, index=already)
+    if find_booked_interest(ledger, period) is not None:
+        return _result(owner, account, SKIPPED, period, rate, 0, skip_reason=SKIP_REAL_INTEREST)
+
+    balance_minor = cash_balance_minor(ledger, period.end)
+    if balance_minor <= 0:
+        return _result(owner, account, SKIPPED, period, rate, balance_minor, skip_reason=SKIP_NO_BALANCE)
+    amount_minor = compute_interest_minor(balance_minor, rate, period.days)
+    if amount_minor <= 0:
+        return _result(owner, account, SKIPPED, period, rate, balance_minor, skip_reason=SKIP_ROUNDS_TO_ZERO)
+
+    entry = generated_interest_entry(
+        account=account, period=period, rate_pct=rate, amount_minor=amount_minor, currency=currency
+    )
+    if dry_run:
+        return _result(owner, account, PREVIEWED, period, rate, balance_minor, entry=entry)
+    index = book_entry(store, owner, account, entry)
+    logger.info(
+        "Booked generated interest of %s pence for %s/%s period %s",
+        sanitise_log_value(amount_minor),
+        sanitise_log_value(owner),
+        sanitise_log_value(account),
+        sanitise_log_value(period.key),
+    )
+    return _result(owner, account, BOOKED, period, rate, balance_minor, entry=entry, index=index)
+
+
+def cash_balance_minor(transactions: List[Mapping[str, Any]], as_of: date) -> int:
+    """``transactions``' cash balance in pence as of ``as_of``.
+
+    The same replay the holdings rebuild uses, so the interest basis agrees with
+    the ``CASH.GBP`` the owner sees. Interest rows are cash movers themselves,
+    which is why a booked period lifts the next period's balance.
+    """
+    replayed = replay_transactions(drop_future_dated(transactions, as_of=as_of, warn=False), warn=False)
+    return int(round(replayed.cash * 100))
+
+
+def book_entry(store: Any, owner: str, account: str, entry: Mapping[str, Any]) -> int:
+    """Append ``entry`` to ``account``'s ledger and rebuild; return its index.
+
+    A failed rebuild removes the row again, the way
+    ``backend.routes.transactions._persist_transaction`` keeps a half-written
+    transaction out of the ledger.
+    """
+    store.ensure_owner(owner)
+    filename = f"{account}_transactions.json"
+    with store.edit_document(
+        owner, filename, default={"owner": owner, "account_type": account, "transactions": []}
+    ) as data:
+        data.setdefault("owner", owner)
+        data.setdefault("account_type", account)
+        entries = data.get("transactions")
+        if not isinstance(entries, list):
+            entries = []
+            data["transactions"] = entries
+        entries.append(dict(entry))
+        index = len(entries) - 1
+    try:
+        store.rebuild_portfolio(owner, account)
+    except Exception:
+        _drop_entry(store, owner, filename, index)
+        raise
+    return index
+
+
+def _drop_entry(store: Any, owner: str, filename: str, index: int) -> None:
+    with store.edit_document(owner, filename, default={}) as data:
+        entries = data.get("transactions")
+        if isinstance(entries, list) and index < len(entries):
+            entries.pop(index)
+
+
+def _resolve_rate(override: Optional[float], settings: Any) -> float:
+    """The rate to book at: ``override``, else the account's own."""
+    if override is None and settings.rate_pct is None:
+        raise InterestError("Account has no interest rate; set one or pass a rate")
+    try:
+        return validate_rate(override if override is not None else settings.rate_pct)
+    except InterestSettingsError as exc:
+        raise InterestError(str(exc)) from exc
+
+
+def _result(
+    owner: str,
+    account: str,
+    status: str,
+    period: InterestPeriod,
+    rate: float,
+    balance_minor: int,
+    entry: Optional[Mapping[str, Any]] = None,
+    *,
+    index: Optional[int] = None,
+    skip_reason: Optional[str] = None,
+) -> GenerationResult:
+    return GenerationResult(
+        owner=owner,
+        account=account,
+        status=status,
+        period_key=period.key,
+        period_start=period.start,
+        period_end=period.end,
+        days=period.days,
+        balance_minor=balance_minor,
+        rate_pct=rate,
+        amount_minor=int(entry.get("amount_minor", 0)) if entry is not None else 0,
+        index=index,
+        skip_reason=skip_reason,
+        entry=entry,
+    )

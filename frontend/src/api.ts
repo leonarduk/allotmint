@@ -4125,6 +4125,10 @@ export interface AccountUpdateRequest {
   isa_kind?: IsaKind;
   /** Omit to leave the stored name as it is; blank removes it. */
   display_name?: string;
+  /** Annual interest rate percent (#11617). Omit to keep it; null clears it. */
+  interest_rate?: number | null;
+  /** Day of the month interest is booked on, 1-28. Omit to keep it; null clears it. */
+  interest_day?: number | null;
 }
 
 export interface AccountUpdateResponse {
@@ -4133,14 +4137,52 @@ export interface AccountUpdateResponse {
   account: string;
   isa_kind?: IsaKind;
   display_name?: string;
+  interest_rate?: string;
+  interest_day?: string;
 }
 
-/** Set or change an existing account's display name and ISA kind (#11559). */
+/** Set or change an existing account's display name, ISA kind and interest settings. */
 export const updateAccount = (owner: string, account: string, payload: AccountUpdateRequest) =>
   fetchJson<AccountUpdateResponse>(
     `${API_BASE}/accounts/${encodeURIComponent(owner)}/${encodeURIComponent(account)}`,
     {
       method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    },
+  );
+
+/**
+ * What one interest generation did (#11617). `booked` wrote a row,
+ * `already_booked` means the period was booked before, `skipped` explains in
+ * `skip_reason` why the period earned nothing (e.g. the statement interest
+ * already covers it), and `previewed` is a dry run that wrote nothing.
+ */
+export interface InterestGenerationResponse {
+  status: "booked" | "already_booked" | "skipped" | "previewed";
+  owner: string;
+  account: string;
+  period: string;
+  period_start: string;
+  period_end: string;
+  days: number;
+  rate_pct: number;
+  balance_minor: number;
+  amount_minor: number;
+  transaction_id?: string;
+  skip_reason?: string;
+}
+
+/** Book the interest an account's own rate earns for a period, marked as generated (#11617). */
+export const generateAccountInterest = (
+  owner: string,
+  account: string,
+  payload: { date?: string; rate?: number; dry_run?: boolean } = {},
+) =>
+  fetchJson<InterestGenerationResponse>(
+    `${API_BASE}/accounts/${encodeURIComponent(owner)}/${encodeURIComponent(account)}/interest/generate`,
+    {
+      method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     },

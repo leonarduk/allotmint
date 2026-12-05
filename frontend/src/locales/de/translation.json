@@ -3126,7 +3126,9 @@
     "empty": "Keine Transaktionen gefunden.",
     "selectTransaction": "Transaktion {{id}} auswählen",
     "edit": "Bearbeiten",
-    "delete": "Löschen"
+    "delete": "Löschen",
+    "generated": "Generiert",
+    "generatedTitle": "Von AllotMint generierte Zinsen zu {{rate}} % für {{period}}"
   },
   "transactionEditor": {
     "appliesTo": "Gilt für",
@@ -4967,6 +4969,21 @@
     "save": "Speichern",
     "saving": "Wird gespeichert…",
     "saveFailed": "Beim Speichern des Kontos ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.",
-    "notFound": "Dieses Konto kann hier nicht bearbeitet werden."
+    "notFound": "Dieses Konto kann hier nicht bearbeitet werden.",
+    "interestRate": "Zinssatz (% p.a.)",
+    "interestRateHint": "Was dieses Konto pro Jahr in Prozent einbringt. Leer lassen, wenn es keine Zinsen zahlt.",
+    "interestDay": "Zinstag",
+    "interestDayHint": "Tag im Monat, an dem Zinsen gebucht werden, 1 bis 28.",
+    "interestInvalid": "Geben Sie einen Zinssatz zwischen 0 und 25 und einen ganzen Tag zwischen 1 und 28 ein.",
+    "interestGenerate": "Zinsen buchen",
+    "interestGenerating": "Wird gebucht…",
+    "interestGenerateHint": "Bucht die Zinsen, die dieses Konto bis heute verdient hat, und kennzeichnet sie als generiert.",
+    "interestBooked": "{{amount}} für {{period}} gebucht. Erscheint im Journal als generierte Zinsen.",
+    "interestAlreadyBooked": "Zinsen für {{period}} sind bereits gebucht.",
+    "interestNoBalance": "Nichts für {{period}} gebucht: Das Konto hält kein Bargeld.",
+    "interestAlreadyRecorded": "Nichts für {{period}} gebucht: Zinsen aus Ihrem Kontoauszug decken den Zeitraum bereits ab.",
+    "interestRoundsToZero": "Nichts für {{period}} gebucht: Der Betrag rundet auf null.",
+    "interestSkipped": "Nichts für {{period}} gebucht.",
+    "interestFailed": "Zinsen konnten nicht gebucht werden. Bitte versuchen Sie es erneut."
   }
 }

@@ -132,6 +132,9 @@ export const accountContractSchema = z.object({
   account_type: z.string(),
   display_name: nullableString.optional(),
   isa_kind: nullableString.optional(),
+  // The account's own interest settings, as metadata text (#11617).
+  interest_rate: nullableString.optional(),
+  interest_day: nullableString.optional(),
   currency: z.string(),
   last_updated: z.string().nullable().optional(),
   value_estimate_gbp: z.number(),
@@ -212,6 +215,10 @@ export const transactionContractSchema = z.object({
   attributed_sweep: z.boolean().optional(),
   // A "use current price as cost" estimate row, not a purchase price (#10095).
   cost_estimate: z.boolean().optional(),
+  // Interest booked from the account's own rate, and how (#11617).
+  generated_interest: z.boolean().optional(),
+  generated_interest_rate: nullableNumber.optional(),
+  generated_interest_period: nullableString.optional(),
   instrument_name: nullableString.optional(),
   // Realised-gain fields the backend attaches to SELL rows.  They must be
   // declared here or Zod strips them, and the transactions summary then

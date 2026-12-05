@@ -150,6 +150,44 @@ and ledger stay as they are. An omitted field is left alone, a blank
 instead), a name another account uses is rejected with 422 and `isa_kind` on an
 account that is not an ISA with 400.
 
+## Account interest
+
+An account can carry its own annual rate and the day of the month interest is
+booked, as two more fields of `accounts/<owner>/<id>.json`:
+
+```bash
+curl -X PATCH http://localhost:6468/accounts/alex/isa -H "Content-Type: application/json" \
+  -d '{"interest_rate": 4.25, "interest_day": 5}'
+```
+
+Both are optional and independent: an omitted field keeps its stored value, and
+`null` clears it. The rate is a percentage above 0 and at most 25; the day is a
+whole day from 1 to 28, so every month has it. Accounts without them behave
+exactly as before.
+
+Interest is then generated for a period, either from **Generate interest** on
+the account form or:
+
+```bash
+curl -X POST http://localhost:6468/accounts/alex/isa/interest/generate \
+  -H "Content-Type: application/json" -d '{"date": "2026-12-05", "rate": 4.25}'
+```
+
+The booking is simple interest on the account's cash balance over a 365-day year
+(`balance x rate x days / 365`), and it is written as an ordinary `INTEREST`
+cash row, so it counts as income everywhere statement interest does. The row
+also carries `generated_interest: true` with the rate and period it came from,
+which is what marks it as generated in the ledger. Those fields are set only by
+the generator: `POST /transactions` and `PUT /transactions/{id}` reject them, so
+a manual entry cannot claim to be generated and an edit cannot strip the mark.
+
+Booking is once per account and period. A second call reports
+`already_booked`; a period your statement interest already covers is `skipped`
+with `skip_reason: interest_already_recorded`; a period with no cash earns
+`no_cash_balance`. `dry_run: true` returns the amount without writing it. The
+**interest-generator** bot runs this daily for every account whose chosen day is
+today.
+
 ## Filtering group instrument holdings
 
 The group instruments endpoint aggregates holdings across the members of a

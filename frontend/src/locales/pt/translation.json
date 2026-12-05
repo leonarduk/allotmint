@@ -3126,7 +3126,9 @@
     "empty": "Nenhuma transação encontrada.",
     "selectTransaction": "Selecionar transação {{id}}",
     "edit": "Editar",
-    "delete": "Eliminar"
+    "delete": "Eliminar",
+    "generated": "Gerado",
+    "generatedTitle": "Juros gerados pelo AllotMint a {{rate}}% para {{period}}"
   },
   "transactionEditor": {
     "appliesTo": "Aplica-se a",
@@ -4967,6 +4969,21 @@
     "save": "Guardar",
     "saving": "A guardar…",
     "saveFailed": "Ocorreu um erro ao guardar a conta. Tente novamente.",
-    "notFound": "Esta conta não pode ser editada aqui."
+    "notFound": "Esta conta não pode ser editada aqui.",
+    "interestRate": "Taxa de juro (% anual)",
+    "interestRateHint": "O que esta conta rende por ano, em percentagem. Deixe em branco se não paga juros.",
+    "interestDay": "Dia de juro",
+    "interestDayHint": "Dia do mês em que os juros são registados, de 1 a 28.",
+    "interestInvalid": "Introduza uma taxa entre 0 e 25 e um dia inteiro entre 1 e 28.",
+    "interestGenerate": "Gerar juros",
+    "interestGenerating": "A registar…",
+    "interestGenerateHint": "Regista os juros que esta conta rendeu até hoje, marcados como gerados.",
+    "interestBooked": "Registados {{amount}} para {{period}}. Aparecem no livro como juros gerados.",
+    "interestAlreadyBooked": "Os juros de {{period}} já estão registados.",
+    "interestNoBalance": "Nada registado para {{period}}: a conta não tem dinheiro.",
+    "interestAlreadyRecorded": "Nada registado para {{period}}: os juros do seu extrato já cobrem o período.",
+    "interestRoundsToZero": "Nada registado para {{period}}: o montante arredonda para zero.",
+    "interestSkipped": "Nada registado para {{period}}.",
+    "interestFailed": "Não foi possível gerar os juros. Tente novamente."
   }
 }

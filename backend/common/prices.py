@@ -103,9 +103,8 @@ import pandas as pd
 from backend import price_triggers
 from backend.common import feed_status, instrument_api, refresh_progress
 from backend.common.constants import PRICE_CHANGE_WINDOWS
-from backend.common.currency import CurrencyNormaliser
+from backend.common.holding_utils import gbp_close_from_frame, load_live_prices
 from backend.common.holding_utils import load_latest_closes as _load_latest_closes
-from backend.common.holding_utils import load_live_prices
 from backend.common.numeric_utils import is_nan
 from backend.common.peak_drop_alerts import check_peak_drop_alerts
 from backend.common.portfolio_loader import list_portfolios
@@ -161,9 +160,9 @@ def _reporting_progress() -> Iterator[None]:
 def _close_on(sym: str, exch: str, d: date) -> Optional[float]:
     """Fetch the close price in GBP for ``sym.exch`` on or nearest before ``d``.
 
-    Non-GBP closes are converted via CurrencyNormaliser + ``_fx_to_base``.
-    Pence-denominated instruments (GBX / GBXP / GBp / GBpx) are scaled to GBP
-    through the same conversion path used elsewhere.
+    Goes through :func:`gbp_close_from_frame`, as the latest close and live
+    quote do, so the scaling override, pence handling and FX match the price it
+    is compared with. A different path here showed -99% changes (#11649).
     """
 
     snap = _nearest_weekday(d, forward=False)
@@ -171,34 +170,13 @@ def _close_on(sym: str, exch: str, d: date) -> Optional[float]:
     if df is None or df.empty:
         return None
 
-    name_map = {c.lower(): c for c in df.columns}
-    close_col = (
-        name_map.get("close_gbp") or name_map.get("close") or name_map.get("adj close") or name_map.get("adj_close")
-    )
-    if not close_col:
-        return None
-
     try:
-        value = float(df[close_col].iloc[0])
-    except Exception:
+        priced = gbp_close_from_frame(df.iloc[:1], sym, exch, f"{sym}.{exch}", {})
+    except (ValueError, TypeError) as exc:
+        logger.warning("Unusable close for %s: %s", sanitise_log_value(f"{sym}.{exch}"), sanitise_log_value(exc))
         return None
 
-    if is_nan(value):
-        return None
-
-    if close_col.lower() != "close_gbp":
-        from backend.common.instruments import get_instrument_meta
-        from backend.common.portfolio_utils import _fx_to_base
-
-        meta = get_instrument_meta(f"{sym}.{exch}") or get_instrument_meta(sym) or {}
-        raw_currency = str(meta.get("currency") or "GBP").strip()
-        normaliser = CurrencyNormaliser.from_raw(raw_currency)
-        try:
-            value = normaliser.to_gbp(value, {}, _fx_to_base)
-        except ValueError:
-            return None
-
-    return value
+    return None if priced is None else priced[0]
 
 
 LIVE_QUOTE_MAX_AGE = timedelta(minutes=15)

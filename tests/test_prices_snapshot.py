@@ -3,7 +3,7 @@ from datetime import date, timedelta
 import pandas as pd
 import pytest
 
-from backend.common import prices
+from backend.common import holding_utils, prices
 
 
 def test_get_price_snapshot(monkeypatch):
@@ -41,6 +41,7 @@ def test_get_price_snapshot(monkeypatch):
         return pd.DataFrame({"close": [val]})
 
     monkeypatch.setattr(prices, "load_meta_timeseries_range", fake_load_meta_timeseries_range)
+    monkeypatch.setattr(holding_utils, "get_instrument_meta", lambda *_: {"currency": "GBP"})
 
     snap = prices.get_price_snapshot([ticker])
     info = snap[ticker]

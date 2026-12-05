@@ -11,7 +11,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from backend.common import portfolio_utils, prices
+from backend.common import holding_utils, portfolio_utils, prices
 from backend.common.portfolio_utils import DATA_BUCKET_ENV, PRICES_S3_KEY
 
 
@@ -44,6 +44,7 @@ def test_close_on_falls_back_to_close_column(monkeypatch: pytest.MonkeyPatch) ->
         return frame
 
     monkeypatch.setattr(prices, "load_meta_timeseries_range", fake_load)
+    monkeypatch.setattr(holding_utils, "get_instrument_meta", lambda *_: {"currency": "GBP"})
 
     result = prices._close_on("XYZ", "L", sample_date)
 
@@ -92,10 +93,8 @@ def test_close_on_converts_native_currency_to_gbp(monkeypatch: pytest.MonkeyPatc
     monkeypatch.setattr(prices, "_nearest_weekday", lambda d, forward=False: sample_date)
     monkeypatch.setattr(prices, "load_meta_timeseries_range", lambda *args, **kwargs: frame)
 
-    from backend.common import portfolio_utils
-
-    monkeypatch.setattr(portfolio_utils, "_fx_to_base", lambda *_: 0.8)
-    monkeypatch.setattr("backend.common.instruments.get_instrument_meta", lambda *_: {"currency": "USD"})
+    monkeypatch.setattr(holding_utils, "_fx_to_base", lambda *_: 0.8)
+    monkeypatch.setattr(holding_utils, "get_instrument_meta", lambda *_: {"currency": "USD"})
 
     assert prices._close_on("USDX", "US", sample_date) == pytest.approx(80.0)
 
@@ -108,11 +107,11 @@ def test_close_on_converts_gbx_pence_to_gbp(monkeypatch: pytest.MonkeyPatch) -> 
 
     monkeypatch.setattr(prices, "_nearest_weekday", lambda d, forward=False: sample_date)
     monkeypatch.setattr(prices, "load_meta_timeseries_range", lambda *args, **kwargs: frame)
-    monkeypatch.setattr("backend.common.instruments.get_instrument_meta", lambda *_: {"currency": "GBX"})
+    monkeypatch.setattr(holding_utils, "get_instrument_meta", lambda *_: {"currency": "GBX"})
 
     # GBX conversion is arithmetic (/100); FX resolver must not be called.
     monkeypatch.setattr(
-        portfolio_utils,
+        holding_utils,
         "_fx_to_base",
         lambda *_: (_ for _ in ()).throw(AssertionError("_fx_to_base should not run for GBX")),
     )
@@ -764,10 +763,8 @@ def test_close_on_returns_none_when_fx_lookup_is_invalid(monkeypatch: pytest.Mon
     monkeypatch.setattr(prices, "_nearest_weekday", lambda d, forward=False: sample_date)
     monkeypatch.setattr(prices, "load_meta_timeseries_range", lambda *args, **kwargs: frame)
 
-    from backend.common import portfolio_utils
-
-    monkeypatch.setattr(portfolio_utils, "_fx_to_base", lambda *_: None)
-    monkeypatch.setattr("backend.common.instruments.get_instrument_meta", lambda *_: {"currency": "USD"})
+    monkeypatch.setattr(holding_utils, "_fx_to_base", lambda *_: None)
+    monkeypatch.setattr(holding_utils, "get_instrument_meta", lambda *_: {"currency": "USD"})
 
     assert prices._close_on("USDX", "US", sample_date) is None
 

@@ -30,6 +30,7 @@ from typing import Any, Callable, Dict, Optional
 from zoneinfo import ZoneInfo
 
 from backend import config as config_module
+from backend.common import feed_status
 from backend.common.core_optional import CoreFeatureUnavailableError, missing_package
 from backend.config import Config
 from backend.logging_setup import sanitise_log_value
@@ -63,9 +64,27 @@ def run_nav_refresh(cfg: Optional[Config] = None) -> Dict[str, Any]:
         ttl=cfg.nav_refresh_cache_ttl_seconds,
         min_interval=cfg.nav_refresh_request_interval_seconds,
     )
-    report = refresh_held_trust_navs(list_portfolios(), fetch=fetch)
+    try:
+        report = refresh_held_trust_navs(list_portfolios(), fetch=fetch)
+    except Exception as exc:
+        feed_status.record_failure("trust-nav", exc)
+        feed_status.flush()
+        raise
     log_report(report)
+    _record_feed_status(report)
     return report
+
+
+def _record_feed_status(report: Dict[str, Any]) -> None:
+    rows = report.get("results", [])
+    if not rows:
+        return  # no trust was looked at, so nothing is known about the feed
+    failed = [row for row in rows if row.get("outcome") == "failed"]
+    if failed:
+        feed_status.record_failure("trust-nav", f"{len(failed)} of {len(rows)} trusts failed to refresh")
+    else:
+        feed_status.record_success("trust-nav")
+    feed_status.flush()
 
 
 def _current_config() -> Config:

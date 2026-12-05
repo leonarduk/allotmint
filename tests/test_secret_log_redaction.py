@@ -108,6 +108,43 @@ def test_quote_exception_omits_key(monkeypatch, alpha_key, kind):
     assert FAKE_KEY not in _formatted(excinfo)
 
 
+@pytest.mark.parametrize("error_type", [requests.Timeout, requests.ConnectTimeout, requests.ReadTimeout])
+def test_timeout_keeps_its_type(monkeypatch, alpha_key, error_type):
+    def fake_get(url, params=None, **_kwargs):
+        raise error_type(f"timed out: {requests.Request('GET', url, params=params).prepare().url}")
+
+    monkeypatch.setattr(quotes.requests, "get", fake_get)
+
+    with pytest.raises(error_type) as excinfo:
+        quotes.fetch_quote("IBM", api_key=FAKE_KEY)
+
+    assert type(excinfo.value) is error_type
+    assert FAKE_KEY not in _formatted(excinfo)
+
+
+def test_http_error_keeps_its_response(monkeypatch, alpha_key):
+    monkeypatch.setattr(quotes.requests, "get", _failing_get("http"))
+
+    with pytest.raises(requests.HTTPError) as excinfo:
+        quotes.fetch_quote("IBM", api_key=FAKE_KEY)
+
+    assert excinfo.value.response.status_code == 500
+
+
+def test_timeseries_refusal_omits_explicit_key(monkeypatch, caplog):
+    """A non-rate-limit notice echoing a key that is only passed as an argument."""
+    monkeypatch.setattr(av.cfg, "alpha_vantage_key", None)
+    body = f'{{"Error Message": "The key {FAKE_KEY} is not valid."}}'
+    monkeypatch.setattr(av.requests, "get", lambda url, **_: _http_response(url, status=200, body=body.encode()))
+    monkeypatch.setattr(av, "is_valid_ticker", lambda *_: True)
+
+    with caplog.at_level(logging.DEBUG), pytest.raises(ValueError) as excinfo:
+        av.fetch_alphavantage_timeseries_range("IBM", "US", date(2024, 1, 1), date(2024, 1, 2), api_key=FAKE_KEY)
+
+    assert FAKE_KEY not in caplog.text
+    assert FAKE_KEY not in _formatted(excinfo)
+
+
 @pytest.mark.parametrize("kind", ["http", "connection"])
 def test_telegram_failure_log_omits_token(monkeypatch, caplog, kind):
     telegram_utils.RECENT_MESSAGES.clear()

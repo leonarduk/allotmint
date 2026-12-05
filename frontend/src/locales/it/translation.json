@@ -142,6 +142,7 @@
       "dataadmin": "Amministrazione dati",
       "dataexplorer": "Esplora file",
       "dataquality": "Qualità dei dati",
+      "datasources": "Fonti dati",
       "dividends": "Dividendi",
       "group": "Gruppo",
       "help": "Aiuto",
@@ -228,6 +229,49 @@
       "amount": "Importo"
     },
     "total": "Totale"
+  },
+  "dataSources": {
+    "intro": "Flussi di dati esterni e quando ciascuno ha funzionato l’ultima volta. L’apertura di questa pagina non chiama alcun fornitore. Le pause e le quote delle notizie riguardano solo questo server.",
+    "reload": "Ricarica",
+    "offline": "La modalità offline è attiva: i flussi di mercato non vengono chiamati.",
+    "notAuthorized": "Non sei autorizzato a visualizzare le fonti dati.",
+    "loadError": "Impossibile caricare le fonti dati.",
+    "noKey": "Non richiesta",
+    "configured": "Configurato",
+    "missing": "Non impostato",
+    "notRecorded": "Non registrato",
+    "never": "mai",
+    "lastAttempt": "Ultimo tentativo",
+    "lastSuccess": "Ultimo successo",
+    "lastFailure": "Ultimo errore",
+    "failureStreak": "Errori consecutivi: {{total}}",
+    "newestData": "Dati salvati più recenti",
+    "cooldown": "In pausa per circa {{minutes}} min",
+    "quota": "Richieste oggi: {{used}} su {{limit}}",
+    "lastRun": "Ultima esecuzione del bot",
+    "columns": {
+      "feed": "Flusso",
+      "state": "Stato",
+      "key": "Chiave o impostazione",
+      "refresh": "Aggiornamento",
+      "results": "Risultati",
+      "signals": "Altri segnali"
+    },
+    "state": {
+      "ok": "OK",
+      "stale": "Obsoleto",
+      "failing": "In errore",
+      "cooling_down": "In pausa",
+      "disabled": "Disattivato",
+      "not_configured": "Non configurato",
+      "never_run": "Mai eseguito",
+      "not_tracked": "Non monitorato",
+      "unknown": "Sconosciuto"
+    },
+    "reason": {
+      "offline": "Modalità offline",
+      "setting_off": "Disattivato nella configurazione"
+    }
   },
   "dataQuality": {
     "title": "Qualità dei dati",
@@ -2121,6 +2165,7 @@
     "config": {
       "otherParams": "Altri parametri",
       "otherSwitches": "Altri interruttori",
+      "readOnlyObject": "Sola lettura qui. Modifica config.yaml per cambiare queste impostazioni.",
       "save": "Salva",
       "tabsEnabled": "Schede abilitate",
       "title": "Interruttori e parametri",

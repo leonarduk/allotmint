@@ -281,6 +281,16 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     lazyComponent: lazyPage(() => import('../pages/DataQuality')),
   },
   {
+    mode: 'datasources',
+    routeSegment: 'data-sources',
+    section: 'support',
+    menuCategory: 'operations',
+    priority: 91,
+    defaultPath: () => '/data-sources',
+    routePath: '/data-sources',
+    lazyComponent: lazyPage(() => import('../pages/DataSources')),
+  },
+  {
     mode: 'awscosts',
     routeSegment: 'aws-costs',
     section: 'support',
@@ -387,7 +397,7 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     menuCategory: 'goals',
     priority: 110,
     defaultPath: () => '/trade-compliance',
-    routePath: '/trade-compliance',
+    routePath: '/trade-compliance/:owner?',
     lazyComponent: lazyPage(() => import('../pages/TradeCompliance')),
   },
   {

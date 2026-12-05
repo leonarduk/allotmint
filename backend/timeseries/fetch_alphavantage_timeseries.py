@@ -6,10 +6,10 @@ import pandas as pd
 import requests
 
 from backend import config_module
+from backend.common import feed_status
 from backend.common.url_validator import validate_external_url
 from backend.logging_setup import sanitise_log_value
 from backend.timeseries.ticker_validator import is_valid_ticker, record_skipped_ticker
-from backend.utils.redaction import redact_secrets, redacted_request_errors
 from backend.utils.timeseries_helpers import STANDARD_COLUMNS, round_price_columns
 
 cfg = getattr(config_module, "settings", config_module.config)
@@ -139,7 +139,7 @@ def fetch_alphavantage_timeseries_range(
     logger.debug("Fetching Alpha Vantage data for %s from %s to %s", sanitise_log_value(symbol), start_date, end_date)
     validate_external_url(BASE_URL)
     try:
-        with redacted_request_errors(key):
+        with feed_status.redacted_request_errors(key):
             response = requests.get(BASE_URL, params=params, timeout=30, allow_redirects=False)
 
             if response.status_code == 429:
@@ -149,20 +149,20 @@ def fetch_alphavantage_timeseries_range(
             response.raise_for_status()
         data = response.json()
         if "Time Series (Daily)" not in data:
-            message = redact_secrets(
+            message = (
                 data.get("Note")
                 or data.get("Error Message")
                 or data.get("Information")
                 or data.get("Message")
-                or "Unexpected response",
-                key,
+                or "Unexpected response"
             )
             logger.debug(
                 "Alpha Vantage raw response for %s: %s",
                 sanitise_log_value(symbol),
-                sanitise_log_value(redact_secrets(data, key)),
+                sanitise_log_value(feed_status.redact_error(data, key)),
             )
             lower_msg = message.lower()
+            message = feed_status.redact_error(message, key)  # the notice can echo the key
             if any(k in lower_msg for k in ["frequency", "limit", "try again"]):
                 retry_after = _parse_retry_after(response, lower_msg)
                 raise AlphaVantageRateLimitError(message, retry_after)
@@ -185,13 +185,15 @@ def fetch_alphavantage_timeseries_range(
 
         df["Ticker"] = symbol
         df["Source"] = "AlphaVantage"
+        feed_status.record_success("alphavantage-prices")
 
         return df[["Date", "Open", "High", "Low", "Close", "Volume", "Ticker", "Source"]]
     except Exception as e:
+        feed_status.record_if_provider_fault("alphavantage-prices", e)
         logger.error(
             "Failed to fetch Alpha Vantage data for %s: %s",
             sanitise_log_value(symbol),
-            sanitise_log_value(redact_secrets(e, key)),
+            sanitise_log_value(feed_status.redact_error(e, key)),
         )
         raise
 

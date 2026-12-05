@@ -1,6 +1,10 @@
 from datetime import date
 from types import SimpleNamespace
 
+import pytest
+import requests
+
+from backend.common import feed_status
 from backend.timeseries.fetch_ft_timeseries import (
     _build_ft_ticker,
     fetch_ft_timeseries,
@@ -178,3 +182,27 @@ def test_fetch_ft_keeps_pence_scale_precision(monkeypatch):
 
     assert df[["Open", "High", "Low", "Close"]].iloc[0].tolist() == [4567.25, 4580.5, 4551.0, 4573.5]
     assert df["Volume"].iloc[0] == 987654321
+
+
+def test_a_driver_that_cannot_start_marks_ft_as_failed(monkeypatch):
+    def no_browser(**_kwargs):
+        raise RuntimeError("chrome is missing")
+
+    monkeypatch.setattr("backend.timeseries.fetch_ft_timeseries.init_driver", no_browser)
+
+    with pytest.raises(RuntimeError):
+        fetch_ft_timeseries_range("GB0000000001:GBP", date(2024, 1, 1))
+
+    assert "chrome is missing" in feed_status.load_record("ft").last_error
+
+
+@pytest.mark.parametrize("error, counted", [(requests.ConnectionError("down"), True), (ValueError("no table"), False)])
+def test_only_a_provider_fault_marks_ft_as_failed(monkeypatch, error, counted):
+    def get(_url):
+        raise error
+
+    driver = SimpleNamespace(get=get, quit=lambda: None)
+    monkeypatch.setattr("backend.timeseries.fetch_ft_timeseries.init_driver", lambda **_kwargs: driver)
+
+    assert fetch_ft_timeseries_range("GB0000000001:GBP", date(2024, 1, 1)).empty
+    assert (feed_status.load_record("ft").last_failure is not None) is counted

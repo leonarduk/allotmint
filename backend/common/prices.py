@@ -100,7 +100,7 @@ from typing import Dict, Iterable, Iterator, List, Optional
 import pandas as pd
 
 from backend import price_triggers
-from backend.common import instrument_api, refresh_progress
+from backend.common import feed_status, instrument_api, refresh_progress
 from backend.common.constants import PRICE_CHANGE_WINDOWS
 from backend.common.currency import CurrencyNormaliser
 from backend.common.holding_utils import load_latest_closes as _load_latest_closes
@@ -631,6 +631,8 @@ def refresh_prices() -> Dict:
         return _snapshot_and_persist(tickers)
     finally:
         refresh_progress.finish()
+        # A Lambda may freeze after this run, so write what its fetches recorded.
+        feed_status.flush()
 
 
 def _snapshot_and_persist(tickers: List[str]) -> Dict:

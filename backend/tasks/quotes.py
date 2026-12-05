@@ -10,7 +10,7 @@ import boto3
 import requests
 
 from backend import config_module
-from backend.utils.redaction import redacted_request_errors
+from backend.common.feed_status import redacted_request_errors
 
 cfg = getattr(config_module, "settings", config_module.config)
 config = cfg

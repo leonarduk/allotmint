@@ -3,6 +3,7 @@ import { useLocation, useSearchParams } from "react-router-dom";
 
 import { GlossarySurface } from "../components/GlossarySurface";
 import { anchorFromHash, glossaryContextParams } from "../lib/glossary";
+import { useGlossary } from "../lib/glossaryContext";
 
 /**
  * Full-page glossary at /metrics-explained.
@@ -14,6 +15,9 @@ import { anchorFromHash, glossaryContextParams } from "../lib/glossary";
 export default function MetricsExplanation() {
   const [searchParams] = useSearchParams();
   const { hash } = useLocation();
+  // An in-page glossary link scrolls this page through the provider: a
+  // same-path hash navigation is not a route change the router acts on (#11616).
+  const glossary = useGlossary();
   const { owner, group, benchmark, days } =
     glossaryContextParams(searchParams);
 
@@ -30,7 +34,7 @@ export default function MetricsExplanation() {
         group={group}
         benchmark={benchmark}
         days={days}
-        anchor={anchorFromHash(hash)}
+        anchor={glossary?.pageAnchor ?? anchorFromHash(hash)}
         backTo={backTarget}
         className="space-y-10"
       />

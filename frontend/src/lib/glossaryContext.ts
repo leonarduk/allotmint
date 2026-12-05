@@ -1,5 +1,7 @@
 import { createContext, useContext } from "react";
 
+import type { GlossaryContextParams } from "./glossary";
+
 /**
  * Open state for the glossary overlay (#11616), shared between the provider in
  * GlossaryModal.tsx and the many links that open it.
@@ -9,7 +11,12 @@ export interface GlossaryContextValue {
   enabled: boolean;
   /** Glossary entries are already on screen, so there is nothing to overlay. */
   isOpen: boolean;
-  open: (anchor?: string | null) => void;
+  /** Entry the full page has been asked to jump to, by an in-page link. */
+  pageAnchor: string | null;
+  open: (
+    anchor?: string | null,
+    overrides?: Partial<GlossaryContextParams>,
+  ) => void;
   close: () => void;
 }
 

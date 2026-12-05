@@ -87,7 +87,6 @@ export function GlossarySurface({
     target?.scrollIntoView?.({ block: "start" });
   }, [anchor]);
 
-
   const [alphaData, setAlphaData] = useState<AlphaResponse | null>(null);
   const [trackingData, setTrackingData] = useState<TrackingErrorResponse | null>(
     null,

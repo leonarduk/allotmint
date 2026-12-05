@@ -3,7 +3,9 @@ import { describe, it, expect } from 'vitest';
 import {
   anchorFromHash,
   glossaryAnchorFromPath,
+  glossaryContextOverrides,
   glossaryContextParams,
+  glossaryLinkOverrides,
   isGlossaryPath,
   ownerFromPathname,
 } from '@/lib/glossary';
@@ -54,5 +56,18 @@ describe('glossary URL helpers (#11616)', () => {
     expect(glossaryContextParams(new URLSearchParams('days=soon')).days).toBe(
       365
     );
+  });
+
+  it('reads only the context fields a link actually carries', () => {
+    expect(glossaryContextOverrides(new URLSearchParams(''))).toEqual({});
+    expect(glossaryLinkOverrides('/metrics-explained#rsi')).toEqual({});
+    expect(
+      glossaryLinkOverrides('/metrics-explained?days=90#max-drawdown')
+    ).toEqual({ days: 90 });
+    expect(
+      glossaryLinkOverrides(
+        '/metrics-explained?owner=alice&group=family&days=30#rsi'
+      )
+    ).toEqual({ owner: 'alice', group: 'family', days: 30 });
   });
 });

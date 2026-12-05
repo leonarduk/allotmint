@@ -1,9 +1,16 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import {
+  render,
+  screen,
+  fireEvent,
+  createEvent,
+  waitFor,
+} from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, it, expect, vi } from 'vitest';
 import { axe } from 'jest-axe';
 
 import InfoTip from '@/components/InfoTip';
+import MetricsExplanation from '@/pages/MetricsExplanation';
 import {
   GlossaryLink,
   GlossaryProvider,
@@ -157,6 +164,64 @@ describe('glossary overlay (#11616)', () => {
     await waitFor(() =>
       expect(dialog).not.toHaveTextContent('to see live numbers')
     );
+  });
+
+  it('carries the link’s own range into the overlay (#11616 review)', () => {
+    // The Performance range picker keeps its selection in component state, so
+    // the link is the only place the overlay can learn the window.
+    renderInApp(
+      <GlossaryLink to="/metrics-explained?days=90#max-drawdown">
+        Glossary
+      </GlossaryLink>
+    );
+
+    fireEvent.click(screen.getByRole('link', { name: 'Glossary' }));
+
+    expect(screen.getByRole('dialog')).toHaveTextContent('90 days');
+  });
+
+  it('leaves modified clicks to the browser so a new tab still opens the page', () => {
+    // jsdom logs the navigation it cannot perform; the assertion is about the
+    // event itself, so keep that noise out of the test output.
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      renderInApp(<GlossaryLink to="/metrics-explained#rsi">Glossary</GlossaryLink>);
+
+      const link = screen.getByRole('link', { name: 'Glossary' });
+      const click = createEvent.click(link, { ctrlKey: true });
+      fireEvent(link, click);
+
+      expect(click.defaultPrevented).toBe(false);
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    } finally {
+      consoleError.mockRestore();
+    }
+  });
+
+  it('moves to the entry instead of overlaying the glossary page itself', () => {
+    // On the full page there is nothing to overlay: the link should still take
+    // the reader to the entry it names (#11616 review).
+    const scrolled: string[] = [];
+    const original = HTMLElement.prototype.scrollIntoView;
+    HTMLElement.prototype.scrollIntoView = vi.fn(function (this: HTMLElement) {
+      scrolled.push(this.id);
+    });
+    try {
+      renderInApp(
+        <>
+          <GlossaryLink to="/metrics-explained#max-drawdown">Glossary</GlossaryLink>
+          <MetricsExplanation />
+        </>,
+        { path: '/metrics-explained' }
+      );
+
+      fireEvent.click(screen.getByRole('link', { name: 'Glossary' }));
+
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      expect(scrolled).toEqual(['max-drawdown']);
+    } finally {
+      HTMLElement.prototype.scrollIntoView = original;
+    }
   });
 
   it('has no accessibility violations', async () => {

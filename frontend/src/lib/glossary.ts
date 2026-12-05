@@ -41,20 +41,58 @@ export function anchorFromHash(hash: string | null | undefined): string | null {
 }
 
 /**
+ * Context fields actually present in a query string. Kept separate from
+ * {@link glossaryContextParams} so a link can carry a partial override (e.g.
+ * just the dashboard's selected range) without inventing the rest.
+ */
+export function glossaryContextOverrides(
+  searchParams: URLSearchParams,
+): Partial<GlossaryContextParams> {
+  const overrides: Partial<GlossaryContextParams> = {};
+  const owner = searchParams.get("owner");
+  const group = searchParams.get("group");
+  const benchmark = searchParams.get("benchmark");
+  const daysParam = searchParams.get("days");
+  const parsedDays = daysParam ? Number.parseInt(daysParam, 10) : Number.NaN;
+
+  if (owner) overrides.owner = owner;
+  if (group) overrides.group = group;
+  if (benchmark) overrides.benchmark = benchmark;
+  if (Number.isFinite(parsedDays)) overrides.days = parsedDays;
+  return overrides;
+}
+
+/**
  * Read the glossary's portfolio context out of a query string, so the full
  * page and the overlay explain the same figures.
  */
 export function glossaryContextParams(
   searchParams: URLSearchParams,
 ): GlossaryContextParams {
-  const daysParam = searchParams.get("days");
-  const parsedDays = daysParam ? Number.parseInt(daysParam, 10) : Number.NaN;
+  const overrides = glossaryContextOverrides(searchParams);
   return {
-    owner: searchParams.get("owner"),
-    group: searchParams.get("group"),
-    benchmark: searchParams.get("benchmark") ?? DEFAULT_BENCHMARK,
-    days: Number.isFinite(parsedDays) ? parsedDays : DEFAULT_DAYS,
+    owner: overrides.owner ?? null,
+    group: overrides.group ?? null,
+    benchmark: overrides.benchmark ?? DEFAULT_BENCHMARK,
+    days: overrides.days ?? DEFAULT_DAYS,
   };
+}
+
+/**
+ * Context a glossary link carries, e.g. "/metrics-explained?days=90#max-drawdown".
+ * The Performance dashboard keeps its range in local state rather than in the
+ * URL, so without this the overlay would explain a different window than the
+ * page underneath (#11616).
+ */
+export function glossaryLinkOverrides(to: string): Partial<GlossaryContextParams> {
+  const queryIndex = to.indexOf("?");
+  if (queryIndex === -1) return {};
+  const hashIndex = to.indexOf("#", queryIndex);
+  const search = to.slice(
+    queryIndex + 1,
+    hashIndex === -1 ? undefined : hashIndex,
+  );
+  return glossaryContextOverrides(new URLSearchParams(search));
 }
 
 /**

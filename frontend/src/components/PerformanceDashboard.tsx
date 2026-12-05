@@ -113,6 +113,13 @@ export function PerformanceDashboard({ owner, group, asOf }: Props) {
   const [data, setData] = useState<PerformancePoint[]>([]);
   const [err, setErr] = useState<string | null>(null);
   const [days, setDays] = useState<number>(365);
+  // Glossary links carry the range this dashboard is showing: the range picker
+  // keeps it in local state rather than the URL, so without this the overlay's
+  // live sections would fall back to a year (#11616). 0 means "all" to the
+  // performance API, hence the 100-year window.
+  const glossaryDays = days === 0 ? 36500 : days;
+  const glossaryHref = (anchor: string) =>
+    `/metrics-explained?days=${glossaryDays}#${anchor}`;
   const [alpha, setAlpha] = useState<number | null>(null);
   const [comparison, setComparison] = useState<CumulativeComparisonPoint[]>([]);
   const [returnBasis, setReturnBasis] = useState<PortfolioReturnBasisFields | null>(null);
@@ -513,7 +520,7 @@ export function PerformanceDashboard({ owner, group, asOf }: Props) {
             {t("dashboard.alphaVsBenchmark")}
             <InfoTip
               label={t("dashboard.alphaVsBenchmarkInfoLabel", "What does Alpha vs Benchmark mean?")}
-              to="/metrics-explained#alpha-vs-benchmark"
+              to={glossaryHref("alpha-vs-benchmark")}
             >
               {t(
                 "dashboard.alphaVsBenchmarkInfo",
@@ -535,7 +542,7 @@ export function PerformanceDashboard({ owner, group, asOf }: Props) {
             {t("dashboard.trackingError")}
             <InfoTip
               label={t("dashboard.trackingErrorInfoLabel", "What does Tracking Error mean?")}
-              to="/metrics-explained#tracking-error"
+              to={glossaryHref("tracking-error")}
             >
               {t(
                 "dashboard.trackingErrorInfo",
@@ -556,7 +563,7 @@ export function PerformanceDashboard({ owner, group, asOf }: Props) {
             {t("dashboard.maxDrawdown")}
             <InfoTip
               label={t("dashboard.maxDrawdownInfoLabel", "What does Max Drawdown mean?")}
-              to="/metrics-explained#max-drawdown"
+              to={glossaryHref("max-drawdown")}
             >
               {t(
                 "dashboard.maxDrawdownInfo",
@@ -595,7 +602,7 @@ export function PerformanceDashboard({ owner, group, asOf }: Props) {
             {t("dashboard.timeWeightedReturn")}
             <InfoTip
               label={t("dashboard.timeWeightedReturnInfoLabel", "What does Time-Weighted Return mean?")}
-              to="/metrics-explained#time-weighted-return"
+              to={glossaryHref("time-weighted-return")}
             >
               {t(
                 "dashboard.timeWeightedReturnInfo",
@@ -612,7 +619,7 @@ export function PerformanceDashboard({ owner, group, asOf }: Props) {
             {t("dashboard.xirr")}
             <InfoTip
               label={t("dashboard.xirrInfoLabel", "What does XIRR mean?")}
-              to="/metrics-explained#xirr"
+              to={glossaryHref("xirr")}
             >
               {t(
                 "dashboard.xirrInfo",
@@ -740,7 +747,7 @@ export function PerformanceDashboard({ owner, group, asOf }: Props) {
                 {t("dashboard.openDiagnostics")}
               </Link>
             )}
-            <GlossaryLink to="/metrics-explained#max-drawdown" style={SECONDARY_LINK_STYLE}>
+            <GlossaryLink to={glossaryHref("max-drawdown")} style={SECONDARY_LINK_STYLE}>
               {t("dashboard.viewMetricsExplanation")}
             </GlossaryLink>
           </div>
@@ -781,7 +788,7 @@ export function PerformanceDashboard({ owner, group, asOf }: Props) {
             {t("dashboard.cumulativeReturn")}
             <InfoTip
               label={t("dashboard.cumulativeReturnInfoLabel")}
-              to="/metrics-explained#cumulative-return"
+              to={glossaryHref("cumulative-return")}
             >
               {t("dashboard.cumulativeReturnInfo")}
             </InfoTip>

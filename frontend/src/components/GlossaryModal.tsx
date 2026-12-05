@@ -20,8 +20,10 @@ import { GlossarySurface } from "./GlossarySurface";
 import {
   glossaryAnchorFromPath,
   glossaryContextParams,
+  glossaryLinkOverrides,
   isGlossaryPath,
   ownerFromPathname,
+  type GlossaryContextParams,
 } from "../lib/glossary";
 import {
   GlossaryContext,
@@ -46,18 +48,29 @@ export function GlossaryProvider({
   enabled: boolean;
   children: ReactNode;
 }) {
-  const [request, setRequest] = useState<{ anchor: string | null } | null>(
-    null,
-  );
+  const [request, setRequest] = useState<{
+    anchor: string | null;
+    overrides: Partial<GlossaryContextParams>;
+  } | null>(null);
   const { pathname } = useLocation();
+  // Entry the full page has been asked to show. Kept in the provider so an
+  // in-page glossary link still moves the reader, instead of a hash change that
+  // React Router treats as a no-op when the path is already current.
+  const [pageAnchor, setPageAnchor] = useState<string | null>(null);
 
   const open = useCallback(
-    (anchor?: string | null) => {
+    (
+      anchor?: string | null,
+      overrides: Partial<GlossaryContextParams> = {},
+    ) => {
       if (!enabled) return;
-      // The full page already shows every entry; re-rendering it as an overlay
-      // would only duplicate its heading and anchor ids.
-      if (isGlossaryPath(pathname)) return;
-      setRequest({ anchor: anchor ?? null });
+      // The full page already shows every entry; overlaying it would only
+      // duplicate its heading and anchor ids, so move to the entry instead.
+      if (isGlossaryPath(pathname)) {
+        setPageAnchor(anchor ?? null);
+        return;
+      }
+      setRequest({ anchor: anchor ?? null, overrides });
     },
     [enabled, pathname],
   );
@@ -65,15 +78,19 @@ export function GlossaryProvider({
   const close = useCallback(() => setRequest(null), []);
 
   const value = useMemo<GlossaryContextValue>(
-    () => ({ enabled, isOpen: request !== null, open, close }),
-    [enabled, request, open, close],
+    () => ({ enabled, isOpen: request !== null, open, close, pageAnchor }),
+    [enabled, request, open, close, pageAnchor],
   );
 
   return (
     <GlossaryContext.Provider value={value}>
       {children}
       {enabled && request && (
-        <GlossaryModal anchor={request.anchor} onClose={close} />
+        <GlossaryModal
+          anchor={request.anchor}
+          overrides={request.overrides}
+          onClose={close}
+        />
       )}
     </GlossaryContext.Provider>
   );
@@ -121,7 +138,7 @@ export function GlossaryLink({
       return;
     }
     event.preventDefault();
-    glossary?.open(glossaryAnchorFromPath(to));
+    glossary?.open(glossaryAnchorFromPath(to), glossaryLinkOverrides(to));
   }
 
   if (!overridesNavigation && inRouterContext) {
@@ -149,23 +166,29 @@ export function GlossaryLink({
 /** Same portfolio context as the page the user is on, so the figures match. */
 function GlossaryModal({
   anchor,
+  overrides,
   onClose,
 }: {
   anchor: string | null;
+  overrides: Partial<GlossaryContextParams>;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const { pathname } = useLocation();
   // The page underneath may carry the portfolio in the path (/performance/alice)
-  // rather than the query, so both are read before rendering the live sections.
+  // rather than the query, and the link that opened the overlay may carry a
+  // range the page keeps in state (PerformanceDashboard's "since" picker), so
+  // precedence is link, then current URL, then path.
   const context = useMemo(() => {
     const fromQuery = glossaryContextParams(searchParams);
     return {
-      ...fromQuery,
-      owner: fromQuery.owner ?? ownerFromPathname(pathname),
+      owner: overrides.owner ?? fromQuery.owner ?? ownerFromPathname(pathname),
+      group: overrides.group ?? fromQuery.group,
+      benchmark: overrides.benchmark ?? fromQuery.benchmark,
+      days: overrides.days ?? fromQuery.days,
     };
-  }, [searchParams, pathname]);
+  }, [searchParams, pathname, overrides]);
 
   return (
     <Modal

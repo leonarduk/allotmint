@@ -405,3 +405,109 @@ def test_rollback_removes_only_its_own_rows(env, monkeypatch):
         _import(client, "isa", _csv("date,type,amount_minor", "2024-02-01,DEPOSIT,1"), dry_run=False)
 
     assert _stored(owner_dir, "isa") == [*ROWS[1:], other]
+
+
+@pytest.mark.parametrize(
+    "line,message",
+    [
+        ("2024-02-01,DEPOSIT,,,,1,,", None),
+        ("2024-02-01,DEPOSIT,,,,1e999,,", "amount_minor is not a finite number"),
+        ("2024-02-01,DEPOSIT,,,,1,,not json", "extra is not valid JSON"),
+        ("2024-02-01,DEPOSIT,,,,1,,[1]", "extra must be a JSON object"),
+        ("2024-02-01,DEPOSIT,,,,1,,,surplus", "more values than there are columns"),
+        ('2024-02-01,DEPOSIT,,,,1,,"{""type"": ""BUY""}"', "extra repeats the column type"),
+        ('2024-02-01,DEPOSIT,,,,,,"{""amount_minor"": ""lots""}"', "amount_minor is not a number"),
+        ('2024-02-01,DEPOSIT,,,,,,"{""amount_minor"": NaN}"', "amount_minor is not a finite number"),
+        ("2024-02-01,BUY,AAA.L,-1,2,,,", "units cannot be negative"),
+        ("2024-02-01,BUY,AAA.L,,2,,,", "BUY needs units"),
+        ("2024-02-01,BUY,AAA.L,1,,,,", "BUY needs price_gbp or amount_minor"),
+        ("2024-02-01,TRANSFER_IN,,,,100,,", None),
+        ('2024-02-01,DEPOSIT,,,,1,,"{""synthetic"": false}"', None),
+    ],
+)
+def test_each_row_rule_names_the_problem(env, line, message):
+    client, _ = env
+    data = _csv("date,type,ticker,units,price_gbp,amount_minor,fees,extra", line)
+
+    row = _import(client, "isa-2", data).json()["rows"][0]
+
+    assert (row["status"], row["message"]) == ("new" if message is None else "error", message)
+
+
+def test_a_value_the_api_could_not_serve_is_rejected(env):
+    client, _ = env
+    data = _csv("date,type,amount_minor,extra", '2024-02-01,DEPOSIT,1,"{""instrument_name"": 5}"')
+
+    row = _import(client, "isa-2", data).json()["rows"][0]
+
+    assert (row["status"], row["message"]) == ("error", "Invalid value for instrument_name")
+
+
+@pytest.mark.parametrize(
+    "data,message",
+    [
+        (b"date,type,type\r\n", "A column appears more than once"),
+        (_csv("date,type", *["2024-02-01,DEPOSIT"] * (ledger_csv.MAX_ROWS + 1)), "At most 20000 rows"),
+    ],
+    ids=["repeated column", "too many rows"],
+)
+def test_a_file_refused_as_a_whole_says_why(env, data, message):
+    client, _ = env
+
+    assert message in _import(client, "isa-2", data).json()["detail"]
+
+
+def test_a_file_over_the_size_limit_is_refused(env, monkeypatch):
+    client, _ = env
+    monkeypatch.setattr("backend.routes.transactions_csv.MAX_UPLOAD_BYTES", 10)
+
+    assert _import(client, "isa-2", _csv("date,type,amount_minor")).status_code == 413
+
+
+def test_export_keeps_values_a_column_cannot_hold(env):
+    client, owner_dir = env
+    rows = [{"date": "2024-02-01", "type": "DEPOSIT", "amount_minor": "12", "reason": "", "ticker": " X ", "id": "y"}]
+    _write(owner_dir / "isa_transactions.json", {"owner": OWNER, "account_type": "isa", "transactions": rows})
+
+    record = next(csv.DictReader(io.StringIO(_export(client).decode(), newline="")))
+
+    assert record["amount_minor"] == record["reason"] == record["ticker"] == ""
+    assert json.loads(record["extra"]) == {"amount_minor": "12", "reason": "", "ticker": " X "}
+
+
+def test_a_known_external_id_is_a_duplicate_even_if_the_row_changed(env):
+    client, _ = env
+    data = _csv("date,type,amount_minor,external_id", "2025-02-01,DEPOSIT,7,ext-1")
+
+    row = _import(client, "isa", data).json()["rows"][0]
+
+    assert row["message"] == "This external id is already on this account"
+
+
+@pytest.mark.parametrize("root", ["none", "unreadable", "other account"])
+def test_read_only_dataset_edge_cases(env, tmp_path, monkeypatch, root):
+    client, _ = env
+    shared = tmp_path / "shared"
+    (shared / OWNER).mkdir(parents=True)
+    name = "isa-3" if root == "other account" else "isa-2"
+    (shared / OWNER / f"{name}_transactions.json").write_text("{broken", encoding="utf-8")
+    monkeypatch.setattr("backend.routes.transactions._global_accounts_root", lambda: None if root == "none" else shared)
+    # The listing used to find external ids is not what is under test here.
+    monkeypatch.setattr("backend.routes.transactions.load_all_transactions", lambda _store: [])
+
+    response = _import(client, "isa-2", _csv("date,type,amount_minor", "2024-02-01,DEPOSIT,1"))
+
+    assert response.status_code == (409 if root == "unreadable" else 200)
+
+
+def test_a_new_ledger_without_a_transaction_list_gets_one(env, tmp_path, monkeypatch):
+    client, owner_dir = env
+    shared = tmp_path / "shared"
+    (shared / OWNER).mkdir(parents=True)
+    _write(shared / OWNER / "isa-2_transactions.json", {"transactions": None})
+    monkeypatch.setattr("backend.routes.transactions._global_accounts_root", lambda: shared)
+
+    response = _import(client, "isa-2", _csv("date,type,amount_minor", "2024-02-01,DEPOSIT,1"), dry_run=False)
+
+    assert response.json()["counts"]["new"] == 1
+    assert len(_stored(owner_dir, "isa-2")) == 1

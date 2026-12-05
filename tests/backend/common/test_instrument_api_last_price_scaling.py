@@ -70,3 +70,9 @@ def test_gbp_close_is_memoized_apart_from_the_stored_close(pence_line, monkeypat
     ia._close_on_cache_only.cache_clear()
 
     assert len(loads) == 2
+
+
+def test_gbp_close_without_a_cached_row_is_none(monkeypatch):
+    monkeypatch.setattr(ia, "load_meta_timeseries_range", lambda *_a, **_k: pd.DataFrame())
+
+    assert ia._gbp_close_on("GSK", "L", dt.date(2024, 3, 1)) is None

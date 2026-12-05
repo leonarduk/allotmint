@@ -37,6 +37,7 @@
     "save": "Guardar",
     "saving": "A guardar…",
     "cashOnlyNotice": "Uma ISA de dinheiro só aceita transações em dinheiro.",
+    "accountsUnavailable": "Não foi possível carregar as contas deste utilizador.",
     "noAccounts": "Ainda sem contas. Adicione uma para começar.",
     "noTransactions": "Ainda sem transações nesta conta.",
     "selectUser": "Selecione um utilizador do agregado",

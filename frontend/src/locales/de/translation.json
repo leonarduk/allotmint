@@ -37,6 +37,7 @@
     "save": "Speichern",
     "saving": "Wird gespeichert…",
     "cashOnlyNotice": "Ein Cash-ISA akzeptiert nur Barzahlungen.",
+    "accountsUnavailable": "Die Konten dieses Benutzers konnten nicht geladen werden.",
     "noAccounts": "Noch keine Konten. Fügen Sie eines hinzu, um Buchungen zu erfassen.",
     "noTransactions": "Noch keine Buchungen auf diesem Konto.",
     "selectUser": "Haushaltsbenutzer auswählen",

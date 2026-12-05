@@ -37,6 +37,7 @@
     "save": "Enregistrer",
     "saving": "Enregistrement…",
     "cashOnlyNotice": "Une ISA en espèces n'accepte que des opérations en espèces.",
+    "accountsUnavailable": "Impossible de charger les comptes de cet utilisateur.",
     "noAccounts": "Aucun compte pour l'instant. Ajoutez-en un pour commencer.",
     "noTransactions": "Aucune opération sur ce compte pour l'instant.",
     "selectUser": "Sélectionnez un utilisateur du foyer",

@@ -397,6 +397,7 @@ function useAccountManagementData() {
   const [owners, setOwners] = useState<OwnerSummary[]>([]);
   const [owner, setOwner] = useState("");
   const [portfolio, setPortfolio] = useState<Portfolio | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [accountName, setAccountName] = useState("");
   const [rows, setRows] = useState<Transaction[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -420,6 +421,7 @@ function useAccountManagementData() {
     async (target: string) => {
       try {
         const next = target ? await getPortfolio(target) : null;
+        setLoadFailed(false);
         setPortfolio(next);
         setAccountName((current) =>
           next?.accounts.some((entry) => entry.account_type === current)
@@ -427,6 +429,7 @@ function useAccountManagementData() {
             : next?.accounts[0]?.account_type ?? "",
         );
       } catch (err) {
+        setLoadFailed(true);
         fail(err);
       }
     },
@@ -459,6 +462,7 @@ function useAccountManagementData() {
   const selectOwner = useCallback((next: string) => {
     setOwner(next);
     setPortfolio(null);
+    setLoadFailed(false);
     setAccountName("");
     setRows([]);
   }, []);
@@ -468,6 +472,7 @@ function useAccountManagementData() {
     owner,
     selectOwner,
     portfolio,
+    loadFailed,
     accountName,
     setAccountName,
     rows,
@@ -541,6 +546,8 @@ function UsersCard({ owners, owner, onSelect, adding, onAdd, onRemove, children 
 
 type AccountsCardProps = {
   accounts: Account[];
+  /** The accounts could not be read, so an empty list says nothing about them. */
+  loadFailed: boolean;
   selected: string;
   onSelect: (account: string) => void;
   onAdd: () => void;
@@ -551,7 +558,7 @@ type AccountsCardProps = {
 };
 
 /** One owner's accounts: add, edit, remove and pick the one to work on. */
-function AccountsCard({ accounts, selected, onSelect, onAdd, onEdit, onRemove, adding, children }: AccountsCardProps) {
+function AccountsCard({ accounts, loadFailed, selected, onSelect, onAdd, onEdit, onRemove, adding, children }: AccountsCardProps) {
   const { t } = useTranslation();
   const { demoReadOnly, reason: disabledReason } = useDemoReadOnly();
   const current = accounts.find((entry) => entry.account_type === selected) ?? null;
@@ -584,7 +591,9 @@ function AccountsCard({ accounts, selected, onSelect, onAdd, onEdit, onRemove, a
         </span>
       </div>
       {accounts.length === 0 ? (
-        <p className="text-sm text-gray-400">{t("accountManagement.noAccounts")}</p>
+        <p className="text-sm text-gray-400">
+          {t(loadFailed ? "accountManagement.accountsUnavailable" : "accountManagement.noAccounts")}
+        </p>
       ) : (
         <ul className="flex flex-wrap gap-2">
           {accounts.map((entry) => (
@@ -688,19 +697,31 @@ export function AccountManagement() {
   const account = accounts.find((entry) => entry.account_type === data.accountName) ?? null;
 
   const reload = useCallback(() => {
+    data.setError(null);
     void data.loadPortfolio(data.owner);
     void data.loadTransactions(data.owner, data.accountName);
   }, [data]);
 
+  // The page banner reports the last action, so the next one starts without it:
+  // left up, it reads as being about whatever is on screen now (#11642).
+  const clearError = () => data.setError(null);
+
+  function togglePanel(next: Panel) {
+    clearError();
+    setPanel(panel === next ? null : next);
+  }
+
   // An open editor belongs to the selection it was opened on: saved against
   // another account, an edit would move the row there.
   function closeEditors() {
+    clearError();
     setPanel(null);
     setEditingRow(null);
   }
 
   async function removeOwner() {
     if (!window.confirm(t("accountManagement.removeUserConfirm", { owner: data.owner }))) return;
+    clearError();
     try {
       await deleteOwner(data.owner);
       data.selectOwner("");
@@ -713,6 +734,7 @@ export function AccountManagement() {
   async function removeAccount(target: Account) {
     const values = { account: accountLabel(target) };
     if (!window.confirm(t("accountManagement.removeAccountConfirm", values))) return;
+    clearError();
     try {
       await deleteAccount(data.owner, target.account_type);
     } catch (err) {
@@ -733,6 +755,7 @@ export function AccountManagement() {
 
   async function removeRow(row: Transaction) {
     if (!row.id || !window.confirm(t("accountManagement.removeTransactionConfirm"))) return;
+    clearError();
     try {
       await deleteTransaction(row.id);
       reload();
@@ -761,12 +784,13 @@ export function AccountManagement() {
           data.selectOwner(next);
         }}
         adding={panel === "new-user"}
-        onAdd={() => setPanel(panel === "new-user" ? null : "new-user")}
+        onAdd={() => togglePanel("new-user")}
         onRemove={() => void removeOwner()}
       >
         {panel === "new-user" && (
           <NewOwnerForm
             onCreated={() => {
+              clearError();
               setPanel(null);
               void data.loadOwners();
             }}
@@ -776,14 +800,15 @@ export function AccountManagement() {
       </UsersCard>
       <AccountsCard
         accounts={accounts}
+        loadFailed={data.loadFailed}
         selected={data.accountName}
         onSelect={(next) => {
           closeEditors();
           data.setAccountName(next);
         }}
         adding={panel === "add-account"}
-        onAdd={() => setPanel(panel === "add-account" ? null : "add-account")}
-        onEdit={() => setPanel(panel === "edit-account" ? null : "edit-account")}
+        onAdd={() => togglePanel("add-account")}
+        onEdit={() => togglePanel("edit-account")}
         onRemove={(target) => void removeAccount(target)}
       >
         {panel === "add-account" && data.owner && (
@@ -820,9 +845,10 @@ export function AccountManagement() {
         adding={panel === "add-tx" || editingRow !== null}
         onAdd={() => {
           setEditingRow(null);
-          setPanel(panel === "add-tx" ? null : "add-tx");
+          togglePanel("add-tx");
         }}
         onEdit={(row) => {
+          clearError();
           setPanel(null);
           setEditingRow(row);
         }}

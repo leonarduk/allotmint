@@ -164,7 +164,7 @@ def test_price_and_changes_fallback(monkeypatch):
     from backend.common import portfolio_utils as pu
 
     monkeypatch.setattr(pu, "_PRICE_SNAPSHOT", {})
-    monkeypatch.setattr(ia, "_close_on", lambda s, e, d: 50.0)
+    monkeypatch.setattr(ia, "_gbp_close_on", lambda s, e, d: 50.0)
     ia._price_and_changes.cache_clear()
     res = ia._price_and_changes("ABC")
     assert res["last_price_gbp"] == 50.0

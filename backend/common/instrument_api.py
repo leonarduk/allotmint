@@ -27,7 +27,7 @@ import pandas as pd
 
 from backend.common.constants import ACCOUNTS, HOLDINGS, OWNER, PRICE_CHANGE_WINDOWS
 from backend.common.group_portfolio import build_group_portfolio
-from backend.common.holding_utils import load_latest_prices
+from backend.common.holding_utils import gbp_close_from_frame, load_latest_prices
 from backend.common.instruments import list_group_definitions
 from backend.common.numeric_utils import is_nan
 from backend.common.portfolio_utils import get_security_meta, list_all_unique_tickers
@@ -638,6 +638,22 @@ def _close_on(sym: str, ex: str, d: dt.date) -> Optional[float]:
 
 register_meta_cache_clearer(_close_on_cache_only.cache_clear)
 
+
+def _gbp_close_on(sym: str, ex: str, d: dt.date) -> Optional[float]:
+    """Return the close for ``sym.ex`` on date ``d`` in GBP, for display.
+
+    ``_close_on`` returns the cached value as stored, which is only fit for
+    ratios: a pence line with a scaling override would read ~100x too high
+    (#11653). Scaling and FX are shared with the latest-price path.
+    """
+    snap = _nearest_weekday(d, forward=False)
+    df = load_meta_timeseries_range(sym, ex, start_date=snap, end_date=snap)
+    if df is None or df.empty:
+        return None
+    close = gbp_close_from_frame(df, sym, ex, f"{sym}.{ex}", {})
+    return None if close is None else close[0]
+
+
 # Trading days ``_last_close_on_or_before`` steps back past a day with no
 # usable close (#9926).
 _CLOSE_LOOKBACK_TRADING_DAYS = 5
@@ -759,7 +775,7 @@ def top_movers(
             return None, None
         sym, ex = resolved
         full = f"{sym}.{ex}" if ex else sym
-        last_px = _close_on(sym, ex, last_price_date)
+        last_px = _gbp_close_on(sym, ex, last_price_date)
         meta = get_security_meta(full) or {}
         return (
             {
@@ -773,7 +789,7 @@ def top_movers(
             None,
         )
 
-    # See _PRICE_FETCH_MAX_WORKERS above: price_change_pct/_close_on are the
+    # See _PRICE_FETCH_MAX_WORKERS above: the price lookups are the
     # slow, I/O-bound part, and independent per ticker, so fetch them
     # concurrently rather than one ticker at a time.
     if candidates:
@@ -823,7 +839,7 @@ def _price_and_changes(ticker: str) -> Dict[str, Any]:
         last_time = snap.get("last_price_time")
         is_stale = bool(snap.get("is_stale", False))
     else:
-        last_px = _close_on(sym, ex, last_price_date)
+        last_px = _gbp_close_on(sym, ex, last_price_date)
         last_time = None
         is_stale = True
 

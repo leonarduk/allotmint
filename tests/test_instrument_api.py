@@ -299,7 +299,7 @@ def test_top_movers_workers_inherit_cache_only(monkeypatch):
         return 1.0
 
     monkeypatch.setattr(ia, "_resolve_full_ticker", lambda t, latest: (t, "L"))
-    monkeypatch.setattr(ia, "_close_on", lambda sym, ex, d: 100.0)
+    monkeypatch.setattr(ia, "_gbp_close_on", lambda sym, ex, d: 100.0)
     monkeypatch.setattr(ia, "price_change_pct", fake_change)
     monkeypatch.setattr(ia, "get_security_meta", lambda t: {})
 
@@ -444,7 +444,7 @@ def test_top_movers_weekend_reporting_date(monkeypatch):
         calls.append(d)
         return 101.0
 
-    monkeypatch.setattr(ia, "_close_on", fake_close_on)
+    monkeypatch.setattr(ia, "_gbp_close_on", fake_close_on)
 
     res = ia.top_movers(["AAA"], 7)
 
@@ -466,7 +466,7 @@ def test_price_and_changes_weekend_reporting_date(monkeypatch):
         calls.append(d)
         return 55.0
 
-    monkeypatch.setattr(ia, "_close_on", fake_close_on)
+    monkeypatch.setattr(ia, "_gbp_close_on", fake_close_on)
     ia._price_and_changes.cache_clear()
 
     res = ia._price_and_changes("ABC")

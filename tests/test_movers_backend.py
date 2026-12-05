@@ -46,7 +46,7 @@ def test_top_movers(monkeypatch):
         lambda t, latest: (t.split(".", 1)[0], t.split(".", 1)[1] if "." in t else "L"),
     )
     monkeypatch.setattr(ia, "_LATEST_PRICES", {})
-    monkeypatch.setattr(ia, "_close_on", lambda sym, ex, d: 100.0)
+    monkeypatch.setattr(ia, "_gbp_close_on", lambda sym, ex, d: 100.0)
     monkeypatch.setattr(
         ia,
         "price_change_pct",

@@ -169,6 +169,14 @@ describe("Account management page", () => {
     confirmSpy.mockRestore();
   });
 
+  it("does not report a failed account load as having no accounts (#11640)", async () => {
+    vi.mocked(api.getPortfolio).mockRejectedValue(Object.assign(new Error("Owner not found"), { status: 404 }));
+    renderPage();
+
+    expect(await screen.findByText("This user's accounts could not be loaded.")).toBeInTheDocument();
+    expect(screen.queryByText(/No accounts yet/)).not.toBeInTheDocument();
+  });
+
   it.each([
     ["another user is selected", (user: User) => user.selectOptions(screen.getByRole("combobox", { name: "Select a household user" }), "bob")],
     ["another account is selected", (user: User) => user.click(screen.getByRole("button", { name: /Main ISA/ }))],

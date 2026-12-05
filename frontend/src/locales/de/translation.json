@@ -5085,5 +5085,22 @@
     "saving": "Wird gespeichert…",
     "saveFailed": "Beim Speichern des Kontos ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.",
     "notFound": "Dieses Konto kann hier nicht bearbeitet werden."
+  },
+  "providers": {
+    "title": "Anbieter",
+    "subtitle": "Banken, Plattformen und Rentenanbieter, gemeinsam für alle Haushaltsmitglieder.",
+    "add": "Anbieter hinzufügen",
+    "edit": "Bearbeiten",
+    "remove": "Entfernen",
+    "removeConfirm": "Anbieter {{name}} entfernen?",
+    "name": "Name des Anbieters",
+    "url": "Website (optional)",
+    "empty": "Noch keine Anbieter. Hier oder beim Anlegen eines Kontos hinzufügen.",
+    "label": "Anbieter",
+    "field": "Anbieter (optional)",
+    "none": "Keiner",
+    "new": "Neuer Anbieter…",
+    "loadFailed": "Die Anbieterliste konnte nicht geladen werden.",
+    "failed": "Nicht gespeichert: {{error}}"
   }
 }

@@ -5085,5 +5085,22 @@
     "saving": "Enregistrement…",
     "saveFailed": "Une erreur s'est produite lors de l'enregistrement du compte. Veuillez réessayer.",
     "notFound": "Ce compte ne peut pas être modifié ici."
+  },
+  "providers": {
+    "title": "Fournisseurs",
+    "subtitle": "Banques, plateformes et organismes de retraite, partagés par tous les membres du foyer.",
+    "add": "Ajouter un fournisseur",
+    "edit": "Modifier",
+    "remove": "Supprimer",
+    "removeConfirm": "Supprimer le fournisseur {{name}} ?",
+    "name": "Nom du fournisseur",
+    "url": "Site web (facultatif)",
+    "empty": "Aucun fournisseur pour l’instant. Ajoutez-en un ici ou en créant un compte.",
+    "label": "Fournisseur",
+    "field": "Fournisseur (facultatif)",
+    "none": "Aucun",
+    "new": "Nouveau fournisseur…",
+    "loadFailed": "Impossible de charger la liste des fournisseurs.",
+    "failed": "Non enregistré : {{error}}"
   }
 }

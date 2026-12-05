@@ -7,8 +7,9 @@ An account's identity is its file stem: ``<owner>/<id>.json`` holds it,
 recognise an ISA go by name (:func:`backend.common.cash_kind.is_isa_account`,
 which the shared annual allowance relies on, and allotmint-pro's copy of it).
 
-``<id>.json`` may also carry ``isa_kind`` and ``display_name``. Both are
-optional: files written before they existed simply have neither.
+``<id>.json`` may also carry ``isa_kind``, ``display_name`` and ``provider_id``
+(see :mod:`backend.common.account_providers`). All are optional: files written
+before they existed simply have none.
 """
 
 from __future__ import annotations
@@ -32,7 +33,7 @@ ISA_KIND_NAMES: Dict[str, str] = {"cash": "Cash ISA", "stocks_and_shares": "Stoc
 ISA_ACCOUNT_TYPE = "isa"
 
 DISPLAY_NAME_MAX_LENGTH = 60
-METADATA_FIELDS = ("display_name", "isa_kind")
+METADATA_FIELDS = ("display_name", "isa_kind", "provider_id")
 # A cash ISA may hold cash movements only (#11615). Unlike the other kinds it
 # is a constraint on the ledger, not just a label, so the write routes check it.
 CASH_ISA_KIND = "cash"
@@ -43,7 +44,7 @@ _NUMBERED_ISA_RE = re.compile(r"^isa-\d+$", re.IGNORECASE)
 
 
 def account_metadata(document: Mapping[str, Any]) -> Dict[str, str]:
-    """``document``'s ``display_name``/``isa_kind``, leaving out absent or blank ones."""
+    """``document``'s :data:`METADATA_FIELDS`, leaving out absent or blank ones."""
     found: Dict[str, str] = {}
     for field in METADATA_FIELDS:
         value = document.get(field)

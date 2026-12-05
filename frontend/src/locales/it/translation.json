@@ -5085,5 +5085,22 @@
     "saving": "Salvataggio…",
     "saveFailed": "Si è verificato un errore durante il salvataggio del conto. Riprova.",
     "notFound": "Questo conto non può essere modificato qui."
+  },
+  "providers": {
+    "title": "Fornitori",
+    "subtitle": "Banche, piattaforme e fondi pensione, condivisi da tutti i membri della famiglia.",
+    "add": "Aggiungi fornitore",
+    "edit": "Modifica",
+    "remove": "Rimuovi",
+    "removeConfirm": "Rimuovere il fornitore {{name}}?",
+    "name": "Nome del fornitore",
+    "url": "Sito web (facoltativo)",
+    "empty": "Ancora nessun fornitore. Aggiungine uno qui o quando crei un conto.",
+    "label": "Fornitore",
+    "field": "Fornitore (facoltativo)",
+    "none": "Nessuno",
+    "new": "Nuovo fornitore…",
+    "loadFailed": "Impossibile caricare l’elenco dei fornitori.",
+    "failed": "Non salvato: {{error}}"
   }
 }

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const SPA_RESPONSE_CONTRACT_VERSION = "2026-12-03";
+export const SPA_RESPONSE_CONTRACT_VERSION = "2026-12-05";
 
 const nullableString = z.string().nullable().optional();
 const nullableNumber = z.number().nullable().optional();
@@ -126,6 +126,7 @@ export const accountContractSchema = z
     owner: nullableString,
     display_name: nullableString,
     isa_kind: nullableString,
+    provider_id: nullableString,
   })
   .strict();
 

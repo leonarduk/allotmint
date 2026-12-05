@@ -238,6 +238,12 @@
                     "null"
                   ]
                 },
+                "provider_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "currency": {
                   "type": "string"
                 },
@@ -700,6 +706,12 @@
                   ]
                 },
                 "isa_kind": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "provider_id": {
                   "type": [
                     "string",
                     "null"

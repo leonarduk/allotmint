@@ -4,7 +4,7 @@ from typing import Dict, List
 
 from pydantic import BaseModel, ConfigDict, Field
 
-SPA_RESPONSE_CONTRACT_VERSION = "2026-12-03"
+SPA_RESPONSE_CONTRACT_VERSION = "2026-12-05"
 
 
 class SpaContractBase(BaseModel):
@@ -211,6 +211,8 @@ class AccountContract(SpaContractBase):
     # Set on accounts created with them (#11551); absent on older account files.
     display_name: str | None = None
     isa_kind: str | None = None
+    # Id of an entry in ``GET /account-providers`` (#11643).
+    provider_id: str | None = None
 
 
 class PortfolioContract(SpaContractBase):

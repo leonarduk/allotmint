@@ -110,10 +110,19 @@ export interface Holding {
 
 export type IsaKind = "cash" | "stocks_and_shares";
 
+/** A bank, platform or pension company that holds accounts (#11643). */
+export type Provider = {
+  id: string;
+  name: string;
+  url?: string;
+};
+
 export type Account = {
   account_type: string;
   display_name?: string | null;
   isa_kind?: IsaKind | string | null;
+  /** Id of an entry in `GET /account-providers` (#11643). */
+  provider_id?: string | null;
   currency: string;
   last_updated?: string | null;
   value_estimate_gbp: number;

@@ -6,6 +6,7 @@ from fastapi import Depends, FastAPI
 
 import backend.auth as auth
 from backend.config import Config
+from backend.routes.account_providers import router as account_providers_router
 from backend.routes.agent import router as agent_router
 from backend.routes.alert_settings import router as alert_settings_router
 from backend.routes.alerts import router as alerts_router
@@ -106,6 +107,7 @@ def register_routers(app: FastAPI, cfg: Config) -> None:
     app.include_router(timeseries_admin_router, dependencies=protected)
     app.include_router(data_explorer_router, dependencies=protected)
     app.include_router(transactions_router)
+    app.include_router(account_providers_router, dependencies=protected)
     app.include_router(alert_settings_router, dependencies=protected)
     app.include_router(alerts_router, dependencies=protected)
     app.include_router(price_triggers_router, dependencies=protected)

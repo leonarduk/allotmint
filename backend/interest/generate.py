@@ -32,6 +32,7 @@ from typing import Any, Dict, List, Mapping, Optional, Tuple
 from backend.common.account_models import TRANSACTIONS_STEM_SUFFIX
 from backend.common.holdings_rebuild import CASH_TICKER, Replay, drop_future_dated, replay_transactions
 from backend.interest.accrual import (
+    GENERATED_RATE_FIELD,
     InterestPeriod,
     InterestSettingsError,
     compute_interest_minor,
@@ -174,7 +175,7 @@ def generate_interest(
         return _covered_result(owner, account, ledger, period, rate)
 
     replayed = replay_cash(ledger, period.end)
-    balance_minor = int(round(replayed.cash * 100))
+    balance_minor = _balance_minor(replayed)
     if balance_minor <= 0:
         reason = _no_balance_reason(replayed, document)
         return _result(owner, account, SKIPPED, period, rate, balance_minor, skip_reason=reason)
@@ -229,11 +230,25 @@ def _covering_index(ledger: List[Mapping[str, Any]], period: InterestPeriod) -> 
 def _covered_result(
     owner: str, account: str, ledger: List[Mapping[str, Any]], period: InterestPeriod, rate: float
 ) -> GenerationResult:
-    """The result for a period ``ledger`` already accounts for."""
+    """The result for a period ``ledger`` already accounts for.
+
+    An already generated period is described by its row: the rate and amount it
+    was booked with, and the balance of the ledger without it, rather than
+    whatever rate this call asked for.
+    """
     index = find_generated_interest(ledger, period)
     if index is None:
-        return _result(owner, account, SKIPPED, period, rate, 0, skip_reason=SKIP_REAL_INTEREST)
-    return _result(owner, account, ALREADY_BOOKED, period, rate, 0, ledger[index], index=index)
+        balance_minor = _balance_minor(replay_cash(ledger, period.end))
+        return _result(owner, account, SKIPPED, period, rate, balance_minor, skip_reason=SKIP_REAL_INTEREST)
+    row = ledger[index]
+    balance_minor = _balance_minor(replay_cash(ledger[:index] + ledger[index + 1 :], period.end))
+    booked_rate = float(row.get(GENERATED_RATE_FIELD, rate))
+    return _result(owner, account, ALREADY_BOOKED, period, booked_rate, balance_minor, row, index=index)
+
+
+def _balance_minor(replayed: Replay) -> int:
+    """The replayed cash balance in whole pence."""
+    return int(round(replayed.cash * 100))
 
 
 def book_entry(

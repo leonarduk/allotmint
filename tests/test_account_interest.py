@@ -235,10 +235,14 @@ def test_generating_the_same_period_twice_books_it_once(client, owner_dir):
     _seed(owner_dir)
     first = _generate(client).json()
 
-    second = _generate(client).json()
+    second = _generate(client, rate=RATE_PCT + 1).json()
 
     assert second["status"] == ALREADY_BOOKED
     assert second["period"] == first["period"]
+    # The booked row describes the period, whatever rate the second call asked for.
+    booked = ("amount_minor", "balance_minor", "rate_pct", "transaction_id")
+    assert [second[key] for key in booked] == [first[key] for key in booked]
+    assert second["amount_minor"] > 0 and second["balance_minor"] > 0
     assert len([row for row in _ledger(owner_dir) if row.get("generated_interest")]) == 1
 
 
@@ -250,6 +254,7 @@ def test_real_interest_already_recorded_wins(client, owner_dir):
 
     assert body["status"] == SKIPPED
     assert body["skip_reason"] == SKIP_REAL_INTEREST
+    assert (body["balance_minor"], body["amount_minor"]) == (900, 0)
     assert len(_ledger(owner_dir)) == 1
 
 

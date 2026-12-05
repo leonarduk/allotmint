@@ -558,6 +558,7 @@ def resolve_store_without_request() -> "LocalAccountsStore | S3AccountsStore":
         bucket = os.getenv(DATA_BUCKET_ENV)
         if bucket:
             return S3AccountsStore(bucket=bucket)
+        # Sanitised, so the log audit needs no entry in log_sanitization_baseline.txt.
         logger.warning("%s is not set; falling back to the local accounts store.", sanitise_log_value(DATA_BUCKET_ENV))
     root = config.accounts_root
     return LocalAccountsStore(root=Path(root) if root else None)

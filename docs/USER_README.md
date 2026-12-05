@@ -214,7 +214,8 @@ with `skip_reason: interest_already_recorded`; a period with no cash earns
 `CASH.GBP` holding that no transaction accounts for is `skipped` with
 `cash_not_in_ledger` (record the opening deposit first). `dry_run: true` returns the amount without writing it. The
 **interest-generator** bot runs this daily for every account whose chosen day is
-today.
+today. An account with a rate but no chosen day is never booked by the bot; use
+**Generate interest**, which books the calendar month to date.
 
 ## Filtering group instrument holdings
 

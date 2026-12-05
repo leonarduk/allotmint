@@ -630,6 +630,23 @@ group portfolio cache, the shared `/performance` inputs and the
 `/opportunities?group=` response cache) is keyed by that scope, so one
 caller's filtered group is never served to another.
 
+## Operator endpoints (admin only, #11624)
+
+`GET /logs`, `POST /support/telegram`, `POST /support/portfolio-health` and
+`PUT /config` require the deployment's admin
+(`backend/routes/_admin.py::require_deployment_admin`; bot runs and bot
+settings use the same rule). `GET /config` stays public.
+
+- Local run with `disable_auth` and `app_env: local`: no sign-in needed.
+- Everywhere else, including the AWS Lambda: the caller's email must be in
+  `ADMIN_EMAILS` or, when that is unset, `allowed_emails`. With neither
+  configured nobody is admin. Signed-out callers get 401 when the app does its
+  own sign-in (on AWS, API Gateway rejects them first); other users get 403.
+- Demo tokens are always refused.
+
+The SPA's `/support` page now sits behind the sign-in wall whenever sign-in is
+required.
+
 ## Diagnosing auth failures
 
 Auth can fail at two distinct boundaries, and each is observed differently.

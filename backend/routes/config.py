@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 import yaml
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 
 from backend import config_module
 from backend.config import (
@@ -18,6 +18,7 @@ from backend.config import (
 )
 from backend.contracts_spa import ConfigContract
 from backend.logging_setup import sanitise_log_value
+from backend.routes._admin import require_deployment_admin
 
 _TRUE_STRINGS = {"1", "true", "yes"}
 _FALSE_STRINGS = {"0", "false", "no"}
@@ -55,10 +56,11 @@ def _normalise_google_auth_flag(value: Any) -> bool | None | Any:
 
 router = APIRouter(prefix="/config", tags=["config"])
 
-# Mutating endpoints. Registered by backend/bootstrap/routers.py with the
-# ``protected`` auth dependency, while ``router`` (GET /config) stays public
-# because the SPA reads it before login (#11064).
-write_router = APIRouter(prefix="/config", tags=["config"])
+# Mutating endpoints, admin only (#11624). Registered by
+# backend/bootstrap/routers.py with the ``protected`` auth dependency, while
+# ``router`` (GET /config) stays public because the SPA reads it before login
+# (#11064).
+write_router = APIRouter(prefix="/config", tags=["config"], dependencies=[Depends(require_deployment_admin)])
 
 logger = logging.getLogger(__name__)
 

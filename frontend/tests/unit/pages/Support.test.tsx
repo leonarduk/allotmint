@@ -803,6 +803,27 @@ describe("Support page", () => {
     }
   });
 
+  it("sends the Authorization header with a Telegram message (#11624)", async () => {
+    setAuthToken("test-telegram-token");
+    mockFetch.mockResolvedValue({ ok: true, json: async () => ({ status: "ok" }) });
+    try {
+      render(<Support />, { wrapper: MemoryRouter });
+      await expandSection(en.support.telegramMessage);
+      const section = screen.getByRole("heading", { name: en.support.telegramMessage })
+        .closest("section, div")?.parentElement as HTMLElement;
+      await userEvent.type(within(section).getByRole("textbox"), "hello");
+      await userEvent.click(within(section).getByRole("button", { name: en.support.send }));
+      expect(await screen.findByText(en.support.status.sent)).toBeInTheDocument();
+      const call = mockFetch.mock.calls.find(([url]) =>
+        String(url).endsWith("/support/telegram"),
+      );
+      const headers = call?.[1]?.headers as Headers;
+      expect(headers.get("Authorization")).toBe("Bearer test-telegram-token");
+    } finally {
+      setAuthToken(null);
+    }
+  });
+
   it("shows error message when logs fetch fails", async () => {
     mockFetch.mockRejectedValueOnce(new Error("fail"));
     render(<Support />, { wrapper: MemoryRouter });

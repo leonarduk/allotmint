@@ -58,9 +58,10 @@
   `backend/routes/app_update.py`.
 
 ## Restarting the Local MCP Server
-- **Screen**: the Support page's **MCP server** panel, next to the MCP tools
-  list (local deployments only — `server.app_env: local`; on AWS the MCP
-  server is a Lambda and the `/support/mcp-server` routes are not registered).
+- **Screen**: the **MCP server** panel on the Support page's **Status** view;
+  press **Check status** (local deployments only — `server.app_env: local`; on
+  AWS the MCP server is a Lambda and the `/support/mcp-server` routes are not
+  registered). The tool switches are under **Settings > Chat and MCP**.
 - **Status**: whether the server listens on its port (from `MCP_SERVER_URL`,
   else `MCP_SERVER_PORT`, else 8001), its PID and start time, the
   allotmint-pro checkout and HEAD commit, the `tools/list` tool count, and a

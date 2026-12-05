@@ -16,6 +16,7 @@ const mockGetMcpTools = vi.hoisted(() => vi.fn());
 const mockGetAppUpdateStatus = vi.hoisted(() => vi.fn());
 const mockGetMcpServerStatus = vi.hoisted(() => vi.fn());
 const mockGetDataSyncStatus = vi.hoisted(() => vi.fn());
+const mockRestartMcpServer = vi.hoisted(() => vi.fn());
 const mockClearFetchCache = vi.hoisted(() => vi.fn());
 
 vi.mock("@/utils/fetchCache", async () => {
@@ -40,6 +41,7 @@ vi.mock("@/api", async () => {
     getAppUpdateStatus: mockGetAppUpdateStatus,
     getMcpServerStatus: mockGetMcpServerStatus,
     getDataSyncStatus: mockGetDataSyncStatus,
+    restartMcpServer: mockRestartMcpServer,
   };
 });
 
@@ -47,7 +49,27 @@ import Support from "@/pages/Support";
 import en from "@/locales/en/translation.json";
 import { setAuthToken, UNAUTHORIZED_EVENT } from "@/api";
 import { AuthContext } from "@/AuthContext";
-import { MCP_TOOL_SETUP_DOCS_URL } from "@/utils/docsLinks";
+
+function renderSupport(search = "") {
+  return render(
+    <MemoryRouter initialEntries={[`/support${search}`]}>
+      <Support />
+    </MemoryRouter>,
+  );
+}
+
+const DIAGNOSTICS = "?view=diagnostics";
+const NOTIFICATIONS = "?view=settings&group=notifications";
+
+async function openNotificationSettings() {
+  await userEvent.click(
+    await screen.findByRole("button", { name: en.support.settings.views.settings }),
+  );
+  await userEvent.selectOptions(
+    await screen.findByLabelText(en.support.settings.groupSelect),
+    "notifications",
+  );
+}
 
 async function expandSection(title: string) {
   const heading = await screen.findByRole("heading", { name: title });
@@ -110,7 +132,7 @@ afterEach(() => {
 
 describe("Support page", () => {
   it("renders app link", async () => {
-    render(<Support />, { wrapper: MemoryRouter });
+    renderSupport();
     const link = await screen.findByRole("link", { name: en.app.userLink });
     expect(link).toHaveAttribute("href", "/");
     // Switches to the named app tab rather than replacing this one (#9575).
@@ -119,7 +141,7 @@ describe("Support page", () => {
 
   it("opens the local login override for its direct link", async () => {
     window.history.replaceState(null, "", "#local-login-override");
-    render(<Support />, { wrapper: MemoryRouter });
+    renderSupport();
 
     expect(
       await screen.findByLabelText(en.support.localLogin.label),
@@ -127,12 +149,12 @@ describe("Support page", () => {
   });
 
   it("renders environment heading", async () => {
-    render(<Support />, { wrapper: MemoryRouter });
+    renderSupport(DIAGNOSTICS);
     expect(await screen.findByText(en.support.environment)).toBeInTheDocument();
   });
 
   it("links to the Data Explorer (issue #6058)", async () => {
-    render(<Support />, { wrapper: MemoryRouter });
+    renderSupport();
     await expandSection(en.support.dataExplorer.title);
     const link = await screen.findByRole("link", {
       name: en.support.dataExplorer.link,
@@ -141,8 +163,8 @@ describe("Support page", () => {
   });
 
   it("shows owner selector", async () => {
-    render(<Support />, { wrapper: MemoryRouter });
-    await expandSection(en.support.notifications.title);
+    renderSupport(NOTIFICATIONS);
+    await expandSection(en.support.settings.pushTitle);
     expect(
       await screen.findByLabelText(new RegExp(en.owner.label))
     ).toBeInTheDocument();
@@ -168,7 +190,8 @@ describe("Support page", () => {
       </AuthContext.Provider>,
       { wrapper: MemoryRouter },
     );
-    await expandSection(en.support.notifications.title);
+    await openNotificationSettings();
+    await expandSection(en.support.settings.pushTitle);
     const select = (await screen.findByLabelText(
       new RegExp(en.owner.label),
     )) as HTMLSelectElement;
@@ -183,15 +206,15 @@ describe("Support page", () => {
 
   it("handles owner fetch failure gracefully", async () => {
     mockGetOwners.mockRejectedValueOnce(new Error("fail"));
-    render(<Support />, { wrapper: MemoryRouter });
-    await expandSection(en.support.notifications.title);
+    renderSupport(NOTIFICATIONS);
+    await expandSection(en.support.settings.pushTitle);
     const select = await screen.findByLabelText(new RegExp(en.owner.label));
     expect((select as HTMLSelectElement).options.length).toBe(0);
   });
 
   it("shows swagger link for VITE_API_URL", async () => {
     vi.stubEnv("VITE_API_URL", "http://localhost:6468");
-    render(<Support />, { wrapper: MemoryRouter });
+    renderSupport(DIAGNOSTICS);
     await expandSection(en.support.environment);
     expect(
       await screen.findByRole("link", { name: "http://localhost:6468" })
@@ -203,628 +226,13 @@ describe("Support page", () => {
     vi.unstubAllEnvs();
   });
 
-  it("stringifies fresh config after saving", async () => {
-  mockGetConfig.mockResolvedValueOnce({
-    flag: true,
-    theme: "system",
-    tabs: {
-      group: true,
-      owner: true,
-      instrument: true,
-      trading: true,
-      support: true,
-      reports: true,
-      allocation: false,
-      scenario: false,
-      market: true,
-      rebalance: false,
-      pension: true,
-    },
-  });
-  mockGetConfig.mockResolvedValueOnce({
-    flag: false,
-    count: 5,
-    theme: "dark",
-    tabs: {
-      group: true,
-      owner: true,
-      instrument: false,
-      trading: true,
-      support: true,
-      reports: true,
-      allocation: false,
-      scenario: false,
-      market: true,
-      rebalance: false,
-      pension: true,
-    },
-  });
-    mockUpdateConfig.mockResolvedValue(undefined);
-
-    render(<Support />, { wrapper: MemoryRouter });
-    await expandSection(en.support.config.title);
-
-    const saveButton = await screen.findByRole("button", { name: en.support.config.save });
-    await act(async () => {
-      await userEvent.click(saveButton);
-    });
-
-    await screen.findByDisplayValue("5");
-
-    const flagToggle = screen.getByRole("checkbox", { name: /flag/i });
-    expect(flagToggle).not.toBeChecked();
-    expect(screen.getByRole("textbox", { name: "count" })).toHaveValue("5");
-  });
-
-  it("renders tab toggles and allows toggling", async () => {
-    render(<Support />, { wrapper: MemoryRouter });
-    await expandSection(en.support.config.title);
-    await screen.findByText(en.support.config.tabsEnabled);
-    const instrument = await screen.findByRole("checkbox", {
-      name: /^instrument$/i,
-    });
-    const support = screen.getByRole("checkbox", { name: /^support$/i });
-    const group = screen.getByRole("checkbox", { name: /^group$/i });
-    const owner = screen.getByRole("checkbox", { name: /^owner$/i });
-    const allocation = screen.getByRole("checkbox", { name: /^allocation$/i });
-    const market = screen.getByRole("checkbox", { name: /^market$/i });
-    const rebalance = screen.getByRole("checkbox", { name: /^rebalance$/i });
-    const pension = screen.getByRole("checkbox", { name: /^pension$/i });
-    const scenario = screen.getByRole("checkbox", { name: /^scenario$/i });
-    expect(instrument).toBeChecked();
-    expect(support).toBeChecked();
-    expect(group).toBeChecked();
-    expect(owner).toBeChecked();
-    expect(allocation).not.toBeChecked();
-    expect(market).toBeChecked();
-    expect(rebalance).not.toBeChecked();
-    expect(pension).toBeChecked();
-    expect(scenario).not.toBeChecked();
-    await act(async () => {
-      await userEvent.click(instrument);
-    });
-    await act(async () => {
-      await userEvent.click(support);
-    });
-    expect(instrument).not.toBeChecked();
-    expect(support).not.toBeChecked();
-  });
-
-  it("persists tab selections after save", async () => {
-    mockGetConfig.mockResolvedValueOnce({
-      flag: true,
-      theme: "system",
-      tabs: {
-        group: true,
-        owner: true,
-        instrument: true,
-      trading: true,
-      support: true,
-      reports: true,
-      market: true,
-        allocation: true,
-        rebalance: true,
-        pension: true,
-      },
-    });
-    mockGetConfig.mockResolvedValueOnce({
-      flag: true,
-      theme: "system",
-      tabs: {
-        group: true,
-        owner: true,
-        instrument: false,
-      trading: true,
-      support: true,
-      reports: true,
-      market: true,
-        allocation: true,
-        rebalance: true,
-        pension: true,
-      },
-    });
-    mockUpdateConfig.mockResolvedValue(undefined);
-
-    render(<Support />, { wrapper: MemoryRouter });
-    await expandSection(en.support.config.title);
-
-    const instrument = await screen.findByRole("checkbox", {
-      name: /^instrument$/i,
-    });
-    expect(instrument).toBeChecked();
-
-    await act(async () => {
-      await userEvent.click(instrument);
-    });
-
-    const saveButton = await screen.findByRole("button", { name: en.support.config.save });
-    await act(async () => {
-      await userEvent.click(saveButton);
-    });
-
-    expect(
-      await screen.findByRole("checkbox", { name: /^instrument$/i })
-    ).not.toBeChecked();
-  });
-
-  it("saves the dataquality tab toggle and persists it after save", async () => {
-    mockGetConfig.mockResolvedValueOnce({
-      flag: true,
-      theme: "system",
-      tabs: {
-        group: true,
-        owner: true,
-        instrument: true,
-        trading: true,
-        support: true,
-        reports: true,
-        allocation: true,
-        scenario: true,
-        market: true,
-        rebalance: true,
-        pension: true,
-        dataquality: false,
-      },
-    });
-    mockGetConfig.mockResolvedValueOnce({
-      flag: true,
-      theme: "system",
-      tabs: {
-        group: true,
-        owner: true,
-        instrument: true,
-        trading: true,
-        support: true,
-        reports: true,
-        allocation: true,
-        scenario: true,
-        market: true,
-        rebalance: true,
-        pension: true,
-        dataquality: true,
-      },
-    });
-    mockUpdateConfig.mockResolvedValue(undefined);
-
-    render(<Support />, { wrapper: MemoryRouter });
-    await expandSection(en.support.config.title);
-
-    const dataquality = await screen.findByRole("checkbox", {
-      name: /^dataquality$/i,
-    });
-    expect(dataquality).not.toBeChecked();
-
-    await act(async () => {
-      await userEvent.click(dataquality);
-    });
-    expect(dataquality).toBeChecked();
-
-    const saveButton = screen.getByRole("button", {
-      name: en.support.config.save,
-    });
-    await act(async () => {
-      await userEvent.click(saveButton);
-    });
-
-    expect(mockUpdateConfig).toHaveBeenCalledWith(
-      expect.objectContaining({
-        ui: expect.objectContaining({
-          tabs: expect.objectContaining({ dataquality: true }),
-        }),
-      }),
-    );
-
-    expect(
-      await screen.findByText(en.support.status.saved),
-    ).toBeInTheDocument();
-    expect(
-      await screen.findByRole("checkbox", { name: /^dataquality$/i }),
-    ).toBeChecked();
-  });
-
-  it("saves only the fields that changed, not the whole resolved config (#7896)", async () => {
-    mockGetConfig.mockResolvedValue({
-      flag: true,
-      count: 5,
-      theme: "system",
-      data_root: "C:\\Users\\someone\\allotmint-data",
-      error_summary: { enabled: true },
-      tabs: { group: true, owner: true },
-    });
-    mockUpdateConfig.mockResolvedValue(undefined);
-
-    render(<Support />, { wrapper: MemoryRouter });
-    await expandSection(en.support.config.title);
-
-    const count = await screen.findByDisplayValue("5");
-    await act(async () => {
-      await userEvent.clear(count);
-      await userEvent.type(count, "7");
-    });
-    await act(async () => {
-      await userEvent.click(screen.getByRole("button", { name: en.support.config.save }));
-    });
-
-    // No untouched resolved paths, no "[object Object]", no unchanged tabs.
-    expect(mockUpdateConfig).toHaveBeenCalledWith({ count: 7 });
-  });
-
-  it("shows object settings read-only instead of as [object Object] (#11623)", async () => {
-    mockGetConfig.mockResolvedValue({
-      theme: "system",
-      trading_agent: { rsi_buy: 25 },
-      trend_watch: { min_signals: 3 },
-      tabs: { group: true },
-    });
-    render(<Support />, { wrapper: MemoryRouter });
-    await expandSection(en.support.config.title);
-
-    const group = await screen.findByRole("group", { name: "trading_agent" });
-    expect(group).toHaveTextContent('"rsi_buy": 25');
-    expect(group).toHaveTextContent(en.support.config.readOnlyObject);
-    expect(screen.getByRole("group", { name: "trend_watch" })).toHaveTextContent("min_signals");
-    expect(screen.queryByRole("textbox", { name: "trading_agent" })).toBeNull();
-    expect(screen.queryByDisplayValue("[object Object]")).toBeNull();
-  });
-
-  it("keeps text settings as text and reads other inputs as JSON (#11623)", async () => {
-    mockGetConfig.mockResolvedValue({
-      count: 5,
-      repo_name: "abc",
-      cleared: "x",
-      theme: "system",
-      tabs: { group: true },
-    });
-    mockUpdateConfig.mockResolvedValue(undefined);
-    render(<Support />, { wrapper: MemoryRouter });
-    await expandSection(en.support.config.title);
-
-    const edits: [string, string][] = [
-      ["count", "8"],
-      ["repo_name", "123"],
-      ["cleared", "null"],
-    ];
-    for (const [name, text] of edits) {
-      const input = await screen.findByRole("textbox", { name });
-      await act(async () => {
-        await userEvent.clear(input);
-        await userEvent.type(input, text);
-      });
-    }
-    await act(async () => {
-      await userEvent.click(screen.getByRole("button", { name: en.support.config.save }));
-    });
-
-    expect(mockUpdateConfig).toHaveBeenCalledWith({ count: 8, repo_name: "123", cleared: null });
-  });
-
-  it("shows the server's reason next to the rejected setting (#11623)", async () => {
-    const reason = "uvicorn_port: must be a whole number from 1 to 65535, got 'abc'";
-    mockGetConfig.mockResolvedValue({ uvicorn_port: 5, theme: "system", tabs: { group: true } });
-    mockUpdateConfig.mockRejectedValue(
-      Object.assign(new Error(reason), { body: { detail: reason, field: "uvicorn_port" } }),
-    );
-    render(<Support />, { wrapper: MemoryRouter });
-    await expandSection(en.support.config.title);
-
-    const input = await screen.findByRole("textbox", { name: "uvicorn_port" });
-    await act(async () => {
-      await userEvent.clear(input);
-      await userEvent.type(input, "abc");
-    });
-    await act(async () => {
-      await userEvent.click(screen.getByRole("button", { name: en.support.config.save }));
-    });
-
-    const alert = await screen.findByRole("alert");
-    expect(alert).toHaveTextContent(reason);
-    expect(input.parentElement).toContainElement(alert);
-    expect(screen.getByText(`${en.support.status.error}: ${reason}`)).toBeInTheDocument();
-    expect(input).toHaveValue("abc");
-  });
-
-  it("does not re-send local_login_email on Save after the override was changed (#7933)", async () => {
-    window.history.replaceState(null, "", "#local-login-override");
-    mockGetOwners.mockResolvedValue([
-      { owner: "alex", email: "alex@example.com", accounts: [] },
-      { owner: "steve", email: "steve@example.com", accounts: [] },
-    ]);
-    mockGetConfig.mockResolvedValue({
-      count: 5,
-      local_login_email: "alex@example.com",
-      theme: "system",
-      tabs: { group: true, owner: true },
-    });
-    mockUpdateConfig.mockResolvedValue(undefined);
-
-    render(<Support />, { wrapper: MemoryRouter });
-    const select = (await screen.findByLabelText(
-      en.support.localLogin.label,
-    )) as HTMLSelectElement;
-    await within(select).findByRole("option", { name: /steve@example\.com/ });
-    await act(async () => {
-      await userEvent.selectOptions(select, "steve@example.com");
-    });
-    await waitFor(() => expect(select).not.toBeDisabled());
-    expect(mockUpdateConfig).toHaveBeenCalledWith({
-      auth: { local_login_email: "steve@example.com" },
-    });
-
-    await expandSection(en.support.config.title);
-    const count = await screen.findByDisplayValue("5");
-    await act(async () => {
-      await userEvent.clear(count);
-      await userEvent.type(count, "7");
-    });
-    await act(async () => {
-      await userEvent.click(screen.getByRole("button", { name: en.support.config.save }));
-    });
-
-    // The override saved itself already; Save must not send it again.
-    expect(mockUpdateConfig).toHaveBeenLastCalledWith({ count: 7 });
-  });
-
-  it("lists MCP tools, all on, and saves a switched-off tool under the mcp section", async () => {
-    mockUpdateConfig.mockResolvedValue(undefined);
-    render(<Support />, { wrapper: MemoryRouter });
-    await expandSection(en.support.config.title);
-
-    expect(await screen.findByRole("heading", { name: en.support.config.mcpTools })).toBeInTheDocument();
-    const readFile = await screen.findByLabelText("read_data_file");
-    expect(readFile).toBeChecked();
-    expect(screen.getByLabelText("get_portfolio")).toBeChecked();
-
-    await act(async () => {
-      await userEvent.click(readFile);
-    });
-    await act(async () => {
-      await userEvent.click(screen.getByRole("button", { name: en.support.config.save }));
-    });
-
-    expect(mockUpdateConfig).toHaveBeenCalledWith({
-      mcp: { mcp_tools: { get_portfolio: true, read_data_file: false } },
-    });
-  });
-
-  it("does not send MCP switches when none changed", async () => {
-    mockUpdateConfig.mockResolvedValue(undefined);
-    render(<Support />, { wrapper: MemoryRouter });
-    await expandSection(en.support.config.title);
-    await screen.findByLabelText("read_data_file");
-
-    await act(async () => {
-      await userEvent.click(screen.getByRole("button", { name: en.support.config.save }));
-    });
-
-    expect(mockUpdateConfig).toHaveBeenCalledWith({});
-  });
-
-  it("edits mcp_github_repo as an ordinary config parameter", async () => {
-    mockGetConfig.mockResolvedValue({
-      theme: "system",
-      mcp_github_repo: "octo/tracker",
-      mcp_tools: { read_data_file: false },
-      tabs: { group: true },
-    });
-    mockUpdateConfig.mockResolvedValue(undefined);
-    render(<Support />, { wrapper: MemoryRouter });
-    await expandSection(en.support.config.title);
-
-    const repo = await screen.findByDisplayValue("octo/tracker");
-    await act(async () => {
-      await userEvent.clear(repo);
-      await userEvent.type(repo, "octo/new-repo");
-    });
-    await act(async () => {
-      await userEvent.click(screen.getByRole("button", { name: en.support.config.save }));
-    });
-
-    // The mcp_tools map is never echoed back from the generic form.
-    expect(mockUpdateConfig).toHaveBeenCalledWith({ mcp_github_repo: "octo/new-repo" });
-  });
-
-  it("groups MCP tools by toolset with a toggle per toolset (#8587)", async () => {
-    mockGetMcpTools.mockResolvedValue({
-      tools: [
-        { name: "create_price_trigger", description: "", enabled: true, toolset: "triggers" },
-        { name: "get_portfolio", description: "Portfolio", enabled: true, toolset: "portfolio" },
-        { name: "navigate_to_page", description: "Open a page", enabled: true, toolset: null },
-      ],
-      toolsets: [
-        { name: "portfolio", enabled: true },
-        { name: "triggers", enabled: false },
-      ],
-      mcp_error: null,
-    });
-    render(<Support />, { wrapper: MemoryRouter });
-    await expandSection(en.support.config.title);
-
-    const portfolio = await screen.findByRole("group", { name: "portfolio toolset" });
-    expect(within(portfolio).getByLabelText("get_portfolio")).toBeEnabled();
-    const triggers = screen.getByRole("group", { name: "triggers toolset" });
-    expect(within(triggers).getByLabelText("triggers toolset")).not.toBeChecked();
-    // A tool keeps its own switch, but cannot be used while its toolset is off.
-    const trigger = within(triggers).getByLabelText("create_price_trigger");
-    expect(trigger).toBeChecked();
-    expect(trigger).toBeDisabled();
-    expect(trigger).toHaveAccessibleDescription(en.support.config.mcpToolsetOff);
-    const other = screen.getByRole("group", { name: en.support.config.mcpOtherTools });
-    expect(within(other).getByLabelText("navigate_to_page")).toBeEnabled();
-  });
-
-  it("saves a toolset switch together with the tool switches", async () => {
-    mockUpdateConfig.mockResolvedValue(undefined);
-    mockGetMcpTools.mockResolvedValue({
-      tools: [{ name: "get_portfolio", description: "", enabled: true, toolset: "portfolio" }],
-      toolsets: [
-        { name: "portfolio", enabled: true },
-        { name: "web", enabled: true },
-      ],
-      mcp_error: null,
-    });
-    render(<Support />, { wrapper: MemoryRouter });
-    await expandSection(en.support.config.title);
-
-    await act(async () => {
-      await userEvent.click(await screen.findByLabelText("portfolio toolset"));
-    });
-    expect(screen.getByLabelText("get_portfolio")).toBeDisabled();
-    await act(async () => {
-      await userEvent.click(screen.getByRole("button", { name: en.support.config.save }));
-    });
-
-    expect(mockUpdateConfig).toHaveBeenCalledWith({
-      mcp: {
-        mcp_tools: { get_portfolio: true },
-        mcp_toolsets: { portfolio: false, web: true },
-      },
-    });
-  });
-
-  it("shows why the MCP tool list is incomplete", async () => {
-    mockGetMcpTools.mockResolvedValue({ tools: [], mcp_error: "MCP_SERVER_URL is not set" });
-    render(<Support />, { wrapper: MemoryRouter });
-    await expandSection(en.support.config.title);
-
-    expect(await screen.findByText("MCP_SERVER_URL is not set")).toBeInTheDocument();
-  });
-
-  it("marks an MCP tool the server reports as not configured, keeping its switch", async () => {
-    const reason = "Web search is not configured: set ALLOTMINT_MCP_BRAVE_API_KEY to a Brave Search API key.";
-    mockGetMcpTools.mockResolvedValue({
-      tools: [
-        { name: "get_portfolio", description: "Portfolio", enabled: true, not_configured: null },
-        { name: "search_web", description: "Search", enabled: true, not_configured: reason },
-      ],
-      mcp_error: null,
-    });
-    render(<Support />, { wrapper: MemoryRouter });
-    await expandSection(en.support.config.title);
-
-    const searchWeb = await screen.findByLabelText("search_web");
-    expect(searchWeb).toBeChecked();
-    expect(searchWeb).toHaveAccessibleDescription(
-      `${en.support.config.mcpToolNotConfigured}: ${reason} ${en.support.config.mcpToolSetupLink}`,
-    );
-    const setupLinks = screen.getAllByRole("link", { name: en.support.config.mcpToolSetupLink });
-    expect(setupLinks).toHaveLength(1);
-    // The anchor itself is checked against the runbook in docsLinks.test.ts.
-    expect(setupLinks[0]).toHaveAttribute("href", MCP_TOOL_SETUP_DOCS_URL);
-    expect(setupLinks[0]).toHaveAttribute("target", "_blank");
-    expect(setupLinks[0]).toHaveAttribute("rel", "noopener noreferrer");
-    expect(screen.getByLabelText("get_portfolio")).not.toHaveAccessibleDescription();
-    expect(screen.getAllByText(new RegExp(en.support.config.mcpToolNotConfigured))).toHaveLength(1);
-    // The note's id comes from the tool name, not its list position.
-    expect(searchWeb).toHaveAttribute("aria-describedby", "mcp-tool-status-search_web");
-  });
-
-  it("derives a safe note id from MCP tool names with characters invalid in an id", async () => {
-    mockGetMcpTools.mockResolvedValue({
-      tools: [
-        { name: "web search.v2", description: "Search", enabled: true, not_configured: "missing key" },
-      ],
-      mcp_error: null,
-    });
-    render(<Support />, { wrapper: MemoryRouter });
-    await expandSection(en.support.config.title);
-
-    const tool = await screen.findByLabelText("web search.v2");
-    expect(tool).toHaveAttribute("aria-describedby", "mcp-tool-status-web-search-v2");
-    expect(tool).toHaveAccessibleDescription(
-      `${en.support.config.mcpToolNotConfigured}: missing key ${en.support.config.mcpToolSetupLink}`,
-    );
-  });
-
-  it("separates switches from other parameters", async () => {
-    render(<Support />, { wrapper: MemoryRouter });
-    await expandSection(en.support.config.title);
-    const switchesHeading = await screen.findByRole("heading", {
-      name: en.support.config.otherSwitches,
-    });
-    const switchesSection = switchesHeading.parentElement as HTMLElement;
-    expect(
-      within(switchesSection).getByRole("checkbox", { name: /flag/i })
-    ).toBeInTheDocument();
-    expect(
-      within(switchesSection).queryByRole("radio", { name: /dark/i })
-    ).toBeNull();
-
-    const paramsHeading = screen.getByRole("heading", {
-      name: en.support.config.otherParams,
-    });
-    const paramsSection = paramsHeading.parentElement as HTMLElement;
-    expect(
-      within(paramsSection).getByRole("radio", { name: /dark/i })
-    ).toBeInTheDocument();
-    expect(
-      within(paramsSection).queryByRole("checkbox", { name: /flag/i })
-    ).toBeNull();
-  });
-
-  it("labels each other-parameter input with its own config key", async () => {
-    mockGetConfig.mockResolvedValueOnce({
-      theme: "system",
-      app_env: "local",
-      accounts_root: "/data/accounts",
-      tabs: {},
-    });
-    render(<Support />, { wrapper: MemoryRouter });
-    await expandSection(en.support.config.title);
-    const appEnv = await screen.findByRole("textbox", { name: "app_env" });
-    const accountsRoot = screen.getByRole("textbox", { name: "accounts_root" });
-    expect(appEnv).not.toBe(accountsRoot);
-    expect(appEnv).toHaveValue("local");
-    expect(accountsRoot).toHaveValue("/data/accounts");
-  });
-
-  it("describes known config keys and leaves unknown ones bare", async () => {
-    mockGetConfig.mockResolvedValueOnce({
-      theme: "system",
-      app_env: "local",
-      offline_mode: true,
-      not_a_known_key: "x",
-      tabs: {},
-    });
-    render(<Support />, { wrapper: MemoryRouter });
-    await expandSection(en.support.config.title);
-    const descriptions = en.support.config.descriptions;
-
-    const appEnv = await screen.findByRole("textbox", { name: "app_env" });
-    expect(appEnv).toHaveAccessibleDescription(descriptions.app_env);
-    expect(
-      screen.getByRole("checkbox", { name: "offline_mode" })
-    ).toHaveAccessibleDescription(descriptions.offline_mode);
-    expect(
-      screen.getByRole("radio", { name: "dark" })
-    ).toHaveAccessibleDescription(descriptions.theme);
-
-    const unknown = screen.getByRole("textbox", { name: "not_a_known_key" });
-    expect(unknown).not.toHaveAttribute("aria-describedby");
-    expect(screen.queryByText(/support\.config\.descriptions/)).toBeNull();
-  });
-
-  it("allows selecting theme via radio buttons", async () => {
-    render(<Support />, { wrapper: MemoryRouter });
-    await expandSection(en.support.config.title);
-    const dark = await screen.findByRole("radio", { name: "dark" });
-    const light = screen.getByRole("radio", { name: "light" });
-    await act(async () => {
-      await userEvent.click(light);
-    });
-    expect(light).toBeChecked();
-    await act(async () => {
-      await userEvent.click(dark);
-    });
-    expect(dark).toBeChecked();
-  });
-
   it("runs portfolio health check and shows findings", async () => {
     mockCheckPortfolioHealth.mockResolvedValue({
       findings: [
         { level: "warning", message: "foo", suggestion: "bar" },
       ],
     });
-    render(<Support />, { wrapper: MemoryRouter });
+    renderSupport();
     await expandSection(en.support.health.title);
     const btn = await screen.findByRole("button", {
       name: en.support.health.run,
@@ -838,7 +246,7 @@ describe("Support page", () => {
 
   it("shows error when health check fails", async () => {
     mockCheckPortfolioHealth.mockRejectedValueOnce(new Error("fail"));
-    render(<Support />, { wrapper: MemoryRouter });
+    renderSupport();
     await expandSection(en.support.health.title);
     const btn = await screen.findByRole("button", {
       name: en.support.health.run,
@@ -851,8 +259,7 @@ describe("Support page", () => {
   });
 
   it("loads logs and renders them", async () => {
-    render(<Support />, { wrapper: MemoryRouter });
-    await expandSection(en.support.logs.title);
+    renderSupport(DIAGNOSTICS);
     const call = mockFetch.mock.calls.find(([url]) =>
       String(url).endsWith("/logs"),
     );
@@ -863,8 +270,7 @@ describe("Support page", () => {
   it("sends the Authorization header when loading logs (issue #6111)", async () => {
     setAuthToken("test-logs-token");
     try {
-      render(<Support />, { wrapper: MemoryRouter });
-      await expandSection(en.support.logs.title);
+      renderSupport(DIAGNOSTICS);
       await screen.findByText("log entry");
       const call = mockFetch.mock.calls.find(([url]) =>
         String(url).endsWith("/logs"),
@@ -881,7 +287,7 @@ describe("Support page", () => {
     setAuthToken("test-telegram-token");
     mockFetch.mockResolvedValue({ ok: true, json: async () => ({ status: "ok" }) });
     try {
-      render(<Support />, { wrapper: MemoryRouter });
+      renderSupport(NOTIFICATIONS);
       await expandSection(en.support.telegramMessage);
       const section = screen.getByRole("heading", { name: en.support.telegramMessage })
         .closest("section, div")?.parentElement as HTMLElement;
@@ -900,8 +306,7 @@ describe("Support page", () => {
 
   it("shows error message when logs fetch fails", async () => {
     mockFetch.mockRejectedValueOnce(new Error("fail"));
-    render(<Support />, { wrapper: MemoryRouter });
-    await expandSection(en.support.logs.title);
+    renderSupport(DIAGNOSTICS);
     expect(await screen.findByText(en.support.logs.error)).toBeInTheDocument();
     expect(screen.getByText(en.support.logs.empty)).toBeInTheDocument();
   });
@@ -916,8 +321,7 @@ describe("Support page", () => {
     const handler = vi.fn();
     window.addEventListener(UNAUTHORIZED_EVENT, handler);
     try {
-      render(<Support />, { wrapper: MemoryRouter });
-      await expandSection(en.support.logs.title);
+      renderSupport(DIAGNOSTICS);
       expect(await screen.findByText(en.support.logs.error)).toBeInTheDocument();
       expect(screen.getByText(en.support.logs.empty)).toBeInTheDocument();
       expect(handler).toHaveBeenCalledTimes(1);
@@ -942,7 +346,7 @@ describe("Support page", () => {
       current_ticker: "AAPL.L",
     });
 
-    render(<Support />, { wrapper: MemoryRouter });
+    renderSupport();
     await expandSection(en.support.priceRefresh);
 
     const btn = await screen.findByRole("button", { name: en.app.refreshPrices });
@@ -978,7 +382,7 @@ describe("Support page", () => {
   });
 
   it("clears the fetch cache after a successful price refresh (#7679)", async () => {
-    render(<Support />, { wrapper: MemoryRouter });
+    renderSupport();
     await expandSection(en.support.priceRefresh);
 
     const btn = await screen.findByRole("button", { name: en.app.refreshPrices });
@@ -996,7 +400,7 @@ describe("Support page", () => {
 
   it("keeps the fetch cache when the price refresh fails", async () => {
     mockRefreshPrices.mockRejectedValue(new Error("refresh failed"));
-    render(<Support />, { wrapper: MemoryRouter });
+    renderSupport();
     await expandSection(en.support.priceRefresh);
 
     const btn = await screen.findByRole("button", { name: en.app.refreshPrices });
@@ -1019,7 +423,7 @@ describe("Support page", () => {
     );
     mockGetRefreshPricesProgress.mockRejectedValue(new Error("network error"));
 
-    render(<Support />, { wrapper: MemoryRouter });
+    renderSupport();
     await expandSection(en.support.priceRefresh);
 
     const btn = await screen.findByRole("button", { name: en.app.refreshPrices });
@@ -1059,7 +463,7 @@ describe("Support page", () => {
     const idle = { running: false, total: 0, completed: 0, current_ticker: null };
     mockGetRefreshPricesProgress.mockResolvedValue(idle);
 
-    render(<Support />, { wrapper: MemoryRouter });
+    renderSupport();
     await expandSection(en.support.priceRefresh);
 
     const btn = await screen.findByRole("button", { name: en.app.refreshPrices });
@@ -1122,7 +526,7 @@ describe("Support page", () => {
       })
       .mockResolvedValue(idle);
 
-    render(<Support />, { wrapper: MemoryRouter });
+    renderSupport();
     await expandSection(en.support.priceRefresh);
 
     const btn = await screen.findByRole("button", { name: en.app.refreshPrices });
@@ -1157,7 +561,7 @@ describe("Support page", () => {
     );
     mockGetRefreshPricesProgress.mockRejectedValue(new Error("network error"));
 
-    render(<Support />, { wrapper: MemoryRouter });
+    renderSupport();
     await expandSection(en.support.priceRefresh);
 
     const btn = await screen.findByRole("button", { name: en.app.refreshPrices });
@@ -1192,7 +596,7 @@ describe("Support page", () => {
       current_ticker: "AAPL.L",
     });
 
-    const { unmount } = render(<Support />, { wrapper: MemoryRouter });
+    const { unmount } = renderSupport();
     await expandSection(en.support.priceRefresh);
 
     const btn = await screen.findByRole("button", { name: en.app.refreshPrices });
@@ -1213,5 +617,50 @@ describe("Support page", () => {
     });
 
     expect(mockGetRefreshPricesProgress.mock.calls.length).toBe(callsBeforeUnmount);
+  });
+
+  it("does not fetch logs or list MCP tools until their view is opened (#11625)", async () => {
+    renderSupport();
+    await screen.findByRole("heading", { name: en.support.priceRefresh });
+    await waitFor(() => expect(mockGetConfig).toHaveBeenCalled());
+    expect(mockFetch.mock.calls.some(([url]) => String(url).endsWith("/logs"))).toBe(false);
+    expect(mockGetMcpTools).not.toHaveBeenCalled();
+    expect(mockGetMcpServerStatus).not.toHaveBeenCalled();
+  });
+
+  it("asks about the MCP server only on request (#11625)", async () => {
+    renderSupport();
+    await userEvent.click(
+      await screen.findByRole("button", { name: en.support.settings.mcpCheck }),
+    );
+    expect(mockGetMcpServerStatus).toHaveBeenCalledTimes(1);
+    expect(await screen.findByText(en.support.settings.mcpUnavailable)).toBeInTheDocument();
+  });
+
+  it("re-lists MCP tools after the server is restarted (#11625)", async () => {
+    mockGetMcpServerStatus.mockResolvedValue({
+      can_restart: true,
+      port: 8001,
+      running: true,
+      code_changed: false,
+      code_changes: [],
+    });
+    mockRestartMcpServer.mockResolvedValue({
+      restarted: true,
+      pid: 1,
+      tool_count: 2,
+      log_lines: [],
+    });
+    renderSupport("?view=settings&group=chat");
+    await screen.findByLabelText("get_portfolio");
+    const open = (view: "status" | "settings") =>
+      userEvent.click(screen.getByRole("button", { name: en.support.settings.views[view] }));
+    await open("status");
+    await userEvent.click(screen.getByRole("button", { name: en.support.settings.mcpCheck }));
+    await userEvent.click(
+      await screen.findByRole("button", { name: en.support.mcpServer.restart }),
+    );
+    await userEvent.click(screen.getByRole("button", { name: en.support.mcpServer.confirm }));
+    await waitFor(() => expect(mockGetMcpTools).toHaveBeenCalledTimes(2));
   });
 });

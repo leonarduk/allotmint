@@ -187,3 +187,24 @@ def test_alpha_vantage_enabled_can_be_saved(config_path, client):
     assert response.status_code == 200, response.text
     assert response.json()["alpha_vantage_enabled"] is True
     assert yaml.safe_load(config_path.read_text(encoding="utf-8"))["market_data"]["alpha_vantage_enabled"] is True
+
+
+@pytest.mark.parametrize(
+    ("name", "field", "value"),
+    [("trading_agent", "rsi_buy", 20), ("trend_watch", "min_signals", 4)],
+)
+def test_object_entry_saved_under_trading_takes_effect(config_path, client, name, field, value):
+    # What the Support page's object editors send (#11625): a top-level
+    # ``trend_watch:`` block is never read, so the entry goes in the section.
+    response = client.put("/config", json={"trading": {name: {field: value}}})
+
+    assert response.status_code == 200, response.text
+    assert response.json()[name][field] == value
+    assert yaml.safe_load(config_path.read_text(encoding="utf-8"))["trading"][name][field] == value
+
+
+def test_rejected_object_entry_names_the_field(config_path, client):
+    response = client.put("/config", json={"trading": {"trend_watch": {"min_signals": 0}}})
+
+    assert response.status_code == 400
+    assert response.json()["field"] == "trend_watch.min_signals"

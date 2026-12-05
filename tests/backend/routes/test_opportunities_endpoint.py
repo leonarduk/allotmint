@@ -424,6 +424,7 @@ def test_group_one_day_on_monday_returns_fridays_movers(monkeypatch, client):
         return closes[sym].get(day, closes[sym][fri] if day > fri else None)
 
     monkeypatch.setattr(ia, "_close_on", fake_close_on)
+    monkeypatch.setattr(ia, "_gbp_close_on", fake_close_on)
     monkeypatch.setattr(opportunities_mod.trading_agent, "run", lambda tickers, notify=False: [])
 
     response = client.get("/opportunities", params={"group": "issue-10756", "days": 1, "limit": 10})

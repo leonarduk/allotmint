@@ -270,7 +270,7 @@ def test_price_change_pct_warns_large_change(monkeypatch, caplog):
 def test_top_movers_filter_and_anomalies(monkeypatch):
     _fixed_today(monkeypatch)
     monkeypatch.setattr(ia, "_resolve_full_ticker", lambda t, latest: (t, "L"))
-    monkeypatch.setattr(ia, "_close_on", lambda sym, ex, d: 100.0)
+    monkeypatch.setattr(ia, "_gbp_close_on", lambda sym, ex, d: 100.0)
     monkeypatch.setattr(
         ia,
         "price_change_pct",
@@ -299,7 +299,7 @@ def test_top_movers_workers_inherit_cache_only(monkeypatch):
         return 1.0
 
     monkeypatch.setattr(ia, "_resolve_full_ticker", lambda t, latest: (t, "L"))
-    monkeypatch.setattr(ia, "_close_on", lambda sym, ex, d: 100.0)
+    monkeypatch.setattr(ia, "_gbp_close_on", lambda sym, ex, d: 100.0)
     monkeypatch.setattr(ia, "price_change_pct", fake_change)
     monkeypatch.setattr(ia, "get_security_meta", lambda t: {})
 
@@ -317,7 +317,7 @@ def test_top_movers_includes_instrument_type(monkeypatch):
     """#6876: every gainer/loser row carries instrument_type from security meta."""
     _fixed_today(monkeypatch)
     monkeypatch.setattr(ia, "_resolve_full_ticker", lambda t, latest: (t, "L"))
-    monkeypatch.setattr(ia, "_close_on", lambda sym, ex, d: 100.0)
+    monkeypatch.setattr(ia, "_gbp_close_on", lambda sym, ex, d: 100.0)
     monkeypatch.setattr(ia, "price_change_pct", lambda t, d: {"AAA": 5.0, "BBB": -2.0}.get(t))
     monkeypatch.setattr(
         ia,
@@ -444,7 +444,7 @@ def test_top_movers_weekend_reporting_date(monkeypatch):
         calls.append(d)
         return 101.0
 
-    monkeypatch.setattr(ia, "_close_on", fake_close_on)
+    monkeypatch.setattr(ia, "_gbp_close_on", fake_close_on)
 
     res = ia.top_movers(["AAA"], 7)
 
@@ -466,7 +466,7 @@ def test_price_and_changes_weekend_reporting_date(monkeypatch):
         calls.append(d)
         return 55.0
 
-    monkeypatch.setattr(ia, "_close_on", fake_close_on)
+    monkeypatch.setattr(ia, "_gbp_close_on", fake_close_on)
     ia._price_and_changes.cache_clear()
 
     res = ia._price_and_changes("ABC")
@@ -505,7 +505,12 @@ def test_top_movers_one_day_on_monday_returns_fridays_movers(monkeypatch):
     monkeypatch.setattr(ia, "get_security_meta", lambda t: {"name": t})
     fri, thu = dt.date(2026, 10, 9), dt.date(2026, 10, 8)
     closes = {"UP": {thu: 100.0, fri: 110.0}, "DOWN": {thu: 100.0, fri: 95.0}}
-    monkeypatch.setattr(ia, "_close_on", lambda s, e, d: closes[s].get(ia._nearest_weekday(d, forward=False)))
+
+    def stub_close(s, e, d):
+        return closes[s].get(ia._nearest_weekday(d, forward=False))
+
+    monkeypatch.setattr(ia, "_close_on", stub_close)
+    monkeypatch.setattr(ia, "_gbp_close_on", stub_close)
 
     res = ia.top_movers(["UP", "DOWN"], 1)
 

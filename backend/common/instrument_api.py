@@ -21,13 +21,13 @@ import threading
 from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
-from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
 import pandas as pd
 
 from backend.common.constants import ACCOUNTS, HOLDINGS, OWNER, PRICE_CHANGE_WINDOWS
 from backend.common.group_portfolio import build_group_portfolio
-from backend.common.holding_utils import load_latest_prices
+from backend.common.holding_utils import gbp_close_from_frame, load_latest_prices
 from backend.common.instruments import list_group_definitions
 from backend.common.numeric_utils import is_nan
 from backend.common.portfolio_utils import get_security_meta, list_all_unique_tickers
@@ -540,7 +540,7 @@ def intraday_timeseries_for_ticker(ticker: str) -> Dict[str, Any]:
 
 
 _CLOSE_ON_CACHE_MAXSIZE = 2048
-_close_on_cache: "OrderedDict[tuple[str, str, dt.date], float]" = OrderedDict()
+_close_on_cache: "OrderedDict[tuple[str, str, dt.date, str], float]" = OrderedDict()
 # Guards _close_on_cache's mutations only (check/insert/evict), not the
 # load_meta_timeseries_range call on a miss -- unlike lru_cache's C
 # implementation, OrderedDict.move_to_end/popitem aren't atomic across a
@@ -591,12 +591,16 @@ def _close_on_cache_only(sym: str, ex: str, snap: dt.date) -> Optional[float]:
       not worth a second code path to special-case, since a NaN close for an
       already-cached day is rare (#8232 review round 7).
     """
-    key = (sym, ex, snap)
+    return _memoized_close((sym, ex, snap, "stored"), lambda: _close_on_impl(sym, ex, snap))
+
+
+def _memoized_close(key: Tuple[str, str, dt.date, str], load: Callable[[], Optional[float]]) -> Optional[float]:
+    """Return ``load()`` memoized under ``key``; ``None`` results are not kept."""
     with _close_on_cache_lock:
         if key in _close_on_cache:
             _close_on_cache.move_to_end(key)
             return _close_on_cache[key]
-    result = _close_on_impl(sym, ex, snap)
+    result = load()
     if result is not None:
         with _close_on_cache_lock:
             _close_on_cache[key] = result
@@ -637,6 +641,30 @@ def _close_on(sym: str, ex: str, d: dt.date) -> Optional[float]:
 
 
 register_meta_cache_clearer(_close_on_cache_only.cache_clear)
+
+
+def _gbp_close_on_impl(sym: str, ex: str, snap: dt.date) -> Optional[float]:
+    """Return the GBP close for ``sym.ex`` on the (already weekend-snapped) date ``snap``."""
+    df = load_meta_timeseries_range(sym, ex, start_date=snap, end_date=snap)
+    if df is None or df.empty:
+        return None
+    close = gbp_close_from_frame(df, sym, ex, f"{sym}.{ex}", {})
+    return None if close is None else close[0]
+
+
+def _gbp_close_on(sym: str, ex: str, d: dt.date) -> Optional[float]:
+    """Return the close for ``sym.ex`` on date ``d`` in GBP, for display.
+
+    ``_close_on`` returns the cached value as stored, which is only fit for
+    ratios: a pence line with a scaling override would read ~100x too high
+    (#11653). Scaling and FX are shared with the latest-price path. Memoized
+    like ``_close_on`` inside a ``cache_only()`` block.
+    """
+    snap = _nearest_weekday(d, forward=False)
+    if is_cache_only():
+        return _memoized_close((sym, ex, snap, "gbp"), lambda: _gbp_close_on_impl(sym, ex, snap))
+    return _gbp_close_on_impl(sym, ex, snap)
+
 
 # Trading days ``_last_close_on_or_before`` steps back past a day with no
 # usable close (#9926).
@@ -759,7 +787,7 @@ def top_movers(
             return None, None
         sym, ex = resolved
         full = f"{sym}.{ex}" if ex else sym
-        last_px = _close_on(sym, ex, last_price_date)
+        last_px = _gbp_close_on(sym, ex, last_price_date)
         meta = get_security_meta(full) or {}
         return (
             {
@@ -773,7 +801,7 @@ def top_movers(
             None,
         )
 
-    # See _PRICE_FETCH_MAX_WORKERS above: price_change_pct/_close_on are the
+    # See _PRICE_FETCH_MAX_WORKERS above: the price lookups are the
     # slow, I/O-bound part, and independent per ticker, so fetch them
     # concurrently rather than one ticker at a time.
     if candidates:
@@ -823,7 +851,7 @@ def _price_and_changes(ticker: str) -> Dict[str, Any]:
         last_time = snap.get("last_price_time")
         is_stale = bool(snap.get("is_stale", False))
     else:
-        last_px = _close_on(sym, ex, last_price_date)
+        last_px = _gbp_close_on(sym, ex, last_price_date)
         last_time = None
         is_stale = True
 

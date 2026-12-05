@@ -62,6 +62,19 @@ def test_repeated_writes_by_one_process_count_each_failure_once():
     assert feed_status.load_record("fx").consecutive_failures == 3
 
 
+@pytest.mark.parametrize(
+    "stored", [{"last_success": "soon"}, {"last_attempt": 5}, {"consecutive_failures": "2"}, ["not", "a", "record"]]
+)
+def test_a_malformed_record_is_unavailable_and_the_next_event_replaces_it(stored):
+    feed_status._storage("stooq").save(stored)
+
+    with pytest.raises(feed_status.FeedStatusUnavailable):
+        feed_status.load_record("stooq")
+
+    feed_status.record_success("stooq")
+    assert feed_status.load_record("stooq").last_success is not None
+
+
 def test_a_bot_run_writes_the_events_it_left_in_memory(monkeypatch):
     def refresh():
         feed_status.record_success("yahoo-dividends")

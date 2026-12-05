@@ -203,11 +203,23 @@ def _read(storage: JSONStorage) -> FeedRecord:
     # S3 ``load_existing`` tells a missing record (None) from a failed read.
     loader = getattr(storage, "load_existing", None) or storage.load
     try:
-        data = loader() or {}
-    except (ClientError, BotoCoreError, OSError, ValueError) as exc:
+        return _parse(loader() or {})
+    except (ClientError, BotoCoreError, OSError, TypeError, ValueError) as exc:
         raise FeedStatusUnavailable(str(exc)) from exc
+
+
+def _parse(data: object) -> FeedRecord:
+    """``data`` as a record; ``TypeError`` or ``ValueError`` when it is not a usable one."""
+    if not isinstance(data, dict):
+        raise ValueError("feed status is not a JSON object")
     known = {f.name for f in fields(FeedRecord)}
-    return FeedRecord(**{k: v for k, v in data.items() if k in known})
+    record = FeedRecord(**{k: v for k, v in data.items() if k in known})
+    for value in (record.last_attempt, record.last_success, record.last_failure):
+        if value is not None:
+            datetime.fromisoformat(value)
+    if not isinstance(record.consecutive_failures, int) or not isinstance(record.last_error, (str, type(None))):
+        raise ValueError("feed status has a field of the wrong type")
+    return record
 
 
 def _latest(first: Optional[str], second: Optional[str]) -> Optional[str]:

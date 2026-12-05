@@ -25,7 +25,7 @@ from __future__ import annotations
 import calendar
 import math
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 from typing import Any, Iterable, Mapping, Optional
 
 from backend.common.account_identity import (
@@ -140,10 +140,12 @@ def interest_period(as_of: date, interest_day: Optional[int]) -> InterestPeriod:
     second run in the same month resolves to the same key.
 
     Without one, the period is the calendar month to date, keyed by the month.
+    Its exclusive ``start`` is the last day of the month before, so the 1st is
+    inside it: interest a statement dates on the 1st must count as covering it.
     """
     if interest_day is None:
         end = as_of
-        start = as_of.replace(day=1)
+        start = as_of.replace(day=1) - timedelta(days=1)
         return InterestPeriod(start=start, end=end, key=f"{end:%Y-%m}")
     end = _most_recent_day(interest_day, as_of)
     start = _shift_month(end.replace(day=1), -1).replace(day=interest_day)

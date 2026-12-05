@@ -118,7 +118,10 @@ def test_a_late_run_books_the_day_it_missed_not_a_partial_period():
 def test_without_a_chosen_day_the_period_is_the_month_to_date():
     period = accrual.interest_period(date(2026, 12, 3), None)
 
-    assert (period.start, period.end, period.days) == (date(2026, 12, 1), date(2026, 12, 3), 2)
+    assert (period.start, period.end, period.days) == (date(2026, 11, 30), date(2026, 12, 3), 3)
+    # Statement interest dated on the 1st is inside the month it covers.
+    assert period.covers("2026-12-01")
+    assert not period.covers("2026-11-30")
 
 
 def test_interest_is_simple_on_the_balance_over_a_365_day_year():

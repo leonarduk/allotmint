@@ -1528,6 +1528,11 @@
       "remove": "Supprimer",
       "removeLabel": "{{name}} : supprimer la somme de {{year}}",
       "lumpColumn": "Sommes ponctuelles",
+      "savingsUsed": "Épargne utilisée",
+      "downloadCsv": "Télécharger le détail annuel en CSV",
+      "downloadYearCsv": "CSV",
+      "downloadYearCsvLabel": "Télécharger les entrées et sorties de {{year}} en CSV",
+      "savingsFirst": "L'épargne couvre d'abord le déficit de dépenses, y compris les sommes ponctuelles ; les pots de pension couvrent le reste.",
       "personAtAge": "{{name}} ({{age}} ans)",
       "agesUnderYears": "Les âges sous chaque année suivent l'ordre de la légende.",
       "spending": "Dépenses",
@@ -1577,6 +1582,7 @@
       "surplusSurvivor": "À partir de {{year}}, après la fin du plan de {{ended}}, le revenu après impôt est de {{total}} par an, soit {{gap}} au-dessus de dépenses de {{spending}} (deux tiers du montant du foyer).",
       "shortfallSurvivor": "À partir de {{year}}, après la fin du plan de {{ended}}, le revenu après impôt est de {{total}} par an, soit {{gap}} en dessous de dépenses de {{spending}} (deux tiers du montant du foyer).",
       "unknownGap": "À partir de {{year}}, le revenu après impôt est de {{total}} par an. Saisissez le salaire ou les dépenses actuelles manquants pour le comparer aux dépenses.",
+      "savingsCover": "L'épargne couvre {{amount}} de ce manque cette année.",
       "basis": "Le revenu est après impôt sur le revenu estimé, 25 % de chaque retrait de son propre capital étant non imposables. Tous les montants sont en argent d'aujourd'hui avec une inflation de {{inflation}} %.",
       "potEmpty": "Le capital retraite de {{name}} est épuisé en {{year}} ; il ne verse plus rien ensuite.",
       "potEmptyCell": "Capital épuisé",
@@ -1602,7 +1608,7 @@
       "retirementAgeLabel": "Âge de départ à la retraite",
       "retirementAgePlaceholder": "Âge de la State Pension",
       "statePensionStartsLater": "Partir à la retraite à {{retirementAge}} ans signifie que votre State Pension n'est versée qu'à {{spa}} ans ; elle n'est donc pas incluse dans le revenu à la retraite ci-dessus.",
-      "retirementAgeAccessHelper": "La pension ne peut normalement pas être perçue avant {{age}} ans (55, ou 57 à partir du 6 avril 2028) : {{age}} est donc l'âge le plus tôt possible. Un âge de pension protégé peut autoriser un accès plus tôt."
+      "retirementAgeAccessHelper": "La pension ne peut normalement pas être perçue avant {{age}} ans (55, ou 57 à partir du 6 avril 2028). Un départ plus tôt reste possible : vous vivriez alors de votre épargne, donc aucun revenu de pension n’est affiché avant {{age}} ans."
     },
     "allowance": {
       "helper": "Vous + employeur : {{total}} par mois. Cette page plafonne les cotisations combinées à l'abattement annuel standard de {{monthlyLimit}} par mois ({{annualLimit}} par an, allègement fiscal inclus). Le vôtre peut être plus bas : un avertissement apparaît si le salaire et les cotisations le réduisent. Les autres revenus imposables, le report des années précédentes et le plafond « money purchase » (après un retrait flexible) ne sont pas vérifiés."
@@ -1699,6 +1705,8 @@
       "kicker": "Maintenant"
     },
     "projectedPot": "Capital projeté à {{age}} ans (argent d'aujourd'hui)",
+    "spendingFromBudget": "Part de votre budget ménager de {{amount}} par mois. Modifiez le budget ou déplacez le curseur pour prévoir un autre montant.",
+    "spendingFromLines": "Défini par les lignes de votre budget ({{amount}} par mois). Modifiez-les dans Budget du foyer.",
     "statePensionLabel": "Pension publique (£/an)",
     "title": "Prévision de retraite",
     "contribution": {
@@ -1727,11 +1735,26 @@
       "placeholder": "Loyer ou crédit immobilier",
       "monthly": "Mensuel",
       "yearly": "Annuel",
-      "endYearHelper": "Vous pouvez indiquer l'année où un poste se termine (un crédit immobilier, des frais de scolarité ou toute dépense qui cesse). Il cesse de compter comme dépense à partir de l'année suivante.",
+      "rowStartYear": "Année de début de {{item}}",
+      "startYearPlaceholder": "Début (année)",
+      "endYearHelper": "Vous pouvez indiquer l'année de début et l'année de fin d'un poste (un crédit immobilier, des frais de scolarité ou toute dépense qui commence plus tard ou cesse). Il compte à partir de son année de début et cesse de compter comme dépense à partir de l'année suivant sa fin.",
       "unlistedHelper": "Seuls les postes indiqués ici comptent comme dépenses. Tout ce que vous omettez est traité comme de l'argent épargné, ce qui fait paraître le solde meilleur qu'il ne sera.",
       "missingWarning": "Aucun budget enregistré pour l'instant : le plan ne peut donc pas afficher vos dépenses. Les années travaillées affichent « — » et le solde d'épargne reste inchangé. Indiquez ci-dessus ce que le foyer dépense actuellement.",
       "rowEndYear": "Année de fin de {{item}}",
-      "endYearPlaceholder": "Fin (année)"
+      "endYearPlaceholder": "Fin (année)",
+      "csv": {
+        "helper": "Téléchargez ce budget au format CSV, ou importez un fichier pour remplacer les lignes ci-dessous.",
+        "export": "Exporter le budget",
+        "import": "Importer un budget",
+        "imported": "Budget importé.",
+        "empty": "Ce fichier ne contient aucune ligne de budget.",
+        "tooMany": "Un budget peut contenir au maximum {{max}} lignes.",
+        "rowName": "Ligne {{row}} : chaque ligne doit avoir un nom.",
+        "rowAmount": "Ligne {{row}} : \"{{amount}}\" n’est pas un montant.",
+        "rowFrequency": "Ligne {{row}} : \"{{frequency}}\" n’est ni mensuel ni annuel.",
+        "rowYear": "Ligne {{row}} : \"{{year}}\" n’est pas une année entre 1900 et 2200.",
+        "rowOrder": "Ligne {{row}} : la ligne se termine avant de commencer."
+      }
     },
     "dbPension": {
       "heading": "{{name}} : pensions à prestations définies",

@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { usePensionNumberFields } from '../hooks/usePensionNumberFields';
 import { monthlyExpenses, type Budget } from '../utils/expenses';
+import BudgetCsvTransfer from './BudgetCsvTransfer';
 import ExpenseItems from './ExpenseItems';
 
 type Props = {
@@ -81,6 +82,12 @@ export default function HouseholdBudget({
         settings={settings}
         update={update}
         loading={loading}
+      />
+      <BudgetCsvTransfer
+        budget={settings}
+        name={householdKey.split('+').filter(Boolean).join('-')}
+        update={update}
+        disabled={loading}
       />
     </fieldset>
   );

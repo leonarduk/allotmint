@@ -1528,6 +1528,11 @@
       "remove": "Rimuovi",
       "removeLabel": "{{name}}: rimuovi la somma del {{year}}",
       "lumpColumn": "Somme una tantum",
+      "savingsUsed": "Risparmi utilizzati",
+      "downloadCsv": "Scarica il dettaglio annuale in CSV",
+      "downloadYearCsv": "CSV",
+      "downloadYearCsvLabel": "Scarica entrate e uscite del {{year}} in CSV",
+      "savingsFirst": "I risparmi coprono prima il disavanzo di spesa, comprese le somme una tantum; i fondi pensione coprono il resto.",
       "personAtAge": "{{name}} ({{age}} anni)",
       "agesUnderYears": "Le età sotto ogni anno seguono l'ordine della legenda.",
       "spending": "Spese",
@@ -1577,6 +1582,7 @@
       "surplusSurvivor": "Dal {{year}}, terminato il piano di {{ended}}, il reddito al netto delle imposte è {{total}} l'anno, {{gap}} sopra una spesa di {{spending}} (due terzi della cifra familiare).",
       "shortfallSurvivor": "Dal {{year}}, terminato il piano di {{ended}}, il reddito al netto delle imposte è {{total}} l'anno, {{gap}} sotto una spesa di {{spending}} (due terzi della cifra familiare).",
       "unknownGap": "Dal {{year}} il reddito al netto delle imposte è {{total}} l'anno. Inserisci lo stipendio o le spese attuali mancanti per confrontarlo con la spesa.",
+      "savingsCover": "I risparmi coprono {{amount}} di quella differenza quest'anno.",
       "basis": "Il reddito è al netto dell'imposta sul reddito stimata, con il 25% di ogni prelievo dal proprio montante esente. Tutte le cifre sono in valuta di oggi con un'inflazione del {{inflation}}%.",
       "potEmpty": "Il montante pensionistico di {{name}} si esaurisce nel {{year}}; dopo non paga più nulla.",
       "potEmptyCell": "Montante esaurito",
@@ -1602,7 +1608,7 @@
       "retirementAgeLabel": "Età di pensionamento",
       "retirementAgePlaceholder": "Età per la State Pension",
       "statePensionStartsLater": "Andare in pensione a {{retirementAge}} anni significa che la State Pension non viene pagata fino a {{spa}}, quindi non è inclusa nel reddito alla pensione indicato sopra.",
-      "retirementAgeAccessHelper": "La pensione normalmente non può essere riscossa prima dei {{age}} anni (55, o 57 dal 6 aprile 2028), quindi {{age}} è l'età minima selezionabile. Un'età pensionabile protetta può consentire un accesso anticipato."
+      "retirementAgeAccessHelper": "La pensione normalmente non può essere riscossa prima dei {{age}} anni (55, o 57 dal 6 aprile 2028). Puoi andare in pensione prima: fino ad allora vivresti dei tuoi risparmi, quindi nessun reddito pensionistico viene mostrato prima dei {{age}} anni."
     },
     "allowance": {
       "helper": "Tu + datore di lavoro: {{total}} al mese. Questa pagina limita i contributi complessivi all'annual allowance standard di {{monthlyLimit}} al mese ({{annualLimit}} all'anno, sgravi fiscali inclusi). La tua può essere inferiore: compare un avviso se stipendio e contributi la riducono. Altri redditi imponibili, riporto dagli anni precedenti e money purchase annual allowance (dopo un prelievo flessibile) non sono verificati."
@@ -1699,6 +1705,8 @@
       "kicker": "Adesso"
     },
     "projectedPot": "Montante previsto a {{age}} anni (valuta di oggi)",
+    "spendingFromBudget": "Parte dal budget familiare di {{amount}} al mese. Modifica il budget o sposta il cursore per pianificare un altro importo.",
+    "spendingFromLines": "Definito dalle voci del tuo budget ({{amount}} al mese). Modificale in Budget familiare.",
     "statePensionLabel": "Pensione statale (£/anno)",
     "title": "Previsione pensionistica",
     "contribution": {
@@ -1727,11 +1735,26 @@
       "placeholder": "Affitto o mutuo",
       "monthly": "Mensile",
       "yearly": "Annuale",
-      "endYearHelper": "Puoi indicare l'anno in cui una voce termina (un mutuo, le rette scolastiche o qualsiasi costo che cessa). Smette di contare come spesa dall'anno successivo.",
+      "rowStartYear": "Anno in cui inizia {{item}}",
+      "startYearPlaceholder": "Inizia (anno)",
+      "endYearHelper": "Puoi indicare l'anno di inizio e l'anno di fine di una voce (un mutuo, le rette scolastiche o qualsiasi costo che inizia più tardi o cessa). Conta dal suo anno di inizio e smette di contare come spesa dall'anno successivo alla fine.",
       "unlistedHelper": "Solo le voci indicate qui contano come spesa. Tutto ciò che lasci fuori è trattato come denaro risparmiato, il che fa sembrare il saldo migliore di quanto sarà.",
       "missingWarning": "Nessun bilancio salvato: il piano non può mostrare le tue spese. Negli anni lavorativi la spesa è «—» e il saldo risparmi non cambia. Indica sopra quanto spende oggi la famiglia.",
       "rowEndYear": "Anno in cui termina {{item}}",
-      "endYearPlaceholder": "Termina (anno)"
+      "endYearPlaceholder": "Termina (anno)",
+      "csv": {
+        "helper": "Scarica questo budget come file CSV oppure caricane uno per sostituire le righe qui sotto.",
+        "export": "Esporta budget",
+        "import": "Importa budget",
+        "imported": "Budget importato.",
+        "empty": "Il file non contiene righe di budget.",
+        "tooMany": "Un budget può contenere al massimo {{max}} righe.",
+        "rowName": "Riga {{row}}: ogni riga deve avere un nome.",
+        "rowAmount": "Riga {{row}}: \"{{amount}}\" non è un importo.",
+        "rowFrequency": "Riga {{row}}: \"{{frequency}}\" non è mensile né annuale.",
+        "rowYear": "Riga {{row}}: \"{{year}}\" non è un anno tra 1900 e 2200.",
+        "rowOrder": "Riga {{row}}: la riga termina prima di iniziare."
+      }
     },
     "dbPension": {
       "heading": "{{name}}: pensioni a prestazione definita",

@@ -108,20 +108,22 @@ function taxablePart(pot: Pot, paid: number): number {
 }
 
 /**
- * One year's draw from the pots `holder` can draw: their own once retired,
- * and any passed to them. What is left then grows for the year.
+ * One year's draw from the pots `holder` can draw: their own once they can
+ * access it, and any passed to them. What is left then grows for the year.
  *
- * `share` is the part of the year still to come, so a table built mid-year
- * draws only that part and grows the rest for it (#11568). `need` is the
- * after-tax spending shortfall the pot has to cover; when it is omitted the
- * old illustrative annuity draw is used for callers without a spending
- * target (#11590). `grow` is false while the spending shortfall is being
- * topped up, so one year's growth is applied once rather than per pass.
+ * `canDraw` says whether the holder may draw their own pot yet: retiring
+ * before the pension access age leaves it locked (#11608). `share` is the
+ * part of the year still to come, so a table built mid-year draws only that
+ * part and grows the rest for it (#11568). `need` is the after-tax spending
+ * shortfall the pot has to cover; when it is omitted the old illustrative
+ * annuity draw is used for callers without a spending target (#11590).
+ * `grow` is false while the spending shortfall is being topped up, so one
+ * year's growth is applied once rather than per pass.
  */
 export function drawPots(
   pots: Pot[],
   holder: string,
-  retired: boolean,
+  canDraw: boolean,
   share = 1,
   need?: number,
   grow = true
@@ -133,7 +135,7 @@ export function drawPots(
     emptied: [] as string[],
   };
   for (const pot of pots) {
-    if (pot.holder !== holder || (pot.passedAtAge === null && !retired)) {
+    if (pot.holder !== holder || (pot.passedAtAge === null && !canDraw)) {
       continue;
     }
     // An emptied pot stays empty: growth on a residual must not restart it,

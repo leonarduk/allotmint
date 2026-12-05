@@ -1528,6 +1528,11 @@
       "remove": "Entfernen",
       "removeLabel": "{{name}}: Einmalzahlung {{year}} entfernen",
       "lumpColumn": "Einmalzahlungen",
+      "savingsUsed": "Verwendete Ersparnisse",
+      "downloadCsv": "Jährliche Aufstellung als CSV herunterladen",
+      "downloadYearCsv": "CSV",
+      "downloadYearCsvLabel": "Einnahmen und Ausgaben für {{year}} als CSV herunterladen",
+      "savingsFirst": "Ersparnisse decken zuerst die Ausgabenlücke, auch aus Einmalzahlungen; die Rententöpfe decken den Rest.",
       "personAtAge": "{{name}} (Alter {{age}})",
       "agesUnderYears": "Die Altersangaben unter den Jahren folgen der Reihenfolge der Legende.",
       "spending": "Ausgaben",
@@ -1577,6 +1582,7 @@
       "surplusSurvivor": "Ab {{year}}, nach dem Ende des Plans für {{ended}}, beträgt das Einkommen nach Steuern {{total}} pro Jahr, {{gap}} über den Ausgaben von {{spending}} (zwei Drittel des Haushaltswerts).",
       "shortfallSurvivor": "Ab {{year}}, nach dem Ende des Plans für {{ended}}, beträgt das Einkommen nach Steuern {{total}} pro Jahr, {{gap}} unter den Ausgaben von {{spending}} (zwei Drittel des Haushaltswerts).",
       "unknownGap": "Ab {{year}} beträgt das Einkommen nach Steuern {{total}} pro Jahr. Für den Vergleich mit den Ausgaben fehlendes Gehalt oder aktuelle Ausgaben eintragen.",
+      "savingsCover": "Ersparnisse decken {{amount}} dieser Lücke in diesem Jahr.",
       "basis": "Das Einkommen ist nach geschätzter Einkommensteuer; 25 % jeder Entnahme aus dem eigenen Topf sind steuerfrei. Alle Beträge in heutigem Geld bei {{inflation}} % Inflation.",
       "potEmpty": "Der Rententopf von {{name}} ist {{year}} aufgebraucht; danach zahlt er nichts mehr.",
       "potEmptyCell": "Topf leer",
@@ -1602,7 +1608,7 @@
       "retirementAgeLabel": "Rentenalter",
       "retirementAgePlaceholder": "Alter für gesetzliche Rente",
       "statePensionStartsLater": "Bei Ruhestand mit {{retirementAge}} wird Ihre gesetzliche Rente erst ab {{spa}} gezahlt und ist daher im oben angezeigten Einkommen im Ruhestand nicht enthalten.",
-      "retirementAgeAccessHelper": "Die Rente kann normalerweise erst mit {{age}} bezogen werden (55, bzw. 57 ab 6. April 2028), daher ist {{age}} das früheste wählbare Alter. Ein geschütztes Rentenalter kann einen früheren Bezug erlauben."
+      "retirementAgeAccessHelper": "Die Rente kann normalerweise erst mit {{age}} bezogen werden (55, bzw. 57 ab 6. April 2028). Ein früherer Ruhestand ist trotzdem möglich – bis dahin leben Sie von Ihren Ersparnissen, daher wird vor {{age}} kein Renteneinkommen angezeigt."
     },
     "allowance": {
       "helper": "Sie + Arbeitgeber: {{total}} pro Monat. Diese Seite begrenzt die gesamten Beiträge auf den regulären jährlichen Rentenfreibetrag von {{monthlyLimit}} pro Monat ({{annualLimit}} pro Jahr, einschließlich Steuererleichterung). Ihrer kann niedriger sein: Eine Warnung erscheint, wenn Gehalt und Beiträge ihn abschmelzen. Anderes steuerpflichtiges Einkommen, Übertrag aus Vorjahren und der Money Purchase Annual Allowance (nach flexiblem Rentenbezug) werden nicht geprüft."
@@ -1699,6 +1705,8 @@
       "kicker": "Jetzt"
     },
     "projectedPot": "Prognostizierter Topf mit {{age}} (heutiges Geld)",
+    "spendingFromBudget": "Beginnt mit Ihrem Haushaltsbudget von {{amount}} pro Monat. Ändern Sie das Budget oder verschieben Sie den Regler, um einen anderen Betrag zu planen.",
+    "spendingFromLines": "Wird durch die Posten Ihres Budgets festgelegt ({{amount}} pro Monat). Ändern Sie sie im Haushaltsbudget.",
     "statePensionLabel": "Staatsrente (£/Jahr)",
     "title": "Rentenprognose",
     "contribution": {
@@ -1727,11 +1735,26 @@
       "placeholder": "Miete oder Hypothek",
       "monthly": "Monatlich",
       "yearly": "Jährlich",
-      "endYearHelper": "Sie können für einen Posten das Jahr angeben, in dem er endet, etwa eine Hypothek, Schulgeld oder jede Kostenposition, die wegfällt. Ab dem Jahr danach zählt er nicht mehr als Ausgabe.",
+      "rowStartYear": "Jahr, in dem {{item}} beginnt",
+      "startYearPlaceholder": "Beginnt (Jahr)",
+      "endYearHelper": "Sie können für einen Posten das Start- und das Endjahr angeben, etwa für eine Hypothek, Schulgeld oder jede Kostenposition, die erst später beginnt oder wegfällt. Er zählt ab seinem Startjahr und ab dem Jahr nach seinem Endjahr nicht mehr als Ausgabe.",
       "unlistedHelper": "Nur die hier erfassten Posten zählen als Ausgaben. Alles, was Sie weglassen, behandelt der Plan als gespartes Geld, wodurch das Guthaben besser aussieht, als es sein wird.",
       "missingWarning": "Noch kein Budget gespeichert, daher kann der Plan Ihre Ausgaben nicht zeigen. In den Erwerbsjahren stehen die Ausgaben als „—“ und das Guthaben bleibt gleich. Tragen Sie oben ein, was der Haushalt derzeit ausgibt.",
       "rowEndYear": "Jahr, in dem {{item}} endet",
-      "endYearPlaceholder": "Endet (Jahr)"
+      "endYearPlaceholder": "Endet (Jahr)",
+      "csv": {
+        "helper": "Laden Sie dieses Budget als CSV-Datei herunter oder laden Sie eine hoch, um die Zeilen unten zu ersetzen.",
+        "export": "Budget exportieren",
+        "import": "Budget importieren",
+        "imported": "Budget importiert.",
+        "empty": "Diese Datei enthält keine Budgetzeilen.",
+        "tooMany": "Ein Budget kann höchstens {{max}} Zeilen enthalten.",
+        "rowName": "Zeile {{row}}: Jede Zeile braucht einen Namen.",
+        "rowAmount": "Zeile {{row}}: \"{{amount}}\" ist kein Betrag.",
+        "rowFrequency": "Zeile {{row}}: \"{{frequency}}\" ist weder monatlich noch jährlich.",
+        "rowYear": "Zeile {{row}}: \"{{year}}\" ist kein Jahr zwischen 1900 und 2200.",
+        "rowOrder": "Zeile {{row}}: Die Zeile endet, bevor sie beginnt."
+      }
     },
     "dbPension": {
       "heading": "{{name}}: leistungsorientierte Renten",

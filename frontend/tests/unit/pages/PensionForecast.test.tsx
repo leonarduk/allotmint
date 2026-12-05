@@ -422,9 +422,10 @@ describe("PensionForecast page", () => {
     const { default: PensionForecast } = await import("@/pages/PensionForecast");
     renderWithI18n(<PensionForecast />);
 
-    // Only beth has a figure saved, so that is the household's.
-    await screen.findByDisplayValue("1800");
-    const total = screen.getByLabelText(/current household expenses/i);
+    // Only beth has a figure saved, so that is the household's. The retirement
+    // slider starts from it too, so find the budget field by its label.
+    const total = await screen.findByLabelText(/current household expenses/i);
+    await waitFor(() => expect(total).toHaveValue(1800));
     fireEvent.change(total, { target: { value: "2500" } });
 
     await waitFor(() => {
@@ -452,8 +453,10 @@ describe("PensionForecast page", () => {
     const { default: PensionForecast } = await import("@/pages/PensionForecast");
     renderWithI18n(<PensionForecast />);
 
-    await screen.findByDisplayValue("1000");
-    const total = screen.getByLabelText(/current household expenses/i);
+    const total = await screen.findByLabelText(
+      /current household expenses/i
+    );
+    await waitFor(() => expect(total).toHaveValue(1000));
     await waitFor(() => expect(total).toBeEnabled());
     fireEvent.change(total, { target: { value: "" } });
 
@@ -2001,8 +2004,34 @@ describe("PensionForecast page", () => {
       screen.getByText(/anything you leave out is money the plan treats as saved/i),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/you can give a line the year it ends/i),
+      screen.getByText(/you can give a line the year it starts and the year it ends/i),
     ).toBeInTheDocument();
+  });
+
+  it("lets the budget lines set retirement spending", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+    ]);
+    // A saved figure and line items together: the lines are what the household
+    // spends, so they set retirement spending and the slider only reports them.
+    mockGetPensionSettings.mockResolvedValue({
+      monthly_spending: 3000,
+      expense_items: [
+        { label: "Mortgage", amount: 900, frequency: "monthly" },
+        { label: "Groceries", amount: 400, frequency: "monthly" },
+      ],
+    });
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+    await readyForecastButton();
+
+    const slider = screen.getByLabelText(
+      /monthly spending in retirement/i,
+    ) as HTMLInputElement;
+    expect(slider).toBeDisabled();
+    expect(slider).toHaveValue("1300");
+    expect(screen.getByText(/set by your budget's line items/i)).toBeInTheDocument();
   });
 
   it("saves the year a budget line ends", async () => {
@@ -2023,6 +2052,29 @@ describe("PensionForecast page", () => {
       expect(mockPutPensionSettings).toHaveBeenLastCalledWith("alex", {
         expense_items: [
           { label: "Mortgage", amount: 900, frequency: "monthly", end_year: 2035 },
+        ],
+      }),
+    );
+  });
+
+  it("saves the year a budget line starts", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+    ]);
+    mockGetPensionSettings.mockResolvedValue({
+      expense_items: [{ label: "School fees", amount: 600, frequency: "monthly" }],
+    });
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+
+    const startYear = await screen.findByLabelText(/year school fees starts/i);
+    fireEvent.change(startYear, { target: { value: "2030" } });
+
+    await waitFor(() =>
+      expect(mockPutPensionSettings).toHaveBeenLastCalledWith("alex", {
+        expense_items: [
+          { label: "School fees", amount: 600, frequency: "monthly", start_year: 2030 },
         ],
       }),
     );
@@ -2061,7 +2113,7 @@ describe("PensionForecast page", () => {
     expect(legend).toContain("Pension pot");
   });
 
-  it("does not offer a retirement age the pension cannot be drawn at", async () => {
+  it("allows a retirement age before the pension can be drawn", async () => {
     mockGetOwners.mockResolvedValue([
       { owner: "alex", full_name: "Alex Example", accounts: [] },
     ]);
@@ -2077,10 +2129,14 @@ describe("PensionForecast page", () => {
     renderWithI18n(<PensionForecast />);
 
     const retirementAge = await screen.findByLabelText(/^retirement age$/i);
-    await waitFor(() => expect(retirementAge).toHaveAttribute("min", "57"));
+    // Retiring before the pot can be drawn is a plan bridged from savings, so
+    // the field floors at the current age rather than the access age (#11608).
+    await waitFor(() =>
+      expect(Number(retirementAge.getAttribute("min"))).toBeLessThan(57),
+    );
     await waitFor(() =>
       expect(
-        screen.getByText(/cannot normally be drawn before age 57/i),
+        screen.getByText(/you would live on savings until then/i),
       ).toBeInTheDocument(),
     );
   });
@@ -2151,16 +2207,17 @@ describe("PensionForecast page", () => {
       ).toBe("Death age (50) must be after your retirement age.");
     });
 
-    // #11570: the backend names the age the pot can be drawn at, which is part
-    // of the message, so the copy follows rather than being fixed.
-    it("explains the minimum pension age the backend names", () => {
+    // #11570: retiring before the pot can be drawn is no longer rejected, so
+    // that old backend detail falls through to the generic input guidance
+    // instead of claiming the age is not allowed.
+    it("no longer claims an early retirement age is not allowed", () => {
       expect(
         humanizeForecastError(
           "retirement_age must be at least the minimum pension age of 57",
           { deathAge: 90, retirementAge: 55, status: 400 },
         ),
       ).toBe(
-        "Retirement age can't be earlier than the minimum pension age of 57, so the pot can be drawn from then. A protected pension age may allow earlier access.",
+        "We couldn't calculate this forecast. Please check your inputs and try again.",
       );
     });
 

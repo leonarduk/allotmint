@@ -3683,6 +3683,8 @@ export interface PensionExpenseItem {
   label: string;
   amount: number;
   frequency: "monthly" | "yearly";
+  /** The line only counts from this year; absent means it always has. */
+  start_year?: number | null;
   /** The line stops once this year has passed; absent means it never ends. */
   end_year?: number | null;
 }

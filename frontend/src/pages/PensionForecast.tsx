@@ -36,7 +36,12 @@ import ContributionControl, { TaperWarning } from "../components/ContributionCon
 import PensionIncomeBreakdownTable from "../components/PensionIncomeBreakdownTable";
 import { monthlyContributions } from "../utils/pensionContributions";
 import { forecastInputsKey } from "../utils/pensionForecastInputs";
-import { householdBudget, monthlyExpenses, type Budget } from "../utils/expenses";
+import {
+  householdBudget,
+  monthlyExpenses,
+  retirementMonthlySpending,
+  type Budget,
+} from "../utils/expenses";
 import HouseholdBudget from "../components/HouseholdBudget";
 import { isaSavings, type IsaSavings } from "../utils/isaSavings";
 import CombinedPensionCashflow from "../components/CombinedPensionCashflow";
@@ -44,7 +49,6 @@ import type { CashflowPerson } from "../utils/pensionCashflow";
 import { netRetirementIncome } from "../utils/pensionPots";
 import {
   DEFAULT_DEATH_AGE,
-  DEFAULT_MONTHLY_SPENDING,
   DEFAULT_PENSION_METHOD,
 } from "../utils/pensionDefaults";
 import {
@@ -136,7 +140,18 @@ export default function PensionForecast() {
   };
   const contributions = monthlyContributions(settings);
   const monthlySavings = contributions.own;
-  const monthlySpending = settings.monthly_spending ?? DEFAULT_MONTHLY_SPENDING;
+  const monthlySpending = retirementMonthlySpending(
+    budget,
+    settings.monthly_spending,
+  );
+  const itemisedBudget = Boolean(budget.expense_items?.length);
+  // Shown while the slider shows the budget rather than a saved figure, so the
+  // number on it does not look like something the page invented. A budget kept
+  // as line items always sets spending, so there is no saved figure to explain.
+  const spendingFromBudget =
+    !itemisedBudget && settings.monthly_spending === undefined
+      ? monthlyExpenses(budget) || undefined
+      : undefined;
   const employerContributionMonthly = contributions.employer;
   const setMonthlySpending = (value: number) =>
     update({ monthly_spending: value });
@@ -416,14 +431,11 @@ export default function PensionForecast() {
   const forecastWholeAge = ageInWholeYears(dob);
   const displayedStatePensionAge =
     forecastStatePensionAge ?? profile?.state_pension_age ?? null;
-  // The pot cannot normally be drawn before this age, so the form does not
-  // offer a retirement age below it (#11570). A protected pension age can beat
-  // it, which the field's helper says.
+  // The pot cannot normally be drawn before this age, but retiring earlier is
+  // allowed: that stretch is bridged from savings, so the field's helper says
+  // the pension starts at this age rather than forbidding it (#11608).
   const pensionAccessAge = profile?.pension_access_age ?? null;
-  const retirementAgeFloor = Math.max(
-    displayedWholeAge ?? 40,
-    pensionAccessAge ?? 0,
-  );
+  const retirementAgeFloor = displayedWholeAge ?? 40;
   const fetchPartnerForecast = () => {
     const saved = partnerPlan.settings;
     const paid = monthlyContributions(saved);
@@ -917,8 +929,24 @@ export default function PensionForecast() {
                 step={10}
                 value={monthlySpending}
                 onChange={(value) => setMonthlySpending(value)}
+                disabled={itemisedBudget}
                 formatValue={(value) => currencyFormatter.format(value)}
                 getValueText={(value) => currencyFormatter.format(value)}
+                helper={
+                  itemisedBudget
+                    ? t("pensionForecast.spendingFromLines", {
+                        amount: currencyFormatter.format(
+                          Math.round(monthlySpending),
+                        ),
+                      })
+                    : spendingFromBudget !== undefined
+                      ? t("pensionForecast.spendingFromBudget", {
+                          amount: currencyFormatter.format(
+                            Math.round(spendingFromBudget),
+                          ),
+                        })
+                      : undefined
+                }
               />
               <fieldset className="space-y-2">
                 <legend className="text-xs font-medium text-[var(--surface-muted-color)]">
@@ -958,8 +986,9 @@ export default function PensionForecast() {
                         key={standard}
                         type="button"
                         aria-pressed={selected}
+                        disabled={itemisedBudget}
                         onClick={() => setMonthlySpending(monthly)}
-                        className={`rounded-xl border px-3 py-2 text-left text-xs transition ${
+                        className={`rounded-xl border px-3 py-2 text-left text-xs transition disabled:opacity-60 ${
                           selected
                             ? // Selected state: theme-independent blue accent border on
                             // theme-aware surface fill/text so it stays legible in dark mode.

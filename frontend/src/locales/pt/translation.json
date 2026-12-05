@@ -1528,6 +1528,11 @@
       "remove": "Remover",
       "removeLabel": "{{name}}: remover a quantia de {{year}}",
       "lumpColumn": "Quantias pontuais",
+      "savingsUsed": "Poupanças utilizadas",
+      "downloadCsv": "Descarregar o detalhe anual em CSV",
+      "downloadYearCsv": "CSV",
+      "downloadYearCsvLabel": "Descarregar entradas e saídas de {{year}} em CSV",
+      "savingsFirst": "As poupanças cobrem primeiro o défice de despesa, incluindo as quantias pontuais; os fundos de pensão cobrem o resto.",
       "personAtAge": "{{name}} ({{age}} anos)",
       "agesUnderYears": "As idades sob cada ano seguem a ordem da legenda.",
       "spending": "Despesa",
@@ -1577,6 +1582,7 @@
       "surplusSurvivor": "A partir de {{year}}, terminado o plano de {{ended}}, o rendimento após impostos é de {{total}} por ano, {{gap}} acima de uma despesa de {{spending}} (dois terços do valor do agregado).",
       "shortfallSurvivor": "A partir de {{year}}, terminado o plano de {{ended}}, o rendimento após impostos é de {{total}} por ano, {{gap}} abaixo de uma despesa de {{spending}} (dois terços do valor do agregado).",
       "unknownGap": "A partir de {{year}}, o rendimento após impostos é de {{total}} por ano. Indique o salário ou as despesas atuais em falta para o comparar com a despesa.",
+      "savingsCover": "As poupanças cobrem {{amount}} dessa diferença este ano.",
       "basis": "O rendimento é após o imposto sobre o rendimento estimado, com 25% de cada levantamento do próprio fundo isento. Todos os valores em dinheiro de hoje com inflação de {{inflation}}%.",
       "potEmpty": "O fundo de pensão de {{name}} esgota-se em {{year}}; depois disso não paga nada.",
       "potEmptyCell": "Fundo esgotado",
@@ -1602,7 +1608,7 @@
       "retirementAgeLabel": "Idade de reforma",
       "retirementAgePlaceholder": "Idade da Pensão Estatal",
       "statePensionStartsLater": "Reformar-se aos {{retirementAge}} significa que a Pensão Estatal só é paga aos {{spa}}, por isso não está incluída no rendimento na reforma acima.",
-      "retirementAgeAccessHelper": "A pensão normalmente não pode ser recebida antes dos {{age}} anos (55, ou 57 a partir de 6 de abril de 2028), por isso {{age}} é a idade mínima que pode escolher. Uma idade de pensão protegida pode permitir acesso mais cedo."
+      "retirementAgeAccessHelper": "A pensão normalmente não pode ser recebida antes dos {{age}} anos (55, ou 57 a partir de 6 de abril de 2028). Pode reformar-se mais cedo: até lá viveria das suas poupanças, por isso não é mostrado rendimento de pensão antes dos {{age}} anos."
     },
     "allowance": {
       "helper": "Você + empregador: {{total}} por mês. Esta página limita as contribuições combinadas ao limite anual normal de pensões de {{monthlyLimit}} por mês ({{annualLimit}} por ano, incluindo benefício fiscal). O seu pode ser inferior: surge um aviso se o salário e as contribuições o reduzirem. Outros rendimentos tributáveis, o saldo de anos anteriores e o limite «money purchase» (após levantamento flexível) não são verificados."
@@ -1699,6 +1705,8 @@
       "kicker": "Agora"
     },
     "projectedPot": "Fundo projetado aos {{age}} (dinheiro de hoje)",
+    "spendingFromBudget": "Começa pelo seu orçamento familiar de {{amount}} por mês. Altere o orçamento ou mova o controlo para planear outro valor.",
+    "spendingFromLines": "Definido pelas rubricas do seu orçamento ({{amount}} por mês). Edite-as em Orçamento familiar.",
     "statePensionLabel": "Pensão do Estado (£/ano)",
     "title": "Previsão de pensão",
     "contribution": {
@@ -1727,11 +1735,26 @@
       "placeholder": "Renda ou hipoteca",
       "monthly": "Mensal",
       "yearly": "Anual",
-      "endYearHelper": "Pode indicar o ano em que uma rubrica termina (uma hipoteca, propinas ou qualquer custo que cesse). Deixa de contar como despesa a partir do ano seguinte.",
+      "rowStartYear": "Ano em que {{item}} começa",
+      "startYearPlaceholder": "Começa (ano)",
+      "endYearHelper": "Pode indicar o ano de início e o ano de fim de uma rubrica (uma hipoteca, propinas ou qualquer custo que comece mais tarde ou cesse). Conta a partir do seu ano de início e deixa de contar como despesa a partir do ano seguinte ao fim.",
       "unlistedHelper": "Só as rubricas aqui indicadas contam como despesa. Tudo o que deixar de fora é tratado como dinheiro poupado, o que faz o saldo parecer melhor do que será.",
       "missingWarning": "Ainda não há orçamento guardado, por isso o plano não consegue mostrar as suas despesas. Nos anos de trabalho a despesa aparece como «—» e o saldo de poupança não muda. Indique acima o que o agregado gasta atualmente.",
       "rowEndYear": "Ano em que {{item}} termina",
-      "endYearPlaceholder": "Termina (ano)"
+      "endYearPlaceholder": "Termina (ano)",
+      "csv": {
+        "helper": "Descarregue este orçamento como ficheiro CSV ou carregue um para substituir as linhas abaixo.",
+        "export": "Exportar orçamento",
+        "import": "Importar orçamento",
+        "imported": "Orçamento importado.",
+        "empty": "Esse ficheiro não tem linhas de orçamento.",
+        "tooMany": "Um orçamento pode ter no máximo {{max}} linhas.",
+        "rowName": "Linha {{row}}: cada linha precisa de um nome.",
+        "rowAmount": "Linha {{row}}: \"{{amount}}\" não é um valor.",
+        "rowFrequency": "Linha {{row}}: \"{{frequency}}\" não é mensal nem anual.",
+        "rowYear": "Linha {{row}}: \"{{year}}\" não é um ano entre 1900 e 2200.",
+        "rowOrder": "Linha {{row}}: a linha termina antes de começar."
+      }
     },
     "dbPension": {
       "heading": "{{name}}: pensões de benefício definido",

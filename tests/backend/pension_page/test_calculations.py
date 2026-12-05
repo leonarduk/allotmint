@@ -79,7 +79,7 @@ def test_cashflow_matches_page(case):
         assert [e["age"] for e in row["people"]] == expected["ages"]
         assert [e["status"] for e in row["people"]] == expected["statuses"]
         assert [e["income"] for e in row["people"]] == pytest.approx(expected["incomes"])
-        for key in ("year", "total", "lump_sum", "spending", "net", "balance", "gap"):
+        for key in ("year", "total", "lump_sum", "spending", "savings_used", "net", "balance", "gap"):
             assert row[key] == (None if expected[key] is None else pytest.approx(expected[key])), key
     assert [row["year"] for row in calc.income_milestones(rows)] == case["expected_milestone_years"]
 
@@ -102,3 +102,28 @@ def test_cashflow_treats_a_missing_split_half_as_zero():
     # The split is present, so the missing State Pension half is zero; the legacy
     # fallback would have added the full 12,000 annual State Pension again.
     assert rows[0]["people"][0]["income"] == pytest.approx(5000)
+
+
+def test_cashflow_keeps_budget_lines_in_retirement():
+    person = calc.CashflowPerson(
+        owner="alex",
+        forecast={
+            "dob": "1966-06-15",
+            "current_age": 60.0,
+            "retirement_age": 60,
+            "projected_pot_gbp": 0.0,
+            "retirement_income_breakdown": {},
+            "forecast": [{"age": 60 + i, "income": 12000} for i in range(5)],
+        },
+    )
+    items = [
+        calc.ExpenseItem(label="Mortgage", amount=900, frequency="monthly", end_year=2028),
+        calc.ExpenseItem(label="Groceries", amount=400, frequency="monthly"),
+    ]
+    rows = calc.build_cashflow([person], 24000, 2026, None, 0.0, current_items=items)
+
+    # Already retired, so a single retirement figure would have applied; the
+    # budget's own lines are what the page keeps spending instead.
+    assert rows[0]["spending"] == pytest.approx((900 + 400) * 12)
+    # The mortgage ends after 2028, so 2029 spends only the groceries.
+    assert rows[3]["spending"] == pytest.approx(400 * 12)

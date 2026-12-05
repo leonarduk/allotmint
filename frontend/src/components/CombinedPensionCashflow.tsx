@@ -14,12 +14,17 @@ import {
   buildCashflow,
   incomeMilestones,
   retirementDate,
+  savingsCovered,
   type CashflowEntry,
   type CashflowPerson,
   type CashflowRow,
   type CashflowStatus,
 } from '../utils/pensionCashflow';
 import { chartPoints, type ChartPoint } from '../utils/pensionCashflowChart';
+import {
+  downloadCashflowCsv,
+  downloadYearCsv,
+} from '../lib/pensionCashflowCsv';
 import type { IsaSavings } from '../utils/isaSavings';
 import { monthlyExpenses, type Budget } from '../utils/expenses';
 
@@ -206,6 +211,9 @@ function Verdict({
 }) {
   const { t } = useTranslation();
   const { key, who } = verdictFor(row, people);
+  // Income alone decides the verdict, so savings that pay the shortfall are
+  // named here rather than making a shortfall year read as a surplus (#11597).
+  const covered = savingsCovered(row);
   return (
     <p
       role="status"
@@ -218,6 +226,14 @@ function Verdict({
         gap: formatMoney(Math.abs(row.gap ?? 0)),
         spending: formatMoney(row.spending ?? 0),
       })}
+      {covered > 0 && (
+        <>
+          {' '}
+          {t('pensionForecast.combine.savingsCover', {
+            amount: formatMoney(covered),
+          })}
+        </>
+      )}
     </p>
   );
 }
@@ -347,6 +363,12 @@ export function CashflowTooltip({
             t('pensionForecast.cash.lumpColumn'),
             point.lumpSum
           )}
+        {point.savingsUsed > 0 &&
+          line(
+            'savingsUsed',
+            t('pensionForecast.cash.savingsUsed'),
+            point.savingsUsed
+          )}
         {point.spending !== null &&
           line(
             'spending',
@@ -381,6 +403,15 @@ function CashflowChart({
   );
   return (
     <div className="space-y-2">
+      <div className="flex justify-end">
+        <button
+          type="button"
+          className="rounded-full border border-[var(--surface-card-border)] px-4 py-2 text-sm font-medium text-[var(--surface-card-color)]"
+          onClick={() => downloadCashflowCsv(rows, people)}
+        >
+          {t('pensionForecast.cash.downloadCsv')}
+        </button>
+      </div>
       <div className="h-72 rounded-2xl bg-[var(--surface-card-bg)] p-4 shadow-sm">
         <ResponsiveContainer
           width="100%"
@@ -416,6 +447,12 @@ function CashflowChart({
               stackId="income"
               fill="#8b5cf6"
             />
+            <Bar
+              dataKey="savingsUsed"
+              name={t('pensionForecast.cash.savingsUsed')}
+              stackId="income"
+              fill="#0ea5e9"
+            />
             <Line
               dataKey="spending"
               name={t('pensionForecast.cash.spending')}
@@ -425,6 +462,9 @@ function CashflowChart({
           </ComposedChart>
         </ResponsiveContainer>
       </div>
+      <p className="text-xs text-[var(--surface-muted-color)]">
+        {t('pensionForecast.cash.savingsFirst')}
+      </p>
       {people.length > 1 && (
         <p className="text-xs text-[var(--surface-muted-color)]">
           {t('pensionForecast.cash.agesUnderYears')}
@@ -562,6 +602,7 @@ function CashflowTable({
                 {column.label}
               </th>
             ))}
+            <th className={CELL}>{t('pensionForecast.cash.downloadYearCsv')}</th>
           </tr>
         </thead>
         <tbody>
@@ -586,6 +627,19 @@ function CashflowTable({
                 className={`${CELL} font-semibold ${(row.balance ?? 0) < 0 ? 'text-red-600' : ''}`}
               >
                 {optional(row.balance)}
+              </td>
+              <td className="whitespace-nowrap px-3 py-2 text-right">
+                <button
+                  type="button"
+                  onClick={() => downloadYearCsv(row)}
+                  aria-label={t(
+                    'pensionForecast.cash.downloadYearCsvLabel',
+                    { year: row.year }
+                  )}
+                  className="rounded-full border border-[var(--surface-card-border)] px-2 py-1 text-xs font-medium text-[var(--surface-card-color)]"
+                >
+                  {t('pensionForecast.cash.downloadYearCsv')}
+                </button>
               </td>
             </tr>
           ))}

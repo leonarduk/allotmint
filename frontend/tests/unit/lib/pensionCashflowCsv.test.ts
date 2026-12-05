@@ -1,0 +1,335 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import {
+  buildCashflowCsv,
+  buildYearCsv,
+  downloadCashflowCsv,
+  downloadYearCsv,
+} from '@/lib/pensionCashflowCsv';
+import {
+  buildCashflow,
+  type CashflowPerson,
+  type CashflowRow,
+} from '@/utils/pensionCashflow';
+
+function person(name: string): CashflowPerson {
+  return { owner: name.toLowerCase(), name } as unknown as CashflowPerson;
+}
+
+function row(overrides: Partial<CashflowRow> = {}): CashflowRow {
+  return {
+    year: 2026,
+    people: [
+      { age: 60, income: 24000.5, tax: 0, status: 'retired', potEmpty: false },
+    ],
+    total: 24000.5,
+    lumpSum: 0,
+    spending: 30000,
+    net: -5999.5,
+    balance: 50000,
+    savingsUsed: 5999.5,
+    pensionPot: 100000,
+    pensionPots: [{ owner: 'alex', balance: 100000 }],
+    gap: -5999.5,
+    survivor: false,
+    emptied: [],
+    lines: [],
+    ...overrides,
+  };
+}
+
+describe('buildCashflowCsv', () => {
+  it('writes the chart columns with one row per year', () => {
+    const csv = buildCashflowCsv([row()], [person('Alex')]);
+
+    expect(csv).toBe(
+      [
+        '"year","Alex age","Alex status","Alex income","Alex tax","lump_sums",' +
+          '"savings_used","total_income","spending","net","savings_balance",' +
+          '"pension_pot"',
+        '"2026","60","retired","24000.50","0.00","0.00","5999.50","24000.50",' +
+          '"30000.00","-5999.50","50000.00","100000.00"',
+        '',
+      ].join('\r\n')
+    );
+  });
+
+  it('gives each person their own age, income and tax columns', () => {
+    const csv = buildCashflowCsv(
+      [
+        row({
+          people: [
+            { age: 60, income: 1000, tax: 100, status: 'retired', potEmpty: false },
+            { age: 58, income: 2000, tax: 200, status: 'working', potEmpty: false },
+          ],
+          total: 3000,
+        }),
+      ],
+      [person('Alex'), person('Beth')]
+    );
+
+    expect(csv).toContain('"Alex age","Alex status","Alex income","Alex tax"');
+    expect(csv).toContain('"Beth age","Beth status","Beth income","Beth tax"');
+    expect(csv).toContain('"60","retired","1000.00","100.00"');
+    expect(csv).toContain('"58","working","2000.00","200.00"');
+  });
+
+  it('leaves spending, net and the balance blank while they are unknown', () => {
+    const csv = buildCashflowCsv(
+      [row({ spending: null, net: null, balance: null, gap: null })],
+      [person('Alex')]
+    );
+
+    expect(csv).toContain(
+      '"24000.50","0.00","0.00","5999.50","24000.50","","","","100000.00"'
+    );
+  });
+
+  it('keeps a comma in a name inside one cell', () => {
+    const csv = buildCashflowCsv([row()], [person('Alex, Jr')]);
+
+    expect(csv).toContain('"Alex, Jr age"');
+  });
+});
+
+describe('downloadCashflowCsv', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('downloads the years covered by the chart as one file', async () => {
+    vi.spyOn(URL, 'createObjectURL').mockImplementation(() => 'blob:cashflow');
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+    const clicked: HTMLAnchorElement[] = [];
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(
+      function (this: HTMLAnchorElement) {
+        clicked.push(this);
+      }
+    );
+
+    const rows = [row(), row({ year: 2027 })];
+    downloadCashflowCsv(rows, [person('Alex')]);
+
+    expect(clicked).toHaveLength(1);
+    expect(clicked[0].download).toBe('pension-cashflow-2026-2027.csv');
+  });
+});
+
+function itemisedRow(overrides: Partial<CashflowRow> = {}): CashflowRow {
+  return row({
+    year: 2040,
+    total: 19492.75,
+    lumpSum: 0,
+    spending: 15840,
+    net: 3652.75,
+    balance: 50000,
+    savingsUsed: 0,
+    lines: [
+      {
+        direction: 'income',
+        person: 'Alex',
+        item: 'State Pension',
+        amount: 11502.35,
+      },
+      {
+        direction: 'income',
+        person: 'Alex',
+        item: 'DB pension - NHS 1995',
+        amount: 6840,
+      },
+      {
+        direction: 'income',
+        person: 'Alex',
+        item: 'DB pension - Aviva',
+        amount: 2150.4,
+      },
+      {
+        direction: 'income',
+        person: 'Alex',
+        item: 'Income tax on pensions',
+        amount: -1000,
+      },
+      { direction: 'outgoing', person: null, item: 'Mortgage', amount: 9600 },
+      { direction: 'outgoing', person: null, item: 'Groceries', amount: 6240 },
+    ],
+    ...overrides,
+  });
+}
+
+/** The cells of every line, which are all quoted and hold no quotes here. */
+const cellsOf = (csv: string) =>
+  csv
+    .trimEnd()
+    .split('\r\n')
+    .map((line) => line.slice(1, -1).split('","'));
+
+describe('buildYearCsv', () => {
+  it('lists every income and outgoing item under the year', () => {
+    expect(buildYearCsv(itemisedRow())).toBe(
+      [
+        '"year","category","person","item","amount_gbp"',
+        '"2040","income","Alex","State Pension","11502.35"',
+        '"2040","income","Alex","DB pension - NHS 1995","6840.00"',
+        '"2040","income","Alex","DB pension - Aviva","2150.40"',
+        '"2040","income","Alex","Income tax on pensions","-1000.00"',
+        '"2040","outgoing","","Mortgage","9600.00"',
+        '"2040","outgoing","","Groceries","6240.00"',
+        '"2040","summary","","Total income","19492.75"',
+        '"2040","summary","","Total outgoings","15840.00"',
+        '"2040","summary","","Net","3652.75"',
+        '"2040","summary","","Savings used","0.00"',
+        '"2040","summary","","Savings balance","50000.00"',
+        '"2040","summary","","Pension pot remaining","100000.00"',
+        '',
+      ].join('\r\n')
+    );
+  });
+
+  it('shows the pennies the monthly budget rounding leaves behind', () => {
+    const csv = buildYearCsv(itemisedRow({ spending: 15840.05 }));
+
+    expect(cellsOf(csv)).toContainEqual([
+      '2040',
+      'outgoing',
+      '',
+      'Rounding',
+      '0.05',
+    ]);
+    expect(cellsOf(csv)).toContainEqual([
+      '2040',
+      'summary',
+      '',
+      'Total outgoings',
+      '15840.05',
+    ]);
+  });
+
+  it('leaves the outgoings and net blank while spending is unknown', () => {
+    const csv = buildYearCsv(
+      itemisedRow({
+        spending: null,
+        net: null,
+        balance: null,
+        lines: itemisedRow().lines.filter(
+          (line) => line.direction === 'income'
+        ),
+      })
+    );
+
+    expect(csv).not.toContain('"outgoing"');
+    expect(csv).toContain('"2040","summary","","Total outgoings",""');
+    expect(csv).toContain('"2040","summary","","Net",""');
+  });
+});
+
+/** A retiree whose forecast splits State Pension from defined benefit income. */
+function retiree(): CashflowPerson {
+  const forecast = Array.from({ length: 30 }, (_, i) => ({
+    age: 66 + i,
+    income: 18000,
+    state_pension_income: 12000,
+    defined_benefit_income: 6000,
+  }));
+  return {
+    owner: 'alex',
+    name: 'Alex',
+    contributionAnnual: 0,
+    pensionMethod: 'net_pay',
+    forecast: {
+      dob: '1960-06-15',
+      retirement_age: 60,
+      current_age: 66,
+      forecast,
+      projected_pot_gbp: 100000,
+      pension_pot_gbp: 0,
+      earliest_retirement_age: null,
+      retirement_income_breakdown: { defined_contribution_annual: 5000 },
+    },
+    dbPensions: [
+      { name: 'NHS 1995', annual_income_gbp: 4200, normal_retirement_age: 60 },
+      {
+        name: 'Aviva ex-employer',
+        annual_income_gbp: 1800,
+        normal_retirement_age: 60,
+      },
+    ],
+  };
+}
+
+const itemisedBudget = {
+  expense_items: [
+    {
+      label: 'Mortgage',
+      amount: 800,
+      frequency: 'monthly' as const,
+      end_year: 2028,
+    },
+    { label: 'Groceries', amount: 500, frequency: 'monthly' as const },
+  ],
+};
+
+const itemisedRows = buildCashflow([retiree()], 24000, 2026, itemisedBudget);
+const rowIn = (year: number) => itemisedRows.find((r) => r.year === year)!;
+
+describe('a year of an itemised plan', () => {
+  it('names each saved DB pension on its own line', () => {
+    const csv = buildYearCsv(rowIn(2026));
+
+    expect(csv).toContain('"Alex","DB pension - NHS 1995","4200.00"');
+    expect(csv).toContain('"Alex","DB pension - Aviva ex-employer","1800.00"');
+  });
+
+  it('keeps the budget lines after retirement instead of one figure', () => {
+    const csv = buildYearCsv(rowIn(2026));
+
+    expect(csv).not.toContain('Retirement spending');
+    expect(csv).toContain('"outgoing","","Mortgage","9600.00"');
+    expect(csv).toContain('"outgoing","","Groceries","6000.00"');
+  });
+
+  it('drops a budget line from the year it has ended', () => {
+    const csv = buildYearCsv(rowIn(2029));
+
+    expect(csv).not.toContain('Mortgage');
+    expect(csv).toContain('"outgoing","","Groceries","6000.00"');
+  });
+
+  it('adds up to the totals the page shows', () => {
+    const cells = cellsOf(buildYearCsv(rowIn(2026)));
+    const total = (category: string) =>
+      cells
+        .filter((cell) => cell[1] === category)
+        .reduce((sum, cell) => sum + Number(cell[4]), 0);
+    const summary = (item: string) =>
+      cells.find((cell) => cell[1] === 'summary' && cell[3] === item)?.[4];
+
+    expect(total('income')).toBeCloseTo(Number(summary('Total income')), 2);
+    expect(total('outgoing')).toBeCloseTo(Number(summary('Total outgoings')), 2);
+    expect(total('income') - total('outgoing')).toBeCloseTo(
+      Number(summary('Net')),
+      2
+    );
+  });
+});
+
+describe('downloadYearCsv', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('downloads the year as its own file', () => {
+    vi.spyOn(URL, 'createObjectURL').mockImplementation(() => 'blob:year');
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+    const clicked: HTMLAnchorElement[] = [];
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(
+      function (this: HTMLAnchorElement) {
+        clicked.push(this);
+      }
+    );
+
+    downloadYearCsv(itemisedRow());
+
+    expect(clicked).toHaveLength(1);
+    expect(clicked[0].download).toBe('pension-cashflow-2040.csv');
+  });
+});

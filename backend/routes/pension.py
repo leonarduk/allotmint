@@ -249,18 +249,14 @@ def forecast_for_owner(
 
     state_pension_age = state_pension_age_uk(dob)
     state_pension_starts = state_pension_date(dob)
-    minimum_age = pension_access_age(dob)
     if retirement_age is None:
         retirement_age = state_pension_age
     elif retirement_age < int(current_age):
         raise HTTPException(status_code=400, detail="retirement_age must not be before current_age")
-    elif retirement_age < minimum_age:
-        # The pot cannot be drawn before this age, so paying it at once from an
-        # earlier retirement age was a promise the scheme cannot keep (#11570).
-        raise HTTPException(
-            status_code=400,
-            detail=f"retirement_age must be at least the minimum pension age of {minimum_age}",
-        )
+    # Retiring before the pot can be drawn is allowed: that stretch is funded
+    # from other savings, so the forecast pays no pot income until the plan's
+    # pension access date rather than promising money the scheme cannot pay
+    # (#11608).
     if death_age <= retirement_age:
         raise HTTPException(status_code=400, detail="death_age must exceed retirement_age")
 

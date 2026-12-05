@@ -64,15 +64,6 @@ export function humanizeForecastError(
   const handler = knownDetailMessages[rawMessage.trim()];
   if (handler) return handler(context);
 
-  // The backend names the age it applies, which varies from 55 to 57 with the
-  // date of birth, so this one is matched by shape (#11570).
-  const belowMinimumAge = rawMessage
-    .trim()
-    .match(/^retirement_age must be at least the minimum pension age of (\d+)$/);
-  if (belowMinimumAge) {
-    return `Retirement age can't be earlier than the minimum pension age of ${belowMinimumAge[1]}, so the pot can be drawn from then. A protected pension age may allow earlier access.`;
-  }
-
   // Only an unrecognised *client* error is safely described as an input
   // problem. Everything else -- a 5xx, a timeout, a network failure -- is
   // not the user's inputs, and api.ts has already turned those into

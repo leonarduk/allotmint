@@ -114,6 +114,49 @@ def test_overrides_apply_to_owner_and_are_sourced(accounts):
     assert owner["input_sources"]["death_age"] == plan.FROM_DEFAULT
 
 
+def test_retirement_spending_starts_from_the_saved_budget(accounts):
+    _save(accounts, "alex", {"retirement_age": 60, "current_expenses_monthly": 1850.4})
+
+    result = plan.household_plan("alex", accounts, identity=None)
+
+    owner = result["owner"]
+    assert owner["inputs"]["desired_income_annual"] == 22200
+    assert owner["input_sources"]["desired_income_annual"] == "the household budget"
+    assert result["household"]["retirement_spending_annual_gbp"] == 22200
+
+
+def test_saved_retirement_spending_wins_over_the_budget(accounts):
+    _save(accounts, "alex", {"monthly_spending": 2500, "current_expenses_monthly": 1850})
+
+    result = plan.household_plan("alex", accounts, identity=None)
+
+    owner = result["owner"]
+    assert owner["inputs"]["desired_income_annual"] == 30000
+    assert owner["input_sources"]["desired_income_annual"] == plan.FROM_SAVED
+
+
+def test_itemised_budget_wins_over_saved_retirement_spending(accounts):
+    """Lines the household keeps are its spending, retirement included (#11609)."""
+    _save(
+        accounts,
+        "alex",
+        {
+            "monthly_spending": 2500,
+            "expense_items": [
+                {"label": "Mortgage", "amount": 900, "frequency": "monthly"},
+                {"label": "Insurance", "amount": 1200, "frequency": "yearly"},
+            ],
+        },
+    )
+
+    result = plan.household_plan("alex", accounts, identity=None)
+
+    owner = result["owner"]
+    # 900 a month plus 1200 a year: 1000 a month.
+    assert owner["inputs"]["desired_income_annual"] == 12000
+    assert owner["input_sources"]["desired_income_annual"] == "the household budget"
+
+
 def test_percent_without_salary_is_refused_unless_total_given(accounts):
     _save(accounts, "alex", {"savings_basis": "percent"})
     with pytest.raises(plan.PensionPlanError, match="no salary"):

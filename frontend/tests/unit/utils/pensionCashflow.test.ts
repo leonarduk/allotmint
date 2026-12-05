@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   buildCashflow,
   incomeMilestones,
+  savingsCovered,
   type CashflowPerson,
 } from '@/utils/pensionCashflow';
 import { LUMP_SUM_ALLOWANCE, netRetirementIncome } from '@/utils/pensionPots';
@@ -60,6 +61,23 @@ describe('buildCashflow', () => {
     expect(single[0].pensionPot).toBe(100000);
     const retired = single.find((entry) => entry.year === 2036)!;
     expect(retired.pensionPot).toBeLessThan(single[0].pensionPot);
+  });
+
+  it('does not draw a pot before the pension access age', () => {
+    const early = person('early', 1976, 55, 90, 5000);
+    early.forecast.pension_access_age = 57;
+    early.forecast.investment_growth_pct = 5;
+    const cashflow = buildCashflow([early], 40000, 2031);
+    const at = (year: number) =>
+      cashflow.find((entry) => entry.year === year)!;
+    // Retired at 55, but the pot is locked until 57: those years show no
+    // income from it and the pot keeps growing instead of being spent.
+    expect(at(2032).people[0].status).toBe('retired');
+    expect(at(2032).people[0].income).toBeCloseTo(0, 0);
+    expect(at(2032).pensionPot).toBeGreaterThan(at(2031).pensionPot);
+    // From 57 the pot can cover the spending gap, so it starts to fall.
+    expect(at(2033).people[0].income).toBeGreaterThan(0);
+    expect(at(2033).pensionPot).toBeLessThan(at(2032).pensionPot);
   });
 
   it("offsets one person's defined benefit surplus before drawing the other pot", () => {
@@ -446,9 +464,15 @@ describe('salary, expenses and lump sums', () => {
     expect(rows[0].total).toBeCloseTo(32319.6);
     expect(rows[0].net).toBeCloseTo(8319.6);
     expect(rows[0].spending).toBe(24000);
-    // Retired with a £5,000 nominal draw but £12,000 of spending, the pot
-    // now covers the whole target, so the savings balance stays flat.
-    expect(rows[2]).toMatchObject({ total: 12000, spending: 12000, net: 0 });
+    // Retired with £12,000 of spending, the savings built up while working
+    // pay the target first; the pot is left invested until they run out.
+    expect(rows[2]).toMatchObject({
+      total: 0,
+      spending: 12000,
+      net: -12000,
+      savingsUsed: 12000,
+    });
+    expect(rows[2].pensionPot).toBeCloseTo(rows[1].pensionPot);
   });
 
   it('starts the balance from existing savings', () => {
@@ -458,7 +482,7 @@ describe('salary, expenses and lump sums', () => {
 
   it('adds lump sums and keeps a running balance', () => {
     expect(rows.map((r) => Math.round(r.balance))).toEqual([
-      8320, 26639, 26639, 26639, 26639,
+      8320, 26639, 14639, 2639, 0,
     ]);
   });
 
@@ -522,5 +546,99 @@ describe('buildCashflow with a budget', () => {
   it('leaves out a line once the year it ends has passed', () => {
     expect(row(2030).spending).toBe((900 + 500) * 12);
     expect(row(2031).spending).toBe(500 * 12);
+  });
+});
+
+describe('buildCashflow savings drawdown', () => {
+  // a is already retired at 66, so every year is a spending year.
+  const rows = buildCashflow(
+    [person('a', 1960, 60, 90, 5000)],
+    30000,
+    2026,
+    2000,
+    100000
+  );
+
+  it('pays the spending gap from savings before touching the pot', () => {
+    expect(rows[0].spending).toBe(30000);
+    expect(rows[0].savingsUsed).toBe(30000);
+    expect(rows[0].net).toBe(-30000);
+    expect(rows[0].balance).toBeCloseTo(70000);
+    // The pot still grows; it is not drawn while savings can pay.
+    expect(rows[0].pensionPot).toBeCloseTo(100000);
+  });
+
+  it('keeps the verdict a shortfall when savings pay it', () => {
+    // Savings are not income, so the year still reads as a £30,000
+    // shortfall; the savings that paid it are named separately (#11597).
+    expect(rows[0].total).toBe(0);
+    expect(rows[0].gap).toBe(-30000);
+    expect(savingsCovered(rows[0])).toBe(30000);
+    // A year whose income meets spending has no shortfall to cover.
+    expect(savingsCovered(rows[5])).toBe(0);
+  });
+
+  it('draws the pot only once the savings are used up', () => {
+    // State Pension starts at 67, so 2027-2029 need £20k a year from savings.
+    expect(rows[1].savingsUsed).toBe(20000);
+    expect(rows[1].balance).toBeCloseTo(50000);
+    expect(rows[4].savingsUsed).toBe(10000);
+    expect(rows[4].balance).toBeCloseTo(0);
+    // 2031 has no savings left, so the pot covers the whole gap.
+    expect(rows[5].savingsUsed).toBe(0);
+    expect(rows[5].net).toBeCloseTo(0, 1);
+    expect(rows[5].pensionPot).toBeLessThan(rows[4].pensionPot);
+  });
+});
+
+describe('a budget kept as line items', () => {
+  // a retires in 2036 (age 60); the mortgage ends in 2035.
+  const budget = {
+    expense_items: [
+      {
+        label: 'Mortgage',
+        amount: 900,
+        frequency: 'monthly' as const,
+        end_year: 2035,
+      },
+      { label: 'Groceries', amount: 400, frequency: 'monthly' as const },
+    ],
+  };
+  const rows = buildCashflow(
+    [person('a', 1976, 60, 90, 5000)],
+    24000,
+    2026,
+    budget
+  );
+  const row = (year: number) => rows.find((r) => r.year === year)!;
+
+  it('keeps the lines after retirement instead of one retirement figure', () => {
+    expect(row(2036).spending).toBeCloseTo(400 * 12);
+  });
+
+  it('stops a line from the year it ends', () => {
+    expect(row(2035).spending).toBeCloseTo((900 + 400) * 12);
+    expect(row(2036).spending).toBeCloseTo(400 * 12);
+  });
+
+  it('lists each line as an outgoing and adds up to the year spending', () => {
+    const outgoings = row(2035).lines.filter(
+      (line) => line.direction === 'outgoing'
+    );
+    const total = outgoings.reduce((sum, line) => sum + line.amount, 0);
+
+    expect(outgoings.map((line) => line.item)).toEqual([
+      'Mortgage',
+      'Groceries',
+    ]);
+    expect(total).toBeCloseTo(row(2035).spending ?? 0);
+  });
+
+  it("adds up its income lines to the row's income and lump sums", () => {
+    const income = row(2036).lines
+      .filter((line) => line.direction === 'income')
+      .reduce((sum, line) => sum + line.amount, 0);
+
+    expect(income).toBeCloseTo(row(2036).total + row(2036).lumpSum);
   });
 });

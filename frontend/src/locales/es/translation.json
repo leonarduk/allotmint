@@ -1528,6 +1528,11 @@
       "remove": "Quitar",
       "removeLabel": "{{name}}: quitar el ingreso de {{year}}",
       "lumpColumn": "Ingresos puntuales",
+      "savingsUsed": "Ahorros utilizados",
+      "downloadCsv": "Descargar el desglose anual en CSV",
+      "downloadYearCsv": "CSV",
+      "downloadYearCsvLabel": "Descargar ingresos y gastos de {{year}} en CSV",
+      "savingsFirst": "Los ahorros cubren primero el déficit de gasto, incluidas las sumas puntuales; los fondos de pensiones cubren el resto.",
       "personAtAge": "{{name}} ({{age}} años)",
       "agesUnderYears": "Las edades bajo cada año siguen el orden de la leyenda.",
       "spending": "Gasto",
@@ -1577,6 +1582,7 @@
       "surplusSurvivor": "Desde {{year}}, tras finalizar el plan de {{ended}}, los ingresos después de impuestos son {{total}} al año, {{gap}} por encima de un gasto de {{spending}} (dos tercios de la cifra del hogar).",
       "shortfallSurvivor": "Desde {{year}}, tras finalizar el plan de {{ended}}, los ingresos después de impuestos son {{total}} al año, {{gap}} por debajo de un gasto de {{spending}} (dos tercios de la cifra del hogar).",
       "unknownGap": "Desde {{year}}, los ingresos después de impuestos son {{total}} al año. Indica el sueldo o los gastos actuales que faltan para compararlos con el gasto.",
+      "savingsCover": "Los ahorros cubren {{amount}} de esa diferencia este año.",
       "basis": "Los ingresos son tras el impuesto sobre la renta estimado, con el 25 % de cada retirada del fondo propio libre de impuestos. Todas las cifras en dinero de hoy con una inflación del {{inflation}} %.",
       "potEmpty": "El fondo de pensión de {{name}} se agota en {{year}}; a partir de entonces no paga nada.",
       "potEmptyCell": "Fondo agotado",
@@ -1602,7 +1608,7 @@
       "retirementAgeLabel": "Edad de jubilación",
       "retirementAgePlaceholder": "Edad de pensión estatal",
       "statePensionStartsLater": "Jubilarte a los {{retirementAge}} significa que la pensión estatal no se paga hasta los {{spa}}, por lo que no está incluida en los ingresos a la jubilación indicados arriba.",
-      "retirementAgeAccessHelper": "La pensión no suele poder cobrarse antes de los {{age}} años (55, o 57 desde el 6 de abril de 2028), así que {{age}} es la edad mínima que puede elegir. Una edad de pensión protegida puede permitir un acceso anterior."
+      "retirementAgeAccessHelper": "La pensión no suele poder cobrarse antes de los {{age}} años (55, o 57 desde el 6 de abril de 2028). Puedes jubilarte antes: hasta entonces vivirías de tus ahorros, así que no se muestra ingreso de pensión antes de los {{age}} años."
     },
     "allowance": {
       "helper": "Tú + empleador: {{total}} al mes. Esta página limita las aportaciones combinadas al límite anual estándar de {{monthlyLimit}} al mes ({{annualLimit}} al año, incluida la desgravación fiscal). El tuyo puede ser menor: aparece un aviso si el salario y las aportaciones lo reducen. No se comprueban otros ingresos imponibles, el remanente de años anteriores ni el límite «money purchase» (tras disponer de una pensión de forma flexible)."
@@ -1699,6 +1705,8 @@
       "kicker": "Ahora"
     },
     "projectedPot": "Fondo proyectado a los {{age}} (dinero de hoy)",
+    "spendingFromBudget": "Parte de tu presupuesto doméstico de {{amount}} al mes. Cambia el presupuesto o mueve el control para planificar otra cifra.",
+    "spendingFromLines": "Lo fijan las partidas de tu presupuesto ({{amount}} al mes). Edítalas en Presupuesto del hogar.",
     "statePensionLabel": "Pensión estatal (£/año)",
     "title": "Previsión de pensión",
     "contribution": {
@@ -1727,11 +1735,26 @@
       "placeholder": "Alquiler o hipoteca",
       "monthly": "Mensual",
       "yearly": "Anual",
-      "endYearHelper": "Puede indicar el año en que termina una partida (una hipoteca, las cuotas escolares o cualquier gasto que acabe). Deja de contar como gasto a partir del año siguiente.",
+      "rowStartYear": "Año en que empieza {{item}}",
+      "startYearPlaceholder": "Empieza (año)",
+      "endYearHelper": "Puede indicar el año en que empieza y en que termina una partida (una hipoteca, las cuotas escolares o cualquier gasto que empiece más tarde o acabe). Cuenta desde su año de inicio y deja de contar como gasto a partir del año siguiente al de fin.",
       "unlistedHelper": "Solo las partidas que indique aquí cuentan como gasto. Todo lo que deje fuera se trata como dinero ahorrado, lo que hace que el saldo parezca mejor de lo que será.",
       "missingWarning": "Aún no hay presupuesto guardado, así que el plan no puede mostrar sus gastos. Los años de trabajo muestran el gasto como «—» y el saldo de ahorros no cambia. Indique arriba lo que gasta el hogar ahora.",
       "rowEndYear": "Año en que termina {{item}}",
-      "endYearPlaceholder": "Termina (año)"
+      "endYearPlaceholder": "Termina (año)",
+      "csv": {
+        "helper": "Descarga este presupuesto como archivo CSV o sube uno para sustituir las líneas de abajo.",
+        "export": "Exportar presupuesto",
+        "import": "Importar presupuesto",
+        "imported": "Presupuesto importado.",
+        "empty": "Ese archivo no contiene líneas de presupuesto.",
+        "tooMany": "Un presupuesto puede tener como máximo {{max}} líneas.",
+        "rowName": "Fila {{row}}: cada línea necesita un nombre.",
+        "rowAmount": "Fila {{row}}: \"{{amount}}\" no es un importe.",
+        "rowFrequency": "Fila {{row}}: \"{{frequency}}\" no es mensual ni anual.",
+        "rowYear": "Fila {{row}}: \"{{year}}\" no es un año entre 1900 y 2200.",
+        "rowOrder": "Fila {{row}}: la línea termina antes de empezar."
+      }
     },
     "dbPension": {
       "heading": "{{name}}: pensiones de prestación definida",

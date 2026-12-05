@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import datetime as dt
 import logging
+import math
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, Mapping, Optional
@@ -128,7 +129,9 @@ def forecast_inputs(
     return values, sources, split
 
 
-def _household_inputs(owner: Person, overrides: Mapping[str, Any]) -> tuple[dict[str, Any], dict[str, str]]:
+def _household_inputs(
+    owner: Person, partner: Optional[Person], overrides: Mapping[str, Any]
+) -> tuple[dict[str, Any], dict[str, str]]:
     """Growth and retirement spending: chosen by the selected owner and applied to the household."""
     saved_path = owner.settings.career_path
     path = saved_path or calc.DEFAULT_CAREER_PATH
@@ -138,13 +141,27 @@ def _household_inputs(owner: Person, overrides: Mapping[str, Any]) -> tuple[dict
         None if saved_path is None else calc.CAREER_PATH_GROWTH_PCT[path],
         calc.CAREER_PATH_GROWTH_PCT[path],
     )
+    # The page starts retirement spending from the budget the household already
+    # keeps (expenses.ts ``retirementMonthlySpending``), in whole pounds; a plan
+    # run here has to send the same figure.
     saved_spending = owner.settings.monthly_spending
+    spending_source = FROM_SAVED
+    budget = _budget(owner, partner)
+    budget_monthly = budget["current_monthly_gbp"]
+    if budget["expense_items"] and budget_monthly:
+        # A budget kept as lines is what the household spends, retirement
+        # included, so it sets the planned figure even when one was saved.
+        saved_spending, spending_source = math.floor(budget_monthly + 0.5), "the household budget"
+    elif saved_spending is None and budget_monthly:
+        saved_spending, spending_source = math.floor(budget_monthly + 0.5), "the household budget"
     desired, desired_source = _pick(
         overrides,
         "desired_income_annual",
         None if saved_spending is None else saved_spending * 12,
         calc.DEFAULT_MONTHLY_SPENDING * 12,
     )
+    if desired_source == FROM_SAVED:
+        desired_source = spending_source
     return (
         {"investment_growth_pct": growth, "desired_income_annual": desired},
         {"investment_growth_pct": growth_source, "desired_income_annual": desired_source},
@@ -279,6 +296,7 @@ def _household_view(
     people: list[calc.CashflowPerson], budget: Mapping[str, Any], isas: Mapping[str, Any], target_annual: float
 ) -> dict[str, Any]:
     current_monthly = budget["current_monthly_gbp"]
+    items = budget["expense_items"]
     today = dt.date.today()
     rows = calc.build_cashflow(
         people,
@@ -287,6 +305,7 @@ def _household_view(
         current_monthly,
         isas.get("total_gbp", 0.0),
         today=today,
+        current_items=None if items is None else [calc.ExpenseItem(**item) for item in items],
     )
     first = people[0]
     has_cash = (
@@ -352,7 +371,7 @@ def household_plan(
     selected = _load_person(name, accounts_root)
     other, notes = _resolve_partner(selected, partner, accounts_root, identity)
     notes += _allowance_notes(overrides.get("contribution_monthly"))
-    household, household_sources = _household_inputs(selected, overrides)
+    household, household_sources = _household_inputs(selected, other, overrides)
     own_plan, own_cash = _person_plan(selected, accounts_root, overrides, household, household_sources)
     partner_plan, cash = None, [own_cash]
     if other is not None:

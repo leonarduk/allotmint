@@ -1,0 +1,213 @@
+import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router-dom';
+import { getCashDrag, getOwners } from '../api';
+import { useAuth } from '../AuthContext';
+import CashDragAccountCard from '../components/CashDragAccountCard';
+import {
+  CASH_DRAG_ACCESS,
+  ratePct,
+  type CashDragAccess,
+  type CashDragReport,
+} from '../lib/cashDrag';
+import { money } from '../lib/money';
+import type { OwnerSummary } from '../types';
+import { pickDefaultOwner, sanitizeOwners } from '../utils/owners';
+
+function Totals({ report }: { report: CashDragReport }) {
+  const { t } = useTranslation();
+  const { totals } = report;
+  const figures: [string, string][] = [
+    ['totalCash', money(totals.cash_gbp)],
+    ['comparable', money(totals.comparable_gbp)],
+    [
+      'totalDifference',
+      totals.difference_gbp === null
+        ? t('cashDrag.unknown')
+        : money(totals.difference_gbp),
+    ],
+  ];
+  return (
+    <>
+      <dl className="flex flex-wrap gap-8">
+        {figures.map(([key, value]) => (
+          <div key={key}>
+            <dt>{t(`cashDrag.${key}`)}</dt>
+            <dd data-testid={`cash-drag-${key}`} className="text-2xl">
+              {value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <p className="text-sm">
+        {t('cashDrag.totalCounted', {
+          count: totals.accounts_counted,
+          amount: money(totals.counted_gbp),
+          left: totals.accounts_not_counted,
+          unrated: totals.accounts_rate_unknown,
+        })}
+      </p>
+    </>
+  );
+}
+
+function Context({ report }: { report: CashDragReport }) {
+  const { t } = useTranslation();
+  const { rate_list: list, bank_rate: bank, plan_cash: plan } = report;
+  return (
+    <div className="my-3 text-sm">
+      {list.error && <p role="alert">{t('cashDrag.rateDataError')}</p>}
+      {list.has_examples && (
+        <p role="note" className="font-semibold">
+          {t('cashDrag.hasExamples')}
+        </p>
+      )}
+      {list.stale_entries > 0 && (
+        <p>
+          {t('cashDrag.staleEntries', {
+            days: list.max_age_days,
+            count: list.stale_entries,
+          })}
+        </p>
+      )}
+      <p data-testid="cash-drag-bank-rate">
+        {bank ? (
+          <>
+            {t('cashDrag.bankRate', {
+              rate: ratePct(bank.rate_pct),
+              date: bank.date,
+            })}{' '}
+            <a
+              href={bank.source_url}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="underline"
+            >
+              {t('cashDrag.source')}
+            </a>
+          </>
+        ) : (
+          t('cashDrag.bankRateMissing')
+        )}
+      </p>
+      {plan.target && (
+        <p>
+          {t('cashDrag.planCash', {
+            pct: ratePct(plan.target.target_pct),
+            target: money(plan.target.target_gbp),
+            actual: money(plan.target.cash_class_gbp),
+          })}
+        </p>
+      )}
+      {plan.error && <p>{t('cashDrag.planInvalid')}</p>}
+      <p>{t('cashDrag.limits')}</p>
+    </div>
+  );
+}
+
+function Report({ owner, access }: { owner: string; access: CashDragAccess }) {
+  const { t } = useTranslation();
+  // Bumped after a reserve is saved. The old report stays on screen while the
+  // new one loads, so the reader keeps their place.
+  const [version, setVersion] = useState(0);
+  const [report, setReport] = useState<CashDragReport | null>(null);
+  const [failure, setFailure] = useState('');
+  useEffect(() => {
+    let cancelled = false;
+    getCashDrag(owner, access)
+      .then((next) => {
+        if (cancelled) return;
+        setReport(next);
+        setFailure('');
+      })
+      .catch((err: unknown) => {
+        if (!cancelled)
+          setFailure(err instanceof Error ? err.message : String(err));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [owner, access, version]);
+  if (failure)
+    return <p role="alert">{t('cashDrag.loadError', { message: failure })}</p>;
+  if (!report) return <p>{t('common.loading')}</p>;
+  return (
+    <>
+      <Totals report={report} />
+      <Context report={report} />
+      {report.accounts.length === 0 && <p>{t('cashDrag.noAccounts')}</p>}
+      {report.accounts.map((account) => (
+        <CashDragAccountCard
+          key={account.account_id}
+          owner={report.owner}
+          account={account}
+          onReserveSaved={() => setVersion((current) => current + 1)}
+        />
+      ))}
+    </>
+  );
+}
+
+export default function CashDrag() {
+  const { t } = useTranslation();
+  const { user } = useAuth();
+  const [params, setParams] = useSearchParams();
+  const [owners, setOwners] = useState<OwnerSummary[] | null>(null);
+  const [ownersError, setOwnersError] = useState('');
+  const [access, setAccess] = useState<CashDragAccess>('instant');
+
+  useEffect(() => {
+    getOwners()
+      .then((found) => setOwners(sanitizeOwners(found)))
+      .catch((err: unknown) =>
+        setOwnersError(err instanceof Error ? err.message : String(err))
+      );
+  }, []);
+
+  const owner = pickDefaultOwner(owners ?? [], user, params.get('owner'));
+
+  return (
+    <div className="container mx-auto p-4">
+      <h2>{t('cashDrag.title')}</h2>
+      <p>{t('cashDrag.description')}</p>
+      <p className="font-medium">{t('cashDrag.disclaimer')}</p>
+      <div className="my-3 flex flex-wrap gap-4">
+        <label>
+          {t('cashDrag.owner')}{' '}
+          <select
+            value={owner}
+            onChange={(e) => setParams({ owner: e.target.value })}
+          >
+            {(owners ?? []).map((o) => (
+              <option key={o.owner} value={o.owner}>
+                {o.full_name || o.owner}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          {t('cashDrag.access')}{' '}
+          <select
+            value={access}
+            onChange={(e) => setAccess(e.target.value as CashDragAccess)}
+          >
+            {CASH_DRAG_ACCESS.map((option) => (
+              <option key={option} value={option}>
+                {t(`cashDrag.accessType.${option}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      {ownersError && (
+        <p role="alert">{t('cashDrag.loadError', { message: ownersError })}</p>
+      )}
+      {owners?.length === 0 && <p>{t('cashDrag.noOwners')}</p>}
+      {!owners && !ownersError && <p>{t('common.loading')}</p>}
+      {/* Keyed so switching owner or access never shows the previous report. */}
+      {owner && (
+        <Report key={`${owner}:${access}`} owner={owner} access={access} />
+      )}
+    </div>
+  );
+}

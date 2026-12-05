@@ -1,0 +1,81 @@
+{
+  "rules": [
+    {
+      "id": "isa-transfer",
+      "applies_to": ["isa_cash", "isa_stocks_and_shares", "isa_unknown"],
+      "title": "Move ISA money by transfer",
+      "text": "ISA money moves between providers or ISA types through a transfer. gov.uk says cash ISA transfers should take 15 working days and other transfers 30 calendar days, and that a provider may charge. Money withdrawn without a transfer cannot be reinvested as the same part of your allowance.",
+      "source_url": "https://www.gov.uk/individual-savings-accounts/transferring-your-isa",
+      "as_of": "2026-12-05"
+    },
+    {
+      "id": "isa-flexible",
+      "applies_to": ["isa_cash", "isa_stocks_and_shares", "isa_unknown"],
+      "title": "Flexible ISAs are not modelled",
+      "text": "Only a flexible ISA lets you take cash out and put it back in the same tax year without using more allowance. AllotMint does not record whether an ISA is flexible.",
+      "source_url": "https://www.gov.uk/individual-savings-accounts/withdrawing-your-money",
+      "as_of": "2026-12-05"
+    },
+    {
+      "id": "cash-isa-limit-2027",
+      "applies_to": ["isa_cash", "isa_stocks_and_shares", "isa_unknown"],
+      "title": "Cash ISA subscription limit",
+      "text": "From 6 April 2027 the annual cash ISA subscription limit is GBP 12,000 for people under 65 and stays GBP 20,000 for people aged 65 or over; the overall ISA limit stays GBP 20,000.",
+      "effective_from": "2027-04-06",
+      "source_url": "https://www.gov.uk/government/publications/reduction-in-the-cash-individual-savings-account-isa-limit/cash-individual-savings-account-isa-limit-reduction",
+      "as_of": "2026-12-05"
+    },
+    {
+      "id": "isa-transfer-restriction-2027",
+      "applies_to": ["isa_stocks_and_shares", "isa_unknown"],
+      "title": "Transfers into cash ISAs are restricted",
+      "text": "From 6 April 2027 certain transfers from stocks and shares ISAs and innovative finance ISAs into cash ISAs are restricted. The HMRC policy paper does not set out which, so no cash ISA is counted for this account from that date. An account with no ISA type recorded is treated the same way.",
+      "effective_from": "2027-04-06",
+      "effect": "restrict_transfer_to_cash_isa",
+      "source_url": "https://www.gov.uk/government/publications/reduction-in-the-cash-individual-savings-account-isa-limit/cash-individual-savings-account-isa-limit-reduction",
+      "as_of": "2026-12-05"
+    },
+    {
+      "id": "non-cash-isa-interest-charge-2027",
+      "applies_to": ["isa_stocks_and_shares", "isa_unknown"],
+      "title": "Charge on interest outside cash ISAs",
+      "text": "From 6 April 2027 a flat 22% charge applies to interest paid on cash held in non-cash ISAs. Figures here are gross and do not deduct it.",
+      "effective_from": "2027-04-06",
+      "source_url": "https://www.gov.uk/government/publications/reduction-in-the-cash-individual-savings-account-isa-limit/cash-individual-savings-account-isa-limit-reduction",
+      "as_of": "2026-12-05"
+    },
+    {
+      "id": "isa-money-market-funds-2027",
+      "applies_to": ["isa_stocks_and_shares", "isa_unknown"],
+      "title": "Money market fund rules",
+      "text": "The same measure brings in rules on money market funds in ISAs from 6 April 2027. The policy paper does not give the detail; money market funds are not compared here.",
+      "effective_from": "2027-04-06",
+      "source_url": "https://www.gov.uk/government/publications/reduction-in-the-cash-individual-savings-account-isa-limit/cash-individual-savings-account-isa-limit-reduction",
+      "as_of": "2026-12-05"
+    },
+    {
+      "id": "pension-cash-stays-in-a-pension",
+      "applies_to": ["sipp"],
+      "title": "Pension cash stays inside a pension",
+      "text": "Moving pension money anywhere other than a registered UK pension scheme is an unauthorised payment and is taxed. Pension cash is never compared with a personal savings account.",
+      "source_url": "https://www.gov.uk/transferring-your-pension/transferring-to-a-uk-pension-scheme",
+      "as_of": "2026-12-05"
+    },
+    {
+      "id": "pension-transfer-costs",
+      "applies_to": ["sipp"],
+      "title": "Changing provider is a pension transfer",
+      "text": "gov.uk says a transfer may involve payments or a fee, and may lose a protected pension age, fixed or enhanced protection, or a right to a tax-free lump sum above 25%. Rates elsewhere are listed separately and never counted in the total.",
+      "source_url": "https://www.gov.uk/transferring-your-pension/transferring-to-a-uk-pension-scheme",
+      "as_of": "2026-12-05"
+    },
+    {
+      "id": "deposit-protection",
+      "applies_to": ["isa_cash", "isa_stocks_and_shares", "isa_unknown", "sipp", "unwrapped"],
+      "title": "Deposit protection is per banking licence",
+      "text": "FSCS protects up to GBP 120,000 per eligible person, per bank, building society or credit union, applied per banking licence (for failures after 30 November 2025). AllotMint does not record banking licences, so it does not calculate your exposure.",
+      "source_url": "https://www.fscs.org.uk/what-we-cover/banks-building-societies-credit-unions/",
+      "as_of": "2026-12-05"
+    }
+  ]
+}

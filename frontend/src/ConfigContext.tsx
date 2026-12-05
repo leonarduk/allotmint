@@ -29,6 +29,7 @@ export interface TabsConfig {
   transactions: boolean;
   dividends: boolean;
   riskreturn: boolean;
+  cashdrag: boolean;
   screener: boolean;
   query: boolean;
   trading: boolean;
@@ -112,6 +113,7 @@ const freeDefaultTabs: TabsConfig = {
   transactions: true,
   dividends: true,
   riskreturn: true,
+  cashdrag: true,
   screener: true,
   query: true,
   trading: true,

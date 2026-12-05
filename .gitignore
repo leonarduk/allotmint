@@ -49,6 +49,8 @@ data/*
 !data/trail.json
 !data/queries/
 !data/queries/**
+!data/reference/
+!data/reference/**
 
 # Local dev instance port coordination (see #5760)
 /.local/

@@ -83,6 +83,8 @@ class TabsConfig:
     dividends: bool = True
     # Returns vs Volatility scatter at /returns-volatility.
     riskreturn: bool = True
+    # Cash-drag and rate monitor at /cash-drag (#11671).
+    cashdrag: bool = True
     research: bool = True
     # Plot mode: the optional gamified skin served at /plot in the SPA.
     plot: bool = True

@@ -1,0 +1,185 @@
+{
+  "currency": "GBP",
+  "max_age_days": 60,
+  "notes": "Hand-maintained from each provider's own published page; not exhaustive and not the best available. as_of is the day the page was read. To keep your own list, copy this file to <data root>/reference/cash_rates.json.",
+  "rates": [
+    {
+      "id": "nsandi-direct-saver",
+      "provider": "NS&I",
+      "provider_aliases": ["National Savings and Investments"],
+      "product": "Direct Saver",
+      "rate_pct": 4.0,
+      "rate_basis": "aer",
+      "rate_type": "variable",
+      "eligible_wrappers": ["unwrapped"],
+      "access": "instant",
+      "access_note": "No notice or penalty; money takes a few days to reach a bank account.",
+      "min_balance_gbp": 1,
+      "max_balance_gbp": 2000000,
+      "source_url": "https://www.nsandi.com/products/direct-saver",
+      "as_of": "2026-12-05"
+    },
+    {
+      "id": "nsandi-income-bonds",
+      "provider": "NS&I",
+      "provider_aliases": ["National Savings and Investments"],
+      "product": "Income Bonds",
+      "rate_pct": 4.0,
+      "rate_basis": "aer",
+      "rate_type": "variable",
+      "eligible_wrappers": ["unwrapped"],
+      "access": "instant",
+      "access_note": "Interest is paid monthly to a bank account. A GBP 500 minimum balance and withdrawal apply.",
+      "min_balance_gbp": 500,
+      "max_balance_gbp": 1000000,
+      "source_url": "https://www.nsandi.com/products/income-bonds",
+      "as_of": "2026-12-05"
+    },
+    {
+      "id": "nsandi-direct-isa",
+      "provider": "NS&I",
+      "provider_aliases": ["National Savings and Investments"],
+      "product": "Direct ISA",
+      "rate_pct": 4.05,
+      "rate_basis": "aer",
+      "rate_type": "variable",
+      "eligible_wrappers": ["isa_cash"],
+      "access": "instant",
+      "access_note": "Not a flexible ISA. The page says transfers from other providers are not currently accepted.",
+      "min_balance_gbp": 1,
+      "accepts_transfers_in": false,
+      "source_url": "https://www.nsandi.com/products/direct-isa",
+      "as_of": "2026-12-05"
+    },
+    {
+      "id": "skipton-two-access-cash-isa-saver",
+      "provider": "Skipton Building Society",
+      "provider_aliases": ["Skipton"],
+      "product": "Two Access Cash ISA Saver",
+      "rate_pct": 4.15,
+      "rate_basis": "aer",
+      "rate_type": "variable",
+      "eligible_wrappers": ["isa_cash"],
+      "access": "limited",
+      "access_note": "Two withdrawals a year; 12-month term, then it moves to an easy access cash ISA.",
+      "min_balance_gbp": 1,
+      "max_balance_gbp": 1000000,
+      "accepts_transfers_in": true,
+      "source_url": "https://www.skipton.co.uk/savings/isas/easy-access/two-access-cash-isa-saver",
+      "as_of": "2026-12-05"
+    },
+    {
+      "id": "nationwide-1-year-triple-access-isa",
+      "provider": "Nationwide Building Society",
+      "provider_aliases": ["Nationwide"],
+      "product": "1 Year Triple Access ISA",
+      "rate_pct": 3.55,
+      "rate_basis": "aer",
+      "rate_type": "variable",
+      "eligible_wrappers": ["isa_cash"],
+      "access": "limited",
+      "access_note": "Up to 3 withdrawals in the 1-year term; a fourth reduces the rate for the rest of the term.",
+      "accepts_transfers_in": true,
+      "source_url": "https://www.nationwide.co.uk/savings/cash-isas/",
+      "as_of": "2026-12-05"
+    },
+    {
+      "id": "nsandi-guaranteed-growth-bonds-1-year",
+      "provider": "NS&I",
+      "provider_aliases": ["National Savings and Investments"],
+      "product": "Guaranteed Growth Bonds, 1-year (Issue 94)",
+      "rate_pct": 5.21,
+      "rate_basis": "aer",
+      "rate_type": "fixed",
+      "eligible_wrappers": ["unwrapped"],
+      "access": "fixed",
+      "access_note": "Fixed term of 1 year.",
+      "min_balance_gbp": 500,
+      "max_balance_gbp": 1000000,
+      "source_url": "https://www.nsandi.com/our-products",
+      "as_of": "2026-12-05"
+    }
+  ],
+  "platform_rates": [
+    {
+      "id": "hl-sipp",
+      "provider": "Hargreaves Lansdown",
+      "provider_aliases": ["HL"],
+      "label": "SIPP cash",
+      "wrapper": "sipp_cash",
+      "tiers": [
+        {"min_balance_gbp": 0, "rate_pct": 2.02},
+        {"min_balance_gbp": 20000, "rate_pct": 2.17},
+        {"min_balance_gbp": 100000, "rate_pct": 2.32},
+        {"min_balance_gbp": 1000000, "rate_pct": 2.63}
+      ],
+      "source_url": "https://www.hl.co.uk/charges-and-interest-rates",
+      "as_of": "2026-12-05"
+    },
+    {
+      "id": "hl-sipp-drawdown",
+      "provider": "Hargreaves Lansdown",
+      "provider_aliases": ["HL"],
+      "label": "SIPP drawdown cash",
+      "wrapper": "sipp_cash",
+      "tiers": [
+        {"min_balance_gbp": 0, "rate_pct": 2.22},
+        {"min_balance_gbp": 20000, "rate_pct": 2.32},
+        {"min_balance_gbp": 100000, "rate_pct": 2.53},
+        {"min_balance_gbp": 1000000, "rate_pct": 2.94}
+      ],
+      "source_url": "https://www.hl.co.uk/charges-and-interest-rates",
+      "as_of": "2026-12-05"
+    },
+    {
+      "id": "hl-stocks-and-shares-isa",
+      "provider": "Hargreaves Lansdown",
+      "provider_aliases": ["HL"],
+      "label": "Stocks and shares ISA cash",
+      "wrapper": "isa_cash",
+      "isa_kinds": ["stocks_and_shares"],
+      "tiers": [
+        {"min_balance_gbp": 0, "rate_pct": 1.31},
+        {"min_balance_gbp": 20000, "rate_pct": 1.66},
+        {"min_balance_gbp": 100000, "rate_pct": 1.87},
+        {"min_balance_gbp": 1000000, "rate_pct": 2.17}
+      ],
+      "source_url": "https://www.hl.co.uk/charges-and-interest-rates",
+      "as_of": "2026-12-05"
+    },
+    {
+      "id": "ajbell-sipp",
+      "provider": "AJ Bell",
+      "label": "SIPP cash",
+      "wrapper": "sipp_cash",
+      "tiers": [
+        {"min_balance_gbp": 0, "rate_pct": 2.05},
+        {"min_balance_gbp": 100000, "rate_pct": 2.4}
+      ],
+      "source_url": "https://www.ajbell.co.uk/charges-and-rates/interest-rates",
+      "as_of": "2026-12-05"
+    },
+    {
+      "id": "ajbell-sipp-drawdown",
+      "provider": "AJ Bell",
+      "label": "SIPP drawdown cash",
+      "wrapper": "sipp_cash",
+      "tiers": [
+        {"min_balance_gbp": 0, "rate_pct": 2.65},
+        {"min_balance_gbp": 100000, "rate_pct": 3.15}
+      ],
+      "source_url": "https://www.ajbell.co.uk/charges-and-rates/interest-rates",
+      "as_of": "2026-12-05"
+    },
+    {
+      "id": "ajbell-stocks-and-shares-isa",
+      "provider": "AJ Bell",
+      "label": "Stocks and shares ISA cash",
+      "wrapper": "isa_cash",
+      "isa_kinds": ["stocks_and_shares"],
+      "tiers": [{"min_balance_gbp": 0, "rate_pct": 1.75}],
+      "source_url": "https://www.ajbell.co.uk/charges-and-rates/interest-rates",
+      "as_of": "2026-12-05"
+    }
+  ]
+}

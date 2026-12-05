@@ -93,6 +93,15 @@ export const HELP_PAGES: HelpPageEntry[] = [
       'Each account, owner and the whole portfolio plotted by return against volatility, alongside market indices you can add or remove.',
   },
   {
+    path: '/cash-drag',
+    mode: 'cashdrag',
+    titleKey: 'app.modes.cashdrag',
+    titleDefault: 'Cash Drag',
+    descriptionKey: 'help.pages.cashdrag',
+    descriptionDefault:
+      'Idle cash in each account, the rate recorded for it, cited and dated rates its wrapper allows, and the yearly difference. Information and arithmetic only.',
+  },
+  {
     path: '/trading',
     mode: 'trading',
     titleKey: 'help.pages.signalsTitle',

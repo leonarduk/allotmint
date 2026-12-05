@@ -82,6 +82,7 @@ import type {
   LookThroughExposure,
   AllInCost,
   OwnerTotalReturn,
+  AccountTotalReturns,
   FundUpkeepProposal,
   InstrumentAllocation,
   InstrumentAllocationRefresh,
@@ -1159,6 +1160,19 @@ export const getOwnerTotalReturn = (
   if (opts.asOf) params.set("as_of", opts.asOf);
   return fetchJson<OwnerTotalReturn>(
     `${API_BASE}/performance/${encodeURIComponent(owner)}/total-return?${params.toString()}`,
+  );
+};
+
+/** {@link getOwnerTotalReturn} for each of the owner's accounts (#11663). */
+export const getAccountTotalReturns = (
+  owner: string,
+  days = 365,
+  opts: { asOf?: string | null } = {},
+) => {
+  const params = new URLSearchParams({ days: String(days) });
+  if (opts.asOf) params.set("as_of", opts.asOf);
+  return fetchJson<AccountTotalReturns>(
+    `${API_BASE}/performance/${encodeURIComponent(owner)}/total-return/accounts?${params.toString()}`,
   );
 };
 

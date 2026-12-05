@@ -142,7 +142,11 @@ _WRITES = {
     "push_subscription_add": lambda o: ("POST", f"/alerts/push-subscription/{o}", {"json": _PUSH}),
     "push_subscription_delete": lambda o: ("DELETE", f"/alerts/push-subscription/{o}", {}),
 }
-_ROUTES = {**_READS, **_WRITES}
+# Reads whose body holds computed figures only, never the account file's text.
+_FIGURE_READS = {
+    "performance_account_total_returns": lambda o: ("GET", f"/performance/{o}/total-return/accounts", {}),
+}
+_ROUTES = {**_READS, **_WRITES, **_FIGURE_READS}
 
 
 def _request(client, name, owner):

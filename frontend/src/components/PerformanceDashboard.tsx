@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
+import { GlossaryLink } from "./GlossaryModal";
 import {
   Legend,
   Line,
@@ -739,9 +740,9 @@ export function PerformanceDashboard({ owner, group, asOf }: Props) {
                 {t("dashboard.openDiagnostics")}
               </Link>
             )}
-            <Link to="/metrics-explained#max-drawdown" style={SECONDARY_LINK_STYLE}>
+            <GlossaryLink to="/metrics-explained#max-drawdown" style={SECONDARY_LINK_STYLE}>
               {t("dashboard.viewMetricsExplanation")}
-            </Link>
+            </GlossaryLink>
           </div>
         </div>
       )}

@@ -1,0 +1,171 @@
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { describe, it, expect, vi } from 'vitest';
+import { axe } from 'jest-axe';
+
+import InfoTip from '@/components/InfoTip';
+import {
+  GlossaryLink,
+  GlossaryProvider,
+} from '@/components/GlossaryModal';
+
+// The overlay's live sections would otherwise reach for a backend that a unit
+// test does not have; the empty payloads exercise the same render path.
+vi.mock('@/api', () => ({
+  getAlphaVsBenchmark: vi.fn().mockResolvedValue({
+    alpha_vs_benchmark: null,
+    benchmark: 'VWRL.L',
+    series: [],
+  }),
+  getTrackingError: vi.fn().mockResolvedValue({
+    tracking_error: null,
+    benchmark: 'VWRL.L',
+    active_returns: [],
+  }),
+  getMaxDrawdown: vi.fn().mockResolvedValue({ max_drawdown: null, series: [] }),
+  getGroupAlphaVsBenchmark: vi.fn().mockResolvedValue({
+    alpha_vs_benchmark: null,
+    benchmark: 'VWRL.L',
+    series: [],
+  }),
+  getGroupTrackingError: vi.fn().mockResolvedValue({
+    tracking_error: null,
+    benchmark: 'VWRL.L',
+    active_returns: [],
+  }),
+  getGroupMaxDrawdown: vi.fn().mockResolvedValue({ max_drawdown: null, series: [] }),
+}));
+
+/**
+ * The glossary opens as an overlay over whatever page the user is on (#11616)
+ * instead of replacing it, while every entry point keeps its
+ * /metrics-explained href so deep links and new-tab still work.
+ */
+function renderInApp(
+  ui: React.ReactNode,
+  { enabled = true, path = '/screener' } = {}
+) {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <GlossaryProvider enabled={enabled}>
+        <div data-testid="page-underneath">{ui}</div>
+      </GlossaryProvider>
+    </MemoryRouter>
+  );
+}
+
+describe('glossary overlay (#11616)', () => {
+  it('renders a real /metrics-explained link so deep links and new tabs still work', () => {
+    renderInApp(<GlossaryLink to="/metrics-explained#rsi">Glossary</GlossaryLink>);
+
+    const link = screen.getByRole('link', { name: 'Glossary' });
+    expect(link).toHaveAttribute('href', '/metrics-explained#rsi');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('opens the glossary as a dialog instead of navigating away on a plain click', () => {
+    renderInApp(
+      <GlossaryLink to="/metrics-explained#max-drawdown">Glossary</GlossaryLink>
+    );
+
+    fireEvent.click(screen.getByRole('link', { name: 'Glossary' }));
+
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+    expect(dialog).toHaveTextContent('Max Drawdown');
+    // The page underneath is still mounted — the point of the overlay.
+    expect(screen.getByTestId('page-underneath')).toBeInTheDocument();
+  });
+
+  it('closes on Escape and restores focus to the control that opened it', () => {
+    renderInApp(<GlossaryLink to="/metrics-explained">Glossary</GlossaryLink>);
+
+    const link = screen.getByRole('link', { name: 'Glossary' });
+    link.focus();
+    fireEvent.click(link);
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(link).toHaveFocus();
+  });
+
+  it('closes from the dialog’s own close button', () => {
+    renderInApp(<GlossaryLink to="/metrics-explained">Glossary</GlossaryLink>);
+
+    fireEvent.click(screen.getByRole('link', { name: 'Glossary' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('scrolls the dialog to the entry the link names', () => {
+    const scrolled: string[] = [];
+    const original = HTMLElement.prototype.scrollIntoView;
+    HTMLElement.prototype.scrollIntoView = vi.fn(function (this: HTMLElement) {
+      scrolled.push(this.id);
+    });
+    try {
+      renderInApp(
+        <GlossaryLink to="/metrics-explained#max-drawdown">Glossary</GlossaryLink>
+      );
+      fireEvent.click(screen.getByRole('link', { name: 'Glossary' }));
+
+      expect(scrolled).toEqual(['max-drawdown']);
+    } finally {
+      HTMLElement.prototype.scrollIntoView = original;
+    }
+  });
+
+  it('stays a plain link, and opens nothing, where advanced analytics is off', () => {
+    renderInApp(
+      <GlossaryLink to="/metrics-explained">Glossary</GlossaryLink>,
+      { enabled: false }
+    );
+
+    const link = screen.getByRole('link', { name: 'Glossary' });
+    expect(link).toHaveAttribute('href', '/metrics-explained');
+
+    fireEvent.click(link);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('opens from an InfoTip "Learn more" affordance', () => {
+    renderInApp(
+      <InfoTip label="What does RSI mean?" to="/metrics-explained#rsi">
+        RSI measures momentum.
+      </InfoTip>
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'What does RSI mean?' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Learn more' }));
+
+    expect(screen.getByRole('dialog')).toHaveTextContent('RSI (Relative Strength Index)');
+  });
+
+  it('explains the live figures for the portfolio the user is looking at', async () => {
+    renderInApp(<GlossaryLink to="/metrics-explained">Glossary</GlossaryLink>, {
+      path: '/performance/alice?days=90',
+    });
+
+    fireEvent.click(screen.getByRole('link', { name: 'Glossary' }));
+
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveTextContent('alice');
+    expect(dialog).toHaveTextContent('90 days');
+    await waitFor(() =>
+      expect(dialog).not.toHaveTextContent('to see live numbers')
+    );
+  });
+
+  it('has no accessibility violations', async () => {
+    const { container } = renderInApp(
+      <GlossaryLink to="/metrics-explained#rsi">Glossary</GlossaryLink>
+    );
+    fireEvent.click(screen.getByRole('link', { name: 'Glossary' }));
+
+    const results = await axe(container);
+    expect(results).toHaveNoViolations();
+  });
+});

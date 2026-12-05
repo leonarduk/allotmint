@@ -47,6 +47,22 @@ describe('FirstRunHelpBanner', () => {
     ).toHaveAttribute('href', '/metrics-explained');
   });
 
+  it('hides the glossary link where /metrics-explained is not mounted (#7476)', () => {
+    renderBanner({ tabs: { scenario: false }, disabledTabs: ['scenario'] });
+
+    expect(
+      screen.queryByRole('link', {
+        name: i18n.t('help.glossaryLink', 'Open the metrics glossary'),
+      })
+    ).not.toBeInTheDocument();
+    // The Help link is unaffected: that page is gated on the `help` tab.
+    expect(
+      screen.getByRole('link', {
+        name: i18n.t('firstRunHelp.openHelp', 'Open Help & Getting Started'),
+      })
+    ).toBeInTheDocument();
+  });
+
   it('reuses HELP_PAGES copy rather than its own', () => {
     renderBanner();
 

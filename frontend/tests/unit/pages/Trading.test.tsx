@@ -361,7 +361,7 @@ describe('Trading page', () => {
     // explanation describing checks (P/E, Sharpe ratio, volatility) the
     // backend never tags as skipped, and omitting 'compliance' (the
     // consequential one) entirely. Checks both places that carry the same
-    // claim (SignalDetails.tsx's inline tooltip and MetricsExplanation.tsx's
+    // claim (SignalDetails.tsx's inline tooltip and GlossarySurface.tsx's
     // glossary entry) since either can drift independently.
     const backendSource = readFileSync(
       resolve(__dirname, '../../../../backend/agent/trading_agent.py'),
@@ -376,7 +376,7 @@ describe('Trading page', () => {
 
     const copySources = [
       resolve(__dirname, '../../../src/components/SignalDetails.tsx'),
-      resolve(__dirname, '../../../src/pages/MetricsExplanation.tsx'),
+      resolve(__dirname, '../../../src/components/GlossarySurface.tsx'),
     ].map((path) => readFileSync(path, 'utf-8'));
 
     for (const source of copySources) {

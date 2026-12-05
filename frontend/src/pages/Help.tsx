@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { GlossaryLink } from "../components/GlossaryModal";
 import { useTranslation } from "react-i18next";
 import SectionCard from "../components/SectionCard";
 import { useConfig } from "../ConfigContext";
@@ -73,12 +74,12 @@ export default function Help() {
               "Not sure what a metric like Sharpe ratio, max drawdown or tracking error means? The glossary explains the terms used throughout the app.",
             )}
           </p>
-          <Link
+          <GlossaryLink
             to="/metrics-explained"
             className="mt-2 inline-block rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
           >
             {t("help.glossaryLink", "Open the metrics glossary")}
-          </Link>
+          </GlossaryLink>
         </SectionCard>
       )}
 

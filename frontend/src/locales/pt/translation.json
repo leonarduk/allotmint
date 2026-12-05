@@ -685,13 +685,13 @@
       "change_1m": "Variação 1M",
       "change_1y": "Variação 1A",
       "change_3y": "Variação 3A",
-      "periodChangeHelp": "Variação de preço nas unidades detidas agora nos últimos 7 / 30 / 365 / 1095 dias (desde a data de compra para compras dentro do período). Não é um retorno ponderado no tempo: aportes, operações e rendimentos no período são ignorados. — indica histórico de preços insuficiente.",
+      "periodChangeHelp": "Variação de preço nas unidades detidas agora nos últimos 7 / 30 / 365 / 1095 dias (desde a data de compra para compras dentro do período). Não é um retorno ponderado no tempo: aportes, operações e rendimentos no período são ignorados. O dinheiro não tem variação de preço e fica de fora. — indica dinheiro ou histórico de preços insuficiente.",
       "totalReturn_1y": "Retorno total 1A",
       "totalReturnPct_1y": "Retorno total 1A %",
       "totalReturn_3y": "Retorno total 3A",
       "totalReturnPct_3y": "Retorno total 3A %",
-      "totalReturnHelp_1y": "Retorno dos últimos 365 dias incluindo dividendos e juros, a partir do histórico de transações: variações de preço mais rendimentos, excluindo aportes e resgates. O % é ponderado no tempo (o valor 1A da página de desempenho). Apenas por titular; — indica que não há histórico de transações.",
-      "totalReturnHelp_3y": "Retorno dos últimos 3 anos (1095 dias) incluindo dividendos e juros, a partir do histórico de transações: variações de preço mais rendimentos, excluindo aportes e resgates. O % é ponderado no tempo e acumulado, não anualizado; se o histórico for inferior a 3 anos, abrange todo o histórico. Apenas por titular; — indica que não há histórico de transações."
+      "totalReturnHelp_1y": "Retorno dos últimos 365 dias incluindo dividendos e juros, a partir do histórico de transações: variações de preço mais rendimentos, excluindo aportes e resgates. O % é ponderado no tempo (o valor 1A da página de desempenho). A linha de uma conta considera o histórico de transações dessa conta; — indica que não há histórico de transações.",
+      "totalReturnHelp_3y": "Retorno dos últimos 3 anos (1095 dias) incluindo dividendos e juros, a partir do histórico de transações: variações de preço mais rendimentos, excluindo aportes e resgates. O % é ponderado no tempo e acumulado, não anualizado; se o histórico for inferior a 3 anos, abrange todo o histórico. A linha de uma conta considera o histórico de transações dessa conta; — indica que não há histórico de transações."
     }
   },
   "holdingsTable": {

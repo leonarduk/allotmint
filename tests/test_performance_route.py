@@ -251,6 +251,34 @@ def test_owner_total_return(result, expected_gbp, expected_pct, monkeypatch):
     }
 
 
+def test_owner_account_total_returns(monkeypatch):
+    accounts = [{"account_type": "ISA", "total_return_gbp": 30.0, "total_return_pct": 0.03}]
+
+    def fake(owner, days, *, pricing_date):
+        assert (owner, days, pricing_date) == ("alice", 90, None)
+        return accounts
+
+    monkeypatch.setattr(portfolio_utils, "compute_account_total_returns", fake)
+    client = _auth_client()
+
+    resp = client.get("/performance/alice/total-return/accounts?days=90")
+
+    assert resp.status_code == 200
+    assert resp.json() == {"owner": "alice", "days": 90, "accounts": accounts}
+
+
+def test_owner_account_total_returns_unknown_owner(monkeypatch):
+    def fake(*args, **kwargs):
+        raise FileNotFoundError
+
+    monkeypatch.setattr(portfolio_utils, "compute_account_total_returns", fake)
+
+    resp = _auth_client().get("/performance/missing/total-return/accounts")
+
+    assert resp.status_code == 404
+    assert resp.json()["detail"] == "Owner not found"
+
+
 def test_owner_metrics_with_as_of(monkeypatch):
     captured: dict[str, dt.date | None] = {}
 

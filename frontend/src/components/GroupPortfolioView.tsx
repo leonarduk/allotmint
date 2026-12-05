@@ -98,6 +98,7 @@ import { GlossaryLink } from "./GlossaryModal";
 import { accountPagePath, isModeEnabled, readRouteScopeQuery } from "../routes/registry";
 import { useViewportWidth } from "../hooks/useViewportWidth";
 import { useOwnerSleeveControl } from "../hooks/useOwnerSleeveControl";
+import { useAccountTotalReturns } from "../hooks/useAccountTotalReturns";
 
 const PIE_COLORS = [
   "#8884d8",
@@ -172,6 +173,7 @@ const TOTAL_RETURN_WINDOWS = [
   { key: "1y", days: 365 },
   { key: "3y", days: 1095 },
 ] as const;
+const TOTAL_RETURN_DAYS = TOTAL_RETURN_WINDOWS.map(({ days }) => days);
 type TotalReturnKey = (typeof TOTAL_RETURN_WINDOWS)[number]["key"];
 // Per window: absent while loading, null when unavailable.
 type OwnerTotalReturns = Partial<Record<TotalReturnKey, OwnerTotalReturn | null>>;
@@ -524,7 +526,14 @@ export function GroupPortfolioView({ slug, owners, onTradeInfo }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [ownerSlugsKey, asOfOverride]);
+    // ``portfolio``: a refetch (after an import or edit) may change the ledgers.
+  }, [ownerSlugsKey, asOfOverride, portfolio]);
+  const accountTotalReturn = useAccountTotalReturns(
+    expandedOwners,
+    TOTAL_RETURN_DAYS,
+    asOfOverride,
+    portfolio,
+  );
 
   // The group's one-year TWR for the summary sentence (#7826), fetched only
   // once the portfolio has loaded so it never competes with that request.
@@ -1075,9 +1084,11 @@ export function GroupPortfolioView({ slug, owners, onTradeInfo }: Props) {
       </td>
     ));
 
-  // ``undefined`` while the owner's figure loads, ``null`` when there is none
-  // (e.g. an account row: total return is only computed per owner).
-  const renderTotalReturnCells = (entry: OwnerTotalReturn | null | undefined) => {
+  // ``undefined`` while the owner's or account's figure loads, ``null`` when
+  // there is none.
+  const renderTotalReturnCells = (
+    entry: Pick<OwnerTotalReturn, "total_return_gbp" | "total_return_pct"> | null | undefined,
+  ) => {
     const placeholder = entry === undefined ? "…" : "—";
     const gbp = entry?.total_return_gbp ?? null;
     const pct = entry?.total_return_pct ?? null;
@@ -1708,8 +1719,10 @@ export function GroupPortfolioView({ slug, owners, onTradeInfo }: Props) {
                           {percent(acct.dayChangePct)}
                         </td>
                         {renderPeriodCells(acct.periodChanges)}
-                        {TOTAL_RETURN_WINDOWS.map(({ key }) => (
-                          <Fragment key={key}>{renderTotalReturnCells(null)}</Fragment>
+                        {TOTAL_RETURN_WINDOWS.map(({ key, days }) => (
+                          <Fragment key={key}>
+                            {renderTotalReturnCells(accountTotalReturn(row.owner, acct.accountType, days))}
+                          </Fragment>
                         ))}
                       </tr>
                     ))}

@@ -2737,6 +2737,50 @@ def compute_total_return(owner: str, days: int = 365, *, pricing_date: date | No
     }
 
 
+def compute_account_total_returns(
+    owner: str, days: int = 365, *, pricing_date: date | None = None
+) -> List[Dict[str, Any]]:
+    """:func:`compute_total_return` for each of ``owner``'s accounts that has a ledger (#11663).
+
+    Each account is rebuilt from its own ledger, so money moved between two of
+    the owner's accounts is a flow for both. ``total_return_pct`` is ``None``
+    for an account that never had capital in the window: a ledger without
+    cash tracking or securities has income but nothing to measure it against.
+    """
+    with cache_only():
+        rebuilt = _account_ledger_performances(owner, pricing_date)
+    results: List[Dict[str, Any]] = []
+    for account_type, perf in rebuilt:
+        after = _ledger_window_start(perf, days)
+        pct = ledger_performance.chained_return(perf.returns, after, perf.end)
+        results.append(
+            {
+                "account_type": account_type,
+                "total_return_gbp": ledger_total_return_gbp(perf, after),
+                "total_return_pct": pct if ledger_performance.has_capital(perf, after) else None,
+            }
+        )
+    return results
+
+
+def _account_ledger_performances(
+    owner: str, pricing_date: date | None
+) -> List[tuple[str, ledger_performance.LedgerPerformance]]:
+    """``(account_type, rebuild)`` for each of ``owner``'s accounts with dated ledger history."""
+    end = PricingDateCalculator(reporting_date=pricing_date).reporting_date
+
+    def build() -> List[tuple[str, ledger_performance.LedgerPerformance]]:
+        holdings = _portfolio_holdings(_performance_portfolio(owner, group=False, reporting_date=end))
+        rebuilt = []
+        for ledger in ledger_performance.load_owner_ledgers(owner):
+            perf = ledger_performance.build_ledger_performance([ledger], end, holdings=holdings)
+            if perf is not None and not perf.values.empty:
+                rebuilt.append((ledger_performance.ledger_account_type(owner, ledger), perf))
+        return rebuilt
+
+    return portfolio_cache.memoised(("account_performances", owner, end), build)
+
+
 # ``cumulative_return_basis`` values on /performance/{owner} and
 # /performance-group/{slug} (#10128).
 CUMULATIVE_RETURN_BASIS_LEDGER = "ledger_total_return"

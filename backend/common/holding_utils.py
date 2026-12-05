@@ -670,11 +670,12 @@ def _period_changes(
     rolled back to a weekday. A holding acquired inside the window is measured
     from its acquisition date instead, so it is not credited with a move it did
     not own. ``None`` when there is no current price or no close for the start
-    date (e.g. history shorter than the window). Price-only: deposits, trades
-    and income inside the window are not accounted for.
+    date (e.g. history shorter than the window), and always for cash.
+    Price-only: deposits, trades and income inside the window are not
+    accounted for.
     """
     out: Dict[str, Optional[float]] = dict.fromkeys(PERIOD_CHANGE_WINDOWS)
-    if px is None or not units:
+    if px is None or not units or is_cash_listing(ticker, exchange):
         return out
     for field, days in PERIOD_CHANGE_WINDOWS.items():
         start = calc.resolve_weekday(pricing_date - timedelta(days=days), forward=False)
@@ -1023,7 +1024,9 @@ def enrich_holding(
         out["unrealized_gain_gbp"] = 0.0
         out["gain_pct"] = 0.0
         out["day_change_gbp"] = 0.0
-        out.update(dict.fromkeys(PERIOD_CHANGE_WINDOWS, 0.0))
+        # Cash has no price to change: null, so it shows as a dash and stays
+        # out of the base of the period percentages (#11663).
+        out.update(dict.fromkeys(PERIOD_CHANGE_WINDOWS))
 
         # Cash is priced 1:1 (see out["price"]/out["current_price_gbp"] above), so
         # cost basis must always equal market value regardless of any stored

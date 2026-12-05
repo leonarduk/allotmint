@@ -2121,6 +2121,7 @@
     "config": {
       "otherParams": "Autres paramètres",
       "otherSwitches": "Autres commutateurs",
+      "readOnlyObject": "En lecture seule ici. Modifiez config.yaml pour changer ces paramètres.",
       "save": "Enregistrer",
       "tabsEnabled": "Onglets activés",
       "title": "Commutateurs et paramètres",

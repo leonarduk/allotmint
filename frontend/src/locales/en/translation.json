@@ -2115,6 +2115,7 @@
     "config": {
       "otherParams": "Other parameters",
       "otherSwitches": "Other Switches",
+      "readOnlyObject": "Read-only here. Edit config.yaml to change these settings.",
       "save": "Save",
       "tabsEnabled": "Tabs Enabled",
       "title": "Switches & parameters",

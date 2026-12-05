@@ -2121,6 +2121,7 @@
     "config": {
       "otherParams": "Otros parámetros",
       "otherSwitches": "Otros interruptores",
+      "readOnlyObject": "Solo lectura aquí. Edite config.yaml para cambiar estos ajustes.",
       "save": "Guardar",
       "tabsEnabled": "Pestañas habilitadas",
       "title": "Interruptores y parámetros",

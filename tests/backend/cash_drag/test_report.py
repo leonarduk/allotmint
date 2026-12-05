@@ -1,5 +1,6 @@
 """The cash-drag report on a synthetic owner with fictional rates (#11671)."""
 
+import json
 from datetime import date
 from typing import Any
 
@@ -154,6 +155,18 @@ def test_a_product_maximum_applies_across_accounts(household):
     assert report(household)["totals"]["difference_gbp"] == 360.0
 
 
+def test_a_shared_maximum_goes_to_the_account_gaining_most_per_pound(household):
+    household.account("savings", 100_000, interest_rate=3.9)
+    household.account("brokerage", 1_000, interest_rate=0.0)
+    household.rates([rate("capped", 4.0, ["unwrapped"], max_balance_gbp=10_000)])
+
+    result = report(household)
+
+    rows = {row["account_id"]: row for row in result["accounts"]}
+    assert (rows["brokerage"]["difference_gbp"], rows["savings"]["difference_gbp"]) == (40.0, 9.0)
+    assert [row["account_id"] for row in result["accounts"]] == ["savings", "brokerage"]
+
+
 def test_access_type_filters_the_comparison(household):
     household.account("savings", 10_000, interest_rate=1.0)
     household.rates([rate("saver", 4.0, ["unwrapped"]), rate("bond", 5.0, ["unwrapped"], access="fixed")])
@@ -201,6 +214,41 @@ def test_platform_rate_is_shown_with_any_disagreement(household):
     assert [item["rate_pct"] for item in row["platform_rates"]] == [2.5]
     assert row["platform_disagrees"] is True
     assert row["difference_gbp"] is None
+
+
+def pension_platform(*tiers: tuple[float, float], as_of: str = "2026-11-20") -> dict[str, Any]:
+    return {
+        "id": "platform",
+        "provider": "Example Pensions",
+        "label": "SIPP cash",
+        "wrapper": "sipp_cash",
+        "tiers": [{"min_balance_gbp": low, "rate_pct": pct} for low, pct in tiers],
+        "source_url": SOURCE,
+        "as_of": as_of,
+    }
+
+
+def test_platform_rate_read_after_the_report_date_is_left_out(household):
+    household.account("sipp", 30_000, interest_rate=1.0, provider_id="example-pensions")
+    household.rates([], platform_rates=[pension_platform((0, 2.5), as_of="2026-12-20")])
+
+    row = only_account(report(household, providers={"example-pensions": "Example Pensions"}))
+
+    assert (row["platform_rates"], row["platform_disagrees"]) == ([], None)
+
+
+def test_platform_tier_uses_sterling_cash_only(household):
+    household.account("sipp", 5_000, interest_rate=1.0, provider_id="example-pensions")
+    path = household.owner_dir / "sipp.json"
+    document = json.loads(path.read_text(encoding="utf-8"))
+    document["holdings"].append({"ticker": "CASH.USD", "units": 100_000, "cost_basis_gbp": 75_000})
+    write_json(path, document)
+    household.rates([], platform_rates=[pension_platform((0, 1.0), (20_000, 2.5))])
+
+    row = only_account(report(household, providers={"example-pensions": "Example Pensions"}))
+
+    assert row["foreign_cash_gbp"] > 20_000
+    assert [item["rate_pct"] for item in row["platform_rates"]] == [1.0]
 
 
 def test_invalid_rate_list_compares_nothing_and_says_so(household):
@@ -258,6 +306,7 @@ def test_route_returns_the_report_and_stores_a_reserve(household, client):
     "path,body,status",
     [
         (f"/cash-drag/{OWNER}/reserves/nothing", {"amount_gbp": 1}, 404),
+        (f"/cash-drag/{OWNER}/reserves/person", {"amount_gbp": 1}, 404),
         (f"/cash-drag/{OWNER}/reserves/savings", {"amount_gbp": -1}, 422),
         ("/cash-drag/nobody/reserves/savings", {"amount_gbp": 1}, 404),
     ],

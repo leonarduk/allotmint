@@ -19,6 +19,7 @@ from backend.auth import get_active_user
 from backend.cash_drag.rates import Access
 from backend.cash_drag.report import DEFAULT_ACCESS, build_report
 from backend.cash_drag.reserves import set_reserve
+from backend.common.account_models import is_account_file_stem
 from backend.common.account_providers import ProvidersUnreadableError, read_providers
 from backend.common.authz import ensure_owner_access
 from backend.common.conditional_store import StoreUnavailable
@@ -97,8 +98,8 @@ def put_reserve(
     identity: Optional[str] = Depends(get_active_user),
 ) -> Dict[str, Any]:
     owner, accounts_root = _resolve_owner(request, owner, identity)
-    # Only an account the owner has: the id must match a file stem exactly (case aside).
-    stems = {path.stem.lower() for path in (accounts_root / owner).glob("*.json")}
+    # Only an account the owner has: the id must match an account file stem (case aside).
+    stems = {path.stem.lower() for path in (accounts_root / owner).glob("*.json") if is_account_file_stem(path.stem)}
     if account.lower() not in stems:
         raise HTTPException(status_code=404, detail="No account with that id")
     try:

@@ -62,6 +62,8 @@ BANK_RATE_CODE = "IUDBEDR"
 BANK_RATE_URL = "https://www.bankofengland.co.uk/monetary-policy/the-interest-rate-bank-rate"
 DEFAULT_ACCESS: Access = "instant"
 _STERLING = frozenset({"GBP", "GBX"})
+#: ``account_row``'s arguments before the shared ``Comparison``: cash row, account, provider, amounts.
+Pending = tuple[Mapping[str, Any], Mapping[str, Any], Optional[str], dict]
 #: Rates closer than this (percentage points) are the same rate.
 _SAME_RATE = 0.005
 
@@ -179,16 +181,21 @@ def _candidates(
     return sorted(rows, key=lambda row: (order[row["category"]], -row["rate_pct"], row["id"]))
 
 
+def _best(candidates: list[dict[str, Any]]) -> Optional[dict[str, Any]]:
+    """The counted entry with the largest yearly difference, if any could be worked out."""
+    eligible = [row for row in candidates if row["category"] == "headline" and row["difference_gbp"] is not None]
+    return max(eligible, key=lambda row: row["difference_gbp"]) if eligible else None
+
+
 def _headline(candidates: list[dict[str, Any]], ctx: Comparison) -> tuple[Optional[str], Optional[float]]:
     """The eligible entry with the largest yearly difference, counting its capacity as used.
 
     A difference of zero with no entry means nothing eligible pays more than the
     recorded rate; ``None`` means there was nothing to compare with.
     """
-    eligible = [row for row in candidates if row["category"] == "headline" and row["difference_gbp"] is not None]
-    if not eligible:
+    best = _best(candidates)
+    if best is None:
         return None, None
-    best = max(eligible, key=lambda row: row["difference_gbp"])
     if best["difference_gbp"] <= 0:
         return None, 0.0
     ctx.used[best["id"]] = ctx.used.get(best["id"], 0.0) + best["amount_gbp"]
@@ -208,6 +215,8 @@ def _platform_rates(
         if item.isa_kinds and wrapper.removeprefix("isa_") not in item.isa_kinds:
             continue
         age, reason = staleness(item.as_of, ctx.as_of, ctx.max_age_days)
+        if reason == "dated_after_report":  # not yet published on the report date
+            continue
         rows.append(
             {
                 **item.model_dump(mode="json", exclude={"provider_aliases", "wrapper", "isa_kinds"}),
@@ -233,34 +242,44 @@ def _status(account_currency: str, wrapper: AccountWrapper, current: Optional[fl
     return "rate_unknown" if current is None else "compared"
 
 
-def account_row(
+def _comparison(
     cash_row: Mapping[str, Any], account: Mapping[str, Any], provider: Optional[str], amounts: dict, ctx: Comparison
 ) -> dict[str, Any]:
-    """One account's cash, recorded rate, comparisons and rules."""
+    """An account's wrapper, status and candidates against the capacity not yet counted."""
     identity = [str(cash_row["account_id"]), str(account.get("account_type") or "")]
     wrapper = classify_wrapper(identity, account.get("isa_kind"), str(account.get("display_name") or ""))
     currency = str(account.get("currency") or "GBP").strip().upper()
     current = _recorded_rate(account)
     status = _status(currency, wrapper, current, amounts["comparable_gbp"])
     candidates: list[dict[str, Any]] = []
-    platform: dict[str, Any] = {"rates": [], "disagrees": None}
     if status in ("compared", "rate_unknown"):
         candidates = _candidates(wrapper, provider, amounts["comparable_gbp"], current, ctx)
+    return {"wrapper": wrapper, "currency": currency, "current": current, "status": status, "candidates": candidates}
+
+
+def account_row(
+    cash_row: Mapping[str, Any], account: Mapping[str, Any], provider: Optional[str], amounts: dict, ctx: Comparison
+) -> dict[str, Any]:
+    """One account's cash, recorded rate, comparisons and rules. Counts the capacity its headline uses."""
+    found = _comparison(cash_row, account, provider, amounts, ctx)
+    wrapper, currency, current = found["wrapper"], found["currency"], found["current"]
+    platform: dict[str, Any] = {"rates": [], "disagrees": None}
     if currency in _STERLING:
-        platform = _platform_rates(wrapper, provider, amounts["cash_gbp"], current, ctx)
-    best_id, difference = _headline(candidates, ctx)
+        sterling = amounts["cash_gbp"] - amounts["foreign_cash_gbp"]  # platform tiers are on sterling cash
+        platform = _platform_rates(wrapper, provider, sterling, current, ctx)
+    best_id, difference = _headline(found["candidates"], ctx)
     return {
         "account_id": cash_row["account_id"],
         "account": cash_row["account"],
         "wrapper": wrapper,
         "currency": currency,
         "provider": provider,
-        "status": status,
+        "status": found["status"],
         "uninvested_since": cash_row["uninvested_since"],
         "days_uninvested": cash_row["days_uninvested"],
         "current_rate_pct": current,
         **amounts,
-        "candidates": candidates,
+        "candidates": found["candidates"],
         "best_rate_id": best_id,
         "difference_gbp": difference,
         "platform_rates": platform["rates"],
@@ -337,8 +356,7 @@ def _account_rows(
     transactions = load_owner_transactions(accounts_root, owner)
     reserves = load_reserves(owner, accounts_root)
     cash_rows = uninvested_cash(portfolio, transactions, ctx.as_of)
-    rows = []
-    # Largest balances first, so a product's maximum is counted where it matters most.
+    pending: list[Pending] = []
     for cash_row in sorted(cash_rows, key=lambda row: (-row["cash_gbp"], row["account_id"])):
         account = by_id[cash_row["account_id"]]
         amounts = split_cash(
@@ -348,8 +366,29 @@ def _account_rows(
             _scheduled_cash(owner, cash_row["account_id"], accounts_root, ctx.as_of),
         )
         provider = providers.get(str(account.get("provider_id") or ""))
-        rows.append(account_row(cash_row, account, provider, amounts, ctx))
-    return rows
+        pending.append((cash_row, account, provider, amounts))
+    return _allocate(pending, ctx)
+
+
+def _gain_per_pound(item: Pending, ctx: Comparison) -> float:
+    best = _best(_comparison(*item, ctx)["candidates"])
+    return best["difference_gbp"] / best["amount_gbp"] if best else 0.0
+
+
+def _allocate(pending: list[Pending], ctx: Comparison) -> list[dict[str, Any]]:
+    """Account rows in the order given, with capped products counted where each pound gains most.
+
+    A product's maximum is shared by an owner's accounts, so the account whose
+    best entry adds most per pound claims first and the rest are compared with
+    what is left.
+    """
+    rows: dict[int, dict[str, Any]] = {}
+    waiting = list(enumerate(pending))
+    while waiting:
+        chosen = max(waiting, key=lambda entry: _gain_per_pound(entry[1], ctx))
+        waiting.remove(chosen)
+        rows[chosen[0]] = account_row(*chosen[1], ctx)
+    return [rows[index] for index in range(len(pending))]
 
 
 def build_report(

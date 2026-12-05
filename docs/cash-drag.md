@@ -19,8 +19,8 @@ arithmetic, not advice, and it never writes to a ledger or an account file.
   Accounts page.
 * The recorded rate does not say whether it is AER or gross; it is compared with
   the listed figure as an annual rate.
-* A product's maximum balance applies across all of an owner's accounts. Where a
-  product has tiers, the tier reached applies to the whole amount.
+* A product's maximum balance applies across all of an owner's accounts; the
+  account gaining most per pound is counted first. Where a product has tiers, the tier reached applies to the whole amount.
 * A plan's cash target is shown for the owner as a whole. The plan names no
   account, so no account's amount is reduced by it.
 * The Bank of England Bank Rate is a reference line from the stored series, not

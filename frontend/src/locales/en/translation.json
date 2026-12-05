@@ -37,6 +37,7 @@
     "save": "Save",
     "saving": "Saving…",
     "cashOnlyNotice": "A cash ISA accepts cash transactions only.",
+    "accountsUnavailable": "This user's accounts could not be loaded.",
     "noAccounts": "No accounts yet. Add one to start recording transactions.",
     "noTransactions": "No transactions on this account yet.",
     "selectUser": "Select a household user",

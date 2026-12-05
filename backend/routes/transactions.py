@@ -42,6 +42,7 @@ from backend.common.account_identity import (
     is_instrument_row,
     next_account_id,
 )
+from backend.common.account_models import is_account_file_stem
 from backend.common.accounts_store import (
     LocalAccountsStore,
     S3AccountsStore,
@@ -555,13 +556,9 @@ class InterestGenerationRequest(BaseModel):
     dry_run: bool = False
 
 
-# Metadata/scaffold files that live alongside account holdings JSON but are not
-# themselves holdings accounts.
-_NON_HOLDINGS_FILES = frozenset({"person.json", "settings.json", "approvals.json"})
-
-
 def _is_non_holdings_file(name: str) -> bool:
-    return name.endswith("_transactions.json") or name in _NON_HOLDINGS_FILES
+    """True for metadata and ledger files, by the rule account discovery uses (#11640)."""
+    return not is_account_file_stem(name.removesuffix(".json"))
 
 
 def _account_payload_summary(payload: Mapping[str, Any]) -> dict[str, Any]:

@@ -1681,7 +1681,9 @@ describe("GroupPortfolioView", () => {
     expect(screen.getByLabelText("Export portfolio as CSV")).toBeInTheDocument();
     expect(screen.getByLabelText("Export portfolio as PDF")).toBeInTheDocument();
     expect(screen.getByText("+ Import CSV")).toBeInTheDocument();
-    expect(screen.getByText("Add account")).toBeInTheDocument();
+    // Account creation moved to /accounts (#11615).
+    expect(screen.queryByText("Add account")).not.toBeInTheDocument();
+    expect(screen.getByText("Edit account")).toBeInTheDocument();
   });
 
   it("builds owner export CSV with every account in source order", () => {
@@ -1813,7 +1815,7 @@ describe("GroupPortfolioView", () => {
     );
   });
 
-  it("refetches after position, import, and account mutations", async () => {
+  it("refetches after position and import mutations", async () => {
     const user = userEvent.setup();
     Element.prototype.scrollIntoView = vi.fn();
     const fetchMock = mockAllFetches({ accounts: [{ owner: "alice", account_type: "isa", value_estimate_gbp: 0, holdings: [] }] });
@@ -1841,11 +1843,11 @@ describe("GroupPortfolioView", () => {
     await user.click(screen.getByRole("button", { name: /^import$/i }));
     await screen.findByRole("tab", { name: "Alice Example" });
 
-    await user.click(screen.getByRole("button", { name: /^add account$/i }));
-    await user.click(screen.getByRole("button", { name: /^add account$/i }));
-    await waitFor(() => expect(portfolioRequestCount()).toBe(initialRequests + 3));
+    // Account creation moved to /accounts (#11615), so only the two remaining
+    // mutations here are expected to refetch the group portfolio.
+    await waitFor(() => expect(portfolioRequestCount()).toBe(initialRequests + 2));
     await new Promise((resolve) => window.setTimeout(resolve, 50));
-    expect(portfolioRequestCount()).toBe(initialRequests + 3);
+    expect(portfolioRequestCount()).toBe(initialRequests + 2);
   });
 
   it("defaults to one aggregated row per ticker while keeping account and category views available", async () => {

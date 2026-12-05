@@ -4148,6 +4148,101 @@ export const updateAccount = (owner: string, account: string, payload: AccountUp
     },
   );
 
+export interface DeleteAccountResponse {
+  status: string;
+  owner: string;
+  account: string;
+  transactions_deleted: number;
+}
+
+/**
+ * Remove an account and its ledger (#11615). The API refuses with 409 while
+ * the account still has transactions unless `force` is set, so the caller has
+ * to confirm that history is going with it.
+ */
+export const deleteAccount = (owner: string, account: string, force = false) =>
+  fetchJson<DeleteAccountResponse>(
+    `${API_BASE}/accounts/${encodeURIComponent(owner)}/${encodeURIComponent(account)}${force ? "?force=true" : ""}`,
+    { method: "DELETE" },
+  );
+
+// ───────────── Household users (owners) ─────────────
+export interface OwnerCreateRequest {
+  owner: string;
+  full_name?: string;
+  /** Recorded in `person.json`, which is what admits the identity at login. */
+  email?: string;
+}
+
+export interface OwnerCreateResponse {
+  status: string;
+  owner: string;
+  full_name?: string;
+  email?: string;
+}
+
+/** Add a household user (admin-only, #11615). */
+export const createOwner = (payload: OwnerCreateRequest) =>
+  fetchJson<OwnerCreateResponse>(`${API_BASE}/owners`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+
+/**
+ * Remove a household user (admin-only, #11615). The API refuses with 409 while
+ * the owner still holds accounts, so accounts are removed first, deliberately.
+ */
+export const deleteOwner = (owner: string) =>
+  fetchJson<{ status: string; owner: string }>(
+    `${API_BASE}/owners/${encodeURIComponent(owner)}`,
+    { method: "DELETE" },
+  );
+
+// ───────────── Cash transactions ─────────────
+/** Cash movement types `POST /transactions` accepts without an instrument. */
+export type CashTransactionType = "DEPOSIT" | "WITHDRAWAL" | "INTEREST" | "FEES" | "DIVIDEND";
+
+export interface CashTransactionPayload {
+  owner: string;
+  account: string;
+  date: string;
+  type: CashTransactionType;
+  /** Positive pence; the type gives the direction. */
+  amount_minor: number;
+  reason: string;
+  comments?: string;
+  ticker?: string;
+}
+
+export interface CashTransactionUpdatePayload {
+  owner: string;
+  account: string;
+  amount_minor?: number;
+  date?: string;
+  reason?: string;
+  comments?: string;
+}
+
+/** Record a cash movement (no instrument) against any account (#11615). */
+export const createCashTransaction = (payload: CashTransactionPayload) =>
+  fetchJson<Transaction>(`${API_BASE}/transactions`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+
+/**
+ * Edit a cash row. `type` is deliberately not sent: the API keeps the stored
+ * type, and sending one would make it demand the trade fields instead.
+ */
+export const updateCashTransaction = (id: string, payload: CashTransactionUpdatePayload) =>
+  fetchJson<Transaction>(`${API_BASE}/transactions/${encodeURIComponent(id)}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+
 // ───────────── Holdings CSV import ─────────────
 export interface ImportHoldingsCsvResponse {
   path: string;

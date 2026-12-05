@@ -55,6 +55,7 @@ class ConfigTabsContract(SpaContractBase):
     plot: bool
     help: bool
     bots: bool
+    accounts: bool
 
 
 class ConfigContract(SpaContractBase):

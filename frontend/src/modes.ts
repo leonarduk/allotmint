@@ -35,7 +35,8 @@ export type Mode =
   | "dataquality"
   | "plot"
   | "help"
-  | "awscosts";
+  | "awscosts"
+  | "accounts";
 
 export const MODES: Mode[] = [
   "group",
@@ -75,4 +76,5 @@ export const MODES: Mode[] = [
   "plot",
   "help",
   "awscosts",
+  "accounts",
 ];

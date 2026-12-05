@@ -1,0 +1,136 @@
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import * as api from "@/api";
+import { AuthContext } from "@/AuthContext";
+import AccountManagement from "@/pages/AccountManagement";
+
+vi.mock("@/api", () => ({
+  getOwners: vi.fn(),
+  getPortfolio: vi.fn(),
+  getTransactions: vi.fn(),
+  createOwner: vi.fn(),
+  deleteOwner: vi.fn(),
+  deleteAccount: vi.fn(),
+  deleteTransaction: vi.fn(),
+  createCashTransaction: vi.fn(),
+  updateCashTransaction: vi.fn(),
+  createTransaction: vi.fn(),
+  updateTransaction: vi.fn(),
+  createAccount: vi.fn(),
+  updateAccount: vi.fn(),
+}));
+
+const owners = [
+  { owner: "alice", full_name: "Alice Example", accounts: ["isa", "isa-2"], has_transactions_artifact: true },
+];
+
+const portfolio = {
+  owner: "alice",
+  as_of: "2026-01-01",
+  trades_this_month: 0,
+  trades_remaining: 0,
+  total_value_estimate_gbp: 0,
+  accounts: [
+    {
+      account_type: "isa",
+      display_name: "Rainy day",
+      isa_kind: "cash" as const,
+      currency: "GBP",
+      holdings: [],
+    },
+    {
+      account_type: "isa-2",
+      display_name: "Main ISA",
+      isa_kind: "stocks_and_shares" as const,
+      currency: "GBP",
+      holdings: [],
+    },
+  ],
+};
+
+const rows = [
+  {
+    owner: "alice",
+    account: "isa",
+    id: "alice:isa:0",
+    date: "2026-01-02",
+    type: "DEPOSIT",
+    amount_minor: 10000,
+    reason: "monthly top up",
+  },
+];
+
+function renderPage() {
+  return render(
+    <AuthContext.Provider
+      value={{
+        user: null,
+        setUser: vi.fn(),
+        logout: null,
+        setLogout: vi.fn(),
+        demoReadOnly: false,
+        setDemoReadOnly: vi.fn(),
+      }}
+    >
+      <AccountManagement />
+    </AuthContext.Provider>,
+  );
+}
+
+describe("Account management page", () => {
+  beforeEach(() => {
+    vi.mocked(api.getOwners).mockResolvedValue(owners as never);
+    vi.mocked(api.getPortfolio).mockResolvedValue(portfolio as never);
+    vi.mocked(api.getTransactions).mockResolvedValue(rows as never);
+    vi.mocked(api.deleteAccount).mockReset();
+    vi.mocked(api.deleteOwner).mockReset();
+    vi.mocked(api.deleteTransaction).mockReset();
+  });
+
+  it("lists household users, their accounts and the selected account's transactions", async () => {
+    renderPage();
+
+    expect(await screen.findByRole("heading", { name: "Account management" })).toBeInTheDocument();
+    expect(await screen.findByRole("option", { name: "Alice Example" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: /Rainy day/ })).toBeInTheDocument();
+    expect(await screen.findByText(/monthly top up/)).toBeInTheDocument();
+  });
+
+  it("offers cash-only entry on a cash ISA (#11615)", async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.click(await screen.findByRole("button", { name: /Add transaction/i }));
+
+    expect(screen.getByText(/A cash ISA accepts cash transactions only/)).toBeInTheDocument();
+    expect(screen.queryByRole("option", { name: "BUY" })).not.toBeInTheDocument();
+    expect(screen.getByRole("option", { name: "Deposit" })).toBeInTheDocument();
+  });
+
+  it("offers trade entry on an account that is not a cash ISA", async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.click(await screen.findByRole("button", { name: /Main ISA/ }));
+    await user.click(screen.getByRole("button", { name: /Add transaction/i }));
+
+    expect(screen.queryByText(/A cash ISA accepts cash transactions only/)).not.toBeInTheDocument();
+    expect(screen.getByRole("option", { name: "BUY" })).toBeInTheDocument();
+  });
+
+  it("removes an account only after the confirmation", async () => {
+    const user = userEvent.setup();
+    const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(true);
+    vi.mocked(api.deleteAccount).mockResolvedValue({ status: "deleted", owner: "alice", account: "isa", transactions_deleted: 0 });
+    renderPage();
+
+    await screen.findByRole("button", { name: /Rainy day/ });
+    await user.click(screen.getByRole("button", { name: "Remove account" }));
+
+    expect(confirmSpy).toHaveBeenCalled();
+    expect(api.deleteAccount).toHaveBeenCalledWith("alice", "isa");
+    confirmSpy.mockRestore();
+  });
+});

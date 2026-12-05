@@ -9,6 +9,7 @@ import {
   DISPLAY_NAME_MAX_LENGTH,
   FIELD_CLASS,
   ISA_KINDS,
+  offeredIsaKinds,
 } from './accountFormFields';
 
 type FieldsProps = {
@@ -80,17 +81,23 @@ function AccountFields({ owner, account, onSaved, onCancel }: FieldsProps) {
             id="edit-account-isa-kind"
             value={kind}
             onChange={(e) => setKind(e.target.value as IsaKind | '')}
+            disabled={offeredIsaKinds(storedKind(account)).length === 1}
             className={FIELD_CLASS}
           >
             {!storedKind(account) && (
               <option value="">{t('editAccountForm.isaKindUnset')}</option>
             )}
-            {ISA_KINDS.map((option) => (
+            {offeredIsaKinds(storedKind(account)).map((option) => (
               <option key={option} value={option}>
                 {t(`addAccountForm.isaKinds.${option}`)}
               </option>
             ))}
           </select>
+          {offeredIsaKinds(storedKind(account)).length === 1 && (
+            <p className="mt-1 text-xs text-gray-400">
+              {t('accountManagement.cashOnlyNotice')}
+            </p>
+          )}
         </div>
       )}
       <div>

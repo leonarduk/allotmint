@@ -1,0 +1,820 @@
+import { useCallback, useEffect, useState } from "react";
+import type { FormEvent, ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+
+import type { CashTransactionType } from "../api";
+import {
+  createCashTransaction,
+  createOwner,
+  createTransaction,
+  deleteAccount,
+  deleteOwner,
+  deleteTransaction,
+  getOwners,
+  getPortfolio,
+  getTransactions,
+  updateCashTransaction,
+  updateTransaction,
+} from "../api";
+import { AddAccountForm } from "../components/AddAccountForm";
+import { EditAccountForm } from "../components/EditAccountForm";
+import { useDemoReadOnly } from "../hooks/useDemoReadOnly";
+import type { Account, OwnerSummary, Portfolio, Transaction } from "../types";
+import { accountLabel } from "../utils/accountTypes";
+
+const CASH_TYPES: CashTransactionType[] = ["DEPOSIT", "WITHDRAWAL", "INTEREST", "FEES", "DIVIDEND"];
+const FIELD = "w-full rounded border border-gray-700 bg-gray-800 p-2 text-white";
+const BUTTON =
+  "rounded border border-gray-700 px-3 py-1 text-sm text-white hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50";
+const CARD = "mb-6 rounded-lg border border-[var(--surface-card-border)] bg-gray-900/70 p-4";
+
+const isCashIsa = (account: Account) => account.isa_kind === "cash";
+const isTradeRow = (row: Transaction) => row.type === "BUY" || row.type === "SELL";
+const pounds = (minor?: number | null) => ((minor ?? 0) / 100).toFixed(2);
+const todayIso = () => new Date().toISOString().slice(0, 10);
+const statusOf = (error: unknown) => (error as { status?: number } | undefined)?.status ?? 0;
+
+type TransactionDraft = {
+  type: CashTransactionType | "BUY" | "SELL";
+  date: string;
+  amount: string;
+  ticker: string;
+  units: string;
+  price: string;
+  note: string;
+};
+
+/**
+ * Write one transaction: a cash movement (no instrument) or, on an account that
+ * is not cash-only, a trade. `rowId` edits the row in place (#11615).
+ */
+async function saveTransaction(
+  owner: string,
+  account: string,
+  draft: TransactionDraft,
+  rowId?: string | null,
+): Promise<void> {
+  const note = draft.note.trim();
+  if (!note) throw new Error("reason");
+  if (draft.type === "BUY" || draft.type === "SELL") {
+    const trade = {
+      owner,
+      account,
+      ticker: draft.ticker.trim().toUpperCase(),
+      date: draft.date,
+      price_gbp: Number(draft.price),
+      units: Number(draft.units),
+      reason: note,
+      type: draft.type,
+    };
+    if (rowId) await updateTransaction(rowId, trade);
+    else await createTransaction(trade);
+    return;
+  }
+  const amountMinor = Math.round(Number(draft.amount) * 100);
+  if (!Number.isFinite(amountMinor) || amountMinor <= 0) throw new Error("amount");
+  if (rowId) {
+    await updateCashTransaction(rowId, {
+      owner,
+      account,
+      amount_minor: amountMinor,
+      date: draft.date,
+      reason: note,
+    });
+    return;
+  }
+  await createCashTransaction({
+    owner,
+    account,
+    date: draft.date,
+    type: draft.type,
+    amount_minor: amountMinor,
+    reason: note,
+  });
+}
+type TransactionFormProps = {
+  owner: string;
+  account: Account;
+  row?: Transaction | null;
+  onSaved: () => void;
+  onCancel: () => void;
+};
+
+/** One transaction editor, for a new row or an existing one (#11615). */
+function TransactionForm({ owner, account, row, onSaved, onCancel }: TransactionFormProps) {
+  const { t } = useTranslation();
+  const { demoReadOnly, reason: disabledReason } = useDemoReadOnly();
+  const cashOnly = isCashIsa(account);
+  const [draft, setDraft] = useState<TransactionDraft>({
+    type: (row?.type as TransactionDraft["type"] | null) ?? "DEPOSIT",
+    date: row?.date ?? todayIso(),
+    amount: row?.amount_minor != null ? pounds(row.amount_minor) : "",
+    ticker: row?.ticker ?? "",
+    units: row?.units != null ? String(row.units) : "",
+    price: row?.price_gbp != null ? String(row.price_gbp) : "",
+    note: row?.reason ?? "",
+  });
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const trade = draft.type === "BUY" || draft.type === "SELL";
+  const field = (id: string) => `${id}-${row?.id ?? "new"}`;
+  const update = (patch: Partial<TransactionDraft>) => setDraft((current) => ({ ...current, ...patch }));
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError(null);
+    setBusy(true);
+    try {
+      await saveTransaction(owner, account.account_type, draft, row?.id);
+      onSaved();
+    } catch (err) {
+      const key =
+        err instanceof Error && (err.message === "amount" || err.message === "reason")
+          ? `accountManagement.${err.message === "amount" ? "amountRequired" : "reasonRequired"}`
+          : null;
+      setError(t("accountManagement.failed", { error: key ? t(key) : `HTTP ${statusOf(err)}` }));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      className="space-y-3 rounded-lg border border-[var(--surface-card-border)] bg-black/20 p-4"
+    >
+      {error && (
+        <div role="alert" className="text-sm text-red-500">
+          {error}
+        </div>
+      )}
+      {cashOnly && <p className="text-sm text-gray-400">{t("accountManagement.cashOnlyNotice")}</p>}
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div>
+          <label htmlFor={field("tx-type")} className="mb-1 block text-sm text-gray-300">
+            {t("accountManagement.type")}
+          </label>
+          <select
+            id={field("tx-type")}
+            value={draft.type}
+            onChange={(event) => update({ type: event.target.value as TransactionDraft["type"] })}
+            className={FIELD}
+          >
+            {CASH_TYPES.map((type) => (
+              <option key={type} value={type}>
+                {t(`accountManagement.cashTypes.${type}`)}
+              </option>
+            ))}
+            {!cashOnly && (
+              <>
+                <option value="BUY">BUY</option>
+                <option value="SELL">SELL</option>
+              </>
+            )}
+          </select>
+        </div>
+        <div>
+          <label htmlFor={field("tx-date")} className="mb-1 block text-sm text-gray-300">
+            {t("accountManagement.date")}
+          </label>
+          <input
+            id={field("tx-date")}
+            type="date"
+            value={draft.date}
+            max={todayIso()}
+            onChange={(event) => update({ date: event.target.value })}
+            className={FIELD}
+          />
+        </div>
+        {trade ? (
+          <TradeFields draft={draft} field={field} onChange={update} />
+        ) : (
+          <div>
+            <label htmlFor={field("tx-amount")} className="mb-1 block text-sm text-gray-300">
+              {t("accountManagement.amount")}
+            </label>
+            <input
+              id={field("tx-amount")}
+              type="number"
+              min="0"
+              step="0.01"
+              value={draft.amount}
+              onChange={(event) => update({ amount: event.target.value })}
+              className={FIELD}
+            />
+          </div>
+        )}
+      </div>
+      <div>
+        <label htmlFor={field("tx-reason")} className="mb-1 block text-sm text-gray-300">
+          {t("accountManagement.reason")}
+        </label>
+        <input
+          id={field("tx-reason")}
+          type="text"
+          value={draft.note}
+          onChange={(event) => update({ note: event.target.value })}
+          className={FIELD}
+        />
+      </div>
+      <div className="flex gap-2">
+        <button type="submit" disabled={busy || demoReadOnly} title={disabledReason()} className={BUTTON}>
+          {busy ? t("accountManagement.saving") : t("accountManagement.save")}
+        </button>
+        <button type="button" onClick={onCancel} className={BUTTON}>
+          {t("common.cancel")}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+type TradeFieldsProps = {
+  draft: TransactionDraft;
+  field: (id: string) => string;
+  onChange: (patch: Partial<TransactionDraft>) => void;
+};
+
+/** The instrument fields of a trade row; a cash ISA never offers them. */
+function TradeFields({ draft, field, onChange }: TradeFieldsProps) {
+  const { t } = useTranslation();
+  return (
+    <>
+      <div>
+        <label htmlFor={field("tx-ticker")} className="mb-1 block text-sm text-gray-300">
+          {t("accountManagement.ticker")}
+        </label>
+        <input
+          id={field("tx-ticker")}
+          type="text"
+          value={draft.ticker}
+          onChange={(event) => onChange({ ticker: event.target.value })}
+          className={FIELD}
+        />
+      </div>
+      <div>
+        <label htmlFor={field("tx-units")} className="mb-1 block text-sm text-gray-300">
+          {t("accountManagement.units")}
+        </label>
+        <input
+          id={field("tx-units")}
+          type="number"
+          min="0"
+          step="any"
+          value={draft.units}
+          onChange={(event) => onChange({ units: event.target.value })}
+          className={FIELD}
+        />
+      </div>
+      <div>
+        <label htmlFor={field("tx-price")} className="mb-1 block text-sm text-gray-300">
+          {t("accountManagement.price")}
+        </label>
+        <input
+          id={field("tx-price")}
+          type="number"
+          min="0"
+          step="0.0001"
+          value={draft.price}
+          onChange={(event) => onChange({ price: event.target.value })}
+          className={FIELD}
+        />
+      </div>
+    </>
+  );
+}
+type NewOwnerFormProps = { onCreated: () => void; onCancel: () => void };
+
+/** Add a household user: an owner id plus the name and email kept in person.json. */
+function NewOwnerForm({ onCreated, onCancel }: NewOwnerFormProps) {
+  const { t } = useTranslation();
+  const { demoReadOnly, reason: disabledReason } = useDemoReadOnly();
+  const [owner, setOwner] = useState("");
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError(null);
+    setBusy(true);
+    try {
+      await createOwner({
+        owner: owner.trim().toLowerCase(),
+        ...(fullName.trim() ? { full_name: fullName.trim() } : {}),
+        ...(email.trim() ? { email: email.trim() } : {}),
+      });
+      onCreated();
+    } catch (err) {
+      setError(t("accountManagement.failed", { error: `HTTP ${statusOf(err)}` }));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      className="mt-3 space-y-3 rounded-lg border border-[var(--surface-card-border)] bg-black/20 p-4"
+    >
+      {error && (
+        <div role="alert" className="text-sm text-red-500">
+          {error}
+        </div>
+      )}
+      <div>
+        <label htmlFor="new-owner-id" className="mb-1 block text-sm text-gray-300">
+          {t("accountManagement.userId")}
+        </label>
+        <input
+          id="new-owner-id"
+          type="text"
+          required
+          pattern="[A-Za-z0-9_-]+"
+          value={owner}
+          onChange={(event) => setOwner(event.target.value)}
+          placeholder={t("accountManagement.userIdHint")}
+          className={FIELD}
+        />
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div>
+          <label htmlFor="new-owner-name" className="mb-1 block text-sm text-gray-300">
+            {t("accountManagement.fullName")}
+          </label>
+          <input
+            id="new-owner-name"
+            type="text"
+            value={fullName}
+            onChange={(event) => setFullName(event.target.value)}
+            className={FIELD}
+          />
+        </div>
+        <div>
+          <label htmlFor="new-owner-email" className="mb-1 block text-sm text-gray-300">
+            {t("accountManagement.email")}
+          </label>
+          <input
+            id="new-owner-email"
+            type="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            className={FIELD}
+          />
+        </div>
+      </div>
+      <div className="flex gap-2">
+        <button type="submit" disabled={busy || demoReadOnly} title={disabledReason()} className={BUTTON}>
+          {busy ? t("accountManagement.saving") : t("accountManagement.save")}
+        </button>
+        <button type="button" onClick={onCancel} className={BUTTON}>
+          {t("common.cancel")}
+        </button>
+      </div>
+    </form>
+  );
+}
+type Panel = "new-user" | "add-account" | "edit-account" | "add-tx" | null;
+
+/** Owners → accounts → transactions for the page, loaded per selection. */
+function useAccountManagementData() {
+  const { t } = useTranslation();
+  const [owners, setOwners] = useState<OwnerSummary[]>([]);
+  const [owner, setOwner] = useState("");
+  const [portfolio, setPortfolio] = useState<Portfolio | null>(null);
+  const [accountName, setAccountName] = useState("");
+  const [rows, setRows] = useState<Transaction[]>([]);
+  const [error, setError] = useState<string | null>(null);
+
+  const fail = useCallback(
+    (err: unknown) => setError(t("accountManagement.failed", { error: `HTTP ${statusOf(err)}` })),
+    [t],
+  );
+
+  const loadOwners = useCallback(async () => {
+    try {
+      const next = await getOwners();
+      setOwners(next);
+      setOwner((current) => current || next[0]?.owner || "");
+    } catch (err) {
+      fail(err);
+    }
+  }, [fail]);
+
+  const loadPortfolio = useCallback(
+    async (target: string) => {
+      try {
+        const next = target ? await getPortfolio(target) : null;
+        setPortfolio(next);
+        setAccountName((current) =>
+          next?.accounts.some((entry) => entry.account_type === current)
+            ? current
+            : next?.accounts[0]?.account_type ?? "",
+        );
+      } catch (err) {
+        fail(err);
+      }
+    },
+    [fail],
+  );
+
+  const loadTransactions = useCallback(
+    async (target: string, account: string) => {
+      try {
+        setRows(target && account ? await getTransactions({ owner: target, account }) : []);
+      } catch (err) {
+        fail(err);
+      }
+    },
+    [fail],
+  );
+
+  useEffect(() => {
+    void loadOwners();
+  }, [loadOwners]);
+  useEffect(() => {
+    void loadPortfolio(owner);
+  }, [owner, loadPortfolio]);
+  useEffect(() => {
+    void loadTransactions(owner, accountName);
+  }, [owner, accountName, loadTransactions]);
+
+  return {
+    owners,
+    owner,
+    setOwner,
+    portfolio,
+    accountName,
+    setAccountName,
+    rows,
+    error,
+    setError,
+    fail,
+    loadOwners,
+    loadPortfolio,
+    loadTransactions,
+  };
+}
+type UsersCardProps = {
+  owners: OwnerSummary[];
+  owner: string;
+  onSelect: (owner: string) => void;
+  adding: boolean;
+  onAdd: () => void;
+  onRemove: () => void;
+  children?: ReactNode;
+};
+
+/** Household users: pick the one whose accounts are being managed. */
+function UsersCard({ owners, owner, onSelect, adding, onAdd, onRemove, children }: UsersCardProps) {
+  const { t } = useTranslation();
+  const { demoReadOnly, reason: disabledReason } = useDemoReadOnly();
+  return (
+    <section className={CARD}>
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <h2 className="text-lg font-semibold text-white">{t("accountManagement.users")}</h2>
+        <span className="ml-auto flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={onAdd}
+            disabled={adding || demoReadOnly}
+            title={disabledReason()}
+            className={BUTTON}
+          >
+            + {t("accountManagement.addUser")}
+          </button>
+          <button
+            type="button"
+            onClick={onRemove}
+            disabled={!owner || demoReadOnly}
+            title={disabledReason()}
+            className={BUTTON}
+          >
+            {t("accountManagement.removeUser")}
+          </button>
+        </span>
+      </div>
+      <label htmlFor="account-owner" className="mb-1 block text-sm text-gray-300">
+        {t("accountManagement.selectUser")}
+      </label>
+      <select
+        id="account-owner"
+        value={owner}
+        onChange={(event) => onSelect(event.target.value)}
+        className={FIELD}
+      >
+        {owners.length === 0 && <option value="">{t("accountManagement.selectUser")}</option>}
+        {owners.map((entry) => (
+          <option key={entry.owner} value={entry.owner}>
+            {entry.full_name?.trim() || entry.owner}
+          </option>
+        ))}
+      </select>
+      {children}
+    </section>
+  );
+}
+
+type AccountsCardProps = {
+  accounts: Account[];
+  selected: string;
+  onSelect: (account: string) => void;
+  onAdd: () => void;
+  onEdit: () => void;
+  onRemove: (account: Account) => void;
+  adding: boolean;
+  children?: ReactNode;
+};
+
+/** One owner's accounts: add, edit, remove and pick the one to work on. */
+function AccountsCard({ accounts, selected, onSelect, onAdd, onEdit, onRemove, adding, children }: AccountsCardProps) {
+  const { t } = useTranslation();
+  const { demoReadOnly, reason: disabledReason } = useDemoReadOnly();
+  const current = accounts.find((entry) => entry.account_type === selected) ?? null;
+  return (
+    <section className={CARD}>
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <h2 className="text-lg font-semibold text-white">{t("accountManagement.accounts")}</h2>
+        <span className="ml-auto flex flex-wrap gap-2">
+          <button type="button" onClick={onAdd} disabled={adding || demoReadOnly} title={disabledReason()} className={BUTTON}>
+            + {t("accountManagement.addAccount")}
+          </button>
+          <button
+            type="button"
+            onClick={onEdit}
+            disabled={!current || demoReadOnly}
+            title={disabledReason()}
+            className={BUTTON}
+          >
+            {t("accountManagement.editAccount")}
+          </button>
+          <button
+            type="button"
+            onClick={() => current && onRemove(current)}
+            disabled={!current || demoReadOnly}
+            title={disabledReason()}
+            className={BUTTON}
+          >
+            {t("accountManagement.removeAccount")}
+          </button>
+        </span>
+      </div>
+      {accounts.length === 0 ? (
+        <p className="text-sm text-gray-400">{t("accountManagement.noAccounts")}</p>
+      ) : (
+        <ul className="flex flex-wrap gap-2">
+          {accounts.map((entry) => (
+            <li key={entry.account_type}>
+              <button
+                type="button"
+                aria-pressed={entry.account_type === selected}
+                onClick={() => onSelect(entry.account_type)}
+                className={`${BUTTON} ${entry.account_type === selected ? "bg-gray-800" : ""}`}
+              >
+                {accountLabel(entry)}
+                {isCashIsa(entry) ? ` · ${t("addAccountForm.isaKinds.cash")}` : ""}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {children}
+    </section>
+  );
+}
+type TransactionsCardProps = {
+  account: Account | null;
+  rows: Transaction[];
+  onAdd: () => void;
+  onEdit: (row: Transaction) => void;
+  onDelete: (row: Transaction) => void;
+  adding: boolean;
+  children?: ReactNode;
+};
+
+/** The selected account's ledger, with add/edit/delete for each row. */
+function TransactionsCard({ account, rows, onAdd, onEdit, onDelete, adding, children }: TransactionsCardProps) {
+  const { t } = useTranslation();
+  const { demoReadOnly, reason: disabledReason } = useDemoReadOnly();
+  return (
+    <section className={CARD}>
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <h2 className="text-lg font-semibold text-white">
+          {t("accountManagement.transactions")}
+          {account ? ` · ${accountLabel(account)}` : ""}
+        </h2>
+        <button
+          type="button"
+          onClick={onAdd}
+          disabled={!account || adding || demoReadOnly}
+          title={disabledReason()}
+          className={`ml-auto ${BUTTON}`}
+        >
+          + {t("accountManagement.addTransaction")}
+        </button>
+      </div>
+      {rows.length === 0 ? (
+        <p className="text-sm text-gray-400">{t("accountManagement.noTransactions")}</p>
+      ) : (
+        <table className="w-full text-left text-sm text-gray-200">
+          <thead className="text-gray-400">
+            <tr>
+              <th scope="col" className="py-1">{t("accountManagement.date")}</th>
+              <th scope="col" className="py-1">{t("accountManagement.type")}</th>
+              <th scope="col" className="py-1">{t("accountManagement.amount")}</th>
+              <th scope="col" className="py-1">{t("accountManagement.reason")}</th>
+              <th scope="col" className="py-1">
+                <span className="sr-only">{t("accountManagement.editTransaction")}</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.id ?? `${row.date}-${row.type}-${row.amount_minor ?? row.ticker}`}>
+                <td className="py-1">{row.date}</td>
+                <td className="py-1">{row.type}</td>
+                <td className="py-1">
+                  {isTradeRow(row) ? `${row.units} × ${row.ticker} @ ${row.price_gbp}` : pounds(row.amount_minor)}
+                </td>
+                <td className="py-1">{row.reason}</td>
+                <td className="py-1 text-right">
+                  <button type="button" onClick={() => onEdit(row)} disabled={demoReadOnly} title={disabledReason()} className="mr-2 underline">
+                    {t("accountManagement.editTransaction")}
+                  </button>
+                  <button type="button" onClick={() => onDelete(row)} disabled={demoReadOnly} title={disabledReason()} className="underline">
+                    {t("accountManagement.removeTransaction")}
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      {children}
+    </section>
+  );
+}
+/** Household users → accounts → transactions in one place (#11615). */
+export function AccountManagement() {
+  const { t } = useTranslation();
+  const data = useAccountManagementData();
+  const [panel, setPanel] = useState<Panel>(null);
+  const [editingRow, setEditingRow] = useState<Transaction | null>(null);
+  const accounts = data.portfolio?.accounts ?? [];
+  const account = accounts.find((entry) => entry.account_type === data.accountName) ?? null;
+
+  const reload = useCallback(() => {
+    void data.loadPortfolio(data.owner);
+    void data.loadTransactions(data.owner, data.accountName);
+  }, [data]);
+
+  async function removeOwner() {
+    if (!window.confirm(t("accountManagement.removeUserConfirm", { owner: data.owner }))) return;
+    try {
+      await deleteOwner(data.owner);
+      data.setOwner("");
+      await data.loadOwners();
+    } catch (err) {
+      data.fail(err);
+    }
+  }
+
+  async function removeAccount(target: Account) {
+    const values = { account: accountLabel(target) };
+    if (!window.confirm(t("accountManagement.removeAccountConfirm", values))) return;
+    try {
+      await deleteAccount(data.owner, target.account_type);
+    } catch (err) {
+      if (statusOf(err) !== 409) {
+        data.fail(err);
+        return;
+      }
+      if (!window.confirm(t("accountManagement.removeAccountWithTransactions", values))) return;
+      try {
+        await deleteAccount(data.owner, target.account_type, true);
+      } catch (retryErr) {
+        data.fail(retryErr);
+        return;
+      }
+    }
+    reload();
+  }
+
+  async function removeRow(row: Transaction) {
+    if (!row.id || !window.confirm(t("accountManagement.removeTransactionConfirm"))) return;
+    try {
+      await deleteTransaction(row.id);
+      reload();
+    } catch (err) {
+      data.fail(err);
+    }
+  }
+
+  return (
+    <div className="mx-auto w-full max-w-4xl px-4 py-6">
+      <h1 className="mb-1 text-2xl font-semibold text-white">{t("accountManagement.title")}</h1>
+      <p className="mb-4 text-sm text-gray-400">{t("accountManagement.subtitle")}</p>
+      {data.error && (
+        <div role="alert" className="mb-4 flex items-start gap-2 text-sm text-red-400">
+          <span>{data.error}</span>
+          <button type="button" onClick={() => data.setError(null)} aria-label={t("common.cancel")}>
+            ×
+          </button>
+        </div>
+      )}
+      <UsersCard
+        owners={data.owners}
+        owner={data.owner}
+        onSelect={data.setOwner}
+        adding={panel === "new-user"}
+        onAdd={() => setPanel(panel === "new-user" ? null : "new-user")}
+        onRemove={() => void removeOwner()}
+      >
+        {panel === "new-user" && (
+          <NewOwnerForm
+            onCreated={() => {
+              setPanel(null);
+              void data.loadOwners();
+            }}
+            onCancel={() => setPanel(null)}
+          />
+        )}
+      </UsersCard>
+      <AccountsCard
+        accounts={accounts}
+        selected={data.accountName}
+        onSelect={data.setAccountName}
+        adding={panel === "add-account"}
+        onAdd={() => setPanel(panel === "add-account" ? null : "add-account")}
+        onEdit={() => setPanel(panel === "edit-account" ? null : "edit-account")}
+        onRemove={(target) => void removeAccount(target)}
+      >
+        {panel === "add-account" && data.owner && (
+          <div className="mt-3">
+            <AddAccountForm
+              owner={data.owner}
+              onCreated={() => {
+                setPanel(null);
+                reload();
+              }}
+              onCancel={() => setPanel(null)}
+            />
+          </div>
+        )}
+        {panel === "edit-account" && account && (
+          <div className="mt-3">
+            <EditAccountForm
+              key={account.account_type}
+              owner={data.owner}
+              accounts={accounts}
+              defaultAccount={account.account_type}
+              onSaved={() => {
+                setPanel(null);
+                reload();
+              }}
+              onCancel={() => setPanel(null)}
+            />
+          </div>
+        )}
+      </AccountsCard>
+      <TransactionsCard
+        account={account}
+        rows={data.rows}
+        adding={panel === "add-tx" || editingRow !== null}
+        onAdd={() => {
+          setEditingRow(null);
+          setPanel(panel === "add-tx" ? null : "add-tx");
+        }}
+        onEdit={(row) => {
+          setPanel(null);
+          setEditingRow(row);
+        }}
+        onDelete={(row) => void removeRow(row)}
+      >
+        {account && (panel === "add-tx" || editingRow) && (
+          <div className="mt-3">
+            <TransactionForm
+              key={editingRow?.id ?? "new"}
+              owner={data.owner}
+              account={account}
+              row={editingRow}
+              onSaved={() => {
+                setPanel(null);
+                setEditingRow(null);
+                reload();
+              }}
+              onCancel={() => {
+                setPanel(null);
+                setEditingRow(null);
+              }}
+            />
+          </div>
+        )}
+      </TransactionsCard>
+    </div>
+  );
+}
+
+export default AccountManagement;
+

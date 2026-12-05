@@ -27,6 +27,7 @@ import json
 import logging
 import os
 import platform
+import shutil
 from contextlib import contextmanager, suppress
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -220,6 +221,35 @@ class LocalAccountsStore:
             return False
         return owner_dir.exists()
 
+    def delete_document(self, owner: str, filename: str) -> bool:
+        """Delete one document; ``False`` when there was nothing to delete."""
+        if self.is_global:
+            return False
+        try:
+            file_path = safe_join(self._owner_dir(owner, create=False), filename)
+        except (FileNotFoundError, ValueError):
+            return False
+        try:
+            file_path.unlink()
+        except (FileNotFoundError, IsADirectoryError):
+            return False
+        invalidate_group_portfolios()
+        return True
+
+    def delete_owner(self, owner: str) -> bool:
+        """Remove an owner's whole directory; ``False`` when it did not exist."""
+        if self.is_global:
+            return False
+        try:
+            owner_dir = self._owner_dir(owner, create=False)
+        except (FileNotFoundError, ValueError):
+            return False
+        if not owner_dir.is_dir():
+            return False
+        shutil.rmtree(owner_dir)
+        invalidate_group_portfolios()
+        return True
+
     def iter_transaction_documents(self) -> Iterator[Tuple[str, str, Dict[str, Any]]]:
         if self.root is None or not self.root.exists():
             return
@@ -396,6 +426,26 @@ class S3AccountsStore:
     def owner_exists(self, owner: str) -> bool:
         prefix = f"{self.prefix}/{owner}/"
         return any(True for _ in self._iter_keys(prefix, limit=1))
+
+    def delete_document(self, owner: str, filename: str) -> bool:
+        """Delete one object; ``False`` when it was not there."""
+        if self.read_document(owner, filename) is None:
+            return False
+        self._s3().delete_object(Bucket=self.bucket, Key=self._key(owner, filename))
+        return True
+
+    def delete_owner(self, owner: str) -> bool:
+        """Delete every object under ``owner``'s prefix; ``False`` when there were none."""
+        prefix = f"{self.prefix}/{owner}/"
+        keys = list(self._iter_keys(prefix))
+        if not keys:
+            return False
+        client = self._s3()
+        # delete_objects caps a batch at 1000 keys.
+        for start in range(0, len(keys), 1000):
+            batch = [{"Key": key} for key in keys[start : start + 1000]]
+            client.delete_objects(Bucket=self.bucket, Delete={"Objects": batch})
+        return True
 
     def iter_transaction_documents(self) -> Iterator[Tuple[str, str, Dict[str, Any]]]:
         prefix = f"{self.prefix}/"

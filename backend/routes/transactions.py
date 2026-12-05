@@ -26,6 +26,7 @@ from backend.common.account_holdings import (
     read_store_holdings,
 )
 from backend.common.account_identity import (
+    CASH_ISA_KIND,
     DISPLAY_NAME_MAX_LENGTH,
     ISA_ACCOUNT_TYPE,
     ISA_KIND_NAMES,
@@ -35,12 +36,14 @@ from backend.common.account_identity import (
     account_metadata,
     account_type_group,
     default_display_name,
+    is_cash_only_account,
     next_account_id,
 )
 from backend.common.accounts_store import (
     LocalAccountsStore,
     S3AccountsStore,
 )
+from backend.common.admin import is_admin_identity
 from backend.common.authz import ensure_owner_access
 from backend.common.cash_kind import classify_cash_kind
 from backend.common.core_optional import require_core
@@ -405,6 +408,9 @@ class TransactionUpdate(BaseModel):
     type: Optional[ManualTradeType] = None
     price_gbp: Optional[float] = Field(default=None, gt=0)
     units: Optional[float] = Field(default=None, gt=0)
+    # A cash row's amount, so a cash movement can be edited without resending
+    # its type (which would demand the trade fields, #11615).
+    amount_minor: Optional[int] = Field(default=None, gt=0)
     fees: Optional[float] = Field(default=None, ge=0)
     # Omitted keeps the stored value while ``fees`` is unchanged; a new
     # ``fees`` drops an omitted part, as the old split no longer applies.
@@ -940,6 +946,40 @@ def _drop_unset_breakdown(tx_data: Dict[str, Any]) -> None:
             tx_data.pop(field, None)
 
 
+def _is_trade_type(tx_type: object) -> bool:
+    return str(tx_type or "").upper() in get_args(ManualTradeType)
+
+
+def _account_document(store: "AccountsStore", owner: str, account: str) -> Optional[Mapping[str, Any]]:
+    """``owner``'s holdings document for ``account``, matched ignoring case; None if absent."""
+    for name in dict.fromkeys((account, account.lower())):
+        document = store.read_document(owner, f"{name}.json")
+        if document is not None:
+            return document
+    return None
+
+
+def _reject_instrument_on_cash_isa(store: "AccountsStore", owner: str, account: str, tx_type: object) -> None:
+    """400 when ``tx_type`` is a trade aimed at a cash ISA, which is cash-only (#11615).
+
+    A cash ISA's ``isa_kind`` is a constraint on its ledger, not only a label:
+    the SPA hides trade entry for these accounts, and this keeps the API from
+    accepting one anyway.
+    """
+    if not _is_trade_type(tx_type):
+        return
+    document = _account_document(store, owner, account)
+    if document is not None and is_cash_only_account(document):
+        raise HTTPException(status_code=400, detail="A cash ISA accepts only cash transactions")
+
+
+def _reject_holding_on_cash_isa(store: "AccountsStore", owner: str, account: str) -> None:
+    """400 when a manual holding targets a cash ISA, which holds no instruments (#11615)."""
+    document = _account_document(store, owner, account)
+    if document is not None and is_cash_only_account(document):
+        raise HTTPException(status_code=400, detail="A cash ISA accepts only cash transactions")
+
+
 def _validate_create_shape(tx_data: Dict[str, Any]) -> None:
     """Check ``tx_data`` has the fields its type needs, and drop the ones it cannot use.
 
@@ -991,7 +1031,10 @@ def create_transaction(
     _validate_create_shape(tx_data)
     _drop_unset_breakdown(tx_data)
 
-    return _persist_transaction(store, owner, _transactions_account_name(owner, account, store), tx_data)
+    account = _transactions_account_name(owner, account, store)
+    _reject_instrument_on_cash_isa(store, owner, account, tx_data.get("type"))
+
+    return _persist_transaction(store, owner, account, tx_data)
 
 
 def _update_target(tx: TransactionUpdate) -> Tuple[str, str, Dict[str, Any]]:
@@ -1054,6 +1097,9 @@ def update_transaction(
         existing = transactions[index]
 
         tx_data = _scope_update_to_type(existing, tx_data)
+        # The stored type counts too: a trade moved into a cash ISA keeps its
+        # stored BUY/SELL when the body omits ``type``.
+        _reject_instrument_on_cash_isa(store, new_owner, new_account, tx_data.get("type") or existing.get("type"))
         if same_location:
             updated_entry = _prepare_updated_transaction(existing, tx_data)
             transactions[index] = updated_entry
@@ -2029,6 +2075,7 @@ def create_manual_holding(
     tx_date = _manual_tx_date(payload)
 
     store = _require_writable_store(request)
+    _reject_holding_on_cash_isa(store, owner, account)
     units, price = _manual_holding_units_and_price(payload, ticker)
     price_warning = _manual_price_warning(ticker, price)
     result: dict[str, Any] = {
@@ -2088,6 +2135,16 @@ def _reject_taken_display_name(name: str, used_names: set[str]) -> None:
 def _reject_isa_kind_on(account_type: str, isa_kind: Optional[str]) -> None:
     if isa_kind and account_type.casefold() != ISA_ACCOUNT_TYPE:
         raise HTTPException(status_code=400, detail="isa_kind applies to ISA accounts only")
+
+
+def _reject_cash_isa_kind_change(document: Mapping[str, Any], isa_kind: Optional[str]) -> None:
+    """400 when a cash ISA would become a stocks & shares ISA (#11615).
+
+    Cash is the only kind a cash ISA may keep: its ledger is cash-only, so
+    re-labelling it would leave trade-free history under a trade-bearing kind.
+    """
+    if isa_kind and isa_kind != CASH_ISA_KIND and is_cash_only_account(document):
+        raise HTTPException(status_code=400, detail="A cash ISA stays a cash ISA")
 
 
 def _account_exists(store: "AccountsStore", owner: str, slug: str) -> bool:
@@ -2181,6 +2238,7 @@ def _plan_account_update(
     """
     account_type = account_type_group(account)
     _reject_isa_kind_on(account_type, payload.isa_kind)
+    _reject_cash_isa_kind_change(document, payload.isa_kind)
     fields = account_metadata(document)
     if payload.isa_kind:
         fields["isa_kind"] = payload.isa_kind
@@ -2234,8 +2292,9 @@ def update_account(
 
     Nothing else changes: not the account id, holdings or ledger. Returns 404
     if the writable store has no ``<account>.json``, 400 for ``isa_kind`` on a
-    non-ISA, 422 if ``display_name`` is taken and 409 if the file cannot be
-    read. The caller must be authorised for ``owner``.
+    non-ISA or for moving a cash ISA to another kind, 422 if ``display_name``
+    is taken and 409 if the file cannot be read. The caller must be authorised
+    for ``owner``.
     """
     owner = _validate_component(owner, "owner")
     _ensure_owners_access(request, identity, [owner])
@@ -2247,6 +2306,143 @@ def update_account(
     metadata = _write_account_metadata(store, owner, filename, _used_display_names(documents, filename), payload)
 
     return {"status": "updated", "owner": owner, "account": filename.removesuffix(".json"), **metadata}
+
+
+def _ledger_transactions(store: "AccountsStore", owner: str, account: str) -> List[Any]:
+    """The entries in ``account``'s ledger, without creating one when it is absent."""
+    document = store.read_document(owner, f"{account}_transactions.json") or {}
+    transactions = document.get("transactions")
+    return transactions if isinstance(transactions, list) else []
+
+
+def _delete_account_files(store: "AccountsStore", owner: str, account: str) -> None:
+    """Remove ``account``'s ledger and holdings document; 404 if the ledger cannot go."""
+    if not store.delete_document(owner, f"{account}_transactions.json"):
+        # A holdings account without a ledger is fine; a store that cannot
+        # delete is not, and leaving the account half-removed is worse.
+        logger.debug("No ledger to delete for %s/%s", sanitise_log_value(owner), sanitise_log_value(account))
+    store.delete_document(owner, f"{account}.json")
+
+
+@router.delete("/accounts/{owner}/{account}")
+def delete_account(
+    request: Request,
+    owner: str,
+    account: str,
+    force: bool = False,
+    identity: str | None = Depends(get_active_user),
+) -> dict[str, Any]:
+    """Remove an account and its ledger (#11615).
+
+    An account that still has transactions is refused with 409 unless
+    ``force=true``: deleting it would drop that history, and a plain yes/no
+    should not be enough to do that by accident. Returns 404 when the writable
+    store has no account of that name (a read-only demo account included).
+    The caller must be authorised for ``owner``.
+    """
+    owner = _validate_component(owner, "owner")
+    _ensure_owners_access(request, identity, [owner])
+    account = _validate_component(account, "account")
+
+    store = _require_writable_store(request)
+    name = _account_filename(store, owner, account).removesuffix(".json")
+    transactions = _ledger_transactions(store, owner, name)
+    if transactions and not force:
+        raise HTTPException(
+            status_code=409,
+            detail=f"Account has {len(transactions)} transactions; delete with force=true to remove them",
+        )
+
+    _delete_account_files(store, owner, name)
+    return {
+        "status": "deleted",
+        "owner": owner,
+        "account": name,
+        "transactions_deleted": len(transactions),
+    }
+
+
+class OwnerCreate(BaseModel):
+    """Body of ``POST /owners``: a new household user (#11615)."""
+
+    owner: str
+    full_name: str | None = Field(default=None, max_length=DISPLAY_NAME_MAX_LENGTH)
+    email: str | None = Field(default=None, max_length=254)
+
+
+def _require_admin(identity: Optional[str]) -> None:
+    """403 unless ``identity`` may create or remove owners (#11615).
+
+    Same privilege as approving a signup request: creating an owner also
+    records the email that :func:`backend.auth._allowed_emails` admits at login.
+    """
+    if not is_admin_identity(identity):
+        raise HTTPException(status_code=403, detail="Admin access required")
+
+
+def _account_files(store: "AccountsStore", owner: str) -> List[str]:
+    """``owner``'s account documents in the writable store, ignoring metadata files."""
+    return [name for name in store.list_owner_files(owner) if not _is_non_holdings_file(name)]
+
+
+@router.post("/owners", status_code=201)
+def create_owner(
+    request: Request, payload: OwnerCreate, identity: str | None = Depends(get_active_user)
+) -> dict[str, Any]:
+    """Add a household user (#11615).
+
+    Scaffolds the owner's ``person.json`` (recording ``full_name``/``email`` so
+    the identity can sign in) and leaves their accounts empty. Admin-only, and
+    409 when the owner already exists. The owner id is the SPA's account of
+    which household member an account belongs to, so it must be a slug.
+    """
+    _require_admin(identity)
+    owner = _validate_component(payload.owner, "owner")
+    store = _require_writable_store(request)
+    if store.owner_exists(owner):
+        raise HTTPException(status_code=409, detail="Owner already exists")
+
+    full_name = (payload.full_name or "").strip()
+    email = (payload.email or "").strip()
+    if email and "@" not in email:
+        raise HTTPException(status_code=400, detail="Invalid email")
+
+    store.ensure_owner(owner)
+    with store.edit_document(owner, "person.json", default={}) as document:
+        document.setdefault("owner", owner)
+        document.setdefault("holdings", [])
+        document.setdefault("viewers", [])
+        if full_name:
+            document["full_name"] = full_name
+        if email:
+            document["email"] = email
+
+    return {"status": "created", "owner": owner, "full_name": full_name, "email": email}
+
+
+@router.delete("/owners/{owner}")
+def delete_owner(request: Request, owner: str, identity: str | None = Depends(get_active_user)) -> dict[str, Any]:
+    """Remove a household user whose accounts are all gone (#11615).
+
+    409 while the owner still holds accounts: removing them would delete ISAs
+    and their ledgers, which a user removal must never do implicitly. Admin-only,
+    and 404 when the writable store has no such owner.
+    """
+    _require_admin(identity)
+    owner = _validate_component(owner, "owner")
+    store = _require_writable_store(request)
+    if not store.owner_exists(owner):
+        raise HTTPException(status_code=404, detail="Owner not found")
+
+    accounts = _account_files(store, owner)
+    if accounts:
+        raise HTTPException(
+            status_code=409,
+            detail=f"Owner still holds accounts: {', '.join(accounts)}",
+        )
+
+    store.delete_owner(owner)
+    return {"status": "deleted", "owner": owner}
 
 
 @router.get("/holdings/manual")

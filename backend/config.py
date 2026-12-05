@@ -89,6 +89,9 @@ class TabsConfig:
     help: bool = True
     # Bots page: scheduled jobs and AI agents at /bots (#10477).
     bots: bool = True
+    # Account management page: household users, accounts and their transactions
+    # at /accounts (#11615).
+    accounts: bool = True
 
 
 @dataclass

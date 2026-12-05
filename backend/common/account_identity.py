@@ -32,6 +32,9 @@ ISA_ACCOUNT_TYPE = "isa"
 
 DISPLAY_NAME_MAX_LENGTH = 60
 METADATA_FIELDS = ("display_name", "isa_kind")
+# A cash ISA may hold cash movements only (#11615). Unlike the other kinds it
+# is a constraint on the ledger, not just a label, so the write routes check it.
+CASH_ISA_KIND = "cash"
 
 _NUMBERED_ISA_RE = re.compile(r"^isa-\d+$", re.IGNORECASE)
 
@@ -44,6 +47,11 @@ def account_metadata(document: Mapping[str, Any]) -> Dict[str, str]:
         if isinstance(value, str) and value.strip():
             found[field] = value.strip()
     return found
+
+
+def is_cash_only_account(document: Mapping[str, Any]) -> bool:
+    """Whether ``document`` is a cash ISA, which holds cash movements only (#11615)."""
+    return account_metadata(document).get("isa_kind") == CASH_ISA_KIND
 
 
 def account_type_group(account_type: str) -> str:

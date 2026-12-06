@@ -4750,7 +4750,7 @@
       "nobody": "No one",
       "title": "{{owner}} vs {{other}} on {{owner}}'s strategy",
       "targets": "Targets: {{targets}}",
-      "help": "Both are measured against {{owner}}'s targets (sleeves are not split out). The Accounts boxes at the top choose {{owner}}'s accounts; choose {{other}}'s below.",
+      "help": "Both are measured against {{owner}}'s targets. {{owner}}'s column matches the drift table above (sleeves included); {{other}}'s includes every chosen account and does not split out sleeves. The Accounts boxes at the top choose {{owner}}'s accounts; choose {{other}}'s below.",
       "accountsFor": "{{name}} accounts",
       "noTargets": "{{owner}} has no targets saved, so only current weights are compared.",
       "colInstrument": "Asset class / instrument",

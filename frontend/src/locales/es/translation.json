@@ -702,6 +702,20 @@
       "totalReturnPerformanceNote": "En la página Rendimiento esta medida es la rentabilidad ponderada por tiempo; el XIRR de allí está anualizado y depende del momento de los depósitos y retiradas, por lo que difiere.",
       "totalReturnHelp_1y": "Rentabilidad de los últimos 365 días incluidos dividendos e intereses, según el historial de transacciones: cambios de precio más ingresos, sin aportaciones ni retiradas. El % está ponderado en el tiempo (la cifra 1A de la página de rendimiento). La fila de una cuenta usa el historial de transacciones de esa cuenta; — indica que no hay historial de transacciones.",
       "totalReturnHelp_3y": "Rentabilidad de los últimos 3 años (1095 días) incluidos dividendos e intereses, según el historial de transacciones: cambios de precio más ingresos, sin aportaciones ni retiradas. El % está ponderado en el tiempo y es acumulado, no anualizado; si el historial es inferior a 3 años, abarca todo el historial. La fila de una cuenta usa el historial de transacciones de esa cuenta; — indica que no hay historial de transacciones."
+    },
+    "property": {
+      "heading": "Propiedad en el patrimonio total",
+      "include": "Incluir propiedad (valor de la casa menos hipoteca)",
+      "investments": "Inversiones",
+      "value": "Valor de la propiedad",
+      "mortgage": "Hipoteca pendiente",
+      "net": "Propiedad menos hipoteca",
+      "total": "Patrimonio total con propiedad",
+      "negativeEquity": "La hipoteca pendiente supera el valor de la propiedad, por lo que la cifra neta es negativa.",
+      "line": "{{name}}: {{share}} % de participación, valor {{value}} a fecha de {{valueDate}}, hipoteca {{mortgage}}, neto {{net}}.",
+      "mortgageAsOf": "Saldo de la hipoteca a fecha de {{date}}.",
+      "stale": "La cifra tiene más de seis meses.",
+      "note": "Solo informativo. El valor y la hipoteca son los registrados, ponderados por la participación de cada propietario, y no se revalorizan. No forman parte de las cifras de inversión anteriores."
     }
   },
   "holdingsTable": {

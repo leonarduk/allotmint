@@ -702,6 +702,20 @@
       "totalReturnPerformanceNote": "Sur la page Performance, cette mesure correspond au rendement pondéré par le temps ; le XIRR y est annualisé et dépend du calendrier des dépôts et retraits, il diffère donc.",
       "totalReturnHelp_1y": "Rendement sur les 365 derniers jours, dividendes et intérêts compris, d'après l'historique des transactions : variations de prix plus revenus, hors versements et retraits. Le % est pondéré dans le temps (le chiffre 1A de la page Performance). La ligne d'un compte porte sur l'historique des transactions de ce compte ; — signifie aucun historique de transactions.",
       "totalReturnHelp_3y": "Rendement sur les 3 dernières années (1095 jours), dividendes et intérêts compris, d'après l'historique des transactions : variations de prix plus revenus, hors versements et retraits. Le % est pondéré dans le temps et cumulé, non annualisé ; si l'historique couvre moins de 3 ans, il porte sur tout l'historique. La ligne d'un compte porte sur l'historique des transactions de ce compte ; — signifie aucun historique de transactions."
+    },
+    "property": {
+      "heading": "Immobilier dans le patrimoine total",
+      "include": "Inclure l'immobilier (valeur du bien moins prêt)",
+      "investments": "Placements",
+      "value": "Valeur du bien",
+      "mortgage": "Prêt restant dû",
+      "net": "Bien moins prêt",
+      "total": "Patrimoine total avec l'immobilier",
+      "negativeEquity": "Le prêt restant dû dépasse la valeur du bien : le chiffre net est donc négatif.",
+      "line": "{{name}} : part de {{share}} %, valeur {{value}} au {{valueDate}}, prêt {{mortgage}}, net {{net}}.",
+      "mortgageAsOf": "Solde du prêt au {{date}}.",
+      "stale": "Ce chiffre date de plus de six mois.",
+      "note": "À titre d'information uniquement. La valeur et le prêt sont ceux enregistrés, pondérés par la part de chaque propriétaire, et ne sont pas réévalués. Ils ne font pas partie des chiffres de placement ci-dessus."
     }
   },
   "holdingsTable": {

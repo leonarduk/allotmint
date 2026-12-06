@@ -696,6 +696,20 @@
       "totalReturnPerformanceNote": "On the Performance page the same measure is the Time-Weighted Return; XIRR there is annualised and does depend on the timing of deposits and withdrawals, so it will differ.",
       "totalReturnHelp_1y": "Return over the trailing 365 days including dividends and interest, from the owner's transaction history: price moves plus income, with deposits and withdrawals excluded. The % is time-weighted (the Performance page's 1Y figure). An account row covers that account's own transaction history; — means no transaction ledger.",
       "totalReturnHelp_3y": "Return over the trailing 3 years (1095 days) including dividends and interest, from the owner's transaction history: price moves plus income, with deposits and withdrawals excluded. The % is time-weighted and cumulative, not annualised; if the history is shorter than 3 years it covers the whole history. An account row covers that account's own transaction history; — means no transaction ledger."
+    },
+    "property": {
+      "heading": "Property in total worth",
+      "include": "Include property (house value minus mortgage)",
+      "investments": "Investments",
+      "value": "Property value",
+      "mortgage": "Mortgage owed",
+      "net": "Property less mortgage",
+      "total": "Total worth including property",
+      "negativeEquity": "The mortgage owed is more than the property is worth, so the net figure is negative.",
+      "line": "{{name}}: {{share}}% share, value {{value}} as of {{valueDate}}, mortgage {{mortgage}}, net {{net}}.",
+      "mortgageAsOf": "Mortgage balance as of {{date}}.",
+      "stale": "Figure is more than six months old.",
+      "note": "Information only. Value and mortgage are as recorded, weighted by each owner's share, and are not revalued. They are not part of the investment figures above."
     }
   },
   "holdingsTable": {

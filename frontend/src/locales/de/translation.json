@@ -702,6 +702,20 @@
       "totalReturnPerformanceNote": "Auf der Performance-Seite entspricht dies der zeitgewichteten Rendite; der dortige XIRR ist annualisiert und hängt vom Zeitpunkt der Ein- und Auszahlungen ab, weicht also ab.",
       "totalReturnHelp_1y": "Rendite der letzten 365 Tage einschließlich Dividenden und Zinsen, aus der Transaktionshistorie: Kursänderungen plus Erträge, ohne Ein- und Auszahlungen. Der %-Wert ist zeitgewichtet (der 1J-Wert der Performance-Seite). Eine Kontozeile umfasst die Transaktionshistorie dieses Kontos; — bedeutet keine Transaktionshistorie.",
       "totalReturnHelp_3y": "Rendite der letzten 3 Jahre (1095 Tage) einschließlich Dividenden und Zinsen, aus der Transaktionshistorie: Kursänderungen plus Erträge, ohne Ein- und Auszahlungen. Der %-Wert ist zeitgewichtet und kumuliert, nicht annualisiert; ist die Historie kürzer als 3 Jahre, deckt er die gesamte Historie ab. Eine Kontozeile umfasst die Transaktionshistorie dieses Kontos; — bedeutet keine Transaktionshistorie."
+    },
+    "property": {
+      "heading": "Immobilien im Gesamtvermögen",
+      "include": "Immobilien einbeziehen (Hauswert abzüglich Hypothek)",
+      "investments": "Geldanlagen",
+      "value": "Immobilienwert",
+      "mortgage": "Geschuldete Hypothek",
+      "net": "Immobilie abzüglich Hypothek",
+      "total": "Gesamtvermögen inklusive Immobilie",
+      "negativeEquity": "Die geschuldete Hypothek übersteigt den Wert der Immobilie, daher ist der Nettobetrag negativ.",
+      "line": "{{name}}: {{share}} % Anteil, Wert {{value}} zum {{valueDate}}, Hypothek {{mortgage}}, netto {{net}}.",
+      "mortgageAsOf": "Hypothekensaldo zum {{date}}.",
+      "stale": "Der Wert ist älter als sechs Monate.",
+      "note": "Nur zur Information. Wert und Hypothek sind wie erfasst, nach Anteil jedes Eigentümers gewichtet und werden nicht neu bewertet. Sie gehören nicht zu den obigen Anlagewerten."
     }
   },
   "holdingsTable": {

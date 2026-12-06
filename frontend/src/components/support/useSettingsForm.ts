@@ -12,13 +12,15 @@ import {
   type LoadedConfig,
   toLoadedConfig,
 } from './configDraft';
-import { groupOfId } from './settingsMeta';
+import { groupOfId, needsRestart } from './settingsMeta';
 import { useMcpSwitches } from './useMcpSwitches';
 
 export interface SaveState {
   group: string;
   status: 'saving' | 'saved' | 'error';
   error: ConfigSaveError | null;
+  /** Ids saved by this save that take effect only after a restart. */
+  restartIds: string[];
 }
 
 function useLoadedConfig() {
@@ -88,7 +90,7 @@ export function useSettingsForm() {
   async function saveGroup(group: string) {
     const ids = changedIds(group);
     if (!loaded || !ids.length) return;
-    setSave({ group, status: 'saving', error: null });
+    setSave({ group, status: 'saving', error: null, restartIds: [] });
     try {
       await updateConfig(buildConfigPayload(ids, draft, loaded, mcp));
       await refreshConfig();
@@ -101,10 +103,20 @@ export function useSettingsForm() {
           ids.filter((id) => prev[id] === draft[id])
         )
       );
-      setSave({ group, status: 'saved', error: null });
+      setSave({
+        group,
+        status: 'saved',
+        error: null,
+        restartIds: ids.filter(needsRestart),
+      });
     } catch (err) {
       console.error('Failed to save config', err);
-      setSave({ group, status: 'error', error: toConfigSaveError(err) });
+      setSave({
+        group,
+        status: 'error',
+        error: toConfigSaveError(err),
+        restartIds: [],
+      });
     }
   }
 
@@ -120,6 +132,7 @@ export function useSettingsForm() {
     load,
     mcp,
     save,
+    savedValue,
     value,
     change,
     changedIds,

@@ -2248,7 +2248,20 @@
       "relatedPages": "Related pages",
       "mcpOnDemand": "Checked only when you ask.",
       "mcpCheck": "Check status",
-      "mcpUnavailable": "MCP server control is not available on this deployment."
+      "mcpUnavailable": "MCP server control is not available on this deployment.",
+      "on": "On",
+      "off": "Off",
+      "change": "{{from}} → {{to}}",
+      "pendingChanges": "Changes to save",
+      "confirmDangerous": "I understand these changes can lock people out, expose the app or move where data is read from.",
+      "savedNeedsRestart": "Saved. Restart the server for these to take effect: {{settings}}",
+      "supportLocked": "Always on: this is the page where page switches are turned back on.",
+      "flags": {
+        "restart": "Takes effect after the server restarts.",
+        "dangerous": "Affects sign-in, access or where data is stored; saving asks you to confirm.",
+        "restartShort": "needs a restart",
+        "dangerousShort": "needs confirming"
+      }
     },
     "appUpdate": {
       "title": "Update app",

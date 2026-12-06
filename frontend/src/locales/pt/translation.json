@@ -2254,7 +2254,20 @@
       "relatedPages": "Páginas relacionadas",
       "mcpOnDemand": "Verificado apenas a pedido.",
       "mcpCheck": "Verificar estado",
-      "mcpUnavailable": "O controlo do servidor MCP não está disponível nesta instalação."
+      "mcpUnavailable": "O controlo do servidor MCP não está disponível nesta instalação.",
+      "on": "Ligado",
+      "off": "Desligado",
+      "change": "{{from}} → {{to}}",
+      "pendingChanges": "Alterações a guardar",
+      "confirmDangerous": "Compreendo que estas alterações podem bloquear o acesso, expor a aplicação ou mudar o local de onde os dados são lidos.",
+      "savedNeedsRestart": "Guardado. Reinicie o servidor para que estas alterações tenham efeito: {{settings}}",
+      "supportLocked": "Sempre ligada: é a página onde as páginas voltam a ser ligadas.",
+      "flags": {
+        "restart": "Tem efeito após reiniciar o servidor.",
+        "dangerous": "Afeta o início de sessão, o acesso ou o local dos dados; ao guardar é pedida confirmação.",
+        "restartShort": "requer reinício",
+        "dangerousShort": "requer confirmação"
+      }
     },
     "appUpdate": {
       "title": "Atualizar aplicação",

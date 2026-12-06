@@ -442,6 +442,12 @@ describe('Support settings', () => {
       screen.getByRole('textbox', { name: labels.demo_link_ttl_hours }),
       '24'
     );
+    // allowed_emails can lock people out, so it is confirmed first.
+    await userEvent.click(
+      screen.getByRole('checkbox', {
+        name: en.support.settings.confirmDangerous,
+      })
+    );
     await userEvent.click(saveButton('signin'));
     expect(mockUpdateConfig).toHaveBeenCalledWith({
       allowed_emails: ['a@x.com', 'b@x.com'],
@@ -550,7 +556,11 @@ describe('Support settings', () => {
       name: en.support.config.labels.app_env,
     });
     expect(appEnv).toHaveAccessibleDescription(
-      en.support.config.descriptions.app_env
+      [
+        en.support.config.descriptions.app_env,
+        en.support.settings.flags.restart,
+        en.support.settings.flags.dangerous,
+      ].join(' ')
     );
     expect(screen.getByText('app_env')).toBeInTheDocument();
     const unknown = screen.getByRole('textbox', { name: 'not_a_known_key' });
@@ -603,6 +613,133 @@ describe('Support settings', () => {
     expect(
       await screen.findByRole('button', { name: /^Save / })
     ).toBeInTheDocument();
+  });
+
+  it('lists pending changes before they are saved (#11625)', async () => {
+    mockGetConfig.mockResolvedValue({
+      stooq_timeout: 10,
+      offline_mode: false,
+      tabs: {},
+    });
+    openGroup('market');
+    expect(
+      screen.queryByRole('region', { name: en.support.settings.pendingChanges })
+    ).toBeNull();
+    await retype(await screen.findByDisplayValue('10'), '12');
+    await userEvent.click(
+      screen.getByRole('checkbox', {
+        name: en.support.config.labels.offline_mode,
+      })
+    );
+    const summary = screen.getByRole('region', {
+      name: en.support.settings.pendingChanges,
+    });
+    const items = within(summary).getAllByRole('listitem');
+    expect(items[0]).toHaveTextContent(
+      `${en.support.config.labels.stooq_timeout}: 10 → 12`
+    );
+    expect(items[1]).toHaveTextContent(
+      `${en.support.config.labels.offline_mode}: ${en.support.settings.off} → ${en.support.settings.on}`
+    );
+    // Nothing risky, so nothing to confirm.
+    expect(within(summary).queryByRole('checkbox')).toBeNull();
+    expect(saveButton('market')).toBeEnabled();
+  });
+
+  it('asks for confirmation before saving a risky change, again after a further edit', async () => {
+    mockGetConfig.mockResolvedValue({
+      app_env: 'local',
+      uvicorn_port: 5,
+      tabs: {},
+    });
+    mockUpdateConfig.mockResolvedValue(undefined);
+    openGroup('advanced');
+    const appEnv = await screen.findByRole('combobox', {
+      name: en.support.config.labels.app_env,
+    });
+    await userEvent.selectOptions(appEnv, 'production');
+    expect(saveButton('advanced')).toBeDisabled();
+    const confirm = screen.getByRole('checkbox', {
+      name: en.support.settings.confirmDangerous,
+    });
+    await userEvent.click(confirm);
+    expect(saveButton('advanced')).toBeEnabled();
+    // The confirmation covers those values only.
+    await userEvent.selectOptions(appEnv, 'aws');
+    expect(confirm).not.toBeChecked();
+    expect(saveButton('advanced')).toBeDisabled();
+    // Enter in a text box does not get round it either.
+    await userEvent.type(
+      screen.getByRole('textbox', {
+        name: en.support.config.labels.uvicorn_port,
+      }),
+      '{enter}'
+    );
+    expect(mockUpdateConfig).not.toHaveBeenCalled();
+    await userEvent.click(confirm);
+    await userEvent.click(saveButton('advanced'));
+    expect(mockUpdateConfig).toHaveBeenCalledWith({ app_env: 'aws' });
+  });
+
+  it('says which saved changes wait for a restart (#11625)', async () => {
+    mockGetConfig.mockResolvedValue({
+      uvicorn_port: 5,
+      snapshot_warm_days: 3,
+      tabs: {},
+    });
+    mockUpdateConfig.mockResolvedValue(undefined);
+    openGroup('advanced');
+    const port = await screen.findByRole('textbox', {
+      name: en.support.config.labels.uvicorn_port,
+    });
+    expect(port).toHaveAccessibleDescription(
+      `${en.support.config.descriptions.uvicorn_port} ${en.support.settings.flags.restart}`
+    );
+    await retype(port, '7');
+    expect(
+      screen.getByRole('region', { name: en.support.settings.pendingChanges })
+    ).toHaveTextContent(en.support.settings.flags.restartShort);
+    mockGetConfig.mockResolvedValue({
+      uvicorn_port: 7,
+      snapshot_warm_days: 3,
+      tabs: {},
+    });
+    await userEvent.click(saveButton('advanced'));
+    expect(
+      await screen.findByText(
+        en.support.settings.savedNeedsRestart.replace(
+          '{{settings}}',
+          en.support.config.labels.uvicorn_port
+        )
+      )
+    ).toHaveAttribute('role', 'status');
+  });
+
+  it('keeps the Support page switch on, so the page cannot hide itself (#11625)', async () => {
+    openGroup('pages');
+    const support = await screen.findByRole('checkbox', {
+      name: en.app.modes.support,
+    });
+    expect(support).toBeChecked();
+    expect(support).toBeDisabled();
+    expect(support).toHaveAccessibleDescription(
+      en.support.settings.supportLocked
+    );
+  });
+
+  it('lets the Support page switch be turned on when config.yaml left it off', async () => {
+    mockGetConfig.mockResolvedValue({ tabs: { support: false } });
+    mockUpdateConfig.mockResolvedValue(undefined);
+    openGroup('pages');
+    const support = await screen.findByRole('checkbox', {
+      name: en.app.modes.support,
+    });
+    expect(support).toBeEnabled();
+    await userEvent.click(support);
+    await userEvent.click(saveButton('pages'));
+    expect(mockUpdateConfig).toHaveBeenCalledWith({
+      ui: { tabs: expect.objectContaining({ support: true }) },
+    });
   });
 
   it('offers one control for the local login override (#11625)', async () => {

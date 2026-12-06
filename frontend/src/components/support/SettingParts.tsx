@@ -32,7 +32,33 @@ export function SettingHelp({
           {t(`support.config.units.${meta.unit}`)}
         </p>
       )}
+      <SettingFlags settingKey={settingKey} meta={meta} />
       {showKey && <code className="text-xs opacity-60">{settingKey}</code>}
+    </>
+  );
+}
+
+/** Marks settings that wait for a restart or need confirming on save. */
+function SettingFlags({
+  settingKey,
+  meta,
+}: Pick<FieldProps, 'settingKey' | 'meta'>) {
+  const { t } = useTranslation();
+  const flags = [
+    meta.applies === 'restart' ? 'restart' : null,
+    meta.risk === 'dangerous' ? 'dangerous' : null,
+  ].filter((flag): flag is string => flag !== null);
+  return (
+    <>
+      {flags.map((flag) => (
+        <p
+          key={flag}
+          id={`${controlId(settingKey)}-${flag}`}
+          className="text-xs font-medium text-amber-700 dark:text-amber-400"
+        >
+          {t(`support.settings.flags.${flag}`)}
+        </p>
+      ))}
     </>
   );
 }

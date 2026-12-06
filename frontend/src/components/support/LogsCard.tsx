@@ -37,21 +37,23 @@ function useLogs() {
 type CopyState = 'idle' | 'copied' | 'failed';
 
 function useCopy(text: string) {
-  const [state, setState] = useState<CopyState>('idle');
-  useEffect(() => setState('idle'), [text]);
+  // Tied to the text it was for, so a copy that finishes after the filter
+  // changed never reports the new lines as copied.
+  const [result, setResult] = useState<{ text: string; state: CopyState }>();
+  const state: CopyState = result?.text === text ? result.state : 'idle';
   const copy = () => {
     // navigator.clipboard is missing outside secure contexts, e.g. a local
     // install opened over a LAN address.
     if (!navigator.clipboard) {
-      setState('failed');
+      setResult({ text, state: 'failed' });
       return;
     }
     navigator.clipboard
       .writeText(text)
-      .then(() => setState('copied'))
+      .then(() => setResult({ text, state: 'copied' }))
       .catch((err: unknown) => {
         console.error('Failed to copy logs', err);
-        setState('failed');
+        setResult({ text, state: 'failed' });
       });
   };
   return { state, copy };

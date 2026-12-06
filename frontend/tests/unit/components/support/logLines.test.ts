@@ -7,6 +7,8 @@ const RAW = [
   '2026-12-06 10:00:02,000 - backend.routes - ERROR - request failed',
   'Traceback (most recent call last):',
   '  File "x.py", line 1, in <module>',
+  'ValueError: bad input',
+  'plain stdout with no level after the traceback',
   '',
   '{"levelname": "CRITICAL", "name": "backend.x", "message": "disk full"}',
 ].join('\n');
@@ -19,6 +21,8 @@ describe('log lines', () => {
       'ERROR',
       'ERROR',
       'ERROR',
+      'ERROR',
+      null,
       'CRITICAL',
     ]);
   });
@@ -32,6 +36,7 @@ describe('log lines', () => {
       '2026-12-06 10:00:02,000 - backend.routes - ERROR - request failed',
       'Traceback (most recent call last):',
       '  File "x.py", line 1, in <module>',
+      'ValueError: bad input',
       '{"levelname": "CRITICAL", "name": "backend.x", "message": "disk full"}',
     ]);
   });
@@ -55,5 +60,22 @@ describe('log lines', () => {
     expect(filterLogLines(lines, { query: '', minLevel: null })).toHaveLength(
       2
     );
+  });
+
+  it('does not take a level word in the message as the line level', () => {
+    const lines = parseLogLines(
+      [
+        '2026-12-06 10:00:00,000 - backend.app - INFO - retrying after ERROR upstream',
+        '{"levelname": "INFO", "message": "saw WARNING in config"}',
+        'WARNING backend.x stale price',
+        'raise ValueError("ERROR")',
+      ].join('\n')
+    );
+    expect(lines.map((line) => line.level)).toEqual([
+      'INFO',
+      'INFO',
+      'WARNING',
+      null,
+    ]);
   });
 });

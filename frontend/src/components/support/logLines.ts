@@ -10,22 +10,46 @@ export type LogLevel = (typeof LOG_LEVELS)[number];
 
 export interface LogLine {
   text: string;
-  /** The line's own level, or the one before it for traceback lines. */
+  /** The line's own level; traceback lines take the level of their error. */
   level: LogLevel | null;
 }
 
-// Matches "... - ERROR - ..." (standard format) and "ERROR ..." or
-// "levelname": "ERROR" (JSON format) alike.
-const LEVEL_PATTERN = /\b(DEBUG|INFO|WARNING|ERROR|CRITICAL)\b/;
+// The level as each backend log format writes it: "... - ERROR - ..."
+// (standard), "ERROR name message" (JSON formatter's text fallback) and
+// "levelname": "ERROR" (JSON). A level word elsewhere in a message is not one.
+const LEVEL_PATTERNS = [
+  / - (DEBUG|INFO|WARNING|ERROR|CRITICAL) - /,
+  /^(DEBUG|INFO|WARNING|ERROR|CRITICAL)\b/,
+  /"levelname":\s*"(DEBUG|INFO|WARNING|ERROR|CRITICAL)"/,
+];
+
+function levelOf(text: string): LogLevel | null {
+  for (const pattern of LEVEL_PATTERNS) {
+    const match = pattern.exec(text);
+    if (match) return match[1] as LogLevel;
+  }
+  return null;
+}
+
+// Traceback lines: the header, indented frames, and the exception line that
+// follows the last frame.
+function continuesTraceback(text: string, previous: string | null): boolean {
+  if (text.startsWith('Traceback (most recent call last):')) return true;
+  if (/^\s/.test(text)) return true;
+  return previous !== null && /^\s/.test(previous);
+}
 
 export function parseLogLines(raw: string): LogLine[] {
   let current: LogLevel | null = null;
+  let previous: string | null = null;
   return raw
     .split(/\r?\n/)
     .filter((text) => text.trim() !== '')
     .map((text) => {
-      const match = LEVEL_PATTERN.exec(text);
-      if (match) current = match[1] as LogLevel;
+      const own = levelOf(text);
+      if (own) current = own;
+      else if (!continuesTraceback(text, previous)) current = null;
+      previous = text;
       return { text, level: current };
     });
 }

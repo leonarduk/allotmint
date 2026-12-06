@@ -346,12 +346,10 @@ describe('running the pot down', () => {
       defined_contribution_annual: 400000,
     };
     const [first, , third, fourth] = buildCashflow([rich], 400000, 2026);
-    // The third full draw uses up the remaining allowance, so the fourth is
-    // entirely taxable and its tax stops rising.
+    // The allowance is spent by the second draw, so the third and fourth draws
+    // are both entirely taxable and cost exactly the same tax.
     expect(third.people[0].tax).toBeGreaterThan(first.people[0].tax);
-    expect(Math.abs(fourth.people[0].tax - third.people[0].tax)).toBeLessThan(
-      10
-    );
+    expect(fourth.people[0].tax - third.people[0].tax).toBe(0);
   });
 });
 

@@ -46,3 +46,45 @@ def test_never_returns_values(monkeypatch) -> None:
     sources = environment_sources()
     assert "secret-chat-123" not in repr(sources)
     assert sources["overridden"]["telegram_chat_id"] == "TELEGRAM_CHAT_ID"
+
+
+@pytest.mark.parametrize("key,var", _ENV_ONLY)
+def test_env_only_settings_ignore_config_yaml(key, var) -> None:
+    """A config.yaml value for an env-only setting never reaches Config."""
+    file_value = "litellm" if key == "chat_provider" else "from-file"
+    cfg = build_config({key: file_value}, check_google_auth=False)
+    assert getattr(cfg, key) != file_value
+
+
+@pytest.mark.parametrize(
+    "key,var",
+    [(key, var) for key, var, applies in _ENV_OVERRIDES if applies("")],
+)
+def test_an_empty_variable_listed_as_overriding_does_replace_the_file(monkeypatch, key, var) -> None:
+    """Each variable listed when set to "" really does replace the file's value then."""
+    if var == "GOOGLE_AUTH_ENABLED":
+        pytest.skip('build_config rejects GOOGLE_AUTH_ENABLED="" outright')
+    monkeypatch.setenv(var, "")
+    assert environment_sources()["overridden"][key] == var
+    file_values = {
+        "disable_auth": True,
+        "enforce_owner_access": True,
+        "skip_snapshot_warm": True,
+        "log_format": "json",
+        "telegram_chat_id": "from-file",
+        "local_login_email": "file@example.com",
+        "allowed_emails": ["file@example.com"],
+        "cors_origins": None,
+        "cors_origin_regex": None,
+    }
+    data = {key: file_values[key]}
+    if key == "cors_origins":
+        data = {"cors": {"default": ["https://file.example"]}}
+    elif key == "cors_origin_regex":
+        data = {"cors": {"origin_regex": "https://file\\.example"}}
+    cfg = build_config(data, check_google_auth=False)
+    expected_file = {
+        "cors_origins": ["https://file.example"],
+        "cors_origin_regex": "https://file\\.example",
+    }.get(key, file_values[key])
+    assert getattr(cfg, key) != expected_file

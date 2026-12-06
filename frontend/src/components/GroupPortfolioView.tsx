@@ -183,7 +183,7 @@ function TotalReturnInfo({ windowKey }: { windowKey: TotalReturnKey }) {
   return (
     <InfoTip
       label={t("group.ownerTable.totalReturnInfoLabel")}
-      to="/metrics-explained"
+      to="/metrics-explained#time-weighted-return"
     >
       {`${t(`group.ownerTable.totalReturnHelp_${windowKey}`)} ${t("group.ownerTable.totalReturnPerformanceNote")}`}
     </InfoTip>

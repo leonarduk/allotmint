@@ -10,7 +10,7 @@
     "csv": {
       "export": "Esporta CSV",
       "import": "Importa CSV",
-      "help": "Scegli un CSV esportato da questa pagina. Vedrai cosa verrebbe aggiunto prima di salvare. Colonne obbligatorie: date (AAAA-MM-GG) e type; amount_minor è in pence.",
+      "help": "Scegli un CSV esportato da questa pagina. Vedrai cosa verrebbe aggiunto prima di salvare. Colonne obbligatorie: date (AAAA-MM-GG) e type; gli importi (amount_gbp) sono in sterline, ad es. 3.30.",
       "file": "File CSV",
       "checking": "Controllo del file…",
       "summary": "Nuove: {{new}} · già presenti: {{duplicate}} · rifiutate: {{error}}",
@@ -702,6 +702,20 @@
       "totalReturnPerformanceNote": "Nella pagina Performance questa misura corrisponde al rendimento ponderato per il tempo; l'XIRR è annualizzato e dipende dai tempi di versamenti e prelievi, quindi differisce.",
       "totalReturnHelp_1y": "Rendimento degli ultimi 365 giorni inclusi dividendi e interessi, dallo storico delle transazioni: variazioni di prezzo più proventi, esclusi versamenti e prelievi. La % è ponderata nel tempo (il dato 1A della pagina Performance). La riga di un conto riguarda lo storico delle transazioni di quel conto; — indica nessuno storico delle transazioni.",
       "totalReturnHelp_3y": "Rendimento degli ultimi 3 anni (1095 giorni) inclusi dividendi e interessi, dallo storico delle transazioni: variazioni di prezzo più proventi, esclusi versamenti e prelievi. La % è ponderata nel tempo e cumulativa, non annualizzata; se lo storico è più breve di 3 anni copre l'intero storico. La riga di un conto riguarda lo storico delle transazioni di quel conto; — indica nessuno storico delle transazioni."
+    },
+    "property": {
+      "heading": "Immobili nel patrimonio totale",
+      "include": "Includi immobili (valore della casa meno mutuo)",
+      "investments": "Investimenti",
+      "value": "Valore dell'immobile",
+      "mortgage": "Mutuo da pagare",
+      "net": "Immobile meno mutuo",
+      "total": "Patrimonio totale con immobili",
+      "negativeEquity": "Il mutuo da pagare supera il valore dell'immobile, quindi il netto è negativo.",
+      "line": "{{name}}: quota {{share}}%, valore {{value}} al {{valueDate}}, mutuo {{mortgage}}, netto {{net}}.",
+      "mortgageAsOf": "Saldo del mutuo al {{date}}.",
+      "stale": "Il dato ha più di sei mesi.",
+      "note": "Solo a scopo informativo. Valore e mutuo sono quelli registrati, ponderati per la quota di ciascun proprietario, e non vengono rivalutati. Non fanno parte delle cifre di investimento sopra."
     }
   },
   "holdingsTable": {
@@ -1924,7 +1938,11 @@
       "pensionFor": "Fondo pensione di {{name}}",
       "savings": "Risparmi rimanenti",
       "savingsUnknown": "I risparmi non sono mostrati da {{year}}: il saldo non può essere calcolato.",
-      "savingsNegative": "I risparmi scendono sotto zero nel {{year}}; il disavanzo è mostrato sotto lo zero."
+      "savingsNegative": "I risparmi scendono sotto zero nel {{year}}; il disavanzo è mostrato sotto lo zero.",
+      "mortgage": "Mutuo ancora da pagare (non sottratto)",
+      "mortgageAltClears": "Mutuo ancora da pagare: {{amount}} nel {{year}}, a £0 nel {{clearYear}}.",
+      "mortgageAltRemains": "Mutuo ancora da pagare: {{amount}} nel {{year}}, {{lastAmount}} nel {{lastYear}}.",
+      "mortgageNote": "In moneta di oggi, come registrato il {{asOf}}. I tassi sono quelli registrati e non sono previsti: la fine di un tasso fisso o la variazione di un tasso variabile non è modellata."
     },
     "chart": {
       "stateAndDefinedBenefit": "Pensione statale e prestazione definita",
@@ -2572,7 +2590,15 @@
       "empty": "Nessun log disponibile.",
       "error": "Impossibile caricare i log.",
       "refresh": "Aggiorna log",
-      "title": "Log"
+      "title": "Log",
+      "filter": "Filtra",
+      "level": "Livello",
+      "allLevels": "Tutti i livelli",
+      "levelAndAbove": "{{level}} e superiori",
+      "copy": "Copia le righe mostrate",
+      "copied": "Copiato",
+      "copyFailed": "Impossibile copiare",
+      "noMatches": "Nessuna riga corrisponde al filtro."
     },
     "online": "Online",
     "onlineNo": "NO",
@@ -3610,7 +3636,11 @@
       "levies_in_dealing": "I prelievi non dettagliati restano nella negoziazione registrata.",
       "plan_by_todays_value": "I piani che dipendono dal valore sono scelti in base al valore di oggi, anche per le operazioni passate.",
       "frequency_per_account": "Le fasce per operatori frequenti contano le operazioni su azioni del mese precedente in questo registro, per conto."
-    }
+    },
+    "household": "Tutti i titolari (famiglia)",
+    "scope": "Ambito: {{scope}}; tutte le date registrate fino al {{today}}. Commissioni = commissioni di negoziazione (incl. imposta di bollo e cambio) più spese di conto.",
+    "householdNoPlatforms": "Il confronto delle tariffe delle piattaforme è per titolare: scegli un titolare per vederlo. Le percentuali sul valore negoziato sono mostrate solo per titolare.",
+    "last12": "Commissioni pagate negli ultimi 12 mesi (commissioni di negoziazione più spese di conto): {{total}} ({{trades}} operazioni, {{unknown}} senza commissione registrata, escluse)."
   },
   "tradeCompliance": {
     "title": "Conformità delle operazioni",
@@ -3640,7 +3670,11 @@
     "daysRemaining_one": "{{ticker}}: {{count}} giorno rimanente",
     "daysRemaining_other": "{{ticker}}: {{count}} giorni rimanenti",
     "tradesThisMonth": "Operazioni questo mese: {{used}} / {{max}} ({{remaining}} rimanenti)",
-    "dismiss": "Ignora"
+    "dismiss": "Ignora",
+    "summary_one": "{{count}} avviso (titolari interessati: {{owners}})",
+    "summary_other": "{{count}} avvisi (titolari interessati: {{owners}})",
+    "showDetails": "Mostra dettagli",
+    "hideDetails": "Nascondi dettagli"
   },
   "alertsPanel": {
     "cannotReachServer": "Impossibile raggiungere il server",
@@ -3654,8 +3688,6 @@
     "priceTrendFor": "Andamento del prezzo di {{ticker}}"
   },
   "sectionCard": {
-    "collapse": "Comprimi",
-    "expand": "Espandi",
     "noItems": "Nessun elemento."
   },
   "questBoard": {
@@ -3871,7 +3903,12 @@
     "created": "Transazione creata con successo.",
     "updateFailed": "Impossibile aggiornare la transazione.",
     "createFailed": "Impossibile creare la transazione.",
-    "inputLink": "Crea conti o inserisci direttamente le posizioni →"
+    "inputLink": "Crea conti o inserisci direttamente le posizioni →",
+    "allOwners": "tutti i titolari",
+    "feesAllDates": "tutte le date",
+    "feesRange": "da {{from}} a {{to}}",
+    "feesExcludesUnknown_one": "esclude {{count}} operazione senza commissione registrata",
+    "feesExcludesUnknown_other": "esclude {{count}} operazioni senza commissione registrata"
   },
   "alerts": {
     "title": "Avvisi",
@@ -5059,7 +5096,11 @@
     "allInUnknownTrades_one": "{{trades}} operazione senza commissione registrata",
     "allInUnknownTrades_other": "{{trades}} operazioni senza commissione registrata",
     "perAccount": "Per conto",
-    "partial": "incompleto"
+    "partial": "incompleto",
+    "allOwners": "tutti i titolari",
+    "allInScope": "Ambito: {{scope}}; commissioni pagate {{period}}. Commissioni = commissioni di negoziazione (incl. imposta di bollo e cambio) più spese di conto.",
+    "allInPeriod": "da {{from}} a {{to}}",
+    "allInPeriodDefault": "negli ultimi 12 mesi"
   },
   "fundUpkeep": {
     "title": "Proposte di dati sui fondi",
@@ -5617,5 +5658,55 @@
     "new": "Nuovo fornitore…",
     "loadFailed": "Impossibile caricare l’elenco dei fornitori.",
     "failed": "Non salvato: {{error}}"
+  },
+  "property": {
+    "title": "Immobili e mutui",
+    "subtitle": "Case e mutui della famiglia, in sterline. Registrati solo a scopo informativo; non sono conti di investimento e non rientrano in posizioni, rendimento o cifre pensionistiche.",
+    "show": "Mostra immobili",
+    "hide": "Nascondi immobili",
+    "add": "Aggiungi immobile",
+    "addTitle": "Aggiungi immobile",
+    "editTitle": "Modifica {{name}}",
+    "edit": "Modifica",
+    "remove": "Rimuovi",
+    "removeConfirm": "Rimuovere l'immobile {{name}} e i suoi mutui?",
+    "empty": "Nessun immobile registrato.",
+    "loadFailed": "Impossibile caricare l'elenco degli immobili.",
+    "failed": "Non salvato: {{error}}",
+    "readOnly": "Questo set di dati è di sola lettura, quindi gli immobili non si possono modificare qui.",
+    "name": "Nome o indirizzo",
+    "value": "Valore attuale (£)",
+    "valueDate": "Valore al",
+    "purchasePrice": "Prezzo di acquisto (£, facoltativo)",
+    "purchaseDate": "Data di acquisto (facoltativa)",
+    "ownership": "Ripartizione della proprietà",
+    "owner": "Proprietario",
+    "addOwner": "Aggiungi proprietario",
+    "removeOwner": "Rimuovi",
+    "splitTotal": "Totale: {{total}}%",
+    "splitMustBe100": "Ogni ripartizione deve sommare 100%.",
+    "mortgage": "Mutuo",
+    "addMortgage": "Aggiungi mutuo",
+    "removeMortgage": "Rimuovi mutuo",
+    "lender": "Finanziatore",
+    "balance": "Saldo attuale (£)",
+    "balanceDate": "Saldo al",
+    "rate": "Tasso di interesse (% annuo)",
+    "rateType": "Tipo di tasso",
+    "fixed": "Fisso",
+    "variable": "Variabile",
+    "fixedUntil": "Fisso fino al",
+    "termBasis": "Durata indicata come",
+    "termEndDate": "Data di fine",
+    "remainingMonths": "Mesi rimanenti",
+    "repaymentType": "Tipo di rimborso",
+    "repayment": "Ammortamento",
+    "interestOnly": "Solo interessi",
+    "payment": "Rata mensile (£)",
+    "overpayment": "Pagamento extra al mese (£)",
+    "liability": "Proprietari obbligati",
+    "asOf": "al {{date}}",
+    "mortgageLine": "{{lender}}: {{balance}} al {{date}}, {{rate}}% {{type}}, obbligati: {{liable}}",
+    "equity": "Valore meno mutui: {{equity}}"
   }
 }

@@ -161,6 +161,22 @@ export function TransactionsPage({ owners, inputOnly = false }: Props) {
     () => summariseTransactions(transactions ?? []),
     [transactions]
   );
+  // Fees ignore the Buy/Sell filter: it would hide account charges and make
+  // the total disagree with the other pages (#11690).
+  const feeSummary = useMemo(
+    () => summariseTransactions(fetchedTransactions ?? []),
+    [fetchedTransactions]
+  );
+  const feesScope = [owner || t('transactionsPage.allOwners'), account]
+    .filter(Boolean)
+    .join(' / ');
+  const feesPeriod =
+    start || end
+      ? t('transactionsPage.feesRange', {
+          from: start || '…',
+          to: end || '…',
+        })
+      : t('transactionsPage.feesAllDates');
 
   const accountOptions = useMemo(() => {
     if (owner) {
@@ -793,7 +809,18 @@ export function TransactionsPage({ owners, inputOnly = false }: Props) {
                 {t('transactionsPage.income')} {reporting.format(summary.income)}
               </span>
               {' · '}
-              {t('transactionsPage.fees')} {reporting.format(summary.fees)}
+              {t('transactionsPage.fees')}{' '}
+              <span data-testid="transactions-fees">
+                {reporting.format(feeSummary.fees)}
+              </span>{' '}
+              <span data-testid="transactions-fees-scope">
+                ({feesScope}, {feesPeriod}
+                {feeSummary.tradesWithoutFees > 0 &&
+                  `; ${t('transactionsPage.feesExcludesUnknown', {
+                    count: feeSummary.tradesWithoutFees,
+                  })}`}
+                )
+              </span>
             </p>
           )}
           {!loading && (transactions?.length ?? 0) > 0 && (

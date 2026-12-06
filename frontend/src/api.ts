@@ -4293,6 +4293,114 @@ export const deleteProvider = (id: string) =>
     { method: "DELETE" },
   );
 
+// ───────────── Property and mortgages ─────────────
+/** One owner's percentage of a property, or of liability for a mortgage. */
+export interface PropertyShare {
+  owner: string;
+  percent: number;
+}
+
+export interface MortgageRecord {
+  id?: string;
+  lender: string;
+  balance_gbp: number;
+  balance_date: string;
+  interest_rate_pct: number;
+  rate_type: "fixed" | "variable";
+  fixed_until?: string;
+  term_end_date?: string;
+  remaining_months?: number;
+  repayment_type: "repayment" | "interest_only";
+  monthly_payment_gbp: number;
+  overpayment_monthly_gbp: number;
+  liable: PropertyShare[];
+}
+
+export interface PropertyRecord {
+  id?: string;
+  name: string;
+  value_gbp: number;
+  value_date: string;
+  purchase_price_gbp?: number;
+  purchase_date?: string;
+  owners: PropertyShare[];
+  mortgages: MortgageRecord[];
+}
+
+export interface PropertyList {
+  properties: (PropertyRecord & { id: string })[];
+  /** False when this deployment cannot save changes (a read-only dataset). */
+  writable: boolean;
+}
+
+/** The household's recorded property and mortgages (#11786); never part of investment figures. */
+export const getProperty = () => fetchJson<PropertyList>(`${API_BASE}/property`);
+
+export const createProperty = (payload: PropertyRecord) =>
+  fetchJson<PropertyRecord>(`${API_BASE}/property`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+
+export const updateProperty = (id: string, payload: PropertyRecord) =>
+  fetchJson<PropertyRecord>(`${API_BASE}/property/${encodeURIComponent(id)}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+
+export const deleteProperty = (id: string) =>
+  fetchJson<{ status: string; id: string }>(`${API_BASE}/property/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+  });
+
+export interface MortgageProjection {
+  /** Outstanding balance at each year-end; empty when the owners have no mortgage. */
+  series: { year: number; balance_gbp: number }[];
+  mortgage_count: number;
+  /** Oldest "balance as of" date among the mortgages used. */
+  oldest_balance_date: string | null;
+  /** Rates as recorded; they are not forecast. */
+  rates: { lender: string; rate_pct: number; rate_type: "fixed" | "variable" }[];
+}
+
+/** Nominal mortgage balance by year for the owner(s) in view (#11787). */
+export const getMortgageProjection = (owners: string[], throughYear?: number) => {
+  const params = new URLSearchParams();
+  owners.forEach((owner) => params.append("owner", owner));
+  if (throughYear !== undefined) params.set("through_year", String(throughYear));
+  return fetchJson<MortgageProjection>(`${API_BASE}/property/mortgage-projection?${params}`);
+};
+
+export interface PropertySummaryLine {
+  id: string | null;
+  name: string;
+  /** The owners' combined share of the property, as a percentage. */
+  ownership_pct: number;
+  value_gbp: number;
+  value_date: string;
+  mortgage_gbp: number;
+  mortgage_date: string | null;
+  net_gbp: number;
+}
+
+export interface PropertySummary {
+  properties: PropertySummaryLine[];
+  value_gbp: number;
+  mortgage_gbp: number;
+  net_gbp: number;
+  /** The oldest value or balance date among the figures used. */
+  oldest_date: string | null;
+}
+
+/** House value less mortgage for the owners, each weighted by their share (#11788). */
+export const getPropertySummary = (owners: string[]) => {
+  const params = new URLSearchParams();
+  owners.forEach((owner) => params.append("owner", owner));
+  return fetchJson<PropertySummary>(`${API_BASE}/property/summary?${params}`);
+};
+
 // ───────────── Household users (owners) ─────────────
 export interface OwnerCreateRequest {
   owner: string;
@@ -4690,6 +4798,10 @@ export type ChatMessage = {
 export type ChatPage = {
   path: string;
   label: string;
+  /** One line on what the page shows (#11427); optional for older clients. */
+  purpose?: string;
+  /** How the page can be scoped, e.g. `owner`, `group`, `ticker`. */
+  params?: string[];
 };
 
 /** The page the user has open, so "this stock" and "this portfolio" resolve. */

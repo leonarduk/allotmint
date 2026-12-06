@@ -151,7 +151,18 @@ describe("realised gain helpers", () => {
         { ...base, type: "FEES", amount_minor: 500 },
         { ...base, type: "FEES_REFUND", amount_minor: 200 },
       ]),
-    ).toEqual({ realisedGain: 60, sellsWithUnknownGain: 1, income: 12.5, fees: 3 });
+    ).toEqual({ realisedGain: 60, sellsWithUnknownGain: 1, income: 12.5, fees: 3, tradesWithoutFees: 3 });
+  });
+
+  it("counts trade fees once, plus account charges, and keeps missing fees unknown (#11690)", () => {
+    const summary = summariseTransactions([
+      { ...base, type: "BUY", fees: 10, stamp_duty: 4, fx_charge: 1 },
+      { ...base, type: "SELL", fees: 5 },
+      { ...base, type: "BUY" },
+      { ...base, type: "FEES", amount_minor: 300 },
+    ]);
+    expect(summary.fees).toBe(18);
+    expect(summary.tradesWithoutFees).toBe(1);
   });
 
   it("summarises realised gain from rows parsed by the API contract (#10752)", () => {

@@ -35,6 +35,13 @@ export interface RouteRegistryEntry {
   menuMergedInto?: Mode;
   /** `app.modes.*` key for the menu label, when it differs from the mode. */
   menuLabelKey?: string;
+  /** One line on what the page shows, sent to the chat assistant so its
+   *  list_pages tool can say which page answers a request (#11427). Every
+   *  entry offered to the chat (see utils/chatPages.ts) should have one. */
+  chatPurpose?: string;
+  /** How the page can be scoped (query or path params such as `owner`,
+   *  `group`, `ticker`), for the same chat tool. */
+  chatParams?: readonly string[];
   defaultPath: (context: RoutePathContext) => string;
   routePath?: string;
   lazyComponent?: LazyExoticComponent<ComponentType>;
@@ -80,6 +87,9 @@ const routeContext = ({
 const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
   {
     mode: 'group',
+    chatPurpose:
+      'Dashboard for a group of owners: total value, holdings, owners and accounts.',
+    chatParams: ['group'],
     routeSegment: null,
     section: 'user',
     menuCategory: 'dashboard',
@@ -101,6 +111,7 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     // STANDALONE_ROUTES_WITHOUT_APP_HEADER because it renders full-bleed game
     // chrome instead of the classic AppHeader.
     mode: 'plot',
+    chatPurpose: 'Gamified allotment view of the portfolio (optional skin).',
     routeSegment: 'plot',
     section: 'user',
     menuCategory: 'dashboard',
@@ -111,6 +122,7 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
   },
   {
     mode: 'market',
+    chatPurpose: 'Market-wide overview: indices, sectors and headlines.',
     routeSegment: 'market',
     section: 'user',
     menuCategory: 'dashboard',
@@ -119,6 +131,8 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
   },
   {
     mode: 'movers',
+    chatPurpose:
+      'Biggest daily and period price movers among held and watched instruments.',
     routeSegment: 'movers',
     section: 'user',
     menuCategory: 'dashboard',
@@ -129,6 +143,9 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     // Sits with Market overview in the first (dashboard) menu column: both
     // are market-wide reference views rather than portfolio insights.
     mode: 'instrument',
+    chatPurpose:
+      'Sector analysis: holdings grouped by sector and region for a group.',
+    chatParams: ['group'],
     routeSegment: 'instrument',
     section: 'user',
     menuCategory: 'dashboard',
@@ -155,6 +172,9 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
   },
   {
     mode: 'performance',
+    chatPurpose:
+      'Portfolio returns over time against benchmarks, for an owner or a group.',
+    chatParams: ['owner', 'group'],
     routeSegment: 'performance',
     section: 'user',
     menuCategory: 'dashboard',
@@ -173,6 +193,9 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
   },
   {
     mode: 'transactions',
+    chatPurpose:
+      'List of transactions (trades, dividends, cash) newest first; add, amend or delete.',
+    chatParams: ['owner', 'account', 'ticker'],
     routeSegment: 'transactions',
     section: 'user',
     menuCategory: 'dashboard',
@@ -184,6 +207,7 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
   {
     // Received dividend income by period and holding (#7831).
     mode: 'dividends',
+    chatPurpose: 'Dividend income received, by period and by holding.',
     routeSegment: 'dividends',
     section: 'user',
     menuCategory: 'dashboard',
@@ -196,6 +220,8 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     // Return vs volatility scatter of the group, owners, accounts and
     // benchmark indices.
     mode: 'riskreturn',
+    chatPurpose:
+      'Return versus volatility scatter of the group, owners, accounts and benchmarks.',
     routeSegment: 'returns-volatility',
     section: 'user',
     menuCategory: 'dashboard',
@@ -207,6 +233,8 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
   {
     // What each trade cost, and the same trades under other tariffs (#11670).
     mode: 'tradingcosts',
+    chatPurpose:
+      'What each trade cost, and the same trades priced under other tariffs.',
     routeSegment: 'trading-costs',
     section: 'user',
     menuCategory: 'dashboard',
@@ -218,6 +246,8 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
   {
     // Idle cash against cited, wrapper-eligible rates (#11671).
     mode: 'cashdrag',
+    chatPurpose:
+      'Idle cash and what it could earn at cited, wrapper-eligible rates.',
     routeSegment: 'cash-drag',
     section: 'user',
     menuCategory: 'insights',
@@ -230,6 +260,7 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     // The Ideas page (#9852): Signals tab here, Screen tab at /screener,
     // Watchlist tab at /watchlist.
     mode: 'trading',
+    chatPurpose: 'Ideas: trading signals, with Screen and Watchlist tabs.',
     routeSegment: 'trading',
     section: 'user',
     menuCategory: 'insights',
@@ -239,6 +270,7 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
   },
   {
     mode: 'screener',
+    chatPurpose: 'Screen instruments by valuation and technical criteria.',
     routeSegment: 'screener',
     section: 'user',
     menuCategory: 'insights',
@@ -248,6 +280,7 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
   },
   {
     mode: 'timeseries',
+    chatPurpose: "Admin: view and edit an instrument's price timeseries.",
     routeSegment: 'timeseries',
     section: 'support',
     menuCategory: 'operations',
@@ -256,6 +289,8 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
   },
   {
     mode: 'watchlist',
+    chatPurpose:
+      'Watchlist of instruments the user follows, with prices and changes.',
     routeSegment: 'watchlist',
     section: 'user',
     menuCategory: 'insights',
@@ -265,6 +300,8 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
   },
   {
     mode: 'allocation',
+    chatPurpose:
+      'Asset allocation charts by asset class, sector, region and account.',
     routeSegment: 'allocation',
     section: 'user',
     menuCategory: 'dashboard',
@@ -273,6 +310,7 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
   },
   {
     mode: 'instrumentadmin',
+    chatPurpose: 'Admin: instrument metadata (names, sectors, currencies).',
     routeSegment: 'instrumentadmin',
     section: 'support',
     menuCategory: 'operations',
@@ -283,6 +321,8 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     // The Strategy page (#9653). The mode id stays 'rebalance' so saved tab
     // config keeps working; /rebalance redirects here (see LEGACY_SEGMENTS).
     mode: 'rebalance',
+    chatPurpose:
+      'Strategy: the investment plan, target allocation, drift and rebalancing.',
     routeSegment: 'strategy',
     section: 'user',
     menuCategory: 'insights',
@@ -291,6 +331,7 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
   },
   {
     mode: 'dataadmin',
+    chatPurpose: 'Admin: data files and refresh jobs.',
     routeSegment: 'dataadmin',
     section: 'support',
     menuCategory: 'operations',
@@ -299,6 +340,7 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
   },
   {
     mode: 'dataquality',
+    chatPurpose: 'Admin: data quality checks such as stale or missing prices.',
     routeSegment: 'data-quality',
     section: 'support',
     menuCategory: 'operations',
@@ -309,6 +351,7 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
   },
   {
     mode: 'datasources',
+    chatPurpose: 'Admin: where each kind of data comes from.',
     routeSegment: 'data-sources',
     section: 'support',
     menuCategory: 'operations',
@@ -319,6 +362,7 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
   },
   {
     mode: 'awscosts',
+    chatPurpose: 'Admin: AWS running costs.',
     routeSegment: 'aws-costs',
     section: 'support',
     menuCategory: 'operations',
@@ -329,6 +373,7 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
   },
   {
     mode: 'dataexplorer',
+    chatPurpose: 'Admin: browse the raw stored data.',
     routeSegment: 'data-explorer',
     section: 'support',
     menuCategory: 'operations',
@@ -339,6 +384,7 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
   },
   {
     mode: 'reports',
+    chatPurpose: 'Downloadable portfolio reports.',
     routeSegment: 'reports',
     section: 'user',
     menuCategory: 'dashboard',
@@ -348,6 +394,8 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
   {
     // Custom portfolio query, formerly the bottom half of /screener (#9853).
     mode: 'query',
+    chatPurpose:
+      'Custom query over owners, tickers, dates and metrics, with shareable links.',
     routeSegment: 'query',
     section: 'user',
     menuCategory: 'dashboard',
@@ -380,6 +428,8 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
   },
   {
     mode: 'alertsettings',
+    chatPurpose:
+      'Alert preferences for the signed-in user (thresholds and channels).',
     routeSegment: 'alert-settings',
     section: 'user',
     menuCategory: 'preferences',
@@ -395,6 +445,8 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
   },
   {
     mode: 'settings',
+    chatPurpose:
+      'Trading rules: holding periods and trade limits used by compliance checks.',
     // Trading Rules (the mode id stays 'settings' so saved tab config keeps
     // working). Listed under Planning beside Trade Compliance, which enforces
     // these rules; /settings redirects here (see LEGACY_SEGMENTS) (#11696).
@@ -408,6 +460,9 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     // Household users, their accounts and each account's transactions in one
     // place; account creation lives here and not in the group view (#11615).
     mode: 'accounts',
+    chatPurpose:
+      "Household users, their accounts and each account's transactions; create accounts here.",
+    chatParams: ['owner', 'account'],
     routeSegment: 'accounts',
     section: 'user',
     menuCategory: 'preferences',
@@ -417,6 +472,7 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
   },
   {
     mode: 'pension',
+    chatPurpose: 'Pension forecast: projected retirement income and pot size.',
     routeSegment: 'pension',
     section: 'user',
     menuCategory: 'goals',
@@ -425,6 +481,7 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
   },
   {
     mode: 'taxtools',
+    chatPurpose: 'Tax tools: allowances, harvesting and wrapper planning.',
     routeSegment: 'tax-tools',
     section: 'user',
     menuCategory: 'goals',
@@ -433,6 +490,9 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
   },
   {
     mode: 'trade-compliance',
+    chatPurpose:
+      'Trade compliance: holding-period and trade-limit warnings for an owner.',
+    chatParams: ['owner'],
     routeSegment: 'trade-compliance',
     section: 'user',
     menuCategory: 'goals',
@@ -450,6 +510,8 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     // operations menu, never in the end-user Settings/preferences menu
     // (#7226). It stays deep-linkable at /support for maintainers.
     mode: 'support',
+    chatPurpose:
+      'Admin configuration console: login override, logs, config and messaging.',
     routeSegment: 'support',
     section: 'support',
     menuCategory: 'operations',
@@ -463,6 +525,8 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     // glossary, and how to report a problem. Replaces the operations
     // console as the "Support" entry in the Settings menu (#7226).
     mode: 'help',
+    chatPurpose:
+      'Help: what each page does, the metrics glossary and how to report a problem.',
     routeSegment: 'help',
     section: 'user',
     menuCategory: 'preferences',
@@ -473,6 +537,8 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
   },
   {
     mode: 'scenario',
+    chatPurpose:
+      'Scenario tester: apply a market shock and see the portfolio impact.',
     routeSegment: 'scenario',
     section: 'user',
     menuCategory: 'insights',
@@ -494,6 +560,9 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
   },
   {
     mode: 'research',
+    chatPurpose:
+      'Instrument detail: price history, fundamentals and news for one ticker.',
+    chatParams: ['ticker'],
     routeSegment: 'research',
     section: 'user',
     menuCategory: 'insights',
@@ -504,6 +573,8 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     // Every scheduled job and AI agent: last run, history, Run now and
     // settings (#10477). Run now / settings are admin-only server-side.
     mode: 'bots',
+    chatPurpose:
+      'Scheduled jobs and AI agents: last run, history, run now and settings.',
     routeSegment: 'bots',
     section: 'user',
     menuCategory: 'insights',

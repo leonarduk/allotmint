@@ -24,6 +24,10 @@ function mockComplianceTab(enabled: boolean) {
     });
 }
 
+async function expand() {
+    fireEvent.click(await screen.findByRole("button", { expanded: false }));
+}
+
 describe("ComplianceWarnings", () => {
     it("does not render when there are no warnings", async () => {
         mockComplianceTab(true);
@@ -46,7 +50,32 @@ describe("ComplianceWarnings", () => {
 
         render(<ComplianceWarnings owners={["alice"]} />);
 
+        await expand();
         await screen.findByText("Issue");
+    });
+
+    it("collapses to a summary and shows owner display names when expanded", async () => {
+        mockComplianceTab(true);
+        const mock = getCompliance as unknown as Mock;
+        mock.mockResolvedValue({ owner: "alice", warnings: ["Issue", "Other"], trade_counts: {} });
+
+        render(<ComplianceWarnings owners={["alice"]} ownerNames={{ alice: "Alice Smith" }} />);
+
+        await expand();
+        expect(screen.getByText("Alice Smith")).toBeInTheDocument();
+        expect(screen.queryByText("alice")).not.toBeInTheDocument();
+        expect(screen.getByText("Issue")).toBeInTheDocument();
+    });
+
+    it("keeps warnings hidden until the summary is expanded", async () => {
+        mockComplianceTab(true);
+        const mock = getCompliance as unknown as Mock;
+        mock.mockResolvedValue({ owner: "alice", warnings: ["Issue"], trade_counts: {} });
+
+        render(<ComplianceWarnings owners={["alice"]} />);
+
+        await screen.findByRole("button", { expanded: false });
+        expect(screen.queryByText("Issue")).not.toBeInTheDocument();
     });
 
     it("only shows owners with warnings", async () => {
@@ -58,6 +87,7 @@ describe("ComplianceWarnings", () => {
 
         render(<ComplianceWarnings owners={["alice", "bob"]} />);
 
+        await expand();
         await screen.findByText("Issue");
         await waitFor(() =>
             expect(screen.queryByText("alice")).not.toBeInTheDocument(),
@@ -123,6 +153,7 @@ describe("ComplianceWarnings", () => {
             trade_counts: {},
         });
         render(<ComplianceWarnings owners={["bob", "alice"]} />);
+        await expand();
         expect(await screen.findAllByText("New issue")).not.toHaveLength(0);
     });
 });

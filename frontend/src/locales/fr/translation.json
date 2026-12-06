@@ -10,7 +10,7 @@
     "csv": {
       "export": "Exporter en CSV",
       "import": "Importer un CSV",
-      "help": "Choisissez un CSV exporté depuis cette page. Vous verrez ce qui serait ajouté avant tout enregistrement. Colonnes obligatoires : date (AAAA-MM-JJ) et type ; amount_minor est en pence.",
+      "help": "Choisissez un CSV exporté depuis cette page. Vous verrez ce qui serait ajouté avant tout enregistrement. Colonnes obligatoires : date (AAAA-MM-JJ) et type ; les montants (amount_gbp) sont en livres, p. ex. 3.30.",
       "file": "Fichier CSV",
       "checking": "Vérification du fichier…",
       "summary": "Nouvelles : {{new}} · déjà présentes : {{duplicate}} · rejetées : {{error}}",
@@ -702,6 +702,20 @@
       "totalReturnPerformanceNote": "Sur la page Performance, cette mesure correspond au rendement pondéré par le temps ; le XIRR y est annualisé et dépend du calendrier des dépôts et retraits, il diffère donc.",
       "totalReturnHelp_1y": "Rendement sur les 365 derniers jours, dividendes et intérêts compris, d'après l'historique des transactions : variations de prix plus revenus, hors versements et retraits. Le % est pondéré dans le temps (le chiffre 1A de la page Performance). La ligne d'un compte porte sur l'historique des transactions de ce compte ; — signifie aucun historique de transactions.",
       "totalReturnHelp_3y": "Rendement sur les 3 dernières années (1095 jours), dividendes et intérêts compris, d'après l'historique des transactions : variations de prix plus revenus, hors versements et retraits. Le % est pondéré dans le temps et cumulé, non annualisé ; si l'historique couvre moins de 3 ans, il porte sur tout l'historique. La ligne d'un compte porte sur l'historique des transactions de ce compte ; — signifie aucun historique de transactions."
+    },
+    "property": {
+      "heading": "Immobilier dans le patrimoine total",
+      "include": "Inclure l'immobilier (valeur du bien moins prêt)",
+      "investments": "Placements",
+      "value": "Valeur du bien",
+      "mortgage": "Prêt restant dû",
+      "net": "Bien moins prêt",
+      "total": "Patrimoine total avec l'immobilier",
+      "negativeEquity": "Le prêt restant dû dépasse la valeur du bien : le chiffre net est donc négatif.",
+      "line": "{{name}} : part de {{share}} %, valeur {{value}} au {{valueDate}}, prêt {{mortgage}}, net {{net}}.",
+      "mortgageAsOf": "Solde du prêt au {{date}}.",
+      "stale": "Ce chiffre date de plus de six mois.",
+      "note": "À titre d'information uniquement. La valeur et le prêt sont ceux enregistrés, pondérés par la part de chaque propriétaire, et ne sont pas réévalués. Ils ne font pas partie des chiffres de placement ci-dessus."
     }
   },
   "holdingsTable": {
@@ -1924,7 +1938,11 @@
       "pensionFor": "Capital de retraite de {{name}}",
       "savings": "Épargne restante",
       "savingsUnknown": "L'épargne n'est pas affichée à partir de {{year}} : le solde ne peut pas être calculé.",
-      "savingsNegative": "L'épargne devient négative en {{year}} ; le déficit est affiché sous zéro."
+      "savingsNegative": "L'épargne devient négative en {{year}} ; le déficit est affiché sous zéro.",
+      "mortgage": "Prêt immobilier restant dû (non déduit)",
+      "mortgageAltClears": "Prêt immobilier restant dû : {{amount}} en {{year}}, à 0 £ en {{clearYear}}.",
+      "mortgageAltRemains": "Prêt immobilier restant dû : {{amount}} en {{year}}, {{lastAmount}} en {{lastYear}}.",
+      "mortgageNote": "En monnaie d'aujourd'hui, tel qu'enregistré le {{asOf}}. Les taux sont ceux enregistrés et ne sont pas prévus : la fin d'un taux fixe ou la variation d'un taux variable n'est pas modélisée."
     },
     "chart": {
       "stateAndDefinedBenefit": "Retraite de l'État et prestations définies",
@@ -2572,7 +2590,15 @@
       "empty": "Aucun journal disponible.",
       "error": "Échec du chargement des journaux.",
       "refresh": "Actualiser les journaux",
-      "title": "Journaux"
+      "title": "Journaux",
+      "filter": "Filtrer",
+      "level": "Niveau",
+      "allLevels": "Tous les niveaux",
+      "levelAndAbove": "{{level}} et plus",
+      "copy": "Copier les lignes affichées",
+      "copied": "Copié",
+      "copyFailed": "Copie impossible",
+      "noMatches": "Aucune ligne ne correspond au filtre."
     },
     "online": "En ligne",
     "onlineNo": "Non",
@@ -3610,7 +3636,11 @@
       "levies_in_dealing": "Les prélèvements non détaillés restent dans le courtage enregistré.",
       "plan_by_todays_value": "Les formules dépendant de la valeur sont choisies selon la valeur actuelle, y compris pour le passé.",
       "frequency_per_account": "Les paliers pour opérateurs fréquents comptent les transactions sur actions du mois précédent de ce registre, par compte."
-    }
+    },
+    "household": "Tous les titulaires (foyer)",
+    "scope": "Périmètre : {{scope}} ; toutes les dates enregistrées jusqu'au {{today}}. Frais = frais de transaction (dont droit de timbre et change) plus frais de compte.",
+    "householdNoPlatforms": "La comparaison des tarifs de plateforme se fait par titulaire : choisissez un titulaire pour la voir. Les pourcentages de la valeur échangée ne sont affichés que par titulaire.",
+    "last12": "Frais payés sur les 12 derniers mois (frais de transaction plus frais de compte) : {{total}} ({{trades}} transactions, {{unknown}} sans frais enregistrés, exclues)."
   },
   "tradeCompliance": {
     "title": "Conformité des opérations",
@@ -3640,7 +3670,11 @@
     "daysRemaining_one": "{{ticker}} : {{count}} jour restant",
     "daysRemaining_other": "{{ticker}} : {{count}} jours restants",
     "tradesThisMonth": "Opérations ce mois-ci : {{used}} / {{max}} ({{remaining}} restantes)",
-    "dismiss": "Ignorer"
+    "dismiss": "Ignorer",
+    "summary_one": "{{count}} avertissement (titulaires concernés : {{owners}})",
+    "summary_other": "{{count}} avertissements (titulaires concernés : {{owners}})",
+    "showDetails": "Afficher les détails",
+    "hideDetails": "Masquer les détails"
   },
   "alertsPanel": {
     "cannotReachServer": "Serveur inaccessible",
@@ -3654,8 +3688,6 @@
     "priceTrendFor": "Tendance du prix de {{ticker}}"
   },
   "sectionCard": {
-    "collapse": "Réduire",
-    "expand": "Développer",
     "noItems": "Aucun élément."
   },
   "questBoard": {
@@ -3871,7 +3903,12 @@
     "created": "Transaction créée avec succès.",
     "updateFailed": "Échec de la mise à jour de la transaction.",
     "createFailed": "Échec de la création de la transaction.",
-    "inputLink": "Créer des comptes ou saisir directement les positions →"
+    "inputLink": "Créer des comptes ou saisir directement les positions →",
+    "allOwners": "tous les titulaires",
+    "feesAllDates": "toutes les dates",
+    "feesRange": "{{from}} à {{to}}",
+    "feesExcludesUnknown_one": "exclut {{count}} transaction sans frais enregistrés",
+    "feesExcludesUnknown_other": "exclut {{count}} transactions sans frais enregistrés"
   },
   "alerts": {
     "title": "Alertes",
@@ -5059,7 +5096,11 @@
     "allInUnknownTrades_one": "{{trades}} opération sans frais enregistrés",
     "allInUnknownTrades_other": "{{trades}} opérations sans frais enregistrés",
     "perAccount": "Par compte",
-    "partial": "incomplet"
+    "partial": "incomplet",
+    "allOwners": "tous les titulaires",
+    "allInScope": "Périmètre : {{scope}} ; frais payés {{period}}. Frais = frais de transaction (dont droit de timbre et change) plus frais de compte.",
+    "allInPeriod": "{{from}} à {{to}}",
+    "allInPeriodDefault": "sur les 12 derniers mois"
   },
   "fundUpkeep": {
     "title": "Propositions de données de fonds",
@@ -5617,5 +5658,55 @@
     "new": "Nouveau fournisseur…",
     "loadFailed": "Impossible de charger la liste des fournisseurs.",
     "failed": "Non enregistré : {{error}}"
+  },
+  "property": {
+    "title": "Biens immobiliers et prêts",
+    "subtitle": "Maisons et prêts immobiliers du foyer, en livres. Saisis à titre d'information uniquement ; ce ne sont pas des comptes d'investissement et ils n'entrent pas dans les positions, la performance ni les chiffres de retraite.",
+    "show": "Afficher les biens",
+    "hide": "Masquer les biens",
+    "add": "Ajouter un bien",
+    "addTitle": "Ajouter un bien",
+    "editTitle": "Modifier {{name}}",
+    "edit": "Modifier",
+    "remove": "Supprimer",
+    "removeConfirm": "Supprimer le bien {{name}} et ses prêts ?",
+    "empty": "Aucun bien enregistré pour l'instant.",
+    "loadFailed": "La liste des biens n'a pas pu être chargée.",
+    "failed": "Non enregistré : {{error}}",
+    "readOnly": "Ce jeu de données est en lecture seule : les biens ne peuvent pas être modifiés ici.",
+    "name": "Nom ou adresse",
+    "value": "Valeur actuelle (£)",
+    "valueDate": "Valeur au",
+    "purchasePrice": "Prix d'achat (£, facultatif)",
+    "purchaseDate": "Date d'achat (facultatif)",
+    "ownership": "Répartition de la propriété",
+    "owner": "Propriétaire",
+    "addOwner": "Ajouter un propriétaire",
+    "removeOwner": "Supprimer",
+    "splitTotal": "Total : {{total}} %",
+    "splitMustBe100": "Chaque répartition doit totaliser 100 %.",
+    "mortgage": "Prêt",
+    "addMortgage": "Ajouter un prêt",
+    "removeMortgage": "Supprimer le prêt",
+    "lender": "Prêteur",
+    "balance": "Solde actuel (£)",
+    "balanceDate": "Solde au",
+    "rate": "Taux d'intérêt (% par an)",
+    "rateType": "Type de taux",
+    "fixed": "Fixe",
+    "variable": "Variable",
+    "fixedUntil": "Fixe jusqu'au",
+    "termBasis": "Durée indiquée en",
+    "termEndDate": "Date de fin",
+    "remainingMonths": "Mois restants",
+    "repaymentType": "Type de remboursement",
+    "repayment": "Amortissable",
+    "interestOnly": "Intérêts seuls",
+    "payment": "Mensualité (£)",
+    "overpayment": "Remboursement anticipé par mois (£)",
+    "liability": "Propriétaires redevables",
+    "asOf": "au {{date}}",
+    "mortgageLine": "{{lender}} : {{balance}} au {{date}}, {{rate}} % {{type}}, redevables : {{liable}}",
+    "equity": "Valeur moins prêts : {{equity}}"
   }
 }

@@ -11,6 +11,11 @@ offered. The tool's ``path`` is an enum of exactly those paths, and a call with
 any other value is rejected, so the model cannot send the user to an arbitrary
 URL.
 
+Alongside it, ``list_pages`` returns those same pages with the one-line
+purpose and scope params the frontend route registry gives each one (#11427),
+so the model can tell which page answers a request before opening it. It is
+read-only and offered exactly when ``navigate_to_page`` is.
+
 With ``data_tools=True`` (the chat route sets it) it also offers in-process
 data tools, currently ``get_nav_discount`` (``backend.chat.nav_discount_tool``).
 With ``file_exports=True`` it offers ``export_file``
@@ -20,6 +25,7 @@ Word file; the files are collected in ``files`` for ``POST /chat`` to return.
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
@@ -29,12 +35,21 @@ from backend.chat import export_file_tool, nav_discount_tool
 from backend.chat.tool_switches import ToolPolicy, enabled_tools
 
 NAVIGATE_TOOL_NAME = "navigate_to_page"
+LIST_PAGES_TOOL_NAME = "list_pages"
 
 
 @dataclass(frozen=True)
 class ChatPage:
     path: str
     label: str
+    # From the frontend route registry's chatPurpose/chatParams (#11427);
+    # empty when an older client sends only path and label.
+    purpose: str = ""
+    params: Tuple[str, ...] = ()
+
+    def listing(self) -> Dict[str, Any]:
+        """This page as one ``list_pages`` entry."""
+        return {"id": self.path, "title": self.label, "purpose": self.purpose, "params": list(self.params)}
 
 
 @dataclass
@@ -74,7 +89,17 @@ class LocalTools:
                     },
                     "required": ["path"],
                 },
-            )
+            ),
+            Tool(
+                name=LIST_PAGES_TOOL_NAME,
+                description=(
+                    "List the pages of the AllotMint app you can open with navigate_to_page: "
+                    "each page's id (the path to pass to navigate_to_page), title, a one-line "
+                    "purpose, and the params (such as owner, group or ticker) that scope it. "
+                    "Use this to choose the page that answers the user's request. Read-only."
+                ),
+                input_schema={"type": "object", "properties": {}},
+            ),
         ]
 
     def handles(self, name: str) -> bool:
@@ -82,7 +107,7 @@ class LocalTools:
             return self.data_tools
         if name == export_file_tool.TOOL_NAME:
             return self.file_exports
-        return bool(self.pages) and name == NAVIGATE_TOOL_NAME
+        return bool(self.pages) and name in (NAVIGATE_TOOL_NAME, LIST_PAGES_TOOL_NAME)
 
     def call(self, name: str, arguments: Mapping[str, Any]) -> Tuple[str, bool]:
         """Run a local tool; return ``(text for the model, is_error)``."""
@@ -91,6 +116,8 @@ class LocalTools:
             return nav_discount_tool.call(arguments)
         if name == export_file_tool.TOOL_NAME and self.file_exports:
             return self._export_file(arguments)
+        if name == LIST_PAGES_TOOL_NAME and self.pages:
+            return json.dumps({"pages": [page.listing() for page in self.pages]}), False
         if name != NAVIGATE_TOOL_NAME:
             return f"Unknown local tool {name}", True
         path = arguments.get("path")
@@ -118,6 +145,7 @@ class LocalTools:
 # listed, with its model-facing description.
 _ADMIN_DESCRIPTIONS: Dict[str, str] = {
     NAVIGATE_TOOL_NAME: "Open a page of the app for the user.",
+    LIST_PAGES_TOOL_NAME: "List the app's pages with what each one shows.",
     nav_discount_tool.TOOL_NAME: "NAV premium/discount for a closed-end fund.",
     export_file_tool.TOOL_NAME: "Save a table as a CSV, Excel or Word download.",
 }
@@ -142,13 +170,17 @@ def merge_tool_lists(
     """MCP tools plus local ones; a local tool replaces an MCP tool of the same name.
 
     Tools switched off in the admin config are left out (see ``tool_switches``),
-    as are tools outside ``policy``'s allowlist when one is given.
+    as are tools outside ``policy``'s allowlist when one is given. ``list_pages``
+    only describes what ``navigate_to_page`` can open, so it goes when that does.
     """
 
     local_tools = local.tools() if local else []
     local_names = {tool.name for tool in local_tools}
     merged = enabled_tools([tool for tool in mcp_tools if tool.name not in local_names] + local_tools)
-    return [tool for tool in merged if policy is None or policy.offers(tool.name)]
+    offered = [tool for tool in merged if policy is None or policy.offers(tool.name)]
+    if not any(tool.name == NAVIGATE_TOOL_NAME for tool in offered):
+        offered = [tool for tool in offered if tool.name != LIST_PAGES_TOOL_NAME]
+    return offered
 
 
 # Sent on every chat turn. Without it a model that is not offered a tool for
@@ -261,4 +293,12 @@ def system_prompt_from_context(context: Mapping[str, Any] | None) -> Optional[st
 
 
 def pages_from_request(pages: Sequence[Mapping[str, Any]] | None) -> List[ChatPage]:
-    return [ChatPage(path=str(item["path"]), label=str(item["label"])) for item in pages or ()]
+    return [
+        ChatPage(
+            path=str(item["path"]),
+            label=str(item["label"]),
+            purpose=str(item.get("purpose") or ""),
+            params=tuple(str(param) for param in item.get("params") or ()),
+        )
+        for item in pages or ()
+    ]

@@ -596,7 +596,10 @@ Besides the MCP data tools, the chat can open pages of the app ("go to the
 transactions page"). That tool, `navigate_to_page`, is handled by this backend
 (`backend/chat/local_tools.py`), not the MCP server. The drawer sends the menu
 pages enabled for the user with each turn (`frontend/src/utils/chatPages.ts`),
-and the model can only open one of those.
+and the model can only open one of those. Beside it, the read-only `list_pages`
+tool returns those pages with the one-line purpose and scope params set on each
+entry in `frontend/src/routes/registry.ts` (`chatPurpose`, `chatParams`), so the
+model can pick the page that answers a request before opening it.
 
 The chat can also hand over a report as a file ("export that as a spreadsheet").
 The `export_file` tool (`backend/chat/export_file_tool.py`) renders a table as

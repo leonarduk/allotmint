@@ -1,5 +1,6 @@
 import asyncio
 import base64
+import json
 import time
 
 import httpx
@@ -216,6 +217,56 @@ def test_post_chat_returns_files_saved_by_the_model(client: TestClient, monkeypa
     assert file["filename"] == "audit.csv"
     assert file["media_type"] == "text/csv"
     assert base64.b64decode(file["content_base64"]).decode("utf-8-sig").splitlines() == ["ticker,days", "VOD.L,3"]
+
+
+def test_post_chat_carries_page_purpose_and_params_to_list_pages(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # #11427: purpose/params from the frontend registry reach list_pages; a page
+    # without them (an older client) is still accepted.
+    monkeypatch.setattr(config, "mcp_server_url", "https://example.com/mcp")
+    listed = {}
+
+    async def listing_run_chat_turn(message, history, *, cfg, mcp_server_url, local_tools=None, system_prompt=None):
+        text, is_error = local_tools.call("list_pages", {})
+        listed.update(json.loads(text), is_error=is_error)
+        return "Here are the pages."
+
+    monkeypatch.setattr(chat_module, "run_configured_chat_turn", listing_run_chat_turn)
+
+    resp = client.post(
+        "/chat",
+        json={
+            "message": "where can I see my dividends?",
+            "pages": [
+                {"path": "/dividends", "label": "Dividends", "purpose": "Dividend income.", "params": []},
+                {"path": "/performance", "label": "Performance", "purpose": "Returns.", "params": ["owner", "group"]},
+                {"path": "/market", "label": "Market"},
+            ],
+        },
+    )
+
+    assert resp.status_code == 200
+    assert resp.json()["navigate_to"] is None
+    assert listed == {
+        "is_error": False,
+        "pages": [
+            {"id": "/dividends", "title": "Dividends", "purpose": "Dividend income.", "params": []},
+            {"id": "/performance", "title": "Performance", "purpose": "Returns.", "params": ["owner", "group"]},
+            {"id": "/market", "title": "Market", "purpose": "", "params": []},
+        ],
+    }
+
+
+@pytest.mark.parametrize("params", [["owner group"], ["x" * 40], [f"p{i}" for i in range(11)]])
+def test_post_chat_rejects_malformed_page_params(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch, params: list
+) -> None:
+    monkeypatch.setattr(config, "mcp_server_url", "https://example.com/mcp")
+
+    resp = client.post("/chat", json={"message": "hi", "pages": [{"path": "/", "label": "Home", "params": params}]})
+
+    assert resp.status_code == 422
 
 
 @pytest.mark.parametrize("path", ["//evil.example.com", "https://evil.example.com", "transactions"])

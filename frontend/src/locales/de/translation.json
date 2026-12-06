@@ -10,7 +10,7 @@
     "csv": {
       "export": "CSV exportieren",
       "import": "CSV importieren",
-      "help": "Wählen Sie eine von dieser Seite exportierte CSV-Datei. Vor dem Speichern sehen Sie, was hinzugefügt würde. Pflichtspalten: date (JJJJ-MM-TT) und type; amount_minor ist in Pence.",
+      "help": "Wählen Sie eine von dieser Seite exportierte CSV-Datei. Vor dem Speichern sehen Sie, was hinzugefügt würde. Pflichtspalten: date (JJJJ-MM-TT) und type; die Beträge (amount_gbp) sind in Pfund, z. B. 3.30.",
       "file": "CSV-Datei",
       "checking": "Datei wird geprüft…",
       "summary": "Neu: {{new}} · bereits vorhanden: {{duplicate}} · abgelehnt: {{error}}",
@@ -702,6 +702,20 @@
       "totalReturnPerformanceNote": "Auf der Performance-Seite entspricht dies der zeitgewichteten Rendite; der dortige XIRR ist annualisiert und hängt vom Zeitpunkt der Ein- und Auszahlungen ab, weicht also ab.",
       "totalReturnHelp_1y": "Rendite der letzten 365 Tage einschließlich Dividenden und Zinsen, aus der Transaktionshistorie: Kursänderungen plus Erträge, ohne Ein- und Auszahlungen. Der %-Wert ist zeitgewichtet (der 1J-Wert der Performance-Seite). Eine Kontozeile umfasst die Transaktionshistorie dieses Kontos; — bedeutet keine Transaktionshistorie.",
       "totalReturnHelp_3y": "Rendite der letzten 3 Jahre (1095 Tage) einschließlich Dividenden und Zinsen, aus der Transaktionshistorie: Kursänderungen plus Erträge, ohne Ein- und Auszahlungen. Der %-Wert ist zeitgewichtet und kumuliert, nicht annualisiert; ist die Historie kürzer als 3 Jahre, deckt er die gesamte Historie ab. Eine Kontozeile umfasst die Transaktionshistorie dieses Kontos; — bedeutet keine Transaktionshistorie."
+    },
+    "property": {
+      "heading": "Immobilien im Gesamtvermögen",
+      "include": "Immobilien einbeziehen (Hauswert abzüglich Hypothek)",
+      "investments": "Geldanlagen",
+      "value": "Immobilienwert",
+      "mortgage": "Geschuldete Hypothek",
+      "net": "Immobilie abzüglich Hypothek",
+      "total": "Gesamtvermögen inklusive Immobilie",
+      "negativeEquity": "Die geschuldete Hypothek übersteigt den Wert der Immobilie, daher ist der Nettobetrag negativ.",
+      "line": "{{name}}: {{share}} % Anteil, Wert {{value}} zum {{valueDate}}, Hypothek {{mortgage}}, netto {{net}}.",
+      "mortgageAsOf": "Hypothekensaldo zum {{date}}.",
+      "stale": "Der Wert ist älter als sechs Monate.",
+      "note": "Nur zur Information. Wert und Hypothek sind wie erfasst, nach Anteil jedes Eigentümers gewichtet und werden nicht neu bewertet. Sie gehören nicht zu den obigen Anlagewerten."
     }
   },
   "holdingsTable": {
@@ -1924,7 +1938,11 @@
       "pensionFor": "Rententopf von {{name}}",
       "savings": "Verbleibende Ersparnisse",
       "savingsUnknown": "Ersparnisse werden ab {{year}} nicht angezeigt: Der Saldo lässt sich nicht berechnen.",
-      "savingsNegative": "Die Ersparnisse fallen {{year}} unter null; das Defizit wird unter null angezeigt."
+      "savingsNegative": "Die Ersparnisse fallen {{year}} unter null; das Defizit wird unter null angezeigt.",
+      "mortgage": "Noch geschuldete Hypothek (nicht verrechnet)",
+      "mortgageAltClears": "Noch geschuldete Hypothek: {{amount}} im Jahr {{year}}, bei 0 £ im Jahr {{clearYear}}.",
+      "mortgageAltRemains": "Noch geschuldete Hypothek: {{amount}} im Jahr {{year}}, {{lastAmount}} im Jahr {{lastYear}}.",
+      "mortgageNote": "In heutigem Geldwert, Stand der Erfassung {{asOf}}. Zinssätze sind wie erfasst und werden nicht prognostiziert: Das Ende einer Zinsbindung oder ein variabler Zins wird nicht abgebildet."
     },
     "chart": {
       "stateAndDefinedBenefit": "Gesetzliche Rente und leistungsorientierte Rente",
@@ -2572,7 +2590,15 @@
       "empty": "Keine Logs verfügbar.",
       "error": "Logs konnten nicht geladen werden.",
       "refresh": "Logs aktualisieren",
-      "title": "Logs"
+      "title": "Logs",
+      "filter": "Filter",
+      "level": "Stufe",
+      "allLevels": "Alle Stufen",
+      "levelAndAbove": "{{level}} und höher",
+      "copy": "Angezeigte Zeilen kopieren",
+      "copied": "Kopiert",
+      "copyFailed": "Kopieren fehlgeschlagen",
+      "noMatches": "Keine Zeilen entsprechen dem Filter."
     },
     "online": "Online",
     "onlineNo": "Nein",
@@ -3610,7 +3636,11 @@
       "levies_in_dealing": "Nicht aufgeschlüsselte Abgaben bleiben in der erfassten Ordergebühr.",
       "plan_by_todays_value": "Wertabhängige Preismodelle werden nach dem heutigen Depotwert gewählt, auch für frühere Handel.",
       "frequency_per_account": "Vielhändlerstufen zählen die Aktienhandel des Vormonats in diesem Hauptbuch, je Konto."
-    }
+    },
+    "household": "Alle Inhaber (Haushalt)",
+    "scope": "Umfang: {{scope}}; alle erfassten Daten bis {{today}}. Gebühren = Handelsgebühren (inkl. Stempelsteuer und Devisen) plus Kontogebühren.",
+    "householdNoPlatforms": "Der Vergleich der Plattformtarife gilt je Inhaber: Wählen Sie einen Inhaber, um ihn zu sehen. Prozentsätze des Handelswerts werden nur je Inhaber angezeigt.",
+    "last12": "Gezahlte Gebühren in den letzten 12 Monaten (Handelsgebühren plus Kontogebühren): {{total}} ({{trades}} Trades, {{unknown}} ohne erfasste Gebühr, nicht enthalten)."
   },
   "tradeCompliance": {
     "title": "Handels-Compliance",
@@ -3640,7 +3670,11 @@
     "daysRemaining_one": "{{ticker}}: noch {{count}} Tag",
     "daysRemaining_other": "{{ticker}}: noch {{count}} Tage",
     "tradesThisMonth": "Handel in diesem Monat: {{used}} / {{max}} ({{remaining}} verbleibend)",
-    "dismiss": "Ausblenden"
+    "dismiss": "Ausblenden",
+    "summary_one": "{{count}} Warnung (betroffene Inhaber: {{owners}})",
+    "summary_other": "{{count}} Warnungen (betroffene Inhaber: {{owners}})",
+    "showDetails": "Details anzeigen",
+    "hideDetails": "Details ausblenden"
   },
   "alertsPanel": {
     "cannotReachServer": "Server nicht erreichbar",
@@ -3654,8 +3688,6 @@
     "priceTrendFor": "Kursverlauf für {{ticker}}"
   },
   "sectionCard": {
-    "collapse": "Einklappen",
-    "expand": "Ausklappen",
     "noItems": "Keine Einträge."
   },
   "questBoard": {
@@ -3871,7 +3903,12 @@
     "created": "Transaktion erfolgreich erstellt.",
     "updateFailed": "Transaktion konnte nicht aktualisiert werden.",
     "createFailed": "Transaktion konnte nicht erstellt werden.",
-    "inputLink": "Konten anlegen oder Bestände direkt erfassen →"
+    "inputLink": "Konten anlegen oder Bestände direkt erfassen →",
+    "allOwners": "alle Inhaber",
+    "feesAllDates": "alle Daten",
+    "feesRange": "{{from}} bis {{to}}",
+    "feesExcludesUnknown_one": "ohne {{count}} Trade ohne erfasste Gebühr",
+    "feesExcludesUnknown_other": "ohne {{count}} Trades ohne erfasste Gebühr"
   },
   "alerts": {
     "title": "Warnungen",
@@ -5059,7 +5096,11 @@
     "allInUnknownTrades_one": "{{trades}} Trade ohne erfasste Gebühr",
     "allInUnknownTrades_other": "{{trades}} Trades ohne erfasste Gebühr",
     "perAccount": "Pro Konto",
-    "partial": "unvollständig"
+    "partial": "unvollständig",
+    "allOwners": "alle Inhaber",
+    "allInScope": "Umfang: {{scope}}; gezahlte Gebühren {{period}}. Gebühren = Handelsgebühren (inkl. Stempelsteuer und Devisen) plus Kontogebühren.",
+    "allInPeriod": "{{from}} bis {{to}}",
+    "allInPeriodDefault": "in den letzten 12 Monaten"
   },
   "fundUpkeep": {
     "title": "Vorschläge für Fondsdaten",
@@ -5617,5 +5658,55 @@
     "new": "Neuer Anbieter…",
     "loadFailed": "Die Anbieterliste konnte nicht geladen werden.",
     "failed": "Nicht gespeichert: {{error}}"
+  },
+  "property": {
+    "title": "Immobilien und Hypotheken",
+    "subtitle": "Häuser und Hypotheken des Haushalts, in Pfund. Nur zur Information erfasst; es sind keine Anlagekonten und sie fließen nicht in Bestände, Wertentwicklung oder Rentenwerte ein.",
+    "show": "Immobilien anzeigen",
+    "hide": "Immobilien ausblenden",
+    "add": "Immobilie hinzufügen",
+    "addTitle": "Immobilie hinzufügen",
+    "editTitle": "{{name}} bearbeiten",
+    "edit": "Bearbeiten",
+    "remove": "Entfernen",
+    "removeConfirm": "Immobilie {{name}} und ihre Hypotheken entfernen?",
+    "empty": "Noch keine Immobilie erfasst.",
+    "loadFailed": "Die Immobilienliste konnte nicht geladen werden.",
+    "failed": "Nicht gespeichert: {{error}}",
+    "readOnly": "Dieser Datensatz ist schreibgeschützt, daher können Immobilien hier nicht geändert werden.",
+    "name": "Name oder Adresse",
+    "value": "Aktueller Wert (£)",
+    "valueDate": "Wert zum",
+    "purchasePrice": "Kaufpreis (£, optional)",
+    "purchaseDate": "Kaufdatum (optional)",
+    "ownership": "Eigentumsanteile",
+    "owner": "Eigentümer",
+    "addOwner": "Eigentümer hinzufügen",
+    "removeOwner": "Entfernen",
+    "splitTotal": "Summe: {{total}} %",
+    "splitMustBe100": "Jede Aufteilung muss 100 % ergeben.",
+    "mortgage": "Hypothek",
+    "addMortgage": "Hypothek hinzufügen",
+    "removeMortgage": "Hypothek entfernen",
+    "lender": "Kreditgeber",
+    "balance": "Aktueller Saldo (£)",
+    "balanceDate": "Saldo zum",
+    "rate": "Zinssatz (% pro Jahr)",
+    "rateType": "Zinsart",
+    "fixed": "Fest",
+    "variable": "Variabel",
+    "fixedUntil": "Fest bis",
+    "termBasis": "Laufzeit angegeben als",
+    "termEndDate": "Laufzeitende",
+    "remainingMonths": "Verbleibende Monate",
+    "repaymentType": "Rückzahlungsart",
+    "repayment": "Tilgung",
+    "interestOnly": "Nur Zinsen",
+    "payment": "Monatliche Zahlung (£)",
+    "overpayment": "Sondertilgung pro Monat (£)",
+    "liability": "Haftende Eigentümer",
+    "asOf": "zum {{date}}",
+    "mortgageLine": "{{lender}}: {{balance}} zum {{date}}, {{rate}} % {{type}}, haftend: {{liable}}",
+    "equity": "Wert abzüglich Hypotheken: {{equity}}"
   }
 }

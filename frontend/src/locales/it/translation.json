@@ -10,7 +10,7 @@
     "csv": {
       "export": "Esporta CSV",
       "import": "Importa CSV",
-      "help": "Scegli un CSV esportato da questa pagina. Vedrai cosa verrebbe aggiunto prima di salvare. Colonne obbligatorie: date (AAAA-MM-GG) e type; amount_minor è in pence.",
+      "help": "Scegli un CSV esportato da questa pagina. Vedrai cosa verrebbe aggiunto prima di salvare. Colonne obbligatorie: date (AAAA-MM-GG) e type; gli importi (amount_gbp) sono in sterline, ad es. 3.30.",
       "file": "File CSV",
       "checking": "Controllo del file…",
       "summary": "Nuove: {{new}} · già presenti: {{duplicate}} · rifiutate: {{error}}",

@@ -4149,6 +4149,10 @@ export interface AccountCreateRequest {
   display_name?: string;
   /** A provider's name; one not yet listed is added (#11643). */
   provider?: string;
+  /** Annual interest rate percent. Omit if the account pays none. */
+  interest_rate?: number | null;
+  /** Day of the month interest is booked on, 1-28. */
+  interest_day?: number | null;
 }
 
 export interface AccountCreateResponse {

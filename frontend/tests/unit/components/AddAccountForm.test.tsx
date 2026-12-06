@@ -39,6 +39,44 @@ describe("AddAccountForm", () => {
     expect(onCreated).toHaveBeenCalledWith("isa");
   });
 
+  it("sends the interest rate and day when they are filled in", async () => {
+    vi.mocked(createAccount).mockResolvedValue({
+      status: "created",
+      owner: "alice",
+      account: "savings",
+      currency: "GBP",
+    });
+
+    render(<AddAccountForm owner="alice" onCreated={vi.fn()} />);
+
+    fireEvent.change(screen.getByLabelText(/interest rate/i), { target: { value: "4.25" } });
+    fireEvent.change(screen.getByLabelText(/interest day/i), { target: { value: "5" } });
+    fireEvent.click(screen.getByRole("button", { name: /add account/i }));
+
+    await waitFor(() =>
+      expect(createAccount).toHaveBeenCalledWith({
+        owner: "alice",
+        account_type: "isa",
+        currency: "GBP",
+        isa_kind: "stocks_and_shares",
+        interest_rate: 4.25,
+        interest_day: 5,
+      }),
+    );
+  });
+
+  it("blocks submission while the interest day is out of range", () => {
+    render(<AddAccountForm owner="alice" onCreated={vi.fn()} />);
+
+    fireEvent.change(screen.getByLabelText(/interest day/i), { target: { value: "29" } });
+
+    expect(screen.getByRole("alert")).toBeTruthy();
+    expect(
+      (screen.getByRole("button", { name: /add account/i }) as HTMLButtonElement).disabled,
+    ).toBe(true);
+    expect(createAccount).not.toHaveBeenCalled();
+  });
+
   it("supports a custom account type", async () => {
     vi.mocked(createAccount).mockResolvedValue({
       status: "created",

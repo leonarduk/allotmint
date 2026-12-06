@@ -6,6 +6,8 @@ import type { IsaKind } from "../types";
 import { useDemoReadOnly } from "../hooks/useDemoReadOnly";
 import { DISPLAY_NAME_MAX_LENGTH, FIELD_CLASS, ISA_KINDS, isIsaType } from "./accountFormFields";
 import { CurrencyField } from "./CurrencyField";
+import { InterestFields } from "./InterestFields";
+import { interestValidity, numberOrNull } from "./interestValidation";
 import { ProviderField } from "./ProviderField";
 import { notifyProvidersChanged, useProviders } from "../hooks/useProviders";
 import { useProviderChoice } from "../hooks/useProviderChoice";
@@ -76,6 +78,8 @@ export function AddAccountForm({ owner, onCreated, onCancel }: Props) {
   const [displayName, setDisplayName] = useState("");
   const providerList = useProviders();
   const provider = useProviderChoice(providerList.providers);
+  const [rate, setRate] = useState("");
+  const [day, setDay] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -83,6 +87,7 @@ export function AddAccountForm({ owner, onCreated, onCancel }: Props) {
   const resolvedType = (isCustom ? customType : accountType).trim().toLowerCase();
   const isIsa = resolvedType === "isa";
   const sterlingOnly = isIsaType(resolvedType);
+  const interestInvalid = interestValidity(rate, day).invalid;
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -105,6 +110,8 @@ export function AddAccountForm({ owner, onCreated, onCancel }: Props) {
         currency: sterlingOnly ? "GBP" : currency,
         ...(isIsa && { isa_kind: isaKind, display_name: displayName.trim() || undefined }),
         ...(provider.name && { provider: provider.name }),
+        ...(rate.trim() !== "" && { interest_rate: numberOrNull(rate) }),
+        ...(day.trim() !== "" && { interest_day: numberOrNull(day) }),
       });
       if (provider.name) notifyProvidersChanged();
       onCreated(result.account);
@@ -174,10 +181,11 @@ export function AddAccountForm({ owner, onCreated, onCancel }: Props) {
         onChange={setCurrency}
         lockedReason={sterlingOnly ? t("accountCurrency.isaSterling") : undefined}
       />
+      <InterestFields idPrefix="add-account" rate={rate} day={day} onRateChange={setRate} onDayChange={setDay} />
       <div className="flex gap-2">
         <button
           type="submit"
-          disabled={submitting || demoReadOnly}
+          disabled={submitting || demoReadOnly || interestInvalid}
           title={reason()}
           className="rounded bg-blue-600 px-3 py-1 text-white hover:bg-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400 disabled:opacity-60"
         >

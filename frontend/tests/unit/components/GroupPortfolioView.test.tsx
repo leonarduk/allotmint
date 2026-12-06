@@ -628,14 +628,31 @@ describe("GroupPortfolioView", () => {
       expect(table).toBeTruthy();
       return table!;
     });
-    expect(within(ownerTable).getByText("1Y Total Return")).toHaveAttribute(
-      "title",
-      expect.stringContaining("including dividends and interest"),
+    // Definitions are real, focusable info buttons - not hover-only title
+    // attributes (#11702).
+    expect(within(ownerTable).getByText("1Y Total Return")).not.toHaveAttribute("title");
+    const infoButtons = within(ownerTable).getAllByRole("button", {
+      name: "What does the total return column mean?",
+    });
+    expect(infoButtons.length).toBeGreaterThanOrEqual(4);
+    const threeYearTip = within(
+      within(ownerTable).getByText("3Y Total Return").closest("th")!,
+    ).getByRole("tooltip");
+    expect(threeYearTip).toHaveTextContent("not annualised");
+    expect(threeYearTip).toHaveTextContent("Time-Weighted Return");
+    expect(threeYearTip).toHaveTextContent("XIRR");
+    const user = userEvent.setup();
+    await user.click(
+      within(within(ownerTable).getByText("3Y Total Return").closest("th")!).getByRole("button"),
     );
-    expect(within(ownerTable).getByText("3Y Total Return")).toHaveAttribute(
-      "title",
-      expect.stringContaining("not annualised"),
-    );
+    expect(
+      within(within(ownerTable).getByText("3Y Total Return").closest("th")!).getByRole("button"),
+    ).toHaveAttribute("aria-expanded", "true");
+    const priceTip = within(
+      within(ownerTable).getByText("3Y Change").closest("th")!,
+    ).getByRole("tooltip");
+    expect(priceTip).toHaveTextContent("Not a time-weighted return");
+    expect(within(ownerTable).getByText("3Y Change")).not.toHaveAttribute("title");
     const cellsFor = (name: string) =>
       within(
         within(ownerTable)

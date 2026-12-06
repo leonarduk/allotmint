@@ -690,11 +690,14 @@
       "change_1m": "Variação 1M",
       "change_1y": "Variação 1A",
       "change_3y": "Variação 3A",
+      "periodChangeInfoLabel": "O que significa a coluna de variação de preço?",
       "periodChangeHelp": "Variação de preço nas unidades detidas agora nos últimos 7 / 30 / 365 / 1095 dias (desde a data de compra para compras dentro do período). Não é um retorno ponderado no tempo: aportes, operações e rendimentos no período são ignorados. O dinheiro não tem variação de preço e fica de fora. — indica dinheiro ou histórico de preços insuficiente.",
       "totalReturn_1y": "Retorno total 1A",
       "totalReturnPct_1y": "Retorno total 1A %",
       "totalReturn_3y": "Retorno total 3A",
       "totalReturnPct_3y": "Retorno total 3A %",
+      "totalReturnInfoLabel": "O que significa a coluna de retorno total?",
+      "totalReturnPerformanceNote": "Na página Desempenho esta medida corresponde ao retorno ponderado pelo tempo; o XIRR é anualizado e depende do momento dos depósitos e levantamentos, por isso difere.",
       "totalReturnHelp_1y": "Retorno dos últimos 365 dias incluindo dividendos e juros, a partir do histórico de transações: variações de preço mais rendimentos, excluindo aportes e resgates. O % é ponderado no tempo (o valor 1A da página de desempenho). A linha de uma conta considera o histórico de transações dessa conta; — indica que não há histórico de transações.",
       "totalReturnHelp_3y": "Retorno dos últimos 3 anos (1095 dias) incluindo dividendos e juros, a partir do histórico de transações: variações de preço mais rendimentos, excluindo aportes e resgates. O % é ponderado no tempo e acumulado, não anualizado; se o histórico for inferior a 3 anos, abrange todo o histórico. A linha de uma conta considera o histórico de transações dessa conta; — indica que não há histórico de transações."
     }

@@ -690,11 +690,14 @@
       "change_1m": "Variazione 1M",
       "change_1y": "Variazione 1A",
       "change_3y": "Variazione 3A",
+      "periodChangeInfoLabel": "Cosa significa la colonna variazione di prezzo?",
       "periodChangeHelp": "Variazione di prezzo sulle quote detenute ora negli ultimi 7 / 30 / 365 / 1095 giorni (dalla data di acquisto per acquisti nel periodo). Non è un rendimento ponderato nel tempo: versamenti, operazioni e proventi nel periodo sono ignorati. La liquidità non ha variazioni di prezzo ed è esclusa. — indica liquidità o storico prezzi insufficiente.",
       "totalReturn_1y": "Rendimento totale 1A",
       "totalReturnPct_1y": "Rendimento totale 1A %",
       "totalReturn_3y": "Rendimento totale 3A",
       "totalReturnPct_3y": "Rendimento totale 3A %",
+      "totalReturnInfoLabel": "Cosa significa la colonna rendimento totale?",
+      "totalReturnPerformanceNote": "Nella pagina Performance questa misura corrisponde al rendimento ponderato per il tempo; l'XIRR è annualizzato e dipende dai tempi di versamenti e prelievi, quindi differisce.",
       "totalReturnHelp_1y": "Rendimento degli ultimi 365 giorni inclusi dividendi e interessi, dallo storico delle transazioni: variazioni di prezzo più proventi, esclusi versamenti e prelievi. La % è ponderata nel tempo (il dato 1A della pagina Performance). La riga di un conto riguarda lo storico delle transazioni di quel conto; — indica nessuno storico delle transazioni.",
       "totalReturnHelp_3y": "Rendimento degli ultimi 3 anni (1095 giorni) inclusi dividendi e interessi, dallo storico delle transazioni: variazioni di prezzo più proventi, esclusi versamenti e prelievi. La % è ponderata nel tempo e cumulativa, non annualizzata; se lo storico è più breve di 3 anni copre l'intero storico. La riga di un conto riguarda lo storico delle transazioni di quel conto; — indica nessuno storico delle transazioni."
     }

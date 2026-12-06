@@ -45,6 +45,7 @@ import TextSkeleton from "./skeletons/TextSkeleton";
 import LoadingStatus from "./skeletons/LoadingStatus";
 import { percent, wholeNumber } from "../lib/money";
 import FractionMetric from "./FractionMetric";
+import InfoTip from "./InfoTip";
 import {
   DRAWDOWN_RANGE,
   RETURN_RANGE,
@@ -175,6 +176,19 @@ const TOTAL_RETURN_WINDOWS = [
 ] as const;
 const TOTAL_RETURN_DAYS = TOTAL_RETURN_WINDOWS.map(({ days }) => days);
 type TotalReturnKey = (typeof TOTAL_RETURN_WINDOWS)[number]["key"];
+
+/** Visible, keyboard/touch-accessible definition for a Total Return header (#11702). */
+function TotalReturnInfo({ windowKey }: { windowKey: TotalReturnKey }) {
+  const { t } = useTranslation();
+  return (
+    <InfoTip
+      label={t("group.ownerTable.totalReturnInfoLabel")}
+      to="/metrics-explained"
+    >
+      {`${t(`group.ownerTable.totalReturnHelp_${windowKey}`)} ${t("group.ownerTable.totalReturnPerformanceNote")}`}
+    </InfoTip>
+  );
+}
 // Per window: absent while loading, null when unavailable.
 type OwnerTotalReturns = Partial<Record<TotalReturnKey, OwnerTotalReturn | null>>;
 
@@ -1589,9 +1603,14 @@ export function GroupPortfolioView({ slug, owners, onTradeInfo }: Props) {
                 <th
                   key={key}
                   className={`${tableStyles.cell} ${tableStyles.right}`}
-                  title={t("group.ownerTable.periodChangeHelp")}
                 >
                   {t(`group.ownerTable.change_${key}`)}
+                  <InfoTip
+                    label={t("group.ownerTable.periodChangeInfoLabel")}
+                    to="/metrics-explained"
+                  >
+                    {t("group.ownerTable.periodChangeHelp")}
+                  </InfoTip>
                 </th>
               ))}
               {TOTAL_RETURN_WINDOWS.map(({ key }) => (
@@ -1599,16 +1618,16 @@ export function GroupPortfolioView({ slug, owners, onTradeInfo }: Props) {
                   {!relativeViewEnabled && (
                     <th
                       className={`${tableStyles.cell} ${tableStyles.right}`}
-                      title={t(`group.ownerTable.totalReturnHelp_${key}`)}
                     >
                       {t(`group.ownerTable.totalReturn_${key}`)}
+                      <TotalReturnInfo windowKey={key} />
                     </th>
                   )}
                   <th
                     className={`${tableStyles.cell} ${tableStyles.right}`}
-                    title={t(`group.ownerTable.totalReturnHelp_${key}`)}
                   >
                     {t(`group.ownerTable.totalReturnPct_${key}`)}
+                    <TotalReturnInfo windowKey={key} />
                   </th>
                 </Fragment>
               ))}

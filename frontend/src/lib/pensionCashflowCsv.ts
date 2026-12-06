@@ -87,18 +87,32 @@ const sum = (lines: CashflowLine[]) =>
   lines.reduce((total, line) => total + line.amount, 0);
 
 /**
- * Each line to the penny, plus a line for any residue, so the rows add up to
- * the figure the page plots. A budget's monthly total is rounded before it is
- * scaled, so itemising it can leave a few pence; without this the file's own
- * total would disagree with its lines.
+ * The most a file may be out by and still be put down to rounding. A budget's
+ * monthly total is rounded to the penny before it is scaled by 12, which can
+ * leave up to 6p, and each line is rounded to the penny too. Anything larger
+ * is a dropped or mis-reconstructed item, not rounding.
+ */
+export const MAX_ROUNDING_GBP = 0.1;
+
+/**
+ * Each line to the penny, plus a line for any rounding residue, so the rows
+ * add up to the figure the page plots. A residue beyond `MAX_ROUNDING_GBP` is
+ * not hidden in that line: it throws, so a dropped income item is visible.
  */
 function reconcile(
   lines: CashflowLine[],
   target: number,
-  direction: CashflowLine['direction']
+  direction: CashflowLine['direction'],
+  year: number
 ): CashflowLine[] {
   const rounded = lines.map((line) => ({ ...line, amount: round2(line.amount) }));
   const residue = round2(target - sum(rounded));
+  if (Math.abs(residue) > MAX_ROUNDING_GBP) {
+    throw new Error(
+      `Cashflow CSV for ${year}: ${direction} lines are out by ` +
+        `${residue.toFixed(2)} GBP, more than rounding can explain`
+    );
+  }
   return Math.abs(residue) >= 0.01
     ? [
         ...rounded,
@@ -116,7 +130,8 @@ export function buildYearCsv(row: CashflowRow): string {
   const income = reconcile(
     row.lines.filter((line) => line.direction === 'income'),
     row.total + row.lumpSum,
-    'income'
+    'income',
+    row.year
   );
   const outgoing =
     row.spending === null
@@ -124,7 +139,8 @@ export function buildYearCsv(row: CashflowRow): string {
       : reconcile(
           row.lines.filter((line) => line.direction === 'outgoing'),
           row.spending,
-          'outgoing'
+          'outgoing',
+          row.year
         );
   const rows = [
     ['year', 'category', 'person', 'item', 'amount_gbp'],

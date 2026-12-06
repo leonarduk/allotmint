@@ -25,9 +25,59 @@ arithmetic, not advice, and it never writes to a ledger or an account file.
   account, so no account's amount is reduced by it.
 * The Bank of England Bank Rate is a reference line from the stored series, not
   a product.
+* `?days=` sets the length of the interest-foregone window (default 365, at most 1830).
 * `?as_of=YYYY-MM-DD` applies the rules and rate ages of that date to current
   balances. `?access=` is `instant` (default), `limited`, `notice` or `fixed`.
   `?max_age_days=` overrides the rate list's staleness limit.
+
+## Interest foregone over time (slice 2, #11677)
+
+`history` in the report works out, for each of the `days` complete days before
+the report date, what an account's cash would have earned at the highest
+listed rate known for that day, less what the recorded rate earns:
+`balance x (listed rate - recorded rate) / 365`, never below zero, gross.
+Everything not known stays unknown and adds nothing; a figure can therefore
+understate, and each account says how many days it covers.
+
+* **Balance.** Worked from the account's own ledger with the same replay the
+  holdings rebuild uses, and only when the ledger can account for the cash: it
+  records trade settlements in cash (or holds only cash), every cash row has a
+  date and an amount, and the replay ends on today's sterling cash to the
+  penny. Otherwise the balance is unknown and the reason is given. Days before
+  the first cash row, and days the ledger overdraws on, are unknown.
+* **Listed rate.** Known for a day only inside a dated `history` period of a
+  rate-list entry, or from the day an entry's current rate was read until it
+  goes stale (60 days). Today's rate is never applied to earlier days.
+* **Recorded rate and reserve.** Both are stored without dates, so each is
+  applied to every day; the page says so. An account with no recorded rate has
+  no figure.
+* Wrapper rules and product maximums apply as in the yearly figure, per day.
+* Only accounts holding sterling cash are worked; funds have no yield history.
+
+A `rates` entry takes `history`, a list of `{rate_pct, from_date, to_date,
+source_url, as_of}` periods (both dates inclusive, no overlaps). The shipped
+NS&I entries carry the "effective from" dates from NS&I's historical interest
+rates page, read 5 December 2026; each period ends the day before the next one
+starts.
+
+## Money market and cash funds held
+
+`funds` lists holdings classed as cash that are not a cash balance, with their
+sterling value, even though they are not literal cash and stay out of the
+figures above. A fund is compared with the same wrapper-eligible entries only
+when `fund_yields` in the rate list has a fresh figure for its ticker:
+
+| Field | Notes |
+|---|---|
+| `ticker`, `name` | Matched to the holding's ticker. |
+| `yield_pct`, `yield_basis` | The figure and how the source describes it (for example 7-day, net of charges). |
+| `source_url`, `as_of` | Where and when it was read. |
+
+A fund with no yield, a stale one (older than `max_age_days`), or no sterling
+value is counted where it has a value and otherwise unknown; it is never given
+a figure. The shipped list has no fund yields yet: none has been read from a
+fund manager's page. Product capacity already counted for cash is not counted
+again for funds.
 
 ## Reserves
 
@@ -114,6 +164,6 @@ about anyone's account. The bot reads the rate list from the data root, so a
 
 ## Not covered yet
 
-* Interest foregone over time from daily balances, and money market funds you
-  hold (they are not literal cash).
+* Yield history for funds, and rate history for products other than the shipped
+  NS&I ones.
 * Flexible ISAs, tax on interest, deposit-protection exposure, and non-GBP rates.

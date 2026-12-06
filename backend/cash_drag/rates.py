@@ -5,12 +5,17 @@ exists, otherwise from the copy shipped in this repository's
 ``data/reference/``. An override replaces the shipped list entirely, and a file
 that cannot be parsed is reported rather than silently replaced.
 
-Two kinds of entry, both of which must carry ``source_url`` and ``as_of``:
+Three kinds of entry, all of which must carry ``source_url`` and ``as_of``:
 
 * ``rates``: products cash could be held in, compared with an account's cash.
 * ``platform_rates``: what a platform publishes it pays on cash inside its own
   accounts. Shown beside the recorded rate of an account with that provider;
   never offered as something to move to.
+* ``fund_yields``: the published yield of a money market or cash fund, matched
+  to held funds by ticker.
+
+A ``rates`` entry may also list ``history``: the rates it paid over past,
+dated periods, each with its own source.
 """
 
 from __future__ import annotations
@@ -20,7 +25,7 @@ from datetime import date
 from pathlib import Path
 from typing import Literal, Optional, Sequence, TypeVar
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
 
 RATES_FILE = "cash_rates.json"
 REFERENCE_DIR = "reference"
@@ -62,6 +67,20 @@ class Tier(BaseModel):
     rate_pct: float = Field(ge=0)
 
 
+class RatePeriod(Cited):
+    """A rate a product paid from ``from_date`` to ``to_date`` inclusive, as its source dates it."""
+
+    rate_pct: float = Field(ge=0)
+    from_date: date
+    to_date: date
+
+    @model_validator(mode="after")
+    def _ordered(self) -> "RatePeriod":
+        if self.to_date < self.from_date:
+            raise ValueError("to_date is before from_date")
+        return self
+
+
 class RateEntry(Cited):
     id: str = Field(min_length=1)
     provider: str = Field(min_length=1)
@@ -80,6 +99,27 @@ class RateEntry(Cited):
     #: ``None`` means the source does not say; it is not counted as accepting them.
     accepts_transfers_in: Optional[bool] = None
     #: A made-up entry used to demonstrate the page; labelled as such wherever shown.
+    example: bool = False
+    #: Dated rates for past days; only used to work out interest foregone over time.
+    history: list[RatePeriod] = []
+
+    @field_validator("history")
+    @classmethod
+    def _no_overlap(cls, value: list[RatePeriod]) -> list[RatePeriod]:
+        ordered = sorted(value, key=lambda period: period.from_date)
+        if any(later.from_date <= earlier.to_date for earlier, later in zip(ordered, ordered[1:])):
+            raise ValueError("history periods overlap")
+        return ordered
+
+
+class FundYield(Cited):
+    """A money market or cash fund's published yield; a held fund without one has an unknown yield."""
+
+    ticker: str = Field(min_length=1)
+    name: str = Field(min_length=1)
+    yield_pct: float = Field(ge=0)
+    #: How the source describes the figure, e.g. "7-day yield, net of charges".
+    yield_basis: str = Field(min_length=1)
     example: bool = False
 
 
@@ -104,6 +144,7 @@ class RateList(BaseModel):
     notes: str = ""
     rates: list[RateEntry] = []
     platform_rates: list[PlatformRate] = []
+    fund_yields: list[FundYield] = []
 
 
 def bundled_reference_dir() -> Path:
@@ -134,6 +175,9 @@ def load_rate_list(data_root: Optional[Path] = None) -> tuple[RateList, bool]:
     ids = [entry.id for entry in rate_list.rates]
     if len(ids) != len(set(ids)):
         raise RateDataError(f"{RATES_FILE} has repeated rate ids")
+    tickers = [entry.ticker.upper() for entry in rate_list.fund_yields]
+    if len(tickers) != len(set(tickers)):
+        raise RateDataError(f"{RATES_FILE} has repeated fund tickers")
     return rate_list, overridden
 
 

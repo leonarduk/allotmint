@@ -11,25 +11,9 @@ import {
 import { money } from '../lib/money';
 import { accountPagePath } from '../pageManifest';
 import tableStyles from '../styles/table.module.css';
+import { SourceLink } from './CashDragSource';
 
 const MUTED = 'text-sm text-[var(--surface-muted-color)]';
-
-function SourceLink({ url, asOf }: { url: string; asOf: string }) {
-  const { t } = useTranslation();
-  return (
-    <>
-      <a
-        href={url}
-        target="_blank"
-        rel="noreferrer noopener"
-        className="underline"
-      >
-        {t('cashDrag.source')}
-      </a>{' '}
-      ({t('cashDrag.asOf', { date: asOf })})
-    </>
-  );
-}
 
 function CandidateRow({
   row,

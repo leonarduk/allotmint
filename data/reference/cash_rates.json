@@ -1,7 +1,7 @@
 {
   "currency": "GBP",
   "max_age_days": 60,
-  "notes": "Hand-maintained from each provider's own published page; not exhaustive and not the best available. as_of is the day the page was read. To keep your own list, copy this file to <data root>/reference/cash_rates.json.",
+  "notes": "Hand-maintained from each provider's own published page; not exhaustive and not the best available. as_of is the day the page was read. history holds dated past rates the provider publishes. fund_yields is empty: no fund yield has been read from a page yet. To keep your own list, copy this file to <data root>/reference/cash_rates.json.",
   "rates": [
     {
       "id": "nsandi-direct-saver",
@@ -16,6 +16,13 @@
       "access_note": "No notice or penalty; money takes a few days to reach a bank account.",
       "min_balance_gbp": 1,
       "max_balance_gbp": 2000000,
+      "history": [
+        {"from_date": "2025-03-05", "to_date": "2026-02-11", "rate_pct": 3.3, "source_url": "https://www.nsandi.com/historical-interest-rates", "as_of": "2026-12-05"},
+        {"from_date": "2026-02-12", "to_date": "2026-05-13", "rate_pct": 3.05, "source_url": "https://www.nsandi.com/historical-interest-rates", "as_of": "2026-12-05"},
+        {"from_date": "2026-05-14", "to_date": "2026-08-17", "rate_pct": 3.45, "source_url": "https://www.nsandi.com/historical-interest-rates", "as_of": "2026-12-05"},
+        {"from_date": "2026-08-18", "to_date": "2026-11-18", "rate_pct": 3.75, "source_url": "https://www.nsandi.com/historical-interest-rates", "as_of": "2026-12-05"},
+        {"from_date": "2026-11-19", "to_date": "2026-12-05", "rate_pct": 4.0, "source_url": "https://www.nsandi.com/historical-interest-rates", "as_of": "2026-12-05"}
+      ],
       "source_url": "https://www.nsandi.com/products/direct-saver",
       "as_of": "2026-12-05"
     },
@@ -32,6 +39,13 @@
       "access_note": "Interest is paid monthly to a bank account. A GBP 500 minimum balance and withdrawal apply.",
       "min_balance_gbp": 500,
       "max_balance_gbp": 1000000,
+      "history": [
+        {"from_date": "2025-03-05", "to_date": "2026-02-11", "rate_pct": 3.3, "source_url": "https://www.nsandi.com/historical-interest-rates", "as_of": "2026-12-05"},
+        {"from_date": "2026-02-12", "to_date": "2026-05-13", "rate_pct": 3.05, "source_url": "https://www.nsandi.com/historical-interest-rates", "as_of": "2026-12-05"},
+        {"from_date": "2026-05-14", "to_date": "2026-08-17", "rate_pct": 3.45, "source_url": "https://www.nsandi.com/historical-interest-rates", "as_of": "2026-12-05"},
+        {"from_date": "2026-08-18", "to_date": "2026-11-18", "rate_pct": 3.75, "source_url": "https://www.nsandi.com/historical-interest-rates", "as_of": "2026-12-05"},
+        {"from_date": "2026-11-19", "to_date": "2026-12-05", "rate_pct": 4.0, "source_url": "https://www.nsandi.com/historical-interest-rates", "as_of": "2026-12-05"}
+      ],
       "source_url": "https://www.nsandi.com/products/income-bonds",
       "as_of": "2026-12-05"
     },
@@ -48,6 +62,11 @@
       "access_note": "Not a flexible ISA. The page says transfers from other providers are not currently accepted.",
       "min_balance_gbp": 1,
       "accepts_transfers_in": false,
+      "history": [
+        {"from_date": "2025-02-18", "to_date": "2026-05-13", "rate_pct": 3.5, "source_url": "https://www.nsandi.com/historical-interest-rates", "as_of": "2026-12-05"},
+        {"from_date": "2026-05-14", "to_date": "2026-11-18", "rate_pct": 3.8, "source_url": "https://www.nsandi.com/historical-interest-rates", "as_of": "2026-12-05"},
+        {"from_date": "2026-11-19", "to_date": "2026-12-05", "rate_pct": 4.05, "source_url": "https://www.nsandi.com/historical-interest-rates", "as_of": "2026-12-05"}
+      ],
       "source_url": "https://www.nsandi.com/products/direct-isa",
       "as_of": "2026-12-05"
     },
@@ -181,5 +200,6 @@
       "source_url": "https://www.ajbell.co.uk/charges-and-rates/interest-rates",
       "as_of": "2026-12-05"
     }
-  ]
+  ],
+  "fund_yields": []
 }

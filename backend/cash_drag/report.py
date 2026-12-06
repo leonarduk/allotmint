@@ -7,6 +7,10 @@ active deployment schedule has still to invest. A difference is
 ``amount x (candidate rate - recorded rate)`` a year, gross. An account with no
 recorded rate gets no difference at all: unknown is never read as zero.
 
+The report also carries interest foregone over past days
+(:mod:`backend.cash_drag.foregone`) and the money market and cash funds held
+(:mod:`backend.cash_drag.funds`).
+
 All amounts are GBP; all rates are annual percentages.
 """
 
@@ -24,8 +28,12 @@ from pydantic import ValidationError
 from backend.cash_deployment.bot import load_account_transactions
 from backend.cash_deployment.progress import build_progress
 from backend.cash_deployment.schedule import list_schedules
+from backend.cash_drag.balances import CashHistory, load_cash_history
+from backend.cash_drag.foregone import DEFAULT_WINDOW_DAYS, AccountFacts, Benchmark, interest_foregone
+from backend.cash_drag.funds import FundHolding, fund_section, holding_value, is_cash_fund
 from backend.cash_drag.rates import (
     Access,
+    FundYield,
     PlatformRate,
     RateDataError,
     RateEntry,
@@ -242,13 +250,25 @@ def _status(account_currency: str, wrapper: AccountWrapper, current: Optional[fl
     return "rate_unknown" if current is None else "compared"
 
 
+def _wrapper_of(account_id: str, account: Mapping[str, Any]) -> AccountWrapper:
+    identity = [account_id, str(account.get("account_type") or "")]
+    return classify_wrapper(identity, account.get("isa_kind"), str(account.get("display_name") or ""))
+
+
+def _currency_of(account: Mapping[str, Any]) -> str:
+    return str(account.get("currency") or "GBP").strip().upper()
+
+
+def _account_label(account: Mapping[str, Any]) -> str:
+    return str(account.get("display_name") or account.get("account_type") or account.get(ACCOUNT_STEM_KEY))
+
+
 def _comparison(
     cash_row: Mapping[str, Any], account: Mapping[str, Any], provider: Optional[str], amounts: dict, ctx: Comparison
 ) -> dict[str, Any]:
     """An account's wrapper, status and candidates against the capacity not yet counted."""
-    identity = [str(cash_row["account_id"]), str(account.get("account_type") or "")]
-    wrapper = classify_wrapper(identity, account.get("isa_kind"), str(account.get("display_name") or ""))
-    currency = str(account.get("currency") or "GBP").strip().upper()
+    wrapper = _wrapper_of(str(cash_row["account_id"]), account)
+    currency = _currency_of(account)
     current = _recorded_rate(account)
     status = _status(currency, wrapper, current, amounts["comparable_gbp"])
     candidates: list[dict[str, Any]] = []
@@ -329,8 +349,7 @@ def unvalued_cash(portfolio: Mapping[str, Any], listed: set[str]) -> list[dict[s
             for h in account.get("holdings") or []
         )
         if unpriced and account_id not in listed:
-            label = str(account.get("display_name") or account.get("account_type") or account_id)
-            found.append({"account_id": account_id, "account": label})
+            found.append({"account_id": account_id, "account": _account_label(account)})
     return found
 
 
@@ -391,6 +410,98 @@ def _allocate(pending: list[Pending], ctx: Comparison) -> list[dict[str, Any]]:
     return [rows[index] for index in range(len(pending))]
 
 
+def _sterling_cash(account: Mapping[str, Any]) -> Optional[float]:
+    """Sterling cash held today; ``None`` when a sterling balance has no value."""
+    total = 0.0
+    for holding in account.get("holdings") or []:
+        ticker = holding.get("ticker")
+        if is_cash_ticker(ticker) and (cash_ticker_currency(ticker) or "GBP") in _STERLING:
+            value = holding_value(holding)
+            if value is None:
+                return None
+            total += value
+    return total
+
+
+def _account_facts(
+    owner: str, account: Mapping[str, Any], accounts_root: Path, providers: Mapping[str, str], reserve: float
+) -> Optional[AccountFacts]:
+    """What interest foregone needs about ``account``; ``None`` when it neither holds nor records cash."""
+    account_id = str(account.get(ACCOUNT_STEM_KEY))
+    sterling = _sterling_cash(account)
+    if sterling is None:
+        history = CashHistory(reason="balance_without_value")
+    else:
+        history = load_cash_history(owner, account_id, accounts_root, account, sterling)
+    if history.reason is not None and not any(is_cash_ticker(h.get("ticker")) for h in account.get("holdings") or []):
+        return None
+    return AccountFacts(
+        account_id=account_id,
+        account=_account_label(account),
+        wrapper=_wrapper_of(account_id, account),
+        currency=_currency_of(account),
+        provider=providers.get(str(account.get("provider_id") or "")),
+        rate_pct=_recorded_rate(account),
+        reserve_gbp=reserve,
+        history=history,
+    )
+
+
+def _history_section(
+    owner: str,
+    portfolio: Mapping[str, Any],
+    accounts_root: Path,
+    providers: Mapping[str, str],
+    ctx: Comparison,
+    window_days: int,
+) -> dict[str, Any]:
+    reserves = load_reserves(owner, accounts_root)
+    facts = []
+    for account in portfolio.get("accounts") or []:
+        reserve = reserves.get(str(account.get(ACCOUNT_STEM_KEY)).lower(), 0.0)
+        found = _account_facts(owner, account, accounts_root, providers, reserve)
+        if found is not None:
+            facts.append(found)
+    bench = Benchmark(ctx.access, ctx.max_age_days, ctx.rate_list.rates, ctx.rules)
+    return interest_foregone(facts, bench, ctx.as_of, window_days)
+
+
+def _held_funds(portfolio: Mapping[str, Any], providers: Mapping[str, str]) -> list[FundHolding]:
+    found = []
+    for account in portfolio.get("accounts") or []:
+        account_id = str(account.get(ACCOUNT_STEM_KEY))
+        for holding in account.get("holdings") or []:
+            if not is_cash_fund(holding):
+                continue
+            found.append(
+                FundHolding(
+                    account_id=account_id,
+                    account=_account_label(account),
+                    wrapper=_wrapper_of(account_id, account),
+                    currency=_currency_of(account),
+                    provider=providers.get(str(account.get("provider_id") or "")),
+                    ticker=str(holding["ticker"]),
+                    name=str(holding.get("name") or holding["ticker"]),
+                    value_gbp=holding_value(holding),
+                )
+            )
+    return found
+
+
+def _funds_section(portfolio: Mapping[str, Any], providers: Mapping[str, str], ctx: Comparison) -> dict[str, Any]:
+    """Held cash funds, set against the product capacity the accounts' cash has not already counted."""
+
+    def compare(
+        wrapper: AccountWrapper, provider: Optional[str], amount: float, current: float
+    ) -> tuple[list, Optional[str], Optional[float]]:
+        candidates = _candidates(wrapper, provider, amount, current, ctx)
+        best_id, difference = _headline(candidates, ctx)
+        return candidates, best_id, difference
+
+    funds = _held_funds(portfolio, providers)
+    return fund_section(funds, ctx.rate_list.fund_yields, ctx.as_of, ctx.max_age_days, compare)
+
+
 def build_report(
     owner: str,
     accounts_root: Path,
@@ -399,6 +510,7 @@ def build_report(
     access: str = DEFAULT_ACCESS,
     max_age_days: Optional[int] = None,
     providers: Optional[Mapping[str, str]] = None,
+    window_days: int = DEFAULT_WINDOW_DAYS,
 ) -> dict[str, Any]:
     """The read-only report for ``owner``. ``providers`` maps provider id to name.
 
@@ -420,8 +532,13 @@ def build_report(
     age_limit = max_age_days or rate_list.max_age_days
     ctx = Comparison(as_of, access, age_limit, rate_list, rules)
     portfolio = portfolio_mod.build_owner_portfolio(owner, accounts_root, include_account_stem=True)
-    rows = _account_rows(owner, portfolio, accounts_root, providers or {}, ctx)
-    entries: list[RateEntry | PlatformRate] = [*rate_list.rates, *rate_list.platform_rates]
+    names = providers or {}
+    rows = _account_rows(owner, portfolio, accounts_root, names, ctx)
+    entries: list[RateEntry | PlatformRate | FundYield] = [
+        *rate_list.rates,
+        *rate_list.platform_rates,
+        *rate_list.fund_yields,
+    ]
     return {
         "owner": owner,
         "as_of": as_of.isoformat(),
@@ -439,4 +556,6 @@ def build_report(
         "totals": _totals(rows),
         "accounts": rows,
         "unvalued_accounts": unvalued_cash(portfolio, {row["account_id"] for row in rows}),
+        "funds": _funds_section(portfolio, names, ctx),
+        "history": _history_section(owner, portfolio, accounts_root, names, ctx, window_days),
     }

@@ -5013,7 +5013,7 @@
     "title": "Costo della liquidità",
     "description": "La liquidità inutilizzata di ogni conto, il tasso registrato, tassi citati e datati ammessi dal tipo di conto e la differenza annua. Solo informazioni e calcoli.",
     "disclaimer": "Solo informazioni e calcoli, non consulenza. Le differenze sono lorde, su un anno, prima di imposte e costi, a tassi invariati.",
-    "limits": "L'elenco dei tassi è curato a mano: non esiste un flusso dei tassi migliori, non è esaustivo e invecchia. I fondi monetari non sono ancora conteggiati.",
+    "limits": "L'elenco dei tassi è tenuto a mano: non esiste un flusso dei tassi migliori disponibili, non è esaustivo e invecchia.",
     "owner": "Titolare",
     "access": "Disponibilità",
     "accessType": {
@@ -5103,7 +5103,62 @@
     "platformDisagrees": "Il tasso registrato non corrisponde a nessuno.",
     "unwrappedTax": "L'imposta su questi interessi dipende dalla situazione personale e non è calcolata.",
     "rules": "Regole di questo conto",
-    "upcoming": "Dal {{date}}"
+    "upcoming": "Dal {{date}}",
+    "history": {
+      "title": "Interessi non maturati nel tempo",
+      "window": "da {{from}} a {{to}} ({{days}} giorni)",
+      "total": "Interessi non maturati",
+      "totalCounted": "Conti conteggiati: {{counted}}; esclusi: {{left}}; calcolati solo per una parte del periodo: {{partial}}.",
+      "assumptions": "Il tasso registrato e ogni importo tenuto di proposito sono memorizzati senza date, quindi si applicano a ogni giorno. Ogni giorno è confrontato con il tasso elencato più alto noto per quel giorno. Un giorno senza saldo noto o senza tasso elencato noto non aggiunge nulla e conta come sconosciuto, quindi una cifra può essere sottostimata. Lordo, prima di imposte e commissioni.",
+      "coverage": "{{compared}} giorni su {{total}} confrontati. Saldo sconosciuto in {{unknown}}; nessun tasso elencato noto in {{noRate}}.",
+      "average": "Saldo medio",
+      "comparedWith": "Confrontato con",
+      "run": "{{product}} al {{rate}} per {{days}} giorni (da {{from}} a {{to}})",
+      "foregoneFigure": "Interessi non maturati: {{amount}} nei {{days}} giorni confrontati.",
+      "none": "Nessun conto detiene o registra liquidità.",
+      "status": {
+        "rate_unknown": "Nessun tasso d'interesse registrato: non si calcola nulla e il conto non rientra nel totale.",
+        "balance_unknown": "I saldi giornalieri di questo conto non si possono ricostruire ({{reason}}): non si calcola nulla.",
+        "no_listed_rate": "Nessun tasso elencato è noto per questi giorni: non si calcola nulla.",
+        "not_compared_currency": "Non confrontato: non esiste ancora un elenco di tassi per {{currency}}.",
+        "not_compared_wrapper": "Non confrontato: questo tipo di conto ha regole che il report non copre."
+      },
+      "reason": {
+        "no_ledger": "nessun registro delle transazioni",
+        "ledger_unreadable": "il registro non è leggibile",
+        "cash_not_tracked": "il suo registro non registra le operazioni in contanti",
+        "undated_rows": "alcune righe di liquidità non hanno data",
+        "row_without_amount": "alcune righe di liquidità non hanno importo",
+        "does_not_match_balance": "il suo registro non corrisponde alla liquidità detenuta oggi",
+        "balance_without_value": "la liquidità di oggi non ha un valore in sterline",
+        "no_cash_rows": "il suo registro non ha righe di liquidità"
+      }
+    },
+    "funds": {
+      "title": "Fondi monetari e di liquidità detenuti",
+      "intro": "I fondi non sono contanti e non rientrano nelle cifre sopra. Ognuno è confrontato solo se l'elenco contiene un rendimento citato e datato per il suo ticker; altrimenti il rendimento è sconosciuto.",
+      "totals": "Detenuti: {{value}} in {{count}} fondo/i. Confrontati: {{counted}} ({{amount}}). Differenza annua: {{difference}}.",
+      "none": "Non si detengono fondi monetari o di liquidità.",
+      "fund": "Fondo",
+      "account": "Conto",
+      "value": "Valore",
+      "yield": "Rendimento",
+      "difference": "Differenza annua",
+      "yieldLine": "{{rate}} ({{basis}})",
+      "yieldStatus": {
+        "unknown": "Sconosciuto: nessun rendimento citato nell'elenco",
+        "stale": "Obsoleto: non conteggiato"
+      },
+      "status": {
+        "yield_unknown": "Non confrontato: rendimento sconosciuto.",
+        "value_unknown": "Non confrontato: nessun valore in sterline.",
+        "nothing_to_compare": "Niente da confrontare.",
+        "not_compared_currency": "Non confrontato: non esiste ancora un elenco di tassi per {{currency}}.",
+        "not_compared_wrapper": "Non confrontato: questo tipo di conto ha regole che il report non copre."
+      },
+      "earnsMore": "Al {{candidate}} invece del {{current}}, {{amount}} frutterebbero {{difference}} in più in un anno, prima di imposte e commissioni ({{product}}).",
+      "noneHigher": "Nessuna voce conteggiata paga più del rendimento del fondo."
+    }
   },
   "cashDeployment": {
     "title": "Impiego della liquidità",

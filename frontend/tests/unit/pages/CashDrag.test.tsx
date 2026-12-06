@@ -12,6 +12,8 @@ import { getCashDrag, getOwners, setCashDragReserve } from '@/api';
 import type {
   CashDragAccount,
   CashDragCandidate,
+  CashDragFund,
+  CashDragHistoryAccount,
   CashDragReport,
 } from '@/lib/cashDrag';
 import CashDrag from '@/pages/CashDrag';
@@ -72,7 +74,72 @@ const account = (over: Partial<CashDragAccount> = {}): CashDragAccount => ({
   ...over,
 });
 
-const report = (accounts: CashDragAccount[]): CashDragReport => ({
+const historyAccount = (
+  over: Partial<CashDragHistoryAccount> = {}
+): CashDragHistoryAccount => ({
+  account_id: 'savings',
+  account: 'SAVINGS',
+  wrapper: 'unwrapped',
+  currency: 'GBP',
+  provider: null,
+  current_rate_pct: 1,
+  reserve_gbp: 0,
+  status: 'worked',
+  balance_reason: null,
+  days_balance_known: 300,
+  days_balance_unknown: 65,
+  days_compared: 250,
+  days_without_listed_rate: 50,
+  average_balance_gbp: 10000,
+  foregone_gbp: 187.5,
+  compared_with: [
+    {
+      rate_id: 'saver',
+      provider: 'Example Bank',
+      product: 'Saver',
+      rate_pct: 4,
+      from: '2026-03-01',
+      to: '2026-11-07',
+      days: 250,
+      source_url: 'https://rates.example/history',
+      as_of: '2026-11-20',
+      example: true,
+    },
+  ],
+  ...over,
+});
+
+const fund = (over: Partial<CashDragFund> = {}): CashDragFund => ({
+  account_id: 'savings',
+  account: 'SAVINGS',
+  wrapper: 'unwrapped',
+  currency: 'GBP',
+  provider: null,
+  ticker: 'EXMM.L',
+  name: 'Example Money Market',
+  value_gbp: 10000,
+  yield_status: 'known',
+  fund_yield: {
+    ticker: 'EXMM.L',
+    name: 'Example Money Market',
+    yield_pct: 3,
+    yield_basis: '7-day, net',
+    source_url: 'https://rates.example/fund',
+    as_of: '2026-11-25',
+    example: true,
+    age_days: 6,
+  },
+  status: 'compared',
+  candidates: [candidate({ difference_gbp: 100 })],
+  best_rate_id: 'saver',
+  difference_gbp: 100,
+  ...over,
+});
+
+const report = (
+  accounts: CashDragAccount[],
+  extra: Partial<CashDragReport> = {}
+): CashDragReport => ({
   owner: 'alex',
   as_of: '2026-12-01',
   access: 'instant',
@@ -99,6 +166,30 @@ const report = (accounts: CashDragAccount[]): CashDragReport => ({
   },
   accounts,
   unvalued_accounts: [],
+  funds: {
+    totals: {
+      value_gbp: null,
+      funds: 0,
+      funds_without_value: 0,
+      funds_counted: 0,
+      counted_value_gbp: 0,
+      difference_gbp: null,
+    },
+    holdings: [],
+  },
+  history: {
+    from: '2025-11-30',
+    to: '2026-11-30',
+    window_days: 365,
+    totals: {
+      foregone_gbp: null,
+      accounts_counted: 0,
+      accounts_not_counted: 0,
+      accounts_partly_covered: 0,
+    },
+    accounts: [],
+  },
+  ...extra,
 });
 
 const renderPage = () => render(<CashDrag />, { wrapper: MemoryRouter });
@@ -215,6 +306,148 @@ describe('Cash drag page', () => {
     await waitFor(() =>
       expect(reportMock).toHaveBeenCalledWith('alex', 'fixed')
     );
+  });
+
+  it('shows interest foregone with the days it covers and where each rate was read', async () => {
+    const worked = historyAccount();
+    reportMock.mockResolvedValue(
+      report([account()], {
+        history: {
+          from: '2025-11-30',
+          to: '2026-11-30',
+          window_days: 365,
+          totals: {
+            foregone_gbp: 187.5,
+            accounts_counted: 1,
+            accounts_not_counted: 0,
+            accounts_partly_covered: 1,
+          },
+          accounts: [worked],
+        },
+      })
+    );
+
+    renderPage();
+
+    expect(
+      await screen.findByTestId('cash-drag-history-total')
+    ).toHaveTextContent('£187.50');
+    expect(screen.getByTestId('cash-drag-history-savings')).toHaveTextContent(
+      'Interest foregone: £187.50 over the 250 days compared.'
+    );
+    expect(
+      screen.getByText(
+        /250 of 365 days compared\. Balance unknown on 65; no listed rate known on 50\./
+      )
+    ).toBeInTheDocument();
+    const run = screen.getByText(/Example Bank: Saver at 4\.00% for 250 days/);
+    expect(
+      within(run.closest('li') as HTMLElement).getByRole('link', {
+        name: 'Source',
+      })
+    ).toHaveAttribute('href', 'https://rates.example/history');
+  });
+
+  it('never shows unknown history as zero', async () => {
+    reportMock.mockResolvedValue(
+      report([account()], {
+        history: {
+          from: '2025-11-30',
+          to: '2026-11-30',
+          window_days: 365,
+          totals: {
+            foregone_gbp: null,
+            accounts_counted: 0,
+            accounts_not_counted: 2,
+            accounts_partly_covered: 0,
+          },
+          accounts: [
+            historyAccount({
+              status: 'balance_unknown',
+              balance_reason: 'does_not_match_balance',
+              foregone_gbp: null,
+              days_compared: 0,
+              days_balance_known: 0,
+              days_balance_unknown: 365,
+              days_without_listed_rate: null,
+              average_balance_gbp: null,
+              compared_with: [],
+            }),
+            historyAccount({
+              account_id: 'isa',
+              account: 'ISA',
+              status: 'rate_unknown',
+              current_rate_pct: null,
+              foregone_gbp: null,
+              days_compared: 0,
+              days_without_listed_rate: null,
+              compared_with: [],
+            }),
+          ],
+        },
+      })
+    );
+
+    renderPage();
+
+    expect(
+      await screen.findByTestId('cash-drag-history-total')
+    ).toHaveTextContent('Unknown');
+    expect(screen.getByTestId('cash-drag-history-savings')).toHaveTextContent(
+      'its ledger does not add up to the cash held today'
+    );
+    expect(screen.getByTestId('cash-drag-history-isa')).toHaveTextContent(
+      'No interest rate is recorded'
+    );
+    expect(screen.queryByText(/£0\.00/)).not.toBeInTheDocument();
+  });
+
+  it('counts held money market funds and compares one with a cited yield', async () => {
+    reportMock.mockResolvedValue(
+      report([account()], {
+        funds: {
+          totals: {
+            value_gbp: 15000,
+            funds: 2,
+            funds_without_value: 0,
+            funds_counted: 1,
+            counted_value_gbp: 10000,
+            difference_gbp: 100,
+          },
+          holdings: [
+            fund(),
+            fund({
+              ticker: 'OTHER.L',
+              name: 'Other Fund',
+              value_gbp: 5000,
+              yield_status: 'unknown',
+              fund_yield: null,
+              status: 'yield_unknown',
+              candidates: [],
+              best_rate_id: null,
+              difference_gbp: null,
+            }),
+          ],
+        },
+      })
+    );
+
+    renderPage();
+
+    expect(
+      await screen.findByTestId('cash-drag-funds-totals')
+    ).toHaveTextContent(
+      'Held: £15,000.00 in 2 fund(s). Compared: 1 (£10,000.00). Difference a year: £100.00.'
+    );
+    const compared = screen.getByTestId('cash-drag-fund-savings-EXMM.L');
+    expect(compared).toHaveTextContent('3.00% (7-day, net)');
+    expect(
+      within(compared).getByRole('link', { name: 'Source' })
+    ).toHaveAttribute('href', 'https://rates.example/fund');
+    const unknown = screen.getByTestId('cash-drag-fund-savings-OTHER.L');
+    expect(unknown).toHaveTextContent('Unknown: no cited yield in the list');
+    expect(unknown).toHaveTextContent('Not compared: yield unknown.');
+    expect(unknown).not.toHaveTextContent('£0.00');
   });
 
   it('reports a failed load', async () => {

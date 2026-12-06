@@ -274,6 +274,7 @@ function SeriesToggle({
   onToggle,
   onRemove,
   unavailableLabel,
+  loading,
   removeLabel,
   indexLabel,
   basisLabel,
@@ -283,11 +284,11 @@ function SeriesToggle({
   onToggle: () => void;
   onRemove?: () => void;
   unavailableLabel: string | null;
+  loading: boolean;
   removeLabel: string;
   indexLabel: string;
   basisLabel: string;
 }) {
-  const { t } = useTranslation();
   const { name, sector } = seriesDetails(series, indexLabel);
   const basis = isIndexSeries(series) ? basisLabel : null;
   const hoverText = [series.label, name, sector, basis]
@@ -321,7 +322,7 @@ function SeriesToggle({
         />
         {series.label}
         {unavailableLabel && (
-          unavailableLabel === t('common.loading') ? (
+          loading ? (
             <>
               {' '}
               <TextSkeleton width="3rem" label={unavailableLabel} />
@@ -544,14 +545,22 @@ export default function RiskReturn() {
     (s) => !strategies.some((chosen) => chosen.id === s.id)
   );
 
-  const unavailable = (series: ChartSeries): string | null => {
+  const isLoadingSeries = (series: ChartSeries): boolean => {
     if (series.kind === 'benchmark') {
       const ticker = series.id.slice('benchmark:'.length);
-      if (benchmarkResults[ticker] === undefined) return t('common.loading');
+      return benchmarkResults[ticker] === undefined;
     }
     if (series.kind === 'strategy') {
       const result = strategyResults[series.id.slice('strategy:'.length)];
-      if (owner != null && result === undefined) return t('common.loading');
+      return owner != null && result === undefined;
+    }
+    return false;
+  };
+
+  const unavailable = (series: ChartSeries): string | null => {
+    if (isLoadingSeries(series)) return t('common.loading');
+    if (series.kind === 'strategy') {
+      const result = strategyResults[series.id.slice('strategy:'.length)];
       if (result?.missing.length) {
         return t('riskReturn.strategyMissing', {
           sleeves: result.missing.join(', '),
@@ -795,6 +804,7 @@ export default function RiskReturn() {
               hidden={hidden.has(s.id)}
               onToggle={() => toggle(s.id)}
               unavailableLabel={unavailable(s)}
+              loading={isLoadingSeries(s)}
               removeLabel={t('riskReturn.remove')}
               indexLabel={indexLabel}
               basisLabel={basisLabel}
@@ -824,6 +834,7 @@ export default function RiskReturn() {
                 )
               }
               unavailableLabel={unavailable(s)}
+              loading={isLoadingSeries(s)}
               removeLabel={t('riskReturn.remove')}
               indexLabel={indexLabel}
               basisLabel={basisLabel}
@@ -897,6 +908,7 @@ export default function RiskReturn() {
                 )
               }
               unavailableLabel={unavailable(s)}
+              loading={isLoadingSeries(s)}
               removeLabel={t('riskReturn.remove')}
               indexLabel={indexLabel}
               basisLabel={basisLabel}

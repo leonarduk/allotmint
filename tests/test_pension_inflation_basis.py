@@ -67,3 +67,11 @@ def test_readiness_start_pot_is_the_forecasts_todays_money_pot():
     )
     assert projection["start_pot_real_gbp"] == pytest.approx(forecast["projected_pot_gbp"], abs=0.01)
     assert projection["projected_pot_nominal_gbp"] == pytest.approx(forecast["projected_pot_nominal_gbp"], abs=0.01)
+
+
+def test_pot_path_ends_on_the_projected_pot_with_real_growth():
+    res = forecast_pension(
+        **BASE, contribution_annual=12000.0, investment_growth_pct=5.0, inflation_pct=2.5, initial_pot=50000.0
+    )
+    assert res["pot_path"][-1]["pot_gbp"] == pytest.approx(res["projected_pot_gbp"], rel=0.05)
+    assert res["pot_path"][-1]["pot_gbp"] <= res["projected_pot_gbp"]

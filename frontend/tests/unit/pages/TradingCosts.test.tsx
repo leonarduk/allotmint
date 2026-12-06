@@ -228,10 +228,13 @@ describe('TradingCosts', () => {
       </AuthContext.Provider>
     );
 
+    // With several owners the default is the household, so no single owner
+    // (the first, or the signed-in one) is silently the only slice shown.
     await waitFor(() =>
       expect(getTradingCosts).toHaveBeenCalledWith('parent')
     );
-    expect(getTradingCosts).not.toHaveBeenCalledWith('child');
+    expect(getTradingCosts).toHaveBeenCalledWith('child');
+    expect(screen.getByRole('combobox')).toHaveValue('__household__');
   });
 
   it('falls back to the first owner when no signed-in owner matches, never fetching for ""', async () => {

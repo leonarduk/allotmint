@@ -69,6 +69,9 @@
     "accountStocks": "Acciones totales: {{amount}}",
     "accountInterest": "Tipo de interés: {{rate}} % anual",
     "noTransactions": "Aún no hay transacciones en esta cuenta.",
+    "positions": "Posiciones",
+    "noPositions": "Esta cuenta no tiene posiciones.",
+    "value": "Valor",
     "selectUser": "Selecciona un usuario del hogar",
     "failed": "No se guardó: {{error}}",
     "cashTypes": {

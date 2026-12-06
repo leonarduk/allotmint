@@ -69,6 +69,9 @@
     "accountStocks": "Total stocks: {{amount}}",
     "accountInterest": "Interest rate: {{rate}}% AER",
     "noTransactions": "No transactions on this account yet.",
+    "positions": "Positions",
+    "noPositions": "No positions held in this account.",
+    "value": "Value",
     "selectUser": "Select a household user",
     "failed": "Not saved: {{error}}",
     "cashTypes": {

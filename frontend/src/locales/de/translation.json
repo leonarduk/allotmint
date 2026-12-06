@@ -69,6 +69,9 @@
     "accountStocks": "Aktien gesamt: {{amount}}",
     "accountInterest": "Zinssatz: {{rate}} % p. a.",
     "noTransactions": "Noch keine Buchungen auf diesem Konto.",
+    "positions": "Positionen",
+    "noPositions": "Dieses Konto hält keine Positionen.",
+    "value": "Wert",
     "selectUser": "Haushaltsbenutzer auswählen",
     "failed": "Nicht gespeichert: {{error}}",
     "cashTypes": {

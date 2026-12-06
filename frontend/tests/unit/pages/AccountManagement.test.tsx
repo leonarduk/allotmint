@@ -44,14 +44,17 @@ const portfolio = {
       display_name: "Rainy day",
       isa_kind: "cash" as const,
       currency: "GBP",
-      holdings: [],
+      holdings: [{ ticker: "CASH.GBP", name: "Cash", units: 100, market_value_gbp: 100 }],
     },
     {
       account_type: "isa-2",
       display_name: "Main ISA",
       isa_kind: "stocks_and_shares" as const,
       currency: "GBP",
-      holdings: [],
+      holdings: [
+        { ticker: "CASH.GBP", name: "Cash", units: 50, market_value_gbp: 50 },
+        { ticker: "VWRL.L", name: "World ETF", units: 3, market_value_gbp: 300 },
+      ],
     },
   ],
 };
@@ -109,6 +112,45 @@ describe("Account management page", () => {
     vi.mocked(api.deleteTransaction).mockReset();
     vi.mocked(api.importTransactionsCsv).mockReset();
     vi.mocked(api.getPortfolio).mockClear();
+  });
+
+  it("shows no positions section on a cash-only account", async () => {
+    renderPage();
+    await screen.findByText(/monthly top up/);
+    expect(screen.queryByRole("button", { name: "Positions" })).not.toBeInTheDocument();
+  });
+
+  it("shows a collapsed positions section, without cash rows, on a non-cash account", async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await user.click(await screen.findByRole("button", { name: /Main ISA/ }));
+
+    const toggle = await screen.findByRole("button", { name: "Positions" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByText("VWRL.L")).not.toBeVisible();
+
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByText("VWRL.L")).toBeVisible();
+    expect(screen.queryByText("CASH.GBP")).not.toBeInTheDocument();
+
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("collapses and re-expands the transactions section", async () => {
+    const user = userEvent.setup();
+    renderPage();
+    const toggle = await screen.findByRole("button", { name: "Transactions" });
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(await screen.findByText(/monthly top up/)).toBeVisible();
+
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByText(/monthly top up/)).not.toBeVisible();
+
+    await user.click(toggle);
+    expect(screen.getByText(/monthly top up/)).toBeVisible();
   });
 
   it("lists household users, their accounts and the selected account's transactions", async () => {

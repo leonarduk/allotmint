@@ -18,6 +18,7 @@ import {
   updateTransaction,
 } from "../api";
 import { accountCurrency, isSterling, nativeCash } from "../components/accountFormFields";
+import { CollapsibleSection } from "../components/CollapsibleSection";
 import { AddAccountForm } from "../components/AddAccountForm";
 import { EditAccountForm } from "../components/EditAccountForm";
 import { computePortfolioTotals } from "../components/PortfolioSummary";
@@ -27,7 +28,7 @@ import { ProvidersCard } from "../components/ProvidersCard";
 import { useAccountSelection, useOwnerSelection, type UnknownSelection } from "../hooks/useAccountSelection";
 import { useDemoReadOnly } from "../hooks/useDemoReadOnly";
 import { useReportingCurrency } from "../hooks/useReportingCurrency";
-import type { Account, OwnerSummary, Portfolio, Transaction } from "../types";
+import type { Account, Holding, OwnerSummary, Portfolio, Transaction } from "../types";
 import { accountLabel } from "../utils/accountTypes";
 import { money } from "../lib/money";
 import { downloadCsvText } from "../utils/downloadCsvText";
@@ -727,6 +728,55 @@ function AccountsCard({ accounts, loadFailed, selected, onSelect, onAdd, onEdit,
     </section>
   );
 }
+const isCashPosition = (holding: Holding) => (holding.ticker ?? "").toUpperCase().startsWith("CASH.");
+
+/**
+ * What a non-cash account holds, in a section that starts closed. A cash-only
+ * account has no positions, so it gets no section at all.
+ */
+function PositionsCard({ account }: { account: Account | null }) {
+  const { t } = useTranslation();
+  const reporting = useReportingCurrency();
+  if (!account || isCashIsa(account)) return null;
+  const positions = (account.holdings ?? []).filter((holding) => !isCashPosition(holding));
+  return (
+    <CollapsibleSection
+      className={CARD}
+      defaultOpen={false}
+      title={t("accountManagement.positions")}
+      suffix={` · ${accountLabel(account)} (${positions.length})`}
+    >
+      {positions.length === 0 ? (
+        <p className="text-sm text-gray-400">{t("accountManagement.noPositions")}</p>
+      ) : (
+        <table className="w-full text-left text-sm text-gray-200">
+          <thead className="text-gray-400">
+            <tr>
+              <th scope="col" className="py-1">{t("accountManagement.ticker")}</th>
+              <th scope="col" className="py-1">{t("accountManagement.units")}</th>
+              <th scope="col" className="py-1 text-right">{t("accountManagement.value")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {positions.map((holding) => (
+              <tr key={`${holding.ticker}-${holding.acquired_date ?? ""}`}>
+                <td className="py-1">
+                  {holding.ticker}
+                  {holding.name ? <span className="ml-2 text-gray-400">{holding.name}</span> : null}
+                </td>
+                <td className="py-1">{holding.units}</td>
+                <td className="py-1 text-right">
+                  {holding.market_value_gbp == null ? "—" : reporting.format(holding.market_value_gbp)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </CollapsibleSection>
+  );
+}
+
 type TransactionsCardProps = {
   account: Account | null;
   rows: Transaction[];
@@ -749,36 +799,36 @@ function TransactionsCard(props: TransactionsCardProps) {
   // The ledger records pounds, so a non-sterling account takes no new rows (#11662).
   const noLedger = account !== null && isForeign(account);
   return (
-    <section className={CARD}>
-      <div className="mb-3 flex flex-wrap items-center gap-2">
-        <h2 className="text-lg font-semibold text-white">
-          {t("accountManagement.transactions")}
-          {account ? ` · ${accountLabel(account)}` : ""}
-        </h2>
-        <span className="ml-auto flex flex-wrap gap-2">
-          <button type="button" onClick={onExport} disabled={!account} className={BUTTON}>
-            {t("accountManagement.csv.export")}
-          </button>
-          <button
-            type="button"
-            onClick={onImport}
-            disabled={!account || noLedger || importing || demoReadOnly}
-            title={disabledReason()}
-            className={BUTTON}
-          >
-            {t("accountManagement.csv.import")}
-          </button>
-          <button
-            type="button"
-            onClick={onAdd}
-            disabled={!account || noLedger || adding || demoReadOnly}
-            title={disabledReason()}
-            className={BUTTON}
-          >
-            + {t("accountManagement.addTransaction")}
-          </button>
-        </span>
-      </div>
+    <CollapsibleSection
+      className={CARD}
+      title={t("accountManagement.transactions")}
+      suffix={account ? ` · ${accountLabel(account)}` : ""}
+      actions={
+          <span className="ml-auto flex flex-wrap gap-2">
+            <button type="button" onClick={onExport} disabled={!account} className={BUTTON}>
+              {t("accountManagement.csv.export")}
+            </button>
+            <button
+              type="button"
+              onClick={onImport}
+              disabled={!account || noLedger || importing || demoReadOnly}
+              title={disabledReason()}
+              className={BUTTON}
+            >
+              {t("accountManagement.csv.import")}
+            </button>
+            <button
+              type="button"
+              onClick={onAdd}
+              disabled={!account || noLedger || adding || demoReadOnly}
+              title={disabledReason()}
+              className={BUTTON}
+            >
+              + {t("accountManagement.addTransaction")}
+            </button>
+          </span>
+      }
+    >
       {noLedger && <p className="mb-2 text-sm text-gray-400">{t("accountCurrency.noTransactions")}</p>}
       {children}
       {rows.length === 0 ? (
@@ -818,7 +868,7 @@ function TransactionsCard(props: TransactionsCardProps) {
           </tbody>
         </table>
       )}
-    </section>
+    </CollapsibleSection>
   );
 }
 /** Household users → accounts → transactions in one place (#11615). */
@@ -989,6 +1039,7 @@ export function AccountManagement() {
         )}
       </AccountsCard>
       <ProvidersCard />
+      <PositionsCard account={account} />
       <TransactionsCard
         account={account}
         rows={data.rows}

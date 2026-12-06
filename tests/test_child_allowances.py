@@ -23,7 +23,10 @@ def test_integer_tax_year_supported():
 
 
 def test_non_wrapper_entries_untouched_and_input_not_mutated():
-    src = {"isa": {"limit": 20000.0, "used": 9500.0, "remaining": 10500.0}, "other": {"limit": 1.0, "used": 0.0, "remaining": 1.0}}
+    src = {
+        "isa": {"limit": 20000.0, "used": 9500.0, "remaining": 10500.0},
+        "other": {"limit": 1.0, "used": 0.0, "remaining": 1.0},
+    }
     out = apply_child_limits(src, "2015-01-01", "2026-2027")
     assert out["isa"]["limit"] == 9000.0 and out["isa"]["remaining"] == 0.0
     assert out["other"] == src["other"]

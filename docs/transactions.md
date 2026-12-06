@@ -169,6 +169,56 @@ Persistence is atomic for the accepted rows in one request. If any write
 fails, transactions already written by that import are removed and affected
 portfolios are rebuilt before the error is returned.
 
+### Import run history
+
+`POST /transactions/import`, `POST /transactions/import/moneyhub` and
+`POST /holdings/import` each record a summary of the run, including failed
+ones, so a later question like "did the file load, and what was dropped?" has
+an answer. `GET /import-runs?owner=&account=&source=&limit=` returns an owner's
+runs, newest first (read-only; it never re-runs an import):
+
+```json
+{
+  "owner": "alex",
+  "runs": [
+    {
+      "id": "20250102T030405Z-1a2b3c4d",
+      "provider": "hargreaves",
+      "source_file": "statement.csv",
+      "accounts": ["isa"],
+      "started_at": "2025-01-02T03:04:05Z",
+      "finished_at": "2025-01-02T03:04:06Z",
+      "status": "partial",
+      "error": null,
+      "rows_read": 3,
+      "rows_accepted": 1,
+      "rows_rejected": 2,
+      "rows_duplicate": 0,
+      "rejects": [{"reason": "missing date", "ticker": null, "name": "Mystery Fund", "date": null}],
+      "unmapped_symbols": ["Mystery Fund"]
+    }
+  ]
+}
+```
+
+- `status` is `succeeded`, `partial` (some rows rejected) or `failed` (the file
+  could not be parsed or written; `error` says why).
+- A row is *rejected* when it is skipped (the `skipped` list above, or a
+  holdings row with no ticker). A row already stored is counted in
+  `rows_duplicate`, not as a reject.
+- `unmapped_symbols` lists instruments named in a row that has no ticker.
+  Importers do not look tickers up, so this is "the export named it but gave no
+  usable code", not a failed lookup.
+- `source` matches the provider or the file name, case-insensitively. Only the
+  file *name* is stored, never its contents.
+- Runs are stored with the bot run records (`BOTS_STORAGE_URI`,
+  `import_runs/<owner>.json`), not in the account directory. Each owner keeps
+  the latest 50 runs, 50 rejects and 50 unmapped symbols per run; the counts
+  stay exact.
+- A run whose rows name several owners is filed once per owner, with only that
+  owner's rows. A failed run that names no owner is filed under the signed-in
+  caller, or not recorded (and a warning is logged) when there is neither.
+
 ## Account CSV export and import
 
 The Account management page (`/accounts`) exports and imports one account's

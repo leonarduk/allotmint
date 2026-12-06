@@ -12,7 +12,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from fastapi.testclient import TestClient
 
-import backend.routes._accounts as account_utils
+import backend.common.accounts_root as account_utils
 import backend.routes.approvals as approvals
 from backend.app import create_app
 from backend.common.data_loader import ResolvedPaths

@@ -34,7 +34,6 @@ import functools
 import logging
 from dataclasses import asdict, dataclass, field, fields, replace
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Any, Mapping, Optional, Sequence
 
 from backend.common.investment_plan import PlanNotFoundError, load_plan
@@ -131,11 +130,6 @@ def setting_sources(
         else:
             sources[name] = "default" if getattr(effective, name) == getattr(unset, name) else "previous_run"
     return sources
-
-
-def _stub_request() -> Any:
-    # resolve_accounts_root only reads (and caches on) request.app.state.
-    return SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace()))
 
 
 def run_forecast(
@@ -413,9 +407,11 @@ def digest_items(report: Mapping[str, Any]) -> list[dict]:
 
 
 def _accounts_root(request: Any) -> Path:
-    from backend.routes._accounts import resolve_accounts_root
+    from backend.common.accounts_root import resolve_accounts_root_from_state
 
-    return Path(resolve_accounts_root(request or _stub_request()))
+    # No request (the scheduled run): resolve from configuration alone.
+    state = request.app.state if request is not None else None
+    return Path(resolve_accounts_root_from_state(state))
 
 
 def _plan_weights(owner: str, accounts_root: Path) -> dict[str, float]:

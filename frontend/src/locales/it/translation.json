@@ -69,6 +69,7 @@
     "accountStocks": "Azioni totali: {{amount}}",
     "accountInterest": "Tasso d'interesse: {{rate}}% annuo",
     "noTransactions": "Nessuna operazione su questo conto.",
+    "unknownInstrument": "strumento sconosciuto",
     "positions": "Posizioni",
     "noPositions": "Questo conto non detiene posizioni.",
     "value": "Valore",

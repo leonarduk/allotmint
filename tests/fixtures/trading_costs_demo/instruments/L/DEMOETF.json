@@ -1,0 +1,7 @@
+{
+  "ticker": "DEMOETF.L",
+  "name": "Demo World ETF (synthetic)",
+  "exchange": "L",
+  "currency": "GBP",
+  "instrumentType": "ETF"
+}

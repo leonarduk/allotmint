@@ -1,0 +1,32 @@
+{
+  "owner": "trade-demo",
+  "account_type": "SIPP",
+  "transactions": [
+    {
+      "date": "2025-10-06",
+      "type": "BUY",
+      "ticker": "DEMOETF.L",
+      "units": 200,
+      "price_gbp": 29.5,
+      "fees": 11.95,
+      "stamp_duty": 0
+    },
+    {
+      "date": "2026-05-11",
+      "type": "BUY",
+      "ticker": "DEMOETF.L",
+      "units": 150,
+      "price_gbp": 31.0,
+      "fees": 6.95,
+      "stamp_duty": 0
+    },
+    {
+      "date": "2026-11-09",
+      "type": "SELL",
+      "ticker": "DEMOETF.L",
+      "units": 50,
+      "price_gbp": 33.0,
+      "fees": 6.95
+    }
+  ]
+}

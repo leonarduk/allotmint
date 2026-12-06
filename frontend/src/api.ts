@@ -109,6 +109,7 @@ import type {
   DataExplorerDirectory,
   DataExplorerFile,
 } from "./types";
+import type { TradingCostReport } from "./tradingCostTypes";
 import {
   configContractSchema,
   groupPortfolioContractSchema,
@@ -1097,6 +1098,10 @@ export const getOwnerAllInCost = (owner: string) =>
 
 export const getGroupAllInCost = (slug: string) =>
   fetchJson<AllInCost>(`${API_BASE}/fund-upkeep/group/${encodeURIComponent(slug)}/all-in-cost`);
+
+/** Per-trade costs from the ledger and a cross-platform tariff replay (#11670). */
+export const getTradingCosts = (owner: string) =>
+  fetchJson<TradingCostReport>(`${API_BASE}/trading-costs/${encodeURIComponent(owner)}`);
 
 /** Fund data proposals from the upkeep bot (#10482); nothing is saved until approved. */
 export const getFundUpkeepProposals = (status?: FundUpkeepProposal["status"]) =>

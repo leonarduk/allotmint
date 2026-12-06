@@ -83,6 +83,8 @@ class TabsConfig:
     dividends: bool = True
     # Returns vs Volatility scatter at /returns-volatility.
     riskreturn: bool = True
+    # Trading costs: what trades cost and a tariff replay at /trading-costs (#11670).
+    tradingcosts: bool = True
     # Cash-drag and rate monitor at /cash-drag (#11671).
     cashdrag: bool = True
     research: bool = True

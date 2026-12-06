@@ -1,0 +1,28 @@
+{
+  "owner": "trade-demo",
+  "account_type": "ISA",
+  "currency": "GBP",
+  "provider_id": "hargreaves-lansdown",
+  "holdings": [
+    {
+      "ticker": "DEMOSHR.L",
+      "units": 400,
+      "cost_basis_gbp": 4100
+    },
+    {
+      "ticker": "DEMOFND.L",
+      "units": 250,
+      "cost_basis_gbp": 5000
+    },
+    {
+      "ticker": "DEMOUSA.N",
+      "units": 40,
+      "cost_basis_gbp": 6200
+    },
+    {
+      "ticker": "CASH.GBP",
+      "units": 1500,
+      "cost_basis_gbp": 1500
+    }
+  ]
+}

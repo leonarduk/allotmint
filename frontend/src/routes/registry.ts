@@ -205,6 +205,17 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     lazyComponent: lazyPage(() => import('../pages/RiskReturn')),
   },
   {
+    // What each trade cost, and the same trades under other tariffs (#11670).
+    mode: 'tradingcosts',
+    routeSegment: 'trading-costs',
+    section: 'user',
+    menuCategory: 'dashboard',
+    priority: 44,
+    defaultPath: () => '/trading-costs',
+    routePath: '/trading-costs',
+    lazyComponent: lazyPage(() => import('../pages/TradingCosts')),
+  },
+  {
     // Idle cash against cited, wrapper-eligible rates (#11671).
     mode: 'cashdrag',
     routeSegment: 'cash-drag',

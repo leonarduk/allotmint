@@ -93,6 +93,15 @@ export const HELP_PAGES: HelpPageEntry[] = [
       'Each account, owner and the whole portfolio plotted by return against volatility, alongside market indices you can add or remove.',
   },
   {
+    path: '/trading-costs',
+    mode: 'tradingcosts',
+    titleKey: 'app.modes.tradingcosts',
+    titleDefault: 'Trading Costs',
+    descriptionKey: 'help.pages.tradingcosts',
+    descriptionDefault:
+      'What each recorded trade cost, and the same trades priced under other platforms’ published tariffs.',
+  },
+  {
     path: '/cash-drag',
     mode: 'cashdrag',
     titleKey: 'app.modes.cashdrag',

@@ -74,6 +74,7 @@ from backend.routes.timeseries_admin import router as timeseries_admin_router
 from backend.routes.timeseries_edit import router as timeseries_edit_router
 from backend.routes.timeseries_meta import router as timeseries_router
 from backend.routes.trading_agent import router as trading_agent_router
+from backend.routes.trading_costs import router as trading_costs_router
 from backend.routes.trail import router as trail_router
 from backend.routes.transactions import router as transactions_router
 from backend.routes.transactions_csv import router as transactions_csv_router
@@ -143,6 +144,7 @@ def register_routers(app: FastAPI, cfg: Config) -> None:
     app.include_router(analytics_router, dependencies=protected)
     app.include_router(agent_router)
     app.include_router(trading_agent_router, dependencies=protected)
+    app.include_router(trading_costs_router, dependencies=protected)
     app.include_router(trend_watch_router, dependencies=protected)
     app.include_router(bots_router, dependencies=protected)
     app.include_router(rebalance_router)

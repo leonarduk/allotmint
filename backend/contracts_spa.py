@@ -52,6 +52,7 @@ class ConfigTabsContract(SpaContractBase):
     logs: bool
     dividends: bool
     riskreturn: bool
+    tradingcosts: bool
     cashdrag: bool
     research: bool
     plot: bool

@@ -93,6 +93,7 @@ ui:
     transactions: true
     dividends: true
     riskreturn: true
+    tradingcosts: true
     cashdrag: true
     screener: true
     trading: true

@@ -1,0 +1,172 @@
+import { render, screen, within } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { getOwners, getTradingCosts } from '@/api';
+import TradingCosts from '@/pages/TradingCosts';
+import type {
+  TariffReplay,
+  TradingCostReport,
+  TradingCostTotals,
+} from '@/tradingCostTypes';
+
+vi.mock('@/api', () => ({ getOwners: vi.fn(), getTradingCosts: vi.fn() }));
+
+const totals: TradingCostTotals = {
+  trades: 2,
+  trades_with_fees: 1,
+  trades_without_fees: 1,
+  trades_without_breakdown: 0,
+  trades_without_consideration: 0,
+  trades_with_unfit_breakdown: 0,
+  trades_with_stamp_duty_recorded: 1,
+  trades_with_fx_charge_recorded: 0,
+  dealing_gbp: 10,
+  stamp_duty_gbp: 5,
+  fx_charge_gbp: null,
+  total_gbp: 15,
+  consideration_gbp: 1000,
+  cost_pct: 1.5,
+};
+
+const replay: TariffReplay = {
+  trades_total: 2,
+  trades_priced: 0,
+  total_gbp: null,
+  compared_trades: 0,
+  compared_replay_gbp: null,
+  compared_recorded_gbp: null,
+  difference_gbp: null,
+  unpriced: { no_tariff_for_date: 2 },
+  tariff_ids: [],
+};
+
+const report: TradingCostReport = {
+  owner: 'demo',
+  today: '2026-01-01',
+  totals,
+  bookkeeping_rows_excluded: 0,
+  by_year: [{ year: '2025', ...totals }],
+  by_account: [],
+  account_charges_by_year: [],
+  trades: [
+    {
+      date: '2025-01-02',
+      account: 'isa',
+      account_label: 'ISA',
+      type: 'BUY',
+      ticker: 'FAKE.L',
+      name: null,
+      consideration_gbp: 1000,
+      dealing_gbp: null,
+      stamp_duty_gbp: null,
+      fx_charge_gbp: null,
+      total_gbp: null,
+      cost_pct: null,
+      breakdown_ignored: false,
+      own_tariff: {
+        tariff_id: null,
+        expected_gbp: null,
+        difference_gbp: null,
+        reason: 'platform_unknown',
+      },
+    },
+  ],
+  excluded_accounts: [],
+  spread: { status: 'not_measured' },
+  platforms: [
+    {
+      platform_id: 'acme',
+      platform: 'Fictional Acme',
+      dated: replay,
+      current: {
+        ...replay,
+        trades_priced: 2,
+        total_gbp: 20,
+        unpriced: {},
+        tariff_ids: ['acme-1'],
+      },
+      tariffs: [
+        {
+          id: 'acme-1',
+          plan: null,
+          account_types: ['ISA'],
+          effective_from: '2025-06-01',
+          effective_to: null,
+          effective_from_basis: null,
+          source_url: 'https://example.invalid/fictional-tariff',
+          supporting_sources: [],
+          as_of: '2025-06-01',
+          verified_by: 'fictional',
+          stale: true,
+        },
+      ],
+      platform_fee: {
+        annual_gbp: null,
+        reason: 'holdings_unknown',
+        unknown_holdings: ['FAKE.L'],
+        tariff_ids: [],
+      },
+    },
+  ],
+  tariff_origin: 'bundled',
+  stale_after_days: 180,
+  not_covered: ['instrument_availability'],
+};
+
+describe('TradingCosts', () => {
+  beforeEach(() => {
+    vi.mocked(getOwners).mockResolvedValue([
+      { owner: 'demo', accounts: ['isa'] },
+    ]);
+    vi.mocked(getTradingCosts).mockResolvedValue(report);
+  });
+
+  it('shows unknown figures as unknown and spread as not measured', async () => {
+    render(<TradingCosts />);
+
+    const table = await screen.findByRole('region', { name: 'Trades' });
+    const row = within(table).getByText('FAKE.L').closest('tr') as HTMLElement;
+    expect(within(row).getAllByText('unknown').length).toBeGreaterThanOrEqual(
+      5
+    );
+    expect(within(row).queryByText('£0.00')).not.toBeInTheDocument();
+    expect(screen.getByText(/Spread: not measured/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Trades with no fee recorded \(cost unknown\): 1/)
+    ).toBeInTheDocument();
+    expect(getTradingCosts).toHaveBeenCalledWith('demo');
+  });
+
+  it('links each platform to its source with the date read, and flags old figures', async () => {
+    render(<TradingCosts />);
+
+    const section = await screen.findByRole('region', {
+      name: 'The same trades under each tariff',
+    });
+    expect(
+      within(section).getByRole('link', { name: 'Source' })
+    ).toHaveAttribute('href', 'https://example.invalid/fictional-tariff');
+    expect(
+      within(section).getByRole('link', {
+        name: 'Source (ISA, from 2025-06-01)',
+      })
+    ).toHaveAttribute('href', 'https://example.invalid/fictional-tariff');
+    expect(
+      within(section).getAllByText(/figures read on 2025-06-01/).length
+    ).toBeGreaterThanOrEqual(2);
+    expect(
+      within(section).getAllByText(/may be out of date/).length
+    ).toBeGreaterThanOrEqual(1);
+    expect(
+      within(section).getByText(/no sourced tariff for this date: 2/)
+    ).toBeInTheDocument();
+  });
+
+  it('reports a failed load', async () => {
+    vi.mocked(getTradingCosts).mockRejectedValue(new Error('boom'));
+
+    render(<TradingCosts />);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('boom');
+  });
+});

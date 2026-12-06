@@ -595,7 +595,12 @@ export function Root({
                   />
                   <Route
                     path="/metrics-explained"
-                    element={<MetricsExplanation />}
+                    element={
+                      <>
+                        <AppHeader />
+                        <MetricsExplanation />
+                      </>
+                    }
                   />
                 </>
               ) : null}

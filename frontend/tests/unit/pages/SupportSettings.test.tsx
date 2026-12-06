@@ -681,6 +681,55 @@ describe('Support settings', () => {
     expect(mockUpdateConfig).toHaveBeenCalledWith({ app_env: 'aws' });
   });
 
+  it('needs a fresh confirmation after a risky edit is undone and made again', async () => {
+    mockGetConfig.mockResolvedValue({ app_env: 'local', tabs: {} });
+    openGroup('advanced');
+    const appEnv = await screen.findByRole('combobox', {
+      name: en.support.config.labels.app_env,
+    });
+    await userEvent.selectOptions(appEnv, 'production');
+    await userEvent.click(
+      screen.getByRole('checkbox', {
+        name: en.support.settings.confirmDangerous,
+      })
+    );
+    await userEvent.selectOptions(appEnv, 'local');
+    await userEvent.selectOptions(appEnv, 'production');
+    expect(
+      screen.getByRole('checkbox', {
+        name: en.support.settings.confirmDangerous,
+      })
+    ).not.toBeChecked();
+    expect(saveButton('advanced')).toBeDisabled();
+  });
+
+  it('shows the restart notice only in the group that was saved', async () => {
+    mockGetConfig.mockResolvedValue({ uvicorn_port: 5, tabs: {} });
+    mockUpdateConfig.mockResolvedValue(undefined);
+    openGroup('advanced');
+    await retype(
+      await screen.findByRole('textbox', {
+        name: en.support.config.labels.uvicorn_port,
+      }),
+      '7'
+    );
+    mockGetConfig.mockResolvedValue({ uvicorn_port: 7, tabs: {} });
+    await userEvent.click(saveButton('advanced'));
+    const notice = en.support.settings.savedNeedsRestart.replace(
+      '{{settings}}',
+      en.support.config.labels.uvicorn_port
+    );
+    expect(await screen.findByText(notice)).toBeInTheDocument();
+    await userEvent.selectOptions(
+      screen.getByLabelText(en.support.settings.groupSelect),
+      'market'
+    );
+    expect(
+      await screen.findByText(en.support.settings.noChanges)
+    ).toBeInTheDocument();
+    expect(screen.queryByText(notice)).toBeNull();
+  });
+
   it('says which saved changes wait for a restart (#11625)', async () => {
     mockGetConfig.mockResolvedValue({
       uvicorn_port: 5,
@@ -725,6 +774,17 @@ describe('Support settings', () => {
     expect(support).toHaveAccessibleDescription(
       en.support.settings.supportLocked
     );
+    // Saving another page switch keeps it on.
+    mockUpdateConfig.mockResolvedValue(undefined);
+    await userEvent.click(
+      screen.getByRole('checkbox', { name: en.app.modes.instrument })
+    );
+    await userEvent.click(saveButton('pages'));
+    expect(mockUpdateConfig).toHaveBeenCalledWith({
+      ui: {
+        tabs: expect.objectContaining({ support: true, instrument: false }),
+      },
+    });
   });
 
   it('lets the Support page switch be turned on when config.yaml left it off', async () => {

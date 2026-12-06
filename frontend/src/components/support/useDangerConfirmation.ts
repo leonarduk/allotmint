@@ -10,6 +10,11 @@ export function useDangerConfirmation(group: string, form: SettingsForm) {
   const risky = form.changedIds(group).filter(isDangerous);
   const signature = JSON.stringify(risky.map((id) => [id, form.value(id)]));
   const [confirmedFor, setConfirmedFor] = useState<string | null>(null);
+  // Any change to the risky edits drops the confirmation for good, so undoing
+  // an edit and making it again needs a fresh tick.
+  if (confirmedFor !== null && confirmedFor !== signature) {
+    setConfirmedFor(null);
+  }
   const confirmed = risky.length > 0 && confirmedFor === signature;
   return {
     needed: risky.length > 0,

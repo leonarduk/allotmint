@@ -395,11 +395,14 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
   },
   {
     mode: 'settings',
-    routeSegment: 'settings',
+    // Trading Rules (the mode id stays 'settings' so saved tab config keeps
+    // working). Listed under Planning beside Trade Compliance, which enforces
+    // these rules; /settings redirects here (see LEGACY_SEGMENTS) (#11696).
+    routeSegment: 'trading-rules',
     section: 'user',
-    menuCategory: 'preferences',
-    priority: 105,
-    defaultPath: () => '/settings',
+    menuCategory: 'goals',
+    priority: 111,
+    defaultPath: () => '/trading-rules',
   },
   {
     // Household users, their accounts and each account's transactions in one
@@ -579,6 +582,7 @@ export function getPageManifestEntry(
 /** Old first path segments that still resolve, mapped to their current one. */
 export const LEGACY_SEGMENTS: Readonly<Record<string, string>> = {
   rebalance: 'strategy',
+  settings: 'trading-rules',
 };
 
 // Share links copied from the custom query when it lived on /screener carry

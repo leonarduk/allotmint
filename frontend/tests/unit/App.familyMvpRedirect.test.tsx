@@ -327,13 +327,13 @@ describe("App family MVP redirects", () => {
 
     await mockCommonAppDependencies();
 
-    const router = await renderAppAt("/settings");
+    const router = await renderAppAt("/trading-rules");
 
     await waitFor(() => {
       const marker = screen.getByTestId("active-route-marker");
       expect(marker).toHaveAttribute("data-mode", "settings");
     });
-    expect(router.state.location.pathname).toBe("/settings");
+    expect(router.state.location.pathname).toBe("/trading-rules");
   });
 
   it("explains a disabled tab in Family MVP mode", async () => {

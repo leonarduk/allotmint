@@ -48,7 +48,7 @@ describe("Help page", () => {
 
     expect(
       screen.getByRole("link", { name: i18n.t("app.modes.settings") }),
-    ).toHaveAttribute("href", "/settings");
+    ).toHaveAttribute("href", "/trading-rules");
     expect(screen.getByText(/minimum holding period/i)).toBeInTheDocument();
     expect(
       screen.queryByText(/currency and display preferences/i),

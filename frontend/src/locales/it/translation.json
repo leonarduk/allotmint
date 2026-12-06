@@ -5410,7 +5410,7 @@
     "duration": "{{seconds}} s",
     "usage": "Modello {{model}} · {{tokensIn}} in ingresso / {{tokensOut}} in uscita · ${{cost}}",
     "pollTimeout": "Attesa dell’esecuzione interrotta: risulta ancora in corso. Controlla la cronologia più tardi.",
-    "summary": "{{total}} bots: {{ran}} have run, {{never}} never run, {{notScheduled}} not scheduled on this server."
+    "summary": "{{total}} bots: {{ran}} have run and {{never}} never run. Separately, {{notScheduled}} are not scheduled on this server (some of those may also have run)."
   },
   "statementReconcile": {
     "title": "Riconcilia estratto conto",

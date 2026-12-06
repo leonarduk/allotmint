@@ -291,7 +291,7 @@ describe('Bots page', () => {
     ]);
     renderPage();
     expect(await screen.findByTestId('bots-status-summary')).toHaveTextContent(
-      '2 bots: 1 have run, 1 never run, 1 not scheduled on this server.'
+      '2 bots: 1 have run and 1 never run. Separately, 1 are not scheduled on this server (some of those may also have run).'
     );
   });
 

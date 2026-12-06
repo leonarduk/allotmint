@@ -5410,7 +5410,7 @@
     "duration": "{{seconds}} s",
     "usage": "Modèle {{model}} · {{tokensIn}} en entrée / {{tokensOut}} en sortie · ${{cost}}",
     "pollTimeout": "Attente de cette exécution arrêtée : elle est toujours marquée en cours. Consultez l’historique plus tard.",
-    "summary": "{{total}} bots: {{ran}} have run, {{never}} never run, {{notScheduled}} not scheduled on this server."
+    "summary": "{{total}} bots: {{ran}} have run and {{never}} never run. Separately, {{notScheduled}} are not scheduled on this server (some of those may also have run)."
   },
   "statementReconcile": {
     "title": "Rapprocher un relevé",

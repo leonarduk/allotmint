@@ -5410,7 +5410,7 @@
     "duration": "{{seconds}} s",
     "usage": "Modelo {{model}} · {{tokensIn}} de entrada / {{tokensOut}} de saída · ${{cost}}",
     "pollTimeout": "Deixou de aguardar esta execução: ainda está marcada como em execução. Verifique o histórico mais tarde.",
-    "summary": "{{total}} bots: {{ran}} have run, {{never}} never run, {{notScheduled}} not scheduled on this server."
+    "summary": "{{total}} bots: {{ran}} have run and {{never}} never run. Separately, {{notScheduled}} are not scheduled on this server (some of those may also have run)."
   },
   "statementReconcile": {
     "title": "Reconciliar extrato",

@@ -5403,7 +5403,7 @@
     "duration": "{{seconds}}s",
     "usage": "Model {{model}} · {{tokensIn}} in / {{tokensOut}} out tokens · ${{cost}}",
     "pollTimeout": "Stopped waiting for this run: it is still marked as running. Check the run history later.",
-    "summary": "{{total}} bots: {{ran}} have run, {{never}} never run, {{notScheduled}} not scheduled on this server."
+    "summary": "{{total}} bots: {{ran}} have run and {{never}} never run. Separately, {{notScheduled}} are not scheduled on this server (some of those may also have run)."
   },
   "statementReconcile": {
     "title": "Reconcile statement",

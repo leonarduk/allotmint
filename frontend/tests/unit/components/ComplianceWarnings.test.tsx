@@ -85,4 +85,12 @@ describe("ComplianceWarnings", () => {
     render(<ComplianceWarnings owners={["lucy"]} />);
     expect(await screen.findByRole("region")).toBeTruthy();
   });
+
+  it("renders nothing when no owner has warnings", async () => {
+    const { getCompliance } = await import("@/api");
+    const { container } = render(<ComplianceWarnings owners={["joe", "lucy"]} />);
+    await waitFor(() => expect(getCompliance).toHaveBeenCalledWith("joe"));
+    await waitFor(() => expect(getCompliance).toHaveBeenCalledWith("lucy"));
+    expect(container.innerHTML).toBe("");
+  });
 });

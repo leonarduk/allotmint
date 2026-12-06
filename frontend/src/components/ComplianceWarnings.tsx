@@ -127,7 +127,7 @@ export function ComplianceWarnings({ owners, ownerNames }: Props) {
         type="button"
         onClick={() => setExpanded((v) => !v)}
         aria-expanded={expanded}
-        aria-controls={detailsId}
+        aria-controls={expanded ? detailsId : undefined}
         style={{
           background: "none",
           border: "none",

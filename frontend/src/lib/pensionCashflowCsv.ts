@@ -90,7 +90,9 @@ const sum = (lines: CashflowLine[]) =>
  * The most a file may be out by and still be put down to rounding. A budget's
  * monthly total is rounded to the penny before it is scaled by 12, which can
  * leave up to 6p, and each line is rounded to the penny too. Anything larger
- * is a dropped or mis-reconstructed item, not rounding.
+ * is a dropped or mis-reconstructed item, not rounding. The income lines come
+ * from the same unrounded figures as the row total, so only the per-line
+ * penny rounding (well under 1p a line) reaches that side.
  */
 export const MAX_ROUNDING_GBP = 0.1;
 

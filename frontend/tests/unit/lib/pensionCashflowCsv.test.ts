@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
+  MAX_ROUNDING_GBP,
   buildCashflowCsv,
   buildYearCsv,
   downloadCashflowCsv,
@@ -405,6 +406,31 @@ describe('reconciling a year with its lines', () => {
     const cells = cellsOf(buildYearCsv(itemisedRow({ spending: 15840.06 })));
 
     expect(cells).toContainEqual(['2040', 'outgoing', '', 'Rounding', '0.06']);
+  });
+
+  it('absorbs a residue of exactly the limit and throws just past it', () => {
+    const spendingAt = (residue: number) =>
+      itemisedRow({ spending: 15840 + residue });
+
+    expect(() => buildYearCsv(spendingAt(MAX_ROUNDING_GBP))).not.toThrow();
+    expect(() => buildYearCsv(spendingAt(MAX_ROUNDING_GBP + 0.01))).toThrow(
+      /outgoing lines are out by/
+    );
+  });
+
+  it('keeps odd yearly budget items within the rounding limit', () => {
+    const items = Array.from({ length: 12 }, (_, i) => ({
+      label: `Yearly ${i}`,
+      amount: 100.37 + i * 13.113,
+      frequency: 'yearly' as const,
+    }));
+    const rows = buildCashflow([worker()], 24000, 2026, {
+      expense_items: items,
+    });
+
+    for (const year of rows) {
+      expect(() => buildYearCsv(year)).not.toThrow();
+    }
   });
 
   it('throws instead of hiding a dropped income item in Rounding', () => {

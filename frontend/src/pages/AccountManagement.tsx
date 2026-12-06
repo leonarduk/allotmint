@@ -24,6 +24,7 @@ import { EditAccountForm } from "../components/EditAccountForm";
 import { computePortfolioTotals } from "../components/PortfolioSummary";
 import { TransactionCsvImport } from "../components/TransactionCsvImport";
 import { ProviderLink } from "../components/ProviderLink";
+import { PropertyCard } from "../components/PropertyCard";
 import { ProvidersCard } from "../components/ProvidersCard";
 import { useAccountSelection, useOwnerSelection, type UnknownSelection } from "../hooks/useAccountSelection";
 import { useDemoReadOnly } from "../hooks/useDemoReadOnly";
@@ -1045,6 +1046,7 @@ export function AccountManagement() {
         )}
       </AccountsCard>
       <ProvidersCard />
+      <PropertyCard />
       <PositionsCard account={account} />
       <TransactionsCard
         account={account}

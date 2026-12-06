@@ -1053,9 +1053,9 @@ export async function runSmoke(base: string) {
 
   const fixtures = await resolveFixtures(normalizedBase);
   const demoRes = await fetch(`${normalizedBase}/portfolio/${encodeURIComponent(fixtures.owner)}`, { method: 'GET' });
-  if (demoRes.status === 404) {
+  if (!demoRes.ok) {
     throw new Error(
-      `Preflight check failed: the backend has no '${fixtures.owner}' account. Smoke tests only use the demo account bundled in this repo; start the backend with DATA_ROOT=data.`,
+      `Preflight check failed: GET /portfolio/${fixtures.owner} returned ${demoRes.status} ${demoRes.statusText}. Smoke tests only use the demo account bundled in this repo; start the backend with DATA_ROOT=data and auth disabled.`,
     );
   }
   if (fixtures.virtualPortfolioDeleteId === fixtures.virtualPortfolioId) {

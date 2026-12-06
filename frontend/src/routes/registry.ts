@@ -401,7 +401,7 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     routeSegment: 'trading-rules',
     section: 'user',
     menuCategory: 'goals',
-    priority: 109,
+    priority: 111,
     defaultPath: () => '/trading-rules',
   },
   {

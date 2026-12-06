@@ -7,6 +7,8 @@ import { useConfig } from "../ConfigContext";
 
 interface Props {
   owners: string[];
+  /** Optional `{owner id: display name}`; falls back to the raw id. */
+  ownerNames?: Record<string, string>;
 }
 
 // Holds the signature of the last warning set the user dismissed. A new or
@@ -31,10 +33,11 @@ function writeDismissed(signature: string) {
   }
 }
 
-export function ComplianceWarnings({ owners }: Props) {
+export function ComplianceWarnings({ owners, ownerNames }: Props) {
   const { t } = useTranslation();
   const { tabs, disabledTabs } = useConfig();
   const [dismissed, setDismissed] = useState<string | null>(readDismissed);
+  const [expanded, setExpanded] = useState(false);
   const complianceEnabled =
     tabs["trade-compliance"] && !(disabledTabs ?? []).includes("trade-compliance");
 
@@ -71,6 +74,11 @@ export function ComplianceWarnings({ owners }: Props) {
   );
 
   if (!ownersWithWarnings.length) return null;
+
+  const totalWarnings = ownersWithWarnings.reduce(
+    (n, o) => n + (data?.[o]?.warnings ?? []).length,
+    0,
+  );
 
   const signature = JSON.stringify(
     [...ownersWithWarnings].sort().map((o) => [o, data?.[o]?.warnings ?? []]),
@@ -114,16 +122,48 @@ export function ComplianceWarnings({ owners }: Props) {
       >
         ×
       </button>
-      {ownersWithWarnings.map((o) => (
-        <div key={o} style={{ marginBottom: "0.5rem" }}>
-          <strong>{o}</strong>
-          <ul style={{ margin: "0.25rem 0 0 1.25rem" }}>
-            {(data?.[o]?.warnings ?? []).map((w) => (
-              <li key={`${o}-${w}`}>{w}</li>
-            ))}
-          </ul>
+      <button
+        type="button"
+        onClick={() => setExpanded((v) => !v)}
+        aria-expanded={expanded}
+        aria-controls="compliance-warnings-details"
+        style={{
+          background: "none",
+          border: "none",
+          color: "inherit",
+          cursor: "pointer",
+          padding: 0,
+          textAlign: "left",
+          font: "inherit",
+        }}
+      >
+        <span aria-hidden="true">{expanded ? "▾" : "▸"} </span>
+        <strong>
+          {t("complianceWarnings.summary", {
+            count: totalWarnings,
+            owners: ownersWithWarnings.length,
+          })}
+        </strong>{" "}
+        <span>
+          {expanded
+            ? t("complianceWarnings.hideDetails")
+            : t("complianceWarnings.showDetails")}
+        </span>
+      </button>
+      {expanded && (
+        <div id="compliance-warnings-details" style={{ marginTop: "0.5rem" }}>
+          {ownersWithWarnings.map((o) => (
+            <div key={o} style={{ marginBottom: "0.5rem" }}>
+              <strong>{ownerNames?.[o]?.trim() || o}</strong>
+              <ul style={{ margin: "0.25rem 0 0 1.25rem" }}>
+                {(data?.[o]?.warnings ?? []).map((w, i) => (
+                  <li key={`${o}-${i}`}>{w}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
-      ))}
+      )}
     </div>
   );
 }

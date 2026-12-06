@@ -30,10 +30,16 @@ export default function SectionCard({
     <Collapsible open={open} onOpenChange={setOpen} className="w-full">
       <Card>
         <CardHeader>
-          <CardTitle>{title}</CardTitle>
-          <CollapsibleTrigger className="ml-2 text-sm" aria-label={open ? t("sectionCard.collapse") : t("sectionCard.expand")}>
-            {open ? "−" : "+"}
-          </CollapsibleTrigger>
+          {/* The whole heading is the disclosure button, so it is named after
+              the section and reports its state through aria-expanded (#11625). */}
+          <CardTitle className="w-full">
+            <CollapsibleTrigger className="flex w-full items-center justify-between gap-2 text-left">
+              <span>{title}</span>
+              <span aria-hidden="true" className="text-sm">
+                {open ? "−" : "+"}
+              </span>
+            </CollapsibleTrigger>
+          </CardTitle>
         </CardHeader>
         <CollapsibleContent>
           <CardContent>

@@ -2573,7 +2573,15 @@
       "empty": "Aucun journal disponible.",
       "error": "Échec du chargement des journaux.",
       "refresh": "Actualiser les journaux",
-      "title": "Journaux"
+      "title": "Journaux",
+      "filter": "Filtrer",
+      "level": "Niveau",
+      "allLevels": "Tous les niveaux",
+      "levelAndAbove": "{{level}} et plus",
+      "copy": "Copier les lignes affichées",
+      "copied": "Copié",
+      "copyFailed": "Copie impossible",
+      "noMatches": "Aucune ligne ne correspond au filtre."
     },
     "notifications": {
       "denied": "Permission de push refusée.",
@@ -3663,8 +3671,6 @@
     "priceTrendFor": "Tendance du prix de {{ticker}}"
   },
   "sectionCard": {
-    "collapse": "Réduire",
-    "expand": "Développer",
     "noItems": "Aucun élément."
   },
   "questBoard": {

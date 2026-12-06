@@ -43,6 +43,11 @@ export default function DataAdmin() {
     return (
       <div className="container mx-auto max-w-5xl p-4" role="alert">
         <p className="text-red-600">{error}</p>
+        {/* Recovery target (#11638): /support#local-login-override. The backend
+            only raises this error when disable_auth is on, and then main.tsx
+            sets needsAuth=false, so /support is reachable signed out here.
+            With sign-in required the 401 differs and this link is not shown.
+            See main.supportRoute.test.tsx and DataAdmin.test.tsx. */}
         {needsLocalLogin && (
           <Link
             className="mt-2 inline-block text-blue-600 hover:underline"

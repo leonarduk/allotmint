@@ -46,3 +46,8 @@ def test_over_limit_remaining_clamped_to_zero():
 
 def test_turning_18_mid_year_keeps_junior_limit():
     assert is_child("2008-05-01", "2026-2027") is True
+
+
+def test_non_mapping_entries_pass_through():
+    out = apply_child_limits({"isa": 5, "note": "x"}, "2015-01-01", "2026-2027")
+    assert out == {"isa": 5, "note": "x"}

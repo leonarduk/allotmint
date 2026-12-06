@@ -71,19 +71,20 @@ def is_child(dob: str | None, tax_year: Any) -> bool:
     return age < ADULT_AGE
 
 
-def apply_child_limits(allowances: Mapping[str, Mapping[str, Any]], dob: str | None, tax_year: Any) -> dict[str, Any]:
+def apply_child_limits(allowances: Mapping[str, Any], dob: str | None, tax_year: Any) -> dict[str, Any]:
     """Return ``allowances`` with child limits substituted when the owner is a child.
 
     Adult results are returned unchanged (as a copy). For a child, ISA and
     pension entries get the junior limit, a recomputed ``remaining``, and
     ``child_limit: True`` plus ``limit_source`` so the UI can cite the rule.
     """
-    result = {key: dict(info) for key, info in allowances.items()}
+    # Non-mapping entries are passed through untouched.
+    result = {key: dict(info) if isinstance(info, Mapping) else info for key, info in allowances.items()}
     if not is_child(dob, tax_year):
         return result
     for key, info in result.items():
-        rule = _CHILD_LIMITS.get(key.lower())
-        if rule is None:
+        rule = _CHILD_LIMITS.get(str(key).lower())
+        if rule is None or not isinstance(info, dict):
             continue
         limit, source = rule
         used = float(info.get("used", 0.0))

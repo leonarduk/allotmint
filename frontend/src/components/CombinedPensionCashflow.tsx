@@ -283,7 +283,7 @@ type AxisTickProps = {
 };
 
 /** The year, with everyone's age that year underneath it. */
-function YearAgeTick({
+export function YearAgeTick({
   x = 0,
   y = 0,
   payload,

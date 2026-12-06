@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { getCompliance } from "../api";
 import type { ComplianceResult } from "../types";
@@ -38,6 +38,7 @@ export function ComplianceWarnings({ owners, ownerNames }: Props) {
   const { tabs, disabledTabs } = useConfig();
   const [dismissed, setDismissed] = useState<string | null>(readDismissed);
   const [expanded, setExpanded] = useState(false);
+  const detailsId = useId();
   const complianceEnabled =
     tabs["trade-compliance"] && !(disabledTabs ?? []).includes("trade-compliance");
 
@@ -126,7 +127,7 @@ export function ComplianceWarnings({ owners, ownerNames }: Props) {
         type="button"
         onClick={() => setExpanded((v) => !v)}
         aria-expanded={expanded}
-        aria-controls="compliance-warnings-details"
+        aria-controls={detailsId}
         style={{
           background: "none",
           border: "none",
@@ -151,7 +152,7 @@ export function ComplianceWarnings({ owners, ownerNames }: Props) {
         </span>
       </button>
       {expanded && (
-        <div id="compliance-warnings-details" style={{ marginTop: "0.5rem" }}>
+        <div id={detailsId} style={{ marginTop: "0.5rem" }}>
           {ownersWithWarnings.map((o) => (
             <div key={o} style={{ marginBottom: "0.5rem" }}>
               <strong>{ownerNames?.[o]?.trim() || o}</strong>

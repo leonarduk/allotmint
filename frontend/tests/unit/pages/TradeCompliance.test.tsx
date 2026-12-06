@@ -49,17 +49,31 @@ describe("TradeCompliance page", () => {
     expect(screen.getByRole("option", { name: "bob" })).toBeInTheDocument();
   });
 
-  it("prompts to choose an owner until one is selected (#11697)", async () => {
+  it("never shows a choose-owner prompt: a default owner is always resolved when owners exist (#11697, #11698)", async () => {
     renderAtOwner();
-    expect(
-      await screen.findByTestId("trade-compliance-choose-owner"),
-    ).toBeInTheDocument();
-    cleanup();
-    renderAtOwner("alice");
-    await screen.findByRole("option", { name: "alice" });
+    await waitFor(() =>
+      expect(mockGetTransactionsWithCompliance).toHaveBeenCalledWith("alice"),
+    );
     expect(
       screen.queryByTestId("trade-compliance-choose-owner"),
     ).not.toBeInTheDocument();
+    cleanup();
+    renderAtOwner("bob");
+    await waitFor(() =>
+      expect(mockGetTransactionsWithCompliance).toHaveBeenCalledWith("bob"),
+    );
+    expect(
+      screen.queryByTestId("trade-compliance-choose-owner"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("fetches nothing and shows no table when there are no owners", async () => {
+    mockGetOwners.mockResolvedValue([]);
+    renderAtOwner();
+    await waitFor(() => expect(mockGetOwners).toHaveBeenCalledTimes(1));
+    await screen.findByRole("heading", { level: 1 });
+    expect(mockGetTransactionsWithCompliance).not.toHaveBeenCalled();
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
   });
 
   it("loads trades for the selected owner and renders the trades table", async () => {

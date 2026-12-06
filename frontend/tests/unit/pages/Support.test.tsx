@@ -72,8 +72,8 @@ async function openNotificationSettings() {
 }
 
 async function expandSection(title: string) {
-  const heading = await screen.findByRole("heading", { name: title });
-  const trigger = within(heading.parentElement as HTMLElement).getByLabelText("Expand");
+  // The heading's own button opens the section, named after it (#11625).
+  const trigger = await screen.findByRole("button", { name: title, expanded: false });
   await act(async () => {
     await userEvent.click(trigger);
   });
@@ -212,6 +212,20 @@ describe("Support page", () => {
     expect((select as HTMLSelectElement).options.length).toBe(0);
   });
 
+  it("wraps long build values instead of widening the page (#11625)", async () => {
+    const long = "x".repeat(300);
+    vi.stubEnv("VITE_LONG_VALUE", long);
+    try {
+      renderSupport(DIAGNOSTICS);
+      await expandSection(en.support.environment);
+      const cell = await screen.findByText(long);
+      expect(cell).toHaveClass("break-all");
+      expect(cell.closest("table")).toHaveClass("table-fixed");
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("shows swagger link for VITE_API_URL", async () => {
     vi.stubEnv("VITE_API_URL", "http://localhost:6468");
     renderSupport(DIAGNOSTICS);
@@ -265,6 +279,37 @@ describe("Support page", () => {
     );
     expect(call).toBeDefined();
     expect(await screen.findByText("log entry")).toBeInTheDocument();
+  });
+
+  it("filters logs by text and level, and copies the lines shown (#11625)", async () => {
+    const lines = [
+      "2026-12-06 10:00:00,000 - backend.app - INFO - started",
+      "2026-12-06 10:00:01,000 - backend.prices - WARNING - stale price",
+      "2026-12-06 10:00:02,000 - backend.routes - ERROR - request failed",
+    ];
+    mockFetch.mockResolvedValue({ ok: true, text: async () => lines.join("\n") });
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    renderSupport(DIAGNOSTICS);
+    const output = await screen.findByLabelText(en.support.logs.title, { selector: "pre" });
+    await waitFor(() => expect(output).toHaveTextContent("started"));
+
+    await userEvent.selectOptions(screen.getByLabelText(en.support.logs.level), "WARNING");
+    expect(output).not.toHaveTextContent("started");
+    expect(output).toHaveTextContent("stale price");
+    expect(output).toHaveTextContent("request failed");
+
+    await userEvent.type(screen.getByRole("searchbox", { name: en.support.logs.filter }), "routes");
+    expect(output).toHaveTextContent("request failed");
+    expect(output).not.toHaveTextContent("stale price");
+
+    await userEvent.click(screen.getByRole("button", { name: en.support.logs.copy }));
+    expect(writeText).toHaveBeenCalledWith(lines[2]);
+    expect(await screen.findByText(en.support.logs.copied)).toHaveAttribute("role", "status");
+
+    await userEvent.type(screen.getByRole("searchbox", { name: en.support.logs.filter }), "zzz");
+    expect(output).toHaveTextContent(en.support.logs.noMatches);
+    expect(screen.getByRole("button", { name: en.support.logs.copy })).toBeDisabled();
   });
 
   it("sends the Authorization header when loading logs (issue #6111)", async () => {

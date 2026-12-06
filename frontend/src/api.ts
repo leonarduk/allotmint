@@ -4293,6 +4293,68 @@ export const deleteProvider = (id: string) =>
     { method: "DELETE" },
   );
 
+// ───────────── Property and mortgages ─────────────
+/** One owner's percentage of a property, or of liability for a mortgage. */
+export interface PropertyShare {
+  owner: string;
+  percent: number;
+}
+
+export interface MortgageRecord {
+  id?: string;
+  lender: string;
+  balance_gbp: number;
+  balance_date: string;
+  interest_rate_pct: number;
+  rate_type: "fixed" | "variable";
+  fixed_until?: string;
+  term_end_date?: string;
+  remaining_months?: number;
+  repayment_type: "repayment" | "interest_only";
+  monthly_payment_gbp: number;
+  overpayment_monthly_gbp: number;
+  liable: PropertyShare[];
+}
+
+export interface PropertyRecord {
+  id?: string;
+  name: string;
+  value_gbp: number;
+  value_date: string;
+  purchase_price_gbp?: number;
+  purchase_date?: string;
+  owners: PropertyShare[];
+  mortgages: MortgageRecord[];
+}
+
+export interface PropertyList {
+  properties: (PropertyRecord & { id: string })[];
+  /** False when this deployment cannot save changes (a read-only dataset). */
+  writable: boolean;
+}
+
+/** The household's recorded property and mortgages (#11786); never part of investment figures. */
+export const getProperty = () => fetchJson<PropertyList>(`${API_BASE}/property`);
+
+export const createProperty = (payload: PropertyRecord) =>
+  fetchJson<PropertyRecord>(`${API_BASE}/property`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+
+export const updateProperty = (id: string, payload: PropertyRecord) =>
+  fetchJson<PropertyRecord>(`${API_BASE}/property/${encodeURIComponent(id)}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+
+export const deleteProperty = (id: string) =>
+  fetchJson<{ status: string; id: string }>(`${API_BASE}/property/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+  });
+
 // ───────────── Household users (owners) ─────────────
 export interface OwnerCreateRequest {
   owner: string;

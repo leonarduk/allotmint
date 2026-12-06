@@ -160,7 +160,7 @@ def _candidate(entry: RateEntry, verdict: Verdict, amount: float, current: Optio
     elif capacity <= 0 or capacity < entry.min_balance_gbp:
         category, reason = "excluded", "below_minimum" if capacity > 0 else "maximum_reached"
     # Excluded entries keep a figure only when age is the sole objection.
-    show = category != "excluded" or (reason == age_reason == "stale" and verdict.category != "excluded")
+    show = category != "excluded" or (reason == age_reason == "stale" and verdict.category == "headline")
     difference = yearly_difference(capacity, rate, current) if show and current is not None else None
     return {
         **entry.model_dump(mode="json", exclude={"provider_aliases", "tiers", "rate_pct"}),

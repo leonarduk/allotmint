@@ -80,6 +80,16 @@ def test_stale_entry_is_flagged_and_left_out_of_the_headline(household):
     assert result["rate_list"]["stale_entries"] == 1
 
 
+def test_stale_pension_transfer_entry_shows_no_figure(household):
+    household.account("sipp", 30_000, interest_rate=1.0, provider_id="example-pensions")
+    household.rates([rate("elsewhere", 5.0, ["sipp_cash"], as_of="2026-01-01")])
+
+    row = only_account(report(household, providers={"example-pensions": "Example Pensions"}))
+
+    candidate = row["candidates"][0]
+    assert (candidate["stale"], candidate["difference_gbp"], row["difference_gbp"]) == (True, None, None)
+
+
 def test_staleness_age_is_configurable(household):
     household.account("savings", 10_000, interest_rate=1.0)
 

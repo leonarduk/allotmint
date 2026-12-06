@@ -28,7 +28,8 @@ export function nonPensionSavings(accounts: Account[]): NonPensionSavings {
     if (pensionAccountKind(account.account_type) !== 'other') continue;
     const value = account.value_estimate_gbp ?? 0;
     total += value;
-    if (account.holdings?.some(isUnvalued) && !unvalued.includes(account.account_type)) {
+    const noValue = account.value_estimate_gbp == null;
+    if ((noValue || account.holdings?.some(isUnvalued)) && !unvalued.includes(account.account_type)) {
       unvalued.push(account.account_type);
     }
   }

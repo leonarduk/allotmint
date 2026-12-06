@@ -38,6 +38,13 @@ describe("nonPensionSavings", () => {
     expect(nonPensionSavings([account("savings", 0, [h(0)])]).unvalued).toEqual([]);
   });
 
+  it("flags an account with no pound value of its own as partial", () => {
+    const missing = { account_type: "savings", currency: "GBP", holdings: [] } as unknown as Account;
+    const result = nonPensionSavings([missing]);
+    expect(result.total).toBe(0);
+    expect(result.unvalued).toEqual(["savings"]);
+  });
+
   it("is zero with no other accounts", () => {
     expect(nonPensionSavings([account("sipp", 5)]).total).toBe(0);
   });
@@ -46,6 +53,9 @@ describe("nonPensionSavings", () => {
 describe("savingsRunwayMonths", () => {
   it("divides savings by the monthly budget in whole months", () => {
     expect(savingsRunwayMonths(10000, 3000)).toBe(3);
+  });
+  it("never reports a negative runway", () => {
+    expect(savingsRunwayMonths(-500, 1000)).toBe(0);
   });
   it("has no runway without a budget", () => {
     expect(savingsRunwayMonths(10000, undefined)).toBeUndefined();

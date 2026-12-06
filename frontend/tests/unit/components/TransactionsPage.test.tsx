@@ -147,6 +147,28 @@ describe('TransactionsPage', () => {
     ).toBeInTheDocument();
   });
 
+  it('has an h1, names accounts in the filter, scrolls the table and explains Income (#11693)', async () => {
+    const { container } = render(
+      <TransactionsPage
+        owners={[
+          { owner: 'alex', full_name: 'Alex Example', accounts: ['isa'], account_labels: { isa: 'Example ISA' } },
+          { owner: 'sam', full_name: 'Sam Example', accounts: ['sipp'], account_labels: { sipp: 'Example SIPP' } },
+        ]}
+      />
+    );
+    expect(screen.getByRole('heading', { level: 1, name: 'Transactions' })).toBeInTheDocument();
+    const option = await screen.findByRole('option', { name: 'Example SIPP' });
+    expect(option).toHaveValue('sipp');
+    expect(screen.getByRole('option', { name: 'Example ISA' })).toHaveValue('isa');
+    expect(screen.queryByRole('option', { name: 'sipp' })).toBeNull();
+    const table = container.querySelector('table') as HTMLElement;
+    expect(table.parentElement).toHaveStyle({ overflowX: 'auto' });
+    expect(screen.getByText(/^Income:/).closest('[title]')).toHaveAttribute(
+      'title',
+      expect.stringMatching(/interest/i)
+    );
+  });
+
   it('offers a Retry that refetches transactions after a failed load (#7115)', async () => {
     getTransactionsMock.mockRejectedValueOnce(new Error('transactions down'));
 

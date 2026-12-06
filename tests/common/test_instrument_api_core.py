@@ -299,6 +299,20 @@ def test_instrument_summaries_populate_grouping(monkeypatch):
     assert by_ticker["CCC.L"]["grouping"] == "Region C"
 
 
+def test_instrument_summaries_carry_portfolio_pricing_date(monkeypatch):
+    """#11691: rows expose the group portfolio's as_of so Sector Analysis shows the Dashboard's date."""
+    holdings = [{"ticker": "AAA.L", "name": "A", "units": 1.0, "market_value_gbp": 1.0}]
+    monkeypatch.setattr(
+        ia, "build_group_portfolio", lambda slug, **_: {"as_of": "2026-12-04", "accounts": [{"holdings": holdings}]}
+    )
+    monkeypatch.setattr(ia, "get_security_meta", lambda t: {})
+    monkeypatch.setattr(ia, "_price_and_changes", lambda t: {"last_price_gbp": 1.0, "last_price_date": "2026-12-06"})
+
+    rows = ia.instrument_summaries_for_group("demo")
+
+    assert [r["pricing_date"] for r in rows] == ["2026-12-04"]
+
+
 def test_instrument_summaries_workers_inherit_cache_only(monkeypatch):
     """#9383: the _price_and_changes pool must honour the caller's cache_only()."""
     from backend.timeseries.cache import cache_only, is_cache_only

@@ -1,5 +1,5 @@
 import type { LiveQuote } from '../api';
-import type { Account, Holding } from '../types';
+import type { Account, Holding, InstrumentSummary } from '../types';
 import { isCashInstrument } from './instruments';
 
 const round2 = (v: number) => Math.round(v * 100) / 100;
@@ -130,4 +130,46 @@ export function applyLiveQuotes(
     };
   });
   return changed ? result : accounts;
+}
+
+/**
+ * Sector Analysis counterpart of {@link applyLiveQuotes} (#11691): revalue
+ * per-ticker instrument rows at the same live quotes the Dashboard uses, so
+ * the two pages show the same total value and gain. Market value and gain move
+ * by the same delta (cost is unchanged). Cash and rows without a usable quote
+ * or stored value are left alone. Returns the input untouched when no quote
+ * applies.
+ */
+export function applyLiveQuotesToInstruments(
+  rows: InstrumentSummary[],
+  quotes: Record<string, LiveQuote>
+): InstrumentSummary[] {
+  if (Object.keys(quotes).length === 0) return rows;
+  let changed = false;
+  const result = rows.map((row) => {
+    const quote = quotes[(row.ticker ?? '').toUpperCase()];
+    if (
+      !quote ||
+      !isNum(quote.price_gbp) ||
+      !isNum(row.units) ||
+      row.units === 0 ||
+      !isNum(row.market_value_gbp) ||
+      isCashInstrument({
+        instrument_type: row.instrument_type,
+        ticker: row.ticker,
+      })
+    ) {
+      return row;
+    }
+    const market = round2(row.units * quote.price_gbp);
+    const delta = market - row.market_value_gbp;
+    changed = true;
+    return {
+      ...row,
+      market_value_gbp: market,
+      gain_gbp: isNum(row.gain_gbp) ? round2(row.gain_gbp + delta) : row.gain_gbp,
+      last_price_gbp: quote.price_gbp,
+    };
+  });
+  return changed ? result : rows;
 }

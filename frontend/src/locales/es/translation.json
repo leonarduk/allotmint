@@ -3645,7 +3645,11 @@
     "daysRemaining_one": "{{ticker}}: queda {{count}} día",
     "daysRemaining_other": "{{ticker}}: quedan {{count}} días",
     "tradesThisMonth": "Operaciones este mes: {{used}} / {{max}} ({{remaining}} restantes)",
-    "dismiss": "Descartar"
+    "dismiss": "Descartar",
+    "summary_one": "{{count}} advertencia (titulares afectados: {{owners}})",
+    "summary_other": "{{count}} advertencias (titulares afectados: {{owners}})",
+    "showDetails": "Mostrar detalles",
+    "hideDetails": "Ocultar detalles"
   },
   "alertsPanel": {
     "cannotReachServer": "No se puede conectar con el servidor",

@@ -3645,7 +3645,11 @@
     "daysRemaining_one": "{{ticker}}: noch {{count}} Tag",
     "daysRemaining_other": "{{ticker}}: noch {{count}} Tage",
     "tradesThisMonth": "Handel in diesem Monat: {{used}} / {{max}} ({{remaining}} verbleibend)",
-    "dismiss": "Ausblenden"
+    "dismiss": "Ausblenden",
+    "summary_one": "{{count}} Warnung (betroffene Inhaber: {{owners}})",
+    "summary_other": "{{count}} Warnungen (betroffene Inhaber: {{owners}})",
+    "showDetails": "Details anzeigen",
+    "hideDetails": "Details ausblenden"
   },
   "alertsPanel": {
     "cannotReachServer": "Server nicht erreichbar",

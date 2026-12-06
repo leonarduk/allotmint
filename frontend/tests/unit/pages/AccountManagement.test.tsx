@@ -81,7 +81,7 @@ function RouterProbe() {
   return <Link to="/accounts?owner=alice&account=isa-2">elsewhere</Link>;
 }
 
-function renderPage(url = "/accounts") {
+function renderPage(url = "/accounts", demoReadOnly = false) {
   return render(
     <MemoryRouter initialEntries={[url]}>
     <RouterProbe />
@@ -91,7 +91,7 @@ function renderPage(url = "/accounts") {
         setUser: vi.fn(),
         logout: null,
         setLogout: vi.fn(),
-        demoReadOnly: false,
+        demoReadOnly,
         setDemoReadOnly: vi.fn(),
       }}
     >
@@ -374,6 +374,20 @@ describe("Account management page", () => {
 
     expect(api.exportTransactionsCsv).toHaveBeenCalledWith("alice", "isa");
     await waitFor(() => expect(downloadCsvText).toHaveBeenCalledWith("date,type\r\n", "alice-isa-transactions.csv"));
+  });
+
+  it("keeps export enabled in the read-only demo while import is disabled (#11658)", async () => {
+    const user = userEvent.setup();
+    vi.mocked(api.exportTransactionsCsv).mockResolvedValue("date,type\r\n");
+    renderPage("/accounts", true);
+
+    await screen.findByText(/monthly top up/);
+    expect(screen.getByRole("button", { name: "Import CSV" })).toBeDisabled();
+    const exportButton = screen.getByRole("button", { name: "Export CSV" });
+    expect(exportButton).toBeEnabled();
+    await user.click(exportButton);
+
+    expect(api.exportTransactionsCsv).toHaveBeenCalledWith("alice", "isa");
   });
 
   it("previews an import and writes only after confirmation", async () => {

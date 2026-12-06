@@ -114,12 +114,45 @@ describe('strategy comparison', () => {
     const shared = (await screen.findByText('BOTH.L')).closest('tr')!;
     expect(within(shared).getByText('£100.00')).toBeInTheDocument();
     expect(within(shared).getByText('£300.00')).toBeInTheDocument();
-    expect(mockGetRebalancePlan).toHaveBeenCalledWith('alex', [], 'alex');
+    // Left side omits targets_from so it matches the page's sleeve-aware plan.
+    expect(mockGetRebalancePlan).toHaveBeenCalledWith('alex', []);
     expect(mockGetRebalancePlan).toHaveBeenCalledWith('joe', [], 'alex');
 
     fireEvent.click(screen.getByRole('checkbox'));
     expect(screen.queryByText('ONLYJ.L')).not.toBeInTheDocument();
     expect(screen.getByText('BOTH.L')).toBeInTheDocument();
+  });
+
+  it('left column equals basePlan figures for a sleeved owner', async () => {
+    // The sleeved plan is what the page's drift table shows; the comparison
+    // must request the same thing for the left owner (no targets_from).
+    const sleeved = makePlan([
+      position('SLEEVE.L', 750, 75),
+      position('BOTH.L', 250, 25),
+    ]);
+    mockGetRebalancePlan.mockImplementation(
+      (owner: string, _ids: string[] = [], targetsFrom?: string) =>
+        Promise.resolve(owner === 'alex' ? (targetsFrom ? alex : sleeved) : joe)
+    );
+    render(
+      <MemoryRouter>
+        <StrategyCompare
+          owner="alex"
+          other="joe"
+          ownerName="Alex"
+          otherName="Joe"
+          accountIds={[]}
+          basePlan={sleeved}
+        />
+      </MemoryRouter>
+    );
+    const row = (await screen.findByText('SLEEVE.L')).closest('tr')!;
+    expect(within(row).getByText('£750.00')).toBeInTheDocument();
+    expect(screen.queryByText('ONLYA.L')).not.toBeInTheDocument();
+    const leftCall = mockGetRebalancePlan.mock.calls.find(
+      (c) => c[0] === 'alex'
+    )!;
+    expect(leftCall[2]).toBeUndefined();
   });
 
   it('narrows the compared owner to chosen accounts', async () => {
@@ -155,7 +188,7 @@ describe('strategy comparison', () => {
     fireEvent.click(screen.getByRole('checkbox', { name: 'SIPP' }));
     expect(await screen.findByText('Joe · SIPP')).toBeInTheDocument();
     expect(mockGetRebalancePlan).toHaveBeenCalledWith('joe', ['sipp'], 'alex');
-    expect(mockGetRebalancePlan).toHaveBeenCalledWith('alex', ['isa'], 'alex');
+    expect(mockGetRebalancePlan).toHaveBeenCalledWith('alex', ['isa']);
   });
 
   it('shows no difference when a held instrument has no price', async () => {

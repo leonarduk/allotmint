@@ -25,6 +25,10 @@ export interface SettingMeta {
   /** config.yaml section an object setting has to be saved under. */
   section?: string;
   fields?: Record<string, 'number' | 'boolean'>;
+  /** `restart`: read once at startup, so a saved change waits for a restart. */
+  applies?: 'live' | 'restart';
+  /** `dangerous`: can lock people out or move data, so saving it is confirmed. */
+  risk?: 'normal' | 'dangerous';
 }
 
 const SETTINGS = raw.settings as Record<string, SettingMeta>;
@@ -60,6 +64,27 @@ export function groupOfId(id: string): string {
   if (head === 'tabs') return 'pages';
   if (head === 'mcp_tools' || head === 'mcp_toolsets') return 'chat';
   return settingMeta(head).group;
+}
+
+/**
+ * The page switch that cannot be turned off here: this page is where page
+ * switches are turned back on (#11625).
+ */
+export const LOCKED_TAB: TabPluginId = 'support';
+
+/** Metadata for a form id; tab and MCP switches apply live and are not risky. */
+function metaOfId(id: string): SettingMeta | null {
+  const { head } = splitId(id);
+  if (head === 'tabs' || OWN_SECTION_KEYS.has(head)) return null;
+  return settingMeta(head);
+}
+
+export function needsRestart(id: string): boolean {
+  return metaOfId(id)?.applies === 'restart';
+}
+
+export function isDangerous(id: string): boolean {
+  return metaOfId(id)?.risk === 'dangerous';
 }
 
 /** Keys of a loaded config that belong to `group`, in metadata order. */

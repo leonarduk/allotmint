@@ -256,9 +256,11 @@ export function Root({
   // if the page that mounts it forgets to thread an onLogout prop through
   // (see #4751).
   useEffect(() => {
-    setLogout(() => logout);
+    // Nothing to log out of when auth is off (e.g. the demo), so register no
+    // logout and Menu hides the control (#11706).
+    setLogout(needsAuth ? () => logout : null);
     return () => setLogout(null);
-  }, [logout, setLogout]);
+  }, [logout, needsAuth, setLogout]);
 
   useEffect(() => {
     if (!storedToken) return;
@@ -603,7 +605,7 @@ export function Root({
                 path="/*"
                 element={
                   <RouteProvider>
-                    <App onLogout={logout} />
+                    <App onLogout={needsAuth ? logout : undefined} />
                   </RouteProvider>
                 }
               />

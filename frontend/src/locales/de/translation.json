@@ -2259,7 +2259,20 @@
       "relatedPages": "Verwandte Seiten",
       "mcpOnDemand": "Wird nur auf Anforderung geprüft.",
       "mcpCheck": "Status prüfen",
-      "mcpUnavailable": "Die MCP-Serversteuerung ist in dieser Installation nicht verfügbar."
+      "mcpUnavailable": "Die MCP-Serversteuerung ist in dieser Installation nicht verfügbar.",
+      "on": "An",
+      "off": "Aus",
+      "change": "{{from}} → {{to}}",
+      "pendingChanges": "Zu speichernde Änderungen",
+      "confirmDangerous": "Mir ist bewusst, dass diese Änderungen Personen aussperren, die App offenlegen oder den Speicherort der Daten ändern können.",
+      "savedNeedsRestart": "Gespeichert. Starten Sie den Server neu, damit diese Änderungen wirksam werden: {{settings}}",
+      "supportLocked": "Immer an: Auf dieser Seite werden Seiten wieder eingeschaltet.",
+      "flags": {
+        "restart": "Wird nach einem Neustart des Servers wirksam.",
+        "dangerous": "Betrifft Anmeldung, Zugriff oder den Speicherort der Daten; beim Speichern ist eine Bestätigung nötig.",
+        "restartShort": "Neustart nötig",
+        "dangerousShort": "Bestätigung nötig"
+      }
     },
     "appUpdate": {
       "title": "App aktualisieren",
@@ -3739,7 +3752,9 @@
         "available": "Verfügbar",
         "usage": "Nutzung"
       },
-      "usedOfLimitPct": "{{used}} von {{limit}} genutzt ({{percent}}%)"
+      "usedOfLimitPct": "{{used}} von {{limit}} genutzt ({{percent}}%)",
+      "childLimit": "Limit für Minderjährige (unter 18)",
+      "childLimitSource": "Quelle"
     }
   },
   "accountBlock": {
@@ -4384,8 +4399,8 @@
     "alt": "Benutzeravatar"
   },
   "appHeader": {
-    "notifications": "Benachrichtigungen",
-    "chat": "Chat",
+    "notifications": "Benachrichtigungen öffnen",
+    "chat": "Chat öffnen",
     "chatDetached": "Der Chat ist in einem eigenen Fenster geöffnet"
   },
   "notificationsDrawer": {
@@ -4769,7 +4784,7 @@
       "nobody": "Niemandem",
       "title": "{{owner}} und {{other}} nach der Strategie von {{owner}}",
       "targets": "Ziele: {{targets}}",
-      "help": "Beide werden an den Zielen von {{owner}} gemessen (Teilportfolios werden nicht getrennt). Die Konten oben wählen die Konten von {{owner}}; die von {{other}} wählen Sie unten.",
+      "help": "Beide werden an den Zielen von {{owner}} gemessen. Die Spalte von {{owner}} entspricht der Abweichungstabelle oben (inklusive Teilportfolios); die von {{other}} umfasst alle gewählten Konten und trennt Teilportfolios nicht. Die Konten oben wählen die Konten von {{owner}}; die von {{other}} wählen Sie unten.",
       "accountsFor": "Konten von {{name}}",
       "noTargets": "Für {{owner}} sind keine Ziele gespeichert, daher werden nur die aktuellen Gewichte verglichen.",
       "colInstrument": "Anlageklasse / Instrument",

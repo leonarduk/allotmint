@@ -47,6 +47,14 @@ function renderHeader() {
 }
 
 describe('AppHeader', () => {
+  it('gives the notification and chat buttons descriptive names and tooltips (#11706)', () => {
+    renderHeader();
+    const bell = screen.getByRole('button', { name: 'Open notifications' });
+    expect(bell).toHaveAttribute('title', 'Open notifications');
+    const chat = screen.getByRole('button', { name: 'Open chat' });
+    expect(chat).toHaveAttribute('title', 'Open chat');
+  });
+
   // The global `button { padding: 0.6em 1.2em }` made each 1.5rem emoji
   // button ~91px wide, wrapping the header onto two rows at 390px (#7812).
   it('gives the notification and chat icon buttons compact padding', () => {

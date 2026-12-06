@@ -2259,7 +2259,20 @@
       "relatedPages": "Páginas relacionadas",
       "mcpOnDemand": "Solo se comprueba cuando lo pides.",
       "mcpCheck": "Comprobar estado",
-      "mcpUnavailable": "El control del servidor MCP no está disponible en este despliegue."
+      "mcpUnavailable": "El control del servidor MCP no está disponible en este despliegue.",
+      "on": "Activado",
+      "off": "Desactivado",
+      "change": "{{from}} → {{to}}",
+      "pendingChanges": "Cambios por guardar",
+      "confirmDangerous": "Entiendo que estos cambios pueden dejar a personas sin acceso, exponer la aplicación o cambiar de dónde se leen los datos.",
+      "savedNeedsRestart": "Guardado. Reinicie el servidor para que estos cambios surtan efecto: {{settings}}",
+      "supportLocked": "Siempre activada: es la página donde se vuelven a activar las páginas.",
+      "flags": {
+        "restart": "Surte efecto tras reiniciar el servidor.",
+        "dangerous": "Afecta al inicio de sesión, al acceso o a dónde se guardan los datos; al guardar se pide confirmación.",
+        "restartShort": "requiere reinicio",
+        "dangerousShort": "requiere confirmación"
+      }
     },
     "appUpdate": {
       "title": "Actualizar la aplicación",
@@ -3739,7 +3752,9 @@
         "available": "Disponible",
         "usage": "Uso"
       },
-      "usedOfLimitPct": "Usado {{used}} de {{limit}} ({{percent}}%)"
+      "usedOfLimitPct": "Usado {{used}} de {{limit}} ({{percent}}%)",
+      "childLimit": "Límite para menores (menos de 18)",
+      "childLimitSource": "Fuente"
     }
   },
   "accountBlock": {
@@ -4384,8 +4399,8 @@
     "alt": "avatar de usuario"
   },
   "appHeader": {
-    "notifications": "notificaciones",
-    "chat": "chat",
+    "notifications": "Abrir notificaciones",
+    "chat": "Abrir chat",
     "chatDetached": "El chat está abierto en su propia ventana"
   },
   "notificationsDrawer": {
@@ -4769,7 +4784,7 @@
       "nobody": "Nadie",
       "title": "{{owner}} frente a {{other}} con la estrategia de {{owner}}",
       "targets": "Objetivos: {{targets}}",
-      "help": "Ambos se miden con los objetivos de {{owner}} (sin separar subcarteras). Las casillas de cuentas de arriba eligen las de {{owner}}; elija abajo las de {{other}}.",
+      "help": "Ambos se miden con los objetivos de {{owner}}. La columna de {{owner}} coincide con la tabla de desviación de arriba (incluye subcarteras); la de {{other}} incluye todas las cuentas elegidas y no separa subcarteras. Las casillas de cuentas de arriba eligen las de {{owner}}; elija abajo las de {{other}}.",
       "accountsFor": "Cuentas de {{name}}",
       "noTargets": "{{owner}} no tiene objetivos guardados, así que solo se comparan los pesos actuales.",
       "colInstrument": "Clase de activo / instrumento",

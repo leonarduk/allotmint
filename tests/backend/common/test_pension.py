@@ -436,6 +436,97 @@ def test_forecast_caps_the_shortfall_at_the_pot_balance() -> None:
     assert rows[61]["pot_income"] == 0
 
 
+#: Defined benefit from 60 and a State Pension from 67 cover most of a £30,000
+#: target; with no growth or inflation the affordable age can be worked by hand.
+SHORTFALL_PLAN = dict(
+    dob="1972-03-15",
+    death_age=90,
+    db_pensions=[{"annual_income_gbp": 20000, "normal_retirement_age": 60}],
+    state_pension_annual=11000.0,
+    state_pension_age=67,
+    initial_pot=150000.0,
+    investment_growth_pct=0.0,
+    desired_income_annual=30000.0,
+    today=dt.date(2027, 3, 16),
+)
+
+
+def test_earliest_age_only_needs_the_pot_to_cover_the_shortfall() -> None:
+    # Retiring at 58 needs £30,000 for 58-59, £10,000 for 60-66 and nothing
+    # from 67: £130,000 from a £150,000 pot. Retiring at 57 needs £160,000.
+    # The annuity basis (pot / 20 >= £30,000) needed a £600,000 pot, so it
+    # offered no age at all (#11594).
+    result = forecast_pension(retirement_age=60, **SHORTFALL_PLAN)
+
+    assert result["pension_access_age"] == 55
+    assert result["earliest_retirement_age"] == 58
+
+
+def test_earliest_age_agrees_with_the_drawdown_rows() -> None:
+    # The headline is the first retirement age whose rows meet the target in
+    # every year to death_age, so the two models cannot disagree (#11594).
+    earliest = forecast_pension(retirement_age=60, **SHORTFALL_PLAN)["earliest_retirement_age"]
+    desired = SHORTFALL_PLAN["desired_income_annual"]
+
+    def rows_meet_target(retirement_age: int) -> bool:
+        rows = forecast_pension(retirement_age=retirement_age, **SHORTFALL_PLAN)["forecast"]
+        return all(row["total_income"] >= desired for row in rows if row["age"] >= retirement_age)
+
+    assert rows_meet_target(earliest)
+    assert not rows_meet_target(earliest - 1)
+
+
+def test_earliest_age_without_guaranteed_income_funds_the_whole_target_to_death_age() -> None:
+    # With no State or defined benefit income the pot pays the full target
+    # each year. A £600,000 pot at zero real growth lasts 20 years of £30,000,
+    # so the earliest age is 70. The old 20x annuity multiple said the same pot
+    # could pay £30,000 from the access age; that is the intended difference.
+    result = forecast_pension(
+        dob="1972-03-15",
+        retirement_age=60,
+        death_age=90,
+        initial_pot=600000.0,
+        investment_growth_pct=0.0,
+        desired_income_annual=30000.0,
+        today=dt.date(2027, 3, 16),
+    )
+
+    assert result["earliest_retirement_age"] == 70
+
+
+def test_earliest_retirement_age_when_birthday_and_retirement_date_differ_in_month() -> None:
+    """Pin the headline for a forecast run in a different month from the birthday.
+
+    The retirement date is always a birthday (15 March here) and the forecast is
+    run on 10 September, so every horizon is a fractional number of months.
+    The planned retirement is at 57 but the target is first affordable at 63,
+    so each candidate birthday after 57 uses the pot with contributions stopped
+    at the planned retirement date (#11580), and the pot then only has to cover
+    the gap above the State Pension to death_age (#11594) (#11581).
+    """
+    plan = dict(
+        dob="1972-03-15",
+        death_age=90,
+        initial_pot=300000.0,
+        contribution_annual=12000.0,
+        investment_growth_pct=5.0,
+        inflation_pct=2.0,
+        desired_income_annual=30000.0,
+        state_pension_annual=11000.0,
+        state_pension_age=67,
+    )
+    september = forecast_pension(retirement_age=57, today=dt.date(2026, 9, 10), **plan)
+    march = forecast_pension(retirement_age=57, today=dt.date(2026, 3, 16), **plan)
+    # Contributions that carry on to 60 make the target affordable a year sooner,
+    # which shows contributions stop at the planned retirement date.
+    later_retirement = forecast_pension(retirement_age=60, today=dt.date(2026, 9, 10), **plan)
+
+    assert september["earliest_retirement_age"] == 63
+    # Run in the birthday month, the answer is the same.
+    assert march["earliest_retirement_age"] == 63
+    assert later_retirement["earliest_retirement_age"] == 62
+
+
 @pytest.mark.parametrize(
     "dob, expected_age, expected_date",
     [

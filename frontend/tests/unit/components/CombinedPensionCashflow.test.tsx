@@ -8,6 +8,7 @@ import { describe, expect, it, vi } from 'vitest';
 import en from '@/locales/en/translation.json';
 import CombinedPensionCashflow, {
   CashflowTooltip,
+  YearAgeTick,
 } from '@/components/CombinedPensionCashflow';
 import type { Budget } from '@/utils/expenses';
 import { buildCashflow, type CashflowPerson } from '@/utils/pensionCashflow';
@@ -320,5 +321,103 @@ describe('CombinedPensionCashflow chart ages', () => {
       />
     );
     expect(container.textContent).toBe('');
+  });
+});
+
+// #11588: the tick is the only thing that makes ages readable without hovering.
+describe('YearAgeTick', () => {
+  const couple = [
+    person({ currentAge: 60 }),
+    person({ owner: 'beth', name: 'Beth', currentAge: 58 }),
+  ];
+  const points = chartPoints(
+    buildCashflow(couple, 30000, 2026, undefined, 0),
+    couple
+  );
+  const agesByYear = new Map(
+    points.map((point) => [
+      point.year,
+      point.people.map((p) => p.age).join(' · '),
+    ])
+  );
+
+  function tickTexts(year: number) {
+    const { container } = render(
+      <svg>
+        <YearAgeTick
+          x={10}
+          y={20}
+          payload={{ value: year }}
+          agesByYear={agesByYear}
+        />
+      </svg>
+    );
+    return Array.from(container.querySelectorAll('text')).map(
+      (node) => node.textContent
+    );
+  }
+
+  it('renders the year with every household member age joined beneath it', () => {
+    expect(tickTexts(points[0].year)).toEqual([
+      String(points[0].year),
+      '60 · 58',
+    ]);
+  });
+
+  it("uses the ages of the tick's own year", () => {
+    expect(tickTexts(points[1].year)).toEqual([
+      String(points[1].year),
+      '61 · 59',
+    ]);
+  });
+});
+
+// #11589: one person means no legend-order caption and a single age per tick.
+describe('CombinedPensionCashflow single-person household', () => {
+  const solo = [person({ currentAge: 60 })];
+  const rows = buildCashflow(solo, 30000, 2026, undefined, 0);
+  const points = chartPoints(rows, solo);
+  const caption = 'Ages under each year are in the legend order.';
+
+  it('names the person, age and income in the tooltip', () => {
+    const { container } = renderWithI18n(
+      <CashflowTooltip
+        active
+        label={points[0].year}
+        points={points}
+        formatMoney={(value) => `£${value.toFixed(0)}`}
+      />
+    );
+    const text = container.textContent ?? '';
+    expect(text).toContain('Alex (age 60)');
+    expect(text).toContain(`£${points[0].people[0].income.toFixed(0)}`);
+    expect(text).not.toContain('Beth');
+  });
+
+  it('shows the year and the single age on the tick for each year', () => {
+    const agesByYear = new Map(
+      points.map((point) => [point.year, String(point.people[0].age)])
+    );
+    [0, 1].forEach((i) => {
+      const { container } = render(
+        <svg>
+          <YearAgeTick
+            payload={{ value: points[i].year }}
+            agesByYear={agesByYear}
+          />
+        </svg>
+      );
+      const texts = Array.from(container.querySelectorAll('text')).map(
+        (node) => node.textContent
+      );
+      expect(texts).toEqual([String(points[i].year), String(60 + i)]);
+    });
+  });
+
+  it('omits the ages-under-years caption for one person but not for two', () => {
+    expect(cashflowText(solo)).not.toContain(caption);
+    expect(
+      cashflowText([...solo, person({ owner: 'beth', name: 'Beth' })])
+    ).toContain(caption);
   });
 });

@@ -441,3 +441,13 @@ def test_rebuild_drops_a_holding_its_transactions_sold_to_zero():
     }
 
     assert rebuild_holdings_document(tx_data, "alice", "isa", existing)["holdings"] == []
+
+
+def test_ledger_cash_on_a_non_sterling_account_is_pounds_cash_and_keeps_its_currency():
+    """Pins the #11669 invariant: only legacy ledger rows can reach a non-sterling rebuild."""
+    tx = {"transactions": [{"type": "DEPOSIT", "amount_minor": 20_000, "date": "2024-01-01"}]}
+
+    doc = rebuild_holdings_document(tx, "a", "isa", {"currency": "USD", "holdings": []})
+
+    assert doc["currency"] == "USD"
+    assert _holdings(doc)["CASH.GBP"]["units"] == 200.0

@@ -69,6 +69,7 @@
     "accountStocks": "Ações totais: {{amount}}",
     "accountInterest": "Taxa de juro: {{rate}}% ao ano",
     "noTransactions": "Ainda sem transações nesta conta.",
+    "unknownInstrument": "instrumento desconhecido",
     "positions": "Posições",
     "noPositions": "Esta conta não tem posições.",
     "value": "Valor",
@@ -122,6 +123,7 @@
     "description": "Este limite ainda não está ligado à geração de alertas neste ambiente. Os alertas atuais vêm de uma verificação fixa, válida para toda a conta, executada durante a atualização diária de preços: qualquer posição que se desvie mais de 10% do seu preço de custo é sinalizada, em todas as carteiras.",
     "forbiddenNotice": "Os alertas são limitados a uma única identidade com sessão iniciada e não podem ser alterados para {{owner}} a partir daqui.",
     "managingFor": "A gerir esta definição para {{owner}}.",
+    "preview": "Pré-visualização — ainda não aplicado aos alertas",
     "push": {
       "denied": "Permissão de push negada.",
       "disable": "Desativar alertas push",
@@ -686,15 +688,18 @@
       "cashValue": "Valor em numerário",
       "dayChange": "Variação diária",
       "dayChangePct": "Variação diária %",
-      "change_1w": "Variação 1S",
-      "change_1m": "Variação 1M",
-      "change_1y": "Variação 1A",
-      "change_3y": "Variação 3A",
+      "change_1w": "Variação de preço 1S",
+      "change_1m": "Variação de preço 1M",
+      "change_1y": "Variação de preço 1A",
+      "change_3y": "Variação de preço 3A",
+      "periodChangeInfoLabel": "O que significa a coluna de variação de preço?",
       "periodChangeHelp": "Variação de preço nas unidades detidas agora nos últimos 7 / 30 / 365 / 1095 dias (desde a data de compra para compras dentro do período). Não é um retorno ponderado no tempo: aportes, operações e rendimentos no período são ignorados. O dinheiro não tem variação de preço e fica de fora. — indica dinheiro ou histórico de preços insuficiente.",
       "totalReturn_1y": "Retorno total 1A",
       "totalReturnPct_1y": "Retorno total 1A %",
       "totalReturn_3y": "Retorno total 3A",
       "totalReturnPct_3y": "Retorno total 3A %",
+      "totalReturnInfoLabel": "O que significa a coluna de retorno total?",
+      "totalReturnPerformanceNote": "Na página Desempenho esta medida corresponde ao retorno ponderado pelo tempo; o XIRR é anualizado e depende do momento dos depósitos e levantamentos, por isso difere.",
       "totalReturnHelp_1y": "Retorno dos últimos 365 dias incluindo dividendos e juros, a partir do histórico de transações: variações de preço mais rendimentos, excluindo aportes e resgates. O % é ponderado no tempo (o valor 1A da página de desempenho). A linha de uma conta considera o histórico de transações dessa conta; — indica que não há histórico de transações.",
       "totalReturnHelp_3y": "Retorno dos últimos 3 anos (1095 dias) incluindo dividendos e juros, a partir do histórico de transações: variações de preço mais rendimentos, excluindo aportes e resgates. O % é ponderado no tempo e acumulado, não anualizado; se o histórico for inferior a 3 anos, abrange todo o histórico. A linha de uma conta considera o histórico de transações dessa conta; — indica que não há histórico de transações."
     }
@@ -3606,7 +3611,8 @@
     "type": "Tipo",
     "warnings": "Avisos",
     "requested": "Solicitado",
-    "requestApproval": "Pedir aprovação"
+    "requestApproval": "Pedir aprovação",
+    "chooseOwner": "Escolha um proprietário acima para ver as suas operações e avisos de conformidade."
   },
   "trade": {
     "valid": "Operação válida",
@@ -3824,7 +3830,9 @@
     "excludesUnknownSales_one": "(exclui {{count}} venda com custo desconhecido)",
     "excludesUnknownSales_other": "(exclui {{count}} vendas com custo desconhecido)",
     "realisedGainCaveat": "O ganho realizado usa o pool de custo médio da Section 104. As regras de correspondência da HMRC do mesmo dia e de 30 dias (bed-and-breakfast) não são aplicadas, por isso é uma estimativa, não um cálculo fiscal.",
+    "title": "Transações",
     "income": "Rendimento:",
+    "incomeHint": "Dividendos e juros recebidos (todos os tipos, não apenas dividendos).",
     "fees": "Comissões:",
     "loadManualFailed": "Falha ao carregar as posições manuais.",
     "requiredFields": "Titular, conta e ticker são obrigatórios.",
@@ -5407,7 +5415,8 @@
     "report": "Relatório",
     "duration": "{{seconds}} s",
     "usage": "Modelo {{model}} · {{tokensIn}} de entrada / {{tokensOut}} de saída · ${{cost}}",
-    "pollTimeout": "Deixou de aguardar esta execução: ainda está marcada como em execução. Verifique o histórico mais tarde."
+    "pollTimeout": "Deixou de aguardar esta execução: ainda está marcada como em execução. Verifique o histórico mais tarde.",
+    "summary": "{{total}} bots: {{ran}} já executaram e {{never}} nunca. Além disso, {{notScheduled}} não estão agendados neste servidor (alguns podem ter executado)."
   },
   "statementReconcile": {
     "title": "Reconciliar extrato",

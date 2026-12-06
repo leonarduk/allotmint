@@ -243,3 +243,24 @@ def test_check_uses_the_live_portfolios_and_price_loader_by_default(monkeypatch)
     monkeypatch.setattr("backend.common.alerts.publish_alert", lambda alert: None)
     [alert] = pda.check_peak_drop_alerts(today=TODAY)
     assert alert["ticker"] == "X.L" and alert["peak_price"] == 100
+
+
+def test_currency_lookup_uses_the_full_ticker_and_reaches_the_alert_message(monkeypatch):
+    import backend.common.instruments as instruments
+
+    looked_up = []
+
+    def fake_meta(ticker):
+        looked_up.append(ticker)
+        # Keyed like the real store (exchange/symbol): only the full ticker resolves.
+        return {"currency": "GBX"} if ticker == "SGLN.L" else {}
+
+    monkeypatch.setattr(instruments, "get_instrument_meta", fake_meta)
+    frame = _frame(("2026-10-12", 5368), ("2026-11-27", 4000))
+    holdings = [_holding("SGLN.L", "2026-09-01")]
+    [alert] = pda.owner_peak_drop_alerts(_portfolio(holdings=holdings), 10.0, TODAY, lambda *a: frame)
+    assert looked_up == ["SGLN.L"]
+    assert alert["currency"] == "GBX"
+    assert "peak of 5,368p on 2026-10-12" in alert["message"]
+    # The split symbol would miss the metadata and drop the currency.
+    assert pda._instrument_currency("SGLN") is None

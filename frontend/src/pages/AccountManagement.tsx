@@ -47,6 +47,9 @@ const isForeign = (account: Account) => !isSterling(accountCurrency(account));
 const sameAccount = (account: Account, id: string) => account.account_type.toLowerCase() === id.toLowerCase();
 const isTradeRow = (row: Transaction) => row.type === "BUY" || row.type === "SELL";
 const pounds = (minor?: number | null) => ((minor ?? 0) / 100).toFixed(2);
+/** What a trade row is about: ticker, else the instrument name, else an explicit unknown (#11694). */
+const instrumentLabel = (row: Transaction, unknown: string) =>
+  row.ticker?.trim() || row.instrument_name?.trim() || unknown;
 const todayIso = () => new Date().toISOString().slice(0, 10);
 const statusOf = (error: unknown) => (error as { status?: number } | undefined)?.status ?? 0;
 // An API error's message is the backend's `detail`, which says what to fix.
@@ -853,7 +856,9 @@ function TransactionsCard(props: TransactionsCardProps) {
                 <td className="py-1">{row.date}</td>
                 <td className="py-1">{row.type}</td>
                 <td className="py-1">
-                  {isTradeRow(row) ? `${row.units} × ${row.ticker} @ ${row.price_gbp}` : pounds(row.amount_minor)}
+                  {isTradeRow(row)
+                    ? `${row.units ?? "—"} × ${instrumentLabel(row, t("accountManagement.unknownInstrument"))} @ ${money(row.price_gbp)}`
+                    : money((row.amount_minor ?? 0) / 100)}
                 </td>
                 <td className="py-1">{row.reason}</td>
                 <td className="py-1 text-right">

@@ -69,6 +69,7 @@
     "accountStocks": "Azioni totali: {{amount}}",
     "accountInterest": "Tasso d'interesse: {{rate}}% annuo",
     "noTransactions": "Nessuna operazione su questo conto.",
+    "unknownInstrument": "strumento sconosciuto",
     "positions": "Posizioni",
     "noPositions": "Questo conto non detiene posizioni.",
     "value": "Valore",
@@ -122,6 +123,7 @@
     "description": "Questa soglia non è ancora collegata alla generazione degli avvisi in questo ambiente. Gli avvisi attuali derivano da un controllo fisso, valido per l'intero account, eseguito durante l'aggiornamento giornaliero dei prezzi: qualsiasi posizione che si discosti di oltre il 10% dal proprio prezzo di carico viene segnalata, in tutti i portafogli.",
     "forbiddenNotice": "Gli avvisi sono legati a una singola identità con cui hai effettuato l'accesso e da qui non possono essere modificati per {{owner}}.",
     "managingFor": "Stai gestendo questa impostazione per {{owner}}.",
+    "preview": "Anteprima — non ancora applicato agli avvisi",
     "push": {
       "denied": "Autorizzazione push negata.",
       "disable": "Disattiva avvisi push",
@@ -686,15 +688,18 @@
       "cashValue": "Valore liquidità",
       "dayChange": "Variazione giornaliera",
       "dayChangePct": "Variazione giornaliera %",
-      "change_1w": "Variazione 1S",
-      "change_1m": "Variazione 1M",
-      "change_1y": "Variazione 1A",
-      "change_3y": "Variazione 3A",
+      "change_1w": "Variazione di prezzo 1S",
+      "change_1m": "Variazione di prezzo 1M",
+      "change_1y": "Variazione di prezzo 1A",
+      "change_3y": "Variazione di prezzo 3A",
+      "periodChangeInfoLabel": "Cosa significa la colonna variazione di prezzo?",
       "periodChangeHelp": "Variazione di prezzo sulle quote detenute ora negli ultimi 7 / 30 / 365 / 1095 giorni (dalla data di acquisto per acquisti nel periodo). Non è un rendimento ponderato nel tempo: versamenti, operazioni e proventi nel periodo sono ignorati. La liquidità non ha variazioni di prezzo ed è esclusa. — indica liquidità o storico prezzi insufficiente.",
       "totalReturn_1y": "Rendimento totale 1A",
       "totalReturnPct_1y": "Rendimento totale 1A %",
       "totalReturn_3y": "Rendimento totale 3A",
       "totalReturnPct_3y": "Rendimento totale 3A %",
+      "totalReturnInfoLabel": "Cosa significa la colonna rendimento totale?",
+      "totalReturnPerformanceNote": "Nella pagina Performance questa misura corrisponde al rendimento ponderato per il tempo; l'XIRR è annualizzato e dipende dai tempi di versamenti e prelievi, quindi differisce.",
       "totalReturnHelp_1y": "Rendimento degli ultimi 365 giorni inclusi dividendi e interessi, dallo storico delle transazioni: variazioni di prezzo più proventi, esclusi versamenti e prelievi. La % è ponderata nel tempo (il dato 1A della pagina Performance). La riga di un conto riguarda lo storico delle transazioni di quel conto; — indica nessuno storico delle transazioni.",
       "totalReturnHelp_3y": "Rendimento degli ultimi 3 anni (1095 giorni) inclusi dividendi e interessi, dallo storico delle transazioni: variazioni di prezzo più proventi, esclusi versamenti e prelievi. La % è ponderata nel tempo e cumulativa, non annualizzata; se lo storico è più breve di 3 anni copre l'intero storico. La riga di un conto riguarda lo storico delle transazioni di quel conto; — indica nessuno storico delle transazioni."
     }
@@ -3606,7 +3611,8 @@
     "type": "Tipo",
     "warnings": "Avvisi",
     "requested": "Richiesto",
-    "requestApproval": "Richiedi approvazione"
+    "requestApproval": "Richiedi approvazione",
+    "chooseOwner": "Scegli un proprietario sopra per vedere le sue operazioni e gli avvisi di conformità."
   },
   "trade": {
     "valid": "Operazione valida",
@@ -3824,7 +3830,9 @@
     "excludesUnknownSales_one": "(esclude {{count}} vendita con costo sconosciuto)",
     "excludesUnknownSales_other": "(esclude {{count}} vendite con costo sconosciuto)",
     "realisedGainCaveat": "La plusvalenza realizzata usa il pool a costo medio della Section 104. Le regole di abbinamento HMRC dello stesso giorno e dei 30 giorni (bed-and-breakfast) non sono applicate, quindi è una stima, non un calcolo fiscale.",
+    "title": "Transazioni",
     "income": "Reddito:",
+    "incomeHint": "Dividendi e interessi ricevuti (tutti i tipi, non solo i dividendi).",
     "fees": "Commissioni:",
     "loadManualFailed": "Impossibile caricare le posizioni manuali.",
     "requiredFields": "Titolare, conto e ticker sono obbligatori.",
@@ -5407,7 +5415,8 @@
     "report": "Rapporto",
     "duration": "{{seconds}} s",
     "usage": "Modello {{model}} · {{tokensIn}} in ingresso / {{tokensOut}} in uscita · ${{cost}}",
-    "pollTimeout": "Attesa dell’esecuzione interrotta: risulta ancora in corso. Controlla la cronologia più tardi."
+    "pollTimeout": "Attesa dell’esecuzione interrotta: risulta ancora in corso. Controlla la cronologia più tardi.",
+    "summary": "{{total}} bot: {{ran}} sono stati eseguiti e {{never}} mai. Inoltre, {{notScheduled}} non sono pianificati su questo server (alcuni potrebbero essere stati eseguiti)."
   },
   "statementReconcile": {
     "title": "Riconcilia estratto conto",

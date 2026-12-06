@@ -141,6 +141,7 @@ export function TransactionsTable({
           </button>
         </div>
       </div>
+      <div style={{ overflowX: "auto", maxWidth: "100%" }}>
       <table className={tableStyles.table}>
         <thead>
           <tr>
@@ -267,6 +268,7 @@ export function TransactionsTable({
           )}
         </tbody>
       </table>
+      </div>
     </>
   );
 }

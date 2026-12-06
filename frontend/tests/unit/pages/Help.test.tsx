@@ -26,7 +26,7 @@ describe("Help page", () => {
     const dashboardLink = screen.getByRole("link", {
       name: i18n.t("help.pages.dashboardTitle", "Dashboard"),
     });
-    expect(dashboardLink).toHaveAttribute("href", "/");
+    expect(dashboardLink).toHaveAttribute("href", "/?group=all");
 
     // Links the metrics glossary rather than rebuilding it (#7230 makes it
     // reachable elsewhere; this page just points at it).

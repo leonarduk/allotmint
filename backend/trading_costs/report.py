@@ -8,7 +8,7 @@ not broken out is unknown too: it stays inside the dealing figure.
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, timedelta
 from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
 from backend.trading_costs.platform_fees import AccountValue, account_value, annual_platform_fee, portfolio_value
@@ -81,6 +81,25 @@ def _account_charges(rows: Iterable[Mapping[str, Any]], accounts: Mapping[str, A
         year = str(row.get("date") or "")[:4] or "unknown"
         years[year] = years.get(year, 0.0) + sign * abs(amount) / 100.0
     return [{"year": year, "account_charges_gbp": round(value, 2)} for year, value in sorted(years.items())]
+
+
+def _account_charges_window(rows: Iterable[Mapping[str, Any]], accounts: Mapping[str, Account], today: date) -> float:
+    """Net account charges dated in the 365 days to ``today``, floored at 0 as the Dashboard does (#11690)."""
+    start = today - timedelta(days=365)
+    net = 0.0
+    for row in rows:
+        sign = _ACCOUNT_CHARGE_SIGNS.get(str(row.get("type") or "").upper())
+        amount = number(row.get("amount_minor"))
+        account = accounts.get(str(row.get("account") or "").lower())
+        if sign is None or amount is None or (account and account.currency != "GBP"):
+            continue
+        try:
+            day = date.fromisoformat(str(row.get("date") or "")[:10])
+        except ValueError:
+            continue
+        if start <= day <= today:
+            net += sign * abs(amount) / 100.0
+    return round(max(net, 0.0), 2)
 
 
 def _own_check(trade: Trade, priced: Optional[Priced]) -> Dict[str, Any]:
@@ -188,6 +207,7 @@ def build_report(
             for key, group in _grouped(trades, lambda t: t.account.key)
         ],
         "account_charges_by_year": _account_charges(rows, accounts),
+        "account_charges_last_12_months_gbp": _account_charges_window(rows, accounts, today),
         "trades": [_trade_row(trade, priced) for trade, priced in zip(trades, checks)],
         "excluded_accounts": _excluded(accounts),
         "spread": {"status": "not_measured"},

@@ -231,10 +231,14 @@ ledger. Format and rules: `backend/common/ledger_csv.py`.
   are rebuilt.
 
 Columns: `date` and `type` are required; the others are `ticker`, `units`,
-`price_gbp`, `amount_minor` (pence), `fees` (total charge), `stamp_duty` and
+`price_gbp`, `amount_gbp` (the cash amount in pounds, e.g. `3.30`; the ledger
+stores it as `amount_minor` pence), `fees` (total charge), `stamp_duty` and
 `fx_charge` (parts of `fees`), `reason`, `comments`, `external_id`, `kind`,
 `currency`, `price`, `shares`, `security_ref` and `extra` (JSON holding any
-other stored field).
+other stored field). Every money column is in pounds, as the page shows it.
+A file from before this change has an `amount_minor` (pence) column; it is
+rejected with a message rather than guessed at (export again, or rename the
+column to `amount_gbp` and divide its values by 100).
 
 - A row is a duplicate if the account already holds a row with the same
   `external_id`, or with the same date, type, instrument, quantity, price,

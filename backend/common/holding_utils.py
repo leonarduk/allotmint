@@ -764,84 +764,163 @@ def _proxied_price_for_date(full: str, day: dt.date) -> tuple[Optional[float], O
 register_meta_cache_clearer(_load_unscaled_price_for_date_cache_only.cache_clear)
 
 
-def get_effective_cost_basis_gbp(
-    h: Dict[str, Any],
-    price_cache: dict[str, float],
-    price_hint: float | None = None,
-) -> float:
-    """
-    If booked cost exists, use it. Otherwise derive:
-      units * (close near acquisition OR latest cache price OR current price).
-    """
-    units = float(h.get(UNITS) or 0.0)
-    if units <= 0:
-        return 0.0
+def _trace_step(trace: list[dict[str, Any]] | None, step: str, **details: Any) -> None:
+    """Append ``{"step": step, **details}`` to ``trace`` when one was passed."""
+    if trace is not None:
+        trace.append({"step": step, **details})
 
+
+def _cost_basis_instrument(
+    full: str, price_cache: dict[str, float], trace: list[dict[str, Any]] | None
+) -> tuple[str, str]:
+    """``(symbol, exchange)`` the cost basis is priced under (exchange defaults to ``L``)."""
     from backend.common import instrument_api
 
-    full = (h.get(TICKER) or "").upper()
     ticker = full.split(".", 1)[0]
     resolved = instrument_api._resolve_full_ticker(full, price_cache)
     if resolved:
         ticker, exchange = resolved
     else:
         exchange = "L"
-        logger.debug("Could not resolve exchange for %s; defaulting to L", full)
+        logger.debug("Could not resolve exchange for %s; defaulting to L", sanitise_log_value(full))
     ticker, exchange = cash_price_key(full, ticker, exchange)
+    _trace_step(trace, "instrument", ticker=full, symbol=ticker, exchange=exchange, resolved=bool(resolved))
+    return ticker, exchange
 
-    scale = get_scaling_override(ticker, exchange, None)
-    booked_raw = h.get(COST_BASIS_GBP)
+
+def _booked_total(raw: Any) -> float:
     try:
-        booked_total = float(booked_raw) if booked_raw is not None else 0.0
+        return float(raw) if raw is not None else 0.0
     except (TypeError, ValueError):
-        booked_total = 0.0
+        return 0.0
+
+
+def _choose_booked_total(
+    booked_total: float,
+    scale: Optional[float],
+    units: float,
+    price_hint: float | None,
+    trace: list[dict[str, Any]] | None,
+) -> float:
+    """The booked cost, scaled by a ``scale`` override when that is closer to ``units * price_hint``.
+
+    With an override but no ``price_hint`` the scaled figure is used outright.
+    """
+    unscaled_total = round(booked_total, 2)
+    scaled_total = None
+    if scale not in (None, 0, 1):
+        scaled_total = round(booked_total * scale, 2)
+
+    use_scaled = False
+    expected_total = None
+    if scaled_total is not None:
+        if price_hint is not None and units > 0:
+            expected_total = round(units * price_hint, 2)
+            use_scaled = abs(scaled_total - expected_total) < abs(unscaled_total - expected_total)
+        else:
+            use_scaled = True
+    chosen_total = scaled_total if use_scaled and scaled_total is not None else unscaled_total
+
+    _trace_step(
+        trace,
+        "booked",
+        booked_gbp=unscaled_total,
+        scale=scale,
+        scaled_gbp=scaled_total,
+        price_hint=price_hint,
+        expected_gbp=expected_total,
+        scaled=use_scaled,
+        cost_basis_gbp=chosen_total,
+    )
+    return chosen_total
+
+
+def _derived_unit_price(
+    h: Dict[str, Any],
+    full: str,
+    ticker: str,
+    exchange: str,
+    price_cache: dict[str, float],
+    price_hint: float | None,
+    trace: list[dict[str, Any]] | None,
+) -> tuple[Optional[float], str]:
+    """``(unit price, method)`` for deriving a cost with no booked cost.
+
+    Tries the close near ``acquired_date``, then ``price_cache[full]``, then
+    ``price_hint`` (tagging ``h["cost_basis_source"] = "unknown"``). ``method``
+    is ``acquisition_close``, ``cached_price``, ``current_price`` or ``none``.
+    """
+    acq = _parse_date(h.get(ACQUIRED_DATE))
+    close_px = _derived_cost_basis_close_px(ticker, exchange, acq, price_cache) if acq else None
+    _trace_step(trace, "acquisition_close", acquired_date=acq.isoformat() if acq else None, close_px=close_px)
+    if close_px is not None:
+        return close_px, "acquisition_close"
+
+    close_px = price_cache.get(full)
+    _trace_step(trace, "cached_price", key=full, price=close_px)
+    if close_px is not None:
+        return close_px, "cached_price"
+
+    # No acquisition date on record (#7220) and no cached historical
+    # price: fall back to the current price rather than a fabricated
+    # date. This intentionally reports cost == market value (no
+    # gain/loss) instead of leaving cost at 0, which would otherwise
+    # invent a large, misleading "unrealised gain" equal to the entire
+    # market value.
+    #
+    # This value is still a guess, not a fact, so it must not be
+    # reported as "derived" (a real historical-price derivation) --
+    # tag it distinctly so callers/UI can tell the two apart and avoid
+    # presenting the resulting break-even gain as a confident £0.00
+    # (review follow-up on #7220).
+    _trace_step(trace, "current_price", price=price_hint)
+    if price_hint is not None:
+        h["cost_basis_source"] = "unknown"
+        return price_hint, "current_price"
+    return None, "none"
+
+
+def get_effective_cost_basis_gbp(
+    h: Dict[str, Any],
+    price_cache: dict[str, float],
+    price_hint: float | None = None,
+    trace: list[dict[str, Any]] | None = None,
+) -> float:
+    """
+    If booked cost exists, use it. Otherwise derive:
+      units * (close near acquisition OR latest cache price OR current price).
+
+    ``trace``: pass a list to have one dict appended per decision taken, in
+    order, each with a ``step`` key plus the values that drove it. Steps:
+    ``no_units`` (``units``; nothing else follows), ``instrument`` (``ticker``,
+    ``symbol``, ``exchange``, ``resolved``), then either ``booked``
+    (``booked_gbp``, ``scale``, ``scaled_gbp``, ``price_hint``,
+    ``expected_gbp``, ``scaled``, ``cost_basis_gbp``) or the derivation:
+    ``acquisition_close`` (``acquired_date``, ``close_px``), ``cached_price``
+    (``key``, ``price``) and ``current_price`` (``price``), each only reached
+    when the one before found nothing, ending with ``derived`` (``method``,
+    ``unit_price``, ``units``, ``cost_basis_gbp``). Values are JSON-friendly.
+    The return value and the changes to ``h`` are the same with or without it.
+    """
+    units = float(h.get(UNITS) or 0.0)
+    if units <= 0:
+        _trace_step(trace, "no_units", units=units)
+        return 0.0
+
+    full = (h.get(TICKER) or "").upper()
+    ticker, exchange = _cost_basis_instrument(full, price_cache, trace)
+    scale = get_scaling_override(ticker, exchange, None)
+    booked_total = _booked_total(h.get(COST_BASIS_GBP))
 
     if booked_total > 0:
-        unscaled_total = round(booked_total, 2)
-        scaled_total = None
-        if scale not in (None, 0, 1):
-            scaled_total = round(booked_total * scale, 2)
-
-        chosen_total = unscaled_total
-        if scaled_total is not None:
-            if price_hint is not None and units > 0:
-                expected_total = round(units * price_hint, 2)
-                if abs(scaled_total - expected_total) < abs(unscaled_total - expected_total):
-                    chosen_total = scaled_total
-            else:
-                chosen_total = scaled_total
-
+        chosen_total = _choose_booked_total(booked_total, scale, units, price_hint, trace)
         h[COST_BASIS_GBP] = chosen_total
         return chosen_total
 
-    acq = _parse_date(h.get(ACQUIRED_DATE))
-
-    close_px = None
-    if acq:
-        close_px = _derived_cost_basis_close_px(ticker, exchange, acq, price_cache)
-    if close_px is None:
-        close_px = price_cache.get(full)
-    if close_px is None:
-        # No acquisition date on record (#7220) and no cached historical
-        # price: fall back to the current price rather than a fabricated
-        # date. This intentionally reports cost == market value (no
-        # gain/loss) instead of leaving cost at 0, which would otherwise
-        # invent a large, misleading "unrealised gain" equal to the entire
-        # market value.
-        #
-        # This value is still a guess, not a fact, so it must not be
-        # reported as "derived" (a real historical-price derivation) --
-        # tag it distinctly so callers/UI can tell the two apart and avoid
-        # presenting the resulting break-even gain as a confident £0.00
-        # (review follow-up on #7220).
-        close_px = price_hint
-        if close_px is not None:
-            h["cost_basis_source"] = "unknown"
-
-    if close_px is None:
-        return 0.0
-
-    return round(units * float(close_px), 2)
+    close_px, method = _derived_unit_price(h, full, ticker, exchange, price_cache, price_hint, trace)
+    cost = 0.0 if close_px is None else round(units * float(close_px), 2)
+    _trace_step(trace, "derived", method=method, unit_price=close_px, units=units, cost_basis_gbp=cost)
+    return cost
 
 
 # ─────── booked cost plausibility (#8472) ───────

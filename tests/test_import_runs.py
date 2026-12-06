@@ -255,6 +255,33 @@ def test_filters_by_account_and_source(tmp_path, monkeypatch):
     assert len(_runs(client, limit=1)) == 1
 
 
+def _record(provider, source_file, account, day):
+    record_import_run(
+        provider=provider,
+        source_file=source_file,
+        outcomes=[RowOutcome(owner="alice", status="accepted", account=account, ticker="PFE")],
+        started_at=datetime(2025, 1, day, tzinfo=timezone.utc),
+    )
+
+
+def test_list_import_runs_filters_are_exact_and_case_insensitive():
+    """The contract allotmint-pro's ``get_ingest_status`` relies on (allotmint-pro#1006)."""
+    _record("hargreaves", "a.csv", "isa", 1)
+    _record("moneyhub", "B.csv", "SIPP", 2)
+    _record("hargreaves", "hargreaves", "isa2", 3)
+
+    def files(**filters):
+        return [r.source_file for r in list_import_runs("alice", **filters)]
+
+    assert files(account="sipp") == ["B.csv"]
+    assert files(account="ISA") == ["a.csv"]  # exact: not "isa2"
+    assert files(source="HARGREAVES") == ["hargreaves", "a.csv"]  # provider; the run matching both is listed once
+    assert files(source="b.CSV") == ["B.csv"]  # file name
+    assert files(source="harg") == [] and files(account="is") == []  # never a substring
+    assert files(account="isa2", source="Hargreaves") == ["hargreaves"]
+    assert files(account="", source=None) == ["hargreaves", "B.csv", "a.csv"]
+
+
 def test_unknown_owner_is_404(tmp_path, monkeypatch):
     client = _client(tmp_path, monkeypatch)
     assert client.get("/import-runs", params={"owner": "nobody"}).status_code == 404

@@ -261,10 +261,18 @@ def list_import_runs(
     source: Optional[str] = None,
     limit: Optional[int] = None,
 ) -> List[ImportRun]:
-    """``owner``'s runs, newest first.
+    """``owner``'s runs, newest first, optionally filtered and capped at ``limit``.
 
-    ``account`` keeps runs that touched that account. ``source`` keeps runs whose
-    provider or source file name matches it, case-insensitively.
+    Both filters are exact matches compared case-insensitively (``str.casefold``),
+    never substrings; an empty or ``None`` filter is ignored:
+
+    - ``account`` keeps runs where any entry of ``ImportRun.accounts`` equals it
+      (``"SIPP"`` matches ``"sipp"``; ``"isa"`` does not match ``"isa2"``).
+    - ``source`` keeps runs whose ``provider`` *or* ``source_file`` equals it
+      (``"Hargreaves"`` matches provider ``"hargreaves"``, ``"B.CSV"`` matches
+      file ``"b.csv"``). A run matching on both is still returned once.
+
+    allotmint-pro's ``get_ingest_status`` MCP tool relies on this contract.
     """
 
     records = _load(owner)

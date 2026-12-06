@@ -25,6 +25,7 @@ vi.mock("@/api", () => ({
   exportTransactionsCsv: vi.fn(),
   importTransactionsCsv: vi.fn(),
   getProviders: vi.fn(),
+  getProperty: vi.fn(() => Promise.resolve({ properties: [], writable: true })),
 }));
 vi.mock("@/utils/downloadCsvText", () => ({ downloadCsvText: vi.fn() }));
 

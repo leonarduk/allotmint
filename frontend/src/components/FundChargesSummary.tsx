@@ -11,6 +11,10 @@ type Props = {
   allInCost?: AllInCostPart | null;
   /** Per-account rows of the same all-in cost, listed when there is more than one. */
   allInAccounts?: AllInCostPart[];
+  /** Period the fees paid cover (#11690); shown beside the figure. */
+  window?: { start: string; end: string };
+  /** Owner/account the figures cover; empty means every owner. */
+  scope?: string;
 };
 
 const labelStyle = { fontSize: '0.9rem', color: 'var(--summary-card-label)' };
@@ -55,9 +59,13 @@ function CostFigure({ part }: { part: AllInCostPart }) {
 function AllInCostBlock({
   part,
   accounts,
+  window,
+  scope,
 }: {
   part: AllInCostPart;
   accounts: AllInCostPart[];
+  window?: { start: string; end: string };
+  scope?: string;
 }) {
   const { t } = useTranslation();
   const reporting = useReportingCurrency();
@@ -96,6 +104,17 @@ function AllInCostBlock({
               fees: reporting.format(fees),
             })}
       </div>
+      <div style={noteStyle} data-testid="fund-charges-all-in-scope">
+        {t('fundCharges.allInScope', {
+          scope: scope || t('fundCharges.allOwners'),
+          period: window
+            ? t('fundCharges.allInPeriod', {
+                from: window.start,
+                to: window.end,
+              })
+            : t('fundCharges.allInPeriodDefault'),
+        })}
+      </div>
       {(stampDuty > 0 || fxCharges > 0) && (
         <div style={noteStyle} data-testid="fund-charges-all-in-fees-split">
           {t('fundCharges.allInFeesSplit', {
@@ -133,6 +152,8 @@ export function FundChargesSummary({
   charges,
   allInCost,
   allInAccounts = [],
+  window,
+  scope,
 }: Props) {
   const { t } = useTranslation();
   const reporting = useReportingCurrency();
@@ -178,7 +199,12 @@ export function FundChargesSummary({
       </div>
       {note && <div style={noteStyle}>{note}</div>}
       {allInCost && (
-        <AllInCostBlock part={allInCost} accounts={allInAccounts} />
+        <AllInCostBlock
+          part={allInCost}
+          accounts={allInAccounts}
+          window={window}
+          scope={scope}
+        />
       )}
     </div>
   );

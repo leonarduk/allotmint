@@ -69,6 +69,7 @@
     "accountStocks": "Aktien gesamt: {{amount}}",
     "accountInterest": "Zinssatz: {{rate}} % p. a.",
     "noTransactions": "Noch keine Buchungen auf diesem Konto.",
+    "unknownInstrument": "unbekanntes Instrument",
     "positions": "Positionen",
     "noPositions": "Dieses Konto hält keine Positionen.",
     "value": "Wert",

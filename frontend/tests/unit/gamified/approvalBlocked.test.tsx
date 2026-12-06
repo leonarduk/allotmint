@@ -134,7 +134,7 @@ describe('approval-blocked crops (#10812)', () => {
       screen
         .getByRole('link', { name: 'Open Trading Rules' })
         .getAttribute('href')
-    ).toBe('/settings');
+    ).toBe('/trading-rules');
 
     const zprx = screen.getByRole('link', { name: /ZPRX\.DE/ });
     expect(within(zprx).getByText('Ready 2026-11-06')).toBeTruthy();

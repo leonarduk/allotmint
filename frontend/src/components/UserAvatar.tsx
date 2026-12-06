@@ -25,7 +25,7 @@ export default function UserAvatar() {
     />
   );
   return (
-    <Link to="/settings" className="ml-4 cursor-pointer hover:opacity-80">
+    <Link to="/trading-rules" className="ml-4 cursor-pointer hover:opacity-80">
       {content}
     </Link>
   );

@@ -15,6 +15,6 @@ describe("UserAvatar", () => {
         </MemoryRouter>
       </AuthContext.Provider>,
     );
-    expect(screen.getByRole("link")).toHaveAttribute("href", "/settings");
+    expect(screen.getByRole("link")).toHaveAttribute("href", "/trading-rules");
   });
 });

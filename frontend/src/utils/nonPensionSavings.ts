@@ -4,7 +4,7 @@ import { pensionAccountKind } from './accountTypes';
 export type NonPensionSavings = {
   /** Combined GBP value (cash plus holdings) of the accounts left out of the forecast. */
   total: number;
-  /** GBP value of each such account, keyed by its account_type. */
+  /** GBP value of the accounts of each account_type (same-type accounts are summed). */
   byAccount: Record<string, number>;
   /** Account types holding something with no GBP value (e.g. cash with no FX rate). */
   unvalued: string[];
@@ -32,7 +32,9 @@ export function nonPensionSavings(accounts: Account[]): NonPensionSavings {
     const value = account.value_estimate_gbp ?? 0;
     byAccount[account.account_type] = (byAccount[account.account_type] ?? 0) + value;
     total += value;
-    if (account.holdings?.some(isUnvalued)) unvalued.push(account.account_type);
+    if (account.holdings?.some(isUnvalued) && !unvalued.includes(account.account_type)) {
+      unvalued.push(account.account_type);
+    }
   }
   return { total, byAccount, unvalued };
 }

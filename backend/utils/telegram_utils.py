@@ -82,7 +82,7 @@ def _missing_config(token: Any, chat_id: Any) -> bool:
     if missing:
         logger.debug(
             "Missing Telegram configuration: %s",
-            ", ".join(missing),
+            sanitise_log_value(", ".join(missing)),
             extra={"skip_telegram": True},
         )
     return bool(missing)
@@ -174,7 +174,7 @@ def send_message(text: str) -> None:
     """Fire-and-forget :func:`deliver_message` for alerts; a skipped send is logged at DEBUG."""
     reason = deliver_message(text)
     if reason is not None:
-        logger.debug("Telegram message not sent: %s", reason, extra={"skip_telegram": True})
+        logger.debug("Telegram message not sent: %s", sanitise_log_value(reason), extra={"skip_telegram": True})
 
 
 class TelegramLogHandler(logging.Handler):

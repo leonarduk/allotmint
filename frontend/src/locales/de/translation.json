@@ -200,6 +200,7 @@
     "sleeveNote": "Wert je Segment (Kern und z. B. spekulativ) anhand der Segment-Zuordnungen jedes Eigentümers; einrichten auf der Seite Strategie."
   },
   "app": {
+    "skipToContent": "Zum Hauptinhalt springen",
     "close": "Schließen",
     "last": "Zuletzt:",
     "loading": "Laden…",
@@ -216,6 +217,9 @@
       "preferences": "Einstellungen"
     },
     "modes": {
+      "alerts": "Benachrichtigungen",
+      "createaccount": "Konto erstellen",
+      "virtual": "Virtuelles Portfolio",
       "accounts": "Konten",
       "alertsettings": "Alarm-Einstellungen",
       "allocation": "Allokation",

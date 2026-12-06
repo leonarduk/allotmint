@@ -444,6 +444,27 @@ h1 {
     font-weight: 600;
 }
 
+/* Accessibility basics (#11699): visible keyboard focus + skip link. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--focus-ring-color, #60a5fa);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  left: 0.5rem;
+  top: -4rem;
+  z-index: 1000;
+  padding: 0.5rem 1rem;
+  border-radius: 0.375rem;
+  background: #1d4ed8;
+  color: #fff;
+}
+
+.skip-link:focus {
+  top: 0.5rem;
+}
+
 /* Secondary outline button. Colours come from theme tokens so the label keeps
    >= 4.5:1 contrast in both light and dark mode (was hard-coded text-white,
    which rendered white-on-near-white in light mode, #11692). */

@@ -1214,11 +1214,11 @@ export function GroupPortfolioView({ slug, owners, onTradeInfo }: Props) {
       >
         <div>
           {portfolioLoading ? (
-            <h2 aria-hidden="true">
+            <h1 aria-hidden="true">
               <TextSkeleton width="10rem" label="" />
-            </h2>
+            </h1>
           ) : (
-            <h2>{getGroupDisplayName(slug, portfolio.name, t)}</h2>
+            <h1>{getGroupDisplayName(slug, portfolio.name, t)}</h1>
           )}
           {pricingDate && (
             <PricingAsOf

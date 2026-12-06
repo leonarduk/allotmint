@@ -92,6 +92,17 @@ def is_defined_contribution_account(account_type: str) -> bool:
     The single classifier behind :func:`dc_pension_pot_gbp`, so an account is
     counted in exactly one place and a defined benefit scheme is never added to
     a pot (#11572).
+
+    Contract (callers such as allotmint-pro's ``is_pension_account`` rely on it):
+
+    * Case-insensitive: the input is stripped and lower-cased before matching, so
+      ``"sipp"``, ``"SIPP"`` and ``"kz:sipp"`` are all True.
+    * Matches whole tokens of the slug split on non-alphanumerics (``sipp``,
+      ``ssas``, ``pension``), not substrings, so ``"visa"`` is False.
+    * A defined benefit scheme wins: ``"db-pension"`` and ``"final-salary pension"``
+      are False (see :func:`is_defined_benefit_account`).
+    * ``""``, whitespace-only and ``None`` return False and never raise, so callers
+      need no empty-input guard of their own.
     """
     if is_defined_benefit_account(account_type):
         return False

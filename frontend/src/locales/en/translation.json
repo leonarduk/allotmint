@@ -5573,6 +5573,8 @@
   "providers": {
     "title": "Providers",
     "subtitle": "Banks, platforms and pension companies, shared by all household users.",
+    "show": "Show providers",
+    "hide": "Hide providers",
     "add": "Add provider",
     "edit": "Edit",
     "remove": "Remove",

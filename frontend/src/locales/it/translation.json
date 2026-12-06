@@ -5580,6 +5580,8 @@
   "providers": {
     "title": "Fornitori",
     "subtitle": "Banche, piattaforme e fondi pensione, condivisi da tutti i membri della famiglia.",
+    "show": "Mostra fornitori",
+    "hide": "Nascondi fornitori",
     "add": "Aggiungi fornitore",
     "edit": "Modifica",
     "remove": "Rimuovi",

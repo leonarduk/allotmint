@@ -5580,6 +5580,8 @@
   "providers": {
     "title": "Proveedores",
     "subtitle": "Bancos, plataformas y gestoras de pensiones, compartidos por todos los miembros del hogar.",
+    "show": "Mostrar proveedores",
+    "hide": "Ocultar proveedores",
     "add": "Añadir proveedor",
     "edit": "Editar",
     "remove": "Quitar",

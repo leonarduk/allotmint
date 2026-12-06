@@ -409,7 +409,7 @@ describe("Account management page", () => {
 
     expect(link).toHaveAttribute("href", "https://example.com/");
     expect(within(account).getByRole("button", { name: /Rainy day/ })).not.toContainElement(link);
-    expect(screen.getByRole("heading", { name: "Providers" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /^Providers/ })).toBeInTheDocument();
   });
 
   it("shows each account's cash, stock value and interest rate below its provider line (#11617)", async () => {

@@ -336,3 +336,85 @@ def test_account_valid_missing_returns_404(monkeypatch, tmp_path):
     client = _client(monkeypatch, tmp_path)
     resp = client.get("/account/noowner/noaccount")
     assert resp.status_code == 404
+
+
+_LOOK_THROUGH_PATHS = ["/portfolio/alice/look-through", "/portfolio-group/all/look-through"]
+_FUND_META = {
+    "WRLD.L": {
+        "name": "World ETF",
+        "instrumentType": "ETF",
+        "isin": "IE00B0000001",
+        "look_through": {
+            "source": "morningstar",
+            "as_of": "2026-08-31",
+            "countries": {"United States": 100.0},
+            "sectors": {"Information Technology": 100.0},
+            "top_holdings": [{"name": f"Company {i}", "weight_pct": 10.0 - i} for i in range(4)],
+            "holdings_count": 1000,
+        },
+    },
+    "MSFT.N": {"name": "Microsoft", "instrumentType": "EQUITY", "isin": "US5949181045"},
+}
+
+
+def _real_look_through_client(monkeypatch, tmp_path):
+    """Client whose look-through routes run the real ``compute_look_through`` on stored-style rows."""
+    from backend.common import look_through
+
+    client = _client(monkeypatch, tmp_path)
+    monkeypatch.setattr(
+        "backend.routes.portfolio.portfolio_mod.build_owner_portfolio",
+        lambda owner, root, pricing_date=None: {"owner": owner, "accounts": []},
+    )
+    monkeypatch.setattr(
+        "backend.routes.portfolio.group_portfolio.build_group_portfolio",
+        lambda slug, **_kwargs: {"slug": slug, "accounts": []},
+    )
+    monkeypatch.setattr(look_through, "get_instrument_meta", lambda t: _FUND_META.get(t, {}))
+    monkeypatch.setattr(
+        look_through,
+        "aggregate_by_ticker",
+        lambda _p: [
+            {"ticker": "WRLD.L", "name": "World ETF", "market_value_gbp": 1000.0, "sector": None, "region": None},
+            {"ticker": "MSFT.N", "name": "Microsoft", "market_value_gbp": 200.0, "sector": "Tech", "region": "US"},
+        ],
+    )
+    return client
+
+
+@pytest.mark.parametrize("path", _LOOK_THROUGH_PATHS)
+@pytest.mark.parametrize(
+    "query, expected_status",
+    [("?holdings_limit=0", 200), ("?holdings_limit=5000", 200), ("?holdings_limit=5001", 422), ("", 200)],
+)
+def test_look_through_holdings_limit_bounds(monkeypatch, tmp_path, path, query, expected_status):
+    client = _real_look_through_client(monkeypatch, tmp_path)
+    assert client.get(path + query).status_code == expected_status
+
+
+@pytest.mark.parametrize("path", _LOOK_THROUGH_PATHS)
+def test_look_through_holdings_limit_zero_means_no_holding_rows(monkeypatch, tmp_path, path):
+    """``0`` is "zero rows", not "no limit": totals are still returned, the table is empty."""
+    client = _real_look_through_client(monkeypatch, tmp_path)
+
+    body = client.get(path + "?holdings_limit=0").json()
+
+    assert body["holdings"] == []
+    assert body["total_value_gbp"] == 1200.0
+
+
+@pytest.mark.parametrize("path", _LOOK_THROUGH_PATHS)
+def test_look_through_holding_rows_surface_ticker_only_for_direct_holdings(monkeypatch, tmp_path, path):
+    client = _real_look_through_client(monkeypatch, tmp_path)
+
+    rows = client.get(path + "?holdings_limit=2").json()["holdings"]
+
+    by_key = {r["key"]: r for r in rows}
+    # Directly-held security: ticker is the held instrument's.
+    assert by_key["US5949181045"]["ticker"] == "MSFT.N"
+    # Constituent reached only through a fund is not directly held, so has no ticker.
+    assert by_key["NAME:COMPANY 0"]["ticker"] is None
+    # Aggregate rows ("rest" past the limit, "other" fund residue) never surface a misleading ticker.
+    aggregates = [r for r in rows if r["kind"] in ("rest", "other")]
+    assert {r["kind"] for r in aggregates} == {"rest", "other"}
+    assert all(r["ticker"] is None for r in aggregates)

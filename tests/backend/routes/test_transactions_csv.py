@@ -161,7 +161,7 @@ def test_balancing_rows_the_app_wrote_round_trip(env):
 
 def test_preview_is_the_default_and_writes_nothing(env):
     client, owner_dir = env
-    data = _csv("date,type,amount_minor,reason", "2024-02-01,deposit,1000,top up")
+    data = _csv("date,type,amount_gbp,reason", "2024-02-01,deposit,10.00,top up")
 
     response = _import(client, "isa-2", data)
 
@@ -176,8 +176,8 @@ def test_bad_rows_are_reported_and_only_good_ones_written(env):
     client, owner_dir = env
     future = (date.today() + timedelta(days=10)).isoformat()
     data = _csv(
-        "date,type,ticker,units,price_gbp,amount_minor,fees,stamp_duty,extra",
-        "2024-02-01,DEPOSIT,,,,1000,,,",
+        "date,type,ticker,units,price_gbp,amount_gbp,fees,stamp_duty,extra",
+        "2024-02-01,DEPOSIT,,,,10.00,,,",
         "01/02/2024,DEPOSIT,,,,1000,,,",
         f"{future},DEPOSIT,,,,1000,,,",
         "2024-02-01,DEPOSIT,,,,lots,,,",
@@ -205,7 +205,8 @@ def test_a_number_too_large_for_arithmetic_is_a_bad_row(env, column):
     if column == "quantity":
         data = _csv("date,type,extra", f'2024-02-01,BUY,"{{""quantity"": {huge}}}"')
     else:
-        data = _csv("date,type,amount_minor", f"2024-02-01,DEPOSIT,{huge}")
+        data = _csv("date,type,amount_gbp", f"2024-02-01,DEPOSIT,{huge}")
+        column = "amount_gbp"
 
     response = _import(client, "isa-2", data)
 
@@ -220,7 +221,7 @@ def test_import_keeps_the_history_of_a_read_only_ledger(env, tmp_path, monkeypat
     _write(shared / OWNER / "isa-2_transactions.json", {"trade_cash_effects": True, "transactions": [old]})
     monkeypatch.setattr("backend.routes.transactions._global_accounts_root", lambda: shared)
 
-    response = _import(client, "isa-2", _csv("date,type,amount_minor", "2024-02-01,DEPOSIT,50"), dry_run=False)
+    response = _import(client, "isa-2", _csv("date,type,amount_gbp", "2024-02-01,DEPOSIT,0.50"), dry_run=False)
 
     assert response.json()["counts"]["new"] == 1
     document = json.loads((owner_dir / "isa-2_transactions.json").read_text(encoding="utf-8"))
@@ -232,10 +233,10 @@ def test_import_keeps_the_history_of_a_read_only_ledger(env, tmp_path, monkeypat
 def test_cash_isa_takes_cash_rows_only(env):
     client, owner_dir = env
     data = _csv(
-        "date,type,ticker,units,price_gbp,amount_minor",
-        "2024-02-01,DEPOSIT,,,,1000",
-        "2024-02-02,INTEREST,,,,5",
-        "2024-02-03,DIVIDEND,AAA.L,,,100",
+        "date,type,ticker,units,price_gbp,amount_gbp",
+        "2024-02-01,DEPOSIT,,,,10.00",
+        "2024-02-02,INTEREST,,,,0.05",
+        "2024-02-03,DIVIDEND,AAA.L,,,1.00",
         "2024-02-04,BUY,AAA.L,1,2,",
     )
 
@@ -250,9 +251,9 @@ def test_cash_isa_takes_cash_rows_only(env):
 def test_duplicates_are_counted_not_collapsed(env):
     client, owner_dir = env
     line = "2024-02-01,DEPOSIT,1000"
-    _import(client, "isa-2", _csv("date,type,amount_minor", line), dry_run=False)
+    _import(client, "isa-2", _csv("date,type,amount_gbp", line), dry_run=False)
 
-    body = _import(client, "isa-2", _csv("date,type,amount_minor", line, line), dry_run=False).json()
+    body = _import(client, "isa-2", _csv("date,type,amount_gbp", line, line), dry_run=False).json()
 
     assert body["counts"] == {"new": 1, "duplicate": 1, "error": 0}
     assert len(_stored(owner_dir, "isa-2")) == 2
@@ -261,7 +262,7 @@ def test_duplicates_are_counted_not_collapsed(env):
 def test_external_id_is_matched_across_the_owners_accounts_and_within_the_file(env):
     client, _ = env
     data = _csv(
-        "date,type,amount_minor,external_id",
+        "date,type,amount_gbp,external_id",
         "2025-02-01,DEPOSIT,1,ext-1",
         "2025-02-01,DEPOSIT,2,ext-2",
         "2025-02-02,DEPOSIT,3,ext-2",
@@ -275,7 +276,7 @@ def test_external_id_is_matched_across_the_owners_accounts_and_within_the_file(e
 
 def test_a_row_differing_only_in_notes_is_a_duplicate(env):
     client, _ = env
-    data = _csv("date,type,amount_minor,reason", "2024-01-02,DEPOSIT,500000,reworded")
+    data = _csv("date,type,amount_gbp,reason", "2024-01-02,DEPOSIT,5000.00,reworded")
 
     assert _import(client, "isa", data).json()["rows"][0]["status"] == "duplicate"
 
@@ -292,7 +293,7 @@ def test_a_row_differing_only_in_notes_is_a_duplicate(env):
 def test_a_file_cannot_pass_other_rows_off_as_balancing_rows(env, row):
     client, owner_dir = env
     fields, flag = row.rsplit(",", 1)
-    data = _csv("date,type,ticker,units,price_gbp,amount_minor,extra", f'{fields},"{{""synthetic"": {flag}}}"')
+    data = _csv("date,type,ticker,units,price_gbp,amount_gbp,extra", f'{fields},"{{""synthetic"": {flag}}}"')
 
     body = _import(client, "isa-2", data, dry_run=False).json()
 
@@ -318,7 +319,7 @@ def test_a_row_without_the_held_rows_external_id_says_how_to_import_it(env):
 def test_unrecognised_type_is_imported_with_a_warning(env):
     client, _ = env
 
-    row = _import(client, "isa-2", _csv("date,type,amount_minor", "2024-02-01,Groceries,5")).json()["rows"][0]
+    row = _import(client, "isa-2", _csv("date,type,amount_gbp", "2024-02-01,Groceries,5")).json()["rows"][0]
 
     assert (row["status"], row["type"]) == ("new", "Groceries")
     assert "does not change holdings or cash" in row["warning"]
@@ -347,7 +348,7 @@ def test_unreadable_ledger_is_never_overwritten(env):
     path = owner_dir / "isa_transactions.json"
     path.write_text("{broken", encoding="utf-8")
 
-    response = _import(client, "isa", _csv("date,type,amount_minor", "2024-02-01,DEPOSIT,1"), dry_run=False)
+    response = _import(client, "isa", _csv("date,type,amount_gbp", "2024-02-01,DEPOSIT,1"), dry_run=False)
 
     assert response.status_code == 409
     assert path.read_text(encoding="utf-8") == "{broken"
@@ -363,7 +364,7 @@ def test_a_ledger_created_during_the_import_is_not_duplicated(env, monkeypatch):
 
     monkeypatch.setattr("backend.common.accounts_store.LocalAccountsStore.ensure_owner", ensure_owner)
 
-    response = _import(client, "isa-2", _csv("date,type,amount_minor", "2024-02-01,DEPOSIT,1"), dry_run=False)
+    response = _import(client, "isa-2", _csv("date,type,amount_gbp", "2024-02-01,DEPOSIT,0.01"), dry_run=False)
 
     assert response.json()["counts"] == {"new": 0, "duplicate": 1, "error": 0}
     assert _stored(owner_dir, "isa-2") == [row]
@@ -381,7 +382,7 @@ def test_failed_rebuild_rolls_the_rows_back(env, monkeypatch):
     monkeypatch.setattr("backend.common.accounts_store.LocalAccountsStore.rebuild_portfolio", rebuild)
 
     with pytest.raises(RuntimeError):
-        _import(client, "isa", _csv("date,type,amount_minor", "2024-02-01,DEPOSIT,1"), dry_run=False)
+        _import(client, "isa", _csv("date,type,amount_gbp", "2024-02-01,DEPOSIT,1"), dry_run=False)
 
     assert _stored(owner_dir, "isa") == ROWS
     assert len(calls) == 2
@@ -402,7 +403,7 @@ def test_rollback_removes_only_its_own_rows(env, monkeypatch):
     monkeypatch.setattr("backend.common.accounts_store.LocalAccountsStore.rebuild_portfolio", rebuild)
 
     with pytest.raises(RuntimeError):
-        _import(client, "isa", _csv("date,type,amount_minor", "2024-02-01,DEPOSIT,1"), dry_run=False)
+        _import(client, "isa", _csv("date,type,amount_gbp", "2024-02-01,DEPOSIT,1"), dry_run=False)
 
     assert _stored(owner_dir, "isa") == [*ROWS[1:], other]
 
@@ -411,7 +412,7 @@ def test_rollback_removes_only_its_own_rows(env, monkeypatch):
     "line,message",
     [
         ("2024-02-01,DEPOSIT,,,,1,,", None),
-        ("2024-02-01,DEPOSIT,,,,1e999,,", "amount_minor is not a finite number"),
+        ("2024-02-01,DEPOSIT,,,,1e999,,", "amount_gbp is too large"),
         ("2024-02-01,DEPOSIT,,,,1,,not json", "extra is not valid JSON"),
         ("2024-02-01,DEPOSIT,,,,1,,[1]", "extra must be a JSON object"),
         ("2024-02-01,DEPOSIT,,,,1,,,surplus", "more values than there are columns"),
@@ -420,14 +421,14 @@ def test_rollback_removes_only_its_own_rows(env, monkeypatch):
         ('2024-02-01,DEPOSIT,,,,,,"{""amount_minor"": NaN}"', "amount_minor is not a finite number"),
         ("2024-02-01,BUY,AAA.L,-1,2,,,", "units cannot be negative"),
         ("2024-02-01,BUY,AAA.L,,2,,,", "BUY needs units"),
-        ("2024-02-01,BUY,AAA.L,1,,,,", "BUY needs price_gbp or amount_minor"),
+        ("2024-02-01,BUY,AAA.L,1,,,,", "BUY needs price_gbp or amount_gbp"),
         ("2024-02-01,TRANSFER_IN,,,,100,,", None),
         ('2024-02-01,DEPOSIT,,,,1,,"{""synthetic"": false}"', None),
     ],
 )
 def test_each_row_rule_names_the_problem(env, line, message):
     client, _ = env
-    data = _csv("date,type,ticker,units,price_gbp,amount_minor,fees,extra", line)
+    data = _csv("date,type,ticker,units,price_gbp,amount_gbp,fees,extra", line)
 
     row = _import(client, "isa-2", data).json()["rows"][0]
 
@@ -436,7 +437,7 @@ def test_each_row_rule_names_the_problem(env, line, message):
 
 def test_a_value_the_api_could_not_serve_is_rejected(env):
     client, _ = env
-    data = _csv("date,type,amount_minor,extra", '2024-02-01,DEPOSIT,1,"{""instrument_name"": 5}"')
+    data = _csv("date,type,amount_gbp,extra", '2024-02-01,DEPOSIT,1,"{""instrument_name"": 5}"')
 
     row = _import(client, "isa-2", data).json()["rows"][0]
 
@@ -461,7 +462,7 @@ def test_a_file_over_the_size_limit_is_refused(env, monkeypatch):
     client, _ = env
     monkeypatch.setattr("backend.routes.transactions_csv.MAX_UPLOAD_BYTES", 10)
 
-    assert _import(client, "isa-2", _csv("date,type,amount_minor")).status_code == 413
+    assert _import(client, "isa-2", _csv("date,type,amount_gbp")).status_code == 413
 
 
 def test_export_keeps_values_a_column_cannot_hold(env):
@@ -471,13 +472,13 @@ def test_export_keeps_values_a_column_cannot_hold(env):
 
     record = next(csv.DictReader(io.StringIO(_export(client).decode(), newline="")))
 
-    assert record["amount_minor"] == record["reason"] == record["ticker"] == ""
+    assert record["amount_gbp"] == record["reason"] == record["ticker"] == ""
     assert json.loads(record["extra"]) == {"amount_minor": "12", "reason": "", "ticker": " X "}
 
 
 def test_a_known_external_id_is_a_duplicate_even_if_the_row_changed(env):
     client, _ = env
-    data = _csv("date,type,amount_minor,external_id", "2025-02-01,DEPOSIT,7,ext-1")
+    data = _csv("date,type,amount_gbp,external_id", "2025-02-01,DEPOSIT,7,ext-1")
 
     row = _import(client, "isa", data).json()["rows"][0]
 
@@ -495,7 +496,7 @@ def test_read_only_dataset_edge_cases(env, tmp_path, monkeypatch, root):
     # The listing used to find external ids is not what is under test here.
     monkeypatch.setattr("backend.routes.transactions.load_all_transactions", lambda _store: [])
 
-    response = _import(client, "isa-2", _csv("date,type,amount_minor", "2024-02-01,DEPOSIT,1"))
+    response = _import(client, "isa-2", _csv("date,type,amount_gbp", "2024-02-01,DEPOSIT,1"))
 
     assert response.status_code == (409 if root == "unreadable" else 200)
 
@@ -507,7 +508,7 @@ def test_a_new_ledger_without_a_transaction_list_gets_one(env, tmp_path, monkeyp
     _write(shared / OWNER / "isa-2_transactions.json", {"transactions": None})
     monkeypatch.setattr("backend.routes.transactions._global_accounts_root", lambda: shared)
 
-    response = _import(client, "isa-2", _csv("date,type,amount_minor", "2024-02-01,DEPOSIT,1"), dry_run=False)
+    response = _import(client, "isa-2", _csv("date,type,amount_gbp", "2024-02-01,DEPOSIT,1"), dry_run=False)
 
     assert response.json()["counts"]["new"] == 1
     assert len(_stored(owner_dir, "isa-2")) == 1
@@ -547,8 +548,96 @@ def test_export_is_allowed_in_demo_read_only_mode(demo_env):
 def test_import_is_still_refused_in_demo_read_only_mode(demo_env):
     client, shared = demo_env
 
-    response = _import(client, "isa", _csv("date,type,amount_minor", "2024-02-01,DEPOSIT,1"), dry_run=False)
+    response = _import(client, "isa", _csv("date,type,amount_gbp", "2024-02-01,DEPOSIT,1"), dry_run=False)
 
     assert response.status_code == 400
     ledger = json.loads((shared / OWNER / "isa_transactions.json").read_text())
     assert len(ledger["transactions"]) == len(ROWS)
+
+
+# --- Pounds, not pence (#11776) ---------------------------------------------
+
+
+def test_export_writes_pounds_with_two_decimals(env):
+    client, _ = env
+
+    records = list(csv.DictReader(io.StringIO(_export(client).decode(), newline="")))
+
+    assert "amount_minor" not in records[0]
+    assert [record["amount_gbp"] for record in records] == ["5000.00", "", "40.00"]
+    # Units and per-unit prices are not money amounts in pence: unchanged.
+    assert records[1]["price_gbp"] == "12.3456"
+    assert records[1]["fees"] == "6.5"
+
+
+@pytest.mark.parametrize(
+    "pence,pounds",
+    [(330, "3.30"), (5, "0.05"), (0, "0.00"), (-250, "-2.50"), (123456789, "1234567.89"), (330.5, "3.305")],
+)
+def test_pounds_cell_is_exact(pence, pounds):
+    assert ledger_csv._pounds_cell(pence) == pounds
+
+
+@pytest.mark.parametrize(
+    "text,pence",
+    [("3.30", 330), ("0.1", 10), ("0.30", 30), ("1234567.89", 123456789), ("19.99", 1999), ("3.305", 330.5)],
+)
+def test_import_reads_pounds_without_float_drift(text, pence):
+    stored = ledger_csv._pence_of(text)
+
+    assert stored == pence
+    # Whole pence are stored as ints, as the UI's own write does.
+    assert isinstance(stored, int) == isinstance(pence, int)
+
+
+def test_import_stores_the_same_value_as_the_ui(env):
+    client, owner_dir = env
+    data = _csv("date,type,amount_gbp,reason", "2024-02-01,INTEREST,3.30,interest", "2024-02-02,DEPOSIT,0.1,x")
+
+    _import(client, "isa-3", data, dry_run=False)
+
+    assert [row["amount_minor"] for row in _stored(owner_dir, "isa-3")] == [330, 10]
+
+
+def test_a_float_sum_cannot_drift_into_the_ledger(env):
+    client, owner_dir = env
+    # 0.1 + 0.2 is 0.30000000000000004 as a float.
+    _import(client, "isa-3", _csv("date,type,amount_gbp", "2024-02-01,DEPOSIT,0.30"), dry_run=False)
+
+    assert _stored(owner_dir, "isa-3")[0]["amount_minor"] == 30
+    assert _export(client, "isa-3").decode().splitlines()[1].split(",")[5] == "0.30"
+
+
+def test_the_old_pence_header_is_rejected_with_a_clear_message(env):
+    client, owner_dir = env
+
+    response = _import(client, "isa-3", _csv("date,type,amount_minor", "2024-02-01,DEPOSIT,330"), dry_run=False)
+
+    assert response.status_code == 400
+    assert "amount_minor" in response.json()["detail"]
+    assert "pence" in response.json()["detail"] and "amount_gbp" in response.json()["detail"]
+    assert _stored(owner_dir, "isa-3") == []
+
+
+def test_a_pence_amount_in_extra_cannot_sit_beside_a_pounds_cell(env):
+    client, _ = env
+    data = _csv("date,type,amount_gbp,extra", '2024-02-01,DEPOSIT,3.30,"{""amount_minor"": 330}"')
+
+    row = _import(client, "isa-3", data).json()["rows"][0]
+
+    assert (row["status"], row["message"]) == ("error", "extra repeats the column amount_gbp")
+
+
+def test_cash_rows_round_trip_exactly_through_the_csv(env):
+    client, owner_dir = env
+    rows = [
+        {"date": "2024-03-01", "type": "INTEREST", "amount_minor": 330, "reason": "a"},
+        {"date": "2024-03-02", "type": "DEPOSIT", "amount_minor": 10, "reason": "b"},
+        {"date": "2024-03-03", "type": "DEPOSIT", "amount_minor": 1999, "reason": "c"},
+        {"date": "2024-03-04", "type": "INTEREST", "amount_minor": 123456789, "reason": "d"},
+    ]
+    _write(owner_dir / "isa_transactions.json", {"owner": OWNER, "account_type": "isa", "transactions": rows})
+
+    _import(client, "isa-3", _export(client), dry_run=False)
+
+    assert _stored(owner_dir, "isa-3") == rows

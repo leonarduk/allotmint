@@ -237,4 +237,3 @@ def test_account_charges_window_skips_unusable_rows():
     ]
     # Only the refund counts, and a net refund is floored at 0 rather than negative.
     assert _account_charges_window(rows, {"usd": usd}, date(2026, 12, 6)) == 0.0
-

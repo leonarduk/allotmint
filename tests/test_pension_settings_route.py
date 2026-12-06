@@ -4,7 +4,9 @@ import pytest
 from fastapi.testclient import TestClient
 
 from backend.app import create_app
+from backend.common.settings_file import SettingsUnreadableError
 from backend.config import config
+from backend.routes import pension as pension_routes
 
 
 @pytest.fixture
@@ -196,5 +198,24 @@ def test_clearing_does_not_touch_a_partner_linked_to_someone_else(client, tmp_pa
 
     _put(client, {})
 
+    assert _get(client, "bob").json() == {"death_age": 90, "partner": "carol"}
+    assert _get(client, "carol").json() == {"death_age": 90, "partner": "bob"}
+
+
+def test_a_partner_save_that_fails_leaves_the_third_party_link_alone(client, tmp_path, monkeypatch):
+    _person(tmp_path, "bob", partner="carol")
+    _person(tmp_path, "carol", partner="bob")
+    real_save = pension_routes.save_pension_settings
+
+    def flaky_save(owner, settings, root):
+        if owner == "bob":
+            raise SettingsUnreadableError("unreadable")
+        return real_save(owner, settings, root)
+
+    monkeypatch.setattr(pension_routes, "save_pension_settings", flaky_save)
+
+    assert _put(client, {"partner": "bob"}).status_code == 200
+
+    # bob's side could not be written, so carol is not cleared on bob's behalf.
     assert _get(client, "bob").json() == {"death_age": 90, "partner": "carol"}
     assert _get(client, "carol").json() == {"death_age": 90, "partner": "bob"}

@@ -418,3 +418,28 @@ def test_look_through_holding_rows_surface_ticker_only_for_direct_holdings(monke
     aggregates = [r for r in rows if r["kind"] in ("rest", "other")]
     assert {r["kind"] for r in aggregates} == {"rest", "other"}
     assert all(r["ticker"] is None for r in aggregates)
+
+
+@pytest.mark.parametrize("path", _LOOK_THROUGH_PATHS)
+def test_look_through_omitted_holdings_limit_applies_default_cap(monkeypatch, tmp_path, path):
+    """Omitting ``holdings_limit`` caps rows at the default; an explicit larger limit returns them all."""
+    from backend.common import look_through
+
+    client = _real_look_through_client(monkeypatch, tmp_path)
+    extra = look_through.DEFAULT_HOLDINGS_LIMIT + 5
+    monkeypatch.setattr(
+        look_through,
+        "aggregate_by_ticker",
+        lambda _p: [
+            {"ticker": f"T{i}.L", "name": f"Stock {i}", "market_value_gbp": 10.0 + i, "sector": "Tech", "region": "US"}
+            for i in range(extra)
+        ],
+    )
+
+    default_rows = client.get(path).json()["holdings"]
+    all_rows = client.get(path + "?holdings_limit=5000").json()["holdings"]
+
+    assert [r["kind"] for r in default_rows].count("rest") == 1
+    assert len(default_rows) == look_through.DEFAULT_HOLDINGS_LIMIT + 1
+    assert len(all_rows) == extra
+    assert all(r["kind"] != "rest" for r in all_rows)

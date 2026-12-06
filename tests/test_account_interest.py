@@ -202,7 +202,9 @@ def test_out_of_range_settings_are_rejected(client, owner_dir, body):
 
 
 def test_a_new_account_is_created_with_its_interest_settings(client, owner_dir):
-    resp = client.post("/accounts", json={"owner": OWNER, "account_type": "savings", "interest_rate": 4.25, "interest_day": 5})
+    resp = client.post(
+        "/accounts", json={"owner": OWNER, "account_type": "savings", "interest_rate": 4.25, "interest_day": 5}
+    )
 
     assert resp.status_code == 201
     assert (resp.json()["interest_rate"], resp.json()["interest_day"]) == ("4.25", "5")

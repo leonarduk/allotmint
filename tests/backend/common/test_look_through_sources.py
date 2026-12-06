@@ -401,3 +401,81 @@ def test_parse_spdr_holdings_ignores_a_workbook_without_a_holdings_table():
 
     assert src.parse_spdr_holdings(buf.getvalue(), "IE00BSPLC298", TODAY, "u") is None
     assert src._spdr_meta([("Fund Name:", None)], "ISIN:") is None
+
+
+# ──────────────────────────────────────────────────────────────
+# iShares holdings CSV, imported by hand (#11492)
+# ──────────────────────────────────────────────────────────────
+ISHARES_CSV = (
+    '\ufeffFund Holdings as of,"28/Nov/2026"\n'
+    'Inception Date,"28/Apr/2000"\n'
+    'Shares Outstanding,"123,456,789.00"\n'
+    "\xa0\n"
+    "Issuer Ticker,Name,Sector,Asset Class,Market Value,Weight (%),Notional Value,Nominal,Price,"
+    "Location,Exchange,Market Currency\n"
+    '"AZN","ASTRAZENECA PLC","Health Care","Equity","1,200,000.00","50.00","1,200,000.00","1","1",'
+    '"United Kingdom","London Stock Exchange","GBP"\n'
+    '"NESN","NESTLE SA","Consumer Staples","Equity","720,000.00","30.00","720,000.00","1","1",'
+    '"Switzerland","SIX Swiss Exchange","CHF"\n'
+    '"SAP","SAP","Information Technology","Equity","360,000.00","15.00","360,000.00","1","1",'
+    '"Germany","Xetra","EUR"\n'
+    '"GBP","GBP CASH","Cash and/or Derivatives","Cash","96,000.00","4.00","96,000.00","1","1",'
+    '"United Kingdom","-","GBP"\n'
+    '"XYZ","SMALL CO","-","Equity","24,000.00","1.00","24,000.00","1","1","-","-","GBP"\n'
+    '"Z","FTSE 100 DEC 26","Cash and/or Derivatives","Futures","0.00","-0.10","0.00","1","1",'
+    '"United Kingdom","-","GBP"\n'
+    "\xa0\n"
+    '"The content contained herein is owned or licensed by BlackRock."\n'
+)
+
+
+def test_parse_ishares_holdings_reads_the_whole_fund():
+    block = src.parse_ishares_holdings(ISHARES_CSV, "ie00b1fzs350", TODAY, "IEFV_holdings.csv")
+
+    assert block["source"] == "ishares"
+    assert block["source_id"] == "IE00B1FZS350"
+    assert block["imported_from"] == "IEFV_holdings.csv"
+    assert block["as_of"] == "2026-11-28"
+    assert block["fetched"] == "2026-10-07"
+    # Cash counts towards the breakdown but is not a holding; negative futures lines are skipped.
+    assert block["holdings_count"] == 4
+    assert block["countries"] == {
+        "United Kingdom": 50.0,
+        "Switzerland": 30.0,
+        "Germany": 15.0,
+        "Cash": 4.0,
+        "Unclassified": 1.0,
+    }
+    assert block["sectors"]["Cash"] == 4.0
+    assert block["sectors"]["Other"] == 1.0
+    assert [h["name"] for h in block["top_holdings"]] == ["ASTRAZENECA PLC", "NESTLE SA", "SAP"]
+    assert block["top_holdings"][0] == {
+        "name": "ASTRAZENECA PLC",
+        "isin": None,
+        "weight_pct": 50.0,
+        "country": "United Kingdom",
+        "sector": "Health Care",
+    }
+
+
+def test_parse_ishares_holdings_reads_an_isin_column_and_us_style_dates():
+    text = (
+        'Fund Holdings as of,"Nov 28, 2026"\n'
+        "Ticker,Name,Sector,Asset Class,Weight (%),ISIN,Location\n"
+        '"AAPL","APPLE INC","Information Technology","Equity","100.00","US0378331005","United States"\n'
+    )
+    block = src.parse_ishares_holdings(text, "IE00TEST0001", TODAY, "f.csv")
+
+    assert block["as_of"] == "2026-11-28"
+    assert block["top_holdings"][0]["isin"] == "US0378331005"
+
+
+def test_parse_ishares_holdings_without_a_table_or_weights_is_not_covered():
+    assert src.parse_ishares_holdings("<html>product page</html>", "IE00TEST0001", TODAY, "f.csv") is None
+    no_weights = "Name,Weight (%),Asset Class\nCASH,-,Cash\n"
+    assert src.parse_ishares_holdings(no_weights, "IE00TEST0001", TODAY, "f.csv") is None
+
+
+def test_parse_ishares_holdings_with_an_unreadable_date_has_no_as_of():
+    text = 'Fund Holdings as of,"soon"\nName,Weight (%)\n"A","100"\n'
+    assert src.parse_ishares_holdings(text, "IE00TEST0001", TODAY, "f.csv")["as_of"] is None

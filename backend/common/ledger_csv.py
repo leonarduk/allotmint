@@ -122,20 +122,20 @@ def _cell_for(column: str, value: Any) -> Optional[str]:
 
 
 def _pounds_cell(pence: Any) -> Optional[str]:
-    """``pence`` as pounds: at least two decimals, no separators, exact."""
+    """``pence`` as pounds: two decimals, no separators, exact; ``None`` for a fraction of a penny."""
     if not _is_finite_number(pence):
         return None
     try:
-        pounds = Decimal(repr(pence)).scaleb(-2).normalize()
-        if pounds.as_tuple().exponent > -2:
-            pounds = pounds.quantize(Decimal("0.01"))
-        return format(pounds, "f")
+        exact = Decimal(repr(pence))
+        if exact != exact.to_integral_value():
+            return None  # Part of a penny: only ``extra`` can hold it unchanged.
+        return format(exact.scaleb(-2).quantize(Decimal("0.01")), "f")
     except InvalidOperation:
         return None
 
 
 def _pence_of(text: str) -> Any:
-    """The pence in a pounds ``text``: an int when whole, so it matches the UI's own write."""
+    """The whole pence in a pounds ``text``, an int as the UI's own write is; a part of a penny is refused."""
     try:
         pounds = Decimal(text)
     except InvalidOperation:
@@ -145,7 +145,9 @@ def _pence_of(text: str) -> Any:
     pence = pounds.scaleb(2)
     if pence.adjusted() >= _MAX_PENCE_DIGITS:
         raise ValueError(f"{_AMOUNT_COLUMN} is too large")
-    return int(pence) if pence == pence.to_integral_value() else float(pence)
+    if pence != pence.to_integral_value():
+        raise ValueError(f"{_AMOUNT_COLUMN} has more than 2 decimal places: {text!r}")
+    return int(pence)
 
 
 def _export_record(row: Mapping[str, Any]) -> List[str]:

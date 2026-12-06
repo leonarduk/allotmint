@@ -572,7 +572,7 @@ def test_export_writes_pounds_with_two_decimals(env):
 
 @pytest.mark.parametrize(
     "pence,pounds",
-    [(330, "3.30"), (5, "0.05"), (0, "0.00"), (-250, "-2.50"), (123456789, "1234567.89"), (330.5, "3.305")],
+    [(330, "3.30"), (5, "0.05"), (0, "0.00"), (-250, "-2.50"), (123456789, "1234567.89"), (330.0, "3.30")],
 )
 def test_pounds_cell_is_exact(pence, pounds):
     assert ledger_csv._pounds_cell(pence) == pounds
@@ -580,14 +580,31 @@ def test_pounds_cell_is_exact(pence, pounds):
 
 @pytest.mark.parametrize(
     "text,pence",
-    [("3.30", 330), ("0.1", 10), ("0.30", 30), ("1234567.89", 123456789), ("19.99", 1999), ("3.305", 330.5)],
+    [("3.30", 330), ("0.1", 10), ("0.30", 30), ("1234567.89", 123456789), ("19.99", 1999), ("3", 300)],
 )
 def test_import_reads_pounds_without_float_drift(text, pence):
     stored = ledger_csv._pence_of(text)
 
     assert stored == pence
     # Whole pence are stored as ints, as the UI's own write does.
-    assert isinstance(stored, int) == isinstance(pence, int)
+    assert isinstance(stored, int)
+
+
+@pytest.mark.parametrize("text", ["3.305", "0.001", "1e-3"])
+def test_part_of_a_penny_is_refused_on_import(text):
+    with pytest.raises(ValueError, match="more than 2 decimal places"):
+        ledger_csv._pence_of(text)
+
+
+def test_a_fractional_pence_ledger_value_is_exported_in_extra_unchanged(env):
+    client, owner_dir = env
+    rows = [{"date": "2024-03-01", "type": "INTEREST", "amount_minor": 330.5}]
+    _write(owner_dir / "isa_transactions.json", {"owner": OWNER, "account_type": "isa", "transactions": rows})
+
+    record = next(csv.DictReader(io.StringIO(_export(client).decode(), newline="")))
+
+    assert record["amount_gbp"] == ""
+    assert json.loads(record["extra"]) == {"amount_minor": 330.5}
 
 
 def test_import_stores_the_same_value_as_the_ui(env):

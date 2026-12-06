@@ -574,8 +574,8 @@ describe("GroupPortfolioView", () => {
       .getAllByRole("table")
       .find((table) => within(table).queryByText("Owner"));
     expect(ownerTable).toBeTruthy();
-    expect(within(ownerTable!).getByText("1W Change")).toBeInTheDocument();
-    expect(within(ownerTable!).getByText("3Y Change")).toBeInTheDocument();
+    expect(within(ownerTable!).getByText("1W Price Change")).toBeInTheDocument();
+    expect(within(ownerTable!).getByText("3Y Price Change")).toBeInTheDocument();
     expect(within(ownerTable!).queryByText("Gain Since Purchase")).toBeNull();
 
     const ownerRow = within(ownerTable!)
@@ -649,10 +649,10 @@ describe("GroupPortfolioView", () => {
       within(within(ownerTable).getByText("3Y Total Return").closest("th")!).getByRole("button"),
     ).toHaveAttribute("aria-expanded", "true");
     const priceTip = within(
-      within(ownerTable).getByText("3Y Change").closest("th")!,
+      within(ownerTable).getByText("3Y Price Change").closest("th")!,
     ).getByRole("tooltip");
     expect(priceTip).toHaveTextContent("Not a time-weighted return");
-    expect(within(ownerTable).getByText("3Y Change")).not.toHaveAttribute("title");
+    expect(within(ownerTable).getByText("3Y Price Change")).not.toHaveAttribute("title");
     const cellsFor = (name: string) =>
       within(
         within(ownerTable)
@@ -662,7 +662,7 @@ describe("GroupPortfolioView", () => {
         .getAllByRole("cell")
         .map((cell) => cell.textContent?.trim());
 
-    // 1Y then 3Y total return (£, %) follow the price-only 3Y Change in column 9.
+    // 1Y then 3Y total return (£, %) follow the price-only 3Y Price Change in column 9.
     await waitFor(() =>
       expect(cellsFor("Alice Example").slice(8, 14)).toEqual([
         "£20.00 (2.04%)",

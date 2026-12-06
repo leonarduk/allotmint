@@ -85,6 +85,10 @@ export function mergeReports(
         account_label: `${r.owner} ${row.account_label}`,
       }))
     ),
+    account_charges_last_12_months_gbp: reports.reduce(
+      (s, r) => s + (r.account_charges_last_12_months_gbp ?? 0),
+      0
+    ),
     account_charges_by_year: [...charges.entries()]
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([year, value]) => ({
@@ -109,7 +113,8 @@ export function mergeReports(
 /** Fees on trades dated in the 365 days to `today`, the Dashboard's window (#11690). */
 export function lastTwelveMonths(
   trades: TradingCostTrade[],
-  today: string
+  today: string,
+  accountCharges = 0
 ): { total: number | null; trades: number; unknown: number } {
   const end = Date.parse(today);
   const start = end - 365 * 86400000;
@@ -118,7 +123,7 @@ export function lastTwelveMonths(
     return day >= start && day <= end;
   });
   return {
-    total: sumKnown(inWindow.map((t) => t.total_gbp)),
+    total: sumKnown([...inWindow.map((t) => t.total_gbp), accountCharges]),
     trades: inWindow.length,
     unknown: inWindow.filter((t) => t.total_gbp === null).length,
   };

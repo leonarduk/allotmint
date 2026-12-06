@@ -170,6 +170,7 @@ describe('TradingCosts', () => {
     vi.mocked(getTradingCosts).mockImplementation(async (o: string) => ({
       ...report,
       owner: o,
+      account_charges_last_12_months_gbp: 5,
       trades: [
         { ...report.trades[0], date: '2025-12-01', total_gbp: 15 },
         { ...report.trades[0], date: '2020-01-01', total_gbp: 99 },
@@ -184,9 +185,9 @@ describe('TradingCosts', () => {
     );
     expect(getTradingCosts).toHaveBeenCalledWith('alex');
     expect(getTradingCosts).toHaveBeenCalledWith('kid');
-    // 2 owners x (15) in the last 12 months; the unknown fee stays unknown, not 0.
+    // 2 owners x (15 + 5 account charges) in the last 12 months; the unknown fee stays unknown, not 0.
     expect(screen.getByTestId('trading-costs-last12')).toHaveTextContent(
-      '£30.00 (4 trades, 2 with no fee recorded'
+      '£40.00 (4 trades, 2 with no fee recorded'
     );
     expect(
       screen.getByText(/Trades in GBP accounts: 4/)

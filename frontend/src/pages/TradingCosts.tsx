@@ -84,7 +84,11 @@ export default function TradingCosts() {
             })}
           </p>
           {(() => {
-            const last = lastTwelveMonths(report.data.trades, report.data.today);
+            const last = lastTwelveMonths(
+              report.data.trades,
+              report.data.today,
+              report.data.account_charges_last_12_months_gbp ?? 0
+            );
             return (
               <p data-testid="trading-costs-last12">
                 {t('tradingCosts.last12', {

@@ -122,6 +122,7 @@
     "description": "Dieser Schwellenwert ist in dieser Umgebung noch nicht mit der Alarmerzeugung verbunden. Die heutigen Alarme stammen aus einer festen, kontoübergreifenden Prüfung, die während der täglichen Kursaktualisierung läuft: Jede Position, die mehr als 10 % von ihrem Einstandspreis abweicht, wird über alle Portfolios hinweg markiert.",
     "forbiddenNotice": "Alarme gelten nur für eine einzelne angemeldete Identität und können hier nicht für {{owner}} geändert werden.",
     "managingFor": "Sie verwalten diese Einstellung für {{owner}}.",
+    "preview": "Vorschau — noch nicht auf Alarme angewendet",
     "push": {
       "denied": "Push-Berechtigung verweigert.",
       "disable": "Push-Alerts deaktivieren",
@@ -3606,7 +3607,8 @@
     "type": "Typ",
     "warnings": "Warnungen",
     "requested": "Angefragt",
-    "requestApproval": "Freigabe anfordern"
+    "requestApproval": "Freigabe anfordern",
+    "chooseOwner": "Wählen Sie oben einen Eigentümer, um dessen Trades und Compliance-Warnungen zu sehen."
   },
   "trade": {
     "valid": "Handel gültig",
@@ -5409,7 +5411,8 @@
     "report": "Bericht",
     "duration": "{{seconds}} s",
     "usage": "Modell {{model}} · {{tokensIn}} ein / {{tokensOut}} aus Tokens · ${{cost}}",
-    "pollTimeout": "Warten auf diesen Lauf beendet: Er ist noch als laufend markiert. Prüfen Sie den Laufverlauf später."
+    "pollTimeout": "Warten auf diesen Lauf beendet: Er ist noch als laufend markiert. Prüfen Sie den Laufverlauf später.",
+    "summary": "{{total}} Bots: {{ran}} liefen bereits, {{never}} noch nie. Außerdem sind {{notScheduled}} auf diesem Server nicht eingeplant (einige davon liefen eventuell bereits)."
   },
   "statementReconcile": {
     "title": "Kontoauszug abgleichen",

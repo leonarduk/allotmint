@@ -5,7 +5,6 @@ import i18n from "@/i18n";
 import Menu from "@/components/Menu";
 import AlertSettings from "@/pages/AlertSettings";
 import en from "@/locales/en/translation.json";
-import { AuthContext } from "@/AuthContext";
 
 const mockGetOwners = vi.hoisted(() => vi.fn());
 const mockGetAlertThreshold = vi.hoisted(() => vi.fn());
@@ -72,9 +71,6 @@ describe("AlertSettings navigation", () => {
     expect(
       screen.getByLabelText(new RegExp(en.alertSettings.threshold)),
     ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: en.alertSettings.save }),
-    ).toBeInTheDocument();
     expect(screen.getByText(en.alertSettings.description)).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: en.alertSettings.viewAlertsLink }),
@@ -93,9 +89,6 @@ describe("AlertSettings navigation", () => {
     // segment -- must be the demo identity from GET /config, never a
     // portfolio owner slug like "alice" (that always 403s; #7225 review).
     await waitFor(() => expect(mockGetAlertThreshold).toHaveBeenCalledWith("demo"));
-    expect(
-      screen.getByRole("button", { name: en.alertSettings.save }),
-    ).toBeEnabled();
     expect(
       screen.getByText(
         i18n.t("alertSettings.managingFor", { owner: "demo" }),
@@ -130,9 +123,6 @@ describe("AlertSettings identity resolution", () => {
     await waitFor(() =>
       expect(mockGetAlertThreshold).toHaveBeenCalledWith("alice@example.com"),
     );
-    expect(
-      screen.getByRole("button", { name: en.alertSettings.save }),
-    ).toBeEnabled();
     // Display maps the identity back to the owner it belongs to.
     expect(
       screen.getByText(i18n.t("alertSettings.managingFor", { owner: "Alice" })),
@@ -200,9 +190,6 @@ describe("AlertSettings identity resolution", () => {
     expect(
       await screen.findByText(en.alertSettings.signInNotice),
     ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: en.alertSettings.save }),
-    ).toBeDisabled();
     expect(mockGetAlertThreshold).not.toHaveBeenCalled();
   });
 
@@ -220,7 +207,6 @@ describe("AlertSettings identity resolution", () => {
 
     expect(await screen.findByText(en.alertSettings.resolving)).toBeInTheDocument();
     expect(screen.queryByText(en.alertSettings.signInNotice)).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: en.alertSettings.save })).toBeDisabled();
     expect(mockGetAlertThreshold).not.toHaveBeenCalled();
   });
 });
@@ -245,94 +231,26 @@ describe("AlertSettings authorisation errors", () => {
     expect(
       screen.queryByText(en.alertSettings.signInNotice),
     ).not.toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: en.alertSettings.save }),
-    ).toBeDisabled();
-  });
-
-  it("shows the specific notice and disables Save when the POST/save call itself rejects (403)", async () => {
-    mockSetAlertThreshold.mockRejectedValue(
-      Object.assign(new Error("Owner mismatch"), { status: 403 }),
-    );
-
-    render(
-      <MemoryRouter initialEntries={["/alert-settings"]}>
-        <AlertSettings />
-      </MemoryRouter>,
-    );
-
-    const saveButton = await screen.findByRole("button", {
-      name: en.alertSettings.save,
-    });
-    await waitFor(() => expect(saveButton).toBeEnabled());
-    fireEvent.click(saveButton);
-
-    expect(
-      await screen.findByText(
-        i18n.t("alertSettings.forbiddenNotice", { owner: "demo" }),
-      ),
-    ).toBeInTheDocument();
-    expect(saveButton).toBeDisabled();
-    expect(screen.queryByText(en.alertSettings.status.error)).not.toBeInTheDocument();
-  });
-
-  it("falls through to the generic error status on a 500 from save, not the forbidden notice", async () => {
-    mockSetAlertThreshold.mockRejectedValue(
-      Object.assign(new Error("Internal Server Error"), { status: 500 }),
-    );
-
-    render(
-      <MemoryRouter initialEntries={["/alert-settings"]}>
-        <AlertSettings />
-      </MemoryRouter>,
-    );
-
-    const saveButton = await screen.findByRole("button", {
-      name: en.alertSettings.save,
-    });
-    await waitFor(() => expect(saveButton).toBeEnabled());
-    fireEvent.click(saveButton);
-
-    expect(
-      await screen.findByText(en.alertSettings.status.error),
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByText(
-        i18n.t("alertSettings.forbiddenNotice", { owner: "demo" }),
-      ),
-    ).not.toBeInTheDocument();
-    // A 500 isn't an authorisation problem, so Save stays usable.
-    expect(saveButton).toBeEnabled();
   });
 });
 
-describe("AlertSettings demoReadOnly (issue #7411)", () => {
-  it("disables the save button during a demo-readonly session even with a profile", async () => {
-    mockUseUser.mockReturnValue({ profile: { email: "alex@example.com" } });
-
+describe("AlertSettings unwired threshold (#11697)", () => {
+  it("shows the threshold as a read-only preview with no Save control", async () => {
     render(
-      <AuthContext.Provider
-        value={{
-          user: null,
-          setUser: vi.fn(),
-          logout: null,
-          setLogout: vi.fn(),
-          demoReadOnly: true,
-          setDemoReadOnly: vi.fn(),
-        }}
-      >
-        <MemoryRouter>
-          <AlertSettings />
-        </MemoryRouter>
-      </AuthContext.Provider>,
+      <MemoryRouter initialEntries={["/alert-settings"]}>
+        <AlertSettings />
+      </MemoryRouter>,
     );
-
-    const saveButton = await screen.findByRole("button", {
-      name: en.alertSettings.save,
-    });
-    expect(saveButton).toBeDisabled();
-    expect(saveButton).toHaveAttribute("title");
-
-    mockUseUser.mockReturnValue({ profile: undefined });
+    await waitFor(() => expect(mockGetAlertThreshold).toHaveBeenCalledWith("demo"));
+    const input = screen.getByLabelText(new RegExp(en.alertSettings.threshold));
+    await waitFor(() => expect(input).toHaveValue(5));
+    expect(input).toBeDisabled();
+    expect(screen.getByTestId("alert-threshold-preview-badge")).toHaveTextContent(
+      en.alertSettings.preview,
+    );
+    expect(
+      screen.queryByRole("button", { name: en.alertSettings.save }),
+    ).not.toBeInTheDocument();
+    expect(mockSetAlertThreshold).not.toHaveBeenCalled();
   });
 });

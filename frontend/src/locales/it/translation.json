@@ -122,6 +122,7 @@
     "description": "Questa soglia non è ancora collegata alla generazione degli avvisi in questo ambiente. Gli avvisi attuali derivano da un controllo fisso, valido per l'intero account, eseguito durante l'aggiornamento giornaliero dei prezzi: qualsiasi posizione che si discosti di oltre il 10% dal proprio prezzo di carico viene segnalata, in tutti i portafogli.",
     "forbiddenNotice": "Gli avvisi sono legati a una singola identità con cui hai effettuato l'accesso e da qui non possono essere modificati per {{owner}}.",
     "managingFor": "Stai gestendo questa impostazione per {{owner}}.",
+    "preview": "Anteprima — non ancora applicato agli avvisi",
     "push": {
       "denied": "Autorizzazione push negata.",
       "disable": "Disattiva avvisi push",
@@ -3606,7 +3607,8 @@
     "type": "Tipo",
     "warnings": "Avvisi",
     "requested": "Richiesto",
-    "requestApproval": "Richiedi approvazione"
+    "requestApproval": "Richiedi approvazione",
+    "chooseOwner": "Scegli un proprietario sopra per vedere le sue operazioni e gli avvisi di conformità."
   },
   "trade": {
     "valid": "Operazione valida",
@@ -5409,7 +5411,8 @@
     "report": "Rapporto",
     "duration": "{{seconds}} s",
     "usage": "Modello {{model}} · {{tokensIn}} in ingresso / {{tokensOut}} in uscita · ${{cost}}",
-    "pollTimeout": "Attesa dell’esecuzione interrotta: risulta ancora in corso. Controlla la cronologia più tardi."
+    "pollTimeout": "Attesa dell’esecuzione interrotta: risulta ancora in corso. Controlla la cronologia più tardi.",
+    "summary": "{{total}} bot: {{ran}} sono stati eseguiti e {{never}} mai. Inoltre, {{notScheduled}} non sono pianificati su questo server (alcuni potrebbero essere stati eseguiti)."
   },
   "statementReconcile": {
     "title": "Riconcilia estratto conto",

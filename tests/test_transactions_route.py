@@ -836,7 +836,7 @@ def test_import_holdings_success(tmp_path, monkeypatch):
     client = _make_client(tmp_path, monkeypatch)
     captured = {}
 
-    def fake_update(owner, account, provider, data):
+    def fake_update(owner, account, provider, data, parsed_out=None):
         captured.update(
             {
                 "owner": owner,
@@ -866,7 +866,7 @@ def test_import_holdings_success(tmp_path, monkeypatch):
 def test_import_holdings_unknown_provider(tmp_path, monkeypatch):
     client = _make_client(tmp_path, monkeypatch)
 
-    def fake_update(owner, account, provider, data):
+    def fake_update(owner, account, provider, data, parsed_out=None):
         raise transactions.importers.UnknownProvider(provider)
 
     monkeypatch.setattr(transactions.update_holdings_from_csv, "update_from_csv", fake_update)

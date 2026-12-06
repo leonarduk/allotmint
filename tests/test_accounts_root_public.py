@@ -100,3 +100,34 @@ def test_owner_directory_is_case_insensitive_and_none_when_missing(configured_ro
 
 def test_readiness_resolves_the_root_without_a_request(configured_root):
     assert readiness._accounts_root(None) == configured_root.resolve()
+
+
+def test_unusable_state_root_is_cleared_and_configuration_used(tmp_path, configured_root):
+    a_file = tmp_path / "not-a-dir"
+    a_file.write_text("x")
+    for bad in (object(), a_file):  # not path-like; exists but is not a directory
+        state = SimpleNamespace(accounts_root=bad, accounts_root_is_global=True)
+        assert resolve_accounts_root_from_state(state) == configured_root.resolve()
+        assert (state.accounts_root, state.accounts_root_is_global) == (configured_root.resolve(), False)
+
+
+def test_unresolvable_missing_state_root_is_still_returned_with_allow_missing(tmp_path, configured_root, monkeypatch):
+    missing = tmp_path / "not-yet"
+
+    def refuse(self, strict=False):
+        raise OSError("cannot resolve")
+
+    monkeypatch.setattr(Path, "resolve", refuse)
+    assert resolve_accounts_root_from_state(SimpleNamespace(accounts_root=missing), allow_missing=True) == missing
+
+
+def test_request_wrapper_passes_allow_missing_through(tmp_path, configured_root):
+    missing = tmp_path / "signup-target"
+    request = SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace(accounts_root=missing)))
+
+    assert _accounts.resolve_accounts_root(request, allow_missing=True) == missing.resolve()
+    assert request.app.state.accounts_root == missing.resolve()
+
+
+def test_owner_directory_is_none_when_root_does_not_exist(tmp_path):
+    assert resolve_owner_directory(tmp_path / "missing", "alice") is None

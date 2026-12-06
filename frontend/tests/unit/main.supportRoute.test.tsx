@@ -58,7 +58,11 @@ describe('Root: signed-out /support (#11624)', () => {
   });
 
   it('does not show the sign-in wall on a local install with sign-in off (#11638)', async () => {
-    window.history.pushState({}, '', '/support#local-login-override');
+    const { LOCAL_LOGIN_RECOVERY_PATH } =
+      await import('@/components/support/localLoginPath');
+    // The same constant DataAdmin's recovery link uses, so retargeting the
+    // link retargets this test with it.
+    window.history.pushState({}, '', LOCAL_LOGIN_RECOVERY_PATH);
     vi.doMock('react-dom/client', () => ({
       createRoot: () => ({ render: vi.fn() }),
     }));

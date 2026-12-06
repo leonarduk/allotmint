@@ -2,9 +2,10 @@ import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SettingHelp, type FieldProps } from './SettingParts';
 import { useDescribedBy } from './useDescribedBy';
+import { LOCAL_LOGIN_ANCHOR } from './localLoginPath';
 import { useLocalLogin, type LocalLoginStatus } from './useLocalLogin';
 
-export const LOCAL_LOGIN_ANCHOR = 'local-login-override';
+export { LOCAL_LOGIN_ANCHOR };
 
 function StatusText({ status }: { status: LocalLoginStatus }) {
   const { t } = useTranslation();

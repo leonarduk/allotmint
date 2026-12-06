@@ -782,7 +782,7 @@ def _cost_basis_instrument(
         ticker, exchange = resolved
     else:
         exchange = "L"
-        logger.debug("Could not resolve exchange for %s; defaulting to L", full)
+        logger.debug("Could not resolve exchange for %s; defaulting to L", sanitise_log_value(full))
     ticker, exchange = cash_price_key(full, ticker, exchange)
     _trace_step(trace, "instrument", ticker=full, symbol=ticker, exchange=exchange, resolved=bool(resolved))
     return ticker, exchange

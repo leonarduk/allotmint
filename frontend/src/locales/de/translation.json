@@ -10,7 +10,7 @@
     "csv": {
       "export": "CSV exportieren",
       "import": "CSV importieren",
-      "help": "Wählen Sie eine von dieser Seite exportierte CSV-Datei. Vor dem Speichern sehen Sie, was hinzugefügt würde. Pflichtspalten: date (JJJJ-MM-TT) und type; amount_minor ist in Pence.",
+      "help": "Wählen Sie eine von dieser Seite exportierte CSV-Datei. Vor dem Speichern sehen Sie, was hinzugefügt würde. Pflichtspalten: date (JJJJ-MM-TT) und type; die Beträge (amount_gbp) sind in Pfund, z. B. 3.30.",
       "file": "CSV-Datei",
       "checking": "Datei wird geprüft…",
       "summary": "Neu: {{new}} · bereits vorhanden: {{duplicate}} · abgelehnt: {{error}}",

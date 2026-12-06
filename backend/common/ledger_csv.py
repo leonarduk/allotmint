@@ -2,9 +2,14 @@
 
 One column per common ledger field; ``extra`` holds, as JSON, every other
 stored field (and any value that does not fit its column's type), so a file
-written by :func:`export_csv` reads back as the same rows. ``amount_minor`` is
-in pence, ``fees`` is the total charge and ``stamp_duty``/``fx_charge`` are
-parts of it (:mod:`backend.common.trade_fees`).
+written by :func:`export_csv` reads back as the same rows.
+
+Every money column is in pounds, as the app shows it. The ledger stores cash
+movements in pence (``amount_minor``); the file's ``amount_gbp`` column is that
+value in pounds, converted exactly with :class:`~decimal.Decimal` on the way out
+and back in. ``fees`` is the total charge and ``stamp_duty``/``fx_charge`` are
+parts of it (:mod:`backend.common.trade_fees`). A file with the old
+``amount_minor`` (pence) column is rejected rather than guessed at (#11776).
 """
 
 from __future__ import annotations
@@ -17,6 +22,7 @@ import re
 from collections import defaultdict
 from dataclasses import dataclass
 from datetime import date, datetime
+from decimal import Decimal, InvalidOperation
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 from backend.common.account_identity import is_instrument_row
@@ -32,7 +38,7 @@ COLUMNS = (
     "ticker",
     "units",
     "price_gbp",
-    "amount_minor",
+    "amount_gbp",
     "fees",
     "stamp_duty",
     "fx_charge",
@@ -46,9 +52,15 @@ COLUMNS = (
     "security_ref",
 )
 EXTRA_COLUMN = "extra"
-_NUMBER_COLUMNS = frozenset(
-    {"units", "price_gbp", "amount_minor", "fees", "stamp_duty", "fx_charge", "price", "shares"}
-)
+# The stored (pence) field behind the file's ``amount_gbp`` column.
+_AMOUNT_FIELD = "amount_minor"
+_AMOUNT_COLUMN = "amount_gbp"
+_LEGACY_AMOUNT_COLUMN = "amount_minor"
+# Ledger fields that must be numbers, whichever column carries them.
+_NUMBER_COLUMNS = frozenset({"units", "price_gbp", _AMOUNT_FIELD, "fees", "stamp_duty", "fx_charge", "price", "shares"})
+# Columns whose cell is a number as written (``amount_gbp`` is converted).
+_PLAIN_NUMBER_COLUMNS = _NUMBER_COLUMNS - {_AMOUNT_FIELD}
+_MAX_PENCE_DIGITS = 16
 # Free text is kept exactly; other text cells are trimmed.
 _VERBATIM_COLUMNS = frozenset({"reason", "comments"})
 # Set by the file's location, or derived on read; never part of a stored row.
@@ -100,7 +112,7 @@ def _is_finite_number(value: Any) -> bool:
 
 def _cell_for(column: str, value: Any) -> Optional[str]:
     """``value`` as ``column``'s cell, or ``None`` when only ``extra`` can hold it unchanged."""
-    if column in _NUMBER_COLUMNS:
+    if column in _PLAIN_NUMBER_COLUMNS:
         return repr(value) if _is_finite_number(value) else None
     if not isinstance(value, str) or value == "":
         return None
@@ -109,11 +121,47 @@ def _cell_for(column: str, value: Any) -> Optional[str]:
     return escape_cell(value)
 
 
+def _pounds_cell(pence: Any) -> Optional[str]:
+    """``pence`` as pounds: two decimals, no separators, exact; ``None`` for a fraction of a penny."""
+    if not _is_finite_number(pence):
+        return None
+    try:
+        exact = Decimal(repr(pence))
+        if exact != exact.to_integral_value():
+            return None  # Part of a penny: only ``extra`` can hold it unchanged.
+        return format(exact.scaleb(-2).quantize(Decimal("0.01")), "f")
+    except InvalidOperation:
+        return None
+
+
+def _pence_of(text: str) -> Any:
+    """The whole pence in a pounds ``text``, an int as the UI's own write is; a part of a penny is refused."""
+    try:
+        pounds = Decimal(text)
+    except InvalidOperation:
+        raise ValueError(f"{_AMOUNT_COLUMN} is not a number: {text!r}") from None
+    if not pounds.is_finite():
+        raise ValueError(f"{_AMOUNT_COLUMN} is not a finite number")
+    pence = pounds.scaleb(2)
+    if pence.adjusted() >= _MAX_PENCE_DIGITS:
+        raise ValueError(f"{_AMOUNT_COLUMN} is too large")
+    if pence != pence.to_integral_value():
+        raise ValueError(f"{_AMOUNT_COLUMN} has more than 2 decimal places: {text!r}")
+    return int(pence)
+
+
 def _export_record(row: Mapping[str, Any]) -> List[str]:
     cells: Dict[str, str] = {}
     extra: Dict[str, Any] = {}
     for key, value in row.items():
         if key in _RESERVED or value is None:
+            continue
+        if key == _AMOUNT_FIELD:
+            cell = _pounds_cell(value)
+            if cell is None:
+                extra[key] = value
+            else:
+                cells[_AMOUNT_COLUMN] = cell
             continue
         cell = _cell_for(key, value) if key in COLUMNS else None
         if cell is None:
@@ -136,6 +184,11 @@ def export_csv(rows: Sequence[Mapping[str, Any]]) -> str:
 
 def _read_header(cells: Sequence[str]) -> List[str]:
     header = [cell.strip().lower() for cell in cells]
+    if _LEGACY_AMOUNT_COLUMN in header:
+        raise LedgerCsvError(
+            f"This file has an {_LEGACY_AMOUNT_COLUMN} column, which was in pence. Amounts are now in pounds: "
+            f"export the transactions again, or rename the column to {_AMOUNT_COLUMN} and divide its values by 100."
+        )
     unknown = [name for name in header if name not in COLUMNS and name != EXTRA_COLUMN]
     if unknown:
         raise LedgerCsvError(f"Unknown column: {', '.join(name or '(blank)' for name in unknown)}")
@@ -190,7 +243,10 @@ def _parse_record(header: Sequence[str], cells: Sequence[str]) -> Dict[str, Any]
     for column, cell in zip(header, cells):
         if column == EXTRA_COLUMN:
             extra_text = cell.strip()
-        elif column in _NUMBER_COLUMNS:
+        elif column == _AMOUNT_COLUMN:
+            if cell.strip():
+                row[_AMOUNT_FIELD] = _pence_of(cell.strip())
+        elif column in _PLAIN_NUMBER_COLUMNS:
             if cell.strip():
                 row[column] = _parse_number(column, cell.strip())
         else:
@@ -202,11 +258,12 @@ def _parse_record(header: Sequence[str], cells: Sequence[str]) -> Dict[str, Any]
         extra = _parse_extra(extra_text)
         clash = sorted(row.keys() & extra.keys())
         if clash:
+            clash = [_AMOUNT_COLUMN if name == _AMOUNT_FIELD else name for name in clash]
             raise ValueError(f"extra repeats the column {', '.join(clash)}")
         row.update(extra)
     for column in sorted(_NUMBER_COLUMNS | {"quantity"}):
         if _overflows(row.get(column)):
-            raise ValueError(f"{column} is too large")
+            raise ValueError(f"{_AMOUNT_COLUMN if column == _AMOUNT_FIELD else column} is too large")
     tx_type = row.get("type")
     if isinstance(tx_type, str) and tx_type.upper() in _KNOWN_TYPES:
         row["type"] = tx_type.upper()
@@ -298,7 +355,7 @@ def _needs_value(tx_type: str, row: Mapping[str, Any]) -> bool:
 def _shape_error(tx_type: str, row: Mapping[str, Any]) -> Optional[str]:
     """The fields a row of ``tx_type`` cannot do without."""
     if tx_type in _CASH_TYPES:
-        return None if row.get("amount_minor") is not None else f"{tx_type} needs amount_minor (pence)"
+        return None if row.get("amount_minor") is not None else f"{tx_type} needs amount_gbp"
     if tx_type not in _TRADE_TYPES | _MOVEMENT_TYPES:
         return None
     quantity = transaction_quantity(row)
@@ -309,7 +366,7 @@ def _shape_error(tx_type: str, row: Mapping[str, Any]) -> Optional[str]:
     if not quantity:
         return f"{tx_type} needs units"
     if _needs_value(tx_type, row) and row.get("price_gbp") is None and row.get("amount_minor") is None:
-        return f"{tx_type} needs price_gbp or amount_minor"
+        return f"{tx_type} needs price_gbp or amount_gbp"
     return None
 
 

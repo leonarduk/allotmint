@@ -10,7 +10,7 @@
     "csv": {
       "export": "Export CSV",
       "import": "Import CSV",
-      "help": "Choose a CSV exported from this page. You will see what would be added before anything is saved. Required columns: date (YYYY-MM-DD) and type; amount_minor is in pence.",
+      "help": "Choose a CSV exported from this page. You will see what would be added before anything is saved. Required columns: date (YYYY-MM-DD) and type; amounts (amount_gbp) are in pounds, e.g. 3.30.",
       "file": "CSV file",
       "checking": "Checking the file…",
       "summary": "New: {{new}} · already present: {{duplicate}} · rejected: {{error}}",

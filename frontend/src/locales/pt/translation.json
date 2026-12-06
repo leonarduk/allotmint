@@ -702,6 +702,20 @@
       "totalReturnPerformanceNote": "Na página Desempenho esta medida corresponde ao retorno ponderado pelo tempo; o XIRR é anualizado e depende do momento dos depósitos e levantamentos, por isso difere.",
       "totalReturnHelp_1y": "Retorno dos últimos 365 dias incluindo dividendos e juros, a partir do histórico de transações: variações de preço mais rendimentos, excluindo aportes e resgates. O % é ponderado no tempo (o valor 1A da página de desempenho). A linha de uma conta considera o histórico de transações dessa conta; — indica que não há histórico de transações.",
       "totalReturnHelp_3y": "Retorno dos últimos 3 anos (1095 dias) incluindo dividendos e juros, a partir do histórico de transações: variações de preço mais rendimentos, excluindo aportes e resgates. O % é ponderado no tempo e acumulado, não anualizado; se o histórico for inferior a 3 anos, abrange todo o histórico. A linha de uma conta considera o histórico de transações dessa conta; — indica que não há histórico de transações."
+    },
+    "property": {
+      "heading": "Imóveis no património total",
+      "include": "Incluir imóveis (valor da casa menos hipoteca)",
+      "investments": "Investimentos",
+      "value": "Valor do imóvel",
+      "mortgage": "Hipoteca em dívida",
+      "net": "Imóvel menos hipoteca",
+      "total": "Património total com imóveis",
+      "negativeEquity": "A hipoteca em dívida é superior ao valor do imóvel, pelo que o valor líquido é negativo.",
+      "line": "{{name}}: quota de {{share}}%, valor {{value}} a {{valueDate}}, hipoteca {{mortgage}}, líquido {{net}}.",
+      "mortgageAsOf": "Saldo da hipoteca a {{date}}.",
+      "stale": "O valor tem mais de seis meses.",
+      "note": "Apenas informativo. O valor e a hipoteca são os registados, ponderados pela quota de cada proprietário, e não são reavaliados. Não fazem parte dos valores de investimento acima."
     }
   },
   "holdingsTable": {

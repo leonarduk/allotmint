@@ -8,6 +8,11 @@ import {
   TotalsSection,
   TradesSection,
 } from '../components/TradingCostSections';
+import {
+  HOUSEHOLD,
+  lastTwelveMonths,
+  mergeReports,
+} from '../lib/tradingCostsHousehold';
 import { useFetch } from '../hooks/useFetch';
 import type { TradingCostReport } from '../tradingCostTypes';
 import type { OwnerSummary } from '../types';
@@ -24,12 +29,20 @@ export default function TradingCosts() {
       .then((os) => {
         const listed = sanitizeOwners(os);
         setOwners(listed);
-        setOwner((current) => current || listed[0]?.owner || '');
+        setOwner((current) => current || (listed.length > 1 ? HOUSEHOLD : (listed[0]?.owner ?? '')));
       })
       .catch((e) => setOwnersError(e instanceof Error ? e.message : String(e)));
   }, []);
 
-  const fetchReport = useCallback(() => getTradingCosts(owner), [owner]);
+  const fetchReport = useCallback(
+    () =>
+      owner === HOUSEHOLD
+        ? Promise.all(owners.map((o) => getTradingCosts(o.owner))).then(
+            mergeReports
+          )
+        : getTradingCosts(owner),
+    [owner, owners]
+  );
   const report = useFetch<TradingCostReport>(
     fetchReport,
     [fetchReport],
@@ -45,6 +58,9 @@ export default function TradingCosts() {
       <label>
         {t('tradingCosts.owner')}{' '}
         <select value={owner} onChange={(e) => setOwner(e.target.value)}>
+          {owners.length > 1 && (
+            <option value={HOUSEHOLD}>{t('tradingCosts.household')}</option>
+          )}
           {owners.map((o) => (
             <option key={o.owner} value={o.owner}>
               {names.get(o.owner) ?? o.owner}
@@ -58,9 +74,34 @@ export default function TradingCosts() {
       {report.loading && <p>{t('tradingCosts.loading')}</p>}
       {report.data && (
         <>
+          <p data-testid="trading-costs-scope">
+            {t('tradingCosts.scope', {
+              scope:
+                owner === HOUSEHOLD
+                  ? t('tradingCosts.household')
+                  : (names.get(owner) ?? owner),
+              today: report.data.today,
+            })}
+          </p>
+          {(() => {
+            const last = lastTwelveMonths(report.data.trades, report.data.today);
+            return (
+              <p data-testid="trading-costs-last12">
+                {t('tradingCosts.last12', {
+                  total:
+                    last.total === null
+                      ? t('tradingCosts.unknown')
+                      : `£${last.total.toFixed(2)}`,
+                  trades: last.trades,
+                  unknown: last.unknown,
+                })}
+              </p>
+            );
+          })()}
+          {owner === HOUSEHOLD && <p>{t('tradingCosts.householdNoPlatforms')}</p>}
           <CoverageSection report={report.data} />
           <TotalsSection report={report.data} />
-          <PlatformSection report={report.data} />
+          {owner !== HOUSEHOLD && <PlatformSection report={report.data} />}
           <TradesSection report={report.data} />
           <NotCoveredSection report={report.data} />
         </>

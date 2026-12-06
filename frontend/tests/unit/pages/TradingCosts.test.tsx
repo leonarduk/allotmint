@@ -162,6 +162,40 @@ describe('TradingCosts', () => {
     ).toBeInTheDocument();
   });
 
+  it('defaults to the whole household and sums every owner (#11690)', async () => {
+    vi.mocked(getOwners).mockResolvedValue([
+      { owner: 'alex', accounts: ['isa'] },
+      { owner: 'kid', accounts: ['isa'] },
+    ]);
+    vi.mocked(getTradingCosts).mockImplementation(async (o: string) => ({
+      ...report,
+      owner: o,
+      trades: [
+        { ...report.trades[0], date: '2025-12-01', total_gbp: 15 },
+        { ...report.trades[0], date: '2020-01-01', total_gbp: 99 },
+        { ...report.trades[0], date: '2025-12-02', total_gbp: null },
+      ],
+    }));
+
+    render(<TradingCosts />);
+
+    expect(await screen.findByTestId('trading-costs-scope')).toHaveTextContent(
+      'All owners (household)'
+    );
+    expect(getTradingCosts).toHaveBeenCalledWith('alex');
+    expect(getTradingCosts).toHaveBeenCalledWith('kid');
+    // 2 owners x (15) in the last 12 months; the unknown fee stays unknown, not 0.
+    expect(screen.getByTestId('trading-costs-last12')).toHaveTextContent(
+      '£30.00 (4 trades, 2 with no fee recorded'
+    );
+    expect(
+      screen.getByText(/Trades in GBP accounts: 4/)
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('region', { name: 'The same trades under each tariff' })
+    ).not.toBeInTheDocument();
+  });
+
   it('reports a failed load', async () => {
     vi.mocked(getTradingCosts).mockRejectedValue(new Error('boom'));
 

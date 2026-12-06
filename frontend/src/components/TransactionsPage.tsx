@@ -702,9 +702,6 @@ export function TransactionsPage({ owners, inputOnly = false }: Props) {
 
   return (
     <div>
-      <h1 className="mb-4 text-2xl">
-        {t('app.modes.transactions', { defaultValue: 'Transactions' })}
-      </h1>
       {inputOnly && manualHoldingsSection}
       {!inputOnly && (
         <>

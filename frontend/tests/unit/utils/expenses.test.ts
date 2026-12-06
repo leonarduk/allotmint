@@ -125,6 +125,30 @@ describe('householdBudget', () => {
     ).toEqual({ expense_items: items });
   });
 
+  // The partner's single figure loses outright: it is neither returned nor
+  // merged in, and saving a line edit drops it for both people.
+  it("prefers the owner's expense_items over the partner's current_expenses_monthly", () => {
+    const own = { expense_items: items };
+    const partner = { current_expenses_monthly: 1800 };
+
+    const budget = householdBudget(own, partner);
+
+    expect(budget.expense_items).toEqual(items);
+    expect(budget.current_expenses_monthly).toBeUndefined();
+
+    // Mirrors PensionForecast's updateBudget: `{ ...budget, ...patch }` is
+    // written to both the owner and the partner.
+    const edited = [{ ...items[0], amount: 1100 }];
+    const saved = { ...budget, ...{ expense_items: edited } };
+
+    expect(saved).toEqual({
+      expense_items: edited,
+      current_expenses_monthly: undefined,
+    });
+    expect(saved.current_expenses_monthly).toBeUndefined();
+    expect(Object.values(saved)).not.toContain(1800);
+  });
+
   it("takes the partner's when the owner has nothing or only a zero", () => {
     for (const own of [{}, { current_expenses_monthly: 0 }]) {
       expect(householdBudget(own, { expense_items: items })).toEqual({

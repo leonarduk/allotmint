@@ -44,6 +44,11 @@ import {
 } from "../utils/expenses";
 import HouseholdBudget from "../components/HouseholdBudget";
 import { isaSavings, type IsaSavings } from "../utils/isaSavings";
+import {
+  nonPensionSavings,
+  savingsRunwayMonths,
+  type NonPensionSavings,
+} from "../utils/nonPensionSavings";
 import CombinedPensionCashflow from "../components/CombinedPensionCashflow";
 import type { CashflowPerson } from "../utils/pensionCashflow";
 import { netRetirementIncome } from "../utils/pensionPots";
@@ -165,6 +170,11 @@ export default function PensionForecast() {
   const [portfolioPensionPot, setPortfolioPensionPot] = useState<
     number | null
   >(null);
+  // The owner's accounts left out of the forecast, valued from the same
+  // portfolio fetch as the pot (information only; never feeds the forecast).
+  const [otherSavings, setOtherSavings] = useState<NonPensionSavings | null>(
+    null,
+  );
   const [currentAge, setCurrentAge] = useState<number | null>(null);
   const [retirementAge, setRetirementAge] = useState<number | null>(null);
   const [dob, setDob] = useState<string | null>(null);
@@ -266,12 +276,14 @@ export default function PensionForecast() {
   useEffect(() => {
     if (!owner) {
       setPortfolioPensionPot(null);
+      setOtherSavings(null);
       return;
     }
     let cancelled = false;
     getPortfolio(owner)
       .then((portfolio) => {
         if (cancelled) return;
+        setOtherSavings(nonPensionSavings(portfolio.accounts));
         const pensionAccounts = portfolio.accounts.filter((account) =>
           countsTowardPensionForecast(account.account_type),
         );
@@ -288,7 +300,9 @@ export default function PensionForecast() {
       .catch(() => {
         // Portfolio fetch failing shouldn't break the page -- the snapshot
         // card just falls back to its "run a forecast" copy.
-        if (!cancelled) setPortfolioPensionPot(null);
+        if (cancelled) return;
+        setPortfolioPensionPot(null);
+        setOtherSavings(null);
       });
     return () => {
       cancelled = true;
@@ -408,6 +422,11 @@ export default function PensionForecast() {
       ),
     [ownerAccountDetails],
   );
+
+  const currentBudgetMonthly = monthlyExpenses(budget);
+  const savingsRunway = otherSavings
+    ? savingsRunwayMonths(otherSavings.total, currentBudgetMonthly)
+    : undefined;
 
   const ownerName = (id: string) =>
     owners.find((o) => o.owner === id)?.full_name?.trim() || id;
@@ -777,7 +796,7 @@ export default function PensionForecast() {
             </p>
           )}
         </div>
-        <dl className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <dl className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <SnapshotStat
             label={t("pensionForecast.header.pensionPot")}
             value={
@@ -802,6 +821,38 @@ export default function PensionForecast() {
               total: currencyFormatter.format(totalMonthlyContribution),
             })}
           />
+          {otherSavings && otherAccounts.length > 0 && (
+            <SnapshotStat
+              label={t("pensionForecast.header.nonPensionSavings")}
+              value={currencyFormatter.format(otherSavings.total)}
+              helper={[
+                otherSavings.unvalued.length > 0
+                  ? t("pensionForecast.header.nonPensionSavingsPartial", {
+                      owner: ownerName(owner),
+                      accounts: otherSavings.unvalued
+                        .map(
+                          (type) =>
+                            otherAccounts.find((a) => a.accountType === type)
+                              ?.label ?? accountTypeLabel(type),
+                        )
+                        .join(", "),
+                    })
+                  : t("pensionForecast.header.nonPensionSavingsHelper", {
+                      owner: ownerName(owner),
+                    }),
+                // Runway only for one person: the budget is the household's,
+                // the savings are this owner's, so a couple would mix scopes.
+                !partner && savingsRunway !== undefined
+                  ? t("pensionForecast.header.savingsRunway", {
+                      months: savingsRunway,
+                      budget: wholePoundFormatter.format(currentBudgetMonthly ?? 0),
+                    })
+                  : null,
+              ]
+                .filter(Boolean)
+                .join(" ")}
+            />
+          )}
         </dl>
       </section>
       <div className="grid gap-6 md:grid-cols-2">

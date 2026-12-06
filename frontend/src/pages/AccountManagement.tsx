@@ -47,7 +47,7 @@ const sameAccount = (account: Account, id: string) => account.account_type.toLow
 const isTradeRow = (row: Transaction) => row.type === "BUY" || row.type === "SELL";
 const pounds = (minor?: number | null) => ((minor ?? 0) / 100).toFixed(2);
 /** What a trade row is about: ticker, else the instrument name, else an explicit unknown (#11694). */
-export const instrumentLabel = (row: Transaction, unknown: string) =>
+const instrumentLabel = (row: Transaction, unknown: string) =>
   row.ticker?.trim() || row.instrument_name?.trim() || unknown;
 const todayIso = () => new Date().toISOString().slice(0, 10);
 const statusOf = (error: unknown) => (error as { status?: number } | undefined)?.status ?? 0;

@@ -153,6 +153,8 @@ class Mortgage(BaseModel):
         # History: the current figure joins it (replacing the same date), and the
         # latest entry is the current figure. Files without history migrate here.
         history = _merged(self.balances, [BalancePoint(date=self.balance_date, balance_gbp=self.balance_gbp)])
+        if len(history) > _MAX_HISTORY:
+            raise ValueError(f"A mortgage can hold at most {_MAX_HISTORY} recorded balances")
         latest = history[-1]
         self.balances = history
         self.balance_gbp, self.balance_date = latest.balance_gbp, latest.date
@@ -197,6 +199,8 @@ class Property(BaseModel):
         # Purchase is only a starting point: a recorded value for that date wins.
         history = _merged(seed, self.valuations)
         history = _merged(history, [ValuationPoint(date=self.value_date, value_gbp=self.value_gbp)])
+        if len(history) > _MAX_HISTORY:
+            raise ValueError(f"A property can hold at most {_MAX_HISTORY} recorded values")
         latest = history[-1]
         self.valuations = history
         self.value_gbp, self.value_date = latest.value_gbp, latest.date
@@ -241,8 +245,17 @@ def _keep_history(prop: Property, existing: Dict[str, Any]) -> Property:
     old = {m.id: m for m in stored.mortgages if m.id}
     merged = prop.model_copy(deep=True)
     merged.valuations = _merged(stored.valuations, prop.valuations)
+    # A mortgage sent without its id (an older client) is matched to the stored
+    # one with the same lender, not already matched by id, so history is not lost.
+    claimed = {m.id for m in merged.mortgages if m.id in old}
+    spare = [m for m in stored.mortgages if m.id not in claimed]
     for mortgage in merged.mortgages:
         before = old.get(mortgage.id) if mortgage.id else None
+        if before is None and not mortgage.id:
+            before = next((m for m in spare if m.lender.casefold() == mortgage.lender.casefold()), None)
+            if before is not None:
+                spare.remove(before)
+                mortgage.id = before.id
         if before is not None:
             mortgage.balances = _merged(before.balances, mortgage.balances)
     # Re-run the checks so the current figure is the latest entry.

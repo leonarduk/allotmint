@@ -36,9 +36,7 @@ def accounts_root(tmp_path):
     root = tmp_path / "accounts"
     for owner in ("alice", "bob"):
         (root / owner).mkdir(parents=True)
-        (root / owner / "person.json").write_text(
-            json.dumps({"owner": owner, "holdings": [], "viewers": []})
-        )
+        (root / owner / "person.json").write_text(json.dumps({"owner": owner, "holdings": [], "viewers": []}))
     return root
 
 
@@ -92,9 +90,7 @@ def test_recording_a_value_appends_and_same_date_replaces(client, accounts_root)
 
 def test_backdated_value_does_not_change_the_current_one(client):
     pid = client.post("/property", json=HOUSE).json()["id"]
-    body = client.post(
-        f"/property/{pid}/valuations", json={"date": "2024-01-01", "value_gbp": 350000}
-    ).json()
+    body = client.post(f"/property/{pid}/valuations", json={"date": "2024-01-01", "value_gbp": 350000}).json()
     assert body["value_gbp"] == 400000
     assert [v["date"] for v in body["valuations"]] == ["2020-01-15", "2024-01-01", "2026-06-01"]
 
@@ -113,21 +109,9 @@ def test_recording_a_balance_appends(client):
 
 def test_bad_inputs_and_unknown_ids(client):
     pid = client.post("/property", json=HOUSE).json()["id"]
-    assert (
-        client.post(
-            f"/property/{pid}/valuations", json={"date": "2026-12-01", "value_gbp": -1}
-        ).status_code
-        == 422
-    )
-    assert (
-        client.post(
-            "/property/nope/valuations", json={"date": "2026-12-01", "value_gbp": 1}
-        ).status_code
-        == 404
-    )
-    r = client.post(
-        f"/property/{pid}/mortgages/nope/balances", json={"date": "2026-12-01", "balance_gbp": 1}
-    )
+    assert client.post(f"/property/{pid}/valuations", json={"date": "2026-12-01", "value_gbp": -1}).status_code == 422
+    assert client.post("/property/nope/valuations", json={"date": "2026-12-01", "value_gbp": 1}).status_code == 404
+    r = client.post(f"/property/{pid}/mortgages/nope/balances", json={"date": "2026-12-01", "balance_gbp": 1})
     assert r.status_code == 404
 
 
@@ -195,3 +179,36 @@ def test_history_route(client):
     series = client.get("/property/history", params={"owner": ["alice", "bob"]}).json()["series"]
     assert series[-1]["net_gbp"] == 250000
     assert client.get("/property/history", params={"owner": "nobody"}).status_code == 404
+
+
+def test_edit_without_mortgage_id_keeps_balance_history(client):
+    created = client.post("/property", json=HOUSE).json()
+    pid, mid = created["id"], created["mortgages"][0]["id"]
+    client.post(f"/property/{pid}/mortgages/{mid}/balances", json={"date": "2026-12-01", "balance_gbp": 148000})
+    body = client.put(f"/property/{pid}", json=HOUSE).json()  # mortgage carries no id
+    mortgage = body["mortgages"][0]
+    assert mortgage["id"] == mid
+    assert {b["date"] for b in mortgage["balances"]} == {"2026-06-01", "2026-12-01"}
+
+
+def test_backdated_balance_does_not_change_the_current_one(client):
+    created = client.post("/property", json=HOUSE).json()
+    pid, mid = created["id"], created["mortgages"][0]["id"]
+    body = client.post(
+        f"/property/{pid}/mortgages/{mid}/balances", json={"date": "2025-01-01", "balance_gbp": 170000}
+    ).json()
+    mortgage = body["mortgages"][0]
+    assert (mortgage["balance_gbp"], mortgage["balance_date"]) == (150000, "2026-06-01")
+
+
+def test_history_over_the_cap_is_refused_on_write_and_stays_readable(client):
+    from datetime import date, timedelta
+
+    start = date(2000, 1, 1)
+    # 498 + purchase + current = 500: at the cap.
+    points = [{"date": (start + timedelta(days=i)).isoformat(), "value_gbp": 1} for i in range(498)]
+    pid = client.post("/property", json={**HOUSE, "valuations": points}).json()["id"]
+    r = client.post(f"/property/{pid}/valuations", json={"date": "2030-01-01", "value_gbp": 5})
+    assert r.status_code == 422 and "at most 500" in r.json()["detail"]
+    listed = client.get("/property").json()["properties"]
+    assert len(listed) == 1 and len(listed[0]["valuations"]) == 500

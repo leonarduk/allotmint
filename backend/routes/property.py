@@ -313,7 +313,8 @@ def _record_point(request: Request, property_id: str, identity: Optional[str], a
         except KeyError as exc:
             raise HTTPException(status_code=404, detail="Mortgage not found") from exc
         except ValidationError as exc:
-            raise HTTPException(status_code=422, detail="The stored property is invalid") from exc
+            detail = str(exc.errors()[0]["msg"]).removeprefix("Value error, ") if exc.errors() else "Invalid"
+            raise HTTPException(status_code=422, detail=detail) from exc
         entries[entries.index(existing)] = entry
         return entry
 

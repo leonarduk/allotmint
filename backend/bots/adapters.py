@@ -288,11 +288,13 @@ for _bot in (TradingAgentBot(), PriceRefreshBot(), DividendRefreshBot(), Pension
 # Agents that live in their own packages.
 from backend.allowance_guardian.bot import AllowanceGuardianBot  # noqa: E402
 from backend.cash_deployment.bot import CashDeploymentBot  # noqa: E402
+from backend.cash_drag.bot import CashDragBot  # noqa: E402
 from backend.interest.bot import InterestGeneratorBot  # noqa: E402
 from backend.trend_watch.bot import TrendWatchBot  # noqa: E402
 
 register_bot(TrendWatchBot(), replace=True)
 register_bot(CashDeploymentBot(), replace=True)
+register_bot(CashDragBot(), replace=True)
 register_bot(AllowanceGuardianBot(), replace=True)
 register_bot(InterestGeneratorBot(), replace=True)
 

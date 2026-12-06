@@ -102,6 +102,15 @@ export const HELP_PAGES: HelpPageEntry[] = [
       'What each recorded trade cost, and the same trades priced under other platforms’ published tariffs.',
   },
   {
+    path: '/cash-drag',
+    mode: 'cashdrag',
+    titleKey: 'app.modes.cashdrag',
+    titleDefault: 'Cash Drag',
+    descriptionKey: 'help.pages.cashdrag',
+    descriptionDefault:
+      'Idle cash in each account, the rate recorded for it, cited and dated rates its wrapper allows, and the yearly difference. Information and arithmetic only.',
+  },
+  {
     path: '/trading',
     mode: 'trading',
     titleKey: 'help.pages.signalsTitle',

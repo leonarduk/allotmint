@@ -6,6 +6,7 @@ export type Mode =
   | "dividends"
   | "riskreturn"
   | "tradingcosts"
+  | "cashdrag"
   | "trading"
   | "performance"
   | "screener"
@@ -50,6 +51,7 @@ export const MODES: Mode[] = [
   "dividends",
   "riskreturn",
   "tradingcosts",
+  "cashdrag",
   "trading",
   "screener",
   "timeseries",

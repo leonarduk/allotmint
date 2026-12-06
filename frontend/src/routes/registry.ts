@@ -216,6 +216,17 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     lazyComponent: lazyPage(() => import('../pages/TradingCosts')),
   },
   {
+    // Idle cash against cited, wrapper-eligible rates (#11671).
+    mode: 'cashdrag',
+    routeSegment: 'cash-drag',
+    section: 'user',
+    menuCategory: 'insights',
+    priority: 143,
+    defaultPath: () => '/cash-drag',
+    routePath: '/cash-drag',
+    lazyComponent: lazyPage(() => import('../pages/CashDrag')),
+  },
+  {
     // The Ideas page (#9852): Signals tab here, Screen tab at /screener,
     // Watchlist tab at /watchlist.
     mode: 'trading',

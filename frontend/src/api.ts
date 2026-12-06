@@ -1,5 +1,6 @@
 /* src/lib/api.ts ----------------------------------------------------- */
 
+import type { CashDragAccess, CashDragReport } from "./lib/cashDrag";
 import type {
   IsaKind,
   Provider,
@@ -3089,6 +3090,21 @@ export const getInvestmentPlan = (owner: string) =>
 /** The read-only cash deployment bot run: each schedule's progress and any tranche due now (#10480). */
 export const getCashDeployment = (owner: string) =>
   fetchJson<CashDeploymentRun>(`${API_BASE}/cash-deployment/${encodeURIComponent(owner)}`);
+
+/** The read-only cash-drag report: idle cash against cited, wrapper-eligible rates (#11671). */
+export const getCashDrag = (owner: string, access: CashDragAccess) =>
+  fetchJson<CashDragReport>(`${API_BASE}/cash-drag/${encodeURIComponent(owner)}?access=${access}`);
+
+/** Save the cash an account holds on purpose; zero removes it. The only thing the report writes. */
+export const setCashDragReserve = (owner: string, account: string, amountGbp: number) =>
+  fetchJson<{ account: string; amount_gbp: number }>(
+    `${API_BASE}/cash-drag/${encodeURIComponent(owner)}/reserves/${encodeURIComponent(account)}`,
+    {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ amount_gbp: amountGbp }),
+    },
+  );
 
 const cashScheduleUrl = (owner: string, id?: string) =>
   `${API_BASE}/cash-deployment/${encodeURIComponent(owner)}/schedules${id ? `/${encodeURIComponent(id)}` : ""}`;

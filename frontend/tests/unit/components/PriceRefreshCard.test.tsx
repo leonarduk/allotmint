@@ -1,4 +1,4 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -32,10 +32,11 @@ function renderCard() {
 }
 
 async function expandSection(title: string) {
-  const heading = await screen.findByRole('heading', { name: title });
-  const trigger = within(heading.parentElement as HTMLElement).getByLabelText(
-    'Expand'
-  );
+  // The heading's own button opens the section, named after it (#11625).
+  const trigger = await screen.findByRole('button', {
+    name: title,
+    expanded: false,
+  });
   await act(async () => {
     await userEvent.click(trigger);
   });

@@ -153,7 +153,7 @@ describe("Support page", () => {
     vi.stubEnv("VITE_LONG_VALUE", long);
     try {
       renderSupport(DIAGNOSTICS);
-      await expandSection(en.support.environment);
+      await expandSection(en.support.buildInfo);
       const cell = await screen.findByText(long);
       expect(cell).toHaveClass("break-all");
       expect(cell.closest("table")).toHaveClass("table-fixed");

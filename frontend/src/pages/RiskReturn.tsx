@@ -6,6 +6,7 @@ import {
   useState,
   type FormEvent,
 } from 'react';
+import TextSkeleton from '../components/skeletons/TextSkeleton';
 import LoadingStatus from '../components/skeletons/LoadingStatus';
 import ChartSkeleton from '../components/skeletons/ChartSkeleton';
 import { useTranslation } from 'react-i18next';
@@ -286,6 +287,7 @@ function SeriesToggle({
   indexLabel: string;
   basisLabel: string;
 }) {
+  const { t } = useTranslation();
   const { name, sector } = seriesDetails(series, indexLabel);
   const basis = isIndexSeries(series) ? basisLabel : null;
   const hoverText = [series.label, name, sector, basis]
@@ -319,7 +321,14 @@ function SeriesToggle({
         />
         {series.label}
         {unavailableLabel && (
-          <em style={{ opacity: 0.7 }}> ({unavailableLabel})</em>
+          unavailableLabel === t('common.loading') ? (
+            <>
+              {' '}
+              <TextSkeleton width="3rem" label={unavailableLabel} />
+            </>
+          ) : (
+            <em style={{ opacity: 0.7 }}> ({unavailableLabel})</em>
+          )
         )}
       </label>
       {basis && (

@@ -52,6 +52,7 @@ import {
   TRACKING_ERROR_RANGE,
 } from "../lib/metricPlausibility";
 import PortfolioSummary, { computePortfolioTotals } from "./PortfolioSummary";
+import { PropertyEquitySummary } from "./PropertyEquitySummary";
 import { buildPortfolioSentence } from "../lib/portfolioSentence";
 import FundChargesSummary from "./FundChargesSummary";
 import { computeFundCharges, selectAllInCost } from "../lib/fundCharges";
@@ -837,6 +838,15 @@ export function GroupPortfolioView({ slug, owners, onTradeInfo }: Props) {
     () => computePortfolioTotals(filteredAccounts),
     [filteredAccounts],
   );
+  // Whose property the optional "Include property" figure covers: the owner
+  // selected, else every owner in the group on screen.
+  const propertyOwners = useMemo(
+    () =>
+      activeOwner
+        ? [activeOwner]
+        : [...new Set(filteredAccounts.map((account) => account.owner).filter((o): o is string => !!o))],
+    [activeOwner, filteredAccounts],
+  );
   // Whether the day change is known and complete, for the summary sentence:
   // totals count a missing day change or price as 0, which is not "unchanged".
   const { hasDayChange, hasUnpricedHoldings } = useMemo(() => {
@@ -1320,6 +1330,11 @@ export function GroupPortfolioView({ slug, owners, onTradeInfo }: Props) {
             </p>
           )}
           <PortfolioSummary totals={totals} />
+          {/* Optional, off by default; only for the whole of an owner or group,
+              since an account filter narrows the investments but not the house. */}
+          {!activeAccountType && (
+            <PropertyEquitySummary owners={propertyOwners} investmentsGbp={totals.totalValue} />
+          )}
           <CostBasisChecklist accounts={filteredAccounts} onImported={refetchPortfolio} />
         </>
       )}
@@ -1329,6 +1344,8 @@ export function GroupPortfolioView({ slug, owners, onTradeInfo }: Props) {
           charges={fundCharges}
           allInCost={allInCost.part}
           allInAccounts={allInCost.accounts}
+          window={allInCostData?.window}
+          scope={[activeOwner, activeAccountType].filter(Boolean).join(" / ")}
         />
       )}
 

@@ -24,7 +24,7 @@ def test_data_tools_are_opt_in():
     assert not LocalTools().handles(nav_discount_tool.TOOL_NAME)
 
     local = LocalTools(pages=[ChatPage("/market", "Market")], data_tools=True)
-    assert [tool.name for tool in local.tools()] == [NAVIGATE_TOOL_NAME, nav_discount_tool.TOOL_NAME]
+    assert [tool.name for tool in local.tools()] == [NAVIGATE_TOOL_NAME, "list_pages", nav_discount_tool.TOOL_NAME]
     assert local.handles(nav_discount_tool.TOOL_NAME)
     assert local.handles(NAVIGATE_TOOL_NAME)
 

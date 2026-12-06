@@ -137,6 +137,13 @@ def test_get_mcp_tools_merges_server_listing_config_and_local_tools(config_path,
             "not_configured": None,
         },
         {
+            "name": "list_pages",
+            "description": "List the app's pages with what each one shows.",
+            "toolset": None,
+            "enabled": True,
+            "not_configured": None,
+        },
+        {
             "name": "navigate_to_page",
             "description": "Open a page of the app for the user.",
             "toolset": None,
@@ -163,7 +170,12 @@ def test_get_mcp_tools_reports_an_unreachable_server(config_path, monkeypatch, c
     assert "SENTINEL-TOKEN" not in str(body)
     # The detail is kept server-side so operators can still diagnose the failure.
     assert "SENTINEL-TOKEN" in caplog.text
-    assert [tool["name"] for tool in body["tools"]] == ["export_file", "get_nav_discount", "navigate_to_page"]
+    assert [tool["name"] for tool in body["tools"]] == [
+        "export_file",
+        "get_nav_discount",
+        "list_pages",
+        "navigate_to_page",
+    ]
     assert all(tool["not_configured"] is None for tool in body["tools"])
 
 

@@ -171,6 +171,41 @@ describe('TradingCosts', () => {
     ).toBeInTheDocument();
   });
 
+  it('defaults to the whole household and sums every owner (#11690)', async () => {
+    vi.mocked(getOwners).mockResolvedValue([
+      { owner: 'alex', accounts: ['isa'] },
+      { owner: 'kid', accounts: ['isa'] },
+    ]);
+    vi.mocked(getTradingCosts).mockImplementation(async (o: string) => ({
+      ...report,
+      owner: o,
+      account_charges_last_12_months_gbp: 5,
+      trades: [
+        { ...report.trades[0], date: '2025-12-01', total_gbp: 15 },
+        { ...report.trades[0], date: '2020-01-01', total_gbp: 99 },
+        { ...report.trades[0], date: '2025-12-02', total_gbp: null },
+      ],
+    }));
+
+    render(<TradingCosts />);
+
+    expect(await screen.findByTestId('trading-costs-scope')).toHaveTextContent(
+      'All owners (household)'
+    );
+    expect(getTradingCosts).toHaveBeenCalledWith('alex');
+    expect(getTradingCosts).toHaveBeenCalledWith('kid');
+    // 2 owners x (15 + 5 account charges) in the last 12 months; the unknown fee stays unknown, not 0.
+    expect(screen.getByTestId('trading-costs-last12')).toHaveTextContent(
+      '£40.00 (4 trades, 2 with no fee recorded'
+    );
+    expect(
+      screen.getByText(/Trades in GBP accounts: 4/)
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('region', { name: 'The same trades under each tariff' })
+    ).not.toBeInTheDocument();
+  });
+
   it('reports a failed load', async () => {
     vi.mocked(getTradingCosts).mockRejectedValue(new Error('boom'));
 
@@ -179,7 +214,7 @@ describe('TradingCosts', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('boom');
   });
 
-  it("opens on the signed-in user's own owner, not the first alphabetically (#11698)", async () => {
+  it("opens on the whole household rather than the first owner alphabetically (#11698, #11690)", async () => {
     vi.mocked(getOwners).mockResolvedValue([
       { owner: 'child', accounts: [], email: 'child@example.test' },
       { owner: 'parent', accounts: [], email: 'parent@example.test' },
@@ -201,10 +236,13 @@ describe('TradingCosts', () => {
       </AuthContext.Provider>
     );
 
+    // With several owners the default is the household, so no single owner
+    // (the first, or the signed-in one) is silently the only slice shown.
     await waitFor(() =>
       expect(getTradingCosts).toHaveBeenCalledWith('parent')
     );
-    expect(getTradingCosts).not.toHaveBeenCalledWith('child');
+    expect(getTradingCosts).toHaveBeenCalledWith('child');
+    expect(screen.getByRole('combobox')).toHaveValue('__household__');
   });
 
   it('falls back to the first owner when no signed-in owner matches, never fetching for ""', async () => {

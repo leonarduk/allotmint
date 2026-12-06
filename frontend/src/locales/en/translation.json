@@ -3722,7 +3722,9 @@
         "available": "Available",
         "usage": "Usage"
       },
-      "usedOfLimitPct": "Used {{used}} of {{limit}} ({{percent}}%)"
+      "usedOfLimitPct": "Used {{used}} of {{limit}} ({{percent}}%)",
+      "childLimit": "Junior limit (under 18)",
+      "childLimitSource": "Source"
     }
   },
   "accountBlock": {

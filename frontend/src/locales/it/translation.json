@@ -4372,8 +4372,8 @@
     "alt": "avatar utente"
   },
   "appHeader": {
-    "notifications": "notifiche",
-    "chat": "chat",
+    "notifications": "Apri le notifiche",
+    "chat": "Apri la chat",
     "chatDetached": "La chat è aperta in una finestra separata"
   },
   "notificationsDrawer": {

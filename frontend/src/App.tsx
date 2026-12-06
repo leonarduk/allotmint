@@ -658,7 +658,7 @@ export default function App({ onLogout }: AppProps) {
         <AppHeader
           selectedOwner={selectedOwner}
           selectedGroup={selectedGroup}
-          onLogout={handleLogout}
+          onLogout={onLogout ? handleLogout : undefined}
           lastRefresh={lastRefresh}
         >
           {mode === 'owner' && (

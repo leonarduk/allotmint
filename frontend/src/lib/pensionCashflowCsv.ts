@@ -89,16 +89,16 @@ const sum = (lines: CashflowLine[]) =>
 /**
  * The most a file may be out by and still be put down to rounding. A budget's
  * monthly total is rounded to the penny before it is scaled by 12, which can
- * leave up to 6p, and each line is rounded to the penny too. Anything larger
- * is a dropped or mis-reconstructed item, not rounding. The income lines come
- * from the same unrounded figures as the row total, so only the per-line
- * penny rounding (well under 1p a line) reaches that side.
+ * leave up to 6p, and each line is rounded to the penny too, up to half a penny
+ * a line however many there are. Anything larger is a dropped or
+ * mis-reconstructed item, not rounding.
  */
-export const MAX_ROUNDING_GBP = 0.1;
+export const maxRoundingGbp = (lineCount: number): number =>
+  0.06 + 0.005 * lineCount + 0.001;
 
 /**
  * Each line to the penny, plus a line for any rounding residue, so the rows
- * add up to the figure the page plots. A residue beyond `MAX_ROUNDING_GBP` is
+ * add up to the figure the page plots. A residue beyond `maxRoundingGbp` is
  * not hidden in that line: it throws, so a dropped income item is visible.
  */
 function reconcile(
@@ -109,7 +109,7 @@ function reconcile(
 ): CashflowLine[] {
   const rounded = lines.map((line) => ({ ...line, amount: round2(line.amount) }));
   const residue = round2(target - sum(rounded));
-  if (Math.abs(residue) > MAX_ROUNDING_GBP) {
+  if (Math.abs(residue) > maxRoundingGbp(lines.length)) {
     throw new Error(
       `Cashflow CSV for ${year}: ${direction} lines are out by ` +
         `${residue.toFixed(2)} GBP, more than rounding can explain`

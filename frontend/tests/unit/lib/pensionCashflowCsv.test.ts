@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
-  MAX_ROUNDING_GBP,
+  maxRoundingGbp,
   buildCashflowCsv,
   buildYearCsv,
   downloadCashflowCsv,
@@ -412,14 +412,17 @@ describe('reconciling a year with its lines', () => {
     const spendingAt = (residue: number) =>
       itemisedRow({ spending: 15840 + residue });
 
-    expect(() => buildYearCsv(spendingAt(MAX_ROUNDING_GBP))).not.toThrow();
-    expect(() => buildYearCsv(spendingAt(MAX_ROUNDING_GBP + 0.01))).toThrow(
+    // The row has two outgoing lines, so the limit is 7.1p.
+    const limit = Math.floor(maxRoundingGbp(2) * 100) / 100;
+
+    expect(() => buildYearCsv(spendingAt(limit))).not.toThrow();
+    expect(() => buildYearCsv(spendingAt(limit + 0.01))).toThrow(
       /outgoing lines are out by/
     );
   });
 
-  it('keeps odd yearly budget items within the rounding limit', () => {
-    const items = Array.from({ length: 12 }, (_, i) => ({
+  it('keeps many odd yearly budget items within the rounding limit', () => {
+    const items = Array.from({ length: 60 }, (_, i) => ({
       label: `Yearly ${i}`,
       amount: 100.37 + i * 13.113,
       frequency: 'yearly' as const,

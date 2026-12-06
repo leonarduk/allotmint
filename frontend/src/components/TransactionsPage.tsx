@@ -173,12 +173,25 @@ export function TransactionsPage({ owners, inputOnly = false }: Props) {
     return Array.from(options);
   }, [owner, owners]);
 
+  // Without an owner selected the filter spans every owner, so merge their
+  // account display names instead of showing raw ids (#11693).
+  const filterAccountNames = useMemo(() => {
+    const selected = owners.find((entry) => entry.owner === owner);
+    if (owner) return selected?.account_labels;
+    const merged: Record<string, string> = {};
+    owners.forEach((entry) => {
+      Object.entries(entry.account_labels ?? {}).forEach(([id, label]) => {
+        if (!(id in merged)) merged[id] = label;
+      });
+    });
+    return merged;
+  }, [owner, owners]);
+
   const accountName = useCallback(
     (ownerId: string, accountId: string) =>
       findDisplayName(owners.find((entry) => entry.owner === ownerId)?.account_labels, accountId),
     [owners]
   );
-  const ownerSummary = owners.find((entry) => entry.owner === owner);
   const manualOwnerSummary = owners.find((entry) => entry.owner === manualOwner.trim());
 
   const handleOwnerChange = useCallback<ChangeEventHandler<HTMLSelectElement>>(
@@ -692,6 +705,7 @@ export function TransactionsPage({ owners, inputOnly = false }: Props) {
       {inputOnly && manualHoldingsSection}
       {!inputOnly && (
         <>
+          <h1>{t('transactionsPage.title')}</h1>
           <p className={`mb-3 text-sm ${surface.surfaceMuted}`}>
             <Link to="/input">{t('transactionsPage.inputLink')}</Link>
           </p>
@@ -703,7 +717,7 @@ export function TransactionsPage({ owners, inputOnly = false }: Props) {
             owners={owners}
             ownerLookup={ownerLookup}
             accountOptions={accountOptions}
-            accountNames={ownerSummary?.account_labels}
+            accountNames={filterAccountNames}
             ownerLabel={t('owner.label')}
             startLabel={t('query.start')}
             endLabel={t('query.end')}
@@ -775,7 +789,9 @@ export function TransactionsPage({ owners, inputOnly = false }: Props) {
                   count: summary.sellsWithUnknownGain,
                 })}`}
               {' · '}
-              {t('transactionsPage.income')} {reporting.format(summary.income)}
+              <span title={t('transactionsPage.incomeHint')}>
+                {t('transactionsPage.income')} {reporting.format(summary.income)}
+              </span>
               {' · '}
               {t('transactionsPage.fees')} {reporting.format(summary.fees)}
             </p>

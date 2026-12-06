@@ -192,6 +192,8 @@ export type InstrumentSummary = {
   last_price_gbp?: number | null;
   last_price_currency?: string | null;
   last_price_date?: string | null;
+  /** Group portfolio pricing date: the Dashboard's "Pricing as of" date (#11691). */
+  pricing_date?: string | null;
   change_7d_pct?: number | null;
   change_30d_pct?: number | null;
   change_90d_pct?: number | null;

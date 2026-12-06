@@ -981,5 +981,7 @@ def instrument_summaries_for_group(group_slug: str) -> List[Dict[str, Any]]:
             entry["gain_pct"] = (entry["gain_gbp"] / cost * 100.0) if cost else None
         else:
             entry["gain_pct"] = None
+        # Same pricing date the Dashboard shows ("Pricing as of ...", #11691).
+        entry["pricing_date"] = gp.get("as_of")
 
     return sorted(by_ticker.values(), key=lambda r: r["market_value_gbp"], reverse=True)

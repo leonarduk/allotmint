@@ -160,10 +160,11 @@ describe('Menu', () => {
     expect(
       screen.queryByRole('menuitem', { name: i18n.t('app.modes.support') })
     ).not.toBeInTheDocument();
-    // Settings and Logout remain available in the same category.
+    // Trading Rules moved to Planning (#11696), so it is not listed here.
     expect(
-      screen.getByRole('menuitem', { name: i18n.t('app.modes.settings') })
-    ).toBeInTheDocument();
+      screen.queryByRole('menuitem', { name: i18n.t('app.modes.settings') })
+    ).not.toBeInTheDocument();
+    // Logout remains available in the same category.
     expect(
       screen.getByRole('menuitem', { name: i18n.t('app.logout') })
     ).toBeInTheDocument();
@@ -636,6 +637,7 @@ describe('Menu', () => {
         rebalance: false,
         scenario: false,
         pension: false,
+        settings: false,
       },
     };
     render(

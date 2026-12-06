@@ -254,6 +254,17 @@ def test_real_corrupt_file_is_named_end_to_end(corrupt_alex_root, path) -> None:
     assert str(corrupt_alex_root) not in resp.text
 
 
+def test_instrument_summaries_propagate_the_corrupt_file(corrupt_alex_root) -> None:
+    # /movers and /opportunities rely on this raising rather than returning an
+    # empty or partial list; pin it at the function, not only via the routes.
+    with pytest.raises(InvalidPayload) as exc_info:
+        instrument_api.instrument_summaries_for_group("all")
+
+    exc = exc_info.value
+    assert exc.source == "alex/isa.json"
+    assert exc.reason is not None and exc.reason.startswith("line 5 column 1:")
+
+
 def test_real_corrupt_file_leaves_other_groups_loading(corrupt_alex_root) -> None:
     # adults = lucy + steve; neither file is broken, so it still loads.
     resp = TestClient(create_app()).get("/portfolio-group/adults")

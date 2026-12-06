@@ -18,6 +18,7 @@ import i18n from "../i18n";
 import { useConfig } from "../ConfigContext";
 import { useReportingCurrency, type MoneyFormatter } from "../hooks/useReportingCurrency";
 import { isSupportedFx } from "../lib/fx";
+import { isCashInstrument } from "../lib/instruments";
 import { formatDateISO } from "../lib/date";
 import { closeAsOf, liveQuoteAsOf } from "../lib/priceAsOf";
 import {
@@ -386,7 +387,12 @@ export function HoldingsTable({
     // implausible booked cost ("book_suspect", #8472): the gain is unknown, so
     // keep it null rather than inventing 0%, a gain equal to the market value
     // (#8471), or re-deriving the absurd figure the backend withheld.
-    if (cost <= 0 || isCostBasisUnreliable(h.cost_basis_source)) {
+    // Cash has no price gain: show N/A rather than a misleading 0.0% (#11703).
+    if (
+      cost <= 0 ||
+      isCostBasisUnreliable(h.cost_basis_source) ||
+      isCashInstrument({ instrument_type: h.instrument_type, ticker: h.ticker })
+    ) {
       return { ...h, cost, market, gain: null, gain_pct: null };
     }
 

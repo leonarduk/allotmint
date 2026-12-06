@@ -1,3 +1,6 @@
+import ast
+import dataclasses
+import inspect
 import sys
 
 import pytest
@@ -6,6 +9,7 @@ from fastapi.testclient import TestClient
 
 from backend.app import create_app
 from backend.config import (
+    Config,
     ConfigValidationError,
     _flatten_dict,
     _project_config_path,
@@ -35,6 +39,57 @@ def test_nav_max_age_days_is_read_from_market_data():
 
     assert build_config(data, check_google_auth=False).nav_max_age_days == 14
     assert build_config({}, check_google_auth=False).nav_max_age_days is None
+
+
+def test_base_currency_and_news_settings_are_read_from_config_yaml_shape():
+    data: dict = {}
+    _flatten_dict(
+        {
+            "base_currency": "USD",
+            "market_data": {
+                "yahoo_news_endpoint": "https://yahoo.example/search",
+                "yahoo_news_key": "yahoo-secret",
+                "google_news_endpoint": "https://google.example/rss",
+                "google_news_key": "google-secret",
+            },
+        },
+        data,
+    )
+
+    cfg = build_config(data, check_google_auth=False)
+
+    assert cfg.base_currency == "USD"
+    assert cfg.yahoo_news_endpoint == "https://yahoo.example/search"
+    assert cfg.yahoo_news_key == "yahoo-secret"
+    assert cfg.google_news_endpoint == "https://google.example/rss"
+    assert cfg.google_news_key == "google-secret"
+
+
+@pytest.mark.parametrize("data", [{}, {"base_currency": None, "yahoo_news_key": "", "google_news_endpoint": ""}])
+def test_base_currency_and_news_settings_keep_defaults_when_unset_or_blank(data):
+    cfg = build_config(data, check_google_auth=False)
+
+    assert cfg.base_currency == "GBP"
+    assert cfg.yahoo_news_endpoint is None
+    assert cfg.yahoo_news_key is None
+    assert cfg.google_news_endpoint is None
+    assert cfg.google_news_key is None
+
+
+def test_build_config_passes_every_config_field():
+    """Fail when a new ``Config`` field is declared but never loaded (#11639)."""
+    tree = ast.parse(inspect.getsource(build_config))
+    config_calls = [
+        node
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "Config"
+    ]
+    assert len(config_calls) == 1
+    passed = {kw.arg for kw in config_calls[0].keywords}
+
+    missing = {f.name for f in dataclasses.fields(Config)} - passed
+
+    assert not missing, f"build_config never passes these Config fields: {sorted(missing)}"
 
 
 @pytest.mark.parametrize("value", [0, -1, "0", 1.5, True, "abc"])

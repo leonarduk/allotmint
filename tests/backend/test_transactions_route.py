@@ -255,7 +255,7 @@ def test_transactions_with_compliance_account_case(monkeypatch, tmp_path):
     monkeypatch.setattr(
         transactions,
         "compliance",
-        SimpleNamespace(evaluate_trades=lambda owner, txs, root: txs),
+        SimpleNamespace(evaluate_trades=lambda owner, txs, root: [{**t, "warnings": []} for t in txs]),
     )
     resp = client.get(
         "/transactions/compliance",
@@ -263,6 +263,59 @@ def test_transactions_with_compliance_account_case(monkeypatch, tmp_path):
     )
     assert resp.status_code == 200
     assert len(resp.json()["transactions"]) == 1
+
+
+def _compliance_client(monkeypatch, tmp_path, sample, evaluate_trades):
+    app = FastAPI()
+    app.include_router(transactions.router)
+    app.state.accounts_root = tmp_path
+    monkeypatch.setattr(transactions, "load_all_transactions", lambda *_a, **_k: sample)
+    monkeypatch.setattr(transactions, "compliance", SimpleNamespace(evaluate_trades=evaluate_trades))
+    return TestClient(app)
+
+
+def test_transactions_compliance_engine_reads_units_when_shares_is_empty(monkeypatch, tmp_path):
+    """model_dump() rows carry ``shares: None``; the engine must see ``units`` (#11632 case 1)."""
+    sample = [
+        transactions.Transaction(owner="a", account="isa", date="2024-01-01", type="BUY", ticker="AAA.L", units=100),
+        transactions.Transaction(owner="a", account="isa", date="2024-01-05", type="SELL", ticker="AAA.L", units=10),
+        transactions.Transaction(owner="a", account="isa", date="2024-01-06", type="SELL", ticker="AAA.L", shares=5),
+    ]
+    seen = []
+
+    def evaluate(owner, txs, root):
+        seen.extend(txs)
+        # The engine's own read: ``shares`` first, then ``units``.
+        return [{**t, "warnings": [f"qty={t.get('shares', t.get('units'))}"]} for t in txs]
+
+    resp = _compliance_client(monkeypatch, tmp_path, sample, evaluate).get(
+        "/transactions/compliance", params={"owner": "a"}
+    )
+
+    assert resp.status_code == 200
+    rows = resp.json()["transactions"]
+    assert [r["warnings"] for r in rows] == [["qty=100.0"], ["qty=10.0"], ["qty=5.0"]]
+    assert "shares" not in seen[0] and seen[2]["shares"] == 5
+    # The response keeps the ledger's fields as they were.
+    assert rows[0]["shares"] is None and rows[0]["units"] == 100
+
+
+def test_transactions_compliance_marks_tickerless_trades_unchecked(monkeypatch, tmp_path):
+    """A buy/sell with no ticker is reported as not checked (#11632 case 4)."""
+    sample = [
+        transactions.Transaction(owner="a", account="isa", date="2024-01-01", type="BUY", units=1),
+        transactions.Transaction(owner="a", account="isa", date="2024-01-02", type="SELL", ticker="  ", units=1),
+        transactions.Transaction(owner="a", account="isa", date="2024-01-03", type="DIVIDEND"),
+        transactions.Transaction(owner="a", account="isa", date="2024-01-04", type="SELL", ticker="AAA.L", units=1),
+    ]
+    client = _compliance_client(
+        monkeypatch, tmp_path, sample, lambda owner, txs, root: [{**t, "warnings": []} for t in txs]
+    )
+
+    rows = client.get("/transactions/compliance", params={"owner": "a"}).json()["transactions"]
+
+    assert [r["compliance_checked"] for r in rows] == [False, False, True, True]
+    assert all(r["warnings"] == [] for r in rows)
 
 
 def test_list_dividends_account_case(monkeypatch):

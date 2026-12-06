@@ -146,11 +146,12 @@ def mortgage_projection(
     mortgages = liable_mortgages(properties, list(owner))
     if not mortgages:
         return empty
+    oldest = oldest_balance_date(mortgages)
     balances = projected_balances(properties, list(owner), this_year, last_year)
     return {
         "series": [{"year": year, "balance_gbp": value} for year, value in balances.items()],
         "mortgage_count": len(mortgages),
-        "oldest_balance_date": oldest_balance_date(mortgages).isoformat(),
+        "oldest_balance_date": oldest.isoformat() if oldest else None,
         "rates": [{"lender": m.lender, "rate_pct": m.interest_rate_pct, "rate_type": m.rate_type} for m in mortgages],
     }
 

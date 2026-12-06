@@ -198,4 +198,17 @@ describe('TradingCosts', () => {
     );
     expect(getTradingCosts).not.toHaveBeenCalledWith('child');
   });
+
+  it('falls back to the first owner when no signed-in owner matches, never fetching for ""', async () => {
+    vi.mocked(getOwners).mockResolvedValue([
+      { owner: 'child', accounts: [] },
+      { owner: 'parent', accounts: [] },
+    ]);
+    render(<TradingCosts />);
+
+    await waitFor(() =>
+      expect(getTradingCosts).toHaveBeenCalledWith('child')
+    );
+    expect(getTradingCosts).not.toHaveBeenCalledWith('');
+  });
 });

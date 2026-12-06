@@ -501,4 +501,27 @@ describe('Dividends page', () => {
     fireEvent.click(header);
     expect(order()).toEqual(['SMALL.L', 'BIG.L', 'PART.L']);
   });
+
+  it('treats a ticker with one known and one unknown position as unknown, not a partial sum', async () => {
+    const group = portfolio('all', [
+      ['MIX.L', 'Mixed'],
+      ['MIX.L', 'Mixed'],
+      ['OK.L', 'Ok'],
+    ]);
+    // Unknown position first, then a known one: order must not matter.
+    const values = [null, 500, 40];
+    group.accounts[0].holdings = group.accounts[0].holdings.map((h, i) => ({
+      ...h,
+      market_value_gbp: values[i],
+    }));
+    groupMock.mockResolvedValue(group);
+    dividendsMock.mockResolvedValue([]);
+    renderPage();
+
+    const ok = (await screen.findByText('OK.L')).closest('tr');
+    expect(ok).toHaveTextContent('£40.00');
+    const mixed = screen.getByText('MIX.L').closest('tr') as HTMLElement;
+    expect(mixed).not.toHaveTextContent('£500.00');
+    expect(mixed).not.toHaveTextContent('£');
+  });
 });

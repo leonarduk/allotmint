@@ -66,4 +66,23 @@ describe("ComplianceWarnings", () => {
     await waitFor(() => expect(screen.queryByRole("region")).toBeNull());
     expect(window.localStorage.getItem(DISMISSED_STORAGE_KEY)).toContain("alex");
   });
+
+  it("shows the banner again when the warning set changes after a dismissal", async () => {
+    const { getCompliance } = await import("@/api");
+    const first = render(<ComplianceWarnings owners={["alex"]} />);
+    fireEvent.click(await screen.findByRole("button", { name: "complianceWarnings.dismiss" }));
+    await waitFor(() => expect(screen.queryByRole("region")).toBeNull());
+    first.unmount();
+
+    const second = render(<ComplianceWarnings owners={["alex"]} />);
+    await waitFor(() => expect(getCompliance).toHaveBeenCalled());
+    expect(screen.queryByRole("region")).toBeNull();
+    second.unmount();
+
+    vi.mocked(getCompliance).mockImplementation(
+      async (o: string) => ({ owner: o, warnings: ["A brand new warning"] }) as never,
+    );
+    render(<ComplianceWarnings owners={["lucy"]} />);
+    expect(await screen.findByRole("region")).toBeTruthy();
+  });
 });

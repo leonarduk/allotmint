@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { usePriceRefresh } from '../../PriceRefreshContext';
-import SectionCard from '../SectionCard';
+import { usePriceRefresh } from '../PriceRefreshContext';
+import SectionCard from './SectionCard';
 import { type RefreshState, useRefreshPrices } from './useRefreshPrices';
 
 function RefreshProgress({ state }: { state: RefreshState }) {

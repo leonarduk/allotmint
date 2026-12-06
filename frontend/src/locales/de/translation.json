@@ -2205,7 +2205,6 @@
   },
   "support": {
     "settings": {
-      "pushTitle": "Push-Benachrichtigungen",
       "views": {
         "status": "Status",
         "settings": "Einstellungen",
@@ -2272,6 +2271,12 @@
         "dangerous": "Betrifft Anmeldung, Zugriff oder den Speicherort der Daten; beim Speichern ist eine Bestätigung nötig.",
         "restartShort": "Neustart nötig",
         "dangerousShort": "Bestätigung nötig"
+      },
+      "telegramTest": "Testnachricht senden",
+      "relatedHints": {
+        "bots": "Preisaktualisierung und geplante Aufgaben",
+        "dataquality": "Portfolio-Zustandsprüfung und Datenprobleme",
+        "datasources": "Status der Preis- und Nachrichtenquellen"
       }
     },
     "appUpdate": {
@@ -2546,12 +2551,6 @@
         "system": "System"
       }
     },
-    "dataExplorer": {
-      "title": "Data Explorer",
-      "description": "Browse the backend data area (local files, or S3 in the AWS deployment) to inspect account, price, and timeseries data.",
-      "link": "Open Data Explorer"
-    },
-    "environment": "Umgebung",
     "health": {
       "copyReport": "Bericht kopieren",
       "error": "Fehler beim Ausführen der Gesundheitsprüfung",
@@ -2571,14 +2570,6 @@
       "refresh": "Logs aktualisieren",
       "title": "Logs"
     },
-    "notifications": {
-      "denied": "Push-Berechtigung verweigert.",
-      "disable": "Push-Benachrichtigungen deaktivieren",
-      "enable": "Push-Benachrichtigungen aktivieren",
-      "error": "Fehler bei der Verarbeitung der Push-Anmeldung.",
-      "notSupported": "Push wird nicht unterstützt",
-      "title": "Benachrichtigungen"
-    },
     "online": "Online",
     "onlineNo": "Nein",
     "onlineYes": "Ja",
@@ -2591,9 +2582,9 @@
       "sending": "Wird gesendet...",
       "sent": "Gesendet"
     },
-    "telegramMessage": "Telegram-Nachricht",
     "title": "Konfiguration",
-    "apiConsole": "API-Konsole"
+    "apiConsole": "API-Konsole",
+    "buildInfo": "Build-Informationen"
   },
   "timeseries": {
     "loading": "Laden…"

@@ -4757,7 +4757,7 @@
       "nobody": "Niemandem",
       "title": "{{owner}} und {{other}} nach der Strategie von {{owner}}",
       "targets": "Ziele: {{targets}}",
-      "help": "Beide werden an den Zielen von {{owner}} gemessen (Teilportfolios werden nicht getrennt). Die Konten oben wählen die Konten von {{owner}}; die von {{other}} wählen Sie unten.",
+      "help": "Beide werden an den Zielen von {{owner}} gemessen. Die Spalte von {{owner}} entspricht der Abweichungstabelle oben (inklusive Teilportfolios); die von {{other}} umfasst alle gewählten Konten und trennt Teilportfolios nicht. Die Konten oben wählen die Konten von {{owner}}; die von {{other}} wählen Sie unten.",
       "accountsFor": "Konten von {{name}}",
       "noTargets": "Für {{owner}} sind keine Ziele gespeichert, daher werden nur die aktuellen Gewichte verglichen.",
       "colInstrument": "Anlageklasse / Instrument",

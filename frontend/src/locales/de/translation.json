@@ -2259,7 +2259,20 @@
       "relatedPages": "Verwandte Seiten",
       "mcpOnDemand": "Wird nur auf Anforderung geprüft.",
       "mcpCheck": "Status prüfen",
-      "mcpUnavailable": "Die MCP-Serversteuerung ist in dieser Installation nicht verfügbar."
+      "mcpUnavailable": "Die MCP-Serversteuerung ist in dieser Installation nicht verfügbar.",
+      "on": "An",
+      "off": "Aus",
+      "change": "{{from}} → {{to}}",
+      "pendingChanges": "Zu speichernde Änderungen",
+      "confirmDangerous": "Mir ist bewusst, dass diese Änderungen Personen aussperren, die App offenlegen oder den Speicherort der Daten ändern können.",
+      "savedNeedsRestart": "Gespeichert. Starten Sie den Server neu, damit diese Änderungen wirksam werden: {{settings}}",
+      "supportLocked": "Immer an: Auf dieser Seite werden Seiten wieder eingeschaltet.",
+      "flags": {
+        "restart": "Wird nach einem Neustart des Servers wirksam.",
+        "dangerous": "Betrifft Anmeldung, Zugriff oder den Speicherort der Daten; beim Speichern ist eine Bestätigung nötig.",
+        "restartShort": "Neustart nötig",
+        "dangerousShort": "Bestätigung nötig"
+      }
     },
     "appUpdate": {
       "title": "App aktualisieren",

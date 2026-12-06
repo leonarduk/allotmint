@@ -1,4 +1,6 @@
 import { useTranslation } from 'react-i18next';
+import { idLabel } from './changeText';
+import type { DangerConfirmation } from './useDangerConfirmation';
 import type { SettingsForm } from './useSettingsForm';
 
 function SaveStatus({ group, form }: { group: string; form: SettingsForm }) {
@@ -9,7 +11,13 @@ function SaveStatus({ group, form }: { group: string; form: SettingsForm }) {
     ? t('support.settings.unsaved', { count: unsaved })
     : t('support.settings.noChanges');
   if (save?.status === 'saving') text = t('support.status.saving');
-  if (save?.status === 'saved' && !unsaved) text = t('support.status.saved');
+  if (save?.status === 'saved' && !unsaved) {
+    text = save.restartIds.length
+      ? t('support.settings.savedNeedsRestart', {
+          settings: save.restartIds.map((id) => idLabel(t, id)).join(', '),
+        })
+      : t('support.status.saved');
+  }
   if (save?.status === 'error') {
     text = `${t('support.status.error')}: ${save.error?.message ?? ''}`;
   }
@@ -26,9 +34,11 @@ function SaveStatus({ group, form }: { group: string; form: SettingsForm }) {
 export default function SaveBar({
   group,
   form,
+  confirmation,
 }: {
   group: string;
   form: SettingsForm;
+  confirmation: DangerConfirmation;
 }) {
   const { t } = useTranslation();
   const clean = form.changedIds(group).length === 0;
@@ -38,7 +48,7 @@ export default function SaveBar({
     <div className="flex flex-wrap items-center gap-2 border-t pt-3">
       <button
         type="submit"
-        disabled={clean || saving}
+        disabled={clean || saving || confirmation.blocked}
         aria-label={t('support.settings.saveGroup', { group: name })}
         className="rounded bg-green-600 px-4 py-2 text-white disabled:opacity-50"
       >

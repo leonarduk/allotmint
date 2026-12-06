@@ -1,5 +1,6 @@
 import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import ChangeSummary from './ChangeSummary';
 import McpSettings from './McpSettings';
 import NotificationExtras from './NotificationExtras';
 import PageSwitches from './PageSwitches';
@@ -7,6 +8,7 @@ import SaveBar from './SaveBar';
 import type { GroupContents } from './searchSettings';
 import SettingField from './SettingField';
 import { settingMeta } from './settingsMeta';
+import { useDangerConfirmation } from './useDangerConfirmation';
 import type { SettingsForm } from './useSettingsForm';
 
 function bySubgroup(keys: string[]): [string, string[]][] {
@@ -49,8 +51,10 @@ interface Props {
 export default function SettingsGroup({ contents, form, filtered }: Props) {
   const { t } = useTranslation();
   const { group, keys, tabs } = contents;
+  const confirmation = useDangerConfirmation(group, form);
   const submit = (event: FormEvent) => {
     event.preventDefault();
+    if (confirmation.blocked) return;
     void form.saveGroup(group);
   };
   return (
@@ -62,7 +66,8 @@ export default function SettingsGroup({ contents, form, filtered }: Props) {
         {tabs.length > 0 && <PageSwitches form={form} tabs={tabs} />}
         <Fields keys={keys} form={form} />
         {group === 'chat' && !filtered && <McpSettings form={form} />}
-        <SaveBar group={group} form={form} />
+        <ChangeSummary group={group} form={form} confirmation={confirmation} />
+        <SaveBar group={group} form={form} confirmation={confirmation} />
       </form>
       {group === 'notifications' && !filtered && <NotificationExtras />}
     </section>

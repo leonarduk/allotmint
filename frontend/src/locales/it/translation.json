@@ -2259,7 +2259,20 @@
       "relatedPages": "Pagine correlate",
       "mcpOnDemand": "Controllato solo su richiesta.",
       "mcpCheck": "Controlla stato",
-      "mcpUnavailable": "Il controllo del server MCP non è disponibile in questa installazione."
+      "mcpUnavailable": "Il controllo del server MCP non è disponibile in questa installazione.",
+      "on": "Attivo",
+      "off": "Disattivo",
+      "change": "{{from}} → {{to}}",
+      "pendingChanges": "Modifiche da salvare",
+      "confirmDangerous": "Capisco che queste modifiche possono bloccare l'accesso, esporre l'app o cambiare da dove vengono letti i dati.",
+      "savedNeedsRestart": "Salvato. Riavvia il server perché queste modifiche abbiano effetto: {{settings}}",
+      "supportLocked": "Sempre attiva: è la pagina in cui si riattivano le pagine.",
+      "flags": {
+        "restart": "Ha effetto dopo il riavvio del server.",
+        "dangerous": "Riguarda accesso, autorizzazioni o posizione dei dati; il salvataggio richiede una conferma.",
+        "restartShort": "richiede riavvio",
+        "dangerousShort": "richiede conferma"
+      }
     },
     "appUpdate": {
       "title": "Aggiorna app",

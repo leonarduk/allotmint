@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { pageName, pagesByMenu } from './pageNames';
-import { TAB_KEYS } from './settingsMeta';
+import { LOCKED_TAB, TAB_KEYS } from './settingsMeta';
 import type { TabPluginId } from '../../tabPlugins';
 import type { SettingsForm } from './useSettingsForm';
 
@@ -8,12 +8,19 @@ function PageSwitch({ tab, form }: { tab: TabPluginId; form: SettingsForm }) {
   const { t } = useTranslation();
   const id = `tabs.${tab}`;
   const name = pageName(t, tab);
+  const checked = Boolean(form.value(id));
+  // Turning this page off would hide the switch that turns it back on; it can
+  // still be turned on if config.yaml left it off.
+  const locked = tab === LOCKED_TAB && Boolean(form.savedValue(id));
+  const noteId = `page-switch-${tab}-locked`;
   return (
     <div>
       <label className="font-medium">
         <input
           type="checkbox"
-          checked={Boolean(form.value(id))}
+          checked={checked}
+          disabled={locked}
+          aria-describedby={locked ? noteId : undefined}
           onChange={(e) => form.change(id, e.target.checked)}
           className="mr-1"
         />
@@ -23,6 +30,11 @@ function PageSwitch({ tab, form }: { tab: TabPluginId; form: SettingsForm }) {
         <code aria-hidden="true" className="ml-1 text-xs opacity-60">
           {tab}
         </code>
+      )}
+      {locked && (
+        <p id={noteId} className="ml-5 text-xs opacity-80">
+          {t('support.settings.supportLocked')}
+        </p>
       )}
     </div>
   );

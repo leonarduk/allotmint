@@ -100,7 +100,11 @@ test.describe('Support page at 375px', () => {
 
   test('status view', async ({ page }) => {
     await page.goto('/support');
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    const heading = page.getByRole('heading', { level: 1 });
+    await expect(heading).toBeVisible();
+    // text-2xl wins over the global h1 default; when it did not, the 51px
+    // "Configuration" alone overflowed 375px (#11625).
+    await expect(heading).toHaveCSS('font-size', '24px');
     await expectNoOverflow(page);
   });
 

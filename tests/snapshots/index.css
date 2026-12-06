@@ -238,11 +238,6 @@ body {
     color: var(--native-control-color);
 }
 
-h1 {
-    font-size: 3.2em;
-    line-height: 1.1;
-}
-
 /* Global element defaults go in Tailwind's `base` layer so utility classes
    (which Tailwind places in its own, higher-priority layer) always win over
    these bare-selector rules regardless of source order. Add future global
@@ -250,6 +245,13 @@ h1 {
    inside this same `@layer base { ... }` block rather than as bare rules
    elsewhere in this file, to keep that override guarantee. */
 @layer base {
+    /* In the base layer so a heading's own text-* class wins (#11625). Left
+       unlayered, it overrode every h1 size utility in the app. */
+    h1 {
+        font-size: 3.2em;
+        line-height: 1.1;
+    }
+
     button {
         border-radius: 8px;
         border: 1px solid transparent;

@@ -1503,7 +1503,7 @@ describe("PensionForecast page", () => {
   // forecast" as a single heading over every account was itself a false
   // claim, since no account list is ever sent to the forecast endpoint and
   // the backend only counts accounts whose account_type contains "sipp"
-  // (DEFINED_CONTRIBUTION_ACCOUNT_MARKERS in backend/common/pension.py).
+  // (DEFINED_CONTRIBUTION_ACCOUNT_TOKENS in backend/common/pension.py).
   // The fix splits into two honest groups instead of tagging a single list,
   // and does not filter any account off the page.
   it("renders account types as ISA/SIPP (not raw slugs) and groups accounts by whether the backend actually counts them", async () => {

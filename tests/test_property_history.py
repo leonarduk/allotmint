@@ -36,9 +36,7 @@ def accounts_root(tmp_path):
     root = tmp_path / "accounts"
     for owner in ("alice", "bob"):
         (root / owner).mkdir(parents=True)
-        (root / owner / "person.json").write_text(
-            json.dumps({"owner": owner, "holdings": [], "viewers": []})
-        )
+        (root / owner / "person.json").write_text(json.dumps({"owner": owner, "holdings": [], "viewers": []}))
     return root
 
 
@@ -92,9 +90,7 @@ def test_recording_a_value_appends_and_same_date_replaces(client, accounts_root)
 
 def test_backdated_value_does_not_change_the_current_one(client):
     pid = client.post("/property", json=HOUSE).json()["id"]
-    body = client.post(
-        f"/property/{pid}/valuations", json={"date": "2024-01-01", "value_gbp": 350000}
-    ).json()
+    body = client.post(f"/property/{pid}/valuations", json={"date": "2024-01-01", "value_gbp": 350000}).json()
     assert body["value_gbp"] == 400000
     assert [v["date"] for v in body["valuations"]] == ["2020-01-15", "2024-01-01", "2026-06-01"]
 
@@ -113,21 +109,9 @@ def test_recording_a_balance_appends(client):
 
 def test_bad_inputs_and_unknown_ids(client):
     pid = client.post("/property", json=HOUSE).json()["id"]
-    assert (
-        client.post(
-            f"/property/{pid}/valuations", json={"date": "2026-12-01", "value_gbp": -1}
-        ).status_code
-        == 422
-    )
-    assert (
-        client.post(
-            "/property/nope/valuations", json={"date": "2026-12-01", "value_gbp": 1}
-        ).status_code
-        == 404
-    )
-    r = client.post(
-        f"/property/{pid}/mortgages/nope/balances", json={"date": "2026-12-01", "balance_gbp": 1}
-    )
+    assert client.post(f"/property/{pid}/valuations", json={"date": "2026-12-01", "value_gbp": -1}).status_code == 422
+    assert client.post("/property/nope/valuations", json={"date": "2026-12-01", "value_gbp": 1}).status_code == 404
+    r = client.post(f"/property/{pid}/mortgages/nope/balances", json={"date": "2026-12-01", "balance_gbp": 1})
     assert r.status_code == 404
 
 

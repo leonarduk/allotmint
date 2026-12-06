@@ -10,7 +10,7 @@
     "csv": {
       "export": "Exportar CSV",
       "import": "Importar CSV",
-      "help": "Elija un CSV exportado desde esta página. Verá lo que se añadiría antes de guardar nada. Columnas obligatorias: date (AAAA-MM-DD) y type; amount_minor está en peniques.",
+      "help": "Elija un CSV exportado desde esta página. Verá lo que se añadiría antes de guardar nada. Columnas obligatorias: date (AAAA-MM-DD) y type; los importes (amount_gbp) están en libras, p. ej. 3.30.",
       "file": "Archivo CSV",
       "checking": "Comprobando el archivo…",
       "summary": "Nuevas: {{new}} · ya presentes: {{duplicate}} · rechazadas: {{error}}",

@@ -178,3 +178,18 @@ def test_route_rejects_unknown_owner_and_silly_horizon(client):
         client.get("/property/mortgage-projection", params={"owner": "alice", "through_year": 2199}).status_code == 422
     )
     assert client.get("/property/mortgage-projection").status_code == 400
+
+
+def test_route_defaults_to_forty_years_ahead(client):
+    _add_house(client)
+    series = client.get("/property/mortgage-projection", params={"owner": "alice"}).json()["series"]
+    assert len(series) == 41 and series[0]["year"] == date.today().year
+
+
+def test_demo_visitors_get_no_projection(client, monkeypatch):
+    # Property is the household's private record, so a demo visitor sees none of it.
+    from backend.routes import property as routes
+
+    _add_house(client)
+    monkeypatch.setattr(routes, "is_demo_request", lambda: True)
+    assert client.get("/property/mortgage-projection", params={"owner": "alice"}).json()["series"] == []

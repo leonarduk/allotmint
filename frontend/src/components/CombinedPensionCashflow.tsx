@@ -39,14 +39,14 @@ type FormatMoney = (value: number) => string;
  * leaves the chart as it was: the line is an addition, never a requirement.
  */
 function useMortgageProjection(owners: string[], throughYear: number) {
-  const key = owners.join('+');
+  const key = JSON.stringify(owners);
   const [loaded, setLoaded] = useState<{
     key: string;
     projection: MortgageProjection;
   } | null>(null);
   useEffect(() => {
     let current = true;
-    getMortgageProjection(key.split('+'), throughYear).then(
+    getMortgageProjection(JSON.parse(key) as string[], throughYear).then(
       (projection) => {
         if (current) setLoaded({ key, projection });
       },

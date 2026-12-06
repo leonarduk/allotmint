@@ -10,8 +10,10 @@ from botocore.exceptions import ClientError
 from fastapi.testclient import TestClient
 
 from backend.app import create_app
+from backend.common import account_providers as account_providers_common
 from backend.common.account_providers import (
     PROVIDERS_FILE,
+    ProvidersBusyError,
     clean_provider_url,
     confirm_provider,
     discard_unused_provider,
@@ -432,3 +434,37 @@ def test_discarding_keeps_a_provider_an_account_uses():
 
     discard_unused_provider(store, provider, lambda _store, _id: 0)
     assert _ids(store) == []
+
+
+def test_discarding_a_provider_that_is_already_gone_is_a_no_op():
+    _, store = _s3_store()
+    provider = ensure_provider(store, "Example Bank")
+    update_providers(store, lambda entries: entries.clear())
+
+    def never_asked(_store, _provider_id):
+        raise AssertionError("no provider to count")
+
+    discard_unused_provider(store, provider, never_asked)
+
+    assert _ids(store) == []
+
+
+def test_a_failed_discard_is_logged_and_does_not_hide_the_original_error(client, accounts_root, monkeypatch, caplog):
+    monkeypatch.setattr(transactions_routes, "METADATA_FIELDS", _FailsWhenIterated())
+
+    def busy(store, change):
+        raise ProvidersBusyError("busy")
+
+    real = account_providers_common.update_providers
+    calls = []
+
+    def fail_only_the_discard(store, change):
+        calls.append(change)
+        return real(store, change) if len(calls) == 1 else busy(store, change)
+
+    monkeypatch.setattr(account_providers_common, "update_providers", fail_only_the_discard)
+
+    with caplog.at_level("WARNING"), pytest.raises(_Boom):
+        client.patch("/accounts/alice/sipp", json={"provider": "Example Bank"})
+
+    assert "Could not remove unused provider example-bank" in caplog.text

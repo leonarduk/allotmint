@@ -10,6 +10,10 @@ Sources, tried in order by :func:`fetch_look_through`:
   :data:`PROVIDER_TARGET_COVERAGE_PCT` cumulative weight or
   :data:`MAX_PROVIDER_HOLDINGS` rows). Requests carry an honest
   :data:`PROVIDER_USER_AGENT` with no personal details.
+* **iShares holdings CSV, imported by hand** (#11492) -- iShares serves no
+  holdings file to scripted clients, so the CSV downloaded from the product
+  page is parsed by :func:`parse_ishares_holdings` via
+  ``scripts/import_ishares_holdings.py``. Never fetched.
 * **Morningstar** -- the ``lt.morningstar.com`` screener resolves an ISIN to a
   SecId, and the ``ITsnapshot`` view of ``security_details`` carries the latest
   portfolio: asset mix, country exposure per sleeve, Morningstar global sector
@@ -27,6 +31,7 @@ normalised into the ``look_through`` block stored in instrument metadata, with
 
 from __future__ import annotations
 
+import csv
 import io
 import logging
 import re
@@ -543,6 +548,101 @@ def fetch_spdr(
     if last_error is not None:
         raise last_error
     return None
+
+
+# ──────────────────────────────────────────────────────────────
+# iShares holdings CSV, imported by hand (#11492)
+# ──────────────────────────────────────────────────────────────
+# iShares publishes no holdings file that scripted clients can download (the
+# product page's CSV link answers HTTP 400 or HTML), so the CSV is downloaded
+# in a browser and imported with ``scripts/import_ishares_holdings.py``.
+_ISHARES_CASH_CLASSES = {"cash", "cash collateral and margins", "money market", "fx", "futures"}
+_ISHARES_DATE_FORMATS = ("%d/%b/%Y", "%b %d, %Y", "%d/%m/%Y")
+
+
+def _ishares_number(value: Any) -> Optional[float]:
+    try:
+        return float(str(value or "").replace(",", "").strip())
+    except ValueError:
+        return None
+
+
+def _ishares_header(rows: Sequence[Sequence[str]]) -> Optional[int]:
+    for i, row in enumerate(rows):
+        cells = [c.strip() for c in row]
+        if "Name" in cells and "Weight (%)" in cells:
+            return i
+    return None
+
+
+def _ishares_as_of(rows: Sequence[Sequence[str]]) -> Optional[str]:
+    for row in rows:
+        if len(row) > 1 and row[0].strip() == "Fund Holdings as of":
+            for fmt in _ISHARES_DATE_FORMATS:
+                try:
+                    return datetime.strptime(row[1].strip(), fmt).date().isoformat()
+                except ValueError:
+                    continue
+    return None
+
+
+def _ishares_text(record: Dict[str, str], key: str) -> Optional[str]:
+    value = str(record.get(key) or "").strip()
+    return value if value and value != "-" else None
+
+
+def _ishares_holding(record: Dict[str, str]) -> Optional[Dict[str, Any]]:
+    weight = _ishares_number(record.get("Weight (%)"))
+    name = _ishares_text(record, "Name")
+    if weight is None or weight <= 0 or not name:
+        return None
+    is_cash = str(record.get("Asset Class") or "").strip().lower() in _ISHARES_CASH_CLASSES
+    sector = _ishares_text(record, "Sector")
+    return {
+        "name": name,
+        "isin": _clean_isin(record.get("ISIN")),
+        "weight_pct": round(weight, 4),
+        "country": CASH_SECTOR_LABEL if is_cash else _ishares_text(record, "Location"),
+        "sector": CASH_SECTOR_LABEL if is_cash else (normalise_sector_label(sector) if sector else None),
+        "_cash": is_cash,
+    }
+
+
+def parse_ishares_holdings(text: str, isin: str, today: date, source_name: str) -> Optional[Dict[str, Any]]:
+    """Normalise an iShares holdings CSV (as downloaded from the product page) into a ``look_through`` block.
+
+    The CSV does not name the fund's ISIN, so the caller vouches for ``isin``.
+    Cash, FX and futures lines count towards countries/sectors (as Cash) but
+    are not listed as holdings. ``None`` when the file has no holdings table
+    or no positively weighted rows.
+    """
+    rows = list(csv.reader(io.StringIO(text.lstrip("\ufeff"))))
+    header_at = _ishares_header(rows)
+    if header_at is None:
+        return None
+    header = [c.strip() for c in rows[header_at]]
+    parsed = [h for r in rows[header_at + 1 :] if (h := _ishares_holding(dict(zip(header, r)))) is not None]
+    if not parsed:
+        return None
+    countries: Dict[str, float] = {}
+    sectors: Dict[str, float] = {}
+    for h in parsed:
+        _add(countries, h["country"] or UNCLASSIFIED_COUNTRY, h["weight_pct"])
+        _add(sectors, h["sector"] or OTHER_LABEL, h["weight_pct"])
+    holdings = [{k: v for k, v in h.items() if k != "_cash"} for h in parsed if not h["_cash"]]
+    return {
+        "source": "ishares",
+        "source_id": isin.upper(),
+        "source_url": None,
+        "imported_from": source_name,
+        "as_of": _ishares_as_of(rows[:header_at]),
+        "fetched": today.isoformat(),
+        "asset_mix": None,
+        "countries": _round_weights(countries),
+        "sectors": _round_weights(sectors),
+        "top_holdings": deep_holdings(holdings),
+        "holdings_count": len(holdings),
+    }
 
 
 _PROVIDER_FETCHERS = {"spdr": fetch_spdr}

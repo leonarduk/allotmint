@@ -189,6 +189,8 @@ cost estimate, and the portfolio view says how many were left out.
 `POST /fund-upkeep/{owner}/run` (or `backend.fund_upkeep.bot.run`) runs the
 upkeep bot for one owner. It refreshes look-through blocks for held funds
 older than `max_age_days` (the same rule as `scripts/refresh_look_through.py`).
+A block imported from an iShares holdings CSV is never refreshed this way;
+see below.
 It reports concentration against the owner's thresholds
 (`PUT /fund-upkeep/{owner}/settings`). For held funds with a missing
 `ongoing_charge_pct`, or one whose source document is over a year old, an LLM
@@ -290,3 +292,20 @@ The data-quality page (`/data-quality`, Issues and Holdings tabs) reports a
 `MISSING_ASSET_CLASS` issue for each held instrument whose `asset_class` is
 missing or is not one of the values above. Fix it by running the backfill or
 adding an override.
+
+### iShares holdings CSV import (#11492)
+
+iShares serves no holdings file to scripted clients, so iShares funds are not
+fetched from the provider. To store a deep holdings list instead of the
+Morningstar/justETF top 10, download the holdings CSV from the fund's product
+page ("Holdings" tab, "Download") and import it:
+
+```bash
+python -m scripts.import_ishares_holdings --ticker IEFV.L --csv IEFV_holdings.csv          # dry run
+python -m scripts.import_ishares_holdings --ticker IEFV.L --csv IEFV_holdings.csv --write
+```
+
+The block is stored with `source: "ishares"` and `imported_from: <file name>`.
+Scheduled refreshes (the refresh script without `--force`, and the upkeep bot)
+leave an imported block alone, so re-import to update it. The CSV does not
+name the fund, so check the dry-run summary before writing.

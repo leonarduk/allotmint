@@ -73,8 +73,16 @@ DEFAULT_MAX_AGE_DAYS = 25
 
 
 def look_through_is_fresh(meta: Dict[str, Any], today: date, max_age_days: int = DEFAULT_MAX_AGE_DAYS) -> bool:
-    """True when ``meta``'s ``look_through`` block was fetched within ``max_age_days`` of ``today``."""
+    """True when ``meta``'s ``look_through`` block was fetched within ``max_age_days`` of ``today``.
+
+    A block imported from a downloaded holdings file (``imported_from``, #11492)
+    always counts as fresh: no automated source can replace its deep holdings
+    list with anything better than a top 10, so only a re-import (or an
+    explicit forced refresh) replaces it.
+    """
     block = meta.get("look_through")
+    if isinstance(block, dict) and block.get("imported_from"):
+        return True
     fetched = block.get("fetched") if isinstance(block, dict) else None
     try:
         return bool(fetched) and date.fromisoformat(str(fetched)) >= today - timedelta(days=max_age_days)

@@ -533,7 +533,7 @@ export default function App({ onLogout }: AppProps) {
   const instrumentPricingDate = useMemo(
     () =>
       instruments.reduce<string | null>((latest, r) => {
-        const d = r.last_price_date;
+        const d = r.pricing_date ?? r.last_price_date;
         return d && (!latest || d > latest) ? d : latest;
       }, null),
     [instruments]

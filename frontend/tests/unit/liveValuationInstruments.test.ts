@@ -54,3 +54,19 @@ describe('applyLiveQuotesToInstruments (#11691)', () => {
     expect(sector.gain_gbp).toBe(dash.gain_gbp);
   });
 });
+
+describe('applyLiveQuotesToInstruments edge cases', () => {
+  it('keeps an unknown gain and skips rows without a stored value', () => {
+    const rows = [
+      row({ ticker: 'BBB.L', gain_gbp: undefined as unknown as number }),
+      row({ ticker: 'CCC.L', market_value_gbp: undefined as unknown as number }),
+    ];
+    const out = applyLiveQuotesToInstruments(rows, {
+      'BBB.L': quote(11),
+      'CCC.L': quote(11),
+    });
+    expect(out[0].market_value_gbp).toBe(110);
+    expect(out[0].gain_gbp).toBeUndefined();
+    expect(out[1]).toBe(rows[1]);
+  });
+});

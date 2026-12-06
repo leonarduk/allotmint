@@ -120,13 +120,22 @@ function CopyButton({ text }: { text: string }) {
   );
 }
 
-/** The lines shown, kept scrolled to the newest at the bottom. */
-function LogOutput({ text, total }: { text: string; total: number }) {
+/** The lines shown, scrolled to the newest each time the logs load. */
+function LogOutput({
+  text,
+  total,
+  loaded,
+}: {
+  text: string;
+  total: number;
+  /** Changes on each load; filtering alone leaves the scroll position. */
+  loaded: string;
+}) {
   const { t } = useTranslation();
   const ref = useRef<HTMLPreElement>(null);
   useEffect(() => {
     if (ref.current) ref.current.scrollTop = ref.current.scrollHeight;
-  }, [text]);
+  }, [loaded]);
   let content = text;
   if (!total) content = t('support.logs.empty');
   else if (!text) content = t('support.logs.noMatches');
@@ -176,7 +185,7 @@ export default function LogsCard() {
           </span>
         )}
       </div>
-      <LogOutput text={shown} total={lines.length} />
+      <LogOutput text={shown} total={lines.length} loaded={logs} />
     </SectionCard>
   );
 }

@@ -62,24 +62,23 @@ async function expectNoOverflow(page: Page) {
   );
   const { scrollWidth, clientWidth, culprits } = await page.evaluate(() => {
     const width = document.documentElement.clientWidth;
-    // Elements past the right edge that no scrolling ancestor contains.
-    const clipped = (el: Element) => {
-      for (let p = el.parentElement; p; p = p.parentElement) {
-        if (
-          ['auto', 'scroll', 'hidden'].includes(getComputedStyle(p).overflowX)
-        )
-          return true;
-      }
-      return false;
-    };
     const culprits = Array.from(document.querySelectorAll('body *'))
-      .filter((el) => el.getBoundingClientRect().right > width + 0.5)
-      .filter((el) => !clipped(el))
-      .slice(-5)
-      .map((el) => {
-        const r = el.getBoundingClientRect();
+      .map((el) => ({ el, rect: el.getBoundingClientRect() }))
+      .map(({ el, rect }) => {
+        // Content can spill out of a box that does not scroll, past its right.
+        const spills =
+          getComputedStyle(el).overflowX === 'visible' &&
+          el.scrollWidth > el.clientWidth;
+        const right = spills ? rect.left + el.scrollWidth : rect.right;
+        return { el, rect: { left: rect.left, right } };
+      })
+      .filter(({ rect }) => rect.right > width + 0.5)
+      .sort((a, b) => b.rect.right - a.rect.right)
+      .slice(0, 8)
+      .map(({ el, rect }) => {
         const label = el.getAttribute('aria-label') ?? el.textContent ?? '';
-        return `${el.tagName.toLowerCase()}[${label.trim().slice(0, 40)}] ${Math.round(r.left)}-${Math.round(r.right)}`;
+        const position = getComputedStyle(el).position;
+        return `${el.tagName.toLowerCase()}.${String(el.className).slice(0, 40)} [${label.trim().slice(0, 30)}] ${position} ${Math.round(rect.left)}-${Math.round(rect.right)}`;
       });
     return {
       scrollWidth: document.documentElement.scrollWidth,

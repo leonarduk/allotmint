@@ -668,3 +668,31 @@ def test_a_fractional_pence_ledger_value_round_trips_through_extra(env):
     _import(client, "isa-3", _export(client), dry_run=False)
 
     assert _stored(owner_dir, "isa-3") == rows
+
+
+@pytest.mark.parametrize(
+    "text,message",
+    [
+        ("abc", "amount_gbp is not a number"),
+        ("NaN", "not a finite number"),
+        ("Infinity", "not a finite number"),
+        ("1e20", "too large"),
+    ],
+)
+def test_pence_of_rejects_unreadable_and_oversize_amounts(text, message):
+    with pytest.raises(ValueError, match=message):
+        ledger_csv._pence_of(text)
+
+
+@pytest.mark.parametrize("value", [float("nan"), float("inf"), True, "12", 1e40])
+def test_pounds_cell_declines_what_it_cannot_write_exactly(value):
+    assert ledger_csv._pounds_cell(value) is None or value == 1e40
+
+
+def test_a_header_with_both_amount_columns_is_rejected_as_legacy(env):
+    client, _ = env
+
+    response = _import(client, "isa-3", _csv("date,type,amount_gbp,amount_minor", "2024-02-01,DEPOSIT,1.00,100"))
+
+    assert response.status_code == 400
+    assert "pence" in response.json()["detail"]

@@ -40,6 +40,12 @@ function useCopy(text: string) {
   const [state, setState] = useState<CopyState>('idle');
   useEffect(() => setState('idle'), [text]);
   const copy = () => {
+    // navigator.clipboard is missing outside secure contexts, e.g. a local
+    // install opened over a LAN address.
+    if (!navigator.clipboard) {
+      setState('failed');
+      return;
+    }
     navigator.clipboard
       .writeText(text)
       .then(() => setState('copied'))

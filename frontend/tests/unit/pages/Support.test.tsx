@@ -312,6 +312,14 @@ describe("Support page", () => {
     expect(screen.getByRole("button", { name: en.support.logs.copy })).toBeDisabled();
   });
 
+  it("says the copy failed where the clipboard is unavailable", async () => {
+    Object.defineProperty(navigator, "clipboard", { value: undefined, configurable: true });
+    renderSupport(DIAGNOSTICS);
+    await screen.findByText("log entry");
+    await userEvent.click(screen.getByRole("button", { name: en.support.logs.copy }));
+    expect(await screen.findByText(en.support.logs.copyFailed)).toHaveAttribute("role", "status");
+  });
+
   it("sends the Authorization header when loading logs (issue #6111)", async () => {
     setAuthToken("test-logs-token");
     try {

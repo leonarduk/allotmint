@@ -60,11 +60,37 @@ async function expectNoOverflow(page: Page) {
         requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
       )
   );
-  const { scrollWidth, clientWidth } = await page.evaluate(() => ({
-    scrollWidth: document.documentElement.scrollWidth,
-    clientWidth: document.documentElement.clientWidth,
-  }));
-  expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
+  const { scrollWidth, clientWidth, culprits } = await page.evaluate(() => {
+    const width = document.documentElement.clientWidth;
+    // Elements past the right edge that no scrolling ancestor contains.
+    const clipped = (el: Element) => {
+      for (let p = el.parentElement; p; p = p.parentElement) {
+        if (
+          ['auto', 'scroll', 'hidden'].includes(getComputedStyle(p).overflowX)
+        )
+          return true;
+      }
+      return false;
+    };
+    const culprits = Array.from(document.querySelectorAll('body *'))
+      .filter((el) => el.getBoundingClientRect().right > width + 0.5)
+      .filter((el) => !clipped(el))
+      .slice(-5)
+      .map((el) => {
+        const r = el.getBoundingClientRect();
+        const label = el.getAttribute('aria-label') ?? el.textContent ?? '';
+        return `${el.tagName.toLowerCase()}[${label.trim().slice(0, 40)}] ${Math.round(r.left)}-${Math.round(r.right)}`;
+      });
+    return {
+      scrollWidth: document.documentElement.scrollWidth,
+      clientWidth: width,
+      culprits,
+    };
+  });
+  expect(
+    scrollWidth,
+    `page is wider than the viewport; widest elements: ${culprits.join('; ')}`
+  ).toBeLessThanOrEqual(clientWidth);
 }
 
 test.describe('Support page at 375px', () => {
@@ -90,9 +116,7 @@ test.describe('Support page at 375px', () => {
   test('diagnostics with logs and build variables open', async ({ page }) => {
     await page.goto('/support?view=diagnostics');
     await expect(page.locator('pre')).toContainText('ERROR');
-    await page
-      .getByRole('button', { name: en.support.environment })
-      .click();
+    await page.getByRole('button', { name: en.support.environment }).click();
     await expect(page.locator('table')).toBeVisible();
     await expectNoOverflow(page);
   });

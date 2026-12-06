@@ -8,6 +8,7 @@ import {
 } from "./ui/collapsible";
 
 interface Props {
+  /** Shown inside the disclosure button, so keep it free of links and buttons. */
   title: React.ReactNode;
   children: React.ReactNode;
   items?: unknown[];

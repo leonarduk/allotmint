@@ -4798,6 +4798,10 @@ export type ChatMessage = {
 export type ChatPage = {
   path: string;
   label: string;
+  /** One line on what the page shows (#11427); optional for older clients. */
+  purpose?: string;
+  /** How the page can be scoped, e.g. `owner`, `group`, `ticker`. */
+  params?: string[];
 };
 
 /** The page the user has open, so "this stock" and "this portfolio" resolve. */

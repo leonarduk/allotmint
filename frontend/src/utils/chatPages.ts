@@ -10,6 +10,24 @@ const CHAT_PATH_OVERRIDES: Partial<Record<Mode, string>> = {
   transactions: '/transactions',
 };
 
+const INPUT_PAGE: ChatPage = {
+  path: '/input',
+  label: 'Account + holdings input',
+  purpose: 'Form to enter or import account holdings.',
+};
+
+// The registry's chat description of a page, as the optional purpose/params
+// the backend's list_pages tool returns (#11427).
+function chatDetails(
+  purpose: string | undefined,
+  params: readonly string[] | undefined
+): Pick<ChatPage, 'purpose' | 'params'> {
+  return {
+    ...(purpose ? { purpose } : {}),
+    ...(params?.length ? { params: [...params] } : {}),
+  };
+}
+
 /**
  * Pages the chat may navigate to: every menu entry enabled for this user,
  * at its default path. Sent with each chat turn; the backend only lets the
@@ -29,9 +47,10 @@ export function buildChatPages(
       pages.push({
         path: CHAT_PATH_OVERRIDES[entry.mode] ?? buildPathForMode(entry.mode),
         label: labelFor(entry.mode),
+        ...chatDetails(entry.chatPurpose, entry.chatParams),
       });
       if (entry.mode === 'transactions') {
-        pages.push({ path: '/input', label: 'Account + holdings input' });
+        pages.push(INPUT_PAGE);
       }
     }
   }

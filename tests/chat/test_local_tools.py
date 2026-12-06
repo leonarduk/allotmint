@@ -1,6 +1,15 @@
+import json
+
 from mcp.types import Tool
 
-from backend.chat.local_tools import NAVIGATE_TOOL_NAME, ChatPage, LocalTools, merge_tool_lists
+from backend.chat.local_tools import (
+    LIST_PAGES_TOOL_NAME,
+    NAVIGATE_TOOL_NAME,
+    ChatPage,
+    LocalTools,
+    merge_tool_lists,
+    pages_from_request,
+)
 
 PAGES = [ChatPage("/transactions", "Transactions"), ChatPage("/market", "Market")]
 
@@ -9,10 +18,11 @@ def test_no_pages_means_no_navigate_tool():
     local = LocalTools()
     assert local.tools() == []
     assert not local.handles(NAVIGATE_TOOL_NAME)
+    assert not local.handles(LIST_PAGES_TOOL_NAME)
 
 
 def test_navigate_tool_path_is_limited_to_the_given_pages():
-    (tool,) = LocalTools(pages=PAGES).tools()
+    tool, _ = LocalTools(pages=PAGES).tools()
     assert tool.name == NAVIGATE_TOOL_NAME
     assert tool.input_schema["properties"]["path"]["enum"] == ["/transactions", "/market"]
     assert "/transactions (Transactions)" in tool.description
@@ -34,13 +44,66 @@ def test_navigate_rejects_an_unknown_page():
     assert local.navigate_to is None
 
 
+def test_list_pages_is_offered_exactly_with_navigate():
+    local = LocalTools(pages=PAGES)
+    assert [tool.name for tool in local.tools()] == [NAVIGATE_TOOL_NAME, LIST_PAGES_TOOL_NAME]
+    assert local.handles(LIST_PAGES_TOOL_NAME)
+    assert LIST_PAGES_TOOL_NAME not in [tool.name for tool in LocalTools(data_tools=True, file_exports=True).tools()]
+
+
+def test_list_pages_returns_every_page_and_changes_nothing():
+    pages = [
+        ChatPage("/performance", "Performance", purpose="Returns over time.", params=("owner", "group")),
+        ChatPage("/market", "Market"),
+    ]
+    local = LocalTools(pages=pages)
+
+    text, is_error = local.call(LIST_PAGES_TOOL_NAME, {})
+
+    assert not is_error
+    assert json.loads(text) == {
+        "pages": [
+            {
+                "id": "/performance",
+                "title": "Performance",
+                "purpose": "Returns over time.",
+                "params": ["owner", "group"],
+            },
+            {"id": "/market", "title": "Market", "purpose": "", "params": []},
+        ]
+    }
+    assert local.navigate_to is None
+    assert local.files == []
+
+
+def test_list_pages_without_pages_is_an_unknown_tool():
+    text, is_error = LocalTools().call(LIST_PAGES_TOOL_NAME, {})
+    assert is_error
+    assert "Unknown local tool" in text
+
+
+def test_pages_from_request_carries_purpose_and_params_and_accepts_older_clients():
+    pages = pages_from_request(
+        [
+            {"path": "/research", "label": "Research", "purpose": "One ticker.", "params": ["ticker"]},
+            {"path": "/market", "label": "Market"},
+            {"path": "/movers", "label": "Movers", "purpose": None, "params": None},
+        ]
+    )
+    assert pages == [
+        ChatPage("/research", "Research", purpose="One ticker.", params=("ticker",)),
+        ChatPage("/market", "Market"),
+        ChatPage("/movers", "Movers"),
+    ]
+
+
 def test_merge_tool_lists_lets_local_tool_replace_same_named_mcp_tool():
     mcp_tools = [
         Tool(name="get_portfolio", input_schema={"type": "object"}),
         Tool(name=NAVIGATE_TOOL_NAME, input_schema={"type": "object"}),
     ]
     merged = merge_tool_lists(mcp_tools, LocalTools(pages=PAGES))
-    assert [tool.name for tool in merged] == ["get_portfolio", NAVIGATE_TOOL_NAME]
+    assert [tool.name for tool in merged] == ["get_portfolio", NAVIGATE_TOOL_NAME, LIST_PAGES_TOOL_NAME]
     assert merged[1].input_schema["properties"]["path"]["enum"] == ["/transactions", "/market"]
 
 

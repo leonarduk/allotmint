@@ -2608,7 +2608,15 @@
       "empty": "No hay registros disponibles.",
       "error": "No se pudieron cargar los registros.",
       "refresh": "Actualizar registros",
-      "title": "Registros"
+      "title": "Registros",
+      "filter": "Filtrar",
+      "level": "Nivel",
+      "allLevels": "Todos los niveles",
+      "levelAndAbove": "{{level}} y superior",
+      "copy": "Copiar líneas mostradas",
+      "copied": "Copiado",
+      "copyFailed": "No se pudo copiar",
+      "noMatches": "Ninguna línea coincide con el filtro."
     },
     "notifications": {
       "denied": "Permiso de push denegado.",
@@ -3688,7 +3696,11 @@
     "daysRemaining_one": "{{ticker}}: queda {{count}} día",
     "daysRemaining_other": "{{ticker}}: quedan {{count}} días",
     "tradesThisMonth": "Operaciones este mes: {{used}} / {{max}} ({{remaining}} restantes)",
-    "dismiss": "Descartar"
+    "dismiss": "Descartar",
+    "summary_one": "{{count}} advertencia (titulares afectados: {{owners}})",
+    "summary_other": "{{count}} advertencias (titulares afectados: {{owners}})",
+    "showDetails": "Mostrar detalles",
+    "hideDetails": "Ocultar detalles"
   },
   "alertsPanel": {
     "cannotReachServer": "No se puede conectar con el servidor",
@@ -3702,8 +3714,6 @@
     "priceTrendFor": "Tendencia de precio de {{ticker}}"
   },
   "sectionCard": {
-    "collapse": "Contraer",
-    "expand": "Expandir",
     "noItems": "Sin elementos."
   },
   "questBoard": {

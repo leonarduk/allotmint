@@ -1,4 +1,4 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -52,10 +52,10 @@ const dirtyStatus = {
 
 async function renderExpanded() {
   render(<AppUpdateSection />);
-  const heading = await screen.findByRole('heading', { name: 'Update app' });
-  const trigger = within(heading.parentElement as HTMLElement).getByLabelText(
-    'Expand'
-  );
+  const trigger = await screen.findByRole('button', {
+    name: 'Update app',
+    expanded: false,
+  });
   await act(async () => {
     await userEvent.click(trigger);
   });

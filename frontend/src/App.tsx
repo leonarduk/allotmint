@@ -574,6 +574,15 @@ export default function App({ onLogout }: AppProps) {
     () => (selectedOwner ? [selectedOwner] : null),
     [selectedOwner]
   );
+  const ownerDisplayNames = useMemo(
+    () =>
+      Object.fromEntries(
+        owners
+          .filter((o) => o.full_name?.trim())
+          .map((o) => [o.owner, o.full_name as string])
+      ),
+    [owners]
+  );
   const emptyComplianceOwners = useMemo(() => [] as string[], []);
   const portfolioComplianceOwners =
     ownerGroupComplianceMembers ??
@@ -704,7 +713,10 @@ export default function App({ onLogout }: AppProps) {
         {/* MERGED OWNER/GROUP PORTFOLIO VIEW */}
         {(mode === 'owner' || mode === 'group') && portfolioGroupSlug && (
           <>
-            <ComplianceWarnings owners={portfolioComplianceOwners} />
+            <ComplianceWarnings
+              owners={portfolioComplianceOwners}
+              ownerNames={ownerDisplayNames}
+            />
             <GroupPortfolioView slug={portfolioGroupSlug} owners={owners} />
           </>
         )}

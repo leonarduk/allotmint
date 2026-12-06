@@ -136,7 +136,7 @@ def test_post_approval_request_falls_back_to_default_accounts_root(tmp_path, mon
     def fake_resolve_paths(repo_root_arg, accounts_root_arg):
         return ResolvedPaths(repo_root=repo_root, accounts_root=fallback_root, virtual_pf_root=virtual_root)
 
-    monkeypatch.setattr("backend.routes._accounts.data_loader.resolve_paths", fake_resolve_paths)
+    monkeypatch.setattr("backend.common.accounts_root.data_loader.resolve_paths", fake_resolve_paths)
     monkeypatch.setattr("backend.routes.approvals.data_loader.resolve_paths", fake_resolve_paths)
 
     app = create_app()

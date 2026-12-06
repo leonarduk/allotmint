@@ -2602,7 +2602,15 @@
       "empty": "No logs available.",
       "error": "Failed to load logs.",
       "refresh": "Refresh logs",
-      "title": "Logs"
+      "title": "Logs",
+      "filter": "Filter",
+      "level": "Level",
+      "allLevels": "All levels",
+      "levelAndAbove": "{{level}} and above",
+      "copy": "Copy shown lines",
+      "copied": "Copied",
+      "copyFailed": "Could not copy",
+      "noMatches": "No lines match the filter."
     },
     "notifications": {
       "denied": "Push permission denied.",
@@ -3681,7 +3689,11 @@
     "daysRemaining_one": "{{ticker}}: {{count}} day remaining",
     "daysRemaining_other": "{{ticker}}: {{count}} days remaining",
     "tradesThisMonth": "Trades this month: {{used}} / {{max}} ({{remaining}} remaining)",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "summary_one": "{{count}} warning (owners affected: {{owners}})",
+    "summary_other": "{{count}} warnings (owners affected: {{owners}})",
+    "showDetails": "Show details",
+    "hideDetails": "Hide details"
   },
   "alertsPanel": {
     "cannotReachServer": "Cannot reach server",
@@ -3695,8 +3707,6 @@
     "priceTrendFor": "Price trend for {{ticker}}"
   },
   "sectionCard": {
-    "collapse": "Collapse",
-    "expand": "Expand",
     "noItems": "No items."
   },
   "questBoard": {

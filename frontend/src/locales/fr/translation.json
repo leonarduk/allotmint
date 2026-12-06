@@ -2608,7 +2608,15 @@
       "empty": "Aucun journal disponible.",
       "error": "Échec du chargement des journaux.",
       "refresh": "Actualiser les journaux",
-      "title": "Journaux"
+      "title": "Journaux",
+      "filter": "Filtrer",
+      "level": "Niveau",
+      "allLevels": "Tous les niveaux",
+      "levelAndAbove": "{{level}} et plus",
+      "copy": "Copier les lignes affichées",
+      "copied": "Copié",
+      "copyFailed": "Copie impossible",
+      "noMatches": "Aucune ligne ne correspond au filtre."
     },
     "notifications": {
       "denied": "Permission de push refusée.",
@@ -3688,7 +3696,11 @@
     "daysRemaining_one": "{{ticker}} : {{count}} jour restant",
     "daysRemaining_other": "{{ticker}} : {{count}} jours restants",
     "tradesThisMonth": "Opérations ce mois-ci : {{used}} / {{max}} ({{remaining}} restantes)",
-    "dismiss": "Ignorer"
+    "dismiss": "Ignorer",
+    "summary_one": "{{count}} avertissement (titulaires concernés : {{owners}})",
+    "summary_other": "{{count}} avertissements (titulaires concernés : {{owners}})",
+    "showDetails": "Afficher les détails",
+    "hideDetails": "Masquer les détails"
   },
   "alertsPanel": {
     "cannotReachServer": "Serveur inaccessible",
@@ -3702,8 +3714,6 @@
     "priceTrendFor": "Tendance du prix de {{ticker}}"
   },
   "sectionCard": {
-    "collapse": "Réduire",
-    "expand": "Développer",
     "noItems": "Aucun élément."
   },
   "questBoard": {

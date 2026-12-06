@@ -105,6 +105,16 @@ def test_merge_tool_lists_drops_switched_off_mcp_and_local_tools(switches):
     assert [tool.name for tool in merged] == ["get_portfolio"]
 
 
+def test_list_pages_can_be_switched_off_on_its_own(switches):
+    # #11427: list_pages is optional; navigate_to_page does not depend on it.
+    switches({"list_pages": False})
+    local = LocalTools(pages=[ChatPage(path="/research", label="Research")])
+
+    merged = merge_tool_lists([FakeTool("get_portfolio")], local)
+
+    assert [tool.name for tool in merged] == ["get_portfolio", NAVIGATE_TOOL_NAME]
+
+
 async def test_bedrock_refuses_a_switched_off_tool_without_calling_mcp(monkeypatch, switches):
     switches({"read_data_file": False})
     session = FakeSession(tools=[FakeTool("read_data_file")], tool_results={"read_data_file": FakeCallToolResult("x")})

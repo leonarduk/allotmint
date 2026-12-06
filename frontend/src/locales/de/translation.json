@@ -2608,7 +2608,15 @@
       "empty": "Keine Logs verfügbar.",
       "error": "Logs konnten nicht geladen werden.",
       "refresh": "Logs aktualisieren",
-      "title": "Logs"
+      "title": "Logs",
+      "filter": "Filter",
+      "level": "Stufe",
+      "allLevels": "Alle Stufen",
+      "levelAndAbove": "{{level}} und höher",
+      "copy": "Angezeigte Zeilen kopieren",
+      "copied": "Kopiert",
+      "copyFailed": "Kopieren fehlgeschlagen",
+      "noMatches": "Keine Zeilen entsprechen dem Filter."
     },
     "notifications": {
       "denied": "Push-Berechtigung verweigert.",
@@ -3688,7 +3696,11 @@
     "daysRemaining_one": "{{ticker}}: noch {{count}} Tag",
     "daysRemaining_other": "{{ticker}}: noch {{count}} Tage",
     "tradesThisMonth": "Handel in diesem Monat: {{used}} / {{max}} ({{remaining}} verbleibend)",
-    "dismiss": "Ausblenden"
+    "dismiss": "Ausblenden",
+    "summary_one": "{{count}} Warnung (betroffene Inhaber: {{owners}})",
+    "summary_other": "{{count}} Warnungen (betroffene Inhaber: {{owners}})",
+    "showDetails": "Details anzeigen",
+    "hideDetails": "Details ausblenden"
   },
   "alertsPanel": {
     "cannotReachServer": "Server nicht erreichbar",
@@ -3702,8 +3714,6 @@
     "priceTrendFor": "Kursverlauf für {{ticker}}"
   },
   "sectionCard": {
-    "collapse": "Einklappen",
-    "expand": "Ausklappen",
     "noItems": "Keine Einträge."
   },
   "questBoard": {

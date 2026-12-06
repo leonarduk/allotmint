@@ -2608,7 +2608,15 @@
       "empty": "Sem registos disponíveis.",
       "error": "Falha ao carregar os registos.",
       "refresh": "Atualizar registos",
-      "title": "Registos"
+      "title": "Registos",
+      "filter": "Filtrar",
+      "level": "Nível",
+      "allLevels": "Todos os níveis",
+      "levelAndAbove": "{{level}} e superior",
+      "copy": "Copiar linhas mostradas",
+      "copied": "Copiado",
+      "copyFailed": "Não foi possível copiar",
+      "noMatches": "Nenhuma linha corresponde ao filtro."
     },
     "notifications": {
       "denied": "Permissão de push negada.",
@@ -3688,7 +3696,11 @@
     "daysRemaining_one": "{{ticker}}: resta {{count}} dia",
     "daysRemaining_other": "{{ticker}}: restam {{count}} dias",
     "tradesThisMonth": "Operações este mês: {{used}} / {{max}} ({{remaining}} restantes)",
-    "dismiss": "Dispensar"
+    "dismiss": "Dispensar",
+    "summary_one": "{{count}} aviso (titulares afetados: {{owners}})",
+    "summary_other": "{{count}} avisos (titulares afetados: {{owners}})",
+    "showDetails": "Mostrar detalhes",
+    "hideDetails": "Ocultar detalhes"
   },
   "alertsPanel": {
     "cannotReachServer": "Não foi possível contactar o servidor",
@@ -3702,8 +3714,6 @@
     "priceTrendFor": "Tendência de preço de {{ticker}}"
   },
   "sectionCard": {
-    "collapse": "Recolher",
-    "expand": "Expandir",
     "noItems": "Sem itens."
   },
   "questBoard": {

@@ -224,7 +224,7 @@ async def test_run_chat_turn_runs_navigate_locally_without_calling_mcp(monkeypat
     assert local.navigate_to == "/transactions"
     assert session.calls == []
     offered = [tool["toolSpec"]["name"] for tool in seen_requests[0]["toolConfig"]["tools"]]
-    assert offered == ["get_live_prices", NAVIGATE_TOOL_NAME]
+    assert offered == ["get_live_prices", NAVIGATE_TOOL_NAME, "list_pages"]
     tool_result = seen_requests[1]["messages"][-1]["content"][0]["toolResult"]
     assert tool_result["status"] == "success"
 

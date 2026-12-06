@@ -2608,7 +2608,15 @@
       "empty": "Nessun log disponibile.",
       "error": "Impossibile caricare i log.",
       "refresh": "Aggiorna log",
-      "title": "Log"
+      "title": "Log",
+      "filter": "Filtra",
+      "level": "Livello",
+      "allLevels": "Tutti i livelli",
+      "levelAndAbove": "{{level}} e superiori",
+      "copy": "Copia le righe mostrate",
+      "copied": "Copiato",
+      "copyFailed": "Impossibile copiare",
+      "noMatches": "Nessuna riga corrisponde al filtro."
     },
     "notifications": {
       "denied": "Permesso push negato.",
@@ -3688,7 +3696,11 @@
     "daysRemaining_one": "{{ticker}}: {{count}} giorno rimanente",
     "daysRemaining_other": "{{ticker}}: {{count}} giorni rimanenti",
     "tradesThisMonth": "Operazioni questo mese: {{used}} / {{max}} ({{remaining}} rimanenti)",
-    "dismiss": "Ignora"
+    "dismiss": "Ignora",
+    "summary_one": "{{count}} avviso (titolari interessati: {{owners}})",
+    "summary_other": "{{count}} avvisi (titolari interessati: {{owners}})",
+    "showDetails": "Mostra dettagli",
+    "hideDetails": "Nascondi dettagli"
   },
   "alertsPanel": {
     "cannotReachServer": "Impossibile raggiungere il server",
@@ -3702,8 +3714,6 @@
     "priceTrendFor": "Andamento del prezzo di {{ticker}}"
   },
   "sectionCard": {
-    "collapse": "Comprimi",
-    "expand": "Espandi",
     "noItems": "Nessun elemento."
   },
   "questBoard": {

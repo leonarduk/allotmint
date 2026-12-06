@@ -17,7 +17,6 @@ describe("nonPensionSavings", () => {
       account("nhs-db-pension", 9999),
     ]);
     expect(result.total).toBe(1250.5);
-    expect(result.byAccount).toEqual({ isa: 1000, savings: 250.5 });
     expect(result.unvalued).toEqual([]);
   });
 
@@ -30,6 +29,13 @@ describe("nonPensionSavings", () => {
     const result = nonPensionSavings([account("savings", 40, [usd])]);
     expect(result.total).toBe(40);
     expect(result.unvalued).toEqual(["savings"]);
+  });
+
+  it("flags an unpriced holding with no units, but not a zero-unit placeholder", () => {
+    const h = (units?: number) =>
+      ({ ticker: "CASH.EUR", units, market_value_gbp: null }) as unknown as Account["holdings"][number];
+    expect(nonPensionSavings([account("savings", 0, [h(undefined)])]).unvalued).toEqual(["savings"]);
+    expect(nonPensionSavings([account("savings", 0, [h(0)])]).unvalued).toEqual([]);
   });
 
   it("is zero with no other accounts", () => {

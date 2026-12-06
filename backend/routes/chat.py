@@ -7,7 +7,7 @@ import base64
 import logging
 import os
 import warnings
-from typing import TYPE_CHECKING, Awaitable, List, Literal, Optional
+from typing import TYPE_CHECKING, Annotated, Awaitable, List, Literal, Optional
 
 import httpx
 import httpx2
@@ -42,6 +42,13 @@ class ChatPageIn(BaseModel):
     # Same-site paths only: a leading "//" would be a protocol-relative URL.
     path: str = Field(pattern=r"^/([^/].*)?$", max_length=200)
     label: str = Field(min_length=1, max_length=100)
+    # What the page shows and how it is scoped, from the frontend route
+    # registry (#11427), returned by the list_pages tool. Optional so an older
+    # client sending only path/label still works.
+    purpose: Optional[str] = Field(default=None, max_length=300)
+    params: List[Annotated[str, Field(pattern=r"^[A-Za-z][A-Za-z0-9_]{0,31}$")]] = Field(
+        default_factory=list, max_length=10
+    )
 
 
 class ChatContextIn(BaseModel):
@@ -62,7 +69,8 @@ class ChatRequest(BaseModel):
     # (backend/routes/chat_history.py, #8870); this endpoint never reads it.
     history: List[ChatMessage] = Field(default_factory=list)
     # Pages the client can open. When present the model gets a
-    # navigate_to_page tool limited to these paths (backend/chat/local_tools.py).
+    # navigate_to_page tool limited to these paths, and a read-only list_pages
+    # tool describing them (backend/chat/local_tools.py).
     pages: List[ChatPageIn] = Field(default_factory=list, max_length=100)
     # The page the user is on; becomes a line of the system prompt.
     context: Optional[ChatContextIn] = None

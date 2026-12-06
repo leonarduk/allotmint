@@ -36,6 +36,7 @@ from backend.routes.events import router as events_router
 from backend.routes.fund_upkeep import router as fund_upkeep_router
 from backend.routes.fx import router as fx_router
 from backend.routes.goals import router as goals_router
+from backend.routes.import_runs import router as import_runs_router
 from backend.routes.instrument import router as instrument_router
 from backend.routes.instrument_admin import router as instrument_admin_router
 from backend.routes.instrument_notes import router as instrument_notes_router
@@ -176,3 +177,4 @@ def register_routers(app: FastAPI, cfg: Config) -> None:
     app.include_router(retirement_readiness_router)
     app.include_router(reports_router, dependencies=protected)
     app.include_router(bots_digest_router, dependencies=protected)
+    app.include_router(import_runs_router, dependencies=protected)

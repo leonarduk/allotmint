@@ -1,11 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
+  maxRoundingGbp,
   buildCashflowCsv,
   buildYearCsv,
   downloadCashflowCsv,
   downloadYearCsv,
 } from '@/lib/pensionCashflowCsv';
+import { takeHomePay } from '@/utils/takeHomePay';
 import {
   buildCashflow,
   type CashflowPerson,
@@ -308,6 +310,141 @@ describe('a year of an itemised plan', () => {
     expect(total('income') - total('outgoing')).toBeCloseTo(
       Number(summary('Net')),
       2
+    );
+  });
+});
+
+/** Someone still working in 2026: a fixed salary, contribution and budget. */
+function worker(): CashflowPerson {
+  const forecast = Array.from({ length: 20 }, (_, i) => ({
+    age: 50 + i,
+    income: 0,
+    state_pension_income: 0,
+    defined_benefit_income: 0,
+  }));
+  return {
+    owner: 'alex',
+    name: 'Alex',
+    salaryGross: 60000,
+    contributionAnnual: 3000,
+    pensionMethod: 'net_pay',
+    forecast: {
+      dob: '1976-06-15',
+      retirement_age: 65,
+      current_age: 50,
+      state_pension_age: 67,
+      forecast,
+      projected_pot_gbp: 100000,
+      pension_pot_gbp: 0,
+      earliest_retirement_age: null,
+      retirement_income_breakdown: { defined_contribution_annual: 0 },
+    },
+  } as unknown as CashflowPerson;
+}
+
+describe('a working year', () => {
+  const [working] = buildCashflow([worker()], 24000, 2026, {
+    expense_items: [
+      { label: 'Mortgage', amount: 900, frequency: 'monthly' as const },
+      { label: 'Groceries', amount: 450, frequency: 'monthly' as const },
+    ],
+  });
+  const cells = cellsOf(buildYearCsv(working));
+  const amount = (item: string) =>
+    Number(cells.find((cell) => cell[3] === item)?.[4]);
+  const total = (category: string) =>
+    cells
+      .filter((cell) => cell[1] === category)
+      .reduce((sum, cell) => sum + Number(cell[4]), 0);
+  const summary = (item: string) =>
+    Number(cells.find((cell) => cell[1] === 'summary' && cell[3] === item)?.[4]);
+
+  it('itemises the salary, contribution, PAYE and National Insurance', () => {
+    expect(working.people[0].status).toBe('working');
+    for (const item of [
+      'Salary gross',
+      'Pension contribution',
+      'Income tax on salary',
+      'National Insurance',
+    ]) {
+      expect(cells.some((cell) => cell[3] === item)).toBe(true);
+    }
+    expect(amount('Salary gross')).toBe(60000);
+    expect(amount('Pension contribution')).toBe(-3000);
+    expect(amount('Income tax on salary')).toBeLessThan(0);
+    expect(amount('National Insurance')).toBeLessThan(0);
+  });
+
+  it('nets the salary lines to the take-home the page uses', () => {
+    const takeHome = takeHomePay({
+      gross: 60000,
+      contribution: 3000,
+      method: 'net_pay',
+      paysNationalInsurance: true,
+      year: 2026,
+    }).takeHome;
+    const net =
+      amount('Salary gross') +
+      amount('Pension contribution') +
+      amount('Income tax on salary') +
+      amount('National Insurance');
+
+    expect(net).toBeCloseTo(takeHome, 1);
+    expect(working.people[0].income).toBeCloseTo(takeHome, 6);
+  });
+
+  it('adds up to the totals the page shows', () => {
+    expect(total('income')).toBeCloseTo(working.total + working.lumpSum, 2);
+    expect(total('income')).toBeCloseTo(summary('Total income'), 2);
+    expect(total('outgoing')).toBeCloseTo(working.spending!, 2);
+    expect(total('outgoing')).toBeCloseTo(summary('Total outgoings'), 2);
+  });
+});
+
+describe('reconciling a year with its lines', () => {
+  it('absorbs a sub-penny residue in a Rounding line', () => {
+    const cells = cellsOf(buildYearCsv(itemisedRow({ spending: 15840.06 })));
+
+    expect(cells).toContainEqual(['2040', 'outgoing', '', 'Rounding', '0.06']);
+  });
+
+  it('absorbs a residue of exactly the limit and throws just past it', () => {
+    const spendingAt = (residue: number) =>
+      itemisedRow({ spending: 15840 + residue });
+
+    // The row has two outgoing lines, so the limit is 7.1p.
+    const limit = Math.floor(maxRoundingGbp(2) * 100) / 100;
+
+    expect(() => buildYearCsv(spendingAt(limit))).not.toThrow();
+    expect(() => buildYearCsv(spendingAt(limit + 0.01))).toThrow(
+      /outgoing lines are out by/
+    );
+  });
+
+  it('keeps many odd yearly budget items within the rounding limit', () => {
+    const items = Array.from({ length: 60 }, (_, i) => ({
+      label: `Yearly ${i}`,
+      amount: 100.37 + i * 13.113,
+      frequency: 'yearly' as const,
+    }));
+    const rows = buildCashflow([worker()], 24000, 2026, {
+      expense_items: items,
+    });
+
+    for (const year of rows) {
+      expect(() => buildYearCsv(year)).not.toThrow();
+    }
+  });
+
+  it('throws instead of hiding a dropped income item in Rounding', () => {
+    expect(() => buildYearCsv(itemisedRow({ total: 19492.75 + 500 }))).toThrow(
+      /2040: income lines are out by 500\.00/
+    );
+  });
+
+  it('throws when the outgoings are out by more than rounding', () => {
+    expect(() => buildYearCsv(itemisedRow({ spending: 15840 + 25 }))).toThrow(
+      /2040: outgoing lines are out by 25\.00/
     );
   });
 });

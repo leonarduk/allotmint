@@ -3664,7 +3664,11 @@
     "daysRemaining_one": "{{ticker}}: {{count}} day remaining",
     "daysRemaining_other": "{{ticker}}: {{count}} days remaining",
     "tradesThisMonth": "Trades this month: {{used}} / {{max}} ({{remaining}} remaining)",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "summary_one": "{{count}} warning (owners affected: {{owners}})",
+    "summary_other": "{{count}} warnings (owners affected: {{owners}})",
+    "showDetails": "Show details",
+    "hideDetails": "Hide details"
   },
   "alertsPanel": {
     "cannotReachServer": "Cannot reach server",

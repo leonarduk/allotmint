@@ -7,7 +7,7 @@ import os
 import re
 from contextlib import contextmanager
 from dataclasses import asdict
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from enum import Enum, auto
 from pathlib import Path
@@ -71,6 +71,7 @@ from backend.common.cost_basis_import import (
 from backend.common.currency import CurrencyNormaliser
 from backend.common.dividend_attribution import AttributionError, attribute_booked_dividend, mark_attribution_only
 from backend.common.holdings_rebuild import COST_BASIS_ESTIMATE_SOURCE, COST_ESTIMATE_FLAG
+from backend.common.import_runs import RowOutcome, outcome_from_row, record_import_run, safe_source_name
 from backend.common.instruments import get_instrument_meta
 from backend.common.ledger_transfers import OPENING_BALANCE_REASON as OPENING_BALANCE_REASON
 from backend.common.ledger_transfers import SET_HOLDING_REASON as SET_HOLDING_REASON
@@ -1533,6 +1534,10 @@ def _schedule_guardian_run(
 # A parsed import row ready to persist: (owner, account, record).
 _PlannedImportRow = Tuple[str, str, Dict[str, Any]]
 
+# Provider name recorded on import runs pulled from the live Moneyhub API (#11769).
+MONEYHUB_API_PROVIDER = "moneyhub_api"
+_NO_TICKER_REASON = "no ticker/code in the export row, so it was not stored as a holding"
+
 
 def _skip_row(row: Transaction, reason: str) -> Dict[str, Any]:
     return {**row.model_dump(mode="json"), "skip_reason": reason}
@@ -1604,6 +1609,33 @@ def _persist_import_rows(store: "AccountsStore", planned: List[_PlannedImportRow
     return persisted
 
 
+def _record_failed_import(
+    provider: str, source_file: str | None, started_at: datetime, fallback_owner: str | None, error: str
+) -> None:
+    """Leave a ``failed`` run behind for an import that never reached the ledger (#11769)."""
+    record_import_run(
+        provider=provider,
+        source_file=source_file,
+        outcomes=[],
+        started_at=started_at,
+        fallback_owner=fallback_owner,
+        error=error,
+    )
+
+
+def _import_outcomes(
+    duplicates: List[Transaction],
+    skipped: List[Dict[str, Any]],
+    persisted: List[Dict[str, Any]],
+    fallback_owner: str | None,
+) -> List[RowOutcome]:
+    """What happened to every row an import read: already stored, skipped, or persisted (#11769)."""
+    outcomes = [outcome_from_row("duplicate", row.model_dump(mode="json"), fallback_owner) for row in duplicates]
+    outcomes += [outcome_from_row("rejected", row, fallback_owner, row.get("skip_reason")) for row in skipped]
+    outcomes += [outcome_from_row("accepted", row, fallback_owner) for row in persisted]
+    return outcomes
+
+
 @router.post("/transactions/import")
 async def import_transactions(
     request: Request,
@@ -1635,12 +1667,17 @@ async def import_transactions(
     403 and nothing is persisted (#11342).
     """
 
+    started_at = datetime.now(timezone.utc)
+    source_file = safe_source_name(file.filename)
+    fallback_owner = owner or identity
     data = await file.read()
     try:
         parsed = importers.parse(provider, data)
     except importers.UnknownProvider as exc:
+        _record_failed_import(provider, source_file, started_at, fallback_owner, f"Unknown provider: {exc}")
         raise HTTPException(status_code=400, detail=f"Unknown provider: {exc}")
     except Exception as exc:  # pragma: no cover - parsing errors
+        _record_failed_import(provider, source_file, started_at, fallback_owner, f"Failed to parse file: {exc}")
         raise HTTPException(status_code=400, detail=f"Failed to parse file: {exc}")
 
     if not parsed:
@@ -1648,13 +1685,24 @@ async def import_transactions(
         # store entirely so an empty parse (e.g. the "test" provider used by
         # smoke tests, which always returns []) never 400s for callers with
         # no writable account root.
+        record_import_run(
+            provider=provider,
+            source_file=source_file,
+            outcomes=[],
+            started_at=started_at,
+            fallback_owner=fallback_owner,
+        )
         return {"persisted": [], "skipped": []}
 
     store = _require_writable_store(request)
 
+    duplicates: List[Transaction] = []
     if any(t.external_id for t in parsed):
         existing = load_all_transactions(store)
-        parsed = importers.dedupe_against_existing(parsed, existing)
+        kept = importers.dedupe_against_existing(parsed, existing)
+        kept_ids = {id(row) for row in kept}
+        duplicates = [row for row in parsed if id(row) not in kept_ids]
+        parsed = kept
 
     planned: List[_PlannedImportRow] = []
     skipped: List[Dict[str, Any]] = []
@@ -1666,8 +1714,19 @@ async def import_transactions(
             planned.append(plan)
 
     _ensure_owners_access(request, identity, (row_owner for row_owner, _account, _data in planned))
-    persisted = _persist_import_rows(store, _skip_refused_rows(store, planned, skipped))
+    try:
+        persisted = _persist_import_rows(store, _skip_refused_rows(store, planned, skipped))
+    except Exception as exc:
+        _record_failed_import(provider, source_file, started_at, fallback_owner, f"Failed to persist rows: {exc}")
+        raise
 
+    record_import_run(
+        provider=provider,
+        source_file=source_file,
+        outcomes=_import_outcomes(duplicates, skipped, persisted, fallback_owner),
+        started_at=started_at,
+        fallback_owner=fallback_owner,
+    )
     _schedule_guardian_run(background_tasks, persisted, None)
     return {"persisted": persisted, "skipped": skipped}
 
@@ -1707,26 +1766,36 @@ def import_moneyhub_transactions(
     from backend.importers import moneyhub_api as moneyhub_mapper
     from backend.integrations.moneyhub_api import MoneyhubAPIError
 
+    started_at = datetime.now(timezone.utc)
     client = _get_moneyhub_client()
     try:
         access_token = moneyhub_tokens.get_valid_access_token(owner, client)
     except moneyhub_tokens.MoneyhubAuthError as exc:
+        _record_failed_import(MONEYHUB_API_PROVIDER, None, started_at, owner, str(exc))
         raise HTTPException(status_code=424, detail=str(exc))
 
     try:
         raw = client.fetch_transactions(access_token)
     except MoneyhubAPIError as exc:
+        _record_failed_import(MONEYHUB_API_PROVIDER, None, started_at, owner, str(exc))
         raise HTTPException(status_code=502, detail=str(exc))
 
     parsed = moneyhub_mapper.map_transactions(raw, owner)
     if not parsed:
+        record_import_run(
+            provider=MONEYHUB_API_PROVIDER, source_file=None, outcomes=[], started_at=started_at, fallback_owner=owner
+        )
         return {"persisted": [], "skipped": []}
 
     store = _require_writable_store(request)
 
+    duplicates: List[Transaction] = []
     if any(t.external_id for t in parsed):
         existing = load_all_transactions(store)
-        parsed = importers.dedupe_against_existing(parsed, existing)
+        kept = importers.dedupe_against_existing(parsed, existing)
+        kept_ids = {id(row) for row in kept}
+        duplicates = [row for row in parsed if id(row) not in kept_ids]
+        parsed = kept
 
     persisted: List[Dict[str, Any]] = []
     skipped: List[Dict[str, Any]] = []
@@ -1755,6 +1824,13 @@ def import_moneyhub_transactions(
             file_accounts[row_account] = _transactions_account_name(owner, row_account, store)
         persisted.append(_persist_transaction(store, owner, file_accounts[row_account], tx_data))
 
+    record_import_run(
+        provider=MONEYHUB_API_PROVIDER,
+        source_file=None,
+        outcomes=_import_outcomes(duplicates, skipped, persisted, owner),
+        started_at=started_at,
+        fallback_owner=owner,
+    )
     _schedule_guardian_run(background_tasks, persisted, identity)
     return {"persisted": persisted, "skipped": skipped}
 
@@ -1775,18 +1851,35 @@ async def import_holdings(
     """
 
     _ensure_owners_access(request, identity, [owner])
+    started_at = datetime.now(timezone.utc)
+    source_file = safe_source_name(file.filename)
     data = await file.read()
+    parsed_rows: List[Transaction] = []
     try:
-        return update_holdings_from_csv.update_from_csv(
-            owner,
-            account,
-            provider,
-            data,
-        )
+        result = update_holdings_from_csv.update_from_csv(owner, account, provider, data, parsed_out=parsed_rows)
     except importers.UnknownProvider as exc:
+        _record_failed_import(provider, source_file, started_at, owner, f"Unknown provider: {exc}")
         raise HTTPException(status_code=400, detail=f"Unknown provider: {exc}")
     except Exception as exc:  # pragma: no cover - parsing errors
+        _record_failed_import(provider, source_file, started_at, owner, f"Failed to import file: {exc}")
         raise HTTPException(status_code=400, detail=f"Failed to import file: {exc}")
+
+    outcomes = [
+        (
+            outcome_from_row("accepted", {**row.model_dump(mode="json"), "owner": owner, "account": account})
+            if row.ticker
+            else outcome_from_row(
+                "rejected",
+                {**row.model_dump(mode="json"), "owner": owner, "account": account},
+                reason=_NO_TICKER_REASON,
+            )
+        )
+        for row in parsed_rows
+    ]
+    record_import_run(
+        provider=provider, source_file=source_file, outcomes=outcomes, started_at=started_at, fallback_owner=owner
+    )
+    return result
 
 
 @router.post("/holdings/reconcile")

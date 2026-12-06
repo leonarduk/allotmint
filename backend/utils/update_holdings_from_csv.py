@@ -360,8 +360,13 @@ def update_from_csv(
     account: str,
     provider: str,
     data: bytes,
+    parsed_out: List[Any] | None = None,
 ) -> dict[str, str]:
     """Parse ``data`` from ``provider`` and update ``owner``/``account`` holdings.
+
+    When ``parsed_out`` is given, every row the importer returned is appended to
+    it -- including rows without a ticker, which are not stored -- so the caller
+    can report them (#11769).
 
     Merges the parsed holdings into the existing stored document per ticker
     (see :func:`_merge_holdings`), preserving any other fields already on the
@@ -376,6 +381,8 @@ def update_from_csv(
     """
 
     transactions: List[Any] = importers.parse(provider, data)
+    if parsed_out is not None:
+        parsed_out.extend(transactions)
     raw_holdings = [_to_holding(t) for t in transactions if t.ticker]
     imported = _aggregate_for_storage(raw_holdings, provider)
 

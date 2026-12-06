@@ -755,4 +755,25 @@ describe('buildCashflow pot path before retirement (#11806)', () => {
     expect(at(2031).pensionPot).toBeGreaterThan(at(2030).pensionPot);
     expect(at(2032).pensionPot).toBeGreaterThan(at(2031).pensionPot);
   });
+  it('falls back to the pot balance when the API sends no path', () => {
+    const a = withPath(person('a', 1976, 60, 90, 5000), 100000, 0.1);
+    delete a.forecast.pot_path;
+    const rows = buildCashflow([a], 30000, 2026);
+    rows
+      .filter((row) => row.year < 2036)
+      .forEach((row) =>
+        expect(row.pensionPot).toBeCloseTo(a.forecast.projected_pot_gbp, 2)
+      );
+  });
+
+  it('shows a passed-on pot at its own balance, not the path', () => {
+    // b's plan ends first (age 70); a keeps working and inherits b's pot.
+    const a = withPath(person('a', 1976, 65, 95, 5000), 100000, 0.1);
+    const b = person('b', 1950, 60, 70, 5000);
+    b.forecast.pot_path = [{ year: 2026, pot_gbp: 1 }];
+    const rows = buildCashflow([a, b], 30000, 2026);
+    const later = rows.find((row) => row.year === 2035)!;
+    const bPot = later.pensionPots.find((pot) => pot.owner === 'b')!;
+    expect(bPot.balance).not.toBe(1);
+  });
 });

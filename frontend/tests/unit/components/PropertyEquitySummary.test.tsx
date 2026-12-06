@@ -77,7 +77,7 @@ describe('PropertyEquitySummary', () => {
       )
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/Mortgage balance as of 2026-11-01/)
+      screen.getByText(/Oldest mortgage balance as of 2026-11-01/)
     ).toBeInTheDocument();
     expect(window.localStorage.getItem('includePropertyInTotalWorth')).toBe(
       'true'

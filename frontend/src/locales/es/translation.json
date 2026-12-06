@@ -713,7 +713,7 @@
       "total": "Patrimonio total con propiedad",
       "negativeEquity": "La hipoteca pendiente supera el valor de la propiedad, por lo que la cifra neta es negativa.",
       "line": "{{name}}: {{share}} % de participación, valor {{value}} a fecha de {{valueDate}}, hipoteca {{mortgage}}, neto {{net}}.",
-      "mortgageAsOf": "Saldo de la hipoteca a fecha de {{date}}.",
+      "mortgageAsOf": "Saldo de hipoteca más antiguo a fecha de {{date}}.",
       "stale": "La cifra tiene más de seis meses.",
       "note": "Solo informativo. El valor y la hipoteca son los registrados, ponderados por la participación de cada propietario, y no se revalorizan. No forman parte de las cifras de inversión anteriores."
     }

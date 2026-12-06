@@ -713,7 +713,7 @@
       "total": "Património total com imóveis",
       "negativeEquity": "A hipoteca em dívida é superior ao valor do imóvel, pelo que o valor líquido é negativo.",
       "line": "{{name}}: quota de {{share}}%, valor {{value}} a {{valueDate}}, hipoteca {{mortgage}}, líquido {{net}}.",
-      "mortgageAsOf": "Saldo da hipoteca a {{date}}.",
+      "mortgageAsOf": "Saldo de hipoteca mais antigo a {{date}}.",
       "stale": "O valor tem mais de seis meses.",
       "note": "Apenas informativo. O valor e a hipoteca são os registados, ponderados pela quota de cada proprietário, e não são reavaliados. Não fazem parte dos valores de investimento acima."
     }

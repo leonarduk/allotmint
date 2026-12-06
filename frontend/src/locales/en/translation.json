@@ -707,7 +707,7 @@
       "total": "Total worth including property",
       "negativeEquity": "The mortgage owed is more than the property is worth, so the net figure is negative.",
       "line": "{{name}}: {{share}}% share, value {{value}} as of {{valueDate}}, mortgage {{mortgage}}, net {{net}}.",
-      "mortgageAsOf": "Mortgage balance as of {{date}}.",
+      "mortgageAsOf": "Oldest mortgage balance as of {{date}}.",
       "stale": "Figure is more than six months old.",
       "note": "Information only. Value and mortgage are as recorded, weighted by each owner's share, and are not revalued. They are not part of the investment figures above."
     }

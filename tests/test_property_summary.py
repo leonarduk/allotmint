@@ -107,3 +107,24 @@ def test_route_summarises_for_the_owners_asked_about(client):
 def test_route_with_nothing_recorded_or_an_unknown_owner(client):
     assert client.get("/property/summary", params={"owner": "alice"}).json()["properties"] == []
     assert client.get("/property/summary", params={"owner": "nobody"}).status_code == 404
+
+
+def test_several_mortgages_report_the_oldest_balance_date():
+    prop = _prop(mortgages=[_mortgage(date="2026-10-01"), _mortgage(balance=1000, date="2024-02-01")])
+    line = summarise_property([prop], ["alice", "bob"])["properties"][0]
+    assert line["mortgage_gbp"] == 151000
+    assert line["mortgage_date"] == "2024-02-01"
+
+
+def test_route_leaves_out_a_property_the_caller_may_not_access(client, monkeypatch):
+    from backend.common.errors import PermissionDeniedError
+    from backend.routes import property as routes
+
+    client.post("/property", json=_prop(mortgages=[_mortgage()]).model_dump(mode="json"))
+
+    def deny_bob(identity, owner, root=None):
+        if owner == "bob":
+            raise PermissionDeniedError("Forbidden", safe_detail="Forbidden")
+
+    monkeypatch.setattr(routes, "ensure_owner_access", deny_bob)
+    assert client.get("/property/summary", params={"owner": "alice"}).json()["properties"] == []

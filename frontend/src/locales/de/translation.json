@@ -713,7 +713,7 @@
       "total": "Gesamtvermögen inklusive Immobilie",
       "negativeEquity": "Die geschuldete Hypothek übersteigt den Wert der Immobilie, daher ist der Nettobetrag negativ.",
       "line": "{{name}}: {{share}} % Anteil, Wert {{value}} zum {{valueDate}}, Hypothek {{mortgage}}, netto {{net}}.",
-      "mortgageAsOf": "Hypothekensaldo zum {{date}}.",
+      "mortgageAsOf": "Ältester Hypothekensaldo zum {{date}}.",
       "stale": "Der Wert ist älter als sechs Monate.",
       "note": "Nur zur Information. Wert und Hypothek sind wie erfasst, nach Anteil jedes Eigentümers gewichtet und werden nicht neu bewertet. Sie gehören nicht zu den obigen Anlagewerten."
     }

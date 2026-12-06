@@ -713,7 +713,7 @@
       "total": "Patrimonio totale con immobili",
       "negativeEquity": "Il mutuo da pagare supera il valore dell'immobile, quindi il netto è negativo.",
       "line": "{{name}}: quota {{share}}%, valore {{value}} al {{valueDate}}, mutuo {{mortgage}}, netto {{net}}.",
-      "mortgageAsOf": "Saldo del mutuo al {{date}}.",
+      "mortgageAsOf": "Saldo del mutuo più vecchio al {{date}}.",
       "stale": "Il dato ha più di sei mesi.",
       "note": "Solo a scopo informativo. Valore e mutuo sono quelli registrati, ponderati per la quota di ciascun proprietario, e non vengono rivalutati. Non fanno parte delle cifre di investimento sopra."
     }

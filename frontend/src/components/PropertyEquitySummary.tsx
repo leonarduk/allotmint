@@ -37,12 +37,13 @@ export function PropertyEquitySummary({ owners, investmentsGbp }: Props) {
     key: string;
     data: PropertySummary;
   } | null>(null);
-  const key = [...owners].sort().join('+');
+  const sorted = [...owners].sort();
+  const key = JSON.stringify(sorted);
 
   useEffect(() => {
-    if (!key) return undefined;
+    if (key === '[]') return undefined;
     let current = true;
-    getPropertySummary(key.split('+')).then(
+    getPropertySummary(JSON.parse(key) as string[]).then(
       (data) => {
         if (current) setSummary({ key, data });
       },

@@ -713,7 +713,7 @@
       "total": "Patrimoine total avec l'immobilier",
       "negativeEquity": "Le prêt restant dû dépasse la valeur du bien : le chiffre net est donc négatif.",
       "line": "{{name}} : part de {{share}} %, valeur {{value}} au {{valueDate}}, prêt {{mortgage}}, net {{net}}.",
-      "mortgageAsOf": "Solde du prêt au {{date}}.",
+      "mortgageAsOf": "Solde de prêt le plus ancien au {{date}}.",
       "stale": "Ce chiffre date de plus de six mois.",
       "note": "À titre d'information uniquement. La valeur et le prêt sont ceux enregistrés, pondérés par la part de chaque propriétaire, et ne sont pas réévalués. Ils ne font pas partie des chiffres de placement ci-dessus."
     }

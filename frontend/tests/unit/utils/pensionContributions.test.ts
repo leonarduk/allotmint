@@ -99,7 +99,7 @@ describe('taperedAllowance', () => {
     });
   });
 
-  it('counts contributions as planned, not as the page caps them', () => {
+  it('reports requested contributions, which the page caps separately', () => {
     const settings = {
       current_salary_annual: 250000,
       employer_basis: 'percent' as const,
@@ -111,7 +111,11 @@ describe('taperedAllowance', () => {
       allowance: 10000,
       contributions: 125000,
     });
-    expect(monthlyContributions(settings).employer).toBe(5000);
+    // The forecast projects the capped figure: £5,000 a month, £60,000 a year.
+    const capped = monthlyContributions(settings);
+    expect(capped.employer).toBe(5000);
+    expect((capped.own + capped.employer) * 12).toBe(60000);
+    expect(capped.capped).toBe(true);
   });
 
   it('never lets own contributions above the cap hide a taper', () => {

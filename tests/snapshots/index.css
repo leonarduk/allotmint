@@ -464,3 +464,16 @@ h1 {
 .skip-link:focus {
   top: 0.5rem;
 }
+
+/* Secondary outline button. Colours come from theme tokens so the label keeps
+   >= 4.5:1 contrast in both light and dark mode (was hard-coded text-white,
+   which rendered white-on-near-white in light mode, #11692). */
+@layer components {
+  .btn-outline {
+    border: 1px solid var(--surface-muted-border);
+    color: var(--surface-card-color);
+  }
+  .btn-outline:hover:not(:disabled) {
+    background-color: var(--surface-muted-bg);
+  }
+}

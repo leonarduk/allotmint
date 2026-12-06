@@ -10,11 +10,15 @@ from botocore.exceptions import ClientError
 from fastapi.testclient import TestClient
 
 from backend.app import create_app
+from backend.common import account_providers as account_providers_common
 from backend.common.account_providers import (
     PROVIDERS_FILE,
+    ProvidersBusyError,
     clean_provider_url,
     confirm_provider,
+    discard_unused_provider,
     ensure_provider,
+    ensure_provider_with_status,
     new_provider_id,
     read_providers,
     update_providers,
@@ -23,6 +27,7 @@ from backend.common.accounts_store import S3AccountsStore
 from backend.common.conditional_store import FileStore, PreconditionFailed
 from backend.config import config
 from backend.routes import account_providers as provider_routes
+from backend.routes import transactions as transactions_routes
 
 TODAY = date.today().isoformat()
 
@@ -372,3 +377,94 @@ def test_patch_keeps_an_omitted_url_and_rejects_a_blank_name(client):
 
     assert renamed.json()["url"] == "https://example.com"
     assert client.patch("/account-providers/example-bank", json={"name": "  "}).status_code == 422
+
+
+def test_patch_rejects_a_null_url_and_keeps_the_stored_one(client):
+    client.post("/account-providers", json={"name": "Example Bank", "url": "https://example.com"})
+
+    refused = client.patch("/account-providers/example-bank", json={"url": None})
+
+    assert refused.status_code == 422
+    assert '""' in refused.json()["detail"]
+    assert _providers(client)[0]["url"] == "https://example.com"
+    # null is refused for url even alongside a valid rename, which is then not applied either.
+    assert client.patch("/account-providers/example-bank", json={"name": "Renamed", "url": None}).status_code == 422
+    assert _providers(client)[0]["name"] == "Example Bank"
+    # null for name still means "leave unchanged".
+    assert client.patch("/account-providers/example-bank", json={"name": None}).status_code == 200
+
+
+class _Boom(RuntimeError):
+    pass
+
+
+class _FailsWhenIterated:
+    def __iter__(self):
+        raise _Boom("account write failed")
+
+
+def test_failed_account_edit_leaves_no_orphan_provider(client, accounts_root, monkeypatch):
+    monkeypatch.setattr(transactions_routes, "METADATA_FIELDS", _FailsWhenIterated())
+
+    with pytest.raises(_Boom):
+        client.patch("/accounts/alice/sipp", json={"provider": "Example Bank"})
+
+    assert _providers(client) == []
+    assert "provider_id" not in _read(accounts_root / "alice" / "sipp.json")
+
+
+def test_failed_account_edit_keeps_a_provider_that_already_existed(client, accounts_root, monkeypatch):
+    client.post("/account-providers", json={"name": "Example Bank"})
+    monkeypatch.setattr(transactions_routes, "METADATA_FIELDS", _FailsWhenIterated())
+
+    with pytest.raises(_Boom):
+        client.patch("/accounts/alice/sipp", json={"provider": "Example Bank"})
+
+    assert [p["id"] for p in _providers(client)] == ["example-bank"]
+
+
+def test_discarding_keeps_a_provider_an_account_uses():
+    _, store = _s3_store()
+    provider, created = ensure_provider_with_status(store, "Example Bank")
+    assert created is True
+    assert ensure_provider_with_status(store, "example bank") == (provider, False)
+
+    discard_unused_provider(store, provider, lambda _store, _id: 1)
+    assert _ids(store) == ["example-bank"]
+
+    discard_unused_provider(store, provider, lambda _store, _id: 0)
+    assert _ids(store) == []
+
+
+def test_discarding_a_provider_that_is_already_gone_is_a_no_op():
+    _, store = _s3_store()
+    provider = ensure_provider(store, "Example Bank")
+    update_providers(store, lambda entries: entries.clear())
+
+    def never_asked(_store, _provider_id):
+        raise AssertionError("no provider to count")
+
+    discard_unused_provider(store, provider, never_asked)
+
+    assert _ids(store) == []
+
+
+def test_a_failed_discard_is_logged_and_does_not_hide_the_original_error(client, accounts_root, monkeypatch, caplog):
+    monkeypatch.setattr(transactions_routes, "METADATA_FIELDS", _FailsWhenIterated())
+
+    def busy(store, change):
+        raise ProvidersBusyError("busy")
+
+    real = account_providers_common.update_providers
+    calls = []
+
+    def fail_only_the_discard(store, change):
+        calls.append(change)
+        return real(store, change) if len(calls) == 1 else busy(store, change)
+
+    monkeypatch.setattr(account_providers_common, "update_providers", fail_only_the_discard)
+
+    with caplog.at_level("WARNING"), pytest.raises(_Boom):
+        client.patch("/accounts/alice/sipp", json={"provider": "Example Bank"})
+
+    assert "Could not remove unused provider example-bank" in caplog.text

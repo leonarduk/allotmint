@@ -81,7 +81,10 @@ export type TaperedAllowance = {
   adjustedIncome: number;
   /** The reduced annual allowance. */
   allowance: number;
-  /** Planned own and employer contributions for a year. */
+  /**
+   * Requested own and employer contributions for a year, before the page's
+   * monthly allowance cap; the forecast projects `monthlyContributions`.
+   */
   contributions: number;
   /** How far the contributions are over the reduced allowance; 0 if within. */
   excess: number;

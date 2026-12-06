@@ -411,13 +411,52 @@ class _Plan:
     months_to_drawdown: float
 
 
-def _affords(plan: _Plan, when: dt.date, desired: float) -> bool:
-    """Whether the pot projected to ``when`` supports ``desired`` in today's money.
+def _drawdown(
+    plan: _Plan,
+    pot: float,
+    first_age: int,
+    guaranteed_income: Optional[Dict[int, float]],
+    desired: Optional[float],
+) -> Dict[int, float]:
+    """Today's-money draws from ``pot`` (already in today's money) from ``first_age`` until it is empty.
 
-    A date before the pension can be accessed never does, so the earliest age a
-    forecast offers is one the money can actually be taken at (#11570).
+    The single drawdown rule behind both the forecast rows and the earliest
+    affordable age, so the headline and the rows cannot drift apart (#11594).
     """
-    if when < plan.pension_access_date:
+    annual = pot / plan.annuity_multiple if plan.annuity_multiple else 0.0
+    real_growth = plan.growth_factor / plan.inflation_factor
+    income: Dict[int, float] = {}
+    for age in range(max(first_age, plan.start_age), plan.death_age):
+        if pot <= 0:
+            break
+        if desired is None:
+            draw = min(annual, pot)
+        else:
+            guaranteed = (guaranteed_income or {}).get(age, 0.0)
+            draw = min(max(desired - guaranteed, 0.0), pot)
+        if draw > 0:
+            income[age] = draw
+        pot = (pot - draw) * real_growth
+    return income
+
+
+def _affords(plan: _Plan, age: int, guaranteed_income: Dict[int, float], desired: float) -> bool:
+    """Whether retiring on the birthday at ``age`` funds ``desired`` every year to ``death_age``.
+
+    The pot only has to cover the shortfall between ``desired`` and the State
+    and defined benefit income in payment each year, the rule the rows draw by
+    (#11590), rather than pay the whole target as an annuity (#11594). The pot
+    is projected to that birthday, with contributions stopping at the planned
+    retirement date, then drawn year by year at the real growth rate; any year
+    the remaining pot cannot meet the shortfall makes the age unaffordable.
+
+    A birthday before the pension can be accessed never affords it, so the
+    earliest age a forecast offers is one the money can actually be taken at
+    (#11570), and an age with no retirement year left before ``death_age``
+    never does either.
+    """
+    when = _birthday_in(plan.birth, plan.birth.year + age)
+    if when < plan.pension_access_date or age >= plan.death_age:
         return False
     months = months_between(plan.today, when)
     pot = _projected_pot(
@@ -426,10 +465,12 @@ def _affords(plan: _Plan, when: dt.date, desired: float) -> bool:
         plan.growth_factor,
         months,
         plan.months_to_retirement,
+    ) / plan.inflation_factor ** (months / 12.0)
+    draws = _drawdown(plan, pot, age, guaranteed_income, desired)
+    return all(
+        draws.get(year, 0.0) >= max(desired - guaranteed_income.get(year, 0.0), 0.0)
+        for year in range(age, plan.death_age)
     )
-    if not plan.annuity_multiple:
-        return False
-    return pot / plan.inflation_factor ** (months / 12.0) / plan.annuity_multiple >= desired
 
 
 def _pot_income_by_age(
@@ -462,21 +503,7 @@ def _pot_income_by_age(
         months,
         plan.months_to_retirement,
     ) / plan.inflation_factor ** (months / 12.0)
-    annual = pot / plan.annuity_multiple
-    real_growth = plan.growth_factor / plan.inflation_factor
-    income: Dict[int, float] = {}
-    for age in range(max(plan.drawdown_age, plan.start_age), plan.death_age):
-        if pot <= 0:
-            break
-        if desired is None:
-            draw = min(annual, pot)
-        else:
-            guaranteed = (guaranteed_income or {}).get(age, 0.0)
-            draw = min(max(desired - guaranteed, 0.0), pot)
-        if draw > 0:
-            income[age] = draw
-        pot = (pot - draw) * real_growth
-    return income
+    return _drawdown(plan, pot, plan.drawdown_age, guaranteed_income, desired)
 
 
 def _income_rows(
@@ -505,7 +532,6 @@ def _income_rows(
         guaranteed[age] = defined[age] + state[age]
     pot_income = _pot_income_by_age(plan, guaranteed, desired)
     for age in range(plan.start_age, plan.death_age):
-        end = _birthday_in(plan.birth, plan.birth.year + age + 1)
         income = guaranteed[age]
         drawn = pot_income.get(age, 0.0)
         rows.append(
@@ -520,7 +546,7 @@ def _income_rows(
                 "total_income": income + drawn,
             }
         )
-        if desired is not None and earliest is None and _affords(plan, end, desired):
+        if desired is not None and earliest is None and _affords(plan, age + 1, guaranteed, desired):
             earliest = age + 1
     return rows, earliest
 
@@ -551,9 +577,10 @@ def forecast_pension(
     brings it forward; it only counts towards the retirement income breakdown
     if its date is already past at ``retirement_age``.  ``contribution_annual``
     and ``investment_growth_pct`` are used to project the size of a defined
-    contribution pot, starting from ``initial_pot``.  ``desired_income_annual``
-    is compared against the projected pot (via ``annuity_multiple``) to
-    determine the earliest age that the desired income could be supported.
+    contribution pot, starting from ``initial_pot``.  ``earliest_retirement_age``
+    is the first birthday from which the pot, drawn for only the shortfall
+    between ``desired_income_annual`` and the guaranteed State and defined
+    benefit income, pays that income every year up to ``death_age`` (#11594).
 
     The forecast runs from the age reached this calendar year up to but
     excluding ``death_age``, so a row belongs to the birthday year it starts
@@ -734,9 +761,10 @@ def pension_shortfall_vs_target(
 ) -> Dict[str, Any]:
     """Compare a projected pot against the pot required to support a target income.
 
-    Mirrors ``forecast_pension()``'s ``earliest_retirement_age`` comparison
-    (``pot / annuity_multiple >= desired_income_annual``) but expressed as a
-    pot-value shortfall/surplus rather than an age.
+    The pot must pay the whole target as an annuity (``pot / annuity_multiple
+    >= desired_income_annual``), expressed as a pot-value shortfall/surplus.
+    ``forecast_pension()``'s ``earliest_retirement_age`` no longer uses this
+    basis: it only needs the pot to cover the gap above guaranteed income (#11594).
     """
     target_pot_gbp = desired_income_annual * annuity_multiple
     shortfall_gbp = target_pot_gbp - projected_pot_gbp

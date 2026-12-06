@@ -2263,7 +2263,20 @@
       "relatedPages": "Pages associées",
       "mcpOnDemand": "Vérifié uniquement à votre demande.",
       "mcpCheck": "Vérifier l'état",
-      "mcpUnavailable": "Le contrôle du serveur MCP n'est pas disponible sur ce déploiement."
+      "mcpUnavailable": "Le contrôle du serveur MCP n'est pas disponible sur ce déploiement.",
+      "on": "Activé",
+      "off": "Désactivé",
+      "change": "{{from}} → {{to}}",
+      "pendingChanges": "Modifications à enregistrer",
+      "confirmDangerous": "Je comprends que ces modifications peuvent bloquer l'accès, exposer l'application ou changer l'endroit où les données sont lues.",
+      "savedNeedsRestart": "Enregistré. Redémarrez le serveur pour que ces modifications s'appliquent : {{settings}}",
+      "supportLocked": "Toujours activée : c'est la page où l'on réactive les pages.",
+      "flags": {
+        "restart": "S'applique après le redémarrage du serveur.",
+        "dangerous": "Concerne la connexion, l'accès ou l'emplacement des données ; l'enregistrement demande une confirmation.",
+        "restartShort": "redémarrage requis",
+        "dangerousShort": "confirmation requise"
+      }
     },
     "appUpdate": {
       "title": "Mettre à jour l'application",
@@ -3739,7 +3752,9 @@
         "available": "Disponible",
         "usage": "Utilisation"
       },
-      "usedOfLimitPct": "{{used}} utilisés sur {{limit}} ({{percent}}%)"
+      "usedOfLimitPct": "{{used}} utilisés sur {{limit}} ({{percent}}%)",
+      "childLimit": "Plafond mineur (moins de 18 ans)",
+      "childLimitSource": "Source"
     }
   },
   "accountBlock": {
@@ -4384,8 +4399,8 @@
     "alt": "avatar de l'utilisateur"
   },
   "appHeader": {
-    "notifications": "notifications",
-    "chat": "chat",
+    "notifications": "Ouvrir les notifications",
+    "chat": "Ouvrir le chat",
     "chatDetached": "Le chat est ouvert dans sa propre fenêtre"
   },
   "notificationsDrawer": {
@@ -4769,7 +4784,7 @@
       "nobody": "Personne",
       "title": "{{owner}} et {{other}} selon la stratégie de {{owner}}",
       "targets": "Cibles : {{targets}}",
-      "help": "Les deux sont mesurés par rapport aux cibles de {{owner}} (les poches ne sont pas séparées). Les cases Comptes en haut choisissent ceux de {{owner}} ; choisissez ceux de {{other}} ci-dessous.",
+      "help": "Les deux sont mesurés par rapport aux cibles de {{owner}}. La colonne de {{owner}} correspond au tableau d'écart ci-dessus (poches incluses) ; celle de {{other}} inclut tous les comptes choisis et ne sépare pas les poches. Les cases Comptes en haut choisissent ceux de {{owner}} ; choisissez ceux de {{other}} ci-dessous.",
       "accountsFor": "Comptes de {{name}}",
       "noTargets": "Aucune cible n'est enregistrée pour {{owner}} : seules les pondérations actuelles sont comparées.",
       "colInstrument": "Classe d'actifs / instrument",

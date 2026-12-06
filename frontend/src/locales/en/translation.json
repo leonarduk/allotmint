@@ -1920,10 +1920,10 @@
     },
     "taper": {
       "reduced": "{{name}}: the pension annual allowance is tapered to {{allowance}} a year ({{monthly}} a month), based on threshold income of {{threshold}} and adjusted income of {{adjusted}}.",
-      "over": "Planned contributions of {{contributions}} a year are {{excess}} over it. Unless unused allowance carried forward covers this, expect a tax charge, which the forecast does not deduct. Your figures have not been changed.",
-      "within": "Planned contributions of {{contributions}} a year are within it.",
+      "over": "Requested contributions of {{contributions}} a year are {{excess}} over it. Unless unused allowance carried forward covers this, expect a tax charge, which the forecast does not deduct. Your figures have not been changed.",
+      "within": "Requested contributions of {{contributions}} a year are within it.",
       "limits": "Worked out from salary and these contributions only (salary entered before any sacrifice, and sacrifice assumed arranged after 8 July 2015). Other taxable income, carry-forward from the previous 3 tax years and the money purchase annual allowance are not included.",
-      "capped": "The forecast itself only counts {{limit}} a year of them."
+      "capped": "The forecast and the contribution slider cap monthly contributions at {{limit}} a year, so the forecast projects less than the requested amount."
     }
   },
   "portfolio": "Portfolio",
@@ -2257,7 +2257,20 @@
       "relatedPages": "Related pages",
       "mcpOnDemand": "Checked only when you ask.",
       "mcpCheck": "Check status",
-      "mcpUnavailable": "MCP server control is not available on this deployment."
+      "mcpUnavailable": "MCP server control is not available on this deployment.",
+      "on": "On",
+      "off": "Off",
+      "change": "{{from}} → {{to}}",
+      "pendingChanges": "Changes to save",
+      "confirmDangerous": "I understand these changes can lock people out, expose the app or move where data is read from.",
+      "savedNeedsRestart": "Saved. Restart the server for these to take effect: {{settings}}",
+      "supportLocked": "Always on: this is the page where page switches are turned back on.",
+      "flags": {
+        "restart": "Takes effect after the server restarts.",
+        "dangerous": "Affects sign-in, access or where data is stored; saving asks you to confirm.",
+        "restartShort": "needs a restart",
+        "dangerousShort": "needs confirming"
+      }
     },
     "appUpdate": {
       "title": "Update app",
@@ -3732,7 +3745,9 @@
         "available": "Available",
         "usage": "Usage"
       },
-      "usedOfLimitPct": "Used {{used}} of {{limit}} ({{percent}}%)"
+      "usedOfLimitPct": "Used {{used}} of {{limit}} ({{percent}}%)",
+      "childLimit": "Junior limit (under 18)",
+      "childLimitSource": "Source"
     }
   },
   "accountBlock": {
@@ -4377,8 +4392,8 @@
     "alt": "user avatar"
   },
   "appHeader": {
-    "notifications": "notifications",
-    "chat": "chat",
+    "notifications": "Open notifications",
+    "chat": "Open chat",
     "chatDetached": "Chat is open in its own window"
   },
   "notificationsDrawer": {
@@ -4762,7 +4777,7 @@
       "nobody": "No one",
       "title": "{{owner}} vs {{other}} on {{owner}}'s strategy",
       "targets": "Targets: {{targets}}",
-      "help": "Both are measured against {{owner}}'s targets (sleeves are not split out). The Accounts boxes at the top choose {{owner}}'s accounts; choose {{other}}'s below.",
+      "help": "Both are measured against {{owner}}'s targets. {{owner}}'s column matches the drift table above (sleeves included); {{other}}'s includes every chosen account and does not split out sleeves. The Accounts boxes at the top choose {{owner}}'s accounts; choose {{other}}'s below.",
       "accountsFor": "{{name}} accounts",
       "noTargets": "{{owner}} has no targets saved, so only current weights are compared.",
       "colInstrument": "Asset class / instrument",

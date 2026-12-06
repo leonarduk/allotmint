@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import LoadingStatus from '../components/skeletons/LoadingStatus';
+import ChartSkeleton from '../components/skeletons/ChartSkeleton';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { getMarketIndexes, getMarketOverview } from '../api';
@@ -205,7 +207,9 @@ export default function MarketOverview() {
     return (
       <div className="container mx-auto p-4">
         <h1 className="mb-4 text-2xl">{pageHeading}</h1>
-        <p>{t('common.loading')}</p>
+        <LoadingStatus label={t('common.loading')}>
+          <ChartSkeleton height={320} />
+        </LoadingStatus>
       </div>
     );
   }
@@ -247,7 +251,11 @@ export default function MarketOverview() {
           {`${t('market.indexChange', { defaultValue: 'Index % Change' })} (${periodLabel})`}
         </h2>
         {indexError && <p className="text-red-500">{indexError}</p>}
-        {!indexError && !indexes && <p>{t('common.loading')}</p>}
+        {!indexError && !indexes && (
+          <LoadingStatus label={t('common.loading')}>
+            <ChartSkeleton height={320} />
+          </LoadingStatus>
+        )}
         {!indexError && indexes && <IndexChart indexes={indexes} />}
       </div>
 

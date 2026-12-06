@@ -1503,7 +1503,7 @@ describe("PensionForecast page", () => {
   // forecast" as a single heading over every account was itself a false
   // claim, since no account list is ever sent to the forecast endpoint and
   // the backend only counts accounts whose account_type contains "sipp"
-  // (DEFINED_CONTRIBUTION_ACCOUNT_MARKERS in backend/common/pension.py).
+  // (DEFINED_CONTRIBUTION_ACCOUNT_TOKENS in backend/common/pension.py).
   // The fix splits into two honest groups instead of tagging a single list,
   // and does not filter any account off the page.
   it("renders account types as ISA/SIPP (not raw slugs) and groups accounts by whether the backend actually counts them", async () => {
@@ -1780,14 +1780,15 @@ describe("PensionForecast page", () => {
     expect(warning).toHaveTextContent(/tapered to £45,000\.00 a year/i);
     expect(warning).toHaveTextContent(/£15,000\.00 over it/i);
     expect(warning).toHaveTextContent(/carry-forward .* not included/i);
-    expect(warning).not.toHaveTextContent(/only counts/i);
+    expect(warning).toHaveTextContent(/requested contributions of £60,000\.00/i);
+    expect(warning).not.toHaveTextContent(/cap monthly contributions/i);
     expect(screen.getByLabelText(/monthly pension contribution/i)).toHaveValue(
       "5000",
     );
     expect(mockPutPensionSettings).not.toHaveBeenCalled();
   });
 
-  it("warns for a partner, and says when the forecast counts less (#11573)", async () => {
+  it("warns for a partner, and says when the forecast projects less (#11573)", async () => {
     mockGetOwners.mockResolvedValue(twoOwners);
     mockGetPensionSettings.mockImplementation(async (owner: string) =>
       owner === "alex"
@@ -1807,8 +1808,10 @@ describe("PensionForecast page", () => {
     // Only Beth's salary tapers; Alex's does not.
     expect(screen.getAllByText(/tapered to/i)).toHaveLength(1);
     expect(warning).toHaveTextContent(/beth example: .*£10,000\.00 a year/i);
-    expect(warning).toHaveTextContent(/contributions of £125,000\.00/i);
-    expect(warning).toHaveTextContent(/only counts £60,000\.00 a year/i);
+    expect(warning).toHaveTextContent(/requested contributions of £125,000\.00/i);
+    expect(warning).toHaveTextContent(
+      /cap monthly contributions at £60,000\.00 a year, so the forecast projects less/i,
+    );
   });
 
   it("caps your and your employer's contributions at the £5,000/month annual allowance combined", async () => {

@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import LoadingStatus from '../skeletons/LoadingStatus';
+import ChartSkeleton from '../skeletons/ChartSkeleton';
 import { useTranslation } from 'react-i18next';
 import {
   ResponsiveContainer,
@@ -226,7 +228,11 @@ export default function SectorPerformance({
         <RegionToggle active={activeRegion} onSelect={selectRegion} />
       </div>
       {error && <p className="text-red-500">{error}</p>}
-      {!error && !data && <p>{t('common.loading')}</p>}
+      {!error && !data && (
+        <LoadingStatus label={t('common.loading')}>
+          <ChartSkeleton height={320} />
+        </LoadingStatus>
+      )}
       {!error && data && (
         <>
           <SectorBody data={data} selected={selected} onSelect={setSelected} />

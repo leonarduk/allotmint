@@ -98,7 +98,7 @@ describe("AlertSettings navigation", () => {
     // Header parity (#5736): the shared AppHeader controls must be present,
     // not just the bare nav.
     expect(
-      screen.getByRole("button", { name: "notifications" }),
+      screen.getByRole("button", { name: "Open notifications" }),
     ).toBeInTheDocument();
     expect(screen.getByAltText("user avatar")).toBeInTheDocument();
   });

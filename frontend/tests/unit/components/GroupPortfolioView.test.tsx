@@ -602,6 +602,41 @@ describe("GroupPortfolioView", () => {
     expect(relativeCells.slice(5, 9)).toEqual(["7.14%", "-11.76%", "0.00%", "36.36%"]);
   });
 
+  it("reserves the total-return cells with skeleton pills while they load (#11704)", async () => {
+    mockAllFetches({
+      name: "At a glance",
+      accounts: [
+        {
+          owner: "alice",
+          account_type: "isa",
+          value_estimate_gbp: 1000,
+          holdings: [{ units: 1, cost_basis_gbp: 900, market_value_gbp: 1000 }],
+        },
+      ],
+    });
+    const base = vi.mocked(fetch).getMockImplementation()!;
+    vi.mocked(fetch).mockImplementation((input: any, init?: any) =>
+      String(input).includes("/total-return")
+        ? new Promise<Response>(() => {})
+        : base(input, init),
+    );
+
+    renderWithConfig(<GroupPortfolioView slug="all" owners={ownerFixtures} />);
+
+    const ownerTable = await waitFor(() => {
+      const table = screen
+        .getAllByRole("table")
+        .find((candidate) => within(candidate).queryByText("Owner"));
+      expect(table).toBeTruthy();
+      return table!;
+    });
+    await waitFor(() =>
+      expect(ownerTable.querySelectorAll("td .animate-pulse").length).toBeGreaterThan(0),
+    );
+    expect(within(ownerTable).queryByText("…")).not.toBeInTheDocument();
+    expect(within(ownerTable).getAllByText("Loading…").length).toBeGreaterThan(0);
+  });
+
   it("shows the 1Y and 3Y total return per owner, including income (#10763)", async () => {
     const holding = (owner: string) => ({
       owner,

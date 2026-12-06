@@ -2263,7 +2263,20 @@
       "relatedPages": "Pagine correlate",
       "mcpOnDemand": "Controllato solo su richiesta.",
       "mcpCheck": "Controlla stato",
-      "mcpUnavailable": "Il controllo del server MCP non è disponibile in questa installazione."
+      "mcpUnavailable": "Il controllo del server MCP non è disponibile in questa installazione.",
+      "on": "Attivo",
+      "off": "Disattivo",
+      "change": "{{from}} → {{to}}",
+      "pendingChanges": "Modifiche da salvare",
+      "confirmDangerous": "Capisco che queste modifiche possono bloccare l'accesso, esporre l'app o cambiare da dove vengono letti i dati.",
+      "savedNeedsRestart": "Salvato. Riavvia il server perché queste modifiche abbiano effetto: {{settings}}",
+      "supportLocked": "Sempre attiva: è la pagina in cui si riattivano le pagine.",
+      "flags": {
+        "restart": "Ha effetto dopo il riavvio del server.",
+        "dangerous": "Riguarda accesso, autorizzazioni o posizione dei dati; il salvataggio richiede una conferma.",
+        "restartShort": "richiede riavvio",
+        "dangerousShort": "richiede conferma"
+      }
     },
     "appUpdate": {
       "title": "Aggiorna app",
@@ -3739,7 +3752,9 @@
         "available": "Disponibile",
         "usage": "Utilizzo"
       },
-      "usedOfLimitPct": "Usato {{used}} su {{limit}} ({{percent}}%)"
+      "usedOfLimitPct": "Usato {{used}} su {{limit}} ({{percent}}%)",
+      "childLimit": "Limite per minori (sotto i 18)",
+      "childLimitSource": "Fonte"
     }
   },
   "accountBlock": {
@@ -4384,8 +4399,8 @@
     "alt": "avatar utente"
   },
   "appHeader": {
-    "notifications": "notifiche",
-    "chat": "chat",
+    "notifications": "Apri le notifiche",
+    "chat": "Apri la chat",
     "chatDetached": "La chat è aperta in una finestra separata"
   },
   "notificationsDrawer": {
@@ -4769,7 +4784,7 @@
       "nobody": "Nessuno",
       "title": "{{owner}} e {{other}} secondo la strategia di {{owner}}",
       "targets": "Obiettivi: {{targets}}",
-      "help": "Entrambi sono misurati rispetto agli obiettivi di {{owner}} (i comparti non sono separati). Le caselle dei conti in alto scelgono quelli di {{owner}}; scegli sotto quelli di {{other}}.",
+      "help": "Entrambi sono misurati rispetto agli obiettivi di {{owner}}. La colonna di {{owner}} corrisponde alla tabella di scostamento sopra (comparti inclusi); quella di {{other}} include tutti i conti scelti e non separa i comparti. Le caselle dei conti in alto scelgono quelli di {{owner}}; scegli sotto quelli di {{other}}.",
       "accountsFor": "Conti di {{name}}",
       "noTargets": "{{owner}} non ha obiettivi salvati, quindi si confrontano solo i pesi attuali.",
       "colInstrument": "Classe di attivo / strumento",

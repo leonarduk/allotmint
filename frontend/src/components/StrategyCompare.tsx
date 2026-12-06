@@ -59,7 +59,9 @@ function usePlans(
     let cancelled = false;
     setError(null);
     Promise.all([
-      getRebalancePlan(owner, accountsKey ? accountsKey.split(',') : [], owner),
+      // No targets_from: the left side takes the same sleeve-aware path as the
+      // page's own drift table (basePlan), so the two cannot diverge.
+      getRebalancePlan(owner, accountsKey ? accountsKey.split(',') : []),
       getRebalancePlan(
         other,
         otherAccountsKey ? otherAccountsKey.split(',') : [],

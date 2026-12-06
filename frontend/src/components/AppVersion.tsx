@@ -28,6 +28,10 @@ export default function AppVersion() {
     return () => controller.abort();
   }, []);
 
+  // The literal "dev" build string means nothing to end users; keep it for
+  // real versions and local dev builds only (#11706).
+  if (UI_VERSION === 'dev' && !import.meta.env.DEV) return null;
+
   return (
     <p
       className="mt-2 text-xs text-[var(--surface-muted-color)]"

@@ -8,6 +8,7 @@ import {
 } from 'react';
 import { Navigate, useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { useRouteDocumentTitle } from './hooks/useRouteDocumentTitle';
 import { getGroupInstruments, getGroups, getOwners } from './api';
 
 import type {
@@ -168,6 +169,7 @@ export default function App({ onLogout }: AppProps) {
   const [mode, setMode] = useState(() =>
     deriveModeFromLocation(location.pathname, location.search)
   );
+  useRouteDocumentTitle(mode);
   const [selectedOwner, setSelectedOwner] = useState(() => {
     const initialPath = location.pathname.split('/').filter(Boolean);
     const initialMode = deriveModeFromLocation(location.pathname, location.search);
@@ -801,7 +803,10 @@ export default function App({ onLogout }: AppProps) {
 
   return (
     <div className="mx-auto flex w-full max-w-screen-xl flex-col gap-4 px-4 py-4 xl:flex-row xl:items-start">
-      <main className="min-w-0 flex-1">
+      <a href="#main-content" className="skip-link">
+        {t('app.skipToContent', { defaultValue: 'Skip to main content' })}
+      </a>
+      <main id="main-content" tabIndex={-1} className="min-w-0 flex-1">
         <div
           data-route-marker="active"
           data-testid="active-route-marker"

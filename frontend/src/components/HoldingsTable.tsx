@@ -994,31 +994,31 @@ export function HoldingsTable({
         <thead ref={tableHeaderRef}>
           <tr>
             {showAccount && (
-              <th className={tableStyles.cell}>{t("holdingsTable.columns.account")}</th>
+              <th scope="col" className={tableStyles.cell}>{t("holdingsTable.columns.account")}</th>
             )}
-            <th
+            <th scope="col"
               className={`${tableStyles.cell} ${tableStyles.clickable}`}
               onClick={() => sortBy("ticker")}
               aria-label={t("holdingsTable.columns.ticker")}
             >
               {t("holdingsTable.columns.ticker")}{sortKey === "ticker" ? (asc ? " ▲" : " ▼") : ""}
             </th>
-            <th className={`${tableStyles.cell} ${tableStyles.clickable}`} onClick={() => sortBy("name")}>
+            <th scope="col" className={`${tableStyles.cell} ${tableStyles.clickable}`} onClick={() => sortBy("name")}>
               {t("holdingsTable.columns.name")}{sortKey === "name" ? (asc ? " ▲" : " ▼") : ""}
             </th>
             {show("sector") && (
-              <th className={`${tableStyles.cell} ${tableStyles.clickable}`} onClick={() => sortBy("sector")}>
+              <th scope="col" className={`${tableStyles.cell} ${tableStyles.clickable}`} onClick={() => sortBy("sector")}>
                 {t("holdingsTable.columns.sector")}{sortKey === "sector" ? (asc ? " ▲" : " ▼") : ""}
               </th>
             )}
             {show("units") && (
-              <th className={`${tableStyles.cell} ${tableStyles.right}`}>{t("holdingsTable.columns.units")}</th>
+              <th scope="col" className={`${tableStyles.cell} ${tableStyles.right}`}>{t("holdingsTable.columns.units")}</th>
             )}
             {show("market") && (
-              <th className={`${tableStyles.cell} ${tableStyles.right}`}>{t("holdingsTable.columns.market", { symbol: reporting.symbol })}</th>
+              <th scope="col" className={`${tableStyles.cell} ${tableStyles.right}`}>{t("holdingsTable.columns.market", { symbol: reporting.symbol })}</th>
             )}
             {show("gain") && (
-              <th
+              <th scope="col"
                 className={`${tableStyles.cell} ${tableStyles.right} ${tableStyles.clickable}`}
                 onClick={() => sortBy("gain")}
               >
@@ -1026,7 +1026,7 @@ export function HoldingsTable({
               </th>
             )}
             {show("gain_pct") && (
-              <th
+              <th scope="col"
                 className={`${tableStyles.cell} ${tableStyles.right} ${tableStyles.clickable}`}
                 onClick={() => sortBy("gain_pct")}
               >
@@ -1034,7 +1034,7 @@ export function HoldingsTable({
               </th>
             )}
             {show("total_return") && (
-              <th
+              <th scope="col"
                 className={`${tableStyles.cell} ${tableStyles.right} ${tableStyles.clickable}`}
                 title={t("holdingsTable.totalReturnHeaderTitle")}
                 onClick={() => sortBy("total_return_gbp")}
@@ -1043,7 +1043,7 @@ export function HoldingsTable({
               </th>
             )}
             {show("income") && (
-              <th
+              <th scope="col"
                 className={`${tableStyles.cell} ${tableStyles.right} ${tableStyles.clickable}`}
                 title={t("holdingsTable.incomeHeaderTitle")}
                 onClick={() => sortBy("income_gbp")}
@@ -1052,10 +1052,10 @@ export function HoldingsTable({
               </th>
             )}
             {show("price") && (
-              <th className={`${tableStyles.cell} ${tableStyles.right}`}>{t("holdingsTable.columns.price", { symbol: reporting.symbol })}</th>
+              <th scope="col" className={`${tableStyles.cell} ${tableStyles.right}`}>{t("holdingsTable.columns.price", { symbol: reporting.symbol })}</th>
             )}
             {show("cost") && (
-              <th
+              <th scope="col"
                 className={`${tableStyles.cell} ${tableStyles.right} ${tableStyles.clickable}`}
                 onClick={() => sortBy("cost")}
               >
@@ -1063,7 +1063,7 @@ export function HoldingsTable({
               </th>
             )}
             {showForward7d && (
-              <th
+              <th scope="col"
                 className={`${tableStyles.cell} ${tableStyles.right} ${tableStyles.clickable}`}
                 onClick={() => sortBy("forward_7d_change_pct")}
               >
@@ -1072,7 +1072,7 @@ export function HoldingsTable({
               </th>
             )}
             {showForward30d && (
-              <th
+              <th scope="col"
                 className={`${tableStyles.cell} ${tableStyles.right} ${tableStyles.clickable}`}
                 onClick={() => sortBy("forward_30d_change_pct")}
               >
@@ -1087,7 +1087,7 @@ export function HoldingsTable({
               onSort={sortBy}
             />
             {show("weight_pct") && (
-              <th
+              <th scope="col"
                 className={`${tableStyles.cell} ${tableStyles.right} ${tableStyles.clickable}`}
                 onClick={() => sortBy("weight_pct")}
               >
@@ -1095,21 +1095,21 @@ export function HoldingsTable({
               </th>
             )}
             {show("trend") && (
-              <th className={`${tableStyles.cell} ${tableStyles.trend}`}>
+              <th scope="col" className={`${tableStyles.cell} ${tableStyles.trend}`}>
                 {t("holdingsTable.trendHeader", { range: sparkRange })}
               </th>
             )}
             {show("ccy") && (
-              <th className={tableStyles.cell}>{t("instrumentTable.columns.ccy")}</th>
+              <th scope="col" className={tableStyles.cell}>{t("instrumentTable.columns.ccy")}</th>
             )}
             {show("type") && (
-              <th className={tableStyles.cell}>{t("instrumentTable.columns.type")}</th>
+              <th scope="col" className={tableStyles.cell}>{t("instrumentTable.columns.type")}</th>
             )}
             {show("acquired") && (
-              <th className={tableStyles.cell}>{t("holdingsTable.columns.acquired")}</th>
+              <th scope="col" className={tableStyles.cell}>{t("holdingsTable.columns.acquired")}</th>
             )}
             {show("days_held") && (
-              <th
+              <th scope="col"
                 className={`${tableStyles.cell} ${tableStyles.right}${daysHeldSortable ? ` ${tableStyles.clickable}` : ""}`}
                 onClick={daysHeldSortable ? () => sortBy("days_held") : undefined}
               >
@@ -1118,12 +1118,12 @@ export function HoldingsTable({
               </th>
             )}
             {show("stage") && (
-              <th className={`${tableStyles.cell} ${tableStyles.center}`}>{t("holdingsTable.columns.stage")}</th>
+              <th scope="col" className={`${tableStyles.cell} ${tableStyles.center}`}>{t("holdingsTable.columns.stage")}</th>
             )}
             {show("eligible") && (
-              <th className={`${tableStyles.cell} ${tableStyles.center}`}>{t("holdingsTable.columns.eligible")}</th>
+              <th scope="col" className={`${tableStyles.cell} ${tableStyles.center}`}>{t("holdingsTable.columns.eligible")}</th>
             )}
-            {sleeves && <th className={tableStyles.cell}>{t("sleeves.assign.col.sleeve")}</th>}
+            {sleeves && <th scope="col" className={tableStyles.cell}>{t("sleeves.assign.col.sleeve")}</th>}
           </tr>
         </thead>
 

@@ -8,6 +8,7 @@ import {
   TotalsSection,
   TradesSection,
 } from '../components/TradingCostSections';
+import { useDefaultOwner } from '../hooks/useDefaultOwner';
 import { useFetch } from '../hooks/useFetch';
 import type { TradingCostReport } from '../tradingCostTypes';
 import type { OwnerSummary } from '../types';
@@ -16,19 +17,19 @@ import { createOwnerDisplayLookup, sanitizeOwners } from '../utils/owners';
 export default function TradingCosts() {
   const { t } = useTranslation();
   const [owners, setOwners] = useState<OwnerSummary[]>([]);
-  const [owner, setOwner] = useState('');
+  const [picked, setPicked] = useState('');
   const [ownersError, setOwnersError] = useState<string | null>(null);
 
   useEffect(() => {
     getOwners()
       .then((os) => {
-        const listed = sanitizeOwners(os);
-        setOwners(listed);
-        setOwner((current) => current || listed[0]?.owner || '');
+        setOwners(sanitizeOwners(os));
       })
       .catch((e) => setOwnersError(e instanceof Error ? e.message : String(e)));
   }, []);
 
+  // Shared default (#11698): picked owner, else the signed-in user's own owner.
+  const owner = useDefaultOwner(owners, picked);
   const fetchReport = useCallback(() => getTradingCosts(owner), [owner]);
   const report = useFetch<TradingCostReport>(
     fetchReport,
@@ -44,7 +45,7 @@ export default function TradingCosts() {
       <p>{t('tradingCosts.description')}</p>
       <label>
         {t('tradingCosts.owner')}{' '}
-        <select value={owner} onChange={(e) => setOwner(e.target.value)}>
+        <select value={owner} onChange={(e) => setPicked(e.target.value)}>
           {owners.map((o) => (
             <option key={o.owner} value={o.owner}>
               {names.get(o.owner) ?? o.owner}

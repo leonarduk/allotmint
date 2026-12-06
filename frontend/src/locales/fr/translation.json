@@ -122,6 +122,7 @@
     "description": "Ce seuil n'est pas encore relié à la génération des alertes dans cet environnement. Les alertes actuelles proviennent d'une vérification fixe, appliquée à l'ensemble du compte, exécutée lors de l'actualisation quotidienne des prix : toute position s'écartant de plus de 10 % de son prix de revient est signalée, pour tous les portefeuilles.",
     "forbiddenNotice": "Les alertes sont liées à une seule identité connectée et ne peuvent pas être modifiées pour {{owner}} depuis ici.",
     "managingFor": "Gestion de ce paramètre pour {{owner}}.",
+    "preview": "Preview — not yet applied to alerts",
     "push": {
       "denied": "Permission de push refusée.",
       "disable": "Désactiver les alertes Push",
@@ -3606,7 +3607,8 @@
     "type": "Type",
     "warnings": "Avertissements",
     "requested": "Demandé",
-    "requestApproval": "Demander l’approbation"
+    "requestApproval": "Demander l’approbation",
+    "chooseOwner": "Choose an owner above to see their trades and compliance warnings."
   },
   "trade": {
     "valid": "Opération valide",
@@ -5407,7 +5409,8 @@
     "report": "Rapport",
     "duration": "{{seconds}} s",
     "usage": "Modèle {{model}} · {{tokensIn}} en entrée / {{tokensOut}} en sortie · ${{cost}}",
-    "pollTimeout": "Attente de cette exécution arrêtée : elle est toujours marquée en cours. Consultez l’historique plus tard."
+    "pollTimeout": "Attente de cette exécution arrêtée : elle est toujours marquée en cours. Consultez l’historique plus tard.",
+    "summary": "{{total}} bots: {{ran}} have run, {{never}} never run, {{notScheduled}} not scheduled on this server."
   },
   "statementReconcile": {
     "title": "Rapprocher un relevé",

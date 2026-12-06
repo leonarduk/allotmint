@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import AppHeader from "../components/AppHeader";
 import PriceTriggersPanel from "../components/PriceTriggersPanel";
-import { getAlertThreshold, setAlertThreshold } from "../api";
+import { getAlertThreshold } from "../api";
 import { usePriceRefresh } from "../PriceRefreshContext";
 import { useDemoReadOnly } from "../hooks/useDemoReadOnly";
 import { useAlertIdentity } from "../hooks/useAlertIdentity";
@@ -15,14 +15,10 @@ export default function AlertSettings() {
   const { lastRefresh } = usePriceRefresh();
   const { demoReadOnly, reason } = useDemoReadOnly();
 
-  const { identity, displayOwner, resolving, forbidden, saveDisabled, setForbidden } =
+  const { identity, displayOwner, resolving, forbidden, setForbidden } =
     useAlertIdentity();
 
   const [threshold, setThreshold] = useState<number | "">("");
-  const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error">(
-    "idle",
-  );
-
   useEffect(() => {
     setForbidden(false);
     if (!identity) {
@@ -47,22 +43,6 @@ export default function AlertSettings() {
     };
   }, [identity, setForbidden]);
 
-  async function save() {
-    if (threshold === "" || !identity || forbidden) return;
-    setStatus("saving");
-    try {
-      await setAlertThreshold(identity, Number(threshold));
-      setStatus("saved");
-    } catch (err) {
-      if ((err as { status?: number })?.status === HTTP_FORBIDDEN) {
-        setForbidden(true);
-        setStatus("idle");
-      } else {
-        setStatus("error");
-      }
-    }
-  }
-
   return (
     <div style={{ padding: "1rem" }}>
       <AppHeader lastRefresh={lastRefresh} />
@@ -86,33 +66,20 @@ export default function AlertSettings() {
             <input
               type="number"
               value={threshold}
-              onChange={(e) =>
-                setThreshold(
-                  e.target.value === "" ? "" : Number(e.target.value),
-                )
-              }
               style={{ width: "4rem" }}
-              disabled={saveDisabled}
+              disabled
+              readOnly
             />
           </label>
-          <button
-            onClick={save}
-            style={{ marginLeft: "0.5rem" }}
-            disabled={saveDisabled || demoReadOnly}
-            title={reason()}
+          {/* The backend stores this threshold but alert generation does not
+              read it (#11697), so the control is a read-only preview and
+              there is deliberately no Save: a Save with no effect misleads. */}
+          <span
+            data-testid="alert-threshold-preview-badge"
+            style={{ marginLeft: "0.5rem", fontSize: "0.8em", opacity: 0.8 }}
           >
-            {t("alertSettings.save")}
-          </button>
-          {status === "saved" && (
-            <span style={{ marginLeft: "0.5rem" }}>
-              {t("alertSettings.status.saved")}
-            </span>
-          )}
-          {status === "error" && (
-            <span style={{ marginLeft: "0.5rem" }}>
-              {t("alertSettings.status.error")}
-            </span>
-          )}
+            {t("alertSettings.preview")}
+          </span>
         </div>
         {!resolving && identity && !forbidden && (
           <PriceTriggersPanel

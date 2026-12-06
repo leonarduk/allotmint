@@ -93,6 +93,23 @@ function NextRun({ bot }: { bot: BotSummary }) {
   );
 }
 
+/** One-line tally so a wall of "Never run" rows reads as a state, not a bug. */
+export function BotsStatusSummary({ bots }: { bots: BotSummary[] }) {
+  const { t } = useTranslation();
+  const never = bots.filter((b) => !b.last_run).length;
+  const notScheduled = bots.filter(notScheduledHere).length;
+  return (
+    <p className="mb-2 text-sm opacity-80" data-testid="bots-status-summary">
+      {t('bots.summary', {
+        total: bots.length,
+        ran: bots.length - never,
+        never,
+        notScheduled,
+      })}
+    </p>
+  );
+}
+
 function BotList({
   bots,
   selected,
@@ -605,6 +622,7 @@ export default function Bots() {
         </p>
       )}
       {!bots && !error && <p>{t('common.loading')}</p>}
+      {bots && <BotsStatusSummary bots={bots} />}
       {bots && (
         <BotList bots={bots} selected={selected} onSelect={setSelected} />
       )}

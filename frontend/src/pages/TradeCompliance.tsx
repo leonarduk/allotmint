@@ -58,6 +58,11 @@ export default function TradeCompliance() {
         }}
       />
       {error && <p style={{ color: "red" }}>{error}</p>}
+      {!owner && (
+        <p data-testid="trade-compliance-choose-owner">
+          {t("tradeCompliance.chooseOwner")}
+        </p>
+      )}
       {owner && trades.length > 0 && (
         <table style={{ width: "100%", marginTop: "1rem" }}>
           <thead>

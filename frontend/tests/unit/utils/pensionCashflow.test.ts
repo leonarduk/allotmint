@@ -353,6 +353,8 @@ describe('running the pot down', () => {
     // With no allowance left, the whole gross draw is taxed: no personal
     // allowance above £125,140, 20% on the first £37,700, 40% to £125,140 and
     // 45% on the rest. That pins the rate and thresholds, not just the delta.
+    // `total` is the net spend (the draw is grossed up to cover the tax).
+    expect(fourth.total).toBeCloseTo(400_000, 0);
     const gross = fourth.people[0].tax + fourth.total;
     const expectedTax =
       0.2 * 37_700 + 0.4 * (125_140 - 37_700) + 0.45 * (gross - 125_140);

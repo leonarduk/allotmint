@@ -6,6 +6,8 @@ import {
   useState,
   type FormEvent,
 } from 'react';
+import LoadingStatus from '../components/skeletons/LoadingStatus';
+import ChartSkeleton from '../components/skeletons/ChartSkeleton';
 import { useTranslation } from 'react-i18next';
 import {
   CartesianGrid,
@@ -640,7 +642,11 @@ export default function RiskReturn() {
           </button>
         </div>
       )}
-      {points.loading && <p>{t('common.loading')}</p>}
+      {points.loading && (
+        <LoadingStatus label={t('common.loading')}>
+          <ChartSkeleton height={400} />
+        </LoadingStatus>
+      )}
       {!!points.data?.missing_members.length && (
         <p role="note">
           {t('riskReturn.missingMembers', {

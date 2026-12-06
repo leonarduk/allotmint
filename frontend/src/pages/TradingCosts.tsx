@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
+import LoadingStatus from '../components/skeletons/LoadingStatus';
+import ChartSkeleton from '../components/skeletons/ChartSkeleton';
 import { useTranslation } from 'react-i18next';
 import { getOwners, getTradingCosts } from '../api';
 import {
@@ -55,7 +57,11 @@ export default function TradingCosts() {
       {error && (
         <p role="alert">{t('tradingCosts.error', { message: error })}</p>
       )}
-      {report.loading && <p>{t('tradingCosts.loading')}</p>}
+      {report.loading && (
+        <LoadingStatus label={t('tradingCosts.loading')}>
+          <ChartSkeleton height={240} />
+        </LoadingStatus>
+      )}
       {report.data && (
         <>
           <CoverageSection report={report.data} />

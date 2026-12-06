@@ -115,6 +115,14 @@ describe('RiskReturn page', () => {
     );
   });
 
+  it('shows a chart skeleton status while the points load (#11704)', async () => {
+    groupMock.mockReturnValue(new Promise(() => {}));
+    const { container } = render(<RiskReturn />);
+
+    expect((await screen.findAllByRole('status')).length).toBeGreaterThan(0);
+    expect(container.querySelector('.animate-pulse')).not.toBeNull();
+  });
+
   it('lists portfolio series and pre-populated index benchmarks', async () => {
     render(<RiskReturn />);
 

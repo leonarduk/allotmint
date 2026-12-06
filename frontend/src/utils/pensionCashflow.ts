@@ -464,6 +464,27 @@ function spendingIn(
   };
 }
 
+/**
+ * What a working person's own pot is worth at the end of `year`, from the
+ * forecast's year-by-year path to retirement. The pot itself stays at its
+ * retirement-date value, which is what the draws start from; only the figure
+ * shown is the path's. Null when the pot is not theirs to show this way (no
+ * path from an older API, or passed on) and the pot's own balance applies.
+ */
+function workingBalance(
+  pot: Pot,
+  people: CashflowPerson[],
+  statuses: CashflowStatus[],
+  year: number
+): number | null {
+  const at = people.findIndex((person) => person.owner === pot.owner);
+  if (at < 0 || statuses[at] !== 'working' || pot.passedAtAge !== null) {
+    return null;
+  }
+  const entry = people[at].forecast.pot_path?.find((item) => item.year === year);
+  return entry === undefined ? null : entry.pot_gbp;
+}
+
 function cashflowYear(
   household: Household,
   year: number,
@@ -567,15 +588,14 @@ function cashflowYear(
   );
   const total = entries.reduce((sum, entry) => sum + entry.income, 0);
   const stopped = statuses.some((status) => status !== 'working');
-  const pensionPot = pots.reduce(
-    (sum, pot) => sum + Math.max(pot.balance, 0),
-    0
-  );
+  const shown = (pot: Pot) =>
+    Math.max(workingBalance(pot, people, statuses, year) ?? pot.balance, 0);
+  const pensionPot = pots.reduce((sum, pot) => sum + shown(pot), 0);
   const pensionPots = people.map((person) => ({
     owner: person.owner,
     balance: pots
       .filter((pot) => pot.owner === person.owner)
-      .reduce((sum, pot) => sum + Math.max(pot.balance, 0), 0),
+      .reduce((sum, pot) => sum + shown(pot), 0),
   }));
   return {
     year,

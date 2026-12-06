@@ -562,6 +562,36 @@ def _income_rows(
     return rows, earliest
 
 
+def _pot_path(
+    plan_inputs: Dict[str, float],
+    today: dt.date,
+    retirement_date: dt.date,
+    months_to_retirement: float,
+) -> List[Dict[str, float]]:
+    """Year-end pot, in the forecast's price basis, for each working year.
+
+    One entry per calendar year from this year up to the year before the
+    retirement year, built from the same monthly recurrence as
+    ``projected_pot_gbp`` so the last entry is that figure. The cashflow table
+    starts the retirement year with the projected pot, so the path is anchored
+    to the start of the retirement year: an entry sits ``k`` months before the
+    retirement date's pot when its year end is ``k`` months before that start.
+    """
+    anchor = dt.date(retirement_date.year, 1, 1)
+    path: List[Dict[str, float]] = []
+    for year in range(today.year, retirement_date.year):
+        months = max(months_to_retirement - months_between(dt.date(year + 1, 1, 1), anchor), 0.0)
+        pot = _projected_pot(
+            plan_inputs["initial_pot"],
+            plan_inputs["contribution_annual"],
+            plan_inputs["growth_factor"],
+            months,
+            months,
+        )
+        path.append({"year": year, "pot_gbp": float(pot / plan_inputs["inflation_factor"] ** (months / 12.0))})
+    return path
+
+
 def forecast_pension(
     *,
     dob: str,
@@ -604,6 +634,9 @@ def forecast_pension(
     in today's money, the basis the State Pension, defined benefit and desired
     income inputs are already in; ``projected_pot_nominal_gbp`` keeps the
     undeflated pot. The default of zero leaves every figure nominal.
+    ``pot_path`` gives the year-end pot, in the same basis, for each working
+    year, ending on ``projected_pot_gbp``, so a chart can show the pot growing
+    rather than sitting at its retirement-date value.
 
     ``earliest_retirement_age`` is never earlier than ``pension_access_age``,
     the age the pot can be drawn from, and each row carries the State and
@@ -694,6 +727,17 @@ def forecast_pension(
         "forecast": forecast,
         "projected_pot_gbp": float(pot_in_basis),
         "projected_pot_nominal_gbp": float(pot_at_retirement),
+        "pot_path": _pot_path(
+            {
+                "initial_pot": float(initial_pot),
+                "contribution_annual": float(contribution_annual),
+                "growth_factor": growth_factor,
+                "inflation_factor": inflation_factor,
+            },
+            today,
+            retirement_date,
+            months_to_retirement,
+        ),
         "inflation_pct": float(inflation_pct),
         "investment_growth_pct": float(investment_growth_pct),
         "earliest_retirement_age": earliest_age,

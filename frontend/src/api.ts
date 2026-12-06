@@ -3671,6 +3671,11 @@ export interface PensionForecastResponse {
   /** In today's money when `inflation_pct` is above zero. */
   projected_pot_gbp: number;
   projected_pot_nominal_gbp?: number;
+  /**
+   * Year-end pot for each working year, in the same basis as
+   * `projected_pot_gbp`, ending on it. Absent from older responses.
+   */
+  pot_path?: Array<{ year: number; pot_gbp: number }>;
   inflation_pct?: number;
   investment_growth_pct?: number;
   pension_pot_gbp: number;

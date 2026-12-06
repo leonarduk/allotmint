@@ -649,3 +649,110 @@ describe('a budget kept as line items', () => {
     expect(income).toBeCloseTo(row(2036).total + row(2036).lumpSum);
   });
 });
+
+describe('buildCashflow pot path before retirement (#11806)', () => {
+  /** A made-up path: `start` growing by `rate` a year, ending on the projected pot. */
+  function withPath(
+    base: CashflowPerson,
+    start: number,
+    rate: number
+  ): CashflowPerson {
+    const retireYear =
+      Number(base.forecast.dob.slice(0, 4)) + base.forecast.retirement_age;
+    const years = Array.from(
+      { length: retireYear - 2026 },
+      (_, i) => 2026 + i
+    );
+    const pot_path = years.map((year, i) => ({
+      year,
+      pot_gbp: start * (1 + rate) ** (i + 1),
+    }));
+    const last = pot_path[pot_path.length - 1]?.pot_gbp ?? start;
+    return {
+      ...base,
+      forecast: { ...base.forecast, projected_pot_gbp: last, pot_path },
+    };
+  }
+  const potOf = (rows: ReturnType<typeof buildCashflow>, year: number) =>
+    rows.find((row) => row.year === year)!.pensionPots;
+
+  it('grows a working pot each year and ends on the retirement-date pot', () => {
+    const a = withPath(person('a', 1976, 60, 90, 5000), 100000, 0.1);
+    const rows = buildCashflow([a], 30000, 2026);
+    const working = rows.filter((row) => row.year < 2036);
+    working.slice(1).forEach((row, i) => {
+      expect(row.pensionPot).toBeGreaterThan(working[i].pensionPot);
+    });
+    expect(working[0].pensionPot).toBeLessThan(a.forecast.projected_pot_gbp);
+    expect(working[working.length - 1].pensionPot).toBeCloseTo(
+      a.forecast.projected_pot_gbp,
+      2
+    );
+  });
+
+  it('stays flat with no growth and no contributions', () => {
+    const a = withPath(person('a', 1976, 60, 90, 5000), 100000, 0);
+    const rows = buildCashflow([a], 30000, 2026);
+    rows
+      .filter((row) => row.year < 2036)
+      .forEach((row) => expect(row.pensionPot).toBeCloseTo(100000, 2));
+  });
+
+  it('leaves the retirement year and everything after it unchanged', () => {
+    const plain = person('a', 1976, 60, 90, 5000);
+    const before = buildCashflow([plain], 30000, 2026);
+    const after = buildCashflow([withPath(plain, 100000, 0.1)], 30000, 2026);
+    // projected_pot_gbp is the same in both: only the working years differ.
+    const keep = (rows: typeof before) => rows.filter((r) => r.year >= 2036);
+    const same = withPath(plain, 100000, 0.1);
+    same.forecast.projected_pot_gbp = plain.forecast.projected_pot_gbp;
+    const matched = buildCashflow([same], 30000, 2026);
+    expect(JSON.stringify(keep(matched))).toBe(JSON.stringify(keep(before)));
+    expect(after[0].pensionPot).not.toBe(before[0].pensionPot);
+  });
+
+  it('uses the path for the part first year too', () => {
+    const a = withPath(person('a', 1976, 60, 90, 5000), 100000, 0.1);
+    const rows = buildCashflow([a], 30000, 2026, undefined, 0, {
+      today: new Date(2026, 8, 1),
+    });
+    expect(rows[0].pensionPot).toBeCloseTo(110000, 2);
+  });
+
+  it('follows each partner along their own path when they retire apart', () => {
+    const a = withPath(person('a', 1976, 60, 90, 5000), 100000, 0.1);
+    const b = withPath(person('b', 1980, 65, 95, 8000), 50000, 0.05);
+    const rows = buildCashflow([a, b], 30000, 2026);
+    const at2030 = potOf(rows, 2030);
+    expect(at2030[0].balance).toBeCloseTo(100000 * 1.1 ** 5, 2);
+    expect(at2030[1].balance).toBeCloseTo(50000 * 1.05 ** 5, 2);
+    // a has retired by 2036 and draws down; b is still working and still rises.
+    expect(potOf(rows, 2037)[0].balance).toBeLessThan(
+      a.forecast.projected_pot_gbp * 1.0001
+    );
+    expect(potOf(rows, 2040)[1].balance).toBeGreaterThan(
+      potOf(rows, 2039)[1].balance
+    );
+  });
+
+  it('ignores the path for someone already retired', () => {
+    const old = person('old', 1960, 60, 90, 5000);
+    old.forecast.pot_path = [{ year: 2026, pot_gbp: 1 }];
+    const rows = buildCashflow([old], 30000, 2026);
+    expect(rows[0].people[0].status).toBe('retired');
+    expect(rows[0].pensionPot).toBeGreaterThan(1);
+  });
+
+  it('keeps a pot locked until the access age growing after early retirement', () => {
+    const early = withPath(person('early', 1976, 55, 90, 5000), 100000, 0.1);
+    early.forecast.pension_access_age = 57;
+    early.forecast.investment_growth_pct = 5;
+    const rows = buildCashflow([early], 40000, 2026);
+    const at = (year: number) => rows.find((r) => r.year === year)!;
+    // Retires in 2031; 2030 is the last working year.
+    expect(at(2030).pensionPot).toBeGreaterThan(at(2029).pensionPot);
+    expect(at(2030).pensionPot).toBeCloseTo(early.forecast.projected_pot_gbp, 2);
+    expect(at(2031).pensionPot).toBeGreaterThan(at(2030).pensionPot);
+    expect(at(2032).pensionPot).toBeGreaterThan(at(2031).pensionPot);
+  });
+});

@@ -77,6 +77,7 @@ from backend.common.ledger_transfers import SET_HOLDING_REASON as SET_HOLDING_RE
 from backend.common.ledger_transfers import find_transactions_account
 from backend.common.ledger_transfers import offset_transaction as _opening_balance_transaction
 from backend.common.ledger_transfers import replayed_units as _replayed_units
+from backend.common.portfolio import is_trade
 from backend.common.prices import get_price_gbp
 from backend.common.realised_gains import compute_disposal_gains
 from backend.common.ticker_utils import canonical_ticker, normalise_filter_ticker, split_ticker
@@ -917,8 +918,34 @@ def transactions_with_compliance(
     if norm_ticker:
         txs = [t for t in txs if (t.get("ticker") or "").upper() == norm_ticker]
     txs.sort(key=lambda t: _parse_date(t.get("date")) or date.min)
-    evaluated = compliance.evaluate_trades(owner, txs, request.app.state.accounts_root)
-    return {"transactions": evaluated}
+    evaluated = compliance.evaluate_trades(owner, [_compliance_input(t) for t in txs], request.app.state.accounts_root)
+    return {"transactions": [_annotate_compliance_row(t, e) for t, e in zip(txs, evaluated, strict=True)]}
+
+
+def _compliance_input(row: Dict[str, Any]) -> Dict[str, Any]:
+    """``row`` as the rule engine should read it.
+
+    ``Transaction.model_dump()`` always carries ``shares``, ``None`` on rows that
+    record ``units``. The engine reads ``shares`` before ``units``, so it saw
+    those positions as empty and stopped flagging early sales after the first
+    one (#11632). Dropping the empty key lets it fall back to ``units``.
+    """
+    if row.get("shares") is not None:
+        return row
+    return {k: v for k, v in row.items() if k != "shares"}
+
+
+def _annotate_compliance_row(row: Dict[str, Any], evaluated: Dict[str, Any]) -> Dict[str, Any]:
+    """``row`` with the engine's warnings and whether the rules could be applied.
+
+    The engine skips a buy or sell with no ticker (nothing to look up or
+    approve against) and only logs it, so ``compliance_checked`` is ``False``
+    for those rows and the caller can tell "no warnings" from "not checked"
+    (#11632). The response row is built from ``row`` so its ``shares`` stays
+    as the ledger has it.
+    """
+    unchecked = is_trade(row) and not str(row.get("ticker") or "").strip()
+    return {**row, "warnings": evaluated["warnings"], "compliance_checked": not unchecked}
 
 
 def _parse_date(d: Optional[str]) -> Optional[datetime.date]:

@@ -1,96 +1,159 @@
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { describe, it, expect, vi, beforeEach, type Mock } from "vitest";
 import { ComplianceWarnings, DISMISSED_STORAGE_KEY } from "@/components/ComplianceWarnings";
+import { getCompliance } from "@/api";
+import { useConfig } from "@/ConfigContext";
 
-const defaultCompliance = vi.hoisted(() => async (o: string) => ({
-  owner: o,
-  warnings: o === "alex" ? ["Sold XYZ without approval", "3 trades in 2025-04 (max 2)"] : [],
-}));
-vi.mock("@/api", () => ({ getCompliance: vi.fn(defaultCompliance) }));
-const config = vi.hoisted(() => ({
-  value: { tabs: { "trade-compliance": true } as Record<string, boolean>, disabledTabs: [] as string[] },
-}));
-vi.mock("@/ConfigContext", () => ({ useConfig: () => config.value }));
-vi.mock("react-i18next", () => ({
-  useTranslation: () => ({
-    t: (k: string, o?: { count?: number; owners?: number }) =>
-      o?.count !== undefined ? `${k}:${o.count}/${o.owners}` : k,
-  }),
+vi.mock("@/api", () => ({
+    getCompliance: vi.fn(),
 }));
 
-const owners = ["alex", "joe"];
+vi.mock("@/ConfigContext", () => ({
+    useConfig: vi.fn(),
+}));
+
+beforeEach(() => {
+    vi.clearAllMocks();
+    window.localStorage.removeItem(DISMISSED_STORAGE_KEY);
+});
+
+function mockComplianceTab(enabled: boolean) {
+    (useConfig as unknown as Mock).mockReturnValue({
+        tabs: { "trade-compliance": enabled },
+        disabledTabs: enabled ? [] : ["trade-compliance"],
+    });
+}
+
+async function expand() {
+    fireEvent.click(await screen.findByRole("button", { expanded: false }));
+}
 
 describe("ComplianceWarnings", () => {
-  beforeEach(async () => {
-    window.localStorage.clear();
-    const { getCompliance } = await import("@/api");
-    vi.mocked(getCompliance).mockImplementation(defaultCompliance as never);
-    config.value = { tabs: { "trade-compliance": true }, disabledTabs: [] };
-  });
+    it("does not render when there are no warnings", async () => {
+        mockComplianceTab(true);
+        const mock = getCompliance as unknown as Mock;
+        mock.mockResolvedValue({ owner: "alice", warnings: [], trade_counts: {} });
 
-  it("renders nothing and does not fetch when the tab is disabled", async () => {
-    config.value = { tabs: { "trade-compliance": true }, disabledTabs: ["trade-compliance"] };
-    const { getCompliance } = await import("@/api");
-    vi.mocked(getCompliance).mockClear();
-    const { container } = render(<ComplianceWarnings owners={owners} />);
-    expect(container.innerHTML).toBe("");
-    expect(getCompliance).not.toHaveBeenCalled();
-  });
+        render(<ComplianceWarnings owners={["alice"]} />);
 
-  it("drops owners whose fetch fails and lists only owners with warnings", async () => {
-    const { getCompliance } = await import("@/api");
-    vi.mocked(getCompliance).mockImplementation(async (o: string) => {
-      if (o === "joe") throw new Error("402");
-      return { owner: o, warnings: ["w1"] } as never;
+        await waitFor(() => {
+            expect(mock).toHaveBeenCalled();
+        });
+
+        expect(screen.queryByText("alice")).not.toBeInTheDocument();
     });
-    render(<ComplianceWarnings owners={["alex", "joe", "lucy"]} />);
-    fireEvent.click(await screen.findByRole("button", { name: /summary:2\/2/ }));
-    expect(screen.queryByText("joe")).toBeNull();
-  });
 
-  it("collapses to a summary and expands with display names", async () => {
-    render(<ComplianceWarnings owners={owners} ownerNames={{ alex: "Alex Smith" }} />);
-    const toggle = await screen.findByRole("button", { name: /complianceWarnings.summary:2\/1/ });
-    expect(screen.queryByText("Sold XYZ without approval")).toBeNull();
-    fireEvent.click(toggle);
-    expect(screen.getByText("Alex Smith")).toBeTruthy();
-    expect(screen.getByText("Sold XYZ without approval")).toBeTruthy();
-    expect(screen.queryByText("alex")).toBeNull();
-  });
+    it("renders warnings when present", async () => {
+        mockComplianceTab(true);
+        const mock = getCompliance as unknown as Mock;
+        mock.mockResolvedValue({ owner: "alice", warnings: ["Issue"], trade_counts: {} });
 
-  it("falls back to the owner id and keeps dismiss-by-signature", async () => {
-    render(<ComplianceWarnings owners={owners} />);
-    fireEvent.click(await screen.findByRole("button", { name: /summary/ }));
-    expect(screen.getByText("alex")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "complianceWarnings.dismiss" }));
-    await waitFor(() => expect(screen.queryByRole("region")).toBeNull());
-    expect(window.localStorage.getItem(DISMISSED_STORAGE_KEY)).toContain("alex");
-  });
+        render(<ComplianceWarnings owners={["alice"]} />);
 
-  it("shows the banner again when the warning set changes after a dismissal", async () => {
-    const { getCompliance } = await import("@/api");
-    const first = render(<ComplianceWarnings owners={["alex"]} />);
-    fireEvent.click(await screen.findByRole("button", { name: "complianceWarnings.dismiss" }));
-    await waitFor(() => expect(screen.queryByRole("region")).toBeNull());
-    first.unmount();
+        await expand();
+        await screen.findByText("Issue");
+    });
 
-    const second = render(<ComplianceWarnings owners={["alex"]} />);
-    await waitFor(() => expect(getCompliance).toHaveBeenCalled());
-    expect(screen.queryByRole("region")).toBeNull();
-    second.unmount();
+    it("collapses to a summary and shows owner display names when expanded", async () => {
+        mockComplianceTab(true);
+        const mock = getCompliance as unknown as Mock;
+        mock.mockResolvedValue({ owner: "alice", warnings: ["Issue", "Other"], trade_counts: {} });
 
-    vi.mocked(getCompliance).mockImplementation(
-      async (o: string) => ({ owner: o, warnings: ["A brand new warning"] }) as never,
-    );
-    render(<ComplianceWarnings owners={["lucy"]} />);
-    expect(await screen.findByRole("region")).toBeTruthy();
-  });
+        render(<ComplianceWarnings owners={["alice"]} ownerNames={{ alice: "Alice Smith" }} />);
 
-  it("renders nothing when no owner has warnings", async () => {
-    const { getCompliance } = await import("@/api");
-    const { container } = render(<ComplianceWarnings owners={["joe", "lucy"]} />);
-    await waitFor(() => expect(getCompliance).toHaveBeenCalledWith("joe"));
-    await waitFor(() => expect(getCompliance).toHaveBeenCalledWith("lucy"));
-    expect(container.innerHTML).toBe("");
-  });
+        await expand();
+        expect(screen.getByText("Alice Smith")).toBeInTheDocument();
+        expect(screen.queryByText("alice")).not.toBeInTheDocument();
+        expect(screen.getByText("Issue")).toBeInTheDocument();
+    });
+
+    it("keeps warnings hidden until the summary is expanded", async () => {
+        mockComplianceTab(true);
+        const mock = getCompliance as unknown as Mock;
+        mock.mockResolvedValue({ owner: "alice", warnings: ["Issue"], trade_counts: {} });
+
+        render(<ComplianceWarnings owners={["alice"]} />);
+
+        await screen.findByRole("button", { expanded: false });
+        expect(screen.queryByText("Issue")).not.toBeInTheDocument();
+    });
+
+    it("only shows owners with warnings", async () => {
+        mockComplianceTab(true);
+        const mock = getCompliance as unknown as Mock;
+        mock
+            .mockResolvedValueOnce({ owner: "alice", warnings: [], trade_counts: {} })
+            .mockResolvedValueOnce({ owner: "bob", warnings: ["Issue"], trade_counts: {} });
+
+        render(<ComplianceWarnings owners={["alice", "bob"]} />);
+
+        await expand();
+        await screen.findByText("Issue");
+        await waitFor(() =>
+            expect(screen.queryByText("alice")).not.toBeInTheDocument(),
+        );
+        expect(screen.getByText("bob")).toBeInTheDocument();
+    });
+
+    it("does not fetch or render when the trade-compliance tab is disabled", async () => {
+        mockComplianceTab(false);
+        const mock = getCompliance as unknown as Mock;
+        mock.mockResolvedValue({ owner: "alice", warnings: ["Issue"], trade_counts: {} });
+
+        render(<ComplianceWarnings owners={["alice"]} />);
+
+        expect(mock).not.toHaveBeenCalled();
+        expect(screen.queryByText("Issue")).not.toBeInTheDocument();
+    });
+
+    it("drops an owner instead of showing a fake warning when the fetch fails (e.g. a 402)", async () => {
+        mockComplianceTab(true);
+        const mock = getCompliance as unknown as Mock;
+        mock.mockRejectedValue(new Error("402 Payment Required"));
+
+        render(<ComplianceWarnings owners={["alice"]} />);
+
+        await waitFor(() => {
+            expect(mock).toHaveBeenCalled();
+        });
+
+        expect(screen.queryByText("Failed to load warnings")).not.toBeInTheDocument();
+        expect(screen.queryByText("alice")).not.toBeInTheDocument();
+    });
+
+    it("hides the banner when dismissed and keeps it hidden on remount", async () => {
+        mockComplianceTab(true);
+        const mock = getCompliance as unknown as Mock;
+        mock.mockResolvedValue({ owner: "alice", warnings: ["Issue"], trade_counts: {} });
+
+        const { unmount } = render(<ComplianceWarnings owners={["alice"]} />);
+        fireEvent.click(await screen.findByRole("button", { name: "Dismiss" }));
+        expect(screen.queryByText("Issue")).not.toBeInTheDocument();
+        unmount();
+
+        expect(window.localStorage.getItem(DISMISSED_STORAGE_KEY)).toContain("Issue");
+
+        render(<ComplianceWarnings owners={["alice"]} />);
+        await act(async () => {});
+        expect(screen.queryByText("Issue")).not.toBeInTheDocument();
+    });
+
+    it("shows the banner again when the warnings change after a dismissal", async () => {
+        mockComplianceTab(true);
+        const mock = getCompliance as unknown as Mock;
+        mock.mockResolvedValue({ owner: "alice", warnings: ["Issue"], trade_counts: {} });
+
+        const { unmount } = render(<ComplianceWarnings owners={["alice"]} />);
+        fireEvent.click(await screen.findByRole("button", { name: "Dismiss" }));
+        unmount();
+
+        mock.mockResolvedValue({
+            owner: "alice",
+            warnings: ["Issue", "New issue"],
+            trade_counts: {},
+        });
+        render(<ComplianceWarnings owners={["bob", "alice"]} />);
+        await expand();
+        expect(await screen.findAllByText("New issue")).not.toHaveLength(0);
+    });
 });

@@ -218,7 +218,8 @@ export function GlossarySurface({
             {t("metricsExplanation.sections.alpha.headline")}
           </h3>
           <p className="text-sm text-gray-300">
-            {t("metricsExplanation.sections.alpha.detail", {
+            {hasContext
+            ? t("metricsExplanation.sections.alpha.detail", {
               alpha: formatPercent(alphaData?.alpha_vs_benchmark ?? null),
               portfolio: formatPercent(
                 alphaLatest?.portfolio_cumulative_return ??
@@ -230,7 +231,8 @@ export function GlossarySurface({
                   alphaData?.benchmark_cumulative_return ??
                   null,
               ),
-            })}
+            })
+            : t("metricsExplanation.noContextValues")}
           </p>
           <pre className="mt-3 overflow-auto rounded bg-slate-950/60 p-3 text-sm text-slate-200">
             {`Alpha = (Π (1 + r_portfolio)) - (Π (1 + r_benchmark))`}
@@ -296,12 +298,14 @@ export function GlossarySurface({
             {t("metricsExplanation.sections.trackingError.headline")}
           </h3>
           <p className="text-sm text-gray-300">
-            {t("metricsExplanation.sections.trackingError.detail", {
+            {hasContext
+            ? t("metricsExplanation.sections.trackingError.detail", {
               trackingError: formatPercent(trackingData?.tracking_error ?? null),
               dailyStd: formatPercent(
                 (trackingData?.daily_active_standard_deviation ?? null) ?? null,
               ),
-            })}
+            })
+            : t("metricsExplanation.noContextValues")}
           </p>
           <pre className="mt-3 overflow-auto rounded bg-slate-950/60 p-3 text-sm text-slate-200">
             {`Tracking Error = √252 × σ(r_portfolio − r_benchmark)`}
@@ -367,14 +371,16 @@ export function GlossarySurface({
             {t("metricsExplanation.sections.maxDrawdown.headline")}
           </h3>
           <p className="text-sm text-gray-300">
-            {t("metricsExplanation.sections.maxDrawdown.detail", {
+            {hasContext
+            ? t("metricsExplanation.sections.maxDrawdown.detail", {
               drawdown: formatPercent(drawdownData?.max_drawdown ?? null),
               peakDate: drawdownData?.peak?.date ?? t("metricsExplanation.notAvailable"),
               peakValue: formatNumber(drawdownData?.peak?.value ?? null),
               troughDate:
                 drawdownData?.trough?.date ?? t("metricsExplanation.notAvailable"),
               troughValue: formatNumber(drawdownData?.trough?.value ?? null),
-            })}
+            })
+            : t("metricsExplanation.noContextValues")}
           </p>
           <pre className="mt-3 overflow-auto rounded bg-slate-950/60 p-3 text-sm text-slate-200">
             {`Max Drawdown = min_t (Portfolio Value_t ÷ Rolling Peak_t − 1)`}

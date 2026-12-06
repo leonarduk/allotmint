@@ -1240,6 +1240,7 @@
     "loading": "Loading latest metrics…",
     "missingContext": "This page explains the metrics and jargon used across the app. It also shows live numbers when opened from a specific portfolio or group — open it from the Performance page (or a “Learn more” link elsewhere in the app) to see your own figures filled in below.",
     "noContext": "Open this page from a portfolio or group to see live numbers.",
+    "noContextValues": "Your own figures appear here when this page is opened from a portfolio or group.",
     "notAvailable": "n/a",
     "notesHeading": "Things to know",
     "ownerContext": "Showing metrics for {{owner}}'s portfolio.",

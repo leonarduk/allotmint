@@ -71,7 +71,7 @@ describe('FirstRunHelpBanner', () => {
       screen.getByRole('link', {
         name: i18n.t(dashboard.titleKey, dashboard.titleDefault),
       })
-    ).toHaveAttribute('href', dashboard.path);
+    ).toHaveAttribute('href', '/?group=all');
     expect(
       screen.getByText(
         i18n.t(dashboard.descriptionKey, dashboard.descriptionDefault)

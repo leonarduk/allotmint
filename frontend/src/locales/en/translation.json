@@ -3094,7 +3094,7 @@
     "pensionForecast": "Pension Forecast"
   },
   "costBasisChecklist": {
-    "summary_one": "Fill in cost basis: {{count}} holding has no reliable cost basis",
+    "summary_one": "{{count}} warning (owners affected: {{owners}})",
     "summary_other": "Fill in cost basis: {{count}} holdings have no reliable cost basis",
     "intro": "Gain/loss leaves these holdings out until their cost is recorded. They are sorted largest first: the top {{top}} hold {{share}} of their value. Choose Add cost and enter the price you paid per unit.",
     "holding": "Holding",
@@ -3620,8 +3620,8 @@
     "daysRemaining_other": "{{ticker}}: {{count}} days remaining",
     "tradesThisMonth": "Trades this month: {{used}} / {{max}} ({{remaining}} remaining)",
     "dismiss": "Dismiss",
-    "summary_one": "{{count}} warning across {{owners}} owner(s)",
-    "summary_other": "{{count}} warnings across {{owners}} owner(s)",
+    "summary_one": "{{count}} warning (owners affected: {{owners}})",
+    "summary_other": "{{count}} warnings (owners affected: {{owners}})",
     "showDetails": "Show details",
     "hideDetails": "Hide details"
   },

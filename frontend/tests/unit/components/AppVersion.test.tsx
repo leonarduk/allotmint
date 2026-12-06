@@ -33,4 +33,25 @@ describe('AppVersion', () => {
     render(<AppVersion />);
     expect(screen.getByTestId('app-version')).toHaveTextContent(/UI dev/);
   });
+
+  it('renders the backend version from /health', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ version: 'v1.2.3' }),
+      })
+    );
+    vi.stubEnv('DEV', true);
+    render(<AppVersion />);
+    expect(await screen.findByText(/API v1\.2\.3/)).toBeInTheDocument();
+  });
+
+  it('shows ? when the backend version cannot be read', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('down')));
+    vi.stubEnv('DEV', true);
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    render(<AppVersion />);
+    expect(await screen.findByText(/API \?/)).toBeInTheDocument();
+  });
 });

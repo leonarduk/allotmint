@@ -27,7 +27,10 @@ const mountRoot = async () => {
   );
 };
 
-async function setUp(extraConfig: Record<string, unknown>) {
+async function setUp(
+  extraConfig: Record<string, unknown>,
+  token: string | null = null
+) {
   vi.doMock('react-dom/client', () => ({
     createRoot: () => ({ render: vi.fn() }),
   }));
@@ -44,7 +47,7 @@ async function setUp(extraConfig: Record<string, unknown>) {
         disable_auth: true,
         ...extraConfig,
       }),
-      getStoredAuthToken: vi.fn(() => null),
+      getStoredAuthToken: vi.fn(() => token),
     };
   });
   // Render the real Menu (as App does), not a stand-in.
@@ -88,5 +91,23 @@ describe('Logout visibility: auth disabled (#11706)', () => {
     expect(
       screen.queryByRole('menuitem', { name: i18n.t('app.logout') })
     ).toBeNull();
+  });
+
+  it('shows the Logout item when auth is enabled and the user is signed in', async () => {
+    window.localStorage.setItem(
+      'auth.user',
+      JSON.stringify({ email: 'demo@example.test' })
+    );
+    await setUp(
+      {
+        disable_auth: false,
+        google_auth_enabled: true,
+        google_client_id: 'test-client',
+      },
+      'test-token'
+    );
+    expect(
+      await screen.findByRole('menuitem', { name: i18n.t('app.logout') })
+    ).toBeInTheDocument();
   });
 });

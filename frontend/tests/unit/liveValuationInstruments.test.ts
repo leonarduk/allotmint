@@ -70,3 +70,36 @@ describe('applyLiveQuotesToInstruments edge cases', () => {
     expect(out[1]).toBe(rows[1]);
   });
 });
+
+describe('applyLiveQuotesToInstruments multi-row and null gain', () => {
+  it('sums to the Dashboard total across several holdings and leaves null gain null', () => {
+    const accounts = [
+      {
+        account_type: 'ISA',
+        currency: 'GBP',
+        value_estimate_gbp: 300,
+        holdings: [
+          { ticker: 'AAA.L', units: 3, market_value_gbp: 100, gain_gbp: 10 },
+          { ticker: 'BBB.L', units: 7, market_value_gbp: 200, gain_gbp: 20 },
+        ],
+      },
+    ] as unknown as Account[];
+    const quotes = { 'AAA.L': quote(33.337), 'BBB.L': quote(28.571) };
+    const dash = applyLiveQuotes(accounts, quotes)[0].holdings;
+    const rows = applyLiveQuotesToInstruments(
+      [
+        row({ ticker: 'AAA.L', units: 3, market_value_gbp: 100, gain_gbp: 10 }),
+        row({ ticker: 'BBB.L', units: 7, market_value_gbp: 200, gain_gbp: 20 }),
+      ],
+      quotes
+    );
+    const sum = (xs: { market_value_gbp?: number | null }[]) =>
+      Math.round(xs.reduce((a, x) => a + (x.market_value_gbp ?? 0), 0) * 100);
+    expect(sum(rows)).toBe(sum(dash));
+    const [nullGain] = applyLiveQuotesToInstruments(
+      [row({ gain_gbp: null as unknown as number })],
+      { 'AAA.L': quote(11) }
+    );
+    expect(nullGain.gain_gbp).toBeNull();
+  });
+});

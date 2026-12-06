@@ -531,11 +531,8 @@ export default function App({ onLogout }: AppProps) {
     [instruments, instrumentLiveQuotes]
   );
   const instrumentPricingDate = useMemo(
-    () =>
-      instruments.reduce<string | null>((latest, r) => {
-        const d = r.pricing_date ?? r.last_price_date;
-        return d && (!latest || d > latest) ? d : latest;
-      }, null),
+    // The group portfolio's as_of, identical on every row: the Dashboard's date.
+    () => instruments.find((r) => r.pricing_date)?.pricing_date ?? null,
     [instruments]
   );
   const visibleInstruments = useMemo(

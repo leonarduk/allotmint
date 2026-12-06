@@ -88,3 +88,45 @@ def test_an_empty_variable_listed_as_overriding_does_replace_the_file(monkeypatc
         "cors_origin_regex": "https://file\\.example",
     }.get(key, file_values[key])
     assert getattr(cfg, key) != expected_file
+
+
+# Variables build_config reads that the Support page never marks, and why.
+_NOT_SETTINGS = {
+    "ALPHA_VANTAGE_KEY": "a secret; GET /config never returns it",
+    "TELEGRAM_BOT_TOKEN": "a secret; GET /config never returns it",
+    "ENVIRONMENT": "switches test-mode checks, not a setting",
+    "UI_AUTH_DOMAIN": "feeds aws_ui_auth, which the page does not edit",
+    "UI_AUTH_CLIENT_ID": "feeds aws_ui_auth, which the page does not edit",
+}
+
+
+def _variables_build_config_reads() -> set[str]:
+    import ast
+    import inspect
+
+    import backend.config as config_module
+
+    names: set[str] = set()
+    for fn in (config_module.build_config, config_module._load_cors_origins, config_module._load_cors_origin_regex):
+        for node in ast.walk(ast.parse(inspect.getsource(fn))):
+            if not (isinstance(node, ast.Call) and node.args and isinstance(node.args[0], ast.Constant)):
+                continue
+            func = node.func
+            called = func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", "")
+            if called in {"getenv", "_env_flag"} and isinstance(node.args[0].value, str):
+                names.add(node.args[0].value)
+    return names
+
+
+def test_every_variable_build_config_reads_is_listed_or_excluded() -> None:
+    """A new os.getenv in build_config must be listed here, or the page shows that setting as editable."""
+    listed = {var for _, var, _ in _ENV_OVERRIDES} | {var for _, var in _ENV_ONLY}
+    assert _variables_build_config_reads() - listed - set(_NOT_SETTINGS) == set()
+    assert set(_NOT_SETTINGS) <= _variables_build_config_reads()
+
+
+def test_an_empty_cors_origins_clears_the_file_origins(monkeypatch) -> None:
+    monkeypatch.setenv("CORS_ORIGINS", "")
+    assert environment_sources()["overridden"]["cors_origins"] == "CORS_ORIGINS"
+    cfg = build_config({"cors": {"default": ["https://file.example"]}}, check_google_auth=False)
+    assert cfg.cors_origins == []

@@ -69,6 +69,7 @@
     "accountStocks": "Aktien gesamt: {{amount}}",
     "accountInterest": "Zinssatz: {{rate}} % p. a.",
     "noTransactions": "Noch keine Buchungen auf diesem Konto.",
+    "unknownInstrument": "unbekanntes Instrument",
     "positions": "Positionen",
     "noPositions": "Dieses Konto hält keine Positionen.",
     "value": "Wert",
@@ -122,6 +123,7 @@
     "description": "Dieser Schwellenwert ist in dieser Umgebung noch nicht mit der Alarmerzeugung verbunden. Die heutigen Alarme stammen aus einer festen, kontoübergreifenden Prüfung, die während der täglichen Kursaktualisierung läuft: Jede Position, die mehr als 10 % von ihrem Einstandspreis abweicht, wird über alle Portfolios hinweg markiert.",
     "forbiddenNotice": "Alarme gelten nur für eine einzelne angemeldete Identität und können hier nicht für {{owner}} geändert werden.",
     "managingFor": "Sie verwalten diese Einstellung für {{owner}}.",
+    "preview": "Vorschau — noch nicht auf Alarme angewendet",
     "push": {
       "denied": "Push-Berechtigung verweigert.",
       "disable": "Push-Alerts deaktivieren",
@@ -690,15 +692,18 @@
       "cashValue": "Bargeldwert",
       "dayChange": "Tagesänderung",
       "dayChangePct": "Tagesänderung %",
-      "change_1w": "Änderung 1W",
-      "change_1m": "Änderung 1M",
-      "change_1y": "Änderung 1J",
-      "change_3y": "Änderung 3J",
+      "change_1w": "Kursänderung 1W",
+      "change_1m": "Kursänderung 1M",
+      "change_1y": "Kursänderung 1J",
+      "change_3y": "Kursänderung 3J",
+      "periodChangeInfoLabel": "Was bedeutet die Spalte Kursänderung?",
       "periodChangeHelp": "Kursänderung der aktuell gehaltenen Stücke über die letzten 7 / 30 / 365 / 1095 Tage (ab Kaufdatum bei Käufen innerhalb des Zeitraums). Keine zeitgewichtete Rendite: Einzahlungen, Trades und Erträge im Zeitraum werden ignoriert. Bargeld hat keine Kursänderung und wird nicht eingerechnet. — bedeutet Bargeld oder zu wenig Kurshistorie.",
       "totalReturn_1y": "Gesamtrendite 1J",
       "totalReturnPct_1y": "Gesamtrendite 1J %",
       "totalReturn_3y": "Gesamtrendite 3J",
       "totalReturnPct_3y": "Gesamtrendite 3J %",
+      "totalReturnInfoLabel": "Was bedeutet die Spalte Gesamtrendite?",
+      "totalReturnPerformanceNote": "Auf der Performance-Seite entspricht dies der zeitgewichteten Rendite; der dortige XIRR ist annualisiert und hängt vom Zeitpunkt der Ein- und Auszahlungen ab, weicht also ab.",
       "totalReturnHelp_1y": "Rendite der letzten 365 Tage einschließlich Dividenden und Zinsen, aus der Transaktionshistorie: Kursänderungen plus Erträge, ohne Ein- und Auszahlungen. Der %-Wert ist zeitgewichtet (der 1J-Wert der Performance-Seite). Eine Kontozeile umfasst die Transaktionshistorie dieses Kontos; — bedeutet keine Transaktionshistorie.",
       "totalReturnHelp_3y": "Rendite der letzten 3 Jahre (1095 Tage) einschließlich Dividenden und Zinsen, aus der Transaktionshistorie: Kursänderungen plus Erträge, ohne Ein- und Auszahlungen. Der %-Wert ist zeitgewichtet und kumuliert, nicht annualisiert; ist die Historie kürzer als 3 Jahre, deckt er die gesamte Historie ab. Eine Kontozeile umfasst die Transaktionshistorie dieses Kontos; — bedeutet keine Transaktionshistorie."
     }
@@ -3610,7 +3615,8 @@
     "type": "Typ",
     "warnings": "Warnungen",
     "requested": "Angefragt",
-    "requestApproval": "Freigabe anfordern"
+    "requestApproval": "Freigabe anfordern",
+    "chooseOwner": "Wählen Sie oben einen Eigentümer, um dessen Trades und Compliance-Warnungen zu sehen."
   },
   "trade": {
     "valid": "Handel gültig",
@@ -3828,7 +3834,9 @@
     "excludesUnknownSales_one": "(ohne {{count}} Verkauf mit unbekannten Kosten)",
     "excludesUnknownSales_other": "(ohne {{count}} Verkäufe mit unbekannten Kosten)",
     "realisedGainCaveat": "Der realisierte Gewinn nutzt den Durchschnittskosten-Pool nach Section 104. Die HMRC-Zuordnungsregeln für denselben Tag und 30 Tage (Bed-and-Breakfast) werden nicht angewendet; der Wert ist daher eine Schätzung, keine Steuerberechnung.",
+    "title": "Transaktionen",
     "income": "Erträge:",
+    "incomeHint": "Erhaltene Dividenden und Zinsen (alle Arten, nicht nur Dividenden).",
     "fees": "Gebühren:",
     "loadManualFailed": "Manuelle Bestände konnten nicht geladen werden.",
     "requiredFields": "Inhaber, Konto und Ticker sind erforderlich.",
@@ -5411,7 +5419,8 @@
     "report": "Bericht",
     "duration": "{{seconds}} s",
     "usage": "Modell {{model}} · {{tokensIn}} ein / {{tokensOut}} aus Tokens · ${{cost}}",
-    "pollTimeout": "Warten auf diesen Lauf beendet: Er ist noch als laufend markiert. Prüfen Sie den Laufverlauf später."
+    "pollTimeout": "Warten auf diesen Lauf beendet: Er ist noch als laufend markiert. Prüfen Sie den Laufverlauf später.",
+    "summary": "{{total}} Bots: {{ran}} liefen bereits, {{never}} noch nie. Außerdem sind {{notScheduled}} auf diesem Server nicht eingeplant (einige davon liefen eventuell bereits)."
   },
   "statementReconcile": {
     "title": "Kontoauszug abgleichen",

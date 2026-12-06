@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import i18n from '@/i18n';
 import { MODES } from '@/modes';
 import {
   buildPathForMode,
@@ -256,6 +257,20 @@ describe('page manifest', () => {
     expect(insights.indexOf('bots')).toBe(insights.indexOf('research') + 1);
     expect(buildPathForMode('bots')).toBe('/bots');
     expect(deriveModeFromPathname('/bots')).toBe('bots');
+  });
+
+  it('names Trading Rules consistently and groups it with Trade Compliance (#11696)', () => {
+    expect(buildPathForMode('settings')).toBe('/trading-rules');
+    expect(deriveModeFromPathname('/trading-rules')).toBe('settings');
+    expect(deriveModeFromPathname('/settings')).toBe('settings');
+    expect(legacyRedirectPath('/settings', '?owner=alex')).toBe(
+      '/trading-rules?owner=alex',
+    );
+    expect(pageManifestByMode.settings.menuCategory).toBe('goals');
+    expect(pageManifestByMode['trade-compliance'].menuCategory).toBe('goals');
+    expect(i18n.t('app.modes.settings')).toBe('Trading Rules');
+    expect(i18n.t('app.modes.research')).toBe(i18n.t('app.research'));
+    expect(i18n.t('app.modes.instrument')).toBe('Instruments');
   });
 
   it('serves the Strategy page at /strategy and keeps /rebalance working (#9653)', () => {

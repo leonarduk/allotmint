@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -13,6 +13,7 @@ vi.mock("@/api", () => ({
 }));
 
 import TradeCompliance from "@/pages/TradeCompliance";
+import { AuthContext } from "@/AuthContext";
 import type { OwnerSummary, TransactionWithCompliance } from "@/types";
 
 const owners: OwnerSummary[] = [
@@ -46,6 +47,19 @@ describe("TradeCompliance page", () => {
     await waitFor(() => expect(mockGetOwners).toHaveBeenCalledTimes(1));
     expect(await screen.findByRole("option", { name: "alice" })).toBeInTheDocument();
     expect(screen.getByRole("option", { name: "bob" })).toBeInTheDocument();
+  });
+
+  it("prompts to choose an owner until one is selected (#11697)", async () => {
+    renderAtOwner();
+    expect(
+      await screen.findByTestId("trade-compliance-choose-owner"),
+    ).toBeInTheDocument();
+    cleanup();
+    renderAtOwner("alice");
+    await screen.findByRole("option", { name: "alice" });
+    expect(
+      screen.queryByTestId("trade-compliance-choose-owner"),
+    ).not.toBeInTheDocument();
   });
 
   it("loads trades for the selected owner and renders the trades table", async () => {
@@ -152,5 +166,54 @@ describe("TradeCompliance page", () => {
 
     expect(await screen.findByText("boom")).toBeInTheDocument();
     expect(screen.queryByText("AAA")).not.toBeInTheDocument();
+  });
+
+  it("opens on the first owner instead of an empty selection when none is routed (#11698)", async () => {
+    renderAtOwner();
+
+    await waitFor(() =>
+      expect(mockGetTransactionsWithCompliance).toHaveBeenCalledWith("alice"),
+    );
+  });
+
+  it("an explicit route owner still wins over the default (#11698)", async () => {
+    renderAtOwner("bob");
+
+    await waitFor(() =>
+      expect(mockGetTransactionsWithCompliance).toHaveBeenCalledWith("bob"),
+    );
+    expect(mockGetTransactionsWithCompliance).not.toHaveBeenCalledWith("alice");
+  });
+
+  it("opens on the signed-in user's own owner when none is routed (#11698)", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alice", accounts: [], email: "alice@example.test" },
+      { owner: "bob", accounts: [], email: "bob@example.test" },
+    ]);
+    render(
+      <AuthContext.Provider
+        value={
+          {
+            user: { email: "bob@example.test" },
+            setUser: vi.fn(),
+            logout: null,
+            setLogout: vi.fn(),
+            demoReadOnly: false,
+            setDemoReadOnly: vi.fn(),
+          } as never
+        }
+      >
+        <MemoryRouter initialEntries={["/trade-compliance"]}>
+          <Routes>
+            <Route path="/trade-compliance" element={<TradeCompliance />} />
+          </Routes>
+        </MemoryRouter>
+      </AuthContext.Provider>,
+    );
+
+    await waitFor(() =>
+      expect(mockGetTransactionsWithCompliance).toHaveBeenCalledWith("bob"),
+    );
+    expect(mockGetTransactionsWithCompliance).not.toHaveBeenCalledWith("alice");
   });
 });

@@ -33,6 +33,24 @@ def test_forecast_pre_retirement_without_state():
     assert len(forecast) == 30
 
 
+def test_forecast_pays_each_db_pension_from_its_own_age():
+    res = forecast_pension(
+        dob="1984-01-01",
+        retirement_age=60,
+        death_age=70,
+        db_pensions=[
+            {"annual_income_gbp": 10000, "normal_retirement_age": 60},
+            {"annual_income_gbp": 5000, "normal_retirement_age": 67},
+        ],
+        today=dt.date(2024, 1, 1),
+    )
+    income_by_age = {row["age"]: row["income"] for row in res["forecast"]}
+
+    assert all(income_by_age[age] == 0 for age in range(40, 60))
+    assert all(income_by_age[age] == 10000 for age in range(60, 67))
+    assert all(income_by_age[age] == 15000 for age in range(67, 70))
+
+
 def test_forecast_pre_retirement_with_state():
     today = dt.date(2024, 1, 1)
     res = forecast_pension(

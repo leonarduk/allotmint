@@ -433,6 +433,32 @@ def test_pension_route_accepts_several_db_pensions(monkeypatch):
     assert captured["initial_pot"] == 1000.0
 
 
+@pytest.mark.parametrize(("count", "status"), [(20, 200), (21, 400)])
+def test_db_pension_query_param_is_capped_at_twenty(monkeypatch, count, status):
+    monkeypatch.setattr(
+        "backend.routes.pension.load_person_metadata",
+        lambda owner, root=None: PersonMetadata(dob="1975-01-01"),
+    )
+    monkeypatch.setattr(
+        "backend.routes.pension.build_owner_portfolio",
+        lambda owner, root=None: {"accounts": []},
+    )
+    monkeypatch.setattr("backend.routes.pension.state_pension_age_uk", lambda dob: 65)
+    monkeypatch.setattr("backend.routes.pension.forecast_pension", lambda **kwargs: {"forecast": []})
+
+    with TestClient(create_app()) as client:
+        resp = client.get(
+            "/pension/forecast",
+            params={"owner": "fred", "death_age": 85, "db_pension": ["1200:60"] * count},
+        )
+
+    assert resp.status_code == status
+    if status != 200:
+        # GET validation errors have no body, so the app reports 400 not 422;
+        # the detail tells the cap apart from _parse_db_pensions' own 400.
+        assert resp.json()["detail"][0]["loc"][-1] == "db_pension"
+
+
 @pytest.mark.parametrize("value", ["1200", "abc:60", "-1:60", "nan:60", "1200:101", "1200:60.5"])
 def test_db_pension_values_are_validated(value):
     with pytest.raises(HTTPException) as exc:

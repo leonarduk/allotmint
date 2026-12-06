@@ -14,7 +14,7 @@ from backend.bots.run_records import DIGEST_ITEMS_KEY, digest_items_from_report
 from backend.cash_drag import bot as cash_drag_bot
 from backend.config import config
 
-from .conftest import OWNER, TODAY, Household, rate
+from .conftest import OWNER, TODAY, Household, rate, write_json
 
 NOW = datetime(TODAY.year, TODAY.month, TODAY.day, 5, tzinfo=timezone.utc)
 
@@ -153,3 +153,32 @@ def test_items_reach_the_digest_with_system_items_for_admins_only(household):
 
     assert [item.dedupe_key for item in owner_view.items] == ["cash-drag:sample:idle-cash"]
     assert {item.dedupe_key for item in admin_view.items} == {"cash-drag:sample:idle-cash", "cash-drag:stale-rates"}
+
+
+def test_run_scoped_to_one_owner_emits_no_items_for_another(household):
+    other = "other"
+    for owner in (OWNER, other):
+        owner_dir = household.accounts_root / owner
+        write_json(owner_dir / "person.json", {"owner": owner})
+        write_json(
+            owner_dir / "savings.json",
+            {
+                "owner": owner,
+                "account_type": "SAVINGS",
+                "currency": "GBP",
+                "interest_rate": 1.0,
+                "holdings": [{"ticker": "CASH.GBP", "units": 10_000, "cost_basis_gbp": 10_000}],
+            },
+        )
+        rows = [{"type": "DEPOSIT", "date": "2026-09-01", "amount_minor": 1_000_000, "currency": "GBP"}]
+        write_json(
+            owner_dir / "savings_transactions.json",
+            {"owner": owner, "account_type": "SAVINGS", "transactions": rows},
+        )
+
+    scoped = items(run_bot(owner=OWNER))
+    unscoped = items(run_bot(owner=None))
+
+    assert list(scoped) == [f"cash-drag:{OWNER}:idle-cash"]
+    assert {row["owner"] for row in scoped.values()} == {OWNER}
+    assert {f"cash-drag:{OWNER}:idle-cash", f"cash-drag:{other}:idle-cash"} <= set(unscoped)

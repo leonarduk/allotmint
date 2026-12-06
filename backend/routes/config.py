@@ -184,11 +184,19 @@ def _check_incoming(payload: Dict[str, Any], incoming: Dict[str, Any], stored: D
     validate_config_changes(incoming, stored)
 
 
-def _drop_added_placeholders(persisted: Dict[str, Any], stored: Dict[str, Any]) -> None:
-    """Remove the empty ``ui``/``auth`` entries that normalising adds to a file without them."""
+def _drop_added_placeholders(
+    persisted: Dict[str, Any], stored: Dict[str, Any], incoming: Optional[Dict[str, Any]] = None
+) -> None:
+    """Remove the empty ``ui``/``auth`` entries that normalising adds to a file without them.
+
+    A ``google_auth_enabled`` the caller sent (even ``null``, meaning "cleared") is
+    kept: only a placeholder the caller never sent is dropped (#11635).
+    """
     stored_auth = stored.get("auth")
+    incoming_auth = (incoming or {}).get("auth")
+    sent_google_auth = isinstance(incoming_auth, dict) and "google_auth_enabled" in incoming_auth
     auth = persisted.get("auth")
-    if isinstance(auth, dict) and auth.get("google_auth_enabled") is None:
+    if isinstance(auth, dict) and auth.get("google_auth_enabled") is None and not sent_google_auth:
         if not isinstance(stored_auth, dict) or "google_auth_enabled" not in stored_auth:
             auth.pop("google_auth_enabled", None)
     for name in ("ui", "auth"):
@@ -333,6 +341,7 @@ def update_config(payload: Dict[str, Any]) -> Dict[str, Any] | JSONResponse:
     # same `ui.tabs` shape, so a single deep_merge with a clear
     # existing-then-incoming precedence resolves both cases correctly (#6844).
     data = deepcopy(existing_data)
+    incoming: Dict[str, Any] = {}
     if incoming_payload:
         incoming, routed_keys = _route_flat_keys_into_sections(
             _normalise_config_structure(incoming_payload), existing_data
@@ -458,7 +467,7 @@ def update_config(payload: Dict[str, Any]) -> Dict[str, Any] | JSONResponse:
         )
 
     if has_changes:
-        _drop_added_placeholders(persisted_data, stored_data)
+        _drop_added_placeholders(persisted_data, stored_data, incoming)
         try:
             write_yaml_preserving(path, persisted_data)
         except YamlEditError as exc:

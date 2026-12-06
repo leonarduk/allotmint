@@ -69,6 +69,7 @@
     "accountStocks": "Acciones totales: {{amount}}",
     "accountInterest": "Tipo de interés: {{rate}} % anual",
     "noTransactions": "Aún no hay transacciones en esta cuenta.",
+    "unknownInstrument": "instrumento desconocido",
     "positions": "Posiciones",
     "noPositions": "Esta cuenta no tiene posiciones.",
     "value": "Valor",
@@ -122,6 +123,7 @@
     "description": "Este umbral aún no está conectado a la generación de alertas en este entorno. Las alertas actuales provienen de una comprobación fija que se ejecuta en toda la cuenta durante la actualización diaria de precios: cualquier posición que se desvíe más del 10 % de su precio de coste se marca en todas las carteras.",
     "forbiddenNotice": "Las alertas están asociadas a una única identidad con sesión iniciada y no se pueden cambiar para {{owner}} desde aquí.",
     "managingFor": "Gestionando este ajuste para {{owner}}.",
+    "preview": "Vista previa — aún no se aplica a las alertas",
     "push": {
       "denied": "Permiso de push denegado.",
       "disable": "Desactivar alertas push",
@@ -690,15 +692,18 @@
       "cashValue": "Valor en efectivo",
       "dayChange": "Cambio diario",
       "dayChangePct": "Cambio diario %",
-      "change_1w": "Cambio 1S",
-      "change_1m": "Cambio 1M",
-      "change_1y": "Cambio 1A",
-      "change_3y": "Cambio 3A",
+      "change_1w": "Cambio de precio 1S",
+      "change_1m": "Cambio de precio 1M",
+      "change_1y": "Cambio de precio 1A",
+      "change_3y": "Cambio de precio 3A",
+      "periodChangeInfoLabel": "¿Qué significa la columna de cambio de precio?",
       "periodChangeHelp": "Cambio de precio en las participaciones actuales durante los últimos 7 / 30 / 365 / 1095 días (desde la fecha de compra si se compró dentro del periodo). No es una rentabilidad ponderada en el tiempo: se ignoran aportaciones, operaciones e ingresos del periodo. El efectivo no tiene cambio de precio y queda excluido. — indica efectivo o historial de precios insuficiente.",
       "totalReturn_1y": "Rentabilidad total 1A",
       "totalReturnPct_1y": "Rentabilidad total 1A %",
       "totalReturn_3y": "Rentabilidad total 3A",
       "totalReturnPct_3y": "Rentabilidad total 3A %",
+      "totalReturnInfoLabel": "¿Qué significa la columna de rentabilidad total?",
+      "totalReturnPerformanceNote": "En la página Rendimiento esta medida es la rentabilidad ponderada por tiempo; el XIRR de allí está anualizado y depende del momento de los depósitos y retiradas, por lo que difiere.",
       "totalReturnHelp_1y": "Rentabilidad de los últimos 365 días incluidos dividendos e intereses, según el historial de transacciones: cambios de precio más ingresos, sin aportaciones ni retiradas. El % está ponderado en el tiempo (la cifra 1A de la página de rendimiento). La fila de una cuenta usa el historial de transacciones de esa cuenta; — indica que no hay historial de transacciones.",
       "totalReturnHelp_3y": "Rentabilidad de los últimos 3 años (1095 días) incluidos dividendos e intereses, según el historial de transacciones: cambios de precio más ingresos, sin aportaciones ni retiradas. El % está ponderado en el tiempo y es acumulado, no anualizado; si el historial es inferior a 3 años, abarca todo el historial. La fila de una cuenta usa el historial de transacciones de esa cuenta; — indica que no hay historial de transacciones."
     }
@@ -3610,7 +3615,8 @@
     "type": "Tipo",
     "warnings": "Avisos",
     "requested": "Solicitado",
-    "requestApproval": "Solicitar aprobación"
+    "requestApproval": "Solicitar aprobación",
+    "chooseOwner": "Elige un propietario arriba para ver sus operaciones y advertencias de cumplimiento."
   },
   "trade": {
     "valid": "Operación válida",
@@ -3828,7 +3834,9 @@
     "excludesUnknownSales_one": "(excluye {{count}} venta con coste desconocido)",
     "excludesUnknownSales_other": "(excluye {{count}} ventas con coste desconocido)",
     "realisedGainCaveat": "La ganancia realizada usa el pool de coste medio de la Section 104. No se aplican las reglas de emparejamiento de HMRC del mismo día y de 30 días (bed-and-breakfast), así que es una estimación, no un cálculo fiscal.",
+    "title": "Transacciones",
     "income": "Ingresos:",
+    "incomeHint": "Dividendos e intereses recibidos (todos los tipos, no solo dividendos).",
     "fees": "Comisiones:",
     "loadManualFailed": "No se pudieron cargar las posiciones manuales.",
     "requiredFields": "Se requieren titular, cuenta y ticker.",
@@ -5411,7 +5419,8 @@
     "report": "Informe",
     "duration": "{{seconds}} s",
     "usage": "Modelo {{model}} · {{tokensIn}} de entrada / {{tokensOut}} de salida · ${{cost}}",
-    "pollTimeout": "Se dejó de esperar esta ejecución: sigue marcada como en curso. Revise el historial más tarde."
+    "pollTimeout": "Se dejó de esperar esta ejecución: sigue marcada como en curso. Revise el historial más tarde.",
+    "summary": "{{total}} bots: {{ran}} se han ejecutado y {{never}} nunca. Aparte, {{notScheduled}} no están programados en este servidor (algunos pueden haberse ejecutado)."
   },
   "statementReconcile": {
     "title": "Conciliar extracto",

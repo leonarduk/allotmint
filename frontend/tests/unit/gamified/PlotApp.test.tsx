@@ -1023,7 +1023,7 @@ describe('Plot mode propagator', () => {
     expect(screen.queryByText('Not yet sellable')).not.toBeInTheDocument();
     expect(
       screen.getByRole('link', { name: 'Open Trading Rules' })
-    ).toHaveAttribute('href', '/settings');
+    ).toHaveAttribute('href', '/trading-rules');
   });
 
   it('says "needs approval" on the crop detail of an approval-blocked holding (#10812)', async () => {

@@ -120,6 +120,23 @@ describe("Account management page", () => {
     expect(screen.queryByRole("button", { name: "Positions" })).not.toBeInTheDocument();
   });
 
+  it("never renders a literal null for a trade, and formats amounts as money (#11694)", async () => {
+    const trade = { owner: "alice", account: "isa", date: "2026-01-03", type: "BUY", reason: "r" };
+    vi.mocked(api.getTransactions).mockResolvedValue([
+      { ...trade, id: "t1", units: 48.62, ticker: null, instrument_name: "World ETF", price_gbp: 1234.5 },
+      { ...trade, id: "t2", units: 2, ticker: null, instrument_name: null, price_gbp: 10 },
+      { ...trade, id: "t3", units: 1, ticker: "VWRL.L", price_gbp: 5 },
+      { ...rows[0], id: "c1", amount_minor: 2878100, reason: "big deposit" },
+    ] as never);
+    renderPage();
+    await screen.findByText(/big deposit/);
+    expect(screen.getByText("48.62 × World ETF @ £1,234.50")).toBeInTheDocument();
+    expect(screen.getByText("2 × unknown instrument @ £10.00")).toBeInTheDocument();
+    expect(screen.getByText("1 × VWRL.L @ £5.00")).toBeInTheDocument();
+    expect(screen.getByText("£28,781.00")).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/null/);
+  });
+
   it("shows a collapsed positions section, without cash rows, on a non-cash account", async () => {
     const user = userEvent.setup();
     renderPage();

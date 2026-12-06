@@ -60,6 +60,22 @@ def test_salary_expenses_and_lump_sums_round_trip(client):
     assert _get(client).json() == body
 
 
+def _db_pensions(count):
+    return [{"name": f"S{i}", "annual_income_gbp": 1000, "normal_retirement_age": 60} for i in range(count)]
+
+
+def test_twenty_db_pensions_are_accepted(client):
+    body = {"db_pensions": _db_pensions(20)}
+
+    assert _put(client, body).status_code == 200
+    assert _get(client).json() == body
+
+
+def test_twenty_one_db_pensions_are_rejected(client, tmp_path):
+    assert _put(client, {"db_pensions": _db_pensions(21)}).status_code == 422
+    assert not (tmp_path / "alice" / "settings.json").exists()
+
+
 def test_save_replaces_previous_inputs(client):
     _put(client, {"death_age": 95, "retirement_age": 60})
     _put(client, {"death_age": 92})

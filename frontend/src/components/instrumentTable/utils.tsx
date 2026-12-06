@@ -28,6 +28,8 @@ const GROUP_SUMMARY_SORT_MAP: Partial<Record<keyof RowWithCost, keyof GroupTotal
 export function collectExchanges(rows: InstrumentSummary[]): string[] {
   const values = new Set<string>();
   for (const row of rows) {
+    // Cash carries its currency (e.g. "GBP") as `exchange`; it is not a venue.
+    if (isCashInstrument(row)) continue;
     const exchange = row.exchange?.trim();
     if (exchange) {
       values.add(exchange);
@@ -46,6 +48,7 @@ export function filterRowsByExchange(
   if (!selectedExchanges.length) return [];
   const selectedSet = new Set(selectedExchanges);
   return rows.filter((row) => {
+    if (isCashInstrument(row)) return true;
     const exchange = row.exchange?.trim();
     if (!exchange) return true;
     return selectedSet.has(exchange);

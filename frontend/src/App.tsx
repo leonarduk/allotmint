@@ -22,6 +22,9 @@ import { PerformanceScopeSelector } from './components/PerformanceScopeSelector'
 import type { PerformanceScope } from './components/PerformanceScopeSelector';
 import { GroupPortfolioView } from './components/GroupPortfolioView';
 import { InstrumentTable } from './components/InstrumentTable';
+import { useLiveQuotes } from './hooks/useLiveQuotes';
+import { applyLiveQuotesToInstruments } from './lib/liveValuation';
+import { isCashInstrument } from './lib/instruments';
 import { TransactionsPage } from './components/TransactionsPage';
 import lazyWithDelay from './utils/lazyWithDelay';
 import PortfolioDashboardSkeleton from './components/skeletons/PortfolioDashboardSkeleton';
@@ -508,9 +511,35 @@ export default function App({ onLogout }: AppProps) {
   }, [mode, selectedGroup]);
 
   // Render-only cap: never mutate the full instruments state.
-  const visibleInstruments = useMemo(
-    () => instruments.slice(0, MAX_INSTRUMENT_CATALOGUE_ROWS),
+  // Same live quotes the Dashboard applies, so both pages show one valuation (#11691).
+  const liveInstrumentTickers = useMemo(
+    () =>
+      mode === 'instrument'
+        ? instruments
+            .filter(
+              (r) =>
+                !isCashInstrument({
+                  instrument_type: r.instrument_type,
+                  ticker: r.ticker,
+                })
+            )
+            .map((r) => r.ticker)
+        : [],
+    [mode, instruments]
+  );
+  const instrumentLiveQuotes = useLiveQuotes(liveInstrumentTickers);
+  const liveInstruments = useMemo(
+    () => applyLiveQuotesToInstruments(instruments, instrumentLiveQuotes),
+    [instruments, instrumentLiveQuotes]
+  );
+  const instrumentPricingDate = useMemo(
+    // The group portfolio's as_of, identical on every row: the Dashboard's date.
+    () => instruments.find((r) => r.pricing_date)?.pricing_date ?? null,
     [instruments]
+  );
+  const visibleInstruments = useMemo(
+    () => liveInstruments.slice(0, MAX_INSTRUMENT_CATALOGUE_ROWS),
+    [liveInstruments]
   );
   const exportGroupLabel = selectedGroup || 'all';
 
@@ -686,7 +715,7 @@ export default function App({ onLogout }: AppProps) {
         {mode === 'instrument' && groups.length > 0 && (
           <>
             <h1 className="mb-4 text-2xl">
-              {t('app.modes.instrument', { defaultValue: 'Sector Analysis' })}
+              {t('app.modes.instrument', { defaultValue: 'Instruments' })}
             </h1>
             {selectedGroup === 'all' && instruments.length > 0 && (
               <div className="mb-4 rounded-lg border border-[var(--surface-card-border)] bg-black/20 p-3">
@@ -712,6 +741,14 @@ export default function App({ onLogout }: AppProps) {
                   </button>
                 </div>
               </div>
+            )}
+            {instrumentPricingDate && (
+              <p
+                className="mb-2 text-sm text-[var(--summary-card-label)]"
+                data-testid="instrument-pricing-as-of"
+              >
+                {t('group.pricingAsOf', { date: instrumentPricingDate })}
+              </p>
             )}
             {err && <p style={{ color: 'red' }}>{err}</p>}
             {loading ? (

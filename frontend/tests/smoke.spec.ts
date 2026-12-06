@@ -130,7 +130,7 @@ const ROUTES: RouteConfig[] = [
   { path: '/trading', assertion: { kind: 'mode', mode: 'trading' } },
   { path: '/screener', assertion: { kind: 'mode', mode: 'screener' } },
   { path: '/query', assertion: { kind: 'mode', mode: 'query' } },
-  { path: '/settings', assertion: { kind: 'mode', mode: 'settings' } },
+  { path: '/trading-rules', assertion: { kind: 'mode', mode: 'settings' } },
   { path: '/timeseries', assertion: { kind: 'mode', mode: 'timeseries' } },
   {
     path: '/watchlist',

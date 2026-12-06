@@ -52,6 +52,9 @@ def format_price(price: float, currency: Optional[str]) -> str:
 def _instrument_currency(ticker: str) -> Optional[str]:
     from backend.common.instruments import get_instrument_meta
 
+    # Deliberately the full ticker (``SGLN.L``), unlike the split symbol/exchange
+    # passed to ``load_closes``: ``get_instrument_meta`` locates ``L/SGLN.json``
+    # from the full form, and a bare ``SGLN`` would look in ``Unknown/``.
     meta = get_instrument_meta(ticker) or {}
     value = meta.get("currency")
     return value if isinstance(value, str) else None

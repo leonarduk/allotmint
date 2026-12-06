@@ -2273,7 +2273,7 @@
       "noChanges": "Sem alterações por guardar",
       "discard": "Descartar",
       "saveGroup": "Guardar {{group}}",
-      "savesAtOnce": "Guardado assim que escolher.",
+      "savesAtOnce": "Guardado ao confirmar. Confirmar muda o utilizador com sessão iniciada.",
       "notSet": "Não definido",
       "telegramLabel": "Mensagem de teste",
       "loadError": "Não foi possível carregar as definições: {{message}}",
@@ -2293,6 +2293,18 @@
         "dangerous": "Afeta o início de sessão, o acesso ou o local dos dados; ao guardar é pedida confirmação.",
         "restartShort": "requer reinício",
         "dangerousShort": "requer confirmação"
+      },
+      "envOverridden": "Definido pela variável de ambiente {{variable}}, que substitui o config.yaml. Altere-a aí e reinicie o servidor.",
+      "envOnly": "Lido apenas da variável de ambiente {{variable}}; o config.yaml não é usado para esta definição.",
+      "telegramNotSent": "Não enviado: {{reason}}",
+      "telegramReasons": {
+        "not_configured": "O Telegram não está configurado (falta o token do bot ou o ID do chat).",
+        "offline": "o modo offline está ativo.",
+        "duplicate": "a mesma mensagem foi enviada nos últimos 5 minutos.",
+        "timeout": "O Telegram não respondeu a tempo.",
+        "request_failed": "O Telegram recusou o pedido ou este falhou; consulte os registos.",
+        "rate_limited": "O Telegram está a limitar os pedidos; tente novamente dentro de momentos.",
+        "unknown": "nenhum motivo indicado."
       },
       "telegramTest": "Enviar mensagem de teste",
       "relatedHints": {
@@ -2584,7 +2596,12 @@
       "description": "Select which user email should be assumed when authentication is disabled.",
       "label": "Active user",
       "none": "No override configured",
-      "noOwners": "No owners available to assume."
+      "noOwners": "No owners available to assume.",
+      "confirmTitle": "Confirmar a alteração do início de sessão local",
+      "confirmSwitch": "Mudar o utilizador com sessão iniciada para {{name}}?",
+      "confirmClear": "Desativar a substituição do início de sessão local?",
+      "confirm": "Confirmar",
+      "cancel": "Cancelar"
     },
     "logs": {
       "empty": "Sem registos disponíveis.",

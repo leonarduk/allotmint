@@ -18,7 +18,7 @@ def test_post_telegram_success(monkeypatch):
     def fake_send_message(text: str) -> None:
         sent["text"] = text
 
-    monkeypatch.setattr("backend.utils.telegram_utils.send_message", fake_send_message)
+    monkeypatch.setattr("backend.utils.telegram_utils.deliver_message", fake_send_message)
     # reload to ensure router uses the patched function
     global support_module
     support_module = importlib.reload(support_module)
@@ -35,7 +35,7 @@ def test_post_telegram_handles_error(monkeypatch):
     def fake_send_message(_text: str) -> None:
         raise RuntimeError("boom")
 
-    monkeypatch.setattr("backend.utils.telegram_utils.send_message", fake_send_message)
+    monkeypatch.setattr("backend.utils.telegram_utils.deliver_message", fake_send_message)
     global support_module
     support_module = importlib.reload(support_module)
 

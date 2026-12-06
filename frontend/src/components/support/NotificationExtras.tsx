@@ -3,15 +3,23 @@ import { useTranslation } from 'react-i18next';
 import { sendTelegramMessage } from '../../api';
 import SectionCard from '../SectionCard';
 
-type SendStatus = 'idle' | 'sending' | 'sent' | 'error';
+type SendStatus = 'idle' | 'sending' | 'sent' | 'not_sent' | 'error';
 
 function useTelegramTest() {
   const [message, setMessage] = useState('');
   const [status, setStatus] = useState<SendStatus>('idle');
+  const [reason, setReason] = useState<string | null>(null);
   async function send() {
     setStatus('sending');
+    setReason(null);
     try {
-      await sendTelegramMessage(message);
+      const result = await sendTelegramMessage(message);
+      if (result.status === 'not_sent') {
+        // Kept, so the message can be sent once the reason is fixed (#11625).
+        setReason(result.reason ?? null);
+        setStatus('not_sent');
+        return;
+      }
       setStatus('sent');
       setMessage('');
     } catch (err) {
@@ -19,16 +27,20 @@ function useTelegramTest() {
       setStatus('error');
     }
   }
-  return { message, setMessage, status, send };
+  return { message, setMessage, status, reason, send };
 }
 
 function TelegramTest() {
   const { t } = useTranslation();
-  const { message, setMessage, status, send } = useTelegramTest();
+  const { message, setMessage, status, reason, send } = useTelegramTest();
+  const why = t(`support.settings.telegramReasons.${reason ?? 'unknown'}`, {
+    defaultValue: reason ?? t('support.settings.telegramReasons.unknown'),
+  });
   const statusText = {
     idle: '',
     sending: t('support.status.sending'),
     sent: t('support.status.sent'),
+    not_sent: t('support.settings.telegramNotSent', { reason: why }),
     error: t('support.status.error'),
   }[status];
   return (
@@ -49,7 +61,10 @@ function TelegramTest() {
         >
           {t('support.send')}
         </button>
-        <span role="status" className="ml-2">
+        <span
+          role="status"
+          className={`ml-2 ${status === 'not_sent' || status === 'error' ? 'text-red-600' : ''}`}
+        >
           {statusText}
         </span>
       </div>

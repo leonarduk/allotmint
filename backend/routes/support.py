@@ -12,7 +12,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
 from backend.routes._admin import require_deployment_admin
-from backend.utils.telegram_utils import send_message
+from backend.utils.telegram_utils import deliver_message
 
 # Operator actions, so admin only (#11624).
 router = APIRouter(prefix="/support", tags=["support"], dependencies=[Depends(require_deployment_admin)])
@@ -26,12 +26,20 @@ class TelegramRequest(BaseModel):
 
 @router.post("/telegram")
 def post_telegram(msg: TelegramRequest) -> dict[str, str]:
-    """Forward ``msg.text`` to the configured Telegram chat."""
+    """Forward ``msg.text`` to the configured Telegram chat.
+
+    Returns ``{"status": "ok"}`` when Telegram accepted it, otherwise
+    ``{"status": "not_sent", "reason": ...}`` with a reason code from
+    :mod:`backend.utils.telegram_utils`, so the operator is not told "Sent"
+    when nothing went out (#11625).
+    """
 
     try:
-        send_message(msg.text)
+        reason = deliver_message(msg.text)
     except Exception as exc:  # pragma: no cover - defensive
         raise HTTPException(status_code=500, detail="failed to send message") from exc
+    if reason is not None:
+        return {"status": "not_sent", "reason": reason}
     return {"status": "ok"}
 
 

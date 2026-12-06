@@ -22,6 +22,7 @@ ENDPOINTS = [
     pytest.param("POST", "/support/telegram", {"text": "test"}, id="telegram"),
     pytest.param("POST", "/support/portfolio-health", {}, id="portfolio-health"),
     pytest.param("PUT", "/config", {}, id="put-config"),
+    pytest.param("GET", "/config/sources", None, id="config-sources"),
 ]
 
 
@@ -37,7 +38,7 @@ def make_client(tmp_path, monkeypatch):
 
     monkeypatch.delenv("ADMIN_EMAILS", raising=False)
     monkeypatch.setattr(auth, "_allowed_emails", lambda: {ADMIN, MEMBER})
-    monkeypatch.setattr(support, "send_message", lambda text: None)
+    monkeypatch.setattr(support, "deliver_message", lambda text: None)
     monkeypatch.setattr(support, "_portfolio_health_cache", None)
     monkeypatch.setattr(support, "_portfolio_health_refresh", None)
     monkeypatch.setattr("scripts.check_portfolio_health.run_check", lambda threshold: [])

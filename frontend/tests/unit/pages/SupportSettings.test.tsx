@@ -17,6 +17,7 @@ const mockGetAppUpdateStatus = vi.hoisted(() => vi.fn());
 const mockGetMcpServerStatus = vi.hoisted(() => vi.fn());
 const mockGetDataSyncStatus = vi.hoisted(() => vi.fn());
 const mockClearFetchCache = vi.hoisted(() => vi.fn());
+const mockGetConfigSources = vi.hoisted(() => vi.fn());
 
 vi.mock('@/utils/fetchCache', async () => {
   const actual =
@@ -43,6 +44,7 @@ vi.mock('@/api', async () => {
     getAppUpdateStatus: mockGetAppUpdateStatus,
     getMcpServerStatus: mockGetMcpServerStatus,
     getDataSyncStatus: mockGetDataSyncStatus,
+    getConfigSources: mockGetConfigSources,
   };
 });
 
@@ -100,6 +102,7 @@ beforeEach(() => {
     },
   });
   mockGetOwners.mockResolvedValue([{ owner: 'alex', accounts: [] }]);
+  mockGetConfigSources.mockResolvedValue({ overridden: {}, env_only: {} });
   // Default to a non-local deployment: the update route 404s and the
   // section stays hidden (covered in AppUpdateSection.test.tsx).
   mockGetAppUpdateStatus.mockRejectedValue(
@@ -527,6 +530,9 @@ describe('Support settings', () => {
     const select = await screen.findByLabelText(en.support.localLogin.label);
     await within(select).findByRole('option', { name: /steve@example\.com/ });
     await userEvent.selectOptions(select, 'steve@example.com');
+    await userEvent.click(
+      screen.getByRole('button', { name: en.support.localLogin.confirm })
+    );
     await waitFor(() => expect(select).not.toBeDisabled());
     expect(mockUpdateConfig).toHaveBeenCalledWith({
       auth: { local_login_email: 'steve@example.com' },
@@ -800,6 +806,84 @@ describe('Support settings', () => {
     expect(mockUpdateConfig).toHaveBeenCalledWith({
       ui: { tabs: expect.objectContaining({ support: true }) },
     });
+  });
+
+  it('asks before the local login override switches user, and can cancel (#11625)', async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: 'alex', email: 'alex@example.com', accounts: [] },
+      { owner: 'steve', email: 'steve@example.com', accounts: [] },
+    ]);
+    mockGetConfig.mockResolvedValue({
+      local_login_email: 'alex@example.com',
+      tabs: {},
+    });
+    openGroup('signin');
+    const select = await screen.findByLabelText(en.support.localLogin.label);
+    await within(select).findByRole('option', { name: /steve@example\.com/ });
+    await userEvent.selectOptions(select, 'steve@example.com');
+    const prompt = screen.getByRole('group', {
+      name: en.support.localLogin.confirmTitle,
+    });
+    expect(prompt).toHaveTextContent(/steve@example\.com/);
+    expect(mockUpdateConfig).not.toHaveBeenCalled();
+    await userEvent.click(
+      within(prompt).getByRole('button', { name: en.support.localLogin.cancel })
+    );
+    expect(select).toHaveValue('alex@example.com');
+    expect(
+      screen.queryByRole('group', { name: en.support.localLogin.confirmTitle })
+    ).toBeNull();
+    expect(mockUpdateConfig).not.toHaveBeenCalled();
+  });
+
+  it('shows settings an environment variable sets as read-only, naming it (#11625)', async () => {
+    mockGetConfig.mockResolvedValue({
+      data_root: '/srv/data',
+      uvicorn_port: 5,
+      chat_model: 'model-x',
+      tabs: {},
+    });
+    mockGetConfigSources.mockResolvedValue({
+      overridden: { data_root: 'DATA_ROOT' },
+      env_only: { chat_model: 'CHAT_MODEL' },
+    });
+    openGroup('advanced');
+    const dataRoot = await screen.findByRole('textbox', {
+      name: en.support.config.labels.data_root,
+    });
+    await waitFor(() => expect(dataRoot).toHaveAttribute('readonly'));
+    expect(dataRoot).toHaveValue('/srv/data');
+    expect(dataRoot).toHaveAccessibleDescription(
+      en.support.settings.envOverridden.replace('{{variable}}', 'DATA_ROOT')
+    );
+    // Settings the environment does not set stay editable.
+    expect(
+      screen.getByRole('textbox', {
+        name: en.support.config.labels.uvicorn_port,
+      })
+    ).not.toHaveAttribute('readonly');
+
+    await userEvent.selectOptions(
+      screen.getByLabelText(en.support.settings.groupSelect),
+      'chat'
+    );
+    const model = await screen.findByRole('textbox', {
+      name: en.support.config.labels.chat_model,
+    });
+    expect(model).toHaveAttribute('readonly');
+    expect(model).toHaveAccessibleDescription(
+      en.support.settings.envOnly.replace('{{variable}}', 'CHAT_MODEL')
+    );
+  });
+
+  it('keeps every setting editable when the sources cannot be loaded', async () => {
+    mockGetConfigSources.mockRejectedValue(new Error('Not Found'));
+    mockGetConfig.mockResolvedValue({ data_root: '/srv/data', tabs: {} });
+    openGroup('advanced');
+    const dataRoot = await screen.findByRole('textbox', {
+      name: en.support.config.labels.data_root,
+    });
+    expect(dataRoot).not.toHaveAttribute('readonly');
   });
 
   it('offers one control for the local login override (#11625)', async () => {

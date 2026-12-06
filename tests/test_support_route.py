@@ -7,10 +7,10 @@ from backend.config import config
 
 
 def test_support_telegram_forwards_message(monkeypatch):
-    """POST /support/telegram forwards messages via send_message."""
+    """POST /support/telegram forwards messages via deliver_message."""
     monkeypatch.setattr(config, "skip_snapshot_warm", True)
     captured = []
-    monkeypatch.setattr("backend.routes.support.send_message", lambda text: captured.append(text))
+    monkeypatch.setattr("backend.routes.support.deliver_message", lambda text: captured.append(text))
     app = create_app()
     with TestClient(app) as client:
         resp = client.post("/support/telegram", json={"text": "hello"})
@@ -20,13 +20,13 @@ def test_support_telegram_forwards_message(monkeypatch):
 
 
 def test_support_telegram_failure(monkeypatch):
-    """send_message failures return HTTP 500."""
+    """deliver_message failures return HTTP 500."""
     monkeypatch.setattr(config, "skip_snapshot_warm", True)
 
     def boom(text: str) -> None:
         raise RuntimeError("boom")
 
-    monkeypatch.setattr("backend.routes.support.send_message", boom)
+    monkeypatch.setattr("backend.routes.support.deliver_message", boom)
     app = create_app()
     with TestClient(app) as client:
         resp = client.post("/support/telegram", json={"text": "fail"})

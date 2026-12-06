@@ -2273,7 +2273,7 @@
       "noChanges": "Aucune modification non enregistrée",
       "discard": "Annuler les modifications",
       "saveGroup": "Enregistrer {{group}}",
-      "savesAtOnce": "Enregistré dès que vous choisissez.",
+      "savesAtOnce": "Enregistré à la confirmation. Confirmer change l'utilisateur connecté.",
       "notSet": "Non défini",
       "telegramLabel": "Message de test",
       "loadError": "Impossible de charger les paramètres : {{message}}",
@@ -2293,6 +2293,18 @@
         "dangerous": "Concerne la connexion, l'accès ou l'emplacement des données ; l'enregistrement demande une confirmation.",
         "restartShort": "redémarrage requis",
         "dangerousShort": "confirmation requise"
+      },
+      "envOverridden": "Défini par la variable d'environnement {{variable}}, qui remplace config.yaml. Modifiez-la là et redémarrez le serveur.",
+      "envOnly": "Lu uniquement depuis la variable d'environnement {{variable}} ; config.yaml n'est pas utilisé pour ce paramètre.",
+      "telegramNotSent": "Non envoyé : {{reason}}",
+      "telegramReasons": {
+        "not_configured": "Telegram n'est pas configuré (jeton du bot ou ID du chat manquant).",
+        "offline": "le mode hors ligne est activé.",
+        "duplicate": "le même message a été envoyé au cours des 5 dernières minutes.",
+        "timeout": "Telegram n'a pas répondu à temps.",
+        "request_failed": "Telegram a refusé la requête ou elle a échoué ; voir les journaux.",
+        "rate_limited": "Telegram limite les requêtes ; réessayez dans un instant.",
+        "unknown": "aucune raison indiquée."
       },
       "telegramTest": "Envoyer un message de test",
       "relatedHints": {
@@ -2584,7 +2596,12 @@
       "description": "Select which user email should be assumed when authentication is disabled.",
       "label": "Active user",
       "none": "No override configured",
-      "noOwners": "No owners available to assume."
+      "noOwners": "No owners available to assume.",
+      "confirmTitle": "Confirmer le changement de connexion locale",
+      "confirmSwitch": "Changer l'utilisateur connecté pour {{name}} ?",
+      "confirmClear": "Désactiver le remplacement de la connexion locale ?",
+      "confirm": "Confirmer",
+      "cancel": "Annuler"
     },
     "logs": {
       "empty": "Aucun journal disponible.",

@@ -2273,7 +2273,7 @@
       "noChanges": "Keine ungespeicherten Änderungen",
       "discard": "Verwerfen",
       "saveGroup": "{{group}} speichern",
-      "savesAtOnce": "Wird sofort bei der Auswahl gespeichert.",
+      "savesAtOnce": "Wird gespeichert, wenn Sie bestätigen. Die Bestätigung wechselt den angemeldeten Benutzer.",
       "notSet": "Nicht festgelegt",
       "telegramLabel": "Testnachricht",
       "loadError": "Einstellungen konnten nicht geladen werden: {{message}}",
@@ -2293,6 +2293,18 @@
         "dangerous": "Betrifft Anmeldung, Zugriff oder den Speicherort der Daten; beim Speichern ist eine Bestätigung nötig.",
         "restartShort": "Neustart nötig",
         "dangerousShort": "Bestätigung nötig"
+      },
+      "envOverridden": "Durch die Umgebungsvariable {{variable}} festgelegt, die config.yaml überschreibt. Ändern Sie sie dort und starten Sie den Server neu.",
+      "envOnly": "Wird nur aus der Umgebungsvariable {{variable}} gelesen; config.yaml wird für diese Einstellung nicht verwendet.",
+      "telegramNotSent": "Nicht gesendet: {{reason}}",
+      "telegramReasons": {
+        "not_configured": "Telegram ist nicht eingerichtet (Bot-Token oder Chat-ID fehlt).",
+        "offline": "der Offline-Modus ist aktiv.",
+        "duplicate": "dieselbe Nachricht wurde in den letzten 5 Minuten gesendet.",
+        "timeout": "Telegram hat nicht rechtzeitig geantwortet.",
+        "request_failed": "Telegram hat die Anfrage abgelehnt oder sie ist fehlgeschlagen; siehe Protokolle.",
+        "rate_limited": "Telegram begrenzt die Anfragen; versuchen Sie es gleich erneut.",
+        "unknown": "kein Grund angegeben."
       },
       "telegramTest": "Testnachricht senden",
       "relatedHints": {
@@ -2584,7 +2596,12 @@
       "description": "Select which user email should be assumed when authentication is disabled.",
       "label": "Active user",
       "none": "No override configured",
-      "noOwners": "No owners available to assume."
+      "noOwners": "No owners available to assume.",
+      "confirmTitle": "Änderung der lokalen Anmeldung bestätigen",
+      "confirmSwitch": "Angemeldeten Benutzer zu {{name}} wechseln?",
+      "confirmClear": "Die lokale Anmeldeüberschreibung ausschalten?",
+      "confirm": "Bestätigen",
+      "cancel": "Abbrechen"
     },
     "logs": {
       "empty": "Keine Logs verfügbar.",

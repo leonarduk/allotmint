@@ -2273,7 +2273,7 @@
       "noChanges": "Nessuna modifica non salvata",
       "discard": "Annulla modifiche",
       "saveGroup": "Salva {{group}}",
-      "savesAtOnce": "Salvato non appena scegli.",
+      "savesAtOnce": "Salvato alla conferma. La conferma cambia l'utente connesso.",
       "notSet": "Non impostato",
       "telegramLabel": "Messaggio di prova",
       "loadError": "Impossibile caricare le impostazioni: {{message}}",
@@ -2293,6 +2293,18 @@
         "dangerous": "Riguarda accesso, autorizzazioni o posizione dei dati; il salvataggio richiede una conferma.",
         "restartShort": "richiede riavvio",
         "dangerousShort": "richiede conferma"
+      },
+      "envOverridden": "Impostato dalla variabile d'ambiente {{variable}}, che sostituisce config.yaml. Modificala lì e riavvia il server.",
+      "envOnly": "Letto solo dalla variabile d'ambiente {{variable}}; config.yaml non viene usato per questa impostazione.",
+      "telegramNotSent": "Non inviato: {{reason}}",
+      "telegramReasons": {
+        "not_configured": "Telegram non è configurato (manca il token del bot o l'ID della chat).",
+        "offline": "la modalità offline è attiva.",
+        "duplicate": "lo stesso messaggio è stato inviato negli ultimi 5 minuti.",
+        "timeout": "Telegram non ha risposto in tempo.",
+        "request_failed": "Telegram ha rifiutato la richiesta o questa non è riuscita; vedi i log.",
+        "rate_limited": "Telegram sta limitando le richieste; riprova tra poco.",
+        "unknown": "nessun motivo indicato."
       },
       "telegramTest": "Invia messaggio di prova",
       "relatedHints": {
@@ -2584,7 +2596,12 @@
       "description": "Select which user email should be assumed when authentication is disabled.",
       "label": "Active user",
       "none": "No override configured",
-      "noOwners": "No owners available to assume."
+      "noOwners": "No owners available to assume.",
+      "confirmTitle": "Conferma la modifica dell'accesso locale",
+      "confirmSwitch": "Passare all'utente {{name}}?",
+      "confirmClear": "Disattivare la sostituzione dell'accesso locale?",
+      "confirm": "Conferma",
+      "cancel": "Annulla"
     },
     "logs": {
       "empty": "Nessun log disponibile.",

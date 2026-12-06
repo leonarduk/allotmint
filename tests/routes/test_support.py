@@ -13,13 +13,13 @@ def make_client() -> TestClient:
 
 
 def test_post_telegram_happy_path(monkeypatch):
-    """POST /support/telegram forwards messages via send_message."""
+    """POST /support/telegram forwards messages via deliver_message."""
     sent: dict[str, str] = {}
 
     def fake_send_message(text: str) -> None:
         sent["text"] = text
 
-    monkeypatch.setattr(support, "send_message", fake_send_message)
+    monkeypatch.setattr(support, "deliver_message", fake_send_message)
 
     client = make_client()
     resp = client.post("/support/telegram", json={"text": "hi"})
@@ -115,3 +115,13 @@ def test_portfolio_health_initial_failure_returns_error(monkeypatch):
 
     assert resp.status_code == 200
     assert resp.json() == {"status": "error", "stale": True}
+
+
+def test_post_telegram_reports_why_nothing_was_sent(monkeypatch):
+    """A message Telegram never received is reported as not sent, with the reason (#11625)."""
+    monkeypatch.setattr(support, "deliver_message", lambda _text: "not_configured")
+
+    client = make_client()
+    resp = client.post("/support/telegram", json={"text": "hi"})
+    assert resp.status_code == 200
+    assert resp.json() == {"status": "not_sent", "reason": "not_configured"}

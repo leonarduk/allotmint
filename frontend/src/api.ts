@@ -3984,12 +3984,29 @@ export const checkPortfolioHealth = () =>
   );
 
 /** Send free text to the configured Telegram chat (admin only, #11624). */
+/** `not_sent` carries a reason code from backend/utils/telegram_utils.py (#11625). */
+export interface TelegramSendResult {
+  status: "ok" | "not_sent";
+  reason?: string;
+}
+
 export const sendTelegramMessage = (text: string) =>
-  fetchJson<{ status: string }>(`${API_BASE}/support/telegram`, {
+  fetchJson<TelegramSendResult>(`${API_BASE}/support/telegram`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ text }),
   });
+
+/** Settings an environment variable sets instead of config.yaml (#11625). */
+export interface ConfigSources {
+  /** Setting key to the variable currently overriding its config.yaml value. */
+  overridden: Record<string, string>;
+  /** Setting key to the only variable it is ever read from. */
+  env_only: Record<string, string>;
+}
+
+export const getConfigSources = () =>
+  fetchJson<ConfigSources>(`${API_BASE}/config/sources`);
 
 /**
  * Fetch recent backend log output for the Support page's Logs panel.

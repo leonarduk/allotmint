@@ -8,7 +8,7 @@ from copy import deepcopy
 from dataclasses import asdict, dataclass, field
 from functools import lru_cache
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional
 
 import yaml
 
@@ -545,6 +545,65 @@ def _load_cors_origin_regex(data: Dict[str, Any]) -> Optional[str]:
             raise ConfigValidationError(f"Invalid CORS origin regex {origin_regex!r}: {exc}") from exc
 
     return origin_regex
+
+
+def _set(value: Optional[str]) -> bool:
+    return value is not None
+
+
+def _non_empty(value: Optional[str]) -> bool:
+    return bool(value and value.strip())
+
+
+def _parses_as_list(value: Optional[str]) -> bool:
+    return value is not None and _parse_str_list(value) is not None
+
+
+def _valid_bool_flag(value: Optional[str]) -> bool:
+    # build_config applies only these; anything else fails validation instead.
+    return value is not None and value.strip().lower() in {"1", "true", "yes", "0", "false", "no"}
+
+
+# Settings whose config.yaml value build_config replaces when an environment
+# variable is set, with the test build_config applies to that variable. Kept
+# beside build_config so the two change together (#11625).
+_ENV_OVERRIDES: tuple[tuple[str, str, Callable[[Optional[str]], bool]], ...] = (
+    ("app_env", "APP_ENV", _non_empty),
+    ("disable_auth", "DISABLE_AUTH", _set),
+    ("enforce_owner_access", "ENFORCE_OWNER_ACCESS", _set),
+    ("skip_snapshot_warm", "SKIP_SNAPSHOT_WARM", _set),
+    ("log_format", "LOG_FORMAT", _set),
+    ("telegram_chat_id", "TELEGRAM_CHAT_ID", _set),
+    ("data_root", "DATA_ROOT", _non_empty),
+    ("timeseries_cache_base", "TIMESERIES_CACHE_BASE", _non_empty),
+    ("local_login_email", "LOCAL_LOGIN_EMAIL", _set),
+    ("allowed_emails", "ALLOWED_EMAILS", _set),
+    ("google_auth_enabled", "GOOGLE_AUTH_ENABLED", _valid_bool_flag),
+    ("google_client_id", "GOOGLE_CLIENT_ID", _non_empty),
+    ("cors_origins", "CORS_ORIGINS", _parses_as_list),
+    ("cors_origin_regex", "CORS_ORIGIN_REGEX", _set),
+)
+
+# Settings build_config reads only from the environment: a config.yaml value
+# for them is never used.
+_ENV_ONLY: tuple[tuple[str, str], ...] = (
+    ("mcp_server_url", "MCP_SERVER_URL"),
+    ("bedrock_model_id", "BEDROCK_MODEL_ID"),
+    ("chat_provider", "CHAT_PROVIDER"),
+    ("chat_model", "CHAT_MODEL"),
+    ("chat_base_url", "CHAT_BASE_URL"),
+)
+
+
+def environment_sources() -> Dict[str, Dict[str, str]]:
+    """Which settings come from environment variables rather than config.yaml.
+
+    ``overridden`` maps a setting to the variable currently replacing its
+    config.yaml value; ``env_only`` maps the settings that are only ever read
+    from the environment. Only variable names are returned, never values.
+    """
+    overridden = {key: var for key, var, applies in _ENV_OVERRIDES if applies(os.getenv(var))}
+    return {"overridden": overridden, "env_only": dict(_ENV_ONLY)}
 
 
 def build_config(data: Dict[str, Any], *, check_google_auth: bool = True) -> Config:

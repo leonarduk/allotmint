@@ -314,3 +314,49 @@ def test_sleeves_count_commodity_producers_as_the_core_policy_says(root):
     assert sleeve_policy(setup, sleeve.id, AllocationPolicy()).commodity_equities_as_commodity is True
     grouped_off = AllocationPolicy(targets={"equity": 100.0}, group_positions_by_ticker=False)
     assert sleeve_policy(setup, sleeve.id, grouped_off).group_positions_by_ticker is False
+
+
+def _producer_sleeve_portfolio():
+    # Inside the sleeve: a gold miner (300) and a physical gold ETC (100); the core holds only CORE.L.
+    return {
+        "accounts": [
+            {
+                "account_type": "ISA",
+                "_account_stem": "isa",
+                "holdings": [
+                    {"ticker": "CORE.L", "market_value_gbp": 500.0, "asset_class": "equity"},
+                    {
+                        "ticker": "MINER.L",
+                        "market_value_gbp": 300.0,
+                        "asset_class": "commodity",
+                        "commodity_equity": True,
+                    },
+                    {
+                        "ticker": "GLD.L",
+                        "market_value_gbp": 100.0,
+                        "asset_class": "commodity",
+                        "instrument_type": "ETC",
+                    },
+                ],
+            }
+        ]
+    }
+
+
+@pytest.mark.parametrize(
+    "as_commodity, expected",
+    [
+        # Off: miner counts as equity (300) and the ETC stays commodity (100); 400 new makes 800, so 400 each.
+        (False, {"equity": 100.0, "commodity": 300.0}),
+        # On: miner and ETC are both commodity (400) against equity 0, so all 400 goes to equity.
+        (True, {"equity": 400.0}),
+    ],
+)
+def test_sleeve_new_cash_buckets_producers_by_the_policy_flag(root, as_commodity, expected):
+    """sleeve_new_cash reaches the policy flag only through sleeve_policy's copy of it (#11470)."""
+    sleeve = _spec(root, targets={"equity": 50.0, "commodity": 50.0})
+    assign_ticker("alex", "MINER.L", sleeve.id, root)
+    assign_ticker("alex", "GLD.L", sleeve.id, root)
+    policy = AllocationPolicy(targets={"equity": 100.0}, commodity_equities_as_commodity=as_commodity)
+    result = sleeve_new_cash(_producer_sleeve_portfolio(), policy, load_sleeves("alex", root), sleeve.id, 400.0, "isa")
+    assert {t["asset_class"]: t["amount"] for t in result["trades"]} == expected

@@ -5106,7 +5106,7 @@
     "strategyMethodology": "As estratégias (da página Estratégia) são avaliadas com um fundo substituto por classe de ativo, como VWRL.L para ações ou PHAU.L para ouro, com dividendos reinvestidos quando armazenados, e rebalanceadas diariamente para os pesos-alvo. O dinheiro rende a taxa livre de risco configurada. Uma estratégia só é mostrada quando todas as classes de ativo têm preços para todo o período."
   },
   "cashDrag": {
-    "unvalued": "Não comparadas porque o dinheiro ainda não tem valor em libras (sem taxa de câmbio): {{accounts}}.",
+    "unvalued": "O dinheiro sem valor em libras (sem taxa de câmbio) fica fora de todos os valores, em: {{accounts}}.",
     "title": "Custo do dinheiro parado",
     "description": "O dinheiro parado em cada conta, a taxa registada, taxas citadas e datadas que o tipo de conta permite e a diferença anual. Apenas informação e cálculo.",
     "disclaimer": "Apenas informação e cálculo, não é aconselhamento. As diferenças são brutas, a um ano, antes de impostos e encargos, com as taxas inalteradas.",

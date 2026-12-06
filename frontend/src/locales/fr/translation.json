@@ -5106,7 +5106,7 @@
     "strategyMethodology": "Les stratégies (de la page Stratégie) sont valorisées avec un fonds substitut par classe d'actifs, par exemple VWRL.L pour les actions ou PHAU.L pour l'or, dividendes réinvestis lorsqu'ils sont enregistrés, et rééquilibrées chaque jour vers leurs pondérations cibles. Les liquidités rapportent le taux sans risque configuré. Une stratégie n'est tracée que si chaque classe d'actifs a des prix sur toute la période."
   },
   "cashDrag": {
-    "unvalued": "Non comparés, faute de valeur en livres pour leurs liquidités (pas de taux de change) : {{accounts}}.",
+    "unvalued": "Les liquidités sans valeur en livres (pas de taux de change) sont exclues de tous les chiffres, pour : {{accounts}}.",
     "title": "Coût de l'argent inactif",
     "description": "L'argent non investi de chaque compte, son taux enregistré, des taux sourcés et datés autorisés par l'enveloppe et l'écart annuel. Information et calcul uniquement.",
     "disclaimer": "Information et calcul uniquement, pas un conseil. Les écarts sont bruts, sur un an, avant impôts et frais, à taux inchangés.",

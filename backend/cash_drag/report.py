@@ -339,8 +339,8 @@ def plan_cash_target(owner: str, portfolio: Mapping[str, Any], accounts_root: Pa
     }
 
 
-def unvalued_cash(portfolio: Mapping[str, Any], listed: set[str]) -> list[dict[str, str]]:
-    """Accounts holding cash with no sterling value (no FX rate), which would otherwise just be missing."""
+def unvalued_cash(portfolio: Mapping[str, Any]) -> list[dict[str, str]]:
+    """Accounts holding cash with no sterling value (no FX rate): it is in none of the figures, listed or not."""
     found = []
     for account in portfolio.get("accounts") or []:
         account_id = str(account.get(ACCOUNT_STEM_KEY))
@@ -348,7 +348,7 @@ def unvalued_cash(portfolio: Mapping[str, Any], listed: set[str]) -> list[dict[s
             is_cash_ticker(h.get("ticker")) and h.get("market_value_gbp") is None and h.get("units")
             for h in account.get("holdings") or []
         )
-        if unpriced and account_id not in listed:
+        if unpriced:
             found.append({"account_id": account_id, "account": _account_label(account)})
     return found
 
@@ -555,7 +555,7 @@ def build_report(
         "plan_cash": plan_cash_target(owner, portfolio, accounts_root),
         "totals": _totals(rows),
         "accounts": rows,
-        "unvalued_accounts": unvalued_cash(portfolio, {row["account_id"] for row in rows}),
+        "unvalued_accounts": unvalued_cash(portfolio),
         "funds": _funds_section(portfolio, names, ctx),
         "history": _history_section(owner, portfolio, accounts_root, names, ctx, window_days),
     }

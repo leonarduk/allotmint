@@ -5106,7 +5106,7 @@
     "strategyMethodology": "Le strategie (dalla pagina Strategia) sono valutate con un fondo sostitutivo per classe di attivo, come VWRL.L per le azioni o PHAU.L per l'oro, con dividendi reinvestiti se memorizzati, e ribilanciate ogni giorno ai pesi obiettivo. La liquidità rende il tasso privo di rischio configurato. Una strategia viene mostrata solo se ogni classe di attivo ha prezzi per l'intero periodo."
   },
   "cashDrag": {
-    "unvalued": "Non confrontati perché la liquidità non ha ancora un valore in sterline (manca il cambio): {{accounts}}.",
+    "unvalued": "La liquidità senza valore in sterline (manca il cambio) è esclusa da tutte le cifre, per: {{accounts}}.",
     "title": "Costo della liquidità",
     "description": "La liquidità inutilizzata di ogni conto, il tasso registrato, tassi citati e datati ammessi dal tipo di conto e la differenza annua. Solo informazioni e calcoli.",
     "disclaimer": "Solo informazioni e calcoli, non consulenza. Le differenze sono lorde, su un anno, prima di imposte e costi, a tassi invariati.",

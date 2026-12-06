@@ -5106,7 +5106,7 @@
     "strategyMethodology": "Strategien (von der Strategie-Seite) werden über einen Stellvertreter-Fonds je Anlageklasse bewertet, etwa VWRL.L für Aktien oder PHAU.L für Gold, mit wiederangelegten Dividenden, sofern gespeichert, und täglich auf ihre Zielgewichte zurückgeführt. Barmittel verzinsen sich zum konfigurierten risikofreien Zins. Eine Strategie wird nur gezeigt, wenn jede Anlageklasse Kurse für den gesamten Zeitraum hat."
   },
   "cashDrag": {
-    "unvalued": "Nicht verglichen, da ihr Bargeld noch keinen Pfundwert hat (kein Wechselkurs): {{accounts}}.",
+    "unvalued": "Bargeld ohne Pfundwert (kein Wechselkurs) fehlt in allen Zahlen hier, bei: {{accounts}}.",
     "title": "Zinsverlust auf Bargeld",
     "description": "Ungenutztes Bargeld je Konto, der erfasste Zinssatz, belegte und datierte Zinssätze, die die Kontoart zulässt, und die jährliche Differenz. Nur Information und Rechnung.",
     "disclaimer": "Nur Information und Rechnung, keine Beratung. Differenzen sind brutto, für ein Jahr, vor Steuern und Gebühren, bei unveränderten Zinssätzen.",

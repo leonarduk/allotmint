@@ -197,6 +197,19 @@ def test_non_sterling_accounts_and_foreign_cash_are_not_compared(household):
     assert rows["savings"]["foreign_cash_gbp"] > 0
 
 
+def test_unvalued_foreign_cash_is_named_even_beside_sterling_cash(household):
+    household.account("savings", 10_000, interest_rate=1.0)
+    path = household.owner_dir / "savings.json"
+    document = json.loads(path.read_text(encoding="utf-8"))
+    document["holdings"].append({"ticker": "CASH.CHF", "units": 500, "cost_basis_gbp": 400})
+    write_json(path, document)
+
+    result = report(household)
+
+    assert only_account(result)["comparable_gbp"] == 10_000.0
+    assert [item["account_id"] for item in result["unvalued_accounts"]] == ["savings"]
+
+
 def test_cash_with_no_sterling_value_is_named_not_dropped(household):
     household.account("savings", 10_000, currency="CHF", cash_ticker="CASH.CHF")
 

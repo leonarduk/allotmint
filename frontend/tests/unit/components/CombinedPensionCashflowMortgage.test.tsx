@@ -16,7 +16,7 @@ vi.mock('@/api', async (importOriginal) => ({
 
 const year = new Date().getFullYear();
 
-function person(owner: string, name: string): CashflowPerson {
+function person(owner: string, name: string, inflation = 0): CashflowPerson {
   return {
     owner,
     name,
@@ -31,7 +31,7 @@ function person(owner: string, name: string): CashflowPerson {
       pension_pot_gbp: 0,
       earliest_retirement_age: null,
       investment_growth_pct: 3,
-      inflation_pct: 0,
+      inflation_pct: inflation,
       retirement_income_breakdown: { defined_contribution_annual: 5000 },
       forecast: Array.from({ length: 31 }, (_, i) => ({
         age: 60 + i,
@@ -108,6 +108,20 @@ describe('mortgage line on the pension pots and savings chart', () => {
       expect(container.textContent).toContain('Mortgage still owed: £90000')
     );
     expect(container.textContent).not.toContain('reaching £0');
+  });
+
+  it("brings the balance back to today's money by the page's inflation rate", async () => {
+    vi.mocked(api.getMortgageProjection).mockResolvedValue(
+      projection(Array(31).fill(100000))
+    );
+    const { container } = view([person('alex', 'Alex', 10)]);
+    // The first year is as recorded; thirty years on it is 100000 / 1.1^30.
+    const later = Math.round(100000 / 1.1 ** 30);
+    await waitFor(() =>
+      expect(container.textContent).toContain(
+        `Mortgage still owed: £100000 in ${year}, £${later} in ${year + 30}.`
+      )
+    );
   });
 
   it('adds nothing when there is no mortgage, or the request fails', async () => {

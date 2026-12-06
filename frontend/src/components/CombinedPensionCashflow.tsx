@@ -536,7 +536,9 @@ function WealthChart({
     const nominal = owed.get(year);
     return nominal === undefined
       ? null
-      : Math.round(nominal / (1 + inflationPct / 100) ** (year - baseYear));
+      : Math.round(
+          nominal / (1 + inflationPct / 100) ** Math.max(year - baseYear, 0)
+        );
   };
   const data = rows.map((row) => ({
     year: row.year,
@@ -556,8 +558,10 @@ function WealthChart({
     ...(mortgage ? { mortgage: mortgageFor(row.year) } : {}),
   }));
   const mortgageStart = mortgage ? data.find((d) => d.mortgage != null) : null;
+  // Cleared means the recorded balance is nil, not that deflating a few pence
+  // rounded to nothing.
   const mortgageClear = mortgage
-    ? data.find((d) => d.mortgage !== null && d.mortgage === 0)
+    ? data.find((d) => owed.get(d.year) === 0)
     : null;
   const unknownSavings = rows.find((row) => row.balance === null);
   const negativeSavings = rows.find((row) => (row.balance ?? 0) < 0);

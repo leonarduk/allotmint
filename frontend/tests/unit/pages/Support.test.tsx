@@ -18,6 +18,7 @@ const mockGetMcpServerStatus = vi.hoisted(() => vi.fn());
 const mockGetDataSyncStatus = vi.hoisted(() => vi.fn());
 const mockRestartMcpServer = vi.hoisted(() => vi.fn());
 const mockClearFetchCache = vi.hoisted(() => vi.fn());
+const mockGetConfigSources = vi.hoisted(() => vi.fn());
 
 vi.mock("@/utils/fetchCache", async () => {
   const actual = await vi.importActual<typeof import("@/utils/fetchCache")>("@/utils/fetchCache");
@@ -42,6 +43,7 @@ vi.mock("@/api", async () => {
     getMcpServerStatus: mockGetMcpServerStatus,
     getDataSyncStatus: mockGetDataSyncStatus,
     restartMcpServer: mockRestartMcpServer,
+    getConfigSources: mockGetConfigSources,
   };
 });
 
@@ -103,6 +105,7 @@ beforeEach(() => {
     },
   });
   mockGetOwners.mockResolvedValue([{ owner: "alex", accounts: [] }]);
+  mockGetConfigSources.mockResolvedValue({ overridden: {}, env_only: {} });
   // Default to a non-local deployment: the update route 404s and the
   // section stays hidden (covered in AppUpdateSection.test.tsx).
   mockGetAppUpdateStatus.mockRejectedValue(Object.assign(new Error("Not Found"), { status: 404 }));
@@ -302,6 +305,27 @@ describe("Support page", () => {
     } finally {
       setAuthToken(null);
     }
+  });
+
+  it("says why a Telegram test was not sent, keeping the message (#11625)", async () => {
+    mockFetch.mockResolvedValue({
+      ok: true,
+      json: async () => ({ status: "not_sent", reason: "not_configured" }),
+    });
+    renderSupport(NOTIFICATIONS);
+    await expandSection(en.support.telegramMessage);
+    const box = screen.getByRole("textbox", { name: en.support.settings.telegramLabel });
+    await userEvent.type(box, "hello");
+    await userEvent.click(screen.getByRole("button", { name: en.support.send }));
+    const status = await screen.findByText(
+      en.support.settings.telegramNotSent.replace(
+        "{{reason}}",
+        en.support.settings.telegramReasons.not_configured,
+      ),
+    );
+    expect(status).toHaveAttribute("role", "status");
+    expect(screen.queryByText(en.support.status.sent)).toBeNull();
+    expect(box).toHaveValue("hello");
   });
 
   it("shows error message when logs fetch fails", async () => {

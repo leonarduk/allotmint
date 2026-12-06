@@ -312,6 +312,16 @@ def _migrate_legacy_mcp_tools(incoming: Dict[str, Any], merged: Dict[str, Any]) 
     merged_mcp["mcp_tools"] = migrate_legacy_tool_switches(merged_mcp["mcp_tools"])
 
 
+@write_router.get("/sources")
+def read_config_sources() -> Dict[str, Dict[str, str]]:
+    """Settings an environment variable sets instead of config.yaml (#11625).
+
+    Admin only, like editing: the Support page marks these as read-only. Only
+    variable names are returned, never their values.
+    """
+    return config_module.environment_sources()
+
+
 @write_router.put("", response_model=None)
 def update_config(payload: Dict[str, Any]) -> Dict[str, Any] | JSONResponse:
     """Update configuration values and persist them to ``config.yaml``."""

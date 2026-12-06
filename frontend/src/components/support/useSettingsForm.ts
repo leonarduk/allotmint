@@ -13,6 +13,7 @@ import {
   toLoadedConfig,
 } from './configDraft';
 import { groupOfId, needsRestart } from './settingsMeta';
+import { useConfigSources } from './useConfigSources';
 import { useMcpSwitches } from './useMcpSwitches';
 
 export interface SaveState {
@@ -69,6 +70,7 @@ export function useSettingsForm() {
   const { refreshConfig } = useConfig();
   const { loaded, setLoaded, loadError, load, reload } = useLoadedConfig();
   const mcp = useMcpSwitches();
+  const envSource = useConfigSources();
   const [draft, setDraft] = useState<ConfigState>({});
   const [save, setSave] = useState<SaveState | null>(null);
   useUnsavedWarning(Object.keys(draft).length > 0);
@@ -131,6 +133,7 @@ export function useSettingsForm() {
     loadError,
     load,
     mcp,
+    envSource,
     save,
     savedValue,
     value,

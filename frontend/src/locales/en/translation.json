@@ -2268,7 +2268,7 @@
       "noChanges": "No unsaved changes",
       "discard": "Discard",
       "saveGroup": "Save {{group}}",
-      "savesAtOnce": "Saved as soon as you choose.",
+      "savesAtOnce": "Saved when you confirm. Confirming switches the signed-in user.",
       "notSet": "Not set",
       "telegramLabel": "Test message",
       "loadError": "Could not load the settings: {{message}}",
@@ -2288,6 +2288,18 @@
         "dangerous": "Affects sign-in, access or where data is stored; saving asks you to confirm.",
         "restartShort": "needs a restart",
         "dangerousShort": "needs confirming"
+      },
+      "envOverridden": "Set by the {{variable}} environment variable, which overrides config.yaml. Change it there and restart the server.",
+      "envOnly": "Read only from the {{variable}} environment variable; config.yaml is not used for this setting.",
+      "telegramNotSent": "Not sent: {{reason}}",
+      "telegramReasons": {
+        "not_configured": "Telegram is not set up (bot token or chat ID missing).",
+        "offline": "offline mode is on.",
+        "duplicate": "the same message was sent in the last 5 minutes.",
+        "timeout": "Telegram did not answer in time.",
+        "request_failed": "Telegram refused or failed the request; see the logs.",
+        "rate_limited": "Telegram is rate limiting; try again shortly.",
+        "unknown": "no reason given."
       }
     },
     "appUpdate": {
@@ -2579,7 +2591,12 @@
       "description": "Select which user email should be assumed when authentication is disabled.",
       "label": "Active user",
       "none": "No override configured",
-      "noOwners": "No owners available to assume."
+      "noOwners": "No owners available to assume.",
+      "confirmTitle": "Confirm the local login change",
+      "confirmSwitch": "Switch the signed-in user to {{name}}?",
+      "confirmClear": "Turn off the local login override?",
+      "confirm": "Confirm",
+      "cancel": "Cancel"
     },
     "logs": {
       "empty": "No logs available.",

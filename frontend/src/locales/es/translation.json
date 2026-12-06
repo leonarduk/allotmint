@@ -2274,7 +2274,7 @@
       "noChanges": "No hay cambios sin guardar",
       "discard": "Descartar",
       "saveGroup": "Guardar {{group}}",
-      "savesAtOnce": "Se guarda en cuanto eliges.",
+      "savesAtOnce": "Se guarda al confirmar. Confirmar cambia el usuario conectado.",
       "notSet": "Sin definir",
       "telegramLabel": "Mensaje de prueba",
       "loadError": "No se pudieron cargar los ajustes: {{message}}",
@@ -2294,6 +2294,18 @@
         "dangerous": "Afecta al inicio de sesión, al acceso o a dónde se guardan los datos; al guardar se pide confirmación.",
         "restartShort": "requiere reinicio",
         "dangerousShort": "requiere confirmación"
+      },
+      "envOverridden": "Definido por la variable de entorno {{variable}}, que sustituye a config.yaml. Cámbiela allí y reinicie el servidor.",
+      "envOnly": "Se lee solo de la variable de entorno {{variable}}; config.yaml no se usa para este ajuste.",
+      "telegramNotSent": "No enviado: {{reason}}",
+      "telegramReasons": {
+        "not_configured": "Telegram no está configurado (falta el token del bot o el ID del chat).",
+        "offline": "el modo sin conexión está activado.",
+        "duplicate": "el mismo mensaje se envió en los últimos 5 minutos.",
+        "timeout": "Telegram no respondió a tiempo.",
+        "request_failed": "Telegram rechazó la solicitud o esta falló; consulte los registros.",
+        "rate_limited": "Telegram está limitando las solicitudes; inténtelo de nuevo en breve.",
+        "unknown": "no se indicó el motivo."
       }
     },
     "appUpdate": {
@@ -2585,7 +2597,12 @@
       "description": "Select which user email should be assumed when authentication is disabled.",
       "label": "Active user",
       "none": "No override configured",
-      "noOwners": "No owners available to assume."
+      "noOwners": "No owners available to assume.",
+      "confirmTitle": "Confirmar el cambio de inicio de sesión local",
+      "confirmSwitch": "¿Cambiar el usuario conectado a {{name}}?",
+      "confirmClear": "¿Desactivar la sustitución del inicio de sesión local?",
+      "confirm": "Confirmar",
+      "cancel": "Cancelar"
     },
     "logs": {
       "empty": "No hay registros disponibles.",

@@ -351,3 +351,58 @@ def test_send_message_skips_gracefully_when_env_vars_absent(monkeypatch, caplog)
         telegram_utils.send_message("should not be sent")
 
     assert "Missing Telegram configuration" in caplog.text
+
+
+def _configured(monkeypatch, *, offline: bool = False) -> None:
+    telegram_utils.RECENT_MESSAGES.clear()
+    telegram_utils._NEXT_ALLOWED_TIME = 0
+    monkeypatch.setattr(telegram_utils.config.config, "offline_mode", offline)
+    monkeypatch.setattr(telegram_utils.config.config, "telegram_bot_token", "TESTTOKEN123")
+    monkeypatch.setattr(telegram_utils.config.config, "telegram_chat_id", "C")
+    monkeypatch.setattr(telegram_utils.time, "sleep", lambda s: None)
+
+
+def test_deliver_message_says_why_nothing_was_sent(monkeypatch):
+    """Each way a message is skipped has its own reason (#11625)."""
+    telegram_utils.RECENT_MESSAGES.clear()
+    monkeypatch.setattr(telegram_utils.config.config, "telegram_bot_token", None, raising=False)
+    monkeypatch.setattr(telegram_utils.config.config, "telegram_chat_id", "C", raising=False)
+    assert telegram_utils.deliver_message("hi") == telegram_utils.NOT_CONFIGURED
+
+    _configured(monkeypatch, offline=True)
+    assert telegram_utils.deliver_message("hi") == telegram_utils.OFFLINE
+
+    _configured(monkeypatch)
+    ok = SimpleNamespace(status_code=200, raise_for_status=lambda: None)
+    with patch("backend.utils.telegram_utils.requests.post", lambda url, data, timeout: ok):
+        assert telegram_utils.deliver_message("once") is None
+        assert telegram_utils.deliver_message("once") == telegram_utils.DUPLICATE
+
+
+def test_deliver_message_reports_failed_requests(monkeypatch):
+    _configured(monkeypatch)
+
+    def timeout(url, data, timeout):
+        raise telegram_utils.req_exc.Timeout()
+
+    def refused(url, data, timeout):
+        raise telegram_utils.req_exc.ConnectionError("refused")
+
+    def server_error(url, data, timeout):
+        def fail():
+            raise telegram_utils.req_exc.HTTPError("500")
+
+        return SimpleNamespace(status_code=500, raise_for_status=fail)
+
+    def always_429(url, data, timeout):
+        return SimpleNamespace(status_code=429, headers={"Retry-After": "0"})
+
+    for fake, reason in [
+        (timeout, telegram_utils.TIMEOUT),
+        (refused, telegram_utils.REQUEST_FAILED),
+        (server_error, telegram_utils.REQUEST_FAILED),
+        (always_429, telegram_utils.RATE_LIMITED),
+    ]:
+        telegram_utils.RECENT_MESSAGES.clear()
+        with patch("backend.utils.telegram_utils.requests.post", fake):
+            assert telegram_utils.deliver_message(f"msg-{reason}") == reason

@@ -3748,7 +3748,9 @@
         "available": "Disponible",
         "usage": "Utilisation"
       },
-      "usedOfLimitPct": "{{used}} utilisés sur {{limit}} ({{percent}}%)"
+      "usedOfLimitPct": "{{used}} utilisés sur {{limit}} ({{percent}}%)",
+      "childLimit": "Plafond mineur (moins de 18 ans)",
+      "childLimitSource": "Source"
     }
   },
   "accountBlock": {

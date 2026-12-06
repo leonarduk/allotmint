@@ -47,6 +47,8 @@ type AllowanceInfo = {
   used: number;
   limit: number;
   remaining: number;
+  child_limit?: boolean;
+  limit_source?: string;
 };
 
 type AllowanceMap = Record<string, AllowanceInfo>;
@@ -673,7 +675,22 @@ function TaxAllowancesSection() {
 
             return (
               <tr key={type}>
-                <td className="border p-2 capitalize">{type}</td>
+                <td className="border p-2 capitalize">
+                  {type}
+                  {info.child_limit && (
+                    <span className="block text-xs normal-case text-[var(--surface-muted-color)]">
+                      {t("taxTools.allowances.childLimit")}
+                      {info.limit_source && (
+                        <>
+                          {" · "}
+                          <a href={info.limit_source} target="_blank" rel="noopener noreferrer" className="underline">
+                            {t("taxTools.allowances.childLimitSource")}
+                          </a>
+                        </>
+                      )}
+                    </span>
+                  )}
+                </td>
                 <td className="border p-2 text-right">{formatAllowanceValue(info.limit)}</td>
                 <td className="border p-2 text-right">{formatAllowanceValue(info.used)}</td>
                 <td className="border p-2 text-right">{formatAllowanceValue(info.remaining)}</td>

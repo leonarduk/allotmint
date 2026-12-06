@@ -81,6 +81,105 @@ export interface CashDragAccount {
   rules: { in_force: CashDragRule[]; upcoming: CashDragRule[] };
 }
 
+export interface CashDragHistoryRun {
+  rate_id: string;
+  provider: string;
+  product: string;
+  rate_pct: number;
+  from: string;
+  to: string;
+  days: number;
+  source_url: string;
+  as_of: string;
+  example: boolean;
+}
+
+export type CashDragHistoryStatus =
+  | 'worked'
+  | 'rate_unknown'
+  | 'balance_unknown'
+  | 'no_listed_rate'
+  | 'not_compared_currency'
+  | 'not_compared_wrapper';
+
+export interface CashDragHistoryAccount {
+  account_id: string;
+  account: string;
+  wrapper: string;
+  currency: string;
+  provider: string | null;
+  current_rate_pct: number | null;
+  reserve_gbp: number;
+  status: CashDragHistoryStatus;
+  balance_reason: string | null;
+  days_balance_known: number;
+  days_balance_unknown: number;
+  days_compared: number;
+  days_without_listed_rate: number | null;
+  average_balance_gbp: number | null;
+  foregone_gbp: number | null;
+  compared_with: CashDragHistoryRun[];
+}
+
+export interface CashDragHistory {
+  from: string;
+  to: string;
+  window_days: number;
+  totals: {
+    foregone_gbp: number | null;
+    accounts_counted: number;
+    accounts_not_counted: number;
+    accounts_partly_covered: number;
+  };
+  accounts: CashDragHistoryAccount[];
+}
+
+export interface CashDragFundYield {
+  ticker: string;
+  name: string;
+  yield_pct: number;
+  yield_basis: string;
+  source_url: string;
+  as_of: string;
+  example: boolean;
+  age_days: number;
+}
+
+export interface CashDragFund {
+  account_id: string;
+  account: string;
+  wrapper: string;
+  currency: string;
+  provider: string | null;
+  ticker: string;
+  name: string;
+  value_gbp: number | null;
+  yield_status: 'known' | 'stale' | 'unknown';
+  fund_yield: CashDragFundYield | null;
+  status:
+    | 'compared'
+    | 'yield_unknown'
+    | 'value_unknown'
+    | 'nothing_to_compare'
+    | 'not_compared_currency'
+    | 'not_compared_wrapper';
+  candidates: CashDragCandidate[];
+  best_rate_id: string | null;
+  difference_gbp: number | null;
+}
+
+export interface CashDragFunds {
+  totals: {
+    value_gbp: number | null;
+    funds: number;
+    funds_without_value: number;
+    funds_counted: number;
+    counted_value_gbp: number;
+    difference_gbp: number | null;
+  };
+  holdings: CashDragFund[];
+}
+
 export interface CashDragReport {
   owner: string;
   as_of: string;
@@ -115,6 +214,8 @@ export interface CashDragReport {
   };
   accounts: CashDragAccount[];
   unvalued_accounts: { account_id: string; account: string }[];
+  funds: CashDragFunds;
+  history: CashDragHistory;
 }
 
 export const ratePct = (value: number) => `${value.toFixed(2)}%`;

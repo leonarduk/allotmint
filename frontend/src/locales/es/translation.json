@@ -5013,7 +5013,7 @@
     "title": "Coste del efectivo",
     "description": "Efectivo sin invertir en cada cuenta, su tipo registrado, tipos citados y fechados que permite el tipo de cuenta y la diferencia anual. Solo información y cálculo.",
     "disclaimer": "Solo información y cálculo, no asesoramiento. Las diferencias son brutas, a un año, antes de impuestos y comisiones, y suponen que los tipos no cambian.",
-    "limits": "La lista de tipos se mantiene a mano: no hay una fuente de los mejores tipos, no es exhaustiva y caduca. Los fondos del mercado monetario aún no se cuentan.",
+    "limits": "La lista de tipos se mantiene a mano: no hay un flujo de los mejores tipos disponibles, no es exhaustiva y se queda anticuada.",
     "owner": "Titular",
     "access": "Disponibilidad",
     "accessType": {
@@ -5103,7 +5103,62 @@
     "platformDisagrees": "El tipo registrado no coincide con ninguno.",
     "unwrappedTax": "El impuesto sobre estos intereses depende de cada persona y no se calcula.",
     "rules": "Reglas de esta cuenta",
-    "upcoming": "Desde el {{date}}"
+    "upcoming": "Desde el {{date}}",
+    "history": {
+      "title": "Intereses no obtenidos a lo largo del tiempo",
+      "window": "{{from}} a {{to}} ({{days}} días)",
+      "total": "Intereses no obtenidos",
+      "totalCounted": "Cuentas incluidas: {{counted}}; excluidas: {{left}}; calculadas solo para parte del periodo: {{partial}}.",
+      "assumptions": "El tipo registrado y cualquier importe mantenido a propósito se guardan sin fechas, así que se aplican a todos los días. Cada día se compara con el tipo listado más alto conocido para ese día. Un día sin saldo conocido o sin tipo listado conocido no suma nada y cuenta como desconocido, por lo que una cifra puede quedarse corta. Bruto, antes de impuestos y comisiones.",
+      "coverage": "{{compared}} de {{total}} días comparados. Saldo desconocido en {{unknown}}; ningún tipo listado conocido en {{noRate}}.",
+      "average": "Saldo medio",
+      "comparedWith": "Comparado con",
+      "run": "{{product}} al {{rate}} durante {{days}} días ({{from}} a {{to}})",
+      "foregoneFigure": "Intereses no obtenidos: {{amount}} en los {{days}} días comparados.",
+      "none": "Ninguna cuenta tiene ni registra efectivo.",
+      "status": {
+        "rate_unknown": "No hay tipo de interés registrado, así que no se calcula nada y la cuenta no entra en el total.",
+        "balance_unknown": "No se pueden calcular los saldos diarios de esta cuenta ({{reason}}), así que no se calcula nada.",
+        "no_listed_rate": "No se conoce ningún tipo listado para estos días, así que no se calcula nada.",
+        "not_compared_currency": "No comparada: todavía no hay lista de tipos para {{currency}}.",
+        "not_compared_wrapper": "No comparada: este tipo de cuenta tiene reglas que el informe no cubre."
+      },
+      "reason": {
+        "no_ledger": "sin libro de transacciones",
+        "ledger_unreadable": "no se puede leer el libro",
+        "cash_not_tracked": "su libro no registra las operaciones en efectivo",
+        "undated_rows": "algunas filas de efectivo no tienen fecha",
+        "row_without_amount": "algunas filas de efectivo no tienen importe",
+        "does_not_match_balance": "su libro no suma el efectivo que se tiene hoy",
+        "balance_without_value": "el efectivo de hoy no tiene valor en libras",
+        "no_cash_rows": "su libro no tiene filas de efectivo"
+      }
+    },
+    "funds": {
+      "title": "Fondos monetarios y de efectivo en cartera",
+      "intro": "Los fondos no son efectivo y no están en las cifras anteriores. Cada uno se compara solo si la lista de tipos tiene una rentabilidad citada y fechada para su ticker; si no, su rentabilidad es desconocida.",
+      "totals": "En cartera: {{value}} en {{count}} fondo(s). Comparados: {{counted}} ({{amount}}). Diferencia al año: {{difference}}.",
+      "none": "No se tienen fondos monetarios ni de efectivo.",
+      "fund": "Fondo",
+      "account": "Cuenta",
+      "value": "Valor",
+      "yield": "Rentabilidad",
+      "difference": "Diferencia al año",
+      "yieldLine": "{{rate}} ({{basis}})",
+      "yieldStatus": {
+        "unknown": "Desconocida: no hay rentabilidad citada en la lista",
+        "stale": "Anticuada: no se cuenta"
+      },
+      "status": {
+        "yield_unknown": "No comparado: rentabilidad desconocida.",
+        "value_unknown": "No comparado: sin valor en libras.",
+        "nothing_to_compare": "Nada que comparar.",
+        "not_compared_currency": "No comparado: todavía no hay lista de tipos para {{currency}}.",
+        "not_compared_wrapper": "No comparado: este tipo de cuenta tiene reglas que el informe no cubre."
+      },
+      "earnsMore": "Al {{candidate}} en lugar del {{current}}, {{amount}} generarían {{difference}} más en un año, antes de impuestos y comisiones ({{product}}).",
+      "noneHigher": "Ninguna entrada contada paga más que la rentabilidad del fondo."
+    }
   },
   "cashDeployment": {
     "title": "Despliegue de efectivo",

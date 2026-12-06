@@ -4,6 +4,8 @@ import { useSearchParams } from 'react-router-dom';
 import { getCashDrag, getOwners } from '../api';
 import { useAuth } from '../AuthContext';
 import CashDragAccountCard from '../components/CashDragAccountCard';
+import CashDragFundsSection from '../components/CashDragFunds';
+import CashDragHistorySection from '../components/CashDragHistory';
 import {
   CASH_DRAG_ACCESS,
   ratePct,
@@ -151,6 +153,8 @@ function Report({ owner, access }: { owner: string; access: CashDragAccess }) {
           onReserveSaved={() => setVersion((current) => current + 1)}
         />
       ))}
+      <CashDragHistorySection history={report.history} />
+      <CashDragFundsSection funds={report.funds} />
     </>
   );
 }

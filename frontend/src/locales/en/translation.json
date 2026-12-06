@@ -5006,7 +5006,7 @@
     "title": "Cash Drag",
     "description": "Idle cash in each account, the rate recorded for it, cited and dated rates its wrapper allows, and the yearly difference. Information and arithmetic only.",
     "disclaimer": "Information and arithmetic only, not advice. Differences are gross, over one year, before tax and charges, and assume the rates stay as listed.",
-    "limits": "The rate list is maintained by hand: there is no feed of the best available rates, it is not exhaustive and it goes stale. Money market funds are not counted yet.",
+    "limits": "The rate list is maintained by hand: there is no feed of the best available rates, it is not exhaustive and it goes stale.",
     "owner": "Owner",
     "access": "Access",
     "accessType": {
@@ -5096,7 +5096,62 @@
     "platformDisagrees": "The recorded rate matches none of these.",
     "unwrappedTax": "Tax on this interest depends on the owner's circumstances and is not calculated.",
     "rules": "Rules for this account",
-    "upcoming": "From {{date}}"
+    "upcoming": "From {{date}}",
+    "history": {
+      "title": "Interest foregone over time",
+      "window": "{{from}} to {{to}} ({{days}} days)",
+      "total": "Interest foregone",
+      "totalCounted": "Accounts counted: {{counted}}; left out: {{left}}; counted over only part of the period: {{partial}}.",
+      "assumptions": "The recorded rate and any amount held on purpose are stored without dates, so they are applied to every day. Each day is compared with the highest listed rate known for that day. A day with no known balance or no known listed rate adds nothing and is counted as unknown, so a figure can understate. Gross, before tax and charges.",
+      "coverage": "{{compared}} of {{total}} days compared. Balance unknown on {{unknown}}; no listed rate known on {{noRate}}.",
+      "average": "Average balance",
+      "comparedWith": "Compared with",
+      "run": "{{product}} at {{rate}} for {{days}} days ({{from}} to {{to}})",
+      "foregoneFigure": "Interest foregone: {{amount}} over the {{days}} days compared.",
+      "none": "No account holds or has recorded cash.",
+      "status": {
+        "rate_unknown": "No interest rate is recorded, so nothing is calculated and the account is not in the total.",
+        "balance_unknown": "Daily balances cannot be worked out for this account ({{reason}}), so nothing is calculated.",
+        "no_listed_rate": "No listed rate is known for any of these days, so nothing is calculated.",
+        "not_compared_currency": "Not compared: there is no rate list for {{currency}} yet.",
+        "not_compared_wrapper": "Not compared: this kind of account has rules the report does not cover."
+      },
+      "reason": {
+        "no_ledger": "no transaction ledger",
+        "ledger_unreadable": "the ledger cannot be read",
+        "cash_not_tracked": "its ledger does not record trades in cash",
+        "undated_rows": "some cash rows have no date",
+        "row_without_amount": "some cash rows have no amount",
+        "does_not_match_balance": "its ledger does not add up to the cash held today",
+        "balance_without_value": "today's cash has no sterling value",
+        "no_cash_rows": "its ledger has no cash rows"
+      }
+    },
+    "funds": {
+      "title": "Money market and cash funds held",
+      "intro": "Funds are not literal cash and are not in the figures above. Each is compared only when a cited, dated yield for its ticker is in the rate list; otherwise its yield is unknown.",
+      "totals": "Held: {{value}} in {{count}} fund(s). Compared: {{counted}} ({{amount}}). Difference a year: {{difference}}.",
+      "none": "No money market or cash funds are held.",
+      "fund": "Fund",
+      "account": "Account",
+      "value": "Value",
+      "yield": "Yield",
+      "difference": "Difference a year",
+      "yieldLine": "{{rate}} ({{basis}})",
+      "yieldStatus": {
+        "unknown": "Unknown: no cited yield in the list",
+        "stale": "Stale: not counted"
+      },
+      "status": {
+        "yield_unknown": "Not compared: yield unknown.",
+        "value_unknown": "Not compared: no sterling value.",
+        "nothing_to_compare": "Nothing to compare.",
+        "not_compared_currency": "Not compared: there is no rate list for {{currency}} yet.",
+        "not_compared_wrapper": "Not compared: this kind of account has rules the report does not cover."
+      },
+      "earnsMore": "At {{candidate}} instead of {{current}}, {{amount}} would earn {{difference}} more over a year, before tax and charges ({{product}}).",
+      "noneHigher": "No counted entry pays more than the fund's yield."
+    }
   },
   "cashDeployment": {
     "title": "Cash deployment",

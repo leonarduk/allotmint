@@ -5013,7 +5013,7 @@
     "title": "Coût de l'argent inactif",
     "description": "L'argent non investi de chaque compte, son taux enregistré, des taux sourcés et datés autorisés par l'enveloppe et l'écart annuel. Information et calcul uniquement.",
     "disclaimer": "Information et calcul uniquement, pas un conseil. Les écarts sont bruts, sur un an, avant impôts et frais, à taux inchangés.",
-    "limits": "La liste des taux est tenue à la main : aucun flux des meilleurs taux n'existe, elle n'est pas exhaustive et vieillit. Les fonds monétaires ne sont pas encore pris en compte.",
+    "limits": "La liste des taux est tenue à la main : aucun flux des meilleurs taux n'existe, elle n'est pas exhaustive et vieillit.",
     "owner": "Titulaire",
     "access": "Accès",
     "accessType": {
@@ -5103,7 +5103,62 @@
     "platformDisagrees": "Le taux enregistré ne correspond à aucun.",
     "unwrappedTax": "L'impôt sur ces intérêts dépend de la situation personnelle et n'est pas calculé.",
     "rules": "Règles de ce compte",
-    "upcoming": "À partir du {{date}}"
+    "upcoming": "À partir du {{date}}",
+    "history": {
+      "title": "Intérêts non perçus dans le temps",
+      "window": "{{from}} au {{to}} ({{days}} jours)",
+      "total": "Intérêts non perçus",
+      "totalCounted": "Comptes pris en compte : {{counted}} ; écartés : {{left}} ; calculés sur une partie seulement de la période : {{partial}}.",
+      "assumptions": "Le taux enregistré et tout montant détenu volontairement sont stockés sans date : ils s'appliquent donc à chaque jour. Chaque jour est comparé au taux listé le plus élevé connu pour ce jour. Un jour sans solde connu ou sans taux listé connu n'ajoute rien et compte comme inconnu ; un chiffre peut donc être sous-estimé. Brut, avant impôts et frais.",
+      "coverage": "{{compared}} jours sur {{total}} comparés. Solde inconnu pendant {{unknown}} ; aucun taux listé connu pendant {{noRate}}.",
+      "average": "Solde moyen",
+      "comparedWith": "Comparé avec",
+      "run": "{{product}} à {{rate}} pendant {{days}} jours ({{from}} au {{to}})",
+      "foregoneFigure": "Intérêts non perçus : {{amount}} sur les {{days}} jours comparés.",
+      "none": "Aucun compte ne détient ni n'enregistre d'espèces.",
+      "status": {
+        "rate_unknown": "Aucun taux d'intérêt n'est enregistré : rien n'est calculé et le compte n'entre pas dans le total.",
+        "balance_unknown": "Les soldes quotidiens de ce compte ne peuvent pas être établis ({{reason}}) : rien n'est calculé.",
+        "no_listed_rate": "Aucun taux listé n'est connu pour ces jours : rien n'est calculé.",
+        "not_compared_currency": "Non comparé : il n'existe pas encore de liste de taux pour {{currency}}.",
+        "not_compared_wrapper": "Non comparé : ce type de compte a des règles que le rapport ne couvre pas."
+      },
+      "reason": {
+        "no_ledger": "aucun registre de transactions",
+        "ledger_unreadable": "le registre est illisible",
+        "cash_not_tracked": "son registre n'enregistre pas les opérations en espèces",
+        "undated_rows": "certaines lignes d'espèces n'ont pas de date",
+        "row_without_amount": "certaines lignes d'espèces n'ont pas de montant",
+        "does_not_match_balance": "son registre ne correspond pas aux espèces détenues aujourd'hui",
+        "balance_without_value": "les espèces actuelles n'ont pas de valeur en livres",
+        "no_cash_rows": "son registre n'a aucune ligne d'espèces"
+      }
+    },
+    "funds": {
+      "title": "Fonds monétaires et de trésorerie détenus",
+      "intro": "Les fonds ne sont pas des espèces et ne figurent pas dans les chiffres ci-dessus. Chacun n'est comparé que si la liste contient un rendement cité et daté pour son ticker ; sinon son rendement est inconnu.",
+      "totals": "Détenu : {{value}} dans {{count}} fonds. Comparés : {{counted}} ({{amount}}). Écart sur un an : {{difference}}.",
+      "none": "Aucun fonds monétaire ou de trésorerie n'est détenu.",
+      "fund": "Fonds",
+      "account": "Compte",
+      "value": "Valeur",
+      "yield": "Rendement",
+      "difference": "Écart sur un an",
+      "yieldLine": "{{rate}} ({{basis}})",
+      "yieldStatus": {
+        "unknown": "Inconnu : aucun rendement cité dans la liste",
+        "stale": "Périmé : non pris en compte"
+      },
+      "status": {
+        "yield_unknown": "Non comparé : rendement inconnu.",
+        "value_unknown": "Non comparé : pas de valeur en livres.",
+        "nothing_to_compare": "Rien à comparer.",
+        "not_compared_currency": "Non comparé : il n'existe pas encore de liste de taux pour {{currency}}.",
+        "not_compared_wrapper": "Non comparé : ce type de compte a des règles que le rapport ne couvre pas."
+      },
+      "earnsMore": "À {{candidate}} au lieu de {{current}}, {{amount}} rapporteraient {{difference}} de plus sur un an, avant impôts et frais ({{product}}).",
+      "noneHigher": "Aucune entrée retenue ne paie plus que le rendement du fonds."
+    }
   },
   "cashDeployment": {
     "title": "Déploiement de liquidités",

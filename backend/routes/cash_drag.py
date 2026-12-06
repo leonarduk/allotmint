@@ -16,6 +16,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, ConfigDict, Field
 
 from backend.auth import get_active_user
+from backend.cash_drag.foregone import DEFAULT_WINDOW_DAYS, MAX_WINDOW_DAYS
 from backend.cash_drag.rates import Access
 from backend.cash_drag.report import DEFAULT_ACCESS, build_report
 from backend.cash_drag.reserves import set_reserve
@@ -71,6 +72,7 @@ def get_cash_drag(
     as_of: Optional[date] = None,
     access: Access = DEFAULT_ACCESS,
     max_age_days: Optional[int] = Query(default=None, ge=1, le=3650),
+    days: int = Query(default=DEFAULT_WINDOW_DAYS, ge=1, le=MAX_WINDOW_DAYS),
     identity: Optional[str] = Depends(get_active_user),
 ) -> Dict[str, Any]:
     owner, accounts_root = _resolve_owner(request, owner, identity)
@@ -82,6 +84,7 @@ def get_cash_drag(
             access=access,
             max_age_days=max_age_days,
             providers=_provider_names(request),
+            window_days=days,
         )
     except SettingsUnreadableError as exc:
         raise HTTPException(status_code=409, detail=_UNREADABLE) from exc

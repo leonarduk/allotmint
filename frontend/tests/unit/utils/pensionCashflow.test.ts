@@ -346,12 +346,19 @@ describe('running the pot down', () => {
       defined_contribution_annual: 400000,
     };
     const [first, , third, fourth] = buildCashflow([rich], 400000, 2026);
-    // The third full draw uses up the remaining allowance, so the fourth is
-    // entirely taxable and its tax stops rising.
+    // The allowance is spent by the second draw, so the third and fourth draws
+    // are both entirely taxable and cost exactly the same tax.
     expect(third.people[0].tax).toBeGreaterThan(first.people[0].tax);
-    expect(Math.abs(fourth.people[0].tax - third.people[0].tax)).toBeLessThan(
-      10
-    );
+    expect(fourth.people[0].tax - third.people[0].tax).toBe(0);
+    // With no allowance left, the whole gross draw is taxed: no personal
+    // allowance above £125,140, 20% on the first £37,700, 40% to £125,140 and
+    // 45% on the rest. That pins the rate and thresholds, not just the delta.
+    // `total` is the net spend (the draw is grossed up to cover the tax).
+    expect(fourth.total).toBeCloseTo(400_000, 0);
+    const gross = fourth.people[0].tax + fourth.total;
+    const expectedTax =
+      0.2 * 37_700 + 0.4 * (125_140 - 37_700) + 0.45 * (gross - 125_140);
+    expect(fourth.people[0].tax).toBeCloseTo(expectedTax, 2);
   });
 });
 

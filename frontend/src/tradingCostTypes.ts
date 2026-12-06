@@ -89,6 +89,8 @@ export interface TradingCostReport {
     account_label: string;
   })[];
   account_charges_by_year: { year: string; account_charges_gbp: number }[];
+  /** Net account charges dated in the 365 days to `today` (#11690). */
+  account_charges_last_12_months_gbp?: number;
   trades: TradingCostTrade[];
   excluded_accounts: {
     account: string;

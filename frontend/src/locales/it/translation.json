@@ -3615,7 +3615,11 @@
       "levies_in_dealing": "I prelievi non dettagliati restano nella negoziazione registrata.",
       "plan_by_todays_value": "I piani che dipendono dal valore sono scelti in base al valore di oggi, anche per le operazioni passate.",
       "frequency_per_account": "Le fasce per operatori frequenti contano le operazioni su azioni del mese precedente in questo registro, per conto."
-    }
+    },
+    "household": "Tutti i titolari (famiglia)",
+    "scope": "Ambito: {{scope}}; tutte le date registrate fino al {{today}}. Commissioni = commissioni di negoziazione (incl. imposta di bollo e cambio) più spese di conto.",
+    "householdNoPlatforms": "Il confronto delle tariffe delle piattaforme è per titolare: scegli un titolare per vederlo. Le percentuali sul valore negoziato sono mostrate solo per titolare.",
+    "last12": "Commissioni pagate negli ultimi 12 mesi (commissioni di negoziazione più spese di conto): {{total}} ({{trades}} operazioni, {{unknown}} senza commissione registrata, escluse)."
   },
   "tradeCompliance": {
     "title": "Conformità delle operazioni",
@@ -3876,7 +3880,12 @@
     "created": "Transazione creata con successo.",
     "updateFailed": "Impossibile aggiornare la transazione.",
     "createFailed": "Impossibile creare la transazione.",
-    "inputLink": "Crea conti o inserisci direttamente le posizioni →"
+    "inputLink": "Crea conti o inserisci direttamente le posizioni →",
+    "allOwners": "tutti i titolari",
+    "feesAllDates": "tutte le date",
+    "feesRange": "da {{from}} a {{to}}",
+    "feesExcludesUnknown_one": "esclude {{count}} operazione senza commissione registrata",
+    "feesExcludesUnknown_other": "esclude {{count}} operazioni senza commissione registrata"
   },
   "alerts": {
     "title": "Avvisi",
@@ -5064,7 +5073,11 @@
     "allInUnknownTrades_one": "{{trades}} operazione senza commissione registrata",
     "allInUnknownTrades_other": "{{trades}} operazioni senza commissione registrata",
     "perAccount": "Per conto",
-    "partial": "incompleto"
+    "partial": "incompleto",
+    "allOwners": "tutti i titolari",
+    "allInScope": "Ambito: {{scope}}; commissioni pagate {{period}}. Commissioni = commissioni di negoziazione (incl. imposta di bollo e cambio) più spese di conto.",
+    "allInPeriod": "da {{from}} a {{to}}",
+    "allInPeriodDefault": "negli ultimi 12 mesi"
   },
   "fundUpkeep": {
     "title": "Proposte di dati sui fondi",

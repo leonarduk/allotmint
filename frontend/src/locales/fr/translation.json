@@ -3615,7 +3615,11 @@
       "levies_in_dealing": "Les prélèvements non détaillés restent dans le courtage enregistré.",
       "plan_by_todays_value": "Les formules dépendant de la valeur sont choisies selon la valeur actuelle, y compris pour le passé.",
       "frequency_per_account": "Les paliers pour opérateurs fréquents comptent les transactions sur actions du mois précédent de ce registre, par compte."
-    }
+    },
+    "household": "Tous les titulaires (foyer)",
+    "scope": "Périmètre : {{scope}} ; toutes les dates enregistrées jusqu'au {{today}}. Frais = frais de transaction (dont droit de timbre et change) plus frais de compte.",
+    "householdNoPlatforms": "La comparaison des tarifs de plateforme se fait par titulaire : choisissez un titulaire pour la voir. Les pourcentages de la valeur échangée ne sont affichés que par titulaire.",
+    "last12": "Frais payés sur les 12 derniers mois (frais de transaction plus frais de compte) : {{total}} ({{trades}} transactions, {{unknown}} sans frais enregistrés, exclues)."
   },
   "tradeCompliance": {
     "title": "Conformité des opérations",
@@ -3876,7 +3880,12 @@
     "created": "Transaction créée avec succès.",
     "updateFailed": "Échec de la mise à jour de la transaction.",
     "createFailed": "Échec de la création de la transaction.",
-    "inputLink": "Créer des comptes ou saisir directement les positions →"
+    "inputLink": "Créer des comptes ou saisir directement les positions →",
+    "allOwners": "tous les titulaires",
+    "feesAllDates": "toutes les dates",
+    "feesRange": "{{from}} à {{to}}",
+    "feesExcludesUnknown_one": "exclut {{count}} transaction sans frais enregistrés",
+    "feesExcludesUnknown_other": "exclut {{count}} transactions sans frais enregistrés"
   },
   "alerts": {
     "title": "Alertes",
@@ -5064,7 +5073,11 @@
     "allInUnknownTrades_one": "{{trades}} opération sans frais enregistrés",
     "allInUnknownTrades_other": "{{trades}} opérations sans frais enregistrés",
     "perAccount": "Par compte",
-    "partial": "incomplet"
+    "partial": "incomplet",
+    "allOwners": "tous les titulaires",
+    "allInScope": "Périmètre : {{scope}} ; frais payés {{period}}. Frais = frais de transaction (dont droit de timbre et change) plus frais de compte.",
+    "allInPeriod": "{{from}} à {{to}}",
+    "allInPeriodDefault": "sur les 12 derniers mois"
   },
   "fundUpkeep": {
     "title": "Propositions de données de fonds",

@@ -215,6 +215,9 @@
       "preferences": "Einstellungen"
     },
     "modes": {
+      "alerts": "Benachrichtigungen",
+      "createaccount": "Konto erstellen",
+      "virtual": "Virtuelles Portfolio",
       "accounts": "Konten",
       "alertsettings": "Alarm-Einstellungen",
       "allocation": "Allokation",

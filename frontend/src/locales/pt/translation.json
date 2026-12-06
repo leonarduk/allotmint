@@ -215,6 +215,9 @@
       "preferences": "Configurações"
     },
     "modes": {
+      "alerts": "Alertas",
+      "createaccount": "Criar conta",
+      "virtual": "Carteira virtual",
       "accounts": "Contas",
       "alertsettings": "Configurações de alerta",
       "allocation": "Alocação",

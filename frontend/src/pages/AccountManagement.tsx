@@ -37,8 +37,8 @@ import { newestFirst } from "../utils/transactionOrder";
 const CASH_TYPES: CashTransactionType[] = ["DEPOSIT", "WITHDRAWAL", "INTEREST", "FEES", "DIVIDEND"];
 const FIELD = "w-full rounded border border-gray-700 bg-gray-800 p-2 text-white";
 const BUTTON =
-  "rounded border border-gray-700 px-3 py-1 text-sm text-white hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50";
-const CARD = "mb-6 rounded-lg border border-[var(--surface-card-border)] bg-gray-900/70 p-4";
+  "rounded btn-outline px-3 py-1 text-sm disabled:cursor-not-allowed disabled:opacity-50";
+const CARD = "mb-6 rounded-lg border border-[var(--surface-card-border)] bg-[var(--surface-card-bg)] p-4";
 
 const isCashIsa = (account: Account) => account.isa_kind === "cash";
 const isForeign = (account: Account) => !isSterling(accountCurrency(account));
@@ -47,6 +47,9 @@ const isForeign = (account: Account) => !isSterling(accountCurrency(account));
 const sameAccount = (account: Account, id: string) => account.account_type.toLowerCase() === id.toLowerCase();
 const isTradeRow = (row: Transaction) => row.type === "BUY" || row.type === "SELL";
 const pounds = (minor?: number | null) => ((minor ?? 0) / 100).toFixed(2);
+/** What a trade row is about: ticker, else the instrument name, else an explicit unknown (#11694). */
+const instrumentLabel = (row: Transaction, unknown: string) =>
+  row.ticker?.trim() || row.instrument_name?.trim() || unknown;
 const todayIso = () => new Date().toISOString().slice(0, 10);
 const statusOf = (error: unknown) => (error as { status?: number } | undefined)?.status ?? 0;
 // An API error's message is the backend's `detail`, which says what to fix.
@@ -173,10 +176,10 @@ function TransactionForm({ owner, account, row, onSaved, onCancel }: Transaction
           {error}
         </div>
       )}
-      {cashOnly && <p className="text-sm text-gray-400">{t("accountManagement.cashOnlyNotice")}</p>}
+      {cashOnly && <p className="text-sm text-[var(--surface-muted-color)]">{t("accountManagement.cashOnlyNotice")}</p>}
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
-          <label htmlFor={field("tx-type")} className="mb-1 block text-sm text-gray-300">
+          <label htmlFor={field("tx-type")} className="mb-1 block text-sm text-[var(--surface-muted-color)]">
             {t("accountManagement.type")}
           </label>
           <select
@@ -204,7 +207,7 @@ function TransactionForm({ owner, account, row, onSaved, onCancel }: Transaction
           </select>
         </div>
         <div>
-          <label htmlFor={field("tx-date")} className="mb-1 block text-sm text-gray-300">
+          <label htmlFor={field("tx-date")} className="mb-1 block text-sm text-[var(--surface-muted-color)]">
             {t("accountManagement.date")}
           </label>
           <input
@@ -223,7 +226,7 @@ function TransactionForm({ owner, account, row, onSaved, onCancel }: Transaction
           <TradeFields draft={draft} field={field} onChange={update} />
         ) : (
           <div>
-            <label htmlFor={field("tx-amount")} className="mb-1 block text-sm text-gray-300">
+            <label htmlFor={field("tx-amount")} className="mb-1 block text-sm text-[var(--surface-muted-color)]">
               {t("accountManagement.amount")}
             </label>
             <input
@@ -239,7 +242,7 @@ function TransactionForm({ owner, account, row, onSaved, onCancel }: Transaction
         )}
       </div>
       <div>
-        <label htmlFor={field("tx-reason")} className="mb-1 block text-sm text-gray-300">
+        <label htmlFor={field("tx-reason")} className="mb-1 block text-sm text-[var(--surface-muted-color)]">
           {t("accountManagement.reason")}
         </label>
         <input
@@ -274,7 +277,7 @@ function TradeFields({ draft, field, onChange }: TradeFieldsProps) {
   return (
     <>
       <div>
-        <label htmlFor={field("tx-ticker")} className="mb-1 block text-sm text-gray-300">
+        <label htmlFor={field("tx-ticker")} className="mb-1 block text-sm text-[var(--surface-muted-color)]">
           {t("accountManagement.ticker")}
         </label>
         <input
@@ -286,7 +289,7 @@ function TradeFields({ draft, field, onChange }: TradeFieldsProps) {
         />
       </div>
       <div>
-        <label htmlFor={field("tx-units")} className="mb-1 block text-sm text-gray-300">
+        <label htmlFor={field("tx-units")} className="mb-1 block text-sm text-[var(--surface-muted-color)]">
           {t("accountManagement.units")}
         </label>
         <input
@@ -300,7 +303,7 @@ function TradeFields({ draft, field, onChange }: TradeFieldsProps) {
         />
       </div>
       <div>
-        <label htmlFor={field("tx-price")} className="mb-1 block text-sm text-gray-300">
+        <label htmlFor={field("tx-price")} className="mb-1 block text-sm text-[var(--surface-muted-color)]">
           {t("accountManagement.price")}
         </label>
         <input
@@ -357,7 +360,7 @@ function NewOwnerForm({ onCreated, onCancel }: NewOwnerFormProps) {
         </div>
       )}
       <div>
-        <label htmlFor="new-owner-id" className="mb-1 block text-sm text-gray-300">
+        <label htmlFor="new-owner-id" className="mb-1 block text-sm text-[var(--surface-muted-color)]">
           {t("accountManagement.userId")}
         </label>
         <input
@@ -373,7 +376,7 @@ function NewOwnerForm({ onCreated, onCancel }: NewOwnerFormProps) {
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
-          <label htmlFor="new-owner-name" className="mb-1 block text-sm text-gray-300">
+          <label htmlFor="new-owner-name" className="mb-1 block text-sm text-[var(--surface-muted-color)]">
             {t("accountManagement.fullName")}
           </label>
           <input
@@ -385,7 +388,7 @@ function NewOwnerForm({ onCreated, onCancel }: NewOwnerFormProps) {
           />
         </div>
         <div>
-          <label htmlFor="new-owner-email" className="mb-1 block text-sm text-gray-300">
+          <label htmlFor="new-owner-email" className="mb-1 block text-sm text-[var(--surface-muted-color)]">
             {t("accountManagement.email")}
           </label>
           <input
@@ -566,7 +569,7 @@ function UsersCard({ owners, owner, onSelect, adding, onAdd, onRemove, children 
   return (
     <section className={CARD}>
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <h2 className="text-lg font-semibold text-white">{t("accountManagement.users")}</h2>
+        <h2 className="text-lg font-semibold text-[var(--surface-card-color)]">{t("accountManagement.users")}</h2>
         <span className="ml-auto flex flex-wrap gap-2">
           <button
             type="button"
@@ -588,7 +591,7 @@ function UsersCard({ owners, owner, onSelect, adding, onAdd, onRemove, children 
           </button>
         </span>
       </div>
-      <label htmlFor="account-owner" className="mb-1 block text-sm text-gray-300">
+      <label htmlFor="account-owner" className="mb-1 block text-sm text-[var(--surface-muted-color)]">
         {t("accountManagement.selectUser")}
       </label>
       <select
@@ -641,7 +644,7 @@ function AccountTotals({ account }: { account: Account }) {
   const foreign = isForeign(account) && !(account.holdings ?? []).some((h) => h.ticker?.toUpperCase() === "CASH.GBP");
   const cash = reporting.format(totals.totalCash);
   return (
-    <div className="mt-1 text-xs text-gray-400">
+    <div className="mt-1 text-xs text-[var(--surface-muted-color)]">
       <span className="block">
         {foreign ? <ForeignCash account={account} converted={cash} /> : t("accountManagement.accountCash", { amount: cash })}
       </span>
@@ -676,7 +679,7 @@ function AccountsCard({ accounts, loadFailed, selected, onSelect, onAdd, onEdit,
   return (
     <section className={CARD}>
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <h2 className="text-lg font-semibold text-white">{t("accountManagement.accounts")}</h2>
+        <h2 className="text-lg font-semibold text-[var(--surface-card-color)]">{t("accountManagement.accounts")}</h2>
         <span className="ml-auto flex flex-wrap gap-2">
           <button type="button" onClick={onAdd} disabled={adding || demoReadOnly} title={disabledReason()} className={BUTTON}>
             + {t("accountManagement.addAccount")}
@@ -702,7 +705,7 @@ function AccountsCard({ accounts, loadFailed, selected, onSelect, onAdd, onEdit,
         </span>
       </div>
       {accounts.length === 0 ? (
-        <p className="text-sm text-gray-400">
+        <p className="text-sm text-[var(--surface-muted-color)]">
           {t(loadFailed ? "accountManagement.accountsUnavailable" : "accountManagement.noAccounts")}
         </p>
       ) : (
@@ -713,7 +716,7 @@ function AccountsCard({ accounts, loadFailed, selected, onSelect, onAdd, onEdit,
                 type="button"
                 aria-pressed={sameAccount(entry, selected)}
                 onClick={() => onSelect(entry.account_type)}
-                className={`${BUTTON} ${sameAccount(entry, selected) ? "bg-gray-800" : ""}`}
+                className={`${BUTTON} ${sameAccount(entry, selected) ? "bg-[var(--surface-muted-bg)]" : ""}`}
               >
                 {accountLabel(entry)}
                 {isCashIsa(entry) ? ` · ${t("addAccountForm.isaKinds.cash")}` : ""}
@@ -748,10 +751,10 @@ function PositionsCard({ account }: { account: Account | null }) {
       suffix={` · ${accountLabel(account)} (${positions.length})`}
     >
       {positions.length === 0 ? (
-        <p className="text-sm text-gray-400">{t("accountManagement.noPositions")}</p>
+        <p className="text-sm text-[var(--surface-muted-color)]">{t("accountManagement.noPositions")}</p>
       ) : (
-        <table className="w-full text-left text-sm text-gray-200">
-          <thead className="text-gray-400">
+        <table className="w-full text-left text-sm text-[var(--surface-muted-color)]">
+          <thead className="text-[var(--surface-muted-color)]">
             <tr>
               <th scope="col" className="py-1">{t("accountManagement.ticker")}</th>
               <th scope="col" className="py-1">{t("accountManagement.units")}</th>
@@ -763,7 +766,7 @@ function PositionsCard({ account }: { account: Account | null }) {
               <tr key={`${holding.ticker}-${holding.acquired_date ?? ""}`}>
                 <td className="py-1">
                   {holding.ticker}
-                  {holding.name ? <span className="ml-2 text-gray-400">{holding.name}</span> : null}
+                  {holding.name ? <span className="ml-2 text-[var(--surface-muted-color)]">{holding.name}</span> : null}
                 </td>
                 <td className="py-1">{holding.units}</td>
                 <td className="py-1 text-right">
@@ -830,13 +833,13 @@ function TransactionsCard(props: TransactionsCardProps) {
           </span>
       }
     >
-      {noLedger && <p className="mb-2 text-sm text-gray-400">{t("accountCurrency.noTransactions")}</p>}
+      {noLedger && <p className="mb-2 text-sm text-[var(--surface-muted-color)]">{t("accountCurrency.noTransactions")}</p>}
       {children}
       {rows.length === 0 ? (
-        <p className="text-sm text-gray-400">{t("accountManagement.noTransactions")}</p>
+        <p className="text-sm text-[var(--surface-muted-color)]">{t("accountManagement.noTransactions")}</p>
       ) : (
-        <table className="w-full text-left text-sm text-gray-200">
-          <thead className="text-gray-400">
+        <table className="w-full text-left text-sm text-[var(--surface-muted-color)]">
+          <thead className="text-[var(--surface-muted-color)]">
             <tr>
               <th scope="col" className="py-1">{t("accountManagement.date")}</th>
               <th scope="col" className="py-1">{t("accountManagement.type")}</th>
@@ -853,7 +856,9 @@ function TransactionsCard(props: TransactionsCardProps) {
                 <td className="py-1">{row.date}</td>
                 <td className="py-1">{row.type}</td>
                 <td className="py-1">
-                  {isTradeRow(row) ? `${row.units} × ${row.ticker} @ ${row.price_gbp}` : pounds(row.amount_minor)}
+                  {isTradeRow(row)
+                    ? `${row.units ?? "—"} × ${instrumentLabel(row, t("accountManagement.unknownInstrument"))} @ ${money(row.price_gbp)}`
+                    : money((row.amount_minor ?? 0) / 100)}
                 </td>
                 <td className="py-1">{row.reason}</td>
                 <td className="py-1 text-right">
@@ -966,8 +971,8 @@ export function AccountManagement() {
 
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-6">
-      <h1 className="mb-1 text-2xl font-semibold text-white">{t("accountManagement.title")}</h1>
-      <p className="mb-4 text-sm text-gray-400">{t("accountManagement.subtitle")}</p>
+      <h1 className="mb-1 text-2xl font-semibold text-[var(--surface-card-color)]">{t("accountManagement.title")}</h1>
+      <p className="mb-4 text-sm text-[var(--surface-muted-color)]">{t("accountManagement.subtitle")}</p>
       {data.error && (
         <div role="alert" className="mb-4 flex items-start gap-2 text-sm text-red-400">
           <span>{data.error}</span>

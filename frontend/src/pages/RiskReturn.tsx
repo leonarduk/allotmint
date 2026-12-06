@@ -6,6 +6,9 @@ import {
   useState,
   type FormEvent,
 } from 'react';
+import TextSkeleton from '../components/skeletons/TextSkeleton';
+import LoadingStatus from '../components/skeletons/LoadingStatus';
+import ChartSkeleton from '../components/skeletons/ChartSkeleton';
 import { useTranslation } from 'react-i18next';
 import {
   CartesianGrid,
@@ -271,6 +274,7 @@ function SeriesToggle({
   onToggle,
   onRemove,
   unavailableLabel,
+  loading,
   removeLabel,
   indexLabel,
   basisLabel,
@@ -280,6 +284,7 @@ function SeriesToggle({
   onToggle: () => void;
   onRemove?: () => void;
   unavailableLabel: string | null;
+  loading: boolean;
   removeLabel: string;
   indexLabel: string;
   basisLabel: string;
@@ -317,7 +322,15 @@ function SeriesToggle({
         />
         {series.label}
         {unavailableLabel && (
-          <em style={{ opacity: 0.7 }}> ({unavailableLabel})</em>
+          loading ? (
+            <em style={{ opacity: 0.7 }}>
+              {' ('}
+              <TextSkeleton width="3rem" label={unavailableLabel} />
+              {')'}
+            </em>
+          ) : (
+            <em style={{ opacity: 0.7 }}> ({unavailableLabel})</em>
+          )
         )}
       </label>
       {basis && (
@@ -533,14 +546,22 @@ export default function RiskReturn() {
     (s) => !strategies.some((chosen) => chosen.id === s.id)
   );
 
-  const unavailable = (series: ChartSeries): string | null => {
+  const isLoadingSeries = (series: ChartSeries): boolean => {
     if (series.kind === 'benchmark') {
       const ticker = series.id.slice('benchmark:'.length);
-      if (benchmarkResults[ticker] === undefined) return t('common.loading');
+      return benchmarkResults[ticker] === undefined;
     }
     if (series.kind === 'strategy') {
       const result = strategyResults[series.id.slice('strategy:'.length)];
-      if (owner != null && result === undefined) return t('common.loading');
+      return owner != null && result === undefined;
+    }
+    return false;
+  };
+
+  const unavailable = (series: ChartSeries): string | null => {
+    if (isLoadingSeries(series)) return t('common.loading');
+    if (series.kind === 'strategy') {
+      const result = strategyResults[series.id.slice('strategy:'.length)];
       if (result?.missing.length) {
         return t('riskReturn.strategyMissing', {
           sleeves: result.missing.join(', '),
@@ -640,7 +661,11 @@ export default function RiskReturn() {
           </button>
         </div>
       )}
-      {points.loading && <p>{t('common.loading')}</p>}
+      {points.loading && (
+        <LoadingStatus label={t('common.loading')}>
+          <ChartSkeleton height={400} />
+        </LoadingStatus>
+      )}
       {!!points.data?.missing_members.length && (
         <p role="note">
           {t('riskReturn.missingMembers', {
@@ -780,6 +805,7 @@ export default function RiskReturn() {
               hidden={hidden.has(s.id)}
               onToggle={() => toggle(s.id)}
               unavailableLabel={unavailable(s)}
+              loading={isLoadingSeries(s)}
               removeLabel={t('riskReturn.remove')}
               indexLabel={indexLabel}
               basisLabel={basisLabel}
@@ -809,6 +835,7 @@ export default function RiskReturn() {
                 )
               }
               unavailableLabel={unavailable(s)}
+              loading={isLoadingSeries(s)}
               removeLabel={t('riskReturn.remove')}
               indexLabel={indexLabel}
               basisLabel={basisLabel}
@@ -882,6 +909,7 @@ export default function RiskReturn() {
                 )
               }
               unavailableLabel={unavailable(s)}
+              loading={isLoadingSeries(s)}
               removeLabel={t('riskReturn.remove')}
               indexLabel={indexLabel}
               basisLabel={basisLabel}

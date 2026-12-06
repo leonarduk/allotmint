@@ -9,7 +9,7 @@ import {
 import { useDemoReadOnly } from '../hooks/useDemoReadOnly';
 
 const BUTTON =
-  'rounded border border-gray-700 px-3 py-1 text-sm text-white hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50';
+  'rounded btn-outline px-3 py-1 text-sm disabled:cursor-not-allowed disabled:opacity-50';
 const MAX_SHOWN = 500;
 const STATUS_KEY = {
   new: 'statusNew',

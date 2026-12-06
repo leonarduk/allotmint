@@ -511,3 +511,44 @@ def test_a_new_ledger_without_a_transaction_list_gets_one(env, tmp_path, monkeyp
 
     assert response.json()["counts"]["new"] == 1
     assert len(_stored(owner_dir, "isa-2")) == 1
+
+
+@pytest.fixture
+def demo_env(tmp_path, monkeypatch):
+    """An app whose accounts root is the read-only shared dataset (demo mode)."""
+    shared = tmp_path / "shared"
+    (shared / OWNER).mkdir(parents=True)
+    _write(shared / OWNER / "person.json", {"owner": OWNER})
+    monkeypatch.setattr(config, "accounts_root", shared)
+    monkeypatch.setattr(config, "skip_snapshot_warm", True)
+    monkeypatch.setattr("backend.routes.transactions._global_demo_root", lambda: shared.resolve())
+    app = create_app()
+    app.state.accounts_root = shared
+    with TestClient(app) as client:
+        # After startup, whose reconciliation would add rows to a ledger ahead of its holdings.
+        _account(shared / OWNER, "isa", ROWS, isa_kind="stocks_and_shares")
+        yield client, shared
+
+
+def test_export_is_allowed_in_demo_read_only_mode(demo_env):
+    """#11658: export reads only, so the read-only dataset can be exported."""
+    client, shared = demo_env
+    before = (shared / OWNER / "isa_transactions.json").read_bytes()
+
+    response = client.get(f"/accounts/{OWNER}/isa/transactions.csv")
+
+    assert response.status_code == 200, response.text
+    assert response.headers["content-type"].startswith("text/csv")
+    parsed = list(csv.DictReader(io.StringIO(response.content.decode("utf-8-sig"))))
+    assert len(parsed) == len(ROWS)
+    assert (shared / OWNER / "isa_transactions.json").read_bytes() == before
+
+
+def test_import_is_still_refused_in_demo_read_only_mode(demo_env):
+    client, shared = demo_env
+
+    response = _import(client, "isa", _csv("date,type,amount_minor", "2024-02-01,DEPOSIT,1"), dry_run=False)
+
+    assert response.status_code == 400
+    ledger = json.loads((shared / OWNER / "isa_transactions.json").read_text())
+    assert len(ledger["transactions"]) == len(ROWS)

@@ -96,6 +96,12 @@ def _write_partner_link(
     salary alone when they were selected (#11570). A partner with no folder, no
     access or unreadable settings is left untouched: the owner's own save has
     already landed.
+
+    Policy when linking to a partner already linked to a third party: the new
+    link wins (the owner chose it explicitly) and the third party's side is
+    cleared if, and only if, it still points at that partner, so no one-way
+    dangling link is left behind (#11583). Clearing (``link is None``) only
+    undoes our own link; a third party's own choice is left alone.
     """
     if not other or other == owner:
         return
@@ -114,11 +120,16 @@ def _write_partner_link(
     # Clearing only undoes our own link; their own choice is left alone.
     if settings.partner == link or (link is None and settings.partner != owner):
         return
+    displaced = settings.partner if link is not None else None
     settings.partner = link
     try:
         save_pension_settings(other_dir.name, settings, accounts_root)
     except SettingsUnreadableError as exc:
         logger.warning("Partner link not saved for %s: %s", sanitise_log_value(other_dir.name), sanitise_log_value(exc))
+        return
+    if displaced and displaced not in (owner, other_dir.name):
+        # Undo the third party's link back to ``other`` (a no-op if they point elsewhere).
+        _write_partner_link(other_dir.name, displaced, None, accounts_root, identity)
 
 
 @router.get("/pension/settings")

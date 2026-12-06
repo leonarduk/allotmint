@@ -107,3 +107,45 @@ def test_tax_allowances_route_returns_503_when_ledger_usage_fails(monkeypatch, c
     assert resp.status_code == 503
     assert resp.json() == {"detail": "Allowance usage could not be derived from the transaction ledger"}
     assert "owner bob, tax year 2024" in caplog.text
+
+
+def test_tax_allowances_route_uses_child_limits_for_under_18(monkeypatch):
+    """#11695: a child owner gets Junior ISA / child pension limits, not adult ones."""
+    monkeypatch.setattr(config, "skip_snapshot_warm", True)
+    monkeypatch.setattr(config, "disable_auth", True)
+    monkeypatch.setattr("backend.routes.tax.current_tax_year", lambda: "2026-2027")
+    monkeypatch.setattr(
+        "backend.routes.tax.remaining_allowances",
+        lambda owner, ty: {
+            "ISA": {"limit": 20000.0, "used": 1000.0, "remaining": 19000.0},
+            "pension": {"limit": 60000.0, "used": 0.0, "remaining": 60000.0},
+        },
+    )
+    from types import SimpleNamespace
+
+    dobs = {"kid": "2015-06-01", "adult": "1980-01-01"}
+    monkeypatch.setattr(
+        "backend.routes.tax.data_loader.load_person_metadata",
+        lambda owner, root=None: SimpleNamespace(dob=dobs.get(owner)),
+    )
+    from backend.app import create_app
+
+    with TestClient(create_app()) as client:
+        kid = client.get("/tax/allowances", params={"owner": "kid"}).json()["allowances"]
+        adult = client.get("/tax/allowances", params={"owner": "adult"}).json()["allowances"]
+        unknown = client.get("/tax/allowances", params={"owner": "nobody"}).json()["allowances"]
+    assert kid["ISA"]["limit"] == 9000.0 and kid["ISA"]["remaining"] == 8000.0
+    assert kid["ISA"]["child_limit"] is True and "junior-individual" in kid["ISA"]["limit_source"]
+    assert kid["pension"]["limit"] == 3600.0 and kid["pension"]["remaining"] == 3600.0
+    assert adult["ISA"]["limit"] == 20000.0 and "child_limit" not in adult["ISA"]
+    assert unknown["pension"]["limit"] == 60000.0
+
+
+def test_owner_dob_failure_keeps_adult_limits(monkeypatch):
+    from backend.routes import tax
+
+    def boom(owner, root=None):
+        raise FileNotFoundError(owner)
+
+    monkeypatch.setattr(tax.data_loader, "load_person_metadata", boom)
+    assert tax._owner_dob("x", None) is None

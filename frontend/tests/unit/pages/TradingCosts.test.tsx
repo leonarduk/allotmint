@@ -122,6 +122,14 @@ describe('TradingCosts', () => {
     vi.mocked(getTradingCosts).mockResolvedValue(report);
   });
 
+  it('shows a skeleton status, not a bare loading line, while the report loads (#11704)', async () => {
+    vi.mocked(getTradingCosts).mockReturnValue(new Promise(() => {}));
+    const { container } = render(<TradingCosts />);
+
+    expect(await screen.findAllByRole('status')).not.toHaveLength(0);
+    expect(container.querySelector('.animate-pulse')).not.toBeNull();
+  });
+
   it('shows unknown figures as unknown and spread as not measured', async () => {
     render(<TradingCosts />);
 

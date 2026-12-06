@@ -9,6 +9,7 @@ from pydantic import BaseModel
 from backend.auth import get_active_user
 from backend.common import data_loader
 from backend.common.authz import ensure_owner_access
+from backend.common.child_allowances import apply_child_limits
 from backend.common.core_optional import require_core
 from backend.common.tax import harvest_losses
 from backend.config import demo_identity
@@ -70,7 +71,16 @@ def allowances(
     ensure_owner_access(active_user, owner, resolve_accounts_root(request))
     tax_year = current_tax_year()
     data = _derived_allowances(owner, tax_year)
+    data = apply_child_limits(data, _owner_dob(owner, resolve_accounts_root(request)), tax_year)
     return {"owner": owner, "tax_year": tax_year, "allowances": data}
+
+
+def _owner_dob(owner: str, accounts_root: Any) -> str | None:
+    """The owner's date of birth, or ``None`` when no metadata is available."""
+    try:
+        return data_loader.load_person_metadata(owner, accounts_root).dob
+    except (OSError, ValueError, AttributeError):
+        return None
 
 
 def _derived_allowances(owner: str, tax_year: Any) -> Any:

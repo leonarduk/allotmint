@@ -390,6 +390,61 @@ describe('Dividends page', () => {
     expect(order()).toEqual(['LOW.L', 'HIGH.L', 'NONE.L']);
   });
 
+  it('skips a risk row whose series ended more than 10 days before as_of', async () => {
+    groupMock.mockResolvedValue(
+      portfolio('all', [
+        ['EDGE.L', 'Edge'],
+        ['STALE.L', 'Stale'],
+      ])
+    );
+    dividendsMock.mockResolvedValue([]);
+    riskMock.mockResolvedValue({
+      as_of: '2026-10-07',
+      risk_free: { '1': 0.0378 },
+      rows: [
+        // Exactly 10 days behind: still current.
+        { ...riskRow('EDGE.L', 0.1, 1.5), last_date: '2026-09-27' },
+        // 11 days behind: stale, so it must not be shown as a current figure.
+        { ...riskRow('STALE.L', 0.33, 0.7), last_date: '2026-09-26' },
+      ],
+      missing: [],
+    });
+    renderPage();
+
+    const edge = (await screen.findByText('EDGE.L')).closest(
+      'tr'
+    ) as HTMLElement;
+    await waitFor(() => expect(edge).toHaveTextContent('10.00%'));
+    const stale = screen.getByText('STALE.L').closest('tr') as HTMLElement;
+    expect(stale).not.toHaveTextContent('33.00%');
+    expect(stale).not.toHaveTextContent('0.70');
+    expect(
+      within(stale).getAllByText(i18n.t('dividends.none')).length
+    ).toBeGreaterThanOrEqual(2);
+  });
+
+  it('marks a partial-basis risk row as missing some dividends', async () => {
+    groupMock.mockResolvedValue(portfolio('all', [['PARTIAL.L', 'Partial']]));
+    dividendsMock.mockResolvedValue([]);
+    riskMock.mockResolvedValue({
+      as_of: '2026-10-07',
+      risk_free: { '1': 0.0378 },
+      rows: [{ ...riskRow('PARTIAL.L', 0.2, 0.9), return_basis: 'partial' }],
+      missing: [],
+    });
+    renderPage();
+
+    const row = (await screen.findByText('PARTIAL.L')).closest(
+      'tr'
+    ) as HTMLElement;
+    await waitFor(() =>
+      expect(row).toHaveTextContent(
+        `20.00% ${i18n.t('dividends.partialDividendsMarker')}`
+      )
+    );
+    expect(row).not.toHaveTextContent(i18n.t('dividends.priceOnlyMarker'));
+  });
+
   it('hides the risk columns when the deployment lacks the engine', async () => {
     riskMock.mockRejectedValue(
       Object.assign(new Error('Payment required'), { status: 402 })
@@ -445,5 +500,28 @@ describe('Dividends page', () => {
     expect(order()).toEqual(['BIG.L', 'SMALL.L', 'PART.L']);
     fireEvent.click(header);
     expect(order()).toEqual(['SMALL.L', 'BIG.L', 'PART.L']);
+  });
+
+  it('treats a ticker with one known and one unknown position as unknown, not a partial sum', async () => {
+    const group = portfolio('all', [
+      ['MIX.L', 'Mixed'],
+      ['MIX.L', 'Mixed'],
+      ['OK.L', 'Ok'],
+    ]);
+    // Unknown position first, then a known one: order must not matter.
+    const values = [null, 500, 40];
+    group.accounts[0].holdings = group.accounts[0].holdings.map((h, i) => ({
+      ...h,
+      market_value_gbp: values[i],
+    }));
+    groupMock.mockResolvedValue(group);
+    dividendsMock.mockResolvedValue([]);
+    renderPage();
+
+    const ok = (await screen.findByText('OK.L')).closest('tr');
+    expect(ok).toHaveTextContent('£40.00');
+    const mixed = screen.getByText('MIX.L').closest('tr') as HTMLElement;
+    expect(mixed).not.toHaveTextContent('£500.00');
+    expect(mixed).not.toHaveTextContent('£');
   });
 });

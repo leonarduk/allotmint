@@ -219,7 +219,7 @@ export function AddPositionForm({
             aria-label={t('addPosition.collapse')}
             aria-expanded="true"
             aria-controls={controlsId}
-            className="inline-flex items-center gap-1.5 rounded border border-gray-700 px-2 py-0.5 text-sm text-white hover:border-gray-500 hover:bg-gray-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400"
+            className="inline-flex items-center gap-1.5 rounded btn-outline px-2 py-0.5 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400"
           >
             <svg
               aria-hidden="true"

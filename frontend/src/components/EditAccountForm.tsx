@@ -307,7 +307,7 @@ function AccountFields(props: FieldsProps) {
         <button
           type="button"
           onClick={onCancel}
-          className="rounded border border-gray-700 px-3 py-1 text-white hover:border-gray-500 hover:bg-gray-800"
+          className="rounded btn-outline px-3 py-1"
         >
           {t(booked ? 'common.close' : 'common.cancel')}
         </button>
@@ -327,7 +327,7 @@ function AccountFields(props: FieldsProps) {
               !(rate.trim() !== '' || account.interest_rate)
             }
             title={reason()}
-            className="rounded border border-gray-700 px-3 py-1 text-white hover:border-gray-500 hover:bg-gray-800 disabled:opacity-60"
+            className="rounded btn-outline px-3 py-1 disabled:opacity-60"
           >
             {generating
               ? t('editAccountForm.interestGenerating')

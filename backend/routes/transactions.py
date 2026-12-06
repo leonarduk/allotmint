@@ -51,7 +51,13 @@ from backend.common.account_identity import (
     next_account_id,
 )
 from backend.common.account_models import is_account_file_stem
-from backend.common.account_providers import PROVIDER_NAME_MAX_LENGTH, confirm_provider, ensure_provider
+from backend.common.account_providers import (
+    PROVIDER_NAME_MAX_LENGTH,
+    confirm_provider,
+    discard_unused_provider,
+    ensure_provider,
+    ensure_provider_with_status,
+)
 from backend.common.accounts_store import (
     LocalAccountsStore,
     S3AccountsStore,
@@ -2308,6 +2314,16 @@ def _owner_account_documents(
     return account_ids(filenames), documents
 
 
+def accounts_using_provider(store: "AccountsStore", provider_id: str) -> int:
+    """How many accounts, of any owner, refer to ``provider_id``."""
+    count = 0
+    for owner in store.list_owners():
+        _, documents = _owner_account_documents(store, owner)
+        # An account can be in both the global and the writable data: count it once.
+        count += len({name.casefold() for name, doc in documents if doc.get("provider_id") == provider_id})
+    return count
+
+
 def _used_display_names(documents: Iterable[Tuple[str, Mapping[str, Any]]], except_file: str = "") -> set[str]:
     """Case-folded display names of ``documents``, leaving out the account in ``except_file``."""
     return {
@@ -2490,19 +2506,22 @@ def _apply_interest_update(fields: Dict[str, str], payload: AccountUpdate) -> No
             fields[field] = f"{value:g}"
 
 
-def _apply_provider(store: "AccountsStore", fields: Dict[str, str], name: Optional[str]) -> Optional[Dict[str, str]]:
-    """Point ``fields`` at the provider called ``name`` and return it.
+def _apply_provider(
+    store: "AccountsStore", fields: Dict[str, str], name: Optional[str]
+) -> Optional[Tuple[Dict[str, str], bool]]:
+    """Point ``fields`` at the provider called ``name``; return ``(provider, created)``.
 
-    A blank name removes the provider and ``None`` leaves it; both return ``None``.
+    ``created`` is true when this call added the provider to the list. A blank
+    name removes the provider and ``None`` leaves it; both return ``None``.
     """
     if name is None:
         return None
     if not name.strip():
         fields.pop("provider_id", None)
         return None
-    provider = ensure_provider(store, name)
+    provider, created = ensure_provider_with_status(store, name)
     fields["provider_id"] = provider["id"]
-    return provider
+    return provider, created
 
 
 def _requested_account_currency(value: Optional[str], account: str) -> str:
@@ -2556,24 +2575,31 @@ def _write_account_metadata(
     # Checked first: editing an unparseable document would replace its contents.
     if not store.read_document(owner, filename):
         raise unreadable
-    with store.edit_document(owner, filename, default={}, trailing_newline=True) as document:
-        if not document:
-            raise unreadable
-        before = account_metadata(document)
-        _apply_currency_update(store, owner, account, document, payload)
-        _reject_cash_kind_over_investments(store, owner, account, document, payload.isa_kind)
-        fields = _plan_account_update(account, document, used_names, payload)
-        provider = _apply_provider(store, fields, payload.provider)
-        for field in METADATA_FIELDS:
-            # Unchanged values stay as stored, including a blank or null one.
-            if fields.get(field) == before.get(field):
-                continue
-            if field in fields:
-                document[field] = fields[field]
-            else:
-                document.pop(field, None)
-    if provider:
-        confirm_provider(store, provider)
+    applied: Optional[Tuple[Dict[str, str], bool]] = None
+    try:
+        with store.edit_document(owner, filename, default={}, trailing_newline=True) as document:
+            if not document:
+                raise unreadable
+            before = account_metadata(document)
+            _apply_currency_update(store, owner, account, document, payload)
+            _reject_cash_kind_over_investments(store, owner, account, document, payload.isa_kind)
+            fields = _plan_account_update(account, document, used_names, payload)
+            applied = _apply_provider(store, fields, payload.provider)
+            for field in METADATA_FIELDS:
+                # Unchanged values stay as stored, including a blank or null one.
+                if fields.get(field) == before.get(field):
+                    continue
+                if field in fields:
+                    document[field] = fields[field]
+                else:
+                    document.pop(field, None)
+    except Exception:
+        # The account was not saved: drop a provider added for it, unless an account uses it.
+        if applied and applied[1]:
+            discard_unused_provider(store, applied[0], accounts_using_provider)
+        raise
+    if applied:
+        confirm_provider(store, applied[0])
     return fields
 
 

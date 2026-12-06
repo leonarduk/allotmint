@@ -310,7 +310,7 @@ export function CsvImportForm({ owner, accountTypes, accountNames, onImported }:
           value="import"
           disabled={!canSubmit || demoReadOnly}
           title={reason()}
-          className="rounded border border-gray-700 px-3 py-1 text-white hover:border-gray-500 hover:bg-gray-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400 disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded btn-outline px-3 py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {status.kind === 'submitting' && status.action === 'import'
             ? t('csvImportForm.importing')

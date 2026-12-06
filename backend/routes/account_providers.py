@@ -31,16 +31,15 @@ from backend.common.account_providers import (
 )
 from backend.common.conditional_store import StoreUnavailable
 from backend.routes._admin import require_deployment_admin
-from backend.routes.transactions import (
-    _owner_account_documents,
-    _require_writable_store,
-    resolve_writable_store,
-)
+from backend.routes.transactions import _require_writable_store, accounts_using_provider, resolve_writable_store
 
 router = APIRouter(tags=["account-providers"])
 
 _Cleaned = TypeVar("_Cleaned")
 _Result = TypeVar("_Result")
+
+# Looked up by this name at call time, so tests can wrap it.
+_accounts_using = accounts_using_provider
 
 
 class ProviderCreate(BaseModel):
@@ -53,10 +52,13 @@ class ProviderCreate(BaseModel):
 
 
 class ProviderUpdate(BaseModel):
-    """Body of ``PATCH /account-providers/{provider_id}``; an omitted field is left as it is."""
+    """Body of ``PATCH /account-providers/{provider_id}``; an omitted field is left as it is.
+
+    ``url``: omitted leaves it, ``""`` (or blank) removes it, and an explicit
+    ``null`` is refused with 422 so that it is never mistaken for either.
+    """
 
     name: Optional[str] = Field(default=None, max_length=PROVIDER_NAME_MAX_LENGTH)
-    # Blank removes the URL.
     url: Optional[str] = Field(default=None, max_length=PROVIDER_URL_MAX_LENGTH)
 
     model_config = ConfigDict(extra="forbid")
@@ -93,16 +95,6 @@ def _require_entry(entries: List[Any], provider_id: str) -> Dict[str, Any]:
     return entry
 
 
-def _accounts_using(store: AccountsStore, provider_id: str) -> int:
-    """How many accounts, of any owner, refer to ``provider_id``."""
-    count = 0
-    for owner in store.list_owners():
-        _, documents = _owner_account_documents(store, owner)
-        # An account can be in both the global and the writable data: count it once.
-        count += len({name.casefold() for name, doc in documents if doc.get("provider_id") == provider_id})
-    return count
-
-
 @router.get("/account-providers")
 def list_providers(request: Request) -> Dict[str, Any]:
     """Every provider, ordered by name. A demo visitor gets none: the list is the household's."""
@@ -130,16 +122,22 @@ def create_provider(request: Request, payload: ProviderCreate) -> Dict[str, str]
 
 @router.patch("/account-providers/{provider_id}", dependencies=[Depends(require_deployment_admin)])
 def update_provider(request: Request, provider_id: str, payload: ProviderUpdate) -> Dict[str, str]:
-    """Rename a provider or set or clear its URL; accounts using it follow."""
+    """Rename a provider or set or clear its URL; accounts using it follow.
+
+    ``url`` omitted leaves the URL as it is, ``""`` removes it and ``null`` is a 422.
+    """
+    url_given = "url" in payload.model_fields_set
+    if url_given and payload.url is None:
+        raise HTTPException(status_code=422, detail='url must be a string; send "" to clear it')
     name = None if payload.name is None else _checked(clean_provider_name, payload.name)
-    url = None if payload.url is None else _checked(clean_provider_url, payload.url)
+    url = _checked(clean_provider_url, payload.url) if payload.url is not None else None
 
     def change(entries: List[Any]) -> Dict[str, Any]:
         entry = _require_entry(entries, provider_id)
         if name is not None:
             _reject_taken_name(entries, name, own_id=provider_id)
             entry["name"] = name
-        if payload.url is not None:
+        if url_given:
             if url:
                 entry["url"] = url
             else:

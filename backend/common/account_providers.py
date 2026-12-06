@@ -188,18 +188,57 @@ def append_provider(entries: List[Any], name: str, url: Optional[str] = None) ->
     return entry
 
 
+def ensure_provider_with_status(store: AccountsStore, name: str) -> Tuple[Dict[str, str], bool]:
+    """``(provider, created)``: the provider called ``name`` (ignoring case), added if there is none.
+
+    ``created`` is true only when this call added it. Once the account referring
+    to it is saved, call :func:`confirm_provider`; if that account is not saved,
+    :func:`discard_unused_provider` removes a provider that was ``created``.
+    """
+    cleaned = clean_provider_name(name)
+    existing = find_by_name(read_providers(store), cleaned)
+    if existing:
+        return existing, False
+    created = False
+
+    def add(entries: List[Any]) -> Dict[str, Any]:
+        nonlocal created
+        found = find_by_name(entries, cleaned)
+        created = found is None  # reset on each retry: the list may have changed
+        return dict(found or append_provider(entries, cleaned))
+
+    return update_providers(store, add), created
+
+
 def ensure_provider(store: AccountsStore, name: str) -> Dict[str, str]:
     """The provider called ``name`` (ignoring case), adding it if there is none.
 
     Once the account referring to it is saved, call :func:`confirm_provider`.
     """
-    cleaned = clean_provider_name(name)
-    existing = find_by_name(read_providers(store), cleaned)
-    if existing:
-        return existing
-    return update_providers(
-        store, lambda entries: dict(find_by_name(entries, cleaned) or append_provider(entries, cleaned))
-    )
+    return ensure_provider_with_status(store, name)[0]
+
+
+def discard_unused_provider(
+    store: AccountsStore, provider: Mapping[str, str], accounts_using: Callable[[AccountsStore, str], int]
+) -> None:
+    """Remove ``provider`` after the account meant to use it failed to save.
+
+    Only removed if ``accounts_using`` finds no account referring to it, counted
+    inside the update so a concurrent account save is recounted. A failure here
+    is logged, not raised: it must not hide the error that led to it.
+    """
+
+    def drop(entries: List[Any]) -> None:
+        entry = find_by_id(entries, provider["id"])
+        if entry is not None and not accounts_using(store, provider["id"]):
+            entries.remove(entry)
+
+    try:
+        update_providers(store, drop)
+    except Exception as exc:  # noqa: BLE001 - best effort; the caller re-raises the original error
+        logger.warning(
+            "Could not remove unused provider %s: %s", sanitise_log_value(provider["id"]), sanitise_log_value(exc)
+        )
 
 
 def confirm_provider(store: AccountsStore, provider: Mapping[str, str]) -> None:

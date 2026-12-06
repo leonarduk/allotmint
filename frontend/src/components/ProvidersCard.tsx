@@ -10,7 +10,7 @@ import { FIELD_CLASS, PROVIDER_NAME_MAX_LENGTH } from './accountFormFields';
 import { ProviderName } from './ProviderName';
 
 const BUTTON =
-  'rounded border border-gray-700 px-3 py-1 text-sm text-white hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50';
+  'rounded btn-outline px-3 py-1 text-sm disabled:cursor-not-allowed disabled:opacity-50';
 
 // An API error's message is the backend's `detail`, which says what to fix.
 const errorText = (error: unknown) =>
@@ -60,7 +60,7 @@ function ProviderForm({ provider, onSaved, onCancel }: FormProps) {
       <div>
         <label
           htmlFor="provider-name"
-          className="mb-1 block text-sm text-gray-300"
+          className="mb-1 block text-sm text-[var(--surface-muted-color)]"
         >
           {t('providers.name')}
         </label>
@@ -77,7 +77,7 @@ function ProviderForm({ provider, onSaved, onCancel }: FormProps) {
       <div>
         <label
           htmlFor="provider-url"
-          className="mb-1 block text-sm text-gray-300"
+          className="mb-1 block text-sm text-[var(--surface-muted-color)]"
         >
           {t('providers.url')}
         </label>
@@ -128,9 +128,9 @@ function ProviderRow({ provider, onEdit, onRemove }: RowProps) {
     </button>
   );
   return (
-    <li className="flex flex-wrap items-center gap-3 text-sm text-gray-200">
+    <li className="flex flex-wrap items-center gap-3 text-sm text-[var(--surface-muted-color)]">
       <ProviderName provider={provider} />
-      <span className="min-w-0 break-all text-gray-400">{provider.url}</span>
+      <span className="min-w-0 break-all text-[var(--surface-muted-color)]">{provider.url}</span>
       <span className="ml-auto flex gap-3">
         {action(t('providers.edit'), onEdit)}
         {action(t('providers.remove'), onRemove)}
@@ -169,9 +169,9 @@ export function ProvidersCard() {
   }
 
   return (
-    <section className="mb-6 rounded-lg border border-[var(--surface-card-border)] bg-gray-900/70 p-4">
+    <section className="mb-6 rounded-lg border border-[var(--surface-card-border)] bg-[var(--surface-card-bg)] p-4">
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="text-lg font-semibold text-white">
+        <h2 className="text-lg font-semibold text-[var(--surface-card-color)]">
           <button
             type="button"
             onClick={() => setOpen((value) => !value)}
@@ -187,7 +187,7 @@ export function ProvidersCard() {
               ▶
             </span>
             <span>{t('providers.title')}</span>
-            <span className="text-sm font-normal text-gray-400">
+            <span className="text-sm font-normal text-[var(--surface-muted-color)]">
               ({providers.length})
             </span>
           </button>
@@ -211,9 +211,9 @@ export function ProvidersCard() {
         </div>
       )}
       <div id={panelId} hidden={!open} className="mt-1">
-        <p className="mb-3 text-sm text-gray-400">{t('providers.subtitle')}</p>
+        <p className="mb-3 text-sm text-[var(--surface-muted-color)]">{t('providers.subtitle')}</p>
         {providers.length === 0 ? (
-          <p className="text-sm text-gray-400">{t('providers.empty')}</p>
+          <p className="text-sm text-[var(--surface-muted-color)]">{t('providers.empty')}</p>
         ) : (
           <ul className="space-y-2">
             {providers.map((provider) => (

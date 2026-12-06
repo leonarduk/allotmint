@@ -716,8 +716,8 @@ export default function App({ onLogout }: AppProps) {
               {t('app.modes.instrument', { defaultValue: 'Instruments' })}
             </h1>
             {selectedGroup === 'all' && instruments.length > 0 && (
-              <div className="mb-4 rounded-lg border border-[var(--surface-card-border)] bg-black/20 p-3">
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-400">
+              <div className="mb-4 rounded-lg border border-[var(--surface-card-border)] bg-[var(--surface-card-bg)] p-3">
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--surface-muted-color)]">
                   {t('app.exportInstruments')}
                 </p>
                 <div className="flex flex-wrap items-center gap-2">
@@ -725,7 +725,7 @@ export default function App({ onLogout }: AppProps) {
                     type="button"
                     onClick={handleInstrumentExportCsv}
                     aria-label={t('app.exportInstrumentsCsvAria')}
-                    className="rounded border border-gray-700 px-3 py-1 text-white hover:border-gray-500 hover:bg-gray-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400"
+                    className="rounded btn-outline px-3 py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400"
                   >
                     {t('app.exportCsv')}
                   </button>
@@ -733,7 +733,7 @@ export default function App({ onLogout }: AppProps) {
                     type="button"
                     onClick={handleInstrumentExportPdf}
                     aria-label={t('app.exportInstrumentsPdfAria')}
-                    className="rounded border border-gray-700 px-3 py-1 text-white hover:border-gray-500 hover:bg-gray-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400"
+                    className="rounded btn-outline px-3 py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400"
                   >
                     {t('app.exportPdf')}
                   </button>

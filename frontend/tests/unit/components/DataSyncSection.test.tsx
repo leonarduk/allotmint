@@ -1,4 +1,4 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -34,12 +34,10 @@ const configured = {
 
 async function renderExpanded() {
   render(<DataSyncSection />);
-  const heading = await screen.findByRole('heading', {
+  const trigger = await screen.findByRole('button', {
     name: 'Data sync with git',
+    expanded: false,
   });
-  const trigger = within(heading.parentElement as HTMLElement).getByLabelText(
-    'Expand'
-  );
   await act(async () => {
     await userEvent.click(trigger);
   });

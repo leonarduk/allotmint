@@ -2591,7 +2591,15 @@
       "empty": "Sem registos disponíveis.",
       "error": "Falha ao carregar os registos.",
       "refresh": "Atualizar registos",
-      "title": "Registos"
+      "title": "Registos",
+      "filter": "Filtrar",
+      "level": "Nível",
+      "allLevels": "Todos os níveis",
+      "levelAndAbove": "{{level}} e superior",
+      "copy": "Copiar linhas mostradas",
+      "copied": "Copiado",
+      "copyFailed": "Não foi possível copiar",
+      "noMatches": "Nenhuma linha corresponde ao filtro."
     },
     "notifications": {
       "denied": "Permissão de push negada.",
@@ -3689,8 +3697,6 @@
     "priceTrendFor": "Tendência de preço de {{ticker}}"
   },
   "sectionCard": {
-    "collapse": "Recolher",
-    "expand": "Expandir",
     "noItems": "Sem itens."
   },
   "questBoard": {

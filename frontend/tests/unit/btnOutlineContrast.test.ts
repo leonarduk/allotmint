@@ -15,7 +15,7 @@ function ratio(a: string, b: string): number {
 }
 
 function token(block: string, name: string): string {
-  const m = block.match(new RegExp(`${name}:\s*([^;]+);`));
+  const m = block.match(new RegExp(`${name}:\\s*([^;]+);`));
   if (!m) throw new Error(`missing ${name}`);
   return m[1].trim();
 }

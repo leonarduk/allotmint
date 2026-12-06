@@ -37,7 +37,7 @@ const CASH_TYPES: CashTransactionType[] = ["DEPOSIT", "WITHDRAWAL", "INTEREST", 
 const FIELD = "w-full rounded border border-gray-700 bg-gray-800 p-2 text-white";
 const BUTTON =
   "rounded btn-outline px-3 py-1 text-sm disabled:cursor-not-allowed disabled:opacity-50";
-const CARD = "mb-6 rounded-lg border border-[var(--surface-card-border)] bg-gray-900/70 p-4";
+const CARD = "mb-6 rounded-lg border border-[var(--surface-card-border)] bg-[var(--surface-card-bg)] p-4";
 
 const isCashIsa = (account: Account) => account.isa_kind === "cash";
 const isForeign = (account: Account) => !isSterling(accountCurrency(account));
@@ -712,7 +712,7 @@ function AccountsCard({ accounts, loadFailed, selected, onSelect, onAdd, onEdit,
                 type="button"
                 aria-pressed={sameAccount(entry, selected)}
                 onClick={() => onSelect(entry.account_type)}
-                className={`${BUTTON} ${sameAccount(entry, selected) ? "bg-gray-800" : ""}`}
+                className={`${BUTTON} ${sameAccount(entry, selected) ? "bg-[var(--surface-muted-bg)]" : ""}`}
               >
                 {accountLabel(entry)}
                 {isCashIsa(entry) ? ` · ${t("addAccountForm.isaKinds.cash")}` : ""}

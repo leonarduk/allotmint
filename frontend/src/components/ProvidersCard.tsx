@@ -169,7 +169,7 @@ export function ProvidersCard() {
   }
 
   return (
-    <section className="mb-6 rounded-lg border border-[var(--surface-card-border)] bg-gray-900/70 p-4">
+    <section className="mb-6 rounded-lg border border-[var(--surface-card-border)] bg-[var(--surface-card-bg)] p-4">
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="text-lg font-semibold text-white">
           <button

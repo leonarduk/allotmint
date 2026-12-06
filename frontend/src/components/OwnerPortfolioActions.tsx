@@ -57,7 +57,7 @@ export function OwnerPortfolioActions({ owner, asOf, accounts, activeAccountType
   const openPosition = () => { setShowPosition(true); positionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); };
   const buttonClass = "rounded btn-outline px-3 py-1.5 text-sm disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent";
 
-  return <section className="mb-6 rounded-lg border border-[var(--surface-card-border)] bg-gray-900/70 p-4">
+  return <section className="mb-6 rounded-lg border border-[var(--surface-card-border)] bg-[var(--surface-card-bg)] p-4">
     {accounts.length > 0 && <div className="mb-4 flex flex-wrap items-center gap-2">
       {!familyMvpEnabled && <>
         <button type="button" onClick={() => downloadPortfolioCsv(portfolio)} aria-label={t("ownerPortfolioActions.exportCsvAria")} className={buttonClass}>{t("ownerPortfolioActions.exportCsv")}</button>

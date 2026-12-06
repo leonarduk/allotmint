@@ -544,6 +544,9 @@ class AccountCreate(BaseModel):
     display_name: str | None = Field(default=None, max_length=DISPLAY_NAME_MAX_LENGTH)
     # A provider's name; one not yet in the shared list is added to it (#11643).
     provider: str | None = Field(default=None, max_length=PROVIDER_NAME_MAX_LENGTH)
+    # Annual rate and booking day, as on update; both optional (null or omitted = none).
+    interest_rate: Optional[float] = Field(default=None, gt=INTEREST_RATE_MIN_PCT, le=INTEREST_RATE_MAX_PCT)
+    interest_day: Optional[int] = Field(default=None, ge=INTEREST_DAY_MIN, le=INTEREST_DAY_MAX)
 
 
 class AccountUpdate(BaseModel):
@@ -2340,6 +2343,12 @@ def _plan_new_account(
     return next_account_id(slug, taken), {"isa_kind": payload.isa_kind, "display_name": name}
 
 
+def _new_account_interest(payload: AccountCreate) -> Dict[str, str]:
+    """The interest settings a new account is created with; unset ones are left out."""
+    values = ((INTEREST_RATE_FIELD, payload.interest_rate), (INTEREST_DAY_FIELD, payload.interest_day))
+    return {field: f"{value:g}" for field, value in values if value is not None}
+
+
 def _write_new_account(store: "AccountsStore", owner: str, account: str, fields: Mapping[str, str]) -> None:
     """Create ``<account>.json``; 409 if another request created it first."""
     document = {"owner": owner, "account_type": account, **fields, "holdings": []}
@@ -2378,6 +2387,7 @@ def create_account(
     provider = ensure_provider(store, name) if name else None
     if provider:
         metadata = {**metadata, "provider_id": provider["id"]}
+    metadata = {**metadata, **_new_account_interest(payload)}
     fields = {"currency": currency, "last_updated": date.today().isoformat(), **metadata}
     _write_new_account(store, owner, account, fields)
     if provider:

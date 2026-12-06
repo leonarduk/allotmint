@@ -201,6 +201,35 @@ def test_out_of_range_settings_are_rejected(client, owner_dir, body):
     assert "interest" not in _read(owner_dir / f"{ACCOUNT}.json")
 
 
+def test_a_new_account_is_created_with_its_interest_settings(client, owner_dir):
+    resp = client.post(
+        "/accounts", json={"owner": OWNER, "account_type": "savings", "interest_rate": 4.25, "interest_day": 5}
+    )
+
+    assert resp.status_code == 201
+    assert (resp.json()["interest_rate"], resp.json()["interest_day"]) == ("4.25", "5")
+    stored = _read(owner_dir / "savings.json")
+    assert (stored["interest_rate"], stored["interest_day"]) == ("4.25", "5")
+
+
+def test_a_new_account_without_interest_settings_stores_none(client, owner_dir):
+    resp = client.post("/accounts", json={"owner": OWNER, "account_type": "savings", "interest_rate": None})
+
+    assert resp.status_code == 201
+    stored = _read(owner_dir / "savings.json")
+    assert "interest_rate" not in stored and "interest_day" not in stored
+
+
+@pytest.mark.parametrize(
+    "body", [{"interest_rate": 0}, {"interest_rate": 30}, {"interest_day": 31}, {"interest_day": 0}]
+)
+def test_a_new_account_rejects_out_of_range_interest(client, owner_dir, body):
+    resp = client.post("/accounts", json={"owner": OWNER, "account_type": "savings", **body})
+
+    assert resp.status_code == 422
+    assert not (owner_dir / "savings.json").exists()
+
+
 def test_accounts_without_settings_are_unchanged(client, owner_dir):
     _seed(owner_dir, rate=None, day=None)
 

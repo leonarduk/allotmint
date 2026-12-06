@@ -17,6 +17,8 @@ import {
   offeredIsaKinds,
 } from './accountFormFields';
 import { CurrencyField } from './CurrencyField';
+import { InterestFields } from './InterestFields';
+import { interestValidity, numberOrNull } from './interestValidation';
 import { ProviderField } from './ProviderField';
 import { notifyProvidersChanged, useProviders } from '../hooks/useProviders';
 import { useProviderChoice } from '../hooks/useProviderChoice';
@@ -134,12 +136,6 @@ const SKIP_REASON_KEYS: Record<string, string> = {
   cash_not_in_ledger: 'editAccountForm.interestCashNotInLedger',
 };
 
-/** A rate/day box: blank means "not set", which the API takes as a clear. */
-function numberOrNull(value: string): number | null {
-  const text = value.trim();
-  return text === '' ? null : Number(text);
-}
-
 /** One account's name, provider, currency, interest and, for an ISA, kind. Only changed fields are sent. */
 function AccountFields(props: FieldsProps) {
   const { owner, account, onSaved, onCancel, booked, onBooked } = props;
@@ -161,14 +157,7 @@ function AccountFields(props: FieldsProps) {
   const nameChanged = name.trim() !== (account.display_name ?? '').trim();
   const rateChanged = rate.trim() !== (account.interest_rate ?? '');
   const dayChanged = day.trim() !== (account.interest_day ?? '');
-  // Rates are percents up to 25, days are whole days 1-28 (see backend
-  // interest/accrual.py): validated here so a typo is not a round trip.
-  const rateInvalid =
-    rate.trim() !== '' &&
-    (!Number.isFinite(Number(rate)) || Number(rate) <= 0 || Number(rate) > 25);
-  const dayInvalid =
-    day.trim() !== '' && (!/^\d+$/.test(day.trim()) || Number(day) < 1 || Number(day) > 28);
-  const interestInvalid = rateInvalid || dayInvalid;
+  const { invalid: interestInvalid } = interestValidity(rate, day);
   const interestChanged = rateChanged || dayChanged;
 
   function describeGeneration(result: InterestGenerationResponse): string {
@@ -293,61 +282,13 @@ function AccountFields(props: FieldsProps) {
       </div>
       <ProviderField idPrefix="edit-account" list={providerList} choice={provider} />
       <CurrencySection account={account} fields={money} />
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div>
-          <label
-            htmlFor="edit-account-interest-rate"
-            className="mb-1 block text-sm text-gray-300"
-          >
-            {t('editAccountForm.interestRate')}
-          </label>
-          <input
-            id="edit-account-interest-rate"
-            type="number"
-            inputMode="decimal"
-            min={0}
-            max={25}
-            step="0.01"
-            value={rate}
-            onChange={(e) => setRate(e.target.value)}
-            aria-invalid={rateInvalid}
-            placeholder="0.00"
-            className={FIELD_CLASS}
-          />
-          <p className="mt-1 text-xs text-gray-400">
-            {t('editAccountForm.interestRateHint')}
-          </p>
-        </div>
-        <div>
-          <label
-            htmlFor="edit-account-interest-day"
-            className="mb-1 block text-sm text-gray-300"
-          >
-            {t('editAccountForm.interestDay')}
-          </label>
-          <input
-            id="edit-account-interest-day"
-            type="number"
-            inputMode="numeric"
-            min={1}
-            max={28}
-            step={1}
-            value={day}
-            onChange={(e) => setDay(e.target.value)}
-            aria-invalid={dayInvalid}
-            placeholder="1"
-            className={FIELD_CLASS}
-          />
-          <p className="mt-1 text-xs text-gray-400">
-            {t('editAccountForm.interestDayHint')}
-          </p>
-        </div>
-      </div>
-      {interestInvalid && (
-        <p role="alert" className="text-sm text-red-500">
-          {t('editAccountForm.interestInvalid')}
-        </p>
-      )}
+      <InterestFields
+        idPrefix="edit-account"
+        rate={rate}
+        day={day}
+        onRateChange={setRate}
+        onDayChange={setDay}
+      />
       <div className="flex gap-2">
         <button
           type="submit"

@@ -4395,8 +4395,8 @@
     "alt": "avatar de l'utilisateur"
   },
   "appHeader": {
-    "notifications": "notifications",
-    "chat": "chat",
+    "notifications": "Ouvrir les notifications",
+    "chat": "Ouvrir le chat",
     "chatDetached": "Le chat est ouvert dans sa propre fenêtre"
   },
   "notificationsDrawer": {

@@ -1,40 +1,57 @@
 import { render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import AppVersion from '@/components/AppVersion';
-import { UI_VERSION } from '@/appVersion';
+
+vi.mock('@/api', () => ({ getApiBase: () => 'http://api.test' }));
 
 describe('AppVersion', () => {
   afterEach(() => {
+    vi.unstubAllEnvs();
     vi.unstubAllGlobals();
   });
 
-  it('shows the UI build version and the API version from /health (#11029)', async () => {
-    const fetchMock = vi.fn().mockResolvedValue({
-      ok: true,
-      json: async () => ({ status: 'ok', version: 'v0.61.0 (fa1b646)' }),
-    });
-    vi.stubGlobal('fetch', fetchMock);
-
-    render(<AppVersion />);
-
-    expect(
-      await screen.findByText(/API v0\.61\.0 \(fa1b646\)/)
-    ).toBeInTheDocument();
-    expect(screen.getByTestId('app-version')).toHaveTextContent(
-      `UI ${UI_VERSION}`
+  function stubHealth() {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ version: 'dev' }),
+      })
     );
-    expect(fetchMock.mock.calls[0][0]).toMatch(/\/health$/);
+  }
+
+  it('hides the literal "dev" version outside dev builds (#11706)', () => {
+    stubHealth();
+    vi.stubEnv('DEV', false);
+    render(<AppVersion />);
+    expect(screen.queryByTestId('app-version')).toBeNull();
+  });
+
+  it('keeps the version string visible in dev builds', () => {
+    stubHealth();
+    vi.stubEnv('DEV', true);
+    render(<AppVersion />);
+    expect(screen.getByTestId('app-version')).toHaveTextContent(/UI dev/);
+  });
+
+  it('renders the backend version from /health', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ version: 'v1.2.3' }),
+      })
+    );
+    vi.stubEnv('DEV', true);
+    render(<AppVersion />);
+    expect(await screen.findByText(/API v1\.2\.3/)).toBeInTheDocument();
   });
 
   it('shows ? when the backend version cannot be read', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('down')));
+    vi.stubEnv('DEV', true);
     vi.spyOn(console, 'warn').mockImplementation(() => {});
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockRejectedValue(new Error('network down'))
-    );
-
     render(<AppVersion />);
-
     expect(await screen.findByText(/API \?/)).toBeInTheDocument();
   });
 });

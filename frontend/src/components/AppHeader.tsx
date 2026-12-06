@@ -129,6 +129,7 @@ export default function AppHeader({
         <InstrumentSearchBarToggle />
         <button
           aria-label={t('appHeader.notifications')}
+          title={t('appHeader.notifications')}
           onClick={() => setNotificationsOpen(true)}
           style={{
             background: 'none',
@@ -143,7 +144,9 @@ export default function AppHeader({
         <button
           aria-label={t('appHeader.chat')}
           aria-pressed={chatDetached || undefined}
-          title={chatDetached ? t('appHeader.chatDetached') : undefined}
+          title={
+            chatDetached ? t('appHeader.chatDetached') : t('appHeader.chat')
+          }
           onClick={openChat}
           onMouseEnter={() => void loadChatPanel()}
           onFocus={() => void loadChatPanel()}

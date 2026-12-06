@@ -122,6 +122,7 @@
     "description": "This threshold isn't wired into alert generation yet in this deployment. Today's alerts come from a fixed, account-wide check that runs during the daily price refresh: any holding more than 10% away from its cost basis is flagged, across every portfolio.",
     "forbiddenNotice": "Alerts are scoped to a single signed-in identity and can't be changed for {{owner}} from here.",
     "managingFor": "Managing this setting for {{owner}}.",
+    "preview": "Preview — not yet applied to alerts",
     "push": {
       "denied": "Push permission denied.",
       "disable": "Disable Push Alerts",
@@ -3599,7 +3600,8 @@
     "type": "Type",
     "warnings": "Warnings",
     "requested": "Requested",
-    "requestApproval": "Request Approval"
+    "requestApproval": "Request Approval",
+    "chooseOwner": "Choose an owner above to see their trades and compliance warnings."
   },
   "trade": {
     "valid": "Trade valid",
@@ -3817,7 +3819,9 @@
     "excludesUnknownSales_one": "(excludes {{count}} sale with unknown cost)",
     "excludesUnknownSales_other": "(excludes {{count}} sales with unknown cost)",
     "realisedGainCaveat": "Realised gain uses Section 104 average-cost pooling. HMRC's same-day and 30-day (bed-and-breakfast) matching rules are not applied, so treat it as an estimate, not a tax computation.",
+    "title": "Transactions",
     "income": "Income:",
+    "incomeHint": "Dividends and interest received (all types, not just dividends).",
     "fees": "Fees:",
     "loadManualFailed": "Failed to load manual holdings.",
     "requiredFields": "Owner, account, and ticker are required.",
@@ -5400,7 +5404,8 @@
     "report": "Report",
     "duration": "{{seconds}}s",
     "usage": "Model {{model}} · {{tokensIn}} in / {{tokensOut}} out tokens · ${{cost}}",
-    "pollTimeout": "Stopped waiting for this run: it is still marked as running. Check the run history later."
+    "pollTimeout": "Stopped waiting for this run: it is still marked as running. Check the run history later.",
+    "summary": "{{total}} bots: {{ran}} have run and {{never}} never run. Separately, {{notScheduled}} are not scheduled on this server (some of those may also have run)."
   },
   "statementReconcile": {
     "title": "Reconcile statement",

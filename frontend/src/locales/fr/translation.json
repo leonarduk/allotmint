@@ -122,6 +122,7 @@
     "description": "Ce seuil n'est pas encore relié à la génération des alertes dans cet environnement. Les alertes actuelles proviennent d'une vérification fixe, appliquée à l'ensemble du compte, exécutée lors de l'actualisation quotidienne des prix : toute position s'écartant de plus de 10 % de son prix de revient est signalée, pour tous les portefeuilles.",
     "forbiddenNotice": "Les alertes sont liées à une seule identité connectée et ne peuvent pas être modifiées pour {{owner}} depuis ici.",
     "managingFor": "Gestion de ce paramètre pour {{owner}}.",
+    "preview": "Aperçu — pas encore appliqué aux alertes",
     "push": {
       "denied": "Permission de push refusée.",
       "disable": "Désactiver les alertes Push",
@@ -3606,7 +3607,8 @@
     "type": "Type",
     "warnings": "Avertissements",
     "requested": "Demandé",
-    "requestApproval": "Demander l’approbation"
+    "requestApproval": "Demander l’approbation",
+    "chooseOwner": "Choisissez un propriétaire ci-dessus pour voir ses opérations et alertes de conformité."
   },
   "trade": {
     "valid": "Opération valide",
@@ -3824,7 +3826,9 @@
     "excludesUnknownSales_one": "(exclut {{count}} vente au coût inconnu)",
     "excludesUnknownSales_other": "(exclut {{count}} ventes au coût inconnu)",
     "realisedGainCaveat": "La plus-value réalisée utilise le pool au coût moyen de la Section 104. Les règles d'appariement HMRC du jour même et des 30 jours (bed-and-breakfast) ne sont pas appliquées : c'est une estimation, pas un calcul fiscal.",
+    "title": "Transactions",
     "income": "Revenus :",
+    "incomeHint": "Dividendes et intérêts reçus (tous types, pas seulement les dividendes).",
     "fees": "Frais :",
     "loadManualFailed": "Échec du chargement des positions manuelles.",
     "requiredFields": "Le titulaire, le compte et le ticker sont obligatoires.",
@@ -5407,7 +5411,8 @@
     "report": "Rapport",
     "duration": "{{seconds}} s",
     "usage": "Modèle {{model}} · {{tokensIn}} en entrée / {{tokensOut}} en sortie · ${{cost}}",
-    "pollTimeout": "Attente de cette exécution arrêtée : elle est toujours marquée en cours. Consultez l’historique plus tard."
+    "pollTimeout": "Attente de cette exécution arrêtée : elle est toujours marquée en cours. Consultez l’historique plus tard.",
+    "summary": "{{total}} bots : {{ran}} ont tourné et {{never}} jamais. Par ailleurs, {{notScheduled}} ne sont pas planifiés sur ce serveur (certains ont pu tourner)."
   },
   "statementReconcile": {
     "title": "Rapprocher un relevé",

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -46,6 +46,19 @@ describe("TradeCompliance page", () => {
     await waitFor(() => expect(mockGetOwners).toHaveBeenCalledTimes(1));
     expect(await screen.findByRole("option", { name: "alice" })).toBeInTheDocument();
     expect(screen.getByRole("option", { name: "bob" })).toBeInTheDocument();
+  });
+
+  it("prompts to choose an owner until one is selected (#11697)", async () => {
+    renderAtOwner();
+    expect(
+      await screen.findByTestId("trade-compliance-choose-owner"),
+    ).toBeInTheDocument();
+    cleanup();
+    renderAtOwner("alice");
+    await screen.findByRole("option", { name: "alice" });
+    expect(
+      screen.queryByTestId("trade-compliance-choose-owner"),
+    ).not.toBeInTheDocument();
   });
 
   it("loads trades for the selected owner and renders the trades table", async () => {

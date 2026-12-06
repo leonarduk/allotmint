@@ -208,3 +208,24 @@ def test_rejected_object_entry_names_the_field(config_path, client):
 
     assert response.status_code == 400
     assert response.json()["field"] == "trend_watch.min_signals"
+
+
+def test_explicit_null_google_auth_enabled_is_persisted_when_auth_absent(config_path, client):
+    # #11635: the save used to report success but drop the value and the empty section.
+    config_path.write_text("market_data:\n  stooq_timeout: 10\n", encoding="utf-8")
+
+    response = client.put("/config", json={"auth": {"google_auth_enabled": None}})
+
+    assert response.status_code == 200, response.text
+    saved = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    assert "google_auth_enabled" in saved["auth"]
+    assert saved["auth"]["google_auth_enabled"] is None
+
+
+def test_empty_auth_section_is_still_not_written_when_auth_absent(config_path, client):
+    config_path.write_text("market_data:\n  stooq_timeout: 10\n", encoding="utf-8")
+
+    response = client.put("/config", json={"auth": {}, "stooq_timeout": 3})
+
+    assert response.status_code == 200, response.text
+    assert "auth" not in yaml.safe_load(config_path.read_text(encoding="utf-8"))

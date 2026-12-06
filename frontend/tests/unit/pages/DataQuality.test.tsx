@@ -242,6 +242,8 @@ describe("DataQuality admin UI", () => {
     // Tab labels visible.
     expect(screen.getByRole("tab", { name: en.dataQuality.admin.tabs.issues })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: en.dataQuality.admin.tabs.audit })).toBeInTheDocument();
+    // The portfolio health check moved here from the Support page (#11625).
+    expect(screen.getByRole("heading", { name: en.support.health.title })).toBeInTheDocument();
   });
 
   it("links issue entities to the instrument research page", async () => {

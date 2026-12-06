@@ -2227,7 +2227,6 @@
   },
   "support": {
     "settings": {
-      "pushTitle": "Alertes push",
       "views": {
         "status": "État",
         "settings": "Paramètres",
@@ -2294,6 +2293,12 @@
         "dangerous": "Concerne la connexion, l'accès ou l'emplacement des données ; l'enregistrement demande une confirmation.",
         "restartShort": "redémarrage requis",
         "dangerousShort": "confirmation requise"
+      },
+      "telegramTest": "Envoyer un message de test",
+      "relatedHints": {
+        "bots": "Actualisation des prix et tâches planifiées",
+        "dataquality": "Vérification de l'état du portefeuille et problèmes de données",
+        "datasources": "État des sources de prix et d'actualités"
       }
     },
     "appUpdate": {
@@ -2568,12 +2573,6 @@
         "system": "Système"
       }
     },
-    "dataExplorer": {
-      "title": "Data Explorer",
-      "description": "Browse the backend data area (local files, or S3 in the AWS deployment) to inspect account, price, and timeseries data.",
-      "link": "Open Data Explorer"
-    },
-    "environment": "Environnement",
     "health": {
       "copyReport": "Copier le rapport",
       "error": "Échec de la vérification de santé",
@@ -2601,14 +2600,6 @@
       "copyFailed": "Copie impossible",
       "noMatches": "Aucune ligne ne correspond au filtre."
     },
-    "notifications": {
-      "denied": "Permission de push refusée.",
-      "disable": "Désactiver les alertes Push",
-      "enable": "Activer les alertes Push",
-      "error": "Erreur lors de la gestion de l'abonnement push.",
-      "notSupported": "Push non supporté",
-      "title": "Notifications"
-    },
     "online": "En ligne",
     "onlineNo": "Non",
     "onlineYes": "Oui",
@@ -2621,9 +2612,9 @@
       "sending": "Envoi...",
       "sent": "Envoyé"
     },
-    "telegramMessage": "Message Telegram",
     "title": "Configuration",
-    "apiConsole": "Console API"
+    "apiConsole": "Console API",
+    "buildInfo": "Informations de build"
   },
   "timeseries": {
     "loading": "Chargement…"

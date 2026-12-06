@@ -26,6 +26,7 @@ const api = vi.hoisted(() => ({
 vi.mock('@/api', () => api);
 
 import Bots from '@/pages/Bots';
+import en from '@/locales/en/translation.json';
 
 const owners = [
   { owner: 'alex', accounts: ['isa'], full_name: 'Alex Example' },
@@ -152,6 +153,13 @@ describe('Bots page', () => {
   afterEach(() => {
     vi.clearAllMocks();
     vi.useRealTimers();
+  });
+
+  it('offers the on-demand price refresh moved from the Support page (#11625)', async () => {
+    renderPage();
+    expect(
+      await screen.findByRole('heading', { name: en.support.priceRefresh })
+    ).toBeInTheDocument();
   });
 
   it('shows the digest section above the bot list, with history (#10502)', async () => {

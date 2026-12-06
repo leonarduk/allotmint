@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { getRefreshPricesProgress } from '../../api';
+import { getRefreshPricesProgress } from '../api';
 
 const POLL_MS = 400;
 // ~2s of polls with no progress before saying detail is unavailable (#8055).

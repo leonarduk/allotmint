@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { checkPortfolioHealth, type Finding } from '../../api';
-import SectionCard from '../SectionCard';
+import { checkPortfolioHealth, type Finding } from '../api';
+import SectionCard from './SectionCard';
 
 const LEVEL_CLASS: Record<string, string> = {
   error: 'text-red-600',
@@ -59,7 +59,7 @@ function Findings({ findings }: { findings: Finding[] }) {
   );
 }
 
-export default function HealthCard() {
+export default function PortfolioHealthCard() {
   const { t } = useTranslation();
   const { findings, error, running, run } = useHealthCheck();
   return (

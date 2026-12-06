@@ -2227,7 +2227,6 @@
   },
   "support": {
     "settings": {
-      "pushTitle": "Alertas push",
       "views": {
         "status": "Estado",
         "settings": "Definições",
@@ -2294,6 +2293,12 @@
         "dangerous": "Afeta o início de sessão, o acesso ou o local dos dados; ao guardar é pedida confirmação.",
         "restartShort": "requer reinício",
         "dangerousShort": "requer confirmação"
+      },
+      "telegramTest": "Enviar mensagem de teste",
+      "relatedHints": {
+        "bots": "Atualização de preços e tarefas agendadas",
+        "dataquality": "Verificação do estado da carteira e problemas de dados",
+        "datasources": "Estado das fontes de preços e notícias"
       }
     },
     "appUpdate": {
@@ -2568,12 +2573,6 @@
         "system": "Sistema"
       }
     },
-    "dataExplorer": {
-      "title": "Data Explorer",
-      "description": "Browse the backend data area (local files, or S3 in the AWS deployment) to inspect account, price, and timeseries data.",
-      "link": "Open Data Explorer"
-    },
-    "environment": "Ambiente",
     "health": {
       "copyReport": "Copiar relatório",
       "error": "Falha ao executar verificação de saúde",
@@ -2601,14 +2600,6 @@
       "copyFailed": "Não foi possível copiar",
       "noMatches": "Nenhuma linha corresponde ao filtro."
     },
-    "notifications": {
-      "denied": "Permissão de push negada.",
-      "disable": "Desativar alertas Push",
-      "enable": "Ativar alertas Push",
-      "error": "Erro ao lidar com a assinatura de push.",
-      "notSupported": "Push não suportado",
-      "title": "Notificações"
-    },
     "online": "Online",
     "onlineNo": "Não",
     "onlineYes": "Sim",
@@ -2621,9 +2612,9 @@
       "sending": "Enviando...",
       "sent": "Enviado"
     },
-    "telegramMessage": "Mensagem do Telegram",
     "title": "Configuração",
-    "apiConsole": "Consola da API"
+    "apiConsole": "Consola da API",
+    "buildInfo": "Informações da compilação"
   },
   "timeseries": {
     "loading": "Carregando…"

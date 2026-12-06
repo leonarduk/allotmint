@@ -91,6 +91,8 @@ export function AddAccountForm({ owner, onCreated, onCancel }: Props) {
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    // Enter in a field can submit even with the button disabled; NaN would serialise as null.
+    if (interestInvalid) return;
 
     if (!resolvedType) {
       setError(t("addAccountForm.typeRequired"));

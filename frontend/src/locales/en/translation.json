@@ -1911,10 +1911,10 @@
     },
     "taper": {
       "reduced": "{{name}}: the pension annual allowance is tapered to {{allowance}} a year ({{monthly}} a month), based on threshold income of {{threshold}} and adjusted income of {{adjusted}}.",
-      "over": "Planned contributions of {{contributions}} a year are {{excess}} over it. Unless unused allowance carried forward covers this, expect a tax charge, which the forecast does not deduct. Your figures have not been changed.",
-      "within": "Planned contributions of {{contributions}} a year are within it.",
+      "over": "Requested contributions of {{contributions}} a year are {{excess}} over it. Unless unused allowance carried forward covers this, expect a tax charge, which the forecast does not deduct. Your figures have not been changed.",
+      "within": "Requested contributions of {{contributions}} a year are within it.",
       "limits": "Worked out from salary and these contributions only (salary entered before any sacrifice, and sacrifice assumed arranged after 8 July 2015). Other taxable income, carry-forward from the previous 3 tax years and the money purchase annual allowance are not included.",
-      "capped": "The forecast itself only counts {{limit}} a year of them."
+      "capped": "The forecast and the contribution slider cap monthly contributions at {{limit}} a year, so the forecast projects less than the requested amount."
     }
   },
   "portfolio": "Portfolio",

@@ -99,7 +99,7 @@ describe('taperedAllowance', () => {
     });
   });
 
-  it('counts contributions as planned, not as the page caps them', () => {
+  it('reports requested contributions, which the page caps separately', () => {
     const settings = {
       current_salary_annual: 250000,
       employer_basis: 'percent' as const,

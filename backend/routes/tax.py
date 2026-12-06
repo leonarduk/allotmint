@@ -79,7 +79,7 @@ def _owner_dob(owner: str, accounts_root: Any) -> str | None:
     """The owner's date of birth, or ``None`` when no metadata is available."""
     try:
         return data_loader.load_person_metadata(owner, accounts_root).dob
-    except (OSError, ValueError):
+    except (OSError, ValueError, AttributeError):
         return None
 
 

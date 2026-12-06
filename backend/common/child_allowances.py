@@ -40,20 +40,21 @@ _CHILD_LIMITS: dict[str, tuple[float, str]] = {
 }
 
 
-def _tax_year_start_date(tax_year: Any) -> dt.date:
-    """6 April starting ``tax_year`` (``"2026-2027"`` or ``2026``); today if unparsable."""
-    text = str(tax_year)
-    head = text.partition("-")[0]
+def _tax_year_start_date(tax_year: Any) -> dt.date | None:
+    """6 April starting ``tax_year`` (``"2026-2027"`` or ``2026``); ``None`` if unparsable."""
+    head = str(tax_year).partition("-")[0]
     if head.isdigit() and len(head) == 4:
         return dt.date(int(head), 4, 6)
-    return dt.date.today()
+    return None
 
 
 def is_child(dob: str | None, tax_year: Any) -> bool:
     """True when the owner is under 18 on the first day of ``tax_year``.
 
-    A missing or malformed ``dob`` is treated as an adult (the adult limits
-    stay), since guessing a child limit would understate headroom.
+    "Under 18 at the start" means a child who turns 18 part-way through the year
+    still gets the junior limits for that whole year (the stricter, lower cap),
+    never the adult ones. A missing or malformed ``dob`` or an unparsable
+    ``tax_year`` fails closed to adult limits (deterministic, logged).
     """
     if not dob:
         return False
@@ -63,6 +64,9 @@ def is_child(dob: str | None, tax_year: Any) -> bool:
         logger.warning("Ignoring unparsable dob when choosing allowance limits")
         return False
     start = _tax_year_start_date(tax_year)
+    if start is None:
+        logger.warning("Ignoring unparsable tax year when choosing allowance limits")
+        return False
     age = start.year - born.year - ((start.month, start.day) < (born.month, born.day))
     return age < ADULT_AGE
 

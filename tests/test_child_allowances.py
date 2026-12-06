@@ -28,3 +28,16 @@ def test_non_wrapper_entries_untouched_and_input_not_mutated():
     assert out["isa"]["limit"] == 9000.0 and out["isa"]["remaining"] == 0.0
     assert out["other"] == src["other"]
     assert src["isa"]["limit"] == 20000.0
+
+
+def test_unparsable_tax_year_fails_closed_to_adult():
+    assert is_child("2015-01-01", "garbage") is False
+
+
+def test_over_limit_remaining_clamped_to_zero():
+    out = apply_child_limits({"isa": {"limit": 20000.0, "used": 10000.0, "remaining": 10000.0}}, "2015-01-01", "2026-2027")
+    assert out["isa"]["used"] == 10000.0 and out["isa"]["remaining"] == 0.0
+
+
+def test_turning_18_mid_year_keeps_junior_limit():
+    assert is_child("2008-05-01", "2026-2027") is True

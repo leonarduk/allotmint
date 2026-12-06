@@ -139,3 +139,13 @@ def test_tax_allowances_route_uses_child_limits_for_under_18(monkeypatch):
     assert kid["pension"]["limit"] == 3600.0 and kid["pension"]["remaining"] == 3600.0
     assert adult["ISA"]["limit"] == 20000.0 and "child_limit" not in adult["ISA"]
     assert unknown["pension"]["limit"] == 60000.0
+
+
+def test_owner_dob_failure_keeps_adult_limits(monkeypatch):
+    from backend.routes import tax
+
+    def boom(owner, root=None):
+        raise FileNotFoundError(owner)
+
+    monkeypatch.setattr(tax.data_loader, "load_person_metadata", boom)
+    assert tax._owner_dob("x", None) is None

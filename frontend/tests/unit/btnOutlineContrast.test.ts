@@ -14,6 +14,16 @@ function ratio(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
+function token(block: string, name: string): string {
+  const m = block.match(new RegExp(`${name}:\s*([^;]+);`));
+  if (!m) throw new Error(`missing ${name}`);
+  return m[1].trim();
+}
+// First :root block is dark; the light override is the first media-query block.
+const darkRoot = css.slice(css.indexOf(":root"), css.indexOf("@media (prefers-color-scheme: light)"));
+const lightRoot = css.slice(css.indexOf("@media (prefers-color-scheme: light)"));
+const app = readFileSync(resolve(__dirname, "../../src/App.tsx"), "utf8");
+
 describe("btn-outline (#11692)", () => {
   it("takes its colours from theme tokens, not hard-coded white", () => {
     const rule = css.match(/\.btn-outline\s*\{[^}]*\}/)?.[0] ?? "";
@@ -21,9 +31,24 @@ describe("btn-outline (#11692)", () => {
     expect(rule).not.toMatch(/#fff|white/i);
   });
 
-  it("light-mode label colour has >= 4.5:1 contrast on the light page/card", () => {
-    // light tokens: --surface-card-color #213547 on --surface-card-bg #f5f5f5
-    expect(css).toContain("--surface-card-color: #213547");
-    expect(ratio("#213547", "#f5f5f5")).toBeGreaterThanOrEqual(4.5);
+  it("light-mode label has >= 4.5:1 contrast on the card background", () => {
+    const fg = token(lightRoot, "--surface-card-color");
+    const bg = token(lightRoot, "--surface-card-bg");
+    expect(ratio(fg, bg)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("dark-mode label has >= 4.5:1 contrast on the card background", () => {
+    const fg = token(darkRoot, "--surface-card-color");
+    const bg = token(darkRoot, "--surface-card-bg");
+    const [r, g, b] = fg.match(/[\d.]+/g)!.map(Number);
+    const hex = "#" + [r, g, b].map((v) => Math.round(v).toString(16).padStart(2, "0")).join("");
+    expect(ratio(hex, bg)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("export buttons on the instrument view use btn-outline", () => {
+    for (const aria of ["exportInstrumentsCsvAria", "exportInstrumentsPdfAria"]) {
+      const idx = app.indexOf(aria);
+      expect(app.slice(idx, idx + 200)).toContain("btn-outline");
+    }
   });
 });

@@ -2,16 +2,20 @@
 
 from __future__ import annotations
 
+import time
 from datetime import datetime, timezone
 
 import pytest
+import requests
 from fastapi.testclient import TestClient
 
 from backend import importers
 from backend.app import create_app
-from backend.common import import_runs
+from backend.common import import_runs, moneyhub_tokens
 from backend.common.import_runs import RowOutcome, list_import_runs, record_import_run, safe_source_name
+from backend.common.moneyhub_tokens import TokenSet
 from backend.config import config
+from backend.routes import transactions
 from backend.routes.transactions import Transaction
 
 NOW = datetime(2025, 1, 2, 3, 4, 5, tzinfo=timezone.utc)
@@ -131,6 +135,110 @@ def test_holdings_import_reports_rows_without_a_ticker(tmp_path, monkeypatch):
     assert (run["rows_read"], run["rows_accepted"], run["rows_rejected"]) == (2, 1, 1)
     assert run["unmapped_symbols"] == ["Orphan Fund"]
     assert run["rejects"][0]["name"] == "Orphan Fund"
+
+
+def test_persist_failure_is_recorded_and_still_raised(tmp_path, monkeypatch):
+    client = TestClient(_client(tmp_path, monkeypatch).app, raise_server_exceptions=False)
+    monkeypatch.setattr(importers, "parse", lambda provider, data: [_buy()])
+
+    def boom(store, planned):
+        raise RuntimeError("disk full")
+
+    monkeypatch.setattr(transactions, "_persist_import_rows", boom)
+
+    assert _upload(client).status_code == 500
+
+    [run] = _runs(client)
+    assert run["status"] == "failed"
+    assert "Failed to persist rows: disk full" in run["error"]
+
+
+def test_holdings_import_parse_failure_is_recorded(tmp_path, monkeypatch):
+    client = _client(tmp_path, monkeypatch)
+
+    resp = client.post(
+        "/holdings/import",
+        data={"owner": "alice", "account": "isa", "provider": "nope"},
+        files={"file": ("hl.csv", b"x", "text/csv")},
+    )
+    assert resp.status_code == 400
+
+    [run] = _runs(client)
+    assert (run["status"], run["source_file"]) == ("failed", "hl.csv")
+    assert "Unknown provider" in run["error"]
+
+
+def _moneyhub_client(tmp_path, monkeypatch, *, consent: bool = True) -> TestClient:
+    monkeypatch.setenv("MONEYHUB_TOKENS_STORAGE_URI", f"file://{tmp_path / 'tokens' / '{owner}.json'}")
+    client = _client(tmp_path, monkeypatch)
+    if consent:
+        moneyhub_tokens.save_token_set(
+            "alice", TokenSet(access_token="a", refresh_token="r", expires_at=time.time() + 3600)
+        )
+    return client
+
+
+def _fake_moneyhub(monkeypatch, payload):
+    class FakeResponse:
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return {"data": payload}
+
+    monkeypatch.setattr(requests, "get", lambda *args, **kwargs: FakeResponse())
+
+
+def test_moneyhub_api_import_is_recorded_and_reimport_counts_duplicates(tmp_path, monkeypatch):
+    client = _moneyhub_client(tmp_path, monkeypatch)
+    _fake_moneyhub(
+        monkeypatch,
+        [
+            {
+                "id": f"tx-{n}",
+                "accountId": "Current",
+                "date": "2024-05-0%d" % n,
+                "amount": {"amount": -1.0 * n, "currency": "GBP"},
+                "description": "Shop",
+                "category": "Groceries",
+                "status": "posted",
+            }
+            for n in (1, 2)
+        ],
+    )
+
+    for _ in range(2):
+        assert client.post("/transactions/import/moneyhub", data={"owner": "alice"}).status_code == 200
+
+    newest, oldest = _runs(client, source="moneyhub_api")
+    assert (oldest["status"], oldest["rows_accepted"], oldest["source_file"]) == ("succeeded", 2, None)
+    assert (newest["rows_accepted"], newest["rows_duplicate"], newest["rows_read"]) == (0, 2, 2)
+    assert oldest["accounts"] == ["current"]
+
+
+def test_moneyhub_api_missing_consent_is_recorded_as_failed(tmp_path, monkeypatch):
+    client = _moneyhub_client(tmp_path, monkeypatch, consent=False)
+
+    assert client.post("/transactions/import/moneyhub", data={"owner": "alice"}).status_code == 424
+
+    [run] = _runs(client)
+    assert (run["status"], run["provider"], run["rows_read"]) == ("failed", "moneyhub_api", 0)
+    assert run["error"]
+
+
+def test_moneyhub_api_upstream_failure_is_recorded_as_failed(tmp_path, monkeypatch):
+    client = _moneyhub_client(tmp_path, monkeypatch)
+
+    def down(*args, **kwargs):
+        raise requests.RequestException("upstream down")
+
+    monkeypatch.setattr(requests, "get", down)
+
+    assert client.post("/transactions/import/moneyhub", data={"owner": "alice"}).status_code == 502
+
+    [run] = _runs(client)
+    assert (run["status"], run["provider"]) == ("failed", "moneyhub_api")
+    assert "upstream down" in run["error"]
 
 
 def test_filters_by_account_and_source(tmp_path, monkeypatch):

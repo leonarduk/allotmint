@@ -1717,7 +1717,9 @@ async def import_transactions(
     try:
         persisted = _persist_import_rows(store, _skip_refused_rows(store, planned, skipped))
     except Exception as exc:
-        _record_failed_import(provider, source_file, started_at, fallback_owner, f"Failed to persist rows: {exc}")
+        # File the failure under every owner the rows were bound for, not just the form's owner (#11769).
+        for failed_owner in sorted({row_owner for row_owner, _account, _data in planned}) or [fallback_owner]:
+            _record_failed_import(provider, source_file, started_at, failed_owner, f"Failed to persist rows: {exc}")
         raise
 
     record_import_run(

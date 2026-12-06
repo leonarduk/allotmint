@@ -559,6 +559,11 @@ def _parses_as_list(value: Optional[str]) -> bool:
     return value is not None and _parse_str_list(value) is not None
 
 
+def _valid_bool_flag(value: Optional[str]) -> bool:
+    # build_config applies only these; anything else fails validation instead.
+    return value is not None and value.strip().lower() in {"1", "true", "yes", "0", "false", "no"}
+
+
 # Settings whose config.yaml value build_config replaces when an environment
 # variable is set, with the test build_config applies to that variable. Kept
 # beside build_config so the two change together (#11625).
@@ -573,7 +578,7 @@ _ENV_OVERRIDES: tuple[tuple[str, str, Callable[[Optional[str]], bool]], ...] = (
     ("timeseries_cache_base", "TIMESERIES_CACHE_BASE", _non_empty),
     ("local_login_email", "LOCAL_LOGIN_EMAIL", _set),
     ("allowed_emails", "ALLOWED_EMAILS", _set),
-    ("google_auth_enabled", "GOOGLE_AUTH_ENABLED", _set),
+    ("google_auth_enabled", "GOOGLE_AUTH_ENABLED", _valid_bool_flag),
     ("google_client_id", "GOOGLE_CLIENT_ID", _non_empty),
     ("cors_origins", "CORS_ORIGINS", _parses_as_list),
     ("cors_origin_regex", "CORS_ORIGIN_REGEX", _set),

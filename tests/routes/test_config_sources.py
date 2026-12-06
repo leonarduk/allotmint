@@ -62,8 +62,6 @@ def test_env_only_settings_ignore_config_yaml(key, var) -> None:
 )
 def test_an_empty_variable_listed_as_overriding_does_replace_the_file(monkeypatch, key, var) -> None:
     """Each variable listed when set to "" really does replace the file's value then."""
-    if var == "GOOGLE_AUTH_ENABLED":
-        pytest.skip('build_config rejects GOOGLE_AUTH_ENABLED="" outright')
     monkeypatch.setenv(var, "")
     assert environment_sources()["overridden"][key] == var
     file_values = {
@@ -130,3 +128,11 @@ def test_an_empty_cors_origins_clears_the_file_origins(monkeypatch) -> None:
     assert environment_sources()["overridden"]["cors_origins"] == "CORS_ORIGINS"
     cfg = build_config({"cors": {"default": ["https://file.example"]}}, check_google_auth=False)
     assert cfg.cors_origins == []
+
+
+def test_an_invalid_google_auth_flag_is_not_listed(monkeypatch) -> None:
+    """build_config rejects it rather than applying it, so nothing is overridden."""
+    monkeypatch.setenv("GOOGLE_AUTH_ENABLED", "maybe")
+    assert "google_auth_enabled" not in environment_sources()["overridden"]
+    monkeypatch.setenv("GOOGLE_AUTH_ENABLED", " False ")
+    assert environment_sources()["overridden"]["google_auth_enabled"] == "GOOGLE_AUTH_ENABLED"

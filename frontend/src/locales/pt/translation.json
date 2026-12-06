@@ -1698,7 +1698,9 @@
         "salary_sacrifice": "Sacrifício salarial",
         "relief_at_source": "Relief at source (do salário líquido)"
       },
-      "takeHome": "Líquido: {{takeHome}} por ano ({{monthly}} por mês), após {{pension}} de pensão, {{tax}} de imposto sobre o rendimento e {{ni}} de National Insurance."
+      "takeHome": "Líquido: {{takeHome}} por ano ({{monthly}} por mês), após {{pension}} de pensão, {{tax}} de imposto sobre o rendimento e {{ni}} de National Insurance.",
+      "pensionTaxFree": "Reforma levantada sem impostos",
+      "pensionTaxable": "Reforma levantada tributável"
     },
     "combine": {
       "label": "Planear em conjunto com (opcional)",
@@ -1948,6 +1950,22 @@
       "stateAndDefinedBenefit": "Pensão estatal e benefício definido",
       "potIncome": "Fundo de aposentadoria",
       "helper": "A linha do fundo mostra o que ele paga quando pode ser levantado: apenas a diferença que resta após a pensão do Estado e de benefício definido quando a despesa é maior, em dinheiro de hoje, até esgotar. A outra linha é a pensão estatal e de benefício definido, que o fundo não altera. A despesa de reforma é o controlo separado acima, não este total."
+    },
+    "drawdown": {
+      "heading": "Como recebe a sua reforma",
+      "taxFreeCash": "Dinheiro isento de impostos",
+      "withWithdrawals": "25% de cada levantamento é isento de impostos",
+      "staged": "Em prestações anuais iguais",
+      "years": "Anos para o receber (1 é um pagamento único)",
+      "order": "Ordem dos levantamentos",
+      "savingsFirst": "Primeiro poupanças, depois reforma",
+      "allowanceFirst": "Reforma até ao mínimo pessoal, depois poupanças, depois mais reforma",
+      "personalAllowance": "Mínimo pessoal (£ por ano)",
+      "lumpSumAllowance": "Limite do pagamento único (£)",
+      "helper": "Guardado para o agregado. O dinheiro isento escalonado é 25% de cada fundo quando pode ser levantado pela primeira vez, até ao limite; qualquer outro levantamento é tributável.",
+      "assumptionWithWithdrawals": "Levantamentos da reforma: 25% de cada um é isento até esgotar o limite de {{lumpSum}}; o resto é tributado como rendimento.",
+      "assumptionStaged": "Levantamentos da reforma: o dinheiro isento é 25% de cada fundo quando pode ser levantado pela primeira vez (até ao limite de {{lumpSum}}), pago em {{years}} prestações anuais iguais, quer a despesa precise dele ou não; qualquer outro levantamento é tributado como rendimento. Substitui a regra dos 25% nas notas acima.",
+      "assumptionAllowanceFirst": "Ordem: cada pessoa levanta primeiro reforma até ao mínimo pessoal de {{allowance}}, depois da pensão estatal e de benefício definido e nunca mais do que a despesa do ano; as poupanças pagam o resto e a reforma cobre o que faltar quando as poupanças acabarem. Substitui a regra «poupanças primeiro» nas notas acima."
     }
   },
   "portfolio": "Portfólio",

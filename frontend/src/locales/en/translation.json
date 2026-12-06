@@ -1692,7 +1692,9 @@
         "salary_sacrifice": "Salary sacrifice",
         "relief_at_source": "Relief at source (from take-home pay)"
       },
-      "takeHome": "Take-home: {{takeHome}} a year ({{monthly}} a month), after {{pension}} pension, {{tax}} income tax and {{ni}} National Insurance."
+      "takeHome": "Take-home: {{takeHome}} a year ({{monthly}} a month), after {{pension}} pension, {{tax}} income tax and {{ni}} National Insurance.",
+      "pensionTaxFree": "Pension withdrawn tax-free",
+      "pensionTaxable": "Pension withdrawn taxable"
     },
     "combine": {
       "label": "Plan together with (optional)",
@@ -1942,6 +1944,22 @@
       "within": "Requested contributions of {{contributions}} a year are within it.",
       "limits": "Worked out from salary and these contributions only (salary entered before any sacrifice, and sacrifice assumed arranged after 8 July 2015). Other taxable income, carry-forward from the previous 3 tax years and the money purchase annual allowance are not included.",
       "capped": "The forecast and the contribution slider cap monthly contributions at {{limit}} a year, so the forecast projects less than the requested amount."
+    },
+    "drawdown": {
+      "heading": "How you take your pension",
+      "taxFreeCash": "Tax-free cash",
+      "withWithdrawals": "25% of each withdrawal is tax-free",
+      "staged": "Taken in equal yearly instalments",
+      "years": "Years to take it over (1 is a single lump sum)",
+      "order": "Withdrawal order",
+      "savingsFirst": "Savings first, then pension",
+      "allowanceFirst": "Pension up to the personal allowance, then savings, then more pension",
+      "personalAllowance": "Personal allowance (£ a year)",
+      "lumpSumAllowance": "Lump sum allowance (£)",
+      "helper": "Saved for the household. Staged tax-free cash is 25% of each pot when it can first be drawn, capped at the lump sum allowance; every other withdrawal is then taxable.",
+      "assumptionWithWithdrawals": "Pension withdrawals: 25% of each is tax-free until the {{lumpSum}} lump sum allowance is used; the rest is taxed as income.",
+      "assumptionStaged": "Pension withdrawals: tax-free cash is 25% of each pot when it can first be drawn (up to the {{lumpSum}} lump sum allowance), paid in {{years}} equal yearly instalments whether or not spending needs it; every other withdrawal is taxed as income. This replaces the 25%-of-each-draw rule in the notes above.",
+      "assumptionAllowanceFirst": "Order: each person draws their pension up to the {{allowance}} personal allowance first, after State and defined benefit pension and never more than the year's spending need; savings pay the rest, and the pension covers anything left once savings run out. This replaces the savings-first rule in the notes above."
     }
   },
   "portfolio": "Portfolio",

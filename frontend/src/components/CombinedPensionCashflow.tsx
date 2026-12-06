@@ -28,6 +28,7 @@ import {
   priceBasisLabel,
 } from '../lib/pensionCashflowCsv';
 import type { IsaSavings } from '../utils/isaSavings';
+import { DEFAULT_DRAWDOWN, type Drawdown } from '../utils/drawdown';
 import { monthlyExpenses, type Budget } from '../utils/expenses';
 
 const PERSON_COLOURS = ['#2563eb', '#10b981'];
@@ -71,6 +72,8 @@ type Props = {
   budget?: Budget;
   /** What the savings balance starts from. */
   isas: IsaSavings;
+  /** How tax-free cash and savings are taken; the defaults when omitted. */
+  drawdown?: Drawdown;
   formatMoney: FormatMoney;
 };
 
@@ -79,6 +82,7 @@ export default function CombinedPensionCashflow({
   targetAnnual,
   budget,
   isas,
+  drawdown = DEFAULT_DRAWDOWN,
   formatMoney,
 }: Props) {
   const { t } = useTranslation();
@@ -89,7 +93,7 @@ export default function CombinedPensionCashflow({
     today.getFullYear(),
     budget,
     'total' in isas ? isas.total : 0,
-    { today }
+    { today, drawdown }
   );
   // Without a budget the working years have no spending to compare with, which
   // used to look like a complete plan with a flat savings balance (#11569).
@@ -135,7 +139,12 @@ export default function CombinedPensionCashflow({
           {t('pensionForecast.combine.isaFailed', { error: isas.error })}
         </p>
       )}
-      <CashflowChart rows={rows} people={people} formatMoney={formatMoney} />
+      <CashflowChart
+        rows={rows}
+        people={people}
+        drawdown={drawdown}
+        formatMoney={formatMoney}
+      />
       <WealthChart
         rows={rows}
         people={people}
@@ -144,6 +153,7 @@ export default function CombinedPensionCashflow({
         inflationPct={people[0].forecast.inflation_pct ?? 0}
       />
       <CashflowTable rows={rows} people={people} formatMoney={formatMoney} />
+      <DrawdownNotes drawdown={drawdown} formatMoney={formatMoney} />
       <p className="text-xs text-[var(--surface-muted-color)]">
         {t('pensionForecast.combine.assumptions', {
           target: formatMoney(targetAnnual),
@@ -152,6 +162,38 @@ export default function CombinedPensionCashflow({
       </p>
     </div>
   );
+}
+
+/** The drawdown rules in force, when they differ from the notes below. */
+function DrawdownNotes({
+  drawdown,
+  formatMoney,
+}: {
+  drawdown: Drawdown;
+  formatMoney: FormatMoney;
+}) {
+  const { t } = useTranslation();
+  const staged = drawdown.taxFreeCash === 'staged';
+  const allowanceFirst = drawdown.order === 'allowance_first';
+  const lumpSum = formatMoney(drawdown.lumpSumAllowance);
+  const notes = [
+    staged
+      ? t('pensionForecast.drawdown.assumptionStaged', {
+          lumpSum,
+          years: drawdown.taxFreeYears,
+        })
+      : drawdown.lumpSumAllowance !== DEFAULT_DRAWDOWN.lumpSumAllowance &&
+        t('pensionForecast.drawdown.assumptionWithWithdrawals', { lumpSum }),
+    allowanceFirst &&
+      t('pensionForecast.drawdown.assumptionAllowanceFirst', {
+        allowance: formatMoney(drawdown.personalAllowance),
+      }),
+  ].filter((note): note is string => !!note);
+  return notes.map((note) => (
+    <p key={note} className="text-xs text-[var(--surface-muted-color)]">
+      {note}
+    </p>
+  ));
 }
 
 function PeopleSummary({
@@ -404,6 +446,18 @@ export function CashflowTooltip({
             t('pensionForecast.cash.lumpColumn'),
             point.lumpSum
           )}
+        {point.taxFreeDrawn > 0 &&
+          line(
+            'taxFreeDrawn',
+            t('pensionForecast.cash.pensionTaxFree'),
+            point.taxFreeDrawn
+          )}
+        {point.taxableDrawn > 0 &&
+          line(
+            'taxableDrawn',
+            t('pensionForecast.cash.pensionTaxable'),
+            point.taxableDrawn
+          )}
         {point.savingsUsed > 0 &&
           line(
             'savingsUsed',
@@ -428,10 +482,12 @@ export function CashflowTooltip({
 function CashflowChart({
   rows,
   people,
+  drawdown,
   formatMoney,
 }: {
   rows: CashflowRow[];
   people: CashflowPerson[];
+  drawdown: Drawdown;
   formatMoney: FormatMoney;
 }) {
   const { t } = useTranslation();
@@ -503,9 +559,11 @@ function CashflowChart({
           </ComposedChart>
         </ResponsiveContainer>
       </div>
-      <p className="text-xs text-[var(--surface-muted-color)]">
-        {t('pensionForecast.cash.savingsFirst')}
-      </p>
+      {drawdown.order === 'savings_first' && (
+        <p className="text-xs text-[var(--surface-muted-color)]">
+          {t('pensionForecast.cash.savingsFirst')}
+        </p>
+      )}
       {people.length > 1 && (
         <p className="text-xs text-[var(--surface-muted-color)]">
           {t('pensionForecast.cash.agesUnderYears')}
@@ -670,15 +728,27 @@ function CashflowTable({
   formatMoney: FormatMoney;
 }) {
   const { t } = useTranslation();
+  // Hidden until a pot is drawn, so a plan with no pension shows no empty columns.
+  const showWithdrawals = rows.some(
+    (row) => row.taxFreeDrawn + row.taxableDrawn > 0
+  );
   const columns = [
     ...people.map((person) => ({ key: person.owner, label: person.name })),
     { key: 'lumpSum', label: t('pensionForecast.cash.lumpColumn') },
+    ...(showWithdrawals
+      ? [
+          { key: 'taxFree', label: t('pensionForecast.cash.pensionTaxFree') },
+          { key: 'taxable', label: t('pensionForecast.cash.pensionTaxable') },
+        ]
+      : []),
+    { key: 'savingsUsed', label: t('pensionForecast.cash.savingsUsed') },
     { key: 'spending', label: t('pensionForecast.cash.spending') },
     { key: 'net', label: t('pensionForecast.cash.net') },
     { key: 'balance', label: t('pensionForecast.cash.balance') },
   ];
   const optional = (value: number | null) =>
     value === null ? '—' : formatMoney(value);
+  const amount = (value: number) => (value >= 0.5 ? formatMoney(value) : '—');
   return (
     <div className="max-h-96 overflow-auto rounded-2xl bg-[var(--surface-card-bg)] p-4 shadow-sm">
       <table className="min-w-full text-sm text-[var(--surface-card-color)]">
@@ -716,6 +786,13 @@ function CashflowTable({
               <td className={CELL}>
                 {row.lumpSum ? formatMoney(row.lumpSum) : '—'}
               </td>
+              {showWithdrawals && (
+                <>
+                  <td className={CELL}>{amount(row.taxFreeDrawn)}</td>
+                  <td className={CELL}>{amount(row.taxableDrawn)}</td>
+                </>
+              )}
+              <td className={CELL}>{amount(row.savingsUsed)}</td>
               <td className={CELL}>{optional(row.spending)}</td>
               <td className={CELL}>{optional(row.net)}</td>
               <td

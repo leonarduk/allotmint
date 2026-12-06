@@ -7,6 +7,7 @@ import {
   type CashflowPerson,
 } from '@/utils/pensionCashflow';
 import { LUMP_SUM_ALLOWANCE, netRetirementIncome } from '@/utils/pensionPots';
+import { DEFAULT_DRAWDOWN, type Drawdown } from '@/utils/drawdown';
 
 function person(
   owner: string,
@@ -775,5 +776,113 @@ describe('buildCashflow pot path before retirement (#11806)', () => {
     const later = rows.find((row) => row.year === 2035)!;
     const bPot = later.pensionPots.find((pot) => pot.owner === 'b')!;
     expect(bPot.balance).not.toBe(1);
+  });
+});
+
+describe('drawdown strategy', () => {
+  // Retired at 60 in 2026 with a £400,000 pot and £100,000 of savings.
+  const run = (drawdown?: Partial<Drawdown>, savings = 100000) =>
+    buildCashflow(
+      [person('a', 1966, 60, 90, 20000)],
+      30000,
+      2026,
+      undefined,
+      savings,
+      { drawdown: drawdown && { ...DEFAULT_DRAWDOWN, ...drawdown } }
+    );
+  const sum = (rows: ReturnType<typeof run>, key: 'taxFreeDrawn' | 'taxableDrawn') =>
+    rows.reduce((total, row) => total + row[key], 0);
+
+  it('changes nothing when no strategy is chosen', () => {
+    expect(run({})).toEqual(run());
+  });
+
+  it('takes 25% of each default withdrawal tax-free', () => {
+    const first = run()[0];
+    expect(first.taxFreeDrawn).toBeCloseTo(first.taxableDrawn / 3, 2);
+    expect(first.savingsUsed).toBeGreaterThan(0);
+  });
+
+  it('pays staged tax-free cash in equal instalments, then stops', () => {
+    const rows = run({ taxFreeCash: 'staged', taxFreeYears: 4 });
+    expect(rows.slice(0, 4).map((r) => Math.round(r.taxFreeDrawn))).toEqual([
+      25000, 25000, 25000, 25000,
+    ]);
+    expect(rows[4].taxFreeDrawn).toBe(0);
+    expect(sum(rows, 'taxFreeDrawn')).toBeCloseTo(100000, 2);
+  });
+
+  it('makes a one-year stage a single lump sum that adds to savings', () => {
+    const rows = run({ taxFreeCash: 'staged', taxFreeYears: 1 });
+    expect(rows[0].taxFreeDrawn).toBeCloseTo(100000, 2);
+    expect(rows[1].taxFreeDrawn).toBe(0);
+    expect(rows[0].savingsUsed).toBe(0);
+    expect(rows[0].balance!).toBeGreaterThan(100000);
+  });
+
+  it('draws everything else as taxable once tax-free cash is staged', () => {
+    const rows = run({ taxFreeCash: 'staged', taxFreeYears: 2 });
+    // Once the two instalments are paid, any withdrawal is wholly taxable.
+    const later = rows.slice(2).filter((r) => r.taxableDrawn > 0);
+    expect(later.length).toBeGreaterThan(0);
+    expect(later.every((r) => r.taxFreeDrawn === 0)).toBe(true);
+  });
+
+  it('caps tax-free cash at the lump sum allowance setting', () => {
+    const rows = run({
+      taxFreeCash: 'staged',
+      taxFreeYears: 2,
+      lumpSumAllowance: 40000,
+    });
+    expect(sum(rows, 'taxFreeDrawn')).toBeCloseTo(40000, 2);
+    const each = run({ lumpSumAllowance: 40000 });
+    expect(sum(each, 'taxFreeDrawn')).toBeCloseTo(40000, 2);
+  });
+
+  it('spends savings before the pension by default', () => {
+    const first = run()[0];
+    expect(first.savingsUsed).toBeCloseTo(30000, 2);
+    expect(first.taxFreeDrawn + first.taxableDrawn).toBe(0);
+  });
+
+  it('draws the pension up to the personal allowance before savings', () => {
+    const first = run({ order: 'allowance_first' })[0];
+    expect(first.taxableDrawn).toBeCloseTo(12570, 2);
+    expect(first.taxFreeDrawn).toBeCloseTo(12570 / 3, 2);
+    expect(first.people[0].tax).toBeCloseTo(0, 2);
+    expect(first.savingsUsed).toBeCloseTo(30000 - 12570 * (4 / 3), 2);
+  });
+
+  it('uses the personal allowance setting', () => {
+    const first = run({ order: 'allowance_first', personalAllowance: 8000 })[0];
+    expect(first.taxableDrawn).toBeCloseTo(8000, 2);
+  });
+
+  it('counts State Pension against the allowance first', () => {
+    // From 67 the person() fixture pays £10,000 State Pension a year.
+    const rows = run({ order: 'allowance_first' }, 1_000_000);
+    const at67 = rows.find((r) => r.people[0].age === 67)!;
+    expect(at67.taxableDrawn).toBeCloseTo(12570 - 10000, 2);
+  });
+
+  it('never draws more than the spending need to fill the allowance', () => {
+    const rows = buildCashflow(
+      [person('a', 1966, 60, 90, 20000)],
+      6000,
+      2026,
+      undefined,
+      100000,
+      { drawdown: { ...DEFAULT_DRAWDOWN, order: 'allowance_first' } }
+    );
+    expect(rows[0].taxFreeDrawn + rows[0].taxableDrawn).toBeCloseTo(6000, 2);
+    expect(rows[0].savingsUsed).toBeCloseTo(0, 2);
+  });
+
+  it('turns to savings after the allowance, then back to the pension', () => {
+    const rows = run({ order: 'allowance_first' });
+    const drained = rows.find((r) => r.balance !== null && r.balance <= 0);
+    // Once savings run out the pension covers the rest of the spending.
+    const after = rows[rows.indexOf(drained!) + 1];
+    expect(after.taxableDrawn).toBeGreaterThan(12570);
   });
 });

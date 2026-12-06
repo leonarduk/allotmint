@@ -1698,7 +1698,9 @@
         "salary_sacrifice": "Gehaltsumwandlung",
         "relief_at_source": "Relief at Source (vom Nettogehalt)"
       },
-      "takeHome": "Netto: {{takeHome}} pro Jahr ({{monthly}} pro Monat), nach {{pension}} Rentenbeitrag, {{tax}} Einkommensteuer und {{ni}} National Insurance."
+      "takeHome": "Netto: {{takeHome}} pro Jahr ({{monthly}} pro Monat), nach {{pension}} Rentenbeitrag, {{tax}} Einkommensteuer und {{ni}} National Insurance.",
+      "pensionTaxFree": "Rente steuerfrei entnommen",
+      "pensionTaxable": "Rente steuerpflichtig entnommen"
     },
     "combine": {
       "label": "Gemeinsam planen mit (optional)",
@@ -1948,6 +1950,22 @@
       "stateAndDefinedBenefit": "Gesetzliche Rente und leistungsorientierte Rente",
       "potIncome": "Rententopf",
       "helper": "Die Topflinie zeigt, was der Topf auszahlt, sobald er verfügbar ist: nur die Lücke, die nach der gesetzlichen und leistungsorientierten Rente bleibt, wenn die Ausgaben höher sind, in heutigem Geld, bis er leer ist. Die andere Linie ist die gesetzliche und leistungsorientierte Rente, die der Topf nicht verändert. Die Ausgaben im Ruhestand sind der separate Regler oben, nicht diese Summe."
+    },
+    "drawdown": {
+      "heading": "So beziehen Sie Ihre Rente",
+      "taxFreeCash": "Steuerfreier Betrag",
+      "withWithdrawals": "25 % jeder Entnahme sind steuerfrei",
+      "staged": "In gleichen Jahresraten",
+      "years": "Jahre für die Auszahlung (1 ist eine Einmalzahlung)",
+      "order": "Reihenfolge der Entnahmen",
+      "savingsFirst": "Zuerst Ersparnisse, dann Rente",
+      "allowanceFirst": "Rente bis zum Grundfreibetrag, dann Ersparnisse, dann weitere Rente",
+      "personalAllowance": "Grundfreibetrag (£ pro Jahr)",
+      "lumpSumAllowance": "Freibetrag für Einmalzahlungen (£)",
+      "helper": "Für den Haushalt gespeichert. Gestaffelter steuerfreier Betrag sind 25 % jedes Topfes, sobald er erstmals entnommen werden kann, höchstens der Freibetrag für Einmalzahlungen; jede weitere Entnahme ist dann steuerpflichtig.",
+      "assumptionWithWithdrawals": "Rentenentnahmen: 25 % jeder Entnahme sind steuerfrei, bis der Freibetrag für Einmalzahlungen von {{lumpSum}} aufgebraucht ist; der Rest wird als Einkommen versteuert.",
+      "assumptionStaged": "Rentenentnahmen: Der steuerfreie Betrag sind 25 % jedes Topfes, sobald er erstmals entnommen werden kann (bis zum Freibetrag für Einmalzahlungen von {{lumpSum}}), ausgezahlt in {{years}} gleichen Jahresraten, ob die Ausgaben ihn brauchen oder nicht; jede weitere Entnahme wird als Einkommen versteuert. Das ersetzt die 25-%-Regel in den Hinweisen oben.",
+      "assumptionAllowanceFirst": "Reihenfolge: Jede Person entnimmt zuerst Rente bis zum Grundfreibetrag von {{allowance}}, nach staatlicher und leistungsorientierter Rente und nie mehr als der Ausgabenbedarf des Jahres; Ersparnisse zahlen den Rest, und die Rente deckt den Rest, sobald die Ersparnisse aufgebraucht sind. Das ersetzt die Regel „Ersparnisse zuerst“ in den Hinweisen oben."
     }
   },
   "portfolio": "Portfolio",

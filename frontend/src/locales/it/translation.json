@@ -1698,7 +1698,9 @@
         "salary_sacrifice": "Sacrificio salariale",
         "relief_at_source": "Relief at source (dallo stipendio netto)"
       },
-      "takeHome": "Netto: {{takeHome}} l'anno ({{monthly}} al mese), dopo {{pension}} di pensione, {{tax}} di imposta sul reddito e {{ni}} di National Insurance."
+      "takeHome": "Netto: {{takeHome}} l'anno ({{monthly}} al mese), dopo {{pension}} di pensione, {{tax}} di imposta sul reddito e {{ni}} di National Insurance.",
+      "pensionTaxFree": "Pensione prelevata esentasse",
+      "pensionTaxable": "Pensione prelevata tassabile"
     },
     "combine": {
       "label": "Pianifica insieme a (facoltativo)",
@@ -1948,6 +1950,22 @@
       "stateAndDefinedBenefit": "Pensione statale e prestazione definita",
       "potIncome": "Montante pensionistico",
       "helper": "La linea del montante mostra quanto paga una volta disponibile: solo la differenza che resta dopo la pensione statale e a prestazioni definite quando la spesa è più alta, in valuta di oggi, finché non si esaurisce. L'altra linea è la pensione statale e a prestazione definita, che il montante non modifica. La spesa per la pensione è il cursore separato qui sopra, non questo totale."
+    },
+    "drawdown": {
+      "heading": "Come riscuote la pensione",
+      "taxFreeCash": "Capitale esentasse",
+      "withWithdrawals": "Il 25% di ogni prelievo è esentasse",
+      "staged": "In rate annuali uguali",
+      "years": "Anni per riscuoterlo (1 è un'unica somma)",
+      "order": "Ordine dei prelievi",
+      "savingsFirst": "Prima i risparmi, poi la pensione",
+      "allowanceFirst": "Pensione fino alla franchigia personale, poi i risparmi, poi altra pensione",
+      "personalAllowance": "Franchigia personale (£ l'anno)",
+      "lumpSumAllowance": "Limite della somma esentasse (£)",
+      "helper": "Salvato per il nucleo familiare. Il capitale esentasse a rate è il 25% di ogni fondo quando può essere usato per la prima volta, entro il limite; ogni altro prelievo è tassabile.",
+      "assumptionWithWithdrawals": "Prelievi di pensione: il 25% di ciascuno è esentasse fino a esaurire il limite di {{lumpSum}}; il resto è tassato come reddito.",
+      "assumptionStaged": "Prelievi di pensione: il capitale esentasse è il 25% di ogni fondo quando può essere usato per la prima volta (fino al limite di {{lumpSum}}), pagato in {{years}} rate annuali uguali anche se la spesa non lo richiede; ogni altro prelievo è tassato come reddito. Sostituisce la regola del 25% nelle note sopra.",
+      "assumptionAllowanceFirst": "Ordine: ogni persona preleva prima la pensione fino alla franchigia personale di {{allowance}}, dopo pensione statale e a prestazione definita e mai oltre il fabbisogno di spesa dell'anno; i risparmi pagano il resto e la pensione copre il residuo quando i risparmi finiscono. Sostituisce la regola «prima i risparmi» nelle note sopra."
     }
   },
   "portfolio": "Portfolio",

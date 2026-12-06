@@ -1698,7 +1698,9 @@
         "salary_sacrifice": "Sacrifice salarial",
         "relief_at_source": "Relief at source (sur le salaire net)"
       },
-      "takeHome": "Net : {{takeHome}} par an ({{monthly}} par mois), après {{pension}} de retraite, {{tax}} d'impôt sur le revenu et {{ni}} de National Insurance."
+      "takeHome": "Net : {{takeHome}} par an ({{monthly}} par mois), après {{pension}} de retraite, {{tax}} d'impôt sur le revenu et {{ni}} de National Insurance.",
+      "pensionTaxFree": "Retraite retirée sans impôt",
+      "pensionTaxable": "Retraite retirée imposable"
     },
     "combine": {
       "label": "Planifier avec (facultatif)",
@@ -1948,6 +1950,22 @@
       "stateAndDefinedBenefit": "Retraite de l'État et prestations définies",
       "potIncome": "Capital retraite",
       "helper": "La ligne du capital indique ce qu'il verse dès qu'il peut être retiré : seulement le manque qui reste après la pension d'État et les prestations définies lorsque les dépenses sont plus élevées, en argent d'aujourd'hui, jusqu'à épuisement. L'autre ligne est la retraite de l'État et les prestations définies, que le capital ne modifie pas. Les dépenses de retraite correspondent au curseur séparé ci-dessus, pas à ce total."
+    },
+    "drawdown": {
+      "heading": "Comment vous percevez votre retraite",
+      "taxFreeCash": "Capital exonéré d'impôt",
+      "withWithdrawals": "25 % de chaque retrait est exonéré",
+      "staged": "En versements annuels égaux",
+      "years": "Années pour le percevoir (1 = versement unique)",
+      "order": "Ordre des retraits",
+      "savingsFirst": "D'abord l'épargne, puis la retraite",
+      "allowanceFirst": "Retraite jusqu'à l'abattement personnel, puis l'épargne, puis davantage de retraite",
+      "personalAllowance": "Abattement personnel (£ par an)",
+      "lumpSumAllowance": "Plafond du capital exonéré (£)",
+      "helper": "Enregistré pour le foyer. Le capital exonéré échelonné représente 25 % de chaque pot dès qu'il peut être utilisé, dans la limite du plafond; tout autre retrait est imposable.",
+      "assumptionWithWithdrawals": "Retraits de retraite : 25 % de chacun est exonéré jusqu'à épuisement du plafond de {{lumpSum}}; le reste est imposé comme revenu.",
+      "assumptionStaged": "Retraits de retraite : le capital exonéré représente 25 % de chaque pot dès qu'il peut être utilisé (dans la limite du plafond de {{lumpSum}}), versé en {{years}} versements annuels égaux que les dépenses l'exigent ou non; tout autre retrait est imposé comme revenu. Cela remplace la règle des 25 % des notes ci-dessus.",
+      "assumptionAllowanceFirst": "Ordre : chaque personne retire d'abord sa retraite jusqu'à l'abattement personnel de {{allowance}}, après la pension publique et à prestations définies, sans dépasser le besoin de dépenses de l'année; l'épargne paie le reste, et la retraite couvre ce qui manque quand l'épargne est épuisée. Cela remplace la règle « épargne d'abord » des notes ci-dessus."
     }
   },
   "portfolio": "Portefeuille",

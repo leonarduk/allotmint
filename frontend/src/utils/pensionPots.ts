@@ -1,11 +1,16 @@
 import type { PensionIncomeBreakdown } from '../api';
 import type { CashflowPerson, CashflowStatus } from './pensionCashflow';
 import { pensionIncomeTax } from './takeHomePay';
+import {
+  DEFAULT_DRAWDOWN,
+  LUMP_SUM_ALLOWANCE_GBP,
+  type Drawdown,
+} from './drawdown';
 
 /** Share of each draw from a person's own pot that is free of income tax. */
 export const TAX_FREE_SHARE = 0.25;
 /** The most a person can usually take tax-free in total (gov.uk, 2026/27). */
-export const LUMP_SUM_ALLOWANCE = 268_275;
+export const LUMP_SUM_ALLOWANCE = LUMP_SUM_ALLOWANCE_GBP;
 /** From this age at death, whoever inherits a pot pays income tax on it. */
 const INHERITED_TAXED_FROM_AGE = 75;
 
@@ -23,14 +28,23 @@ export type Pot = {
   passedAtAge: number | null;
   taxFreeUsed: number;
   empty: boolean;
+  /** The most tax-free cash this person can take in total. */
+  lumpSumAllowance: number;
+  /** Years to take the tax-free cash over; null takes 25% of each draw instead. */
+  stagedYears: number | null;
+  /** Each year's tax-free instalment; null until the first year it can be taken. */
+  instalment: number | null;
+  /** Instalment years still to come. */
+  instalmentsLeft: number;
 };
 
 /** Tax-free cash in a draw of `paid`, given `alreadyTaken` of the allowance. */
-export function taxFreePart(paid: number, alreadyTaken = 0): number {
-  return Math.min(
-    paid * TAX_FREE_SHARE,
-    Math.max(0, LUMP_SUM_ALLOWANCE - alreadyTaken)
-  );
+export function taxFreePart(
+  paid: number,
+  alreadyTaken = 0,
+  allowance = LUMP_SUM_ALLOWANCE
+): number {
+  return Math.min(paid * TAX_FREE_SHARE, Math.max(0, allowance - alreadyTaken));
 }
 
 /**
@@ -66,7 +80,10 @@ const realGrowth = ({ forecast }: CashflowPerson) =>
   (1 + (forecast.inflation_pct ?? 0) / 100);
 
 /** Each person's pot as the forecast projects it at their retirement. */
-export const startingPots = (people: CashflowPerson[]): Pot[] =>
+export const startingPots = (
+  people: CashflowPerson[],
+  drawdown: Drawdown = DEFAULT_DRAWDOWN
+): Pot[] =>
   people.map((person) => ({
     owner: person.owner,
     holder: person.owner,
@@ -78,6 +95,11 @@ export const startingPots = (people: CashflowPerson[]): Pot[] =>
     passedAtAge: null,
     taxFreeUsed: 0,
     empty: false,
+    lumpSumAllowance: drawdown.lumpSumAllowance,
+    stagedYears:
+      drawdown.taxFreeCash === 'staged' ? drawdown.taxFreeYears : null,
+    instalment: null,
+    instalmentsLeft: 0,
   }));
 
 type Holder = { owner: string; age: number; status: CashflowStatus };
@@ -102,9 +124,52 @@ function taxablePart(pot: Pot, paid: number): number {
   if (pot.passedAtAge !== null) {
     return pot.passedAtAge >= INHERITED_TAXED_FROM_AGE ? paid : 0;
   }
-  const taxFree = taxFreePart(paid, pot.taxFreeUsed);
+  // Staged tax-free cash is paid separately, so everything drawn is taxable.
+  if (pot.stagedYears !== null) return paid;
+  const taxFree = taxFreePart(paid, pot.taxFreeUsed, pot.lumpSumAllowance);
   pot.taxFreeUsed += taxFree;
   return paid - taxFree;
+}
+
+/**
+ * This year's instalment of staged tax-free cash from the pots `holder` can
+ * draw, which is paid whether or not spending needs it. The total is 25% of
+ * the pot when its first instalment is due, capped by what is left of the lump
+ * sum allowance, shared equally over the chosen years. Pots on the default
+ * rule, passed-on pots and empty pots pay none. Returns the cash paid.
+ */
+export function takeTaxFreeCash(
+  pots: Pot[],
+  holder: string,
+  canDraw: boolean,
+  share = 1
+): number {
+  let paid = 0;
+  for (const pot of pots) {
+    const open =
+      pot.stagedYears !== null &&
+      pot.holder === holder &&
+      pot.passedAtAge === null &&
+      canDraw &&
+      !pot.empty;
+    if (!open || pot.stagedYears === null) continue;
+    if (pot.instalment === null) {
+      const total = Math.min(
+        pot.balance * TAX_FREE_SHARE,
+        Math.max(0, pot.lumpSumAllowance - pot.taxFreeUsed)
+      );
+      pot.instalment = total / pot.stagedYears;
+      pot.instalmentsLeft = pot.stagedYears;
+    }
+    const years = Math.min(share, pot.instalmentsLeft);
+    if (years <= 1e-9) continue;
+    const amount = Math.min(pot.instalment * years, Math.max(pot.balance, 0));
+    pot.balance -= amount;
+    pot.taxFreeUsed += amount;
+    pot.instalmentsLeft -= years;
+    paid += amount;
+  }
+  return paid;
 }
 
 /**
@@ -172,4 +237,21 @@ export function growPots(pots: Pot[], share = 1): void {
   for (const pot of pots) {
     pot.balance *= pot.growth ** share;
   }
+}
+
+/**
+ * What a person must withdraw for `taxable` of it to be taxable income: more
+ * than that while 25% of each draw is still tax-free, the same amount once the
+ * lump sum allowance is used or when tax-free cash is staged separately.
+ */
+export function grossForTaxable(
+  pots: Pot[],
+  holder: string,
+  taxable: number
+): number {
+  const own = pots.find((pot) => pot.holder === holder && !pot.passedAtAge);
+  if (!own || own.stagedYears !== null) return taxable;
+  const free = Math.max(0, own.lumpSumAllowance - own.taxFreeUsed);
+  const gross = taxable / (1 - TAX_FREE_SHARE);
+  return gross * TAX_FREE_SHARE <= free ? gross : taxable + free;
 }

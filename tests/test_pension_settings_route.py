@@ -147,3 +147,54 @@ def test_partner_link_is_saved_on_both_people(client, tmp_path):
     # Clearing the link clears it on both sides.
     _put(client, {"current_expenses_monthly": 1800})
     assert _get(client, "bob").json() == {"death_age": 90}
+
+
+def _person(tmp_path, name, partner=None):
+    folder = tmp_path / name
+    folder.mkdir()
+    (folder / "person.json").write_text(json.dumps({"owner": name}))
+    forecast = {"death_age": 90}
+    if partner:
+        forecast["partner"] = partner
+    (folder / "settings.json").write_text(json.dumps({"pension_forecast": forecast}))
+
+
+def test_linking_a_partner_who_has_a_third_party_clears_the_third_partys_side(client, tmp_path):
+    _person(tmp_path, "bob", partner="carol")
+    _person(tmp_path, "carol", partner="bob")
+
+    _put(client, {"partner": "bob"})
+
+    # No one-way dangling link: carol no longer points at bob, bob points at alice.
+    assert _get(client, "bob").json() == {"death_age": 90, "partner": "alice"}
+    assert _get(client, "carol").json() == {"death_age": 90}
+
+
+def test_linking_leaves_a_third_party_who_points_elsewhere_alone(client, tmp_path):
+    _person(tmp_path, "bob", partner="carol")
+    _person(tmp_path, "carol", partner="dave")
+
+    _put(client, {"partner": "bob"})
+
+    assert _get(client, "bob").json() == {"death_age": 90, "partner": "alice"}
+    assert _get(client, "carol").json() == {"death_age": 90, "partner": "dave"}
+
+
+def test_linking_an_already_linked_partner_is_idempotent(client, tmp_path):
+    _person(tmp_path, "bob", partner="alice")
+
+    _put(client, {"partner": "bob"})
+
+    assert _get(client, "bob").json() == {"death_age": 90, "partner": "alice"}
+
+
+def test_clearing_does_not_touch_a_partner_linked_to_someone_else(client, tmp_path):
+    _person(tmp_path, "bob", partner="carol")
+    _person(tmp_path, "carol", partner="bob")
+    # alice's saved partner is bob, but bob has since chosen carol.
+    (tmp_path / "alice" / "settings.json").write_text(json.dumps({"pension_forecast": {"partner": "bob"}}))
+
+    _put(client, {})
+
+    assert _get(client, "bob").json() == {"death_age": 90, "partner": "carol"}
+    assert _get(client, "carol").json() == {"death_age": 90, "partner": "bob"}

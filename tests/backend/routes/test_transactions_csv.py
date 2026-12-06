@@ -658,3 +658,13 @@ def test_cash_rows_round_trip_exactly_through_the_csv(env):
     _import(client, "isa-3", _export(client), dry_run=False)
 
     assert _stored(owner_dir, "isa-3") == rows
+
+
+def test_a_fractional_pence_ledger_value_round_trips_through_extra(env):
+    client, owner_dir = env
+    rows = [{"date": "2024-03-01", "type": "INTEREST", "amount_minor": 330.5}]
+    _write(owner_dir / "isa_transactions.json", {"owner": OWNER, "account_type": "isa", "transactions": rows})
+
+    _import(client, "isa-3", _export(client), dry_run=False)
+
+    assert _stored(owner_dir, "isa-3") == rows

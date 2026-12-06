@@ -5013,7 +5013,7 @@
     "title": "Custo do dinheiro parado",
     "description": "O dinheiro parado em cada conta, a taxa registada, taxas citadas e datadas que o tipo de conta permite e a diferença anual. Apenas informação e cálculo.",
     "disclaimer": "Apenas informação e cálculo, não é aconselhamento. As diferenças são brutas, a um ano, antes de impostos e encargos, com as taxas inalteradas.",
-    "limits": "A lista de taxas é mantida à mão: não há uma fonte das melhores taxas, não é exaustiva e fica desatualizada. Os fundos do mercado monetário ainda não são contados.",
+    "limits": "A lista de taxas é mantida à mão: não há feed das melhores taxas disponíveis, não é exaustiva e fica desatualizada.",
     "owner": "Titular",
     "access": "Acesso",
     "accessType": {
@@ -5103,7 +5103,62 @@
     "platformDisagrees": "A taxa registada não corresponde a nenhuma.",
     "unwrappedTax": "O imposto sobre estes juros depende da situação pessoal e não é calculado.",
     "rules": "Regras desta conta",
-    "upcoming": "A partir de {{date}}"
+    "upcoming": "A partir de {{date}}",
+    "history": {
+      "title": "Juros não obtidos ao longo do tempo",
+      "window": "{{from}} a {{to}} ({{days}} dias)",
+      "total": "Juros não obtidos",
+      "totalCounted": "Contas contadas: {{counted}}; excluídas: {{left}}; calculadas só para parte do período: {{partial}}.",
+      "assumptions": "A taxa registada e qualquer montante mantido de propósito são guardados sem datas, por isso aplicam-se a todos os dias. Cada dia é comparado com a taxa listada mais alta conhecida para esse dia. Um dia sem saldo conhecido ou sem taxa listada conhecida não soma nada e conta como desconhecido, pelo que um valor pode ficar aquém. Bruto, antes de impostos e encargos.",
+      "coverage": "{{compared}} de {{total}} dias comparados. Saldo desconhecido em {{unknown}}; nenhuma taxa listada conhecida em {{noRate}}.",
+      "average": "Saldo médio",
+      "comparedWith": "Comparado com",
+      "run": "{{product}} a {{rate}} durante {{days}} dias ({{from}} a {{to}})",
+      "foregoneFigure": "Juros não obtidos: {{amount}} nos {{days}} dias comparados.",
+      "none": "Nenhuma conta tem ou registou dinheiro.",
+      "status": {
+        "rate_unknown": "Não há taxa de juro registada, por isso nada é calculado e a conta não entra no total.",
+        "balance_unknown": "Não é possível apurar os saldos diários desta conta ({{reason}}), por isso nada é calculado.",
+        "no_listed_rate": "Nenhuma taxa listada é conhecida para estes dias, por isso nada é calculado.",
+        "not_compared_currency": "Não comparada: ainda não há lista de taxas para {{currency}}.",
+        "not_compared_wrapper": "Não comparada: este tipo de conta tem regras que o relatório não cobre."
+      },
+      "reason": {
+        "no_ledger": "sem registo de transações",
+        "ledger_unreadable": "o registo não pode ser lido",
+        "cash_not_tracked": "o seu registo não regista as operações em dinheiro",
+        "undated_rows": "algumas linhas de dinheiro não têm data",
+        "row_without_amount": "algumas linhas de dinheiro não têm montante",
+        "does_not_match_balance": "o seu registo não corresponde ao dinheiro detido hoje",
+        "balance_without_value": "o dinheiro de hoje não tem valor em libras",
+        "no_cash_rows": "o seu registo não tem linhas de dinheiro"
+      }
+    },
+    "funds": {
+      "title": "Fundos monetários e de liquidez detidos",
+      "intro": "Os fundos não são dinheiro e não estão nos valores acima. Cada um só é comparado se a lista tiver uma rentabilidade citada e datada para o seu ticker; caso contrário a rentabilidade é desconhecida.",
+      "totals": "Detidos: {{value}} em {{count}} fundo(s). Comparados: {{counted}} ({{amount}}). Diferença por ano: {{difference}}.",
+      "none": "Não são detidos fundos monetários nem de liquidez.",
+      "fund": "Fundo",
+      "account": "Conta",
+      "value": "Valor",
+      "yield": "Rentabilidade",
+      "difference": "Diferença por ano",
+      "yieldLine": "{{rate}} ({{basis}})",
+      "yieldStatus": {
+        "unknown": "Desconhecida: sem rentabilidade citada na lista",
+        "stale": "Desatualizada: não contada"
+      },
+      "status": {
+        "yield_unknown": "Não comparado: rentabilidade desconhecida.",
+        "value_unknown": "Não comparado: sem valor em libras.",
+        "nothing_to_compare": "Nada a comparar.",
+        "not_compared_currency": "Não comparado: ainda não há lista de taxas para {{currency}}.",
+        "not_compared_wrapper": "Não comparado: este tipo de conta tem regras que o relatório não cobre."
+      },
+      "earnsMore": "A {{candidate}} em vez de {{current}}, {{amount}} renderiam mais {{difference}} num ano, antes de impostos e encargos ({{product}}).",
+      "noneHigher": "Nenhuma entrada contada paga mais do que a rentabilidade do fundo."
+    }
   },
   "cashDeployment": {
     "title": "Aplicação de caixa",

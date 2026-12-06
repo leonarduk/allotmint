@@ -5013,7 +5013,7 @@
     "title": "Zinsverlust auf Bargeld",
     "description": "Ungenutztes Bargeld je Konto, der erfasste Zinssatz, belegte und datierte Zinssätze, die die Kontoart zulässt, und die jährliche Differenz. Nur Information und Rechnung.",
     "disclaimer": "Nur Information und Rechnung, keine Beratung. Differenzen sind brutto, für ein Jahr, vor Steuern und Gebühren, bei unveränderten Zinssätzen.",
-    "limits": "Die Zinsliste wird von Hand gepflegt: Es gibt keinen Datenfeed der besten Zinssätze, sie ist nicht vollständig und veraltet. Geldmarktfonds werden noch nicht berücksichtigt.",
+    "limits": "Die Zinsliste wird von Hand gepflegt: Es gibt keinen Datenfeed der besten Zinssätze, sie ist nicht vollständig und veraltet.",
     "owner": "Inhaber",
     "access": "Verfügbarkeit",
     "accessType": {
@@ -5103,7 +5103,62 @@
     "platformDisagrees": "Der erfasste Zinssatz passt zu keinem davon.",
     "unwrappedTax": "Die Steuer auf diese Zinsen hängt von den persönlichen Umständen ab und wird nicht berechnet.",
     "rules": "Regeln für dieses Konto",
-    "upcoming": "Ab {{date}}"
+    "upcoming": "Ab {{date}}",
+    "history": {
+      "title": "Entgangene Zinsen im Zeitverlauf",
+      "window": "{{from}} bis {{to}} ({{days}} Tage)",
+      "total": "Entgangene Zinsen",
+      "totalCounted": "Berücksichtigte Konten: {{counted}}; ausgelassen: {{left}}; nur für einen Teil des Zeitraums berechnet: {{partial}}.",
+      "assumptions": "Der hinterlegte Zins und ein bewusst gehaltener Betrag sind ohne Datum gespeichert und gelten daher für jeden Tag. Jeder Tag wird mit dem höchsten für diesen Tag bekannten gelisteten Zins verglichen. Ein Tag ohne bekannten Kontostand oder bekannten gelisteten Zins trägt nichts bei und zählt als unbekannt; eine Zahl kann daher zu niedrig sein. Brutto, vor Steuern und Gebühren.",
+      "coverage": "{{compared}} von {{total}} Tagen verglichen. Kontostand unbekannt an {{unknown}}; kein gelisteter Zins bekannt an {{noRate}}.",
+      "average": "Durchschnittlicher Kontostand",
+      "comparedWith": "Verglichen mit",
+      "run": "{{product}} zu {{rate}} an {{days}} Tagen ({{from}} bis {{to}})",
+      "foregoneFigure": "Entgangene Zinsen: {{amount}} über die {{days}} verglichenen Tage.",
+      "none": "Kein Konto hält oder verzeichnet Bargeld.",
+      "status": {
+        "rate_unknown": "Es ist kein Zinssatz hinterlegt, daher wird nichts berechnet und das Konto fehlt in der Summe.",
+        "balance_unknown": "Die Tagessalden dieses Kontos lassen sich nicht ermitteln ({{reason}}); daher wird nichts berechnet.",
+        "no_listed_rate": "Für keinen dieser Tage ist ein gelisteter Zins bekannt; daher wird nichts berechnet.",
+        "not_compared_currency": "Nicht verglichen: Für {{currency}} gibt es noch keine Zinsliste.",
+        "not_compared_wrapper": "Nicht verglichen: Für diese Kontoart gelten Regeln, die der Bericht nicht abdeckt."
+      },
+      "reason": {
+        "no_ledger": "kein Transaktionsbuch",
+        "ledger_unreadable": "das Transaktionsbuch ist nicht lesbar",
+        "cash_not_tracked": "sein Transaktionsbuch erfasst Käufe und Verkäufe nicht als Bargeld",
+        "undated_rows": "einigen Bargeldzeilen fehlt das Datum",
+        "row_without_amount": "einigen Bargeldzeilen fehlt der Betrag",
+        "does_not_match_balance": "sein Transaktionsbuch ergibt nicht den heutigen Bargeldbestand",
+        "balance_without_value": "der heutige Bargeldbestand hat keinen Pfundwert",
+        "no_cash_rows": "sein Transaktionsbuch enthält keine Bargeldzeilen"
+      }
+    },
+    "funds": {
+      "title": "Gehaltene Geldmarkt- und Cash-Fonds",
+      "intro": "Fonds sind kein Bargeld und stehen nicht in den obigen Zahlen. Jeder wird nur verglichen, wenn die Zinsliste eine belegte, datierte Rendite für seinen Ticker enthält; sonst ist die Rendite unbekannt.",
+      "totals": "Gehalten: {{value}} in {{count}} Fonds. Verglichen: {{counted}} ({{amount}}). Differenz pro Jahr: {{difference}}.",
+      "none": "Es werden keine Geldmarkt- oder Cash-Fonds gehalten.",
+      "fund": "Fonds",
+      "account": "Konto",
+      "value": "Wert",
+      "yield": "Rendite",
+      "difference": "Differenz pro Jahr",
+      "yieldLine": "{{rate}} ({{basis}})",
+      "yieldStatus": {
+        "unknown": "Unbekannt: keine belegte Rendite in der Liste",
+        "stale": "Veraltet: nicht berücksichtigt"
+      },
+      "status": {
+        "yield_unknown": "Nicht verglichen: Rendite unbekannt.",
+        "value_unknown": "Nicht verglichen: kein Pfundwert.",
+        "nothing_to_compare": "Nichts zu vergleichen.",
+        "not_compared_currency": "Nicht verglichen: Für {{currency}} gibt es noch keine Zinsliste.",
+        "not_compared_wrapper": "Nicht verglichen: Für diese Kontoart gelten Regeln, die der Bericht nicht abdeckt."
+      },
+      "earnsMore": "Zu {{candidate}} statt {{current}} brächten {{amount}} über ein Jahr {{difference}} mehr, vor Steuern und Gebühren ({{product}}).",
+      "noneHigher": "Kein berücksichtigter Eintrag zahlt mehr als die Rendite des Fonds."
+    }
   },
   "cashDeployment": {
     "title": "Cash-Einsatz",

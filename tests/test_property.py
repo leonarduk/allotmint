@@ -228,3 +228,100 @@ def test_owner_you_cannot_access_hides_and_blocks(accounts_root, monkeypatch):
     assert client.get("/property").json()["properties"] == []
     shared = _house()
     assert client.post("/property", json=shared).status_code == 403
+
+
+# ---- edge paths -------------------------------------------------------------------
+
+
+def test_blank_lender_is_rejected():
+    with pytest.raises(ValidationError):
+        Mortgage.model_validate({**MORTGAGE, "lender": "   "})
+
+
+def test_entry_that_is_not_a_property_list_is_unreadable_and_invalid_entries_are_skipped(accounts_root, client):
+    from backend.common.accounts_store import LocalAccountsStore
+
+    store = LocalAccountsStore(root=accounts_root)
+    (accounts_root / PROPERTY_FILE).write_text(json.dumps({"properties": "nope"}))
+    assert client.get("/property").json()["properties"] == []
+    (accounts_root / PROPERTY_FILE).write_text(json.dumps([]))
+    assert read_properties(store) == []
+    good = {"id": "g", **HOUSE}
+    (accounts_root / PROPERTY_FILE).write_text(json.dumps({"properties": [good, {"id": "bad", "name": "x"}, 5]}))
+    assert [e["id"] for e in read_properties(store)] == ["g"]
+
+
+def test_s3_and_unconfigured_stores_are_wired_to_the_right_document_store():
+    from backend.common.accounts_store import LocalAccountsStore, S3AccountsStore
+    from backend.common.conditional_store import S3Store
+    from backend.common.property import PropertyUnreadableError, _documents
+
+    assert isinstance(_documents(S3AccountsStore(bucket="b", client=object())), S3Store)
+    with pytest.raises(PropertyUnreadableError):
+        _documents(LocalAccountsStore(root=None))
+
+
+def test_a_write_that_keeps_losing_the_race_gives_up(accounts_root, monkeypatch):
+    from backend.common.accounts_store import LocalAccountsStore
+    from backend.common.property import PropertyBusyError
+
+    def always_lose(self, key, data, *, expect_tag):
+        raise PreconditionFailed()
+
+    monkeypatch.setattr(FileStore, "write", always_lose)
+    with pytest.raises(PropertyBusyError):
+        update_properties(LocalAccountsStore(root=accounts_root), lambda entries: None)
+
+
+def test_busy_and_unavailable_stores_map_to_409_and_503(client, monkeypatch):
+    from backend.common.conditional_store import StoreUnavailable
+    from backend.common.property import PropertyBusyError
+    from backend.routes import property as routes
+
+    def busy(store, change):
+        raise PropertyBusyError("busy")
+
+    def down(store, change):
+        raise StoreUnavailable("down")
+
+    monkeypatch.setattr(routes, "update_properties", busy)
+    assert client.post("/property", json=HOUSE).status_code == 409
+    monkeypatch.setattr(routes, "update_properties", down)
+    assert client.post("/property", json=HOUSE).status_code == 503
+
+    def read_down(store):
+        raise StoreUnavailable("down")
+
+    monkeypatch.setattr(routes, "read_properties", read_down)
+    assert client.get("/property").status_code == 503
+
+
+def test_demo_visitor_sees_no_property(client, monkeypatch):
+    from backend.routes import property as routes
+
+    client.post("/property", json=HOUSE)
+    monkeypatch.setattr(routes, "is_demo_request", lambda: True)
+    assert client.get("/property").json() == {"properties": [], "writable": False}
+
+
+def test_too_many_properties_is_a_409(client):
+    sole = _house(owners=[{"owner": "alice", "percent": 100}], mortgages=[])
+    for _ in range(50):
+        assert client.post("/property", json=sole).status_code == 201
+    assert client.post("/property", json=sole).status_code == 409
+
+
+def test_changing_or_deleting_a_property_of_someone_you_cannot_access_is_403(client, monkeypatch):
+    from backend.common.errors import PermissionDeniedError
+    from backend.routes import property as routes
+
+    stored = client.post("/property", json=_house(owners=[{"owner": "bob", "percent": 100}], mortgages=[])).json()
+
+    def deny_bob(identity, owner, root=None):
+        if owner == "bob":
+            raise PermissionDeniedError("Forbidden", safe_detail="Forbidden")
+
+    monkeypatch.setattr(routes, "ensure_owner_access", deny_bob)
+    mine = _house(owners=[{"owner": "alice", "percent": 100}], mortgages=[])
+    assert client.put(f"/property/{stored['id']}", json=mine).status_code == 403
+    assert client.delete(f"/property/{stored['id']}").status_code == 403

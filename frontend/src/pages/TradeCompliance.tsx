@@ -14,7 +14,8 @@ export default function TradeCompliance() {
   const [owners, setOwners] = useState<OwnerSummary[]>([]);
   const [picked, setPicked] = useState(ownerParam ?? "");
   // Shared default (#11698): route/picked owner, else the user's own owner.
-  const owner = useDefaultOwner(owners, picked);
+  // Until owners load, keep a routed owner so its data fetch starts at once.
+  const owner = useDefaultOwner(owners, picked) || picked;
   const [trades, setTrades] = useState<TransactionWithCompliance[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [requested, setRequested] = useState<Record<string, boolean>>({});

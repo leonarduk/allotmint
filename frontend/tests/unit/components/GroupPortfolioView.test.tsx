@@ -634,6 +634,7 @@ describe("GroupPortfolioView", () => {
       expect(ownerTable.querySelectorAll("td .animate-pulse").length).toBeGreaterThan(0),
     );
     expect(within(ownerTable).queryByText("…")).not.toBeInTheDocument();
+    expect(within(ownerTable).getAllByText("Loading…").length).toBeGreaterThan(0);
   });
 
   it("shows the 1Y and 3Y total return per owner, including income (#10763)", async () => {

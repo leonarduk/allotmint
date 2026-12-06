@@ -1090,7 +1090,10 @@ export function GroupPortfolioView({ slug, owners, onTradeInfo }: Props) {
     entry: Pick<OwnerTotalReturn, "total_return_gbp" | "total_return_pct"> | null | undefined,
   ) => {
     const placeholder = entry === undefined ? (
-      <TextSkeleton width="4.5rem" label="" />
+      <>
+        <span className="sr-only">{t("common.loading")}</span>
+        <TextSkeleton width="4.5rem" label="" />
+      </>
     ) : (
       "—"
     );

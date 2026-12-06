@@ -323,10 +323,11 @@ function SeriesToggle({
         {series.label}
         {unavailableLabel && (
           loading ? (
-            <>
-              {' '}
+            <em style={{ opacity: 0.7 }}>
+              {' ('}
               <TextSkeleton width="3rem" label={unavailableLabel} />
-            </>
+              {')'}
+            </em>
           ) : (
             <em style={{ opacity: 0.7 }}> ({unavailableLabel})</em>
           )

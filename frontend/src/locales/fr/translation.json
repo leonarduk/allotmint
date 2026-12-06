@@ -5583,6 +5583,8 @@
   "providers": {
     "title": "Fournisseurs",
     "subtitle": "Banques, plateformes et organismes de retraite, partagés par tous les membres du foyer.",
+    "show": "Afficher les fournisseurs",
+    "hide": "Masquer les fournisseurs",
     "add": "Ajouter un fournisseur",
     "edit": "Modifier",
     "remove": "Supprimer",

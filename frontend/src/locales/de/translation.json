@@ -5583,6 +5583,8 @@
   "providers": {
     "title": "Anbieter",
     "subtitle": "Banken, Plattformen und Rentenanbieter, gemeinsam für alle Haushaltsmitglieder.",
+    "show": "Anbieter anzeigen",
+    "hide": "Anbieter ausblenden",
     "add": "Anbieter hinzufügen",
     "edit": "Bearbeiten",
     "remove": "Entfernen",

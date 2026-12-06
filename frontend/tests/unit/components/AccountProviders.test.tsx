@@ -154,9 +154,30 @@ describe("choosing an account's provider (#11643)", () => {
   });
 });
 
+const expand = () => userEvent.click(screen.getByRole("button", { name: /^Providers/ }));
+
 describe("managing providers (#11643)", () => {
+  it("starts collapsed, expands on click and collapses again", async () => {
+    render(<ProvidersCard />);
+    const toggle = screen.getByRole("button", { name: /^Providers/ });
+    await waitFor(() => expect(toggle).toHaveTextContent("(2)"));
+
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByText("Example Bank")).not.toBeVisible();
+
+    await userEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(document.getElementById(toggle.getAttribute("aria-controls")!)).toBeVisible();
+    expect(screen.getByRole("link", { name: "Example Bank" })).toBeVisible();
+
+    await userEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByRole("link", { name: "Example Bank", hidden: true })).not.toBeVisible();
+  });
+
   it("adds a website to a provider", async () => {
     render(<ProvidersCard />);
+    await expand();
     await userEvent.click(await screen.findByRole("button", { name: "Edit Plain Co" }));
 
     await userEvent.type(screen.getByLabelText("Website (optional)"), "https://plain.example");
@@ -169,7 +190,9 @@ describe("managing providers (#11643)", () => {
   it("adds a provider", async () => {
     vi.mocked(api.createProvider).mockResolvedValue({ id: "new", name: "New" });
     render(<ProvidersCard />);
+    expect(screen.getByRole("button", { name: "+ Add provider" })).toBeVisible();
     await userEvent.click(screen.getByRole("button", { name: "+ Add provider" }));
+    expect(screen.getByRole("button", { name: /^Providers/ })).toHaveAttribute("aria-expanded", "true");
 
     await userEvent.type(screen.getByLabelText("Provider name"), "New");
     await userEvent.click(save());
@@ -181,6 +204,7 @@ describe("managing providers (#11643)", () => {
     vi.spyOn(window, "confirm").mockReturnValue(true);
     vi.mocked(api.deleteProvider).mockRejectedValue(new Error("Provider is used by 2 accounts"));
     render(<ProvidersCard />);
+    await expand();
 
     await userEvent.click(await screen.findByRole("button", { name: "Remove Example Bank" }));
 

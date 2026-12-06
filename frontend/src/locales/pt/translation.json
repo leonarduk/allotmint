@@ -5583,6 +5583,8 @@
   "providers": {
     "title": "Fornecedores",
     "subtitle": "Bancos, plataformas e gestoras de pensões, partilhados por todos os membros do agregado.",
+    "show": "Mostrar fornecedores",
+    "hide": "Ocultar fornecedores",
     "add": "Adicionar fornecedor",
     "edit": "Editar",
     "remove": "Remover",

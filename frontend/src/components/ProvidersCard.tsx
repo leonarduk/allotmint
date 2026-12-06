@@ -1,28 +1,33 @@
-import { useState } from "react";
-import type { FormEvent } from "react";
-import { useTranslation } from "react-i18next";
+import { useId, useState } from 'react';
+import type { FormEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 
-import { createProvider, deleteProvider, updateProvider } from "../api";
-import { useDemoReadOnly } from "../hooks/useDemoReadOnly";
-import { notifyProvidersChanged, useProviders } from "../hooks/useProviders";
-import type { Provider } from "../types";
-import { FIELD_CLASS, PROVIDER_NAME_MAX_LENGTH } from "./accountFormFields";
-import { ProviderName } from "./ProviderName";
+import { createProvider, deleteProvider, updateProvider } from '../api';
+import { useDemoReadOnly } from '../hooks/useDemoReadOnly';
+import { notifyProvidersChanged, useProviders } from '../hooks/useProviders';
+import type { Provider } from '../types';
+import { FIELD_CLASS, PROVIDER_NAME_MAX_LENGTH } from './accountFormFields';
+import { ProviderName } from './ProviderName';
 
 const BUTTON =
-  "rounded border border-gray-700 px-3 py-1 text-sm text-white hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50";
+  'rounded border border-gray-700 px-3 py-1 text-sm text-white hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50';
 
 // An API error's message is the backend's `detail`, which says what to fix.
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
+const errorText = (error: unknown) =>
+  error instanceof Error ? error.message : String(error);
 
-type FormProps = { provider: Provider | null; onSaved: () => void; onCancel: () => void };
+type FormProps = {
+  provider: Provider | null;
+  onSaved: () => void;
+  onCancel: () => void;
+};
 
 /** Add a provider, or edit one's name and website. */
 function ProviderForm({ provider, onSaved, onCancel }: FormProps) {
   const { t } = useTranslation();
   const { demoReadOnly, reason } = useDemoReadOnly();
-  const [name, setName] = useState(provider?.name ?? "");
-  const [url, setUrl] = useState(provider?.url ?? "");
+  const [name, setName] = useState(provider?.name ?? '');
+  const [url, setUrl] = useState(provider?.url ?? '');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -36,7 +41,7 @@ function ProviderForm({ provider, onSaved, onCancel }: FormProps) {
       else await createProvider(payload);
       onSaved();
     } catch (err) {
-      setError(t("providers.failed", { error: errorText(err) }));
+      setError(t('providers.failed', { error: errorText(err) }));
     } finally {
       setBusy(false);
     }
@@ -53,8 +58,11 @@ function ProviderForm({ provider, onSaved, onCancel }: FormProps) {
         </div>
       )}
       <div>
-        <label htmlFor="provider-name" className="mb-1 block text-sm text-gray-300">
-          {t("providers.name")}
+        <label
+          htmlFor="provider-name"
+          className="mb-1 block text-sm text-gray-300"
+        >
+          {t('providers.name')}
         </label>
         <input
           id="provider-name"
@@ -67,8 +75,11 @@ function ProviderForm({ provider, onSaved, onCancel }: FormProps) {
         />
       </div>
       <div>
-        <label htmlFor="provider-url" className="mb-1 block text-sm text-gray-300">
-          {t("providers.url")}
+        <label
+          htmlFor="provider-url"
+          className="mb-1 block text-sm text-gray-300"
+        >
+          {t('providers.url')}
         </label>
         <input
           id="provider-url"
@@ -79,18 +90,27 @@ function ProviderForm({ provider, onSaved, onCancel }: FormProps) {
         />
       </div>
       <div className="flex gap-2">
-        <button type="submit" disabled={busy || demoReadOnly || !name.trim()} title={reason()} className={BUTTON}>
-          {busy ? t("accountManagement.saving") : t("accountManagement.save")}
+        <button
+          type="submit"
+          disabled={busy || demoReadOnly || !name.trim()}
+          title={reason()}
+          className={BUTTON}
+        >
+          {busy ? t('accountManagement.saving') : t('accountManagement.save')}
         </button>
         <button type="button" onClick={onCancel} className={BUTTON}>
-          {t("common.cancel")}
+          {t('common.cancel')}
         </button>
       </div>
     </form>
   );
 }
 
-type RowProps = { provider: Provider; onEdit: () => void; onRemove: () => void };
+type RowProps = {
+  provider: Provider;
+  onEdit: () => void;
+  onRemove: () => void;
+};
 
 function ProviderRow({ provider, onEdit, onRemove }: RowProps) {
   const { t } = useTranslation();
@@ -112,8 +132,8 @@ function ProviderRow({ provider, onEdit, onRemove }: RowProps) {
       <ProviderName provider={provider} />
       <span className="min-w-0 break-all text-gray-400">{provider.url}</span>
       <span className="ml-auto flex gap-3">
-        {action(t("providers.edit"), onEdit)}
-        {action(t("providers.remove"), onRemove)}
+        {action(t('providers.edit'), onEdit)}
+        {action(t('providers.remove'), onRemove)}
       </span>
     </li>
   );
@@ -125,8 +145,11 @@ export function ProvidersCard() {
   const { demoReadOnly, reason } = useDemoReadOnly();
   const { providers, failed } = useProviders();
   // `null` is closed; `"new"` adds; a provider is being edited.
-  const [editing, setEditing] = useState<Provider | "new" | null>(null);
+  const [editing, setEditing] = useState<Provider | 'new' | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // The card starts closed: the list is long and rarely needed.
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
 
   function saved() {
     setEditing(null);
@@ -135,57 +158,83 @@ export function ProvidersCard() {
   }
 
   async function remove(provider: Provider) {
-    if (!window.confirm(t("providers.removeConfirm", { name: provider.name }))) return;
+    if (!window.confirm(t('providers.removeConfirm', { name: provider.name })))
+      return;
     try {
       await deleteProvider(provider.id);
       saved();
     } catch (err) {
-      setError(t("providers.failed", { error: errorText(err) }));
+      setError(t('providers.failed', { error: errorText(err) }));
     }
   }
 
   return (
     <section className="mb-6 rounded-lg border border-[var(--surface-card-border)] bg-gray-900/70 p-4">
-      <div className="mb-1 flex flex-wrap items-center gap-2">
-        <h2 className="text-lg font-semibold text-white">{t("providers.title")}</h2>
+      <div className="flex flex-wrap items-center gap-2">
+        <h2 className="text-lg font-semibold text-white">
+          <button
+            type="button"
+            onClick={() => setOpen((value) => !value)}
+            aria-expanded={open}
+            aria-controls={panelId}
+            title={open ? t('providers.hide') : t('providers.show')}
+            className="flex items-center gap-2 text-left"
+          >
+            <span
+              aria-hidden="true"
+              className={`inline-block text-sm transition-transform ${open ? 'rotate-90' : ''}`}
+            >
+              ▶
+            </span>
+            <span>{t('providers.title')}</span>
+            <span className="text-sm font-normal text-gray-400">
+              ({providers.length})
+            </span>
+          </button>
+        </h2>
         <button
           type="button"
-          onClick={() => setEditing("new")}
-          disabled={editing === "new" || demoReadOnly}
+          onClick={() => {
+            setOpen(true);
+            setEditing('new');
+          }}
+          disabled={editing === 'new' || demoReadOnly}
           title={reason()}
           className={`ml-auto ${BUTTON}`}
         >
-          + {t("providers.add")}
+          + {t('providers.add')}
         </button>
       </div>
-      <p className="mb-3 text-sm text-gray-400">{t("providers.subtitle")}</p>
       {(error || failed) && (
-        <div role="alert" className="mb-3 text-sm text-red-400">
-          {error ?? t("providers.loadFailed")}
+        <div role="alert" className="mt-3 text-sm text-red-400">
+          {error ?? t('providers.loadFailed')}
         </div>
       )}
-      {providers.length === 0 ? (
-        <p className="text-sm text-gray-400">{t("providers.empty")}</p>
-      ) : (
-        <ul className="space-y-2">
-          {providers.map((provider) => (
-            <ProviderRow
-              key={provider.id}
-              provider={provider}
-              onEdit={() => setEditing(provider)}
-              onRemove={() => void remove(provider)}
-            />
-          ))}
-        </ul>
-      )}
-      {editing && (
-        <ProviderForm
-          key={editing === "new" ? "new" : editing.id}
-          provider={editing === "new" ? null : editing}
-          onSaved={saved}
-          onCancel={() => setEditing(null)}
-        />
-      )}
+      <div id={panelId} hidden={!open} className="mt-1">
+        <p className="mb-3 text-sm text-gray-400">{t('providers.subtitle')}</p>
+        {providers.length === 0 ? (
+          <p className="text-sm text-gray-400">{t('providers.empty')}</p>
+        ) : (
+          <ul className="space-y-2">
+            {providers.map((provider) => (
+              <ProviderRow
+                key={provider.id}
+                provider={provider}
+                onEdit={() => setEditing(provider)}
+                onRemove={() => void remove(provider)}
+              />
+            ))}
+          </ul>
+        )}
+        {editing && (
+          <ProviderForm
+            key={editing === 'new' ? 'new' : editing.id}
+            provider={editing === 'new' ? null : editing}
+            onSaved={saved}
+            onCancel={() => setEditing(null)}
+          />
+        )}
+      </div>
     </section>
   );
 }

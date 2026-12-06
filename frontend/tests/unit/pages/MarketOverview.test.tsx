@@ -46,6 +46,17 @@ beforeEach(() => {
   mockGetMarketSectors.mockResolvedValue({ region: "us", sectors: [] });
 });
 
+describe("MarketOverview loading state (#11704)", () => {
+  it("keeps the heading and shows a skeleton status while loading", () => {
+    mockGetMarketOverview.mockReturnValue(new Promise(() => {}));
+    const { container } = render(<MarketOverview />);
+
+    expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
+    expect(screen.getByRole("status")).toBeInTheDocument();
+    expect(container.querySelector(".animate-pulse")).not.toBeNull();
+  });
+});
+
 describe("MarketOverview", () => {
   it("renders UK index entries and shows empty headline message", async () => {
     mockGetMarketOverview.mockResolvedValueOnce({

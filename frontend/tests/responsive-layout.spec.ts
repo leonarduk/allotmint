@@ -550,7 +550,7 @@ test('issue 7812: dashboard header fits one row with no page overflow at 390px',
   await preparePage(page);
 
   await page.goto(new URL('/', baseUrl).toString());
-  const chatButton = page.getByRole('button', { name: 'chat', exact: true });
+  const chatButton = page.getByRole('button', { name: 'Open chat', exact: true });
   await expect(chatButton).toBeVisible();
   await expect(page.getByRole('table').first()).toBeVisible();
 

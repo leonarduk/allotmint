@@ -207,17 +207,16 @@ def project_real_pot(inputs: Mapping[str, Any], dob: str, run_date: dt.date) -> 
         initial_pot=inputs["pot_gbp"],
         today=run_date,
         state_pension_age=inputs["state_pension_age"],
+        # The forecast deflates over exactly the months left to the retirement
+        # date (#11568) and indexes contributions with the same inflation, so
+        # they keep their buying power in today's money (#11816).
+        inflation_pct=inputs["assumed_inflation_pct"],
     )
-    # The forecast compounds over the months left to the retirement date, so
-    # deflate over exactly those months rather than whole years (#11568).
     months_to_retirement = months_between(run_date, retirement_date(dob, int(inputs["retirement_age"])))
-    years_to_retirement = months_to_retirement / 12.0
-    deflator = (1.0 + inputs["assumed_inflation_pct"] / 100.0) ** years_to_retirement
-    nominal = float(projected["projected_pot_gbp"])
     return {
-        "projected_pot_nominal_gbp": round(nominal, 2),
-        "years_to_retirement": round(years_to_retirement, 2),
-        "start_pot_real_gbp": round(nominal / deflator, 2),
+        "projected_pot_nominal_gbp": round(float(projected["projected_pot_nominal_gbp"]), 2),
+        "years_to_retirement": round(months_to_retirement / 12.0, 2),
+        "start_pot_real_gbp": round(float(projected["projected_pot_gbp"]), 2),
     }
 
 

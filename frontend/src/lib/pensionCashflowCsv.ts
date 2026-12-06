@@ -11,6 +11,17 @@ const money = (value: number | null | undefined): string =>
   value == null ? '' : value.toFixed(2);
 
 /**
+ * The prices every money column is in, so a file read outside the page still
+ * says whether it is in today's money or nominal (#11816).
+ */
+export function priceBasisLabel(people: CashflowPerson[]): string {
+  const inflation = people[0]?.forecast?.inflation_pct ?? 0;
+  return inflation
+    ? `today's money at ${inflation}% inflation`
+    : 'nominal (no inflation)';
+}
+
+/**
  * The chart's columns, so the file can be checked against what it plots: each
  * person's take-home income and the tax taken from it, then the household's
  * lump sums, savings drawn, spending and the balance that spending leaves.
@@ -31,6 +42,7 @@ function headerFor(people: CashflowPerson[]): string[] {
     'net',
     'savings_balance',
     'pension_pot',
+    'price_basis',
   ];
 }
 
@@ -45,6 +57,7 @@ export function buildCashflowCsv(
   people: CashflowPerson[]
 ): string {
   const lines = [headerFor(people).map(escapeCell).join(',')];
+  const basis = priceBasisLabel(people);
   for (const row of rows) {
     const cells = [
       escapeCell(row.year),
@@ -61,6 +74,7 @@ export function buildCashflowCsv(
       escapeCell(money(row.net)),
       escapeCell(money(row.balance)),
       escapeCell(money(row.pensionPot)),
+      escapeCell(basis),
     ];
     lines.push(cells.join(','));
   }
@@ -128,7 +142,7 @@ function reconcile(
  * each saved DB scheme, pot draw, tax and lump sums on one side, and each
  * budget line on the other, then the totals the page shows for that year.
  */
-export function buildYearCsv(row: CashflowRow): string {
+export function buildYearCsv(row: CashflowRow, basis?: string): string {
   const income = reconcile(
     row.lines.filter((line) => line.direction === 'income'),
     row.total + row.lumpSum,
@@ -172,14 +186,15 @@ export function buildYearCsv(row: CashflowRow): string {
     [row.year, 'summary', '', 'Savings used', money(row.savingsUsed)],
     [row.year, 'summary', '', 'Savings balance', money(row.balance)],
     [row.year, 'summary', '', 'Pension pot remaining', money(row.pensionPot)],
+    ...(basis ? [[row.year, 'summary', '', 'Price basis', basis]] : []),
   ];
   return (
     rows.map((cells) => cells.map(escapeCell).join(',')).join('\r\n') + '\r\n'
   );
 }
 
-export const downloadYearCsv = (row: CashflowRow): void =>
-  download(buildYearCsv(row), `pension-cashflow-${row.year}.csv`);
+export const downloadYearCsv = (row: CashflowRow, basis?: string): void =>
+  download(buildYearCsv(row, basis), `pension-cashflow-${row.year}.csv`);
 
 /** The same download in a browser, shared by both files. */
 function download(csv: string, filename: string): void {

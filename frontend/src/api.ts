@@ -3677,6 +3677,8 @@ export interface PensionForecastResponse {
    */
   pot_path?: Array<{ year: number; pot_gbp: number }>;
   inflation_pct?: number;
+  /** Prices every money figure is in: "today" (today's money) or "nominal". */
+  price_basis?: 'today' | 'nominal';
   investment_growth_pct?: number;
   pension_pot_gbp: number;
   current_age: number;

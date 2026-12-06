@@ -3637,7 +3637,11 @@
       "levies_in_dealing": "Nicht aufgeschlüsselte Abgaben bleiben in der erfassten Ordergebühr.",
       "plan_by_todays_value": "Wertabhängige Preismodelle werden nach dem heutigen Depotwert gewählt, auch für frühere Handel.",
       "frequency_per_account": "Vielhändlerstufen zählen die Aktienhandel des Vormonats in diesem Hauptbuch, je Konto."
-    }
+    },
+    "household": "Alle Inhaber (Haushalt)",
+    "scope": "Umfang: {{scope}}; alle erfassten Daten bis {{today}}. Gebühren = Handelsgebühren (inkl. Stempelsteuer und Devisen) plus Kontogebühren.",
+    "householdNoPlatforms": "Der Vergleich der Plattformtarife gilt je Inhaber: Wählen Sie einen Inhaber, um ihn zu sehen. Prozentsätze des Handelswerts werden nur je Inhaber angezeigt.",
+    "last12": "Gezahlte Gebühren in den letzten 12 Monaten (Handelsgebühren plus Kontogebühren): {{total}} ({{trades}} Trades, {{unknown}} ohne erfasste Gebühr, nicht enthalten)."
   },
   "tradeCompliance": {
     "title": "Handels-Compliance",
@@ -3898,7 +3902,12 @@
     "created": "Transaktion erfolgreich erstellt.",
     "updateFailed": "Transaktion konnte nicht aktualisiert werden.",
     "createFailed": "Transaktion konnte nicht erstellt werden.",
-    "inputLink": "Konten anlegen oder Bestände direkt erfassen →"
+    "inputLink": "Konten anlegen oder Bestände direkt erfassen →",
+    "allOwners": "alle Inhaber",
+    "feesAllDates": "alle Daten",
+    "feesRange": "{{from}} bis {{to}}",
+    "feesExcludesUnknown_one": "ohne {{count}} Trade ohne erfasste Gebühr",
+    "feesExcludesUnknown_other": "ohne {{count}} Trades ohne erfasste Gebühr"
   },
   "alerts": {
     "title": "Warnungen",
@@ -5086,7 +5095,11 @@
     "allInUnknownTrades_one": "{{trades}} Trade ohne erfasste Gebühr",
     "allInUnknownTrades_other": "{{trades}} Trades ohne erfasste Gebühr",
     "perAccount": "Pro Konto",
-    "partial": "unvollständig"
+    "partial": "unvollständig",
+    "allOwners": "alle Inhaber",
+    "allInScope": "Umfang: {{scope}}; gezahlte Gebühren {{period}}. Gebühren = Handelsgebühren (inkl. Stempelsteuer und Devisen) plus Kontogebühren.",
+    "allInPeriod": "{{from}} bis {{to}}",
+    "allInPeriodDefault": "in den letzten 12 Monaten"
   },
   "fundUpkeep": {
     "title": "Vorschläge für Fondsdaten",

@@ -3637,7 +3637,11 @@
       "levies_in_dealing": "Los gravámenes no desglosados quedan en la cifra de negociación registrada.",
       "plan_by_todays_value": "Los planes que dependen del valor se eligen según el valor actual, también para operaciones pasadas.",
       "frequency_per_account": "Los tramos de operador frecuente cuentan las operaciones con acciones del mes anterior en este libro, por cuenta."
-    }
+    },
+    "household": "Todos los titulares (hogar)",
+    "scope": "Alcance: {{scope}}; todas las fechas registradas hasta {{today}}. Comisiones = comisiones de operaciones (incl. impuesto de timbre y divisa) más cargos de cuenta.",
+    "householdNoPlatforms": "La comparación de tarifas de plataforma es por titular: elija un titular para verla. Los porcentajes del valor operado se muestran solo por titular.",
+    "last12": "Comisiones pagadas en los últimos 12 meses (comisiones de operaciones más cargos de cuenta): {{total}} ({{trades}} operaciones, {{unknown}} sin comisión registrada, excluidas)."
   },
   "tradeCompliance": {
     "title": "Cumplimiento de operaciones",
@@ -3898,7 +3902,12 @@
     "created": "Transacción creada correctamente.",
     "updateFailed": "No se pudo actualizar la transacción.",
     "createFailed": "No se pudo crear la transacción.",
-    "inputLink": "Crear cuentas o introducir posiciones directamente →"
+    "inputLink": "Crear cuentas o introducir posiciones directamente →",
+    "allOwners": "todos los titulares",
+    "feesAllDates": "todas las fechas",
+    "feesRange": "{{from}} a {{to}}",
+    "feesExcludesUnknown_one": "excluye {{count}} operación sin comisión registrada",
+    "feesExcludesUnknown_other": "excluye {{count}} operaciones sin comisión registrada"
   },
   "alerts": {
     "title": "Alertas",
@@ -5086,7 +5095,11 @@
     "allInUnknownTrades_one": "{{trades}} operación sin comisión registrada",
     "allInUnknownTrades_other": "{{trades}} operaciones sin comisión registrada",
     "perAccount": "Por cuenta",
-    "partial": "incompleto"
+    "partial": "incompleto",
+    "allOwners": "todos los titulares",
+    "allInScope": "Alcance: {{scope}}; comisiones pagadas {{period}}. Comisiones = comisiones de operaciones (incl. impuesto de timbre y divisa) más cargos de cuenta.",
+    "allInPeriod": "{{from}} a {{to}}",
+    "allInPeriodDefault": "en los últimos 12 meses"
   },
   "fundUpkeep": {
     "title": "Propuestas de datos de fondos",

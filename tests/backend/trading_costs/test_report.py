@@ -210,3 +210,30 @@ def test_a_whole_value_rate_is_chosen_by_total_investments():
     fee = only_platform(report([], book(entry("a", platform_fee=rules)), HELD))["platform_fee"]
 
     assert fee["annual_gbp"] == 15 + 20
+
+
+def test_account_charges_last_12_months_are_net_and_dated():
+    from backend.trading_costs.report import _account_charges_window
+
+    rows = [
+        {"type": "FEES", "amount_minor": 2500, "date": "2026-06-01", "account": "isa"},
+        {"type": "FEES_REFUND", "amount_minor": 500, "date": "2026-07-01", "account": "isa"},
+        {"type": "FEES", "amount_minor": 9900, "date": "2024-01-01", "account": "isa"},
+    ]
+    assert _account_charges_window(rows, {}, date(2026, 12, 6)) == 20.0
+
+
+def test_account_charges_window_skips_unusable_rows():
+    from backend.trading_costs.report import _account_charges_window
+    from backend.trading_costs.trades import Account
+
+    usd = Account(key="usd", account_type=None, currency="USD", label="USD", provider_name=None)
+    rows = [
+        {"type": "FEES", "amount_minor": 100, "date": "not-a-date", "account": "isa"},
+        {"type": "FEES", "amount_minor": 100, "date": "2026-06-01", "account": "usd"},
+        {"type": "BUY", "amount_minor": 100, "date": "2026-06-01", "account": "isa"},
+        {"type": "FEES", "amount_minor": None, "date": "2026-06-01", "account": "isa"},
+        {"type": "FEES_REFUND", "amount_minor": 900, "date": "2026-06-01", "account": "isa"},
+    ]
+    # Only the refund counts, and a net refund is floored at 0 rather than negative.
+    assert _account_charges_window(rows, {"usd": usd}, date(2026, 12, 6)) == 0.0

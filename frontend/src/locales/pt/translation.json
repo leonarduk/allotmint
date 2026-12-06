@@ -122,7 +122,7 @@
     "description": "Este limite ainda não está ligado à geração de alertas neste ambiente. Os alertas atuais vêm de uma verificação fixa, válida para toda a conta, executada durante a atualização diária de preços: qualquer posição que se desvie mais de 10% do seu preço de custo é sinalizada, em todas as carteiras.",
     "forbiddenNotice": "Os alertas são limitados a uma única identidade com sessão iniciada e não podem ser alterados para {{owner}} a partir daqui.",
     "managingFor": "A gerir esta definição para {{owner}}.",
-    "preview": "Preview — not yet applied to alerts",
+    "preview": "Pré-visualização — ainda não aplicado aos alertas",
     "push": {
       "denied": "Permissão de push negada.",
       "disable": "Desativar alertas push",
@@ -3608,7 +3608,7 @@
     "warnings": "Avisos",
     "requested": "Solicitado",
     "requestApproval": "Pedir aprovação",
-    "chooseOwner": "Choose an owner above to see their trades and compliance warnings."
+    "chooseOwner": "Escolha um proprietário acima para ver as suas operações e avisos de conformidade."
   },
   "trade": {
     "valid": "Operação válida",
@@ -5410,7 +5410,7 @@
     "duration": "{{seconds}} s",
     "usage": "Modelo {{model}} · {{tokensIn}} de entrada / {{tokensOut}} de saída · ${{cost}}",
     "pollTimeout": "Deixou de aguardar esta execução: ainda está marcada como em execução. Verifique o histórico mais tarde.",
-    "summary": "{{total}} bots: {{ran}} have run and {{never}} never run. Separately, {{notScheduled}} are not scheduled on this server (some of those may also have run)."
+    "summary": "{{total}} bots: {{ran}} já executaram e {{never}} nunca. Além disso, {{notScheduled}} não estão agendados neste servidor (alguns podem ter executado)."
   },
   "statementReconcile": {
     "title": "Reconciliar extrato",

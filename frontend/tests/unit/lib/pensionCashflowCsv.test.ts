@@ -6,6 +6,7 @@ import {
   buildYearCsv,
   downloadCashflowCsv,
   downloadYearCsv,
+  priceBasisLabel,
 } from '@/lib/pensionCashflowCsv';
 import { takeHomePay } from '@/utils/takeHomePay';
 import {
@@ -48,9 +49,9 @@ describe('buildCashflowCsv', () => {
       [
         '"year","Alex age","Alex status","Alex income","Alex tax","lump_sums",' +
           '"savings_used","total_income","spending","net","savings_balance",' +
-          '"pension_pot"',
+          '"pension_pot","price_basis"',
         '"2026","60","retired","24000.50","0.00","0.00","5999.50","24000.50",' +
-          '"30000.00","-5999.50","50000.00","100000.00"',
+          '"30000.00","-5999.50","50000.00","100000.00","nominal (no inflation)"',
         '',
       ].join('\r\n')
     );
@@ -83,7 +84,8 @@ describe('buildCashflowCsv', () => {
     );
 
     expect(csv).toContain(
-      '"24000.50","0.00","0.00","5999.50","24000.50","","","","100000.00"'
+      '"24000.50","0.00","0.00","5999.50","24000.50","","","","100000.00",' +
+        '"nominal (no inflation)"'
     );
   });
 
@@ -164,6 +166,29 @@ const cellsOf = (csv: string) =>
     .trimEnd()
     .split('\r\n')
     .map((line) => line.slice(1, -1).split('","'));
+
+describe('price basis', () => {
+  const real = (inflation: number) =>
+    ({
+      owner: 'alex',
+      name: 'Alex',
+      forecast: { inflation_pct: inflation },
+    }) as unknown as CashflowPerson;
+
+  it('names todays money and the inflation in the whole-plan file', () => {
+    const csv = buildCashflowCsv([row()], [real(2)]);
+    expect(csv).toContain('"price_basis"');
+    expect(csv).toContain("\"today's money at 2% inflation\"");
+    expect(priceBasisLabel([real(0)])).toBe('nominal (no inflation)');
+  });
+
+  it('adds a price basis line to a year file when given one', () => {
+    expect(buildYearCsv(itemisedRow(), priceBasisLabel([real(2.5)]))).toContain(
+      "\"summary\",\"\",\"Price basis\",\"today's money at 2.5% inflation\""
+    );
+    expect(buildYearCsv(itemisedRow())).not.toContain('Price basis');
+  });
+});
 
 describe('buildYearCsv', () => {
   it('lists every income and outgoing item under the year', () => {

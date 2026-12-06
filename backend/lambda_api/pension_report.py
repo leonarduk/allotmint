@@ -43,6 +43,7 @@ from backend.auth import system_job_context
 from backend.bots.runner import handle_lambda_event
 from backend.common.alerts import publish_sns_alert
 from backend.common.pension import (
+    DEFAULT_INFLATION_PCT,
     _age_from_dob,
     dc_pension_pot_gbp,
     forecast_pension,
@@ -165,13 +166,15 @@ def _build_report_for_owner(
             desired_income_annual=desired_income_annual,
             initial_pot=pot_gbp,
             today=today,
+            # The target is in today's money, so the pot must be too (#11816).
+            inflation_pct=DEFAULT_INFLATION_PCT,
         )
         if label == "Base":
             base_forecast = forecast
         scenarios.append(
             {
                 "label": f"{label} ({growth_pct:.1f}% growth)",
-                "projected_pot_gbp": f"£{forecast['projected_pot_gbp']:,.2f}",
+                "projected_pot_gbp": f"£{forecast['projected_pot_gbp']:,.2f} (today's money)",
             }
         )
 
@@ -183,7 +186,7 @@ def _build_report_for_owner(
         )
         if not shortfall["on_track"]:
             alerts.append(
-                f"Projected pot is £{shortfall['shortfall_gbp']:,.2f} short of the "
+                f"Projected pot (today's money) is £{shortfall['shortfall_gbp']:,.2f} short of the "
                 f"target needed to support £{desired_income_annual:,.2f}/yr in retirement."
             )
 

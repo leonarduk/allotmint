@@ -309,6 +309,11 @@ def state_pension_age(dob_str: Optional[str]) -> Optional[int]:
         return None
 
 
+def price_basis(inflation_pct: float) -> str:
+    """Which prices a forecast states its figures in: today's money or nominal."""
+    return "today" if inflation_pct else "nominal"
+
+
 def estimate_db_pension_value(
     *,
     annual_income_gbp: float,
@@ -355,8 +360,14 @@ def _projected_pot(
     growth_factor: float,
     months: float,
     contribution_months: float,
+    inflation_factor: float = 1.0,
 ) -> float:
     """Pot after ``months``, with contributions paid for the first ``contribution_months``.
+
+    ``contribution_annual`` is a today's-money figure that rises with
+    ``inflation_factor`` a year, so a contribution keeps its buying power like
+    the State Pension, defined benefit and spending inputs do. At the default
+    factor of 1 it is a flat nominal amount.
 
     Growth compounds monthly and only over the months left, so the pot no
     longer steps by a whole year's growth and contributions on a birthday
@@ -365,12 +376,13 @@ def _projected_pot(
     if months <= 0:
         return float(initial_pot)
     monthly_growth = growth_factor ** (1.0 / 12.0)
+    monthly_index = inflation_factor ** (1.0 / 12.0)
     monthly_contribution = contribution_annual / 12.0
     funded = max(min(months, contribution_months), 0.0)
     whole = int(funded)
     pot = float(initial_pot)
-    for _ in range(whole):
-        pot = (pot + monthly_contribution) * monthly_growth
+    for month in range(whole):
+        pot = (pot + monthly_contribution * monthly_index**month) * monthly_growth
     return pot * monthly_growth ** (months - whole)
 
 
@@ -476,6 +488,7 @@ def _affords(plan: _Plan, age: int, guaranteed_income: Dict[int, float], desired
         plan.growth_factor,
         months,
         plan.months_to_retirement,
+        plan.inflation_factor,
     ) / plan.inflation_factor ** (months / 12.0)
     draws = _drawdown(plan, pot, age, guaranteed_income, desired)
     return all(
@@ -513,6 +526,7 @@ def _pot_income_by_age(
         plan.growth_factor,
         months,
         plan.months_to_retirement,
+        plan.inflation_factor,
     ) / plan.inflation_factor ** (months / 12.0)
     return _drawdown(plan, pot, plan.drawdown_age, guaranteed_income, desired)
 
@@ -587,6 +601,7 @@ def _pot_path(
             plan_inputs["growth_factor"],
             months,
             months,
+            plan_inputs["inflation_factor"],
         )
         path.append({"year": year, "pot_gbp": float(pot / plan_inputs["inflation_factor"] ** (months / 12.0))})
     return path
@@ -634,6 +649,9 @@ def forecast_pension(
     in today's money, the basis the State Pension, defined benefit and desired
     income inputs are already in; ``projected_pot_nominal_gbp`` keeps the
     undeflated pot. The default of zero leaves every figure nominal.
+    ``contribution_annual`` is a today's-money amount and rises with inflation,
+    so it keeps its buying power; at zero inflation it is flat. ``price_basis``
+    names the basis ("today" or "nominal") of every figure in the result.
     ``pot_path`` gives the year-end pot, in the same basis, for each working
     year, ending on ``projected_pot_gbp``, so a chart can show the pot growing
     rather than sitting at its retirement-date value.
@@ -661,6 +679,7 @@ def forecast_pension(
             "pension_access_age": access_age,
             "pension_access_date": access_date.isoformat(),
             "inflation_pct": float(inflation_pct),
+            "price_basis": price_basis(inflation_pct),
             "investment_growth_pct": float(investment_growth_pct),
         }
 
@@ -682,6 +701,7 @@ def forecast_pension(
         growth_factor,
         months_to_retirement,
         months_to_retirement,
+        inflation_factor,
     )
     pot_in_basis = pot_at_retirement / inflation_factor ** (months_to_retirement / 12.0)
     plan = _Plan(
@@ -739,6 +759,7 @@ def forecast_pension(
             months_to_retirement,
         ),
         "inflation_pct": float(inflation_pct),
+        "price_basis": price_basis(inflation_pct),
         "investment_growth_pct": float(investment_growth_pct),
         "earliest_retirement_age": earliest_age,
         "pension_access_age": access_age,

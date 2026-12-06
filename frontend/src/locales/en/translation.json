@@ -1897,7 +1897,11 @@
       "pensionFor": "{{name}}'s pension pot",
       "savings": "Savings left",
       "savingsUnknown": "Savings are not shown from {{year}}: the balance cannot be worked out.",
-      "savingsNegative": "Savings fall below zero in {{year}}; the deficit is shown below zero."
+      "savingsNegative": "Savings fall below zero in {{year}}; the deficit is shown below zero.",
+      "mortgage": "Mortgage still owed (not netted off)",
+      "mortgageAltClears": "Mortgage still owed: {{amount}} in {{year}}, reaching £0 in {{clearYear}}.",
+      "mortgageAltRemains": "Mortgage still owed: {{amount}} in {{year}}, {{lastAmount}} in {{lastYear}}.",
+      "mortgageNote": "In today's money, as recorded on {{asOf}}. Interest rates are as recorded and are not forecast: a fixed rate ending or a variable rate changing is not modelled."
     },
     "chart": {
       "stateAndDefinedBenefit": "State Pension and defined benefit",

@@ -1920,7 +1920,11 @@
       "pensionFor": "Fundo de pensão de {{name}}",
       "savings": "Poupança restante",
       "savingsUnknown": "A poupança não é mostrada a partir de {{year}}: o saldo não pode ser calculado.",
-      "savingsNegative": "A poupança fica abaixo de zero em {{year}}; o défice é mostrado abaixo de zero."
+      "savingsNegative": "A poupança fica abaixo de zero em {{year}}; o défice é mostrado abaixo de zero.",
+      "mortgage": "Hipoteca ainda em dívida (não deduzida)",
+      "mortgageAltClears": "Hipoteca ainda em dívida: {{amount}} em {{year}}, chegando a £0 em {{clearYear}}.",
+      "mortgageAltRemains": "Hipoteca ainda em dívida: {{amount}} em {{year}}, {{lastAmount}} em {{lastYear}}.",
+      "mortgageNote": "Em dinheiro de hoje, conforme registado em {{asOf}}. As taxas de juro são as registadas e não são previstas: o fim de uma taxa fixa ou a mudança de uma taxa variável não é modelado."
     },
     "chart": {
       "stateAndDefinedBenefit": "Pensão estatal e benefício definido",

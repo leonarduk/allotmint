@@ -1920,7 +1920,11 @@
       "pensionFor": "Fondo pensione di {{name}}",
       "savings": "Risparmi rimanenti",
       "savingsUnknown": "I risparmi non sono mostrati da {{year}}: il saldo non può essere calcolato.",
-      "savingsNegative": "I risparmi scendono sotto zero nel {{year}}; il disavanzo è mostrato sotto lo zero."
+      "savingsNegative": "I risparmi scendono sotto zero nel {{year}}; il disavanzo è mostrato sotto lo zero.",
+      "mortgage": "Mutuo ancora da pagare (non sottratto)",
+      "mortgageAltClears": "Mutuo ancora da pagare: {{amount}} nel {{year}}, a £0 nel {{clearYear}}.",
+      "mortgageAltRemains": "Mutuo ancora da pagare: {{amount}} nel {{year}}, {{lastAmount}} nel {{lastYear}}.",
+      "mortgageNote": "In moneta di oggi, come registrato il {{asOf}}. I tassi sono quelli registrati e non sono previsti: la fine di un tasso fisso o la variazione di un tasso variabile non è modellata."
     },
     "chart": {
       "stateAndDefinedBenefit": "Pensione statale e prestazione definita",

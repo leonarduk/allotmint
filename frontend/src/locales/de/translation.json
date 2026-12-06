@@ -1920,7 +1920,11 @@
       "pensionFor": "Rententopf von {{name}}",
       "savings": "Verbleibende Ersparnisse",
       "savingsUnknown": "Ersparnisse werden ab {{year}} nicht angezeigt: Der Saldo lässt sich nicht berechnen.",
-      "savingsNegative": "Die Ersparnisse fallen {{year}} unter null; das Defizit wird unter null angezeigt."
+      "savingsNegative": "Die Ersparnisse fallen {{year}} unter null; das Defizit wird unter null angezeigt.",
+      "mortgage": "Noch geschuldete Hypothek (nicht verrechnet)",
+      "mortgageAltClears": "Noch geschuldete Hypothek: {{amount}} im Jahr {{year}}, bei 0 £ im Jahr {{clearYear}}.",
+      "mortgageAltRemains": "Noch geschuldete Hypothek: {{amount}} im Jahr {{year}}, {{lastAmount}} im Jahr {{lastYear}}.",
+      "mortgageNote": "In heutigem Geldwert, Stand der Erfassung {{asOf}}. Zinssätze sind wie erfasst und werden nicht prognostiziert: Das Ende einer Zinsbindung oder ein variabler Zins wird nicht abgebildet."
     },
     "chart": {
       "stateAndDefinedBenefit": "Gesetzliche Rente und leistungsorientierte Rente",

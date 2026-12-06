@@ -4355,6 +4355,24 @@ export const deleteProperty = (id: string) =>
     method: "DELETE",
   });
 
+export interface MortgageProjection {
+  /** Outstanding balance at each year-end; empty when the owners have no mortgage. */
+  series: { year: number; balance_gbp: number }[];
+  mortgage_count: number;
+  /** Oldest "balance as of" date among the mortgages used. */
+  oldest_balance_date: string | null;
+  /** Rates as recorded; they are not forecast. */
+  rates: { lender: string; rate_pct: number; rate_type: "fixed" | "variable" }[];
+}
+
+/** Nominal mortgage balance by year for the owner(s) in view (#11787). */
+export const getMortgageProjection = (owners: string[], throughYear?: number) => {
+  const params = new URLSearchParams();
+  owners.forEach((owner) => params.append("owner", owner));
+  if (throughYear !== undefined) params.set("through_year", String(throughYear));
+  return fetchJson<MortgageProjection>(`${API_BASE}/property/mortgage-projection?${params}`);
+};
+
 // ───────────── Household users (owners) ─────────────
 export interface OwnerCreateRequest {
   owner: string;

@@ -1,7 +1,7 @@
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Bar,
-  BarChart,
   ComposedChart,
   Legend,
   Line,
@@ -10,6 +10,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { getMortgageProjection, type MortgageProjection } from '../api';
 import {
   buildCashflow,
   incomeMilestones,
@@ -32,6 +33,35 @@ const PERSON_COLOURS = ['#2563eb', '#10b981'];
 const CELL = 'whitespace-nowrap px-3 py-2 text-right';
 
 type FormatMoney = (value: number) => string;
+
+/**
+ * The household's recorded mortgage balance by year, or none. A failed request
+ * leaves the chart as it was: the line is an addition, never a requirement.
+ */
+function useMortgageProjection(owners: string[], throughYear: number) {
+  const key = owners.join('+');
+  const [loaded, setLoaded] = useState<{
+    key: string;
+    projection: MortgageProjection;
+  } | null>(null);
+  useEffect(() => {
+    let current = true;
+    getMortgageProjection(key.split('+'), throughYear).then(
+      (projection) => {
+        if (current) setLoaded({ key, projection });
+      },
+      () => {
+        if (current) setLoaded(null);
+      }
+    );
+    return () => {
+      current = false;
+    };
+  }, [key, throughYear]);
+  return loaded?.key === key && loaded.projection.series.length > 0
+    ? loaded.projection
+    : null;
+}
 
 type Props = {
   people: CashflowPerson[];
@@ -64,6 +94,10 @@ export default function CombinedPensionCashflow({
   // used to look like a complete plan with a flat savings balance (#11569).
   const missingBudget =
     budget !== undefined && monthlyExpenses(budget) === undefined;
+  const mortgage = useMortgageProjection(
+    people.map((person) => person.owner),
+    rows.length > 0 ? rows[rows.length - 1].year : today.getFullYear()
+  );
   return (
     <div className="space-y-4">
       <PeopleSummary people={people} formatMoney={formatMoney} />
@@ -101,7 +135,13 @@ export default function CombinedPensionCashflow({
         </p>
       )}
       <CashflowChart rows={rows} people={people} formatMoney={formatMoney} />
-      <WealthChart rows={rows} people={people} formatMoney={formatMoney} />
+      <WealthChart
+        rows={rows}
+        people={people}
+        formatMoney={formatMoney}
+        mortgage={mortgage}
+        inflationPct={people[0].forecast.inflation_pct ?? 0}
+      />
       <CashflowTable rows={rows} people={people} formatMoney={formatMoney} />
       <p className="text-xs text-[var(--surface-muted-color)]">
         {t('pensionForecast.combine.assumptions', {
@@ -478,12 +518,26 @@ function WealthChart({
   rows,
   people,
   formatMoney,
+  mortgage,
+  inflationPct,
 }: {
   rows: CashflowRow[];
   people: CashflowPerson[];
   formatMoney: FormatMoney;
+  mortgage: MortgageProjection | null;
+  inflationPct: number;
 }) {
   const { t } = useTranslation();
+  // A mortgage is owed in pounds of the day, so like the pots it is brought
+  // back to today's money. It is a line of its own, never taken off the bars.
+  const owed = new Map(mortgage?.series.map((p) => [p.year, p.balance_gbp]));
+  const baseYear = new Date().getFullYear();
+  const mortgageFor = (year: number) => {
+    const nominal = owed.get(year);
+    return nominal === undefined
+      ? null
+      : Math.round(nominal / (1 + inflationPct / 100) ** (year - baseYear));
+  };
   const data = rows.map((row) => ({
     year: row.year,
     ...Object.fromEntries(
@@ -499,7 +553,12 @@ function WealthChart({
       ])
     ),
     savings: row.balance === null ? null : Math.round(row.balance),
+    ...(mortgage ? { mortgage: mortgageFor(row.year) } : {}),
   }));
+  const mortgageStart = mortgage ? data.find((d) => d.mortgage != null) : null;
+  const mortgageClear = mortgage
+    ? data.find((d) => d.mortgage !== null && d.mortgage === 0)
+    : null;
   const unknownSavings = rows.find((row) => row.balance === null);
   const negativeSavings = rows.find((row) => (row.balance ?? 0) < 0);
   return (
@@ -522,7 +581,7 @@ function WealthChart({
           minWidth={1}
           minHeight={1}
         >
-          <BarChart data={data} stackOffset="sign">
+          <ComposedChart data={data} stackOffset="sign">
             <XAxis dataKey="year" />
             <YAxis />
             <Tooltip formatter={(value) => formatMoney(Number(value))} />
@@ -544,9 +603,40 @@ function WealthChart({
               stackId="wealth"
               fill="#8b5cf6"
             />
-          </BarChart>
+            {mortgage && (
+              <Line
+                type="monotone"
+                dataKey="mortgage"
+                name={t('pensionForecast.wealth.mortgage')}
+                stroke="#dc2626"
+                strokeWidth={2}
+                strokeDasharray="6 3"
+                dot={false}
+                connectNulls
+              />
+            )}
+          </ComposedChart>
         </ResponsiveContainer>
       </div>
+      {mortgage && mortgageStart && (
+        <p className="text-xs text-[var(--surface-muted-color)]">
+          {mortgageClear
+            ? t('pensionForecast.wealth.mortgageAltClears', {
+                year: mortgageStart.year,
+                amount: formatMoney(mortgageStart.mortgage ?? 0),
+                clearYear: mortgageClear.year,
+              })
+            : t('pensionForecast.wealth.mortgageAltRemains', {
+                year: mortgageStart.year,
+                amount: formatMoney(mortgageStart.mortgage ?? 0),
+                lastYear: data[data.length - 1].year,
+                lastAmount: formatMoney(data[data.length - 1].mortgage ?? 0),
+              })}{' '}
+          {t('pensionForecast.wealth.mortgageNote', {
+            asOf: mortgage.oldest_balance_date,
+          })}
+        </p>
+      )}
       {unknownSavings && (
         <p className="text-xs text-[var(--surface-muted-color)]">
           {t('pensionForecast.wealth.savingsUnknown', {

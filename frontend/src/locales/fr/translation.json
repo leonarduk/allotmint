@@ -1920,7 +1920,11 @@
       "pensionFor": "Capital de retraite de {{name}}",
       "savings": "Épargne restante",
       "savingsUnknown": "L'épargne n'est pas affichée à partir de {{year}} : le solde ne peut pas être calculé.",
-      "savingsNegative": "L'épargne devient négative en {{year}} ; le déficit est affiché sous zéro."
+      "savingsNegative": "L'épargne devient négative en {{year}} ; le déficit est affiché sous zéro.",
+      "mortgage": "Prêt immobilier restant dû (non déduit)",
+      "mortgageAltClears": "Prêt immobilier restant dû : {{amount}} en {{year}}, à 0 £ en {{clearYear}}.",
+      "mortgageAltRemains": "Prêt immobilier restant dû : {{amount}} en {{year}}, {{lastAmount}} en {{lastYear}}.",
+      "mortgageNote": "En monnaie d'aujourd'hui, tel qu'enregistré le {{asOf}}. Les taux sont ceux enregistrés et ne sont pas prévus : la fin d'un taux fixe ou la variation d'un taux variable n'est pas modélisée."
     },
     "chart": {
       "stateAndDefinedBenefit": "Retraite de l'État et prestations définies",

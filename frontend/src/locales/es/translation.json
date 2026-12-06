@@ -1920,7 +1920,11 @@
       "pensionFor": "Fondo de pensiones de {{name}}",
       "savings": "Ahorros restantes",
       "savingsUnknown": "Los ahorros no se muestran desde {{year}}: no se puede calcular el saldo.",
-      "savingsNegative": "Los ahorros bajan de cero en {{year}}; el déficit se muestra por debajo de cero."
+      "savingsNegative": "Los ahorros bajan de cero en {{year}}; el déficit se muestra por debajo de cero.",
+      "mortgage": "Hipoteca pendiente (no se resta)",
+      "mortgageAltClears": "Hipoteca pendiente: {{amount}} en {{year}}, llegando a £0 en {{clearYear}}.",
+      "mortgageAltRemains": "Hipoteca pendiente: {{amount}} en {{year}}, {{lastAmount}} en {{lastYear}}.",
+      "mortgageNote": "En dinero de hoy, según lo registrado el {{asOf}}. Los tipos de interés son los registrados y no se pronostican: no se modela el fin de un tipo fijo ni los cambios de un tipo variable."
     },
     "chart": {
       "stateAndDefinedBenefit": "Pensión estatal y prestación definida",

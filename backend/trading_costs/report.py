@@ -83,9 +83,7 @@ def _account_charges(rows: Iterable[Mapping[str, Any]], accounts: Mapping[str, A
     return [{"year": year, "account_charges_gbp": round(value, 2)} for year, value in sorted(years.items())]
 
 
-def _account_charges_window(
-    rows: Iterable[Mapping[str, Any]], accounts: Mapping[str, Account], today: date
-) -> float:
+def _account_charges_window(rows: Iterable[Mapping[str, Any]], accounts: Mapping[str, Account], today: date) -> float:
     """Net account charges dated in the 365 days to ``today``, floored at 0 as the Dashboard does (#11690)."""
     start = today - timedelta(days=365)
     net = 0.0

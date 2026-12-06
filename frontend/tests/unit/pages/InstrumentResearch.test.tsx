@@ -370,7 +370,7 @@ describe("InstrumentResearch page", () => {
     ).toBeInTheDocument();
     // The empty state still carries the page's landmark heading (#7822).
     expect(
-      screen.getByRole("heading", { level: 1, name: "Research" }),
+      screen.getByRole("heading", { level: 1, name: "Instrument Research" }),
     ).toBeInTheDocument();
 
     // The empty state must offer an actual way to pick a ticker, not just

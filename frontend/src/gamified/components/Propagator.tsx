@@ -32,7 +32,7 @@ function AwaitingApproval({ crops, basePath }: AwaitingApprovalProps) {
     <div role="group" aria-label={heading}>
       <p className={styles.sectionNote}>
         <strong>{heading}</strong> {t('plot.propagator.needsApprovalNote')}{' '}
-        <Link to="/settings">{t('plot.propagator.tradingRulesLink')}</Link>
+        <Link to="/trading-rules">{t('plot.propagator.tradingRulesLink')}</Link>
       </p>
       <div className={styles.trayGrid}>
         {crops.map((crop) => (

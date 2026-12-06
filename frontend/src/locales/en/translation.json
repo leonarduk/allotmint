@@ -2221,7 +2221,6 @@
   },
   "support": {
     "settings": {
-      "pushTitle": "Push alerts",
       "views": {
         "status": "Status",
         "settings": "Settings",
@@ -2300,6 +2299,12 @@
         "request_failed": "Telegram refused or failed the request; see the logs.",
         "rate_limited": "Telegram is rate limiting; try again shortly.",
         "unknown": "no reason given."
+      },
+      "telegramTest": "Send test message",
+      "relatedHints": {
+        "bots": "Price refresh and scheduled jobs",
+        "dataquality": "Portfolio health check and data issues",
+        "datasources": "Price and news feed status"
       }
     },
     "appUpdate": {
@@ -2574,12 +2579,6 @@
         "system": "system"
       }
     },
-    "dataExplorer": {
-      "title": "Data Explorer",
-      "description": "Browse the backend data area (local files, or S3 in the AWS deployment) to inspect account, price, and timeseries data.",
-      "link": "Open Data Explorer"
-    },
-    "environment": "Environment",
     "health": {
       "copyReport": "Copy report",
       "error": "Failed to run health check",
@@ -2612,14 +2611,6 @@
       "copyFailed": "Could not copy",
       "noMatches": "No lines match the filter."
     },
-    "notifications": {
-      "denied": "Push permission denied.",
-      "disable": "Disable Push Alerts",
-      "enable": "Enable Push Alerts",
-      "error": "Error handling push subscription.",
-      "notSupported": "Push not supported",
-      "title": "Notifications"
-    },
     "online": "Online",
     "onlineNo": "No",
     "onlineYes": "Yes",
@@ -2632,9 +2623,9 @@
       "sending": "Sending...",
       "sent": "Sent"
     },
-    "telegramMessage": "Telegram Message",
     "title": "Configuration",
-    "apiConsole": "API Console"
+    "apiConsole": "API Console",
+    "buildInfo": "Build info"
   },
   "timeseries": {
     "loading": "Loading…"

@@ -1,10 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { sendTelegramMessage } from '../../api';
-import { useDefaultOwner } from '../../hooks/useDefaultOwner';
-import { OwnerSelector } from '../OwnerSelector';
 import SectionCard from '../SectionCard';
-import { useOwners } from './useOwners';
 
 type SendStatus = 'idle' | 'sending' | 'sent' | 'not_sent' | 'error';
 
@@ -47,7 +44,7 @@ function TelegramTest() {
     error: t('support.status.error'),
   }[status];
   return (
-    <SectionCard title={t('support.telegramMessage')}>
+    <SectionCard title={t('support.settings.telegramTest')}>
       <textarea
         aria-label={t('support.settings.telegramLabel')}
         value={message}
@@ -75,26 +72,6 @@ function TelegramTest() {
   );
 }
 
-function PushNotifications() {
-  const { t } = useTranslation();
-  const owners = useOwners();
-  // A picked owner wins while it is still listed; otherwise follow the
-  // signed-in user (#10815).
-  const [picked, setPicked] = useState('');
-  const owner = useDefaultOwner(owners, picked);
-  return (
-    <SectionCard title={t('support.settings.pushTitle')}>
-      <OwnerSelector owners={owners} selected={owner} onSelect={setPicked} />
-      <p className="mt-2">{t('support.notifications.notSupported')}</p>
-    </SectionCard>
-  );
-}
-
 export default function NotificationExtras() {
-  return (
-    <>
-      <TelegramTest />
-      <PushNotifications />
-    </>
-  );
+  return <TelegramTest />;
 }

@@ -15,12 +15,12 @@ function EnvironmentValue({ name, value }: { name: string; value: string }) {
   );
 }
 
-/** The build-time Vite variables. */
+/** Build info: the Vite variables baked into this frontend build. */
 export default function EnvironmentCard() {
   const { t } = useTranslation();
   const entries = Object.entries(import.meta.env).sort();
   return (
-    <SectionCard title={t('support.environment')} items={entries}>
+    <SectionCard title={t('support.buildInfo')} items={entries}>
       <table className="w-full table-fixed text-sm">
         <tbody>
           {entries.map(([name, value]) => (

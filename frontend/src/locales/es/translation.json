@@ -2227,7 +2227,6 @@
   },
   "support": {
     "settings": {
-      "pushTitle": "Alertas push",
       "views": {
         "status": "Estado",
         "settings": "Ajustes",
@@ -2306,6 +2305,12 @@
         "request_failed": "Telegram rechazó la solicitud o esta falló; consulte los registros.",
         "rate_limited": "Telegram está limitando las solicitudes; inténtelo de nuevo en breve.",
         "unknown": "no se indicó el motivo."
+      },
+      "telegramTest": "Enviar mensaje de prueba",
+      "relatedHints": {
+        "bots": "Actualización de precios y tareas programadas",
+        "dataquality": "Comprobación del estado de la cartera y problemas de datos",
+        "datasources": "Estado de las fuentes de precios y noticias"
       }
     },
     "appUpdate": {
@@ -2580,12 +2585,6 @@
         "system": "Sistema"
       }
     },
-    "dataExplorer": {
-      "title": "Data Explorer",
-      "description": "Browse the backend data area (local files, or S3 in the AWS deployment) to inspect account, price, and timeseries data.",
-      "link": "Open Data Explorer"
-    },
-    "environment": "Entorno",
     "health": {
       "copyReport": "Copiar informe",
       "error": "No se pudo ejecutar la verificación de salud",
@@ -2618,14 +2617,6 @@
       "copyFailed": "No se pudo copiar",
       "noMatches": "Ninguna línea coincide con el filtro."
     },
-    "notifications": {
-      "denied": "Permiso de push denegado.",
-      "disable": "Desactivar alertas push",
-      "enable": "Activar alertas push",
-      "error": "Error al manejar la suscripción push.",
-      "notSupported": "Push no compatible",
-      "title": "Notificaciones"
-    },
     "online": "En línea",
     "onlineNo": "No",
     "onlineYes": "Sí",
@@ -2638,9 +2629,9 @@
       "sending": "Enviando...",
       "sent": "Enviado"
     },
-    "telegramMessage": "Mensaje de Telegram",
     "title": "Configuración",
-    "apiConsole": "Consola de API"
+    "apiConsole": "Consola de API",
+    "buildInfo": "Información de compilación"
   },
   "timeseries": {
     "loading": "Cargando…"

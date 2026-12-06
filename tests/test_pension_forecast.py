@@ -208,3 +208,36 @@ def test_state_pension_starts_mid_year_for_a_transitional_band():
     # Retiring at 66 is a month before the State Pension date, so the headline
     # breakdown still has none of it.
     assert res["retirement_income_breakdown"]["state_pension_annual"] == 0.0
+
+
+def _path(**overrides):
+    args = dict(dob="1990-06-15", retirement_age=60, death_age=80, today=dt.date(2026, 3, 10))
+    args.update(overrides)
+    res = forecast_pension(**args)
+    return res, {entry["year"]: entry["pot_gbp"] for entry in res["pot_path"]}
+
+
+def test_pot_path_grows_each_working_year_to_the_projected_pot():
+    res, path = _path(initial_pot=100000.0, contribution_annual=6000.0, inflation_pct=2.5)
+    assert list(path) == list(range(2026, 2050))
+    values = list(path.values())
+    assert all(later > earlier for earlier, later in zip(values, values[1:]))
+    assert values[0] < 120000.0
+    assert values[-1] == pytest.approx(res["projected_pot_gbp"], abs=0.01)
+
+
+def test_pot_path_is_flat_without_growth_or_contributions():
+    _, path = _path(initial_pot=50000.0, investment_growth_pct=0.0, contribution_annual=0.0)
+    assert set(round(value, 6) for value in path.values()) == {50000.0}
+
+
+def test_pot_path_is_empty_once_retired():
+    res, path = _path(dob="1960-01-01", retirement_age=60, initial_pot=1000.0)
+    assert res["pot_path"] == []
+    assert path == {}
+
+
+def test_pot_path_in_last_year_when_retiring_next_year():
+    res, path = _path(dob="1967-09-01", retirement_age=60, initial_pot=80000.0, contribution_annual=3000.0)
+    assert list(path) == [2026]
+    assert path[2026] == pytest.approx(res["projected_pot_gbp"], abs=0.01)

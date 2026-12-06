@@ -3626,7 +3626,11 @@
     "daysRemaining_one": "{{ticker}}: {{count}} giorno rimanente",
     "daysRemaining_other": "{{ticker}}: {{count}} giorni rimanenti",
     "tradesThisMonth": "Operazioni questo mese: {{used}} / {{max}} ({{remaining}} rimanenti)",
-    "dismiss": "Ignora"
+    "dismiss": "Ignora",
+    "summary_one": "{{count}} avviso (titolari interessati: {{owners}})",
+    "summary_other": "{{count}} avvisi (titolari interessati: {{owners}})",
+    "showDetails": "Mostra dettagli",
+    "hideDetails": "Nascondi dettagli"
   },
   "alertsPanel": {
     "cannotReachServer": "Impossibile raggiungere il server",

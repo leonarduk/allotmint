@@ -128,8 +128,18 @@ export interface TransactionsSummary {
   realisedGain: number;
   sellsWithUnknownGain: number;
   income: number;
+  /**
+   * Fees paid, by the one definition shared with the Dashboard and Trading
+   * Costs (#11690): each trade's recorded `fees` (already including any stamp
+   * duty and FX charge) plus account charges (`FEES` less `FEES_REFUND`).
+   */
   fees: number;
+  /** Trades with no `fees` value: their cost is unknown, not 0. */
+  tradesWithoutFees: number;
 }
+
+/** Trade types whose `fees` count, matching the backend all-in cost. */
+const TRADE_TYPES = new Set(["BUY", "PURCHASE", "SELL"]);
 
 /** Totals over the given rows; cash amounts come from `amount_minor` (pence). */
 export function summariseTransactions(transactions: Transaction[]): TransactionsSummary {
@@ -138,6 +148,7 @@ export function summariseTransactions(transactions: Transaction[]): Transactions
     sellsWithUnknownGain: 0,
     income: 0,
     fees: 0,
+    tradesWithoutFees: 0,
   };
   transactions.forEach((tx) => {
     const type = (tx.type ?? "").toUpperCase();
@@ -151,6 +162,13 @@ export function summariseTransactions(transactions: Transaction[]): Transactions
       summary.sellsWithUnknownGain += 1;
     }
     if (INCOME_TYPES.has(type)) summary.income += amount;
+    if (TRADE_TYPES.has(type)) {
+      if (typeof tx.fees === "number" && Number.isFinite(tx.fees)) {
+        summary.fees += Math.abs(tx.fees);
+      } else {
+        summary.tradesWithoutFees += 1;
+      }
+    }
     if (type === "FEES") summary.fees += amount;
     if (type === "FEES_REFUND") summary.fees -= amount;
   });

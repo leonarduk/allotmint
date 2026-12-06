@@ -10,7 +10,7 @@
     "csv": {
       "export": "Exportar CSV",
       "import": "Importar CSV",
-      "help": "Elija un CSV exportado desde esta página. Verá lo que se añadiría antes de guardar nada. Columnas obligatorias: date (AAAA-MM-DD) y type; amount_minor está en peniques.",
+      "help": "Elija un CSV exportado desde esta página. Verá lo que se añadiría antes de guardar nada. Columnas obligatorias: date (AAAA-MM-DD) y type; los importes (amount_gbp) están en libras, p. ej. 3.30.",
       "file": "Archivo CSV",
       "checking": "Comprobando el archivo…",
       "summary": "Nuevas: {{new}} · ya presentes: {{duplicate}} · rechazadas: {{error}}",
@@ -702,6 +702,20 @@
       "totalReturnPerformanceNote": "En la página Rendimiento esta medida es la rentabilidad ponderada por tiempo; el XIRR de allí está anualizado y depende del momento de los depósitos y retiradas, por lo que difiere.",
       "totalReturnHelp_1y": "Rentabilidad de los últimos 365 días incluidos dividendos e intereses, según el historial de transacciones: cambios de precio más ingresos, sin aportaciones ni retiradas. El % está ponderado en el tiempo (la cifra 1A de la página de rendimiento). La fila de una cuenta usa el historial de transacciones de esa cuenta; — indica que no hay historial de transacciones.",
       "totalReturnHelp_3y": "Rentabilidad de los últimos 3 años (1095 días) incluidos dividendos e intereses, según el historial de transacciones: cambios de precio más ingresos, sin aportaciones ni retiradas. El % está ponderado en el tiempo y es acumulado, no anualizado; si el historial es inferior a 3 años, abarca todo el historial. La fila de una cuenta usa el historial de transacciones de esa cuenta; — indica que no hay historial de transacciones."
+    },
+    "property": {
+      "heading": "Propiedad en el patrimonio total",
+      "include": "Incluir propiedad (valor de la casa menos hipoteca)",
+      "investments": "Inversiones",
+      "value": "Valor de la propiedad",
+      "mortgage": "Hipoteca pendiente",
+      "net": "Propiedad menos hipoteca",
+      "total": "Patrimonio total con propiedad",
+      "negativeEquity": "La hipoteca pendiente supera el valor de la propiedad, por lo que la cifra neta es negativa.",
+      "line": "{{name}}: {{share}} % de participación, valor {{value}} a fecha de {{valueDate}}, hipoteca {{mortgage}}, neto {{net}}.",
+      "mortgageAsOf": "Saldo de la hipoteca a fecha de {{date}}.",
+      "stale": "La cifra tiene más de seis meses.",
+      "note": "Solo informativo. El valor y la hipoteca son los registrados, ponderados por la participación de cada propietario, y no se revalorizan. No forman parte de las cifras de inversión anteriores."
     }
   },
   "holdingsTable": {
@@ -1771,6 +1785,10 @@
       "noPensionAccounts": "Aún no hay cuentas de pensión vinculadas para este titular.",
       "notAvailable": "Se muestra tras ejecutar una previsión",
       "otherAccountsHeading": "Otras cuentas (como referencia -- no incluidas en esta previsión)",
+      "nonPensionSavings": "Ahorros fuera de la pensión",
+      "nonPensionSavingsHelper": "Valor actual de las cuentas de {{owner}} listadas como otras cuentas, en libras. Excluye pensiones.",
+      "nonPensionSavingsPartial": "Total parcial de {{owner}}: sin valor en libras para {{accounts}}, por lo que no se incluye.",
+      "savingsRunway": "Margen: unos {{months}} meses con tu presupuesto actual de {{budget}} al mes.",
       "pensionPot": "Fondo de pensión actual",
       "pensionPotFromPortfolio": "De los datos actuales de tu cartera",
       "statePensionHelper": "La nueva pensión pública completa para {{year}} es de {{weekly}} a la semana ({{annual}} al año) y requiere 35 años cotizados a la National Insurance. Consulta tu cifra en gov.uk/check-state-pension e introdúcela si es distinta.",
@@ -1920,7 +1938,11 @@
       "pensionFor": "Fondo de pensiones de {{name}}",
       "savings": "Ahorros restantes",
       "savingsUnknown": "Los ahorros no se muestran desde {{year}}: no se puede calcular el saldo.",
-      "savingsNegative": "Los ahorros bajan de cero en {{year}}; el déficit se muestra por debajo de cero."
+      "savingsNegative": "Los ahorros bajan de cero en {{year}}; el déficit se muestra por debajo de cero.",
+      "mortgage": "Hipoteca pendiente (no se resta)",
+      "mortgageAltClears": "Hipoteca pendiente: {{amount}} en {{year}}, llegando a £0 en {{clearYear}}.",
+      "mortgageAltRemains": "Hipoteca pendiente: {{amount}} en {{year}}, {{lastAmount}} en {{lastYear}}.",
+      "mortgageNote": "En dinero de hoy, según lo registrado el {{asOf}}. Los tipos de interés son los registrados y no se pronostican: no se modela el fin de un tipo fijo ni los cambios de un tipo variable."
     },
     "chart": {
       "stateAndDefinedBenefit": "Pensión estatal y prestación definida",
@@ -3615,7 +3637,11 @@
       "levies_in_dealing": "Los gravámenes no desglosados quedan en la cifra de negociación registrada.",
       "plan_by_todays_value": "Los planes que dependen del valor se eligen según el valor actual, también para operaciones pasadas.",
       "frequency_per_account": "Los tramos de operador frecuente cuentan las operaciones con acciones del mes anterior en este libro, por cuenta."
-    }
+    },
+    "household": "Todos los titulares (hogar)",
+    "scope": "Alcance: {{scope}}; todas las fechas registradas hasta {{today}}. Comisiones = comisiones de operaciones (incl. impuesto de timbre y divisa) más cargos de cuenta.",
+    "householdNoPlatforms": "La comparación de tarifas de plataforma es por titular: elija un titular para verla. Los porcentajes del valor operado se muestran solo por titular.",
+    "last12": "Comisiones pagadas en los últimos 12 meses (comisiones de operaciones más cargos de cuenta): {{total}} ({{trades}} operaciones, {{unknown}} sin comisión registrada, excluidas)."
   },
   "tradeCompliance": {
     "title": "Cumplimiento de operaciones",
@@ -3880,7 +3906,12 @@
     "created": "Transacción creada correctamente.",
     "updateFailed": "No se pudo actualizar la transacción.",
     "createFailed": "No se pudo crear la transacción.",
-    "inputLink": "Crear cuentas o introducir posiciones directamente →"
+    "inputLink": "Crear cuentas o introducir posiciones directamente →",
+    "allOwners": "todos los titulares",
+    "feesAllDates": "todas las fechas",
+    "feesRange": "{{from}} a {{to}}",
+    "feesExcludesUnknown_one": "excluye {{count}} operación sin comisión registrada",
+    "feesExcludesUnknown_other": "excluye {{count}} operaciones sin comisión registrada"
   },
   "alerts": {
     "title": "Alertas",
@@ -5068,7 +5099,11 @@
     "allInUnknownTrades_one": "{{trades}} operación sin comisión registrada",
     "allInUnknownTrades_other": "{{trades}} operaciones sin comisión registrada",
     "perAccount": "Por cuenta",
-    "partial": "incompleto"
+    "partial": "incompleto",
+    "allOwners": "todos los titulares",
+    "allInScope": "Alcance: {{scope}}; comisiones pagadas {{period}}. Comisiones = comisiones de operaciones (incl. impuesto de timbre y divisa) más cargos de cuenta.",
+    "allInPeriod": "{{from}} a {{to}}",
+    "allInPeriodDefault": "en los últimos 12 meses"
   },
   "fundUpkeep": {
     "title": "Propuestas de datos de fondos",
@@ -5626,5 +5661,55 @@
     "new": "Nuevo proveedor…",
     "loadFailed": "No se pudo cargar la lista de proveedores.",
     "failed": "No guardado: {{error}}"
+  },
+  "property": {
+    "title": "Propiedades e hipotecas",
+    "subtitle": "Casas e hipotecas del hogar, en libras. Se registran solo a título informativo; no son cuentas de inversión y no se incluyen en posiciones, rentabilidad ni cifras de pensiones.",
+    "show": "Mostrar propiedades",
+    "hide": "Ocultar propiedades",
+    "add": "Añadir propiedad",
+    "addTitle": "Añadir propiedad",
+    "editTitle": "Editar {{name}}",
+    "edit": "Editar",
+    "remove": "Quitar",
+    "removeConfirm": "¿Quitar la propiedad {{name}} y sus hipotecas?",
+    "empty": "Aún no hay propiedades registradas.",
+    "loadFailed": "No se pudo cargar la lista de propiedades.",
+    "failed": "No guardado: {{error}}",
+    "readOnly": "Este conjunto de datos es de solo lectura, así que aquí no se pueden cambiar las propiedades.",
+    "name": "Nombre o dirección",
+    "value": "Valor actual (£)",
+    "valueDate": "Valor a fecha de",
+    "purchasePrice": "Precio de compra (£, opcional)",
+    "purchaseDate": "Fecha de compra (opcional)",
+    "ownership": "Reparto de la propiedad",
+    "owner": "Propietario",
+    "addOwner": "Añadir propietario",
+    "removeOwner": "Quitar",
+    "splitTotal": "Total: {{total}} %",
+    "splitMustBe100": "Cada reparto debe sumar 100 %.",
+    "mortgage": "Hipoteca",
+    "addMortgage": "Añadir hipoteca",
+    "removeMortgage": "Quitar hipoteca",
+    "lender": "Prestamista",
+    "balance": "Saldo actual (£)",
+    "balanceDate": "Saldo a fecha de",
+    "rate": "Tipo de interés (% anual)",
+    "rateType": "Tipo de tasa",
+    "fixed": "Fijo",
+    "variable": "Variable",
+    "fixedUntil": "Fijo hasta",
+    "termBasis": "Plazo indicado como",
+    "termEndDate": "Fecha de fin del plazo",
+    "remainingMonths": "Meses restantes",
+    "repaymentType": "Tipo de amortización",
+    "repayment": "Amortización",
+    "interestOnly": "Solo intereses",
+    "payment": "Pago mensual (£)",
+    "overpayment": "Pago extra al mes (£)",
+    "liability": "Propietarios responsables",
+    "asOf": "a fecha de {{date}}",
+    "mortgageLine": "{{lender}}: {{balance}} a fecha de {{date}}, {{rate}} % {{type}}, responsables: {{liable}}",
+    "equity": "Valor menos hipotecas: {{equity}}"
   }
 }

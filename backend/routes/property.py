@@ -24,6 +24,7 @@ from backend.common.property import (
     PropertyUnreadableError,
     find_by_id,
     read_properties,
+    summarise_property,
     update_properties,
     with_ids,
 )
@@ -152,6 +153,35 @@ def mortgage_projection(
         "oldest_balance_date": oldest_balance_date(mortgages).isoformat(),
         "rates": [{"lender": m.lender, "rate_pct": m.interest_rate_pct, "rate_type": m.rate_type} for m in mortgages],
     }
+
+
+@router.get("/property/summary")
+def property_summary(
+    request: Request,
+    owner: List[str] = Query(..., min_length=1, max_length=50, description="Owners in the group being viewed"),
+    identity: Optional[str] = Depends(get_active_user),
+) -> Dict[str, Any]:
+    """House value less mortgage balance for ``owner``(s), each weighted by their share.
+
+    Used by the group page's optional "Include property" figure. Information
+    only: nothing here enters holdings, performance or any investment total.
+    ``properties`` is empty when the owners hold none.
+    """
+    accounts_root = resolve_accounts_root(request)
+    for name in owner:
+        if resolve_owner_directory(accounts_root, name) is None:
+            raise HTTPException(status_code=404, detail="Owner not found")
+    if not _may_access(identity, list(owner), accounts_root):
+        raise HTTPException(status_code=403, detail="Forbidden")
+    if is_demo_request():
+        return summarise_property([], list(owner))
+    store, _ = resolve_writable_store(request)
+    try:
+        entries = read_properties(store)
+    except StoreUnavailable as exc:
+        raise HTTPException(status_code=503, detail=_UNAVAILABLE) from exc
+    properties = [Property.model_validate(e) for e in entries if _may_access(identity, _entry_owners(e), accounts_root)]
+    return summarise_property(properties, list(owner))
 
 
 @router.post("/property", status_code=201)

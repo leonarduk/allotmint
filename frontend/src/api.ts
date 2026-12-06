@@ -4373,6 +4373,34 @@ export const getMortgageProjection = (owners: string[], throughYear?: number) =>
   return fetchJson<MortgageProjection>(`${API_BASE}/property/mortgage-projection?${params}`);
 };
 
+export interface PropertySummaryLine {
+  id: string | null;
+  name: string;
+  /** The owners' combined share of the property, as a percentage. */
+  ownership_pct: number;
+  value_gbp: number;
+  value_date: string;
+  mortgage_gbp: number;
+  mortgage_date: string | null;
+  net_gbp: number;
+}
+
+export interface PropertySummary {
+  properties: PropertySummaryLine[];
+  value_gbp: number;
+  mortgage_gbp: number;
+  net_gbp: number;
+  /** The oldest value or balance date among the figures used. */
+  oldest_date: string | null;
+}
+
+/** House value less mortgage for the owners, each weighted by their share (#11788). */
+export const getPropertySummary = (owners: string[]) => {
+  const params = new URLSearchParams();
+  owners.forEach((owner) => params.append("owner", owner));
+  return fetchJson<PropertySummary>(`${API_BASE}/property/summary?${params}`);
+};
+
 // ───────────── Household users (owners) ─────────────
 export interface OwnerCreateRequest {
   owner: string;

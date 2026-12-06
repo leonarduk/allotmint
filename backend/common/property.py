@@ -243,3 +243,53 @@ def update_properties(store: AccountsStore, change: Callable[[List[Any]], _Resul
 
 def find_by_id(entries: List[Any], property_id: str) -> Optional[Dict[str, Any]]:
     return next((e for e in entries if isinstance(e, dict) and e.get("id") == property_id), None)
+
+
+def _scope_share(shares: List[Share], owners: List[str]) -> float:
+    """The fraction (0-1) of a split held by ``owners`` together, each counted once."""
+    scope = list(dict.fromkeys(o.casefold() for o in owners))
+    return min(sum(owner_share(shares, o) for o in scope), 1.0)
+
+
+def summarise_property(properties: List[Property], owners: List[str]) -> Dict[str, Any]:
+    """Property value less mortgage balance, as the named ``owners`` hold it (#11788).
+
+    Value is weighted by their share of ownership and each mortgage balance by
+    their share of liability. Figures are as recorded (each with its own
+    as-of date): nothing is revalued or projected. A mortgage larger than the
+    value gives a negative net, which is reported as it is. Properties the
+    owners hold no share of are left out.
+    """
+    lines: List[Dict[str, Any]] = []
+    for prop in properties:
+        own = _scope_share(prop.owners, owners)
+        owed = [(m, _scope_share(m.liable, owners)) for m in prop.mortgages]
+        owed = [(m, share) for m, share in owed if share > 0]
+        if own <= 0 and not owed:
+            continue
+        value = round(prop.value_gbp * own, 2)
+        mortgage = round(sum(m.balance_gbp * share for m, share in owed), 2)
+        mortgage_date = min((m.balance_date for m, _ in owed), default=None)
+        lines.append(
+            {
+                "id": prop.id,
+                "name": prop.name,
+                "ownership_pct": round(own * 100, 2),
+                "value_gbp": value,
+                "value_date": prop.value_date.isoformat(),
+                "mortgage_gbp": mortgage,
+                "mortgage_date": mortgage_date.isoformat() if mortgage_date else None,
+                "net_gbp": round(value - mortgage, 2),
+            }
+        )
+    value_total = round(sum(line["value_gbp"] for line in lines), 2)
+    mortgage_total = round(sum(line["mortgage_gbp"] for line in lines), 2)
+    return {
+        "properties": lines,
+        "value_gbp": value_total,
+        "mortgage_gbp": mortgage_total,
+        "net_gbp": round(value_total - mortgage_total, 2),
+        "oldest_date": min(
+            (d for line in lines for d in (line["value_date"], line["mortgage_date"]) if d), default=None
+        ),
+    }

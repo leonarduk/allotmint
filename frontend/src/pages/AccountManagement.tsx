@@ -36,7 +36,7 @@ import { downloadCsvText } from "../utils/downloadCsvText";
 const CASH_TYPES: CashTransactionType[] = ["DEPOSIT", "WITHDRAWAL", "INTEREST", "FEES", "DIVIDEND"];
 const FIELD = "w-full rounded border border-gray-700 bg-gray-800 p-2 text-white";
 const BUTTON =
-  "rounded border border-gray-700 px-3 py-1 text-sm text-white hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50";
+  "rounded btn-outline px-3 py-1 text-sm disabled:cursor-not-allowed disabled:opacity-50";
 const CARD = "mb-6 rounded-lg border border-[var(--surface-card-border)] bg-gray-900/70 p-4";
 
 const isCashIsa = (account: Account) => account.isa_kind === "cash";

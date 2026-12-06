@@ -55,7 +55,7 @@ export function OwnerPortfolioActions({ owner, asOf, accounts, activeAccountType
 
   const finishMutation = () => { setShowEdit(false); setShowImport(false); collapsePosition(); onMutated(); };
   const openPosition = () => { setShowPosition(true); positionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); };
-  const buttonClass = "rounded border border-gray-700 px-3 py-1.5 text-sm text-white hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent";
+  const buttonClass = "rounded btn-outline px-3 py-1.5 text-sm disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent";
 
   return <section className="mb-6 rounded-lg border border-[var(--surface-card-border)] bg-gray-900/70 p-4">
     {accounts.length > 0 && <div className="mb-4 flex flex-wrap items-center gap-2">

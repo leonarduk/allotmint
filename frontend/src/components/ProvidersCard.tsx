@@ -10,7 +10,7 @@ import { FIELD_CLASS, PROVIDER_NAME_MAX_LENGTH } from './accountFormFields';
 import { ProviderName } from './ProviderName';
 
 const BUTTON =
-  'rounded border border-gray-700 px-3 py-1 text-sm text-white hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50';
+  'rounded btn-outline px-3 py-1 text-sm disabled:cursor-not-allowed disabled:opacity-50';
 
 // An API error's message is the backend's `detail`, which says what to fix.
 const errorText = (error: unknown) =>

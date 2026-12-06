@@ -4780,7 +4780,7 @@
       "nobody": "Personne",
       "title": "{{owner}} et {{other}} selon la stratégie de {{owner}}",
       "targets": "Cibles : {{targets}}",
-      "help": "Les deux sont mesurés par rapport aux cibles de {{owner}} (les poches ne sont pas séparées). Les cases Comptes en haut choisissent ceux de {{owner}} ; choisissez ceux de {{other}} ci-dessous.",
+      "help": "Les deux sont mesurés par rapport aux cibles de {{owner}}. La colonne de {{owner}} correspond au tableau d'écart ci-dessus (poches incluses) ; celle de {{other}} inclut tous les comptes choisis et ne sépare pas les poches. Les cases Comptes en haut choisissent ceux de {{owner}} ; choisissez ceux de {{other}} ci-dessous.",
       "accountsFor": "Comptes de {{name}}",
       "noTargets": "Aucune cible n'est enregistrée pour {{owner}} : seules les pondérations actuelles sont comparées.",
       "colInstrument": "Classe d'actifs / instrument",

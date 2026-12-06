@@ -4780,7 +4780,7 @@
       "nobody": "Nadie",
       "title": "{{owner}} frente a {{other}} con la estrategia de {{owner}}",
       "targets": "Objetivos: {{targets}}",
-      "help": "Ambos se miden con los objetivos de {{owner}} (sin separar subcarteras). Las casillas de cuentas de arriba eligen las de {{owner}}; elija abajo las de {{other}}.",
+      "help": "Ambos se miden con los objetivos de {{owner}}. La columna de {{owner}} coincide con la tabla de desviación de arriba (incluye subcarteras); la de {{other}} incluye todas las cuentas elegidas y no separa subcarteras. Las casillas de cuentas de arriba eligen las de {{owner}}; elija abajo las de {{other}}.",
       "accountsFor": "Cuentas de {{name}}",
       "noTargets": "{{owner}} no tiene objetivos guardados, así que solo se comparan los pesos actuales.",
       "colInstrument": "Clase de activo / instrumento",

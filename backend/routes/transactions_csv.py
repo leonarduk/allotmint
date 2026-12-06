@@ -83,7 +83,15 @@ def _ledger_rows(store: Any, owner: str, account: str) -> List[Dict[str, Any]]:
 def export_transactions_csv(
     request: Request, owner: str, account: str, identity: str | None = Depends(get_active_user)
 ) -> Response:
-    """``account``'s ledger as CSV, in a form ``import-csv`` reads back."""
+    """``account``'s ledger as CSV, in a form ``import-csv`` reads back.
+
+    Allowed in demo read-only mode (#11658): export never writes, so it needs no
+    writable store. ``resolve_writable_store`` only resolves the store and
+    does not refuse a read-only one; ``_ledger_rows`` then reads the read-only
+    dataset's ledger. Access is still checked by ``_ensure_owners_access``,
+    which confines a demo token to the demo owner. The import path, which does
+    write, keeps its own writable-store requirement.
+    """
     store, owner, account = _target(request, identity, owner, account)
     filename = f"{owner}-{normalise_account_file_name(account)}-transactions.csv"
     return Response(

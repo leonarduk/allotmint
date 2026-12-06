@@ -4338,6 +4338,8 @@ export interface MortgageRecord {
   monthly_payment_gbp: number;
   overpayment_monthly_gbp: number;
   liable: PropertyShare[];
+  /** Dated balances, oldest first; the latest is `balance_gbp` (#11812). Sent back unchanged on save. */
+  balances?: { date: string; balance_gbp: number }[];
 }
 
 export interface PropertyRecord {
@@ -4349,6 +4351,8 @@ export interface PropertyRecord {
   purchase_date?: string;
   owners: PropertyShare[];
   mortgages: MortgageRecord[];
+  /** Dated values, oldest first; the latest is `value_gbp` (#11812). The server keeps earlier entries on save. */
+  valuations?: { date: string; value_gbp: number }[];
 }
 
 export interface PropertyList {
@@ -4378,6 +4382,44 @@ export const deleteProperty = (id: string) =>
   fetchJson<{ status: string; id: string }>(`${API_BASE}/property/${encodeURIComponent(id)}`, {
     method: "DELETE",
   });
+
+/** Record a value on a date; earlier entries are kept, the same date is replaced (#11812). */
+export const recordPropertyValuation = (id: string, date: string, valueGbp: number) =>
+  fetchJson<PropertyRecord>(`${API_BASE}/property/${encodeURIComponent(id)}/valuations`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ date, value_gbp: valueGbp }),
+  });
+
+/** Record a mortgage balance on a date; earlier entries are kept, the same date is replaced (#11812). */
+export const recordMortgageBalance = (
+  id: string,
+  mortgageId: string,
+  date: string,
+  balanceGbp: number
+) =>
+  fetchJson<PropertyRecord>(
+    `${API_BASE}/property/${encodeURIComponent(id)}/mortgages/${encodeURIComponent(mortgageId)}/balances`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ date, balance_gbp: balanceGbp }),
+    }
+  );
+
+export interface PropertyHistoryPoint {
+  date: string;
+  value_gbp: number;
+  mortgage_gbp: number;
+  net_gbp: number;
+}
+
+/** Worth over time (house less mortgage) for the owners, a step series from recorded figures (#11812). */
+export const getPropertyHistory = (owners: string[]) => {
+  const params = new URLSearchParams();
+  owners.forEach((owner) => params.append("owner", owner));
+  return fetchJson<{ series: PropertyHistoryPoint[] }>(`${API_BASE}/property/history?${params}`);
+};
 
 export interface MortgageProjection {
   /** Outstanding balance at each year-end; empty when the owners have no mortgage. */

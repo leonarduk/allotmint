@@ -413,3 +413,15 @@ def test_value_history_uses_the_stored_fx_history(monkeypatch, stored, expected)
         assert values == [] and unconverted
     else:
         assert values and set(values) == {expected}
+
+
+def test_a_fresh_ledger_row_never_reaches_the_rebuild_of_a_non_sterling_account(client, owner_dir):
+    """#11669: the fence, not the rebuild, keeps new pounds cash off a USD account."""
+    _usd_account(owner_dir)
+    before = _snapshot(owner_dir)
+
+    resp = _post_deposit(client, "savings", currency="USD")
+
+    assert resp.status_code == 400
+    _unchanged(owner_dir, before)
+    assert "CASH.GBP" not in (owner_dir / "savings.json").read_text()

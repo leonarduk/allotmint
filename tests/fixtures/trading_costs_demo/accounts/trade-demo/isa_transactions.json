@@ -1,0 +1,63 @@
+{
+  "owner": "trade-demo",
+  "account_type": "ISA",
+  "transactions": [
+    {
+      "date": "2021-06-14",
+      "type": "BUY",
+      "ticker": "DEMOSHR.L",
+      "units": 100,
+      "price_gbp": 9.8,
+      "fees": 16.85,
+      "stamp_duty": 4.9
+    },
+    {
+      "date": "2023-03-07",
+      "type": "BUY",
+      "ticker": "DEMOSHR.L",
+      "units": 200,
+      "price_gbp": 10.1,
+      "fees": 22.05,
+      "stamp_duty": 10.1
+    },
+    {
+      "date": "2024-09-18",
+      "type": "BUY",
+      "ticker": "DEMOFND.L",
+      "units": 250,
+      "price_gbp": 20.0
+    },
+    {
+      "date": "2025-07-02",
+      "type": "BUY",
+      "ticker": "DEMOUSA.N",
+      "units": 60,
+      "price_gbp": 150.0,
+      "fees": 86.95,
+      "stamp_duty": 0,
+      "fx_charge": 75.0
+    },
+    {
+      "date": "2026-02-27",
+      "type": "BUY",
+      "ticker": "DEMOSHR.L",
+      "units": 100,
+      "price_gbp": 10.5,
+      "fees": 17.2
+    },
+    {
+      "date": "2026-03-02",
+      "type": "SELL",
+      "ticker": "DEMOUSA.N",
+      "units": 20,
+      "price_gbp": 170.0,
+      "fees": 40.61,
+      "fx_charge": 33.66
+    },
+    {
+      "date": "2026-04-01",
+      "type": "FEES",
+      "amount_minor": -375
+    }
+  ]
+}

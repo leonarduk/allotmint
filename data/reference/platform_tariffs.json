@@ -1,0 +1,280 @@
+{
+  "schema_version": 1,
+  "stale_after_days": 180,
+  "tariffs": [
+    {
+      "id": "hl-isa-2022-01",
+      "platform_id": "hl",
+      "platform": "Hargreaves Lansdown",
+      "provider_names": ["Hargreaves Lansdown", "HL"],
+      "account_types": ["ISA"],
+      "effective_from": "2022-01-27",
+      "effective_to": "2025-06-20",
+      "effective_from_basis": "Date of the earliest Internet Archive copy of HL's page that was read. Copies dated 2022-01-27, 2025-01-18 and 2025-11-08 show the same dealing and account charges; that nothing changed between them is an assumption. The FX bands were not read for this period.",
+      "dealing": {
+        "fund": [{ "min_prior_month_deals": 0, "fee_gbp": 0 }],
+        "uk": [{ "min_prior_month_deals": 0, "fee_gbp": 11.95 }, { "min_prior_month_deals": 10, "fee_gbp": 8.95 }, { "min_prior_month_deals": 20, "fee_gbp": 5.95 }],
+        "us": [{ "min_prior_month_deals": 0, "fee_gbp": 11.95 }, { "min_prior_month_deals": 10, "fee_gbp": 8.95 }, { "min_prior_month_deals": 20, "fee_gbp": 5.95 }],
+        "other": [{ "min_prior_month_deals": 0, "fee_gbp": 11.95 }, { "min_prior_month_deals": 10, "fee_gbp": 8.95 }, { "min_prior_month_deals": 20, "fee_gbp": 5.95 }]
+      },
+      "fx": null,
+      "platform_fee": {
+        "basis": "per_account",
+        "fund_bands": [{ "up_to_gbp": 250000, "rate_pct": 0.45 }, { "up_to_gbp": 1000000, "rate_pct": 0.25 }, { "up_to_gbp": 2000000, "rate_pct": 0.1 }, { "up_to_gbp": null, "rate_pct": 0 }],
+        "exchange_traded": { "rate_pct": 0.45, "annual_cap_gbp": 45 }
+      },
+      "source_url": "https://web.archive.org/web/20220127195058/https://www.hl.co.uk/investment-services/isa/savings-interest-rates-and-charges",
+      "supporting_sources": [
+        "https://web.archive.org/web/20250118064839/https://www.hl.co.uk/investment-services/isa/savings-interest-rates-and-charges"
+      ],
+      "as_of": "2026-12-05",
+      "verified_by": "Claude Code agent; not yet checked by a person"
+    },
+    {
+      "id": "hl-isa-2025-06",
+      "platform_id": "hl",
+      "platform": "Hargreaves Lansdown",
+      "provider_names": ["Hargreaves Lansdown", "HL"],
+      "account_types": ["ISA"],
+      "effective_from": "2025-06-21",
+      "effective_to": "2026-02-28",
+      "effective_from_basis": "Date of the Internet Archive copy of HL's overseas dealing page that was read. HL's fee-changes page shows these as the charges replaced on 1 March 2026.",
+      "dealing": {
+        "fund": [{ "min_prior_month_deals": 0, "fee_gbp": 0 }],
+        "uk": [{ "min_prior_month_deals": 0, "fee_gbp": 11.95 }, { "min_prior_month_deals": 10, "fee_gbp": 8.95 }, { "min_prior_month_deals": 20, "fee_gbp": 5.95 }],
+        "us": [{ "min_prior_month_deals": 0, "fee_gbp": 11.95 }, { "min_prior_month_deals": 10, "fee_gbp": 8.95 }, { "min_prior_month_deals": 20, "fee_gbp": 5.95 }],
+        "other": [{ "min_prior_month_deals": 0, "fee_gbp": 11.95 }, { "min_prior_month_deals": 10, "fee_gbp": 8.95 }, { "min_prior_month_deals": 20, "fee_gbp": 5.95 }]
+      },
+      "fx": { "bands": [{ "up_to_gbp": 5000, "rate_pct": 1.0 }, { "up_to_gbp": 10000, "rate_pct": 0.75 }, { "up_to_gbp": 20000, "rate_pct": 0.5 }, { "up_to_gbp": null, "rate_pct": 0.25 }] },
+      "platform_fee": {
+        "basis": "per_account",
+        "fund_bands": [{ "up_to_gbp": 250000, "rate_pct": 0.45 }, { "up_to_gbp": 1000000, "rate_pct": 0.25 }, { "up_to_gbp": 2000000, "rate_pct": 0.1 }, { "up_to_gbp": null, "rate_pct": 0 }],
+        "exchange_traded": { "rate_pct": 0.45, "annual_cap_gbp": 45 }
+      },
+      "source_url": "https://www.hl.co.uk/help/income-and-fees/fees-explained/fee-changes",
+      "supporting_sources": [
+        "https://web.archive.org/web/20250621205724/https://www.hl.co.uk/shares/share-dealing/overseas-share-dealing-service"
+      ],
+      "as_of": "2026-12-05",
+      "verified_by": "Claude Code agent; not yet checked by a person"
+    },
+    {
+      "id": "hl-sipp-2025-06",
+      "platform_id": "hl",
+      "platform": "Hargreaves Lansdown",
+      "provider_names": ["Hargreaves Lansdown", "HL"],
+      "account_types": ["SIPP"],
+      "effective_from": "2025-06-21",
+      "effective_to": "2026-02-28",
+      "effective_from_basis": "Date of the Internet Archive copy of HL's overseas dealing page that was read. HL's fee-changes page shows these as the charges replaced on 1 March 2026.",
+      "dealing": {
+        "fund": [{ "min_prior_month_deals": 0, "fee_gbp": 0 }],
+        "uk": [{ "min_prior_month_deals": 0, "fee_gbp": 11.95 }, { "min_prior_month_deals": 10, "fee_gbp": 8.95 }, { "min_prior_month_deals": 20, "fee_gbp": 5.95 }],
+        "us": [{ "min_prior_month_deals": 0, "fee_gbp": 11.95 }, { "min_prior_month_deals": 10, "fee_gbp": 8.95 }, { "min_prior_month_deals": 20, "fee_gbp": 5.95 }],
+        "other": [{ "min_prior_month_deals": 0, "fee_gbp": 11.95 }, { "min_prior_month_deals": 10, "fee_gbp": 8.95 }, { "min_prior_month_deals": 20, "fee_gbp": 5.95 }]
+      },
+      "fx": { "bands": [{ "up_to_gbp": 5000, "rate_pct": 1.0 }, { "up_to_gbp": 10000, "rate_pct": 0.75 }, { "up_to_gbp": 20000, "rate_pct": 0.5 }, { "up_to_gbp": null, "rate_pct": 0.25 }] },
+      "platform_fee": {
+        "basis": "per_account",
+        "fund_bands": [{ "up_to_gbp": 250000, "rate_pct": 0.45 }, { "up_to_gbp": 1000000, "rate_pct": 0.25 }, { "up_to_gbp": 2000000, "rate_pct": 0.1 }, { "up_to_gbp": null, "rate_pct": 0 }],
+        "exchange_traded": { "rate_pct": 0.45, "annual_cap_gbp": 200 }
+      },
+      "source_url": "https://www.hl.co.uk/help/income-and-fees/fees-explained/fee-changes",
+      "supporting_sources": [
+        "https://web.archive.org/web/20250621205724/https://www.hl.co.uk/shares/share-dealing/overseas-share-dealing-service"
+      ],
+      "as_of": "2026-12-05",
+      "verified_by": "Claude Code agent; not yet checked by a person"
+    },
+    {
+      "id": "hl-gia-2025-06",
+      "platform_id": "hl",
+      "platform": "Hargreaves Lansdown",
+      "provider_names": ["Hargreaves Lansdown", "HL"],
+      "account_types": ["GIA"],
+      "effective_from": "2025-06-21",
+      "effective_to": "2026-02-28",
+      "effective_from_basis": "Date of the Internet Archive copy of HL's overseas dealing page that was read. HL's fee-changes page shows these as the charges replaced on 1 March 2026.",
+      "dealing": {
+        "fund": [{ "min_prior_month_deals": 0, "fee_gbp": 0 }],
+        "uk": [{ "min_prior_month_deals": 0, "fee_gbp": 11.95 }, { "min_prior_month_deals": 10, "fee_gbp": 8.95 }, { "min_prior_month_deals": 20, "fee_gbp": 5.95 }],
+        "us": [{ "min_prior_month_deals": 0, "fee_gbp": 11.95 }, { "min_prior_month_deals": 10, "fee_gbp": 8.95 }, { "min_prior_month_deals": 20, "fee_gbp": 5.95 }],
+        "other": [{ "min_prior_month_deals": 0, "fee_gbp": 11.95 }, { "min_prior_month_deals": 10, "fee_gbp": 8.95 }, { "min_prior_month_deals": 20, "fee_gbp": 5.95 }]
+      },
+      "fx": { "bands": [{ "up_to_gbp": 5000, "rate_pct": 1.0 }, { "up_to_gbp": 10000, "rate_pct": 0.75 }, { "up_to_gbp": 20000, "rate_pct": 0.5 }, { "up_to_gbp": null, "rate_pct": 0.25 }] },
+      "platform_fee": {
+        "basis": "per_account",
+        "fund_bands": [{ "up_to_gbp": 250000, "rate_pct": 0.45 }, { "up_to_gbp": 1000000, "rate_pct": 0.25 }, { "up_to_gbp": 2000000, "rate_pct": 0.1 }, { "up_to_gbp": null, "rate_pct": 0 }],
+        "exchange_traded": { "rate_pct": 0, "annual_cap_gbp": null }
+      },
+      "source_url": "https://www.hl.co.uk/help/income-and-fees/fees-explained/fee-changes",
+      "supporting_sources": [
+        "https://web.archive.org/web/20250621205724/https://www.hl.co.uk/shares/share-dealing/overseas-share-dealing-service"
+      ],
+      "as_of": "2026-12-05",
+      "verified_by": "Claude Code agent; not yet checked by a person"
+    },
+    {
+      "id": "hl-2026-03",
+      "platform_id": "hl",
+      "platform": "Hargreaves Lansdown",
+      "provider_names": ["Hargreaves Lansdown", "HL"],
+      "account_types": ["ISA", "SIPP", "GIA"],
+      "effective_from": "2026-03-01",
+      "effective_to": null,
+      "effective_from_basis": "Start date stated on HL's fee-changes page.",
+      "dealing": {
+        "fund": [{ "min_prior_month_deals": 0, "fee_gbp": 1.95 }],
+        "uk": [{ "min_prior_month_deals": 0, "fee_gbp": 6.95 }, { "min_prior_month_deals": 20, "fee_gbp": 3.95 }],
+        "us": [{ "min_prior_month_deals": 0, "fee_gbp": 6.95 }, { "min_prior_month_deals": 20, "fee_gbp": 3.95 }],
+        "other": [{ "min_prior_month_deals": 0, "fee_gbp": 6.95 }, { "min_prior_month_deals": 20, "fee_gbp": 3.95 }]
+      },
+      "fx": { "bands": [{ "up_to_gbp": 10000, "rate_pct": 0.99 }, { "up_to_gbp": 25000, "rate_pct": 0.5 }, { "up_to_gbp": null, "rate_pct": 0.2 }] },
+      "platform_fee": {
+        "basis": "per_account",
+        "fund_bands": [{ "up_to_gbp": 250000, "rate_pct": 0.35 }, { "up_to_gbp": 1000000, "rate_pct": 0.25 }, { "up_to_gbp": 2000000, "rate_pct": 0.1 }, { "up_to_gbp": null, "rate_pct": 0 }],
+        "exchange_traded": { "rate_pct": 0.35, "annual_cap_gbp": 150 }
+      },
+      "source_url": "https://www.hl.co.uk/help/income-and-fees/fees-explained/fee-changes",
+      "supporting_sources": [
+        "https://www.hl.co.uk/shares/share-dealing/overseas-share-dealing-service"
+      ],
+      "as_of": "2026-12-05",
+      "verified_by": "Claude Code agent; not yet checked by a person"
+    },
+    {
+      "id": "ajbell-isa-gia-2026-12",
+      "platform_id": "ajbell",
+      "platform": "AJ Bell",
+      "provider_names": ["AJ Bell"],
+      "account_types": ["ISA", "GIA"],
+      "effective_from": "2026-12-05",
+      "effective_to": null,
+      "effective_from_basis": "No start date was found on the pages read, so this applies from the day they were read.",
+      "dealing": {
+        "fund": [{ "min_prior_month_deals": 0, "fee_gbp": 1.5 }],
+        "uk": [{ "min_prior_month_deals": 0, "fee_gbp": 5 }, { "min_prior_month_deals": 10, "fee_gbp": 3.5 }],
+        "us": [{ "min_prior_month_deals": 0, "fee_gbp": 5 }, { "min_prior_month_deals": 10, "fee_gbp": 3.5 }],
+        "other": [{ "min_prior_month_deals": 0, "fee_gbp": 5 }, { "min_prior_month_deals": 10, "fee_gbp": 3.5 }]
+      },
+      "fx": { "bands": [{ "up_to_gbp": 10000, "rate_pct": 0.75 }, { "up_to_gbp": 20000, "rate_pct": 0.5 }, { "up_to_gbp": null, "rate_pct": 0.25 }] },
+      "platform_fee": {
+        "basis": "per_account",
+        "fund_bands": [{ "up_to_gbp": 250000, "rate_pct": 0.25 }, { "up_to_gbp": 500000, "rate_pct": 0.1 }, { "up_to_gbp": null, "rate_pct": 0 }],
+        "exchange_traded": { "rate_pct": 0.25, "annual_cap_gbp": 42 }
+      },
+      "source_url": "https://www.ajbell.co.uk/isa/stocks-shares-isa/charges",
+      "supporting_sources": [
+        "https://www.ajbell.co.uk/dealing-account/charges",
+        "https://www.ajbell.co.uk/sites/ajbell/files/ISA_charges.pdf"
+      ],
+      "as_of": "2026-12-05",
+      "verified_by": "Claude Code agent; not yet checked by a person"
+    },
+    {
+      "id": "ajbell-sipp-2026-12",
+      "platform_id": "ajbell",
+      "platform": "AJ Bell",
+      "provider_names": ["AJ Bell"],
+      "account_types": ["SIPP"],
+      "effective_from": "2026-12-05",
+      "effective_to": null,
+      "effective_from_basis": "No start date was found on the pages read, so this applies from the day they were read.",
+      "dealing": {
+        "fund": [{ "min_prior_month_deals": 0, "fee_gbp": 1.5 }],
+        "uk": [{ "min_prior_month_deals": 0, "fee_gbp": 5 }, { "min_prior_month_deals": 10, "fee_gbp": 3.5 }],
+        "us": [{ "min_prior_month_deals": 0, "fee_gbp": 5 }, { "min_prior_month_deals": 10, "fee_gbp": 3.5 }],
+        "other": [{ "min_prior_month_deals": 0, "fee_gbp": 5 }, { "min_prior_month_deals": 10, "fee_gbp": 3.5 }]
+      },
+      "fx": { "bands": [{ "up_to_gbp": 10000, "rate_pct": 0.75 }, { "up_to_gbp": 20000, "rate_pct": 0.5 }, { "up_to_gbp": null, "rate_pct": 0.25 }] },
+      "platform_fee": {
+        "basis": "per_account",
+        "fund_bands": [{ "up_to_gbp": 250000, "rate_pct": 0.25 }, { "up_to_gbp": 500000, "rate_pct": 0.1 }, { "up_to_gbp": null, "rate_pct": 0 }],
+        "exchange_traded": { "rate_pct": 0.25, "annual_cap_gbp": 120 }
+      },
+      "source_url": "https://www.ajbell.co.uk/pensions/sipp/charges",
+      "supporting_sources": ["https://www.ajbell.co.uk/sites/ajbell/files/SIPP_charges.pdf"],
+      "as_of": "2026-12-05",
+      "verified_by": "Claude Code agent; not yet checked by a person"
+    },
+    {
+      "id": "ii-core-2026-10",
+      "platform_id": "ii",
+      "platform": "interactive investor",
+      "provider_names": ["interactive investor", "ii"],
+      "plan": "Core",
+      "portfolio_value_up_to_gbp": 100000,
+      "account_types": ["ISA", "SIPP", "GIA"],
+      "effective_from": "2026-10-01",
+      "effective_to": null,
+      "effective_from_basis": "ii's charges PDF says it was last updated on 1 October 2026.",
+      "dealing": {
+        "fund": [{ "min_prior_month_deals": 0, "fee_gbp": 3.99 }],
+        "uk": [{ "min_prior_month_deals": 0, "fee_gbp": 3.99 }],
+        "us": [{ "min_prior_month_deals": 0, "fee_gbp": 3.99 }],
+        "other": [{ "min_prior_month_deals": 0, "fee_gbp": 9.99 }]
+      },
+      "fx": { "bands": [{ "up_to_gbp": null, "rate_pct": 0.75 }] },
+      "platform_fee": { "basis": "owner_flat", "annual_gbp": 71.88 },
+      "source_url": "https://media-prod.ii.co.uk/s3fs-public/pdfs/rates-and-charges.pdf",
+      "supporting_sources": ["https://www.ii.co.uk/our-charges"],
+      "as_of": "2026-12-05",
+      "verified_by": "Claude Code agent; not yet checked by a person"
+    },
+    {
+      "id": "ii-plus-2026-10",
+      "platform_id": "ii",
+      "platform": "interactive investor",
+      "provider_names": ["interactive investor", "ii"],
+      "plan": "Plus",
+      "portfolio_value_above_gbp": 100000,
+      "account_types": ["ISA", "SIPP", "GIA"],
+      "effective_from": "2026-10-01",
+      "effective_to": null,
+      "effective_from_basis": "ii's charges PDF says it was last updated on 1 October 2026.",
+      "dealing": {
+        "fund": [{ "min_prior_month_deals": 0, "fee_gbp": 1.49 }],
+        "uk": [{ "min_prior_month_deals": 0, "fee_gbp": 3.99 }],
+        "us": [{ "min_prior_month_deals": 0, "fee_gbp": 3.99 }],
+        "other": [{ "min_prior_month_deals": 0, "fee_gbp": 7.99 }],
+        "free_trades_per_month": 1
+      },
+      "fx": { "bands": [{ "up_to_gbp": 50000, "rate_pct": 0.75 }, { "up_to_gbp": null, "rate_pct": 0.25 }] },
+      "platform_fee": { "basis": "owner_flat", "annual_gbp": 179.88 },
+      "source_url": "https://media-prod.ii.co.uk/s3fs-public/pdfs/rates-and-charges.pdf",
+      "supporting_sources": ["https://www.ii.co.uk/our-charges"],
+      "as_of": "2026-12-05",
+      "verified_by": "Claude Code agent; not yet checked by a person"
+    },
+    {
+      "id": "fidelity-2026-12",
+      "platform_id": "fidelity",
+      "platform": "Fidelity",
+      "provider_names": ["Fidelity", "Fidelity International"],
+      "account_types": ["ISA", "SIPP", "GIA"],
+      "effective_from": "2026-12-05",
+      "effective_to": null,
+      "effective_from_basis": "No start date was found on the page read, so this applies from the day it was read.",
+      "dealing": {
+        "fund": [{ "min_prior_month_deals": 0, "fee_gbp": 0 }],
+        "uk": [{ "min_prior_month_deals": 0, "fee_gbp": 7.5 }],
+        "us": [{ "min_prior_month_deals": 0, "fee_gbp": 7.5 }],
+        "other": [{ "min_prior_month_deals": 0, "fee_gbp": 7.5 }]
+      },
+      "fx": { "bands": [{ "up_to_gbp": 10000, "rate_pct": 0.75 }, { "up_to_gbp": 20000, "rate_pct": 0.5 }, { "up_to_gbp": null, "rate_pct": 0.25 }] },
+      "platform_fee": {
+        "basis": "owner_total_value",
+        "flat_below_gbp": 25000,
+        "flat_annual_gbp": 90,
+        "bands": [{ "up_to_gbp": 250000, "rate_pct": 0.35 }, { "up_to_gbp": null, "rate_pct": 0.2 }],
+        "charged_value_cap_gbp": 1000000,
+        "exchange_traded_annual_cap_gbp": 90,
+        "exchange_traded_free_account_types": ["GIA"]
+      },
+      "source_url": "https://www.fidelity.co.uk/services/charges-fees/",
+      "supporting_sources": [],
+      "as_of": "2026-12-05",
+      "verified_by": "Claude Code agent; not yet checked by a person"
+    }
+  ]
+}

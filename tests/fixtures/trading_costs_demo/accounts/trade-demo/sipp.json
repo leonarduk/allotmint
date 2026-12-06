@@ -1,0 +1,18 @@
+{
+  "owner": "trade-demo",
+  "account_type": "SIPP",
+  "currency": "GBP",
+  "provider_id": "hargreaves-lansdown",
+  "holdings": [
+    {
+      "ticker": "DEMOETF.L",
+      "units": 300,
+      "cost_basis_gbp": 9000
+    },
+    {
+      "ticker": "CASH.GBP",
+      "units": 800,
+      "cost_basis_gbp": 800
+    }
+  ]
+}

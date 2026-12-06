@@ -306,9 +306,7 @@ def test_instrument_summaries_carry_portfolio_pricing_date(monkeypatch):
         ia, "build_group_portfolio", lambda slug, **_: {"as_of": "2026-12-04", "accounts": [{"holdings": holdings}]}
     )
     monkeypatch.setattr(ia, "get_security_meta", lambda t: {})
-    monkeypatch.setattr(
-        ia, "_price_and_changes", lambda t: {"last_price_gbp": 1.0, "last_price_date": "2026-12-06"}
-    )
+    monkeypatch.setattr(ia, "_price_and_changes", lambda t: {"last_price_gbp": 1.0, "last_price_date": "2026-12-06"})
 
     rows = ia.instrument_summaries_for_group("demo")
 

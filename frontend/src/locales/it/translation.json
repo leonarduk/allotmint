@@ -702,6 +702,20 @@
       "totalReturnPerformanceNote": "Nella pagina Performance questa misura corrisponde al rendimento ponderato per il tempo; l'XIRR è annualizzato e dipende dai tempi di versamenti e prelievi, quindi differisce.",
       "totalReturnHelp_1y": "Rendimento degli ultimi 365 giorni inclusi dividendi e interessi, dallo storico delle transazioni: variazioni di prezzo più proventi, esclusi versamenti e prelievi. La % è ponderata nel tempo (il dato 1A della pagina Performance). La riga di un conto riguarda lo storico delle transazioni di quel conto; — indica nessuno storico delle transazioni.",
       "totalReturnHelp_3y": "Rendimento degli ultimi 3 anni (1095 giorni) inclusi dividendi e interessi, dallo storico delle transazioni: variazioni di prezzo più proventi, esclusi versamenti e prelievi. La % è ponderata nel tempo e cumulativa, non annualizzata; se lo storico è più breve di 3 anni copre l'intero storico. La riga di un conto riguarda lo storico delle transazioni di quel conto; — indica nessuno storico delle transazioni."
+    },
+    "property": {
+      "heading": "Immobili nel patrimonio totale",
+      "include": "Includi immobili (valore della casa meno mutuo)",
+      "investments": "Investimenti",
+      "value": "Valore dell'immobile",
+      "mortgage": "Mutuo da pagare",
+      "net": "Immobile meno mutuo",
+      "total": "Patrimonio totale con immobili",
+      "negativeEquity": "Il mutuo da pagare supera il valore dell'immobile, quindi il netto è negativo.",
+      "line": "{{name}}: quota {{share}}%, valore {{value}} al {{valueDate}}, mutuo {{mortgage}}, netto {{net}}.",
+      "mortgageAsOf": "Saldo del mutuo al {{date}}.",
+      "stale": "Il dato ha più di sei mesi.",
+      "note": "Solo a scopo informativo. Valore e mutuo sono quelli registrati, ponderati per la quota di ciascun proprietario, e non vengono rivalutati. Non fanno parte delle cifre di investimento sopra."
     }
   },
   "holdingsTable": {
@@ -1920,7 +1934,11 @@
       "pensionFor": "Fondo pensione di {{name}}",
       "savings": "Risparmi rimanenti",
       "savingsUnknown": "I risparmi non sono mostrati da {{year}}: il saldo non può essere calcolato.",
-      "savingsNegative": "I risparmi scendono sotto zero nel {{year}}; il disavanzo è mostrato sotto lo zero."
+      "savingsNegative": "I risparmi scendono sotto zero nel {{year}}; il disavanzo è mostrato sotto lo zero.",
+      "mortgage": "Mutuo ancora da pagare (non sottratto)",
+      "mortgageAltClears": "Mutuo ancora da pagare: {{amount}} nel {{year}}, a £0 nel {{clearYear}}.",
+      "mortgageAltRemains": "Mutuo ancora da pagare: {{amount}} nel {{year}}, {{lastAmount}} nel {{lastYear}}.",
+      "mortgageNote": "In moneta di oggi, come registrato il {{asOf}}. I tassi sono quelli registrati e non sono previsti: la fine di un tasso fisso o la variazione di un tasso variabile non è modellata."
     },
     "chart": {
       "stateAndDefinedBenefit": "Pensione statale e prestazione definita",

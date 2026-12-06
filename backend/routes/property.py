@@ -8,20 +8,23 @@ a mortgage), and may be changed only by such a caller.
 
 from __future__ import annotations
 
+from datetime import date
 from typing import Any, Callable, Dict, List, Optional, TypeVar
 
-from fastapi import APIRouter, Body, Depends, HTTPException, Request
+from fastapi import APIRouter, Body, Depends, HTTPException, Query, Request
 from pydantic import ValidationError
 
 from backend.auth import get_active_user, is_demo_request
 from backend.common.authz import PermissionDeniedError, ensure_owner_access
 from backend.common.conditional_store import StoreUnavailable
+from backend.common.mortgage import liable_mortgages, oldest_balance_date, projected_balances
 from backend.common.property import (
     Property,
     PropertyBusyError,
     PropertyUnreadableError,
     find_by_id,
     read_properties,
+    summarise_property,
     update_properties,
     with_ids,
 )
@@ -105,6 +108,80 @@ def list_property(request: Request, identity: Optional[str] = Depends(get_active
         raise HTTPException(status_code=503, detail=_UNAVAILABLE) from exc
     visible = [e for e in entries if _may_access(identity, _entry_owners(e), accounts_root)]
     return {"properties": visible, "writable": not getattr(store, "is_global", False)}
+
+
+@router.get("/property/mortgage-projection")
+def mortgage_projection(
+    request: Request,
+    owner: List[str] = Query(..., min_length=1, max_length=20, description="Owner(s) in view; repeat for a household"),
+    through_year: Optional[int] = Query(None, ge=2000, le=2200),
+    identity: Optional[str] = Depends(get_active_user),
+) -> Dict[str, Any]:
+    """Outstanding mortgage balance at each year-end for ``owner``(s), from the recorded terms.
+
+    Each mortgage counts for the share the named owners are liable for. The
+    rate is taken as recorded and is not forecast (see
+    :mod:`backend.common.mortgage`). ``series`` is empty when none of them has
+    a mortgage, so the caller can leave the line out.
+    """
+    this_year = date.today().year
+    last_year = through_year if through_year is not None else this_year + 40
+    if last_year < this_year or last_year - this_year > 80:
+        raise HTTPException(status_code=422, detail="through_year must be within 80 years of now")
+    accounts_root = resolve_accounts_root(request)
+    for name in owner:
+        if resolve_owner_directory(accounts_root, name) is None:
+            raise HTTPException(status_code=404, detail="Owner not found")
+    if not _may_access(identity, list(owner), accounts_root):
+        raise HTTPException(status_code=403, detail="Forbidden")
+    empty: Dict[str, Any] = {"series": [], "mortgage_count": 0, "oldest_balance_date": None, "rates": []}
+    if is_demo_request():
+        return empty
+    store, _ = resolve_writable_store(request)
+    try:
+        entries = read_properties(store)
+    except StoreUnavailable as exc:
+        raise HTTPException(status_code=503, detail=_UNAVAILABLE) from exc
+    properties = [Property.model_validate(e) for e in entries if _may_access(identity, _entry_owners(e), accounts_root)]
+    mortgages = liable_mortgages(properties, list(owner))
+    if not mortgages:
+        return empty
+    balances = projected_balances(properties, list(owner), this_year, last_year)
+    return {
+        "series": [{"year": year, "balance_gbp": value} for year, value in balances.items()],
+        "mortgage_count": len(mortgages),
+        "oldest_balance_date": oldest_balance_date(mortgages).isoformat(),
+        "rates": [{"lender": m.lender, "rate_pct": m.interest_rate_pct, "rate_type": m.rate_type} for m in mortgages],
+    }
+
+
+@router.get("/property/summary")
+def property_summary(
+    request: Request,
+    owner: List[str] = Query(..., min_length=1, max_length=50, description="Owners in the group being viewed"),
+    identity: Optional[str] = Depends(get_active_user),
+) -> Dict[str, Any]:
+    """House value less mortgage balance for ``owner``(s), each weighted by their share.
+
+    Used by the group page's optional "Include property" figure. Information
+    only: nothing here enters holdings, performance or any investment total.
+    ``properties`` is empty when the owners hold none.
+    """
+    accounts_root = resolve_accounts_root(request)
+    for name in owner:
+        if resolve_owner_directory(accounts_root, name) is None:
+            raise HTTPException(status_code=404, detail="Owner not found")
+    if not _may_access(identity, list(owner), accounts_root):
+        raise HTTPException(status_code=403, detail="Forbidden")
+    if is_demo_request():
+        return summarise_property([], list(owner))
+    store, _ = resolve_writable_store(request)
+    try:
+        entries = read_properties(store)
+    except StoreUnavailable as exc:
+        raise HTTPException(status_code=503, detail=_UNAVAILABLE) from exc
+    properties = [Property.model_validate(e) for e in entries if _may_access(identity, _entry_owners(e), accounts_root)]
+    return summarise_property(properties, list(owner))
 
 
 @router.post("/property", status_code=201)

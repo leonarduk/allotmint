@@ -22,6 +22,7 @@ import {
 } from '../api';
 import { BotsDigest } from '../components/BotsDigest';
 import { OwnerSelector } from '../components/OwnerSelector';
+import PriceRefreshCard from '../components/PriceRefreshCard';
 import { RouteContext } from '../contexts/route';
 import { useDefaultOwner } from '../hooks/useDefaultOwner';
 import tableStyles from '../styles/table.module.css';
@@ -616,6 +617,10 @@ export default function Bots() {
       <h2 className="mb-2 text-xl md:text-2xl">{t('bots.title')}</h2>
       <p className="mb-4 text-sm opacity-80">{t('bots.intro')}</p>
       <DigestSection />
+      {/* Run on demand here, next to the scheduled price-refresh job (#11625). */}
+      <div className="mb-4">
+        <PriceRefreshCard />
+      </div>
       {error && (
         <p role="alert" className="text-red-600">
           {t('bots.loadError')} {error}

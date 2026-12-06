@@ -24,6 +24,7 @@ import { Modal } from "../components/Modal";
 import EmptyState from "../components/EmptyState";
 import { ResearchLink } from "../components/ResearchLink";
 import { DataStewardPanel } from "../components/DataStewardPanel";
+import PortfolioHealthCard from "../components/PortfolioHealthCard";
 import { entityLabel, researchSymbol } from "../lib/dataQualityEntity";
 import { useConfig } from "../ConfigContext";
 
@@ -715,6 +716,7 @@ export default function DataQuality() {
     return (
       <div style={{ maxWidth: 1000, margin: "0 auto", padding: "1rem" }}>
         <h1>{t("dataQuality.title")}</h1>
+        <PortfolioHealthCard />
         <SeriesTab />
       </div>
     );
@@ -741,6 +743,8 @@ export default function DataQuality() {
   return (
     <div style={{ maxWidth: 1000, margin: "0 auto", padding: "1rem" }}>
       <h1>{t("dataQuality.title")}</h1>
+      {/* Moved here from the Support page (#11625). */}
+      <PortfolioHealthCard />
       <nav role="tablist" aria-label={t("dataQuality.admin.tabsLabel", "Data quality admin")} className="mb-4 flex flex-wrap gap-2">
         {tabs.map((item, index) => (
           <button

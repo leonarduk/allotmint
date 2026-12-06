@@ -3,43 +3,28 @@ import { Link } from 'react-router-dom';
 import AppUpdateSection from '../AppUpdateSection';
 import DataSyncSection from '../DataSyncSection';
 import McpServerSection from '../McpServerSection';
-import SectionCard from '../SectionCard';
-import HealthCard from './HealthCard';
-import PriceRefreshCard from './PriceRefreshCard';
 
+// Price refresh moved to Bots and the portfolio health check to Data Quality
+// (#11625); each link says what is there.
 const RELATED = [
   ['/bots', 'bots'],
   ['/data-quality', 'dataquality'],
   ['/data-sources', 'datasources'],
 ] as const;
 
-function DataExplorerCard() {
-  const { t } = useTranslation();
-  return (
-    <SectionCard title={t('support.dataExplorer.title')}>
-      <p className="mb-2 text-sm text-[var(--surface-muted-color)]">
-        {t('support.dataExplorer.description')}
-      </p>
-      <Link
-        to="/data-explorer"
-        className="inline-block rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
-      >
-        {t('support.dataExplorer.link')}
-      </Link>
-    </SectionCard>
-  );
-}
-
 function RelatedPages() {
   const { t } = useTranslation();
   return (
     <nav aria-label={t('support.settings.relatedPages')}>
-      <ul className="flex flex-wrap gap-4">
+      <ul className="space-y-2">
         {RELATED.map(([path, mode]) => (
           <li key={path}>
             <Link to={path} className="text-blue-500 hover:underline">
               {t(`app.modes.${mode}`)}
             </Link>
+            <p className="text-sm text-[var(--surface-muted-color)]">
+              {t(`support.settings.relatedHints.${mode}`)}
+            </p>
           </li>
         ))}
       </ul>
@@ -63,9 +48,6 @@ export default function StatusView({
       <AppUpdateSection />
       <McpServerSection checkOnDemand onRestarted={onMcpRestarted} />
       <DataSyncSection />
-      <PriceRefreshCard />
-      <HealthCard />
-      <DataExplorerCard />
       <RelatedPages />
     </div>
   );

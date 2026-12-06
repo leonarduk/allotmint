@@ -2209,7 +2209,6 @@
   },
   "support": {
     "settings": {
-      "pushTitle": "Avvisi push",
       "views": {
         "status": "Stato",
         "settings": "Impostazioni",
@@ -2276,6 +2275,12 @@
         "dangerous": "Riguarda accesso, autorizzazioni o posizione dei dati; il salvataggio richiede una conferma.",
         "restartShort": "richiede riavvio",
         "dangerousShort": "richiede conferma"
+      },
+      "telegramTest": "Invia messaggio di prova",
+      "relatedHints": {
+        "bots": "Aggiornamento prezzi e attività pianificate",
+        "dataquality": "Controllo dello stato del portafoglio e problemi dei dati",
+        "datasources": "Stato delle fonti di prezzi e notizie"
       }
     },
     "appUpdate": {
@@ -2550,12 +2555,6 @@
         "system": "Sistema"
       }
     },
-    "dataExplorer": {
-      "title": "Data Explorer",
-      "description": "Browse the backend data area (local files, or S3 in the AWS deployment) to inspect account, price, and timeseries data.",
-      "link": "Open Data Explorer"
-    },
-    "environment": "Ambiente",
     "health": {
       "copyReport": "Copia rapporto",
       "error": "Impossibile eseguire il controllo della salute",
@@ -2575,14 +2574,6 @@
       "refresh": "Aggiorna log",
       "title": "Log"
     },
-    "notifications": {
-      "denied": "Permesso push negato.",
-      "disable": "Disattiva avvisi Push",
-      "enable": "Abilita avvisi Push",
-      "error": "Errore nella gestione dell'iscrizione push.",
-      "notSupported": "Push non supportato",
-      "title": "Notifiche"
-    },
     "online": "Online",
     "onlineNo": "NO",
     "onlineYes": "SÌ",
@@ -2595,9 +2586,9 @@
       "sending": "Invio ...",
       "sent": "Inviato"
     },
-    "telegramMessage": "Messaggio del telegramma",
     "title": "Configurazione",
-    "apiConsole": "Console API"
+    "apiConsole": "Console API",
+    "buildInfo": "Informazioni sulla build"
   },
   "timeseries": {
     "loading": "Caricamento…"

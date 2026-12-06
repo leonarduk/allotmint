@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { clearGroupInstrumentCache, refreshPrices } from '../../api';
-import { usePriceRefresh } from '../../PriceRefreshContext';
-import { clearFetchCache } from '../../utils/fetchCache';
+import { clearGroupInstrumentCache, refreshPrices } from '../api';
+import { usePriceRefresh } from '../PriceRefreshContext';
+import { clearFetchCache } from '../utils/fetchCache';
 import { useRefreshProgress } from './useRefreshProgress';
 
 export function useRefreshPrices() {

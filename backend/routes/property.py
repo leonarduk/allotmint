@@ -12,7 +12,7 @@ from datetime import date
 from typing import Any, Callable, Dict, List, Optional, TypeVar
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Query, Request
-from pydantic import ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from backend.auth import get_active_user, is_demo_request
 from backend.common.authz import PermissionDeniedError, ensure_owner_access
@@ -22,7 +22,10 @@ from backend.common.property import (
     Property,
     PropertyBusyError,
     PropertyUnreadableError,
+    add_balance,
+    add_valuation,
     find_by_id,
+    property_history,
     read_properties,
     summarise_property,
     update_properties,
@@ -185,6 +188,35 @@ def property_summary(
     return summarise_property(properties, list(owner))
 
 
+@router.get("/property/history")
+def property_history_series(
+    request: Request,
+    owner: List[str] = Query(..., min_length=1, max_length=50, description="Owners in the group being viewed"),
+    identity: Optional[str] = Depends(get_active_user),
+) -> Dict[str, Any]:
+    """Worth over time (house value less mortgage) for ``owner``(s) from the recorded history.
+
+    A step series built only from the dated values and balances the household
+    entered: each date uses the most recent figure on or before it, with no
+    interpolation. Information only; ``series`` is empty when none is held.
+    """
+    accounts_root = resolve_accounts_root(request)
+    for name in owner:
+        if resolve_owner_directory(accounts_root, name) is None:
+            raise HTTPException(status_code=404, detail="Owner not found")
+    if not _may_access(identity, list(owner), accounts_root):
+        raise HTTPException(status_code=403, detail="Forbidden")
+    if is_demo_request():
+        return {"series": []}
+    store, _ = resolve_writable_store(request)
+    try:
+        entries = read_properties(store)
+    except StoreUnavailable as exc:
+        raise HTTPException(status_code=503, detail=_UNAVAILABLE) from exc
+    properties = [Property.model_validate(e) for e in entries if _may_access(identity, _entry_owners(e), accounts_root)]
+    return {"series": property_history(properties, list(owner))}
+
+
 @router.post("/property", status_code=201)
 def create_property(
     request: Request, payload: Dict[str, Any] = Body(...), identity: Optional[str] = Depends(get_active_user)
@@ -249,3 +281,65 @@ def delete_property(
 
     _update(store, remove)
     return {"status": "deleted", "id": property_id}
+
+
+class ValuationBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    date: date
+    value_gbp: float = Field(ge=0, le=1_000_000_000, allow_inf_nan=False)
+
+
+class BalanceBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    date: date
+    balance_gbp: float = Field(ge=0, le=1_000_000_000, allow_inf_nan=False)
+
+
+def _record_point(request: Request, property_id: str, identity: Optional[str], apply) -> Dict[str, Any]:
+    """Add one dated figure to a stored property; the history is kept, never overwritten (#11812)."""
+    store = _require_writable_store(request)
+    accounts_root = resolve_accounts_root(request)
+
+    def change(entries: List[Any]) -> Dict[str, Any]:
+        existing = find_by_id(entries, property_id)
+        if existing is None:
+            raise HTTPException(status_code=404, detail="Property not found")
+        if not _may_access(identity, _entry_owners(existing), accounts_root):
+            raise HTTPException(status_code=403, detail="You may not manage this property")
+        try:
+            entry = apply(existing)
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail="Mortgage not found") from exc
+        except ValidationError as exc:
+            raise HTTPException(status_code=422, detail="The stored property is invalid") from exc
+        entries[entries.index(existing)] = entry
+        return entry
+
+    return _update(store, change)
+
+
+@router.post("/property/{property_id}/valuations")
+def record_valuation(
+    request: Request,
+    property_id: str,
+    body: ValuationBody,
+    identity: Optional[str] = Depends(get_active_user),
+) -> Dict[str, Any]:
+    """Record a value on a date; a value already on that date is replaced, others are kept."""
+    return _record_point(request, property_id, identity, lambda e: add_valuation(e, body.date, body.value_gbp))
+
+
+@router.post("/property/{property_id}/mortgages/{mortgage_id}/balances")
+def record_balance(
+    request: Request,
+    property_id: str,
+    mortgage_id: str,
+    body: BalanceBody,
+    identity: Optional[str] = Depends(get_active_user),
+) -> Dict[str, Any]:
+    """Record a mortgage balance on a date; a balance already on that date is replaced, others are kept."""
+    return _record_point(
+        request, property_id, identity, lambda e: add_balance(e, mortgage_id, body.date, body.balance_gbp)
+    )

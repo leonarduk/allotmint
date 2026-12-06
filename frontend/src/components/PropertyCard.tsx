@@ -7,6 +7,8 @@ import {
   deleteProperty,
   getOwners,
   getProperty,
+  recordMortgageBalance,
+  recordPropertyValuation,
   updateProperty,
 } from '../api';
 import type {
@@ -18,6 +20,7 @@ import type {
 import { useDemoReadOnly } from '../hooks/useDemoReadOnly';
 import { money } from '../lib/money';
 import { FIELD_CLASS } from './accountFormFields';
+import { StepSparkline } from './StepSparkline';
 
 const BUTTON =
   'rounded btn-outline px-3 py-1 text-sm disabled:cursor-not-allowed disabled:opacity-50';
@@ -26,6 +29,7 @@ const SPLIT_TOLERANCE = 0.01;
 
 type ShareDraft = { owner: string; percent: string };
 type MortgageDraft = {
+  id?: string;
   lender: string;
   balance: string;
   balanceDate: string;
@@ -98,6 +102,7 @@ function toDraft(record: PropertyRecord | null, defaultOwner: string): Draft {
     purchaseDate: record.purchase_date ?? '',
     owners: shareDrafts(record.owners),
     mortgages: record.mortgages.map((m) => ({
+      id: m.id,
       lender: m.lender,
       balance: String(m.balance_gbp),
       balanceDate: m.balance_date,
@@ -129,6 +134,8 @@ function toRecord(draft: Draft): PropertyRecord {
     ...(draft.purchaseDate ? { purchase_date: draft.purchaseDate } : {}),
     owners: shares(draft.owners),
     mortgages: draft.mortgages.map((m): MortgageRecord => ({
+      // The id lets the server keep this mortgage's balance history on save.
+      ...(m.id ? { id: m.id } : {}),
       lender: m.lender.trim(),
       balance_gbp: num(m.balance),
       balance_date: m.balanceDate,
@@ -606,18 +613,134 @@ function PropertyForm({ record, owners, onSaved, onCancel }: FormProps) {
 const shareText = (list: PropertyShare[]) =>
   list.map((s) => `${s.owner} ${s.percent}%`).join(', ');
 
+type PointFormProps = {
+  label: string;
+  amountLabel: string;
+  initialAmount: number;
+  onSave: (date: string, amount: number) => Promise<unknown>;
+  onSaved: () => void;
+  onCancel: () => void;
+};
+
+/** Record one dated figure (a new value or balance) without touching the rest. */
+function PointForm({
+  label,
+  amountLabel,
+  initialAmount,
+  onSave,
+  onSaved,
+  onCancel,
+}: PointFormProps) {
+  const { t } = useTranslation();
+  const uid = useId();
+  const [date, setDate] = useState(todayIso);
+  const [amount, setAmount] = useState(String(initialAmount));
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError(null);
+    setBusy(true);
+    try {
+      await onSave(date, num(amount));
+      onSaved();
+    } catch (err) {
+      setError(
+        t('property.failed', {
+          error: err instanceof Error ? err.message : String(err),
+        })
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form
+      onSubmit={submit}
+      aria-label={label}
+      className="flex flex-wrap items-end gap-2 pl-4"
+    >
+      <Field
+        id={`${uid}-amount`}
+        label={amountLabel}
+        type="number"
+        min="0"
+        step="any"
+        required
+        value={amount}
+        onChange={setAmount}
+      />
+      <Field
+        id={`${uid}-date`}
+        label={t('property.asOfDate')}
+        type="date"
+        required
+        value={date}
+        onChange={setDate}
+      />
+      <button type="submit" disabled={busy} className={BUTTON}>
+        {busy ? t('accountManagement.saving') : t('accountManagement.save')}
+      </button>
+      <button type="button" onClick={onCancel} className={BUTTON}>
+        {t('common.cancel')}
+      </button>
+      {error && (
+        <div role="alert" className="w-full text-red-400">
+          {error}
+        </div>
+      )}
+    </form>
+  );
+}
+
+function HistoryList({
+  heading,
+  entries,
+}: {
+  heading: string;
+  entries: { date: string; amount: number }[];
+}) {
+  if (entries.length < 2) return null;
+  return (
+    <details className="pl-4">
+      <summary className="cursor-pointer">{heading}</summary>
+      <ul className="mt-1 space-y-0.5">
+        {[...entries].reverse().map((e) => (
+          <li key={e.date}>
+            {e.date}: {money(e.amount)}
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
 function PropertyRow({
   record,
   onEdit,
   onRemove,
+  onChanged,
   disabled,
 }: {
   record: PropertyRecord & { id: string };
   onEdit: () => void;
   onRemove: () => void;
+  onChanged: () => void;
   disabled: boolean;
 }) {
   const { t } = useTranslation();
+  // Which quick update is open: the value, or one mortgage's balance.
+  const [updating, setUpdating] = useState<'value' | number | null>(null);
+  const done = () => {
+    setUpdating(null);
+    onChanged();
+  };
+  const valuations = (record.valuations ?? []).map((v) => ({
+    date: v.date,
+    amount: v.value_gbp,
+  }));
   const owed = record.mortgages.reduce((total, m) => total + m.balance_gbp, 0);
   return (
     <li className="space-y-1 text-sm text-[var(--surface-muted-color)]">
@@ -630,7 +753,21 @@ function PropertyRow({
           {t('property.asOf', { date: record.value_date })}
         </span>
         <span>{shareText(record.owners)}</span>
+        <StepSparkline
+          label={t('property.valueHistory', { name: record.name })}
+          points={valuations.map((v) => ({ date: v.date, value: v.amount }))}
+          className="text-[var(--surface-muted-color)]"
+        />
         <span className="ml-auto flex gap-3">
+          <button
+            type="button"
+            className="underline"
+            disabled={disabled}
+            onClick={() => setUpdating('value')}
+            aria-label={`${t('property.updateValue')} ${record.name}`}
+          >
+            {t('property.updateValue')}
+          </button>
           <button
             type="button"
             className="underline"
@@ -651,6 +788,22 @@ function PropertyRow({
           </button>
         </span>
       </div>
+      {updating === 'value' && (
+        <PointForm
+          label={t('property.updateValue')}
+          amountLabel={t('property.value')}
+          initialAmount={record.value_gbp}
+          onSave={(date, amount) =>
+            recordPropertyValuation(record.id, date, amount)
+          }
+          onSaved={done}
+          onCancel={() => setUpdating(null)}
+        />
+      )}
+      <HistoryList
+        heading={t('property.valueHistoryList')}
+        entries={valuations}
+      />
       {record.mortgages.map((m, index) => (
         <div key={m.id ?? index} className="pl-4">
           {t('property.mortgageLine', {
@@ -663,6 +816,36 @@ function PropertyRow({
             ),
             liable: shareText(m.liable),
           })}
+          {m.id && (
+            <button
+              type="button"
+              className="ml-3 underline"
+              disabled={disabled}
+              onClick={() => setUpdating(index)}
+              aria-label={`${t('property.updateBalance')} ${m.lender}`}
+            >
+              {t('property.updateBalance')}
+            </button>
+          )}
+          {updating === index && m.id && (
+            <PointForm
+              label={t('property.updateBalance')}
+              amountLabel={t('property.balance')}
+              initialAmount={m.balance_gbp}
+              onSave={(date, amount) =>
+                recordMortgageBalance(record.id, m.id as string, date, amount)
+              }
+              onSaved={done}
+              onCancel={() => setUpdating(null)}
+            />
+          )}
+          <HistoryList
+            heading={t('property.balanceHistoryList', { lender: m.lender })}
+            entries={(m.balances ?? []).map((b) => ({
+              date: b.date,
+              amount: b.balance_gbp,
+            }))}
+          />
         </div>
       ))}
       {record.mortgages.length > 0 && (
@@ -796,6 +979,7 @@ export function PropertyCard() {
                 key={record.id}
                 record={record}
                 disabled={readOnly}
+                onChanged={load}
                 onEdit={() => setEditing(record)}
                 onRemove={() => void remove(record)}
               />

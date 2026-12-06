@@ -709,7 +709,11 @@
       "line": "{{name}}: {{share}}% share, value {{value}} as of {{valueDate}}, mortgage {{mortgage}}, net {{net}}.",
       "mortgageAsOf": "Mortgage balance as of {{date}}.",
       "stale": "Figure is more than six months old.",
-      "note": "Information only. Value and mortgage are as recorded, weighted by each owner's share, and are not revalued. They are not part of the investment figures above."
+      "note": "Information only. Value and mortgage are as recorded, weighted by each owner's share, and are not revalued. They are not part of the investment figures above.",
+      "historyHeading": "Worth over time",
+      "historyLabel": "Property worth over time, net of mortgage",
+      "historyLine": "{{date}}: net {{net}} (value {{value}}, mortgage {{mortgage}})",
+      "historyNote": "Built only from the values and balances you recorded. Each date uses the latest figure on or before it; nothing is estimated in between."
     }
   },
   "holdingsTable": {
@@ -5717,6 +5721,12 @@
     "liability": "Liable owners",
     "asOf": "as of {{date}}",
     "mortgageLine": "{{lender}}: {{balance}} as of {{date}}, {{rate}}% {{type}}, liable: {{liable}}",
-    "equity": "Value minus mortgages: {{equity}}"
+    "equity": "Value minus mortgages: {{equity}}",
+    "updateValue": "Update value",
+    "updateBalance": "Update balance",
+    "asOfDate": "As of",
+    "valueHistory": "Value history for {{name}}",
+    "valueHistoryList": "Value history",
+    "balanceHistoryList": "Balance history: {{lender}}"
   }
 }

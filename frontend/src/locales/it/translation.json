@@ -715,7 +715,11 @@
       "line": "{{name}}: quota {{share}}%, valore {{value}} al {{valueDate}}, mutuo {{mortgage}}, netto {{net}}.",
       "mortgageAsOf": "Saldo del mutuo al {{date}}.",
       "stale": "Il dato ha più di sei mesi.",
-      "note": "Solo a scopo informativo. Valore e mutuo sono quelli registrati, ponderati per la quota di ciascun proprietario, e non vengono rivalutati. Non fanno parte delle cifre di investimento sopra."
+      "note": "Solo a scopo informativo. Valore e mutuo sono quelli registrati, ponderati per la quota di ciascun proprietario, e non vengono rivalutati. Non fanno parte delle cifre di investimento sopra.",
+      "historyHeading": "Patrimonio nel tempo",
+      "historyLabel": "Patrimonio immobiliare nel tempo, al netto del mutuo",
+      "historyLine": "{{date}}: netto {{net}} (valore {{value}}, mutuo {{mortgage}})",
+      "historyNote": "Costruito solo dai valori e dai saldi registrati. Ogni data usa l'ultima cifra fino a quel giorno; nulla viene stimato nel mezzo."
     }
   },
   "holdingsTable": {
@@ -5724,6 +5728,12 @@
     "liability": "Proprietari obbligati",
     "asOf": "al {{date}}",
     "mortgageLine": "{{lender}}: {{balance}} al {{date}}, {{rate}}% {{type}}, obbligati: {{liable}}",
-    "equity": "Valore meno mutui: {{equity}}"
+    "equity": "Valore meno mutui: {{equity}}",
+    "updateValue": "Aggiorna valore",
+    "updateBalance": "Aggiorna saldo",
+    "asOfDate": "Alla data del",
+    "valueHistory": "Storico del valore di {{name}}",
+    "valueHistoryList": "Storico del valore",
+    "balanceHistoryList": "Storico del saldo: {{lender}}"
   }
 }

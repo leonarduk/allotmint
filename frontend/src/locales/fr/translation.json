@@ -715,7 +715,11 @@
       "line": "{{name}} : part de {{share}} %, valeur {{value}} au {{valueDate}}, prêt {{mortgage}}, net {{net}}.",
       "mortgageAsOf": "Solde du prêt au {{date}}.",
       "stale": "Ce chiffre date de plus de six mois.",
-      "note": "À titre d'information uniquement. La valeur et le prêt sont ceux enregistrés, pondérés par la part de chaque propriétaire, et ne sont pas réévalués. Ils ne font pas partie des chiffres de placement ci-dessus."
+      "note": "À titre d'information uniquement. La valeur et le prêt sont ceux enregistrés, pondérés par la part de chaque propriétaire, et ne sont pas réévalués. Ils ne font pas partie des chiffres de placement ci-dessus.",
+      "historyHeading": "Patrimoine dans le temps",
+      "historyLabel": "Patrimoine immobilier dans le temps, net du prêt",
+      "historyLine": "{{date}} : net {{net}} (valeur {{value}}, prêt {{mortgage}})",
+      "historyNote": "Construit uniquement à partir des valeurs et soldes saisis. Chaque date utilise le dernier chiffre antérieur ou égal ; rien n'est estimé entre deux."
     }
   },
   "holdingsTable": {
@@ -5724,6 +5728,12 @@
     "liability": "Propriétaires redevables",
     "asOf": "au {{date}}",
     "mortgageLine": "{{lender}} : {{balance}} au {{date}}, {{rate}} % {{type}}, redevables : {{liable}}",
-    "equity": "Valeur moins prêts : {{equity}}"
+    "equity": "Valeur moins prêts : {{equity}}",
+    "updateValue": "Mettre à jour la valeur",
+    "updateBalance": "Mettre à jour le solde",
+    "asOfDate": "À la date du",
+    "valueHistory": "Historique de valeur de {{name}}",
+    "valueHistoryList": "Historique de valeur",
+    "balanceHistoryList": "Historique du solde : {{lender}}"
   }
 }

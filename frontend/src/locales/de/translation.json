@@ -715,7 +715,11 @@
       "line": "{{name}}: {{share}} % Anteil, Wert {{value}} zum {{valueDate}}, Hypothek {{mortgage}}, netto {{net}}.",
       "mortgageAsOf": "Hypothekensaldo zum {{date}}.",
       "stale": "Der Wert ist älter als sechs Monate.",
-      "note": "Nur zur Information. Wert und Hypothek sind wie erfasst, nach Anteil jedes Eigentümers gewichtet und werden nicht neu bewertet. Sie gehören nicht zu den obigen Anlagewerten."
+      "note": "Nur zur Information. Wert und Hypothek sind wie erfasst, nach Anteil jedes Eigentümers gewichtet und werden nicht neu bewertet. Sie gehören nicht zu den obigen Anlagewerten.",
+      "historyHeading": "Vermögen im Zeitverlauf",
+      "historyLabel": "Immobilienvermögen im Zeitverlauf, abzüglich Hypothek",
+      "historyLine": "{{date}}: netto {{net}} (Wert {{value}}, Hypothek {{mortgage}})",
+      "historyNote": "Nur aus den von Ihnen erfassten Werten und Restschulden erstellt. Jedes Datum nutzt den letzten Wert bis zu diesem Tag; dazwischen wird nichts geschätzt."
     }
   },
   "holdingsTable": {
@@ -5724,6 +5728,12 @@
     "liability": "Haftende Eigentümer",
     "asOf": "zum {{date}}",
     "mortgageLine": "{{lender}}: {{balance}} zum {{date}}, {{rate}} % {{type}}, haftend: {{liable}}",
-    "equity": "Wert abzüglich Hypotheken: {{equity}}"
+    "equity": "Wert abzüglich Hypotheken: {{equity}}",
+    "updateValue": "Wert aktualisieren",
+    "updateBalance": "Restschuld aktualisieren",
+    "asOfDate": "Stand",
+    "valueHistory": "Wertverlauf für {{name}}",
+    "valueHistoryList": "Wertverlauf",
+    "balanceHistoryList": "Verlauf der Restschuld: {{lender}}"
   }
 }

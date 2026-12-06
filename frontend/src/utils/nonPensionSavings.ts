@@ -29,7 +29,10 @@ export function nonPensionSavings(accounts: Account[]): NonPensionSavings {
     const value = account.value_estimate_gbp ?? 0;
     total += value;
     const noValue = account.value_estimate_gbp == null;
-    if ((noValue || account.holdings?.some(isUnvalued)) && !unvalued.includes(account.account_type)) {
+    if (
+      (noValue || account.holdings?.some(isUnvalued)) &&
+      !unvalued.includes(account.account_type)
+    ) {
       unvalued.push(account.account_type);
     }
   }
@@ -42,7 +45,7 @@ export function nonPensionSavings(accounts: Account[]): NonPensionSavings {
  */
 export function savingsRunwayMonths(
   total: number,
-  monthlyBudget: number | undefined,
+  monthlyBudget: number | undefined
 ): number | undefined {
   if (!monthlyBudget || !Number.isFinite(monthlyBudget) || monthlyBudget <= 0) {
     return undefined;

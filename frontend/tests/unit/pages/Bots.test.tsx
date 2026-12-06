@@ -284,6 +284,17 @@ describe('Bots page', () => {
     expect(panel).toHaveTextContent('This schedule runs on AWS only');
   });
 
+  it('summarises how many bots have run, never run and are not scheduled here (#11697)', async () => {
+    api.getBots.mockResolvedValue([
+      bots[0],
+      { ...bots[1], scheduled_here: false },
+    ]);
+    renderPage();
+    expect(await screen.findByTestId('bots-status-summary')).toHaveTextContent(
+      '2 bots: 1 have run and 1 never run. Separately, 1 are not scheduled on this server (some of those may also have run).'
+    );
+  });
+
   it('shows a load error', async () => {
     api.getBots.mockRejectedValue(new Error('boom'));
     renderPage();

@@ -574,6 +574,15 @@ def rebuild_holdings_document(
 
     Rows dated after :func:`replay_cutoff` (``as_of``, else tomorrow) are not
     counted; see "Future-dated rows" in the module docstring.
+
+    Invariant (#11669): ledger cash always lands in ``CASH.GBP``, whatever the
+    account's currency, because the rebuild cannot tell a legacy ledger row
+    from a new one. On a non-sterling account that is only acceptable for rows
+    written before #11662; no new row may reach this function. The write paths
+    guarantee that through ``_reject_ledger_write_on_non_sterling``
+    (``backend/routes/transactions.py``), so any new path that appends ledger
+    rows must call it too. ``AccountTotals`` treats such legacy cash as
+    non-foreign. See ``tests/test_account_currency.py``.
     """
     cutoff = replay_cutoff(as_of)  # once, so the drop and the acquired_date guard agree across midnight
     cutoff_date = date.fromisoformat(cutoff)

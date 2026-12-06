@@ -1,12 +1,12 @@
-import { useEffect, useState } from "react";
-import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
-import AppHeader from "../components/AppHeader";
-import PriceTriggersPanel from "../components/PriceTriggersPanel";
-import { getAlertThreshold, setAlertThreshold } from "../api";
-import { usePriceRefresh } from "../PriceRefreshContext";
-import { useDemoReadOnly } from "../hooks/useDemoReadOnly";
-import { useAlertIdentity } from "../hooks/useAlertIdentity";
+import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
+import AppHeader from '../components/AppHeader';
+import PriceTriggersPanel from '../components/PriceTriggersPanel';
+import { getAlertThreshold } from '../api';
+import { usePriceRefresh } from '../PriceRefreshContext';
+import { useDemoReadOnly } from '../hooks/useDemoReadOnly';
+import { useAlertIdentity } from '../hooks/useAlertIdentity';
 
 const HTTP_FORBIDDEN = 403;
 
@@ -15,18 +15,14 @@ export default function AlertSettings() {
   const { lastRefresh } = usePriceRefresh();
   const { demoReadOnly, reason } = useDemoReadOnly();
 
-  const { identity, displayOwner, resolving, forbidden, saveDisabled, setForbidden } =
+  const { identity, displayOwner, resolving, forbidden, setForbidden } =
     useAlertIdentity();
 
-  const [threshold, setThreshold] = useState<number | "">("");
-  const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error">(
-    "idle",
-  );
-
+  const [threshold, setThreshold] = useState<number | ''>('');
   useEffect(() => {
     setForbidden(false);
     if (!identity) {
-      setThreshold("");
+      setThreshold('');
       return;
     }
     let cancelled = false;
@@ -37,7 +33,7 @@ export default function AlertSettings() {
       })
       .catch((err) => {
         if (cancelled) return;
-        setThreshold("");
+        setThreshold('');
         if ((err as { status?: number })?.status === HTTP_FORBIDDEN) {
           setForbidden(true);
         }
@@ -47,70 +43,43 @@ export default function AlertSettings() {
     };
   }, [identity, setForbidden]);
 
-  async function save() {
-    if (threshold === "" || !identity || forbidden) return;
-    setStatus("saving");
-    try {
-      await setAlertThreshold(identity, Number(threshold));
-      setStatus("saved");
-    } catch (err) {
-      if ((err as { status?: number })?.status === HTTP_FORBIDDEN) {
-        setForbidden(true);
-        setStatus("idle");
-      } else {
-        setStatus("error");
-      }
-    }
-  }
-
   return (
-    <div style={{ padding: "1rem" }}>
+    <div style={{ padding: '1rem' }}>
       <AppHeader lastRefresh={lastRefresh} />
       <div style={{ maxWidth: 600 }}>
-        <h1>{t("alertSettings.title")}</h1>
-        <p>{t("alertSettings.description")}</p>
+        <h1>{t('alertSettings.title')}</h1>
+        <p>{t('alertSettings.description')}</p>
         <p>
-          <Link to="/alerts">{t("alertSettings.viewAlertsLink")}</Link>
+          <Link to="/alerts">{t('alertSettings.viewAlertsLink')}</Link>
         </p>
-        {resolving && <p>{t("alertSettings.resolving")}</p>}
-        {!resolving && !identity && <p>{t("alertSettings.signInNotice")}</p>}
+        {resolving && <p>{t('alertSettings.resolving')}</p>}
+        {!resolving && !identity && <p>{t('alertSettings.signInNotice')}</p>}
         {!resolving && identity && !forbidden && (
-          <p>{t("alertSettings.managingFor", { owner: displayOwner })}</p>
+          <p>{t('alertSettings.managingFor', { owner: displayOwner })}</p>
         )}
         {!resolving && identity && forbidden && (
-          <p>{t("alertSettings.forbiddenNotice", { owner: identity })}</p>
+          <p>{t('alertSettings.forbiddenNotice', { owner: identity })}</p>
         )}
-        <div style={{ marginTop: "1rem" }}>
+        <div style={{ marginTop: '1rem' }}>
           <label>
-            {t("alertSettings.threshold")}{" "}
+            {t('alertSettings.threshold')}{' '}
             <input
               type="number"
               value={threshold}
-              onChange={(e) =>
-                setThreshold(
-                  e.target.value === "" ? "" : Number(e.target.value),
-                )
-              }
-              style={{ width: "4rem" }}
-              disabled={saveDisabled}
+              style={{ width: '4rem' }}
+              disabled
+              readOnly
             />
           </label>
-          <button
-            onClick={save}
-            style={{ marginLeft: "0.5rem" }}
-            disabled={saveDisabled || demoReadOnly}
-            title={reason()}
-          >
-            {t("alertSettings.save")}
-          </button>
-          {status === "saved" && (
-            <span style={{ marginLeft: "0.5rem" }}>
-              {t("alertSettings.status.saved")}
-            </span>
-          )}
-          {status === "error" && (
-            <span style={{ marginLeft: "0.5rem" }}>
-              {t("alertSettings.status.error")}
+          {/* The backend stores this threshold but alert generation does not
+              read it (#11697), so the control is a read-only preview and
+              there is deliberately no Save: a Save with no effect misleads. */}
+          {threshold !== '' && (
+            <span
+              data-testid="alert-threshold-preview-badge"
+              style={{ marginLeft: '0.5rem', fontSize: '0.8em', opacity: 0.8 }}
+            >
+              {t('alertSettings.preview')}
             </span>
           )}
         </div>
@@ -121,14 +90,14 @@ export default function AlertSettings() {
             disabledReason={reason()}
           />
         )}
-        <div style={{ marginTop: "2rem" }}>
-          <h2>{t("alertSettings.push.title")}</h2>
+        <div style={{ marginTop: '2rem' }}>
+          <h2>{t('alertSettings.push.title')}</h2>
           {/* Push notifications have no implementation anywhere in this app
               (no PushManager/service-worker subscription code exists) -- this
               is not a browser capability check, so the copy says so plainly
               rather than implying an unsupported-browser state. Alerts remain
               reachable via the "View recent alerts" link above (#7207). */}
-          <p>{t("alertSettings.push.notSupported")}</p>
+          <p>{t('alertSettings.push.notSupported')}</p>
         </div>
       </div>
     </div>

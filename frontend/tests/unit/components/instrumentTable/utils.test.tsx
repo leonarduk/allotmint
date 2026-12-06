@@ -3,6 +3,7 @@ import type { InstrumentGroupDefinition, InstrumentSummary } from '@/types';
 import {
   buildCategoryLookup,
   calculateGroupTotals,
+  collectExchanges,
   createGroups,
   createRowsWithCost,
   filterRowsByExchange,
@@ -36,6 +37,23 @@ const rows: InstrumentSummary[] = [
 ];
 
 describe('instrumentTable utils', () => {
+  it('omits cash pseudo-instruments from exchange options and always shows them (#11703)', () => {
+    const cash: InstrumentSummary = {
+      ...rows[0],
+      ticker: 'CASH.GBP',
+      instrument_type: 'cash',
+      exchange: 'GBP',
+    };
+    const all = [...rows, cash];
+
+    const exchanges = collectExchanges(all);
+    expect(exchanges).toEqual(['L', 'N']);
+    expect(filterRowsByExchange(all, exchanges, ['N']).map((r) => r.ticker)).toEqual([
+      'BBB',
+      'CASH.GBP',
+    ]);
+  });
+
   it('filters exchanges and preserves exchange-less rows', () => {
     const result = filterRowsByExchange(
       [...rows, { ...rows[0], ticker: 'CASH', exchange: null }],

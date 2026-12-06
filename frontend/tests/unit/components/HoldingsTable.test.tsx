@@ -791,6 +791,27 @@ describe("HoldingsTable", () => {
         expect(within(row).getAllByText("£40.00")).toHaveLength(2);
     });
 
+    it("renders cash gain as N/A, not 0.0% (#11703)", async () => {
+        const cashHolding: Holding = {
+            ticker: "CASH.GBP",
+            name: "Cash GBP",
+            instrument_type: "cash",
+            units: 1000,
+            cost_basis_gbp: 1000,
+            effective_cost_basis_gbp: 1000,
+            market_value_gbp: 1000,
+            gain_gbp: 0,
+            gain_pct: 0,
+            current_price_gbp: 1,
+        };
+
+        renderWithConfig(<HoldingsTable holdings={[cashHolding]} />);
+
+        const row = (await screen.findByText("Cash GBP")).closest("tr")!;
+        expect(within(row).queryByText("0.0%")).not.toBeInTheDocument();
+        expect(within(row).getAllByTitle("Gain unknown — no acquisition date or booked cost on record").length).toBe(2);
+    });
+
     describe("unknown cost basis (#8471)", () => {
         const gainUnknownTitle =
             "Gain unknown — no acquisition date or booked cost on record";

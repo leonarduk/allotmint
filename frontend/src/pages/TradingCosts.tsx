@@ -13,6 +13,7 @@ import {
   lastTwelveMonths,
   mergeReports,
 } from '../lib/tradingCostsHousehold';
+import { useDefaultOwner } from '../hooks/useDefaultOwner';
 import { useFetch } from '../hooks/useFetch';
 import type { TradingCostReport } from '../tradingCostTypes';
 import type { OwnerSummary } from '../types';
@@ -21,19 +22,21 @@ import { createOwnerDisplayLookup, sanitizeOwners } from '../utils/owners';
 export default function TradingCosts() {
   const { t } = useTranslation();
   const [owners, setOwners] = useState<OwnerSummary[]>([]);
-  const [owner, setOwner] = useState('');
+  const [picked, setPicked] = useState('');
   const [ownersError, setOwnersError] = useState<string | null>(null);
 
   useEffect(() => {
     getOwners()
       .then((os) => {
-        const listed = sanitizeOwners(os);
-        setOwners(listed);
-        setOwner((current) => current || (listed.length > 1 ? HOUSEHOLD : (listed[0]?.owner ?? '')));
+        setOwners(sanitizeOwners(os));
       })
       .catch((e) => setOwnersError(e instanceof Error ? e.message : String(e)));
   }, []);
 
+  // Household by default when there is more than one owner (#11690); otherwise the
+  // shared default (#11698): the signed-in user's own owner.
+  const defaultOwner = useDefaultOwner(owners, picked);
+  const owner = picked || (owners.length > 1 ? HOUSEHOLD : defaultOwner);
   const fetchReport = useCallback(
     () =>
       owner === HOUSEHOLD
@@ -57,7 +60,7 @@ export default function TradingCosts() {
       <p>{t('tradingCosts.description')}</p>
       <label>
         {t('tradingCosts.owner')}{' '}
-        <select value={owner} onChange={(e) => setOwner(e.target.value)}>
+        <select value={owner} onChange={(e) => setPicked(e.target.value)}>
           {owners.length > 1 && (
             <option value={HOUSEHOLD}>{t('tradingCosts.household')}</option>
           )}

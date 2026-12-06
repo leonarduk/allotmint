@@ -212,3 +212,97 @@ def test_history_over_the_cap_is_refused_on_write_and_stays_readable(client):
     assert r.status_code == 422 and "at most 500" in r.json()["detail"]
     listed = client.get("/property").json()["properties"]
     assert len(listed) == 1 and len(listed[0]["valuations"]) == 500
+
+
+def test_balance_history_over_the_cap_is_refused(client):
+    from datetime import date, timedelta
+
+    start = date(2000, 1, 1)
+    points = [{"date": (start + timedelta(days=i)).isoformat(), "balance_gbp": 1} for i in range(499)]
+    house = {**HOUSE, "mortgages": [{**MORTGAGE, "balances": points}]}
+    created = client.post("/property", json=house).json()
+    pid, mid = created["id"], created["mortgages"][0]["id"]
+    r = client.post(f"/property/{pid}/mortgages/{mid}/balances", json={"date": "2030-01-01", "balance_gbp": 5})
+    assert r.status_code == 422 and "at most 500" in r.json()["detail"]
+    assert (
+        client.post("/property", json={**HOUSE, "valuations": [{"date": "2001-01-01", "value_gbp": 1}] * 1}).status_code
+        == 201
+    )
+
+
+def test_value_cap_is_refused_when_merge_exceeds_it():
+    from datetime import date, timedelta
+
+    from backend.common.property import add_valuation
+
+    start = date(2000, 1, 1)
+    points = [{"date": (start + timedelta(days=i)).isoformat(), "value_gbp": 1} for i in range(498)]
+    entry = Property.model_validate({**HOUSE, "valuations": points}).to_stored()
+    with pytest.raises(ValueError, match="at most 500"):
+        add_valuation(entry, date(2031, 1, 1), 5)
+
+
+def test_history_skips_a_property_before_its_first_valuation():
+    later = {
+        **HOUSE,
+        "name": "Later House",
+        "purchase_date": "2024-01-01",
+        "purchase_price_gbp": 100000,
+        "value_date": "2024-06-01",
+        "value_gbp": 110000,
+        "mortgages": [],
+    }
+    series = property_history([Property.model_validate(HOUSE), Property.model_validate(later)], ["alice", "bob"])
+    by_date = {p["date"]: p for p in series}
+    assert by_date["2020-01-15"]["value_gbp"] == 300000  # the later house is not counted yet
+    assert by_date["2024-01-01"]["value_gbp"] == 300000 + 100000
+
+
+def test_keep_history_ignores_an_unreadable_stored_entry():
+    from backend.common.property import with_ids
+
+    prop = Property.model_validate(HOUSE)
+    entry = with_ids(prop, {"id": "abc", "name": "broken"})
+    assert entry["id"] == "abc" and len(entry["valuations"]) == 2
+
+
+def test_history_and_record_routes_enforce_access_demo_and_store_errors(client, monkeypatch):
+    from backend.common.conditional_store import StoreUnavailable
+    from backend.common.errors import PermissionDeniedError
+    from backend.routes import property as routes
+
+    pid = client.post("/property", json=HOUSE).json()["id"]
+    params = {"owner": ["alice", "bob"]}
+
+    monkeypatch.setattr(routes, "is_demo_request", lambda: True)
+    assert client.get("/property/history", params=params).json() == {"series": []}
+    monkeypatch.undo()
+    monkeypatch.setattr(config, "disable_auth", True)
+
+    def read_down(store):
+        raise StoreUnavailable("down")
+
+    monkeypatch.setattr(routes, "read_properties", read_down)
+    assert client.get("/property/history", params=params).status_code == 503
+    monkeypatch.undo()
+    monkeypatch.setattr(config, "disable_auth", True)
+
+    def deny(identity, owner, root=None):
+        raise PermissionDeniedError("Forbidden", safe_detail="Forbidden")
+
+    monkeypatch.setattr(routes, "ensure_owner_access", deny)
+    assert client.get("/property/history", params=params).status_code == 403
+    r = client.post(f"/property/{pid}/valuations", json={"date": "2026-12-01", "value_gbp": 1})
+    assert r.status_code == 403
+
+
+def test_current_figure_that_pushes_history_past_the_cap_is_rejected():
+    from datetime import date, timedelta
+
+    start = date(2000, 1, 1)
+    values = [{"date": (start + timedelta(days=i)).isoformat(), "value_gbp": 1} for i in range(500)]
+    with pytest.raises(ValueError, match="at most 500 recorded values"):
+        Property.model_validate({**HOUSE, "purchase_price_gbp": None, "purchase_date": None, "valuations": values})
+    balances = [{"date": (start + timedelta(days=i)).isoformat(), "balance_gbp": 1} for i in range(500)]
+    with pytest.raises(ValueError, match="at most 500 recorded balances"):
+        Property.model_validate({**HOUSE, "mortgages": [{**MORTGAGE, "balances": balances}]})

@@ -198,6 +198,7 @@
     "sleeveNote": "Valor en cada bloque (núcleo y, p. ej., especulativo) según las asignaciones de cada titular; configúrelos en la página Estrategia."
   },
   "app": {
+    "skipToContent": "Saltar al contenido principal",
     "close": "Cerrar",
     "last": "Último:",
     "loading": "Cargando…",

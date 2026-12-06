@@ -198,6 +198,7 @@
     "sleeveNote": "Valore in ogni comparto (nucleo e ad es. speculativo) in base alle assegnazioni di ciascun titolare; configurali nella pagina Strategia."
   },
   "app": {
+    "skipToContent": "Vai al contenuto principale",
     "close": "Chiudi",
     "last": "Scorso:",
     "loading": "Caricamento…",

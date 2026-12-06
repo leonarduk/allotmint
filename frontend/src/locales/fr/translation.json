@@ -198,6 +198,7 @@
     "sleeveNote": "Valeur de chaque poche (cœur et p. ex. spéculative) d'après les affectations de chaque titulaire ; configurez-les sur la page Stratégie."
   },
   "app": {
+    "skipToContent": "Passer au contenu principal",
     "close": "Fermer",
     "last": "Dernier :",
     "loading": "Chargement…",

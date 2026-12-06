@@ -153,4 +153,21 @@ describe("TradeCompliance page", () => {
     expect(await screen.findByText("boom")).toBeInTheDocument();
     expect(screen.queryByText("AAA")).not.toBeInTheDocument();
   });
+
+  it("opens on the first owner instead of an empty selection when none is routed (#11698)", async () => {
+    renderAtOwner();
+
+    await waitFor(() =>
+      expect(mockGetTransactionsWithCompliance).toHaveBeenCalledWith("alice"),
+    );
+  });
+
+  it("an explicit route owner still wins over the default (#11698)", async () => {
+    renderAtOwner("bob");
+
+    await waitFor(() =>
+      expect(mockGetTransactionsWithCompliance).toHaveBeenCalledWith("bob"),
+    );
+    expect(mockGetTransactionsWithCompliance).not.toHaveBeenCalledWith("alice");
+  });
 });

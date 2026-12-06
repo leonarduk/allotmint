@@ -1,7 +1,8 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getOwners, getTradingCosts } from '@/api';
+import { AuthContext } from '@/AuthContext';
 import TradingCosts from '@/pages/TradingCosts';
 import type {
   TariffReplay,
@@ -168,5 +169,33 @@ describe('TradingCosts', () => {
     render(<TradingCosts />);
 
     expect(await screen.findByRole('alert')).toHaveTextContent('boom');
+  });
+
+  it("opens on the signed-in user's own owner, not the first alphabetically (#11698)", async () => {
+    vi.mocked(getOwners).mockResolvedValue([
+      { owner: 'child', accounts: [], email: 'child@example.test' },
+      { owner: 'parent', accounts: [], email: 'parent@example.test' },
+    ]);
+    render(
+      <AuthContext.Provider
+        value={
+          {
+            user: { email: 'parent@example.test' },
+            setUser: vi.fn(),
+            logout: null,
+            setLogout: vi.fn(),
+            demoReadOnly: false,
+            setDemoReadOnly: vi.fn(),
+          } as never
+        }
+      >
+        <TradingCosts />
+      </AuthContext.Provider>
+    );
+
+    await waitFor(() =>
+      expect(getTradingCosts).toHaveBeenCalledWith('parent')
+    );
+    expect(getTradingCosts).not.toHaveBeenCalledWith('child');
   });
 });

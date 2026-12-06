@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { getOwners, getTransactionsWithCompliance, requestApproval } from "../api";
 import type { OwnerSummary, TransactionWithCompliance } from "../types";
 import { OwnerSelector } from "../components/OwnerSelector";
+import { useDefaultOwner } from "../hooks/useDefaultOwner";
 import { sanitizeOwners } from "../utils/owners";
 
 export default function TradeCompliance() {
@@ -11,7 +12,9 @@ export default function TradeCompliance() {
   const { owner: ownerParam } = useParams<{ owner?: string }>();
   const navigate = useNavigate();
   const [owners, setOwners] = useState<OwnerSummary[]>([]);
-  const [owner, setOwner] = useState(ownerParam ?? "");
+  const [picked, setPicked] = useState(ownerParam ?? "");
+  // Shared default (#11698): route/picked owner, else the user's own owner.
+  const owner = useDefaultOwner(owners, picked);
   const [trades, setTrades] = useState<TransactionWithCompliance[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [requested, setRequested] = useState<Record<string, boolean>>({});
@@ -53,7 +56,7 @@ export default function TradeCompliance() {
         owners={owners}
         selected={owner}
         onSelect={(o) => {
-          setOwner(o);
+          setPicked(o);
           navigate(`/trade-compliance/${o}`);
         }}
       />

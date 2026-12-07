@@ -1675,6 +1675,7 @@
     "signalsTableNote": "Jedes Signal wird über sein eigenes Zeitfenster gemessen (in der Spalte „Warum“ genannt), das von der oben angezeigten {{period}}-Kursänderung abweichen kann."
   },
   "owner": {
+    "all": "Alle Eigentümer",
     "label": "Besitzer",
     "select": "Wählen Sie einen Besitzer."
   },
@@ -2822,8 +2823,6 @@
     "title": "Handelsregeln",
     "loadingOwners": "Konten werden geladen...",
     "noOwners": "Für Ihr Konto sind keine Konten verfügbar. Wenden Sie sich an einen Administrator, wenn Sie glauben, dass dies ein Fehler ist.",
-    "chooseOwnerPrompt": "Wählen Sie aus, für wen die Einstellungen bearbeitet werden sollen.",
-    "selectOwner": "Konto auswählen",
     "holdDays": "Mindesthaltedauer (Tage)",
     "holdDaysHelp": "Die Anzahl der Tage, die eine Position gehalten werden muss, bevor sie verkauft werden kann. Angegeben in Kalendertagen.",
     "maxTrades": "Max. Trades / Monat",
@@ -2846,7 +2845,6 @@
     "add": "Hinzufügen",
     "subtitle": "Die Compliance-Regeln, die festlegen, wie dieses Konto handeln darf, und die vorab genehmigten Ticker, die sie umgehen.",
     "accountHeading": "Angemeldet als",
-    "selectOwnerPrompt": "Wählen Sie einen Kontoinhaber aus, um dessen Einstellungen anzuzeigen.",
     "newTickerLabel": "Ticker",
     "newDateLabel": "Freigabedatum",
     "pageDescription": "Regeln, die festlegen, welche Trades dieses Konto ohne zusätzliche Genehmigung tätigen kann.",
@@ -3609,7 +3607,6 @@
   "tradingCosts": {
     "title": "Handelskosten",
     "description": "Was die Handel in Ihrem Hauptbuch gekostet haben und dieselben Handel nach veröffentlichten Plattformtarifen. Nur Information und Berechnung, keine Beratung.",
-    "owner": "Eigentümer",
     "loading": "Handelskosten werden geladen…",
     "error": "Handelskosten konnten nicht geladen werden: {{message}}",
     "unknown": "unbekannt",
@@ -3700,7 +3697,6 @@
       "plan_by_todays_value": "Wertabhängige Preismodelle werden nach dem heutigen Depotwert gewählt, auch für frühere Handel.",
       "frequency_per_account": "Vielhändlerstufen zählen die Aktienhandel des Vormonats in diesem Hauptbuch, je Konto."
     },
-    "household": "Alle Inhaber (Haushalt)",
     "scope": "Umfang: {{scope}}; alle erfassten Daten bis {{today}}. Gebühren = Handelsgebühren (inkl. Stempelsteuer und Devisen) plus Kontogebühren.",
     "householdNoPlatforms": "Der Vergleich der Plattformtarife gilt je Inhaber: Wählen Sie einen Inhaber, um ihn zu sehen. Prozentsätze des Handelswerts werden nur je Inhaber angezeigt.",
     "last12": "Gezahlte Gebühren in den letzten 12 Monaten (Handelsgebühren plus Kontogebühren): {{total}} ({{trades}} Trades, {{unknown}} ohne erfasste Gebühr, nicht enthalten)."
@@ -3850,8 +3846,6 @@
   "dividends": {
     "title": "Dividenden",
     "description": "Erhaltene Dividendenerträge nach Zeitraum und nach Position. Beträge in verschiedenen Währungen werden getrennt angezeigt, nie addiert.",
-    "owner": "Eigentümer",
-    "allOwners": "Alle Eigentümer",
     "period": "Gruppieren nach",
     "periods": {
       "taxYear": "Steuerjahr",

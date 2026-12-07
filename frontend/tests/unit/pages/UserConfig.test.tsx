@@ -181,37 +181,19 @@ describe("UserConfig page", () => {
     expect((select as HTMLSelectElement).value).toBe("jamie");
   });
 
-  it("leaves the owner dropdown unselected when there is no logged-in user", async () => {
+  it("opens on the shared default when there is no logged-in user (#11733)", async () => {
     mockGetOwners.mockResolvedValue([
-      { owner: "alex", accounts: [], email: "alex@example.com" },
-      { owner: "jamie", accounts: [], email: "jamie@example.com" },
+      { owner: "alex", accounts: [], is_child: true },
+      { owner: "jamie", accounts: [] },
     ]);
+    mockGetUserConfig.mockResolvedValue({});
     mockGetApprovals.mockResolvedValue({ approvals: [] });
 
     render(<UserConfig />);
 
-    const select = await screen.findByRole("combobox");
-    expect((select as HTMLSelectElement).value).toBe("");
-  });
-
-  it("prompts the user to pick an owner instead of showing empty space when none resolves (#7224)", async () => {
-    mockGetOwners.mockResolvedValue([
-      { owner: "alex", accounts: [], email: "alex@example.com" },
-      { owner: "jamie", accounts: [], email: "jamie@example.com" },
-    ]);
-    mockGetApprovals.mockResolvedValue({ approvals: [] });
-
-    render(<UserConfig />);
-
-    await screen.findByRole("combobox");
-    const prompt = await screen.findByRole("status");
-    expect(prompt).toHaveTextContent(
-      /select an account holder to view their settings/i,
-    );
-    // The trading-rule fields and Approvals table must stay hidden until an
-    // owner is chosen -- the prompt replaces empty space, not the fields.
-    expect(screen.queryByText(/min hold days/i)).not.toBeInTheDocument();
-    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+    await screen.findByDisplayValue("jamie");
+    await waitFor(() => expect(mockGetUserConfig).toHaveBeenCalledWith("jamie"));
+    expect(mockGetUserConfig).not.toHaveBeenCalledWith("alex");
   });
 
   it("does not show the owner prompt when a sole owner auto-selects (#7206, #7224)", async () => {
@@ -236,6 +218,7 @@ describe("UserConfig page", () => {
         resolveOwners = resolve;
       }),
     );
+    mockGetUserConfig.mockResolvedValue({});
     mockGetApprovals.mockResolvedValue({ approvals: [] });
 
     render(<UserConfig />);
@@ -246,16 +229,15 @@ describe("UserConfig page", () => {
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
 
     await act(async () => {
-      // Two owners, neither matching the signed-in user, so no owner
-      // auto-resolves and the status prompt is expected to appear. A single
-      // owner would auto-select (#7206) and never show the prompt at all.
       resolveOwners([
         { owner: "alex", accounts: [] },
         { owner: "jamie", accounts: [] },
       ]);
     });
 
-    expect(await screen.findByRole("status")).toBeInTheDocument();
+    // The shared default (#11733) resolves an owner, so no prompt follows.
+    await screen.findByDisplayValue("alex");
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 
   it("renders the Trading Rules title instead of the stale User Settings name (#7224)", async () => {

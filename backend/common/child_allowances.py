@@ -71,6 +71,13 @@ def is_child(dob: str | None, tax_year: Any) -> bool:
     return age < ADULT_AGE
 
 
+def is_child_today(dob: str | None, today: dt.date | None = None) -> bool:
+    """:func:`is_child` for the tax year ``today`` falls in, so every screen agrees on who is a child."""
+    today = today or dt.date.today()
+    start_year = today.year if (today.month, today.day) >= (4, 6) else today.year - 1
+    return is_child(dob, start_year)
+
+
 def apply_child_limits(allowances: Mapping[str, Any], dob: str | None, tax_year: Any) -> dict[str, Any]:
     """Return ``allowances`` with child limits substituted when the owner is a child.
 

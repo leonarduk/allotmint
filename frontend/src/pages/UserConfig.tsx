@@ -12,7 +12,9 @@ import {
 import type { Approval, OwnerSummary, UserConfig } from '../types';
 import { useAuth } from '../AuthContext';
 import { useDemoReadOnly } from '../hooks/useDemoReadOnly';
-import { findOwnerForUser, sanitizeOwners } from '../utils/owners';
+import { sanitizeOwners } from '../utils/owners';
+import { useDefaultOwner } from '../hooks/useDefaultOwner';
+import { OwnerSelector } from '../components/OwnerSelector';
 import WorkspaceTabsToggle from '../components/WorkspaceTabsToggle';
 
 /**
@@ -120,18 +122,13 @@ type UserConfigPageProps = {
 
 export default function UserConfigPage({ selectedOwner = '' }: UserConfigPageProps) {
   const { t } = useTranslation();
-  const { user } = useAuth();
   const { demoReadOnly, reason } = useDemoReadOnly();
   const [owners, setOwners] = useState<OwnerSummary[]>([]);
   const [ownersLoading, setOwnersLoading] = useState(true);
-  const [owner, setOwner] = useState('');
-  // #7206 follow-up: owner resolution runs in an effect, one commit after the
-  // render that first shows a populated owner list. Gating the "choose an
-  // owner" prompt on `!owner` alone let it flash for a frame whenever the
-  // owner was about to auto-resolve (selectedOwner match or
-  // findOwnerForUser match). Only show the prompt once resolution has
-  // actually been attempted and still came up empty.
-  const [ownerResolutionAttempted, setOwnerResolutionAttempted] = useState(false);
+  const { user } = useAuth();
+  const [picked, setPicked] = useState('');
+  // The shared default (#11733); the app-wide owner wins until one is picked here.
+  const owner = useDefaultOwner(owners, picked || selectedOwner);
   const [cfg, setCfg] = useState<UserConfig>({});
   const [status, setStatus] = useState<string | null>(null);
   const [approvals, setApprovals] = useState<Approval[]>([]);
@@ -150,24 +147,6 @@ export default function UserConfigPage({ selectedOwner = '' }: UserConfigPagePro
       })
       .finally(() => setOwnersLoading(false));
   }, []);
-
-  useEffect(() => {
-    if (!owners.length) return;
-    setOwner((current) => {
-      if (current) return current;
-      if (selectedOwner && owners.some((o) => o.owner === selectedOwner)) {
-        return selectedOwner;
-      }
-      const matched = findOwnerForUser(owners, user)?.owner;
-      if (matched) return matched;
-      // #7206: "Consider defaulting to the first owner when there is
-      // exactly one plausible match" -- a single-owner deployment
-      // shouldn't force an explicit pick from a one-item dropdown.
-      if (owners.length === 1) return owners[0].owner;
-      return '';
-    });
-    setOwnerResolutionAttempted(true);
-  }, [owners, user, selectedOwner]);
 
   useEffect(() => {
     if (owner) {
@@ -323,39 +302,7 @@ export default function UserConfigPage({ selectedOwner = '' }: UserConfigPagePro
           )}
         </p>
       ) : (
-        <>
-          {/* #7206: previously the page rendered nothing at all until an
-           * owner was resolved (either passed in via selectedOwner or
-           * matched from the logged-in user), leaving a blank page with no
-           * hint that the dropdown below was the way forward. Show an
-           * explicit prompt whenever no owner is selected yet, without
-           * changing how owner resolution itself works. */}
-          {ownerResolutionAttempted && !owner && (
-            <p className="text-[var(--surface-card-color)]">
-              {t('userConfig.chooseOwnerPrompt', 'Choose whose settings to edit.')}
-            </p>
-          )}
-          <select
-            className="w-full border p-2"
-            value={owner}
-            onChange={(e) => setOwner(e.target.value)}
-          >
-            <option value="">{t('userConfig.selectOwner', 'Select owner')}</option>
-            {owners.map((o) => (
-              <option key={o.owner} value={o.owner}>
-                {o.full_name?.trim() ? o.full_name : o.owner}
-              </option>
-            ))}
-          </select>
-        </>
-      )}
-      {!owner && !ownersLoading && owners.length > 0 && (
-        <p role="status" className="text-[var(--surface-card-color)]">
-          {t(
-            'userConfig.selectOwnerPrompt',
-            'Select an account holder to view their settings.'
-          )}
-        </p>
+        <OwnerSelector owners={owners} selected={owner} onSelect={setPicked} />
       )}
       {owner && (
         <>

@@ -27,6 +27,7 @@ import {
   downloadYearCsv,
   priceBasisLabel,
 } from '../lib/pensionCashflowCsv';
+import AnnuitySummary from './AnnuitySummary';
 import type { IsaSavings } from '../utils/isaSavings';
 import { DEFAULT_DRAWDOWN, type Drawdown } from '../utils/drawdown';
 import { monthlyExpenses, type Budget } from '../utils/expenses';
@@ -105,7 +106,11 @@ export default function CombinedPensionCashflow({
   );
   return (
     <div className="space-y-4">
-      <PeopleSummary people={people} formatMoney={formatMoney} />
+      <PeopleSummary
+        people={people}
+        rows={rows}
+        formatMoney={formatMoney}
+      />
       {incomeMilestones(rows).map((row) => (
         <Verdict
           key={row.year}
@@ -209,9 +214,11 @@ function DrawdownNotes({
 
 function PeopleSummary({
   people,
+  rows,
   formatMoney,
 }: {
   people: CashflowPerson[];
+  rows: CashflowRow[];
   formatMoney: FormatMoney;
 }) {
   const { t, i18n } = useTranslation();
@@ -221,7 +228,7 @@ function PeopleSummary({
   );
   return (
     <ul className="space-y-1 text-sm text-[var(--surface-card-color)]">
-      {people.map(({ owner, name, forecast, dbPensions }) => (
+      {people.map(({ owner, name, forecast, dbPensions, annuity }) => (
         <li key={owner}>
           {t('pensionForecast.combine.personSummary', {
             name,
@@ -256,6 +263,15 @@ function PeopleSummary({
               })}
             </span>
           ))}
+          {annuity && (
+            <AnnuitySummary
+              owner={owner}
+              annuity={annuity}
+              dob={forecast.dob}
+              rows={rows}
+              formatMoney={formatMoney}
+            />
+          )}
         </li>
       ))}
       {people.length > 1 && (
@@ -468,6 +484,12 @@ export function CashflowTooltip({
             'taxableDrawn',
             t('pensionForecast.cash.pensionTaxable'),
             point.taxableDrawn
+          )}
+        {point.annuityIncome !== undefined &&
+          line(
+            'annuity',
+            t('pensionForecast.annuity.income'),
+            point.annuityIncome
           )}
         {point.savingsUsed > 0 &&
           line(
@@ -803,6 +825,7 @@ function CashflowTable({
   const showWithdrawals = rows.some(
     (row) => row.taxFreeDrawn + row.taxableDrawn > 0
   );
+  const showAnnuity = rows.some((row) => row.annuityIncome);
   const columns = [
     ...people.map((person) => ({ key: person.owner, label: person.name })),
     { key: 'lumpSum', label: t('pensionForecast.cash.lumpColumn') },
@@ -811,6 +834,9 @@ function CashflowTable({
           { key: 'taxFree', label: t('pensionForecast.cash.pensionTaxFree') },
           { key: 'taxable', label: t('pensionForecast.cash.pensionTaxable') },
         ]
+      : []),
+    ...(showAnnuity
+      ? [{ key: 'annuity', label: t('pensionForecast.annuity.income') }]
       : []),
     { key: 'savingsUsed', label: t('pensionForecast.cash.savingsUsed') },
     { key: 'spending', label: t('pensionForecast.cash.spending') },
@@ -862,6 +888,9 @@ function CashflowTable({
                   <td className={CELL}>{amount(row.taxFreeDrawn)}</td>
                   <td className={CELL}>{amount(row.taxableDrawn)}</td>
                 </>
+              )}
+              {showAnnuity && (
+                <td className={CELL}>{amount(row.annuityIncome ?? 0)}</td>
               )}
               <td className={CELL}>{amount(row.savingsUsed)}</td>
               <td className={CELL}>{optional(row.spending)}</td>

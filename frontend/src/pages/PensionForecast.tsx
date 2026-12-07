@@ -447,6 +447,7 @@ export default function PensionForecast() {
     pensionMethod: saved.pension_method ?? DEFAULT_PENSION_METHOD,
     lumpSums: saved.lump_sums,
     dbPensions: saved.db_pensions,
+    annuity: saved.annuity,
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -491,6 +492,7 @@ export default function PensionForecast() {
         !("total" in isas) ||
         isas.total > 0 ||
         settings.lump_sums !== undefined ||
+        settings.annuity !== undefined ||
         forecasts.some(
           (person) => person.forecast.projected_pot_gbp > 0,
         );
@@ -1229,7 +1231,13 @@ export default function PensionForecast() {
             {/* One person's results would mislead against household spending. */}
             {(!combined || !partner) && (
               <>
-            {banner && (
+            {/* These figures come from the pot alone, before any annuity. */}
+            {combined?.people[0]?.annuity && (
+              <p role="note" className="text-sm text-[var(--surface-card-color)]">
+                {t("pensionForecast.annuity.summaryExcludes")}
+              </p>
+            )}
+            {banner && !combined?.people[0]?.annuity && (
               <div
                 className={`rounded-2xl border px-4 py-3 text-sm ${bannerClassName}`}
                 role="status"

@@ -1925,6 +1925,32 @@
         "rowOrder": "Linha {{row}}: a linha termina antes de começar."
       }
     },
+    "annuity": {
+      "heading": "{{name}}: renda vitalícia (opcional)",
+      "price": "{{name}}: preço de compra da renda (£)",
+      "amount": "{{name}}: valor anual da renda (£)",
+      "startAge": "{{name}}: renda comprada aos",
+      "increase": "{{name}}: aumento anual da renda",
+      "pct": "{{name}}: aumento da renda (% ao ano)",
+      "none": "Nenhum (constante)",
+      "fixed": "{{pct}}% fixo ao ano",
+      "fixedOption": "Percentagem fixa ao ano",
+      "inflation": "Com a inflação",
+      "add": "Adicionar renda",
+      "addLabel": "{{name}}: adicionar renda",
+      "removeLabel": "{{name}}: remover renda",
+      "entry": "Renda vitalícia: {{price}} compra {{amount}} por ano a partir dos {{age}} anos. Aumento: {{increase}}. Taxa implícita (valor ÷ preço): {{rate}}%.",
+      "helper": "Desligada até ser adicionada. Use a sua própria cotação: não se presumem taxas. Os valores são considerados em dinheiro de hoje na data da compra. Do fundo de pensões desta pessoa sai primeiro o valor isento de impostos e depois o preço. Deixe em branco para receber os 25% que acompanham o preço (ou as suas prestações); um valor indicado é limitado a 25% do fundo e ao limite de capital isento. Comprada no mais tardio entre a idade escolhida, a reforma e a idade de acesso. Paga até à idade final do plano; depois nada para o parceiro ou herança.",
+      "bought": "Comprada em {{year}} (idade {{age}}) por {{price}}, pagando {{amount}} num primeiro ano completo.",
+      "taxFree": "Ao mesmo tempo são pagos {{amount}} isentos de impostos a partir do fundo.",
+      "capped": "O fundo não cobria {{requested}} após o valor isento, por isso preço e valor são reduzidos na mesma proporção.",
+      "notBought": "Não comprada: o plano não chega a um ano com a idade escolhida e dinheiro de pensão para a pagar.",
+      "income": "Rendimento da renda (antes de impostos)",
+      "summaryExcludes": "O resumo abaixo baseia-se apenas no fundo de pensões e não inclui a renda. Veja o fluxo de caixa acima.",
+      "taxFreeInput": "{{name}}: valor isento de impostos na compra (£, opcional)",
+      "taxFreeAsked": "Valor isento de impostos pedido na compra: {{amount}}.",
+      "taxFreeCapped": "Só foi possível receber {{amount}} do valor isento pedido."
+    },
     "dbPension": {
       "heading": "{{name}}: pensões de benefício definido",
       "schemeName": "{{name}}: nome do plano",

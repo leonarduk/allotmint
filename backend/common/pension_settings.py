@@ -59,6 +59,23 @@ class DbPension(BaseModel):
     normal_retirement_age: int = Field(ge=0, le=100)
 
 
+class Annuity(BaseModel):
+    """An annuity bought from the pension pot, using the owner's own quote."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    price_gbp: float = Field(gt=0, allow_inf_nan=False)
+    #: Paid a year for that price, before any increase.
+    annual_income_gbp: float = Field(gt=0, allow_inf_nan=False)
+    #: The age it is bought and starts to pay.
+    start_age: int = Field(ge=55, le=100)
+    increase: Literal["none", "fixed", "inflation"]
+    #: Yearly increase when ``increase`` is ``fixed``.
+    increase_pct: Optional[float] = Field(None, ge=0, le=20)
+    #: Tax-free cash to take at purchase; absent takes what the price brings.
+    tax_free_cash_gbp: Optional[float] = Field(None, ge=0, allow_inf_nan=False)
+
+
 class DrawdownSettings(BaseModel):
     """How the household takes its pension in the cashflow.
 
@@ -112,6 +129,8 @@ class PensionForecastSettings(BaseModel):
     db_pensions: Optional[list[DbPension]] = Field(None, max_length=20)
     lump_sums: Optional[list[LumpSum]] = Field(None, max_length=50)
     drawdown: Optional[DrawdownSettings] = None
+    #: Absent means no annuity.
+    annuity: Optional[Annuity] = None
 
     def to_dict(self) -> dict[str, Any]:
         return self.model_dump(mode="json", exclude_none=True)

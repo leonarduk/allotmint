@@ -10,6 +10,9 @@ const escapeCell = (value: string | number | null | undefined): string => {
 const money = (value: number | null | undefined): string =>
   value == null ? '' : value.toFixed(2);
 
+const purchased = (row: CashflowRow): number =>
+  (row.annuityPurchases ?? []).reduce((total, item) => total + item.price, 0);
+
 /**
  * The prices every money column is in, so a file read outside the page still
  * says whether it is in today's money or nominal (#11816).
@@ -27,7 +30,10 @@ export function priceBasisLabel(people: CashflowPerson[]): string {
  * lump sums, savings drawn, pension withdrawn tax-free and taxable, spending
  * and the balance that spending leaves.
  */
-function headerFor(people: CashflowPerson[]): string[] {
+function headerFor(
+  people: CashflowPerson[],
+  annuities: boolean
+): string[] {
   return [
     'year',
     ...people.flatMap((person) => [
@@ -40,6 +46,7 @@ function headerFor(people: CashflowPerson[]): string[] {
     'savings_used',
     'pension_tax_free',
     'pension_taxable',
+    ...(annuities ? ['annuity_income', 'annuity_purchase'] : []),
     'total_income',
     'spending',
     'net',
@@ -59,7 +66,9 @@ export function buildCashflowCsv(
   rows: CashflowRow[],
   people: CashflowPerson[]
 ): string {
-  const lines = [headerFor(people).map(escapeCell).join(',')];
+  // Annuity columns appear only in a plan that has one.
+  const annuities = rows.some((row) => row.annuityIncome || purchased(row));
+  const lines = [headerFor(people, annuities).map(escapeCell).join(',')];
   const basis = priceBasisLabel(people);
   for (const row of rows) {
     const cells = [
@@ -74,6 +83,12 @@ export function buildCashflowCsv(
       escapeCell(money(row.savingsUsed)),
       escapeCell(money(row.taxFreeDrawn)),
       escapeCell(money(row.taxableDrawn)),
+      ...(annuities
+        ? [
+            escapeCell(money(row.annuityIncome ?? 0)),
+            escapeCell(money(purchased(row))),
+          ]
+        : []),
       escapeCell(money(row.total)),
       escapeCell(money(row.spending)),
       escapeCell(money(row.net)),
@@ -203,6 +218,17 @@ export function buildYearCsv(row: CashflowRow, basis?: string): string {
       'Pension withdrawn taxable',
       money(row.taxableDrawn),
     ],
+    ...(purchased(row)
+      ? [
+          [
+            row.year,
+            'summary',
+            '',
+            'Annuity purchase price',
+            money(purchased(row)),
+          ],
+        ]
+      : []),
     [row.year, 'summary', '', 'Savings balance', money(row.balance)],
     [row.year, 'summary', '', 'Pension pot remaining', money(row.pensionPot)],
     ...(basis ? [[row.year, 'summary', '', 'Price basis', basis]] : []),

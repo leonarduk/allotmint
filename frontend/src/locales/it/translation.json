@@ -1256,6 +1256,7 @@
     "sectorBasketNote": "I movimenti settoriali sono panieri a pesi uguali di grandi componenti rappresentativi."
   },
   "metricsExplanation": {
+    "noContextValues": "I tuoi dati compaiono qui quando questa pagina viene aperta da un portafoglio o da un gruppo.",
     "activeReturn": "Rendimento attivo",
     "alphaCumulative": "Rendimento cumulato in eccesso",
     "backLink": "Torna alla dashboard del portafoglio",
@@ -4544,6 +4545,12 @@
     "reportDescription": "Hai trovato un bug o qualcosa di poco chiaro? Faccelo sapere su GitHub così può essere tracciato e risolto.",
     "reportLink": "Apri una issue su GitHub",
     "pages": {
+      "plot": "Una vista facoltativa in forma di gioco del portafoglio come un orto, con faccende per tenerlo in ordine.",
+      "accounts": "Gli utenti del nucleo familiare, i loro conti e le transazioni di ogni conto in un unico posto; qui si creano nuovi conti.",
+      "tradeCompliance": "Controlla le operazioni registrate rispetto alle regole di negoziazione di ogni intestatario e segnala le violazioni.",
+      "scenario": "Verifica come si sarebbe comportato il portafoglio con shock di mercato storici o ipotetici.",
+      "bots": "Ogni attività pianificata e agente IA: ultima esecuzione, cronologia e (per gli amministratori) esegui ora e impostazioni.",
+      "help": "Questa pagina: a cosa serve ogni pagina, il glossario delle metriche e come segnalare un problema.",
       "dashboardTitle": "Cruscotto",
       "signalsTitle": "Idee: Segnali",
       "screenTitle": "Idee: Filtro",

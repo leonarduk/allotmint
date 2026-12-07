@@ -885,4 +885,17 @@ describe('drawdown strategy', () => {
     const after = rows[rows.indexOf(drained!) + 1];
     expect(after.taxableDrawn).toBeGreaterThan(12570);
   });
+
+  it('stages tax-free cash from the whole pot when allowance-first is also chosen', () => {
+    const rows = run({
+      taxFreeCash: 'staged',
+      taxFreeYears: 4,
+      order: 'allowance_first',
+    });
+    // Staged cash is taken before the allowance draw, so it is 25% of the
+    // full pot and the allowance is then filled with taxable draws.
+    expect(sum(rows, 'taxFreeDrawn')).toBeCloseTo(100000, 2);
+    expect(rows[0].taxFreeDrawn).toBeCloseTo(25000, 2);
+    expect(rows[0].taxableDrawn).toBeCloseTo(5000, 2);
+  });
 });

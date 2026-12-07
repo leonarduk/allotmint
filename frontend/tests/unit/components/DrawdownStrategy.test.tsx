@@ -51,7 +51,7 @@ describe('DrawdownStrategy', () => {
     });
   });
 
-  it('saves only a valid number of years', () => {
+  it('saves a valid number of years only when editing ends', () => {
     const update = vi.fn();
     renderWithI18n(
       <DrawdownStrategy
@@ -63,10 +63,14 @@ describe('DrawdownStrategy', () => {
     const years = screen.getByLabelText(/Years to take it over/);
 
     fireEvent.change(years, { target: { value: '0' } });
+    fireEvent.blur(years);
     fireEvent.change(years, { target: { value: '' } });
+    fireEvent.blur(years);
+    fireEvent.change(years, { target: { value: '5' } });
     expect(update).not.toHaveBeenCalled();
 
-    fireEvent.change(years, { target: { value: '5' } });
+    fireEvent.blur(years);
+    expect(update).toHaveBeenCalledTimes(1);
     expect(update).toHaveBeenCalledWith({
       tax_free_cash: 'staged',
       tax_free_years: 5,

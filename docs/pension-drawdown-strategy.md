@@ -50,6 +50,12 @@ does not change tax on salary, which uses the standard allowance, and the taper 
 £100,000 of income still applies. Tax is the existing model: basic, higher and additional
 rates at 2026/27 England, Wales and Northern Ireland bands.
 
+Both together: each year's staged instalment is taken first (its total is 25% of the whole
+pot when the first instalment is due, before any allowance draw), then the allowance is
+filled with taxable withdrawals, then savings pay the rest. The tax-free and allowance
+figures are per person; only the first own pot of each person is considered when grossing
+up an allowance draw, which matches the one pot per person the page builds today.
+
 ## Price basis
 
 Everything uses the forecast's basis (today's money when inflation is above 0, see

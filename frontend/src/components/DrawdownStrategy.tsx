@@ -15,8 +15,8 @@ const INPUT =
 const LABEL = 'block text-sm font-medium text-[var(--surface-muted-color)]';
 
 /**
- * A number box that keeps what is typed, and saves only a valid number, so a
- * cleared box does not snap back to the default mid-edit.
+ * A number box that keeps what is typed and saves a valid number when focus
+ * leaves it or Enter is pressed, so a half-typed figure is never stored.
  */
 function NumberBox({
   id,
@@ -36,6 +36,17 @@ function NumberBox({
   onValid: (value: number) => void;
 }) {
   const [text, setText] = useState<string | null>(null);
+  const commit = () => {
+    const next = Number(text);
+    const valid =
+      text !== null &&
+      text !== '' &&
+      Number.isFinite(next) &&
+      next >= min &&
+      (max === undefined || next <= max);
+    if (valid && next !== value) onValid(next);
+    setText(null);
+  };
   return (
     <div className="space-y-1">
       <label className={LABEL} htmlFor={id}>
@@ -49,16 +60,15 @@ function NumberBox({
         className={INPUT}
         disabled={disabled}
         value={text ?? String(value)}
-        onChange={(event) => {
-          setText(event.target.value);
-          const next = Number(event.target.value);
-          if (event.target.value !== '' && Number.isFinite(next)) {
-            if (next >= min && (max === undefined || next <= max)) {
-              onValid(next);
-            }
+        onChange={(event) => setText(event.target.value)}
+        // Saved once typing stops, so a half-typed figure is never stored.
+        onBlur={() => commit()}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter') {
+            event.preventDefault();
+            commit();
           }
         }}
-        onBlur={() => setText(null)}
       />
     </div>
   );

@@ -40,11 +40,11 @@ def test_suggest_trades_target_weight_over_one():
 # ---------------------------------------------------------------- #9446 routes
 
 
-def _owner_client(monkeypatch, tmp_path):
+def _owner_client(monkeypatch, tmp_path, portfolio=None):
     from backend.routes import rebalance as rebalance_route
 
     (tmp_path / "alex").mkdir()
-    portfolio = {
+    portfolio = portfolio or {
         "accounts": [
             {
                 "account_type": "ISA",
@@ -252,6 +252,52 @@ def test_plan_route_accepts_accounts_filter(monkeypatch, tmp_path):
     plan = client.get("/rebalance/alex/plan", params={"accounts": "isa"}).json()
     assert plan["available_accounts"] == [{"id": "isa", "label": "ISA"}]
     assert client.get("/rebalance/alex/plan", params={"accounts": "zzz"}).status_code == 400
+
+
+def test_plan_route_accounts_filter_narrows_plan_body(monkeypatch, tmp_path):
+    portfolio = {
+        "accounts": [
+            {
+                "account_type": "ISA",
+                "_account_stem": "isa",
+                "value_estimate_gbp": 1000.0,
+                "holdings": [
+                    {"ticker": "CASH.GBP", "market_value_gbp": 200.0, "instrument_type": "Cash"},
+                    {"ticker": "EQ1", "market_value_gbp": 800.0, "asset_class": "equity"},
+                ],
+            },
+            {
+                "account_type": "SIPP",
+                "_account_stem": "sipp",
+                "value_estimate_gbp": 1000.0,
+                "holdings": [
+                    {"ticker": "BND1", "market_value_gbp": 1000.0, "asset_class": "bond"},
+                ],
+            },
+        ],
+        "total_value_estimate_gbp": 2000.0,
+    }
+    client = _owner_client(monkeypatch, tmp_path, portfolio)
+    client.put("/rebalance/alex/policy", json={"targets": {"equity": 50, "bond": 50}})
+
+    full = client.get("/rebalance/alex/plan").json()
+    narrowed = client.get("/rebalance/alex/plan", params={"accounts": "isa"}).json()
+
+    # available_accounts always lists everything; the plan body must follow the filter.
+    assert narrowed["available_accounts"] == full["available_accounts"]
+    assert len(full["available_accounts"]) == 2
+    assert full["total_value"] == 2000.0
+    assert narrowed["total_value"] == 1000.0
+
+    def summary(plan):
+        return [(t["account_id"], t["action"], t["asset_class"], t["amount"]) for t in plan["trades"]]
+
+    # Whole portfolio: SIPP's bonds offset ISA's, so the only trade is topping up equity.
+    assert summary(full) == [("isa", "buy", "equity", 200.0)]
+    # ISA alone: it is measured against the targets on its own.
+    assert summary(narrowed) == [("isa", "sell", "equity", 300.0), ("isa", "buy", "bond", 500.0)]
+    narrowed_holdings = {h["account_id"] for row in narrowed["classes"] for h in row["holdings"]}
+    assert narrowed_holdings == {"isa"}
 
 
 def test_new_cash_route_accepts_accounts_filter(monkeypatch, tmp_path):

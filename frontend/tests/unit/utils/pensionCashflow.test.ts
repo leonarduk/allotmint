@@ -912,6 +912,34 @@ describe('drawdown strategy', () => {
     expect(first.balance).toBeCloseTo(100000 + first.net!, 1);
   });
 
+  it('pays a shortfall above the filled band from savings', () => {
+    const first = band({ bandSurplus: 'save' }, 80000)[0];
+    expect(first.taxableDrawn).toBeCloseTo(50270, 1);
+    expect(first.savingsUsed).toBeCloseTo(80000 - (50270 * (4 / 3) - 7540), 1);
+  });
+
+  it('leaves a tax-free inherited pot alone when filling the band', () => {
+    // b's plan ends at 62, so their pot passes to a free of income tax.
+    const rows = buildCashflow(
+      [person('a', 1966, 60, 90, 20000), person('b', 1966, 60, 62, 20000)],
+      20000,
+      2026,
+      undefined,
+      100000,
+      {
+        drawdown: {
+          ...DEFAULT_DRAWDOWN,
+          order: 'basic_rate_first',
+          bandSurplus: 'save',
+        },
+      }
+    );
+    const passed = rows.findIndex((r) => r.people[1].status === 'ended');
+    const left = (i: number) => rows[i].pensionPots[1].balance;
+    expect(left(passed)).toBeGreaterThan(0);
+    expect(left(passed + 1)).toBeGreaterThanOrEqual(left(passed));
+  });
+
   it('fills the band with wholly taxable draws once tax-free cash is staged', () => {
     const rows = band({ taxFreeCash: 'staged', taxFreeYears: 1 }, 80000);
     expect(rows[0].taxFreeDrawn).toBeCloseTo(100000, 1);

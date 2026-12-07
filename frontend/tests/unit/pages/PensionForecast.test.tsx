@@ -723,7 +723,7 @@ describe("PensionForecast page", () => {
     expect(rows[2]).toHaveTextContent(gbp(net2026 + 55919.6));
   });
 
-  describe("non-pension savings tile", () => {
+  describe("snapshot breakdown and runway", () => {
     const acct = (account_type: string, value_estimate_gbp: number, holdings: unknown[] = []) => ({
       account_type,
       currency: "GBP",
@@ -739,7 +739,23 @@ describe("PensionForecast page", () => {
       renderWithI18n(<PensionForecast />);
     };
 
-    it("totals only the accounts listed as other accounts, with runway", async () => {
+    const tile = async () =>
+      (await screen.findAllByText("Non-pension savings"))[0].parentElement as HTMLElement;
+    const person = (id: string, name: string, accounts: string[]) => ({
+      owner: id,
+      full_name: name,
+      accounts,
+    });
+    const couple = [
+      person("alex", "Alex Example", ["isa", "sipp"]),
+      person("beth", "Beth Example", ["savings", "sipp"]),
+    ];
+    const coupleAccounts = (owner: string) =>
+      owner === "alex"
+        ? [acct("isa", 2000), acct("sipp", 10000)]
+        : [acct("savings", 8000), acct("sipp", 4000)];
+
+    it("shows one person's breakdown, grand total and both runways", async () => {
       mockGetPortfolio.mockResolvedValue({
         owner: "alex",
         accounts: [
@@ -750,53 +766,81 @@ describe("PensionForecast page", () => {
         ],
       });
       await arrange(
-        [{ owner: "alex", full_name: "Alex Example", accounts: ["isa", "savings", "sipp", "nhs-db-pension"] }],
+        [person("alex", "Alex Example", ["isa", "savings", "sipp", "nhs-db-pension"])],
         { current_expenses_monthly: 1500 },
       );
-      const label = await screen.findByText("Non-pension savings");
-      const tile = label.parentElement as HTMLElement;
-      expect(within(tile).getByText("£9,000.00")).toBeInTheDocument();
-      expect(tile).toHaveTextContent(/Alex Example/);
-      expect(tile).toHaveTextContent(/about 6 months at your current budget of £1,500/);
+      expect(within(await tile()).getByText("£9,000.00")).toBeInTheDocument();
+      const breakdown = screen.getByRole("region", { name: "Alex Example" });
+      expect(breakdown).toHaveTextContent("ISA£6,000.00");
+      expect(breakdown).not.toHaveTextContent("£777");
+      expect(screen.getByText("£99,000.00")).toBeInTheDocument();
+      expect(screen.getByText("6 months")).toBeInTheDocument();
+      expect(screen.getByText("66 months (5 years 6 months)")).toBeInTheDocument();
+      expect(screen.getByText(/no growth, tax or income/)).toHaveTextContent("£1,500.00");
     });
 
-    it("says the total is partial when an account has unpriced cash", async () => {
+    it("totals both people when a partner is chosen", async () => {
+      mockGetPortfolio.mockImplementation(async (owner: string) => ({
+        owner,
+        accounts: coupleAccounts(owner),
+      }));
+      await arrange(couple, { partner: "beth", current_expenses_monthly: 1000 });
+      await screen.findByRole("region", { name: "Beth Example" });
+      await screen.findByText("£24,000.00");
+      const savings = await tile();
+      expect(within(savings).getByText("£10,000.00")).toBeInTheDocument();
+      expect(savings).toHaveTextContent("Alex Example + Beth Example");
+      expect(screen.getByText("Current pension pot").parentElement).toHaveTextContent("£14,000.00");
+      expect(screen.getByText("£24,000.00")).toBeInTheDocument();
+      expect(screen.getByRole("region", { name: "Beth Example" })).toHaveTextContent("£8,000.00");
+      expect(screen.getByText("10 months")).toBeInTheDocument();
+      expect(screen.getByText("24 months (2 years 0 months)")).toBeInTheDocument();
+      expect(screen.getByText("Beth Example: Savings")).toBeInTheDocument();
+    });
+
+    it("shows no household total when the partner's accounts cannot be read", async () => {
+      vi.spyOn(console, "warn").mockImplementation(() => {});
+      mockGetPortfolio.mockImplementation(async (owner: string) => {
+        if (owner === "beth") throw new Error("boom");
+        return { owner, accounts: coupleAccounts(owner) };
+      });
+      await arrange(couple, { partner: "beth", current_expenses_monthly: 1000 });
+      expect(await screen.findByText(/Could not load accounts for Beth Example/)).toBeInTheDocument();
+      expect(screen.queryByText(/Grand total/)).not.toBeInTheDocument();
+      expect(screen.queryByText("Runway")).not.toBeInTheDocument();
+      expect(screen.getByText("Current pension pot").parentElement).not.toHaveTextContent("£");
+    });
+
+    it.each([{}, { current_expenses_monthly: 0 }])(
+      "asks for a budget instead of dividing by %o",
+      async (settings) => {
+        mockGetPortfolio.mockResolvedValue({ owner: "alex", accounts: [acct("isa", 10)] });
+        await arrange([person("alex", "Alex Example", ["isa"])], settings);
+        expect(await screen.findByText(/Enter monthly spending/)).toBeInTheDocument();
+      },
+    );
+
+    it("says the totals are partial when an account has unpriced cash", async () => {
       mockGetPortfolio.mockResolvedValue({
         owner: "alex",
         accounts: [
-          acct("savings", 100, [{ ticker: "CASH.USD", units: 50, market_value_gbp: null }]),
+          acct("sipp", 100, [{ ticker: "CASH.USD", units: 50, market_value_gbp: null }]),
         ],
       });
-      await arrange(
-        [{ owner: "alex", full_name: "Alex Example", accounts: ["savings"] }],
-        {},
-      );
-      const tile = (await screen.findByText("Non-pension savings")).parentElement as HTMLElement;
-      expect(tile).toHaveTextContent(/Partial total for Alex Example/);
+      await arrange([person("alex", "Alex Example", ["sipp"])], {
+        current_expenses_monthly: 10,
+      });
+      expect(await screen.findByText(/Partial totals/)).toHaveTextContent("Alex Example: SIPP");
+      expect(screen.getByText("Current pension pot (partial)")).toBeInTheDocument();
+      expect(screen.getByText("Grand total (pensions and savings) (partial)")).toBeInTheDocument();
+      expect(screen.getByText("Non-pension savings only (partial)")).toBeInTheDocument();
     });
 
-    it("is hidden when there are no other accounts", async () => {
+    it("has no savings tile when there are no other accounts", async () => {
       mockGetPortfolio.mockResolvedValue({ owner: "alex", accounts: [acct("sipp", 10)] });
-      await arrange([{ owner: "alex", full_name: "Alex Example", accounts: ["sipp"] }], {});
-      await screen.findByText("Current pension pot");
-      expect(screen.queryByText("Non-pension savings")).not.toBeInTheDocument();
-    });
-
-    it("stays on the chosen owner and drops the runway when a partner is chosen", async () => {
-      mockGetPortfolio.mockImplementation(async (owner: string) => ({
-        owner,
-        accounts: owner === "alex" ? [acct("isa", 2000)] : [acct("isa", 8000)],
-      }));
-      await arrange(
-        [
-          { owner: "alex", full_name: "Alex Example", accounts: ["isa"] },
-          { owner: "beth", full_name: "Beth Example", accounts: ["isa"] },
-        ],
-        { partner: "beth", current_expenses_monthly: 1000 },
-      );
-      const tile = (await screen.findByText("Non-pension savings")).parentElement as HTMLElement;
-      expect(within(tile).getByText("£2,000.00")).toBeInTheDocument();
-      expect(tile).not.toHaveTextContent(/Runway/);
+      await arrange([person("alex", "Alex Example", ["sipp"])], {});
+      await screen.findByText(/Grand total/);
+      expect(screen.getAllByText("Non-pension savings")).toHaveLength(1);
     });
   });
 
@@ -1143,7 +1187,9 @@ describe("PensionForecast page", () => {
     expect(
       snapshotWithin.getByText(en.pensionForecast.header.pensionPot),
     ).toBeInTheDocument();
-    expect(snapshotWithin.getByText("£123.00")).toBeInTheDocument();
+    expect(
+      snapshotWithin.getByText(en.pensionForecast.header.pensionPot).parentElement,
+    ).toHaveTextContent("£123.00");
     expect(
       snapshotWithin.getByText(en.pensionForecast.header.employeeContribution),
     ).toBeInTheDocument();
@@ -1622,7 +1668,7 @@ describe("PensionForecast page", () => {
     await snapshotWithin.findByText("Used in this forecast");
     expect(
       snapshotWithin.getByText(
-        "Other accounts (for reference -- not included in this forecast)",
+        en.pensionForecast.header.otherAccountsHeading,
       ),
     ).toBeInTheDocument();
 
@@ -1672,7 +1718,8 @@ describe("PensionForecast page", () => {
     });
     // Only the SIPP value counts toward the pension pot -- the ISA is not a
     // pension and must not be folded into the figure.
-    await within(snapshot).findByText("£4,200.00");
+    const potLabel = within(snapshot).getByText("Current pension pot");
+    await within(potLabel.parentElement as HTMLElement).findByText("£4,200.00");
     expect(
       within(snapshot).getByText("From your latest portfolio data"),
     ).toBeInTheDocument();

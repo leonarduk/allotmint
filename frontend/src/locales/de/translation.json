@@ -1795,17 +1795,16 @@
       "noLinkedPots": "Für diese Person wurden keine Konten gefunden.",
       "noPensionAccounts": "Für diese Person sind noch keine Rentenkonten verknüpft.",
       "notAvailable": "Wird nach der Prognose angezeigt",
-      "otherAccountsHeading": "Andere Konten (zur Information -- nicht in dieser Prognose enthalten)",
+      "otherAccountsHeading": "Weitere Konten (nicht im Rentenguthaben; zählen als Ersparnisse außerhalb der Rente)",
       "nonPensionSavings": "Ersparnisse außerhalb der Rente",
-      "nonPensionSavingsHelper": "Aktueller Wert der unter „Andere Konten“ gelisteten Konten von {{owner}}, in Pfund. Ohne Renten.",
-      "nonPensionSavingsPartial": "Teilsumme für {{owner}}: kein Pfundwert für {{accounts}}, daher nicht enthalten.",
-      "savingsRunway": "Reichweite: etwa {{months}} Monate bei Ihrem aktuellen Budget von {{budget}} pro Monat.",
+      "nonPensionSavingsHelper": "Aktueller Wert der weiteren Konten von {{names}} in Pfund. Ohne Renten.",
       "pensionPot": "Aktueller Rententopf",
       "pensionPotFromPortfolio": "Aus Ihren aktuellen Portfoliodaten",
       "statePensionHelper": "Die volle neue gesetzliche Rente für {{year}} beträgt {{weekly}} pro Woche ({{annual}} pro Jahr) und setzt 35 Beitragsjahre zur National Insurance voraus. Prüfen Sie Ihren eigenen Betrag unter gov.uk/check-state-pension und tragen Sie ihn ein, falls er abweicht.",
       "totalContribution": "Gesamte monatliche Beiträge: {{total}}",
       "definedBenefitExcluded": "Nicht im Topf enthalten: {{accounts}}. Eine leistungsorientierte Rente zahlt ein Einkommen statt eines Topfs, daher tragen Sie die jährliche Rente unter leistungsorientierte Renten ein.",
-      "unreadPensionRecord": "Der Plan liest {{files}} im Ordner dieses Eigentümers nicht, daher fehlt eine nur dort erfasste Rente im Topf. Fügen Sie sie als Konto hinzu, um sie einzubeziehen."
+      "unreadPensionRecord": "Der Plan liest {{files}} im Ordner dieses Eigentümers nicht, daher fehlt eine nur dort erfasste Rente im Topf. Fügen Sie sie als Konto hinzu, um sie einzubeziehen.",
+      "householdTotal": "Summe für {{names}}"
     },
     "incomeBreakdownHeading": "Aufschlüsselung des Ruhestandseinkommens",
     "incomeSources": {
@@ -1976,6 +1975,25 @@
       "assumptionStaged": "Rentenentnahmen: Der steuerfreie Betrag sind 25 % jedes Topfes, sobald er erstmals entnommen werden kann (bis zum Freibetrag für Einmalzahlungen von {{lumpSum}}), ausgezahlt in {{years}} gleichen Jahresraten, ob die Ausgaben ihn brauchen oder nicht; jede weitere Entnahme wird als Einkommen versteuert. Das ersetzt die 25-%-Regel in den Hinweisen oben.",
       "assumptionAllowanceFirst": "Reihenfolge: Jede Person entnimmt zuerst Rente bis zum Grundfreibetrag von {{allowance}}, nach staatlicher und leistungsorientierter Rente und nie mehr als der Ausgabenbedarf des Jahres; Ersparnisse zahlen den Rest, und die Rente deckt den Rest, sobald die Ersparnisse aufgebraucht sind. Das ersetzt die Regel „Ersparnisse zuerst“ in den Hinweisen oben.",
       "chartHeading": "Rentenentnahmen und genutzte Ersparnisse"
+    },
+    "snapshot": {
+      "pensionPot": "Rentenguthaben",
+      "grandTotal": "Gesamtsumme (Renten und Ersparnisse)",
+      "noValue": "Kein Pfundwert",
+      "loading": "Konten werden geladen…",
+      "unavailable": "Konten konnten nicht geladen werden.",
+      "loadFailed": "Konten für {{names}} konnten nicht geladen werden, daher werden keine Haushaltssumme und Reichweite angezeigt.",
+      "partial": "Teilsummen: kein Pfundwert für {{accounts}}, daher nicht enthalten.",
+      "runwayHeading": "Reichweite",
+      "runwaySavings": "Nur Ersparnisse außerhalb der Rente",
+      "runwayWithPensions": "Einschließlich Rentenguthaben (möglicherweise noch nicht verfügbar)",
+      "runwayBasis": "Bei den aktuellen monatlichen Ausgaben des Haushaltsbudgets von {{budget}}. Einfache Division zu heutigen Werten: ohne Wachstum, Steuern oder Einkommen.",
+      "budgetNeeded": "Geben Sie im Haushaltsbudget die monatlichen Ausgaben ein, um die Reichweite zu sehen.",
+      "months_one": "{{count}} Monat",
+      "months_other": "{{count}} Monate",
+      "years_one": "{{count}} Jahr",
+      "years_other": "{{count}} Jahre",
+      "partialLabel": "{{label}} (unvollständig)"
     }
   },
   "portfolio": "Portfolio",

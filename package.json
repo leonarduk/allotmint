@@ -11,7 +11,7 @@
   "dependencies": {
     "@capacitor/android": "^8.6.0",
     "@capacitor/core": "^8.6.2",
-    "@capacitor/ios": "^8.6.3",
+    "@capacitor/ios": "^9.0.0",
     "yaml": "^2.9.1"
   },
   "overrides": {

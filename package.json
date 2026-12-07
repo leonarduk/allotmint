@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@capacitor/android": "^8.6.0",
-    "@capacitor/core": "^8.6.2",
+    "@capacitor/core": "^9.0.0",
     "@capacitor/ios": "^8.6.3",
     "yaml": "^2.9.1"
   },

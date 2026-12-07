@@ -1256,6 +1256,7 @@
     "sectorBasketNote": "Los movimientos sectoriales son cestas con ponderación igual de grandes componentes representativos."
   },
   "metricsExplanation": {
+    "noContextValues": "Sus propias cifras aparecen aquí cuando esta página se abre desde una cartera o un grupo.",
     "activeReturn": "Rentabilidad activa",
     "alphaCumulative": "Rentabilidad acumulada en exceso",
     "backLink": "Volver al panel de la cartera",
@@ -4544,6 +4545,12 @@
     "reportDescription": "¿Has encontrado un error o algo confuso? Cuéntanoslo en GitHub para que se pueda registrar y corregir.",
     "reportLink": "Abrir una incidencia en GitHub",
     "pages": {
+      "plot": "Una vista lúdica opcional de su cartera como un huerto de cultivos, con tareas para mantenerlo en orden.",
+      "accounts": "Los usuarios del hogar, sus cuentas y las transacciones de cada cuenta en un solo lugar; cree aquí cuentas nuevas.",
+      "tradeCompliance": "Comprueba las operaciones registradas con las reglas de negociación de cada titular y señala los incumplimientos.",
+      "scenario": "Pruebe cómo se habría comportado su cartera ante perturbaciones del mercado históricas o hipotéticas.",
+      "bots": "Cada tarea programada y agente de IA: su última ejecución, su historial y (para administradores) ejecutar ahora y ajustes.",
+      "help": "Esta página: para qué sirve cada página, el glosario de métricas y cómo informar de un problema.",
       "dashboardTitle": "Panel",
       "signalsTitle": "Ideas: Señales",
       "screenTitle": "Ideas: Filtro",

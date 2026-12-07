@@ -1256,6 +1256,7 @@
     "sectorBasketNote": "Os movimentos setoriais são cabazes de ponderação igual de grandes componentes representativos."
   },
   "metricsExplanation": {
+    "noContextValues": "Os seus próprios valores aparecem aqui quando esta página é aberta a partir de uma carteira ou de um grupo.",
     "activeReturn": "Retorno ativo",
     "alphaCumulative": "Retorno acumulado em excesso",
     "backLink": "Voltar ao painel da carteira",
@@ -4544,6 +4545,12 @@
     "reportDescription": "Encontrou um erro ou algo confuso? Diga-nos no GitHub para que possa ser registado e corrigido.",
     "reportLink": "Abrir uma issue no GitHub",
     "pages": {
+      "plot": "Uma vista lúdica opcional da sua carteira como uma horta, com tarefas para a manter em ordem.",
+      "accounts": "Os utilizadores do agregado, as suas contas e as transações de cada conta num só local; crie aqui novas contas.",
+      "tradeCompliance": "Verifica as transações registadas face às regras de negociação de cada titular e assinala as infrações.",
+      "scenario": "Teste como a sua carteira se teria comportado perante choques de mercado históricos ou hipotéticos.",
+      "bots": "Cada tarefa agendada e agente de IA: última execução, histórico e (para administradores) executar agora e definições.",
+      "help": "Esta página: para que serve cada página, o glossário de métricas e como comunicar um problema.",
       "dashboardTitle": "Painel",
       "signalsTitle": "Ideias: Sinais",
       "screenTitle": "Ideias: Filtro",

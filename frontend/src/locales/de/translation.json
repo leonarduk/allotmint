@@ -1256,6 +1256,7 @@
     "sectorBasketNote": "Sektorbewegungen sind gleichgewichtete Körbe repräsentativer großer Bestandteile."
   },
   "metricsExplanation": {
+    "noContextValues": "Ihre eigenen Zahlen erscheinen hier, wenn diese Seite aus einem Portfolio oder einer Gruppe geöffnet wird.",
     "activeReturn": "Active Return",
     "alphaCumulative": "Überrendite",
     "backLink": "Zurück zum Portfolio-Dashboard",
@@ -4544,6 +4545,12 @@
     "reportDescription": "Einen Fehler gefunden oder etwas Unklares entdeckt? Teilen Sie es uns auf GitHub mit, damit es nachverfolgt und behoben werden kann.",
     "reportLink": "GitHub-Issue öffnen",
     "pages": {
+      "plot": "Eine optionale spielerische Ansicht Ihres Portfolios als Beet mit Pflanzen und Aufgaben, um es in Ordnung zu halten.",
+      "accounts": "Haushaltsnutzer, ihre Konten und die Transaktionen jedes Kontos an einem Ort; hier legen Sie neue Konten an.",
+      "tradeCompliance": "Prüft erfasste Transaktionen anhand der Handelsregeln jedes Inhabers und markiert Verstöße.",
+      "scenario": "Testen Sie, wie sich Ihr Portfolio bei historischen oder hypothetischen Marktschocks entwickelt hätte.",
+      "bots": "Jeder geplante Auftrag und KI-Agent: letzter Lauf, Verlauf und (für Administratoren) „Jetzt ausführen“ und Einstellungen.",
+      "help": "Diese Seite: wofür jede Seite da ist, das Kennzahlen-Glossar und wie Sie ein Problem melden.",
       "dashboardTitle": "Übersicht",
       "signalsTitle": "Ideen: Signale",
       "screenTitle": "Ideen: Filter",

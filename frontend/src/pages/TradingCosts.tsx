@@ -16,6 +16,7 @@ import {
   mergeReports,
 } from '../lib/tradingCostsHousehold';
 import { useDefaultOwner } from '../hooks/useDefaultOwner';
+import { OwnerSelector } from '../components/OwnerSelector';
 import { useFetch } from '../hooks/useFetch';
 import type { TradingCostReport } from '../tradingCostTypes';
 import type { OwnerSummary } from '../types';
@@ -60,19 +61,12 @@ export default function TradingCosts() {
     <div className="container mx-auto p-4">
       <h2>{t('tradingCosts.title')}</h2>
       <p>{t('tradingCosts.description')}</p>
-      <label>
-        {t('tradingCosts.owner')}{' '}
-        <select value={owner} onChange={(e) => setPicked(e.target.value)}>
-          {owners.length > 1 && (
-            <option value={HOUSEHOLD}>{t('tradingCosts.household')}</option>
-          )}
-          {owners.map((o) => (
-            <option key={o.owner} value={o.owner}>
-              {names.get(o.owner) ?? o.owner}
-            </option>
-          ))}
-        </select>
-      </label>
+      <OwnerSelector
+        owners={owners}
+        selected={owner}
+        onSelect={setPicked}
+        allValue={owners.length > 1 ? HOUSEHOLD : undefined}
+      />
       {error && (
         <p role="alert">{t('tradingCosts.error', { message: error })}</p>
       )}
@@ -87,7 +81,7 @@ export default function TradingCosts() {
             {t('tradingCosts.scope', {
               scope:
                 owner === HOUSEHOLD
-                  ? t('tradingCosts.household')
+                  ? t('owner.all')
                   : (names.get(owner) ?? owner),
               today: report.data.today,
             })}

@@ -127,6 +127,8 @@ class OwnerSummaryContract(SpaContractBase):
     account_labels: Dict[str, str] | None = None
     # Present (true) only for owners under 18, so pages do not open on a child.
     is_child: bool = False
+    # Present (true) only for the owner marked ``primary`` in ``person.json``.
+    is_primary: bool = False
 
 
 class GroupSummaryContract(SpaContractBase):

@@ -85,6 +85,9 @@ class PersonMetadata(BaseModel):
     preferred_name: str | None = None
     dob: str | None = None
     email: str | None = None
+    # ``"primary": true`` marks whom owner pages open on with nobody signed in.
+    # Untyped so a mistyped value is ignored instead of rejecting the whole file.
+    primary: Any = None
     holdings: list[Any] = Field(default_factory=list)
     viewers: list[str] = Field(default_factory=list)
 

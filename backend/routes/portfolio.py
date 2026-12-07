@@ -161,15 +161,17 @@ class OwnerSummary(BaseModel):
     has_transactions_artifact: bool = False
     account_labels: Optional[Dict[str, str]] = None
     is_child: bool = False
+    is_primary: bool = False
 
     @model_serializer(mode="wrap")
     def _omit_absent_fields(self, handler: SerializerFunctionWrapHandler):
-        """Leave ``account_labels`` and ``is_child`` out when they say nothing, as before they existed."""
+        """Leave the optional fields out when they say nothing, as before they existed."""
         data = handler(self)
         if data.get("account_labels") is None:
             data.pop("account_labels", None)
-        if not data.get("is_child"):
-            data.pop("is_child", None)
+        for flag in ("is_child", "is_primary"):
+            if not data.get(flag):
+                data.pop(flag, None)
         return data
 
 
@@ -460,6 +462,8 @@ def _normalise_owner_entry(
     # Only the flag is exposed, never the date of birth.
     if resolved_meta and is_child_today(resolved_meta.dob):
         summary["is_child"] = True
+    if resolved_meta and resolved_meta.primary is True:
+        summary["is_primary"] = True
 
     return summary
 

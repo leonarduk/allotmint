@@ -1674,6 +1674,7 @@
     "signalsTableNote": "Ogni segnale è misurato sulla propria finestra temporale (indicata nella colonna «Perché»), che può differire dalla variazione di prezzo su {{period}} mostrata sopra."
   },
   "owner": {
+    "all": "Tutti i titolari",
     "label": "Proprietario",
     "select": "Seleziona un proprietario."
   },
@@ -2803,8 +2804,6 @@
     "title": "Regole di negoziazione",
     "loadingOwners": "Caricamento dei titolari...",
     "noOwners": "Nessun account disponibile per il tuo utente. Contatta un amministratore se ritieni che si tratti di un errore.",
-    "chooseOwnerPrompt": "Scegli di chi modificare le impostazioni.",
-    "selectOwner": "Seleziona titolare",
     "holdDays": "Giorni minimi di detenzione",
     "holdDaysHelp": "Il numero di giorni per cui una posizione deve essere mantenuta prima di poter essere venduta. Espresso in giorni di calendario.",
     "maxTrades": "Operazioni max. / mese",
@@ -2827,7 +2826,6 @@
     "add": "Aggiungi",
     "subtitle": "Le regole di conformità che stabiliscono come questo conto può operare e i ticker pre-approvati per aggirarle.",
     "accountHeading": "Accesso effettuato come",
-    "selectOwnerPrompt": "Seleziona un titolare del conto per vedere le sue impostazioni.",
     "newTickerLabel": "Ticker",
     "newDateLabel": "Data di approvazione",
     "pageDescription": "Regole che stabiliscono quali operazioni questo conto può effettuare senza ulteriore approvazione.",
@@ -3590,7 +3588,6 @@
   "tradingCosts": {
     "title": "Costi di negoziazione",
     "description": "Quanto sono costate le operazioni del registro e le stesse operazioni alle tariffe pubblicate delle piattaforme. Solo informazioni e calcoli, non consulenza.",
-    "owner": "Titolare",
     "loading": "Caricamento dei costi di negoziazione…",
     "error": "Impossibile caricare i costi di negoziazione: {{message}}",
     "unknown": "sconosciuto",
@@ -3681,7 +3678,6 @@
       "plan_by_todays_value": "I piani che dipendono dal valore sono scelti in base al valore di oggi, anche per le operazioni passate.",
       "frequency_per_account": "Le fasce per operatori frequenti contano le operazioni su azioni del mese precedente in questo registro, per conto."
     },
-    "household": "Tutti i titolari (famiglia)",
     "scope": "Ambito: {{scope}}; tutte le date registrate fino al {{today}}. Commissioni = commissioni di negoziazione (incl. imposta di bollo e cambio) più spese di conto.",
     "householdNoPlatforms": "Il confronto delle tariffe delle piattaforme è per titolare: scegli un titolare per vederlo. Le percentuali sul valore negoziato sono mostrate solo per titolare.",
     "last12": "Commissioni pagate negli ultimi 12 mesi (commissioni di negoziazione più spese di conto): {{total}} ({{trades}} operazioni, {{unknown}} senza commissione registrata, escluse)."
@@ -3831,8 +3827,6 @@
   "dividends": {
     "title": "Dividendi",
     "description": "Dividendi incassati, per periodo e per posizione. Gli importi in valute diverse sono mostrati separatamente, mai sommati.",
-    "owner": "Titolare",
-    "allOwners": "Tutti i titolari",
     "period": "Raggruppa per",
     "periods": {
       "taxYear": "Anno fiscale",

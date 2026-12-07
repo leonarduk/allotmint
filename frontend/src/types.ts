@@ -8,6 +8,8 @@ export type OwnerSummary = {
   has_transactions_artifact?: boolean;
   /** Set only for owners under 18, so pages do not open on a child by default. */
   is_child?: boolean;
+  /** Set only for the owner marked `primary` in person.json. */
+  is_primary?: boolean;
 };
 
 export interface Holding {

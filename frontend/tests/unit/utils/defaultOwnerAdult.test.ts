@@ -14,6 +14,11 @@ describe("pickDefaultOwner with children (#11733)", () => {
     expect(pickDefaultOwner([child, adult], null)).toBe("lucy");
   });
 
+  it("prefers the owner marked primary over the first adult", () => {
+    const steve = { owner: "steve", accounts: [], is_primary: true };
+    expect(pickDefaultOwner([child, adult, steve], null)).toBe("steve");
+  });
+
   it("still honours an explicit choice of a child", () => {
     expect(pickDefaultOwner([child, adult], null, "alex")).toBe("alex");
   });

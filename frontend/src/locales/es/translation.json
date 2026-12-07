@@ -1674,6 +1674,7 @@
     "signalsTableNote": "Cada señal se mide en su propia ventana de referencia (indicada en la columna «Por qué»), que puede diferir del cambio de precio de {{period}} mostrado arriba."
   },
   "owner": {
+    "all": "Todos los titulares",
     "label": "Propietario",
     "select": "Seleccione un propietario."
   },
@@ -2803,8 +2804,6 @@
     "title": "Reglas de negociación",
     "loadingOwners": "Cargando titulares...",
     "noOwners": "No hay cuentas disponibles para su usuario. Póngase en contacto con un administrador si cree que se trata de un error.",
-    "chooseOwnerPrompt": "Elija de quién desea editar la configuración.",
-    "selectOwner": "Seleccionar titular",
     "holdDays": "Días mínimos de retención",
     "holdDaysHelp": "El número de días que debe mantenerse una posición antes de poder venderla. Medido en días naturales.",
     "maxTrades": "Máx. operaciones / mes",
@@ -2827,7 +2826,6 @@
     "add": "Añadir",
     "subtitle": "Las reglas de cumplimiento que rigen cómo puede operar esta cuenta y los tickers preaprobados para saltárselas.",
     "accountHeading": "Sesión iniciada como",
-    "selectOwnerPrompt": "Selecciona un titular de cuenta para ver sus ajustes.",
     "newTickerLabel": "Ticker",
     "newDateLabel": "Fecha de aprobación",
     "pageDescription": "Reglas que controlan qué operaciones puede realizar esta cuenta sin aprobación adicional.",
@@ -3590,7 +3588,6 @@
   "tradingCosts": {
     "title": "Costes de negociación",
     "description": "Lo que costaron las operaciones de su libro y las mismas operaciones con las tarifas publicadas de las plataformas. Solo información y cálculo, no asesoramiento.",
-    "owner": "Titular",
     "loading": "Cargando costes de negociación…",
     "error": "No se pudieron cargar los costes de negociación: {{message}}",
     "unknown": "desconocido",
@@ -3681,7 +3678,6 @@
       "plan_by_todays_value": "Los planes que dependen del valor se eligen según el valor actual, también para operaciones pasadas.",
       "frequency_per_account": "Los tramos de operador frecuente cuentan las operaciones con acciones del mes anterior en este libro, por cuenta."
     },
-    "household": "Todos los titulares (hogar)",
     "scope": "Alcance: {{scope}}; todas las fechas registradas hasta {{today}}. Comisiones = comisiones de operaciones (incl. impuesto de timbre y divisa) más cargos de cuenta.",
     "householdNoPlatforms": "La comparación de tarifas de plataforma es por titular: elija un titular para verla. Los porcentajes del valor operado se muestran solo por titular.",
     "last12": "Comisiones pagadas en los últimos 12 meses (comisiones de operaciones más cargos de cuenta): {{total}} ({{trades}} operaciones, {{unknown}} sin comisión registrada, excluidas)."
@@ -3831,8 +3827,6 @@
   "dividends": {
     "title": "Dividendos",
     "description": "Ingresos por dividendos recibidos, por periodo y por posición. Los importes en distintas divisas se muestran por separado, nunca sumados.",
-    "owner": "Titular",
-    "allOwners": "Todos los titulares",
     "period": "Agrupar por",
     "periods": {
       "taxYear": "Año fiscal",

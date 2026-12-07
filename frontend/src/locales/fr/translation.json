@@ -1674,6 +1674,7 @@
     "signalsTableNote": "Chaque signal est mesuré sur sa propre fenêtre d'analyse (indiquée dans la colonne « Pourquoi »), qui peut différer de la variation de prix sur {{period}} affichée ci-dessus."
   },
   "owner": {
+    "all": "Tous les titulaires",
     "label": "Propriétaire",
     "select": "Sélectionnez un propriétaire."
   },
@@ -2803,8 +2804,6 @@
     "title": "Règles de négociation",
     "loadingOwners": "Chargement des titulaires...",
     "noOwners": "Aucun compte n'est disponible pour votre utilisateur. Contactez un administrateur si vous pensez qu'il s'agit d'une erreur.",
-    "chooseOwnerPrompt": "Choisissez pour qui modifier les paramètres.",
-    "selectOwner": "Sélectionner un titulaire",
     "holdDays": "Durée minimale de détention (jours)",
     "holdDaysHelp": "Le nombre de jours pendant lesquels une position doit être conservée avant de pouvoir être vendue. Exprimé en jours calendaires.",
     "maxTrades": "Nombre max. d'opérations / mois",
@@ -2827,7 +2826,6 @@
     "add": "Ajouter",
     "subtitle": "Les règles de conformité qui régissent la manière dont ce compte peut négocier, et les symboles pré-approuvés qui les contournent.",
     "accountHeading": "Connecté en tant que",
-    "selectOwnerPrompt": "Sélectionnez un titulaire de compte pour voir ses paramètres.",
     "newTickerLabel": "Symbole",
     "newDateLabel": "Date d'approbation",
     "pageDescription": "Règles qui déterminent quelles opérations ce compte peut effectuer sans approbation supplémentaire.",
@@ -3590,7 +3588,6 @@
   "tradingCosts": {
     "title": "Frais de transaction",
     "description": "Ce que les transactions de votre registre ont coûté, et les mêmes transactions aux tarifs publiés des plateformes. Information et calcul uniquement, pas un conseil.",
-    "owner": "Titulaire",
     "loading": "Chargement des frais de transaction…",
     "error": "Impossible de charger les frais de transaction : {{message}}",
     "unknown": "inconnu",
@@ -3681,7 +3678,6 @@
       "plan_by_todays_value": "Les formules dépendant de la valeur sont choisies selon la valeur actuelle, y compris pour le passé.",
       "frequency_per_account": "Les paliers pour opérateurs fréquents comptent les transactions sur actions du mois précédent de ce registre, par compte."
     },
-    "household": "Tous les titulaires (foyer)",
     "scope": "Périmètre : {{scope}} ; toutes les dates enregistrées jusqu'au {{today}}. Frais = frais de transaction (dont droit de timbre et change) plus frais de compte.",
     "householdNoPlatforms": "La comparaison des tarifs de plateforme se fait par titulaire : choisissez un titulaire pour la voir. Les pourcentages de la valeur échangée ne sont affichés que par titulaire.",
     "last12": "Frais payés sur les 12 derniers mois (frais de transaction plus frais de compte) : {{total}} ({{trades}} transactions, {{unknown}} sans frais enregistrés, exclues)."
@@ -3831,8 +3827,6 @@
   "dividends": {
     "title": "Dividendes",
     "description": "Revenus de dividendes perçus, par période et par position. Les montants dans des devises différentes sont affichés séparément, jamais additionnés.",
-    "owner": "Titulaire",
-    "allOwners": "Tous les titulaires",
     "period": "Regrouper par",
     "periods": {
       "taxYear": "Année fiscale",

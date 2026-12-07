@@ -27,3 +27,16 @@ def test_owner_summary_flags_only_children(tmp_path) -> None:
     assert summary("kid")["is_child"] is True
     assert "is_child" not in summary("grownup")
     assert "dob" not in summary("kid")
+
+
+def test_owner_summary_flags_only_a_true_primary(tmp_path) -> None:
+    for owner, primary in (("main", True), ("typo", "yes")):
+        (tmp_path / owner).mkdir()
+        (tmp_path / owner / "person.json").write_text(json.dumps({"owner": owner, "primary": primary}))
+
+    def summary(owner: str) -> dict:
+        raw = portfolio._normalise_owner_entry({"owner": owner, "accounts": []}, tmp_path)
+        return portfolio.OwnerSummary(**raw).model_dump()
+
+    assert summary("main")["is_primary"] is True
+    assert "is_primary" not in summary("typo")

@@ -1668,6 +1668,7 @@
     "signalsTableNote": "Each signal is measured over its own lookback window (named in the Why column), which may differ from the {{period}} price change shown above."
   },
   "owner": {
+    "all": "All owners",
     "label": "Owner",
     "select": "Select an owner."
   },
@@ -2797,8 +2798,6 @@
     "title": "Trading Rules",
     "loadingOwners": "Loading owners...",
     "noOwners": "No accounts are available for your account. Contact an administrator if you believe this is an error.",
-    "chooseOwnerPrompt": "Choose whose settings to edit.",
-    "selectOwner": "Select owner",
     "holdDays": "Min Hold Days (days)",
     "holdDaysHelp": "The number of days a newly bought position must be held before it is marked sell-eligible.",
     "maxTrades": "Max Trades / Month (trades)",
@@ -2821,7 +2820,6 @@
     "add": "Add",
     "subtitle": "The compliance rules that govern how this account can trade, and the tickers pre-approved to bypass them.",
     "accountHeading": "Signed in as",
-    "selectOwnerPrompt": "Select an account holder to view their settings.",
     "newTickerLabel": "Ticker",
     "newDateLabel": "Approval date",
     "addApprovalFailed": "Failed to add approval",
@@ -3583,8 +3581,6 @@
   "tradingCosts": {
     "title": "Trading costs",
     "description": "What the trades in your ledger cost, and the same trades priced under published platform tariffs. Information and arithmetic only, not advice.",
-    "owner": "Owner",
-    "household": "All owners (household)",
     "scope": "Scope: {{scope}}; all recorded dates to {{today}}. Fees = trade fees (including stamp duty and FX) plus account charges.",
     "householdNoPlatforms": "The platform tariff comparison is per owner: choose an owner to see it. Percentages of trade value are shown per owner only.",
     "last12": "Fees paid in the last 12 months (trade fees plus account charges): {{total}} ({{trades}} trades, {{unknown}} with no fee recorded, excluded).",
@@ -3824,8 +3820,6 @@
   "dividends": {
     "title": "Dividends",
     "description": "Dividend income received, by period and by holding. Amounts in different currencies are shown separately, never added together.",
-    "owner": "Owner",
-    "allOwners": "All owners",
     "period": "Group by",
     "periods": {
       "taxYear": "Tax year",

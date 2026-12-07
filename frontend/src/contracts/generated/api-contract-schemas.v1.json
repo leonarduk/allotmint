@@ -140,6 +140,9 @@
             },
             "is_child": {
               "type": "boolean"
+            },
+            "is_primary": {
+              "type": "boolean"
             }
           },
           "required": [

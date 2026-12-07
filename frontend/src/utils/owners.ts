@@ -57,7 +57,8 @@ export function findOwnerForUser(
  * Resolve which owner an owner-scoped page should open on (#10753):
  * an explicit `preferred` owner (route segment / `?owner=`) wins when it is
  * one of `owners`; otherwise the signed-in user's own owner; otherwise the
- * first adult (demo/no-auth mode), or owners[0] when every owner is a child.
+ * owner marked primary, then the first adult (demo/no-auth mode), or owners[0]
+ * when every owner is a child.
  * Returns "" when there are no owners.
  */
 export function pickDefaultOwner(
@@ -67,6 +68,7 @@ export function pickDefaultOwner(
 ): string {
   const wanted = preferred?.trim();
   if (wanted && owners.some((o) => o.owner === wanted)) return wanted;
-  const fallback = owners.find((o) => !o.is_child) ?? owners[0];
+  const fallback =
+    owners.find((o) => o.is_primary) ?? owners.find((o) => !o.is_child) ?? owners[0];
   return findOwnerForUser(owners, user)?.owner ?? fallback?.owner ?? "";
 }

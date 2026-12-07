@@ -190,7 +190,7 @@ describe('TradingCosts', () => {
     render(<TradingCosts />);
 
     expect(await screen.findByTestId('trading-costs-scope')).toHaveTextContent(
-      'All owners (household)'
+      'All owners'
     );
     expect(getTradingCosts).toHaveBeenCalledWith('alex');
     expect(getTradingCosts).toHaveBeenCalledWith('kid');

@@ -2,11 +2,11 @@
 // list; the dashboard's first-run banner (#7827) reuses a few entries so the
 // two never drift apart.
 import { isModeEnabled } from '../pageManifest';
+import { getMenuEntries } from '../routes/registry';
 import type { Mode } from '../modes';
 import type { TabsConfig } from '../ConfigContext';
 
-export interface HelpPageEntry {
-  path: string;
+export interface HelpCopy {
   // The registry mode gating this page (frontend/src/routes/registry.ts).
   // Entries are filtered through isModeEnabled() below so a deployment that
   // disables a tab (e.g. this repo's own config.yaml disables transactions/
@@ -18,9 +18,8 @@ export interface HelpPageEntry {
   descriptionDefault: string;
 }
 
-export const HELP_PAGES: HelpPageEntry[] = [
+export const HELP_COPY: HelpCopy[] = [
   {
-    path: '/',
     mode: 'group',
     // Not app.modes.group ("Group") -- this page is titled "Dashboard" in
     // its own right, so it needs a dedicated key rather than one that
@@ -32,7 +31,6 @@ export const HELP_PAGES: HelpPageEntry[] = [
       'The main overview: combined holdings, values and allocation across the owners in the selected group.',
   },
   {
-    path: '/market',
     mode: 'market',
     titleKey: 'app.modes.market',
     titleDefault: 'Market Overview',
@@ -40,7 +38,6 @@ export const HELP_PAGES: HelpPageEntry[] = [
     descriptionDefault: 'A snapshot of overall market conditions and indices.',
   },
   {
-    path: '/movers',
     mode: 'movers',
     titleKey: 'app.modes.movers',
     titleDefault: 'Movers',
@@ -49,7 +46,6 @@ export const HELP_PAGES: HelpPageEntry[] = [
       'The instruments in your portfolios that moved the most, up or down.',
   },
   {
-    path: '/instrument',
     mode: 'instrument',
     titleKey: 'app.modes.instrument',
     titleDefault: 'Instruments',
@@ -57,7 +53,6 @@ export const HELP_PAGES: HelpPageEntry[] = [
     descriptionDefault: 'Every holding grouped by sector, with totals and returns over several periods.',
   },
   {
-    path: '/performance',
     mode: 'performance',
     titleKey: 'app.modes.performance',
     titleDefault: 'Performance',
@@ -66,7 +61,6 @@ export const HELP_PAGES: HelpPageEntry[] = [
       'Returns over time for an owner, compared against a benchmark.',
   },
   {
-    path: '/input',
     mode: 'transactions',
     titleKey: 'app.modes.transactions',
     titleDefault: 'Transactions',
@@ -75,7 +69,6 @@ export const HELP_PAGES: HelpPageEntry[] = [
       'Record buys, sells and other transactions, or import them from a CSV.',
   },
   {
-    path: '/dividends',
     mode: 'dividends',
     titleKey: 'app.modes.dividends',
     titleDefault: 'Dividends',
@@ -84,7 +77,6 @@ export const HELP_PAGES: HelpPageEntry[] = [
       'Dividend income received, by tax year, year or month and by holding, with a trailing-12-month total.',
   },
   {
-    path: '/returns-volatility',
     mode: 'riskreturn',
     titleKey: 'app.modes.riskreturn',
     titleDefault: 'Returns vs Volatility',
@@ -93,7 +85,6 @@ export const HELP_PAGES: HelpPageEntry[] = [
       'Each account, owner and the whole portfolio plotted by return against volatility, alongside market indices you can add or remove.',
   },
   {
-    path: '/trading-costs',
     mode: 'tradingcosts',
     titleKey: 'app.modes.tradingcosts',
     titleDefault: 'Trading Costs',
@@ -102,7 +93,6 @@ export const HELP_PAGES: HelpPageEntry[] = [
       'What each recorded trade cost, and the same trades priced under other platforms’ published tariffs.',
   },
   {
-    path: '/cash-drag',
     mode: 'cashdrag',
     titleKey: 'app.modes.cashdrag',
     titleDefault: 'Cash Drag',
@@ -111,16 +101,14 @@ export const HELP_PAGES: HelpPageEntry[] = [
       'Idle cash in each account, the rate recorded for it, cited and dated rates its wrapper allows, and the yearly difference. Information and arithmetic only.',
   },
   {
-    path: '/trading',
     mode: 'trading',
     titleKey: 'help.pages.signalsTitle',
     titleDefault: 'Ideas: Signals',
     descriptionKey: 'help.pages.trading',
     descriptionDefault:
-      'Buy and sell candidates among the instruments you hold, from fixed momentum and risk rules set on the server. Informational, not trade instructions.',
+      'Buy and sell candidates among the instruments you hold, from fixed momentum and risk rules set on the server. Informational, not trade instructions. Its Screen and Watchlist tabs filter lists by fundamentals and track instruments you don’t hold.',
   },
   {
-    path: '/screener',
     mode: 'screener',
     titleKey: 'help.pages.screenTitle',
     titleDefault: 'Ideas: Screen',
@@ -129,7 +117,6 @@ export const HELP_PAGES: HelpPageEntry[] = [
       'Filter any watchlist or list of tickers by fundamentals such as P/E, margins, leverage or dividend yield.',
   },
   {
-    path: '/watchlist',
     mode: 'watchlist',
     titleKey: 'app.modes.watchlist',
     titleDefault: 'Watchlist',
@@ -137,7 +124,6 @@ export const HELP_PAGES: HelpPageEntry[] = [
     descriptionDefault: "Track instruments you don't currently hold.",
   },
   {
-    path: '/allocation',
     mode: 'allocation',
     titleKey: 'app.modes.allocation',
     titleDefault: 'Allocation',
@@ -146,7 +132,6 @@ export const HELP_PAGES: HelpPageEntry[] = [
       'How your holdings are split by asset class, sector and region.',
   },
   {
-    path: '/strategy',
     mode: 'rebalance',
     titleKey: 'app.modes.rebalance',
     titleDefault: 'Strategy',
@@ -155,7 +140,6 @@ export const HELP_PAGES: HelpPageEntry[] = [
       'Pick a target allocation from built-in or your own strategies, then see drift and the rebalancing trades to bring your portfolio back toward it.',
   },
   {
-    path: '/reports',
     mode: 'reports',
     titleKey: 'app.modes.reports',
     titleDefault: 'Reports',
@@ -163,7 +147,6 @@ export const HELP_PAGES: HelpPageEntry[] = [
     descriptionDefault: 'Generate and download portfolio reports.',
   },
   {
-    path: '/query',
     mode: 'query',
     titleKey: 'app.modes.query',
     titleDefault: 'Custom Query',
@@ -172,7 +155,6 @@ export const HELP_PAGES: HelpPageEntry[] = [
       'Market value or gain for your own holdings over a date range, by owner and ticker, with save, share and export.',
   },
   {
-    path: '/pension/forecast',
     mode: 'pension',
     titleKey: 'app.modes.pension',
     titleDefault: 'Pension Forecast',
@@ -181,7 +163,6 @@ export const HELP_PAGES: HelpPageEntry[] = [
       'Project pension contributions and value forward in time.',
   },
   {
-    path: '/tax-tools',
     mode: 'taxtools',
     titleKey: 'app.modes.taxtools',
     titleDefault: 'Tax Tools',
@@ -190,7 +171,6 @@ export const HELP_PAGES: HelpPageEntry[] = [
       'Helpers for allowance usage and tax-related calculations.',
   },
   {
-    path: '/research',
     mode: 'research',
     titleKey: 'app.modes.research',
     titleDefault: 'Instrument Research',
@@ -198,7 +178,6 @@ export const HELP_PAGES: HelpPageEntry[] = [
     descriptionDefault: 'Deeper research tools for individual instruments.',
   },
   {
-    path: '/trading-rules',
     mode: 'settings',
     titleKey: 'app.modes.settings',
     titleDefault: 'Trading Rules',
@@ -207,7 +186,6 @@ export const HELP_PAGES: HelpPageEntry[] = [
       'Per-owner trading rules: minimum holding period, monthly trade limit and instruments exempt from approval.',
   },
   {
-    path: '/alert-settings',
     mode: 'alertsettings',
     titleKey: 'app.modes.alertsettings',
     titleDefault: 'Alert Settings',
@@ -215,14 +193,93 @@ export const HELP_PAGES: HelpPageEntry[] = [
     descriptionDefault:
       'Configure the thresholds that trigger portfolio alerts.',
   },
+  {
+    mode: 'plot',
+    titleKey: 'app.modes.plot',
+    titleDefault: 'Plot Mode',
+    descriptionKey: 'help.pages.plot',
+    descriptionDefault:
+      'An optional gamified view of your portfolio as a plot of crops, with chores to keep it tidy.',
+  },
+  {
+    mode: 'accounts',
+    titleKey: 'app.modes.accounts',
+    titleDefault: 'Accounts',
+    descriptionKey: 'help.pages.accounts',
+    descriptionDefault:
+      'Household users, their accounts and each account’s transactions in one place; create new accounts here.',
+  },
+  {
+    mode: 'trade-compliance',
+    titleKey: 'app.modes.trade-compliance',
+    titleDefault: 'Trade Compliance',
+    descriptionKey: 'help.pages.tradeCompliance',
+    descriptionDefault:
+      'Checks recorded trades against the per-owner trading rules and flags any breaches.',
+  },
+  {
+    mode: 'scenario',
+    titleKey: 'app.modes.scenario',
+    titleDefault: 'Scenario Tester',
+    descriptionKey: 'help.pages.scenario',
+    descriptionDefault:
+      'Test how your portfolio would have fared under historical or hypothetical market shocks.',
+  },
+  {
+    mode: 'bots',
+    titleKey: 'app.modes.bots',
+    titleDefault: 'Bots',
+    descriptionKey: 'help.pages.bots',
+    descriptionDefault:
+      'Every scheduled job and AI agent: when it last ran, its history, and (for admins) Run now and settings.',
+  },
+  {
+    mode: 'help',
+    titleKey: 'app.modes.help',
+    titleDefault: 'Help',
+    descriptionKey: 'help.pages.help',
+    descriptionDefault:
+      'This page: what each page does, the metrics glossary and how to report a problem.',
+  },
 ];
 
-/** HELP_PAGES entries whose tab is enabled in this deployment. */
+export interface HelpPageEntry extends HelpCopy {
+  path: string;
+  /** Set when the registry folds this page into another page's menu item. */
+  host?: Mode;
+}
+
+const HELP_COPY_BY_MODE = new Map<Mode, HelpCopy>(
+  HELP_COPY.map((copy) => [copy.mode, copy])
+);
+
+/**
+ * The Help list, derived from the route registry so it cannot drift from the
+ * nav (#11701): one entry per nav-visible user menu entry, in nav order, with
+ * the page copy looked up by mode. Modes folded into another page's menu item
+ * (Screener, Watchlist -> Ideas) carry `host`: they are tabs, not pages, so
+ * visibleHelpPages() lists them only when their host page is disabled. A nav
+ * page with no copy entry is skipped (the parity test fails on it).
+ */
+export const HELP_PAGES: HelpPageEntry[] = getMenuEntries('user').flatMap(
+  (route) => {
+    const copy = HELP_COPY_BY_MODE.get(route.mode);
+    return copy
+      ? [{ ...copy, path: route.defaultPath({}), host: route.menuMergedInto }]
+      : [];
+  }
+);
+
+/** Help entries whose tab is enabled in this deployment. */
 export function visibleHelpPages(
   tabs: TabsConfig,
   disabledTabs?: readonly string[]
 ): HelpPageEntry[] {
-  return HELP_PAGES.filter((entry) =>
-    isModeEnabled(entry.mode, tabs, disabledTabs)
+  return HELP_PAGES.filter(
+    (entry) =>
+      isModeEnabled(entry.mode, tabs, disabledTabs) &&
+      // A merged tab is listed only when its host page is disabled and it
+      // therefore has its own menu item.
+      (!entry.host || !isModeEnabled(entry.host, tabs, disabledTabs))
   );
 }

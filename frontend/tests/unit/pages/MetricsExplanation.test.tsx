@@ -123,3 +123,22 @@ describe("MetricsExplanation", () => {
     expect(results).toHaveNoViolations();
   });
 });
+
+describe("MetricsExplanation without a portfolio context", () => {
+  it("shows a hint instead of dashes for the live values", () => {
+    const { container } = renderPage();
+    for (const id of [
+      "alpha-vs-benchmark",
+      "tracking-error",
+      "max-drawdown",
+    ]) {
+      const section = container.querySelector(`#${id}`);
+      expect(section, id).not.toBeNull();
+      expect(section?.textContent, id).toContain("Your own figures appear here");
+      expect(section?.textContent, id).not.toMatch(/\s—\s|: —/);
+    }
+    expect(
+      screen.getAllByText(/Your own figures appear here/).length,
+    ).toBeGreaterThanOrEqual(3);
+  });
+});

@@ -11,6 +11,11 @@ export type NonPensionSavings = {
 const isUnvalued = (holding: Account['holdings'][number]): boolean =>
   holding.market_value_gbp == null && holding.units !== 0;
 
+/** Whether an account's pound value is missing or leaves something out. */
+export const hasUnvaluedMoney = (account: Account): boolean =>
+  account.value_estimate_gbp == null ||
+  Boolean(account.holdings?.some(isUnvalued));
+
 /**
  * The accounts the snapshot lists as "other accounts": everything that is
  * neither a defined contribution pension (already in the pot) nor a defined
@@ -28,9 +33,8 @@ export function nonPensionSavings(accounts: Account[]): NonPensionSavings {
     if (pensionAccountKind(account.account_type) !== 'other') continue;
     const value = account.value_estimate_gbp ?? 0;
     total += value;
-    const noValue = account.value_estimate_gbp == null;
     if (
-      (noValue || account.holdings?.some(isUnvalued)) &&
+      hasUnvaluedMoney(account) &&
       !unvalued.includes(account.account_type)
     ) {
       unvalued.push(account.account_type);

@@ -66,12 +66,12 @@ describe('FirstRunHelpBanner', () => {
   it('reuses HELP_PAGES copy rather than its own', () => {
     renderBanner();
 
-    const dashboard = HELP_PAGES.find((entry) => entry.path === '/')!;
+    const dashboard = HELP_PAGES.find((entry) => entry.mode === 'group')!;
     expect(
       screen.getByRole('link', {
         name: i18n.t(dashboard.titleKey, dashboard.titleDefault),
       })
-    ).toHaveAttribute('href', '/');
+    ).toHaveAttribute('href', '/?group=all');
     expect(
       screen.getByText(
         i18n.t(dashboard.descriptionKey, dashboard.descriptionDefault)

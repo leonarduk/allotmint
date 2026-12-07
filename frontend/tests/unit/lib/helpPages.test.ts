@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import i18n from '@/i18n';
-import { HELP_PAGES } from '@/lib/helpPages';
+import { HELP_COPY, HELP_PAGES, visibleHelpPages } from '@/lib/helpPages';
+import { getMenuEntries } from '@/routes/registry';
 import { wholeNumber } from '@/lib/money';
 import en from '../../../src/locales/en/translation.json';
 
@@ -36,6 +37,47 @@ describe('helpPages translation keys', () => {
     expect(de(dashboard.descriptionKey, dashboard.descriptionDefault)).not.toBe(
       dashboard.descriptionDefault
     );
+  });
+});
+
+// #11701: the Help list is generated from the route registry, so a page added
+// to the nav can never silently be missing from Help (or linger after removal).
+describe('help / route registry parity', () => {
+  const navModes = getMenuEntries('user').map((entry) => entry.mode);
+
+  it('has a Help entry for every nav-visible user mode', () => {
+    expect(HELP_PAGES.map((entry) => entry.mode).sort()).toEqual(
+      [...navModes].sort()
+    );
+  });
+
+  it('has no copy for a mode that is not in the nav', () => {
+    expect(HELP_COPY.map((copy) => copy.mode).sort()).toEqual(
+      [...navModes].sort()
+    );
+  });
+
+  it('lists each page once, without Watchlist or Screener as standalone pages', () => {
+    const paths = HELP_PAGES.map((entry) => entry.path);
+    expect(new Set(paths).size).toBe(paths.length);
+    const shown = visibleHelpPages({}, []).map((entry) => entry.mode);
+    expect(shown).not.toContain('watchlist');
+    expect(shown).not.toContain('screener');
+    expect(shown).toEqual(
+      expect.arrayContaining(['scenario', 'bots', 'accounts', 'trade-compliance', 'help'])
+    );
+  });
+
+  it('lists a merged tab on its own when its host page is disabled', () => {
+    expect(
+      visibleHelpPages({}, ['trading']).map((entry) => entry.mode)
+    ).toEqual(expect.arrayContaining(['watchlist', 'screener']));
+  });
+
+  it('never lists a disabled tab', () => {
+    expect(
+      visibleHelpPages({ bots: false }, ['scenario']).map((entry) => entry.mode)
+    ).not.toEqual(expect.arrayContaining(['bots']));
   });
 });
 

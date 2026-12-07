@@ -1256,6 +1256,7 @@
     "sectorBasketNote": "Les variations sectorielles sont des paniers équipondérés de grands composants représentatifs."
   },
   "metricsExplanation": {
+    "noContextValues": "Vos propres chiffres apparaissent ici lorsque cette page est ouverte depuis un portefeuille ou un groupe.",
     "activeReturn": "Rendement actif",
     "alphaCumulative": "Rendement cumulé excédentaire",
     "backLink": "Retour au tableau de bord du portefeuille",
@@ -4544,6 +4545,12 @@
     "reportDescription": "Vous avez trouvé un bug ou quelque chose de peu clair ? Signalez-le sur GitHub afin qu'il soit suivi et corrigé.",
     "reportLink": "Ouvrir un ticket GitHub",
     "pages": {
+      "plot": "Une vue ludique facultative de votre portefeuille sous forme de potager, avec des corvées pour le garder en ordre.",
+      "accounts": "Les utilisateurs du foyer, leurs comptes et les transactions de chaque compte au même endroit ; créez ici de nouveaux comptes.",
+      "tradeCompliance": "Vérifie les opérations enregistrées par rapport aux règles de négociation de chaque titulaire et signale les infractions.",
+      "scenario": "Testez comment votre portefeuille aurait réagi à des chocs de marché historiques ou hypothétiques.",
+      "bots": "Chaque tâche planifiée et agent IA : dernière exécution, historique et (pour les administrateurs) exécution immédiate et réglages.",
+      "help": "Cette page : le rôle de chaque page, le glossaire des indicateurs et comment signaler un problème.",
       "dashboardTitle": "Tableau de bord",
       "signalsTitle": "Idées : Signaux",
       "screenTitle": "Idées : Filtre",

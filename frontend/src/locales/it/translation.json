@@ -1794,17 +1794,16 @@
       "noLinkedPots": "Nessun conto trovato per questo titolare.",
       "noPensionAccounts": "Nessun conto pensionistico collegato per questo titolare.",
       "notAvailable": "Mostrato dopo aver eseguito una previsione",
-      "otherAccountsHeading": "Altri conti (come riferimento -- non inclusi in questa previsione)",
+      "otherAccountsHeading": "Altri conti (non nel montante pensionistico; contati come risparmi non pensionistici)",
       "nonPensionSavings": "Risparmi non pensionistici",
-      "nonPensionSavingsHelper": "Valore attuale dei conti di {{owner}} elencati tra gli altri conti, in sterline. Pensioni escluse.",
-      "nonPensionSavingsPartial": "Totale parziale per {{owner}}: nessun valore in sterline per {{accounts}}, quindi escluso.",
-      "savingsRunway": "Autonomia: circa {{months}} mesi con il tuo budget attuale di {{budget}} al mese.",
+      "nonPensionSavingsHelper": "Valore attuale degli altri conti di {{names}}, in sterline. Pensioni escluse.",
       "pensionPot": "Montante pensionistico attuale",
       "pensionPotFromPortfolio": "Dai dati attuali del tuo portafoglio",
       "statePensionHelper": "La nuova pensione statale piena per il {{year}} è di {{weekly}} a settimana ({{annual}} all'anno) e richiede 35 anni di contributi National Insurance. Verifica il tuo importo su gov.uk/check-state-pension e inseriscilo se è diverso.",
       "totalContribution": "Contributi mensili totali: {{total}}",
       "definedBenefitExcluded": "Escluso dal montante: {{accounts}}. Una pensione a prestazione definita paga un reddito anziché un montante: indica la pensione annua tra le pensioni a prestazione definita.",
-      "unreadPensionRecord": "Il piano non legge {{files}} nella cartella di questo titolare, quindi una pensione registrata solo lì manca dal montante. Aggiungila come conto per includerla."
+      "unreadPensionRecord": "Il piano non legge {{files}} nella cartella di questo titolare, quindi una pensione registrata solo lì manca dal montante. Aggiungila come conto per includerla.",
+      "householdTotal": "Totale per {{names}}"
     },
     "incomeBreakdownHeading": "Ripartizione del reddito pensionistico",
     "incomeSources": {
@@ -1975,6 +1974,24 @@
       "assumptionStaged": "Prelievi di pensione: il capitale esentasse è il 25% di ogni fondo quando può essere usato per la prima volta (fino al limite di {{lumpSum}}), pagato in {{years}} rate annuali uguali anche se la spesa non lo richiede; ogni altro prelievo è tassato come reddito. Sostituisce la regola del 25% nelle note sopra.",
       "assumptionAllowanceFirst": "Ordine: ogni persona preleva prima la pensione fino alla franchigia personale di {{allowance}}, dopo pensione statale e a prestazione definita e mai oltre il fabbisogno di spesa dell'anno; i risparmi pagano il resto e la pensione copre il residuo quando i risparmi finiscono. Sostituisce la regola «prima i risparmi» nelle note sopra.",
       "chartHeading": "Prelievi di pensione e risparmi usati"
+    },
+    "snapshot": {
+      "pensionPot": "Montante pensionistico",
+      "grandTotal": "Totale complessivo (pensioni e risparmi)",
+      "noValue": "Nessun valore in sterline",
+      "loading": "Caricamento dei conti…",
+      "unavailable": "Impossibile caricare i conti.",
+      "loadFailed": "Impossibile caricare i conti di {{names}}: il totale familiare e l'autonomia non sono mostrati.",
+      "partial": "Totali parziali: nessun valore in sterline per {{accounts}}, quindi escluso.",
+      "runwayHeading": "Autonomia",
+      "runwaySavings": "Solo risparmi non pensionistici",
+      "runwayWithPensions": "Inclusi i montanti pensionistici (forse non ancora accessibili)",
+      "runwayBasis": "Con la spesa mensile attuale del bilancio familiare di {{budget}}. Semplice divisione ai valori di oggi: senza crescita, imposte o entrate.",
+      "budgetNeeded": "Inserisci la spesa mensile nel bilancio familiare per vedere l'autonomia.",
+      "months_one": "{{count}} mese",
+      "months_other": "{{count}} mesi",
+      "years_one": "{{count}} anno",
+      "years_other": "{{count}} anni"
     }
   },
   "portfolio": "Portfolio",

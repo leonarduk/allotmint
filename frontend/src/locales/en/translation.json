@@ -1788,17 +1788,16 @@
       "noLinkedPots": "No accounts found for this owner yet.",
       "noPensionAccounts": "No pension accounts linked for this owner yet.",
       "notAvailable": "Shown after you run a forecast",
-      "otherAccountsHeading": "Other accounts (for reference -- not included in this forecast)",
+      "otherAccountsHeading": "Other accounts (not in the pension pot; counted as non-pension savings)",
       "nonPensionSavings": "Non-pension savings",
-      "nonPensionSavingsHelper": "Current value of {{owner}}'s accounts listed under other accounts, in pounds. Excludes pensions.",
-      "nonPensionSavingsPartial": "Partial total for {{owner}}: no pound value for {{accounts}}, so it is left out.",
-      "savingsRunway": "Runway: about {{months}} months at your current budget of {{budget}} a month.",
+      "nonPensionSavingsHelper": "Current value of the other accounts of {{names}}, in pounds. Excludes pensions.",
       "definedBenefitExcluded": "Left out of the pot: {{accounts}}. A defined benefit scheme pays an income rather than a pot, so enter its yearly pension under defined benefit pensions to count it.",
       "unreadPensionRecord": "The forecast does not read {{files}} in this owner's folder, so a pension recorded only there is missing from the pot. Add it as an account to include it.",
       "pensionPot": "Current pension pot",
       "pensionPotFromPortfolio": "From your latest portfolio data",
       "statePensionHelper": "Full new State Pension for {{year}} is {{weekly}} a week ({{annual}} a year), which needs 35 qualifying years of National Insurance. Check your own figure at gov.uk/check-state-pension and enter it if it differs.",
-      "totalContribution": "Total monthly contributions: {{total}}"
+      "totalContribution": "Total monthly contributions: {{total}}",
+      "householdTotal": "Total for {{names}}"
     },
     "incomeBreakdownHeading": "Retirement income breakdown",
     "incomeSources": {
@@ -1969,6 +1968,24 @@
       "assumptionStaged": "Pension withdrawals: tax-free cash is 25% of each pot when it can first be drawn (up to the {{lumpSum}} lump sum allowance), paid in {{years}} equal yearly instalments whether or not spending needs it; every other withdrawal is taxed as income. This replaces the 25%-of-each-draw rule in the notes above.",
       "assumptionAllowanceFirst": "Order: each person draws their pension up to the {{allowance}} personal allowance first, after State and defined benefit pension and never more than the year's spending need; savings pay the rest, and the pension covers anything left once savings run out. This replaces the savings-first rule in the notes above.",
       "chartHeading": "Pension withdrawals and savings used"
+    },
+    "snapshot": {
+      "pensionPot": "Pension pot",
+      "grandTotal": "Grand total (pensions and savings)",
+      "noValue": "No pound value",
+      "loading": "Loading accounts…",
+      "unavailable": "Accounts could not be loaded.",
+      "loadFailed": "Could not load accounts for {{names}}, so no household total or runway is shown.",
+      "partial": "Partial totals: no pound value for {{accounts}}, so it is left out.",
+      "runwayHeading": "Runway",
+      "runwaySavings": "Non-pension savings only",
+      "runwayWithPensions": "Including pension pots (may not be accessible yet)",
+      "runwayBasis": "At the household budget's current monthly spending of {{budget}}. A simple division at today's values: no growth, tax or income.",
+      "budgetNeeded": "Enter monthly spending in the household budget to see the runway.",
+      "months_one": "{{count}} month",
+      "months_other": "{{count}} months",
+      "years_one": "{{count}} year",
+      "years_other": "{{count}} years"
     }
   },
   "portfolio": "Portfolio",

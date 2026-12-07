@@ -1794,17 +1794,16 @@
       "noLinkedPots": "No se encontraron cuentas para este titular.",
       "noPensionAccounts": "Aún no hay cuentas de pensión vinculadas para este titular.",
       "notAvailable": "Se muestra tras ejecutar una previsión",
-      "otherAccountsHeading": "Otras cuentas (como referencia -- no incluidas en esta previsión)",
+      "otherAccountsHeading": "Otras cuentas (fuera del fondo de pensiones; cuentan como ahorros no destinados a pensión)",
       "nonPensionSavings": "Ahorros fuera de la pensión",
-      "nonPensionSavingsHelper": "Valor actual de las cuentas de {{owner}} listadas como otras cuentas, en libras. Excluye pensiones.",
-      "nonPensionSavingsPartial": "Total parcial de {{owner}}: sin valor en libras para {{accounts}}, por lo que no se incluye.",
-      "savingsRunway": "Margen: unos {{months}} meses con tu presupuesto actual de {{budget}} al mes.",
+      "nonPensionSavingsHelper": "Valor actual de las otras cuentas de {{names}}, en libras. Excluye pensiones.",
       "pensionPot": "Fondo de pensión actual",
       "pensionPotFromPortfolio": "De los datos actuales de tu cartera",
       "statePensionHelper": "La nueva pensión pública completa para {{year}} es de {{weekly}} a la semana ({{annual}} al año) y requiere 35 años cotizados a la National Insurance. Consulta tu cifra en gov.uk/check-state-pension e introdúcela si es distinta.",
       "totalContribution": "Aportaciones mensuales totales: {{total}}",
       "definedBenefitExcluded": "Fuera del fondo: {{accounts}}. Una pensión de prestación definida paga una renta en lugar de un fondo, así que indique su pensión anual en pensiones de prestación definida.",
-      "unreadPensionRecord": "El plan no lee {{files}} en la carpeta de este titular, así que una pensión registrada solo allí falta en el fondo. Añádala como cuenta para incluirla."
+      "unreadPensionRecord": "El plan no lee {{files}} en la carpeta de este titular, así que una pensión registrada solo allí falta en el fondo. Añádala como cuenta para incluirla.",
+      "householdTotal": "Total de {{names}}"
     },
     "incomeBreakdownHeading": "Desglose de ingresos de jubilación",
     "incomeSources": {
@@ -1975,6 +1974,24 @@
       "assumptionStaged": "Retiradas de pensión: el efectivo libre de impuestos es el 25 % de cada fondo cuando puede retirarse por primera vez (hasta el límite de pago único de {{lumpSum}}), pagado en {{years}} cuotas anuales iguales aunque el gasto no lo necesite; cualquier otra retirada tributa como ingresos. Sustituye a la regla del 25 % de las notas anteriores.",
       "assumptionAllowanceFirst": "Orden: cada persona retira primero pensión hasta el mínimo personal de {{allowance}}, después de la pensión estatal y de prestación definida y nunca más que el gasto del año; los ahorros pagan el resto y la pensión cubre lo que quede cuando se agoten. Sustituye a la regla de ahorros primero de las notas anteriores.",
       "chartHeading": "Retiradas de pensión y ahorros usados"
+    },
+    "snapshot": {
+      "pensionPot": "Fondo de pensiones",
+      "grandTotal": "Total general (pensiones y ahorros)",
+      "noValue": "Sin valor en libras",
+      "loading": "Cargando cuentas…",
+      "unavailable": "No se pudieron cargar las cuentas.",
+      "loadFailed": "No se pudieron cargar las cuentas de {{names}}, así que no se muestra el total del hogar ni la autonomía.",
+      "partial": "Totales parciales: no hay valor en libras para {{accounts}}, así que queda fuera.",
+      "runwayHeading": "Autonomía",
+      "runwaySavings": "Solo ahorros no destinados a pensión",
+      "runwayWithPensions": "Incluidos los fondos de pensiones (quizá aún no accesibles)",
+      "runwayBasis": "Con el gasto mensual actual del presupuesto del hogar de {{budget}}. Una simple división a valores de hoy: sin crecimiento, impuestos ni ingresos.",
+      "budgetNeeded": "Introduzca el gasto mensual en el presupuesto del hogar para ver la autonomía.",
+      "months_one": "{{count}} mes",
+      "months_other": "{{count}} meses",
+      "years_one": "{{count}} año",
+      "years_other": "{{count}} años"
     }
   },
   "portfolio": "Portafolio",

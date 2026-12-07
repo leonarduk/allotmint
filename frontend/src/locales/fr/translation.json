@@ -1794,17 +1794,16 @@
       "noLinkedPots": "Aucun compte trouvé pour ce titulaire.",
       "noPensionAccounts": "Aucun compte de pension associé pour ce titulaire pour le moment.",
       "notAvailable": "Affiché après avoir lancé une projection",
-      "otherAccountsHeading": "Autres comptes (à titre indicatif -- non inclus dans cette projection)",
+      "otherAccountsHeading": "Autres comptes (hors capital retraite ; comptés comme épargne hors retraite)",
       "nonPensionSavings": "Épargne hors retraite",
-      "nonPensionSavingsHelper": "Valeur actuelle des comptes de {{owner}} listés sous autres comptes, en livres. Retraites exclues.",
-      "nonPensionSavingsPartial": "Total partiel pour {{owner}} : pas de valeur en livres pour {{accounts}}, donc exclu.",
-      "savingsRunway": "Autonomie : environ {{months}} mois avec votre budget actuel de {{budget}} par mois.",
+      "nonPensionSavingsHelper": "Valeur actuelle des autres comptes de {{names}}, en livres. Hors retraites.",
       "pensionPot": "Épargne retraite actuelle",
       "pensionPotFromPortfolio": "D'après les données actuelles de votre portefeuille",
       "statePensionHelper": "La nouvelle pension publique complète pour {{year}} est de {{weekly}} par semaine ({{annual}} par an) et nécessite 35 années de cotisation à la National Insurance. Vérifiez votre propre montant sur gov.uk/check-state-pension et saisissez-le s'il diffère.",
       "totalContribution": "Cotisations mensuelles totales : {{total}}",
       "definedBenefitExcluded": "Exclu du capital : {{accounts}}. Une pension à prestations définies verse un revenu et non un capital ; indiquez sa pension annuelle dans les pensions à prestations définies.",
-      "unreadPensionRecord": "Le plan ne lit pas {{files}} dans le dossier de ce titulaire : une pension qui n'y figure que là manque donc au capital. Ajoutez-la comme compte pour l'inclure."
+      "unreadPensionRecord": "Le plan ne lit pas {{files}} dans le dossier de ce titulaire : une pension qui n'y figure que là manque donc au capital. Ajoutez-la comme compte pour l'inclure.",
+      "householdTotal": "Total pour {{names}}"
     },
     "incomeBreakdownHeading": "Répartition du revenu de retraite",
     "incomeSources": {
@@ -1975,6 +1974,24 @@
       "assumptionStaged": "Retraits de retraite : le capital exonéré représente 25 % de chaque pot dès qu'il peut être utilisé (dans la limite du plafond de {{lumpSum}}), versé en {{years}} versements annuels égaux que les dépenses l'exigent ou non; tout autre retrait est imposé comme revenu. Cela remplace la règle des 25 % des notes ci-dessus.",
       "assumptionAllowanceFirst": "Ordre : chaque personne retire d'abord sa retraite jusqu'à l'abattement personnel de {{allowance}}, après la pension publique et à prestations définies, sans dépasser le besoin de dépenses de l'année; l'épargne paie le reste, et la retraite couvre ce qui manque quand l'épargne est épuisée. Cela remplace la règle « épargne d'abord » des notes ci-dessus.",
       "chartHeading": "Retraits de retraite et épargne utilisée"
+    },
+    "snapshot": {
+      "pensionPot": "Capital retraite",
+      "grandTotal": "Total général (retraites et épargne)",
+      "noValue": "Pas de valeur en livres",
+      "loading": "Chargement des comptes…",
+      "unavailable": "Impossible de charger les comptes.",
+      "loadFailed": "Impossible de charger les comptes de {{names}} : aucun total du foyer ni autonomie n'est affiché.",
+      "partial": "Totaux partiels : pas de valeur en livres pour {{accounts}}, non inclus.",
+      "runwayHeading": "Autonomie",
+      "runwaySavings": "Épargne hors retraite uniquement",
+      "runwayWithPensions": "Capital retraite inclus (peut-être pas encore accessible)",
+      "runwayBasis": "Au niveau actuel des dépenses mensuelles du budget du foyer, soit {{budget}}. Simple division aux valeurs d'aujourd'hui : sans croissance, impôt ni revenu.",
+      "budgetNeeded": "Saisissez les dépenses mensuelles dans le budget du foyer pour voir l'autonomie.",
+      "months_one": "{{count}} mois",
+      "months_other": "{{count}} mois",
+      "years_one": "{{count}} an",
+      "years_other": "{{count}} ans"
     }
   },
   "portfolio": "Portefeuille",

@@ -1,0 +1,232 @@
+import { useTranslation } from 'react-i18next';
+import { savingsRunwayMonths } from '../utils/nonPensionSavings';
+import type { PersonSnapshot, SnapshotLine } from '../utils/householdSnapshot';
+
+export type SnapshotPerson = {
+  id: string;
+  name: string;
+  /** Null while loading, or when the portfolio could not be read. */
+  snapshot: PersonSnapshot | null;
+  failed: boolean;
+  /** The pot shown for this person (a forecast's figure wins over the portfolio's). */
+  pensionTotal: number | null;
+};
+
+type Props = {
+  people: SnapshotPerson[];
+  monthlyBudget: number | undefined;
+  formatMoney: (value: number) => string;
+};
+
+export default function HouseholdSavingsSnapshot({
+  people,
+  monthlyBudget,
+  formatMoney,
+}: Props) {
+  const { t } = useTranslation();
+  const complete = people.every((person) => person.snapshot);
+  const savings = people.reduce(
+    (s, p) => s + (p.snapshot?.savingsTotal ?? 0),
+    0
+  );
+  const pensions = people.reduce((s, p) => s + (p.pensionTotal ?? 0), 0);
+  const failed = people.filter((person) => person.failed);
+  const unvalued = people.flatMap((person) =>
+    (person.snapshot?.unvalued ?? []).map((label) => `${person.name}: ${label}`)
+  );
+
+  return (
+    <div className="mt-4 space-y-4">
+      {failed.length > 0 && (
+        <p
+          role="alert"
+          className="rounded-2xl border border-yellow-300 bg-yellow-50 px-4 py-3 text-sm text-yellow-900"
+        >
+          {t('pensionForecast.snapshot.loadFailed', {
+            names: failed.map((person) => person.name).join(', '),
+          })}
+        </p>
+      )}
+      <div className="grid gap-4 md:grid-cols-2">
+        {people.map((person) => (
+          <PersonBreakdown
+            key={person.id}
+            person={person}
+            formatMoney={formatMoney}
+          />
+        ))}
+      </div>
+      {unvalued.length > 0 && (
+        <p className="text-xs text-yellow-200">
+          {t('pensionForecast.snapshot.partial', {
+            accounts: unvalued.join(', '),
+          })}
+        </p>
+      )}
+      {complete && (
+        <>
+          <dl className="rounded-2xl bg-white/10 p-4">
+            <Row
+              label={t('pensionForecast.snapshot.grandTotal')}
+              value={formatMoney(savings + pensions)}
+              strong
+            />
+          </dl>
+          <Runway
+            savings={savings}
+            pensions={pensions}
+            monthlyBudget={monthlyBudget}
+            formatMoney={formatMoney}
+          />
+        </>
+      )}
+    </div>
+  );
+}
+
+function PersonBreakdown({
+  person,
+  formatMoney,
+}: {
+  person: SnapshotPerson;
+  formatMoney: (value: number) => string;
+}) {
+  const { t } = useTranslation();
+  const { snapshot } = person;
+  return (
+    <section aria-label={person.name} className="rounded-2xl bg-white/10 p-4">
+      <h3 className="text-sm font-semibold">{person.name}</h3>
+      {snapshot ? (
+        <div className="mt-2 space-y-3">
+          <Group
+            title={t('pensionForecast.snapshot.pensionPot')}
+            total={person.pensionTotal ?? 0}
+            lines={snapshot.pensionLines}
+            formatMoney={formatMoney}
+          />
+          <Group
+            title={t('pensionForecast.header.nonPensionSavings')}
+            total={snapshot.savingsTotal}
+            lines={snapshot.savingsLines}
+            formatMoney={formatMoney}
+          />
+        </div>
+      ) : (
+        <p className="mt-2 text-xs text-blue-100">
+          {t(
+            person.failed
+              ? 'pensionForecast.snapshot.unavailable'
+              : 'pensionForecast.snapshot.loading'
+          )}
+        </p>
+      )}
+    </section>
+  );
+}
+
+function Group({
+  title,
+  total,
+  lines,
+  formatMoney,
+}: {
+  title: string;
+  total: number;
+  lines: SnapshotLine[];
+  formatMoney: (value: number) => string;
+}) {
+  const { t } = useTranslation();
+  return (
+    <dl className="text-sm">
+      <Row label={title} value={formatMoney(total)} strong />
+      {lines.map((line) => (
+        <Row
+          key={line.key}
+          label={line.label}
+          value={
+            line.value === null
+              ? t('pensionForecast.snapshot.noValue')
+              : formatMoney(line.value)
+          }
+        />
+      ))}
+    </dl>
+  );
+}
+
+function Row({
+  label,
+  value,
+  strong = false,
+}: {
+  label: string;
+  value: string;
+  strong?: boolean;
+}) {
+  const style = strong ? 'font-semibold' : 'pl-3 text-xs text-blue-100';
+  return (
+    <div className={`flex justify-between gap-3 ${style}`}>
+      <dt>{label}</dt>
+      <dd className="tabular-nums">{value}</dd>
+    </div>
+  );
+}
+
+function Runway({
+  savings,
+  pensions,
+  monthlyBudget,
+  formatMoney,
+}: {
+  savings: number;
+  pensions: number;
+  monthlyBudget: number | undefined;
+  formatMoney: (value: number) => string;
+}) {
+  const { t } = useTranslation();
+  const duration = (total: number): string | undefined => {
+    const months = savingsRunwayMonths(total, monthlyBudget);
+    if (months === undefined) return undefined;
+    const inMonths = t('pensionForecast.snapshot.months', { count: months });
+    if (months < 12) return inMonths;
+    const years = t('pensionForecast.snapshot.years', {
+      count: Math.floor(months / 12),
+    });
+    const rest = t('pensionForecast.snapshot.months', { count: months % 12 });
+    return `${inMonths} (${years} ${rest})`;
+  };
+  const fromSavings = duration(savings);
+  const withPensions = duration(savings + pensions);
+  return (
+    <div className="rounded-2xl bg-white/10 p-4">
+      <h3 className="text-sm font-semibold">
+        {t('pensionForecast.snapshot.runwayHeading')}
+      </h3>
+      {fromSavings && withPensions ? (
+        <>
+          <dl className="mt-2 space-y-1 text-sm">
+            <Row
+              label={t('pensionForecast.snapshot.runwaySavings')}
+              value={fromSavings}
+              strong
+            />
+            <Row
+              label={t('pensionForecast.snapshot.runwayWithPensions')}
+              value={withPensions}
+              strong
+            />
+          </dl>
+          <p className="mt-2 text-xs text-blue-100">
+            {t('pensionForecast.snapshot.runwayBasis', {
+              budget: formatMoney(monthlyBudget ?? 0),
+            })}
+          </p>
+        </>
+      ) : (
+        <p className="mt-2 text-sm text-blue-100">
+          {t('pensionForecast.snapshot.budgetNeeded')}
+        </p>
+      )}
+    </div>
+  );
+}

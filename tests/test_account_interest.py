@@ -32,6 +32,10 @@ OWNER = "alice"
 ACCOUNT = "isa"
 DEPOSIT_MINOR = 100_000
 RATE_PCT = 4.25
+# A past date and a day inside the period it closes (interest day 5), for tests
+# whose rows must fall in the period whatever day the suite runs on.
+AS_OF = "2026-03-20"
+IN_PERIOD = "2026-03-04"
 
 
 def _write(path, document):
@@ -280,10 +284,9 @@ def test_generating_the_same_period_twice_books_it_once(client, owner_dir):
 
 
 def test_real_interest_already_recorded_wins(client, owner_dir):
-    booked_date = (date.today() - timedelta(days=1)).isoformat()
-    _seed(owner_dir, transactions=[{"type": "INTEREST", "date": booked_date, "amount_minor": 900}])
+    _seed(owner_dir, transactions=[{"type": "INTEREST", "date": IN_PERIOD, "amount_minor": 900}])
 
-    body = _generate(client).json()
+    body = _generate(client, date=AS_OF).json()
 
     assert body["status"] == SKIPPED
     assert body["skip_reason"] == SKIP_REAL_INTEREST
@@ -292,9 +295,9 @@ def test_real_interest_already_recorded_wins(client, owner_dir):
 
 
 def test_a_balance_that_earns_nothing_is_skipped(client, owner_dir):
-    _seed(owner_dir, transactions=[{"type": "WITHDRAWAL", "date": date.today().isoformat(), "amount_minor": 5_000}])
+    _seed(owner_dir, transactions=[{"type": "WITHDRAWAL", "date": IN_PERIOD, "amount_minor": 5_000}])
 
-    body = _generate(client).json()
+    body = _generate(client, date=AS_OF).json()
 
     assert (body["status"], body["skip_reason"]) == (SKIPPED, SKIP_NO_BALANCE)
     assert len(_ledger(owner_dir)) == 1
@@ -484,18 +487,23 @@ def test_edit_cannot_strip_the_generated_marker(client, owner_dir):
 # ─────────────────────────── scheduled run ───────────────────────────
 
 
+def _run_day():
+    """Today, pulled back to the 28th: the latest day an account can book interest on."""
+    today = date.today()
+    return today.replace(day=min(today.day, 28))
+
+
 def _context():
     return BotRunContext(
         run_id="run-1",
         bot_id="interest-generator",
         trigger="schedule",
-        started_at=datetime.now(),
+        started_at=datetime.combine(_run_day(), datetime.min.time()),
     )
 
 
 def test_bot_books_only_accounts_whose_day_is_today(store, owner_dir, monkeypatch):
-    today = date.today()
-    _seed(owner_dir, day=today.day)
+    _seed(owner_dir, day=_run_day().day)
     _write(owner_dir / "sipp.json", {"owner": OWNER, "account_type": "SIPP", "currency": "GBP", "holdings": []})
     monkeypatch.setattr("backend.common.accounts_store.resolve_store_without_request", lambda: store)
 
@@ -507,8 +515,7 @@ def test_bot_books_only_accounts_whose_day_is_today(store, owner_dir, monkeypatc
 
 
 def test_bot_skips_an_account_whose_day_is_not_today(store, owner_dir, monkeypatch):
-    today = date.today()
-    other_day = 1 if today.day != 1 else 2
+    other_day = 1 if _run_day().day != 1 else 2
     _seed(owner_dir, day=other_day)
     monkeypatch.setattr("backend.common.accounts_store.resolve_store_without_request", lambda: store)
 
@@ -519,8 +526,7 @@ def test_bot_skips_an_account_whose_day_is_not_today(store, owner_dir, monkeypat
 
 
 def test_a_second_run_in_the_same_period_books_nothing(store, owner_dir, monkeypatch):
-    today = date.today()
-    _seed(owner_dir, day=today.day)
+    _seed(owner_dir, day=_run_day().day)
     monkeypatch.setattr("backend.common.accounts_store.resolve_store_without_request", lambda: store)
     bot = InterestGeneratorBot()
 
@@ -601,7 +607,7 @@ def test_bot_skips_a_rate_without_a_day(store, owner_dir, monkeypatch):
     "raised,reported", [(InterestError("no rate"), "no rate"), (RuntimeError("boom"), "RuntimeError")]
 )
 def test_bot_reports_an_account_it_could_not_book(store, owner_dir, monkeypatch, raised, reported):
-    _seed(owner_dir, day=date.today().day)
+    _seed(owner_dir, day=_run_day().day)
     monkeypatch.setattr("backend.common.accounts_store.resolve_store_without_request", lambda: store)
 
     def fail(*args, **kwargs):

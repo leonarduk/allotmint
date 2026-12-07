@@ -62,6 +62,28 @@ def test_salary_expenses_and_lump_sums_round_trip(client):
     assert _get(client).json() == body
 
 
+def test_drawdown_strategy_round_trips(client):
+    body = {
+        "drawdown": {
+            "tax_free_cash": "staged",
+            "tax_free_years": 5,
+            "order": "allowance_first",
+            "personal_allowance": 12570,
+            "lump_sum_allowance": 268275,
+        }
+    }
+
+    assert _put(client, body).status_code == 200
+    assert _get(client).json() == body
+
+
+def test_partial_drawdown_keeps_only_what_was_set(client):
+    body = {"drawdown": {"order": "allowance_first"}}
+
+    assert _put(client, body).status_code == 200
+    assert _get(client).json() == body
+
+
 def _db_pensions(count):
     return [{"name": f"S{i}", "annual_income_gbp": 1000, "normal_retirement_age": 60} for i in range(count)]
 
@@ -98,6 +120,13 @@ def test_save_replaces_previous_inputs(client):
         {"employer_basis": "share"},
         {"lump_sums": [{"year": 2035}]},
         {"career_path": "yolo"},
+        {"drawdown": {"tax_free_cash": "all_at_once"}},
+        {"drawdown": {"tax_free_years": 0}},
+        {"drawdown": {"tax_free_years": 31}},
+        {"drawdown": {"order": "pension_first"}},
+        {"drawdown": {"personal_allowance": -1}},
+        {"drawdown": {"lump_sum_allowance": -1}},
+        {"drawdown": {"unknown": 1}},
         {"unknown": 1},
     ],
 )

@@ -1706,7 +1706,9 @@
         "salary_sacrifice": "Sacrificio salarial",
         "relief_at_source": "Relief at source (del salario neto)"
       },
-      "takeHome": "Neto: {{takeHome}} al año ({{monthly}} al mes), tras {{pension}} de pensión, {{tax}} de impuesto sobre la renta y {{ni}} de National Insurance."
+      "takeHome": "Neto: {{takeHome}} al año ({{monthly}} al mes), tras {{pension}} de pensión, {{tax}} de impuesto sobre la renta y {{ni}} de National Insurance.",
+      "pensionTaxFree": "Pensión retirada sin impuestos",
+      "pensionTaxable": "Pensión retirada sujeta a impuestos"
     },
     "combine": {
       "label": "Planificar junto con (opcional)",
@@ -1956,6 +1958,23 @@
       "stateAndDefinedBenefit": "Pensión estatal y prestación definida",
       "potIncome": "Fondo de pensión",
       "helper": "La línea del fondo muestra lo que paga cuando puede retirarse: solo la diferencia que queda tras la pensión estatal y de prestación definida cuando el gasto es mayor, en dinero de hoy, hasta agotarse. La otra línea es la pensión estatal y de prestación definida, que el fondo no modifica. El gasto de jubilación es el control separado de arriba, no este total."
+    },
+    "drawdown": {
+      "heading": "Cómo cobra su pensión",
+      "taxFreeCash": "Efectivo libre de impuestos",
+      "withWithdrawals": "El 25 % de cada retirada está libre de impuestos",
+      "staged": "En cuotas anuales iguales",
+      "years": "Años para cobrarlo (1 es un pago único)",
+      "order": "Orden de retiradas",
+      "savingsFirst": "Primero ahorros, luego pensión",
+      "allowanceFirst": "Pensión hasta el mínimo personal, luego ahorros, luego más pensión",
+      "personalAllowance": "Mínimo personal (£ al año)",
+      "lumpSumAllowance": "Límite de pago único (£)",
+      "helper": "Guardado para el hogar. El efectivo libre de impuestos escalonado es el 25 % de cada fondo cuando puede retirarse por primera vez, con el límite de pago único; cualquier otra retirada tributa.",
+      "assumptionWithWithdrawals": "Retiradas de pensión: el 25 % de cada una está libre de impuestos hasta agotar el límite de pago único de {{lumpSum}}; el resto tributa como ingresos.",
+      "assumptionStaged": "Retiradas de pensión: el efectivo libre de impuestos es el 25 % de cada fondo cuando puede retirarse por primera vez (hasta el límite de pago único de {{lumpSum}}), pagado en {{years}} cuotas anuales iguales aunque el gasto no lo necesite; cualquier otra retirada tributa como ingresos. Sustituye a la regla del 25 % de las notas anteriores.",
+      "assumptionAllowanceFirst": "Orden: cada persona retira primero pensión hasta el mínimo personal de {{allowance}}, después de la pensión estatal y de prestación definida y nunca más que el gasto del año; los ahorros pagan el resto y la pensión cubre lo que quede cuando se agoten. Sustituye a la regla de ahorros primero de las notas anteriores.",
+      "chartHeading": "Retiradas de pensión y ahorros usados"
     }
   },
   "portfolio": "Portafolio",

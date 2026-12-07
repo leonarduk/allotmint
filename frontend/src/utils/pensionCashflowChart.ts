@@ -14,6 +14,10 @@ export type ChartPoint = {
   lumpSum: number;
   /** Savings drawn this year to cover spending, shown as part of income. */
   savingsUsed: number;
+  /** Pension withdrawn this year free of income tax. */
+  taxFreeDrawn: number;
+  /** Pension withdrawn this year and taxed as income. */
+  taxableDrawn: number;
   spending: number | null;
   net: number | null;
   balance: number | null;
@@ -37,6 +41,8 @@ export function chartPoints(
       })),
       lumpSum: row.lumpSum,
       savingsUsed: row.savingsUsed,
+      taxFreeDrawn: row.taxFreeDrawn,
+      taxableDrawn: row.taxableDrawn,
       spending: row.spending,
       net: row.net,
       balance: row.balance,

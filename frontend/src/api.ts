@@ -3740,6 +3740,16 @@ export interface PensionLumpSum {
 }
 
 /** Forecast form inputs the owner has changed; absent keys use the page defaults. */
+/** How the household takes its pension; see `utils/drawdown.ts`. */
+export interface PensionDrawdownSettings {
+  tax_free_cash?: "with_withdrawals" | "staged";
+  /** Yearly instalments of tax-free cash when it is staged; 1 is a lump sum. */
+  tax_free_years?: number;
+  order?: "savings_first" | "allowance_first";
+  personal_allowance?: number;
+  lump_sum_allowance?: number;
+}
+
 export interface PensionForecastSettings {
   death_age?: number;
   retirement_age?: number;
@@ -3764,6 +3774,7 @@ export interface PensionForecastSettings {
   expense_items?: PensionExpenseItem[];
   db_pensions?: PensionDbScheme[];
   lump_sums?: PensionLumpSum[];
+  drawdown?: PensionDrawdownSettings;
 }
 
 const pensionSettingsUrl = (owner: string) =>

@@ -59,6 +59,24 @@ class DbPension(BaseModel):
     normal_retirement_age: int = Field(ge=0, le=100)
 
 
+class DrawdownSettings(BaseModel):
+    """How the household takes its pension in the cashflow.
+
+    Every field is optional; an absent one keeps the page's default (25% of each
+    withdrawal tax-free, savings spent first, the standard allowances).
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    tax_free_cash: Optional[Literal["with_withdrawals", "staged"]] = None
+    #: Yearly instalments of tax-free cash when staged; 1 is a single lump sum.
+    tax_free_years: Optional[int] = Field(None, ge=1, le=30)
+    #: Whether savings or the pension (up to the personal allowance) is used first.
+    order: Optional[Literal["savings_first", "allowance_first"]] = None
+    personal_allowance: Optional[float] = Field(None, ge=0, allow_inf_nan=False)
+    lump_sum_allowance: Optional[float] = Field(None, ge=0, allow_inf_nan=False)
+
+
 class PensionForecastSettings(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -87,6 +105,7 @@ class PensionForecastSettings(BaseModel):
     expense_items: Optional[list[ExpenseItem]] = Field(None, max_length=50)
     db_pensions: Optional[list[DbPension]] = Field(None, max_length=20)
     lump_sums: Optional[list[LumpSum]] = Field(None, max_length=50)
+    drawdown: Optional[DrawdownSettings] = None
 
     def to_dict(self) -> dict[str, Any]:
         return self.model_dump(mode="json", exclude_none=True)

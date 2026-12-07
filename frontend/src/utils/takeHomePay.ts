@@ -48,10 +48,15 @@ export type TakeHome = {
  * the gross contribution, not just the basic-rate relief the provider claims
  * (Finance Act 2004 s.192(4)).
  */
-function incomeTax(taxablePay: number, adjustedNet: number, extension: number) {
+function incomeTax(
+  taxablePay: number,
+  adjustedNet: number,
+  extension: number,
+  personalAllowance = PERSONAL_ALLOWANCE
+) {
   const allowance = Math.max(
     0,
-    PERSONAL_ALLOWANCE - Math.max(0, adjustedNet - ALLOWANCE_TAPER_FROM) / 2
+    personalAllowance - Math.max(0, adjustedNet - ALLOWANCE_TAPER_FROM) / 2
   );
   const taxable = Math.max(0, taxablePay - allowance);
   const basicTop = BASIC_RATE_BAND + extension;
@@ -77,10 +82,16 @@ function niablePay({ gross, method, year }: PayInput, contribution: number) {
   return gross - contribution + stillCharged;
 }
 
-type TaxedPay = Pick<PayInput, 'gross' | 'contribution' | 'method'>;
+type TaxedPay = Pick<PayInput, 'gross' | 'contribution' | 'method'> & {
+  /** Overrides the standard personal allowance, which is a plan setting. */
+  personalAllowance?: number;
+};
 
 /** Income tax on pay plus `other` taxable income received the same year. */
-function incomeTaxOnPay({ gross, method, ...pay }: TaxedPay, other: number) {
+function incomeTaxOnPay(
+  { gross, method, personalAllowance, ...pay }: TaxedPay,
+  other: number
+) {
   const contribution = Math.min(pay.contribution, gross);
   const atSource = method === 'relief_at_source';
   // `contribution` includes any tax relief (see PayInput): at source the saver
@@ -90,7 +101,8 @@ function incomeTaxOnPay({ gross, method, ...pay }: TaxedPay, other: number) {
   return incomeTax(
     (atSource ? gross : gross - contribution) + other,
     gross - contribution + other,
-    atSource ? contribution : 0
+    atSource ? contribution : 0,
+    personalAllowance
   );
 }
 

@@ -24,7 +24,8 @@ export function priceBasisLabel(people: CashflowPerson[]): string {
 /**
  * The chart's columns, so the file can be checked against what it plots: each
  * person's take-home income and the tax taken from it, then the household's
- * lump sums, savings drawn, spending and the balance that spending leaves.
+ * lump sums, savings drawn, pension withdrawn tax-free and taxable, spending
+ * and the balance that spending leaves.
  */
 function headerFor(people: CashflowPerson[]): string[] {
   return [
@@ -37,6 +38,8 @@ function headerFor(people: CashflowPerson[]): string[] {
     ]),
     'lump_sums',
     'savings_used',
+    'pension_tax_free',
+    'pension_taxable',
     'total_income',
     'spending',
     'net',
@@ -69,6 +72,8 @@ export function buildCashflowCsv(
       ]),
       escapeCell(money(row.lumpSum)),
       escapeCell(money(row.savingsUsed)),
+      escapeCell(money(row.taxFreeDrawn)),
+      escapeCell(money(row.taxableDrawn)),
       escapeCell(money(row.total)),
       escapeCell(money(row.spending)),
       escapeCell(money(row.net)),
@@ -184,6 +189,20 @@ export function buildYearCsv(row: CashflowRow, basis?: string): string {
     ],
     [row.year, 'summary', '', 'Net', money(row.net)],
     [row.year, 'summary', '', 'Savings used', money(row.savingsUsed)],
+    [
+      row.year,
+      'summary',
+      '',
+      'Pension withdrawn tax-free',
+      money(row.taxFreeDrawn),
+    ],
+    [
+      row.year,
+      'summary',
+      '',
+      'Pension withdrawn taxable',
+      money(row.taxableDrawn),
+    ],
     [row.year, 'summary', '', 'Savings balance', money(row.balance)],
     [row.year, 'summary', '', 'Pension pot remaining', money(row.pensionPot)],
     ...(basis ? [[row.year, 'summary', '', 'Price basis', basis]] : []),

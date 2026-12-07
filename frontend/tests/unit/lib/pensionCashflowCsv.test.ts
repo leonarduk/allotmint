@@ -23,7 +23,7 @@ function row(overrides: Partial<CashflowRow> = {}): CashflowRow {
   return {
     year: 2026,
     people: [
-      { age: 60, income: 24000.5, tax: 0, status: 'retired', potEmpty: false },
+      { age: 60, income: 24000.5, tax: 0, taxFreeDrawn: 0, taxableDrawn: 0, status: 'retired', potEmpty: false },
     ],
     total: 24000.5,
     lumpSum: 0,
@@ -31,6 +31,8 @@ function row(overrides: Partial<CashflowRow> = {}): CashflowRow {
     net: -5999.5,
     balance: 50000,
     savingsUsed: 5999.5,
+    taxFreeDrawn: 0,
+    taxableDrawn: 0,
     pensionPot: 100000,
     pensionPots: [{ owner: 'alex', balance: 100000 }],
     gap: -5999.5,
@@ -48,10 +50,11 @@ describe('buildCashflowCsv', () => {
     expect(csv).toBe(
       [
         '"year","Alex age","Alex status","Alex income","Alex tax","lump_sums",' +
-          '"savings_used","total_income","spending","net","savings_balance",' +
-          '"pension_pot","price_basis"',
-        '"2026","60","retired","24000.50","0.00","0.00","5999.50","24000.50",' +
-          '"30000.00","-5999.50","50000.00","100000.00","nominal (no inflation)"',
+          '"savings_used","pension_tax_free","pension_taxable","total_income",' +
+          '"spending","net","savings_balance","pension_pot","price_basis"',
+        '"2026","60","retired","24000.50","0.00","0.00","5999.50","0.00","0.00",' +
+          '"24000.50","30000.00","-5999.50","50000.00","100000.00",' +
+          '"nominal (no inflation)"',
         '',
       ].join('\r\n')
     );
@@ -84,7 +87,7 @@ describe('buildCashflowCsv', () => {
     );
 
     expect(csv).toContain(
-      '"24000.50","0.00","0.00","5999.50","24000.50","","","","100000.00",' +
+      '"5999.50","0.00","0.00","24000.50","","","","100000.00",' +
         '"nominal (no inflation)"'
     );
   });
@@ -205,6 +208,8 @@ describe('buildYearCsv', () => {
         '"2040","summary","","Total outgoings","15840.00"',
         '"2040","summary","","Net","3652.75"',
         '"2040","summary","","Savings used","0.00"',
+        '"2040","summary","","Pension withdrawn tax-free","0.00"',
+        '"2040","summary","","Pension withdrawn taxable","0.00"',
         '"2040","summary","","Savings balance","50000.00"',
         '"2040","summary","","Pension pot remaining","100000.00"',
         '',

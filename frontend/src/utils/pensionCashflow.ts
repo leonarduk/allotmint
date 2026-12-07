@@ -13,8 +13,11 @@ import {
   growPots,
   passOnPots,
   startingPots,
+  grossForTaxable,
+  takeTaxFreeCash,
   type Pot,
 } from './pensionPots';
+import { DEFAULT_DRAWDOWN, type Drawdown } from './drawdown';
 import { expenseItemAnnual, monthlyExpenses, type Budget } from './expenses';
 
 export type CashflowPerson = {
@@ -40,6 +43,10 @@ export type CashflowEntry = {
   income: number;
   /** Income tax estimated on this year's pension income. */
   tax: number;
+  /** Pension pot withdrawals this year that are free of income tax. */
+  taxFreeDrawn: number;
+  /** Pension pot withdrawals this year that are taxed as income. */
+  taxableDrawn: number;
   status: CashflowStatus;
   /** True once a pot this person draws can no longer pay its yearly amount. */
   potEmpty: boolean;
@@ -70,6 +77,10 @@ export type CashflowRow = {
   balance: number | null;
   /** Savings drawn this year to cover spending; not counted as income. */
   savingsUsed: number;
+  /** Pension pot withdrawals this year, household total, free of income tax. */
+  taxFreeDrawn: number;
+  /** Pension pot withdrawals this year, household total, taxed as income. */
+  taxableDrawn: number;
   /** Total defined contribution pot balance left after this year's draw. */
   pensionPot: number;
   /** Each owner's own pot balance left, so the chart can stack them separately. */
@@ -276,7 +287,8 @@ function yearBase(
 function personEntry(
   base: YearBase,
   draw: Draw,
-  pots: Pot[]
+  pots: Pot[],
+  personalAllowance: number
 ): CashflowEntry & { emptied: string[]; lines: CashflowLine[] } {
   const { person, age, status, pay, pension, whole, share } = base;
   if (status === 'ended') {
@@ -285,20 +297,26 @@ function personEntry(
       status,
       income: 0,
       tax: 0,
+      taxFreeDrawn: 0,
+      taxableDrawn: 0,
       potEmpty: false,
       emptied: [],
       lines: [],
     };
   }
   const tax =
-    pensionIncomeTax(pay.input, (pension.total + draw.taxable) * whole) *
-    share;
+    pensionIncomeTax(
+      { ...pay.input, personalAllowance },
+      (pension.total + draw.taxable) * whole
+    ) * share;
   return {
     age,
     status,
     income:
       (pay.takeHome?.takeHome ?? 0) * share + pension.total + draw.paid - tax,
     tax,
+    taxFreeDrawn: draw.paid - draw.taxable,
+    taxableDrawn: draw.taxable,
     potEmpty:
       draw.potEmpty ||
       pots.some((pot) => pot.holder === person.owner && pot.empty),
@@ -361,7 +379,8 @@ function personLines(
     schemes.length ? 'DB pension (other)' : 'DB pension',
     pension.defined - named
   );
-  add('DC pot draw', draw.paid);
+  add('DC pot draw - tax-free', draw.paid - draw.taxable);
+  add('DC pot draw - taxable', draw.taxable);
   add('Income tax on pensions', -tax);
   return lines;
 }
@@ -392,6 +411,7 @@ type Household = {
   /** The day the table is built; the current year counts only the rest of it. */
   today?: Date;
   pots: Pot[];
+  drawdown: Drawdown;
 };
 
 /** What the household spends a year now, leaving out lines that have ended. */
@@ -485,12 +505,53 @@ function workingBalance(
   return entry === undefined ? null : entry.pot_gbp;
 }
 
+type AllowanceFill = {
+  bases: YearBase[];
+  draws: Draw[];
+  pots: Pot[];
+  window: YearWindow;
+  allowance: number;
+  spending: number;
+  lumpSum: number;
+};
+
+/**
+ * The pension-first order: before savings are touched, each person draws their
+ * pot up to the personal allowance not already used by their State Pension,
+ * defined benefit income and earlier taxable draws. A draw never exceeds the
+ * year's remaining spending need, so surplus pension is not taken just to fill
+ * the allowance.
+ */
+function fillAllowance(fill: AllowanceFill): void {
+  const { bases, draws, pots, window, allowance, spending, lumpSum } = fill;
+  bases.forEach((base, i) => {
+    if (base.status === 'ended') return;
+    const owner = base.person.owner;
+    if (potBalanceFor(pots, owner, canDrawOwnPot(base)) <= 0) return;
+    const income = bases.reduce(
+      (sum, other, j) =>
+        sum + personEntry(other, draws[j], pots, allowance).income,
+      0
+    );
+    const remaining = spending - income - lumpSum;
+    const taxable = (base.pension.total + draws[i].taxable) * base.whole;
+    const room = Math.max(0, allowance - taxable) * base.share;
+    const wanted = Math.min(grossForTaxable(pots, owner, room), remaining);
+    if (wanted <= 0.005) return;
+    draws[i] = mergeDraw(
+      draws[i],
+      drawPots(pots, owner, canDrawOwnPot(base), window.share, wanted, false)
+    );
+  });
+}
+
 function cashflowYear(
   household: Household,
   year: number,
   savingsAvailable: number
 ): Omit<CashflowRow, 'balance'> {
-  const { people, pots } = household;
+  const { people, pots, drawdown } = household;
+  const allowance = drawdown.personalAllowance;
   const window = yearWindow(year, household.today);
   const timelines = people.map((p) => timelineIn(p, year));
   passOnPots(
@@ -521,22 +582,39 @@ function cashflowYear(
       .filter((base) => base.status === 'retired')
       .map((base) => base.person.owner)
   );
+  // Staged tax-free cash is paid whether or not spending needs it.
+  bases.forEach((base, i) => {
+    if (base.status === 'ended') return;
+    const paid = takeTaxFreeCash(
+      pots,
+      base.person.owner,
+      canDrawOwnPot(base),
+      window.share
+    );
+    draws[i] = mergeDraw(draws[i], { ...emptyDraw(), paid });
+  });
   if (spending === null) {
     // No spending figure: keep the old illustrative annuity draw.
     bases.forEach((base, i) => {
       if (base.status === 'ended') return;
-      draws[i] = drawPots(
-        pots,
-        base.person.owner,
-        canDrawOwnPot(base),
-        window.share,
-        undefined,
-        false
+      draws[i] = mergeDraw(
+        draws[i],
+        drawPots(
+          pots,
+          base.person.owner,
+          canDrawOwnPot(base),
+          window.share,
+          undefined,
+          false
+        )
       );
     });
-    entries = bases.map((base, i) => personEntry(base, draws[i], pots));
+    entries = bases.map((base, i) => personEntry(base, draws[i], pots, allowance));
   } else {
-    entries = bases.map((base, i) => personEntry(base, draws[i], pots));
+    if (known && drawdown.order === 'allowance_first') {
+      fillAllowance({ bases, draws, pots, window, allowance, spending, lumpSum });
+    }
+    entries = bases.map((base, i) => personEntry(base, draws[i], pots, allowance));
     if (known) {
       // Savings pay the spending gap first; a lump sum received this year
       // reduces the gap before savings are touched. Only the rest is drawn
@@ -555,7 +633,7 @@ function cashflowYear(
           : potBalanceFor(pots, base.person.owner, canDrawOwnPot(base))
       );
       const capacity = capacities.reduce((sum, value) => sum + value, 0);
-      entries = bases.map((base, i) => personEntry(base, draws[i], pots));
+      entries = bases.map((base, i) => personEntry(base, draws[i], pots, allowance));
       const total = entries.reduce((sum, entry) => sum + entry.income, 0);
       // Surplus guaranteed income and savings offset the household shortfall
       // before any pot is touched. Drawing only the remaining gap stops one
@@ -575,7 +653,7 @@ function cashflowYear(
         draws[i] = mergeDraw(draws[i], more);
       });
     }
-    entries = bases.map((base, i) => personEntry(base, draws[i], pots));
+    entries = bases.map((base, i) => personEntry(base, draws[i], pots, allowance));
   }
   // Both draw paths defer growth so each pot grows once for the year, not
   // once per top-up pass. A working person's own pot is already projected to
@@ -608,6 +686,8 @@ function cashflowYear(
     survivor,
     emptied: draws.flatMap((draw) => draw.emptied),
     savingsUsed,
+    taxFreeDrawn: entries.reduce((sum, entry) => sum + entry.taxFreeDrawn, 0),
+    taxableDrawn: entries.reduce((sum, entry) => sum + entry.taxableDrawn, 0),
     net: known ? total + lumpSum - spending : null,
     gap: stopped && known ? total - spending : null,
     lines: [
@@ -656,7 +736,7 @@ export function buildCashflow(
   currentYear: number,
   current?: Budget | number,
   startingSavings = 0,
-  options: { today?: Date } = {}
+  options: { today?: Date; drawdown?: Drawdown } = {}
 ): CashflowRow[] {
   const last = Math.max(
     currentYear,
@@ -669,7 +749,8 @@ export function buildCashflow(
     retirementSpending,
     current,
     today: options.today,
-    pots: startingPots(people),
+    drawdown: options.drawdown ?? DEFAULT_DRAWDOWN,
+    pots: startingPots(people, options.drawdown ?? DEFAULT_DRAWDOWN),
   };
   const rows: CashflowRow[] = [];
   let balance: number | null = startingSavings;

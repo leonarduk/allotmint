@@ -15,6 +15,7 @@ import {
   getPensionProfile,
   getPortfolio,
   type PensionForecastResponse,
+  type PensionDrawdownSettings,
   type PensionForecastSettings,
   type PensionForecastYear,
   type PensionIncomeBreakdown,
@@ -43,6 +44,8 @@ import {
   type Budget,
 } from "../utils/expenses";
 import HouseholdBudget from "../components/HouseholdBudget";
+import DrawdownStrategy from "../components/DrawdownStrategy";
+import { resolveDrawdown } from "../utils/drawdown";
 import { isaSavings, type IsaSavings } from "../utils/isaSavings";
 import {
   nonPensionSavings,
@@ -142,6 +145,14 @@ export default function PensionForecast() {
     const next = { ...budget, ...patch };
     update(next);
     if (partner) partnerPlan.update(next);
+  };
+  // The strategy is the household's, saved on each person like the budget.
+  const savedDrawdown =
+    settings.drawdown ?? (partner ? partnerPlan.settings.drawdown : undefined);
+  const drawdown = resolveDrawdown(savedDrawdown);
+  const updateDrawdown = (next: PensionDrawdownSettings) => {
+    update({ drawdown: next });
+    if (partner) partnerPlan.update({ drawdown: next });
   };
   const contributions = monthlyContributions(settings);
   const monthlySavings = contributions.own;
@@ -1194,6 +1205,14 @@ export default function PensionForecast() {
             />
           )}
           {owner && (
+            <DrawdownStrategy
+              key={`${owner}+${partner}`}
+              saved={savedDrawdown}
+              update={updateDrawdown}
+              loading={ownSettingsLoading || partnerPlan.loading}
+            />
+          )}
+          {owner && (
             <HouseholdBudget
               householdKey={`${owner}+${partner}`}
               settings={budget}
@@ -1251,6 +1270,7 @@ export default function PensionForecast() {
             {combined && (
               <CombinedPensionCashflow
                 {...combined}
+                drawdown={drawdown}
                 formatMoney={(value) => currencyFormatter.format(value)}
               />
             )}

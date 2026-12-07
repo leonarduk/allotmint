@@ -1,9 +1,15 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { getPropertySummary, type PropertySummary } from '../api';
+import {
+  getPropertyHistory,
+  getPropertySummary,
+  type PropertyHistoryPoint,
+  type PropertySummary,
+} from '../api';
 import { useIncludeProperty } from '../hooks/useIncludeProperty';
 import { money } from '../lib/money';
+import { StepSparkline } from './StepSparkline';
 
 /** A recorded figure older than this is called out, not hidden. */
 const STALE_AFTER_DAYS = 180;
@@ -56,7 +62,30 @@ export function PropertyEquitySummary({ owners, investmentsGbp }: Props) {
     };
   }, [key]);
 
+  // Worth over time is fetched only while the toggle is on (#11812).
+  const [history, setHistory] = useState<{
+    key: string;
+    series: PropertyHistoryPoint[];
+  } | null>(null);
+  useEffect(() => {
+    if (!key || !include) return undefined;
+    let current = true;
+    getPropertyHistory(key.split('+')).then(
+      (result) => {
+        if (current) setHistory({ key, series: result.series ?? [] });
+      },
+      () => {
+        // Optional extra: a failure just leaves the chart out.
+        if (current) setHistory(null);
+      }
+    );
+    return () => {
+      current = false;
+    };
+  }, [key, include]);
+
   const data = summary?.key === key ? summary.data : null;
+  const series = history?.key === key ? history.series : [];
   if (!data || !Array.isArray(data.properties) || data.properties.length === 0)
     return null;
 
@@ -121,6 +150,36 @@ export function PropertyEquitySummary({ owners, investmentsGbp }: Props) {
               </li>
             ))}
           </ul>
+          {series.length >= 2 && (
+            <div data-testid="property-worth-history">
+              <h3 className="font-medium">
+                {t('group.property.historyHeading')}
+              </h3>
+              <StepSparkline
+                label={t('group.property.historyLabel')}
+                points={series.map((p) => ({ date: p.date, value: p.net_gbp }))}
+                until={new Date().toISOString().slice(0, 10)}
+                width={320}
+                height={64}
+                className="text-[var(--surface-card-color)]"
+              />
+              <ul className="mt-1 space-y-0.5 text-[var(--surface-muted-color)]">
+                {[...series].reverse().map((p) => (
+                  <li key={p.date}>
+                    {t('group.property.historyLine', {
+                      date: p.date,
+                      net: money(p.net_gbp),
+                      value: money(p.value_gbp),
+                      mortgage: money(p.mortgage_gbp),
+                    })}
+                  </li>
+                ))}
+              </ul>
+              <p className="text-xs text-[var(--surface-muted-color)]">
+                {t('group.property.historyNote')}
+              </p>
+            </div>
+          )}
           <p className="text-xs text-[var(--surface-muted-color)]">
             {t('group.property.note')}
           </p>

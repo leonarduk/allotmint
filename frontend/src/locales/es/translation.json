@@ -200,6 +200,7 @@
     "sleeveNote": "Valor en cada bloque (núcleo y, p. ej., especulativo) según las asignaciones de cada titular; configúrelos en la página Estrategia."
   },
   "app": {
+    "skipToContent": "Saltar al contenido principal",
     "close": "Cerrar",
     "last": "Último:",
     "loading": "Cargando…",
@@ -216,6 +217,9 @@
       "preferences": "Configuración"
     },
     "modes": {
+      "alerts": "Alertas",
+      "createaccount": "Crear cuenta",
+      "virtual": "Cartera virtual",
       "accounts": "Cuentas",
       "alertsettings": "Configuración de alertas",
       "allocation": "Asignación",
@@ -715,7 +719,11 @@
       "line": "{{name}}: {{share}} % de participación, valor {{value}} a fecha de {{valueDate}}, hipoteca {{mortgage}}, neto {{net}}.",
       "mortgageAsOf": "Saldo de la hipoteca a fecha de {{date}}.",
       "stale": "La cifra tiene más de seis meses.",
-      "note": "Solo informativo. El valor y la hipoteca son los registrados, ponderados por la participación de cada propietario, y no se revalorizan. No forman parte de las cifras de inversión anteriores."
+      "note": "Solo informativo. El valor y la hipoteca son los registrados, ponderados por la participación de cada propietario, y no se revalorizan. No forman parte de las cifras de inversión anteriores.",
+      "historyHeading": "Patrimonio a lo largo del tiempo",
+      "historyLabel": "Patrimonio inmobiliario a lo largo del tiempo, neto de hipoteca",
+      "historyLine": "{{date}}: neto {{net}} (valor {{value}}, hipoteca {{mortgage}})",
+      "historyNote": "Creado solo con los valores y saldos que registró. Cada fecha usa la última cifra hasta ese día; no se estima nada entre medias."
     }
   },
   "holdingsTable": {
@@ -5742,6 +5750,12 @@
     "liability": "Propietarios responsables",
     "asOf": "a fecha de {{date}}",
     "mortgageLine": "{{lender}}: {{balance}} a fecha de {{date}}, {{rate}} % {{type}}, responsables: {{liable}}",
-    "equity": "Valor menos hipotecas: {{equity}}"
+    "equity": "Valor menos hipotecas: {{equity}}",
+    "updateValue": "Actualizar valor",
+    "updateBalance": "Actualizar saldo",
+    "asOfDate": "A fecha de",
+    "valueHistory": "Historial de valor de {{name}}",
+    "valueHistoryList": "Historial de valor",
+    "balanceHistoryList": "Historial de saldo: {{lender}}"
   }
 }

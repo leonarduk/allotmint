@@ -3,6 +3,7 @@ import { useLocation, useSearchParams } from "react-router-dom";
 
 import { readRouteScopeQuery } from "../routes/registry";
 import type { Account, OwnerSummary } from "../types";
+import { useDefaultOwner } from "./useDefaultOwner";
 
 export type UnknownSelection = { kind: "owner" | "account"; value: string };
 
@@ -11,13 +12,14 @@ export type UnknownSelection = { kind: "owner" | "account"; value: string };
 const findId = (ids: string[], wanted: string | null) =>
   ids.find((id) => id.toLowerCase() === wanted?.toLowerCase()) ?? null;
 
-/** The household user named by `?owner=`, else the first one. */
+/** The household user named by `?owner=`, else the default owner. */
 export function useOwnerSelection(owners: OwnerSummary[]) {
   const location = useLocation();
   const [, setSearchParams] = useSearchParams();
   const query = readRouteScopeQuery(location.search);
   const match = findId(owners.map((entry) => entry.owner), query.owner);
-  const owner = match ?? owners[0]?.owner ?? "";
+  const defaultOwner = useDefaultOwner(owners);
+  const owner = match ?? defaultOwner;
 
   const select = useCallback(
     (nextOwner: string, nextAccount?: string | null) => {

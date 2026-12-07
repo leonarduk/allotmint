@@ -14,7 +14,7 @@ import { useFetch } from '../hooks/useFetch';
 import { useReportingCurrency } from '../hooks/useReportingCurrency';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
-import { createOwnerDisplayLookup, findOwnerForUser } from '../utils/owners';
+import { createOwnerDisplayLookup, pickDefaultOwner } from '../utils/owners';
 import { useAuth } from '../AuthContext';
 import { useDemoReadOnly } from '../hooks/useDemoReadOnly';
 import { TransactionEditorForm } from './transactions/TransactionEditorForm';
@@ -274,8 +274,7 @@ export function TransactionsPage({ owners, inputOnly = false }: Props) {
     if (owners.length === 0) {
       return;
     }
-    const defaultOwner =
-      findOwnerForUser(owners, user)?.owner ?? owners[0].owner;
+    const defaultOwner = pickDefaultOwner(owners, user);
     setManualOwner((current) => current || defaultOwner);
   }, [owners, user]);
 

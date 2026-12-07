@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { OwnerSelector } from '../components/OwnerSelector';
 import {
   getDividends,
   getGroupPortfolio,
@@ -144,17 +145,7 @@ export default function Dividends() {
           margin: '1rem 0',
         }}
       >
-        <label>
-          {t('dividends.owner')}{' '}
-          <select value={owner} onChange={(e) => setOwner(e.target.value)}>
-            <option value="">{t('dividends.allOwners')}</option>
-            {owners.map((o) => (
-              <option key={o.owner} value={o.owner}>
-                {o.full_name || o.owner}
-              </option>
-            ))}
-          </select>
-        </label>
+        <OwnerSelector owners={owners} selected={owner} onSelect={setOwner} allValue="" />
         <label>
           {t('dividends.period')}{' '}
           <select

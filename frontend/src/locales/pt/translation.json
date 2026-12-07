@@ -1675,6 +1675,7 @@
     "signalsTableNote": "Cada sinal é medido na sua própria janela de análise (indicada na coluna «Porquê»), que pode diferir da variação de preço de {{period}} mostrada acima."
   },
   "owner": {
+    "all": "Todos os titulares",
     "label": "Proprietário",
     "select": "Selecione um proprietário."
   },
@@ -2822,8 +2823,6 @@
     "title": "Regras de negociação",
     "loadingOwners": "Carregando titulares...",
     "noOwners": "Nenhuma conta está disponível para o seu usuário. Entre em contato com um administrador se acredita que isso é um erro.",
-    "chooseOwnerPrompt": "Escolha de quem editar as configurações.",
-    "selectOwner": "Selecionar titular",
     "holdDays": "Dias mínimos de retenção",
     "holdDaysHelp": "O número de dias que uma posição deve ser mantida antes de poder ser vendida. Medido em dias corridos.",
     "maxTrades": "Máx. de operações / mês",
@@ -2846,7 +2845,6 @@
     "add": "Adicionar",
     "subtitle": "As regras de conformidade que regem como esta conta pode negociar e os tickers pré-aprovados para as contornar.",
     "accountHeading": "Sessão iniciada como",
-    "selectOwnerPrompt": "Selecione um titular de conta para ver as respetivas definições.",
     "newTickerLabel": "Ticker",
     "newDateLabel": "Data de aprovação",
     "pageDescription": "Regras que controlam quais operações esta conta pode realizar sem aprovação adicional.",
@@ -3609,7 +3607,6 @@
   "tradingCosts": {
     "title": "Custos de negociação",
     "description": "Quanto custaram as operações do seu registo e as mesmas operações com os preçários publicados das plataformas. Apenas informação e cálculo, não é aconselhamento.",
-    "owner": "Titular",
     "loading": "A carregar os custos de negociação…",
     "error": "Não foi possível carregar os custos de negociação: {{message}}",
     "unknown": "desconhecido",
@@ -3700,7 +3697,6 @@
       "plan_by_todays_value": "Os planos dependentes do valor são escolhidos pelo valor de hoje, também para operações passadas.",
       "frequency_per_account": "Os escalões de negociador frequente contam as operações sobre ações do mês anterior neste registo, por conta."
     },
-    "household": "Todos os titulares (agregado familiar)",
     "scope": "Âmbito: {{scope}}; todas as datas registadas até {{today}}. Comissões = comissões de negociação (incl. imposto de selo e câmbio) mais encargos da conta.",
     "householdNoPlatforms": "A comparação de tarifas das plataformas é por titular: escolha um titular para a ver. As percentagens do valor negociado são mostradas apenas por titular.",
     "last12": "Comissões pagas nos últimos 12 meses (comissões de negociação mais encargos da conta): {{total}} ({{trades}} operações, {{unknown}} sem comissão registada, excluídas)."
@@ -3850,8 +3846,6 @@
   "dividends": {
     "title": "Dividendos",
     "description": "Rendimentos de dividendos recebidos, por período e por posição. Valores em moedas diferentes são mostrados em separado, nunca somados.",
-    "owner": "Titular",
-    "allOwners": "Todos os titulares",
     "period": "Agrupar por",
     "periods": {
       "taxYear": "Ano fiscal",

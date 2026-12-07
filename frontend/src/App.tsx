@@ -57,7 +57,7 @@ import ClassifyHoldings from './pages/ClassifyHoldings';
 import PensionForecast from './pages/PensionForecast';
 import TaxTools from './pages/TaxTools';
 import Alerts from './pages/Alerts';
-import { sanitizeOwners, findOwnerForUser } from './utils/owners';
+import { sanitizeOwners, pickDefaultOwner } from './utils/owners';
 import {
   deriveModeFromLocation,
   legacyRedirectPath,
@@ -349,7 +349,7 @@ export default function App({ onLogout }: AppProps) {
         );
       } else if (owners.length > 0) {
         // URL redirect is handled by the render-time <Navigate> in renderMainContent.
-        setSelectedOwner(findOwnerForUser(owners, user)?.owner ?? owners[0].owner);
+        setSelectedOwner(pickDefaultOwner(owners, user));
       }
     } else if (newMode === 'instrument') {
       setSelectedGroup(segs[1] ?? '');
@@ -676,7 +676,7 @@ export default function App({ onLogout }: AppProps) {
       !getFamilyMvpRedirectPath(location.pathname, location.search, familyMvpEnabled, familyMvpEntryPath) &&
       !redirectSegs[1];
     if (rootRedirectAllowed && redirectMode === 'owner' && owners.length > 0) {
-      const owner = findOwnerForUser(owners, user)?.owner ?? owners[0].owner;
+      const owner = pickDefaultOwner(owners, user);
       return <Navigate to={`/portfolio/${encodePathSegment(owner)}`} replace />;
     }
     // A bare /performance?group=<slug> is a deliberate group-scope landing

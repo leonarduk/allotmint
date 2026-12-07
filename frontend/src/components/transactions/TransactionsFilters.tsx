@@ -56,7 +56,7 @@ export function TransactionsFilters({
         value={owner}
         onChange={onOwnerChange}
         options={[
-          { value: "", label: t("transactionsFilters.all") },
+          { value: "", label: t("owner.all") },
           ...owners.map((entry) => ({
             value: entry.owner,
             label: getOwnerDisplayName(ownerLookup, entry.owner, entry.owner),

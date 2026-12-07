@@ -8,12 +8,15 @@ type Props = {
   owners: OwnerSummary[];
   selected: string;
   onSelect: (owner: string) => void;
+  /** Adds an "All owners" choice with this value, for pages that can total them. */
+  allValue?: string;
 };
 
 export const OwnerSelector = memo(function OwnerSelector({
   owners,
   selected,
   onSelect,
+  allValue,
 }: Props) {
   const { t } = useTranslation();
   const handleChange = useCallback<ChangeEventHandler<HTMLSelectElement>>(
@@ -26,10 +29,13 @@ export const OwnerSelector = memo(function OwnerSelector({
       label={t("owner.label")}
       value={selected}
       onChange={handleChange}
-      options={owners.map((o) => ({
-        value: o.owner,
-        label: o.full_name?.trim() ? o.full_name : o.owner,
-      }))}
+      options={[
+        ...(allValue === undefined ? [] : [{ value: allValue, label: t("owner.all") }]),
+        ...owners.map((o) => ({
+          value: o.owner,
+          label: o.full_name?.trim() ? o.full_name : o.owner,
+        })),
+      ]}
     />
   );
 });

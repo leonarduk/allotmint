@@ -182,7 +182,7 @@ describe('Dividends page', () => {
     await screen.findByText('NOPAY.L');
     await screen.findByRole('option', { name: 'joe' });
 
-    fireEvent.change(screen.getByLabelText(i18n.t('dividends.owner')), {
+    fireEvent.change(screen.getByLabelText(i18n.t('owner.label'), { exact: false }), {
       target: { value: 'joe' },
     });
 

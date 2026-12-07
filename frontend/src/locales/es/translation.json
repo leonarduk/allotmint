@@ -1975,6 +1975,13 @@
       "assumptionWithWithdrawals": "Retiradas de pensión: el 25 % de cada una está libre de impuestos hasta agotar el límite de pago único de {{lumpSum}}; el resto tributa como ingresos.",
       "assumptionStaged": "Retiradas de pensión: el efectivo libre de impuestos es el 25 % de cada fondo cuando puede retirarse por primera vez (hasta el límite de pago único de {{lumpSum}}), pagado en {{years}} cuotas anuales iguales aunque el gasto no lo necesite; cualquier otra retirada tributa como ingresos. Sustituye a la regla del 25 % de las notas anteriores.",
       "assumptionAllowanceFirst": "Orden: cada persona retira primero pensión hasta el mínimo personal de {{allowance}}, después de la pensión estatal y de prestación definida y nunca más que el gasto del año; los ahorros pagan el resto y la pensión cubre lo que quede cuando se agoten. Sustituye a la regla de ahorros primero de las notas anteriores.",
+      "basicRateFirst": "Pensión hasta el límite del tipo básico, luego ahorros y luego más pensión",
+      "bandSurplus": "Si el tramo supera lo que requieren los gastos",
+      "surplusNeeded": "Retirar solo lo que requieren los gastos",
+      "surplusSave": "Llenar siempre el tramo y pasar el excedente a los ahorros",
+      "basicRateLimit": "Límite del tipo básico (£ de renta imponible al año, por persona)",
+      "assumptionBasicRateNeeded": "Orden: primero cuentan la pensión estatal y las de prestación definida; después se retira la pensión de cada persona hasta que su renta imponible llegue a {{limit}} (20 % de impuesto por encima del mínimo exento de {{allowance}}), en la medida en que los gastos lo requieran después de impuestos; los ahorros pagan el resto y se retira más pensión cuando se agotan. Esto sustituye la regla de ahorros primero de las notas anteriores.",
+      "assumptionBasicRateSave": "Orden: primero cuentan la pensión estatal y las de prestación definida; después se retira la pensión de cada persona hasta que su renta imponible llegue a {{limit}} (20 % de impuesto por encima del mínimo exento de {{allowance}}), lo requieran o no los gastos. El excedente después de impuestos aparece en Neto y se suma a los ahorros (no se aplican los límites de aportación a ISA). Los ahorros pagan cualquier déficit y se retira más pensión cuando se agotan. Esto sustituye la regla de ahorros primero de las notas anteriores.",
       "chartHeading": "Retiradas de pensión y ahorros usados"
     },
     "snapshot": {

@@ -3745,7 +3745,10 @@ export interface PensionDrawdownSettings {
   tax_free_cash?: "with_withdrawals" | "staged";
   /** Yearly instalments of tax-free cash when it is staged; 1 is a lump sum. */
   tax_free_years?: number;
-  order?: "savings_first" | "allowance_first";
+  order?: "savings_first" | "allowance_first" | "basic_rate_first";
+  /** Taxable income per person that `basic_rate_first` draws up to. */
+  basic_rate_limit?: number;
+  band_surplus?: "needed" | "save";
   personal_allowance?: number;
   lump_sum_allowance?: number;
 }

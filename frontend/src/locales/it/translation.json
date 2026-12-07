@@ -1975,6 +1975,13 @@
       "assumptionWithWithdrawals": "Prelievi di pensione: il 25% di ciascuno è esentasse fino a esaurire il limite di {{lumpSum}}; il resto è tassato come reddito.",
       "assumptionStaged": "Prelievi di pensione: il capitale esentasse è il 25% di ogni fondo quando può essere usato per la prima volta (fino al limite di {{lumpSum}}), pagato in {{years}} rate annuali uguali anche se la spesa non lo richiede; ogni altro prelievo è tassato come reddito. Sostituisce la regola del 25% nelle note sopra.",
       "assumptionAllowanceFirst": "Ordine: ogni persona preleva prima la pensione fino alla franchigia personale di {{allowance}}, dopo pensione statale e a prestazione definita e mai oltre il fabbisogno di spesa dell'anno; i risparmi pagano il resto e la pensione copre il residuo quando i risparmi finiscono. Sostituisce la regola «prima i risparmi» nelle note sopra.",
+      "basicRateFirst": "Pensione fino al limite dell'aliquota base, poi risparmi, poi altra pensione",
+      "bandSurplus": "Se lo scaglione supera quanto richiedono le spese",
+      "surplusNeeded": "Prelevare solo quanto richiedono le spese",
+      "surplusSave": "Riempire sempre lo scaglione e spostare l'eccedenza nei risparmi",
+      "basicRateLimit": "Limite aliquota base (£ di reddito imponibile all’anno, per persona)",
+      "assumptionBasicRateNeeded": "Ordine: contano prima la pensione statale e quelle a prestazione definita, poi la pensione di ciascuna persona viene prelevata finché il suo reddito imponibile raggiunge {{limit}} (imposta del 20% oltre la quota esente di {{allowance}}), per quanto le spese richiedono al netto delle imposte; i risparmi pagano il resto e si preleva altra pensione quando finiscono. Questo sostituisce la regola «prima i risparmi» nelle note sopra.",
+      "assumptionBasicRateSave": "Ordine: contano prima la pensione statale e quelle a prestazione definita, poi la pensione di ciascuna persona viene prelevata finché il suo reddito imponibile raggiunge {{limit}} (imposta del 20% oltre la quota esente di {{allowance}}), che le spese lo richiedano o no. L’eccedenza netta compare in Netto e si aggiunge ai risparmi (i limiti di versamento ISA non sono applicati). I risparmi pagano eventuali ammanchi e si preleva altra pensione quando finiscono. Questo sostituisce la regola «prima i risparmi» nelle note sopra.",
       "chartHeading": "Prelievi di pensione e risparmi usati"
     },
     "snapshot": {

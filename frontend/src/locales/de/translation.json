@@ -1975,6 +1975,13 @@
       "assumptionWithWithdrawals": "Rentenentnahmen: 25 % jeder Entnahme sind steuerfrei, bis der Freibetrag für Einmalzahlungen von {{lumpSum}} aufgebraucht ist; der Rest wird als Einkommen versteuert.",
       "assumptionStaged": "Rentenentnahmen: Der steuerfreie Betrag sind 25 % jedes Topfes, sobald er erstmals entnommen werden kann (bis zum Freibetrag für Einmalzahlungen von {{lumpSum}}), ausgezahlt in {{years}} gleichen Jahresraten, ob die Ausgaben ihn brauchen oder nicht; jede weitere Entnahme wird als Einkommen versteuert. Das ersetzt die 25-%-Regel in den Hinweisen oben.",
       "assumptionAllowanceFirst": "Reihenfolge: Jede Person entnimmt zuerst Rente bis zum Grundfreibetrag von {{allowance}}, nach staatlicher und leistungsorientierter Rente und nie mehr als der Ausgabenbedarf des Jahres; Ersparnisse zahlen den Rest, und die Rente deckt den Rest, sobald die Ersparnisse aufgebraucht sind. Das ersetzt die Regel „Ersparnisse zuerst“ in den Hinweisen oben.",
+      "basicRateFirst": "Pension bis zur Basissteuersatz-Grenze, dann Ersparnisse, dann weitere Pension",
+      "bandSurplus": "Wenn das Band mehr ergibt als die Ausgaben erfordern",
+      "surplusNeeded": "Nur so viel entnehmen, wie die Ausgaben erfordern",
+      "surplusSave": "Band immer ausschöpfen und den Überschuss zu den Ersparnissen legen",
+      "basicRateLimit": "Basissteuersatz-Grenze (£ zu versteuerndes Einkommen pro Jahr und Person)",
+      "assumptionBasicRateNeeded": "Reihenfolge: Zuerst zählen die staatliche Rente und leistungsorientierte Pensionen, dann wird die Pension jeder Person entnommen, bis ihr zu versteuerndes Einkommen {{limit}} erreicht (20 % Steuer über dem Freibetrag von {{allowance}}), soweit die Ausgaben es nach Steuern erfordern; Ersparnisse zahlen den Rest, und weitere Pension wird entnommen, wenn die Ersparnisse aufgebraucht sind. Dies ersetzt die Regel „Ersparnisse zuerst“ in den Hinweisen oben.",
+      "assumptionBasicRateSave": "Reihenfolge: Zuerst zählen die staatliche Rente und leistungsorientierte Pensionen, dann wird die Pension jeder Person entnommen, bis ihr zu versteuerndes Einkommen {{limit}} erreicht (20 % Steuer über dem Freibetrag von {{allowance}}), auch wenn die Ausgaben das nicht erfordern. Ein Überschuss nach Steuern erscheint unter Netto und fließt in die Ersparnisse (ISA-Einzahlungsgrenzen werden nicht angewendet). Ersparnisse zahlen einen Fehlbetrag, und weitere Pension wird entnommen, wenn die Ersparnisse aufgebraucht sind. Dies ersetzt die Regel „Ersparnisse zuerst“ in den Hinweisen oben.",
       "chartHeading": "Rentenentnahmen und genutzte Ersparnisse"
     },
     "snapshot": {

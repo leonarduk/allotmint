@@ -77,6 +77,13 @@ def test_drawdown_strategy_round_trips(client):
     assert _get(client).json() == body
 
 
+def test_basic_rate_order_round_trips(client):
+    body = {"drawdown": {"order": "basic_rate_first", "basic_rate_limit": 50270, "band_surplus": "save"}}
+
+    assert _put(client, body).status_code == 200
+    assert _get(client).json()["drawdown"] == body["drawdown"]
+
+
 def test_partial_drawdown_keeps_only_what_was_set(client):
     body = {"drawdown": {"order": "allowance_first"}}
 
@@ -126,6 +133,8 @@ def test_save_replaces_previous_inputs(client):
         {"drawdown": {"order": "pension_first"}},
         {"drawdown": {"personal_allowance": -1}},
         {"drawdown": {"lump_sum_allowance": -1}},
+        {"drawdown": {"basic_rate_limit": -1}},
+        {"drawdown": {"band_surplus": "spend"}},
         {"drawdown": {"unknown": 1}},
         {"unknown": 1},
     ],

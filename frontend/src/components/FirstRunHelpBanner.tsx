@@ -6,14 +6,16 @@ import { useConfig } from '../ConfigContext';
 import { isModeEnabled } from '../pageManifest';
 import { isAdvancedAnalyticsEnabled } from '../routes/registry';
 import { visibleHelpPages } from '../lib/helpPages';
+import type { Mode } from '../modes';
 import { loadJSON, saveJSON } from '../utils/storage';
 
 // Persisted once the user dismisses the banner so it never reappears (#7827).
 export const FIRST_RUN_HELP_DISMISSED_KEY = 'allotmint.firstRunHelpDismissed';
 
-// The handful of pages a first-time user most needs pointing at. Their copy
-// comes from HELP_PAGES so the banner and the Help page cannot drift.
-const KEY_PAGE_PATHS = ['/', '/allocation', '/performance'];
+// The handful of pages a first-time user most needs pointing at (the card
+// links on to the full Help list). Their copy comes from HELP_PAGES so the
+// banner and the Help page cannot drift.
+const KEY_PAGE_MODES: Mode[] = ['group', 'allocation', 'performance'];
 
 /**
  * Inline, non-blocking orientation banner for the dashboard. Points new users
@@ -33,7 +35,7 @@ export function FirstRunHelpBanner() {
   const glossaryEnabled = isAdvancedAnalyticsEnabled(tabs, disabledTabs);
 
   const keyPages = visibleHelpPages(tabs, disabledTabs).filter((entry) =>
-    KEY_PAGE_PATHS.includes(entry.path)
+    KEY_PAGE_MODES.includes(entry.mode)
   );
 
   const dismiss = () => {

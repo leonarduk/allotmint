@@ -1256,6 +1256,7 @@
     "sectorBasketNote": "Os movimentos setoriais são cabazes de ponderação igual de grandes componentes representativos."
   },
   "metricsExplanation": {
+    "noContextValues": "Os seus próprios valores aparecem aqui quando esta página é aberta a partir de uma carteira ou de um grupo.",
     "activeReturn": "Retorno ativo",
     "alphaCumulative": "Retorno acumulado em excesso",
     "backLink": "Voltar ao painel da carteira",
@@ -1794,17 +1795,16 @@
       "noLinkedPots": "Nenhuma conta encontrada para este titular.",
       "noPensionAccounts": "Ainda não há contas de pensão vinculadas para este titular.",
       "notAvailable": "Mostrado após executar uma previsão",
-      "otherAccountsHeading": "Outras contas (como referência -- não incluídas nesta previsão)",
+      "otherAccountsHeading": "Outras contas (fora do fundo de pensões; contam como poupanças não relativas à pensão)",
       "nonPensionSavings": "Poupança fora da pensão",
-      "nonPensionSavingsHelper": "Valor atual das contas de {{owner}} listadas como outras contas, em libras. Exclui pensões.",
-      "nonPensionSavingsPartial": "Total parcial de {{owner}}: sem valor em libras para {{accounts}}, por isso fica de fora.",
-      "savingsRunway": "Autonomia: cerca de {{months}} meses com o seu orçamento atual de {{budget}} por mês.",
+      "nonPensionSavingsHelper": "Valor atual das outras contas de {{names}}, em libras. Exclui pensões.",
       "pensionPot": "Fundo de aposentadoria atual",
       "pensionPotFromPortfolio": "Dos dados atuais da sua carteira",
       "statePensionHelper": "A nova pensão estatal completa para {{year}} é de {{weekly}} por semana ({{annual}} por ano) e exige 35 anos de contribuições para a National Insurance. Verifique o seu valor em gov.uk/check-state-pension e indique-o se for diferente.",
       "totalContribution": "Contribuições mensais totais: {{total}}",
       "definedBenefitExcluded": "Fora do fundo: {{accounts}}. Uma pensão de benefício definido paga um rendimento em vez de um fundo, por isso indique a pensão anual em pensões de benefício definido.",
-      "unreadPensionRecord": "O plano não lê {{files}} na pasta deste titular, por isso uma pensão registada apenas aí falta no fundo. Adicione-a como conta para a incluir."
+      "unreadPensionRecord": "O plano não lê {{files}} na pasta deste titular, por isso uma pensão registada apenas aí falta no fundo. Adicione-a como conta para a incluir.",
+      "householdTotal": "Total de {{names}}"
     },
     "incomeBreakdownHeading": "Repartição do rendimento de reforma",
     "incomeSources": {
@@ -1975,6 +1975,25 @@
       "assumptionStaged": "Levantamentos da reforma: o dinheiro isento é 25% de cada fundo quando pode ser levantado pela primeira vez (até ao limite de {{lumpSum}}), pago em {{years}} prestações anuais iguais, quer a despesa precise dele ou não; qualquer outro levantamento é tributado como rendimento. Substitui a regra dos 25% nas notas acima.",
       "assumptionAllowanceFirst": "Ordem: cada pessoa levanta primeiro reforma até ao mínimo pessoal de {{allowance}}, depois da pensão estatal e de benefício definido e nunca mais do que a despesa do ano; as poupanças pagam o resto e a reforma cobre o que faltar quando as poupanças acabarem. Substitui a regra «poupanças primeiro» nas notas acima.",
       "chartHeading": "Levantamentos da reforma e poupanças usadas"
+    },
+    "snapshot": {
+      "pensionPot": "Fundo de pensões",
+      "grandTotal": "Total geral (pensões e poupanças)",
+      "noValue": "Sem valor em libras",
+      "loading": "A carregar contas…",
+      "unavailable": "Não foi possível carregar as contas.",
+      "loadFailed": "Não foi possível carregar as contas de {{names}}, por isso não se mostra o total do agregado nem a autonomia.",
+      "partial": "Totais parciais: sem valor em libras para {{accounts}}, por isso não está incluído.",
+      "runwayHeading": "Autonomia",
+      "runwaySavings": "Apenas poupanças fora da pensão",
+      "runwayWithPensions": "Incluindo fundos de pensões (podem ainda não estar acessíveis)",
+      "runwayBasis": "Com a despesa mensal atual do orçamento familiar de {{budget}}. Uma simples divisão a valores de hoje: sem crescimento, impostos ou rendimentos.",
+      "budgetNeeded": "Introduza a despesa mensal no orçamento familiar para ver a autonomia.",
+      "months_one": "{{count}} mês",
+      "months_other": "{{count}} meses",
+      "years_one": "{{count}} ano",
+      "years_other": "{{count}} anos",
+      "partialLabel": "{{label}} (parcial)"
     }
   },
   "portfolio": "Portfólio",
@@ -4544,6 +4563,12 @@
     "reportDescription": "Encontrou um erro ou algo confuso? Diga-nos no GitHub para que possa ser registado e corrigido.",
     "reportLink": "Abrir uma issue no GitHub",
     "pages": {
+      "plot": "Uma vista lúdica opcional da sua carteira como uma horta, com tarefas para a manter em ordem.",
+      "accounts": "Os utilizadores do agregado, as suas contas e as transações de cada conta num só local; crie aqui novas contas.",
+      "tradeCompliance": "Verifica as transações registadas face às regras de negociação de cada titular e assinala as infrações.",
+      "scenario": "Teste como a sua carteira se teria comportado perante choques de mercado históricos ou hipotéticos.",
+      "bots": "Cada tarefa agendada e agente de IA: última execução, histórico e (para administradores) executar agora e definições.",
+      "help": "Esta página: para que serve cada página, o glossário de métricas e como comunicar um problema.",
       "dashboardTitle": "Painel",
       "signalsTitle": "Ideias: Sinais",
       "screenTitle": "Ideias: Filtro",

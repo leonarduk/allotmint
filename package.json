@@ -2,10 +2,10 @@
   "name": "allotmint",
   "version": "0.0.2",
   "devDependencies": {
-    "@capacitor/cli": "^8.6.0",
+    "@capacitor/cli": "^9.0.0",
     "aws-cdk": "2.1149.0",
-    "concurrently": "^10.0.7",
-    "postcss": "^8.5.32",
+    "concurrently": "^10.1.0",
+    "postcss": "^8.5.34",
     "tsx": "^4.23.15"
   },
   "dependencies": {

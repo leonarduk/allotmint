@@ -306,3 +306,17 @@ def test_current_figure_that_pushes_history_past_the_cap_is_rejected():
     balances = [{"date": (start + timedelta(days=i)).isoformat(), "balance_gbp": 1} for i in range(500)]
     with pytest.raises(ValueError, match="at most 500 recorded balances"):
         Property.model_validate({**HOUSE, "mortgages": [{**MORTGAGE, "balances": balances}]})
+
+
+def test_id_less_edit_with_two_mortgages_from_one_lender_matches_in_stored_order(client):
+    second = {**MORTGAGE, "balance_gbp": 50000}
+    created = client.post("/property", json={**HOUSE, "mortgages": [MORTGAGE, second]}).json()
+    pid = created["id"]
+    first_id, second_id = (m["id"] for m in created["mortgages"])
+    client.post(f"/property/{pid}/mortgages/{first_id}/balances", json={"date": "2025-01-01", "balance_gbp": 170000})
+    client.post(f"/property/{pid}/mortgages/{second_id}/balances", json={"date": "2025-01-01", "balance_gbp": 60000})
+    body = client.put(f"/property/{pid}", json={**HOUSE, "mortgages": [MORTGAGE, second]}).json()
+    by_id = {m["id"]: m for m in body["mortgages"]}
+    assert set(by_id) == {first_id, second_id}
+    assert [b["balance_gbp"] for b in by_id[first_id]["balances"]] == [170000, 150000]
+    assert [b["balance_gbp"] for b in by_id[second_id]["balances"]] == [60000, 50000]

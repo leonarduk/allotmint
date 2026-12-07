@@ -115,66 +115,68 @@ function IssueTable({
           </span>
         </div>
       )}
-      <table className={`${tableStyles.table} mb-4 w-full`}>
-        <thead>
-          <tr>
-            <th className={tableStyles.cell}>{t("dataQuality.admin.issues.columns.type")}</th>
-            <th className={tableStyles.cell}>{t("dataQuality.admin.issues.columns.severity")}</th>
-            <th className={tableStyles.cell}>{t("dataQuality.admin.issues.columns.entity")}</th>
-            <th className={tableStyles.cell}>{t("dataQuality.admin.issues.columns.description")}</th>
-            <th className={tableStyles.cell}>{t("dataQuality.admin.issues.columns.suggestedFix")}</th>
-            <th className={tableStyles.cell}>{t("dataQuality.admin.issues.columns.actions")}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {issues.map((issue) => (
-            <tr key={issue.id}>
-              <td className={tableStyles.cell}>
-                <code>{issue.type}</code>
-              </td>
-              <td className={tableStyles.cell}>
-                {t(`dataQuality.admin.issues.severity.${issue.severity}`)}
-              </td>
-              <td className={tableStyles.cell}>
-                <ResearchLink symbol={researchSymbol(issue.entity)}>
-                  {entityLabel(issue.entity)}
-                </ResearchLink>
-              </td>
-              <td className={tableStyles.cell}>{issue.description}</td>
-              <td className={tableStyles.cell}>{issue.suggested_fix}</td>
-              <td className={tableStyles.cell}>
-                <button
-                  type="button"
-                  onClick={() => onPreview(issue)}
-                  aria-label={t("dataQuality.admin.issues.actions.previewFor", {
-                    entity: entityLabel(issue.entity),
-                  })}
-                >
-                  {t("dataQuality.admin.issues.actions.preview")}
-                </button>{" "}
-                {issue.fixable ? (
+      <div className={`${tableStyles.scrollContainer} relative`}>
+        <table className={`${tableStyles.table} mb-4 w-full`}>
+          <thead>
+            <tr>
+              <th className={tableStyles.cell}>{t("dataQuality.admin.issues.columns.type")}</th>
+              <th className={tableStyles.cell}>{t("dataQuality.admin.issues.columns.severity")}</th>
+              <th className={tableStyles.cell}>{t("dataQuality.admin.issues.columns.entity")}</th>
+              <th className={tableStyles.cell}>{t("dataQuality.admin.issues.columns.description")}</th>
+              <th className={tableStyles.cell}>{t("dataQuality.admin.issues.columns.suggestedFix")}</th>
+              <th className={tableStyles.cell}>{t("dataQuality.admin.issues.columns.actions")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {issues.map((issue) => (
+              <tr key={issue.id}>
+                <td className={tableStyles.cell}>
+                  <code>{issue.type}</code>
+                </td>
+                <td className={tableStyles.cell}>
+                  {t(`dataQuality.admin.issues.severity.${issue.severity}`)}
+                </td>
+                <td className={tableStyles.cell}>
+                  <ResearchLink symbol={researchSymbol(issue.entity)}>
+                    {entityLabel(issue.entity)}
+                  </ResearchLink>
+                </td>
+                <td className={tableStyles.cell}>{issue.description}</td>
+                <td className={tableStyles.cell}>{issue.suggested_fix}</td>
+                <td className={tableStyles.cell}>
                   <button
                     type="button"
-                    onClick={() => onFix(issue)}
-                    disabled={fixingId === issue.id}
-                    aria-label={t("dataQuality.admin.issues.actions.fixFor", {
+                    onClick={() => onPreview(issue)}
+                    aria-label={t("dataQuality.admin.issues.actions.previewFor", {
                       entity: entityLabel(issue.entity),
                     })}
                   >
-                    {fixingId === issue.id
-                      ? t("dataQuality.admin.issues.actions.fixing")
-                      : t("dataQuality.admin.issues.actions.fix")}
-                  </button>
-                ) : (
-                  <span className="text-xs opacity-60">
-                    {t("dataQuality.admin.issues.actions.notFixable")}
-                  </span>
-                )}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+                    {t("dataQuality.admin.issues.actions.preview")}
+                  </button>{" "}
+                  {issue.fixable ? (
+                    <button
+                      type="button"
+                      onClick={() => onFix(issue)}
+                      disabled={fixingId === issue.id}
+                      aria-label={t("dataQuality.admin.issues.actions.fixFor", {
+                        entity: entityLabel(issue.entity),
+                      })}
+                    >
+                      {fixingId === issue.id
+                        ? t("dataQuality.admin.issues.actions.fixing")
+                        : t("dataQuality.admin.issues.actions.fix")}
+                    </button>
+                  ) : (
+                    <span className="text-xs opacity-60">
+                      {t("dataQuality.admin.issues.actions.notFixable")}
+                    </span>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </>
   );
 }
@@ -473,100 +475,102 @@ function SeriesTab() {
         <EmptyState message={t("dataQuality.noData")} actions={[]} />
       )}
       {!loading && !error && sorted.length > 0 && (
-        <table className={`${tableStyles.table} mb-4 w-full`}>
-          <thead>
-            <tr>
-              <th
-                className={`${tableStyles.cell} ${tableStyles.clickable}`}
-                onClick={() => handleSort("ticker")}
-              >
-                {t("dataQuality.columns.ticker")}
-                {sortKey === "ticker" ? (asc ? " ▲" : " ▼") : ""}
-              </th>
-              <th className={tableStyles.cell}>{t("dataQuality.columns.exchange")}</th>
-              <th
-                className={`${tableStyles.cell} ${tableStyles.right} ${tableStyles.clickable}`}
-                onClick={() => handleSort("total_points")}
-              >
-                {t("dataQuality.columns.totalPoints")}
-                {sortKey === "total_points" ? (asc ? " ▲" : " ▼") : ""}
-              </th>
-              <th className={tableStyles.cell}>{t("dataQuality.columns.dateRange")}</th>
-              <th
-                className={`${tableStyles.cell} ${tableStyles.right} ${tableStyles.clickable}`}
-                onClick={() => handleSort("gap_count")}
-              >
-                {t("dataQuality.columns.gapCount")}
-                {sortKey === "gap_count" ? (asc ? " ▲" : " ▼") : ""}
-              </th>
-              <th
-                className={`${tableStyles.cell} ${tableStyles.right} ${tableStyles.clickable}`}
-                onClick={() => handleSort("duplicate_count")}
-              >
-                {t("dataQuality.columns.duplicateCount")}
-                {sortKey === "duplicate_count" ? (asc ? " ▲" : " ▼") : ""}
-              </th>
-              <th
-                className={`${tableStyles.cell} ${tableStyles.right} ${tableStyles.clickable}`}
-                onClick={() => handleSort("outlier_count")}
-              >
-                {t("dataQuality.columns.outlierCount")}
-                {sortKey === "outlier_count" ? (asc ? " ▲" : " ▼") : ""}
-              </th>
-              <th className={`${tableStyles.cell} ${tableStyles.center}`}>
-                {t("dataQuality.columns.status")}
-              </th>
-              <th className={tableStyles.cell}></th>
-            </tr>
-          </thead>
-          <tbody>
-            {sorted.map((row) => (
-              <tr key={`${row.ticker}.${row.exchange}`}>
-                <td className={tableStyles.cell}>
-                  <ResearchLink symbol={researchSymbol({ ticker: row.ticker, exchange: row.exchange })}>{row.ticker}</ResearchLink>
-                </td>
-                <td className={tableStyles.cell}>{row.exchange}</td>
-                <td className={`${tableStyles.cell} ${tableStyles.right}`}>{row.total_points}</td>
-                <td className={tableStyles.cell}>
-                  {row.first_date && row.last_date
-                    ? `${row.first_date} – ${row.last_date}`
-                    : "—"}
-                </td>
-                <td className={`${tableStyles.cell} ${tableStyles.right}`}>{row.gap_count}</td>
-                <td className={`${tableStyles.cell} ${tableStyles.right}`}>{row.duplicate_count}</td>
-                <td className={`${tableStyles.cell} ${tableStyles.right}`}>{row.outlier_count}</td>
-                <td className={`${tableStyles.cell} ${tableStyles.center}`}>
-                  <QualityStatusBadge status={row.status} />
-                </td>
-                <td className={tableStyles.cell}>
-                  <button
-                    type="button"
-                    onClick={() => handleDedupe(row)}
-                    disabled={busyKey === `dedupe:${row.ticker}.${row.exchange}`}
-                    aria-label={t("dataQuality.admin.series.dedupeFor", {
-                      ticker: row.ticker,
-                      exchange: row.exchange,
-                    })}
-                  >
-                    {busyKey === `dedupe:${row.ticker}.${row.exchange}`
-                      ? "…"
-                      : t("dataQuality.admin.series.dedupe")}
-                  </button>{" "}
-                  <button
-                    type="button"
-                    onClick={() => setSelected(row)}
-                    aria-label={t("dataQuality.viewDetailsFor", {
-                      ticker: row.ticker,
-                      exchange: row.exchange,
-                    })}
-                  >
-                    {t("dataQuality.viewDetails")}
-                  </button>
-                </td>
+        <div className={`${tableStyles.scrollContainer} relative`}>
+          <table className={`${tableStyles.table} mb-4 w-full`}>
+            <thead>
+              <tr>
+                <th
+                  className={`${tableStyles.cell} ${tableStyles.clickable}`}
+                  onClick={() => handleSort("ticker")}
+                >
+                  {t("dataQuality.columns.ticker")}
+                  {sortKey === "ticker" ? (asc ? " ▲" : " ▼") : ""}
+                </th>
+                <th className={tableStyles.cell}>{t("dataQuality.columns.exchange")}</th>
+                <th
+                  className={`${tableStyles.cell} ${tableStyles.right} ${tableStyles.clickable}`}
+                  onClick={() => handleSort("total_points")}
+                >
+                  {t("dataQuality.columns.totalPoints")}
+                  {sortKey === "total_points" ? (asc ? " ▲" : " ▼") : ""}
+                </th>
+                <th className={tableStyles.cell}>{t("dataQuality.columns.dateRange")}</th>
+                <th
+                  className={`${tableStyles.cell} ${tableStyles.right} ${tableStyles.clickable}`}
+                  onClick={() => handleSort("gap_count")}
+                >
+                  {t("dataQuality.columns.gapCount")}
+                  {sortKey === "gap_count" ? (asc ? " ▲" : " ▼") : ""}
+                </th>
+                <th
+                  className={`${tableStyles.cell} ${tableStyles.right} ${tableStyles.clickable}`}
+                  onClick={() => handleSort("duplicate_count")}
+                >
+                  {t("dataQuality.columns.duplicateCount")}
+                  {sortKey === "duplicate_count" ? (asc ? " ▲" : " ▼") : ""}
+                </th>
+                <th
+                  className={`${tableStyles.cell} ${tableStyles.right} ${tableStyles.clickable}`}
+                  onClick={() => handleSort("outlier_count")}
+                >
+                  {t("dataQuality.columns.outlierCount")}
+                  {sortKey === "outlier_count" ? (asc ? " ▲" : " ▼") : ""}
+                </th>
+                <th className={`${tableStyles.cell} ${tableStyles.center}`}>
+                  {t("dataQuality.columns.status")}
+                </th>
+                <th className={tableStyles.cell}></th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {sorted.map((row) => (
+                <tr key={`${row.ticker}.${row.exchange}`}>
+                  <td className={tableStyles.cell}>
+                    <ResearchLink symbol={researchSymbol({ ticker: row.ticker, exchange: row.exchange })}>{row.ticker}</ResearchLink>
+                  </td>
+                  <td className={tableStyles.cell}>{row.exchange}</td>
+                  <td className={`${tableStyles.cell} ${tableStyles.right}`}>{row.total_points}</td>
+                  <td className={tableStyles.cell}>
+                    {row.first_date && row.last_date
+                      ? `${row.first_date} – ${row.last_date}`
+                      : "—"}
+                  </td>
+                  <td className={`${tableStyles.cell} ${tableStyles.right}`}>{row.gap_count}</td>
+                  <td className={`${tableStyles.cell} ${tableStyles.right}`}>{row.duplicate_count}</td>
+                  <td className={`${tableStyles.cell} ${tableStyles.right}`}>{row.outlier_count}</td>
+                  <td className={`${tableStyles.cell} ${tableStyles.center}`}>
+                    <QualityStatusBadge status={row.status} />
+                  </td>
+                  <td className={tableStyles.cell}>
+                    <button
+                      type="button"
+                      onClick={() => handleDedupe(row)}
+                      disabled={busyKey === `dedupe:${row.ticker}.${row.exchange}`}
+                      aria-label={t("dataQuality.admin.series.dedupeFor", {
+                        ticker: row.ticker,
+                        exchange: row.exchange,
+                      })}
+                    >
+                      {busyKey === `dedupe:${row.ticker}.${row.exchange}`
+                        ? "…"
+                        : t("dataQuality.admin.series.dedupe")}
+                    </button>{" "}
+                    <button
+                      type="button"
+                      onClick={() => setSelected(row)}
+                      aria-label={t("dataQuality.viewDetailsFor", {
+                        ticker: row.ticker,
+                        exchange: row.exchange,
+                      })}
+                    >
+                      {t("dataQuality.viewDetails")}
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
 
       {selected && (
@@ -632,53 +636,55 @@ function AuditTab() {
       <h2 className="mb-2 text-xl">{t("dataQuality.admin.audit.title")}</h2>
       {message && <p role="status" className="mb-2 text-green-700">{message}</p>}
       {messageError && <p role="alert" className="mb-2 text-red-700">{messageError}</p>}
-      <table className={`${tableStyles.table} mb-4 w-full`}>
-        <thead>
-          <tr>
-            <th className={tableStyles.cell}>{t("dataQuality.admin.audit.columns.timestamp")}</th>
-            <th className={tableStyles.cell}>{t("dataQuality.admin.audit.columns.action")}</th>
-            <th className={tableStyles.cell}>{t("dataQuality.admin.audit.columns.entity")}</th>
-            <th className={tableStyles.cell}>{t("dataQuality.admin.audit.columns.before")}</th>
-            <th className={tableStyles.cell}>{t("dataQuality.admin.audit.columns.after")}</th>
-            <th className={tableStyles.cell}>{t("dataQuality.admin.audit.columns.actor")}</th>
-            <th className={tableStyles.cell}></th>
-          </tr>
-        </thead>
-        <tbody>
-          {entries.map((entry) => (
-            <tr key={entry.id}>
-              <td className={tableStyles.cell}>
-                {new Date(entry.timestamp).toLocaleString()}
-              </td>
-              <td className={tableStyles.cell}>{entry.action}</td>
-              <td className={tableStyles.cell}>
-                <ResearchLink symbol={researchSymbol(entry.entity)}>
-                  {entityLabel(entry.entity)}
-                </ResearchLink>
-              </td>
-              <td className={tableStyles.cell}>
-                <pre className="text-xs">{JSON.stringify(entry.before)}</pre>
-              </td>
-              <td className={tableStyles.cell}>
-                <pre className="text-xs">{JSON.stringify(entry.after)}</pre>
-              </td>
-              <td className={tableStyles.cell}>{entry.actor ?? "—"}</td>
-              <td className={tableStyles.cell}>
-                <button
-                  type="button"
-                  onClick={() => handleUndo(entry.id)}
-                  disabled={undoingId === entry.id}
-                  aria-label={t("dataQuality.admin.audit.actions.undoFor", {
-                    entity: entityLabel(entry.entity),
-                  })}
-                >
-                  {undoingId === entry.id ? "…" : t("dataQuality.admin.audit.actions.undo")}
-                </button>
-              </td>
+      <div className={`${tableStyles.scrollContainer} relative`}>
+        <table className={`${tableStyles.table} mb-4 w-full`}>
+          <thead>
+            <tr>
+              <th className={tableStyles.cell}>{t("dataQuality.admin.audit.columns.timestamp")}</th>
+              <th className={tableStyles.cell}>{t("dataQuality.admin.audit.columns.action")}</th>
+              <th className={tableStyles.cell}>{t("dataQuality.admin.audit.columns.entity")}</th>
+              <th className={tableStyles.cell}>{t("dataQuality.admin.audit.columns.before")}</th>
+              <th className={tableStyles.cell}>{t("dataQuality.admin.audit.columns.after")}</th>
+              <th className={tableStyles.cell}>{t("dataQuality.admin.audit.columns.actor")}</th>
+              <th className={tableStyles.cell}></th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {entries.map((entry) => (
+              <tr key={entry.id}>
+                <td className={tableStyles.cell}>
+                  {new Date(entry.timestamp).toLocaleString()}
+                </td>
+                <td className={tableStyles.cell}>{entry.action}</td>
+                <td className={tableStyles.cell}>
+                  <ResearchLink symbol={researchSymbol(entry.entity)}>
+                    {entityLabel(entry.entity)}
+                  </ResearchLink>
+                </td>
+                <td className={tableStyles.cell}>
+                  <pre className="text-xs">{JSON.stringify(entry.before)}</pre>
+                </td>
+                <td className={tableStyles.cell}>
+                  <pre className="text-xs">{JSON.stringify(entry.after)}</pre>
+                </td>
+                <td className={tableStyles.cell}>{entry.actor ?? "—"}</td>
+                <td className={tableStyles.cell}>
+                  <button
+                    type="button"
+                    onClick={() => handleUndo(entry.id)}
+                    disabled={undoingId === entry.id}
+                    aria-label={t("dataQuality.admin.audit.actions.undoFor", {
+                      entity: entityLabel(entry.entity),
+                    })}
+                  >
+                    {undoingId === entry.id ? "…" : t("dataQuality.admin.audit.actions.undo")}
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

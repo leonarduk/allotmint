@@ -410,7 +410,7 @@ function TaxHarvestSection() {
           {candidatesLoading ? (
             <div data-testid="candidate-loading">{t("taxTools.harvest.loadingCandidates")}</div>
           ) : candidates.length > 0 ? (
-            <div className="overflow-x-auto">
+            <div className="relative overflow-x-auto">
               <table className="min-w-full border-collapse border border-[var(--surface-card-border)] text-sm">
                 <thead className="bg-[var(--surface-muted-bg)]">
                   <tr>
@@ -648,71 +648,73 @@ function TaxAllowancesSection() {
           </span>
         </div>
       </div>
-      <table className="min-w-full border-collapse border border-[var(--surface-card-border)]">
-        <thead>
-          <tr>
-            <th className="border p-2 text-left">{t("taxTools.allowances.col.account")}</th>
-            <th className="border p-2 text-right">{t("taxTools.allowances.col.limit")}</th>
-            <th className="border p-2 text-right">{t("taxTools.allowances.col.used")}</th>
-            <th className="border p-2 text-right">{t("taxTools.allowances.col.available")}</th>
-            <th className="border p-2 text-right">{t("taxTools.allowances.col.usage")}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {entries.map(([type, info]) => {
-            const percentUsed = info.limit > 0 ? (info.used / info.limit) * 100 : info.used > 0 ? 100 : 0;
-            const clampedPercent = Math.min(Math.max(percentUsed, 0), 100);
-            const roundedPercent = Math.round(percentUsed);
-            let progressColor = "bg-emerald-500";
-            let textColor = "text-emerald-600";
-            if (percentUsed >= 100) {
-              progressColor = "bg-red-500";
-              textColor = "text-red-600";
-            } else if (percentUsed >= 90) {
-              progressColor = "bg-amber-500";
-              textColor = "text-amber-600";
-            }
+      <div className="relative overflow-x-auto">
+        <table className="min-w-full border-collapse border border-[var(--surface-card-border)]">
+          <thead>
+            <tr>
+              <th className="border p-2 text-left">{t("taxTools.allowances.col.account")}</th>
+              <th className="border p-2 text-right">{t("taxTools.allowances.col.limit")}</th>
+              <th className="border p-2 text-right">{t("taxTools.allowances.col.used")}</th>
+              <th className="border p-2 text-right">{t("taxTools.allowances.col.available")}</th>
+              <th className="border p-2 text-right">{t("taxTools.allowances.col.usage")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {entries.map(([type, info]) => {
+              const percentUsed = info.limit > 0 ? (info.used / info.limit) * 100 : info.used > 0 ? 100 : 0;
+              const clampedPercent = Math.min(Math.max(percentUsed, 0), 100);
+              const roundedPercent = Math.round(percentUsed);
+              let progressColor = "bg-emerald-500";
+              let textColor = "text-emerald-600";
+              if (percentUsed >= 100) {
+                progressColor = "bg-red-500";
+                textColor = "text-red-600";
+              } else if (percentUsed >= 90) {
+                progressColor = "bg-amber-500";
+                textColor = "text-amber-600";
+              }
 
-            return (
-              <tr key={type}>
-                <td className="border p-2 capitalize">
-                  {type}
-                  {info.child_limit && (
-                    <span className="block text-xs normal-case text-[var(--surface-muted-color)]">
-                      {t("taxTools.allowances.childLimit")}
-                      {info.limit_source && (
-                        <>
-                          {" · "}
-                          <a href={info.limit_source} target="_blank" rel="noopener noreferrer" className="underline">
-                            {t("taxTools.allowances.childLimitSource")}
-                          </a>
-                        </>
-                      )}
-                    </span>
-                  )}
-                </td>
-                <td className="border p-2 text-right">{formatAllowanceValue(info.limit)}</td>
-                <td className="border p-2 text-right">{formatAllowanceValue(info.used)}</td>
-                <td className="border p-2 text-right">{formatAllowanceValue(info.remaining)}</td>
-                <td className="border p-2 text-right">
-                  <div className="flex items-center justify-end gap-2">
-                    <div className="h-2 w-24 rounded-full bg-[var(--surface-muted-bg)]" aria-hidden="true">
-                      <div
-                        className={`h-2 rounded-full ${progressColor}`}
-                        style={{ width: `${clampedPercent}%` }}
-                      />
+              return (
+                <tr key={type}>
+                  <td className="border p-2 capitalize">
+                    {type}
+                    {info.child_limit && (
+                      <span className="block text-xs normal-case text-[var(--surface-muted-color)]">
+                        {t("taxTools.allowances.childLimit")}
+                        {info.limit_source && (
+                          <>
+                            {" · "}
+                            <a href={info.limit_source} target="_blank" rel="noopener noreferrer" className="underline">
+                              {t("taxTools.allowances.childLimitSource")}
+                            </a>
+                          </>
+                        )}
+                      </span>
+                    )}
+                  </td>
+                  <td className="border p-2 text-right">{formatAllowanceValue(info.limit)}</td>
+                  <td className="border p-2 text-right">{formatAllowanceValue(info.used)}</td>
+                  <td className="border p-2 text-right">{formatAllowanceValue(info.remaining)}</td>
+                  <td className="border p-2 text-right">
+                    <div className="flex items-center justify-end gap-2">
+                      <div className="h-2 w-24 rounded-full bg-[var(--surface-muted-bg)]" aria-hidden="true">
+                        <div
+                          className={`h-2 rounded-full ${progressColor}`}
+                          style={{ width: `${clampedPercent}%` }}
+                        />
+                      </div>
+                      <span className={`text-xs font-medium ${textColor}`}>{roundedPercent}%</span>
                     </div>
-                    <span className={`text-xs font-medium ${textColor}`}>{roundedPercent}%</span>
-                  </div>
-                  <span className="sr-only">
-                    {t("taxTools.allowances.usedOfLimitPct", { used: formatAllowanceValue(info.used), limit: formatAllowanceValue(info.limit), percent: roundedPercent })}
-                  </span>
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+                    <span className="sr-only">
+                      {t("taxTools.allowances.usedOfLimitPct", { used: formatAllowanceValue(info.used), limit: formatAllowanceValue(info.limit), percent: roundedPercent })}
+                    </span>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
     </section>
   );
 }

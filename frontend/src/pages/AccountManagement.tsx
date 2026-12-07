@@ -754,29 +754,31 @@ function PositionsCard({ account }: { account: Account | null }) {
       {positions.length === 0 ? (
         <p className="text-sm text-[var(--surface-muted-color)]">{t("accountManagement.noPositions")}</p>
       ) : (
-        <table className="w-full text-left text-sm text-[var(--surface-muted-color)]">
-          <thead className="text-[var(--surface-muted-color)]">
-            <tr>
-              <th scope="col" className="py-1">{t("accountManagement.ticker")}</th>
-              <th scope="col" className="py-1">{t("accountManagement.units")}</th>
-              <th scope="col" className="py-1 text-right">{t("accountManagement.value")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {positions.map((holding) => (
-              <tr key={`${holding.ticker}-${holding.acquired_date ?? ""}`}>
-                <td className="py-1">
-                  {holding.ticker}
-                  {holding.name ? <span className="ml-2 text-[var(--surface-muted-color)]">{holding.name}</span> : null}
-                </td>
-                <td className="py-1">{holding.units}</td>
-                <td className="py-1 text-right">
-                  {holding.market_value_gbp == null ? "—" : reporting.format(holding.market_value_gbp)}
-                </td>
+        <div className="relative overflow-x-auto">
+          <table className="w-full text-left text-sm text-[var(--surface-muted-color)]">
+            <thead className="text-[var(--surface-muted-color)]">
+              <tr>
+                <th scope="col" className="py-1">{t("accountManagement.ticker")}</th>
+                <th scope="col" className="py-1">{t("accountManagement.units")}</th>
+                <th scope="col" className="py-1 text-right">{t("accountManagement.value")}</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {positions.map((holding) => (
+                <tr key={`${holding.ticker}-${holding.acquired_date ?? ""}`}>
+                  <td className="py-1">
+                    {holding.ticker}
+                    {holding.name ? <span className="ml-2 text-[var(--surface-muted-color)]">{holding.name}</span> : null}
+                  </td>
+                  <td className="py-1">{holding.units}</td>
+                  <td className="py-1 text-right">
+                    {holding.market_value_gbp == null ? "—" : reporting.format(holding.market_value_gbp)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </CollapsibleSection>
   );
@@ -839,41 +841,43 @@ function TransactionsCard(props: TransactionsCardProps) {
       {rows.length === 0 ? (
         <p className="text-sm text-[var(--surface-muted-color)]">{t("accountManagement.noTransactions")}</p>
       ) : (
-        <table className="w-full text-left text-sm text-[var(--surface-muted-color)]">
-          <thead className="text-[var(--surface-muted-color)]">
-            <tr>
-              <th scope="col" className="py-1">{t("accountManagement.date")}</th>
-              <th scope="col" className="py-1">{t("accountManagement.type")}</th>
-              <th scope="col" className="py-1">{t("accountManagement.amount")}</th>
-              <th scope="col" className="py-1">{t("accountManagement.reason")}</th>
-              <th scope="col" className="py-1">
-                <span className="sr-only">{t("accountManagement.editTransaction")}</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {newestFirst(rows).map((row) => (
-              <tr key={row.id ?? `${row.date}-${row.type}-${row.amount_minor ?? row.ticker}`}>
-                <td className="py-1">{row.date}</td>
-                <td className="py-1">{row.type}</td>
-                <td className="py-1">
-                  {isTradeRow(row)
-                    ? `${row.units ?? "—"} × ${instrumentLabel(row, t("accountManagement.unknownInstrument"))} @ ${money(row.price_gbp)}`
-                    : money((row.amount_minor ?? 0) / 100)}
-                </td>
-                <td className="py-1">{row.reason}</td>
-                <td className="py-1 text-right">
-                  <button type="button" onClick={() => onEdit(row)} disabled={demoReadOnly} title={disabledReason()} className="mr-2 underline">
-                    {t("accountManagement.editTransaction")}
-                  </button>
-                  <button type="button" onClick={() => onDelete(row)} disabled={demoReadOnly} title={disabledReason()} className="underline">
-                    {t("accountManagement.removeTransaction")}
-                  </button>
-                </td>
+        <div className="relative overflow-x-auto">
+          <table className="w-full text-left text-sm text-[var(--surface-muted-color)]">
+            <thead className="text-[var(--surface-muted-color)]">
+              <tr>
+                <th scope="col" className="py-1">{t("accountManagement.date")}</th>
+                <th scope="col" className="py-1">{t("accountManagement.type")}</th>
+                <th scope="col" className="py-1">{t("accountManagement.amount")}</th>
+                <th scope="col" className="py-1">{t("accountManagement.reason")}</th>
+                <th scope="col" className="py-1">
+                  <span className="sr-only">{t("accountManagement.editTransaction")}</span>
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {newestFirst(rows).map((row) => (
+                <tr key={row.id ?? `${row.date}-${row.type}-${row.amount_minor ?? row.ticker}`}>
+                  <td className="py-1">{row.date}</td>
+                  <td className="py-1">{row.type}</td>
+                  <td className="py-1">
+                    {isTradeRow(row)
+                      ? `${row.units ?? "—"} × ${instrumentLabel(row, t("accountManagement.unknownInstrument"))} @ ${money(row.price_gbp)}`
+                      : money((row.amount_minor ?? 0) / 100)}
+                  </td>
+                  <td className="py-1">{row.reason}</td>
+                  <td className="py-1 text-right">
+                    <button type="button" onClick={() => onEdit(row)} disabled={demoReadOnly} title={disabledReason()} className="mr-2 underline">
+                      {t("accountManagement.editTransaction")}
+                    </button>
+                    <button type="button" onClick={() => onDelete(row)} disabled={demoReadOnly} title={disabledReason()} className="underline">
+                      {t("accountManagement.removeTransaction")}
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </CollapsibleSection>
   );

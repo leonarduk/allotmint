@@ -145,6 +145,7 @@ export default function CombinedPensionCashflow({
         drawdown={drawdown}
         formatMoney={formatMoney}
       />
+      <WithdrawalChart rows={rows} formatMoney={formatMoney} />
       <WealthChart
         rows={rows}
         people={people}
@@ -570,6 +571,66 @@ function CashflowChart({
         </p>
       )}
     </div>
+  );
+}
+
+/**
+ * Where each year's money from pots and savings comes from. It is a chart of
+ * its own because the income bars above already include the pension draws.
+ */
+function WithdrawalChart({
+  rows,
+  formatMoney,
+}: {
+  rows: CashflowRow[];
+  formatMoney: FormatMoney;
+}) {
+  const { t } = useTranslation();
+  if (!rows.some((row) => row.taxFreeDrawn + row.taxableDrawn > 0)) return null;
+  const data = rows.map((row) => ({
+    year: row.year,
+    taxFree: Math.round(row.taxFreeDrawn),
+    taxable: Math.round(row.taxableDrawn),
+    savings: Math.round(row.savingsUsed),
+  }));
+  const series = [
+    ['taxFree', t('pensionForecast.cash.pensionTaxFree'), '#10b981'],
+    ['taxable', t('pensionForecast.cash.pensionTaxable'), '#f59e0b'],
+    ['savings', t('pensionForecast.cash.savingsUsed'), '#0ea5e9'],
+  ];
+  return (
+    <section className="space-y-2" aria-labelledby="pension-withdrawal-heading">
+      <h3
+        id="pension-withdrawal-heading"
+        className="text-lg font-semibold text-[var(--surface-card-color)]"
+      >
+        {t('pensionForecast.drawdown.chartHeading')}
+      </h3>
+      <div className="h-72 rounded-2xl bg-[var(--surface-card-bg)] p-4 shadow-sm">
+        <ResponsiveContainer
+          width="100%"
+          height="100%"
+          minWidth={1}
+          minHeight={1}
+        >
+          <ComposedChart data={data}>
+            <XAxis dataKey="year" />
+            <YAxis />
+            <Tooltip formatter={(value) => formatMoney(Number(value))} />
+            <Legend />
+            {series.map(([key, name, fill]) => (
+              <Bar
+                key={key}
+                dataKey={key}
+                name={name}
+                stackId="drawn"
+                fill={fill}
+              />
+            ))}
+          </ComposedChart>
+        </ResponsiveContainer>
+      </div>
+    </section>
   );
 }
 

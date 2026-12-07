@@ -66,7 +66,8 @@ to rise with inflation like the existing tax bands.
 
 - Table: **Pension withdrawn tax-free**, **Pension withdrawn taxable** and **Savings used**
   columns (the first two appear once any pot is drawn).
-- Chart tooltip: the same figures for the year.
+- Charts: a stacked chart of tax-free withdrawals, taxable withdrawals and savings used, and
+  the same figures in the income chart tooltip.
 - Year-by-year CSV: `pension_tax_free`, `pension_taxable` (and `savings_used`).
 - Year CSV: `DC pot draw - tax-free` and `DC pot draw - taxable` lines, plus summary rows.
 

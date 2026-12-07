@@ -1973,7 +1973,8 @@
       "helper": "Für den Haushalt gespeichert. Gestaffelter steuerfreier Betrag sind 25 % jedes Topfes, sobald er erstmals entnommen werden kann, höchstens der Freibetrag für Einmalzahlungen; jede weitere Entnahme ist dann steuerpflichtig.",
       "assumptionWithWithdrawals": "Rentenentnahmen: 25 % jeder Entnahme sind steuerfrei, bis der Freibetrag für Einmalzahlungen von {{lumpSum}} aufgebraucht ist; der Rest wird als Einkommen versteuert.",
       "assumptionStaged": "Rentenentnahmen: Der steuerfreie Betrag sind 25 % jedes Topfes, sobald er erstmals entnommen werden kann (bis zum Freibetrag für Einmalzahlungen von {{lumpSum}}), ausgezahlt in {{years}} gleichen Jahresraten, ob die Ausgaben ihn brauchen oder nicht; jede weitere Entnahme wird als Einkommen versteuert. Das ersetzt die 25-%-Regel in den Hinweisen oben.",
-      "assumptionAllowanceFirst": "Reihenfolge: Jede Person entnimmt zuerst Rente bis zum Grundfreibetrag von {{allowance}}, nach staatlicher und leistungsorientierter Rente und nie mehr als der Ausgabenbedarf des Jahres; Ersparnisse zahlen den Rest, und die Rente deckt den Rest, sobald die Ersparnisse aufgebraucht sind. Das ersetzt die Regel „Ersparnisse zuerst“ in den Hinweisen oben."
+      "assumptionAllowanceFirst": "Reihenfolge: Jede Person entnimmt zuerst Rente bis zum Grundfreibetrag von {{allowance}}, nach staatlicher und leistungsorientierter Rente und nie mehr als der Ausgabenbedarf des Jahres; Ersparnisse zahlen den Rest, und die Rente deckt den Rest, sobald die Ersparnisse aufgebraucht sind. Das ersetzt die Regel „Ersparnisse zuerst“ in den Hinweisen oben.",
+      "chartHeading": "Rentenentnahmen und genutzte Ersparnisse"
     }
   },
   "portfolio": "Portfolio",

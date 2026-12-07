@@ -1973,7 +1973,8 @@
       "helper": "Enregistré pour le foyer. Le capital exonéré échelonné représente 25 % de chaque pot dès qu'il peut être utilisé, dans la limite du plafond; tout autre retrait est imposable.",
       "assumptionWithWithdrawals": "Retraits de retraite : 25 % de chacun est exonéré jusqu'à épuisement du plafond de {{lumpSum}}; le reste est imposé comme revenu.",
       "assumptionStaged": "Retraits de retraite : le capital exonéré représente 25 % de chaque pot dès qu'il peut être utilisé (dans la limite du plafond de {{lumpSum}}), versé en {{years}} versements annuels égaux que les dépenses l'exigent ou non; tout autre retrait est imposé comme revenu. Cela remplace la règle des 25 % des notes ci-dessus.",
-      "assumptionAllowanceFirst": "Ordre : chaque personne retire d'abord sa retraite jusqu'à l'abattement personnel de {{allowance}}, après la pension publique et à prestations définies, sans dépasser le besoin de dépenses de l'année; l'épargne paie le reste, et la retraite couvre ce qui manque quand l'épargne est épuisée. Cela remplace la règle « épargne d'abord » des notes ci-dessus."
+      "assumptionAllowanceFirst": "Ordre : chaque personne retire d'abord sa retraite jusqu'à l'abattement personnel de {{allowance}}, après la pension publique et à prestations définies, sans dépasser le besoin de dépenses de l'année; l'épargne paie le reste, et la retraite couvre ce qui manque quand l'épargne est épuisée. Cela remplace la règle « épargne d'abord » des notes ci-dessus.",
+      "chartHeading": "Retraits de retraite et épargne utilisée"
     }
   },
   "portfolio": "Portefeuille",

@@ -1973,7 +1973,8 @@
       "helper": "Guardado para o agregado. O dinheiro isento escalonado é 25% de cada fundo quando pode ser levantado pela primeira vez, até ao limite; qualquer outro levantamento é tributável.",
       "assumptionWithWithdrawals": "Levantamentos da reforma: 25% de cada um é isento até esgotar o limite de {{lumpSum}}; o resto é tributado como rendimento.",
       "assumptionStaged": "Levantamentos da reforma: o dinheiro isento é 25% de cada fundo quando pode ser levantado pela primeira vez (até ao limite de {{lumpSum}}), pago em {{years}} prestações anuais iguais, quer a despesa precise dele ou não; qualquer outro levantamento é tributado como rendimento. Substitui a regra dos 25% nas notas acima.",
-      "assumptionAllowanceFirst": "Ordem: cada pessoa levanta primeiro reforma até ao mínimo pessoal de {{allowance}}, depois da pensão estatal e de benefício definido e nunca mais do que a despesa do ano; as poupanças pagam o resto e a reforma cobre o que faltar quando as poupanças acabarem. Substitui a regra «poupanças primeiro» nas notas acima."
+      "assumptionAllowanceFirst": "Ordem: cada pessoa levanta primeiro reforma até ao mínimo pessoal de {{allowance}}, depois da pensão estatal e de benefício definido e nunca mais do que a despesa do ano; as poupanças pagam o resto e a reforma cobre o que faltar quando as poupanças acabarem. Substitui a regra «poupanças primeiro» nas notas acima.",
+      "chartHeading": "Levantamentos da reforma e poupanças usadas"
     }
   },
   "portfolio": "Portfólio",

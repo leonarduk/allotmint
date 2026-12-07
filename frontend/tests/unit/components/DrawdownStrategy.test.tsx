@@ -119,6 +119,7 @@ describe('CombinedPensionCashflow drawdown columns', () => {
     const text = container.textContent ?? '';
 
     expect(text).toContain('Pension withdrawn tax-free');
+    expect(text).toContain('Pension withdrawals and savings used');
     expect(text).toContain('Pension withdrawn taxable');
     expect(text).toContain('4 equal yearly instalments');
     expect(text).toContain('£12570 personal allowance');
@@ -141,6 +142,9 @@ describe('CombinedPensionCashflow drawdown columns', () => {
     );
 
     expect(container.textContent).not.toContain('Pension withdrawn tax-free');
+    expect(container.textContent).not.toContain(
+      'Pension withdrawals and savings used'
+    );
     expect(container.textContent).not.toContain('equal yearly instalments');
   });
 });

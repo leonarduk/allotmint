@@ -1973,7 +1973,8 @@
       "helper": "Salvato per il nucleo familiare. Il capitale esentasse a rate è il 25% di ogni fondo quando può essere usato per la prima volta, entro il limite; ogni altro prelievo è tassabile.",
       "assumptionWithWithdrawals": "Prelievi di pensione: il 25% di ciascuno è esentasse fino a esaurire il limite di {{lumpSum}}; il resto è tassato come reddito.",
       "assumptionStaged": "Prelievi di pensione: il capitale esentasse è il 25% di ogni fondo quando può essere usato per la prima volta (fino al limite di {{lumpSum}}), pagato in {{years}} rate annuali uguali anche se la spesa non lo richiede; ogni altro prelievo è tassato come reddito. Sostituisce la regola del 25% nelle note sopra.",
-      "assumptionAllowanceFirst": "Ordine: ogni persona preleva prima la pensione fino alla franchigia personale di {{allowance}}, dopo pensione statale e a prestazione definita e mai oltre il fabbisogno di spesa dell'anno; i risparmi pagano il resto e la pensione copre il residuo quando i risparmi finiscono. Sostituisce la regola «prima i risparmi» nelle note sopra."
+      "assumptionAllowanceFirst": "Ordine: ogni persona preleva prima la pensione fino alla franchigia personale di {{allowance}}, dopo pensione statale e a prestazione definita e mai oltre il fabbisogno di spesa dell'anno; i risparmi pagano il resto e la pensione copre il residuo quando i risparmi finiscono. Sostituisce la regola «prima i risparmi» nelle note sopra.",
+      "chartHeading": "Prelievi di pensione e risparmi usati"
     }
   },
   "portfolio": "Portfolio",

@@ -125,6 +125,8 @@ class OwnerSummaryContract(SpaContractBase):
     has_transactions_artifact: bool = False
     # ``{account: display_name}`` for the accounts that have one (#11551).
     account_labels: Dict[str, str] | None = None
+    # Present (true) only for owners under 18, so pages do not open on a child.
+    is_child: bool = False
 
 
 class GroupSummaryContract(SpaContractBase):

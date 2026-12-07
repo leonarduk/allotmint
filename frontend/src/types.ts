@@ -6,6 +6,8 @@ export type OwnerSummary = {
   full_name?: string | null;
   email?: string | null;
   has_transactions_artifact?: boolean;
+  /** Set only for owners under 18, so pages do not open on a child by default. */
+  is_child?: boolean;
 };
 
 export interface Holding {

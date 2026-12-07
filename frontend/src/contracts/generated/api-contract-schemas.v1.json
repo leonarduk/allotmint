@@ -137,6 +137,9 @@
             },
             "has_transactions_artifact": {
               "type": "boolean"
+            },
+            "is_child": {
+              "type": "boolean"
             }
           },
           "required": [

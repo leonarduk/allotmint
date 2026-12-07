@@ -38,6 +38,7 @@ from backend.common import portfolio as portfolio_mod
 from backend.common.account_identity import read_display_names
 from backend.common.account_models import ACCOUNT_METADATA_STEMS, OwnerSummaryRecord, PersonMetadata
 from backend.common.authz import ensure_owner_access
+from backend.common.child_allowances import is_child_today
 from backend.common.constants import PRICE_CHANGE_WINDOWS
 from backend.common.core_optional import require_core
 from backend.common.errors import log_owner_not_found
@@ -159,13 +160,16 @@ class OwnerSummary(BaseModel):
     email: Optional[str] = None
     has_transactions_artifact: bool = False
     account_labels: Optional[Dict[str, str]] = None
+    is_child: bool = False
 
     @model_serializer(mode="wrap")
-    def _omit_absent_labels(self, handler: SerializerFunctionWrapHandler):
-        """Leave ``account_labels`` out for owners with no named account, as before it existed."""
+    def _omit_absent_fields(self, handler: SerializerFunctionWrapHandler):
+        """Leave ``account_labels`` and ``is_child`` out when they say nothing, as before they existed."""
         data = handler(self)
         if data.get("account_labels") is None:
             data.pop("account_labels", None)
+        if not data.get("is_child"):
+            data.pop("is_child", None)
         return data
 
 
@@ -452,6 +456,10 @@ def _normalise_owner_entry(
 
     if resolved_meta and resolved_meta.email:
         summary["email"] = resolved_meta.email.strip()
+
+    # Only the flag is exposed, never the date of birth.
+    if resolved_meta and is_child_today(resolved_meta.dob):
+        summary["is_child"] = True
 
     return summary
 

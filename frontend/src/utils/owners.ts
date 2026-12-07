@@ -42,8 +42,7 @@ export function getOwnerDisplayName(
  * Map a logged-in user to one of the available owners by email, so the app
  * defaults to the current user's own owner rather than an arbitrary one.
  * Returns undefined when there's no auth user or no matching owner (e.g.
- * demo/local/no-auth mode), in which case callers should fall back to
- * owners[0].
+ * demo/local/no-auth mode); pickDefaultOwner supplies the fallback.
  */
 export function findOwnerForUser(
   owners: OwnerSummary[],
@@ -57,8 +56,9 @@ export function findOwnerForUser(
 /**
  * Resolve which owner an owner-scoped page should open on (#10753):
  * an explicit `preferred` owner (route segment / `?owner=`) wins when it is
- * one of `owners`; otherwise the signed-in user's own owner; otherwise
- * owners[0] (demo/no-auth mode). Returns "" when there are no owners.
+ * one of `owners`; otherwise the signed-in user's own owner; otherwise the
+ * first adult (demo/no-auth mode), or owners[0] when every owner is a child.
+ * Returns "" when there are no owners.
  */
 export function pickDefaultOwner(
   owners: OwnerSummary[],
@@ -67,5 +67,6 @@ export function pickDefaultOwner(
 ): string {
   const wanted = preferred?.trim();
   if (wanted && owners.some((o) => o.owner === wanted)) return wanted;
-  return findOwnerForUser(owners, user)?.owner ?? owners[0]?.owner ?? "";
+  const fallback = owners.find((o) => !o.is_child) ?? owners[0];
+  return findOwnerForUser(owners, user)?.owner ?? fallback?.owner ?? "";
 }

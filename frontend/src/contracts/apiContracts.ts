@@ -34,6 +34,7 @@ export const ownerSummarySchema = z.object({
   account_labels: z.record(z.string(), z.string()).nullable().optional(),
   email: nullableString.optional(),
   has_transactions_artifact: z.boolean(),
+  is_child: z.boolean().optional(),
 });
 
 export const ownersContractSchema = z.array(ownerSummarySchema);

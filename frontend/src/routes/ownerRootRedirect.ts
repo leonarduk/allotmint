@@ -1,6 +1,6 @@
 import type { UserProfile } from '../AuthContext';
 import type { GroupSummary, OwnerSummary } from '../types';
-import { findOwnerForUser } from '../utils/owners';
+import { pickDefaultOwner } from '../utils/owners';
 import { DEFAULT_GROUP_SLUG } from '../utils/groups';
 import { encodePathSegment } from '../utils/urlUtils';
 import { readRouteScopeQuery } from './registry';
@@ -11,8 +11,8 @@ import { readRouteScopeQuery } from './registry';
  * Performance defaults to the household group view, like the group-first
  * Dashboard (#7214): `preferredGroup` (the group the Dashboard is on) when it
  * is one of `groups`, else "all", else the first group. Only when there are no
- * groups does it fall back to an owner -- the signed-in user's own, else the
- * first. `groups` is null while /groups is still loading; the result is then
+ * groups does it fall back to an owner -- see
+ * pickDefaultOwner. `groups` is null while /groups is still loading; the result is then
  * null, so the page never lands on an owner just because owners loaded first.
  */
 export function getPerformanceRootRedirectPath(
@@ -33,7 +33,7 @@ export function getPerformanceRootRedirectPath(
     return `/performance?group=${encodeURIComponent(slug)}`;
   }
   if (owners.length === 0) return null;
-  const owner = findOwnerForUser(owners, user)?.owner ?? owners[0].owner;
+  const owner = pickDefaultOwner(owners, user);
   return `/performance/${encodePathSegment(owner)}`;
 }
 
@@ -63,6 +63,6 @@ export function getOwnerRootRedirectPath(
   if (atPerformanceRoot) {
     return getPerformanceRootRedirectPath(owners, groups, user, preferredGroup);
   }
-  const owner = findOwnerForUser(owners, user)?.owner ?? owners[0].owner;
+  const owner = pickDefaultOwner(owners, user);
   return `/portfolio/${encodePathSegment(owner)}`;
 }

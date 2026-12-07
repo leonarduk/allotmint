@@ -35,6 +35,8 @@ export default function HouseholdSavingsSnapshot({
     (person.snapshot?.unvalued ?? []).map((label) => `${person.name}: ${label}`)
   );
 
+  const grandTotal = t('pensionForecast.snapshot.grandTotal');
+
   return (
     <div className="mt-4 space-y-4">
       {failed.length > 0 && (
@@ -67,7 +69,13 @@ export default function HouseholdSavingsSnapshot({
         <>
           <dl className="rounded-2xl bg-white/10 p-4">
             <Row
-              label={t('pensionForecast.snapshot.grandTotal')}
+              label={
+                unvalued.length > 0
+                  ? t('pensionForecast.snapshot.partialLabel', {
+                      label: grandTotal,
+                    })
+                  : grandTotal
+              }
               value={formatMoney(savings + pensions)}
               strong
             />
@@ -77,6 +85,7 @@ export default function HouseholdSavingsSnapshot({
             pensions={pensions}
             monthlyBudget={monthlyBudget}
             formatMoney={formatMoney}
+            partial={unvalued.length > 0}
           />
         </>
       )}
@@ -177,13 +186,17 @@ function Runway({
   pensions,
   monthlyBudget,
   formatMoney,
+  partial,
 }: {
   savings: number;
   pensions: number;
   monthlyBudget: number | undefined;
   formatMoney: (value: number) => string;
+  partial: boolean;
 }) {
   const { t } = useTranslation();
+  const mark = (label: string) =>
+    partial ? t('pensionForecast.snapshot.partialLabel', { label }) : label;
   const duration = (total: number): string | undefined => {
     const months = savingsRunwayMonths(total, monthlyBudget);
     if (months === undefined) return undefined;
@@ -206,12 +219,12 @@ function Runway({
         <>
           <dl className="mt-2 space-y-1 text-sm">
             <Row
-              label={t('pensionForecast.snapshot.runwaySavings')}
+              label={mark(t('pensionForecast.snapshot.runwaySavings'))}
               value={fromSavings}
               strong
             />
             <Row
-              label={t('pensionForecast.snapshot.runwayWithPensions')}
+              label={mark(t('pensionForecast.snapshot.runwayWithPensions'))}
               value={withPensions}
               strong
             />

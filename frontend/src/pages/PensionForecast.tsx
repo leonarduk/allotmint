@@ -395,6 +395,10 @@ export default function PensionForecast() {
     0,
   );
   const names = people.map((person) => person.name).join(" + ");
+  // An account with no pound value leaves every total short, so say so.
+  const partial = people.some((person) => person.snapshot?.unvalued.length);
+  const markPartial = (label: string) =>
+    partial ? t("pensionForecast.snapshot.partialLabel", { label }) : label;
 
   const displayedDob = dob ?? profile?.dob ?? null;
   // Displayed ages come from the DOB only: the API's fractional age
@@ -752,7 +756,7 @@ export default function PensionForecast() {
         </div>
         <dl className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <SnapshotStat
-            label={t("pensionForecast.header.pensionPot")}
+            label={markPartial(t("pensionForecast.header.pensionPot"))}
             value={
               displayedPensionPot != null
                 ? currencyFormatter.format(displayedPensionPot)
@@ -781,7 +785,7 @@ export default function PensionForecast() {
           />
           {allLoaded && otherAccounts.length > 0 && (
             <SnapshotStat
-              label={t("pensionForecast.header.nonPensionSavings")}
+              label={markPartial(t("pensionForecast.header.nonPensionSavings"))}
               value={currencyFormatter.format(savingsTotal)}
               helper={t("pensionForecast.header.nonPensionSavingsHelper", {
                 names,

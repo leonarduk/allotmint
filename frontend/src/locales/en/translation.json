@@ -1985,7 +1985,8 @@
       "months_one": "{{count}} month",
       "months_other": "{{count}} months",
       "years_one": "{{count}} year",
-      "years_other": "{{count}} years"
+      "years_other": "{{count}} years",
+      "partialLabel": "{{label}} (partial)"
     }
   },
   "portfolio": "Portfolio",

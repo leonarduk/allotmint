@@ -1,6 +1,6 @@
 import type { Account } from '../types';
 import { accountLabel, pensionAccountKind } from './accountTypes';
-import { nonPensionSavings } from './nonPensionSavings';
+import { hasUnvaluedMoney, nonPensionSavings } from './nonPensionSavings';
 
 export type SnapshotLine = { key: string; label: string; value: number | null };
 
@@ -33,14 +33,8 @@ export function personSnapshot(accounts: Account[]): PersonSnapshot {
   const savings = accounts.filter(
     (a) => pensionAccountKind(a.account_type) === 'other'
   );
-  // `nonPensionSavings` skips pensions, so pensions are checked one by one
-  // under a type it will read.
-  const unvalued = accounts
-    .filter((a) => pensionAccountKind(a.account_type) !== 'defined-benefit')
-    .filter(
-      (a) =>
-        nonPensionSavings([{ ...a, account_type: 'savings' }]).unvalued.length
-    )
+  const unvalued = [...pensions, ...savings]
+    .filter(hasUnvaluedMoney)
     .map(accountLabel);
   return {
     pensionLines: pensions.map(toLine),

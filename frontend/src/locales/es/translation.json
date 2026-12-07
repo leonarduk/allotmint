@@ -1991,7 +1991,8 @@
       "months_one": "{{count}} mes",
       "months_other": "{{count}} meses",
       "years_one": "{{count}} año",
-      "years_other": "{{count}} años"
+      "years_other": "{{count}} años",
+      "partialLabel": "{{label}} (parcial)"
     }
   },
   "portfolio": "Portafolio",

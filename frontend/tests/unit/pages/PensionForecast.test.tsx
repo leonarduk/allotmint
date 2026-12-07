@@ -824,11 +824,16 @@ describe("PensionForecast page", () => {
       mockGetPortfolio.mockResolvedValue({
         owner: "alex",
         accounts: [
-          acct("savings", 100, [{ ticker: "CASH.USD", units: 50, market_value_gbp: null }]),
+          acct("sipp", 100, [{ ticker: "CASH.USD", units: 50, market_value_gbp: null }]),
         ],
       });
-      await arrange([person("alex", "Alex Example", ["savings"])], {});
-      expect(await screen.findByText(/Partial totals/)).toHaveTextContent("Alex Example: Savings");
+      await arrange([person("alex", "Alex Example", ["sipp"])], {
+        current_expenses_monthly: 10,
+      });
+      expect(await screen.findByText(/Partial totals/)).toHaveTextContent("Alex Example: SIPP");
+      expect(screen.getByText("Current pension pot (partial)")).toBeInTheDocument();
+      expect(screen.getByText("Grand total (pensions and savings) (partial)")).toBeInTheDocument();
+      expect(screen.getByText("Non-pension savings only (partial)")).toBeInTheDocument();
     });
 
     it("has no savings tile when there are no other accounts", async () => {

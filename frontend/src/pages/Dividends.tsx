@@ -217,40 +217,42 @@ export default function Dividends() {
           ) : (
             <>
               <h3 style={{ marginTop: '1.5rem' }}>{t('dividends.byPeriod')}</h3>
-              <table className={tableStyles.table}>
-                <thead>
-                  <tr>
-                    <SortableHeader {...periodHeader('period')}>
-                      {t(`dividends.periods.${period}`)}
-                    </SortableHeader>
-                    <SortableHeader {...periodHeader('payments')} right>
-                      {t('dividends.payments')}
-                    </SortableHeader>
-                    <SortableHeader {...periodHeader('amounts')} right>
-                      {t('dividends.received')}
-                    </SortableHeader>
-                  </tr>
-                </thead>
-                <tbody>
-                  {sortPeriodRows(summary.periods, periodSort).map((row) => (
-                    <tr key={row.period}>
-                      <td className={tableStyles.cell}>
-                        {row.period || t('dividends.undated')}
-                      </td>
-                      <td
-                        className={`${tableStyles.cell} ${tableStyles.right}`}
-                      >
-                        {row.payments}
-                      </td>
-                      <td
-                        className={`${tableStyles.cell} ${tableStyles.right}`}
-                      >
-                        {formatAmounts(row.amounts)}
-                      </td>
+              <div className={`${tableStyles.scrollContainer} relative`}>
+                <table className={tableStyles.table}>
+                  <thead>
+                    <tr>
+                      <SortableHeader {...periodHeader('period')}>
+                        {t(`dividends.periods.${period}`)}
+                      </SortableHeader>
+                      <SortableHeader {...periodHeader('payments')} right>
+                        {t('dividends.payments')}
+                      </SortableHeader>
+                      <SortableHeader {...periodHeader('amounts')} right>
+                        {t('dividends.received')}
+                      </SortableHeader>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {sortPeriodRows(summary.periods, periodSort).map((row) => (
+                      <tr key={row.period}>
+                        <td className={tableStyles.cell}>
+                          {row.period || t('dividends.undated')}
+                        </td>
+                        <td
+                          className={`${tableStyles.cell} ${tableStyles.right}`}
+                        >
+                          {row.payments}
+                        </td>
+                        <td
+                          className={`${tableStyles.cell} ${tableStyles.right}`}
+                        >
+                          {formatAmounts(row.amounts)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </>
           )}
 
@@ -268,141 +270,143 @@ export default function Dividends() {
               {risk.available && <DividendRiskNote {...risk} />}
             </>
           )}
-          <table className={tableStyles.table}>
-            <thead>
-              <tr>
-                <SortableHeader {...holdingHeader('ticker')}>
-                  {t('dividends.holding')}
-                </SortableHeader>
-                <SortableHeader {...holdingHeader('marketValue')} right>
-                  {t('dividends.marketValue')}
-                </SortableHeader>
-                <SortableHeader {...holdingHeader('payments')} right>
-                  {t('dividends.payments')}
-                </SortableHeader>
-                <SortableHeader {...holdingHeader('lastPaid')}>
-                  {t('dividends.lastPaid')}
-                </SortableHeader>
-                <SortableHeader {...holdingHeader('trailing12m')} right>
-                  {t('dividends.trailing12m')}
-                </SortableHeader>
-                <SortableHeader {...holdingHeader('total')} right>
-                  {t('dividends.allTime')}
-                </SortableHeader>
-                <SortableHeader {...holdingHeader('yield12m')} right>
-                  {t('dividends.yield12m')}
-                </SortableHeader>
-                <SortableHeader {...holdingHeader('totalReturn12m')} right>
-                  {t('dividends.totalReturn12m')}
-                </SortableHeader>
-                {risk.available && (
-                  <>
-                    <SortableHeader {...holdingHeader('volatility12m')} right>
-                      {t('dividends.volatility12m')}
-                    </SortableHeader>
-                    <SortableHeader {...holdingHeader('sharpe12m')} right>
-                      {t('dividends.sharpe12m')}
-                    </SortableHeader>
-                  </>
-                )}
-              </tr>
-            </thead>
-            <tbody>
-              {sortHoldingRows(summary.holdings, holdingSort).map((row) => (
-                <tr key={row.ticker ?? '__unattributed'}>
-                  <td className={tableStyles.cell}>
-                    {row.ticker ? (
-                      <>
-                        <ResearchLink
-                          symbol={
-                            isLinkableSymbol(row.ticker) ? row.ticker : null
-                          }
-                        >
-                          {row.ticker}
-                          {row.name && (
-                            <span style={{ opacity: 0.7 }}> — {row.name}</span>
-                          )}
-                        </ResearchLink>
-                        {row.includesAttributionOnly && (
-                          <span
-                            data-testid="dividends-estimated-marker"
-                            style={{ opacity: 0.7 }}
-                          >
-                            {' '}
-                            {t('dividends.estimatedMarker', 'est.')}
-                          </span>
-                        )}
-                      </>
-                    ) : (
-                      <span title={t('dividends.unattributedHelp')}>
-                        {t('dividends.unattributed')}
-                      </span>
-                    )}
-                  </td>
-                  <td className={`${tableStyles.cell} ${tableStyles.right}`}>
-                    {row.marketValueGbp === null
-                      ? t('dividends.none')
-                      : reporting.format(row.marketValueGbp, 'GBP')}
-                  </td>
-                  {row.payments === 0 ? (
-                    <td className={tableStyles.cell} colSpan={4}>
-                      <em>{t('dividends.noHistory')}</em>
-                    </td>
-                  ) : (
+          <div className={`${tableStyles.scrollContainer} relative`}>
+            <table className={tableStyles.table}>
+              <thead>
+                <tr>
+                  <SortableHeader {...holdingHeader('ticker')}>
+                    {t('dividends.holding')}
+                  </SortableHeader>
+                  <SortableHeader {...holdingHeader('marketValue')} right>
+                    {t('dividends.marketValue')}
+                  </SortableHeader>
+                  <SortableHeader {...holdingHeader('payments')} right>
+                    {t('dividends.payments')}
+                  </SortableHeader>
+                  <SortableHeader {...holdingHeader('lastPaid')}>
+                    {t('dividends.lastPaid')}
+                  </SortableHeader>
+                  <SortableHeader {...holdingHeader('trailing12m')} right>
+                    {t('dividends.trailing12m')}
+                  </SortableHeader>
+                  <SortableHeader {...holdingHeader('total')} right>
+                    {t('dividends.allTime')}
+                  </SortableHeader>
+                  <SortableHeader {...holdingHeader('yield12m')} right>
+                    {t('dividends.yield12m')}
+                  </SortableHeader>
+                  <SortableHeader {...holdingHeader('totalReturn12m')} right>
+                    {t('dividends.totalReturn12m')}
+                  </SortableHeader>
+                  {risk.available && (
                     <>
-                      <td
-                        className={`${tableStyles.cell} ${tableStyles.right}`}
-                      >
-                        {row.payments}
-                      </td>
-                      <td className={`${tableStyles.cell} whitespace-nowrap`}>
-                        {row.lastPaid ?? ''}
-                      </td>
-                      <td
-                        className={`${tableStyles.cell} ${tableStyles.right}`}
-                      >
-                        {formatAmounts(row.trailing12m, row.total)}
-                      </td>
-                      <td
-                        className={`${tableStyles.cell} ${tableStyles.right}`}
-                      >
-                        {formatAmounts(row.total)}
-                      </td>
+                      <SortableHeader {...holdingHeader('volatility12m')} right>
+                        {t('dividends.volatility12m')}
+                      </SortableHeader>
+                      <SortableHeader {...holdingHeader('sharpe12m')} right>
+                        {t('dividends.sharpe12m')}
+                      </SortableHeader>
                     </>
                   )}
-                  <td className={`${tableStyles.cell} ${tableStyles.right}`}>
-                    {row.yield12m
-                      ? percent(row.yield12m.pct)
-                      : t('dividends.none')}
-                    {row.yield12m?.estimated && (
-                      <span style={{ opacity: 0.7 }}>
-                        {' '}
-                        {t('dividends.estimatedMarker')}
-                      </span>
-                    )}
-                  </td>
-                  <td className={`${tableStyles.cell} ${tableStyles.right}`}>
-                    {row.totalReturn12m
-                      ? percent(row.totalReturn12m.pct)
-                      : t('dividends.none')}
-                    {row.totalReturn12m?.estimated && (
-                      <span style={{ opacity: 0.7 }}>
-                        {' '}
-                        {t('dividends.estimatedMarker')}
-                      </span>
-                    )}
-                    {row.totalReturn12m?.partYear && (
-                      <span style={{ opacity: 0.7 }}>
-                        {' '}
-                        {t('dividends.partYearMarker')}
-                      </span>
-                    )}
-                  </td>
-                  {risk.available && <DividendRiskCells risk={row.risk12m} />}
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {sortHoldingRows(summary.holdings, holdingSort).map((row) => (
+                  <tr key={row.ticker ?? '__unattributed'}>
+                    <td className={tableStyles.cell}>
+                      {row.ticker ? (
+                        <>
+                          <ResearchLink
+                            symbol={
+                              isLinkableSymbol(row.ticker) ? row.ticker : null
+                            }
+                          >
+                            {row.ticker}
+                            {row.name && (
+                              <span style={{ opacity: 0.7 }}> — {row.name}</span>
+                            )}
+                          </ResearchLink>
+                          {row.includesAttributionOnly && (
+                            <span
+                              data-testid="dividends-estimated-marker"
+                              style={{ opacity: 0.7 }}
+                            >
+                              {' '}
+                              {t('dividends.estimatedMarker', 'est.')}
+                            </span>
+                          )}
+                        </>
+                      ) : (
+                        <span title={t('dividends.unattributedHelp')}>
+                          {t('dividends.unattributed')}
+                        </span>
+                      )}
+                    </td>
+                    <td className={`${tableStyles.cell} ${tableStyles.right}`}>
+                      {row.marketValueGbp === null
+                        ? t('dividends.none')
+                        : reporting.format(row.marketValueGbp, 'GBP')}
+                    </td>
+                    {row.payments === 0 ? (
+                      <td className={tableStyles.cell} colSpan={4}>
+                        <em>{t('dividends.noHistory')}</em>
+                      </td>
+                    ) : (
+                      <>
+                        <td
+                          className={`${tableStyles.cell} ${tableStyles.right}`}
+                        >
+                          {row.payments}
+                        </td>
+                        <td className={`${tableStyles.cell} whitespace-nowrap`}>
+                          {row.lastPaid ?? ''}
+                        </td>
+                        <td
+                          className={`${tableStyles.cell} ${tableStyles.right}`}
+                        >
+                          {formatAmounts(row.trailing12m, row.total)}
+                        </td>
+                        <td
+                          className={`${tableStyles.cell} ${tableStyles.right}`}
+                        >
+                          {formatAmounts(row.total)}
+                        </td>
+                      </>
+                    )}
+                    <td className={`${tableStyles.cell} ${tableStyles.right}`}>
+                      {row.yield12m
+                        ? percent(row.yield12m.pct)
+                        : t('dividends.none')}
+                      {row.yield12m?.estimated && (
+                        <span style={{ opacity: 0.7 }}>
+                          {' '}
+                          {t('dividends.estimatedMarker')}
+                        </span>
+                      )}
+                    </td>
+                    <td className={`${tableStyles.cell} ${tableStyles.right}`}>
+                      {row.totalReturn12m
+                        ? percent(row.totalReturn12m.pct)
+                        : t('dividends.none')}
+                      {row.totalReturn12m?.estimated && (
+                        <span style={{ opacity: 0.7 }}>
+                          {' '}
+                          {t('dividends.estimatedMarker')}
+                        </span>
+                      )}
+                      {row.totalReturn12m?.partYear && (
+                        <span style={{ opacity: 0.7 }}>
+                          {' '}
+                          {t('dividends.partYearMarker')}
+                        </span>
+                      )}
+                    </td>
+                    {risk.available && <DividendRiskCells risk={row.risk12m} />}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </>
       )}
     </div>

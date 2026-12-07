@@ -479,3 +479,8 @@ body {
     background-color: var(--surface-muted-bg);
   }
 }
+
+/* A long option label must not widen the page on narrow screens. */
+select {
+    max-width: 100%;
+}

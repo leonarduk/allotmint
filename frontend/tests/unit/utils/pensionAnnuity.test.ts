@@ -124,6 +124,19 @@ describe('annuity in the cashflow', () => {
     expect(rows[1].taxableDrawn).toBeGreaterThan(0);
   });
 
+  it('draws the wholly taxable part first, until it is used up', () => {
+    const annuity = { ...ANNUITY, price_gbp: 60000, tax_free_cash_gbp: 40000 };
+    const rows = buildCashflow([person('a', annuity)], 30000, 2026);
+    // 60,000 is wholly taxable: draws of 2,000, 25,357.50 and 25,357.50 use
+    // all but 7,285 of it, so 25% tax-free resumes on the rest in 2030.
+    expect(rows[1].taxableDrawn).toBeCloseTo(2000, 0);
+    expect(rows[2].taxableDrawn).toBeCloseTo(25357.5, 0);
+    expect(rows[3].taxableDrawn).toBeCloseTo(25357.5, 0);
+    expect(rows[3].taxFreeDrawn).toBe(0);
+    const drawn = rows[4].taxableDrawn + rows[4].taxFreeDrawn;
+    expect(rows[4].taxFreeDrawn).toBeCloseTo((drawn - 7285) / 4, 0);
+  });
+
   it('limits a chosen amount to 25% of the pot', () => {
     const [first] = buildCashflow(
       [person('a', { ...ANNUITY, tax_free_cash_gbp: 500000 })],
@@ -257,6 +270,10 @@ describe('annuity price basis', () => {
       (1.03 / 1.02) ** 10,
       10
     );
+  });
+
+  it('treats a fixed increase with no percentage as level', () => {
+    expect(after10({ increase: 'fixed' }, 2)).toBe(after10({}, 2));
   });
 
   it('leaves a level annuity flat in a nominal forecast', () => {

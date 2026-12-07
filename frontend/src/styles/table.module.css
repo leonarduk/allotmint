@@ -3,7 +3,11 @@
   border-collapse: collapse;
 }
 
+/* position: relative makes the wrapper the containing block for absolutely
+   positioned cell content (e.g. .sr-only loading text), which would otherwise
+   escape the clip and widen the whole page (#11857). */
 .scrollContainer {
+  position: relative;
   max-height: min(70vh, 48rem);
   max-width: 100%;
   overflow: auto;

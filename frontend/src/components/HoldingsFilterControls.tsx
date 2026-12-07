@@ -74,6 +74,7 @@ export function HoldingsFilterControls({
         )}
         <input
           type="number"
+          aria-label={t('holdingsTable.minimumGainPrompt')}
           placeholder={t('holdingsTable.minimumGainPrompt')}
           value={minimumGain}
           onChange={(event) => onMinimumGainChange(event.target.value)}

@@ -576,3 +576,19 @@ test('issue 7812: dashboard header fits one row with no page overflow at 390px',
     `header wrapped onto a second row: ${JSON.stringify(spans)}`
   ).toBeLessThan(highestBottom);
 });
+
+test('issue 11857: loading placeholders in a wide table do not widen the page', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await preparePage(page);
+  // Never answered, so the Total Return cells keep their screen-reader-only
+  // "Loading" text for the whole test. It is absolutely positioned, and escaped
+  // the table's scroll wrapper when the wrapper was not its containing block.
+  await page.route('**/performance/demo-owner/total-return*', () => {});
+
+  await page.goto(new URL('/', baseUrl).toString());
+  const table = page.getByRole('table').first();
+  await expect(table.locator('.sr-only').first()).toBeAttached();
+  await assertNoPageOverflow(page);
+});

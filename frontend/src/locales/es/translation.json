@@ -200,6 +200,7 @@
     "sleeveNote": "Valor en cada bloque (núcleo y, p. ej., especulativo) según las asignaciones de cada titular; configúrelos en la página Estrategia."
   },
   "app": {
+    "skipToContent": "Saltar al contenido principal",
     "close": "Cerrar",
     "last": "Último:",
     "loading": "Cargando…",
@@ -216,6 +217,9 @@
       "preferences": "Configuración"
     },
     "modes": {
+      "alerts": "Alertas",
+      "createaccount": "Crear cuenta",
+      "virtual": "Cartera virtual",
       "accounts": "Cuentas",
       "alertsettings": "Configuración de alertas",
       "allocation": "Asignación",

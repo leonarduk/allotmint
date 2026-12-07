@@ -33,6 +33,26 @@ describe('DrawdownStrategy', () => {
     expect(screen.getByLabelText(/Lump sum allowance/)).toHaveValue(268275);
   });
 
+  it('offers the surplus choice and limit only for the basic-rate order', () => {
+    const update = vi.fn();
+    renderWithI18n(
+      <DrawdownStrategy
+        saved={{ order: 'basic_rate_first' }}
+        update={update}
+        loading={false}
+      />
+    );
+
+    expect(screen.getByLabelText(/Draw only what spending needs/)).toBeChecked();
+    expect(screen.getByLabelText(/Basic-rate limit/)).toHaveValue(50270);
+    fireEvent.click(screen.getByLabelText(/Always fill the band/));
+
+    expect(update).toHaveBeenCalledWith({
+      order: 'basic_rate_first',
+      band_surplus: 'save',
+    });
+  });
+
   it('saves a change on top of what was saved', () => {
     const update = vi.fn();
     renderWithI18n(

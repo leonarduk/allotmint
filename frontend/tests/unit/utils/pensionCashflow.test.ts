@@ -858,6 +858,90 @@ describe('drawdown strategy', () => {
     expect(first.taxableDrawn).toBeCloseTo(8000, 2);
   });
 
+  const band = (
+    drawdown: Partial<Drawdown>,
+    spending: number,
+    savings = 100000,
+    retireAt = 60
+  ) =>
+    buildCashflow(
+      [person('a', 1966, retireAt, 90, 20000)],
+      spending,
+      2026,
+      undefined,
+      savings,
+      { drawdown: { ...DEFAULT_DRAWDOWN, order: 'basic_rate_first', ...drawdown } }
+    );
+
+  it('grosses up for basic-rate tax so savings are not touched', () => {
+    const first = band({}, 40000)[0];
+    expect(first.people[0].income).toBeCloseTo(40000, 1);
+    expect(first.people[0].tax).toBeGreaterThan(0);
+    expect(first.people[0].tax).toBeCloseTo(
+      0.2 * (first.taxableDrawn - 12570),
+      1
+    );
+    expect(first.savingsUsed).toBeCloseTo(0, 1);
+  });
+
+  it('stops at the basic-rate limit, with 25% tax-free, then uses savings', () => {
+    const first = band({}, 80000)[0];
+    expect(first.taxableDrawn).toBeCloseTo(50270, 1);
+    expect(first.taxFreeDrawn).toBeCloseTo(50270 / 3, 1);
+    expect(first.people[0].tax).toBeCloseTo(7540, 1);
+    expect(first.savingsUsed).toBeCloseTo(80000 - (50270 * (4 / 3) - 7540), 1);
+  });
+
+  it('uses the basic-rate limit setting', () => {
+    const first = band({ basicRateLimit: 30000 }, 80000)[0];
+    expect(first.taxableDrawn).toBeCloseTo(30000, 1);
+  });
+
+  it('counts State Pension against the basic-rate limit', () => {
+    const at67 = band({ basicRateLimit: 20000 }, 80000, 1_000_000).find(
+      (r) => r.people[0].age === 67
+    )!;
+    expect(at67.taxableDrawn).toBeCloseTo(20000 - 10000, 1);
+  });
+
+  it('fills the band and saves the surplus when asked to', () => {
+    const first = band({ bandSurplus: 'save' }, 20000)[0];
+    expect(first.taxableDrawn).toBeCloseTo(50270, 1);
+    expect(first.savingsUsed).toBe(0);
+    expect(first.net).toBeCloseTo(50270 * (4 / 3) - 7540 - 20000, 1);
+    expect(first.balance).toBeCloseTo(100000 + first.net!, 1);
+  });
+
+  it('fills the band with wholly taxable draws once tax-free cash is staged', () => {
+    const rows = band({ taxFreeCash: 'staged', taxFreeYears: 1 }, 80000);
+    expect(rows[0].taxFreeDrawn).toBeCloseTo(100000, 1);
+    expect(rows[0].taxableDrawn).toBeCloseTo(0, 1);
+    expect(rows[1].taxableDrawn).toBeCloseTo(50270, 1);
+  });
+
+  it('uses savings alone before the pension access age', () => {
+    const locked = person('a', 1976, 50, 90, 20000);
+    locked.forecast.pension_access_age = 57;
+    const first = buildCashflow([locked], 30000, 2026, undefined, 100000, {
+      drawdown: { ...DEFAULT_DRAWDOWN, order: 'basic_rate_first' },
+    })[0];
+    expect(first.taxableDrawn).toBe(0);
+    expect(first.savingsUsed).toBeCloseTo(30000, 1);
+  });
+
+  it('uses both allowances before taxing either person', () => {
+    const first = buildCashflow(
+      [person('a', 1966, 60, 90, 20000), person('b', 1966, 60, 90, 20000)],
+      30000,
+      2026,
+      undefined,
+      100000,
+      { drawdown: { ...DEFAULT_DRAWDOWN, order: 'basic_rate_first' } }
+    )[0];
+    expect(first.people[0].tax + first.people[1].tax).toBeCloseTo(0, 1);
+    expect(first.savingsUsed).toBeCloseTo(0, 1);
+  });
+
   it('counts State Pension against the allowance first', () => {
     // From 67 the person() fixture pays £10,000 State Pension a year.
     const rows = run({ order: 'allowance_first' }, 1_000_000);

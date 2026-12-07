@@ -240,18 +240,17 @@ export function growPots(pots: Pot[], share = 1): void {
 }
 
 /**
- * What a person must withdraw for `taxable` of it to be taxable income: more
- * than that while 25% of each draw is still tax-free, the same amount once the
- * lump sum allowance is used or when tax-free cash is staged separately.
+ * What must be withdrawn from `pot` for `taxable` of it to be taxable income:
+ * more than that while 25% of each draw is still tax-free, the same amount once
+ * the lump sum allowance is used or when tax-free cash is staged separately.
+ * A passed-on pot is wholly taxable or, if tax-free, never reaches the figure.
  */
-export function grossForTaxable(
-  pots: Pot[],
-  holder: string,
-  taxable: number
-): number {
-  const own = pots.find((pot) => pot.holder === holder && !pot.passedAtAge);
-  if (!own || own.stagedYears !== null) return taxable;
-  const free = Math.max(0, own.lumpSumAllowance - own.taxFreeUsed);
+export function grossForTaxable(pot: Pot, taxable: number): number {
+  if (pot.passedAtAge !== null) {
+    return pot.passedAtAge >= INHERITED_TAXED_FROM_AGE ? taxable : Infinity;
+  }
+  if (pot.stagedYears !== null) return taxable;
+  const free = Math.max(0, pot.lumpSumAllowance - pot.taxFreeUsed);
   const gross = taxable / (1 - TAX_FREE_SHARE);
   return gross * TAX_FREE_SHARE <= free ? gross : taxable + free;
 }

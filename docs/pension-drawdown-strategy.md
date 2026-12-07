@@ -11,7 +11,9 @@ household: with a partner, the same values are saved on both people.
 |---|---|---|
 | `tax_free_cash` | `with_withdrawals`, `staged` | `with_withdrawals` |
 | `tax_free_years` | 1 to 30 (staged only) | 1 |
-| `order` | `savings_first`, `allowance_first` | `savings_first` |
+| `order` | `savings_first`, `allowance_first`, `basic_rate_first` | `savings_first` |
+| `basic_rate_limit` | taxable pounds a year, per person | 50,270 |
+| `band_surplus` | `needed`, `save` (`basic_rate_first` only) | `needed` |
 | `personal_allowance` | pounds a year | 12,570 |
 | `lump_sum_allowance` | pounds, total per person | 268,275 |
 
@@ -41,6 +43,20 @@ owner's plan ended before age 75), not these settings.
   the rest of the shortfall, and the pension covers anything left once savings run out
   (taxed as income above the allowance).
 
+- **`basic_rate_first`**: from the year a person can access their pension, their pot is
+  drawn before savings until their taxable income reaches `basic_rate_limit`. State Pension,
+  defined benefit income and any pay count against the limit first. Tax is 20% above the
+  personal allowance, and spending is met from income after tax. Savings pay only what is
+  left, and more pension (above the limit, at higher rates) is drawn once savings run out.
+  Before the access age savings are used as in `savings_first`.
+  - `band_surplus: needed` (default): draw only what spending needs. Both people's unused
+    personal allowances are used first; the taxed remainder is shared by pot size.
+  - `band_surplus: save`: always fill each person's band. The surplus after tax shows as the
+    year's net and joins the savings balance; ISA pay-in limits are not applied.
+
+  The limit is on taxable income, so while 25% of each draw is tax-free the withdrawal is
+  larger than the room: £50,270 of taxable income is about £67,000 withdrawn.
+
 The allowance draw is capped at the year's spending need, so pension is never taken just to
 fill the allowance. Where 25% of each draw is tax-free the withdrawal is grossed up so its
 taxable part fills the room (a withdrawal of £16,760 puts £12,570 in tax).
@@ -53,8 +69,7 @@ rates at 2026/27 England, Wales and Northern Ireland bands.
 Both together: each year's staged instalment is taken first (its total is 25% of the whole
 pot when the first instalment is due, before any allowance draw), then the allowance is
 filled with taxable withdrawals, then savings pay the rest. The tax-free and allowance
-figures are per person; only the first own pot of each person is considered when grossing
-up an allowance draw, which matches the one pot per person the page builds today.
+and basic-rate figures are per person.
 
 ## Price basis
 

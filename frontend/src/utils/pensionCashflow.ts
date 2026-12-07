@@ -505,7 +505,7 @@ function workingBalance(
   return entry === undefined ? null : entry.pot_gbp;
 }
 
-type AllowanceFill = {
+type BandFill = {
   bases: YearBase[];
   draws: Draw[];
   pots: Pot[];
@@ -515,34 +515,133 @@ type AllowanceFill = {
   lumpSum: number;
 };
 
+/** The pots a person can draw this year that still hold money. */
+const drawablePots = (pots: Pot[], base: YearBase): Pot[] =>
+  base.status === 'ended'
+    ? []
+    : pots.filter(
+        (pot) =>
+          pot.holder === base.person.owner &&
+          !pot.empty &&
+          pot.balance > 0 &&
+          (pot.passedAtAge !== null || canDrawOwnPot(base))
+      );
+
 /**
- * The pension-first order: before savings are touched, each person draws their
- * pot up to the personal allowance not already used by their State Pension,
- * defined benefit income and earlier taxable draws. A draw never exceeds the
- * year's remaining spending need, so surplus pension is not taken just to fill
- * the allowance.
+ * A year's taxable income at the annual rate: State Pension, defined benefit
+ * income, pension draws so far and any pay.
  */
-function fillAllowance(fill: AllowanceFill): void {
-  const { bases, draws, pots, window, allowance, spending, lumpSum } = fill;
-  bases.forEach((base, i) => {
-    if (base.status === 'ended') return;
-    const owner = base.person.owner;
-    if (potBalanceFor(pots, owner, canDrawOwnPot(base)) <= 0) return;
-    const income = bases.reduce(
-      (sum, other, j) =>
-        sum + personEntry(other, draws[j], pots, allowance).income,
-      0
+function taxableIncome(base: YearBase, draw: Draw): number {
+  const { gross, contribution, method } = base.pay.input;
+  const pay = gross - (method === 'relief_at_source' ? 0 : contribution);
+  return (
+    Math.max(pay, 0) + (base.pension.total + draw.taxable) * base.whole
+  );
+}
+
+/**
+ * Draw up to `wanted` for one person without taking their taxable income over
+ * `limit`. An unlimited `wanted` fills the band, and then leaves alone a
+ * passed-on pot whose draws are tax-free, as they never use the band.
+ */
+function drawWithin(
+  fill: BandFill,
+  i: number,
+  limit: number,
+  wanted: number
+): number {
+  const { bases, draws, pots, window } = fill;
+  const base = bases[i];
+  let left = wanted;
+  for (const pot of drawablePots(pots, base)) {
+    const room =
+      Math.max(0, limit - taxableIncome(base, draws[i])) * base.share;
+    const amount = Math.min(grossForTaxable(pot, room), left);
+    if (!Number.isFinite(amount) || amount <= 0.005) continue;
+    const more = drawPots(
+      [pot],
+      base.person.owner,
+      canDrawOwnPot(base),
+      window.share,
+      amount,
+      false
     );
-    const remaining = spending - income - lumpSum;
-    const taxable = (base.pension.total + draws[i].taxable) * base.whole;
-    const room = Math.max(0, allowance - taxable) * base.share;
-    const wanted = Math.min(grossForTaxable(pots, owner, room), remaining);
-    if (wanted <= 0.005) return;
-    draws[i] = mergeDraw(
-      draws[i],
-      drawPots(pots, owner, canDrawOwnPot(base), window.share, wanted, false)
-    );
+    draws[i] = mergeDraw(draws[i], more);
+    left -= more.paid;
+  }
+  return wanted - left;
+}
+
+/** Spending not yet met by income and this year's lump sums. */
+function unmetSpending(fill: BandFill): number {
+  const { bases, draws, pots, allowance, spending, lumpSum } = fill;
+  const income = bases.reduce(
+    (sum, base, i) =>
+      sum + personEntry(base, draws[i], pots, allowance).income,
+    0
+  );
+  return spending - income - lumpSum;
+}
+
+/**
+ * Before savings are touched, each person draws their pot up to the personal
+ * allowance not already used by other taxable income. A draw never exceeds the
+ * year's remaining spending need.
+ */
+function fillAllowance(fill: BandFill, limit: number): void {
+  fill.bases.forEach((_, i) => {
+    const remaining = unmetSpending(fill);
+    if (remaining > 0.005) drawWithin(fill, i, limit, remaining);
   });
+}
+
+/**
+ * Meet what spending still needs from pension taxed at the basic rate, shared
+ * by pot size. The tax on each draw leaves part of the need unmet, so it is
+ * repeated until the net income covers spending or the band or pots run out.
+ */
+function drawNeededInBand(fill: BandFill, limit: number): void {
+  for (let pass = 0; pass < 30; pass += 1) {
+    const need = unmetSpending(fill);
+    if (need <= 0.005) return;
+    const capacities = fill.bases.map((base, i) =>
+      taxableIncome(base, fill.draws[i]) < limit - 0.005
+        ? drawablePots(fill.pots, base).reduce(
+            (sum, pot) => sum + pot.balance,
+            0
+          )
+        : 0
+    );
+    const capacity = capacities.reduce((sum, value) => sum + value, 0);
+    if (capacity <= 0) return;
+    let drawn = 0;
+    capacities.forEach((own, i) => {
+      if (own > 0) {
+        drawn += drawWithin(fill, i, limit, (need * own) / capacity);
+      }
+    });
+    if (drawn <= 0.005) return;
+  }
+}
+
+/** The pension drawn ahead of savings under the chosen order. */
+function drawBeforeSavings(fill: BandFill, drawdown: Drawdown): void {
+  const { order, basicRateLimit, bandSurplus } = drawdown;
+  if (order === 'savings_first') return;
+  if (order === 'allowance_first') {
+    fillAllowance(fill, fill.allowance);
+  } else if (bandSurplus === 'save') {
+    // What spending does not use shows as the year's net and joins savings.
+    fill.bases.forEach((_, i) => {
+      drawWithin(fill, i, basicRateLimit, Infinity);
+    });
+    // A tax-free passed-on pot still helps with any need left.
+    fillAllowance(fill, basicRateLimit);
+  } else {
+    // Untaxed room first, so one person's allowance is not left unused.
+    fillAllowance(fill, Math.min(fill.allowance, basicRateLimit));
+    drawNeededInBand(fill, basicRateLimit);
+  }
 }
 
 function cashflowYear(
@@ -611,8 +710,11 @@ function cashflowYear(
     });
     entries = bases.map((base, i) => personEntry(base, draws[i], pots, allowance));
   } else {
-    if (known && drawdown.order === 'allowance_first') {
-      fillAllowance({ bases, draws, pots, window, allowance, spending, lumpSum });
+    if (known) {
+      drawBeforeSavings(
+        { bases, draws, pots, window, allowance, spending, lumpSum },
+        drawdown
+      );
     }
     entries = bases.map((base, i) => personEntry(base, draws[i], pots, allowance));
     if (known) {

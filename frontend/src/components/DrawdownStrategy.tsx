@@ -79,10 +79,11 @@ export default function DrawdownStrategy({ saved, update, loading }: Props) {
   const { t } = useTranslation();
   const drawdown = resolveDrawdown(saved);
   const staged = drawdown.taxFreeCash === 'staged';
+  const basicRate = drawdown.order === 'basic_rate_first';
   const choose = (patch: PensionDrawdownSettings) =>
     update({ ...saved, ...patch });
   const radio = (
-    name: 'tax_free_cash' | 'order',
+    name: 'tax_free_cash' | 'order' | 'band_surplus',
     value: string,
     checked: boolean,
     label: string
@@ -144,7 +145,38 @@ export default function DrawdownStrategy({ saved, update, loading }: Props) {
           drawdown.order === 'allowance_first',
           t('pensionForecast.drawdown.allowanceFirst')
         )}
+        {radio(
+          'order',
+          'basic_rate_first',
+          basicRate,
+          t('pensionForecast.drawdown.basicRateFirst')
+        )}
       </div>
+      {basicRate && (
+        <div className="space-y-2" role="radiogroup">
+          <p className={LABEL}>{t('pensionForecast.drawdown.bandSurplus')}</p>
+          {radio(
+            'band_surplus',
+            'needed',
+            drawdown.bandSurplus === 'needed',
+            t('pensionForecast.drawdown.surplusNeeded')
+          )}
+          {radio(
+            'band_surplus',
+            'save',
+            drawdown.bandSurplus === 'save',
+            t('pensionForecast.drawdown.surplusSave')
+          )}
+          <NumberBox
+            id="drawdown-basic-rate-limit"
+            label={t('pensionForecast.drawdown.basicRateLimit')}
+            value={drawdown.basicRateLimit}
+            min={0}
+            disabled={loading}
+            onValid={(value) => choose({ basic_rate_limit: value })}
+          />
+        </div>
+      )}
       <div className="grid gap-3 sm:grid-cols-2">
         <NumberBox
           id="drawdown-personal-allowance"

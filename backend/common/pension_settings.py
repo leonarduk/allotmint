@@ -71,8 +71,14 @@ class DrawdownSettings(BaseModel):
     tax_free_cash: Optional[Literal["with_withdrawals", "staged"]] = None
     #: Yearly instalments of tax-free cash when staged; 1 is a single lump sum.
     tax_free_years: Optional[int] = Field(None, ge=1, le=30)
-    #: Whether savings or the pension (up to the personal allowance) is used first.
-    order: Optional[Literal["savings_first", "allowance_first"]] = None
+    #: Whether savings or the pension (up to the personal allowance, or up to the
+    #: basic-rate limit) is used first.
+    order: Optional[Literal["savings_first", "allowance_first", "basic_rate_first"]] = None
+    #: Total taxable income per person the ``basic_rate_first`` order fills.
+    basic_rate_limit: Optional[float] = Field(None, ge=0, allow_inf_nan=False)
+    #: ``needed`` draws no more than spending needs; ``save`` always fills the
+    #: band and moves what is left over into savings.
+    band_surplus: Optional[Literal["needed", "save"]] = None
     personal_allowance: Optional[float] = Field(None, ge=0, allow_inf_nan=False)
     lump_sum_allowance: Optional[float] = Field(None, ge=0, allow_inf_nan=False)
 

@@ -1975,6 +1975,13 @@
       "assumptionWithWithdrawals": "Retraits de retraite : 25 % de chacun est exonéré jusqu'à épuisement du plafond de {{lumpSum}}; le reste est imposé comme revenu.",
       "assumptionStaged": "Retraits de retraite : le capital exonéré représente 25 % de chaque pot dès qu'il peut être utilisé (dans la limite du plafond de {{lumpSum}}), versé en {{years}} versements annuels égaux que les dépenses l'exigent ou non; tout autre retrait est imposé comme revenu. Cela remplace la règle des 25 % des notes ci-dessus.",
       "assumptionAllowanceFirst": "Ordre : chaque personne retire d'abord sa retraite jusqu'à l'abattement personnel de {{allowance}}, après la pension publique et à prestations définies, sans dépasser le besoin de dépenses de l'année; l'épargne paie le reste, et la retraite couvre ce qui manque quand l'épargne est épuisée. Cela remplace la règle « épargne d'abord » des notes ci-dessus.",
+      "basicRateFirst": "Pension jusqu'à la limite du taux de base, puis l'épargne, puis davantage de pension",
+      "bandSurplus": "Si la tranche dépasse ce que les dépenses exigent",
+      "surplusNeeded": "Retirer seulement ce que les dépenses exigent",
+      "surplusSave": "Toujours remplir la tranche et verser l'excédent à l'épargne",
+      "basicRateLimit": "Limite du taux de base (£ de revenu imposable par an et par personne)",
+      "assumptionBasicRateNeeded": "Ordre : la pension d'État et les pensions à prestations définies comptent d'abord, puis la pension de chaque personne est retirée jusqu'à ce que son revenu imposable atteigne {{limit}} (impôt de 20 % au-delà de l'abattement de {{allowance}}), dans la mesure où les dépenses l'exigent après impôt ; l'épargne paie le reste et davantage de pension est retirée une fois l'épargne épuisée. Cela remplace la règle « épargne d'abord » des notes ci-dessus.",
+      "assumptionBasicRateSave": "Ordre : la pension d'État et les pensions à prestations définies comptent d'abord, puis la pension de chaque personne est retirée jusqu'à ce que son revenu imposable atteigne {{limit}} (impôt de 20 % au-delà de l'abattement de {{allowance}}), que les dépenses l'exigent ou non. L'excédent après impôt apparaît dans Net et rejoint l'épargne (les plafonds de versement ISA ne sont pas appliqués). L'épargne paie tout manque et davantage de pension est retirée une fois l'épargne épuisée. Cela remplace la règle « épargne d'abord » des notes ci-dessus.",
       "chartHeading": "Retraits de retraite et épargne utilisée"
     },
     "snapshot": {

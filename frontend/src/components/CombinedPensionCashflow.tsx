@@ -189,6 +189,16 @@ function DrawdownNotes({
       t('pensionForecast.drawdown.assumptionAllowanceFirst', {
         allowance: formatMoney(drawdown.personalAllowance),
       }),
+    drawdown.order === 'basic_rate_first' &&
+      t(
+        drawdown.bandSurplus === 'save'
+          ? 'pensionForecast.drawdown.assumptionBasicRateSave'
+          : 'pensionForecast.drawdown.assumptionBasicRateNeeded',
+        {
+          limit: formatMoney(drawdown.basicRateLimit),
+          allowance: formatMoney(drawdown.personalAllowance),
+        }
+      ),
   ].filter((note): note is string => !!note);
   return notes.map((note) => (
     <p key={note} className="text-xs text-[var(--surface-muted-color)]">

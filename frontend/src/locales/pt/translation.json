@@ -1975,6 +1975,13 @@
       "assumptionWithWithdrawals": "Levantamentos da reforma: 25% de cada um é isento até esgotar o limite de {{lumpSum}}; o resto é tributado como rendimento.",
       "assumptionStaged": "Levantamentos da reforma: o dinheiro isento é 25% de cada fundo quando pode ser levantado pela primeira vez (até ao limite de {{lumpSum}}), pago em {{years}} prestações anuais iguais, quer a despesa precise dele ou não; qualquer outro levantamento é tributado como rendimento. Substitui a regra dos 25% nas notas acima.",
       "assumptionAllowanceFirst": "Ordem: cada pessoa levanta primeiro reforma até ao mínimo pessoal de {{allowance}}, depois da pensão estatal e de benefício definido e nunca mais do que a despesa do ano; as poupanças pagam o resto e a reforma cobre o que faltar quando as poupanças acabarem. Substitui a regra «poupanças primeiro» nas notas acima.",
+      "basicRateFirst": "Pensão até ao limite da taxa básica, depois poupanças e depois mais pensão",
+      "bandSurplus": "Se o escalão exceder o que as despesas exigem",
+      "surplusNeeded": "Levantar apenas o que as despesas exigem",
+      "surplusSave": "Preencher sempre o escalão e passar o excedente para as poupanças",
+      "basicRateLimit": "Limite da taxa básica (£ de rendimento tributável por ano, por pessoa)",
+      "assumptionBasicRateNeeded": "Ordem: primeiro contam a pensão do Estado e as de benefício definido; depois a pensão de cada pessoa é levantada até o seu rendimento tributável atingir {{limit}} (imposto de 20% acima da isenção de {{allowance}}), na medida em que as despesas o exijam após impostos; as poupanças pagam o resto e levanta-se mais pensão quando acabam. Isto substitui a regra «poupanças primeiro» das notas acima.",
+      "assumptionBasicRateSave": "Ordem: primeiro contam a pensão do Estado e as de benefício definido; depois a pensão de cada pessoa é levantada até o seu rendimento tributável atingir {{limit}} (imposto de 20% acima da isenção de {{allowance}}), quer as despesas o exijam quer não. O excedente após impostos aparece em Líquido e junta-se às poupanças (os limites de contribuição ISA não são aplicados). As poupanças pagam qualquer défice e levanta-se mais pensão quando acabam. Isto substitui a regra «poupanças primeiro» das notas acima.",
       "chartHeading": "Levantamentos da reforma e poupanças usadas"
     },
     "snapshot": {

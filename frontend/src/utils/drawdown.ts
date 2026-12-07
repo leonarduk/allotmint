@@ -2,6 +2,8 @@ import type { PensionDrawdownSettings } from '../api';
 
 /** UK basic personal (tax-free) allowance, 2026/27 (gov.uk). */
 export const PERSONAL_ALLOWANCE_GBP = 12_570;
+/** Top of the basic-rate band: total taxable income, 2026/27 (gov.uk). */
+export const BASIC_RATE_LIMIT_GBP = 50_270;
 /** The most tax-free cash a person can usually take in total (gov.uk, 2026/27). */
 export const LUMP_SUM_ALLOWANCE_GBP = 268_275;
 /** The longest run of yearly tax-free cash instalments the page offers. */
@@ -15,12 +17,16 @@ export const MAX_TAX_FREE_YEARS = 30;
  * yearly instalments over `taxFreeYears` (one year is a single lump sum) and
  * every other pension withdrawal is taxable. `savings_first` spends savings
  * before the pension; `allowance_first` draws the pension up to the personal
- * allowance first, then savings, then more pension.
+ * allowance first, then savings, then more pension; `basic_rate_first` does the
+ * same up to `basicRateLimit`. `bandSurplus` says whether that order stops at
+ * what spending needs or always fills the band and saves the rest.
  */
 export type Drawdown = {
   taxFreeCash: 'with_withdrawals' | 'staged';
   taxFreeYears: number;
-  order: 'savings_first' | 'allowance_first';
+  order: 'savings_first' | 'allowance_first' | 'basic_rate_first';
+  basicRateLimit: number;
+  bandSurplus: 'needed' | 'save';
   personalAllowance: number;
   lumpSumAllowance: number;
 };
@@ -29,6 +35,8 @@ export const DEFAULT_DRAWDOWN: Drawdown = {
   taxFreeCash: 'with_withdrawals',
   taxFreeYears: 1,
   order: 'savings_first',
+  basicRateLimit: BASIC_RATE_LIMIT_GBP,
+  bandSurplus: 'needed',
   personalAllowance: PERSONAL_ALLOWANCE_GBP,
   lumpSumAllowance: LUMP_SUM_ALLOWANCE_GBP,
 };
@@ -42,6 +50,8 @@ export function resolveDrawdown(saved?: PensionDrawdownSettings): Drawdown {
       MAX_TAX_FREE_YEARS
     ),
     order: saved?.order ?? DEFAULT_DRAWDOWN.order,
+    basicRateLimit: saved?.basic_rate_limit ?? DEFAULT_DRAWDOWN.basicRateLimit,
+    bandSurplus: saved?.band_surplus ?? DEFAULT_DRAWDOWN.bandSurplus,
     personalAllowance:
       saved?.personal_allowance ?? DEFAULT_DRAWDOWN.personalAllowance,
     lumpSumAllowance:

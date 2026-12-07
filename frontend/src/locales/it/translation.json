@@ -1925,6 +1925,32 @@
         "rowOrder": "Riga {{row}}: la riga termina prima di iniziare."
       }
     },
+    "annuity": {
+      "heading": "{{name}}: rendita vitalizia (facoltativa)",
+      "price": "{{name}}: prezzo di acquisto della rendita (£)",
+      "amount": "{{name}}: importo annuo della rendita (£)",
+      "startAge": "{{name}}: rendita acquistata all'età di",
+      "increase": "{{name}}: aumento annuo della rendita",
+      "pct": "{{name}}: aumento della rendita (% annuo)",
+      "none": "Nessuno (costante)",
+      "fixed": "{{pct}}% fisso all'anno",
+      "fixedOption": "Percentuale fissa annua",
+      "inflation": "Con l'inflazione",
+      "add": "Aggiungi rendita",
+      "addLabel": "{{name}}: aggiungi rendita",
+      "removeLabel": "{{name}}: rimuovi rendita",
+      "entry": "Rendita: {{price}} acquista {{amount}} all'anno dall'età di {{age}}. Aumento: {{increase}}. Tasso implicito (importo ÷ prezzo): {{rate}}%.",
+      "helper": "Disattivata finché non viene aggiunta. Usa il tuo preventivo: non si presume alcun tasso. Le cifre sono in valore di oggi alla data di acquisto. Dal fondo pensione di questa persona esce prima la somma esentasse, poi il prezzo. Lascia vuoto per prendere il 25% che accompagna il prezzo (o le rate); un importo indicato è limitato al 25% del fondo e al tetto di capitale esente. Acquistata nel momento più tardo tra età scelta, pensionamento ed età di accesso. Pagata fino all'età di fine piano, poi nulla a partner o eredi.",
+      "bought": "Acquistata nel {{year}} (età {{age}}) per {{price}}, con {{amount}} nel primo anno intero.",
+      "taxFree": "Nello stesso momento dal fondo si pagano {{amount}} esentasse.",
+      "capped": "Il fondo non copriva {{requested}} dopo la somma esentasse, quindi prezzo e importo sono ridotti in proporzione.",
+      "notBought": "Non acquistata: il piano non arriva a un anno con l'età scelta e denaro pensionistico per pagarla.",
+      "income": "Reddito da rendita (lordo)",
+      "summaryExcludes": "Il riepilogo sotto si basa solo sul fondo pensione e non include la rendita. Vedi i flussi di cassa sopra.",
+      "taxFreeInput": "{{name}}: somma esentasse all'acquisto (£, facoltativa)",
+      "taxFreeAsked": "Somma esentasse richiesta all'acquisto: {{amount}}.",
+      "taxFreeCapped": "È stato possibile prendere solo {{amount}} della somma esentasse richiesta."
+    },
     "dbPension": {
       "heading": "{{name}}: pensioni a prestazione definita",
       "schemeName": "{{name}}: nome del piano",

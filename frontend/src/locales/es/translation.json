@@ -1925,6 +1925,32 @@
         "rowOrder": "Fila {{row}}: la línea termina antes de empezar."
       }
     },
+    "annuity": {
+      "heading": "{{name}}: renta vitalicia (opcional)",
+      "price": "{{name}}: precio de compra de la renta (£)",
+      "amount": "{{name}}: importe anual de la renta (£)",
+      "startAge": "{{name}}: renta comprada a la edad de",
+      "increase": "{{name}}: aumento anual de la renta",
+      "pct": "{{name}}: aumento de la renta (% al año)",
+      "none": "Ninguno (fija)",
+      "fixed": "{{pct}}% fijo al año",
+      "fixedOption": "Porcentaje fijo al año",
+      "inflation": "Con la inflación",
+      "add": "Añadir renta",
+      "addLabel": "{{name}}: añadir renta",
+      "removeLabel": "{{name}}: quitar renta",
+      "entry": "Renta vitalicia: {{price}} compra {{amount}} al año desde los {{age}} años. Aumento: {{increase}}. Tasa implícita (importe ÷ precio): {{rate}}%.",
+      "helper": "Desactivada si no se añade. Use su propio presupuesto: no se suponen tasas. Las cifras se toman en dinero de hoy en la fecha de compra. Primero sale del fondo de pensión de esta persona el efectivo libre de impuestos y después el precio. Déjelo vacío para tomar el 25% que acompaña al precio (o sus plazos); un importe indicado se limita al 25% del fondo y al límite de capital exento. Se compra en la más tardía de la edad elegida, la jubilación y la edad de acceso. Se paga hasta la edad del plan; después nada para la pareja ni la herencia.",
+      "bought": "Comprada en {{year}} (edad {{age}}) por {{price}}, con {{amount}} en un primer año completo.",
+      "taxFree": "Al mismo tiempo se pagan {{amount}} libres de impuestos desde el fondo.",
+      "capped": "El fondo no cubría {{requested}} tras el efectivo libre de impuestos, así que precio e importe se reducen en proporción.",
+      "notBought": "No comprada: el plan no llega a un año con la edad elegida y dinero de pensión para pagarla.",
+      "income": "Ingresos de la renta (antes de impuestos)",
+      "summaryExcludes": "El resumen siguiente se basa solo en el fondo de pensión y no incluye la renta vitalicia. Vea el flujo de caja arriba.",
+      "taxFreeInput": "{{name}}: efectivo libre de impuestos al comprar (£, opcional)",
+      "taxFreeAsked": "Efectivo libre de impuestos pedido al comprar: {{amount}}.",
+      "taxFreeCapped": "Solo se pudieron tomar {{amount}} del efectivo libre de impuestos pedido."
+    },
     "dbPension": {
       "heading": "{{name}}: pensiones de prestación definida",
       "schemeName": "{{name}}: nombre del plan",

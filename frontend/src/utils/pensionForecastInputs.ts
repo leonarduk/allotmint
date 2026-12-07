@@ -30,6 +30,7 @@ function personInputs({ owner, settings }: ForecastPerson) {
     settings.pension_method ?? DEFAULT_PENSION_METHOD,
     settings.db_pensions ?? [],
     settings.lump_sums ?? null,
+    settings.annuity ?? null,
   ];
 }
 

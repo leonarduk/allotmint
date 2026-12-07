@@ -340,6 +340,16 @@ def _allowance_notes(total: Optional[float]) -> list[str]:
     ]
 
 
+def _annuity_notes(people: list[Person]) -> list[str]:
+    """Say when a saved annuity is left out: only the page's cashflow models it."""
+    return [
+        f"{person.owner} has a saved annuity that this plan does not model: it keeps the price in the pot "
+        "and leaves out the annuity income. See the Pension Forecast page."
+        for person in people
+        if person.settings.annuity is not None
+    ]
+
+
 def household_plan(
     owner: str,
     accounts_root: Path,
@@ -371,6 +381,7 @@ def household_plan(
     selected = _load_person(name, accounts_root)
     other, notes = _resolve_partner(selected, partner, accounts_root, identity)
     notes += _allowance_notes(overrides.get("contribution_monthly"))
+    notes += _annuity_notes([person for person in (selected, other) if person is not None])
     household, household_sources = _household_inputs(selected, other, overrides)
     own_plan, own_cash = _person_plan(selected, accounts_root, overrides, household, household_sources)
     partner_plan, cash = None, [own_cash]

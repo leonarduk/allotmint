@@ -1,4 +1,5 @@
 import type {
+  PensionAnnuity,
   PensionDbScheme,
   PensionForecastResponse,
   PensionLumpSum,
@@ -17,6 +18,11 @@ import {
   takeTaxFreeCash,
   type Pot,
 } from './pensionPots';
+import {
+  annuityFactor,
+  buyAnnuity,
+  type AnnuityPurchase,
+} from './pensionAnnuity';
 import { DEFAULT_DRAWDOWN, type Drawdown } from './drawdown';
 import { expenseItemAnnual, monthlyExpenses, type Budget } from './expenses';
 
@@ -32,6 +38,8 @@ export type CashflowPerson = {
   lumpSums?: PensionLumpSum[];
   /** The saved DB schemes, so the results can list each one and its start age. */
   dbPensions?: PensionDbScheme[];
+  /** Bought from this person's own pot; paid until their plan ends. */
+  annuity?: PensionAnnuity;
 };
 
 /** `ended` is past the age the person planned until. */
@@ -50,6 +58,8 @@ export type CashflowEntry = {
   status: CashflowStatus;
   /** True once a pot this person draws can no longer pay its yearly amount. */
   potEmpty: boolean;
+  /** Annuity paid this year before tax; absent when there is none. */
+  annuityIncome?: number;
 };
 
 /** One item of a year's money in or out. */
@@ -97,6 +107,10 @@ export type CashflowRow = {
   emptied: string[];
   /** Every item behind the year's money in and out, for the year download. */
   lines: CashflowLine[];
+  /** Household annuity income before tax; absent when there is none. */
+  annuityIncome?: number;
+  /** Annuities bought this year; absent when there are none. */
+  annuityPurchases?: AnnuityPurchase[];
 };
 
 /** Share of household spending that continues after the first plan ends. */
@@ -191,7 +205,13 @@ function payIn(person: CashflowPerson, at: Timeline, year: number) {
 }
 
 /** State Pension and defined benefit income for the year, and each part. */
-type PensionIn = { total: number; state: number; defined: number };
+type PensionIn = {
+  total: number;
+  state: number;
+  defined: number;
+  /** Added once the year's purchases are made; part of `total`. */
+  annuity?: number;
+};
 
 function pensionIn(
   person: CashflowPerson,
@@ -320,6 +340,7 @@ function personEntry(
     potEmpty:
       draw.potEmpty ||
       pots.some((pot) => pot.holder === person.owner && pot.empty),
+    ...(pension.annuity ? { annuityIncome: pension.annuity } : {}),
     emptied: draw.emptied,
     lines: personLines(base, draw, tax),
   };
@@ -379,6 +400,7 @@ function personLines(
     schemes.length ? 'DB pension (other)' : 'DB pension',
     pension.defined - named
   );
+  add('Annuity', pension.annuity ?? 0);
   add('DC pot draw - tax-free', draw.paid - draw.taxable);
   add('DC pot draw - taxable', draw.taxable);
   add('Income tax on pensions', -tax);
@@ -412,6 +434,8 @@ type Household = {
   today?: Date;
   pots: Pot[];
   drawdown: Drawdown;
+  /** Annuities already bought, with the year of purchase. */
+  annuities: Map<string, AnnuityPurchase & { year: number }>;
 };
 
 /** What the household spends a year now, leaving out lines that have ended. */
@@ -644,6 +668,46 @@ function drawBeforeSavings(fill: BandFill, drawdown: Drawdown): void {
   }
 }
 
+/**
+ * Buy the person's annuity in the first year they are the chosen age and can
+ * draw their own pot, then add the year's payment to their taxable pension
+ * income, so it uses the allowance and basic-rate band before any draw. It
+ * stops, with nothing for a survivor, when their plan ends.
+ */
+function applyAnnuity(
+  household: Household,
+  base: YearBase,
+  year: number
+): AnnuityPurchase | null {
+  const { annuity, owner, forecast } = base.person;
+  if (!annuity || base.status === 'ended') return null;
+  let bought: AnnuityPurchase | null = null;
+  let held = household.annuities.get(owner);
+  if (!held && base.age >= annuity.start_age && canDrawOwnPot(base)) {
+    const pot = household.pots.find(
+      (candidate) => candidate.owner === owner && !candidate.empty
+    );
+    bought = pot ? buyAnnuity(pot, annuity) : null;
+    if (bought) {
+      held = { ...bought, year };
+      household.annuities.set(owner, held);
+    }
+  }
+  if (!held) return bought;
+  const factor = annuityFactor(
+    annuity,
+    forecast.inflation_pct ?? 0,
+    year - held.year
+  );
+  const paid = held.annualAmount * factor * base.share;
+  base.pension = {
+    ...base.pension,
+    total: base.pension.total + paid,
+    annuity: paid,
+  };
+  return bought;
+}
+
 function cashflowYear(
   household: Household,
   year: number,
@@ -691,6 +755,17 @@ function cashflowYear(
       window.share
     );
     draws[i] = mergeDraw(draws[i], { ...emptyDraw(), paid });
+  });
+  // After any staged tax-free cash and before other draws.
+  const purchases: AnnuityPurchase[] = [];
+  bases.forEach((base, i) => {
+    const bought = applyAnnuity(household, base, year);
+    if (!bought) return;
+    purchases.push(bought);
+    draws[i] = mergeDraw(draws[i], {
+      ...emptyDraw(),
+      paid: bought.taxFreeCash,
+    });
   });
   if (spending === null) {
     // No spending figure: keep the old illustrative annuity draw.
@@ -777,7 +852,13 @@ function cashflowYear(
       .filter((pot) => pot.owner === person.owner)
       .reduce((sum, pot) => sum + shown(pot), 0),
   }));
+  const annuityIncome = entries.reduce(
+    (sum, entry) => sum + (entry.annuityIncome ?? 0),
+    0
+  );
   return {
+    ...(annuityIncome ? { annuityIncome } : {}),
+    ...(purchases.length ? { annuityPurchases: purchases } : {}),
     year,
     people: entries,
     total,
@@ -853,6 +934,7 @@ export function buildCashflow(
     today: options.today,
     drawdown: options.drawdown ?? DEFAULT_DRAWDOWN,
     pots: startingPots(people, options.drawdown ?? DEFAULT_DRAWDOWN),
+    annuities: new Map(),
   };
   const rows: CashflowRow[] = [];
   let balance: number | null = startingSavings;

@@ -2,8 +2,10 @@ import json
 
 import pytest
 from fastapi.testclient import TestClient
+from pydantic import ValidationError
 
 from backend.app import create_app
+from backend.common.pension_settings import PensionForecastSettings
 from backend.common.settings_file import SettingsUnreadableError
 from backend.config import config
 from backend.routes import pension as pension_routes
@@ -273,3 +275,20 @@ def test_a_partner_save_that_fails_leaves_the_third_party_link_alone(client, tmp
     # bob's side could not be written, so carol is not cleared on bob's behalf.
     assert _get(client, "bob").json() == {"death_age": 90, "partner": "carol"}
     assert _get(client, "carol").json() == {"death_age": 90, "partner": "bob"}
+
+
+def test_annuity_round_trips_and_is_validated():
+    annuity = {
+        "price_gbp": 100000,
+        "annual_income_gbp": 6000,
+        "start_age": 66,
+        "increase": "fixed",
+        "increase_pct": 3,
+        "tax_free_cash_gbp": 20000,
+    }
+    saved = PensionForecastSettings.model_validate({"annuity": annuity})
+    assert saved.to_dict() == {"annuity": annuity}
+    bad_values = ({"price_gbp": 0}, {"start_age": 40}, {"increase": "rpi"}, {"tax_free_cash_gbp": -1})
+    for bad in bad_values:
+        with pytest.raises(ValidationError):
+            PensionForecastSettings.model_validate({"annuity": {**annuity, **bad}})

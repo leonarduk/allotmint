@@ -234,3 +234,10 @@ def test_override_above_the_allowance_is_used_but_noted(accounts):
     over = plan.household_plan("alex", accounts, identity=None, overrides={"contribution_monthly": 6000})
     assert over["owner"]["forecast"]["contribution_annual"] == 72_000
     assert "above the 5,000.00" in over["notes"][0]
+
+
+def test_saved_annuity_is_noted_as_not_modelled(accounts):
+    annuity = {"price_gbp": 1000, "annual_income_gbp": 60, "start_age": 66, "increase": "none"}
+    _save(accounts, "alex", {"annuity": annuity})
+    notes = plan.household_plan("alex", accounts, identity=None)["notes"]
+    assert any("annuity that this plan does not model" in note for note in notes)

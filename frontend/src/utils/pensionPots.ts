@@ -36,6 +36,11 @@ export type Pot = {
   instalment: number | null;
   /** Instalment years still to come. */
   instalmentsLeft: number;
+  /**
+   * Part of the balance whose tax-free cash has already been taken, so draws
+   * from it are wholly taxable. It is drawn first.
+   */
+  crystallised?: number;
 };
 
 /** Tax-free cash in a draw of `paid`, given `alreadyTaken` of the allowance. */
@@ -126,7 +131,13 @@ function taxablePart(pot: Pot, paid: number): number {
   }
   // Staged tax-free cash is paid separately, so everything drawn is taxable.
   if (pot.stagedYears !== null) return paid;
-  const taxFree = taxFreePart(paid, pot.taxFreeUsed, pot.lumpSumAllowance);
+  const crystallised = Math.min(paid, pot.crystallised ?? 0);
+  if (crystallised > 0) pot.crystallised! -= crystallised;
+  const taxFree = taxFreePart(
+    paid - crystallised,
+    pot.taxFreeUsed,
+    pot.lumpSumAllowance
+  );
   pot.taxFreeUsed += taxFree;
   return paid - taxFree;
 }
@@ -225,9 +236,8 @@ export function drawPots(
     result.paid += paid;
     result.taxable += taxablePart(pot, paid);
     result.potEmpty ||= pot.empty;
-    pot.balance = grow
-      ? (pot.balance - paid) * pot.growth ** share
-      : pot.balance - paid;
+    pot.balance -= paid;
+    if (grow) growPots([pot], share);
   }
   return result;
 }
@@ -236,6 +246,7 @@ export function drawPots(
 export function growPots(pots: Pot[], share = 1): void {
   for (const pot of pots) {
     pot.balance *= pot.growth ** share;
+    if (pot.crystallised) pot.crystallised *= pot.growth ** share;
   }
 }
 
@@ -250,7 +261,11 @@ export function grossForTaxable(pot: Pot, taxable: number): number {
     return pot.passedAtAge >= INHERITED_TAXED_FROM_AGE ? taxable : Infinity;
   }
   if (pot.stagedYears !== null) return taxable;
+  const crystallised = Math.min(taxable, pot.crystallised ?? 0);
+  const rest = taxable - crystallised;
   const free = Math.max(0, pot.lumpSumAllowance - pot.taxFreeUsed);
-  const gross = taxable / (1 - TAX_FREE_SHARE);
-  return gross * TAX_FREE_SHARE <= free ? gross : taxable + free;
+  const gross = rest / (1 - TAX_FREE_SHARE);
+  return (
+    crystallised + (gross * TAX_FREE_SHARE <= free ? gross : rest + free)
+  );
 }

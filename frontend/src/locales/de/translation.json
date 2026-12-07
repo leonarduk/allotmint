@@ -1925,6 +1925,32 @@
         "rowOrder": "Zeile {{row}}: Die Zeile endet, bevor sie beginnt."
       }
     },
+    "annuity": {
+      "heading": "{{name}}: Leibrente (optional)",
+      "price": "{{name}}: Kaufpreis der Rente (£)",
+      "amount": "{{name}}: Rentenbetrag pro Jahr (£)",
+      "startAge": "{{name}}: Rentenkauf im Alter",
+      "increase": "{{name}}: jährliche Erhöhung der Rente",
+      "pct": "{{name}}: Rentenerhöhung (% pro Jahr)",
+      "none": "Keine (gleichbleibend)",
+      "fixed": "Fest {{pct}}% pro Jahr",
+      "fixedOption": "Fester Prozentsatz pro Jahr",
+      "inflation": "Mit der Inflation",
+      "add": "Rente hinzufügen",
+      "addLabel": "{{name}}: Rente hinzufügen",
+      "removeLabel": "{{name}}: Rente entfernen",
+      "entry": "Leibrente: {{price}} kauft {{amount}} pro Jahr ab Alter {{age}}. Erhöhung: {{increase}}. Rechnerischer Satz (Betrag ÷ Preis): {{rate}}%.",
+      "helper": "Nur aktiv, wenn hinzugefügt. Nutzen Sie Ihr eigenes Angebot: Es werden keine Rentensätze angenommen. Beträge gelten als heutige Kaufkraft zum Kaufzeitpunkt. Zuerst wird die steuerfreie Auszahlung aus dem Pensionstopf dieser Person genommen, dann der Preis. Leer lassen für die zum Preis gehörenden 25% (oder Ihre Raten); ein eingegebener Betrag ist auf 25% des Topfs und den Pauschalfreibetrag begrenzt. Gekauft zum spätesten Zeitpunkt aus gewähltem Alter, Ruhestand und Zugangsalter. Zahlung bis zum Planungsalter, danach nichts für Partner oder Nachlass.",
+      "bought": "Gekauft {{year}} (Alter {{age}}) für {{price}}, mit {{amount}} im ersten vollen Jahr.",
+      "taxFree": "Gleichzeitig werden {{amount}} steuerfrei aus dem Topf ausgezahlt.",
+      "capped": "Der Topf reichte nach der steuerfreien Auszahlung nicht für {{requested}}, daher sind Preis und Betrag anteilig gekürzt.",
+      "notBought": "Nicht gekauft: Der Plan erreicht kein Jahr mit dem gewählten Alter und verbleibendem Pensionsgeld.",
+      "income": "Renteneinkommen (vor Steuern)",
+      "summaryExcludes": "Die Übersicht unten beruht nur auf dem Pensionstopf und enthält die Leibrente nicht. Siehe Cashflow oben.",
+      "taxFreeInput": "{{name}}: steuerfreie Auszahlung beim Kauf (£, optional)",
+      "taxFreeAsked": "Gewünschte steuerfreie Auszahlung beim Kauf: {{amount}}.",
+      "taxFreeCapped": "Nur {{amount}} der gewünschten steuerfreien Auszahlung waren möglich."
+    },
     "dbPension": {
       "heading": "{{name}}: leistungsorientierte Renten",
       "schemeName": "{{name}}: Name des Versorgungswerks",

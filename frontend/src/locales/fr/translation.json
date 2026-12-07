@@ -1925,6 +1925,32 @@
         "rowOrder": "Ligne {{row}} : la ligne se termine avant de commencer."
       }
     },
+    "annuity": {
+      "heading": "{{name}} : rente viagère (facultatif)",
+      "price": "{{name}} : prix d'achat de la rente (£)",
+      "amount": "{{name}} : montant annuel de la rente (£)",
+      "startAge": "{{name}} : rente achetée à l'âge de",
+      "increase": "{{name}} : revalorisation annuelle de la rente",
+      "pct": "{{name}} : revalorisation (% par an)",
+      "none": "Aucune (constante)",
+      "fixed": "{{pct}} % fixe par an",
+      "fixedOption": "Pourcentage fixe par an",
+      "inflation": "Selon l'inflation",
+      "add": "Ajouter la rente",
+      "addLabel": "{{name}} : ajouter la rente",
+      "removeLabel": "{{name}} : supprimer la rente",
+      "entry": "Rente : {{price}} achète {{amount}} par an à partir de {{age}} ans. Revalorisation : {{increase}}. Taux implicite (montant ÷ prix) : {{rate}} %.",
+      "helper": "Inactive tant qu'elle n'est pas ajoutée. Utilisez votre propre devis : aucun taux n'est supposé. Les montants sont pris en monnaie d'aujourd'hui à la date d'achat. La part non imposable est d'abord prélevée sur le fonds de retraite de cette personne, puis le prix. Laissez vide pour prendre les 25 % liés au prix (ou vos versements échelonnés) ; un montant saisi est limité à 25 % du fonds et au plafond de capital non imposable. Achetée au plus tardif de l'âge choisi, de la retraite et de l'âge d'accès. Versée jusqu'à l'âge de fin du plan, puis rien pour le partenaire ou la succession.",
+      "bought": "Achetée en {{year}} ({{age}} ans) pour {{price}}, soit {{amount}} sur une première année complète.",
+      "taxFree": "{{amount}} non imposables sont versés du fonds en même temps.",
+      "capped": "Le fonds ne couvrait pas {{requested}} après la part non imposable : le prix et le montant sont réduits en proportion.",
+      "notBought": "Non achetée : le plan n'atteint aucune année avec l'âge choisi et de l'argent de retraite pour la payer.",
+      "income": "Revenu de rente (avant impôt)",
+      "summaryExcludes": "Le résumé ci-dessous repose sur le seul fonds de retraite et n'inclut pas la rente. Voir les flux de trésorerie ci-dessus.",
+      "taxFreeInput": "{{name}} : capital non imposable à l'achat (£, facultatif)",
+      "taxFreeAsked": "Capital non imposable demandé à l'achat : {{amount}}.",
+      "taxFreeCapped": "Seuls {{amount}} du capital non imposable demandé ont pu être pris."
+    },
     "dbPension": {
       "heading": "{{name}} : pensions à prestations définies",
       "schemeName": "{{name}} : nom du régime",

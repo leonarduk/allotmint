@@ -3739,6 +3739,20 @@ export interface PensionLumpSum {
   label: string;
 }
 
+/** An annuity bought from the pension pot, from the person's own quote. */
+export interface PensionAnnuity {
+  price_gbp: number;
+  /** Paid a year for that price, before any increase. */
+  annual_income_gbp: number;
+  /** The age it is bought and starts to pay. */
+  start_age: number;
+  increase: "none" | "fixed" | "inflation";
+  /** Yearly increase when `increase` is "fixed". */
+  increase_pct?: number;
+  /** Tax-free cash to take at purchase; absent takes what the price brings. */
+  tax_free_cash_gbp?: number;
+}
+
 /** Forecast form inputs the owner has changed; absent keys use the page defaults. */
 /** How the household takes its pension; see `utils/drawdown.ts`. */
 export interface PensionDrawdownSettings {
@@ -3778,6 +3792,8 @@ export interface PensionForecastSettings {
   db_pensions?: PensionDbScheme[];
   lump_sums?: PensionLumpSum[];
   drawdown?: PensionDrawdownSettings;
+  /** Absent means no annuity. */
+  annuity?: PensionAnnuity;
 }
 
 const pensionSettingsUrl = (owner: string) =>

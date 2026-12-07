@@ -71,6 +71,48 @@ pot when the first instalment is due, before any allowance draw), then the allow
 filled with taxable withdrawals, then savings pay the rest. The tax-free and allowance
 and basic-rate figures are per person.
 
+## Annuity (optional, per person)
+
+Off unless added. Saved on that person as `annuity` in `pension_forecast`; the amount comes
+from your own quote, and the app holds no annuity rates.
+
+| Field | Meaning |
+|---|---|
+| `price_gbp` | Purchase price, from that person's pension pot |
+| `annual_income_gbp` | Paid a year for that price |
+| `start_age` | 55 to 100: bought and first paid |
+| `increase` | `none`, `fixed` (with `increase_pct`, 0 to 20) or `inflation` |
+| `tax_free_cash_gbp` | Optional tax-free cash to take at the same time |
+
+The summary shows the implied rate, which is just amount divided by price.
+
+- **When**: the first year the person is `start_age` or older, retired and past the pension
+  access age. A start age already passed means this year. The year pays a full year (the
+  current calendar year only the part still to come).
+- **Tax-free cash first**: with `with_withdrawals`, the price brings its own 25% (a third of
+  the price) as cash, within the lump sum allowance. With `staged`, instalments carry on and
+  the unpaid ones are kept back from the purchase.
+- **Chosen tax-free amount**: replaces the automatic figure, limited to 25% of the pot and the
+  allowance left (staged: limited to the instalments still to come, which shrink to match).
+  Cash above a third of the price leaves three times the excess in the pot, drawn first and
+  wholly taxable. Entering less gives up the difference on the amount annuitised.
+- **Pot too small**: the price is cut to what is left and the yearly amount in proportion; the
+  page says so. With nothing to buy with, it says it was not bought.
+- **Tax**: annuity income is taxable and uses the personal allowance and basic-rate limit
+  before any further pension draw.
+- **Price basis**: price, amount and cash are taken as today's money at the purchase date. From
+  then, a level annuity is divided by `(1 + inflation)` each year, a fixed one multiplied by
+  `(1 + increase) / (1 + inflation)`, and an inflation-linked one stays flat. In a nominal
+  forecast (inflation 0) a level one is flat.
+- **Death**: paid until the plan-until age, then stops. No survivor's pension, guarantee
+  period or value protection, and nothing returns to the pot.
+- **Not covered**: the headline summary and retirement-age figures for one person come from
+  the pot alone (the page says so and hides the on-track banner). The pension report,
+  readiness projection and MCP household plan do not model it (the MCP plan adds a note).
+
+It shows in the summary, the table and chart tooltip, the year-by-year CSV
+(`annuity_income`, `annuity_purchase`, only when a plan has one) and the year CSV.
+
 ## Price basis
 
 Everything uses the forecast's basis (today's money when inflation is above 0, see

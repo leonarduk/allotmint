@@ -109,6 +109,9 @@ describe('RetirementReadinessCard', () => {
 
     expect(await screen.findByText('95%')).toBeInTheDocument();
     expect(mockLatest).toHaveBeenCalledWith('alex');
+    expect(
+      screen.queryByTestId('retirement-readiness-empty-explain')
+    ).not.toBeInTheDocument();
     expect(screen.getByText('100%')).toBeInTheDocument();
     expect(screen.getByText(/1992–2021/)).toBeInTheDocument();
     expect(
@@ -306,6 +309,12 @@ describe('RetirementReadinessCard', () => {
       await screen.findByText(/No readiness report yet/)
     ).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    // The empty state says what running does and that it saves a report (#11931).
+    expect(
+      screen.getByTestId('retirement-readiness-empty-explain')
+    ).toHaveTextContent(
+      "Running replays your projected pot through past market periods in today's money and saves the result as this card's report. It does not change your plan or settings."
+    );
 
     mockRun.mockResolvedValue(report);
     mockLatest.mockResolvedValue(report);

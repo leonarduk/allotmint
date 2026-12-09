@@ -260,6 +260,14 @@ export default function PensionForecast() {
   );
 
   const totalMonthlyContribution = monthlySavings + employerContributionMonthly;
+  // The snapshot's contributions cover the same people as its pot (#11910).
+  const partnerContributions = partner
+    ? monthlyContributions(partnerPlan.settings)
+    : null;
+  const snapshotOwn = monthlySavings + (partnerContributions?.own ?? 0);
+  const snapshotEmployer =
+    employerContributionMonthly + (partnerContributions?.employer ?? 0);
+  const snapshotTotal = snapshotOwn + snapshotEmployer;
 
   useEffect(() => {
     getOwners()
@@ -801,14 +809,46 @@ export default function PensionForecast() {
           />
           <SnapshotStat
             label={t("pensionForecast.header.employeeContribution")}
-            value={currencyFormatter.format(monthlySavings)}
+            value={currencyFormatter.format(snapshotOwn)}
+            helper={
+              partnerContributions
+                ? [
+                    t("pensionForecast.header.householdTotal", { names }),
+                    t("pensionForecast.header.contributionPerPerson", {
+                      first: ownerName(owner),
+                      firstAmount: currencyFormatter.format(monthlySavings),
+                      second: ownerName(partner),
+                      secondAmount: currencyFormatter.format(
+                        partnerContributions.own,
+                      ),
+                    }),
+                  ].join(" · ")
+                : undefined
+            }
           />
           <SnapshotStat
             label={t("pensionForecast.header.employerContribution")}
-            value={currencyFormatter.format(employerContributionMonthly)}
-            helper={t("pensionForecast.header.totalContribution", {
-              total: currencyFormatter.format(totalMonthlyContribution),
-            })}
+            value={currencyFormatter.format(snapshotEmployer)}
+            helper={[
+              t("pensionForecast.header.totalContribution", {
+                total: currencyFormatter.format(snapshotTotal),
+              }),
+              ...(partnerContributions
+                ? [
+                    t("pensionForecast.header.householdTotal", { names }),
+                    t("pensionForecast.header.contributionPerPerson", {
+                      first: ownerName(owner),
+                      firstAmount: currencyFormatter.format(
+                        employerContributionMonthly,
+                      ),
+                      second: ownerName(partner),
+                      secondAmount: currencyFormatter.format(
+                        partnerContributions.employer,
+                      ),
+                    }),
+                  ]
+                : []),
+            ].join(" · ")}
           />
           {allLoaded && otherAccounts.length > 0 && (
             <SnapshotStat

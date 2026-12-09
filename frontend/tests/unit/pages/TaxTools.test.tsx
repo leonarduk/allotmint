@@ -202,7 +202,7 @@ describe("TaxTools", () => {
     expect(context).toHaveTextContent("£39,620.00 above the recorded one");
     expect(context).toHaveTextContent("carry-forward from earlier years: not checked");
     expect(context).toHaveTextContent("6 April 2027");
-    expect(screen.getByText(/Unused so far:/)).toBeInTheDocument();
+    expect(screen.getByText(/Unused so far:.*your own limit may be lower/)).toBeInTheDocument();
     expect(screen.queryByText(/Outstanding/)).not.toBeInTheDocument();
   });
 

@@ -147,11 +147,11 @@ describe('CombinedPensionCashflow', () => {
     vi.spyOn(URL, 'createObjectURL').mockImplementation(() => 'blob:year');
     vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
     const clicked: HTMLAnchorElement[] = [];
-    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(
-      function (this: HTMLAnchorElement) {
-        clicked.push(this);
-      }
-    );
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement
+    ) {
+      clicked.push(this);
+    });
 
     const { getByRole } = renderWithI18n(
       <CombinedPensionCashflow
@@ -257,11 +257,11 @@ describe('CombinedPensionCashflow', () => {
     vi.spyOn(URL, 'createObjectURL').mockImplementation(createObjectURL);
     vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
     const downloads: string[] = [];
-    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(
-      function (this: HTMLAnchorElement) {
-        downloads.push(this.download);
-      }
-    );
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement
+    ) {
+      downloads.push(this.download);
+    });
     const { getByRole } = renderWithI18n(
       <CombinedPensionCashflow
         people={[person()]}
@@ -489,6 +489,59 @@ describe('CombinedPensionCashflow single-person household', () => {
       const text = run(90000);
       expect(text).toContain('the savings last to');
       expect(text).not.toContain('little or no margin');
+    });
+  });
+
+  describe('lump-sum dependency line (#11914)', () => {
+    const options = {
+      currentMonthly: 4000,
+      startingSavings: 10000,
+      targetAnnual: 48000,
+    };
+
+    it('shows nothing when no lump sums are entered', () => {
+      const text = cashflowText([person({ pot: 0, drawdown: 0 })], options);
+      expect(text).not.toContain('relies on');
+    });
+
+    it('shows nothing when the plan is no worse without the lump sums', () => {
+      const rich = person({ drawdown: 30000 });
+      rich.lumpSums = [{ year: 2030, amount: 1000, label: 'Gift' }];
+      const text = cashflowText([rich], {
+        currentMonthly: 1000,
+        startingSavings: 500000,
+        targetAnnual: 6000,
+      });
+      expect(text).toContain('Without the expected lump sums');
+      expect(text).not.toContain('relies on');
+    });
+
+    it('names the dependency when the savings only last with the lump sums', () => {
+      const thisYear = new Date().getFullYear();
+      const essential = person({ pot: 0, drawdown: 0 });
+      essential.lumpSums = [
+        { year: thisYear, amount: 1200000, label: 'Gift' },
+        { year: thisYear + 1, amount: 300000, label: 'Sale' },
+        { year: thisYear, amount: 0, label: 'Placeholder' },
+        { year: thisYear - 20, amount: 5000, label: 'Past' },
+      ];
+      const { container } = renderWithI18n(
+        <CombinedPensionCashflow
+          people={[essential]}
+          targetAnnual={options.targetAnnual}
+          budget={{ current_expenses_monthly: options.currentMonthly }}
+          isas={{ total: options.startingSavings }}
+          formatMoney={(value) => `£${value.toFixed(2)}`}
+        />
+      );
+      const line = container.querySelector('[data-testid="lump-sum-reliance"]');
+      expect(line?.querySelector('a')?.getAttribute('href')).toBe(
+        '#lump-sum-without'
+      );
+      expect(container.querySelector('#lump-sum-without')).not.toBeNull();
+      expect(line?.textContent).toMatch(
+        /relies on 2 expected lump sums; without them the savings run out in \d{4}\./
+      );
     });
   });
 });

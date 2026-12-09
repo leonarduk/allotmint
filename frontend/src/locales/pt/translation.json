@@ -4887,6 +4887,12 @@
       "noPrice": "Sem preço",
       "combinedTotal": "Total",
       "byAccount": "{{ticker}} por conta",
+      "daysHeldLabel": "Mantido",
+      "daysHeld_one": "{{count}} dia",
+      "daysHeld_other": "{{count}} dias",
+      "daysHeldHint": "{{days}} ({{years}} a {{months}} m)",
+      "daysHeldTooltip": "Mantido há {{days}} (desde {{since}}). Contado desde a primeira compra da posição contínua atual no registo de transações da conta; se foi vendida por completo e recomprada, desde a recompra.",
+      "daysHeldUnknown": "Dias de detenção desconhecidos: o registo não tem uma compra datada para esta posição (por exemplo uma transferência de entrada, uma importação sem ticker ou histórico em falta).",
       "classTotal": "Total da classe"
     },
     "trades": {

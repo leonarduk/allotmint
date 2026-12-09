@@ -133,6 +133,40 @@ function Amount({ value }: { value: number | null }) {
   return <>{gbp.format(value)}</>;
 }
 
+/** How long a position has been held, or "-" with a tooltip saying why it is unknown (#11862). */
+export function DaysHeld({
+  days,
+  since,
+}: {
+  days: number | null | undefined;
+  since: string | null | undefined;
+}) {
+  const { t } = useTranslation();
+  if (days == null || !since) {
+    const why = t('strategy.drift.daysHeldUnknown');
+    return (
+      <span title={why} aria-label={why} className="cursor-help">
+        -
+      </span>
+    );
+  }
+  const text = t('strategy.drift.daysHeld', { count: days });
+  const years = Math.floor(days / 365);
+  const months = Math.floor((days % 365) / 30);
+  const label =
+    days >= 30
+      ? t('strategy.drift.daysHeldHint', { days: text, years, months })
+      : text;
+  return (
+    <span
+      title={t('strategy.drift.daysHeldTooltip', { days: text, since })}
+      className="cursor-help"
+    >
+      {label}
+    </span>
+  );
+}
+
 /** Each account's part of a holding held in several accounts (#11480). */
 function AccountBreakdown({
   ticker,
@@ -151,6 +185,8 @@ function AccountBreakdown({
         <li key={a.account_id} className="whitespace-nowrap">
           <span className="text-[var(--surface-muted-color)]">{a.account}</span>{' '}
           <Amount value={a.value_gbp} />
+          {' · '}
+          <DaysHeld days={a.days_held} since={a.held_since} />
         </li>
       ))}
     </ul>
@@ -184,6 +220,11 @@ function PositionItem({ position }: { position: RebalancePosition }) {
         {' · '}
         <Amount value={position.value_gbp} />
         {position.value_gbp != null && <> · {formatPct(position.pct)}</>}
+        {' · '}
+        <span className="text-[var(--surface-muted-color)]">
+          {t('strategy.drift.daysHeldLabel')}
+        </span>{' '}
+        <DaysHeld days={position.days_held} since={position.held_since} />
       </span>
       {multi && (
         <AccountBreakdown ticker={position.ticker} accounts={accounts} />

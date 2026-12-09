@@ -9,6 +9,7 @@ import {
   groupWarnings,
   isApprovalWarning,
   recentCutoff,
+  type DatesByOwner,
   type WarningGroup,
 } from "./complianceGrouping";
 
@@ -52,7 +53,7 @@ export function ComplianceWarnings({ owners, ownerNames }: Props) {
 
   const fetchCompliance = useCallback(async () => {
     const entries = new Map<string, ComplianceResult>();
-    const dates: Record<string, Record<string, string[]>> = {};
+    const dates: DatesByOwner = new Map();
     await Promise.all(
       owners.map(async (o) => {
         try {
@@ -67,14 +68,16 @@ export function ComplianceWarnings({ owners, ownerNames }: Props) {
         // them the warning still shows (and is never treated as historic).
         try {
           const { transactions } = await getTransactionsWithCompliance(o);
-          const byText: Record<string, string[]> = {};
+          const byText = new Map<string, string[]>();
           for (const tx of transactions) {
             if (!tx.date) continue;
-            for (const w of tx.warnings ?? []) (byText[w] ??= []).push(tx.date);
+            for (const w of tx.warnings ?? []) {
+              byText.set(w, [...(byText.get(w) ?? []), tx.date]);
+            }
           }
-          dates[o] = byText;
+          dates.set(o, byText);
         } catch {
-          dates[o] = {};
+          dates.set(o, new Map());
         }
       })
     );
@@ -86,7 +89,7 @@ export function ComplianceWarnings({ owners, ownerNames }: Props) {
 
   const { data, loading, error } = useFetch<{
     compliance: Record<string, ComplianceResult>;
-    dates: Record<string, Record<string, string[]>>;
+    dates: DatesByOwner;
   }>(
     fetchCompliance,
     [owners],
@@ -121,7 +124,7 @@ export function ComplianceWarnings({ owners, ownerNames }: Props) {
   const groups = groupWarnings(
     ownersWithWarnings,
     warningsByOwner,
-    data?.dates ?? {},
+    data?.dates ?? new Map(),
     recentCutoff(),
   );
   const recent = groups.filter((g) => !g.historic);

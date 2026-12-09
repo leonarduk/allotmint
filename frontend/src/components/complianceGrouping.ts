@@ -1,3 +1,6 @@
+/** owner -> warning text -> trade dates (Maps avoid dynamic property writes). */
+export type DatesByOwner = Map<string, Map<string, string[]>>;
+
 export interface WarningGroup {
   /** The warning text, e.g. "Sold VOD.L without approval". */
   text: string;
@@ -27,14 +30,15 @@ export function recentCutoff(now: Date = new Date()): string {
 }
 
 /**
- * Group identical warnings across owners. `datesByOwner[owner][text]` holds the
+ * Group identical warnings across owners. The backend embeds the ticker in the
+ * warning text ("Sold VOD.L without approval"), so the text is the ticker+rule key. `datesByOwner[owner][text]` holds the
  * trade dates behind each warning (best effort). A warning with no known date
  * is never treated as historic, so it can't be hidden by mistake.
  */
 export function groupWarnings(
   owners: string[],
   warningsByOwner: Record<string, string[]>,
-  datesByOwner: Record<string, Record<string, string[]>>,
+  datesByOwner: DatesByOwner,
   cutoff: string
 ): WarningGroup[] {
   const groups = new Map<string, WarningGroup>();
@@ -55,7 +59,7 @@ export function groupWarnings(
       if (!g.owners.includes(owner)) g.owners.push(owner);
       g.count += 1;
     }
-    for (const [text, dates] of Object.entries(datesByOwner[owner] ?? {})) {
+    for (const [text, dates] of (datesByOwner.get(owner) ?? [])) {
       const g = groups.get(text);
       if (!g) continue;
       for (const d of dates) {

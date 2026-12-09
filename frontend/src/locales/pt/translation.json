@@ -4774,6 +4774,8 @@
     "drift": "Desvio",
     "driftGbp": "Desvio £",
     "targetsDiffer": "Os objetivos de rebalanceamento guardados diferem do objetivo do plano.",
+    "snapshot": "Instantâneo guardado de {{date}} (há {{days}} dias). A tabela de desvio abaixo pode mostrar pesos diferentes.",
+    "outOfDate": "Desatualizado: este relatório tem {{days}} dias; os pesos atuais estão na tabela de desvio abaixo.",
     "triggers": "Gatilhos de revisão",
     "verdict": {
       "fired": "Acionado",
@@ -5029,6 +5031,7 @@
     "priced": "{{pct}}% avaliado",
     "sortBy": "Ordenar por {{horizon}}",
     "footnote": "† apenas retorno de preço. Clique num horizonte para ordenar do melhor para o pior.",
+    "gbpTitle": "Variação do valor atual da carteira de {{value}} neste horizonte",
     "col": {
       "strategy": "Estratégia",
       "actions": "Ações",

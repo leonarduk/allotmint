@@ -1,7 +1,11 @@
 // Draft state for the strategy page's target editors (#9543, #9653). A
 // splittable class (Equity, Bond, Commodity) is targeted either as a whole or by its sub-classes; the
 // backend rejects a policy that does both, so only the active level is saved.
-import { SUB_ASSET_CLASSES, allocationKeyLabel, assetClassOption } from './assetClass';
+import {
+  SUB_ASSET_CLASSES,
+  allocationKeyLabel,
+  assetClassOption,
+} from './assetClass';
 import type { RebalancePlan } from '../types';
 
 /** Canonical asset classes, matching backend ASSET_CLASSES / ASSET_CLASS_LABELS. */
@@ -119,6 +123,16 @@ export function currentWeights(plan: RebalancePlan): Record<string, number> {
   for (const row of plan.classes) {
     if (row.parent == null) weights[row.asset_class] = row.current_pct;
   }
+  // The Drift table's own weights win (#11866): it folds an untargeted equity
+  // style into Broad equity and counts cash with Short gilts when the policy
+  // says so, so the same class shows one weight on both tables.
+  for (const row of plan.classes) {
+    if (row.parent != null && row.asset_class !== row.parent)
+      weights[row.asset_class] = row.current_pct;
+  }
+  for (const total of plan.class_totals ?? []) {
+    weights[total.asset_class] = total.current_pct;
+  }
   return weights;
 }
 
@@ -146,6 +160,8 @@ export const keyRank = (key: string) => {
 export function formatStrategyTargets(targets: Record<string, number>): string {
   return Object.entries(targets)
     .sort(([a], [b]) => keyRank(a) - keyRank(b))
-    .map(([key, value]) => `${allocationKeyLabel(key)} ${targetPct.format(value)}%`)
+    .map(
+      ([key, value]) => `${allocationKeyLabel(key)} ${targetPct.format(value)}%`
+    )
     .join(' · ');
 }

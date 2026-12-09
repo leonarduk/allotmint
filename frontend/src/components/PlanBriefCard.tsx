@@ -134,8 +134,20 @@ function TriggerList({ triggers }: { triggers: PlanBriefTrigger[] }) {
   );
 }
 
+/** A brief older than this many days is flagged as out of date. */
+const OUT_OF_DATE_DAYS = 7;
+
+/** Whole days between the brief's date and today (0 when unparseable or future). */
+function briefAgeDays(asOf: string, now: Date = new Date()): number {
+  const then = Date.parse(`${asOf.slice(0, 10)}T00:00:00Z`);
+  if (Number.isNaN(then)) return 0;
+  const today = Date.parse(`${now.toISOString().slice(0, 10)}T00:00:00Z`);
+  return Math.max(0, Math.floor((today - then) / 86_400_000));
+}
+
 function BriefBody({ brief }: { brief: PlanBrief }) {
   const { t } = useTranslation();
+  const ageDays = briefAgeDays(brief.as_of);
   const idleCash = brief.cash.filter((row) => row.days_uninvested != null);
   return (
     <>
@@ -145,6 +157,21 @@ function BriefBody({ brief }: { brief: PlanBrief }) {
           value: gbp.format(brief.drift.total_value_gbp),
         })}
       </p>
+      {ageDays > 0 && (
+        <p
+          role="note"
+          data-testid="plan-brief-snapshot"
+          className={`mb-2 text-xs ${
+            ageDays > OUT_OF_DATE_DAYS
+              ? 'rounded bg-amber-100 px-2 py-1 text-amber-900 dark:bg-amber-900/40 dark:text-amber-100'
+              : 'text-[var(--surface-muted-color)]'
+          }`}
+        >
+          {ageDays > OUT_OF_DATE_DAYS
+            ? t('planBrief.outOfDate', { days: ageDays })
+            : t('planBrief.snapshot', { date: brief.as_of, days: ageDays })}
+        </p>
+      )}
       {brief.review.due && (
         <p className="mb-2 rounded bg-amber-100 px-2 py-1 text-sm text-amber-900 dark:bg-amber-900/40 dark:text-amber-100">
           {t('planBrief.reviewDue', { date: brief.review.next_review })}

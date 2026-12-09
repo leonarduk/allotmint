@@ -179,3 +179,43 @@ def test_drift_counts_commodity_producers_where_the_policy_says(plan):
     assert as_equity["equity"]["current_value_gbp"] == 66_000.0
     as_commodity = _rows(drift.drift_table(plan, data, AllocationPolicy()))
     assert as_commodity["equity"]["current_value_gbp"] == 56_000.0
+
+
+def test_drift_counts_cash_with_short_gilts_as_the_saved_policy_does(plan):
+    """#11866: the brief must agree with the live Drift table on where cash is counted."""
+    data = portfolio()
+    saved = AllocationPolicy(
+        targets={"equity": 60.0, "long_gilts": 40.0}, tolerance_pct=5.0, cash_with_short_gilts=True
+    )
+    combined = _rows(drift.drift_table(plan, data, saved))
+    assert "cash" not in combined
+    assert combined["short_gilts"]["current_value_gbp"] == 4_000.0
+    separate = _rows(drift.drift_table(plan, data, AllocationPolicy(targets=saved.targets, tolerance_pct=5.0)))
+    assert separate["cash"]["current_value_gbp"] == 4_000.0
+    assert "short_gilts" not in separate
+
+
+def test_untargeted_equity_style_counts_as_broad_equity_in_the_brief(plan):
+    """#11866: an equity style the plan gives no weight folds into Broad equity, as in the Drift table."""
+    data = portfolio(equity=40_000.0)
+    data["accounts"][0]["holdings"].append(
+        {
+            "ticker": "V.L",
+            "market_value_gbp": 26_000.0,
+            "asset_class": "equity",
+            "sub_asset_class": "equity_value",
+        }
+    )
+    split_plan = InvestmentPlan.model_validate(
+        {
+            **PLAN_DATA,
+            "target": [
+                {"class": "equity", "weight_pct": 40},
+                {"class": "small_cap_value", "weight_pct": 20},
+                {"class": "long_gilts", "weight_pct": 40},
+            ],
+        }
+    )
+    rows = _rows(drift.drift_table(split_plan, data, AllocationPolicy()))
+    assert rows["broad_equity"]["current_value_gbp"] == 26_000.0
+    assert "equity_value" not in rows

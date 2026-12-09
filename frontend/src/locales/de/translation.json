@@ -4774,6 +4774,8 @@
     "drift": "Abweichung",
     "driftGbp": "Abweichung £",
     "targetsDiffer": "Die gespeicherten Rebalancing-Ziele weichen vom Planziel ab.",
+    "snapshot": "Gespeicherter Stand vom {{date}} (vor {{days}} Tagen). Die Drift-Tabelle unten kann andere Gewichte zeigen.",
+    "outOfDate": "Veraltet: Dieser Bericht ist {{days}} Tage alt; aktuelle Gewichte stehen in der Drift-Tabelle unten.",
     "triggers": "Prüfauslöser",
     "verdict": {
       "fired": "Ausgelöst",
@@ -5029,6 +5031,7 @@
     "priced": "{{pct}} % bewertet",
     "sortBy": "Nach {{horizon}} sortieren",
     "footnote": "† nur Kursrendite. Klicken Sie auf einen Zeitraum, um die besten zuerst zu sortieren.",
+    "gbpTitle": "Änderung des aktuellen Portfoliowerts von {{value}} über diesen Zeitraum",
     "col": {
       "strategy": "Strategie",
       "actions": "Aktionen",

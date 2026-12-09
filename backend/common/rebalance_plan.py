@@ -759,7 +759,10 @@ def _notes(holdings: Holdings, policy: AllocationPolicy, trades: Mapping[str, An
         notes.append(f"No GBP value for {', '.join(holdings.unpriced)}; excluded from drift and trades.")
     unfunded = trades["unfunded_amount"]
     if unfunded > 0:
-        notes.append(f"£{unfunded:,.2f} of buys could not be funded from sales and spare cash in the same account.")
+        notes.append(
+            f"£{unfunded:,.2f} of buys could not be funded from sales and spare cash in the same account; "
+            "money held in other accounts is not counted."
+        )
     if cash_in_short_gilts(policy):
         cash = holdings.class_total(CASH)
         if cash > 0:

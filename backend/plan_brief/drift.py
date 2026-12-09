@@ -26,10 +26,10 @@ from datetime import date, timedelta
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Optional, Sequence
 
-from backend.common.allocation_policy import AllocationPolicy, parse_policy
+from backend.common.allocation_policy import AllocationPolicy, carry_cash_with_short_gilts, parse_policy
 from backend.common.investment_plan import InvestmentPlan, compare_with_rebalance_targets, rebalance_weights
 from backend.common.path_utils import safe_join
-from backend.common.rebalance_plan import UNCLASSIFIED, bucket_for_policy, bucket_holdings, class_drift
+from backend.common.rebalance_plan import UNCLASSIFIED, bucket_for_policy, bucket_holdings, class_drift, row_value
 from backend.logging_setup import sanitise_log_value
 
 logger = logging.getLogger(__name__)
@@ -91,13 +91,16 @@ def drift_table(plan: InvestmentPlan, portfolio: Mapping[str, Any], policy: Allo
     plan_policy, basis = _plan_policy(plan, policy.tolerance_pct)
     # The owner's choice of where commodity producers' shares count applies here too (#11468).
     plan_policy.commodity_equities_as_commodity = policy.commodity_equities_as_commodity
+    # So does counting cash with Short gilts (#11866): the live Drift table honours it, and a brief that
+    # dropped it reported Bond and Cash with different weights from the same holdings.
+    carry_cash_with_short_gilts(policy, plan_policy)
     holdings = bucket_for_policy(portfolio, plan_policy)
     total = holdings.total
     rows = []
     for row in class_drift(holdings, plan_policy):
         key = row["asset_class"]
         target_pct = row["target_pct"]
-        value = holdings.class_total(key)
+        value = row_value(holdings, plan_policy, key)
         drift_gbp = value - target_pct / 100.0 * total if target_pct is not None else None
         drift_pp = (value / total * 100.0 - target_pct) if target_pct is not None and total > 0 else None
         rows.append(

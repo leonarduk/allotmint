@@ -4774,6 +4774,8 @@
     "drift": "Écart",
     "driftGbp": "Écart £",
     "targetsDiffer": "Les cibles de rééquilibrage enregistrées diffèrent de la cible du plan.",
+    "snapshot": "Instantané enregistré du {{date}} (il y a {{days}} jours). Le tableau d'écart ci-dessous peut afficher d'autres poids.",
+    "outOfDate": "Périmé : ce rapport date de {{days}} jours ; les poids actuels figurent dans le tableau d'écart ci-dessous.",
     "triggers": "Déclencheurs de révision",
     "verdict": {
       "fired": "Déclenché",
@@ -5029,6 +5031,7 @@
     "priced": "{{pct}} % valorisé",
     "sortBy": "Trier par {{horizon}}",
     "footnote": "† rendement de prix uniquement. Cliquez sur un horizon pour trier du meilleur au moins bon.",
+    "gbpTitle": "Variation de la valeur actuelle du portefeuille de {{value}} sur cet horizon",
     "col": {
       "strategy": "Stratégie",
       "actions": "Actions",

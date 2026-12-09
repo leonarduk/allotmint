@@ -141,6 +141,32 @@ describe('currentWeights', () => {
     });
   });
 
+  it("uses the Drift table's weights where they fold or combine classes (#11866)", () => {
+    const weights = currentWeights(
+      plan({
+        // Drift folds untargeted equity styles into Broad equity and counts
+        // cash with Short gilts; the raw sub-class breakdown does neither.
+        classes: [
+          row('broad_equity', 34, 'equity'),
+          row('short_gilts', 49, 'bond'),
+        ],
+        class_totals: [
+          { ...row('equity', 34), label: 'Equity', holdings: [] },
+          { ...row('bond', 49), label: 'Bond', holdings: [] },
+        ],
+        sub_classes: [
+          { ...row('broad_equity', 14, 'equity'), parent: 'equity' },
+          { ...row('equity_value', 20, 'equity'), parent: 'equity' },
+          { ...row('short_gilts', 25, 'bond'), parent: 'bond' },
+        ],
+      })
+    );
+    expect(weights.broad_equity).toBe(34);
+    expect(weights.short_gilts).toBe(49);
+    expect(weights.equity).toBe(34);
+    expect(weights.bond).toBe(49);
+  });
+
   it('fills sub-class inputs from the current allocation', () => {
     const draft = draftFromCurrent(
       plan({

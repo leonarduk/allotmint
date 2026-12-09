@@ -5300,6 +5300,7 @@
     "allInUnknownTrades_other": "{{trades}} Trades ohne erfasste Gebühr",
     "perAccount": "Pro Konto",
     "partial": "unvollständig",
+    "feesPaidOnly": "nur gezahlte Gebühren",
     "allOwners": "alle Inhaber",
     "allInScope": "Umfang: {{scope}}; gezahlte Gebühren {{period}}. Gebühren = Handelsgebühren (inkl. Stempelsteuer und Devisen) plus Kontogebühren.",
     "allInPeriod": "{{from}} bis {{to}}",

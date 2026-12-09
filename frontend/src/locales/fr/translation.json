@@ -5300,6 +5300,7 @@
     "allInUnknownTrades_other": "{{trades}} opérations sans frais enregistrés",
     "perAccount": "Par compte",
     "partial": "incomplet",
+    "feesPaidOnly": "frais payés uniquement",
     "allOwners": "tous les titulaires",
     "allInScope": "Périmètre : {{scope}} ; frais payés {{period}}. Frais = frais de transaction (dont droit de timbre et change) plus frais de compte.",
     "allInPeriod": "{{from}} à {{to}}",

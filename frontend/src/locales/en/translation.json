@@ -5296,7 +5296,8 @@
     "allInUnknownTrades_one": "{{trades}} trade with no fee recorded",
     "allInUnknownTrades_other": "{{trades}} trades with no fee recorded",
     "perAccount": "Per account",
-    "partial": "incomplete"
+    "partial": "incomplete",
+    "feesPaidOnly": "fees paid only"
   },
   "fundUpkeep": {
     "title": "Fund data proposals",

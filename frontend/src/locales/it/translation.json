@@ -5300,6 +5300,7 @@
     "allInUnknownTrades_other": "{{trades}} operazioni senza commissione registrata",
     "perAccount": "Per conto",
     "partial": "incompleto",
+    "feesPaidOnly": "solo commissioni pagate",
     "allOwners": "tutti i titolari",
     "allInScope": "Ambito: {{scope}}; commissioni pagate {{period}}. Commissioni = commissioni di negoziazione (incl. imposta di bollo e cambio) più spese di conto.",
     "allInPeriod": "da {{from}} a {{to}}",

@@ -1,0 +1,66 @@
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { FundChargesSummary } from '@/components/FundChargesSummary';
+import type { AllInCostPart } from '@/types';
+
+vi.mock('@/hooks/useReportingCurrency', () => ({
+  useReportingCurrency: () => ({
+    format: (v: number) => `£${v.toFixed(2)}`,
+  }),
+}));
+
+const charges = {
+  weightedChargePct: null,
+  annualCostGbp: null,
+  holdingCount: 2,
+  unknownCount: 2,
+};
+
+function part(overrides: Partial<AllInCostPart> = {}): AllInCostPart {
+  return {
+    value_gbp: 10000,
+    fund_charges_gbp: null,
+    known_value_gbp: 0,
+    unknown_value_gbp: 10000,
+    holding_count: 2,
+    unknown_count: 2,
+    dealing_fees_gbp: 14,
+    account_charges_gbp: 0,
+    trade_count: 3,
+    trades_without_fee_data: 0,
+    known_cost_gbp: 14,
+    known_cost_pct: 0.14,
+    complete: false,
+    ...overrides,
+  };
+}
+
+describe('FundChargesSummary all-in cost', () => {
+  it('labels the percentage as fees paid only while fund charges are unknown', () => {
+    render(<FundChargesSummary charges={charges} allInCost={part()} />);
+    const value = screen.getByTestId('fund-charges-all-in-value');
+    expect(value.textContent).toContain('fees paid only');
+    expect(value.textContent).not.toContain('incomplete');
+    expect(screen.getByTestId('fund-charges-all-in-unknown')).toBeTruthy();
+  });
+
+  it('does not add the fees-only label once fund charges are known', () => {
+    render(
+      <FundChargesSummary
+        charges={charges}
+        allInCost={part({
+          fund_charges_gbp: 20,
+          known_cost_gbp: 34,
+          known_cost_pct: 0.34,
+          unknown_count: 0,
+          unknown_value_gbp: 0,
+          complete: true,
+        })}
+      />
+    );
+    const value = screen.getByTestId('fund-charges-all-in-value');
+    expect(value.textContent).toContain('0.34');
+    expect(value.textContent).not.toContain('fees paid only');
+    expect(value.textContent).not.toContain('incomplete');
+  });
+});

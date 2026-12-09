@@ -219,3 +219,64 @@ export interface CashDragReport {
 }
 
 export const ratePct = (value: number) => `${value.toFixed(2)}%`;
+
+export interface CashDragIndication {
+  account_id: string;
+  account: string;
+  provider: string;
+  label: string;
+  rate_pct: number;
+  current_rate_pct: number;
+  amount_gbp: number;
+  source_url: string;
+  as_of: string;
+}
+
+/**
+ * Uncounted indication (#11915): for an account left out of the counted figure,
+ * the best fresh rate its own provider publishes for the same wrapper, against
+ * the recorded rate. It is arithmetic on figures already on the page, never
+ * added to the counted difference and never a product the money could move to.
+ * `platform_rates` is already limited by the backend to the account's own provider
+ * and wrapper (`_platform_rates` in backend/cash_drag/report.py), so no provider
+ * filter is repeated here.
+ */
+export function uncountedIndications(
+  accounts: CashDragAccount[]
+): CashDragIndication[] {
+  const found: CashDragIndication[] = [];
+  for (const account of accounts) {
+    const current = account.current_rate_pct;
+    if (
+      account.status !== 'compared' ||
+      account.difference_gbp !== null ||
+      current === null ||
+      account.comparable_gbp <= 0
+    )
+      continue;
+    const usable = account.platform_rates.filter(
+      (item) =>
+        item.rate_pct !== null &&
+        !item.stale &&
+        !item.example &&
+        item.rate_pct > current
+    );
+    if (!usable.length) continue;
+    const best = usable.reduce((a, b) =>
+      (b.rate_pct as number) > (a.rate_pct as number) ? b : a
+    );
+    const rate = best.rate_pct as number;
+    found.push({
+      account_id: account.account_id,
+      account: account.account,
+      provider: account.provider ?? best.provider,
+      label: best.label,
+      rate_pct: rate,
+      current_rate_pct: current,
+      amount_gbp: ((rate - current) / 100) * account.comparable_gbp,
+      source_url: best.source_url,
+      as_of: best.as_of,
+    });
+  }
+  return found;
+}

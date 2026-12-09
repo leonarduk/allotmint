@@ -5623,6 +5623,14 @@
       "best": "best window"
     },
     "windowsCount": "{{count}} windows of {{years}} years",
+    "scope": "This test counts {{included}}. It leaves out {{excluded}}, so it is not comparable with the forecast above.",
+    "sentence": "Before tax, in today's money, {{income}} a year from age {{from}} to {{to}} would have lasted in {{pct}}% of the {{count}} historical {{years}}-year windows.",
+    "stale": {
+      "message": "This run is out of date. The page now has {{changes}}. Run now to test the current values.",
+      "retirement_age": "retirement age",
+      "death_age": "plan until age",
+      "state_pension_annual": "State Pension"
+    },
     "change": "Since {{date}}: {{change}}",
     "contributions": "contributions",
     "markets": "markets",

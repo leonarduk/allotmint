@@ -51,7 +51,9 @@ function CostFigure({ part }: { part: AllInCostPart }) {
     <>
       {reporting.format(part.known_cost_gbp)}
       {part.known_cost_pct !== null && ` (${percent(part.known_cost_pct)})`}
-      {!part.complete && ` - ${t('fundCharges.partial')}`}
+      {part.fund_charges_gbp === null
+        ? ` - ${t('fundCharges.feesPaidOnly')}`
+        : !part.complete && ` - ${t('fundCharges.partial')}`}
     </>
   );
 }

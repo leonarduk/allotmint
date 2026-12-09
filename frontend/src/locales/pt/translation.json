@@ -5308,6 +5308,7 @@
     "allInUnknownTrades_other": "{{trades}} negociações sem taxa registada",
     "perAccount": "Por conta",
     "partial": "incompleto",
+    "feesPaidOnly": "apenas taxas pagas",
     "allOwners": "todos os titulares",
     "allInScope": "Âmbito: {{scope}}; comissões pagas {{period}}. Comissões = comissões de negociação (incl. imposto de selo e câmbio) mais encargos da conta.",
     "allInPeriod": "{{from}} a {{to}}",

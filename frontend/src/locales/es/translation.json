@@ -5308,6 +5308,7 @@
     "allInUnknownTrades_other": "{{trades}} operaciones sin comisión registrada",
     "perAccount": "Por cuenta",
     "partial": "incompleto",
+    "feesPaidOnly": "solo comisiones pagadas",
     "allOwners": "todos los titulares",
     "allInScope": "Alcance: {{scope}}; comisiones pagadas {{period}}. Comisiones = comisiones de operaciones (incl. impuesto de timbre y divisa) más cargos de cuenta.",
     "allInPeriod": "{{from}} a {{to}}",

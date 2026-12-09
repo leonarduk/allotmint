@@ -14,20 +14,30 @@ import {
 } from '../lib/cashDrag';
 import { money } from '../lib/money';
 import type { OwnerSummary } from '../types';
+import { ViewingOwner } from '../components/ViewingOwner';
 import { pickDefaultOwner, sanitizeOwners } from '../utils/owners';
 
 function Totals({ report }: { report: CashDragReport }) {
   const { t } = useTranslation();
   const { totals } = report;
+  const total = totals.accounts_counted + totals.accounts_not_counted;
+  const partial = totals.accounts_not_counted > 0 && total > 0;
+  // A sum over only some accounts must not read as the whole figure (#11867).
+  let difference = t('cashDrag.unknown');
+  if (partial) {
+    difference = t('cashDrag.notComputed', {
+      left: totals.accounts_not_counted,
+      total,
+      amount: money(totals.comparable_gbp - totals.counted_gbp),
+      of: money(totals.comparable_gbp),
+    });
+  } else if (totals.difference_gbp !== null) {
+    difference = money(totals.difference_gbp);
+  }
   const figures: [string, string][] = [
     ['totalCash', money(totals.cash_gbp)],
     ['comparable', money(totals.comparable_gbp)],
-    [
-      'totalDifference',
-      totals.difference_gbp === null
-        ? t('cashDrag.unknown')
-        : money(totals.difference_gbp),
-    ],
+    ['totalDifference', difference],
   ];
   return (
     <>
@@ -35,12 +45,25 @@ function Totals({ report }: { report: CashDragReport }) {
         {figures.map(([key, value]) => (
           <div key={key}>
             <dt>{t(`cashDrag.${key}`)}</dt>
-            <dd data-testid={`cash-drag-${key}`} className="text-2xl">
+            <dd
+              data-testid={`cash-drag-${key}`}
+              className={
+                key === 'totalDifference' && partial ? 'text-lg' : 'text-2xl'
+              }
+            >
               {value}
             </dd>
           </div>
         ))}
       </dl>
+      {partial && totals.difference_gbp !== null && (
+        <p className="text-sm" data-testid="cash-drag-counted-difference">
+          {t('cashDrag.countedDifference', {
+            count: totals.accounts_counted,
+            amount: money(totals.difference_gbp),
+          })}
+        </p>
+      )}
       <p className="text-sm">
         {t('cashDrag.totalCounted', {
           count: totals.accounts_counted,
@@ -210,6 +233,7 @@ export default function CashDrag() {
           </select>
         </label>
       </div>
+      <ViewingOwner owners={owners ?? []} owner={owner} />
       {ownersError && (
         <p role="alert">{t('cashDrag.loadError', { message: ownersError })}</p>
       )}

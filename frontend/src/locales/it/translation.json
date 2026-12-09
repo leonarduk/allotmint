@@ -1677,7 +1677,8 @@
   "owner": {
     "all": "Tutti i titolari",
     "label": "Proprietario",
-    "select": "Seleziona un proprietario."
+    "select": "Seleziona un proprietario.",
+    "viewing": "Viewing: {{name}}"
   },
   "pensionForecast": {
     "cash": {
@@ -3877,6 +3878,16 @@
       "taxYear": "Anno fiscale {{year}}",
       "usedOfTotal": "Usato {{used}} su {{limit}} in totale",
       "outstanding": "Residuo: {{value}}",
+      "yearEnd": "Tax year ends {{date}} ({{days}} days left)",
+      "yearEndToday": "Tax year ends today ({{date}})",
+      "plannedPension": "Pension, planned (saved schedule) to date: {{planned}}; recorded: {{recorded}}.",
+      "plannedPensionMismatch": "The planned figure is {{gap}} {{direction}} the recorded one. This page cannot tell whether the contributions were not made or were not recorded.",
+      "above": "above",
+      "below": "below",
+      "plannedPensionUnreadable": "Pension: the saved contribution schedule could not be read, so it is not compared with the recorded amount.",
+      "plannedPensionNone": "Pension: no contribution schedule is saved, so there is nothing to compare the recorded amount with.",
+      "carryForward": "Pension carry-forward from earlier years: not checked here.",
+      "cashIsaChange": "A change to the annual cash ISA limit is reported for 6 April 2027. This page does not apply it; see the cash ISA rules on gov.uk. The Cash Drag page covers cash ISA rates.",
       "allUsed": "Tutti i limiti sono stati utilizzati per intero",
       "col": {
         "account": "Conto",
@@ -5308,6 +5319,9 @@
     "totalDifference": "Differenza annua",
     "unknown": "Sconosciuto",
     "totalCounted": "Conti conteggiati: {{count}} ({{amount}}); esclusi: {{left}} (di cui senza tasso: {{unrated}}).",
+    "notComputed": "Not computed for {{left}} of {{total}} accounts ({{amount}} of the {{of}} to compare is left out)",
+    "noComparableFigure": "Not counted: no difference worked out",
+    "countedDifference": "Difference a year for the {{count}} counted accounts only: {{amount}}. The rest is not included in any figure.",
     "bankRate": "Riferimento: Bank Rate della Bank of England {{rate}} al {{date}} (non è un prodotto).",
     "bankRateMissing": "Il Bank Rate non è ancora memorizzato; arriva con l'aggiornamento dei dati della Bank of England.",
     "source": "Fonte",

@@ -1,11 +1,16 @@
 from __future__ import annotations
 
 import logging
+from datetime import date
+from pathlib import Path
 from typing import Any, List
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel
 
+from backend.allowance_guardian.projection import tax_year_bounds
+from backend.allowance_guardian.report import london_today
+from backend.allowance_guardian.schedule import expected_dates, load_schedule
 from backend.auth import get_active_user
 from backend.common import data_loader
 from backend.common.authz import ensure_owner_access
@@ -71,8 +76,51 @@ def allowances(
     ensure_owner_access(active_user, owner, resolve_accounts_root(request))
     tax_year = current_tax_year()
     data = _derived_allowances(owner, tax_year)
-    data = apply_child_limits(data, _owner_dob(owner, resolve_accounts_root(request)), tax_year)
-    return {"owner": owner, "tax_year": tax_year, "allowances": data}
+    accounts_root = resolve_accounts_root(request)
+    data = apply_child_limits(data, _owner_dob(owner, accounts_root), tax_year)
+    today = london_today()
+    return {
+        "owner": owner,
+        "tax_year": tax_year,
+        **tax_year_timing(today),
+        "planned_pension": planned_pension_contributions(owner, accounts_root, data, today),
+        "allowances": data,
+    }
+
+
+def tax_year_timing(today: date) -> dict[str, Any]:
+    """End date of the UK tax year containing ``today`` and whole days left (0 on the last day)."""
+    _, end = tax_year_bounds(today)
+    return {"tax_year_end": end.isoformat(), "days_left": (end - today).days}
+
+
+def planned_pension_contributions(
+    owner: str, accounts_root: Any, allowances: Any, today: date
+) -> dict[str, Any] | None:
+    """Saved pension schedule due so far this tax year against the recorded pension use.
+
+    ``None`` when no schedule is saved; ``{"unreadable": True}`` when it cannot be read,
+    so the page never says "no schedule" about a schedule that exists. Both figures are gross allowance pounds.
+    """
+    try:
+        schedule = load_schedule(owner, Path(accounts_root).parent)
+    except (OSError, ValueError, TypeError, KeyError, AttributeError):
+        logger.warning("Contribution schedule unreadable for owner %s", sanitise_log_value(owner))
+        return {"unreadable": True}
+    pensions = [item for item in schedule.contributions if item.is_pension]
+    if not pensions:
+        return None
+    start, end = tax_year_bounds(today)
+    to_date = sum(item.allowance_minor() for item in pensions for _ in expected_dates(item, start, today))
+    for_year = sum(item.allowance_minor() for item in pensions for _ in expected_dates(item, start, end))
+    pension = allowances.get("pension") if isinstance(allowances, dict) else None
+    recorded = float(pension["used"]) if isinstance(pension, dict) and "used" in pension else None
+    return {
+        "planned_to_date_gbp": to_date / 100,
+        "planned_tax_year_gbp": for_year / 100,
+        "recorded_gbp": recorded,
+        "carry_forward": "not_checked",
+    }
 
 
 def _owner_dob(owner: str, accounts_root: Any) -> str | None:

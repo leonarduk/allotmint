@@ -3537,6 +3537,20 @@ export const getAllowances = (owner?: string) => {
   return fetchJson<{
     owner: string;
     tax_year: string;
+    /** ISO date of the last day of the tax year, and whole days left (#11872). */
+    tax_year_end?: string;
+    days_left?: number;
+    /** Saved pension schedule against recorded use; null when no schedule is saved. */
+    planned_pension?:
+      | {
+          planned_to_date_gbp: number;
+          planned_tax_year_gbp: number;
+          recorded_gbp: number | null;
+          carry_forward: "not_checked";
+          unreadable?: undefined;
+        }
+      | { unreadable: true }
+      | null;
     allowances: Record<string, { used: number; limit: number; remaining: number }>;
   }>(`${API_BASE}/tax/allowances${suffix}`);
 };

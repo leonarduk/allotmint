@@ -226,6 +226,87 @@ describe('Cash drag page', () => {
     expect(row).toHaveTextContent('Example, not real');
   });
 
+  it('never shows a bare zero when most accounts were left out', async () => {
+    reportMock.mockResolvedValue(
+      report([account()], {
+        totals: {
+          cash_gbp: 100000,
+          reserved_gbp: 0,
+          scheduled_gbp: 0,
+          comparable_gbp: 100000,
+          difference_gbp: 0,
+          counted_gbp: 8500,
+          accounts_counted: 1,
+          accounts_rate_unknown: 2,
+          accounts_not_counted: 4,
+        },
+      })
+    );
+    renderPage();
+
+    const headline = await screen.findByTestId('cash-drag-totalDifference');
+    expect(headline).toHaveTextContent(
+      'Not computed for 4 of 5 accounts (£91,500.00 of the £100,000.00 to compare is left out)'
+    );
+    expect(headline).not.toHaveTextContent('£0.00');
+    expect(screen.getByTestId('cash-drag-counted-difference')).toHaveTextContent(
+      'counted accounts only: £0.00'
+    );
+  });
+
+  it('says not computed with no counted figure when nothing could be compared', async () => {
+    reportMock.mockResolvedValue(
+      report([account()], {
+        totals: {
+          cash_gbp: 50000,
+          reserved_gbp: 0,
+          scheduled_gbp: 0,
+          comparable_gbp: 50000,
+          difference_gbp: null,
+          counted_gbp: 0,
+          accounts_counted: 0,
+          accounts_rate_unknown: 2,
+          accounts_not_counted: 2,
+        },
+      })
+    );
+    renderPage();
+
+    expect(
+      await screen.findByTestId('cash-drag-totalDifference')
+    ).toHaveTextContent('Not computed for 2 of 2 accounts');
+    expect(screen.queryByTestId('cash-drag-counted-difference')).toBeNull();
+  });
+
+  it('labels a row with no worked-out difference instead of a dash', async () => {
+    reportMock.mockResolvedValue(
+      report([
+        account({
+          candidates: [
+            candidate({
+              id: 'other',
+              category: 'headline',
+              difference_gbp: null,
+            }),
+          ],
+        } as never),
+      ])
+    );
+    renderPage();
+
+    expect(await screen.findByTestId('cash-drag-rate-other')).toHaveTextContent(
+      'Not counted: no difference worked out'
+    );
+  });
+
+  it('shows the owner being viewed', async () => {
+    renderPage();
+
+    expect(await screen.findByTestId('viewing-owner')).toHaveTextContent(
+      'Viewing: alex'
+    );
+  });
+
   it('shows an unrecorded rate as unknown and prompts to add it', async () => {
     reportMock.mockResolvedValue(
       report([

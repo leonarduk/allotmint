@@ -1671,7 +1671,8 @@
   "owner": {
     "all": "All owners",
     "label": "Owner",
-    "select": "Select an owner."
+    "select": "Select an owner.",
+    "viewing": "Viewing: {{name}}"
   },
   "pensionForecast": {
     "cash": {
@@ -3869,7 +3870,17 @@
       "noData": "No data",
       "taxYear": "Tax year {{year}}",
       "usedOfTotal": "Used {{used}} of {{limit}} total",
-      "outstanding": "Outstanding: {{value}}",
+      "outstanding": "Unused so far: {{value}}",
+      "yearEnd": "Tax year ends {{date}} ({{days}} days left)",
+      "yearEndToday": "Tax year ends today ({{date}})",
+      "plannedPension": "Pension, planned (saved schedule) to date: {{planned}}; recorded: {{recorded}}.",
+      "plannedPensionMismatch": "The planned figure is {{gap}} {{direction}} the recorded one. This page cannot tell whether the contributions were not made or were not recorded.",
+      "plannedPensionUnreadable": "Pension: the saved contribution schedule could not be read, so it is not compared with the recorded amount.",
+      "above": "above",
+      "below": "below",
+      "plannedPensionNone": "Pension: no contribution schedule is saved, so there is nothing to compare the recorded amount with.",
+      "carryForward": "Pension carry-forward from earlier years: not checked here.",
+      "cashIsaChange": "A change to the annual cash ISA limit is reported for 6 April 2027. This page does not apply it; see the cash ISA rules on gov.uk. The Cash Drag page covers cash ISA rates.",
       "allUsed": "All allowances fully used",
       "col": {
         "account": "Account",
@@ -5301,6 +5312,9 @@
     "totalDifference": "Difference a year",
     "unknown": "Unknown",
     "totalCounted": "Accounts counted: {{count}} ({{amount}}); left out: {{left}} (of which no rate recorded: {{unrated}}).",
+    "notComputed": "Not computed for {{left}} of {{total}} accounts ({{amount}} of the {{of}} to compare is left out)",
+    "noComparableFigure": "Not counted: no difference worked out",
+    "countedDifference": "Difference a year for the {{count}} counted accounts only: {{amount}}. The rest is not included in any figure.",
     "bankRate": "Reference: Bank of England Bank Rate {{rate}} on {{date}} (not a product).",
     "bankRateMissing": "Bank Rate is not stored yet; it arrives with the Bank of England data refresh.",
     "source": "Source",

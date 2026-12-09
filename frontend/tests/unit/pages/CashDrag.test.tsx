@@ -346,6 +346,34 @@ describe('Cash drag page', () => {
     expect(box.querySelectorAll('li')).toHaveLength(1);
   });
 
+  it('shows no indication for stale-only rates, no balance or no recorded rate', async () => {
+    const rate = {
+      id: 'plat',
+      provider: 'Example Platform',
+      label: 'Cash interest',
+      rate_pct: 3,
+      source_url: 'https://rates.example/platform',
+      as_of: '2026-11-25',
+      stale: false,
+      example: false,
+    };
+    const left = { difference_gbp: null, platform_rates: [rate] };
+    reportMock.mockResolvedValue(
+      report([
+        account({
+          account_id: 'a',
+          ...left,
+          platform_rates: [{ ...rate, stale: true }],
+        }),
+        account({ account_id: 'b', ...left, comparable_gbp: 0 }),
+        account({ account_id: 'c', ...left, current_rate_pct: null }),
+      ])
+    );
+    renderPage();
+    await screen.findByTestId('cash-drag-totalDifference');
+    expect(screen.queryByTestId('cash-drag-indication')).toBeNull();
+  });
+
   it('shows no indication when no fresh same-provider rate beats the recorded one', async () => {
     reportMock.mockResolvedValue(
       report([

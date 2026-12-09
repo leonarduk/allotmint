@@ -5714,6 +5714,7 @@
       "source": {
         "run": "für diesen Lauf festgelegt",
         "saved": "auf dieser Seite gespeichert",
+        "savedStale": "in diesem Lauf verwendet; die Seite wurde seitdem geändert",
         "previous_run": "aus einem früheren Lauf",
         "default": "Standardwert",
         "schedule": "aus dem Beitragsplan",

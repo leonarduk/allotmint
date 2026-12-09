@@ -5707,6 +5707,7 @@
       "source": {
         "run": "set for this run",
         "saved": "saved on this page",
+        "savedStale": "used in this run; the page has changed since",
         "previous_run": "from an earlier run",
         "default": "default",
         "schedule": "from the contribution schedule",

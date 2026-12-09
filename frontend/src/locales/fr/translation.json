@@ -5714,6 +5714,7 @@
       "source": {
         "run": "défini pour cette exécution",
         "saved": "enregistré sur cette page",
+        "savedStale": "utilisé dans cette exécution ; la page a changé depuis",
         "previous_run": "d'une exécution précédente",
         "default": "valeur par défaut",
         "schedule": "du calendrier de cotisations",

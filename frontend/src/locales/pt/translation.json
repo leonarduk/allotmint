@@ -5714,6 +5714,7 @@
       "source": {
         "run": "definido para esta execução",
         "saved": "guardado nesta página",
+        "savedStale": "usado nesta execução; a página mudou desde então",
         "previous_run": "de uma execução anterior",
         "default": "valor predefinido",
         "schedule": "do plano de contribuições",

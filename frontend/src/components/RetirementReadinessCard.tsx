@@ -118,6 +118,19 @@ export default function RetirementReadinessCard({ owner }: { owner: string }) {
       'State Pension'
     ),
   };
+  // Page edits made after the run count as changes too (#11887), but only
+  // where the run's own comparison has not already named the input.
+  const changedLabels = report
+    ? [
+        ...report.assumption_changes.map((c) => c.label),
+        ...stale
+          .filter(
+            (item) =>
+              !report.assumption_changes.some((c) => c.input === item.key)
+          )
+          .map((item) => staleLabels[item.key]),
+      ]
+    : [];
   const chartData = trend.filter(
     (point) => point.sustainable_income_gbp != null
   );
@@ -208,7 +221,11 @@ export default function RetirementReadinessCard({ owner }: { owner: string }) {
               )}
             </p>
           )}
-          <RetirementReadinessInputs inputs={report.inputs} money={money} />
+          <RetirementReadinessInputs
+            inputs={report.inputs}
+            money={money}
+            staleKeys={stale.map((item) => item.key)}
+          />
           {parts && (
             <p
               className="text-sm text-[var(--surface-card-color)]"
@@ -337,10 +354,7 @@ export default function RetirementReadinessCard({ owner }: { owner: string }) {
               </ResponsiveContainer>
             </div>
           )}
-          {[
-            ...report.market.flags,
-            ...report.assumption_changes.map((c) => c.label),
-          ].length > 0 && (
+          {[...report.market.flags, ...changedLabels].length > 0 && (
             <ul
               className="list-disc space-y-1 pl-5 text-sm text-amber-800"
               aria-label={t('retirementReadiness.flagsLabel', 'Flags')}
@@ -348,14 +362,12 @@ export default function RetirementReadinessCard({ owner }: { owner: string }) {
               {report.market.flags.map((flag) => (
                 <li key={flag}>{flag}</li>
               ))}
-              {report.assumption_changes.map((change) => (
-                <li key={change.label}>
+              {changedLabels.map((label) => (
+                <li key={label}>
                   {t(
                     'retirementReadiness.changed',
                     'Changed since the last run: {{label}}',
-                    {
-                      label: change.label,
-                    }
+                    { label }
                   )}
                 </li>
               ))}

@@ -26,6 +26,7 @@ import { useRoute } from "../RouteContext";
 import { useConfig } from "../ConfigContext";
 import { sanitizeOwners } from "../utils/owners";
 import { useDefaultOwner } from "../hooks/useDefaultOwner";
+import { ViewingOwner } from "../components/ViewingOwner";
 import { usePensionSettings } from "../hooks/usePensionSettings";
 import { usePensionNumberFields } from "../hooks/usePensionNumberFields";
 import { usePartnerProfile } from "../hooks/usePartnerProfile";
@@ -687,6 +688,7 @@ export default function PensionForecast() {
                 </option>
               ))}
             </select>
+            <ViewingOwner owners={owners} owner={owner} />
           </div>
         </div>
         <div className="mt-6 space-y-5">

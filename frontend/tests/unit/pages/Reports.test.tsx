@@ -216,6 +216,24 @@ describe("Reports page", () => {
     expect(screen.getByLabelText(/Owner/i)).toHaveValue("steve");
   });
 
+  it("opens on the primary adult and says whose figures are shown (#11735)", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex L", accounts: [], is_child: true },
+      { owner: "lucy", full_name: "Lucy L", accounts: [] },
+      { owner: "steve", full_name: "Steve L", accounts: [], is_primary: true },
+    ]);
+    const { default: Reports } = await import("@/pages/Reports");
+    render(
+      <MemoryRouter>
+        <Reports />
+      </MemoryRouter>,
+    );
+
+    const cue = await screen.findByTestId("viewing-owner");
+    await waitFor(() => expect(cue).toHaveTextContent("Steve L"));
+    expect(screen.getByLabelText(/Owner/i)).toHaveValue("steve");
+  });
+
   it("lets the app-selected route owner win over the signed-in user (#10753)", async () => {
     mockGetOwners.mockResolvedValue([
       { owner: "alex", email: "alex@example.com", accounts: [] },

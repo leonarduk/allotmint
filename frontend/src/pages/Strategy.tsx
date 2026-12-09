@@ -36,6 +36,7 @@ import {
 } from '../utils/owners';
 import { useRoute } from '../RouteContext';
 import { useDefaultOwner } from '../hooks/useDefaultOwner';
+import { ViewingOwner } from '../components/ViewingOwner';
 import {
   currentWeights,
   draftFromCurrent,
@@ -671,6 +672,7 @@ export default function Strategy() {
             </option>
           ))}
         </select>
+        <ViewingOwner owners={owners} owner={selectedOwner} />
         {owners.length > 1 && (
           <>
             <label

@@ -1,11 +1,12 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach, type Mock } from "vitest";
 import { ComplianceWarnings, DISMISSED_STORAGE_KEY } from "@/components/ComplianceWarnings";
-import { getCompliance } from "@/api";
+import { getCompliance, getTransactionsWithCompliance } from "@/api";
 import { useConfig } from "@/ConfigContext";
 
 vi.mock("@/api", () => ({
     getCompliance: vi.fn(),
+    getTransactionsWithCompliance: vi.fn(),
 }));
 
 vi.mock("@/ConfigContext", () => ({
@@ -15,6 +16,7 @@ vi.mock("@/ConfigContext", () => ({
 beforeEach(() => {
     vi.clearAllMocks();
     window.localStorage.removeItem(DISMISSED_STORAGE_KEY);
+    (getTransactionsWithCompliance as unknown as Mock).mockResolvedValue({ transactions: [] });
 });
 
 function mockComplianceTab(enabled: boolean) {
@@ -62,8 +64,8 @@ describe("ComplianceWarnings", () => {
         render(<ComplianceWarnings owners={["alice"]} ownerNames={{ alice: "Alice Smith" }} />);
 
         await expand();
-        expect(screen.getByText("Alice Smith")).toBeInTheDocument();
-        expect(screen.queryByText("alice")).not.toBeInTheDocument();
+        expect(screen.getAllByText(/Alice Smith/).length).toBeGreaterThan(0);
+        expect(screen.queryByText(/alice/)).not.toBeInTheDocument();
         expect(screen.getByText("Issue")).toBeInTheDocument();
     });
 
@@ -92,7 +94,7 @@ describe("ComplianceWarnings", () => {
         await waitFor(() =>
             expect(screen.queryByText("alice")).not.toBeInTheDocument(),
         );
-        expect(screen.getByText("bob")).toBeInTheDocument();
+        expect(screen.getByText(/\(bob\)/)).toBeInTheDocument();
     });
 
     it("does not fetch or render when the trade-compliance tab is disabled", async () => {
@@ -154,6 +156,83 @@ describe("ComplianceWarnings", () => {
         });
         render(<ComplianceWarnings owners={["bob", "alice"]} />);
         await expand();
-        expect(await screen.findAllByText("New issue")).not.toHaveLength(0);
+        expect(await screen.findAllByText(/New issue/)).not.toHaveLength(0);
+    });
+
+    describe("grouping", () => {
+        const sold = "Sold VOD.L without approval";
+
+        it("groups the same warning across owners into one line", async () => {
+            mockComplianceTab(true);
+            (getCompliance as unknown as Mock).mockImplementation(async (o: string) => ({
+                owner: o,
+                warnings: [sold],
+                trade_counts: {},
+            }));
+
+            render(<ComplianceWarnings owners={["alice", "bob"]} />);
+            await expand();
+
+            expect(screen.getAllByText(/Sold VOD\.L without approval/)).toHaveLength(1);
+            expect(screen.getByText(/×2/)).toBeInTheDocument();
+            expect(screen.getByText(/alice, bob/)).toBeInTheDocument();
+            expect(screen.getByText(/2 warnings/)).toBeInTheDocument();
+        });
+
+        it("explains 'without approval' only when such a warning is present", async () => {
+            mockComplianceTab(true);
+            const mock = getCompliance as unknown as Mock;
+            mock.mockResolvedValue({ owner: "alice", warnings: ["Issue"], trade_counts: {} });
+            const { unmount } = render(<ComplianceWarnings owners={["alice"]} />);
+            await expand();
+            expect(screen.queryByText(/record-keeping flag/)).not.toBeInTheDocument();
+            unmount();
+
+            mock.mockResolvedValue({ owner: "carol", warnings: [sold], trade_counts: {} });
+            render(<ComplianceWarnings owners={["carol"]} />);
+            await expand();
+            expect(screen.getByText(/record-keeping flag/)).toBeInTheDocument();
+        });
+
+        it("collapses historic warnings by default and shows their year", async () => {
+            mockComplianceTab(true);
+            (getCompliance as unknown as Mock).mockResolvedValue({
+                owner: "alice",
+                warnings: [sold, "Sold ABC without approval"],
+                trade_counts: {},
+            });
+            const thisYear = new Date().getFullYear();
+            (getTransactionsWithCompliance as unknown as Mock).mockResolvedValue({
+                transactions: [
+                    { date: "2020-03-04", warnings: [sold] },
+                    { date: `${thisYear}-01-01`, warnings: ["Sold ABC without approval"] },
+                ],
+            });
+
+            render(<ComplianceWarnings owners={["alice"]} />);
+            await expand();
+
+            expect(screen.getByText(/Sold ABC without approval/)).toBeInTheDocument();
+            expect(screen.queryByText(/Sold VOD/)).not.toBeInTheDocument();
+
+            fireEvent.click(screen.getByRole("button", { name: /Show 1 older warning/ }));
+            expect(screen.getByText(/Sold VOD\.L without approval/)).toBeInTheDocument();
+            expect(screen.getByText(/from 2020/)).toBeInTheDocument();
+        });
+
+        it("keeps warnings with unknown dates visible", async () => {
+            mockComplianceTab(true);
+            (getCompliance as unknown as Mock).mockResolvedValue({
+                owner: "alice",
+                warnings: [sold],
+                trade_counts: {},
+            });
+            (getTransactionsWithCompliance as unknown as Mock).mockRejectedValue(new Error("boom"));
+
+            render(<ComplianceWarnings owners={["alice"]} />);
+            await expand();
+            expect(screen.getByText(/Sold VOD\.L without approval/)).toBeInTheDocument();
+            expect(screen.queryByRole("button", { name: /older warning/ })).not.toBeInTheDocument();
+        });
     });
 });

@@ -2086,6 +2086,7 @@
       "runwaySavings": "Solo risparmi non pensionistici",
       "runwayWithPensions": "Inclusi i montanti pensionistici (forse non ancora accessibili)",
       "runwayBasis": "Con la spesa mensile attuale del bilancio familiare di {{budget}}. Semplice divisione ai valori di oggi: senza crescita, imposte o entrate.",
+      "runwayRetirementBasis": "Se la spesa cambia nel primo anno di pensione ({{year}}) perché terminano le voci del bilancio con anno finale, sarà di {{budget}} al mese, quindi la durata sopra è il caso prudente.",
       "budgetNeeded": "Inserisci la spesa mensile nel bilancio familiare per vedere l'autonomia.",
       "months_one": "{{count}} mese",
       "months_other": "{{count}} mesi",

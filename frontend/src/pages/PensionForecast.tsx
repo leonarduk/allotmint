@@ -180,6 +180,16 @@ export default function PensionForecast() {
   const partnerPortfolio = usePortfolioAccounts(partner);
   const [currentAge, setCurrentAge] = useState<number | null>(null);
   const [retirementAge, setRetirementAge] = useState<number | null>(null);
+  // The runway divides by today's full budget; lines with end years stop before
+  // or after retirement, so show what the first retired year costs (#11911).
+  const retirementSpendingNote = (() => {
+    if (!budget.expense_items?.length) return undefined;
+    if (currentAge === null || retirementAge === null) return undefined;
+    const year =
+      new Date().getFullYear() + Math.max(0, retirementAge - currentAge);
+    const monthly = monthlyExpenses(budget, year);
+    return monthly === undefined ? undefined : { monthly, year };
+  })();
   const [dob, setDob] = useState<string | null>(null);
   const [forecastStatePensionAge, setForecastStatePensionAge] = useState<
     number | null
@@ -814,6 +824,7 @@ export default function PensionForecast() {
           <HouseholdSavingsSnapshot
             people={people}
             monthlyBudget={monthlyExpenses(budget)}
+            retirementSpending={retirementSpendingNote}
             formatMoney={(value) => currencyFormatter.format(value)}
           />
         )}

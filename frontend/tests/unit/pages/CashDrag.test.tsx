@@ -254,9 +254,9 @@ describe('Cash drag page', () => {
       'Not computed for 4 of 5 accounts (£91,500.00 of the £100,000.00 to compare is left out)'
     );
     expect(headline).not.toHaveTextContent('£0.00');
-    expect(
-      screen.getByTestId('cash-drag-counted-difference')
-    ).toHaveTextContent('1 counted account only: £0.00');
+    expect(screen.getByTestId('cash-drag-counted-difference')).toHaveTextContent(
+      '1 counted account only: £0.00'
+    );
   });
 
   it('says not computed with no counted figure when nothing could be compared', async () => {
@@ -320,6 +320,19 @@ describe('Cash drag page', () => {
       expect(screen.getByRole('combobox', { name: /Owner/ })).toHaveValue(
         'pat'
       );
+    });
+
+    it('falls back to the first adult when no owner is primary or matches the user', async () => {
+      vi.mocked(getOwners).mockResolvedValue([
+        { owner: 'kid', accounts: ['a'], is_child: true },
+        { owner: 'pat', accounts: ['b'] },
+        { owner: 'sam', accounts: ['c'] },
+      ] as never);
+      renderPage();
+
+      await waitFor(() => expect(reportMock).toHaveBeenCalled());
+      expect(reportMock.mock.calls.every(([o]) => o === 'pat')).toBe(true);
+      expect(screen.getByRole('combobox', { name: /Owner/ })).toHaveValue('pat');
     });
 
     it('lets a routed owner win over the default', async () => {

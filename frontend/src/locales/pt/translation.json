@@ -3832,6 +3832,8 @@
     "dismiss": "Dispensar",
     "summary_one": "{{count}} aviso (titulares afetados: {{owners}})",
     "summary_other": "{{count}} avisos (titulares afetados: {{owners}})",
+    "summaryRecordKeeping_one": "{{count}} sinalização de registo em operações passadas, nenhuma sobre as suas posições (titulares afetados: {{owners}})",
+    "summaryRecordKeeping_other": "{{count}} sinalizações de registo em operações passadas, nenhuma sobre as suas posições (titulares afetados: {{owners}})",
     "showDetails": "Mostrar detalhes",
     "hideDetails": "Ocultar detalhes",
     "approvalExplainer": "«Sem aprovação» significa que foi registada a venda de um ativo que exige autorização prévia sem uma aprovação válida. É um aviso de registo sobre operações passadas, não um problema nas suas posições.",

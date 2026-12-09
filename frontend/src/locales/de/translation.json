@@ -1856,7 +1856,8 @@
       "totalContribution": "Gesamte monatliche Beiträge: {{total}}",
       "definedBenefitExcluded": "Nicht im Topf enthalten: {{accounts}}. Eine leistungsorientierte Rente zahlt ein Einkommen statt eines Topfs, daher tragen Sie die jährliche Rente unter leistungsorientierte Renten ein.",
       "unreadPensionRecord": "Der Plan liest {{files}} im Ordner dieses Eigentümers nicht, daher fehlt eine nur dort erfasste Rente im Topf. Fügen Sie sie als Konto hinzu, um sie einzubeziehen.",
-      "householdTotal": "Summe für {{names}}"
+      "householdTotal": "Summe für {{names}}",
+      "contributionPerPerson": "{{first}}: {{firstAmount}}, {{second}}: {{secondAmount}}"
     },
     "incomeBreakdownHeading": "Aufschlüsselung des Ruhestandseinkommens",
     "incomeSources": {
@@ -2086,6 +2087,7 @@
       "runwaySavings": "Nur Ersparnisse außerhalb der Rente",
       "runwayWithPensions": "Einschließlich Rentenguthaben (möglicherweise noch nicht verfügbar)",
       "runwayBasis": "Bei den aktuellen monatlichen Ausgaben des Haushaltsbudgets von {{budget}}. Einfache Division zu heutigen Werten: ohne Wachstum, Steuern oder Einkommen.",
+      "runwayRetirementBasis": "Ändern sich die Ausgaben bis zum ersten Jahr im Ruhestand ({{year}}), weil Budgetposten mit Enddatum enden, betragen sie {{budget}} im Monat; die Laufzeit oben ist also der vorsichtige Fall.",
       "budgetNeeded": "Geben Sie im Haushaltsbudget die monatlichen Ausgaben ein, um die Reichweite zu sehen.",
       "months_one": "{{count}} Monat",
       "months_other": "{{count}} Monate",
@@ -3830,6 +3832,8 @@
     "dismiss": "Ausblenden",
     "summary_one": "{{count}} Warnung (betroffene Inhaber: {{owners}})",
     "summary_other": "{{count}} Warnungen (betroffene Inhaber: {{owners}})",
+    "summaryRecordKeeping_one": "{{count}} Dokumentationshinweis zu früheren Trades, keiner zu Ihren Beständen (betroffene Inhaber: {{owners}})",
+    "summaryRecordKeeping_other": "{{count}} Dokumentationshinweise zu früheren Trades, keiner zu Ihren Beständen (betroffene Inhaber: {{owners}})",
     "showDetails": "Details anzeigen",
     "hideDetails": "Details ausblenden",
     "approvalExplainer": "„Ohne Genehmigung“ bedeutet: Ein Verkauf eines genehmigungspflichtigen Wertpapiers wurde ohne gültige Genehmigung erfasst. Es ist ein Hinweis zur Dokumentation vergangener Trades, kein Problem mit Ihren Beständen.",
@@ -3929,7 +3933,7 @@
       "noData": "Keine Daten",
       "taxYear": "Steuerjahr {{year}}",
       "usedOfTotal": "{{used}} von insgesamt {{limit}} genutzt",
-      "outstanding": "Offen: {{value}}",
+      "outstanding": "Offen: {{value}} (Ihr persönliches Limit kann niedriger sein)",
       "yearEnd": "Tax year ends {{date}} ({{days}} days left)",
       "yearEndToday": "Tax year ends today ({{date}})",
       "plannedPension": "Pension, planned (saved schedule) to date: {{planned}}; recorded: {{recorded}}.",
@@ -4980,6 +4984,9 @@
       "needsAssetClass": "Anlageklasse erforderlich",
       "classifyLink": "Diesen Positionen Anlageklassen zuweisen",
       "totalLine": "Gesamt {{total}} · Toleranz ±{{tolerance}} PP",
+      "summaryNone": "Alle Klassen liegen innerhalb der Toleranz von ±{{tolerance}} PP.",
+      "summaryOutside_one": "{{count}} Klasse außerhalb der Toleranz von ±{{tolerance}} PP. Größte Abweichung: {{gaps}}.",
+      "summaryOutside_other": "{{count}} Klassen außerhalb der Toleranz von ±{{tolerance}} PP. Größte Abweichungen: {{gaps}}.",
       "sleeveTitle": "Abweichung — Segment {{sleeve}}",
       "togglePositions": "{{label}}: Positionen ein- oder ausblenden",
       "positionsIn": "Positionen in {{label}}",
@@ -5071,6 +5078,7 @@
     "row": {
       "builtin": "Integriert",
       "sharedBy": "Geteilt von {{owner}}",
+      "sharedActiveNote": "Die Ziele für {{owner}} stammen aus dieser geteilten Strategie; mit Duplizieren legst du eigene fest.",
       "custom": "Benutzerdefiniert",
       "active": "Aktiv",
       "apply": "Anwenden",

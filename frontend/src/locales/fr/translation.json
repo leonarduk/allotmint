@@ -1856,7 +1856,8 @@
       "totalContribution": "Cotisations mensuelles totales : {{total}}",
       "definedBenefitExcluded": "Exclu du capital : {{accounts}}. Une pension à prestations définies verse un revenu et non un capital ; indiquez sa pension annuelle dans les pensions à prestations définies.",
       "unreadPensionRecord": "Le plan ne lit pas {{files}} dans le dossier de ce titulaire : une pension qui n'y figure que là manque donc au capital. Ajoutez-la comme compte pour l'inclure.",
-      "householdTotal": "Total pour {{names}}"
+      "householdTotal": "Total pour {{names}}",
+      "contributionPerPerson": "{{first}} : {{firstAmount}}, {{second}} : {{secondAmount}}"
     },
     "incomeBreakdownHeading": "Répartition du revenu de retraite",
     "incomeSources": {
@@ -2086,6 +2087,7 @@
       "runwaySavings": "Épargne hors retraite uniquement",
       "runwayWithPensions": "Capital retraite inclus (peut-être pas encore accessible)",
       "runwayBasis": "Au niveau actuel des dépenses mensuelles du budget du foyer, soit {{budget}}. Simple division aux valeurs d'aujourd'hui : sans croissance, impôt ni revenu.",
+      "runwayRetirementBasis": "Si les dépenses changent dès la première année de retraite ({{year}}), les postes du budget avec une année de fin s'arrêtant, elles s'élèvent à {{budget}} par mois ; l'autonomie ci-dessus est donc le cas prudent.",
       "budgetNeeded": "Saisissez les dépenses mensuelles dans le budget du foyer pour voir l'autonomie.",
       "months_one": "{{count}} mois",
       "months_other": "{{count}} mois",
@@ -3830,6 +3832,8 @@
     "dismiss": "Ignorer",
     "summary_one": "{{count}} avertissement (titulaires concernés : {{owners}})",
     "summary_other": "{{count}} avertissements (titulaires concernés : {{owners}})",
+    "summaryRecordKeeping_one": "{{count}} signalement de suivi sur des opérations passées, aucun sur vos positions (titulaires concernés : {{owners}})",
+    "summaryRecordKeeping_other": "{{count}} signalements de suivi sur des opérations passées, aucun sur vos positions (titulaires concernés : {{owners}})",
     "showDetails": "Afficher les détails",
     "hideDetails": "Masquer les détails",
     "approvalExplainer": "« Sans approbation » signifie qu'une vente d'un titre soumis à autorisation préalable a été enregistrée sans approbation valide. C'est un signalement de suivi sur des opérations passées, pas un problème avec vos positions.",
@@ -3929,7 +3933,7 @@
       "noData": "Aucune donnée",
       "taxYear": "Année fiscale {{year}}",
       "usedOfTotal": "{{used}} utilisés sur {{limit}} au total",
-      "outstanding": "Restant : {{value}}",
+      "outstanding": "Restant : {{value}} (votre plafond personnel peut être plus bas)",
       "yearEnd": "Tax year ends {{date}} ({{days}} days left)",
       "yearEndToday": "Tax year ends today ({{date}})",
       "plannedPension": "Pension, planned (saved schedule) to date: {{planned}}; recorded: {{recorded}}.",
@@ -4980,6 +4984,9 @@
       "needsAssetClass": "Classe d'actifs requise",
       "classifyLink": "Attribuer des classes d'actifs à ces positions",
       "totalLine": "Total {{total}} · tolérance ±{{tolerance}} pp",
+      "summaryNone": "Toutes les classes sont dans la tolérance de ±{{tolerance}} pp.",
+      "summaryOutside_one": "{{count}} classe hors de la tolérance de ±{{tolerance}} pp. Plus grand écart : {{gaps}}.",
+      "summaryOutside_other": "{{count}} classes hors de la tolérance de ±{{tolerance}} pp. Plus grands écarts : {{gaps}}.",
       "sleeveTitle": "Écart — poche {{sleeve}}",
       "togglePositions": "{{label}} : afficher ou masquer les positions",
       "positionsIn": "Positions dans {{label}}",
@@ -5071,6 +5078,7 @@
     "row": {
       "builtin": "Intégrée",
       "sharedBy": "Partagée par {{owner}}",
+      "sharedActiveNote": "Les objectifs de {{owner}} proviennent de cette stratégie partagée ; utilisez Dupliquer pour définir les vôtres.",
       "custom": "Personnalisée",
       "active": "Active",
       "apply": "Appliquer",

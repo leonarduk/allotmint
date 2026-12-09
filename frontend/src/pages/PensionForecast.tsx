@@ -181,6 +181,16 @@ export default function PensionForecast() {
   const partnerPortfolio = usePortfolioAccounts(partner);
   const [currentAge, setCurrentAge] = useState<number | null>(null);
   const [retirementAge, setRetirementAge] = useState<number | null>(null);
+  // The runway divides by today's full budget; lines with end years stop before
+  // or after retirement, so show what the first retired year costs (#11911).
+  const retirementSpendingNote = (() => {
+    if (!budget.expense_items?.length) return undefined;
+    if (currentAge === null || retirementAge === null) return undefined;
+    const year =
+      new Date().getFullYear() + Math.max(0, retirementAge - currentAge);
+    const monthly = monthlyExpenses(budget, year);
+    return monthly === undefined ? undefined : { monthly, year };
+  })();
   const [dob, setDob] = useState<string | null>(null);
   const [forecastStatePensionAge, setForecastStatePensionAge] = useState<
     number | null
@@ -257,6 +267,14 @@ export default function PensionForecast() {
   const loadingText = t("pensionForecast.snapshot.loading");
 
   const totalMonthlyContribution = monthlySavings + employerContributionMonthly;
+  // The snapshot's contributions cover the same people as its pot (#11910).
+  const partnerContributions = partner
+    ? monthlyContributions(partnerPlan.settings)
+    : null;
+  const snapshotOwn = monthlySavings + (partnerContributions?.own ?? 0);
+  const snapshotEmployer =
+    employerContributionMonthly + (partnerContributions?.employer ?? 0);
+  const snapshotTotal = snapshotOwn + snapshotEmployer;
 
   useEffect(() => {
     getOwners()
@@ -804,7 +822,24 @@ export default function PensionForecast() {
           <SnapshotStat
             label={t("pensionForecast.header.employeeContribution")}
             value={
-              snapshotLoading ? loadingText : currencyFormatter.format(monthlySavings)
+              snapshotLoading ? loadingText : currencyFormatter.format(snapshotOwn)
+            }
+            helper={
+              snapshotLoading
+                ? undefined
+                : partnerContributions
+                ? [
+                    t("pensionForecast.header.householdTotal", { names }),
+                    t("pensionForecast.header.contributionPerPerson", {
+                      first: ownerName(owner),
+                      firstAmount: currencyFormatter.format(monthlySavings),
+                      second: ownerName(partner),
+                      secondAmount: currencyFormatter.format(
+                        partnerContributions.own,
+                      ),
+                    }),
+                  ].join(" · ")
+                : undefined
             }
           />
           <SnapshotStat
@@ -812,14 +847,31 @@ export default function PensionForecast() {
             value={
               snapshotLoading
                 ? loadingText
-                : currencyFormatter.format(employerContributionMonthly)
+                : currencyFormatter.format(snapshotEmployer)
             }
             helper={
               snapshotLoading
                 ? undefined
-                : t("pensionForecast.header.totalContribution", {
-                    total: currencyFormatter.format(totalMonthlyContribution),
-                  })
+                : [
+              t("pensionForecast.header.totalContribution", {
+                total: currencyFormatter.format(snapshotTotal),
+              }),
+              ...(partnerContributions
+                ? [
+                    t("pensionForecast.header.householdTotal", { names }),
+                    t("pensionForecast.header.contributionPerPerson", {
+                      first: ownerName(owner),
+                      firstAmount: currencyFormatter.format(
+                        employerContributionMonthly,
+                      ),
+                      second: ownerName(partner),
+                      secondAmount: currencyFormatter.format(
+                        partnerContributions.employer,
+                      ),
+                    }),
+                  ]
+                : []),
+            ].join(" · ")
             }
           />
           {allLoaded && otherAccounts.length > 0 && (
@@ -836,6 +888,7 @@ export default function PensionForecast() {
           <HouseholdSavingsSnapshot
             people={people}
             monthlyBudget={monthlyExpenses(budget)}
+            retirementSpending={retirementSpendingNote}
             formatMoney={(value) => currencyFormatter.format(value)}
           />
         )}

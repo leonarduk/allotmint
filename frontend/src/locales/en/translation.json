@@ -1850,7 +1850,8 @@
       "pensionPotFromPortfolio": "From your latest portfolio data",
       "statePensionHelper": "Full new State Pension for {{year}} is {{weekly}} a week ({{annual}} a year), which needs 35 qualifying years of National Insurance. Check your own figure at gov.uk/check-state-pension and enter it if it differs.",
       "totalContribution": "Total monthly contributions: {{total}}",
-      "householdTotal": "Total for {{names}}"
+      "householdTotal": "Total for {{names}}",
+      "contributionPerPerson": "{{first}}: {{firstAmount}}, {{second}}: {{secondAmount}}"
     },
     "incomeBreakdownHeading": "Retirement income breakdown",
     "incomeSources": {
@@ -2080,6 +2081,7 @@
       "runwaySavings": "Non-pension savings only",
       "runwayWithPensions": "Including pension pots (may not be accessible yet)",
       "runwayBasis": "At the household budget's current monthly spending of {{budget}}. A simple division at today's values: no growth, tax or income.",
+      "runwayRetirementBasis": "If spending changes by the first retired year ({{year}}), as budget lines with end years stop, it comes to {{budget}} a month, so the runway above is the cautious case.",
       "budgetNeeded": "Enter monthly spending in the household budget to see the runway.",
       "months_one": "{{count}} month",
       "months_other": "{{count}} months",
@@ -3823,6 +3825,8 @@
     "dismiss": "Dismiss",
     "summary_one": "{{count}} warning (owners affected: {{owners}})",
     "summary_other": "{{count}} warnings (owners affected: {{owners}})",
+    "summaryRecordKeeping_one": "{{count}} record-keeping flag on past trades, none about your holdings (owners affected: {{owners}})",
+    "summaryRecordKeeping_other": "{{count}} record-keeping flags on past trades, none about your holdings (owners affected: {{owners}})",
     "showDetails": "Show details",
     "hideDetails": "Hide details",
     "approvalExplainer": "“Without approval” means a sale of a stock that needs prior sign-off under your trading rules was recorded with no valid approval on file. It is a record-keeping flag on past trades, not a problem with your holdings.",
@@ -3922,7 +3926,7 @@
       "noData": "No data",
       "taxYear": "Tax year {{year}}",
       "usedOfTotal": "Used {{used}} of {{limit}} total",
-      "outstanding": "Unused so far: {{value}}",
+      "outstanding": "Unused so far: {{value}} (your own limit may be lower)",
       "yearEnd": "Tax year ends {{date}} ({{days}} days left)",
       "yearEndToday": "Tax year ends today ({{date}})",
       "plannedPension": "Pension, planned (saved schedule) to date: {{planned}}; recorded: {{recorded}}.",
@@ -4973,6 +4977,9 @@
       "needsAssetClass": "Needs an asset class",
       "classifyLink": "Assign asset classes to these holdings",
       "totalLine": "Total {{total}} · tolerance ±{{tolerance}} pp",
+      "summaryNone": "All classes are within ±{{tolerance}} pp tolerance.",
+      "summaryOutside_one": "{{count}} class outside ±{{tolerance}} pp tolerance. Largest gap: {{gaps}}.",
+      "summaryOutside_other": "{{count}} classes outside ±{{tolerance}} pp tolerance. Largest gaps: {{gaps}}.",
       "sleeveTitle": "Drift — {{sleeve}} sleeve",
       "togglePositions": "{{label}}: show or hide positions",
       "positionsIn": "Positions in {{label}}",
@@ -5064,6 +5071,7 @@
     "row": {
       "builtin": "Built-in",
       "sharedBy": "Shared by {{owner}}",
+      "sharedActiveNote": "Targets for {{owner}} come from this shared strategy; Duplicate to set your own.",
       "custom": "Custom",
       "active": "Active",
       "apply": "Apply",

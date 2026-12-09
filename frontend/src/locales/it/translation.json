@@ -1856,7 +1856,8 @@
       "totalContribution": "Contributi mensili totali: {{total}}",
       "definedBenefitExcluded": "Escluso dal montante: {{accounts}}. Una pensione a prestazione definita paga un reddito anziché un montante: indica la pensione annua tra le pensioni a prestazione definita.",
       "unreadPensionRecord": "Il piano non legge {{files}} nella cartella di questo titolare, quindi una pensione registrata solo lì manca dal montante. Aggiungila come conto per includerla.",
-      "householdTotal": "Totale per {{names}}"
+      "householdTotal": "Totale per {{names}}",
+      "contributionPerPerson": "{{first}}: {{firstAmount}}, {{second}}: {{secondAmount}}"
     },
     "incomeBreakdownHeading": "Ripartizione del reddito pensionistico",
     "incomeSources": {
@@ -2086,6 +2087,7 @@
       "runwaySavings": "Solo risparmi non pensionistici",
       "runwayWithPensions": "Inclusi i montanti pensionistici (forse non ancora accessibili)",
       "runwayBasis": "Con la spesa mensile attuale del bilancio familiare di {{budget}}. Semplice divisione ai valori di oggi: senza crescita, imposte o entrate.",
+      "runwayRetirementBasis": "Se la spesa cambia nel primo anno di pensione ({{year}}) perché terminano le voci del bilancio con anno finale, sarà di {{budget}} al mese, quindi la durata sopra è il caso prudente.",
       "budgetNeeded": "Inserisci la spesa mensile nel bilancio familiare per vedere l'autonomia.",
       "months_one": "{{count}} mese",
       "months_other": "{{count}} mesi",
@@ -3830,6 +3832,8 @@
     "dismiss": "Ignora",
     "summary_one": "{{count}} avviso (titolari interessati: {{owners}})",
     "summary_other": "{{count}} avvisi (titolari interessati: {{owners}})",
+    "summaryRecordKeeping_one": "{{count}} segnalazione di registrazione su operazioni passate, nessuna sulle tue posizioni (titolari interessati: {{owners}})",
+    "summaryRecordKeeping_other": "{{count}} segnalazioni di registrazione su operazioni passate, nessuna sulle tue posizioni (titolari interessati: {{owners}})",
     "showDetails": "Mostra dettagli",
     "hideDetails": "Nascondi dettagli",
     "approvalExplainer": "«Senza approvazione» significa che è stata registrata la vendita di un titolo soggetto ad autorizzazione preventiva senza un'approvazione valida. È una segnalazione di registro su operazioni passate, non un problema delle vostre posizioni.",
@@ -3929,7 +3933,7 @@
       "noData": "Nessun dato",
       "taxYear": "Anno fiscale {{year}}",
       "usedOfTotal": "Usato {{used}} su {{limit}} in totale",
-      "outstanding": "Residuo: {{value}}",
+      "outstanding": "Residuo: {{value}} (il tuo limite personale può essere inferiore)",
       "yearEnd": "Tax year ends {{date}} ({{days}} days left)",
       "yearEndToday": "Tax year ends today ({{date}})",
       "plannedPension": "Pension, planned (saved schedule) to date: {{planned}}; recorded: {{recorded}}.",
@@ -4980,6 +4984,9 @@
       "needsAssetClass": "Richiede una classe di attività",
       "classifyLink": "Assegna classi di attività a queste posizioni",
       "totalLine": "Totale {{total}} · tolleranza ±{{tolerance}} pp",
+      "summaryNone": "Tutte le classi sono entro la tolleranza di ±{{tolerance}} pp.",
+      "summaryOutside_one": "{{count}} classe fuori dalla tolleranza di ±{{tolerance}} pp. Scostamento maggiore: {{gaps}}.",
+      "summaryOutside_other": "{{count}} classi fuori dalla tolleranza di ±{{tolerance}} pp. Scostamenti maggiori: {{gaps}}.",
       "sleeveTitle": "Scostamento — comparto {{sleeve}}",
       "togglePositions": "{{label}}: mostra o nascondi le posizioni",
       "positionsIn": "Posizioni in {{label}}",
@@ -5071,6 +5078,7 @@
     "row": {
       "builtin": "Integrata",
       "sharedBy": "Condivisa da {{owner}}",
+      "sharedActiveNote": "Gli obiettivi di {{owner}} derivano da questa strategia condivisa; usa Duplica per impostare i tuoi.",
       "custom": "Personalizzata",
       "active": "Attiva",
       "apply": "Applica",

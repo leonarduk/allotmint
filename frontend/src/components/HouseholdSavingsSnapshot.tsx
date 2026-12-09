@@ -15,12 +15,15 @@ export type SnapshotPerson = {
 type Props = {
   people: SnapshotPerson[];
   monthlyBudget: number | undefined;
+  /** What the budget comes to in the first retired year, once lines with end years stop. */
+  retirementSpending?: { monthly: number; year: number };
   formatMoney: (value: number) => string;
 };
 
 export default function HouseholdSavingsSnapshot({
   people,
   monthlyBudget,
+  retirementSpending,
   formatMoney,
 }: Props) {
   const { t } = useTranslation();
@@ -84,6 +87,7 @@ export default function HouseholdSavingsSnapshot({
             savings={savings}
             pensions={pensions}
             monthlyBudget={monthlyBudget}
+            retirementSpending={retirementSpending}
             formatMoney={formatMoney}
             partial={unvalued.length > 0}
           />
@@ -185,12 +189,14 @@ function Runway({
   savings,
   pensions,
   monthlyBudget,
+  retirementSpending,
   formatMoney,
   partial,
 }: {
   savings: number;
   pensions: number;
   monthlyBudget: number | undefined;
+  retirementSpending?: { monthly: number; year: number };
   formatMoney: (value: number) => string;
   partial: boolean;
 }) {
@@ -234,6 +240,16 @@ function Runway({
               budget: formatMoney(monthlyBudget ?? 0),
             })}
           </p>
+          {retirementSpending &&
+            Math.round(retirementSpending.monthly) !==
+              Math.round(monthlyBudget ?? 0) && (
+              <p className="mt-1 text-xs text-blue-100">
+                {t('pensionForecast.snapshot.runwayRetirementBasis', {
+                  budget: formatMoney(retirementSpending.monthly),
+                  year: retirementSpending.year,
+                })}
+              </p>
+            )}
         </>
       ) : (
         <p className="mt-2 text-sm text-blue-100">

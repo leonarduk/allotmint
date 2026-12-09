@@ -1967,6 +1967,31 @@ describe("PensionForecast page", () => {
     expect(mockPutPensionSettings).not.toHaveBeenCalled();
   });
 
+  it("sums contributions across both people, beside the household pot (#11910)", async () => {
+    mockGetOwners.mockResolvedValue(twoOwners);
+    mockGetPensionSettings.mockImplementation(async (owner: string) =>
+      owner === "alex"
+        ? { partner: "beth", monthly_savings: 200, employer_basis: "amount", employer_contribution_monthly: 100 }
+        : { monthly_savings: 1000, employer_basis: "amount", employer_contribution_monthly: 500 },
+    );
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+
+    const label = await screen.findByText("Your monthly pension contribution", {
+      selector: "dt",
+    });
+    const own = label.parentElement!;
+    await waitFor(() => expect(own).toHaveTextContent("£1,200.00"));
+    expect(own).toHaveTextContent(/alex example: £200\.00, beth example: £1,000\.00/i);
+    const employer = screen
+      .getByText("Employer contribution", { selector: "dt" })
+      .parentElement!;
+    expect(employer).toHaveTextContent("£600.00");
+    expect(employer).toHaveTextContent("Total monthly contributions: £1,800.00");
+    expect(employer).toHaveTextContent(/alex example: £100\.00, beth example: £500\.00/i);
+  });
+
   it("warns for a partner, and says when the forecast projects less (#11573)", async () => {
     mockGetOwners.mockResolvedValue(twoOwners);
     mockGetPensionSettings.mockImplementation(async (owner: string) =>

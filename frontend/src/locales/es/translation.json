@@ -177,6 +177,7 @@
   },
   "allocation": {
     "accountCash": "{{owner}} {{account}}: {{name}}",
+    "excludedNonPositive": "Excluye {{count}} posiciones con valor cero o negativo (neto {{amount}}), como efectivo en descubierto. Los totales del panel las incluyen, por lo que el efectivo del panel puede diferir de este gráfico.",
     "showHoldings": "Mostrar posiciones",
     "allocationDescription": "La asignación muestra cómo se distribuye el valor actual de la cartera.",
     "contributionDescription": "La contribución muestra qué partes de la cartera generaron las ganancias y pérdidas.",
@@ -690,6 +691,8 @@
       "stockValue": "Valor en acciones",
       "cashPct": "% en efectivo",
       "cashValue": "Valor en efectivo",
+      "overdrawn": "en descubierto",
+      "overdrawnHint": "Saldo de efectivo negativo: se registraron comisiones, dividendos u operaciones antes del ingreso que los cubre, o falta un ingreso. Revise las transacciones de esta cuenta.",
       "dayChange": "Cambio diario",
       "dayChangePct": "Cambio diario %",
       "change_1w": "Cambio de precio 1S",
@@ -1651,6 +1654,46 @@
           "title": "Fuerza relativa frente al índice de referencia",
           "short": "La rentabilidad del instrumento menos la de su índice de referencia en el mismo periodo. Positivo significa que lo hizo mejor que el índice de referencia.",
           "detail": "La rentabilidad por precio del instrumento menos la de su índice de referencia durante los mismos 3 o 12 meses, ambas medidas hasta la misma fecha final. El índice de referencia es el que se usa en la pestaña Fundamentales: el propio del instrumento, si está definido; si no, uno por defecto para su mercado de cotización. +5 % significa que superó al índice de referencia en cinco puntos porcentuales."
+        }
+      },
+      "retirement": {
+        "title": "Retirement terms",
+        "intro": "Plain-English meanings of the terms used on Pension Forecast and Tax Tools. Information only, not advice: check your own situation with GOV.UK or a regulated adviser.",
+        "todaysMoney": {
+          "title": "Today's money (real vs nominal)",
+          "detail": "Figures in today's money (also called real terms) have inflation taken out, so they show what the amount would buy at today's prices. Nominal figures are the plain future numbers, which will look bigger but buy less. The forecast uses today's money so a number in 2040 can be compared with what you spend now."
+        },
+        "annualAllowance": {
+          "title": "Annual allowance",
+          "detail": "The most that can be paid into your pensions in one tax year (from you, your employer and tax relief together) while still getting tax relief. It can be lower for high earners, and for anyone who has already drawn pension money flexibly. Paying in more can lead to a tax charge."
+        },
+        "lumpSumAllowance": {
+          "title": "Lump sum allowance",
+          "detail": "A lifetime limit on how much tax-free cash you can take from your pensions. Once the tax-free cash you have taken reaches it, further withdrawals are taxed as income. The current limit is shown on the forecast page assumptions."
+        },
+        "taxFreeCash": {
+          "title": "Tax-free cash",
+          "detail": "Usually up to 25% of a pension pot can be taken without income tax, up to the lump sum allowance. It can be taken all at once or in stages alongside each withdrawal. The rest of the pot is taxed as income when you take it."
+        },
+        "drawdownOrder": {
+          "title": "Drawdown order",
+          "detail": "The order in which you spend from different pots in retirement, for example savings first, then pensions, or pension up to the personal allowance first. The order changes how much tax is paid and how long each pot lasts. The forecast lets you choose an order and shows the result; it does not say which is best."
+        },
+        "sequenceRisk": {
+          "title": "Sequence-of-returns risk",
+          "detail": "Poor investment returns early in retirement hurt more than the same returns later, because you are withdrawing money while the pot is down and it has less left to recover. Two people with the same average return can end up with very different pots depending on the order the good and bad years arrive. A forecast with one steady growth rate hides this."
+        },
+        "statePensionAge": {
+          "title": "State Pension age",
+          "detail": "The age from which the State Pension is paid. It depends on your date of birth and has been rising, so check yours on GOV.UK. It is different from the age you can first access a private pension."
+        },
+        "pensionAccessAge": {
+          "title": "Pension access age",
+          "detail": "The earliest age you can start taking money from a private pension (a SIPP or workplace pension). It is set by law, has been rising, and is not the same as State Pension age."
+        },
+        "runway": {
+          "title": "Runway",
+          "detail": "How many years your savings and pensions are projected to last at the planned spending before they run out. A longer runway than your planned retirement means money left over; a shorter one means a shortfall. It depends entirely on the assumptions you entered."
         }
       }
     },
@@ -3311,6 +3354,7 @@
     "excludesNoPrice": "Excluye {{unpriced}} de {{total}} posiciones sin precio{{fxCause}}",
     "stockValue": "Valor de acciones",
     "totalCash": "Efectivo total",
+    "overdrawnCash": "Incluye {{amount}} de saldos de efectivo negativos (en descubierto), que reducen este total.",
     "totalValue": "Valor total",
     "gainLoss": "Ganancia/pérdida",
     "excludesNoFx_one": "Excluye {{count}} posición sin tipo de cambio",
@@ -4660,6 +4704,16 @@
       "research": "Herramientas de análisis más profundo para instrumentos individuales.",
       "settings": "Reglas de operación por titular: periodo mínimo de tenencia, límite mensual de operaciones e instrumentos exentos de aprobación.",
       "alertsettings": "Configure los umbrales que activan las alertas de la cartera."
+    },
+    "startHere": {
+      "title": "Planning for retirement: start here",
+      "intro": "If retirement is your goal, these pages are worth visiting in this order. Each one shows information and arithmetic from your own records; none of it is advice.",
+      "pension": "Pension Forecast: see whether your pensions, savings and State Pension are projected to cover your planned spending, for one person or a household.",
+      "taxtools": "Tax Tools: check how much of your ISA and pension allowances you have used this tax year.",
+      "cashdrag": "Cash Drag: see how much idle cash you hold and what it earns compared with the rates its account allows.",
+      "rebalance": "Strategy: compare your current mix of investments with a target allocation.",
+      "glossary": "Unfamiliar words such as today’s money, tax-free cash or runway are explained in the retirement terms section of the glossary.",
+      "glossaryLink": "Open the retirement terms"
     }
   },
   "firstRunHelp": {
@@ -4788,6 +4842,8 @@
     "targetsDiffer": "Los objetivos de reequilibrio guardados difieren del objetivo del plan.",
     "snapshot": "Instantánea guardada del {{date}} (hace {{days}} días). La tabla de desviación de abajo puede mostrar otros pesos.",
     "outOfDate": "Desactualizado: este informe tiene {{days}} días; los pesos actuales están en la tabla de desviación de abajo.",
+    "showSnapshot": "Mostrar la instantánea guardada del {{date}} (puede diferir de la tabla de desviación actual)",
+    "uncheckedTriggers": "{{count}} desencadenante(s) de revisión no se pudieron comprobar en esta ejecución",
     "triggers": "Disparadores de revisión",
     "verdict": {
       "fired": "Activado",
@@ -5233,6 +5289,7 @@
     "weightedCharge": "Gastos corrientes ponderados",
     "annualCost": "Coste anual estimado de los fondos",
     "excludesUnknown": "Excluye {{unknown}} de {{total}} posiciones sin datos de comisiones",
+    "unknownReason": "Los gastos corrientes proceden de la ficha de cada fondo (KIID o folleto) y no hay ninguno guardado para estas posiciones, por lo que se omiten en lugar de suponer un 0 %. Apruebe una propuesta en Propuestas de datos de fondos o introduzca el gasto en la página del instrumento.",
     "allInCost": "Coste anual total",
     "allInBreakdown": "{{funds}} en gastos de fondos + {{fees}} en comisiones pagadas (últimos 12 meses)",
     "allInBreakdownUnknownFunds": "Gastos de fondos desconocidos + {{fees}} en comisiones pagadas (últimos 12 meses)",

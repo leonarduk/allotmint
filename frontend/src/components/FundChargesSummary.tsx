@@ -198,6 +198,11 @@ export function FundChargesSummary({
         </div>
       </div>
       {note && <div style={noteStyle}>{note}</div>}
+      {unknownCount > 0 && (
+        <div style={noteStyle} data-testid="fund-charges-unknown-reason">
+          {t('fundCharges.unknownReason')}
+        </div>
+      )}
       {allInCost && (
         <AllInCostBlock
           part={allInCost}

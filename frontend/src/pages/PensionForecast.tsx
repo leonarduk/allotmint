@@ -252,7 +252,8 @@ export default function PensionForecast() {
 
   // The snapshot shows no defaults or "no accounts" until the owner list and
   // the saved settings have both arrived (#11916).
-  const snapshotLoading = !ownersLoaded || !owner || ownSettingsLoading;
+  const snapshotLoading =
+    !ownersLoaded || (owners.length > 0 && !owner) || ownSettingsLoading;
   const loadingText = t("pensionForecast.snapshot.loading");
 
   const totalMonthlyContribution = monthlySavings + employerContributionMonthly;

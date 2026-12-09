@@ -171,6 +171,19 @@ describe("PensionForecast page", () => {
     expect(screen.queryByText(/loading accounts/i)).not.toBeInTheDocument();
   });
 
+  it.each([
+    ["an empty owner list", () => mockGetOwners.mockResolvedValue([])],
+    ["a failed owner list", () => mockGetOwners.mockRejectedValue(new Error("down"))],
+  ])("leaves the loading state for %s", async (_name, arrange) => {
+    arrange();
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+    expect(
+      await screen.findByText(/no accounts found for this owner yet/i),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/loading accounts/i)).not.toBeInTheDocument();
+  });
+
   it("saves only the settings the user has changed", async () => {
     mockGetOwners.mockResolvedValue([
       { owner: "alex", full_name: "Alex Example", accounts: [] },

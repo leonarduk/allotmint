@@ -115,9 +115,7 @@ def test_tax_allowances_route_returns_503_when_ledger_usage_fails(monkeypatch, c
         resp = client.get("/tax/allowances", params={"owner": "bob"})
 
     assert resp.status_code == 503
-    assert resp.json() == {
-        "detail": "Allowance usage could not be derived from the transaction ledger"
-    }
+    assert resp.json() == {"detail": "Allowance usage could not be derived from the transaction ledger"}
     assert "owner bob, tax year 2024" in caplog.text
 
 
@@ -185,9 +183,7 @@ def test_planned_pension_none_without_schedule(monkeypatch, tmp_path):
     from backend.routes.tax import planned_pension_contributions
 
     monkeypatch.setattr("backend.routes.tax.load_schedule", lambda owner, root: _schedule([]))
-    assert (
-        planned_pension_contributions("bob", tmp_path / "accounts", {}, date(2026, 12, 9)) is None
-    )
+    assert planned_pension_contributions("bob", tmp_path / "accounts", {}, date(2026, 12, 9)) is None
 
 
 def test_planned_pension_compares_schedule_with_recorded(monkeypatch, tmp_path):
@@ -247,12 +243,8 @@ def test_planned_pension_falls_back_to_forecast_contribution(monkeypatch, tmp_pa
     from backend.routes.tax import planned_pension_contributions
 
     monkeypatch.setattr("backend.routes.tax.load_schedule", lambda owner, root: _schedule([]))
-    root = _forecast_root(
-        tmp_path, {"monthly_savings": 3000, "employer_contribution_monthly": 2000}
-    )
-    result = planned_pension_contributions(
-        "bob", root, {"pension": {"used": 5000.0}}, date(2026, 12, 9)
-    )
+    root = _forecast_root(tmp_path, {"monthly_savings": 3000, "employer_contribution_monthly": 2000})
+    result = planned_pension_contributions("bob", root, {"pension": {"used": 5000.0}}, date(2026, 12, 9))
     # 6 Apr .. 6 Dec 2026 = 8 whole months of 5,000; 60,000 for the year.
     assert result == {
         "source": "forecast",
@@ -270,16 +262,9 @@ def test_planned_pension_forecast_month_counts_before_and_after_the_sixth(monkey
 
     monkeypatch.setattr("backend.routes.tax.load_schedule", lambda owner, root: _schedule([]))
     root = _forecast_root(tmp_path, {"monthly_savings": 100})
-    assert (
-        planned_pension_contributions("bob", root, {}, date(2026, 4, 6))["planned_to_date_gbp"] == 0
-    )
-    assert (
-        planned_pension_contributions("bob", root, {}, date(2026, 5, 5))["planned_to_date_gbp"] == 0
-    )
-    assert (
-        planned_pension_contributions("bob", root, {}, date(2026, 5, 6))["planned_to_date_gbp"]
-        == 100
-    )
+    assert planned_pension_contributions("bob", root, {}, date(2026, 4, 6))["planned_to_date_gbp"] == 0
+    assert planned_pension_contributions("bob", root, {}, date(2026, 5, 5))["planned_to_date_gbp"] == 0
+    assert planned_pension_contributions("bob", root, {}, date(2026, 5, 6))["planned_to_date_gbp"] == 100
 
 
 def test_planned_pension_none_when_nothing_saved_anywhere(monkeypatch, tmp_path):
@@ -333,9 +318,7 @@ def test_planned_pension_malformed_schedule_items_are_unreadable(monkeypatch, tm
         "backend.routes.tax.load_schedule",
         lambda owner, root: _schedule([]).model_copy(update={"contributions": [bad]}),
     )
-    assert planned_pension_contributions("bob", tmp_path / "accounts", {}, date(2026, 12, 9)) == {
-        "unreadable": True
-    }
+    assert planned_pension_contributions("bob", tmp_path / "accounts", {}, date(2026, 12, 9)) == {"unreadable": True}
 
 
 def test_planned_pension_forecast_os_error_is_unreadable(monkeypatch, tmp_path):
@@ -348,6 +331,4 @@ def test_planned_pension_forecast_os_error_is_unreadable(monkeypatch, tmp_path):
 
     monkeypatch.setattr("backend.routes.tax.load_schedule", lambda owner, root: _schedule([]))
     monkeypatch.setattr("backend.routes.tax.load_pension_settings", denied)
-    assert planned_pension_contributions("bob", tmp_path / "accounts", {}, date(2026, 12, 9)) == {
-        "unreadable": True
-    }
+    assert planned_pension_contributions("bob", tmp_path / "accounts", {}, date(2026, 12, 9)) == {"unreadable": True}

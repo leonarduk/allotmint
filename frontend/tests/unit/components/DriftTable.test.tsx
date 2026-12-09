@@ -373,3 +373,57 @@ describe('DaysHeld mismatch (#11862)', () => {
     expect(screen.getByText('-')).toBeInTheDocument();
   });
 });
+
+describe('drift summary line', () => {
+  const row = (
+    asset_class: string,
+    label: string,
+    drift_pct: number | null,
+    in_band: boolean | null
+  ) => ({
+    asset_class,
+    parent: null,
+    label,
+    current_value: 100,
+    current_pct: 10,
+    target_pct: 10,
+    drift_pct,
+    in_band,
+  });
+  const renderRows = (classes: ReturnType<typeof row>[]) =>
+    render(
+      <MemoryRouter>
+        <DriftTable
+          plan={makePlan({ classes, class_totals: [] })}
+          owner="demo"
+        />
+      </MemoryRouter>
+    );
+
+  it('says all classes are within tolerance when none are outside', () => {
+    renderRows([row('a', 'Alpha', 4, true), row('b', 'Beta', null, null)]);
+    expect(screen.getByTestId('drift-summary')).toHaveTextContent(
+      'All classes are within ±5.00 pp tolerance.'
+    );
+  });
+
+  it('names the single class outside tolerance', () => {
+    renderRows([row('a', 'Alpha', 4, true), row('b', 'Beta', -7.5, false)]);
+    expect(screen.getByTestId('drift-summary')).toHaveTextContent(
+      '1 class outside ±5.00 pp tolerance. Largest gap: Beta -7.50 pp.'
+    );
+  });
+
+  it('lists the three largest gaps by absolute drift when many are outside', () => {
+    renderRows([
+      row('a', 'Alpha', 6, false),
+      row('b', 'Beta', -20, false),
+      row('c', 'Gamma', 12, false),
+      row('d', 'Delta', -9, false),
+      row('e', 'Epsilon', 1, true),
+    ]);
+    expect(screen.getByTestId('drift-summary')).toHaveTextContent(
+      '4 classes outside ±5.00 pp tolerance. Largest gaps: Beta -20.00 pp, Gamma +12.00 pp, Delta -9.00 pp.'
+    );
+  });
+});

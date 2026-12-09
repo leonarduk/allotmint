@@ -3540,9 +3540,11 @@ export const getAllowances = (owner?: string) => {
     /** ISO date of the last day of the tax year, and whole days left (#11872). */
     tax_year_end?: string;
     days_left?: number;
-    /** Saved pension schedule against recorded use; null when no schedule is saved. */
+    /** Saved pension plan (schedule, else Pension Forecast) against recorded use; null when neither is saved. */
     planned_pension?:
       | {
+          /** "forecast" = the monthly contribution saved on Pension Forecast (#11888). */
+          source: "schedule" | "forecast";
           planned_to_date_gbp: number;
           planned_tax_year_gbp: number;
           recorded_gbp: number | null;

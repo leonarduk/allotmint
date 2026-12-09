@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import TaxTools from "@/pages/TaxTools";
 import { getAllowances, getOwners, getPortfolio, harvestTax } from "@/api";
@@ -205,7 +206,7 @@ describe("TaxTools", () => {
     expect(screen.queryByText(/Outstanding/)).not.toBeInTheDocument();
   });
 
-  it("says when no pension schedule is saved", async () => {
+  it("says where to set a pension contribution when none is saved", async () => {
     allowancesMock.mockResolvedValue({
       owner: "alice",
       tax_year: "2026-2027",
@@ -214,11 +215,19 @@ describe("TaxTools", () => {
       planned_pension: null,
       allowances: { isa: { used: 1000, limit: 20000, remaining: 19000 } },
     });
-    render(<TaxTools />);
+    render(
+      <MemoryRouter>
+        <TaxTools />
+      </MemoryRouter>,
+    );
 
     const context = await screen.findByTestId("allowance-context");
     expect(context).toHaveTextContent("Tax year ends today");
-    expect(context).toHaveTextContent("no contribution schedule is saved");
+    expect(context).toHaveTextContent("no planned contribution is saved");
+    expect(within(context).getByRole("link", { name: "Pension Forecast" })).toHaveAttribute(
+      "href",
+      "/pension/forecast",
+    );
   });
 
   it("says an unreadable schedule could not be read", async () => {

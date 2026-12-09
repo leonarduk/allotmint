@@ -206,6 +206,7 @@ def test_planned_pension_compares_schedule_with_recorded(monkeypatch, tmp_path):
     )
     # 1 May .. 1 Dec 2026 = 8 payments due so far; to 1 Apr 2027 = 12.
     assert result == {
+        "source": "schedule",
         "planned_to_date_gbp": 40000.0,
         "planned_tax_year_gbp": 60000.0,
         "recorded_gbp": 380.0,
@@ -224,3 +225,110 @@ def test_planned_pension_unreadable_is_not_reported_as_absent(monkeypatch, tmp_p
     monkeypatch.setattr("backend.routes.tax.load_schedule", broken)
     result = planned_pension_contributions("bob", tmp_path / "accounts", {}, date(2026, 12, 9))
     assert result == {"unreadable": True}
+
+
+def _forecast_root(tmp_path, settings):
+    import json
+
+    root = tmp_path / "accounts"
+    (root / "bob").mkdir(parents=True)
+    if settings is not None:
+        (root / "bob" / "settings.json").write_text(json.dumps({"pension_forecast": settings}))
+    return root
+
+
+def test_planned_pension_falls_back_to_forecast_contribution(monkeypatch, tmp_path):
+    from datetime import date
+
+    from backend.routes.tax import planned_pension_contributions
+
+    monkeypatch.setattr("backend.routes.tax.load_schedule", lambda owner, root: _schedule([]))
+    root = _forecast_root(tmp_path, {"monthly_savings": 3000, "employer_contribution_monthly": 2000})
+    result = planned_pension_contributions("bob", root, {"pension": {"used": 5000.0}}, date(2026, 12, 9))
+    # 6 Apr .. 6 Dec 2026 = 8 whole months of 5,000; 60,000 for the year.
+    assert result == {
+        "source": "forecast",
+        "planned_to_date_gbp": 40000.0,
+        "planned_tax_year_gbp": 60000.0,
+        "recorded_gbp": 5000.0,
+        "carry_forward": "not_checked",
+    }
+
+
+def test_planned_pension_forecast_month_counts_before_and_after_the_sixth(monkeypatch, tmp_path):
+    from datetime import date
+
+    from backend.routes.tax import planned_pension_contributions
+
+    monkeypatch.setattr("backend.routes.tax.load_schedule", lambda owner, root: _schedule([]))
+    root = _forecast_root(tmp_path, {"monthly_savings": 100})
+    assert planned_pension_contributions("bob", root, {}, date(2026, 4, 6))["planned_to_date_gbp"] == 0
+    assert planned_pension_contributions("bob", root, {}, date(2026, 5, 5))["planned_to_date_gbp"] == 0
+    assert planned_pension_contributions("bob", root, {}, date(2026, 5, 6))["planned_to_date_gbp"] == 100
+
+
+def test_planned_pension_none_when_nothing_saved_anywhere(monkeypatch, tmp_path):
+    from datetime import date
+
+    from backend.routes.tax import planned_pension_contributions
+
+    monkeypatch.setattr("backend.routes.tax.load_schedule", lambda owner, root: _schedule([]))
+    for index, settings in enumerate((None, {}, {"retirement_age": 57})):
+        root = _forecast_root(tmp_path / str(index), settings)
+        assert planned_pension_contributions("bob", root, {}, date(2026, 12, 9)) is None
+
+
+def test_planned_pension_unreadable_forecast_settings_not_reported_as_absent(monkeypatch, tmp_path):
+    from datetime import date
+
+    from backend.routes.tax import planned_pension_contributions
+
+    monkeypatch.setattr("backend.routes.tax.load_schedule", lambda owner, root: _schedule([]))
+    root = _forecast_root(tmp_path, {"monthly_savings": "lots"})
+    assert planned_pension_contributions("bob", root, {}, date(2026, 12, 9)) == {"unreadable": True}
+
+
+def test_planned_pension_schedule_wins_over_forecast(monkeypatch, tmp_path):
+    from datetime import date
+
+    from backend.allowance_guardian.schedule import ScheduledContribution
+    from backend.routes.tax import planned_pension_contributions
+
+    item = ScheduledContribution(
+        account="bob sipp",
+        amount_minor=1000,
+        frequency="monthly",
+        source="personal_gross",
+        expected_day=1,
+        start_date=date(2026, 4, 1),
+    )
+    monkeypatch.setattr("backend.routes.tax.load_schedule", lambda owner, root: _schedule([item]))
+    root = _forecast_root(tmp_path, {"monthly_savings": 3000})
+    assert planned_pension_contributions("bob", root, {}, date(2026, 12, 9))["source"] == "schedule"
+
+
+def test_planned_pension_malformed_schedule_items_are_unreadable(monkeypatch, tmp_path):
+    from datetime import date
+    from types import SimpleNamespace
+
+    from backend.routes.tax import planned_pension_contributions
+
+    bad = SimpleNamespace(is_pension=True)  # no allowance_minor -> AttributeError
+    monkeypatch.setattr(
+        "backend.routes.tax.load_schedule",
+        lambda owner, root: _schedule([]).model_copy(update={"contributions": [bad]}),
+    )
+    assert planned_pension_contributions("bob", tmp_path / "accounts", {}, date(2026, 12, 9)) == {"unreadable": True}
+
+
+def test_planned_pension_forecast_os_error_is_unreadable(monkeypatch, tmp_path):
+    from datetime import date
+
+    from backend.routes.tax import planned_pension_contributions
+
+    def denied(owner, root):
+        raise PermissionError("denied")
+
+    monkeypatch.setattr("backend.routes.tax.load_schedule", lambda owner, root: _schedule([]))
+    monkeypatch.setattr("backend.routes.tax.load_pension_settings", denied)
+    assert planned_pension_contributions("bob", tmp_path / "accounts", {}, date(2026, 12, 9)) == {"unreadable": True}

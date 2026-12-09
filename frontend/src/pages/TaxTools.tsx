@@ -5,6 +5,7 @@ import {
   useState,
   type ChangeEvent,
 } from "react";
+import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { getAllowances, getOwners, getPortfolio, harvestTax } from "../api";
 import EmptyState from "../components/EmptyState";
@@ -60,7 +61,10 @@ type AllowanceResponse = {
   tax_year_end?: string;
   days_left?: number;
   planned_pension?: {
+    /** Where the plan comes from: a saved schedule, or the Pension Forecast settings (#11888). */
+    source?: "schedule" | "forecast";
     planned_to_date_gbp?: number;
+    planned_tax_year_gbp?: number;
     recorded_gbp?: number | null;
     unreadable?: boolean;
   } | null;
@@ -679,10 +683,16 @@ function TaxAllowancesSection() {
           )}
           {planned ? (
             <p>
-              {t("taxTools.allowances.plannedPension", {
-                planned: formatAllowanceValue(plannedToDate),
-                recorded: planned.recorded_gbp == null ? "—" : formatAllowanceValue(planned.recorded_gbp),
-              })}
+              {t(
+                planned.source === "forecast"
+                  ? "taxTools.allowances.plannedPensionForecast"
+                  : "taxTools.allowances.plannedPension",
+                {
+                  planned: formatAllowanceValue(plannedToDate),
+                  year: formatAllowanceValue(planned.planned_tax_year_gbp ?? plannedToDate),
+                  recorded: planned.recorded_gbp == null ? "—" : formatAllowanceValue(planned.recorded_gbp),
+                },
+              )}
               {plannedGap !== null && Math.abs(plannedGap) >= 1 && (
                 <>
                   {" "}
@@ -696,7 +706,14 @@ function TaxAllowancesSection() {
           ) : (
             <>
               {unreadable && <p>{t("taxTools.allowances.plannedPensionUnreadable")}</p>}
-              {data.planned_pension === null && <p>{t("taxTools.allowances.plannedPensionNone")}</p>}
+              {data.planned_pension === null && (
+                <p>
+                  {t("taxTools.allowances.plannedPensionNone")}{" "}
+                  <Link to="/pension/forecast" className="underline">
+                    {t("taxTools.allowances.plannedPensionNoneLink")}
+                  </Link>
+                </p>
+              )}
             </>
           )}
           <p>{t("taxTools.allowances.carryForward")}</p>

@@ -1,6 +1,7 @@
 # backend/routes/rebalance.py
 from __future__ import annotations
 
+from datetime import date
 from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
 
@@ -18,6 +19,7 @@ from backend.common.allocation_policy import (
 )
 from backend.common.authz import ensure_owner_access
 from backend.common.errors import raise_owner_not_found
+from backend.common.holding_age import annotate_days_held, load_account_start_dates
 from backend.common.portfolio_loader import ACCOUNT_STEM_KEY
 from backend.common.rebalance_plan import build_plan
 from backend.common.sleeve_plan import build_sleeved_plan, sleeve_new_cash
@@ -121,6 +123,19 @@ def _select_accounts(portfolio: Dict[str, Any], accounts: Optional[str]) -> Tupl
     return narrowed, available
 
 
+def _add_days_held(plan: Dict[str, Any], portfolio: Dict[str, Any], owner: str, accounts_root: Path) -> None:
+    """Add each position's days held, from the ledgers of the accounts in ``portfolio`` (#11862)."""
+    owner_dir = resolve_owner_directory(accounts_root, owner)
+    if owner_dir is None:
+        return
+    starts = {
+        str(a[ACCOUNT_STEM_KEY]): load_account_start_dates(owner_dir, str(a[ACCOUNT_STEM_KEY]))
+        for a in portfolio.get("accounts") or []
+        if a.get(ACCOUNT_STEM_KEY)
+    }
+    annotate_days_held(plan, starts, date.today())
+
+
 @router.get("/rebalance/{owner}/plan")
 def get_plan(
     owner: str,
@@ -146,6 +161,7 @@ def get_plan(
         core_strategy = active_strategy(owner, accounts_root) if setup.sleeves else None
         plan = build_sleeved_plan(portfolio, policy, setup, core_strategy)
     plan["available_accounts"] = available
+    _add_days_held(plan, portfolio, owner, accounts_root)
     return plan
 
 

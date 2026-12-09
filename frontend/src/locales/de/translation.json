@@ -4887,6 +4887,12 @@
       "noPrice": "Kein Kurs",
       "combinedTotal": "Gesamt",
       "byAccount": "{{ticker}} nach Konto",
+      "daysHeldLabel": "Gehalten",
+      "daysHeld_one": "{{count}} Tag",
+      "daysHeld_other": "{{count}} Tage",
+      "daysHeldHint": "{{days}} ({{years}} J. {{months}} M.)",
+      "daysHeldTooltip": "Gehalten seit {{days}} (seit {{since}}). Gezählt ab dem frühesten Kauf des aktuellen durchgehenden Bestands im Transaktionsbuch des Kontos; bei Komplettverkauf und Wiederkauf ab dem Wiederkauf.",
+      "daysHeldUnknown": "Haltedauer unbekannt: Im Transaktionsbuch fehlt ein datierter Kauf für diesen Bestand (z. B. Übertrag, Import ohne Ticker oder fehlende Historie).",
       "classTotal": "Klasse gesamt"
     },
     "trades": {

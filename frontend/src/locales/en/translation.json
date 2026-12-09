@@ -4880,6 +4880,12 @@
       "noPrice": "No price",
       "combinedTotal": "Total",
       "byAccount": "{{ticker}} by account",
+      "daysHeldLabel": "Held",
+      "daysHeld_one": "{{count}} day",
+      "daysHeld_other": "{{count}} days",
+      "daysHeldHint": "{{days}} ({{years}}y {{months}}m)",
+      "daysHeldTooltip": "Held for {{days}} (since {{since}}). Counted from the earliest buy of the current continuous holding in the account's transaction ledger; if it was sold out and rebought, from the rebuy.",
+      "daysHeldUnknown": "Days held unknown: the ledger has no dated purchase for this holding (for example a transfer in, an import without a ticker, or missing history).",
       "classTotal": "Class total"
     },
     "trades": {

@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
-import DriftTable from '@/components/DriftTable';
+import DriftTable, { DaysHeld } from '@/components/DriftTable';
 import type { RebalancePlan, RebalancePosition } from '@/types';
 
 // Built without `accounts`, as older backends sent positions: most tests here
@@ -269,7 +269,7 @@ describe('DriftTable positions', () => {
       within(parts)
         .getAllByRole('listitem')
         .map((li) => li.textContent)
-    ).toEqual(['SIPP £300.00', 'ISA £150.00']);
+    ).toEqual(['SIPP £300.00 · -', 'ISA £150.00 · -']);
 
     // A single-account holding keeps its account · value · % look.
     expect(top[1]).toHaveTextContent('ISA · £350.00 · 35.00%');
@@ -296,5 +296,73 @@ describe('DriftTable positions', () => {
       .map((button) => button.getAttribute('aria-controls'));
     expect(ids).toHaveLength(2);
     expect(new Set(ids).size).toBe(2);
+  });
+});
+
+describe('DaysHeld (#11862)', () => {
+  it('shows days with a years/months hint and the definition as a tooltip', () => {
+    render(<DaysHeld days={412} since="2025-04-01" />);
+    const el = screen.getByText('412 days (1y 1m)');
+    expect(el.getAttribute('title')).toMatch(/since 2025-04-01/);
+    expect(el.getAttribute('title')).toMatch(/earliest buy/);
+  });
+
+  it('omits the hint under a month and singularises one day', () => {
+    const { rerender } = render(<DaysHeld days={1} since="2026-01-01" />);
+    expect(screen.getByText('1 day')).toBeInTheDocument();
+    rerender(<DaysHeld days={29} since="2026-01-01" />);
+    expect(screen.getByText('29 days')).toBeInTheDocument();
+  });
+
+  it('shows a dash with an explanatory tooltip when unknown', () => {
+    render(<DaysHeld days={null} since={null} />);
+    const dash = screen.getByText('-');
+    expect(dash.getAttribute('title')).toMatch(/no dated purchase/);
+  });
+
+  it('appears per account and on the combined row of a position', () => {
+    const plan = makePlan();
+    plan.classes[1].holdings = [
+      {
+        ...position('IGLT.L', 'SIPP', 40),
+        account_id: null,
+        account: null,
+        days_held: 412,
+        held_since: '2025-04-01',
+        accounts: [
+          {
+            account_id: 'sipp',
+            account: 'SIPP',
+            value_gbp: 30,
+            pct: 3,
+            days_held: 412,
+            held_since: '2025-04-01',
+          },
+          {
+            account_id: 'isa',
+            account: 'ISA',
+            value_gbp: 10,
+            pct: 1,
+            days_held: null,
+            held_since: null,
+          },
+        ],
+      },
+    ];
+    render(
+      <MemoryRouter>
+        <DriftTable plan={plan} owner="alex" />
+      </MemoryRouter>
+    );
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Gold: show or hide positions' })
+    );
+    const parts = screen.getByRole('list', { name: 'IGLT.L by account' });
+    expect(
+      within(parts)
+        .getAllByRole('listitem')
+        .map((li) => li.textContent)
+    ).toEqual(['SIPP £30.00 · 412 days (1y 1m)', 'ISA £10.00 · -']);
+    expect(screen.getAllByText('412 days (1y 1m)')).toHaveLength(2);
   });
 });

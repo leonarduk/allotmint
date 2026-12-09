@@ -5099,6 +5099,10 @@ export const getBotsDigestPreview = (owner: string) => fetchJson<BotsDigest>(bot
 /** An owner's digest settings (backend/bots/digest_settings.py:DigestSettings, #10502). */
 export interface BotsDigestSettings {
   period: "daily" | "weekly" | "monthly";
+  /** Weekly: weekday (0=Monday..6) the digest is due from. */
+  send_weekday: number;
+  /** Monthly: day of the month (1-28) the digest is due from. */
+  send_day: number;
   email_enabled: boolean;
   telegram_enabled: boolean;
   include_balances: boolean;

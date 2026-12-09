@@ -192,7 +192,12 @@ const report = (
   ...extra,
 });
 
-const renderPage = () => render(<CashDrag />, { wrapper: MemoryRouter });
+const renderPage = (url = '/') =>
+  render(
+    <MemoryRouter initialEntries={[url]}>
+      <CashDrag />
+    </MemoryRouter>
+  );
 
 describe('Cash drag page', () => {
   const reportMock = vi.mocked(getCashDrag);
@@ -249,9 +254,9 @@ describe('Cash drag page', () => {
       'Not computed for 4 of 5 accounts (£91,500.00 of the £100,000.00 to compare is left out)'
     );
     expect(headline).not.toHaveTextContent('£0.00');
-    expect(screen.getByTestId('cash-drag-counted-difference')).toHaveTextContent(
-      '1 counted account only: £0.00'
-    );
+    expect(
+      screen.getByTestId('cash-drag-counted-difference')
+    ).toHaveTextContent('1 counted account only: £0.00');
   });
 
   it('says not computed with no counted figure when nothing could be compared', async () => {
@@ -297,6 +302,44 @@ describe('Cash drag page', () => {
     expect(await screen.findByTestId('cash-drag-rate-other')).toHaveTextContent(
       'Not counted: no difference worked out'
     );
+  });
+
+  describe('default owner (#11735)', () => {
+    const household = [
+      { owner: 'kid', accounts: ['a'], is_child: true },
+      { owner: 'pat', accounts: ['b'], is_primary: true },
+      { owner: 'sam', accounts: ['c'] },
+    ];
+
+    it('opens on the primary owner, not the first alphabetically', async () => {
+      vi.mocked(getOwners).mockResolvedValue(household as never);
+      renderPage();
+
+      await waitFor(() => expect(reportMock).toHaveBeenCalled());
+      expect(reportMock.mock.calls.every(([o]) => o === 'pat')).toBe(true);
+      expect(screen.getByRole('combobox', { name: /Owner/ })).toHaveValue(
+        'pat'
+      );
+    });
+
+    it('lets a routed owner win over the default', async () => {
+      vi.mocked(getOwners).mockResolvedValue(household as never);
+      renderPage('/?owner=sam');
+
+      await waitFor(() => expect(reportMock).toHaveBeenCalled());
+      expect(reportMock.mock.calls.every(([o]) => o === 'sam')).toBe(true);
+      expect(screen.getByRole('combobox', { name: /Owner/ })).toHaveValue(
+        'sam'
+      );
+    });
+
+    it('never fetches with an empty owner', async () => {
+      vi.mocked(getOwners).mockResolvedValue(household as never);
+      renderPage();
+
+      await screen.findByTestId('viewing-owner');
+      expect(reportMock.mock.calls.some(([o]) => o === '')).toBe(false);
+    });
   });
 
   it('shows the owner being viewed', async () => {

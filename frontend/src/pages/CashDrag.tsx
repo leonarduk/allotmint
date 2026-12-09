@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { getCashDrag, getOwners } from '../api';
-import { useAuth } from '../AuthContext';
 import CashDragAccountCard from '../components/CashDragAccountCard';
 import CashDragFundsSection from '../components/CashDragFunds';
 import CashDragHistorySection from '../components/CashDragHistory';
@@ -15,7 +14,9 @@ import {
 import { money } from '../lib/money';
 import type { OwnerSummary } from '../types';
 import { ViewingOwner } from '../components/ViewingOwner';
-import { pickDefaultOwner, sanitizeOwners } from '../utils/owners';
+import { OwnerSelector } from '../components/OwnerSelector';
+import { useDefaultOwner } from '../hooks/useDefaultOwner';
+import { sanitizeOwners } from '../utils/owners';
 
 function Totals({ report }: { report: CashDragReport }) {
   const { t } = useTranslation();
@@ -184,7 +185,6 @@ function Report({ owner, access }: { owner: string; access: CashDragAccess }) {
 
 export default function CashDrag() {
   const { t } = useTranslation();
-  const { user } = useAuth();
   const [params, setParams] = useSearchParams();
   const [owners, setOwners] = useState<OwnerSummary[] | null>(null);
   const [ownersError, setOwnersError] = useState('');
@@ -198,7 +198,7 @@ export default function CashDrag() {
       );
   }, []);
 
-  const owner = pickDefaultOwner(owners ?? [], user, params.get('owner'));
+  const owner = useDefaultOwner(owners ?? [], params.get('owner'));
 
   return (
     <div className="container mx-auto p-4">
@@ -206,19 +206,11 @@ export default function CashDrag() {
       <p>{t('cashDrag.description')}</p>
       <p className="font-medium">{t('cashDrag.disclaimer')}</p>
       <div className="my-3 flex flex-wrap gap-4">
-        <label>
-          {t('cashDrag.owner')}{' '}
-          <select
-            value={owner}
-            onChange={(e) => setParams({ owner: e.target.value })}
-          >
-            {(owners ?? []).map((o) => (
-              <option key={o.owner} value={o.owner}>
-                {o.full_name || o.owner}
-              </option>
-            ))}
-          </select>
-        </label>
+        <OwnerSelector
+          owners={owners ?? []}
+          selected={owner}
+          onSelect={(next) => setParams({ owner: next })}
+        />
         <label>
           {t('cashDrag.access')}{' '}
           <select

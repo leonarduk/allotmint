@@ -39,7 +39,7 @@ def transport_name() -> str:
 
     name = os.getenv(TRANSPORT_ENV, "ses").strip().lower()
     if name not in TRANSPORTS:
-        logger.warning("Unknown %s %s; using dry-run", TRANSPORT_ENV, sanitise_log_value(name))
+        logger.warning("Unknown BOTS_DIGEST_EMAIL_TRANSPORT %s; using dry-run", sanitise_log_value(name))
         return "dry-run"
     return name
 

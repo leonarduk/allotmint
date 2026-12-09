@@ -221,6 +221,22 @@ describe("TaxTools", () => {
     expect(context).toHaveTextContent("no contribution schedule is saved");
   });
 
+  it("says an unreadable schedule could not be read", async () => {
+    allowancesMock.mockResolvedValue({
+      owner: "alice",
+      tax_year: "2026-2027",
+      tax_year_end: "2027-04-05",
+      days_left: 10,
+      planned_pension: { unreadable: true },
+      allowances: { isa: { used: 1000, limit: 20000, remaining: 19000 } },
+    });
+    render(<TaxTools />);
+
+    const context = await screen.findByTestId("allowance-context");
+    expect(context).toHaveTextContent("could not be read");
+    expect(context).not.toHaveTextContent("no contribution schedule is saved");
+  });
+
   it("shows the owner being viewed", async () => {
     render(<TaxTools />);
 

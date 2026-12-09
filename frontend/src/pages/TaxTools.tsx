@@ -670,7 +670,7 @@ function TaxAllowancesSection() {
           </span>
         </div>
         <div className="mt-3 flex flex-col gap-1" data-testid="allowance-context">
-          {yearEnd && (
+          {yearEnd && data.days_left !== undefined && (
             <p>
               {data.days_left === 0
                 ? t("taxTools.allowances.yearEndToday", { date: yearEnd })

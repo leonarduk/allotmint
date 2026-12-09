@@ -254,6 +254,30 @@ describe('Cash drag page', () => {
     );
   });
 
+  it('says not computed with no counted figure when nothing could be compared', async () => {
+    reportMock.mockResolvedValue(
+      report([account()], {
+        totals: {
+          cash_gbp: 50000,
+          reserved_gbp: 0,
+          scheduled_gbp: 0,
+          comparable_gbp: 50000,
+          difference_gbp: null,
+          counted_gbp: 0,
+          accounts_counted: 0,
+          accounts_rate_unknown: 2,
+          accounts_not_counted: 2,
+        },
+      })
+    );
+    renderPage();
+
+    expect(
+      await screen.findByTestId('cash-drag-totalDifference')
+    ).toHaveTextContent('Not computed for 2 of 2 accounts');
+    expect(screen.queryByTestId('cash-drag-counted-difference')).toBeNull();
+  });
+
   it('shows the owner being viewed', async () => {
     renderPage();
 

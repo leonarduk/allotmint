@@ -113,12 +113,8 @@ def planned_pension_contributions(
         schedule = load_schedule(owner, Path(accounts_root).parent)
         pensions = [item for item in schedule.contributions if item.is_pension]
         start, end = tax_year_bounds(today)
-        to_date = sum(
-            item.allowance_minor() for item in pensions for _ in expected_dates(item, start, today)
-        )
-        for_year = sum(
-            item.allowance_minor() for item in pensions for _ in expected_dates(item, start, end)
-        )
+        to_date = sum(item.allowance_minor() for item in pensions for _ in expected_dates(item, start, today))
+        for_year = sum(item.allowance_minor() for item in pensions for _ in expected_dates(item, start, end))
     except (OSError, ValueError, TypeError, KeyError, AttributeError):
         logger.warning("Contribution schedule unreadable for owner %s", sanitise_log_value(owner))
         return {"unreadable": True}
@@ -133,9 +129,7 @@ def _recorded_pension(allowances: Any) -> float | None:
     return float(pension["used"]) if isinstance(pension, dict) and "used" in pension else None
 
 
-def _plan_payload(
-    source: str, to_date: float, for_year: float, recorded: float | None
-) -> dict[str, Any]:
+def _plan_payload(source: str, to_date: float, for_year: float, recorded: float | None) -> dict[str, Any]:
     return {
         "source": source,
         "planned_to_date_gbp": to_date,
@@ -151,9 +145,7 @@ def _months_elapsed(start: date, today: date) -> int:
     return max(0, months - (1 if today.day < start.day else 0))
 
 
-def _forecast_plan(
-    owner: str, accounts_root: Any, today: date, recorded: float | None
-) -> dict[str, Any] | None:
+def _forecast_plan(owner: str, accounts_root: Any, today: date, recorded: float | None) -> dict[str, Any] | None:
     """The saved Pension Forecast contribution as a plan, ``None`` when none is saved."""
     try:
         saved = load_pension_settings(owner, Path(accounts_root))
@@ -161,18 +153,14 @@ def _forecast_plan(
         return None
     except SettingsUnreadableError:
         # An unreadable file must not read as "nothing saved".
-        logger.warning(
-            "Pension forecast settings unreadable for owner %s", sanitise_log_value(owner)
-        )
+        logger.warning("Pension forecast settings unreadable for owner %s", sanitise_log_value(owner))
         return {"unreadable": True}
     annual, _ = saved_contribution(saved)
     if annual is None:
         return None
     start, _ = tax_year_bounds(today)
     monthly = annual / 12
-    return _plan_payload(
-        "forecast", round(monthly * _months_elapsed(start, today), 2), round(annual, 2), recorded
-    )
+    return _plan_payload("forecast", round(monthly * _months_elapsed(start, today), 2), round(annual, 2), recorded)
 
 
 def _owner_dob(owner: str, accounts_root: Any) -> str | None:

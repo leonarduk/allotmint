@@ -8,6 +8,7 @@ import { isAdvancedAnalyticsEnabled } from '../routes/registry';
 import { visibleHelpPages } from '../lib/helpPages';
 import type { Mode } from '../modes';
 import { loadJSON, saveJSON } from '../utils/storage';
+import { useViewportWidth } from '../hooks/useViewportWidth';
 
 // Persisted once the user dismisses the banner so it never reappears (#7827).
 export const FIRST_RUN_HELP_DISMISSED_KEY = 'allotmint.firstRunHelpDismissed';
@@ -16,6 +17,10 @@ export const FIRST_RUN_HELP_DISMISSED_KEY = 'allotmint.firstRunHelpDismissed';
 // links on to the full Help list). Their copy comes from HELP_PAGES so the
 // banner and the Help page cannot drift.
 const KEY_PAGE_MODES: Mode[] = ['group', 'allocation', 'performance'];
+
+// Below this width the card starts collapsed to one line so it does not push
+// the portfolio total off the first phone screen (#11892).
+export const FIRST_RUN_HELP_COMPACT_BELOW_PX = 640;
 
 /**
  * Inline, non-blocking orientation banner for the dashboard. Points new users
@@ -27,6 +32,10 @@ export function FirstRunHelpBanner() {
   const [dismissed, setDismissed] = useState(() =>
     loadJSON<boolean>(FIRST_RUN_HELP_DISMISSED_KEY, false)
   );
+
+  const compact = useViewportWidth() < FIRST_RUN_HELP_COMPACT_BELOW_PX;
+  const [expanded, setExpanded] = useState(false);
+  const showDetails = !compact || expanded;
 
   if (dismissed || !isModeEnabled('help', tabs, disabledTabs)) return null;
 
@@ -52,7 +61,7 @@ export function FirstRunHelpBanner() {
   return (
     <section
       aria-label={t('firstRunHelp.title', 'New to AllotMint?')}
-      className="mb-4 rounded p-4 text-sm"
+      className={`mb-4 rounded text-sm ${compact ? 'p-2' : 'p-4'}`}
       style={{
         // Theme variables (not Tailwind dark:) so it follows the in-app
         // light/dark toggle, matching the summary cards around it.
@@ -68,13 +77,15 @@ export function FirstRunHelpBanner() {
           <h2 className="text-base font-semibold">
             {t('firstRunHelp.title', 'New to AllotMint?')}
           </h2>
-          <p>
-            {t(
-              'help.intro',
-              'A quick guide to what each page in AllotMint is for, plus how to look up unfamiliar terms and how to report a problem.'
-            )}
-          </p>
-          {keyPages.length > 0 && (
+          {showDetails && (
+            <p>
+              {t(
+                'help.intro',
+                'A quick guide to what each page in AllotMint is for, plus how to look up unfamiliar terms and how to report a problem.'
+              )}
+            </p>
+          )}
+          {showDetails && keyPages.length > 0 && (
             <ul className="list-disc space-y-1 pl-5">
               {keyPages.map((entry) => (
                 <li key={entry.path}>
@@ -89,16 +100,30 @@ export function FirstRunHelpBanner() {
               ))}
             </ul>
           )}
-          <div className="flex flex-wrap gap-3">
-            <Link to="/help" className="px-1 py-1 font-semibold">
-              {t('firstRunHelp.openHelp', 'Open Help & Getting Started')}
-            </Link>
-            {glossaryEnabled && (
-              <GlossaryLink to="/metrics-explained" className="px-1 py-1">
-                {t('help.glossaryLink', 'Open the metrics glossary')}
-              </GlossaryLink>
-            )}
-          </div>
+          {compact && (
+            <button
+              type="button"
+              onClick={() => setExpanded((v) => !v)}
+              aria-expanded={expanded}
+              className="px-1 py-1 font-semibold"
+            >
+              {expanded
+                ? t('firstRunHelp.hideGuide', 'Hide guide')
+                : t('firstRunHelp.showGuide', 'Show guide')}
+            </button>
+          )}
+          {showDetails && (
+            <div className="flex flex-wrap gap-3">
+              <Link to="/help" className="px-1 py-1 font-semibold">
+                {t('firstRunHelp.openHelp', 'Open Help & Getting Started')}
+              </Link>
+              {glossaryEnabled && (
+                <GlossaryLink to="/metrics-explained" className="px-1 py-1">
+                  {t('help.glossaryLink', 'Open the metrics glossary')}
+                </GlossaryLink>
+              )}
+            </div>
+          )}
         </div>
         <button type="button" onClick={dismiss} className="shrink-0">
           {t('firstRunHelp.dismiss', "Got it, don't show again")}

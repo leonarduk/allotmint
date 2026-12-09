@@ -4719,7 +4719,9 @@
   "firstRunHelp": {
     "title": "Neu bei AllotMint?",
     "openHelp": "Hilfe & Erste Schritte öffnen",
-    "dismiss": "Verstanden, nicht mehr anzeigen"
+    "dismiss": "Verstanden, nicht mehr anzeigen",
+    "showGuide": "Anleitung anzeigen",
+    "hideGuide": "Anleitung ausblenden"
   },
   "sinceLastVisit": {
     "title": "Seit Ihrem letzten Besuch",
@@ -5391,7 +5393,8 @@
     "totalCounted": "Gezählte Konten: {{count}} ({{amount}}); nicht gezählt: {{left}} (davon ohne erfassten Zinssatz: {{unrated}}).",
     "notComputed": "Not computed for {{left}} of {{total}} accounts ({{amount}} of the {{of}} to compare is left out)",
     "noComparableFigure": "Not counted: no difference worked out",
-    "countedDifference": "Difference a year for the {{count}} counted accounts only: {{amount}}. The rest is not included in any figure.",
+    "countedDifference_one": "Difference a year for the {{count}} counted account only: {{amount}}. The rest is not included in any figure.",
+    "countedDifference_other": "Difference a year for the {{count}} counted accounts only: {{amount}}. The rest is not included in any figure.",
     "bankRate": "Referenz: Leitzins der Bank of England {{rate}} am {{date}} (kein Produkt).",
     "bankRateMissing": "Der Leitzins ist noch nicht gespeichert; er kommt mit der Aktualisierung der Bank-of-England-Daten.",
     "source": "Quelle",

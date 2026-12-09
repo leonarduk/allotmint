@@ -1856,7 +1856,8 @@
       "totalContribution": "Contributi mensili totali: {{total}}",
       "definedBenefitExcluded": "Escluso dal montante: {{accounts}}. Una pensione a prestazione definita paga un reddito anziché un montante: indica la pensione annua tra le pensioni a prestazione definita.",
       "unreadPensionRecord": "Il piano non legge {{files}} nella cartella di questo titolare, quindi una pensione registrata solo lì manca dal montante. Aggiungila come conto per includerla.",
-      "householdTotal": "Totale per {{names}}"
+      "householdTotal": "Totale per {{names}}",
+      "contributionPerPerson": "{{first}}: {{firstAmount}}, {{second}}: {{secondAmount}}"
     },
     "incomeBreakdownHeading": "Ripartizione del reddito pensionistico",
     "incomeSources": {

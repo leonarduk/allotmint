@@ -1856,7 +1856,8 @@
       "totalContribution": "Aportaciones mensuales totales: {{total}}",
       "definedBenefitExcluded": "Fuera del fondo: {{accounts}}. Una pensión de prestación definida paga una renta en lugar de un fondo, así que indique su pensión anual en pensiones de prestación definida.",
       "unreadPensionRecord": "El plan no lee {{files}} en la carpeta de este titular, así que una pensión registrada solo allí falta en el fondo. Añádala como cuenta para incluirla.",
-      "householdTotal": "Total de {{names}}"
+      "householdTotal": "Total de {{names}}",
+      "contributionPerPerson": "{{first}}: {{firstAmount}}, {{second}}: {{secondAmount}}"
     },
     "incomeBreakdownHeading": "Desglose de ingresos de jubilación",
     "incomeSources": {

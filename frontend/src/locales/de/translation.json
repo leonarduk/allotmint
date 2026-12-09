@@ -1856,7 +1856,8 @@
       "totalContribution": "Gesamte monatliche Beiträge: {{total}}",
       "definedBenefitExcluded": "Nicht im Topf enthalten: {{accounts}}. Eine leistungsorientierte Rente zahlt ein Einkommen statt eines Topfs, daher tragen Sie die jährliche Rente unter leistungsorientierte Renten ein.",
       "unreadPensionRecord": "Der Plan liest {{files}} im Ordner dieses Eigentümers nicht, daher fehlt eine nur dort erfasste Rente im Topf. Fügen Sie sie als Konto hinzu, um sie einzubeziehen.",
-      "householdTotal": "Summe für {{names}}"
+      "householdTotal": "Summe für {{names}}",
+      "contributionPerPerson": "{{first}}: {{firstAmount}}, {{second}}: {{secondAmount}}"
     },
     "incomeBreakdownHeading": "Aufschlüsselung des Ruhestandseinkommens",
     "incomeSources": {

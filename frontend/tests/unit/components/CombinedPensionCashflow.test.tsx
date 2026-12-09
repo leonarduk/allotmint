@@ -3,7 +3,7 @@ import { fireEvent, render } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { I18nextProvider, initReactI18next } from 'react-i18next';
 import { createInstance } from 'i18next';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import en from '@/locales/en/translation.json';
 import CombinedPensionCashflow, {
@@ -452,6 +452,43 @@ describe('CombinedPensionCashflow single-person household', () => {
       });
       expect(text).toContain('Without the expected lump sums: On these');
       expect(text).toContain('the savings run out in');
+    });
+  });
+
+  describe('no-margin verdict wording (#11938)', () => {
+    // Fix the clock so the first year is a whole year and the totals are exact.
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date('2026-01-01T12:00:00Z'));
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+    const saver = () => person({ pot: 0, drawdown: 0, lastAge: 62 });
+    const run = (startingSavings: number) =>
+      cashflowText([saver()], {
+        currentMonthly: 1000,
+        startingSavings,
+        targetAnnual: 12000,
+      });
+
+    it('says little or no margin, not simply "last", when the lowest balance is a sliver', () => {
+      const text = run(36500);
+      expect(text).toContain('with little or no margin');
+      expect(text).not.toContain('the savings last to');
+    });
+
+    it('shows a lowest balance just below zero as £0.00, never negative', () => {
+      const text = run(35999.96);
+      expect(text).toContain('with little or no margin');
+      expect(text).toMatch(/lowest balance is about £0\.00/);
+      expect(text).not.toMatch(/lowest balance is (about )?(-£|£-|-)/);
+    });
+
+    it('still says the savings last when there is a comfortable margin', () => {
+      const text = run(90000);
+      expect(text).toContain('the savings last to');
+      expect(text).not.toContain('little or no margin');
     });
   });
 

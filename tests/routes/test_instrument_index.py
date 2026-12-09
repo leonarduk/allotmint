@@ -56,6 +56,15 @@ def test_index_history_renders_as_html(monkeypatch):
     assert "8100.5" in resp.text
 
 
+def test_all_history_html_labels_the_span_of_the_closes(monkeypatch):
+    monkeypatch.setattr(instrument, "benchmark_closes", lambda *_: _closes())
+    seen = {}
+    monkeypatch.setattr(instrument, "_render_html", lambda **kwargs: seen.update(kwargs) or "")
+
+    assert _client().get("/instrument/", params={"ticker": "^FTSE", "days": 0}).status_code == 200
+    assert seen["window_days"] == 2
+
+
 def test_unlisted_index_symbol_is_never_downloaded(monkeypatch):
     def fail(*_args):
         raise AssertionError("must not fetch an unlisted symbol")

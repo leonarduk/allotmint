@@ -511,7 +511,8 @@ def _index_response(ticker: str, start: date, end: date, days: int, format: str)
         raise HTTPException(status_code=404, detail="No price history available")
     if format != "json":
         df = pd.DataFrame({"Date": closes.index, "Close": closes.to_numpy()})
-        return HTMLResponse(_render_html(ticker=info.symbol, df=df, positions=[], window_days=days))
+        window_days = days if days > 0 else (closes.index[-1] - closes.index[0]).days + 1
+        return HTMLResponse(_render_html(ticker=info.symbol, df=df, positions=[], window_days=window_days))
     prices = [{"date": _as_iso(day), "close": float(close)} for day, close in closes.items()]
     return JSONResponse(
         {

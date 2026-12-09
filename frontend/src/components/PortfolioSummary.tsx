@@ -14,6 +14,8 @@ export type PortfolioTotals = {
   totalValue: number;
   totalStockValue: number;
   totalCash: number;
+  /** Sum of negative (overdrawn) cash balances, as a negative number; 0 when none. Already inside totalCash. */
+  overdrawnCashGbp: number;
   totalGain: number;
   totalDayChange: number;
   totalCost: number;
@@ -56,6 +58,7 @@ export function computePortfolioTotals(accounts: Account[]): PortfolioTotals {
   let totalValue = 0;
   let totalStockValue = 0;
   let totalCash = 0;
+  let overdrawnCashGbp = 0;
   let totalGain = 0;
   let totalDayChange = 0;
   let totalCost = 0;
@@ -78,6 +81,7 @@ export function computePortfolioTotals(accounts: Account[]): PortfolioTotals {
 
       if (isCash) {
         totalCash += market;
+        if (market < 0) overdrawnCashGbp += market;
       } else {
         totalStockValue += market;
       }
@@ -140,6 +144,7 @@ export function computePortfolioTotals(accounts: Account[]): PortfolioTotals {
     totalValue,
     totalStockValue,
     totalCash,
+    overdrawnCashGbp,
     totalGain,
     totalDayChange,
     totalCost,
@@ -213,6 +218,7 @@ export function PortfolioSummary({ totals }: Props) {
     totalValue,
     totalStockValue,
     totalCash,
+    overdrawnCashGbp,
     totalGain,
     totalGainPct,
     unknownCostBasisCount,
@@ -274,6 +280,13 @@ export function PortfolioSummary({ totals }: Props) {
         label={t("portfolioSummary.totalCash")}
         icon={<Wallet size={20} />}
         value={reporting.format(totalCash)}
+        note={
+          overdrawnCashGbp < 0
+            ? t("portfolioSummary.overdrawnCash", {
+                amount: reporting.format(overdrawnCashGbp),
+              })
+            : undefined
+        }
       />
       <SummaryCard
         label={t("portfolioSummary.totalValue")}

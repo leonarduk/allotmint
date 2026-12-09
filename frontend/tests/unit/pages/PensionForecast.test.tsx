@@ -174,6 +174,15 @@ describe("PensionForecast page", () => {
   it.each([
     ["an empty owner list", () => mockGetOwners.mockResolvedValue([])],
     ["a failed owner list", () => mockGetOwners.mockRejectedValue(new Error("down"))],
+    [
+      "a failed settings fetch",
+      () => {
+        mockGetOwners.mockResolvedValue([
+          { owner: "alex", full_name: "Alex Example", accounts: [] },
+        ]);
+        mockGetPensionSettings.mockRejectedValue(new Error("boom"));
+      },
+    ],
   ])("leaves the loading state for %s", async (_name, arrange) => {
     arrange();
     const { default: PensionForecast } = await import("@/pages/PensionForecast");

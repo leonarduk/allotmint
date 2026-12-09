@@ -47,13 +47,20 @@ function CostFigure({ part }: { part: AllInCostPart }) {
   const { t } = useTranslation();
   const reporting = useReportingCurrency();
   if (nothingKnown(part)) return <>{t('fundCharges.unknown')}</>;
+  const caveats: string[] = [];
+  if (part.fund_charges_gbp === null) {
+    caveats.push(t('fundCharges.feesPaidOnly'));
+    // Even the fees are short when some trades recorded none (#11947).
+    if (part.trades_without_fee_data > 0)
+      caveats.push(t('fundCharges.partial'));
+  } else if (!part.complete) {
+    caveats.push(t('fundCharges.partial'));
+  }
   return (
     <>
       {reporting.format(part.known_cost_gbp)}
       {part.known_cost_pct !== null && ` (${percent(part.known_cost_pct)})`}
-      {part.fund_charges_gbp === null
-        ? ` - ${t('fundCharges.feesPaidOnly')}`
-        : !part.complete && ` - ${t('fundCharges.partial')}`}
+      {caveats.length > 0 && ` - ${caveats.join(', ')}`}
     </>
   );
 }

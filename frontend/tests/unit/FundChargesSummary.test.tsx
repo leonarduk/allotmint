@@ -44,6 +44,17 @@ describe('FundChargesSummary all-in cost', () => {
     expect(screen.getByTestId('fund-charges-all-in-unknown')).toBeTruthy();
   });
 
+  it('says both fees paid only and incomplete when trades also lack fee data', () => {
+    render(
+      <FundChargesSummary
+        charges={charges}
+        allInCost={part({ trades_without_fee_data: 1 })}
+      />
+    );
+    const value = screen.getByTestId('fund-charges-all-in-value');
+    expect(value.textContent).toContain('fees paid only, incomplete');
+  });
+
   it('does not add the fees-only label once fund charges are known', () => {
     render(
       <FundChargesSummary

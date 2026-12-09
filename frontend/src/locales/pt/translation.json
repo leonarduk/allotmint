@@ -2086,6 +2086,7 @@
       "runwaySavings": "Apenas poupanças fora da pensão",
       "runwayWithPensions": "Incluindo fundos de pensões (podem ainda não estar acessíveis)",
       "runwayBasis": "Com a despesa mensal atual do orçamento familiar de {{budget}}. Uma simples divisão a valores de hoje: sem crescimento, impostos ou rendimentos.",
+      "runwayRetirementBasis": "Se a despesa mudar no primeiro ano de reforma ({{year}}) porque terminam as linhas do orçamento com ano final, será de {{budget}} por mês, pelo que a duração acima é o caso prudente.",
       "budgetNeeded": "Introduza a despesa mensal no orçamento familiar para ver a autonomia.",
       "months_one": "{{count}} mês",
       "months_other": "{{count}} meses",

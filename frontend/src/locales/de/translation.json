@@ -2086,6 +2086,7 @@
       "runwaySavings": "Nur Ersparnisse außerhalb der Rente",
       "runwayWithPensions": "Einschließlich Rentenguthaben (möglicherweise noch nicht verfügbar)",
       "runwayBasis": "Bei den aktuellen monatlichen Ausgaben des Haushaltsbudgets von {{budget}}. Einfache Division zu heutigen Werten: ohne Wachstum, Steuern oder Einkommen.",
+      "runwayRetirementBasis": "Ändern sich die Ausgaben bis zum ersten Jahr im Ruhestand ({{year}}), weil Budgetposten mit Enddatum enden, betragen sie {{budget}} im Monat; die Laufzeit oben ist also der vorsichtige Fall.",
       "budgetNeeded": "Geben Sie im Haushaltsbudget die monatlichen Ausgaben ein, um die Reichweite zu sehen.",
       "months_one": "{{count}} Monat",
       "months_other": "{{count}} Monate",

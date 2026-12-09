@@ -2086,6 +2086,7 @@
       "runwaySavings": "Solo ahorros no destinados a pensión",
       "runwayWithPensions": "Incluidos los fondos de pensiones (quizá aún no accesibles)",
       "runwayBasis": "Con el gasto mensual actual del presupuesto del hogar de {{budget}}. Una simple división a valores de hoy: sin crecimiento, impuestos ni ingresos.",
+      "runwayRetirementBasis": "Si el gasto cambia en el primer año de jubilación ({{year}}) porque terminan las partidas del presupuesto con año final, será de {{budget}} al mes, así que la duración anterior es el caso prudente.",
       "budgetNeeded": "Introduzca el gasto mensual en el presupuesto del hogar para ver la autonomía.",
       "months_one": "{{count}} mes",
       "months_other": "{{count}} meses",

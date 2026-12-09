@@ -2086,6 +2086,7 @@
       "runwaySavings": "Épargne hors retraite uniquement",
       "runwayWithPensions": "Capital retraite inclus (peut-être pas encore accessible)",
       "runwayBasis": "Au niveau actuel des dépenses mensuelles du budget du foyer, soit {{budget}}. Simple division aux valeurs d'aujourd'hui : sans croissance, impôt ni revenu.",
+      "runwayRetirementBasis": "Si les dépenses changent dès la première année de retraite ({{year}}), les postes du budget avec une année de fin s'arrêtant, elles s'élèvent à {{budget}} par mois ; l'autonomie ci-dessus est donc le cas prudent.",
       "budgetNeeded": "Saisissez les dépenses mensuelles dans le budget du foyer pour voir l'autonomie.",
       "months_one": "{{count}} mois",
       "months_other": "{{count}} mois",

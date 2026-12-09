@@ -2080,6 +2080,7 @@
       "runwaySavings": "Non-pension savings only",
       "runwayWithPensions": "Including pension pots (may not be accessible yet)",
       "runwayBasis": "At the household budget's current monthly spending of {{budget}}. A simple division at today's values: no growth, tax or income.",
+      "runwayRetirementBasis": "If spending changes by the first retired year ({{year}}), as budget lines with end years stop, it comes to {{budget}} a month, so the runway above is the cautious case.",
       "budgetNeeded": "Enter monthly spending in the household budget to see the runway.",
       "months_one": "{{count}} month",
       "months_other": "{{count}} months",

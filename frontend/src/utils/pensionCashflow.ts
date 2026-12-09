@@ -376,11 +376,7 @@ function dbSchemeLines(
 }
 
 /** Every item behind a person's income this year, including the tax taken. */
-function personLines(
-  base: YearBase,
-  draw: Draw,
-  tax: number
-): CashflowLine[] {
+function personLines(base: YearBase, draw: Draw, tax: number): CashflowLine[] {
   const { person, age, pay, pension, share } = base;
   const lines: CashflowLine[] = [];
   const add = (item: string, amount: number) => {
@@ -460,7 +456,8 @@ function spendingBasis(
   year: number
 ): { total: number | null; lines: CashflowLine[] } {
   const { current } = household;
-  const items = typeof current === 'object' ? (current.expense_items ?? []) : [];
+  const items =
+    typeof current === 'object' ? (current.expense_items ?? []) : [];
   // A budget kept as line items is the household's spending in every year, so
   // a retirement year is still the itemised budget: a mortgage stops when the
   // mortgage does, rather than the whole budget giving way to one figure.
@@ -510,7 +507,10 @@ function spendingIn(
   return {
     survivor,
     spending: basis.total === null ? null : basis.total * scale,
-    lines: basis.lines.map((line) => ({ ...line, amount: line.amount * scale })),
+    lines: basis.lines.map((line) => ({
+      ...line,
+      amount: line.amount * scale,
+    })),
   };
 }
 
@@ -531,7 +531,9 @@ function workingBalance(
   if (at < 0 || statuses[at] !== 'working' || pot.passedAtAge !== null) {
     return null;
   }
-  const entry = people[at].forecast.pot_path?.find((item) => item.year === year);
+  const entry = people[at].forecast.pot_path?.find(
+    (item) => item.year === year
+  );
   return entry === undefined ? null : entry.pot_gbp;
 }
 
@@ -564,9 +566,7 @@ const drawablePots = (pots: Pot[], base: YearBase): Pot[] =>
 function taxableIncome(base: YearBase, draw: Draw): number {
   const { gross, contribution, method } = base.pay.input;
   const pay = gross - (method === 'relief_at_source' ? 0 : contribution);
-  return (
-    Math.max(pay, 0) + (base.pension.total + draw.taxable) * base.whole
-  );
+  return Math.max(pay, 0) + (base.pension.total + draw.taxable) * base.whole;
 }
 
 /**
@@ -606,8 +606,7 @@ function drawWithin(
 function unmetSpending(fill: BandFill): number {
   const { bases, draws, pots, allowance, spending, lumpSum } = fill;
   const income = bases.reduce(
-    (sum, base, i) =>
-      sum + personEntry(base, draws[i], pots, allowance).income,
+    (sum, base, i) => sum + personEntry(base, draws[i], pots, allowance).income,
     0
   );
   return spending - income - lumpSum;
@@ -729,12 +728,11 @@ function cashflowYear(
   );
   const statuses = timelines.map((timeline) => timeline.status);
   const lumpSum = lumpSumsIn(people, year);
-  const { survivor, spending, lines: spendingLines } = spendingIn(
-    household,
-    statuses,
-    window,
-    year
-  );
+  const {
+    survivor,
+    spending,
+    lines: spendingLines,
+  } = spendingIn(household, statuses, window, year);
   const bases = people.map((p, i) => yearBase(p, timelines[i], year, window));
   const draws = bases.map(() => emptyDraw());
   const salariesKnown = statuses.every(
@@ -789,7 +787,9 @@ function cashflowYear(
         )
       );
     });
-    entries = bases.map((base, i) => personEntry(base, draws[i], pots, allowance));
+    entries = bases.map((base, i) =>
+      personEntry(base, draws[i], pots, allowance)
+    );
   } else {
     if (known) {
       drawBeforeSavings(
@@ -797,7 +797,9 @@ function cashflowYear(
         drawdown
       );
     }
-    entries = bases.map((base, i) => personEntry(base, draws[i], pots, allowance));
+    entries = bases.map((base, i) =>
+      personEntry(base, draws[i], pots, allowance)
+    );
     if (known) {
       // Savings pay the spending gap first; a lump sum received this year
       // reduces the gap before savings are touched. Only the rest is drawn
@@ -816,7 +818,9 @@ function cashflowYear(
           : potBalanceFor(pots, base.person.owner, canDrawOwnPot(base))
       );
       const capacity = capacities.reduce((sum, value) => sum + value, 0);
-      entries = bases.map((base, i) => personEntry(base, draws[i], pots, allowance));
+      entries = bases.map((base, i) =>
+        personEntry(base, draws[i], pots, allowance)
+      );
       const total = entries.reduce((sum, entry) => sum + entry.income, 0);
       // Surplus guaranteed income and savings offset the household shortfall
       // before any pot is touched. Drawing only the remaining gap stops one
@@ -836,7 +840,9 @@ function cashflowYear(
         draws[i] = mergeDraw(draws[i], more);
       });
     }
-    entries = bases.map((base, i) => personEntry(base, draws[i], pots, allowance));
+    entries = bases.map((base, i) =>
+      personEntry(base, draws[i], pots, allowance)
+    );
   }
   // Both draw paths defer growth so each pot grows once for the year, not
   // once per top-up pass. A working person's own pot is already projected to
@@ -888,10 +894,7 @@ function cashflowYear(
 }
 
 /** One line per labelled lump sum received this year. */
-function lumpSumLines(
-  people: CashflowPerson[],
-  year: number
-): CashflowLine[] {
+function lumpSumLines(people: CashflowPerson[], year: number): CashflowLine[] {
   return people.flatMap((person) =>
     (person.lumpSums ?? [])
       .filter((lump) => lump.year === year && Math.abs(lump.amount) >= 0.005)
@@ -1064,6 +1067,46 @@ export function savingsOutlook(rows: CashflowRow[]): SavingsOutlook | null {
 /** The same people with no expected lump sums, to see how much they carry. */
 export function withoutLumpSums(people: CashflowPerson[]): CashflowPerson[] {
   return people.map((person) => ({ ...person, lumpSums: undefined }));
+}
+
+/**
+ * How the plan depends on expected lump sums (#11914): the number of lump
+ * sums entered, and how the outcome changes without them. A plan depends on
+ * them when leaving them out is materially worse: the savings run out (or run
+ * out sooner), or they stop having any margin. Null when there are none, or
+ * when the outcome is no worse without them.
+ */
+export type LumpSumDependency = {
+  count: number;
+  without: 'runOut' | 'thin';
+  runOutYear: number | null;
+};
+
+export function lumpSumDependency(
+  people: CashflowPerson[],
+  withRows: CashflowRow[],
+  withoutRows: CashflowRow[]
+): LumpSumDependency | null {
+  const count = people.reduce(
+    (total, person) => total + (person.lumpSums?.length ?? 0),
+    0
+  );
+  const withOutlook = savingsOutlook(withRows);
+  const withoutOutlook = savingsOutlook(withoutRows);
+  if (count === 0 || !withOutlook || !withoutOutlook) return null;
+  const rank = (o: SavingsOutlook) =>
+    o.runOutYear !== null ? 2 : o.thin ? 1 : 0;
+  const worse =
+    rank(withoutOutlook) > rank(withOutlook) ||
+    (withoutOutlook.runOutYear !== null &&
+      withOutlook.runOutYear !== null &&
+      withoutOutlook.runOutYear < withOutlook.runOutYear);
+  if (!worse) return null;
+  return {
+    count,
+    without: withoutOutlook.runOutYear !== null ? 'runOut' : 'thin',
+    runOutYear: withoutOutlook.runOutYear,
+  };
 }
 
 /** Each person's age in `year`, for naming a year by who is how old. */

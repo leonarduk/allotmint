@@ -21,6 +21,7 @@ import {
   savingsCovered,
   savingsOutlook,
   withoutLumpSums,
+  lumpSumDependency,
   type CashflowEntry,
   type CashflowPerson,
   type CashflowRow,
@@ -388,6 +389,7 @@ function SavingsVerdict({
   const main = outlookText(t, rows, people, formatMoney);
   if (!main) return null;
   const alone = without ? outlookText(t, without, people, formatMoney) : null;
+  const reliance = without ? lumpSumDependency(people, rows, without) : null;
   return (
     <div
       data-testid="savings-verdict"
@@ -396,6 +398,16 @@ function SavingsVerdict({
       <p role="status" className="font-medium">
         {main}
       </p>
+      {reliance && (
+        <p data-testid="lump-sum-reliance">
+          {t(
+            reliance.without === 'runOut'
+              ? 'pensionForecast.combine.lumpSumRelianceRunOut'
+              : 'pensionForecast.combine.lumpSumRelianceThin',
+            { count: reliance.count, year: reliance.runOutYear }
+          )}
+        </p>
+      )}
       {alone && (
         <p>
           {t('pensionForecast.combine.withoutLumpSums')} {alone}

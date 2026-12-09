@@ -160,7 +160,7 @@ export const HELP_COPY: HelpCopy[] = [
     titleDefault: 'Pension Forecast',
     descriptionKey: 'help.pages.pension',
     descriptionDefault:
-      'Project pension contributions and value forward in time.',
+      "Plan retirement for you and a partner: contributions, State and other pensions, a household budget, savings, the order pots are drawn, staged tax-free cash and an optional annuity quote, shown in today's money.",
   },
   {
     mode: 'taxtools',
@@ -168,7 +168,7 @@ export const HELP_COPY: HelpCopy[] = [
     titleDefault: 'Tax Tools',
     descriptionKey: 'help.pages.taxtools',
     descriptionDefault:
-      'Helpers for allowance usage and tax-related calculations.',
+      'Check ISA and pension allowance use, and compare planned and recorded pension payments, with tax-related calculations.',
   },
   {
     mode: 'research',

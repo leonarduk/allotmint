@@ -1755,7 +1755,13 @@
       "balanceNegative": "El saldo ahorrado cae por debajo de cero en {{year}}: el gasto supera lo que cubren ingresos y ahorros.",
       "balanceUnknown": "El saldo ahorrado no se muestra desde {{year}}: indica el sueldo o los gastos actuales que faltan.",
       "afterTax": "tras {{tax}} de impuestos",
-      "breakdownHeading": "{{name}}: desglose de ingresos de jubilación a los {{age}}",
+      "breakdownHeading": "{{name}}: ingresos en {{year}}, el primer año jubilado (antes de impuestos)",
+      "savingsLast": "Con estos supuestos, los ahorros duran hasta {{year}} ({{ages}}), el final del plan. El saldo más bajo es {{lowest}}, a finales de {{lowestYear}}.",
+      "savingsRunOut": "Con estos supuestos, los ahorros se agotan en {{year}} ({{ages}}); después, el gasto supera los ingresos.",
+      "withoutLumpSums": "Sin las sumas puntuales previstas:",
+      "periodsSummary_one": "Ingresos y gasto año a año ({{count}} periodo)",
+      "periodsSummary_other": "Ingresos y gasto año a año ({{count}} periodos)",
+      "breakdownNote": "Son las cifras de {{year}} de la tabla de flujo de caja de abajo. El gasto del hogar ese año es {{spending}}, y {{savings}} se cubren con ahorros.",
       "missingBudget": "No hay presupuesto guardado, así que el gasto es desconocido: los años de trabajo muestran «—» y el saldo de ahorros no se mueve. Indique el presupuesto del hogar para ver si el plan se sostiene."
     },
     "settings": {
@@ -1860,6 +1866,18 @@
         "label": "Prudente"
       }
     },
+    "compare": {
+      "heading": "Jubilarse antes o después",
+      "helper": "Una comparación de solo lectura con el mismo gasto, presupuesto, ahorros y sumas puntuales. Nada de esto cambia sus ajustes guardados.",
+      "button": "Comparar edades de jubilación",
+      "atChosen": "Jubilación a los {{age}} (su plan):",
+      "atAge": "Jubilación a los {{age}}:",
+      "runOut": "los ahorros se agotan en {{year}} ({{ages}}).",
+      "lasts": "los ahorros duran hasta el final del plan; el saldo más bajo es {{lowest}}.",
+      "unknown": "no se conoce el saldo de los ahorros, así que no se muestra comparación.",
+      "failed": "no se pudo calcular la previsión para esta edad."
+    },
+    "jumpToResult": "Ir al resultado",
     "forecastButton": "Pronosticar",
     "future": {
       "heading": "Cómo podría ser tu jubilación",

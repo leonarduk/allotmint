@@ -1755,7 +1755,13 @@
       "balanceNegative": "O saldo poupado fica abaixo de zero em {{year}}: a despesa excede o que o rendimento e as poupanças cobrem.",
       "balanceUnknown": "O saldo poupado não é apresentado a partir de {{year}}: indique o salário ou as despesas atuais em falta.",
       "afterTax": "após {{tax}} de imposto",
-      "breakdownHeading": "{{name}}: repartição do rendimento de reforma aos {{age}} anos",
+      "breakdownHeading": "{{name}}: rendimento em {{year}}, o primeiro ano de reforma (antes de impostos)",
+      "savingsLast": "Com estes pressupostos, as poupanças duram até {{year}} ({{ages}}), o fim do plano. O saldo mais baixo é {{lowest}}, no fim de {{lowestYear}}.",
+      "savingsRunOut": "Com estes pressupostos, as poupanças esgotam-se em {{year}} ({{ages}}); depois disso, a despesa excede o rendimento.",
+      "withoutLumpSums": "Sem as somas pontuais previstas:",
+      "periodsSummary_one": "Rendimento e despesa ano a ano ({{count}} período)",
+      "periodsSummary_other": "Rendimento e despesa ano a ano ({{count}} períodos)",
+      "breakdownNote": "Estes são os valores de {{year}} na tabela de fluxo de caixa abaixo. A despesa do agregado nesse ano é {{spending}}, dos quais {{savings}} são cobertos por poupanças.",
       "missingBudget": "Sem orçamento guardado, a despesa é desconhecida: nos anos de trabalho aparece «—» e o saldo de poupança não se altera. Indique o orçamento do agregado para ver se o plano se sustenta."
     },
     "settings": {
@@ -1860,6 +1866,18 @@
         "label": "Prudente"
       }
     },
+    "compare": {
+      "heading": "Reformar-se mais cedo ou mais tarde",
+      "helper": "Uma comparação só de leitura com a mesma despesa, orçamento, poupanças e somas pontuais. Nada aqui altera as suas definições guardadas.",
+      "button": "Comparar idades de reforma",
+      "atChosen": "Reforma aos {{age}} anos (o seu plano):",
+      "atAge": "Reforma aos {{age}} anos:",
+      "runOut": "as poupanças esgotam-se em {{year}} ({{ages}}).",
+      "lasts": "as poupanças duram até ao fim do plano; o saldo mais baixo é {{lowest}}.",
+      "unknown": "o saldo das poupanças é desconhecido, por isso não é mostrada comparação.",
+      "failed": "não foi possível prever esta idade."
+    },
+    "jumpToResult": "Ir para o resultado",
     "forecastButton": "Prever",
     "future": {
       "heading": "Como poderá ser a sua reforma",

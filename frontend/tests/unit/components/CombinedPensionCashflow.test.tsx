@@ -420,4 +420,38 @@ describe('CombinedPensionCashflow single-person household', () => {
       cashflowText([...solo, person({ owner: 'beth', name: 'Beth' })])
     ).toContain(caption);
   });
+
+  describe('savings verdict (#11869)', () => {
+    it('says the savings last and gives their lowest balance', () => {
+      const text = cashflowText([person({ drawdown: 30000 })], {
+        currentMonthly: 1000,
+        startingSavings: 500000,
+        targetAnnual: 6000,
+      });
+      expect(text).toContain('the savings last to');
+      expect(text).toContain('The lowest balance is');
+      expect(text).not.toContain('Without the expected lump sums');
+    });
+
+    it('says when the savings run out', () => {
+      const text = cashflowText([person({ pot: 0, drawdown: 0 })], {
+        currentMonthly: 5000,
+        startingSavings: 10000,
+        targetAnnual: 60000,
+      });
+      expect(text).toContain('the savings run out in');
+    });
+
+    it('repeats the statement without the expected lump sums', () => {
+      const withLump = person({ pot: 0, drawdown: 0 });
+      withLump.lumpSums = [{ year: 2030, amount: 400000, label: 'Gift' }];
+      const text = cashflowText([withLump], {
+        currentMonthly: 4000,
+        startingSavings: 10000,
+        targetAnnual: 48000,
+      });
+      expect(text).toContain('Without the expected lump sums: On these');
+      expect(text).toContain('the savings run out in');
+    });
+  });
 });

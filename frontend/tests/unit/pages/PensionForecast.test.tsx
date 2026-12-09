@@ -780,6 +780,9 @@ describe("PensionForecast page", () => {
     });
 
     it("totals both people when a partner is chosen", async () => {
+      // The forecast now runs on load and its own pot wins once it arrives
+      // (#11869); hold it back to check the accounts' totals.
+      mockGetPensionForecast.mockReturnValue(new Promise(() => {}));
       mockGetPortfolio.mockImplementation(async (owner: string) => ({
         owner,
         accounts: coupleAccounts(owner),
@@ -1871,7 +1874,19 @@ describe("PensionForecast page", () => {
     mockGetPensionSettings.mockImplementation(async (owner: string) =>
       owner === "alex" ? { partner: "beth" } : {},
     );
-    mockGetPensionForecast.mockResolvedValue(retiredForecast);
+    // The breakdown is read from the cashflow rows (#11868), so the series
+    // must cover the years the cashflow table walks through.
+    mockGetPensionForecast.mockResolvedValue({
+      ...retiredForecast,
+      forecast: Array.from({ length: 45 }, (_, i) => ({
+        age: 50 + i,
+        income: 9000,
+        state_pension_income: 9000,
+        defined_benefit_income: 0,
+        pot_income: 0,
+        total_income: 9000,
+      })),
+    });
 
     const { default: PensionForecast } = await import("@/pages/PensionForecast");
     renderWithI18n(<PensionForecast />);
@@ -1880,7 +1895,7 @@ describe("PensionForecast page", () => {
 
     for (const name of ["Alex Example", "Beth Example"]) {
       const table = await screen.findByRole("table", {
-        name: `${name}: retirement income breakdown at 60`,
+        name: new RegExp(`^${name}: income in \\d{4}, the first year retired`),
       });
       expect(within(table).getByText("State pension")).toBeInTheDocument();
       expect(within(table).getByText("£9,000.00")).toBeInTheDocument();
@@ -2482,5 +2497,54 @@ describe("PensionForecast relative view (#10022)", () => {
     expect(await screen.findByText("Pension Forecast")).toBeInTheDocument();
     expect(screen.queryByTestId("pension-relative-view-notice")).not.toBeInTheDocument();
     expect(document.body.textContent).toMatch(/£/);
+  });
+});
+
+describe("PensionForecast on load (#11869)", () => {
+  it("runs the forecast once the saved settings are ready, without a click", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+    ]);
+    mockGetPensionSettings.mockResolvedValue({ monthly_savings: 400 });
+    mockGetPensionForecast.mockClear();
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+    await waitFor(() => expect(mockGetPensionForecast).toHaveBeenCalledTimes(1));
+  });
+});
+
+describe("PensionForecast retirement age comparison (#11871)", () => {
+  it("forecasts nearby ages without saving anything", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+    ]);
+    mockGetPensionSettings.mockResolvedValue({ monthly_savings: 400 });
+    mockGetPensionForecast.mockResolvedValue({
+      forecast: [{ age: 70, income: 10000 }],
+      projected_pot_gbp: 100000,
+      pension_pot_gbp: 0,
+      current_age: 50,
+      retirement_age: 60,
+      dob: "1976-03-01",
+      earliest_retirement_age: null,
+      retirement_income_breakdown: null,
+    });
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+    const button = await screen.findByRole("button", {
+      name: /compare retirement ages/i,
+    });
+    mockGetPensionForecast.mockClear();
+    mockPutPensionSettings.mockClear();
+
+    await userEvent.click(button);
+
+    await screen.findByText(/Retiring at 58:/);
+    expect(screen.getByText(/Retiring at 62:/)).toBeInTheDocument();
+    const asked = mockGetPensionForecast.mock.calls.map(
+      ([args]) => args.retirementAge,
+    );
+    expect(asked.sort()).toEqual([58, 62]);
+    expect(mockPutPensionSettings).not.toHaveBeenCalled();
   });
 });

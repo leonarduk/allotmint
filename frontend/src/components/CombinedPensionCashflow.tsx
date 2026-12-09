@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import {
   Bar,
@@ -12,10 +13,14 @@ import {
 } from 'recharts';
 import { getMortgageProjection, type MortgageProjection } from '../api';
 import {
+  agesIn,
   buildCashflow,
   incomeMilestones,
   retirementDate,
+  retirementYearIncome,
   savingsCovered,
+  savingsOutlook,
+  withoutLumpSums,
   type CashflowEntry,
   type CashflowPerson,
   type CashflowRow,
@@ -28,6 +33,7 @@ import {
   priceBasisLabel,
 } from '../lib/pensionCashflowCsv';
 import AnnuitySummary from './AnnuitySummary';
+import PensionIncomeBreakdownTable from './PensionIncomeBreakdownTable';
 import type { IsaSavings } from '../utils/isaSavings';
 import { DEFAULT_DRAWDOWN, type Drawdown } from '../utils/drawdown';
 import { monthlyExpenses, type Budget } from '../utils/expenses';
@@ -111,14 +117,70 @@ export default function CombinedPensionCashflow({
         rows={rows}
         formatMoney={formatMoney}
       />
-      {incomeMilestones(rows).map((row) => (
-        <Verdict
-          key={row.year}
-          row={row}
-          people={people}
-          formatMoney={formatMoney}
-        />
-      ))}
+      <SavingsVerdict
+        rows={rows}
+        people={people}
+        without={
+          people.some((person) => person.lumpSums?.length)
+            ? buildCashflow(
+                withoutLumpSums(people),
+                targetAnnual,
+                today.getFullYear(),
+                budget,
+                'total' in isas ? isas.total : 0,
+                { today, drawdown }
+              )
+            : null
+        }
+        formatMoney={formatMoney}
+      />
+      <details className="space-y-2">
+        <summary className="cursor-pointer text-sm font-medium text-[var(--surface-card-color)]">
+          {t('pensionForecast.combine.periodsSummary', {
+            count: incomeMilestones(rows).length,
+          })}
+        </summary>
+        <div className="mt-2 space-y-2">
+          {incomeMilestones(rows).map((row) => (
+            <Verdict
+              key={row.year}
+              row={row}
+              people={people}
+              formatMoney={formatMoney}
+            />
+          ))}
+        </div>
+      </details>
+      {people.length > 1 &&
+        people.map((person, index) => {
+          const income = retirementYearIncome(rows, index);
+          return income ? (
+            <div key={person.owner} className="space-y-1">
+              <PensionIncomeBreakdownTable
+                heading={t('pensionForecast.combine.breakdownHeading', {
+                  name: person.name,
+                  year: income.year,
+                  age: person.forecast.retirement_age,
+                })}
+                breakdown={income.breakdown}
+                total={income.total}
+                retirementAge={person.forecast.retirement_age}
+                statePensionAge={person.forecast.state_pension_age ?? null}
+                formatMoney={formatMoney}
+              />
+              <p className="text-xs text-[var(--surface-muted-color)]">
+                {t('pensionForecast.combine.breakdownNote', {
+                  year: income.year,
+                  spending:
+                    income.spending === null
+                      ? '—'
+                      : formatMoney(income.spending),
+                  savings: formatMoney(income.savingsUsed),
+                })}
+              </p>
+            </div>
+          ) : null;
+        })}
       <p className="text-sm text-[var(--surface-card-color)]">
         {t('pensionForecast.combine.basis', {
           inflation: people[0].forecast.inflation_pct ?? 0,
@@ -280,6 +342,65 @@ function PeopleSummary({
         </li>
       )}
     </ul>
+  );
+}
+
+function outlookText(
+  t: TFunction,
+  rows: CashflowRow[],
+  people: CashflowPerson[],
+  formatMoney: FormatMoney
+): string | null {
+  const outlook = savingsOutlook(rows);
+  if (!outlook) return null;
+  const last = rows[rows.length - 1].year;
+  if (outlook.runOutYear !== null) {
+    return t('pensionForecast.combine.savingsRunOut', {
+      year: outlook.runOutYear,
+      ages: agesIn(people, outlook.runOutYear),
+    });
+  }
+  return t('pensionForecast.combine.savingsLast', {
+    year: last,
+    ages: agesIn(people, last),
+    lowest: formatMoney(outlook.lowest.balance),
+    lowestYear: outlook.lowest.year,
+  });
+}
+
+/**
+ * One plain statement of whether the savings last, with the same statement
+ * leaving out the expected lump sums. Information only (#11869).
+ */
+function SavingsVerdict({
+  rows,
+  people,
+  without,
+  formatMoney,
+}: {
+  rows: CashflowRow[];
+  people: CashflowPerson[];
+  without: CashflowRow[] | null;
+  formatMoney: FormatMoney;
+}) {
+  const { t } = useTranslation();
+  const main = outlookText(t, rows, people, formatMoney);
+  if (!main) return null;
+  const alone = without ? outlookText(t, without, people, formatMoney) : null;
+  return (
+    <div
+      data-testid="savings-verdict"
+      className="space-y-1 rounded-2xl border border-blue-300 bg-blue-50 px-4 py-3 text-sm text-blue-900"
+    >
+      <p role="status" className="font-medium">
+        {main}
+      </p>
+      {alone && (
+        <p>
+          {t('pensionForecast.combine.withoutLumpSums')} {alone}
+        </p>
+      )}
+    </div>
   );
 }
 

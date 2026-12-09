@@ -60,6 +60,10 @@ export type CashflowEntry = {
   potEmpty: boolean;
   /** Annuity paid this year before tax; absent when there is none. */
   annuityIncome?: number;
+  /** State Pension received this year, before tax. */
+  statePension?: number;
+  /** Defined benefit income received this year, before tax. */
+  definedBenefit?: number;
 };
 
 /** One item of a year's money in or out. */
@@ -341,6 +345,8 @@ function personEntry(
       draw.potEmpty ||
       pots.some((pot) => pot.holder === person.owner && pot.empty),
     ...(pension.annuity ? { annuityIncome: pension.annuity } : {}),
+    statePension: pension.state,
+    definedBenefit: pension.defined,
     emptied: draw.emptied,
     lines: personLines(base, draw, tax),
   };
@@ -972,4 +978,86 @@ export function incomeMilestones(rows: CashflowRow[]): CashflowRow[] {
   return stopped.filter(
     (row, i) => i === 0 || situation(row) !== situation(stopped[i - 1])
   );
+}
+
+/** One person's income by source in the first year the cashflow has them retired. */
+export type RetirementYearIncome = {
+  year: number;
+  /** Before tax, in the same terms as the cashflow's income columns. */
+  breakdown: {
+    state_pension_annual: number;
+    defined_benefit_annual: number;
+    defined_contribution_annual: number;
+  };
+  total: number;
+  /** What the whole household spends that year; null when unknown. */
+  spending: number | null;
+  /** Savings the household takes that year to cover the shortfall. */
+  savingsUsed: number;
+};
+
+/**
+ * The same figures as the cashflow table's first retired row for the person at
+ * `index`, so the income breakdown cannot disagree with the table (#11868).
+ * Pot income is the pot withdrawals (and any annuity bought from it).
+ */
+export function retirementYearIncome(
+  rows: CashflowRow[],
+  index: number
+): RetirementYearIncome | null {
+  const row = rows.find((item) => item.people[index]?.status === 'retired');
+  const entry = row?.people[index];
+  if (!row || !entry) return null;
+  const breakdown = {
+    state_pension_annual: entry.statePension ?? 0,
+    defined_benefit_annual: entry.definedBenefit ?? 0,
+    defined_contribution_annual:
+      entry.taxFreeDrawn + entry.taxableDrawn + (entry.annuityIncome ?? 0),
+  };
+  return {
+    year: row.year,
+    breakdown,
+    total: Object.values(breakdown).reduce((sum, value) => sum + value, 0),
+    spending: row.spending,
+    savingsUsed: row.savingsUsed,
+  };
+}
+
+/** Whether the savings balance lasts, and how low it gets. */
+export type SavingsOutlook = {
+  /** First year the balance is below zero (past rounding); null when never. */
+  runOutYear: number | null;
+  /** The year-end balance at its lowest. */
+  lowest: { year: number; balance: number };
+};
+
+/**
+ * Plain facts about the savings balance across the cashflow rows (#11869).
+ * Null when no row has a known balance, so nothing is claimed about it.
+ */
+export function savingsOutlook(rows: CashflowRow[]): SavingsOutlook | null {
+  const known = rows.filter(
+    (row): row is CashflowRow & { balance: number } => row.balance !== null
+  );
+  if (known.length === 0) return null;
+  const lowest = known.reduce((low, row) =>
+    row.balance < low.balance ? row : low
+  );
+  const runOut = known.find((row) => row.balance < -0.5);
+  return {
+    runOutYear: runOut ? runOut.year : null,
+    lowest: { year: lowest.year, balance: lowest.balance },
+  };
+}
+
+/** The same people with no expected lump sums, to see how much they carry. */
+export function withoutLumpSums(people: CashflowPerson[]): CashflowPerson[] {
+  return people.map((person) => ({ ...person, lumpSums: undefined }));
+}
+
+/** Each person's age in `year`, for naming a year by who is how old. */
+export function agesIn(people: CashflowPerson[], year: number): string {
+  return people
+    .map((person) => `${person.name} ${ageIn(person, year)}`)
+    .join(', ');
 }

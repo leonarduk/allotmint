@@ -50,6 +50,7 @@ import HouseholdSavingsSnapshot from "../components/HouseholdSavingsSnapshot";
 import { usePortfolioAccounts } from "../hooks/usePortfolioAccounts";
 import { personSnapshot } from "../utils/householdSnapshot";
 import CombinedPensionCashflow from "../components/CombinedPensionCashflow";
+import RetirementAgeComparison from "../components/RetirementAgeComparison";
 import type { CashflowPerson } from "../utils/pensionCashflow";
 import { netRetirementIncome } from "../utils/pensionPots";
 import {
@@ -106,6 +107,8 @@ export default function PensionForecast() {
     ownSettingsLoading ||
     partnerPlan.loading ||
     partnerPlan.error?.kind === "load";
+  const formRef = useRef<HTMLFormElement>(null);
+  const autoRan = useRef(false);
   const [combined, setCombined] = useState<{
     people: CashflowPerson[];
     targetAnnual: number;
@@ -262,6 +265,14 @@ export default function PensionForecast() {
     setOwner(defaultOwner);
     if (defaultOwner !== selectedOwner) setSelectedOwner(defaultOwner);
   }, [defaultOwner, selectedOwner, setSelectedOwner]);
+
+  // Show the saved plan's result on arrival rather than only after a click
+  // (#11869). It runs once, and only when the saved inputs are ready.
+  useEffect(() => {
+    if (autoRan.current || !owner || forecastBlocked) return;
+    autoRan.current = true;
+    formRef.current?.requestSubmit();
+  }, [owner, forecastBlocked]);
 
   useEffect(() => {
     setProfile(null);
@@ -450,26 +461,28 @@ export default function PensionForecast() {
     annuity: saved.annuity,
   });
 
+  // The owner's forecast for the inputs on screen. A given age only changes
+  // what is asked for: the comparison never saves it (#11871).
+  const requestOwnForecast = (age?: number) =>
+    getPensionForecast({
+      owner,
+      deathAge,
+      retirementAge:
+        age ?? (plannedRetirementAge ? Number(plannedRetirementAge) : undefined),
+      statePensionAnnual: statePension ? parseFloat(statePension) : undefined,
+      // Employer money goes into the same pot, so it has to be part of the
+      // projection -- previously only the employee slider was sent.
+      contributionMonthly: totalMonthlyContribution,
+      dbPensions: settings.db_pensions,
+      desiredIncomeAnnual: monthlySpending * 12,
+      investmentGrowthPct: selectedCareerPath.investmentGrowthPct,
+    });
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (forecastBlocked) return;
     try {
-      const own = getPensionForecast({
-        owner,
-        deathAge,
-        retirementAge: plannedRetirementAge
-          ? Number(plannedRetirementAge)
-          : undefined,
-        statePensionAnnual: statePension
-          ? parseFloat(statePension)
-          : undefined,
-        // Employer money goes into the same pot, so it has to be part of the
-        // projection -- previously only the employee slider was sent.
-        contributionMonthly: totalMonthlyContribution,
-        dbPensions: settings.db_pensions,
-        desiredIncomeAnnual: monthlySpending * 12,
-        investmentGrowthPct: selectedCareerPath.investmentGrowthPct,
-      });
+      const own = requestOwnForecast();
       const [res, partnerRes, isas] = await Promise.all([
         own,
         partner ? fetchPartnerForecast() : null,
@@ -634,7 +647,7 @@ export default function PensionForecast() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form ref={formRef} onSubmit={handleSubmit} className="space-y-6">
       <h1 className="text-2xl md:text-4xl">
         {t("pensionForecast.title", "Pension Forecast")}
       </h1>
@@ -1169,6 +1182,19 @@ export default function PensionForecast() {
                 {!readOnly && t("pensionForecast.settings.autoSaved")}
               </p>
             )}
+            {combined && (
+              <button
+                type="button"
+                className="rounded-full border border-blue-600 px-4 py-2 text-sm font-semibold text-blue-700 lg:hidden"
+                onClick={() =>
+                  document
+                    .getElementById("pension-future-heading")
+                    ?.scrollIntoView({ behavior: "smooth" })
+                }
+              >
+                {t("pensionForecast.jumpToResult")}
+              </button>
+            )}
             <button
               type="submit"
               disabled={!owner || forecastBlocked}
@@ -1211,23 +1237,21 @@ export default function PensionForecast() {
                 formatMoney={(value) => currencyFormatter.format(value)}
               />
             )}
-            {partner &&
-              combined?.people.map(({ owner: id, name, forecast }) =>
-                forecast.retirement_income_breakdown ? (
-                  <PensionIncomeBreakdownTable
-                    key={id}
-                    heading={t("pensionForecast.combine.breakdownHeading", {
-                      name,
-                      age: forecast.retirement_age,
-                    })}
-                    breakdown={forecast.retirement_income_breakdown}
-                    total={forecast.retirement_income_total_annual ?? null}
-                    retirementAge={forecast.retirement_age}
-                    statePensionAge={forecast.state_pension_age ?? null}
-                    formatMoney={(value) => currencyFormatter.format(value)}
-                  />
-                ) : null,
-              )}
+            {combined && !stale && (
+              <RetirementAgeComparison
+                key={forecastKey}
+                people={combined.people}
+                targetAnnual={combined.targetAnnual}
+                budget={combined.budget}
+                isas={combined.isas}
+                drawdown={drawdown}
+                currentAge={combined.people[0].forecast.current_age}
+                deathAge={deathAge}
+                forecastAt={requestOwnForecast}
+                personFrom={(forecast) => cashflowPerson(owner, forecast, settings)}
+                formatMoney={(value) => currencyFormatter.format(value)}
+              />
+            )}
             {/* One person's results would mislead against household spending. */}
             {(!combined || !partner) && (
               <>

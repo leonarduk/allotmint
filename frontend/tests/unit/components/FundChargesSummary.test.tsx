@@ -255,3 +255,35 @@ describe('FundChargesSummary (#7834)', () => {
     expect(container).toBeEmptyDOMElement();
   });
 });
+
+describe('FundChargesSummary unknown reason (#11891)', () => {
+  it('explains why the charge is unknown and what to do', () => {
+    render(
+      <FundChargesSummary
+        charges={{
+          weightedChargePct: null,
+          annualCostGbp: null,
+          holdingCount: 2,
+          unknownCount: 2,
+        }}
+      />
+    );
+    expect(
+      screen.getByTestId('fund-charges-unknown-reason')
+    ).toHaveTextContent(/Fund data proposals/);
+  });
+
+  it('omits the explanation when every charge is known', () => {
+    render(
+      <FundChargesSummary
+        charges={{
+          weightedChargePct: 0.2,
+          annualCostGbp: 10,
+          holdingCount: 1,
+          unknownCount: 0,
+        }}
+      />
+    );
+    expect(screen.queryByTestId('fund-charges-unknown-reason')).toBeNull();
+  });
+});

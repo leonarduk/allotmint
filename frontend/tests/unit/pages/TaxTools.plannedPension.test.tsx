@@ -86,4 +86,12 @@ describe('Tax Tools pension plan (#11888)', () => {
     const link = await screen.findByRole('link', { name: 'Pension Forecast' });
     expect(link.getAttribute('href')).toBe('/pension/forecast');
   });
+
+  it('says the plan could not be read, not a forecast figure', async () => {
+    renderPage({ unreadable: true });
+    const context = await screen.findByTestId('allowance-context');
+    await waitFor(() => expect(context.textContent).toContain('could not be read'));
+    expect(context.textContent).not.toContain('Pension Forecast settings');
+    expect(context.textContent).not.toContain('NaN');
+  });
 });

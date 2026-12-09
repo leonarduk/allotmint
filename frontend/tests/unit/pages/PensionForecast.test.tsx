@@ -2512,3 +2512,39 @@ describe("PensionForecast on load (#11869)", () => {
     await waitFor(() => expect(mockGetPensionForecast).toHaveBeenCalledTimes(1));
   });
 });
+
+describe("PensionForecast retirement age comparison (#11871)", () => {
+  it("forecasts nearby ages without saving anything", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+    ]);
+    mockGetPensionSettings.mockResolvedValue({ monthly_savings: 400 });
+    mockGetPensionForecast.mockResolvedValue({
+      forecast: [{ age: 70, income: 10000 }],
+      projected_pot_gbp: 100000,
+      pension_pot_gbp: 0,
+      current_age: 50,
+      retirement_age: 60,
+      dob: "1976-03-01",
+      earliest_retirement_age: null,
+      retirement_income_breakdown: null,
+    });
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+    const button = await screen.findByRole("button", {
+      name: /compare retirement ages/i,
+    });
+    mockGetPensionForecast.mockClear();
+    mockPutPensionSettings.mockClear();
+
+    await userEvent.click(button);
+
+    await screen.findByText(/Retiring at 58:/);
+    expect(screen.getByText(/Retiring at 62:/)).toBeInTheDocument();
+    const asked = mockGetPensionForecast.mock.calls.map(
+      ([args]) => args.retirementAge,
+    );
+    expect(asked.sort()).toEqual([58, 62]);
+    expect(mockPutPensionSettings).not.toHaveBeenCalled();
+  });
+});

@@ -1755,7 +1755,13 @@
       "balanceNegative": "Il saldo risparmi scende sotto zero nel {{year}}: la spesa supera quanto coprono reddito e risparmi.",
       "balanceUnknown": "Il saldo risparmi non è mostrato dal {{year}}: inserisci lo stipendio o le spese attuali mancanti.",
       "afterTax": "dopo {{tax}} di imposte",
-      "breakdownHeading": "{{name}}: ripartizione del reddito pensionistico a {{age}} anni",
+      "breakdownHeading": "{{name}}: reddito nel {{year}}, primo anno in pensione (prima delle imposte)",
+      "savingsLast": "Con queste ipotesi i risparmi durano fino al {{year}} ({{ages}}), la fine del piano. Il saldo più basso è {{lowest}}, a fine {{lowestYear}}.",
+      "savingsRunOut": "Con queste ipotesi i risparmi si esauriscono nel {{year}} ({{ages}}); dopo, la spesa supera il reddito.",
+      "withoutLumpSums": "Senza le somme una tantum previste:",
+      "periodsSummary_one": "Reddito e spesa anno per anno ({{count}} periodo)",
+      "periodsSummary_other": "Reddito e spesa anno per anno ({{count}} periodi)",
+      "breakdownNote": "Sono le cifre del {{year}} nella tabella del flusso di cassa qui sotto. La spesa della famiglia quell'anno è {{spending}}, di cui {{savings}} coperti dai risparmi.",
       "missingBudget": "Nessun bilancio salvato, quindi la spesa è sconosciuta: negli anni lavorativi è «—» e il saldo risparmi non si muove. Indica il bilancio familiare per vedere se il piano regge."
     },
     "settings": {
@@ -1860,6 +1866,18 @@
         "label": "Prudente"
       }
     },
+    "compare": {
+      "heading": "Andare in pensione prima o dopo",
+      "helper": "Un confronto di sola lettura con la stessa spesa, lo stesso budget, risparmi e somme una tantum. Nulla qui modifica le impostazioni salvate.",
+      "button": "Confronta le età di pensionamento",
+      "atChosen": "Pensione a {{age}} anni (il tuo piano):",
+      "atAge": "Pensione a {{age}} anni:",
+      "runOut": "i risparmi si esauriscono nel {{year}} ({{ages}}).",
+      "lasts": "i risparmi durano fino alla fine del piano; il saldo più basso è {{lowest}}.",
+      "unknown": "il saldo dei risparmi non è noto, quindi non viene mostrato alcun confronto.",
+      "failed": "non è stato possibile prevedere questa età."
+    },
+    "jumpToResult": "Vai al risultato",
     "forecastButton": "Prevedi",
     "future": {
       "heading": "Come potrebbe essere la tua pensione",

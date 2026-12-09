@@ -50,6 +50,7 @@ import HouseholdSavingsSnapshot from "../components/HouseholdSavingsSnapshot";
 import { usePortfolioAccounts } from "../hooks/usePortfolioAccounts";
 import { personSnapshot } from "../utils/householdSnapshot";
 import CombinedPensionCashflow from "../components/CombinedPensionCashflow";
+import RetirementAgeComparison from "../components/RetirementAgeComparison";
 import type { CashflowPerson } from "../utils/pensionCashflow";
 import { netRetirementIncome } from "../utils/pensionPots";
 import {
@@ -460,26 +461,28 @@ export default function PensionForecast() {
     annuity: saved.annuity,
   });
 
+  // The owner's forecast for the inputs on screen. A given age only changes
+  // what is asked for: the comparison never saves it (#11871).
+  const requestOwnForecast = (age?: number) =>
+    getPensionForecast({
+      owner,
+      deathAge,
+      retirementAge:
+        age ?? (plannedRetirementAge ? Number(plannedRetirementAge) : undefined),
+      statePensionAnnual: statePension ? parseFloat(statePension) : undefined,
+      // Employer money goes into the same pot, so it has to be part of the
+      // projection -- previously only the employee slider was sent.
+      contributionMonthly: totalMonthlyContribution,
+      dbPensions: settings.db_pensions,
+      desiredIncomeAnnual: monthlySpending * 12,
+      investmentGrowthPct: selectedCareerPath.investmentGrowthPct,
+    });
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (forecastBlocked) return;
     try {
-      const own = getPensionForecast({
-        owner,
-        deathAge,
-        retirementAge: plannedRetirementAge
-          ? Number(plannedRetirementAge)
-          : undefined,
-        statePensionAnnual: statePension
-          ? parseFloat(statePension)
-          : undefined,
-        // Employer money goes into the same pot, so it has to be part of the
-        // projection -- previously only the employee slider was sent.
-        contributionMonthly: totalMonthlyContribution,
-        dbPensions: settings.db_pensions,
-        desiredIncomeAnnual: monthlySpending * 12,
-        investmentGrowthPct: selectedCareerPath.investmentGrowthPct,
-      });
+      const own = requestOwnForecast();
       const [res, partnerRes, isas] = await Promise.all([
         own,
         partner ? fetchPartnerForecast() : null,
@@ -1231,6 +1234,21 @@ export default function PensionForecast() {
               <CombinedPensionCashflow
                 {...combined}
                 drawdown={drawdown}
+                formatMoney={(value) => currencyFormatter.format(value)}
+              />
+            )}
+            {combined && !stale && (
+              <RetirementAgeComparison
+                key={forecastKey}
+                people={combined.people}
+                targetAnnual={combined.targetAnnual}
+                budget={combined.budget}
+                isas={combined.isas}
+                drawdown={drawdown}
+                currentAge={combined.people[0].forecast.current_age}
+                deathAge={deathAge}
+                forecastAt={requestOwnForecast}
+                personFrom={(forecast) => cashflowPerson(owner, forecast, settings)}
                 formatMoney={(value) => currencyFormatter.format(value)}
               />
             )}

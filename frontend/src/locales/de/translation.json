@@ -1755,7 +1755,13 @@
       "balanceNegative": "Das Sparguthaben fällt {{year}} unter null: Die Ausgaben übersteigen, was Einkommen und Ersparnisse decken.",
       "balanceUnknown": "Das Sparguthaben wird ab {{year}} nicht angezeigt: Fehlendes Gehalt oder aktuelle Ausgaben eintragen.",
       "afterTax": "nach {{tax}} Steuer",
-      "breakdownHeading": "{{name}}: Aufschlüsselung des Ruhestandseinkommens mit {{age}}",
+      "breakdownHeading": "{{name}}: Einkommen {{year}}, im ersten Ruhestandsjahr (vor Steuern)",
+      "savingsLast": "Unter diesen Annahmen reichen die Ersparnisse bis {{year}} ({{ages}}), dem Ende des Plans. Der niedrigste Stand beträgt {{lowest}} am Ende von {{lowestYear}}.",
+      "savingsRunOut": "Unter diesen Annahmen sind die Ersparnisse {{year}} aufgebraucht ({{ages}}); danach übersteigen die Ausgaben das Einkommen.",
+      "withoutLumpSums": "Ohne die erwarteten Einmalzahlungen:",
+      "periodsSummary_one": "Einkommen und Ausgaben je Jahr ({{count}} Zeitraum)",
+      "periodsSummary_other": "Einkommen und Ausgaben je Jahr ({{count}} Zeiträume)",
+      "breakdownNote": "Das sind die Zahlen für {{year}} aus der Cashflow-Tabelle unten. Die Haushaltsausgaben in diesem Jahr betragen {{spending}}, davon werden {{savings}} aus Ersparnissen gedeckt.",
       "missingBudget": "Kein Budget gespeichert, daher sind die Ausgaben unbekannt: In den Erwerbsjahren stehen sie als „—“ und das Guthaben bewegt sich nicht. Erfassen Sie das Haushaltsbudget, um zu sehen, ob der Plan trägt."
     },
     "settings": {
@@ -1860,6 +1866,18 @@
         "label": "Vorsichtig"
       }
     },
+    "compare": {
+      "heading": "Früher oder später in Rente",
+      "helper": "Ein reiner Vergleich mit denselben Ausgaben, demselben Budget, denselben Ersparnissen und Einmalzahlungen. Ihre gespeicherten Einstellungen ändern sich dadurch nicht.",
+      "button": "Rentenalter vergleichen",
+      "atChosen": "Rente mit {{age}} (Ihr Plan):",
+      "atAge": "Rente mit {{age}}:",
+      "runOut": "die Ersparnisse sind {{year}} aufgebraucht ({{ages}}).",
+      "lasts": "die Ersparnisse reichen bis zum Ende des Plans; der niedrigste Stand beträgt {{lowest}}.",
+      "unknown": "der Stand der Ersparnisse ist unbekannt, daher wird kein Vergleich angezeigt.",
+      "failed": "für dieses Alter konnte keine Prognose erstellt werden."
+    },
+    "jumpToResult": "Zum Ergebnis springen",
     "forecastButton": "Prognose",
     "future": {
       "heading": "So könnte Ihr Ruhestand aussehen",

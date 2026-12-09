@@ -316,6 +316,36 @@ describe('Cash drag page', () => {
     ).toHaveTextContent('£300.00');
   });
 
+  it('names the published provider when the account has none, and skips counted accounts', async () => {
+    const platform = {
+      id: 'plat',
+      provider: 'Example Platform',
+      label: 'Cash interest',
+      rate_pct: 3,
+      source_url: 'https://rates.example/platform',
+      as_of: '2026-11-25',
+      stale: false,
+      example: false,
+    };
+    reportMock.mockResolvedValue(
+      report([
+        account({
+          account_id: 'a',
+          difference_gbp: null,
+          provider: null,
+          platform_rates: [platform],
+        }),
+        account({ account_id: 'b', platform_rates: [platform] }),
+      ])
+    );
+    renderPage();
+
+    const box = await screen.findByTestId('cash-drag-indication');
+    expect(box).toHaveTextContent('Example Platform publishes 3.00%');
+    expect(box).not.toHaveTextContent('null');
+    expect(box.querySelectorAll('li')).toHaveLength(1);
+  });
+
   it('shows no indication when no fresh same-provider rate beats the recorded one', async () => {
     reportMock.mockResolvedValue(
       report([

@@ -223,7 +223,7 @@ export const ratePct = (value: number) => `${value.toFixed(2)}%`;
 export interface CashDragIndication {
   account_id: string;
   account: string;
-  provider: string | null;
+  provider: string;
   label: string;
   rate_pct: number;
   current_rate_pct: number;
@@ -266,7 +266,7 @@ export function uncountedIndications(
     found.push({
       account_id: account.account_id,
       account: account.account,
-      provider: account.provider,
+      provider: account.provider ?? best.provider,
       label: best.label,
       rate_pct: rate,
       current_rate_pct: current,

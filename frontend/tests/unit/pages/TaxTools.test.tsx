@@ -179,6 +179,54 @@ describe("TaxTools", () => {
     expect(allowancesMock).toHaveBeenCalledWith("alice");
   });
 
+  it("shows year end, days left, planned vs recorded pension and not-checked carry-forward", async () => {
+    allowancesMock.mockResolvedValue({
+      owner: "alice",
+      tax_year: "2026-2027",
+      tax_year_end: "2027-04-05",
+      days_left: 117,
+      planned_pension: {
+        planned_to_date_gbp: 40000,
+        planned_tax_year_gbp: 60000,
+        recorded_gbp: 380,
+        carry_forward: "not_checked",
+      },
+      allowances: { pension: { used: 380, limit: 60000, remaining: 59620 } },
+    });
+    render(<TaxTools />);
+
+    const context = await screen.findByTestId("allowance-context");
+    expect(context).toHaveTextContent("Tax year ends 5 April 2027 (117 days left)");
+    expect(context).toHaveTextContent("planned (saved schedule) to date: £40,000.00; recorded: £380.00");
+    expect(context).toHaveTextContent("differ by £39,620.00");
+    expect(context).toHaveTextContent("carry-forward from earlier years: not checked");
+    expect(context).toHaveTextContent("6 April 2027");
+    expect(screen.getByText(/Unused so far:/)).toBeInTheDocument();
+    expect(screen.queryByText(/Outstanding/)).not.toBeInTheDocument();
+  });
+
+  it("says when no pension schedule is saved", async () => {
+    allowancesMock.mockResolvedValue({
+      owner: "alice",
+      tax_year: "2026-2027",
+      tax_year_end: "2027-04-05",
+      days_left: 0,
+      planned_pension: null,
+      allowances: { isa: { used: 1000, limit: 20000, remaining: 19000 } },
+    });
+    render(<TaxTools />);
+
+    const context = await screen.findByTestId("allowance-context");
+    expect(context).toHaveTextContent("Tax year ends today");
+    expect(context).toHaveTextContent("no contribution schedule is saved");
+  });
+
+  it("shows the owner being viewed", async () => {
+    render(<TaxTools />);
+
+    expect(await screen.findByTestId("viewing-owner")).toHaveTextContent("Viewing: alice");
+  });
+
   it("highlights usage when over the allowance", async () => {
     allowancesMock.mockResolvedValue({
       owner: "alice",

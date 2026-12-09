@@ -226,6 +226,42 @@ describe('Cash drag page', () => {
     expect(row).toHaveTextContent('Example, not real');
   });
 
+  it('never shows a bare zero when most accounts were left out', async () => {
+    reportMock.mockResolvedValue(
+      report([account()], {
+        totals: {
+          cash_gbp: 100000,
+          reserved_gbp: 0,
+          scheduled_gbp: 0,
+          comparable_gbp: 100000,
+          difference_gbp: 0,
+          counted_gbp: 8500,
+          accounts_counted: 1,
+          accounts_rate_unknown: 2,
+          accounts_not_counted: 4,
+        },
+      })
+    );
+    renderPage();
+
+    const headline = await screen.findByTestId('cash-drag-totalDifference');
+    expect(headline).toHaveTextContent(
+      'Not computed for 4 of 5 accounts (£91,500.00 of £100,000.00 left out)'
+    );
+    expect(headline).not.toHaveTextContent('£0.00');
+    expect(screen.getByTestId('cash-drag-counted-difference')).toHaveTextContent(
+      'counted accounts only: £0.00'
+    );
+  });
+
+  it('shows the owner being viewed', async () => {
+    renderPage();
+
+    expect(await screen.findByTestId('viewing-owner')).toHaveTextContent(
+      'Viewing: alex'
+    );
+  });
+
   it('shows an unrecorded rate as unknown and prompts to add it', async () => {
     reportMock.mockResolvedValue(
       report([

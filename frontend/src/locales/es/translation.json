@@ -1677,7 +1677,8 @@
   "owner": {
     "all": "Todos los titulares",
     "label": "Propietario",
-    "select": "Seleccione un propietario."
+    "select": "Seleccione un propietario.",
+    "viewing": "Viewing: {{name}}"
   },
   "pensionForecast": {
     "cash": {
@@ -3859,6 +3860,13 @@
       "taxYear": "Ejercicio fiscal {{year}}",
       "usedOfTotal": "Usado {{used}} de {{limit}} en total",
       "outstanding": "Pendiente: {{value}}",
+      "yearEnd": "Tax year ends {{date}} ({{days}} days left)",
+      "yearEndToday": "Tax year ends today ({{date}})",
+      "plannedPension": "Pension, planned (saved schedule) to date: {{planned}}; recorded: {{recorded}}.",
+      "plannedPensionMismatch": "These differ by {{gap}}. This page cannot tell whether the contributions were not made or were not recorded.",
+      "plannedPensionNone": "Pension: no contribution schedule is saved, so there is nothing to compare the recorded amount with.",
+      "carryForward": "Pension carry-forward from earlier years: not checked here.",
+      "cashIsaChange": "A change to the annual cash ISA limit is reported for 6 April 2027. This page does not apply it; see the cash ISA rules on gov.uk. The Cash Drag page covers cash ISA rates.",
       "allUsed": "Todos los límites usados por completo",
       "col": {
         "account": "Cuenta",
@@ -5284,6 +5292,8 @@
     "totalDifference": "Diferencia al año",
     "unknown": "Desconocido",
     "totalCounted": "Cuentas contadas: {{count}} ({{amount}}); excluidas: {{left}} (sin tipo registrado: {{unrated}}).",
+    "notComputed": "Not computed for {{left}} of {{total}} accounts ({{amount}} of {{of}} left out)",
+    "countedDifference": "Difference a year for the {{count}} counted accounts only: {{amount}}. The rest is not included in any figure.",
     "bankRate": "Referencia: Bank Rate del Banco de Inglaterra {{rate}} a {{date}} (no es un producto).",
     "bankRateMissing": "El Bank Rate aún no está guardado; llega con la actualización de datos del Banco de Inglaterra.",
     "source": "Fuente",

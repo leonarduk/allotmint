@@ -2,6 +2,16 @@ from fastapi.testclient import TestClient
 
 from backend.config import config
 
+_TIMING_KEYS = ("tax_year_end", "days_left", "planned_pension")
+
+
+def _core(resp):
+    """The response without the tax-year timing fields, which have their own tests."""
+    body = resp.json()
+    for key in _TIMING_KEYS:
+        body.pop(key, None)
+    return body
+
 
 def test_tax_harvest_route(monkeypatch):
     monkeypatch.setattr(config, "skip_snapshot_warm", True)
@@ -38,14 +48,14 @@ def test_tax_allowances_route(monkeypatch):
     with TestClient(app) as client:
         resp = client.get("/tax/allowances")
         assert resp.status_code == 200
-        assert resp.json() == {
+        assert _core(resp) == {
             "owner": "demo",
             "tax_year": 2024,
             "allowances": allowances,
         }
         resp = client.get("/tax/allowances", params={"owner": "bob"})
         assert resp.status_code == 200
-        assert resp.json() == {
+        assert _core(resp) == {
             "owner": "bob",
             "tax_year": 2024,
             "allowances": allowances,
@@ -73,7 +83,7 @@ def test_tax_allowances_route_with_auth(monkeypatch):
         with TestClient(app) as client:
             resp = client.get("/tax/allowances")
             assert resp.status_code == 200
-            assert resp.json() == {
+            assert _core(resp) == {
                 "owner": "alice",
                 "tax_year": 2024,
                 "allowances": allowances,
@@ -149,3 +159,67 @@ def test_owner_dob_failure_keeps_adult_limits(monkeypatch):
 
     monkeypatch.setattr(tax.data_loader, "load_person_metadata", boom)
     assert tax._owner_dob("x", None) is None
+
+
+def test_tax_year_timing_counts_days_to_5_april():
+    from datetime import date
+
+    from backend.routes.tax import tax_year_timing
+
+    assert tax_year_timing(date(2026, 12, 9)) == {"tax_year_end": "2027-04-05", "days_left": 117}
+    assert tax_year_timing(date(2027, 4, 5)) == {"tax_year_end": "2027-04-05", "days_left": 0}
+    assert tax_year_timing(date(2027, 4, 6))["tax_year_end"] == "2028-04-05"
+
+
+def _schedule(contributions):
+    from backend.allowance_guardian.schedule import ContributionSchedule
+
+    return ContributionSchedule(owner="bob", contributions=contributions)
+
+
+def test_planned_pension_none_without_schedule(monkeypatch, tmp_path):
+    from datetime import date
+
+    from backend.routes.tax import planned_pension_contributions
+
+    monkeypatch.setattr("backend.routes.tax.load_schedule", lambda owner, root: _schedule([]))
+    assert planned_pension_contributions("bob", tmp_path / "accounts", {}, date(2026, 12, 9)) is None
+
+
+def test_planned_pension_compares_schedule_with_recorded(monkeypatch, tmp_path):
+    from datetime import date
+
+    from backend.allowance_guardian.schedule import ScheduledContribution
+    from backend.routes.tax import planned_pension_contributions
+
+    item = ScheduledContribution(
+        account="bob sipp",
+        amount_minor=500000,
+        frequency="monthly",
+        source="personal_gross",
+        expected_day=1,
+        start_date=date(2026, 4, 1),
+    )
+    monkeypatch.setattr("backend.routes.tax.load_schedule", lambda owner, root: _schedule([item]))
+    result = planned_pension_contributions(
+        "bob", tmp_path / "accounts", {"pension": {"used": 380.0}}, date(2026, 12, 9)
+    )
+    # 1 May .. 1 Dec 2026 = 8 payments due so far; to 1 Apr 2027 = 12.
+    assert result == {
+        "planned_to_date_gbp": 40000.0,
+        "planned_tax_year_gbp": 60000.0,
+        "recorded_gbp": 380.0,
+        "carry_forward": "not_checked",
+    }
+
+
+def test_planned_pension_none_when_schedule_unreadable(monkeypatch, tmp_path):
+    from datetime import date
+
+    from backend.routes.tax import planned_pension_contributions
+
+    def broken(owner, root):
+        raise ValueError("bad")
+
+    monkeypatch.setattr("backend.routes.tax.load_schedule", broken)
+    assert planned_pension_contributions("bob", tmp_path / "accounts", {}, date(2026, 12, 9)) is None

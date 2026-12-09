@@ -8,6 +8,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { getAllowances, getOwners, getPortfolio, harvestTax } from "../api";
 import EmptyState from "../components/EmptyState";
+import { ViewingOwner } from "../components/ViewingOwner";
 import i18n from "../i18n";
 import { useRoute } from "../RouteContext";
 import type { Holding, OwnerSummary, Portfolio } from "../types";
@@ -623,6 +624,17 @@ function TaxAllowancesSection() {
     .map(([type, info]) => `${type.toUpperCase()} (${formatAllowanceValue(info.remaining)})`)
     .join(", ");
 
+  const yearEnd = data.tax_year_end
+    ? new Date(`${data.tax_year_end}T00:00:00`).toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      })
+    : null;
+  const planned = data.planned_pension ?? null;
+  const plannedGap =
+    planned && planned.recorded_gbp !== null ? planned.planned_to_date_gbp - planned.recorded_gbp : null;
+
   return (
     <section aria-labelledby="tax-allowances-heading" className="flex flex-col gap-4">
       <div>
@@ -646,6 +658,35 @@ function TaxAllowancesSection() {
                 })
               : t("taxTools.allowances.allUsed")}
           </span>
+        </div>
+        <div className="mt-3 flex flex-col gap-1" data-testid="allowance-context">
+          {yearEnd && (
+            <p>
+              {data.days_left === 0
+                ? t("taxTools.allowances.yearEndToday", { date: yearEnd })
+                : t("taxTools.allowances.yearEnd", { date: yearEnd, days: data.days_left })}
+            </p>
+          )}
+          {planned ? (
+            <p>
+              {t("taxTools.allowances.plannedPension", {
+                planned: formatAllowanceValue(planned.planned_to_date_gbp),
+                recorded: planned.recorded_gbp === null ? "—" : formatAllowanceValue(planned.recorded_gbp),
+              })}
+              {plannedGap !== null && Math.abs(plannedGap) >= 1 && (
+                <>
+                  {" "}
+                  {t("taxTools.allowances.plannedPensionMismatch", {
+                    gap: formatAllowanceValue(Math.abs(plannedGap)),
+                  })}
+                </>
+              )}
+            </p>
+          ) : (
+            data.planned_pension === null && <p>{t("taxTools.allowances.plannedPensionNone")}</p>
+          )}
+          <p>{t("taxTools.allowances.carryForward")}</p>
+          <p>{t("taxTools.allowances.cashIsaChange")}</p>
         </div>
       </div>
       <div className="relative overflow-x-auto">
@@ -797,6 +838,7 @@ export default function TaxTools() {
           )}
         </div>
       </header>
+      <ViewingOwner owners={owners} owner={ownerSelectValue} />
       <TaxHarvestSection />
       <TaxAllowancesSection />
     </div>

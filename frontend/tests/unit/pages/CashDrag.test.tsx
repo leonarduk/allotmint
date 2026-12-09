@@ -338,7 +338,9 @@ describe('Cash drag page', () => {
       renderPage();
 
       await screen.findByTestId('viewing-owner');
-      expect(reportMock.mock.calls.some(([o]) => o === '')).toBe(false);
+      await waitFor(() => expect(reportMock).toHaveBeenCalled());
+      expect(reportMock.mock.calls.length).toBeGreaterThan(0);
+      expect(reportMock.mock.calls.every(([o]) => o !== '')).toBe(true);
     });
   });
 

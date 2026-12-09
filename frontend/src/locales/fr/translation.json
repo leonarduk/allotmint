@@ -5494,6 +5494,7 @@
       "loading": "Chargement des paramètres…",
       "loadError": "Impossible de charger les paramètres du récapitulatif.",
       "period": "Récapitulatif chaque",
+      "daily": "Jour",
       "weekly": "Semaine",
       "monthly": "Mois",
       "email_enabled": "Envoyer le récapitulatif par e-mail",

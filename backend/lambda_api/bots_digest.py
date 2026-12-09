@@ -2,9 +2,9 @@
 
 Meant to run daily. For each owner it composes the digest from the latest bot
 run records and sends any immediate alerts the owner's settings ask for
-(``alert_immediately_for``). On the owner's digest day (Monday for a weekly
-digest, the 1st for a monthly one, or whenever the event has ``"force": true``)
-it also saves the digest and delivers it by email and/or Telegram/SNS.
+(``alert_immediately_for``). Once the owner's digest is due (see :func:`is_due`)
+or whenever the event has ``"force": true``, it also saves the digest and
+delivers it by email and/or Telegram/SNS, at most once per period.
 
 Owners come from ``list_portfolios()``, optionally narrowed by the
 comma-separated ``BOTS_DIGEST_OWNERS``. An owner whose email is one of the
@@ -30,11 +30,13 @@ from backend.bots import digest_store
 from backend.bots.digest import compose_digest, current_items
 from backend.bots.digest_delivery import send_digest_telegram, send_immediate_alerts
 from backend.bots.digest_settings import DigestSettings, load_settings
+from backend.bots.digest_store import period_key
 from backend.bots.run_records import RegistryRunRecordSource, RunRecordSource
 from backend.common.alerts import publish_sns_alert
 from backend.common.portfolio_loader import list_portfolios
 from backend.config import config
 from backend.emails.bots_digest import send_bots_digest_email
+from backend.emails.bots_digest_transport import is_dry_run
 from backend.logging_setup import sanitise_exception_traceback, sanitise_log_value
 
 logger = logging.getLogger(__name__)
@@ -42,10 +44,21 @@ logger = logging.getLogger(__name__)
 _ALERT_TICKER = "bots-digest"
 
 
-def is_due(settings: DigestSettings, today: dt.date) -> bool:
+def is_due(settings: DigestSettings, today: dt.date, last_sent: Optional[str] = None) -> bool:
+    """Whether the digest for ``today``'s period is due and not yet delivered.
+
+    Due from the owner's send day (every day for ``daily``): a run later in the
+    same week or month still sends it once, so a missed day (laptop asleep,
+    failed run) is caught up, and ``last_sent`` stops a second send in the period.
+    """
+
+    if last_sent == period_key(settings.period, today):
+        return False
+    if settings.period == "daily":
+        return True
     if settings.period == "monthly":
-        return today.day == 1
-    return today.weekday() == 0
+        return today.day >= settings.send_day
+    return today.weekday() >= settings.send_weekday
 
 
 def _is_admin_email(email: Optional[str]) -> bool:
@@ -91,15 +104,21 @@ def run_owner(
         per_bot_cap=settings.per_bot_cap,
         period=settings.period,
     )
-    if not (force or is_due(settings, now.date())):
+    sent_key = period_key(settings.period, now.date())
+    if not (force or is_due(settings, now.date(), digest_store.last_sent_period(owner))):
         return {**result, "saved": False, "emailed": False}
     digest_store.save_digest(digest)
     deliver = bool(digest.items) or settings.send_when_empty
-    emailed = deliver and settings.email_enabled and bool(email)
+    # A dry run needs no address; it renders to a file and sends nothing.
+    emailed = deliver and settings.email_enabled and (bool(email) or is_dry_run())
     if emailed:
-        send_bots_digest_email(str(email), digest, settings.include_balances)
+        send_bots_digest_email(str(email or "dry-run@example.invalid"), digest, settings.include_balances)
     if deliver and settings.telegram_enabled:
         send_digest_telegram(digest, settings)
+    # Record the period only after delivery, so a failed send is retried on the
+    # next run; a dry run records nothing so a later real send is not blocked.
+    if (emailed or (deliver and settings.telegram_enabled)) and not is_dry_run():
+        digest_store.mark_sent(owner, sent_key)
     return {**result, "saved": True, "emailed": emailed}
 
 
@@ -122,18 +141,20 @@ def run_digest(event: Dict[str, Any], source: Optional[RunRecordSource] = None) 
     except Exception as exc:
         logger.error("Bots digest failed to start: %s", sanitise_exception_traceback(exc))
         _report_failure(f"Bots digest Lambda failed to start: {type(exc).__name__}")
-        return {"owners": 0, "errors": [type(exc).__name__]}
+        return {"owners": 0, "emailed": 0, "errors": [type(exc).__name__]}
 
     wanted = _target_owners()
     records = source or RegistryRunRecordSource()
     done = 0
+    emailed = 0
     errors: List[str] = []
     for portfolio in portfolios:
         owner = str(portfolio.get("owner") or "")
         if not owner or (wanted is not None and owner not in wanted):
             continue
         try:
-            run_owner(owner, portfolio.get("person") or {}, records, now, force)
+            outcome = run_owner(owner, portfolio.get("person") or {}, records, now, force)
+            emailed += 1 if outcome.get("emailed") else 0
             done += 1
         except Exception as exc:
             logger.error(
@@ -145,4 +166,4 @@ def run_digest(event: Dict[str, Any], source: Optional[RunRecordSource] = None) 
 
     if errors:
         _report_failure(f"Bots digest failed for {len(errors)} owner(s): {'; '.join(errors)}")
-    return {"owners": done, "errors": errors}
+    return {"owners": done, "emailed": emailed, "errors": errors}

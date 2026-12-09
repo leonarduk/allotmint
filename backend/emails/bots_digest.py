@@ -11,11 +11,11 @@ import os
 from pathlib import Path
 from typing import Dict, List
 
-import boto3
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from backend.bots.digest_delivery import redact_amounts
 from backend.bots.digest_models import Digest, DigestEntry
+from backend.emails.bots_digest_transport import deliver
 
 logger = logging.getLogger(__name__)
 
@@ -31,22 +31,34 @@ _env = Environment(
 _STATUS_LABELS = {"new": "New", "still_open": "Still open", "resolved": "Resolved"}
 
 
-def _safe_link(link: str | None) -> str:
-    """Only app-relative or https links are rendered (no ``javascript:`` etc.)."""
+def app_url() -> str:
+    """The app's base URL from ``BOTS_DIGEST_APP_URL`` (http/https only), or ``""``."""
 
-    if link and (link.startswith("https://") or (link.startswith("/") and not link.startswith("//"))):
+    url = os.getenv("BOTS_DIGEST_APP_URL", "").strip().rstrip("/")
+    return url if url.startswith(("https://", "http://")) else ""
+
+
+def _safe_link(link: str | None, base: str = "") -> str:
+    """Only app-relative or https links are rendered (no ``javascript:`` etc.).
+
+    An app-relative link is made absolute with ``base`` when there is one.
+    """
+
+    if link and link.startswith("https://"):
         return link
+    if link and link.startswith("/") and not link.startswith("//"):
+        return f"{base}{link}"
     return ""
 
 
-def _row(entry: DigestEntry, include_balances: bool) -> Dict[str, str]:
+def _row(entry: DigestEntry, include_balances: bool, base: str = "") -> Dict[str, str]:
     return {
         "severity": entry.severity.value,
         "status": _STATUS_LABELS[entry.status],
         "title": redact_amounts(entry.title, include_balances),
         "summary": redact_amounts(entry.summary, include_balances),
         "bot": entry.bot,
-        "link": _safe_link(entry.link),
+        "link": _safe_link(entry.link, base),
         "action": "Action needed" if entry.action_required else "",
     }
 
@@ -54,8 +66,9 @@ def _row(entry: DigestEntry, include_balances: bool) -> Dict[str, str]:
 def render_bots_digest(digest: Digest, include_balances: bool = False) -> str:
     """Render the digest email HTML from a template."""
 
-    items: List[Dict[str, str]] = [_row(entry, include_balances) for entry in digest.items]
-    resolved: List[Dict[str, str]] = [_row(entry, include_balances) for entry in digest.resolved]
+    base = app_url()
+    items: List[Dict[str, str]] = [_row(entry, include_balances, base) for entry in digest.items]
+    resolved: List[Dict[str, str]] = [_row(entry, include_balances, base) for entry in digest.resolved]
     template = _env.get_template("bots_digest.html")
     return template.render(
         owner=digest.owner,
@@ -65,25 +78,18 @@ def render_bots_digest(digest: Digest, include_balances: bool = False) -> str:
         resolved=resolved,
         not_run=[bot.name for bot in digest.bots if bot.state == "not_run_yet"],
         truncated=sum(digest.truncated.values()),
+        login_url=f"{base}/bots" if base else "",
     )
 
 
-_SENDER_EMAIL = os.getenv("BOTS_DIGEST_FROM", "no-reply@allotmint.com")
+def send_bots_digest_email(user_email: str, digest: Digest, include_balances: bool = False) -> str:
+    """Send the digest email over the configured transport; return the transport used.
 
-
-def send_bots_digest_email(user_email: str, digest: Digest, include_balances: bool = False) -> None:
-    """Send the digest email via AWS SES."""
+    ``BOTS_DIGEST_RECIPIENT`` replaces ``user_email`` when set.
+    """
 
     body_html = render_bots_digest(digest, include_balances)
     count = len(digest.items)
     subject = f"Bots digest - {count} item{'s' if count != 1 else ''} need you" if count else "Bots digest - all clear"
-
-    ses = boto3.client("ses", region_name=os.getenv("AWS_REGION", "us-east-1"))
-    ses.send_email(
-        Source=_SENDER_EMAIL,
-        Destination={"ToAddresses": [user_email]},
-        Message={
-            "Subject": {"Data": subject},
-            "Body": {"Html": {"Data": body_html}},
-        },
-    )
+    recipient = os.getenv("BOTS_DIGEST_RECIPIENT", "").strip() or user_email
+    return deliver(recipient, subject, body_html)

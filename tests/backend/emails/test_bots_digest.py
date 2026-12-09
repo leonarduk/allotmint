@@ -10,6 +10,7 @@ from backend.bots import digest_delivery
 from backend.bots.digest_models import BotStatus, Digest, DigestEntry, DigestItem, Severity
 from backend.bots.digest_settings import DigestSettings
 from backend.emails import bots_digest
+from backend.emails import bots_digest_transport as transport
 
 NOW = datetime(2026, 10, 12, 7, 0, tzinfo=timezone.utc)
 
@@ -89,8 +90,9 @@ def test_send_bots_digest_email_uses_ses(monkeypatch):
         def send_email(self, **payload):
             sent.update(payload)
 
-    monkeypatch.setattr(bots_digest.boto3, "client", lambda *a, **k: StubSES())
-    monkeypatch.setattr(bots_digest, "_SENDER_EMAIL", "reports@example.com", raising=False)
+    monkeypatch.setattr(transport.boto3, "client", lambda *a, **k: StubSES())
+    monkeypatch.setenv("BOTS_DIGEST_FROM", "reports@example.com")
+    monkeypatch.setenv("BOTS_DIGEST_EMAIL_TRANSPORT", "ses")
     bots_digest.send_bots_digest_email("alex@example.com", _digest())
     assert sent["Destination"] == {"ToAddresses": ["alex@example.com"]}
     assert sent["Message"]["Subject"]["Data"] == "Bots digest - 2 items need you"
@@ -162,3 +164,69 @@ def test_default_sender_uses_trading_agent_transport(monkeypatch):
     monkeypatch.setattr(trading_agent, "send_trade_alert", lambda message: calls.append(message))
     digest_delivery.send_digest_telegram(_digest(), DigestSettings())
     assert len(calls) == 1 and calls[0].startswith("AllotMint bots digest for alex")
+
+
+def test_login_link_and_absolute_item_links(monkeypatch):
+    monkeypatch.setenv("BOTS_DIGEST_APP_URL", "https://app.example.invalid/")
+    html = bots_digest.render_bots_digest(_digest())
+    assert 'href="https://app.example.invalid/bots"' in html
+    monkeypatch.delenv("BOTS_DIGEST_APP_URL")
+    assert "Open AllotMint" not in bots_digest.render_bots_digest(_digest())
+    monkeypatch.setenv("BOTS_DIGEST_APP_URL", "javascript:alert(1)")
+    assert bots_digest.app_url() == ""
+
+
+def test_dry_run_writes_a_file_and_sends_nothing(monkeypatch, tmp_path):
+    monkeypatch.setenv("BOTS_DIGEST_EMAIL_TRANSPORT", "dry-run")
+    monkeypatch.setenv("BOTS_DIGEST_DRY_RUN_DIR", str(tmp_path))
+    monkeypatch.setattr(transport.boto3, "client", lambda *a, **k: pytest.fail("must not send"))
+    monkeypatch.setattr(transport.smtplib, "SMTP", lambda *a, **k: pytest.fail("must not send"))
+    assert bots_digest.send_bots_digest_email("alex@example.com", _digest()) == "dry-run"
+    (written,) = tmp_path.glob("digest-*.html")
+    assert "To: alex@example.com" in written.read_text(encoding="utf-8")
+
+
+def test_unknown_transport_never_sends(monkeypatch):
+    monkeypatch.setenv("BOTS_DIGEST_EMAIL_TRANSPORT", "carrier-pigeon")
+    assert transport.transport_name() == "dry-run"
+
+
+def test_smtp_transport_and_recipient_override(monkeypatch):
+    calls = {}
+
+    class StubSMTP:
+        def __init__(self, host, port, timeout):
+            calls["server"] = (host, port)
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+        def starttls(self):
+            calls["tls"] = True
+
+        def login(self, user, password):
+            calls["login"] = (user, password)
+
+        def send_message(self, message):
+            calls["to"] = message["To"]
+            calls["subject"] = message["Subject"]
+
+    monkeypatch.setattr(transport.smtplib, "SMTP", StubSMTP)
+    monkeypatch.setenv("BOTS_DIGEST_EMAIL_TRANSPORT", "smtp")
+    monkeypatch.setenv("BOTS_DIGEST_SMTP_HOST", "smtp.example.invalid")
+    monkeypatch.setenv("BOTS_DIGEST_SMTP_USER", "placeholder-user")
+    monkeypatch.setenv("BOTS_DIGEST_SMTP_PASSWORD", "placeholder-secret")
+    monkeypatch.setenv("BOTS_DIGEST_RECIPIENT", "override@example.invalid")
+    bots_digest.send_bots_digest_email("alex@example.com", _digest())
+    assert calls["server"] == ("smtp.example.invalid", 587)
+    assert calls["tls"] and calls["login"] == ("placeholder-user", "placeholder-secret")
+    assert calls["to"] == "override@example.invalid"
+
+
+def test_smtp_without_host_raises(monkeypatch):
+    monkeypatch.setenv("BOTS_DIGEST_SMTP_HOST", "")
+    with pytest.raises(RuntimeError):
+        transport.deliver("a@example.invalid", "s", "<p/>", "smtp")

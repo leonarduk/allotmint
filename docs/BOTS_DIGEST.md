@@ -1,6 +1,6 @@
 # Bots digest (#10485)
 
-One ranked weekly or monthly summary of what every bot found that needs the
+One ranked daily, weekly or monthly summary of what every bot found that needs the
 owner. It replaces one alert per bot.
 
 ## Contract for bots: `digest_items`
@@ -79,7 +79,8 @@ belong to the owner, not to a bot, so they are not in the registry's admin-only
 `PUT /bots/{id}/settings`: the owner edits them on the Bots page or through
 `PUT /bots/digest/{owner}/settings` (#10502).
 
-- `period`: `weekly` (sent Mondays). Can be `monthly` (sent on the 1st).
+- `period`: `weekly`. Can be `daily` or `monthly` (#11864).
+- `send_weekday`: `0` (Monday), for `weekly`; `send_day`: `1` (1-28), for `monthly`. The digest is due from that day and is sent **once per period** (date, ISO week or month): a run later in the same week or month catches up a missed day, and a restart or second invocation never sends it twice. The period is recorded (`last_sent.json`) only after delivery, so a failed send is retried on the next run. A dry run records nothing.
 - `email_enabled`: `true`.
 - `telegram_enabled`: `false`.
 - `include_balances`: `false`. Amounts with a currency marker (`£5,000`, `5,000 GBP`, `GBP 5,000`, and the same for $/€/USD/EUR/GBX) are hidden in email and Telegram unless this is `true`. Bare numbers are kept, because counts, dates and percentages are what most items say ("3 holdings flagged"). So bots must write money with a currency marker.
@@ -88,8 +89,49 @@ belong to the owner, not to a bot, so they are not in the registry's admin-only
 - `alert_immediately_for`: `{}`, e.g. `{"allowance-guardian": ["high"]}`. Matching items alert straight away through the trading-agent transports (`send_trade_alert`), once per open `dedupe_key`, and still appear in the digest.
 
 `backend/lambda_api/bots_digest.py` runs daily. It always sends immediate
-alerts. On the owner's digest day (or with `{"force": true}`) it also saves and
-delivers the digest.
+alerts. Once the owner's digest is due (or with `{"force": true}`) it also saves
+and delivers the digest.
+
+## Reminder digest: delivery and running it locally (#11864)
+
+The email is a short reminder: an "Open AllotMint" link (`BOTS_DIGEST_APP_URL`),
+then the ranked items with severity and a deep link each, or "nothing needs you"
+when empty (set `send_when_empty` to be reminded anyway). It contains no amounts
+unless `include_balances` is on, and no advice. Highlights come only from the
+other bots' `digest_items` (data quality, allowances, trading rules, failed
+refreshes, reconciliation, ...); to add a signal, make its bot report an item.
+
+| Env var | Default | Meaning |
+|---|---|---|
+| `BOTS_DIGEST_EMAIL_TRANSPORT` | `ses` | `ses`, `smtp` or `dry-run` (an unknown value is treated as `dry-run`) |
+| `BOTS_DIGEST_APP_URL` | unset | Base URL for the login link and relative item links, e.g. `https://allotmint.example.invalid` |
+| `BOTS_DIGEST_RECIPIENT` | the owner's email | Recipient override; pair with `BOTS_DIGEST_OWNERS` for a single-user install |
+| `BOTS_DIGEST_FROM` | `no-reply@allotmint.com` | Sender |
+| `BOTS_DIGEST_SMTP_HOST` / `_PORT` / `_USER` / `_PASSWORD` / `_STARTTLS` | - / `587` / - / - / `true` | SMTP server (smtp transport); keep these in your environment or secrets store, never in the repo |
+| `BOTS_DIGEST_DRY_RUN_DIR` | temp folder | Where `dry-run` writes `digest-<timestamp>.html` |
+| `BOTS_DIGEST_SEND_HOUR` | `7` | UTC hour the `bots-digest` bot fires |
+
+**Try it without sending:** set `BOTS_DIGEST_EMAIL_TRANSPORT=dry-run`, then run
+the `bots-digest` bot from the Bots page (Run now). The rendered email is written
+to the dry-run folder and nothing is sent.
+
+**Turn it on locally:** the `bots-digest` bot is registered like the others, so
+its last run and next run show on the Bots page, but it is not in the default
+local schedule. Add it explicitly in the config:
+
+```yaml
+local_bot_schedule: [price-refresh, dividend-refresh, bots-digest]
+```
+
+set the transport variables above (for SMTP, your provider's host and
+credentials) and `BOTS_DIGEST_APP_URL`, and choose each owner's period on the
+Bots page. If the server was off at the send time, the missed run is caught up on
+the next start. On AWS the existing daily `BotsDigestLambda` is the scheduler and
+SES is the default transport; SMTP secrets and `BOTS_DIGEST_APP_URL` are not yet
+wired into CDK (follow-up).
+
+The bot's run record holds counts only (owners, emails sent, failures, transport),
+never addresses, items or amounts.
 
 ## API
 

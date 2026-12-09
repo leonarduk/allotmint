@@ -67,6 +67,12 @@ describe('BotsDigestSettings', () => {
     ).toBeChecked();
   });
 
+  it('offers a daily digest', async () => {
+    const user = await openPanel();
+    await user.selectOptions(screen.getByRole('combobox'), 'daily');
+    expect(screen.getByRole('combobox')).toHaveValue('daily');
+  });
+
   it('saves every field for the owner, dropping a bot with no severities', async () => {
     mockUpdateSettings.mockImplementation(async (_owner, values) => values);
     const user = await openPanel();

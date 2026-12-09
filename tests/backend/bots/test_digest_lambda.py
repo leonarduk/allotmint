@@ -59,24 +59,57 @@ def env(monkeypatch, tmp_path):
     return {"emails": emails, "alerts": alerts, "settings": write_settings}
 
 
-def test_weekly_digest_saved_and_emailed_on_monday_only(env):
+def test_weekly_digest_saved_and_emailed_from_monday_once(env):
     person = {"email": "alex@example.com"}
-    tuesday = lam.run_owner("alex", person, FakeSource([_item()]), TUESDAY)
-    assert tuesday == {"alerted": 0, "saved": False, "emailed": False}
-    assert digest_store.load_latest("alex") is None
-
     monday = lam.run_owner("alex", person, FakeSource([_item()]), MONDAY)
     assert monday["saved"] and monday["emailed"]
     assert env["emails"][0]["to"] == "alex@example.com"
     assert digest_store.load_latest("alex").items[0].dedupe_key == "guardian:sept"
 
+    # Idempotent: a restart or second invocation later in the week sends nothing more.
+    again = lam.run_owner("alex", person, FakeSource([_item()]), TUESDAY)
+    assert again["saved"] is False and len(env["emails"]) == 1
+
+
+def test_missed_send_day_is_caught_up_once(env):
+    person = {"email": "alex@example.com"}
+    assert lam.run_owner("alex", person, FakeSource([_item()]), TUESDAY)["emailed"] is True
+    assert lam.run_owner("alex", person, FakeSource([_item()]), TUESDAY)["emailed"] is False
+    next_monday = datetime(2026, 10, 19, 7, tzinfo=timezone.utc)
+    assert lam.run_owner("alex", person, FakeSource([_item()]), next_monday)["emailed"] is True
+
+
+def test_daily_and_custom_send_weekday(env):
+    person = {"email": "alex@example.com"}
+    env["settings"]({"alex": {"period": "daily"}})
+    assert lam.run_owner("alex", person, FakeSource([_item()]), MONDAY)["emailed"] is True
+    assert lam.run_owner("alex", person, FakeSource([_item()]), MONDAY)["emailed"] is False
+    assert lam.run_owner("alex", person, FakeSource([_item()]), TUESDAY)["emailed"] is True
+
+    env["settings"]({"bob": {"period": "weekly", "send_weekday": 2}})
+    assert lam.run_owner("bob", person, FakeSource([_item("bob")]), TUESDAY)["saved"] is False
+    wednesday = datetime(2026, 10, 14, 7, tzinfo=timezone.utc)
+    assert lam.run_owner("bob", person, FakeSource([_item("bob")]), wednesday)["emailed"] is True
+
+
+def test_dry_run_sends_nothing_and_does_not_block_a_real_send(env, monkeypatch, tmp_path):
+    monkeypatch.setenv("BOTS_DIGEST_EMAIL_TRANSPORT", "dry-run")
+    assert lam.is_due(lam.DigestSettings(), MONDAY.date(), None) is True
+    result = lam.run_owner("alex", {}, FakeSource([_item()]), MONDAY)
+    assert result["emailed"] is True  # rendered; no address needed
+    assert digest_store.last_sent_period("alex") is None
+    monkeypatch.delenv("BOTS_DIGEST_EMAIL_TRANSPORT")
+    assert lam.run_owner("alex", {"email": "a@example.com"}, FakeSource([_item()]), MONDAY)["emailed"] is True
+    assert digest_store.last_sent_period("alex") == "2026-W42"
+
 
 def test_force_and_monthly_due_days(env):
     env["settings"]({"alex": {"period": "monthly"}})
+    env["settings"]({"alex": {"period": "monthly", "send_day": 15}})
     assert lam.run_owner("alex", {}, FakeSource([]), MONDAY)["saved"] is False
     assert lam.run_owner("alex", {}, FakeSource([]), MONDAY, force=True)["saved"] is True
-    first = datetime(2026, 11, 1, tzinfo=timezone.utc)
-    assert lam.run_owner("alex", {}, FakeSource([]), first)["saved"] is True
+    fifteenth = datetime(2026, 10, 15, tzinfo=timezone.utc)
+    assert lam.run_owner("alex", {}, FakeSource([]), fifteenth)["saved"] is True
 
 
 def test_empty_digest_not_sent_unless_opted_in(env):
@@ -115,7 +148,7 @@ def test_run_digest_reports_per_owner_failures(env, monkeypatch):
 
     monkeypatch.setattr(lam, "run_owner", flaky)
     result = lam.run_digest({}, source=FakeSource([]))
-    assert result == {"owners": 1, "errors": ["bob: RuntimeError"]}
+    assert result == {"owners": 1, "emailed": 0, "errors": ["bob: RuntimeError"]}
     assert published and published[0]["ticker"] == "bots-digest"
 
 

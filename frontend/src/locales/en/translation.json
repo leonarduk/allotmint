@@ -5487,6 +5487,7 @@
       "loading": "Loading settings…",
       "loadError": "Could not load the digest settings.",
       "period": "Digest every",
+      "daily": "Day",
       "weekly": "Week",
       "monthly": "Month",
       "email_enabled": "Send the digest by email",

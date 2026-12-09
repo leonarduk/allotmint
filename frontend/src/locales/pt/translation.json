@@ -5494,6 +5494,7 @@
       "loading": "A carregar definições…",
       "loadError": "Não foi possível carregar as definições do resumo.",
       "period": "Resumo a cada",
+      "daily": "Dia",
       "weekly": "Semana",
       "monthly": "Mês",
       "email_enabled": "Enviar o resumo por e-mail",

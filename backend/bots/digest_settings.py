@@ -3,7 +3,7 @@
 Read from ``BOTS_DIGEST_SETTINGS_URI`` (``file://``, ``s3://`` or ``ssm://``,
 via :func:`backend.common.storage.get_storage`), default
 ``<BOTS_STORAGE_URI>/digest_settings.json``: a JSON object keyed by owner.
-Missing or invalid settings fall back to the defaults: a weekly digest by
+Missing or invalid settings fall back to the defaults: a weekly digest (Mondays) by
 email only, no Telegram, no £ amounts, and no immediate alerts (every bot's
 items go only into the digest).
 
@@ -36,6 +36,11 @@ _lock = threading.Lock()
 
 class DigestSettings(BaseModel):
     period: DigestPeriod = "weekly"
+    # Weekly: the weekday (0=Monday) and monthly: the day of the month (1-28)
+    # the digest is due from; a run later in the same period still sends it
+    # once if that day was missed (the hour is BOTS_DIGEST_SEND_HOUR, UTC).
+    send_weekday: int = Field(default=0, ge=0, le=6)
+    send_day: int = Field(default=1, ge=1, le=28)
     email_enabled: bool = True
     telegram_enabled: bool = False
     # £/$/€ amounts are hidden in email and Telegram unless the owner opts in.

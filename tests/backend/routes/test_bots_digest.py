@@ -235,7 +235,7 @@ def test_put_settings_merges_and_keeps_other_owners(data_root):
         ({"alert_immediately_for": {"no-such-bot": ["high"]}}, ["alert_immediately_for", "no-such-bot"]),
         ({"alert_immediately_for": {"pension-report": ["urgent"]}}, ["alert_immediately_for", "pension-report", 0]),
         ({"per_bot_cap": 0}, ["per_bot_cap"]),
-        ({"period": "daily"}, ["period"]),
+        ({"period": "hourly"}, ["period"]),
     ],
 )
 def test_put_settings_rejects_bad_values_without_saving(data_root, values, loc):

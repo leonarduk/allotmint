@@ -8,14 +8,16 @@ day replaces that day's file. These are the only records the digest writes.
 
 from __future__ import annotations
 
+import datetime as dt
 from typing import List, Optional
 
-from backend.bots.digest_models import Digest
+from backend.bots.digest_models import Digest, DigestPeriod
 from backend.bots.storage import json_storage, location
 
 DIGESTS_URI_ENV = "BOTS_DIGESTS_URI"
 LATEST_NAME = "latest.json"
 INDEX_NAME = "index.json"
+SENT_NAME = "last_sent.json"
 MAX_HISTORY = 104  # two years of weekly digests
 
 
@@ -56,4 +58,36 @@ def load_history(owner: str, limit: int = 8) -> List[Digest]:
     return digests
 
 
-__all__ = ["DIGESTS_URI_ENV", "load_history", "load_latest", "save_digest"]
+def period_key(period: DigestPeriod, day: dt.date) -> str:
+    """The delivery period ``day`` falls in: the date, ISO week or month."""
+
+    if period == "daily":
+        return day.isoformat()
+    if period == "monthly":
+        return f"{day.year:04d}-{day.month:02d}"
+    iso = day.isocalendar()
+    return f"{iso[0]:04d}-W{iso[1]:02d}"
+
+
+def last_sent_period(owner: str) -> Optional[str]:
+    """The period key of the last digest actually delivered to ``owner``."""
+
+    key = json_storage(_base(), owner, SENT_NAME).load().get("period")
+    return str(key) if key else None
+
+
+def mark_sent(owner: str, key: str) -> None:
+    """Record that ``owner``'s digest for the period ``key`` was delivered."""
+
+    json_storage(_base(), owner, SENT_NAME).save({"period": key})
+
+
+__all__ = [
+    "DIGESTS_URI_ENV",
+    "last_sent_period",
+    "load_history",
+    "load_latest",
+    "mark_sent",
+    "period_key",
+    "save_digest",
+]

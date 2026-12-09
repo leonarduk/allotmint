@@ -7,6 +7,7 @@ import i18n from '@/i18n';
 const mockLatest = vi.hoisted(() => vi.fn());
 const mockHistory = vi.hoisted(() => vi.fn());
 const mockRun = vi.hoisted(() => vi.fn());
+const mockSettings = vi.hoisted(() => vi.fn());
 
 vi.mock('@/api', async () => {
   const actual = await vi.importActual<typeof import('@/api')>('@/api');
@@ -15,6 +16,7 @@ vi.mock('@/api', async () => {
     getRetirementReadinessLatest: mockLatest,
     getRetirementReadinessHistory: mockHistory,
     runRetirementReadiness: mockRun,
+    getPensionSettings: mockSettings,
   };
 });
 
@@ -96,6 +98,8 @@ describe('RetirementReadinessCard', () => {
     mockLatest.mockReset();
     mockHistory.mockReset();
     mockRun.mockReset();
+    mockSettings.mockReset();
+    mockSettings.mockResolvedValue(null);
   });
 
   it('renders the stored figures, trend, attribution, flags and caveats', async () => {
@@ -185,6 +189,78 @@ describe('RetirementReadinessCard', () => {
       screen.getByText(/30-year window .* starting 1928 to 1990/)
     ).toBeInTheDocument();
     expect(screen.queryByText(/1871 to/)).not.toBeInTheDocument();
+  });
+
+  it('does not call a changed saved input "saved on this page" and lists it as changed (#11887)', async () => {
+    mockLatest.mockResolvedValue({
+      ...report,
+      inputs: {
+        pot_gbp: 110000,
+        retirement_age: 56,
+        death_age: 86,
+        sources: { retirement_age: 'saved', death_age: 'saved' },
+      },
+      assumption_changes: [],
+    });
+    mockHistory.mockResolvedValue({ owner: 'alex', trend });
+    mockSettings.mockResolvedValue({ retirement_age: 57, death_age: 90 });
+    render(<RetirementReadinessCard owner="alex" />);
+
+    const age = await screen.findByTestId(
+      'retirement-readiness-input-retirementAge'
+    );
+    expect(age).toHaveTextContent('56');
+    expect(age).not.toHaveTextContent('saved on this page');
+    expect(age).toHaveTextContent('used in this run');
+    expect(
+      screen.getByTestId('retirement-readiness-input-deathAge')
+    ).not.toHaveTextContent('saved on this page');
+    expect(
+      screen.getByText('Changed since the last run: retirement age')
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('Changed since the last run: plan until age')
+    ).toBeInTheDocument();
+  });
+
+  it('does not duplicate a change the run already named, and keeps the saved label when the page matches (#11887)', async () => {
+    mockLatest.mockResolvedValue({
+      ...report,
+      inputs: {
+        pot_gbp: 110000,
+        retirement_age: 56,
+        death_age: 90,
+        state_pension_annual: 7000,
+        sources: {
+          retirement_age: 'saved',
+          death_age: 'saved',
+          state_pension_annual: 'saved',
+        },
+      },
+      assumption_changes: [
+        { label: 'retirement age', input: 'retirement_age' },
+      ],
+    });
+    mockHistory.mockResolvedValue({ owner: 'alex', trend });
+    mockSettings.mockResolvedValue({
+      retirement_age: 57,
+      death_age: 90,
+      state_pension_annual: 9000,
+    });
+    render(<RetirementReadinessCard owner="alex" />);
+
+    expect(
+      await screen.findAllByText('Changed since the last run: retirement age')
+    ).toHaveLength(1);
+    expect(
+      screen.getByText('Changed since the last run: State Pension')
+    ).toBeInTheDocument();
+    expect(
+      screen.getByTestId('retirement-readiness-input-statePension')
+    ).toHaveTextContent('used in this run');
+    expect(
+      screen.getByTestId('retirement-readiness-input-deathAge')
+    ).toHaveTextContent('saved on this page');
   });
 
   it('copes with a report stored before inputs had sources', async () => {

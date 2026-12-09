@@ -3960,7 +3960,7 @@ export interface RetirementReadinessReport {
       data_revision: number;
     };
   } | null;
-  assumption_changes: { label: string }[];
+  assumption_changes: { label: string; input?: string }[];
   market: { flags: string[] };
   caveats: string[];
   narrative: { text: string; source: "llm" | "template"; note: string | null };

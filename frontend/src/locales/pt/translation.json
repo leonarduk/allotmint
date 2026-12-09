@@ -1758,6 +1758,7 @@
       "afterTax": "após {{tax}} de imposto",
       "breakdownHeading": "{{name}}: rendimento em {{year}}, o primeiro ano de reforma (antes de impostos)",
       "savingsLast": "Com estes pressupostos, as poupanças duram até {{year}} ({{ages}}), o fim do plano. O saldo mais baixo é {{lowest}}, no fim de {{lowestYear}}.",
+      "savingsThin": "Com estes pressupostos, as poupanças chegam até {{year}} ({{ages}}), o fim do plano, com pouca ou nenhuma margem. O saldo mais baixo é de cerca de {{lowest}}, no final de {{lowestYear}}.",
       "savingsRunOut": "Com estes pressupostos, as poupanças esgotam-se em {{year}} ({{ages}}); depois disso, a despesa excede o rendimento.",
       "withoutLumpSums": "Sem as somas pontuais previstas:",
       "periodsSummary_one": "Rendimento e despesa ano a ano ({{count}} período)",
@@ -1873,6 +1874,7 @@
       "button": "Comparar idades de reforma",
       "atChosen": "Reforma aos {{age}} anos (o seu plano):",
       "atAge": "Reforma aos {{age}} anos:",
+      "thin": "as poupanças chegam ao fim do plano com pouca ou nenhuma margem; o saldo mais baixo é de cerca de {{lowest}}.",
       "runOut": "as poupanças esgotam-se em {{year}} ({{ages}}).",
       "lasts": "as poupanças duram até ao fim do plano; o saldo mais baixo é {{lowest}}.",
       "unknown": "o saldo das poupanças é desconhecido, por isso não é mostrada comparação.",
@@ -5716,6 +5718,7 @@
       "source": {
         "run": "definido para esta execução",
         "saved": "guardado nesta página",
+        "savedStale": "usado nesta execução; a página mudou desde então",
         "previous_run": "de uma execução anterior",
         "default": "valor predefinido",
         "schedule": "do plano de contribuições",

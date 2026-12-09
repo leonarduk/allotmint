@@ -1758,6 +1758,7 @@
       "afterTax": "dopo {{tax}} di imposte",
       "breakdownHeading": "{{name}}: reddito nel {{year}}, primo anno in pensione (prima delle imposte)",
       "savingsLast": "Con queste ipotesi i risparmi durano fino al {{year}} ({{ages}}), la fine del piano. Il saldo più basso è {{lowest}}, a fine {{lowestYear}}.",
+      "savingsThin": "Con queste ipotesi i risparmi arrivano fino al {{year}} ({{ages}}), la fine del piano, con poco o nessun margine. Il saldo più basso è di circa {{lowest}}, a fine {{lowestYear}}.",
       "savingsRunOut": "Con queste ipotesi i risparmi si esauriscono nel {{year}} ({{ages}}); dopo, la spesa supera il reddito.",
       "withoutLumpSums": "Senza le somme una tantum previste:",
       "periodsSummary_one": "Reddito e spesa anno per anno ({{count}} periodo)",
@@ -1873,6 +1874,7 @@
       "button": "Confronta le età di pensionamento",
       "atChosen": "Pensione a {{age}} anni (il tuo piano):",
       "atAge": "Pensione a {{age}} anni:",
+      "thin": "i risparmi arrivano alla fine del piano con poco o nessun margine; il saldo più basso è di circa {{lowest}}.",
       "runOut": "i risparmi si esauriscono nel {{year}} ({{ages}}).",
       "lasts": "i risparmi durano fino alla fine del piano; il saldo più basso è {{lowest}}.",
       "unknown": "il saldo dei risparmi non è noto, quindi non viene mostrato alcun confronto.",
@@ -5716,6 +5718,7 @@
       "source": {
         "run": "impostato per questa esecuzione",
         "saved": "salvato in questa pagina",
+        "savedStale": "usato in questa esecuzione; la pagina è cambiata da allora",
         "previous_run": "da un'esecuzione precedente",
         "default": "valore predefinito",
         "schedule": "dal piano dei contributi",

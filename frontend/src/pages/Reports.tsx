@@ -14,6 +14,7 @@ import type {
 } from "../types";
 import { sanitizeOwners } from "../utils/owners";
 import { useDefaultOwner } from "../hooks/useDefaultOwner";
+import { ViewingOwner } from "../components/ViewingOwner";
 import { RouteContext } from "../contexts/route";
 import { completeTrackedChore } from "../choreCompletion";
 
@@ -288,7 +289,10 @@ export default function Reports() {
       {ownersLoaded && owners.length === 0 ? (
         <p className="text-sm text-[var(--surface-muted-color)]">{t("reports.noOwners")}</p>
       ) : (
-        <OwnerSelector owners={owners} selected={owner} onSelect={setOwner} />
+        <>
+          <OwnerSelector owners={owners} selected={owner} onSelect={setOwner} />
+          <ViewingOwner owners={owners} owner={owner} />
+        </>
       )}
       <div className="my-6 flex flex-col gap-3 md:flex-row md:items-center">
         <label className="mr-2 text-sm font-medium">

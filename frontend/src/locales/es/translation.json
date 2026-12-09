@@ -1758,6 +1758,7 @@
       "afterTax": "tras {{tax}} de impuestos",
       "breakdownHeading": "{{name}}: ingresos en {{year}}, el primer año jubilado (antes de impuestos)",
       "savingsLast": "Con estos supuestos, los ahorros duran hasta {{year}} ({{ages}}), el final del plan. El saldo más bajo es {{lowest}}, a finales de {{lowestYear}}.",
+      "savingsThin": "Con estos supuestos, los ahorros llegan hasta {{year}} ({{ages}}), el final del plan, con poco o ningún margen. El saldo más bajo es de unos {{lowest}}, a finales de {{lowestYear}}.",
       "savingsRunOut": "Con estos supuestos, los ahorros se agotan en {{year}} ({{ages}}); después, el gasto supera los ingresos.",
       "withoutLumpSums": "Sin las sumas puntuales previstas:",
       "periodsSummary_one": "Ingresos y gasto año a año ({{count}} periodo)",
@@ -1873,6 +1874,7 @@
       "button": "Comparar edades de jubilación",
       "atChosen": "Jubilación a los {{age}} (su plan):",
       "atAge": "Jubilación a los {{age}}:",
+      "thin": "los ahorros llegan al final del plan con poco o ningún margen; el saldo más bajo es de unos {{lowest}}.",
       "runOut": "los ahorros se agotan en {{year}} ({{ages}}).",
       "lasts": "los ahorros duran hasta el final del plan; el saldo más bajo es {{lowest}}.",
       "unknown": "no se conoce el saldo de los ahorros, así que no se muestra comparación.",
@@ -5716,6 +5718,7 @@
       "source": {
         "run": "indicado para esta ejecución",
         "saved": "guardado en esta página",
+        "savedStale": "usado en esta ejecución; la página ha cambiado desde entonces",
         "previous_run": "de una ejecución anterior",
         "default": "valor predeterminado",
         "schedule": "del calendario de aportaciones",

@@ -48,6 +48,41 @@ function driftStatus(row: RebalanceClassRow, t: TFunction): Status {
       };
 }
 
+/** Rows the table marks Overweight or Underweight: same checks, same order, as driftStatus. */
+const isOutsideBand = (row: RebalanceClassRow) =>
+  !(row.parent != null && row.parent === row.asset_class) &&
+  row.in_band === false &&
+  row.drift_pct != null;
+
+const SUMMARY_GAPS = 3;
+
+/** Neutral count of rows outside tolerance, and the largest gaps by absolute drift. */
+function DriftSummary({ plan }: { plan: RebalancePlan }) {
+  const { t } = useTranslation();
+  const tolerance = pct.format(plan.policy.tolerance_pct);
+  const outside = plan.classes.filter(isOutsideBand);
+  if (outside.length === 0)
+    return (
+      <p className="mb-2 text-sm" data-testid="drift-summary">
+        {t('strategy.drift.summaryNone', { tolerance })}
+      </p>
+    );
+  const gaps = [...outside]
+    .sort((a, b) => Math.abs(b.drift_pct ?? 0) - Math.abs(a.drift_pct ?? 0))
+    .slice(0, SUMMARY_GAPS)
+    .map((row) => `${row.label} ${formatDrift(row.drift_pct)} pp`)
+    .join(', ');
+  return (
+    <p className="mb-2 text-sm" data-testid="drift-summary">
+      {t('strategy.drift.summaryOutside', {
+        count: outside.length,
+        tolerance,
+        gaps,
+      })}
+    </p>
+  );
+}
+
 /** A sub-class row (not a split class's own "no sub-class" row). */
 const isSubRow = (row: RebalanceClassRow) =>
   row.parent != null && row.parent !== row.asset_class;
@@ -469,6 +504,7 @@ export default function DriftTable({
       aria-label={title ? heading : t('strategy.drift.ariaLabel')}
     >
       <h2 className="mb-2 text-xl">{heading}</h2>
+      <DriftSummary plan={plan} />
       <div className="overflow-x-auto">
         <table className="w-full border-collapse">
           <DriftHead />

@@ -237,6 +237,9 @@ export interface CashDragIndication {
  * the best fresh rate its own provider publishes for the same wrapper, against
  * the recorded rate. It is arithmetic on figures already on the page, never
  * added to the counted difference and never a product the money could move to.
+ * `platform_rates` is already limited by the backend to the account's own provider
+ * and wrapper (`_platform_rates` in backend/cash_drag/report.py), so no provider
+ * filter is repeated here.
  */
 export function uncountedIndications(
   accounts: CashDragAccount[]

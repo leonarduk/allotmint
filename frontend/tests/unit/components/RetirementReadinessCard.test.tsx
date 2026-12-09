@@ -223,6 +223,46 @@ describe('RetirementReadinessCard', () => {
     ).toBeInTheDocument();
   });
 
+  it('does not duplicate a change the run already named, and keeps the saved label when the page matches (#11887)', async () => {
+    mockLatest.mockResolvedValue({
+      ...report,
+      inputs: {
+        pot_gbp: 110000,
+        retirement_age: 56,
+        death_age: 90,
+        state_pension_annual: 7000,
+        sources: {
+          retirement_age: 'saved',
+          death_age: 'saved',
+          state_pension_annual: 'saved',
+        },
+      },
+      assumption_changes: [
+        { label: 'retirement age', input: 'retirement_age' },
+      ],
+    });
+    mockHistory.mockResolvedValue({ owner: 'alex', trend });
+    mockSettings.mockResolvedValue({
+      retirement_age: 57,
+      death_age: 90,
+      state_pension_annual: 9000,
+    });
+    render(<RetirementReadinessCard owner="alex" />);
+
+    expect(
+      await screen.findAllByText('Changed since the last run: retirement age')
+    ).toHaveLength(1);
+    expect(
+      screen.getByText('Changed since the last run: State Pension')
+    ).toBeInTheDocument();
+    expect(
+      screen.getByTestId('retirement-readiness-input-statePension')
+    ).toHaveTextContent('used in this run');
+    expect(
+      screen.getByTestId('retirement-readiness-input-deathAge')
+    ).toHaveTextContent('saved on this page');
+  });
+
   it('copes with a report stored before inputs had sources', async () => {
     mockLatest.mockResolvedValue({
       ...report,

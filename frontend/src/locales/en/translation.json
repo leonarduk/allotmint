@@ -1897,6 +1897,7 @@
     "totalAnnualIncome": "Total annual income (before tax)",
     "totalMonthlyIncome": "Total monthly income (before tax)",
     "careerPath": {
+      "cashNote": "This rate is applied to the whole pension pot, including any part of it held as cash. Cash inside a pension is not given a lower rate of its own.",
       "accelerated": {
         "helper": "Higher assumed annual growth, with more risk",
         "label": "Higher risk"
@@ -1926,6 +1927,7 @@
     "jumpToResult": "Jump to result",
     "forecastButton": "Forecast",
     "future": {
+      "planEnd": "Results run to {{year}}, the last year of {{name}}’s plan (age {{age}}, the year before their “Plan until age” of {{until}}). Each person's forecast stops at their own “Plan until age”, and the table ends in the year the last plan ends.",
       "heading": "See what retirement could look like",
       "kicker": "Future you",
       "outOfDate": "Inputs have changed since this forecast. Press Forecast to update these results."

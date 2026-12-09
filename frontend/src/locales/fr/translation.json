@@ -1903,6 +1903,7 @@
     "totalAnnualIncome": "Revenu annuel total (avant impôt)",
     "totalMonthlyIncome": "Revenu mensuel total (avant impôt)",
     "careerPath": {
+      "cashNote": "Ce taux s’applique à l’ensemble de la retraite, y compris la part détenue en liquidités. Les liquidités d’une retraite n’ont pas de taux propre plus bas.",
       "accelerated": {
         "helper": "Croissance annuelle supposée plus forte, avec plus de risque",
         "label": "Risque plus élevé"
@@ -1932,6 +1933,7 @@
     "jumpToResult": "Aller au résultat",
     "forecastButton": "Prévoir",
     "future": {
+      "planEnd": "Les résultats vont jusqu’en {{year}}, dernière année du plan de {{name}} (âge {{age}}, l’année avant son « Planifier jusqu’à l’âge » de {{until}}). La prévision de chaque personne s’arrête à son propre « Planifier jusqu’à l’âge », et le tableau s’arrête l’année où le dernier plan se termine.",
       "heading": "À quoi pourrait ressembler votre retraite",
       "kicker": "Vous dans le futur",
       "outOfDate": "Les données ont changé depuis cette prévision. Appuyez sur « Prévoir » pour actualiser les résultats."

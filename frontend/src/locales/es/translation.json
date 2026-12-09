@@ -1903,6 +1903,7 @@
     "totalAnnualIncome": "Ingreso anual total (antes de impuestos)",
     "totalMonthlyIncome": "Ingreso mensual total (antes de impuestos)",
     "careerPath": {
+      "cashNote": "Esta tasa se aplica a todo el fondo de pensión, incluida la parte mantenida en efectivo. El efectivo dentro de una pensión no tiene una tasa propia más baja.",
       "accelerated": {
         "helper": "Mayor crecimiento anual supuesto, con más riesgo",
         "label": "Mayor riesgo"
@@ -1932,6 +1933,7 @@
     "jumpToResult": "Ir al resultado",
     "forecastButton": "Pronosticar",
     "future": {
+      "planEnd": "Los resultados llegan hasta {{year}}, el último año del plan de {{name}} (edad {{age}}, el año anterior a su «Planificar hasta la edad» de {{until}}). La previsión de cada persona termina en su propia «Planificar hasta la edad», y la tabla termina en el año en que acaba el último plan.",
       "heading": "Cómo podría ser tu jubilación",
       "kicker": "Tu yo del futuro",
       "outOfDate": "Los datos han cambiado desde esta previsión. Pulsa «Pronosticar» para actualizar los resultados."

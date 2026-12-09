@@ -1903,6 +1903,7 @@
     "totalAnnualIncome": "Rendimento anual total (antes de impostos)",
     "totalMonthlyIncome": "Rendimento mensal total (antes de impostos)",
     "careerPath": {
+      "cashNote": "Esta taxa aplica-se a todo o fundo de pensões, incluindo a parte detida em dinheiro. O dinheiro dentro de uma pensão não tem uma taxa própria mais baixa.",
       "accelerated": {
         "helper": "Crescimento anual presumido mais alto, com mais risco",
         "label": "Risco mais alto"
@@ -1932,6 +1933,7 @@
     "jumpToResult": "Ir para o resultado",
     "forecastButton": "Prever",
     "future": {
+      "planEnd": "Os resultados vão até {{year}}, último ano do plano de {{name}} (idade {{age}}, o ano anterior à sua «Planear até à idade» de {{until}}). A previsão de cada pessoa termina na sua própria «Planear até à idade», e a tabela termina no ano em que acaba o último plano.",
       "heading": "Como poderá ser a sua reforma",
       "kicker": "O seu eu futuro",
       "outOfDate": "Os dados mudaram desde esta previsão. Prima «Prever» para atualizar os resultados."

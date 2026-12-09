@@ -595,6 +595,33 @@ export default function PensionForecast() {
     ? netRetirementIncome(retirementIncomeBreakdown, projectedPot ?? undefined)
     : retirementIncomeTotal;
 
+  // The cashflow runs to the last forecast year of anyone in the plan, and each
+  // forecast stops at that person's own "Plan until age" (#11913).
+  let planEnd: {
+    year: number;
+    name: string;
+    age: number;
+    birthYear: number;
+  } | null = null;
+  for (const person of combined?.people ?? []) {
+    const birthYear = Number(person.forecast.dob?.slice(0, 4));
+    const rows = person.forecast.forecast;
+    if (!Number.isFinite(birthYear) || birthYear <= 0 || rows.length === 0) {
+      continue;
+    }
+    const age = Math.max(...rows.map((row) => row.age));
+    // The forecast covers each age before "Plan until age", so the last row is
+    // the year before it. A tie goes to the earlier-born person.
+    const year = birthYear + age;
+    if (
+      planEnd === null ||
+      year > planEnd.year ||
+      (year === planEnd.year && birthYear < planEnd.birthYear)
+    ) {
+      planEnd = { year, name: person.name, age, birthYear };
+    }
+  }
+
   let banner:
     | { variant: "success" | "warning" | "info"; message: string }
     | null = null;
@@ -934,6 +961,15 @@ export default function PensionForecast() {
               }))}
               helper={selectedCareerPath.helper}
             />
+            <p
+              data-testid="growth-assumption-note"
+              className="text-xs text-[var(--surface-muted-color)]"
+            >
+              {t(
+                "pensionForecast.careerPath.cashNote",
+                "This rate is applied to the whole pension pot, including any part of it held as cash. Cash inside a pension is not given a lower rate of its own.",
+              )}
+            </p>
             <ContributionControl
               side="own"
               owner={owner}
@@ -1283,6 +1319,21 @@ export default function PensionForecast() {
             data-testid="pension-results"
             data-stale={stale}
           >
+            {planEnd && (
+              <p
+                data-testid="plan-end-note"
+                className="text-xs text-[var(--surface-muted-color)]"
+              >
+                {t("pensionForecast.future.planEnd", {
+                  year: planEnd.year,
+                  name: planEnd.name,
+                  age: planEnd.age,
+                  until: planEnd.age + 1,
+                  defaultValue:
+                    "Results run to {{year}}, the last year of {{name}}'s plan (age {{age}}, the year before their \"Plan until age\" of {{until}}). Each person's forecast stops at their own \"Plan until age\", and the table ends in the year the last plan ends.",
+                })}
+              </p>
+            )}
             {combined && (
               <CombinedPensionCashflow
                 {...combined}

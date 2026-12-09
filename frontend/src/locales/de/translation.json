@@ -1903,6 +1903,7 @@
     "totalAnnualIncome": "Jährliches Gesamteinkommen (vor Steuern)",
     "totalMonthlyIncome": "Monatliches Gesamteinkommen (vor Steuern)",
     "careerPath": {
+      "cashNote": "Dieser Satz gilt für den gesamten Rententopf, auch für den Teil, der als Bargeld gehalten wird. Bargeld in einer Rente erhält keinen eigenen, niedrigeren Satz.",
       "accelerated": {
         "helper": "Höheres angenommenes Jahreswachstum mit mehr Risiko",
         "label": "Höheres Risiko"
@@ -1932,6 +1933,7 @@
     "jumpToResult": "Zum Ergebnis springen",
     "forecastButton": "Prognose",
     "future": {
+      "planEnd": "Die Ergebnisse reichen bis {{year}}, dem letzten Planjahr von {{name}} (Alter {{age}}, das Jahr vor „Planen bis Alter“ {{until}}). Die Prognose jeder Person endet bei ihrem eigenen „Planen bis Alter“; die Tabelle endet in dem Jahr, in dem der letzte Plan endet.",
       "heading": "So könnte Ihr Ruhestand aussehen",
       "kicker": "Ihr zukünftiges Ich",
       "outOfDate": "Die Eingaben haben sich seit dieser Prognose geändert. Drücken Sie „Prognose“, um die Ergebnisse zu aktualisieren."

@@ -1808,6 +1808,7 @@
       "lumpSumRelianceRunOut_other": "Dieser Plan stützt sich auf {{count}} erwartete Einmalzahlungen; ohne sie sind die Ersparnisse {{year}} aufgebraucht.",
       "lumpSumRelianceThin_one": "Dieser Plan stützt sich auf {{count}} erwartete Einmalzahlung; ohne sie bleibt kaum oder kein Spielraum.",
       "lumpSumRelianceThin_other": "Dieser Plan stützt sich auf {{count}} erwartete Einmalzahlungen; ohne sie bleibt kaum oder kein Spielraum.",
+      "lumpSumRelianceSee": "Siehe den Vergleich unten.",
       "periodsSummary_one": "Einkommen und Ausgaben je Jahr ({{count}} Zeitraum)",
       "periodsSummary_other": "Einkommen und Ausgaben je Jahr ({{count}} Zeiträume)",
       "breakdownNote": "Das sind die Zahlen für {{year}} aus der Cashflow-Tabelle unten. Die Haushaltsausgaben in diesem Jahr betragen {{spending}}, davon werden {{savings}} aus Ersparnissen gedeckt.",

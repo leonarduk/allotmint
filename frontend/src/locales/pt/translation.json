@@ -1808,6 +1808,7 @@
       "lumpSumRelianceRunOut_other": "Este plano depende de {{count}} pagamentos únicos esperados; sem eles, as poupanças esgotam-se em {{year}}.",
       "lumpSumRelianceThin_one": "Este plano depende de {{count}} pagamento único esperado; sem ele, a margem é pequena ou nula.",
       "lumpSumRelianceThin_other": "Este plano depende de {{count}} pagamentos únicos esperados; sem eles, a margem é pequena ou nula.",
+      "lumpSumRelianceSee": "Veja a comparação abaixo.",
       "periodsSummary_one": "Rendimento e despesa ano a ano ({{count}} período)",
       "periodsSummary_other": "Rendimento e despesa ano a ano ({{count}} períodos)",
       "breakdownNote": "Estes são os valores de {{year}} na tabela de fluxo de caixa abaixo. A despesa do agregado nesse ano é {{spending}}, dos quais {{savings}} são cobertos por poupanças.",

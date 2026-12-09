@@ -1808,6 +1808,7 @@
       "lumpSumRelianceRunOut_other": "Este plan depende de {{count}} pagos únicos esperados; sin ellos, los ahorros se agotan en {{year}}.",
       "lumpSumRelianceThin_one": "Este plan depende de {{count}} pago único esperado; sin él, queda poco o ningún margen.",
       "lumpSumRelianceThin_other": "Este plan depende de {{count}} pagos únicos esperados; sin ellos, queda poco o ningún margen.",
+      "lumpSumRelianceSee": "Véase la comparación más abajo.",
       "periodsSummary_one": "Ingresos y gasto año a año ({{count}} periodo)",
       "periodsSummary_other": "Ingresos y gasto año a año ({{count}} periodos)",
       "breakdownNote": "Son las cifras de {{year}} de la tabla de flujo de caja de abajo. El gasto del hogar ese año es {{spending}}, y {{savings}} se cubren con ahorros.",

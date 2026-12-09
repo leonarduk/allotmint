@@ -1808,6 +1808,7 @@
       "lumpSumRelianceRunOut_other": "Ce plan repose sur {{count}} versements uniques attendus ; sans eux, l'épargne est épuisée en {{year}}.",
       "lumpSumRelianceThin_one": "Ce plan repose sur {{count}} versement unique attendu ; sans lui, la marge est faible ou nulle.",
       "lumpSumRelianceThin_other": "Ce plan repose sur {{count}} versements uniques attendus ; sans eux, la marge est faible ou nulle.",
+      "lumpSumRelianceSee": "Voir la comparaison ci-dessous.",
       "periodsSummary_one": "Revenus et dépenses année par année ({{count}} période)",
       "periodsSummary_other": "Revenus et dépenses année par année ({{count}} périodes)",
       "breakdownNote": "Ce sont les chiffres de {{year}} du tableau de flux de trésorerie ci-dessous. Les dépenses du foyer cette année-là sont de {{spending}}, dont {{savings}} couverts par l'épargne.",

@@ -405,11 +405,14 @@ function SavingsVerdict({
               ? 'pensionForecast.combine.lumpSumRelianceRunOut'
               : 'pensionForecast.combine.lumpSumRelianceThin',
             { count: reliance.count, year: reliance.runOutYear }
-          )}
+          )}{' '}
+          <a href="#lump-sum-without" className="underline">
+            {t('pensionForecast.combine.lumpSumRelianceSee')}
+          </a>
         </p>
       )}
       {alone && (
-        <p>
+        <p id="lump-sum-without">
           {t('pensionForecast.combine.withoutLumpSums')} {alone}
         </p>
       )}

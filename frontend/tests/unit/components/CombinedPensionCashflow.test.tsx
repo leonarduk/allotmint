@@ -485,6 +485,8 @@ describe('CombinedPensionCashflow single-person household', () => {
       essential.lumpSums = [
         { year: thisYear, amount: 1200000, label: 'Gift' },
         { year: thisYear + 1, amount: 300000, label: 'Sale' },
+        { year: thisYear, amount: 0, label: 'Placeholder' },
+        { year: thisYear - 20, amount: 5000, label: 'Past' },
       ];
       const { container } = renderWithI18n(
         <CombinedPensionCashflow
@@ -496,6 +498,10 @@ describe('CombinedPensionCashflow single-person household', () => {
         />
       );
       const line = container.querySelector('[data-testid="lump-sum-reliance"]');
+      expect(line?.querySelector('a')?.getAttribute('href')).toBe(
+        '#lump-sum-without'
+      );
+      expect(container.querySelector('#lump-sum-without')).not.toBeNull();
       expect(line?.textContent).toMatch(
         /relies on 2 expected lump sums; without them the savings run out in \d{4}\./
       );

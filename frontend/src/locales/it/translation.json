@@ -1808,6 +1808,7 @@
       "lumpSumRelianceRunOut_other": "Questo piano dipende da {{count}} somme una tantum previste; senza di esse i risparmi si esauriscono nel {{year}}.",
       "lumpSumRelianceThin_one": "Questo piano dipende da {{count}} somma una tantum prevista; senza di essa il margine è scarso o nullo.",
       "lumpSumRelianceThin_other": "Questo piano dipende da {{count}} somme una tantum previste; senza di esse il margine è scarso o nullo.",
+      "lumpSumRelianceSee": "Vedi il confronto qui sotto.",
       "periodsSummary_one": "Reddito e spesa anno per anno ({{count}} periodo)",
       "periodsSummary_other": "Reddito e spesa anno per anno ({{count}} periodi)",
       "breakdownNote": "Sono le cifre del {{year}} nella tabella del flusso di cassa qui sotto. La spesa della famiglia quell'anno è {{spending}}, di cui {{savings}} coperti dai risparmi.",

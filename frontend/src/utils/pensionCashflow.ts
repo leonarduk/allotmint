@@ -1087,8 +1087,18 @@ export function lumpSumDependency(
   withRows: CashflowRow[],
   withoutRows: CashflowRow[]
 ): LumpSumDependency | null {
+  // Only lump sums that reach the plan: non-zero and within its years.
+  const first = withRows[0]?.year ?? 0;
+  const last = withRows[withRows.length - 1]?.year ?? -1;
   const count = people.reduce(
-    (total, person) => total + (person.lumpSums?.length ?? 0),
+    (total, person) =>
+      total +
+      (person.lumpSums ?? []).filter(
+        (lump) =>
+          Math.abs(lump.amount) >= 0.005 &&
+          lump.year >= first &&
+          lump.year <= last
+      ).length,
     0
   );
   const withOutlook = savingsOutlook(withRows);

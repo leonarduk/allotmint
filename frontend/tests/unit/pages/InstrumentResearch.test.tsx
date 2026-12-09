@@ -96,7 +96,7 @@ const defaultConfig: ConfigContextValue = {
   setRelativeViewEnabled: () => {},
 };
 
-function renderPage(config?: Partial<ConfigContextValue>) {
+function renderPage(config?: Partial<ConfigContextValue>, path = "/research/AAA") {
   const value: ConfigContextValue = {
     ...defaultConfig,
     ...config,
@@ -105,7 +105,7 @@ function renderPage(config?: Partial<ConfigContextValue>) {
   };
   return render(
     <configContext.Provider value={value}>
-      <MemoryRouter initialEntries={["/research/AAA"]}>
+      <MemoryRouter initialEntries={[path]}>
         <Routes>
           <Route path="/" element={<div>Home</div>} />
           <Route path="/screener" element={<div>Screener Page</div>} />
@@ -328,6 +328,37 @@ describe("InstrumentResearch page", () => {
     expect(
       await screen.findByRole("heading", { name: /Recent Prices/i }),
     ).toBeInTheDocument();
+  });
+
+  it("shows a headline index as points, without share-only sections (#11942)", async () => {
+    mockUseInstrumentHistory.mockReturnValue({
+      data: {
+        ticker: "^FTSE",
+        name: "FTSE 100",
+        prices: [
+          { date: "2024-01-11", close: 7900 },
+          { date: "2024-01-12", close: 8000.5 },
+        ],
+        positions: [],
+        currency: "GBP",
+        base_currency: "GBP",
+      },
+      loading: false,
+      error: null,
+    } as any);
+
+    renderPage(undefined, "/research/%5EFTSE");
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: /FTSE 100/ }),
+    ).toBeInTheDocument();
+    const lastCloseRow = screen.getByText("Last Close").closest("div");
+    expect(
+      within(lastCloseRow as HTMLElement).getByText("8,000.50"),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Positions" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Edit" })).not.toBeInTheDocument();
+    expect(mockListInstrumentMetadataScan).not.toHaveBeenCalled();
   });
 
   it("fetches a default 365d overview range on cold load", () => {

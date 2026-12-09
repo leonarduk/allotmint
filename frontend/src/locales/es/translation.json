@@ -955,7 +955,9 @@
       "close": "£ Cierre",
       "date": "Fecha",
       "delta": "Δ £",
-      "deltaPct": "Δ %"
+      "deltaPct": "Δ %",
+      "indexClose": "Cierre",
+      "indexDelta": "Δ"
     },
     "range": "Rango:",
     "rangeOptions": {

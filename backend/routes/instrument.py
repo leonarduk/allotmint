@@ -33,9 +33,11 @@ from backend.common.instruments import get_instrument_meta, list_instruments
 from backend.common.portfolio import build_owner_portfolio, price_raw_holdings
 from backend.common.portfolio_loader import list_portfolios
 from backend.common.portfolio_utils import get_security_meta
+from backend.common.risk_return import benchmark_closes
 from backend.common.ticker_utils import canonical_ticker
 from backend.config import config
 from backend.logging_setup import sanitise_log_value
+from backend.routes.market import index_info
 from backend.timeseries.cache import load_meta_timeseries_range
 from backend.timeseries.fetch_yahoo_timeseries import YAHOO_PRICE_BASIS
 from backend.utils.fx_rates import fetch_fx_rate_range
@@ -494,6 +496,41 @@ def _render_html(
     )
 
 
+def _index_response(ticker: str, start: date, end: date, days: int, format: str):
+    """Price history of a headline index (``^FTSE``...), in its own points.
+
+    Indices are not instruments: nothing is stored for them and nobody holds
+    one, so the closes come from Yahoo and ``positions`` is empty (#11942).
+    """
+
+    info = index_info(ticker)
+    if info is None:
+        raise HTTPException(status_code=404, detail="Unknown index")
+    closes = benchmark_closes(info.symbol, start, end)
+    if closes.empty:
+        raise HTTPException(status_code=404, detail="No price history available")
+    if format != "json":
+        df = pd.DataFrame({"Date": closes.index, "Close": closes.to_numpy()})
+        window_days = days if days > 0 else (closes.index[-1] - closes.index[0]).days + 1
+        return HTMLResponse(_render_html(ticker=info.symbol, df=df, positions=[], window_days=window_days))
+    prices = [{"date": _as_iso(day), "close": float(close)} for day, close in closes.items()]
+    return JSONResponse(
+        {
+            "ticker": info.symbol,
+            "from": start.isoformat(),
+            "to": end.isoformat(),
+            "rows": len(prices),
+            "positions": [],
+            "prices": prices,
+            "currency": info.currency,
+            "name": info.name,
+            "sector": None,
+            "ongoing_charge_pct": None,
+            "base_currency": info.currency,
+        }
+    )
+
+
 # ────────────────────────────────────────────────────────────────
 # route
 # ────────────────────────────────────────────────────────────────
@@ -539,6 +576,8 @@ def instrument(
     if resolved_start > resolved_end:
         raise HTTPException(status_code=400, detail="start_date must not be after end_date")
     start = resolved_start
+    if ticker.startswith("^"):
+        return _index_response(ticker, start, resolved_end, days, format)
     tkr, exch = (ticker.split(".", 1) + ["L"])[:2]
 
     # ── history ────────────────────────────────────────────────

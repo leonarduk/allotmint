@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { MemoryRouter } from 'react-router-dom';
 import {
   IndexBenchmarkRows,
   IndexRowsToggle,
@@ -96,11 +97,13 @@ vi.mock('@/api', () => ({
 
 const renderRows = (relativeViewEnabled = false) =>
   render(
-    <table>
-      <tbody>
-        <IndexBenchmarkRows relativeViewEnabled={relativeViewEnabled} />
-      </tbody>
-    </table>
+    <MemoryRouter>
+      <table>
+        <tbody>
+          <IndexBenchmarkRows relativeViewEnabled={relativeViewEnabled} />
+        </tbody>
+      </table>
+    </MemoryRouter>
   );
 
 const cellTexts = (row: HTMLElement) =>
@@ -112,6 +115,18 @@ describe('IndexBenchmarkRows', () => {
   beforeEach(() => {
     mockGetIndexSummary.mockClear();
     mockGetIndexSummary.mockImplementation(() => Promise.resolve(summary));
+  });
+
+  it('links each index name to its detail page', async () => {
+    renderRows();
+
+    expect(
+      await screen.findByRole('link', { name: 'FTSE 100' })
+    ).toHaveAttribute('href', '/research/%5EFTSE');
+    expect(screen.getByRole('link', { name: 'S&P 500' })).toHaveAttribute(
+      'href',
+      '/research/%5EGSPC'
+    );
   });
 
   it('renders each index in points with money-only columns blank', async () => {

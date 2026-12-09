@@ -4,6 +4,8 @@ import { useTranslation } from "react-i18next";
 import { getInstrumentDetail, getInstrumentIntraday, getTransactions } from "../api";
 import { money, percent, quotedPrice } from "../lib/money";
 import { translateInstrumentType } from "../lib/instrumentType";
+import { isIndexSymbol } from "../lib/researchSymbol";
+import { formatIndexLevel } from "./market/chartFormat";
 import {
   COST_BASIS_BOOK_SUSPECT,
   isCostBasisEstimate,
@@ -729,7 +731,13 @@ export function InstrumentDetail({
     instrumentCurrency != null &&
     reportingCurrency != null &&
     instrumentCurrency !== reportingCurrency;
+  // An index is quoted in points, not money, and has no stored timeseries,
+  // charges, trades or FX split to show (#11942).
+  const isIndex = isIndexSymbol(ticker);
   const formatDisplayAmount = (amount: number | null | undefined, currency: string) => {
+    if (isIndex) {
+      return typeof amount === "number" && Number.isFinite(amount) ? formatIndexLevel(amount) : "—";
+    }
     const normalized = normaliseCurrency(currency);
     if (normalized != null && normalized === reportingCurrency) {
       return money(amount, normalized);
@@ -970,6 +978,11 @@ export function InstrumentDetail({
           <RelativeViewToggle />
         </div>
       </div>
+      {isIndex ? (
+        <div style={{ fontSize: "0.85rem", color: palette.muted }}>
+          {ticker} • {displayCurrency}
+        </div>
+      ) : (
       <div style={{ fontSize: "0.85rem", color: palette.muted }}>
         {ticker} • {displayCurrency} • {translateInstrumentType(t, instrument_type)} • {" "}
         {sector && (
@@ -995,6 +1008,7 @@ export function InstrumentDetail({
           {t("instrumentDetail.edit")}
         </Link>
       </div>
+      )}
       <div style={{ fontSize: "0.85rem", marginBottom: "1rem" }}>
         <span
           style={{
@@ -1059,14 +1073,16 @@ export function InstrumentDetail({
               />{" "}
               {t("instrumentDetail.bollingerBands")}
             </label>
-            <label style={{ fontSize: "0.85rem", marginLeft: "0.5rem" }}>
-              <input
-                type="checkbox"
-                checked={showTrades}
-                onChange={(e) => setShowTrades(e.target.checked)}
-              />{" "}
-              {t("instrumentDetail.tradeMarkers")}
-            </label>
+            {!isIndex && (
+              <label style={{ fontSize: "0.85rem", marginLeft: "0.5rem" }}>
+                <input
+                  type="checkbox"
+                  checked={showTrades}
+                  onChange={(e) => setShowTrades(e.target.checked)}
+                />{" "}
+                {t("instrumentDetail.tradeMarkers")}
+              </label>
+            )}
             {hiddenTradeCount > 0 && (
               <span
                 data-testid="trade-markers-hidden"
@@ -1255,13 +1271,15 @@ export function InstrumentDetail({
         </ResponsiveContainer>
       )}
 
-      <FxReturnSplitPanel
-        ticker={ticker}
-        days={days}
-        mutedColor={palette.muted}
-        positiveColor={palette.positive}
-        negativeColor={palette.negative}
-      />
+      {!isIndex && (
+        <FxReturnSplitPanel
+          ticker={ticker}
+          days={days}
+          mutedColor={palette.muted}
+          positiveColor={palette.positive}
+          negativeColor={palette.negative}
+        />
+      )}
 
       {!hidePositions && (
         <>
@@ -1288,8 +1306,8 @@ export function InstrumentDetail({
         <thead>
           <tr>
             <th className={tableStyles.cell}>{t("instrumentDetail.priceColumns.date")}</th>
-            <th className={`${tableStyles.cell} ${tableStyles.right}`}>{t("instrumentDetail.priceColumns.close")}</th>
-            <th className={`${tableStyles.cell} ${tableStyles.right}`}>{t("instrumentDetail.priceColumns.delta")}</th>
+            <th className={`${tableStyles.cell} ${tableStyles.right}`}>{t(`instrumentDetail.priceColumns.${isIndex ? "indexClose" : "close"}`)}</th>
+            <th className={`${tableStyles.cell} ${tableStyles.right}`}>{t(`instrumentDetail.priceColumns.${isIndex ? "indexDelta" : "delta"}`)}</th>
             <th className={`${tableStyles.cell} ${tableStyles.right}`}>{t("instrumentDetail.priceColumns.deltaPct")}</th>
           </tr>
         </thead>

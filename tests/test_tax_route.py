@@ -348,4 +348,6 @@ def test_planned_pension_forecast_os_error_is_unreadable(monkeypatch, tmp_path):
 
     monkeypatch.setattr("backend.routes.tax.load_schedule", lambda owner, root: _schedule([]))
     monkeypatch.setattr("backend.routes.tax.load_pension_settings", denied)
-    assert planned_pension_contributions("bob", tmp_path / "accounts", {}, date(2026, 12, 9)) == {"unreadable": True}
+    assert planned_pension_contributions("bob", tmp_path / "accounts", {}, date(2026, 12, 9)) == {
+        "unreadable": True
+    }

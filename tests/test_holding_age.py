@@ -65,3 +65,7 @@ def test_annotate_combined_uses_longest_and_unknown_is_null():
     assert aaa["held_since"] == "2025-06-01"
     assert [a["days_held"] for a in aaa["accounts"]] == [151, 365]
     assert bbb["days_held"] is None and bbb["accounts"][0]["held_since"] is None
+
+
+def test_rows_without_a_ticker_or_name_are_skipped():
+    assert holding_start_dates([{"type": "BUY", "date": "2025-01-01", "units": 3}]) == {}

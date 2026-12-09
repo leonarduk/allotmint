@@ -366,3 +366,10 @@ describe('DaysHeld (#11862)', () => {
     expect(screen.getAllByText('412 days (1y 1m)')).toHaveLength(2);
   });
 });
+
+describe('DaysHeld mismatch (#11862)', () => {
+  it('shows a dash when days is sent without a start date', () => {
+    render(<DaysHeld days={5} since={null} />);
+    expect(screen.getByText('-')).toBeInTheDocument();
+  });
+});

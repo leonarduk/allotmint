@@ -1785,7 +1785,7 @@
       "surplusSolo": "À partir de {{year}}, à la retraite, le revenu après impôt est de {{total}} par an, soit {{gap}} au-dessus de l'objectif de {{spending}}.",
       "shortfallSolo": "À partir de {{year}}, à la retraite, le revenu après impôt est de {{total}} par an, soit {{gap}} en dessous de l'objectif de {{spending}}.",
       "cashflowHeadingSolo": "Flux de trésorerie",
-      "isaStart": "L'épargne cumulée part de {{amount}}, la valeur actuelle des ISA détenus.",
+      "isaStart": "L'épargne cumulée part de {{amount}}, la valeur actuelle des ISA et autres comptes d'épargne hors retraite détenus.",
       "isaFailed": "Impossible de lire les ISA, l'épargne cumulée part donc de zéro : {{error}}",
       "surplusWorking": "À partir de {{year}}, tant que {{working}} travaille encore, le revenu combiné après impôt est de {{total}} par an, soit {{gap}} au-dessus des dépenses actuelles de {{spending}}.",
       "shortfallWorking": "À partir de {{year}}, tant que {{working}} travaille encore, le revenu combiné après impôt est de {{total}} par an, soit {{gap}} en dessous des dépenses actuelles de {{spending}}.",

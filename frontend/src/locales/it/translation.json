@@ -1785,7 +1785,7 @@
       "surplusSolo": "Dal {{year}}, in pensione, il reddito al netto delle imposte è {{total}} l'anno, {{gap}} sopra l'obiettivo di {{spending}}.",
       "shortfallSolo": "Dal {{year}}, in pensione, il reddito al netto delle imposte è {{total}} l'anno, {{gap}} sotto l'obiettivo di {{spending}}.",
       "cashflowHeadingSolo": "Flusso di cassa",
-      "isaStart": "Il saldo risparmi parte da {{amount}}, il valore odierno degli ISA posseduti.",
+      "isaStart": "Il saldo risparmi parte da {{amount}}, il valore odierno degli ISA e degli altri conti di risparmio non pensionistici posseduti.",
       "isaFailed": "Impossibile leggere gli ISA, quindi il saldo risparmi parte da zero: {{error}}",
       "surplusWorking": "Dal {{year}}, mentre {{working}} lavora ancora, il reddito complessivo al netto delle imposte è {{total}} l'anno, {{gap}} sopra le spese attuali di {{spending}}.",
       "shortfallWorking": "Dal {{year}}, mentre {{working}} lavora ancora, il reddito complessivo al netto delle imposte è {{total}} l'anno, {{gap}} sotto le spese attuali di {{spending}}.",

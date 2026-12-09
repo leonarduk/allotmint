@@ -1785,7 +1785,7 @@
       "surplusSolo": "Desde {{year}}, ya en la jubilación, los ingresos después de impuestos son {{total}} al año, {{gap}} por encima del objetivo de {{spending}}.",
       "shortfallSolo": "Desde {{year}}, ya en la jubilación, los ingresos después de impuestos son {{total}} al año, {{gap}} por debajo del objetivo de {{spending}}.",
       "cashflowHeadingSolo": "Flujo de caja",
-      "isaStart": "El saldo ahorrado parte de {{amount}}, el valor actual de las ISA.",
+      "isaStart": "El saldo ahorrado parte de {{amount}}, el valor actual de las ISA y otras cuentas de ahorro fuera de la pensión.",
       "isaFailed": "No se pudieron leer las ISA, así que el saldo ahorrado empieza en cero: {{error}}",
       "surplusWorking": "Desde {{year}}, mientras {{working}} sigue trabajando, los ingresos combinados después de impuestos son {{total}} al año, {{gap}} por encima de los gastos actuales de {{spending}}.",
       "shortfallWorking": "Desde {{year}}, mientras {{working}} sigue trabajando, los ingresos combinados después de impuestos son {{total}} al año, {{gap}} por debajo de los gastos actuales de {{spending}}.",

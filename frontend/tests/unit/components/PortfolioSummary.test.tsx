@@ -411,3 +411,30 @@ describe("estimated cost (#10095)", () => {
     expect(screen.queryByText(/estimated cost/)).toBeNull();
   });
 });
+
+describe("overdrawn cash (#11891)", () => {
+  const cash = (v: number) =>
+    holding({
+      ticker: "CASH.GBP",
+      instrument_type: "cash",
+      market_value_gbp: v,
+      cost_basis_gbp: 0,
+      effective_cost_basis_gbp: 0,
+      gain_gbp: 0,
+    });
+
+  it("reports negative cash balances and explains them on the cash card", () => {
+    const totals = computePortfolioTotals([account([cash(500)]), account([cash(-120)])]);
+    expect(totals.totalCash).toBe(380);
+    expect(totals.overdrawnCashGbp).toBe(-120);
+    render(<PortfolioSummary totals={totals} />);
+    expect(screen.getByText(/negative \(overdrawn\) cash/)).toBeInTheDocument();
+  });
+
+  it("shows no overdrawn note when no cash is negative", () => {
+    const totals = computePortfolioTotals([account([cash(500)])]);
+    expect(totals.overdrawnCashGbp).toBe(0);
+    render(<PortfolioSummary totals={totals} />);
+    expect(screen.queryByText(/overdrawn/)).toBeNull();
+  });
+});

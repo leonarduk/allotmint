@@ -350,6 +350,9 @@ export function AllocationCharts({ slug = "all", owners }: AllocationChartsProps
   const [view, setView] = useState<AllocationView>(initialView);
   const [breakdowns, setBreakdowns] = useState<Record<HoldingView, Breakdown>>(emptyBreakdowns);
   const [domicileDiffs, setDomicileDiffs] = useState<DomicileDifferences>({});
+  // Holdings the charts drop for a zero/negative value (e.g. overdrawn cash).
+  // Dashboard totals still include them, so say so (#11891).
+  const [excluded, setExcluded] = useState({ count: 0, netGbp: 0 });
   const [showHoldings, setShowHoldings] = useState(false);
   const activeOwner = searchParams.get("owner") || null;
   const activeAccountType = activeOwner ? searchParams.get("account") || null : null;
@@ -443,6 +446,8 @@ export function AllocationCharts({ slug = "all", owners }: AllocationChartsProps
     const next = emptyBreakdowns();
     const nextDomicileDiffs: DomicileDifferences = {};
     const coreLabel = t("sleeves.core");
+    let excludedCount = 0;
+    let excludedNet = 0;
 
     for (const acct of activeAccounts) {
       for (const h of acct.holdings) {
@@ -458,6 +463,10 @@ export function AllocationCharts({ slug = "all", owners }: AllocationChartsProps
         // Visualization safeguard only: exclude invalid numeric input and non-positive values.
         // Zero creates no drawable slice and negatives typically represent short/invalid values; this does not fix upstream data quality.
         if (dropReason) {
+          if (!originalInvalid) {
+            excludedCount += 1;
+            excludedNet += mv;
+          }
           if (isDevEnvironment()) {
             console.warn("Dropped invalid holding value", {
               ticker: h.ticker,
@@ -497,6 +506,7 @@ export function AllocationCharts({ slug = "all", owners }: AllocationChartsProps
 
     setBreakdowns(next);
     setDomicileDiffs(nextDomicileDiffs);
+    setExcluded({ count: excludedCount, netGbp: excludedNet });
   }, [portfolio, activeOwner, activeAccountType, ownerSleeves, ownerLookup, t]);
 
   if (loading && !portfolio) {
@@ -579,6 +589,17 @@ export function AllocationCharts({ slug = "all", owners }: AllocationChartsProps
           {t("allocation.viewContribution")}
         </Link>
       </p>
+      {excluded.count > 0 && (
+        <p
+          className="mb-4 text-sm text-[var(--surface-muted-color)]"
+          data-testid="allocation-excluded-note"
+        >
+          {t("allocation.excludedNonPositive", {
+            count: excluded.count,
+            amount: reporting.format(excluded.netGbp),
+          })}
+        </p>
+      )}
       <div className="mb-4 flex flex-wrap gap-2">
         <button onClick={() => setView("asset")} disabled={view === "asset"}>
           {t("allocation.instrumentTypes", { defaultValue: "Instrument Types" })}

@@ -128,7 +128,8 @@ export default function RetirementReadinessCard({ owner }: { owner: string }) {
             (item) =>
               !report.assumption_changes.some((c) => c.input === item.key)
           )
-          .map((item) => staleLabels[item.key]),
+          .map((item) => staleLabels[item.key])
+          .filter((label): label is string => Boolean(label)),
       ]
     : [];
   const chartData = trend.filter(

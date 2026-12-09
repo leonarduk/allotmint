@@ -87,7 +87,11 @@ function CandidateTable({
         </thead>
         <tbody>
           {rows.map((row) => (
-            <CandidateRow key={row.id} row={row} unknown="—" />
+            <CandidateRow
+              key={row.id}
+              row={row}
+              unknown={t('cashDrag.noComparableFigure')}
+            />
           ))}
         </tbody>
       </table>

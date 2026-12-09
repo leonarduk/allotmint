@@ -5296,6 +5296,7 @@
     "unknown": "Unbekannt",
     "totalCounted": "Gezählte Konten: {{count}} ({{amount}}); nicht gezählt: {{left}} (davon ohne erfassten Zinssatz: {{unrated}}).",
     "notComputed": "Not computed for {{left}} of {{total}} accounts ({{amount}} of the {{of}} to compare is left out)",
+    "noComparableFigure": "Not counted: no difference worked out",
     "countedDifference": "Difference a year for the {{count}} counted accounts only: {{amount}}. The rest is not included in any figure.",
     "bankRate": "Referenz: Leitzins der Bank of England {{rate}} am {{date}} (kein Produkt).",
     "bankRateMissing": "Der Leitzins ist noch nicht gespeichert; er kommt mit der Aktualisierung der Bank-of-England-Daten.",

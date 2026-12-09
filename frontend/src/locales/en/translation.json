@@ -5289,6 +5289,7 @@
     "unknown": "Unknown",
     "totalCounted": "Accounts counted: {{count}} ({{amount}}); left out: {{left}} (of which no rate recorded: {{unrated}}).",
     "notComputed": "Not computed for {{left}} of {{total}} accounts ({{amount}} of the {{of}} to compare is left out)",
+    "noComparableFigure": "Not counted: no difference worked out",
     "countedDifference": "Difference a year for the {{count}} counted accounts only: {{amount}}. The rest is not included in any figure.",
     "bankRate": "Reference: Bank of England Bank Rate {{rate}} on {{date}} (not a product).",
     "bankRateMissing": "Bank Rate is not stored yet; it arrives with the Bank of England data refresh.",

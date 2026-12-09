@@ -278,6 +278,27 @@ describe('Cash drag page', () => {
     expect(screen.queryByTestId('cash-drag-counted-difference')).toBeNull();
   });
 
+  it('labels a row with no worked-out difference instead of a dash', async () => {
+    reportMock.mockResolvedValue(
+      report([
+        account({
+          candidates: [
+            candidate({
+              id: 'other',
+              category: 'headline',
+              difference_gbp: null,
+            }),
+          ],
+        } as never),
+      ])
+    );
+    renderPage();
+
+    expect(await screen.findByTestId('cash-drag-rate-other')).toHaveTextContent(
+      'Not counted: no difference worked out'
+    );
+  });
+
   it('shows the owner being viewed', async () => {
     renderPage();
 

@@ -5296,6 +5296,7 @@
     "unknown": "Sconosciuto",
     "totalCounted": "Conti conteggiati: {{count}} ({{amount}}); esclusi: {{left}} (di cui senza tasso: {{unrated}}).",
     "notComputed": "Not computed for {{left}} of {{total}} accounts ({{amount}} of the {{of}} to compare is left out)",
+    "noComparableFigure": "Not counted: no difference worked out",
     "countedDifference": "Difference a year for the {{count}} counted accounts only: {{amount}}. The rest is not included in any figure.",
     "bankRate": "Riferimento: Bank Rate della Bank of England {{rate}} al {{date}} (non è un prodotto).",
     "bankRateMissing": "Il Bank Rate non è ancora memorizzato; arriva con l'aggiornamento dei dati della Bank of England.",

@@ -13,6 +13,7 @@ import { loadJSON, saveJSON } from "../utils/storage";
 import { MAX_SCENARIO_HOLDING_ROWS } from "../constants/renderLimits";
 import { useDedupedRequest } from "../hooks/useDedupedRequest";
 import { useDefaultOwner } from "../hooks/useDefaultOwner";
+import { ViewingOwner } from "../components/ViewingOwner";
 import { money } from "../lib/money";
 import { FxShockPanel } from "../components/FxShockPanel";
 import StrategyStressPanel from "../components/StrategyStressPanel";
@@ -628,6 +629,7 @@ export default function ScenarioTester() {
             </select>
           </label>
         )}
+        <ViewingOwner owners={owners} owner={effectiveStressOwner} />
         {effectiveStressOwner && (
           <StrategyStressPanel
             key={effectiveStressOwner}

@@ -16,9 +16,12 @@ from backend.common import data_loader
 from backend.common.authz import ensure_owner_access
 from backend.common.child_allowances import apply_child_limits
 from backend.common.core_optional import require_core
+from backend.common.pension_settings import load_pension_settings
+from backend.common.settings_file import SettingsUnreadableError
 from backend.common.tax import harvest_losses
 from backend.config import demo_identity
 from backend.logging_setup import sanitise_log_value
+from backend.retirement.saved_forecast import saved_contribution
 from backend.routes._accounts import resolve_accounts_root
 
 try:
@@ -97,30 +100,79 @@ def tax_year_timing(today: date) -> dict[str, Any]:
 def planned_pension_contributions(
     owner: str, accounts_root: Any, allowances: Any, today: date
 ) -> dict[str, Any] | None:
-    """Saved pension schedule due so far this tax year against the recorded pension use.
+    """Pension planned so far this tax year against the recorded pension use.
 
-    ``None`` when no schedule is saved; ``{"unreadable": True}`` when it cannot be read,
-    so the page never says "no schedule" about a schedule that exists. Both figures are gross allowance pounds.
+    The plan is the saved contribution schedule when it has pension items
+    (``source: "schedule"``); otherwise the monthly contribution saved on the
+    Pension Forecast page (``source: "forecast"``, #11888). ``None`` when neither
+    exists; ``{"unreadable": True}`` when a saved source cannot be read, so the
+    page never says "nothing saved" about something that exists. Both figures are
+    gross allowance pounds. Nothing is written to either source.
     """
     try:
         schedule = load_schedule(owner, Path(accounts_root).parent)
+        pensions = [item for item in schedule.contributions if item.is_pension]
+        start, end = tax_year_bounds(today)
+        to_date = sum(
+            item.allowance_minor() for item in pensions for _ in expected_dates(item, start, today)
+        )
+        for_year = sum(
+            item.allowance_minor() for item in pensions for _ in expected_dates(item, start, end)
+        )
     except (OSError, ValueError, TypeError, KeyError, AttributeError):
         logger.warning("Contribution schedule unreadable for owner %s", sanitise_log_value(owner))
         return {"unreadable": True}
-    pensions = [item for item in schedule.contributions if item.is_pension]
-    if not pensions:
-        return None
-    start, end = tax_year_bounds(today)
-    to_date = sum(item.allowance_minor() for item in pensions for _ in expected_dates(item, start, today))
-    for_year = sum(item.allowance_minor() for item in pensions for _ in expected_dates(item, start, end))
+    recorded = _recorded_pension(allowances)
+    if pensions:
+        return _plan_payload("schedule", to_date / 100, for_year / 100, recorded)
+    return _forecast_plan(owner, accounts_root, today, recorded)
+
+
+def _recorded_pension(allowances: Any) -> float | None:
     pension = allowances.get("pension") if isinstance(allowances, dict) else None
-    recorded = float(pension["used"]) if isinstance(pension, dict) and "used" in pension else None
+    return float(pension["used"]) if isinstance(pension, dict) and "used" in pension else None
+
+
+def _plan_payload(
+    source: str, to_date: float, for_year: float, recorded: float | None
+) -> dict[str, Any]:
     return {
-        "planned_to_date_gbp": to_date / 100,
-        "planned_tax_year_gbp": for_year / 100,
+        "source": source,
+        "planned_to_date_gbp": to_date,
+        "planned_tax_year_gbp": for_year,
         "recorded_gbp": recorded,
         "carry_forward": "not_checked",
     }
+
+
+def _months_elapsed(start: date, today: date) -> int:
+    """Whole months from the tax year start (6 April) to ``today``."""
+    months = (today.year - start.year) * 12 + today.month - start.month
+    return max(0, months - (1 if today.day < start.day else 0))
+
+
+def _forecast_plan(
+    owner: str, accounts_root: Any, today: date, recorded: float | None
+) -> dict[str, Any] | None:
+    """The saved Pension Forecast contribution as a plan, ``None`` when none is saved."""
+    try:
+        saved = load_pension_settings(owner, Path(accounts_root))
+    except FileNotFoundError:
+        return None
+    except SettingsUnreadableError:
+        # An unreadable file must not read as "nothing saved".
+        logger.warning(
+            "Pension forecast settings unreadable for owner %s", sanitise_log_value(owner)
+        )
+        return {"unreadable": True}
+    annual, _ = saved_contribution(saved)
+    if annual is None:
+        return None
+    start, _ = tax_year_bounds(today)
+    monthly = annual / 12
+    return _plan_payload(
+        "forecast", round(monthly * _months_elapsed(start, today), 2), round(annual, 2), recorded
+    )
 
 
 def _owner_dob(owner: str, accounts_root: Any) -> str | None:

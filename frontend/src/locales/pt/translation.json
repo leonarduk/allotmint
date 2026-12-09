@@ -3933,7 +3933,7 @@
       "noData": "Sem dados",
       "taxYear": "Ano fiscal {{year}}",
       "usedOfTotal": "Utilizado {{used}} de {{limit}} no total",
-      "outstanding": "Em aberto: {{value}}",
+      "outstanding": "Em aberto: {{value}} (o seu limite pessoal pode ser inferior)",
       "yearEnd": "Tax year ends {{date}} ({{days}} days left)",
       "yearEndToday": "Tax year ends today ({{date}})",
       "plannedPension": "Pension, planned (saved schedule) to date: {{planned}}; recorded: {{recorded}}.",

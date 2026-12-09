@@ -1856,7 +1856,8 @@
       "totalContribution": "Contribuições mensais totais: {{total}}",
       "definedBenefitExcluded": "Fora do fundo: {{accounts}}. Uma pensão de benefício definido paga um rendimento em vez de um fundo, por isso indique a pensão anual em pensões de benefício definido.",
       "unreadPensionRecord": "O plano não lê {{files}} na pasta deste titular, por isso uma pensão registada apenas aí falta no fundo. Adicione-a como conta para a incluir.",
-      "householdTotal": "Total de {{names}}"
+      "householdTotal": "Total de {{names}}",
+      "contributionPerPerson": "{{first}}: {{firstAmount}}, {{second}}: {{secondAmount}}"
     },
     "incomeBreakdownHeading": "Repartição do rendimento de reforma",
     "incomeSources": {

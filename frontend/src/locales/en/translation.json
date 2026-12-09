@@ -1850,7 +1850,8 @@
       "pensionPotFromPortfolio": "From your latest portfolio data",
       "statePensionHelper": "Full new State Pension for {{year}} is {{weekly}} a week ({{annual}} a year), which needs 35 qualifying years of National Insurance. Check your own figure at gov.uk/check-state-pension and enter it if it differs.",
       "totalContribution": "Total monthly contributions: {{total}}",
-      "householdTotal": "Total for {{names}}"
+      "householdTotal": "Total for {{names}}",
+      "contributionPerPerson": "{{first}}: {{firstAmount}}, {{second}}: {{secondAmount}}"
     },
     "incomeBreakdownHeading": "Retirement income breakdown",
     "incomeSources": {

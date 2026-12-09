@@ -1856,7 +1856,8 @@
       "totalContribution": "Cotisations mensuelles totales : {{total}}",
       "definedBenefitExcluded": "Exclu du capital : {{accounts}}. Une pension à prestations définies verse un revenu et non un capital ; indiquez sa pension annuelle dans les pensions à prestations définies.",
       "unreadPensionRecord": "Le plan ne lit pas {{files}} dans le dossier de ce titulaire : une pension qui n'y figure que là manque donc au capital. Ajoutez-la comme compte pour l'inclure.",
-      "householdTotal": "Total pour {{names}}"
+      "householdTotal": "Total pour {{names}}",
+      "contributionPerPerson": "{{first}} : {{firstAmount}}, {{second}} : {{secondAmount}}"
     },
     "incomeBreakdownHeading": "Répartition du revenu de retraite",
     "incomeSources": {

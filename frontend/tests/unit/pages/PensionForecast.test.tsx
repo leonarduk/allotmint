@@ -1871,7 +1871,19 @@ describe("PensionForecast page", () => {
     mockGetPensionSettings.mockImplementation(async (owner: string) =>
       owner === "alex" ? { partner: "beth" } : {},
     );
-    mockGetPensionForecast.mockResolvedValue(retiredForecast);
+    // The breakdown is read from the cashflow rows (#11868), so the series
+    // must cover the years the cashflow table walks through.
+    mockGetPensionForecast.mockResolvedValue({
+      ...retiredForecast,
+      forecast: Array.from({ length: 45 }, (_, i) => ({
+        age: 50 + i,
+        income: 9000,
+        state_pension_income: 9000,
+        defined_benefit_income: 0,
+        pot_income: 0,
+        total_income: 9000,
+      })),
+    });
 
     const { default: PensionForecast } = await import("@/pages/PensionForecast");
     renderWithI18n(<PensionForecast />);
@@ -1880,7 +1892,7 @@ describe("PensionForecast page", () => {
 
     for (const name of ["Alex Example", "Beth Example"]) {
       const table = await screen.findByRole("table", {
-        name: `${name}: retirement income breakdown at 60`,
+        name: new RegExp(`^${name}: income in \\d{4}, the first year retired`),
       });
       expect(within(table).getByText("State pension")).toBeInTheDocument();
       expect(within(table).getByText("£9,000.00")).toBeInTheDocument();

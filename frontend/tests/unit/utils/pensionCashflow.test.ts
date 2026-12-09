@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   buildCashflow,
   incomeMilestones,
+  retirementYearIncome,
   savingsCovered,
   type CashflowPerson,
 } from '@/utils/pensionCashflow';
@@ -1009,5 +1010,28 @@ describe('drawdown strategy', () => {
     expect(sum(rows, 'taxFreeDrawn')).toBeCloseTo(100000, 2);
     expect(rows[0].taxFreeDrawn).toBeCloseTo(25000, 2);
     expect(rows[0].taxableDrawn).toBeCloseTo(5000, 2);
+  });
+});
+
+describe('retirementYearIncome (#11868)', () => {
+  it('matches the first retired row of the cashflow, not the spending target', () => {
+    const rows = buildCashflow(
+      [person('a', 1976, 60, 90, 5000), person('b', 1980, 65, 95, 8000)],
+      30000,
+      2026
+    );
+    const income = retirementYearIncome(rows, 0)!;
+    const row = rows.find((r) => r.year === income.year)!;
+    expect(income.year).toBe(2036);
+    expect(income.breakdown.defined_contribution_annual).toBe(
+      row.people[0].taxFreeDrawn + row.people[0].taxableDrawn
+    );
+    // The pot pays only part of a household target that others share.
+    expect(income.total).toBeLessThan(30000);
+    expect(income.savingsUsed).toBe(row.savingsUsed);
+  });
+
+  it('is null for someone who never reaches retirement in the rows', () => {
+    expect(retirementYearIncome([], 0)).toBeNull();
   });
 });

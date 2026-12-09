@@ -1211,23 +1211,6 @@ export default function PensionForecast() {
                 formatMoney={(value) => currencyFormatter.format(value)}
               />
             )}
-            {partner &&
-              combined?.people.map(({ owner: id, name, forecast }) =>
-                forecast.retirement_income_breakdown ? (
-                  <PensionIncomeBreakdownTable
-                    key={id}
-                    heading={t("pensionForecast.combine.breakdownHeading", {
-                      name,
-                      age: forecast.retirement_age,
-                    })}
-                    breakdown={forecast.retirement_income_breakdown}
-                    total={forecast.retirement_income_total_annual ?? null}
-                    retirementAge={forecast.retirement_age}
-                    statePensionAge={forecast.state_pension_age ?? null}
-                    formatMoney={(value) => currencyFormatter.format(value)}
-                  />
-                ) : null,
-              )}
             {/* One person's results would mislead against household spending. */}
             {(!combined || !partner) && (
               <>

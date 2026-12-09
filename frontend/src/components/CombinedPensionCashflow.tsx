@@ -15,6 +15,7 @@ import {
   buildCashflow,
   incomeMilestones,
   retirementDate,
+  retirementYearIncome,
   savingsCovered,
   type CashflowEntry,
   type CashflowPerson,
@@ -28,6 +29,7 @@ import {
   priceBasisLabel,
 } from '../lib/pensionCashflowCsv';
 import AnnuitySummary from './AnnuitySummary';
+import PensionIncomeBreakdownTable from './PensionIncomeBreakdownTable';
 import type { IsaSavings } from '../utils/isaSavings';
 import { DEFAULT_DRAWDOWN, type Drawdown } from '../utils/drawdown';
 import { monthlyExpenses, type Budget } from '../utils/expenses';
@@ -119,6 +121,36 @@ export default function CombinedPensionCashflow({
           formatMoney={formatMoney}
         />
       ))}
+      {people.length > 1 &&
+        people.map((person, index) => {
+          const income = retirementYearIncome(rows, index);
+          return income ? (
+            <div key={person.owner} className="space-y-1">
+              <PensionIncomeBreakdownTable
+                heading={t('pensionForecast.combine.breakdownHeading', {
+                  name: person.name,
+                  year: income.year,
+                  age: person.forecast.retirement_age,
+                })}
+                breakdown={income.breakdown}
+                total={income.total}
+                retirementAge={person.forecast.retirement_age}
+                statePensionAge={person.forecast.state_pension_age ?? null}
+                formatMoney={formatMoney}
+              />
+              <p className="text-xs text-[var(--surface-muted-color)]">
+                {t('pensionForecast.combine.breakdownNote', {
+                  year: income.year,
+                  spending:
+                    income.spending === null
+                      ? '—'
+                      : formatMoney(income.spending),
+                  savings: formatMoney(income.savingsUsed),
+                })}
+              </p>
+            </div>
+          ) : null;
+        })}
       <p className="text-sm text-[var(--surface-card-color)]">
         {t('pensionForecast.combine.basis', {
           inflation: people[0].forecast.inflation_pct ?? 0,

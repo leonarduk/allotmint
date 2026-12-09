@@ -159,7 +159,7 @@ def _forecast_plan(
         saved = load_pension_settings(owner, Path(accounts_root))
     except FileNotFoundError:
         return None
-    except SettingsUnreadableError:
+    except (SettingsUnreadableError, OSError):
         # An unreadable file must not read as "nothing saved".
         logger.warning(
             "Pension forecast settings unreadable for owner %s", sanitise_log_value(owner)

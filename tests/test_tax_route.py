@@ -336,3 +336,16 @@ def test_planned_pension_malformed_schedule_items_are_unreadable(monkeypatch, tm
     assert planned_pension_contributions("bob", tmp_path / "accounts", {}, date(2026, 12, 9)) == {
         "unreadable": True
     }
+
+
+def test_planned_pension_forecast_os_error_is_unreadable(monkeypatch, tmp_path):
+    from datetime import date
+
+    from backend.routes.tax import planned_pension_contributions
+
+    def denied(owner, root):
+        raise PermissionError("denied")
+
+    monkeypatch.setattr("backend.routes.tax.load_schedule", lambda owner, root: _schedule([]))
+    monkeypatch.setattr("backend.routes.tax.load_pension_settings", denied)
+    assert planned_pension_contributions("bob", tmp_path / "accounts", {}, date(2026, 12, 9)) == {"unreadable": True}

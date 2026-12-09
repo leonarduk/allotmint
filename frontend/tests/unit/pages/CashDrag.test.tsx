@@ -250,7 +250,7 @@ describe('Cash drag page', () => {
     );
     expect(headline).not.toHaveTextContent('£0.00');
     expect(screen.getByTestId('cash-drag-counted-difference')).toHaveTextContent(
-      'counted accounts only: £0.00'
+      '1 counted account only: £0.00'
     );
   });
 

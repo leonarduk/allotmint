@@ -3830,6 +3830,8 @@
     "dismiss": "Ignora",
     "summary_one": "{{count}} avviso (titolari interessati: {{owners}})",
     "summary_other": "{{count}} avvisi (titolari interessati: {{owners}})",
+    "summaryRecordKeeping_one": "{{count}} segnalazione di registrazione su operazioni passate, nessuna sulle tue posizioni (titolari interessati: {{owners}})",
+    "summaryRecordKeeping_other": "{{count}} segnalazioni di registrazione su operazioni passate, nessuna sulle tue posizioni (titolari interessati: {{owners}})",
     "showDetails": "Mostra dettagli",
     "hideDetails": "Nascondi dettagli",
     "approvalExplainer": "«Senza approvazione» significa che è stata registrata la vendita di un titolo soggetto ad autorizzazione preventiva senza un'approvazione valida. È una segnalazione di registro su operazioni passate, non un problema delle vostre posizioni.",

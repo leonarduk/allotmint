@@ -3830,6 +3830,8 @@
     "dismiss": "Descartar",
     "summary_one": "{{count}} advertencia (titulares afectados: {{owners}})",
     "summary_other": "{{count}} advertencias (titulares afectados: {{owners}})",
+    "summaryRecordKeeping_one": "{{count}} aviso de registro sobre operaciones pasadas, ninguno sobre sus posiciones (titulares afectados: {{owners}})",
+    "summaryRecordKeeping_other": "{{count}} avisos de registro sobre operaciones pasadas, ninguno sobre sus posiciones (titulares afectados: {{owners}})",
     "showDetails": "Mostrar detalles",
     "hideDetails": "Ocultar detalles",
     "approvalExplainer": "«Sin aprobación» significa que se registró la venta de un valor que requiere autorización previa sin una aprobación válida. Es un aviso de registro sobre operaciones pasadas, no un problema con sus posiciones.",

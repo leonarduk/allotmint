@@ -3830,6 +3830,8 @@
     "dismiss": "Ausblenden",
     "summary_one": "{{count}} Warnung (betroffene Inhaber: {{owners}})",
     "summary_other": "{{count}} Warnungen (betroffene Inhaber: {{owners}})",
+    "summaryRecordKeeping_one": "{{count}} Dokumentationshinweis zu früheren Trades, keiner zu Ihren Beständen (betroffene Inhaber: {{owners}})",
+    "summaryRecordKeeping_other": "{{count}} Dokumentationshinweise zu früheren Trades, keiner zu Ihren Beständen (betroffene Inhaber: {{owners}})",
     "showDetails": "Details anzeigen",
     "hideDetails": "Details ausblenden",
     "approvalExplainer": "„Ohne Genehmigung“ bedeutet: Ein Verkauf eines genehmigungspflichtigen Wertpapiers wurde ohne gültige Genehmigung erfasst. Es ist ein Hinweis zur Dokumentation vergangener Trades, kein Problem mit Ihren Beständen.",

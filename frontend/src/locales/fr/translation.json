@@ -3830,6 +3830,8 @@
     "dismiss": "Ignorer",
     "summary_one": "{{count}} avertissement (titulaires concernés : {{owners}})",
     "summary_other": "{{count}} avertissements (titulaires concernés : {{owners}})",
+    "summaryRecordKeeping_one": "{{count}} signalement de suivi sur des opérations passées, aucun sur vos positions (titulaires concernés : {{owners}})",
+    "summaryRecordKeeping_other": "{{count}} signalements de suivi sur des opérations passées, aucun sur vos positions (titulaires concernés : {{owners}})",
     "showDetails": "Afficher les détails",
     "hideDetails": "Masquer les détails",
     "approvalExplainer": "« Sans approbation » signifie qu'une vente d'un titre soumis à autorisation préalable a été enregistrée sans approbation valide. C'est un signalement de suivi sur des opérations passées, pas un problème avec vos positions.",

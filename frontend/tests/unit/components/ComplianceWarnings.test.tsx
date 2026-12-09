@@ -176,7 +176,7 @@ describe("ComplianceWarnings", () => {
             expect(screen.getAllByText(/Sold VOD\.L without approval/)).toHaveLength(1);
             expect(screen.getByText(/×2/)).toBeInTheDocument();
             expect(screen.getByText(/alice, bob/)).toBeInTheDocument();
-            expect(screen.getByText(/2 warnings/)).toBeInTheDocument();
+            expect(screen.getByText(/2 record-keeping flags/)).toBeInTheDocument();
         });
 
         it("explains 'without approval' only when such a warning is present", async () => {
@@ -185,13 +185,52 @@ describe("ComplianceWarnings", () => {
             mock.mockResolvedValue({ owner: "alice", warnings: ["Issue"], trade_counts: {} });
             const { unmount } = render(<ComplianceWarnings owners={["alice"]} />);
             await expand();
-            expect(screen.queryByText(/record-keeping flag/)).not.toBeInTheDocument();
+            expect(screen.queryByText(/not a problem with your holdings/)).not.toBeInTheDocument();
             unmount();
 
             mock.mockResolvedValue({ owner: "carol", warnings: [sold], trade_counts: {} });
             render(<ComplianceWarnings owners={["carol"]} />);
             await expand();
-            expect(screen.getByText(/record-keeping flag/)).toBeInTheDocument();
+            expect(screen.getByText(/not a problem with your holdings/)).toBeInTheDocument();
+        });
+
+        it("labels an all-approval summary as record-keeping flags before expanding", async () => {
+            mockComplianceTab(true);
+            (getCompliance as unknown as Mock).mockResolvedValue({
+                owner: "alice",
+                warnings: [sold, "Sold ABC without approval"],
+                trade_counts: {},
+            });
+            (getTransactionsWithCompliance as unknown as Mock).mockResolvedValue({
+                transactions: [
+                    { date: "2020-03-04", warnings: [sold] },
+                    { date: "2020-05-06", warnings: ["Sold ABC without approval"] },
+                ],
+            });
+
+            render(<ComplianceWarnings owners={["alice"]} />);
+
+            expect(
+                await screen.findByText(
+                    /2 record-keeping flags on past trades, none about your holdings/,
+                ),
+            ).toBeInTheDocument();
+            expect(screen.queryByText(/Sold VOD/)).not.toBeInTheDocument();
+            expect(screen.getByRole("button", { expanded: false })).toBeInTheDocument();
+        });
+
+        it("keeps the plain warning count when a non-approval warning is present", async () => {
+            mockComplianceTab(true);
+            (getCompliance as unknown as Mock).mockResolvedValue({
+                owner: "alice",
+                warnings: [sold, "Issue"],
+                trade_counts: {},
+            });
+
+            render(<ComplianceWarnings owners={["alice"]} />);
+
+            expect(await screen.findByText(/2 warnings/)).toBeInTheDocument();
+            expect(screen.queryByText(/record-keeping flags on past trades/)).not.toBeInTheDocument();
         });
 
         it("collapses historic warnings by default and shows their year", async () => {

@@ -130,6 +130,9 @@ export function ComplianceWarnings({ owners, ownerNames }: Props) {
   const recent = groups.filter((g) => !g.historic);
   const historic = groups.filter((g) => g.historic);
   const hasApproval = groups.some((g) => isApprovalWarning(g.text));
+  // Every flag is a record-keeping one: say so in the collapsed summary, so a
+  // bare count is not read as a problem with holdings.
+  const allApproval = groups.every((g) => isApprovalWarning(g.text));
 
   const dismiss = () => {
     writeDismissed(signature);
@@ -185,10 +188,12 @@ export function ComplianceWarnings({ owners, ownerNames }: Props) {
       >
         <span aria-hidden="true">{expanded ? "▾" : "▸"} </span>
         <strong>
-          {t("complianceWarnings.summary", {
-            count: totalWarnings,
-            owners: ownersWithWarnings.length,
-          })}
+          {t(
+            allApproval
+              ? "complianceWarnings.summaryRecordKeeping"
+              : "complianceWarnings.summary",
+            { count: totalWarnings, owners: ownersWithWarnings.length },
+          )}
         </strong>{" "}
         <span>
           {expanded

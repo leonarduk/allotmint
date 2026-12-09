@@ -3823,6 +3823,8 @@
     "dismiss": "Dismiss",
     "summary_one": "{{count}} warning (owners affected: {{owners}})",
     "summary_other": "{{count}} warnings (owners affected: {{owners}})",
+    "summaryRecordKeeping_one": "{{count}} record-keeping flag on past trades, none about your holdings (owners affected: {{owners}})",
+    "summaryRecordKeeping_other": "{{count}} record-keeping flags on past trades, none about your holdings (owners affected: {{owners}})",
     "showDetails": "Show details",
     "hideDetails": "Hide details",
     "approvalExplainer": "“Without approval” means a sale of a stock that needs prior sign-off under your trading rules was recorded with no valid approval on file. It is a record-keeping flag on past trades, not a problem with your holdings.",

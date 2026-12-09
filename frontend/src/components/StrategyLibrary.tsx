@@ -242,11 +242,13 @@ interface RowActions {
 function StrategyRow({
   strategy,
   isActive,
+  viewedOwner,
   busy,
   actions,
 }: {
   strategy: Strategy;
   isActive: boolean;
+  viewedOwner: string;
   busy: boolean;
   actions: RowActions;
 }) {
@@ -274,6 +276,15 @@ function StrategyRow({
           <p className="text-xs text-[var(--surface-muted-color)]">
             {formatStrategyTargets(strategy.targets)}
           </p>
+          {isActive &&
+            strategy.shared_by &&
+            strategy.shared_by !== viewedOwner && (
+              <p className="text-xs text-[var(--surface-muted-color)]">
+                {t('strategyLibrary.row.sharedActiveNote', {
+                  owner: viewedOwner,
+                })}
+              </p>
+            )}
         </div>
         <div className="flex flex-wrap gap-2">
           <button
@@ -476,6 +487,7 @@ export default function StrategyLibrary({
             key={s.id}
             strategy={s}
             isActive={data.active?.id === s.id}
+            viewedOwner={owner}
             busy={busy}
             actions={actions}
           />

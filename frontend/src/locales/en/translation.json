@@ -1799,6 +1799,11 @@
       "savingsThin": "On these assumptions the savings reach {{year}} ({{ages}}), the end of the plan, with little or no margin. The lowest balance is about {{lowest}}, at the end of {{lowestYear}}.",
       "savingsRunOut": "On these assumptions the savings run out in {{year}} ({{ages}}); after that, spending is more than income.",
       "withoutLumpSums": "Without the expected lump sums:",
+      "lumpSumRelianceRunOut_one": "This plan relies on {{count}} expected lump sum; without it the savings run out in {{year}}.",
+      "lumpSumRelianceRunOut_other": "This plan relies on {{count}} expected lump sums; without them the savings run out in {{year}}.",
+      "lumpSumRelianceThin_one": "This plan relies on {{count}} expected lump sum; without it there is little or no margin.",
+      "lumpSumRelianceThin_other": "This plan relies on {{count}} expected lump sums; without them there is little or no margin.",
+      "lumpSumRelianceSee": "See the comparison below.",
       "periodsSummary_one": "Year-by-year income against spending ({{count}} period)",
       "periodsSummary_other": "Year-by-year income against spending ({{count}} periods)",
       "breakdownNote": "These are the {{year}} figures in the cashflow table below. Household spending that year is {{spending}}, and {{savings}} of it is covered by savings."

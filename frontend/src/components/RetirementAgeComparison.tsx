@@ -18,6 +18,7 @@ type Outcome = {
   /** Null when the balance is unknown, so nothing is claimed about it. */
   runOutYear: number | null | undefined;
   lowest: number | null;
+  thin?: boolean;
   ages: string;
   error?: boolean;
 };
@@ -87,12 +88,19 @@ export default function RetirementAgeComparison({
             age,
             runOutYear: outlook ? outlook.runOutYear : undefined,
             lowest: outlook ? outlook.lowest.balance : null,
+            thin: outlook?.thin ?? false,
             ages: outlook?.runOutYear
               ? agesIn([first, ...people.slice(1)], outlook.runOutYear)
               : '',
           };
         } catch {
-          return { age, runOutYear: undefined, lowest: null, ages: '', error: true };
+          return {
+            age,
+            runOutYear: undefined,
+            lowest: null,
+            ages: '',
+            error: true,
+          };
         }
       })
     );
@@ -109,9 +117,14 @@ export default function RetirementAgeComparison({
         year: outcome.runOutYear,
         ages: outcome.ages,
       });
-    return t('pensionForecast.compare.lasts', {
-      lowest: formatMoney(outcome.lowest ?? 0),
-    });
+    return t(
+      outcome.thin
+        ? 'pensionForecast.compare.thin'
+        : 'pensionForecast.compare.lasts',
+      {
+        lowest: formatMoney(Math.max(0, outcome.lowest ?? 0)),
+      }
+    );
   };
 
   return (

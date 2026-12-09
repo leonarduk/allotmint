@@ -16,6 +16,14 @@ const SOURCE_LABELS: Record<RetirementInputSource, string> = {
   all_in_cost: 'from recorded costs',
 };
 
+const SAVED_STALE_LABEL = 'used in this run; the page has changed since';
+
+const STALE_KEY: Record<string, string> = {
+  retirementAge: 'retirement_age',
+  deathAge: 'death_age',
+  statePension: 'state_pension_annual',
+};
+
 type Row = {
   key: string;
   label: string;
@@ -23,7 +31,12 @@ type Row = {
   source?: RetirementInputSource;
 };
 
-type Props = { inputs: Inputs; money: Intl.NumberFormat };
+type Props = {
+  inputs: Inputs;
+  money: Intl.NumberFormat;
+  // Settings whose value on the page now differs from this run's (#11887).
+  staleKeys?: string[];
+};
 
 function useWording({ inputs, money }: Props) {
   const { t } = useTranslation();
@@ -122,8 +135,10 @@ function rateRows(inputs: Inputs, { text, percent }: Wording): Row[] {
   return rows;
 }
 
-function InputRow({ row }: { row: Row }) {
+function InputRow({ row, stale }: { row: Row; stale: boolean }) {
   const { t } = useTranslation();
+  // A saved value that has since changed on the page must not read as current.
+  const sourceKey = stale && row.source === 'saved' ? 'savedStale' : row.source;
   return (
     <div className="contents">
       <dt className="text-[var(--surface-muted-color)]">{row.label}</dt>
@@ -136,8 +151,10 @@ function InputRow({ row }: { row: Row }) {
         {row.source && (
           <span className="block text-xs text-[var(--surface-muted-color)]">
             {t(
-              `retirementReadiness.inputs.source.${row.source}`,
-              SOURCE_LABELS[row.source]
+              `retirementReadiness.inputs.source.${sourceKey}`,
+              sourceKey === 'savedStale'
+                ? SAVED_STALE_LABEL
+                : SOURCE_LABELS[row.source]
             )}
           </span>
         )}
@@ -159,7 +176,11 @@ export default function RetirementReadinessInputs(props: Props) {
       </h3>
       <dl className="grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[max-content_1fr]">
         {rows.map((row) => (
-          <InputRow key={row.key} row={row} />
+          <InputRow
+            key={row.key}
+            row={row}
+            stale={(props.staleKeys ?? []).includes(STALE_KEY[row.key] ?? '')}
+          />
         ))}
       </dl>
       <p className="text-xs text-[var(--surface-muted-color)]">

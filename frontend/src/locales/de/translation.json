@@ -1758,6 +1758,7 @@
       "afterTax": "nach {{tax}} Steuer",
       "breakdownHeading": "{{name}}: Einkommen {{year}}, im ersten Ruhestandsjahr (vor Steuern)",
       "savingsLast": "Unter diesen Annahmen reichen die Ersparnisse bis {{year}} ({{ages}}), dem Ende des Plans. Der niedrigste Stand beträgt {{lowest}} am Ende von {{lowestYear}}.",
+      "savingsThin": "Unter diesen Annahmen reichen die Ersparnisse bis {{year}} ({{ages}}), dem Ende des Plans, mit wenig oder keinem Spielraum. Der niedrigste Kontostand liegt bei etwa {{lowest}} Ende {{lowestYear}}.",
       "savingsRunOut": "Unter diesen Annahmen sind die Ersparnisse {{year}} aufgebraucht ({{ages}}); danach übersteigen die Ausgaben das Einkommen.",
       "withoutLumpSums": "Ohne die erwarteten Einmalzahlungen:",
       "periodsSummary_one": "Einkommen und Ausgaben je Jahr ({{count}} Zeitraum)",
@@ -1873,6 +1874,7 @@
       "button": "Rentenalter vergleichen",
       "atChosen": "Rente mit {{age}} (Ihr Plan):",
       "atAge": "Rente mit {{age}}:",
+      "thin": "die Ersparnisse reichen bis zum Ende des Plans mit wenig oder keinem Spielraum; der niedrigste Kontostand liegt bei etwa {{lowest}}.",
       "runOut": "die Ersparnisse sind {{year}} aufgebraucht ({{ages}}).",
       "lasts": "die Ersparnisse reichen bis zum Ende des Plans; der niedrigste Stand beträgt {{lowest}}.",
       "unknown": "der Stand der Ersparnisse ist unbekannt, daher wird kein Vergleich angezeigt.",
@@ -5716,6 +5718,7 @@
       "source": {
         "run": "für diesen Lauf festgelegt",
         "saved": "auf dieser Seite gespeichert",
+        "savedStale": "in diesem Lauf verwendet; die Seite wurde seitdem geändert",
         "previous_run": "aus einem früheren Lauf",
         "default": "Standardwert",
         "schedule": "aus dem Beitragsplan",

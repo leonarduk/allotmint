@@ -6,3 +6,10 @@
 export function isLinkableSymbol(symbol: string): boolean {
   return /^[A-Za-z0-9.-]{1,10}$/.test(symbol);
 }
+
+// A headline index (^FTSE). Research pages exist for the ones the dashboard and
+// Market page list, which link only those (#11942); other lists keep
+// ``isLinkableSymbol``, since an arbitrary index has no stored data.
+export function isIndexSymbol(symbol: string): boolean {
+  return /^\^[A-Za-z0-9]{1,9}$/.test(symbol);
+}

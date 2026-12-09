@@ -44,6 +44,8 @@ import { closeAsOf, liveQuoteAsOf } from "../lib/priceAsOf";
 import { money, normalizeDisplayCurrency, percent, quotedPrice } from "../lib/money";
 import { translateInstrumentType } from "../lib/instrumentType";
 import { completeTrackedChore } from "../choreCompletion";
+import { isIndexSymbol, isLinkableSymbol } from "../lib/researchSymbol";
+import { formatIndexLevel } from "../components/market/chartFormat";
 import {
   buildInvestingComUrl,
   buildJustEtfUrl,
@@ -216,10 +218,10 @@ export default function InstrumentResearch({ ticker }: InstrumentResearchProps) 
   const resolvedTicker =
     typeof ticker === "string" && ticker ? ticker : routeTicker ?? "";
   const hasTickerInput = resolvedTicker.trim().length > 0;
-  const tkr =
-    resolvedTicker && /^[A-Za-z0-9.-]{1,10}$/.test(resolvedTicker)
-      ? resolvedTicker
-      : "";
+  // A headline index (^FTSE) gets price history only: it has no catalogue
+  // entry, positions, fundamentals, notes or price triggers (#11942).
+  const isIndex = isIndexSymbol(resolvedTicker);
+  const tkr = isIndex || isLinkableSymbol(resolvedTicker) ? resolvedTicker : "";
   const tickerParts = tkr.split(".", 2);
   const baseTicker = tickerParts[0] ?? "";
   const initialExchange = tickerParts.length > 1 ? tickerParts[1] ?? "" : "";
@@ -465,7 +467,7 @@ export default function InstrumentResearch({ ticker }: InstrumentResearchProps) 
   }, [detail, isEditingMetadata, instrumentExchange]);
 
   useEffect(() => {
-    if (!tkr) return;
+    if (!tkr || isIndex) return;
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     // The partial scan answers at once while the backend's startup warm-up is
@@ -600,7 +602,7 @@ export default function InstrumentResearch({ ticker }: InstrumentResearchProps) 
       cancelled = true;
       if (timer !== undefined) clearTimeout(timer);
     };
-  }, [tkr, baseTicker, t]);
+  }, [tkr, isIndex, baseTicker, t]);
 
   const updateFormField = (field: keyof MetadataState) => (value: string) => {
     setFormValues((prev) => ({ ...prev, [field]: value }));
@@ -1094,7 +1096,7 @@ export default function InstrumentResearch({ ticker }: InstrumentResearchProps) 
   const isinInputDisabled = metadataSaving || refreshingMetadata || confirmingRefresh;
   const metadataInputsDisabled = isinInputDisabled || !!refreshPreview;
   const exchangeForActions = deriveExchangeForActions();
-  const investingComUrl = buildInvestingComUrl(instrumentIsin, tkr);
+  const investingComUrl = isIndex ? null : buildInvestingComUrl(instrumentIsin, tkr);
   const morningstarId = useMorningstarId(
     baseTicker,
     exchangeForActions,
@@ -1146,6 +1148,7 @@ export default function InstrumentResearch({ ticker }: InstrumentResearchProps) 
       )
     : null;
   const formatDisplayPrice = (value: number | null, currency: string) => {
+    if (isIndex) return value == null ? "—" : formatIndexLevel(value);
     const normalizedCurrency = normaliseUppercase(currency);
     if (normalizedCurrency && reportingCurrency && normalizedCurrency === reportingCurrency) {
       return money(value, normalizedCurrency);
@@ -1178,9 +1181,9 @@ export default function InstrumentResearch({ ticker }: InstrumentResearchProps) 
     })();
   // Notes don't need a priceable key, so fall back to the URL ticker when the
   // exchange is unknown rather than hiding the tab's content.
-  const notesTicker = alertTicker || tkr.toUpperCase();
+  const notesTicker = isIndex ? "" : alertTicker || tkr.toUpperCase();
   const { count: noteCount, setCount: setNoteCount } = useInstrumentNoteCount(notesTicker);
-  const tabOptions: { id: typeof activeTab; label: string }[] = [
+  const allTabs: { id: typeof activeTab; label: string }[] = [
     { id: "overview", label: t("instrumentDetail.research.tabs.overview") },
     { id: "timeseries", label: t("instrumentDetail.research.tabs.timeseries") },
     { id: "positions", label: t("instrumentDetail.positions") },
@@ -1201,6 +1204,9 @@ export default function InstrumentResearch({ ticker }: InstrumentResearchProps) 
         : t("alertSettings.triggers.instrumentTitle"),
     },
   ];
+  const tabOptions = isIndex
+    ? allTabs.filter((tab) => ["overview", "timeseries", "news"].includes(tab.id))
+    : allTabs;
   const standalonePalette = {
     positive: "#137333",
     negative: "#b3261e",
@@ -1284,13 +1290,15 @@ export default function InstrumentResearch({ ticker }: InstrumentResearchProps) 
             <WatchlistToggle ticker={tkr} variant="button" />
           </span>
         )}
-        <button
-          type="button"
-          onClick={() => setActiveTab("alerts")}
-          style={{ marginLeft: "1rem" }}
-        >
-          {t("alertSettings.triggers.instrumentTitle")}
-        </button>
+        {!isIndex && (
+          <button
+            type="button"
+            onClick={() => setActiveTab("alerts")}
+            style={{ marginLeft: "1rem" }}
+          >
+            {t("alertSettings.triggers.instrumentTitle")}
+          </button>
+        )}
         {investingComUrl && (
           <a
             href={investingComUrl}
@@ -1321,7 +1329,7 @@ export default function InstrumentResearch({ ticker }: InstrumentResearchProps) 
             {t("instrumentDetail.research.viewOnJustEtf")}
           </a>
         )}
-        {externalResearchLinks.map((link) => (
+        {(isIndex ? [] : externalResearchLinks).map((link) => (
           <a
             key={link.id}
             href={link.url}
@@ -1346,6 +1354,7 @@ export default function InstrumentResearch({ ticker }: InstrumentResearchProps) 
           <DeleteSeriesButton ticker={baseTicker} exchange={instrumentExchange.toUpperCase()} />
         )}
       </div>
+      {!isIndex && (
       <form onSubmit={handleSaveMetadata} style={{ marginBottom: "1rem" }}>
         <div
           style={{
@@ -1703,6 +1712,7 @@ export default function InstrumentResearch({ ticker }: InstrumentResearchProps) 
           </>
         )}
       </form>
+      )}
       <div
         className="flex-wrap md:flex-nowrap"
         style={{
@@ -1868,8 +1878,12 @@ export default function InstrumentResearch({ ticker }: InstrumentResearchProps) 
             title: t("instrumentDetail.research.section.keyFacts"),
             items: [
               { label: t("common.ticker"), value: tkr },
-              { label: t("instrumentDetail.research.label.exchange"), value: instrumentExchange || "—" },
-              { label: t("instrumentDetail.sectorLabel"), value: displaySector || "—" },
+              ...(isIndex
+                ? []
+                : [
+                    { label: t("instrumentDetail.research.label.exchange"), value: instrumentExchange || "—" },
+                    { label: t("instrumentDetail.sectorLabel"), value: displaySector || "—" },
+                  ]),
               { label: t("instrumentDetail.currencyLabel"), value: resolvedCurrentCurrency || "—" },
               ...(liveSummary
                 ? [

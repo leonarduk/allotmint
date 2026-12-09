@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import LoadingStatus from '../components/skeletons/LoadingStatus';
 import ChartSkeleton from '../components/skeletons/ChartSkeleton';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import type { TFunction } from 'i18next';
 import { getMarketIndexes, getMarketOverview } from '../api';
 import type {
@@ -20,6 +21,7 @@ import {
   formatPctTick,
 } from '../components/market/chartFormat';
 import { formatPublishedAt } from '../lib/date';
+import { isIndexSymbol } from '../lib/researchSymbol';
 import {
   ResponsiveContainer,
   BarChart,
@@ -63,11 +65,9 @@ function IndexChart({
   indexes: Record<string, IndexPerformance>;
 }) {
   const { t } = useTranslation();
-  const indexData = Object.entries(indexes).map(([name, { value, change }]) => ({
-    name,
-    value,
-    change,
-  }));
+  const indexData = Object.entries(indexes).map(
+    ([name, { value, change, symbol }]) => ({ name, value, change, symbol }),
+  );
   const asOf = formatLatestAsOf(indexes);
   const missingChange = indexData
     .filter((row) => !hasChange(row.change))
@@ -110,7 +110,18 @@ function IndexChart({
         <tbody>
           {indexData.map((row) => (
             <tr key={row.name}>
-              <td>{row.name}</td>
+              <td>
+                {row.symbol && isIndexSymbol(row.symbol) ? (
+                  <Link
+                    to={`/research/${encodeURIComponent(row.symbol)}`}
+                    className="text-blue-500 hover:underline"
+                  >
+                    {row.name}
+                  </Link>
+                ) : (
+                  row.name
+                )}
+              </td>
               <td>{formatIndexLevel(row.value)}</td>
               <td
                 className={

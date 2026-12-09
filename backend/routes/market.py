@@ -84,6 +84,8 @@ HEADLINE_MAX_AGE = _get_headline_max_age()
 class IndexPayload(TypedDict):
     value: float
     change: float
+    # The Yahoo symbol, so the page can link to the index's detail page (#11942).
+    symbol: NotRequired[str]
     # When the level was struck (ISO-8601, UTC), so the page can say how old
     # it is instead of leaving live and stale data indistinguishable (#7788).
     # Omitted when the provider gives no timestamp.
@@ -114,6 +116,7 @@ def _fetch_indexes() -> Dict[str, IndexPayload]:
             payload: IndexPayload = {
                 "value": float(price),
                 "change": float(change) if change is not None else 0.0,
+                "symbol": sym,
             }
             as_of = _epoch_to_iso(info.get("regularMarketTime"))
             if as_of is not None:
@@ -140,7 +143,7 @@ def _fetch_index_period_changes(period: market_sectors.Period) -> Dict[str, Inde
             continue
         # The level shown is the traded close, not the reinvested index.
         traded = market_sectors.series_for(history.traded, sym)
-        payload: IndexPayload = {"value": float(traded.iloc[-1]), "change": change}
+        payload: IndexPayload = {"value": float(traded.iloc[-1]), "change": change, "symbol": sym}
         as_of = _index_label_to_iso(traded.index[-1])
         if as_of is not None:
             payload["as_of"] = as_of
@@ -192,6 +195,29 @@ TOTAL_RETURN_GAP_PP = (-3.0, 10.0)
 # Daily closes move at most once per session, so a few minutes is plenty and
 # keeps every dashboard load from re-downloading two years of history.
 _BENCHMARK_CACHE: TTLCache[List[Dict[str, Any]]] = TTLCache(300, name="market_index_summary")
+
+
+class IndexInfo(NamedTuple):
+    symbol: str
+    name: str
+    currency: str
+
+
+def index_info(symbol: str) -> Optional[IndexInfo]:
+    """The index the dashboard or Market page shows as ``symbol``, or ``None``.
+
+    The allow-list for index detail requests, so a caller cannot make the
+    server download any symbol it names (#11942).
+    """
+
+    wanted = symbol.upper()
+    for benchmark in BENCHMARKS:
+        if benchmark.symbol == wanted:
+            return IndexInfo(benchmark.symbol, benchmark.name, benchmark.currency)
+    for name, sym in INDEX_SYMBOLS.items():
+        if sym == wanted:
+            return IndexInfo(sym, name, "GBP" if sym.startswith("^FT") else "USD")
+    return None
 
 
 class IndexChange(TypedDict):

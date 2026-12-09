@@ -47,6 +47,7 @@ def test_fetch_indexes_with_mocked_yfinance(monkeypatch):
             "value": float(idx * 100),
             # (100 * idx - 80 * idx) / (80 * idx) * 100
             "change": 25.0 if idx % 2 else 0.0,
+            "symbol": sym,
         }
 
     assert result == expected

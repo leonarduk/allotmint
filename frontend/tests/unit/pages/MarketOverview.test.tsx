@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, it, expect, vi } from "vitest";
+import { MemoryRouter } from "react-router-dom";
 import * as api from "@/api";
 import MarketOverview, { IndexTooltip } from "@/pages/MarketOverview";
 
@@ -539,5 +540,31 @@ describe("MarketOverview change period", () => {
     expect(
       await screen.findByRole("region", { name: "Sector detail" }),
     ).toBeInTheDocument();
+  });
+});
+
+describe("MarketOverview index links (#11942)", () => {
+  it("links names that have a symbol and leaves the rest as text", async () => {
+    mockGetMarketOverview.mockResolvedValueOnce({
+      indexes: {
+        "Dow Jones": { value: 100, change: 1, symbol: "^DJI" },
+        "No Symbol": { value: 200, change: 1 },
+      },
+      sectors: [],
+      headlines: [],
+    });
+    render(
+      <MemoryRouter>
+        <MarketOverview />
+      </MemoryRouter>,
+    );
+
+    const table = (await screen.findAllByRole("table"))[0];
+    expect(
+      within(table).getByRole("link", { name: "Dow Jones" }),
+    ).toHaveAttribute("href", "/research/%5EDJI");
+    expect(
+      within(table).queryByRole("link", { name: "No Symbol" }),
+    ).not.toBeInTheDocument();
   });
 });

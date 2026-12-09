@@ -807,6 +807,8 @@ export interface SectorDetail {
 export interface IndexPerformance {
   value: number;
   change: number;
+  /** Yahoo symbol (`^FTSE`), for the link to the index's detail page. */
+  symbol?: string;
   /** When the level was struck (ISO-8601); absent if the provider gave none. */
   as_of?: string;
 }

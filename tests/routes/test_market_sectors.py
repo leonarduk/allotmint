@@ -380,6 +380,7 @@ def test_indexes_endpoint_computes_period_change_from_closes(monkeypatch):
             "FTSE 100": {
                 "value": pytest.approx(110.0),
                 "change": pytest.approx(10.0),
+                "symbol": "^FTSE",
                 "as_of": frame_last_date,
             }
         },

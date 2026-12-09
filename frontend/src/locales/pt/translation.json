@@ -955,7 +955,9 @@
       "close": "£ Fechamento",
       "date": "Data",
       "delta": "Δ £",
-      "deltaPct": "Δ %"
+      "deltaPct": "Δ %",
+      "indexClose": "Fechamento",
+      "indexDelta": "Δ"
     },
     "range": "Intervalo:",
     "rangeOptions": {

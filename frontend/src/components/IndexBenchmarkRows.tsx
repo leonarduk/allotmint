@@ -1,9 +1,11 @@
 import { Fragment, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { getIndexSummary } from '../api';
 import { useFetch } from '../hooks/useFetch';
 import i18n from '../i18n';
 import { percent } from '../lib/money';
+import { isIndexSymbol } from '../lib/researchSymbol';
 import tableStyles from '../styles/table.module.css';
 import type {
   IndexSummaryRow,
@@ -81,7 +83,13 @@ function IndexRow({ row, relative }: RowProps) {
         className={tableStyles.cell}
         style={{ paddingLeft: '1.75rem', fontSize: '0.9rem' }}
       >
-        {row.name}
+        {isIndexSymbol(row.symbol) ? (
+          <Link to={`/research/${encodeURIComponent(row.symbol)}`}>
+            {row.name}
+          </Link>
+        ) : (
+          row.name
+        )}
       </td>
       {/* Relative view's "Portfolio %" has no meaning for an index. */}
       <td className={cell} title={levelTitle}>

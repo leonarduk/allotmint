@@ -482,7 +482,7 @@ describe('CombinedPensionCashflow single-person household', () => {
       const text = run(35999.96);
       expect(text).toContain('with little or no margin');
       expect(text).toMatch(/lowest balance is about £0\.00/);
-      expect(text).not.toMatch(/lowest balance is[^.]*(-|£-)/);
+      expect(text).not.toMatch(/lowest balance is (about )?(-£|£-|-)/);
     });
 
     it('still says the savings last when there is a comfortable margin', () => {

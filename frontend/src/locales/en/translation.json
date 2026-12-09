@@ -4779,6 +4779,8 @@
     "targetsDiffer": "The saved rebalance targets differ from the plan target. This brief measures drift against the plan; the Drift table below uses the saved rebalance targets, so their over/underweight labels can differ.",
     "snapshot": "Saved snapshot from {{date}} ({{days}} days ago). The live Drift table below may show different weights.",
     "outOfDate": "Out of date: this brief is {{days}} days old, so use the live Drift table below for current weights.",
+    "showSnapshot": "Show saved snapshot from {{date}} (may differ from the live Drift table)",
+    "uncheckedTriggers": "{{count}} review trigger(s) could not be checked on this run",
     "triggers": "Review triggers",
     "verdict": {
       "fired": "Fired",

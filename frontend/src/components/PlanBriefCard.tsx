@@ -88,11 +88,14 @@ function DriftTable({ brief }: { brief: PlanBrief }) {
 function TriggerList({ triggers }: { triggers: PlanBriefTrigger[] }) {
   const { t } = useTranslation();
   if (!triggers.length) return null;
+  // Triggers the run could not assess are one note, not a row each (#11889).
+  const unchecked = triggers.filter((x) => x.verdict === 'cant_evaluate');
+  const checked = triggers.filter((x) => x.verdict !== 'cant_evaluate');
   return (
     <div className="mb-3">
       <h4 className="font-medium">{t('planBrief.triggers')}</h4>
       <ul className="list-disc pl-5 text-sm">
-        {triggers.map((trigger, index) => (
+        {checked.map((trigger, index) => (
           // Index too: a plan may list the same trigger text twice.
           <li key={`${index}:${trigger.trigger}`}>
             <span
@@ -130,6 +133,18 @@ function TriggerList({ triggers }: { triggers: PlanBriefTrigger[] }) {
           </li>
         ))}
       </ul>
+      {unchecked.length > 0 && (
+        <details data-testid="plan-brief-unchecked" className="mt-1 text-sm">
+          <summary className="cursor-pointer text-[var(--surface-muted-color)]">
+            {t('planBrief.uncheckedTriggers', { count: unchecked.length })}
+          </summary>
+          <ul className="list-disc pl-5">
+            {unchecked.map((trigger, index) => (
+              <li key={`${index}:${trigger.trigger}`}>{trigger.trigger}</li>
+            ))}
+          </ul>
+        </details>
+      )}
     </div>
   );
 }
@@ -148,6 +163,11 @@ function briefAgeDays(asOf: string, now: Date = new Date()): number {
 function BriefBody({ brief }: { brief: PlanBrief }) {
   const { t } = useTranslation();
   const ageDays = briefAgeDays(brief.as_of);
+  // A stale brief, or one measured against different targets than the live
+  // Drift table, would call a class over/underweight where the live table
+  // says the opposite, so its drift is folded behind a dated toggle (#11889).
+  const foldDrift =
+    ageDays > OUT_OF_DATE_DAYS || brief.drift.rebalance_targets_match === false;
   const idleCash = brief.cash.filter((row) => row.days_uninvested != null);
   return (
     <>
@@ -177,8 +197,20 @@ function BriefBody({ brief }: { brief: PlanBrief }) {
           {t('planBrief.reviewDue', { date: brief.review.next_review })}
         </p>
       )}
-      <p className="mb-3 text-sm">{brief.prose}</p>
-      <DriftTable brief={brief} />
+      {foldDrift ? (
+        <details data-testid="plan-brief-folded" className="mb-3 text-sm">
+          <summary className="cursor-pointer">
+            {t('planBrief.showSnapshot', { date: brief.as_of })}
+          </summary>
+          <p className="my-2">{brief.prose}</p>
+          <DriftTable brief={brief} />
+        </details>
+      ) : (
+        <>
+          <p className="mb-3 text-sm">{brief.prose}</p>
+          <DriftTable brief={brief} />
+        </>
+      )}
       {brief.drift.rebalance_targets_match === false && (
         <p className="mb-2 text-xs text-amber-700 dark:text-amber-300">
           {t('planBrief.targetsDiffer')}

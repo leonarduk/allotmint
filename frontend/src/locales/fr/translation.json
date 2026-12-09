@@ -1758,7 +1758,7 @@
       "afterTax": "après {{tax}} d'impôt",
       "breakdownHeading": "{{name}} : revenu en {{year}}, première année de retraite (avant impôt)",
       "savingsLast": "Selon ces hypothèses, l'épargne dure jusqu'en {{year}} ({{ages}}), la fin du plan. Le solde le plus bas est de {{lowest}}, à la fin de {{lowestYear}}.",
-      "savingsThin": "Avec ces hypothèses, l'épargne va jusqu'en {{year}} ({{ages}}), la fin du plan, avec peu ou pas de marge. Le solde le plus bas est d'environ {{lowest}}, fin {{lowestYear}}, soit moins d'un dixième des dépenses d'une année.",
+      "savingsThin": "Avec ces hypothèses, l'épargne va jusqu'en {{year}} ({{ages}}), la fin du plan, avec peu ou pas de marge. Le solde le plus bas est d'environ {{lowest}}, fin {{lowestYear}}.",
       "savingsRunOut": "Selon ces hypothèses, l'épargne est épuisée en {{year}} ({{ages}}) ; ensuite, les dépenses dépassent les revenus.",
       "withoutLumpSums": "Sans les sommes ponctuelles prévues :",
       "periodsSummary_one": "Revenus et dépenses année par année ({{count}} période)",

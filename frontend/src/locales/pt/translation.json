@@ -1758,7 +1758,7 @@
       "afterTax": "após {{tax}} de imposto",
       "breakdownHeading": "{{name}}: rendimento em {{year}}, o primeiro ano de reforma (antes de impostos)",
       "savingsLast": "Com estes pressupostos, as poupanças duram até {{year}} ({{ages}}), o fim do plano. O saldo mais baixo é {{lowest}}, no fim de {{lowestYear}}.",
-      "savingsThin": "Com estes pressupostos, as poupanças chegam até {{year}} ({{ages}}), o fim do plano, com pouca ou nenhuma margem. O saldo mais baixo é de cerca de {{lowest}}, no final de {{lowestYear}}, menos de um décimo da despesa de um ano.",
+      "savingsThin": "Com estes pressupostos, as poupanças chegam até {{year}} ({{ages}}), o fim do plano, com pouca ou nenhuma margem. O saldo mais baixo é de cerca de {{lowest}}, no final de {{lowestYear}}.",
       "savingsRunOut": "Com estes pressupostos, as poupanças esgotam-se em {{year}} ({{ages}}); depois disso, a despesa excede o rendimento.",
       "withoutLumpSums": "Sem as somas pontuais previstas:",
       "periodsSummary_one": "Rendimento e despesa ano a ano ({{count}} período)",

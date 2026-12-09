@@ -3778,7 +3778,13 @@
     "summary_one": "{{count}} warning (owners affected: {{owners}})",
     "summary_other": "{{count}} warnings (owners affected: {{owners}})",
     "showDetails": "Show details",
-    "hideDetails": "Hide details"
+    "hideDetails": "Hide details",
+    "approvalExplainer": "“Without approval” means a sale of a stock that needs prior sign-off under your trading rules was recorded with no valid approval on file. It is a record-keeping flag on past trades, not a problem with your holdings.",
+    "from": "from {{year}}",
+    "showHistoric_one": "Show {{count}} older warning (over 12 months)",
+    "showHistoric_other": "Show {{count}} older warnings (over 12 months)",
+    "hideHistoric_one": "Hide {{count}} older warning",
+    "hideHistoric_other": "Hide {{count}} older warnings"
   },
   "alertsPanel": {
     "cannotReachServer": "Cannot reach server",

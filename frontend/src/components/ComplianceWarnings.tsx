@@ -1,9 +1,17 @@
 import { useCallback, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { getCompliance } from "../api";
+import { getCompliance, getTransactionsWithCompliance } from "../api";
 import type { ComplianceResult } from "../types";
 import { useFetch } from "../hooks/useFetch";
 import { useConfig } from "../ConfigContext";
+import {
+  ageLabelYears,
+  groupWarnings,
+  isApprovalWarning,
+  recentCutoff,
+  type DatesByOwner,
+  type WarningGroup,
+} from "./complianceGrouping";
 
 interface Props {
   owners: string[];
@@ -38,12 +46,14 @@ export function ComplianceWarnings({ owners, ownerNames }: Props) {
   const { tabs, disabledTabs } = useConfig();
   const [dismissed, setDismissed] = useState<string | null>(readDismissed);
   const [expanded, setExpanded] = useState(false);
+  const [showHistoric, setShowHistoric] = useState(false);
   const detailsId = useId();
   const complianceEnabled =
     tabs["trade-compliance"] && !(disabledTabs ?? []).includes("trade-compliance");
 
   const fetchCompliance = useCallback(async () => {
     const entries = new Map<string, ComplianceResult>();
+    const dates: DatesByOwner = new Map();
     await Promise.all(
       owners.map(async (o) => {
         try {
@@ -52,13 +62,35 @@ export function ComplianceWarnings({ owners, ownerNames }: Props) {
           // A fetch failure here almost always means the compliance route
           // 402'd (allotmint-pro not installed) rather than a real warning,
           // so drop the owner instead of manufacturing a fake warning entry.
+          return;
+        }
+        // Trade dates are only used to show how old a warning is; without
+        // them the warning still shows (and is never treated as historic).
+        try {
+          const { transactions } = await getTransactionsWithCompliance(o);
+          const byText = new Map<string, string[]>();
+          for (const tx of transactions) {
+            if (!tx.date) continue;
+            for (const w of tx.warnings ?? []) {
+              byText.set(w, [...(byText.get(w) ?? []), tx.date]);
+            }
+          }
+          dates.set(o, byText);
+        } catch {
+          dates.set(o, new Map());
         }
       })
     );
-    return Object.fromEntries(entries) as Record<string, ComplianceResult>;
+    return {
+      compliance: Object.fromEntries(entries) as Record<string, ComplianceResult>,
+      dates,
+    };
   }, [owners]);
 
-  const { data, loading, error } = useFetch<Record<string, ComplianceResult>>(
+  const { data, loading, error } = useFetch<{
+    compliance: Record<string, ComplianceResult>;
+    dates: DatesByOwner;
+  }>(
     fetchCompliance,
     [owners],
     complianceEnabled && owners.length > 0,
@@ -71,20 +103,33 @@ export function ComplianceWarnings({ owners, ownerNames }: Props) {
   if (!complianceEnabled || !owners.length || loading || error) return null;
 
   const ownersWithWarnings = owners.filter(
-    (o) => (data?.[o]?.warnings ?? []).length,
+    (o) => (data?.compliance?.[o]?.warnings ?? []).length,
   );
 
   if (!ownersWithWarnings.length) return null;
 
   const totalWarnings = ownersWithWarnings.reduce(
-    (n, o) => n + (data?.[o]?.warnings ?? []).length,
+    (n, o) => n + (data?.compliance?.[o]?.warnings ?? []).length,
     0,
   );
 
   const signature = JSON.stringify(
-    [...ownersWithWarnings].sort().map((o) => [o, data?.[o]?.warnings ?? []]),
+    [...ownersWithWarnings].sort().map((o) => [o, data?.compliance?.[o]?.warnings ?? []]),
   );
   if (dismissed === signature) return null;
+
+  const warningsByOwner = Object.fromEntries(
+    ownersWithWarnings.map((o) => [o, data?.compliance?.[o]?.warnings ?? []]),
+  );
+  const groups = groupWarnings(
+    ownersWithWarnings,
+    warningsByOwner,
+    data?.dates ?? new Map(),
+    recentCutoff(),
+  );
+  const recent = groups.filter((g) => !g.historic);
+  const historic = groups.filter((g) => g.historic);
+  const hasApproval = groups.some((g) => isApprovalWarning(g.text));
 
   const dismiss = () => {
     writeDismissed(signature);
@@ -153,18 +198,67 @@ export function ComplianceWarnings({ owners, ownerNames }: Props) {
       </button>
       {expanded && (
         <div id={detailsId} style={{ marginTop: "0.5rem" }}>
-          {ownersWithWarnings.map((o) => (
-            <div key={o} style={{ marginBottom: "0.5rem" }}>
-              <strong>{ownerNames?.[o]?.trim() || o}</strong>
-              <ul style={{ margin: "0.25rem 0 0 1.25rem" }}>
-                {(data?.[o]?.warnings ?? []).map((w, i) => (
-                  <li key={`${o}-${i}`}>{w}</li>
-                ))}
-              </ul>
+          {hasApproval && (
+            <p style={{ margin: "0 0 0.5rem" }}>
+              {t("complianceWarnings.approvalExplainer")}
+            </p>
+          )}
+          <GroupList groups={recent} ownerNames={ownerNames} />
+          {historic.length > 0 && (
+            <div style={{ marginTop: "0.5rem" }}>
+              <button
+                type="button"
+                onClick={() => setShowHistoric((v) => !v)}
+                aria-expanded={showHistoric}
+                style={{
+                  background: "none",
+                  border: "none",
+                  color: "inherit",
+                  cursor: "pointer",
+                  padding: 0,
+                  font: "inherit",
+                  textDecoration: "underline",
+                }}
+              >
+                {showHistoric
+                  ? t("complianceWarnings.hideHistoric", { count: historic.length })
+                  : t("complianceWarnings.showHistoric", { count: historic.length })}
+              </button>
+              {showHistoric && (
+                <GroupList groups={historic} ownerNames={ownerNames} />
+              )}
             </div>
-          ))}
+          )}
         </div>
       )}
     </div>
+  );
+}
+
+function GroupList({
+  groups,
+  ownerNames,
+}: {
+  groups: WarningGroup[];
+  ownerNames?: Record<string, string>;
+}) {
+  const { t } = useTranslation();
+  return (
+    <ul style={{ margin: "0.25rem 0 0 1.25rem" }}>
+      {groups.map((g) => {
+        const age = ageLabelYears(g);
+        const who = g.owners.map((o) => ownerNames?.[o]?.trim() || o).join(", ");
+        return (
+          <li key={g.text}>
+            {g.text}
+            {g.count > 1 ? ` ×${g.count}` : ""}{" "}
+            <span style={{ opacity: 0.75 }}>
+              ({who}
+              {age ? `; ${t("complianceWarnings.from", { year: age })}` : ""})
+            </span>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

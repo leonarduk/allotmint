@@ -3785,7 +3785,13 @@
     "summary_one": "{{count}} aviso (titulares afetados: {{owners}})",
     "summary_other": "{{count}} avisos (titulares afetados: {{owners}})",
     "showDetails": "Mostrar detalhes",
-    "hideDetails": "Ocultar detalhes"
+    "hideDetails": "Ocultar detalhes",
+    "approvalExplainer": "«Sem aprovação» significa que foi registada a venda de um ativo que exige autorização prévia sem uma aprovação válida. É um aviso de registo sobre operações passadas, não um problema nas suas posições.",
+    "from": "de {{year}}",
+    "showHistoric_one": "Mostrar {{count}} aviso anterior (mais de 12 meses)",
+    "showHistoric_other": "Mostrar {{count}} avisos anteriores (mais de 12 meses)",
+    "hideHistoric_one": "Ocultar {{count}} aviso anterior",
+    "hideHistoric_other": "Ocultar {{count}} avisos anteriores"
   },
   "alertsPanel": {
     "cannotReachServer": "Não foi possível contactar o servidor",

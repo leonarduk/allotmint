@@ -3785,7 +3785,13 @@
     "summary_one": "{{count}} Warnung (betroffene Inhaber: {{owners}})",
     "summary_other": "{{count}} Warnungen (betroffene Inhaber: {{owners}})",
     "showDetails": "Details anzeigen",
-    "hideDetails": "Details ausblenden"
+    "hideDetails": "Details ausblenden",
+    "approvalExplainer": "„Ohne Genehmigung“ bedeutet: Ein Verkauf eines genehmigungspflichtigen Wertpapiers wurde ohne gültige Genehmigung erfasst. Es ist ein Hinweis zur Dokumentation vergangener Trades, kein Problem mit Ihren Beständen.",
+    "from": "aus {{year}}",
+    "showHistoric_one": "{{count}} ältere Warnung anzeigen (über 12 Monate)",
+    "showHistoric_other": "{{count}} ältere Warnungen anzeigen (über 12 Monate)",
+    "hideHistoric_one": "{{count}} ältere Warnung ausblenden",
+    "hideHistoric_other": "{{count}} ältere Warnungen ausblenden"
   },
   "alertsPanel": {
     "cannotReachServer": "Server nicht erreichbar",

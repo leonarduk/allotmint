@@ -3785,7 +3785,13 @@
     "summary_one": "{{count}} advertencia (titulares afectados: {{owners}})",
     "summary_other": "{{count}} advertencias (titulares afectados: {{owners}})",
     "showDetails": "Mostrar detalles",
-    "hideDetails": "Ocultar detalles"
+    "hideDetails": "Ocultar detalles",
+    "approvalExplainer": "«Sin aprobación» significa que se registró la venta de un valor que requiere autorización previa sin una aprobación válida. Es un aviso de registro sobre operaciones pasadas, no un problema con sus posiciones.",
+    "from": "de {{year}}",
+    "showHistoric_one": "Mostrar {{count}} aviso anterior (más de 12 meses)",
+    "showHistoric_other": "Mostrar {{count}} avisos anteriores (más de 12 meses)",
+    "hideHistoric_one": "Ocultar {{count}} aviso anterior",
+    "hideHistoric_other": "Ocultar {{count}} avisos anteriores"
   },
   "alertsPanel": {
     "cannotReachServer": "No se puede conectar con el servidor",

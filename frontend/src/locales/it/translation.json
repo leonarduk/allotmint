@@ -4745,6 +4745,8 @@
     "drift": "Scostamento",
     "driftGbp": "Scostamento £",
     "targetsDiffer": "Gli obiettivi di ribilanciamento salvati differiscono dall'obiettivo del piano.",
+    "snapshot": "Istantanea salvata del {{date}} ({{days}} giorni fa). La tabella di scostamento sotto può mostrare pesi diversi.",
+    "outOfDate": "Non aggiornato: questo rapporto ha {{days}} giorni; i pesi attuali sono nella tabella di scostamento sotto.",
     "triggers": "Trigger di revisione",
     "verdict": {
       "fired": "Attivato",
@@ -4994,6 +4996,7 @@
     "priced": "{{pct}}% valorizzato",
     "sortBy": "Ordina per {{horizon}}",
     "footnote": "† solo rendimento di prezzo. Fai clic su un orizzonte per ordinare dal migliore.",
+    "gbpTitle": "Variazione sul valore attuale del portafoglio di {{value}} su questo orizzonte",
     "col": {
       "strategy": "Strategia",
       "actions": "Azioni",

@@ -199,7 +199,12 @@ def _calls_for(evidence: list[dict[str, Any]], tool_log: list[dict[str, Any]]) -
 
 def _verdict(text: str, raw: Optional[Mapping[str, Any]], limits: TurnLimits) -> dict[str, Any]:
     if raw is None:
-        return {"trigger": text, "verdict": "cant_evaluate", "reason": "The agent gave no verdict.", "evidence": []}
+        return {
+            "trigger": text,
+            "verdict": "cant_evaluate",
+            "reason": "This trigger was not assessed on this run. Run the brief again, or check it yourself.",
+            "evidence": [],
+        }
     evidence = _evidence(raw.get("evidence"), limits.tool_log)
     reason = _clean_text(raw.get("reason"))
     verdict = raw.get("verdict")

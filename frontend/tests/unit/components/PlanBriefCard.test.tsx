@@ -110,6 +110,26 @@ describe('PlanBriefCard', () => {
     mockRun.mockReset();
   });
 
+  it('marks the brief as a dated snapshot, and out of date once it is old (#11866)', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(new Date('2026-10-12T09:00:00Z'));
+      mockGetLatest.mockResolvedValue(makeBrief());
+      const { unmount } = render(<PlanBriefCard owner="alex" />);
+      expect(
+        await screen.findByTestId('plan-brief-snapshot')
+      ).toHaveTextContent('Saved snapshot from 2026-10-09 (3 days ago)');
+      unmount();
+      vi.setSystemTime(new Date('2026-10-20T09:00:00Z'));
+      render(<PlanBriefCard owner="alex" />);
+      expect(
+        await screen.findByTestId('plan-brief-snapshot')
+      ).toHaveTextContent('Out of date: this brief is 11 days old');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('renders the latest brief: drift, triggers, review due, cash and disclaimer', async () => {
     mockGetLatest.mockResolvedValue(makeBrief());
     render(<PlanBriefCard owner="alex" />);

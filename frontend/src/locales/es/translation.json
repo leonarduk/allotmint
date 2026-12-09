@@ -4745,6 +4745,8 @@
     "drift": "Desviación",
     "driftGbp": "Desviación £",
     "targetsDiffer": "Los objetivos de reequilibrio guardados difieren del objetivo del plan.",
+    "snapshot": "Instantánea guardada del {{date}} (hace {{days}} días). La tabla de desviación de abajo puede mostrar otros pesos.",
+    "outOfDate": "Desactualizado: este informe tiene {{days}} días; los pesos actuales están en la tabla de desviación de abajo.",
     "triggers": "Disparadores de revisión",
     "verdict": {
       "fired": "Activado",
@@ -4994,6 +4996,7 @@
     "priced": "{{pct}} % valorado",
     "sortBy": "Ordenar por {{horizon}}",
     "footnote": "† solo rentabilidad de precio. Haz clic en un horizonte para ordenar de mejor a peor.",
+    "gbpTitle": "Cambio sobre el valor actual de la cartera de {{value}} en este horizonte",
     "col": {
       "strategy": "Estrategia",
       "actions": "Acciones",

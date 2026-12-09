@@ -173,15 +173,35 @@ describe('StrategyStressPanel', () => {
     );
   });
 
-  it('sorts strategies best first by a horizon, rows without data last', async () => {
+  it('keeps strategies in a fixed order until a sort is asked for, then restores it', async () => {
     renderPanel('/strategy?stress_event=covid');
     await screen.findByText('Swensen');
-    fireEvent.click(screen.getByRole('button', { name: 'Sort by 1m' }));
-    const names = screen
-      .getAllByRole('row')
-      .slice(2)
-      .map((r) => r.cells[0].firstChild?.textContent);
-    expect(names).toEqual(['Permanent Portfolio', '60/40', 'Swensen']);
+    const names = () =>
+      screen
+        .getAllByRole('row')
+        .slice(2)
+        .map((r) => r.cells[0].firstChild?.textContent);
+    const fixed = names();
+    expect(fixed).toEqual(RESULT.strategies.map((s) => s.name));
+    expect(screen.queryByText(/best first/i)).not.toBeInTheDocument();
+    const sort = screen.getByRole('button', { name: /^Sort rows by 1m/ });
+    fireEvent.click(sort);
+    expect(names()).toEqual(['Permanent Portfolio', '60/40', 'Swensen']);
+    fireEvent.click(sort);
+    expect(names()).toEqual(fixed);
+  });
+
+  it('shows the GBP change for the current portfolio only', async () => {
+    renderPanel('/strategy?stress_event=covid');
+    await screen.findByText('Swensen');
+    // £1,000 baseline: -15% over 1m, +3% over 1y.
+    const gbp = screen.getAllByTestId('stress-gbp-change');
+    expect(gbp.map((el) => el.textContent)).toEqual(['-£150', '+£30']);
+    const portfolioRow = screen
+      .getByText('Your current portfolio')
+      .closest('tr');
+    expect(portfolioRow).toHaveTextContent('-£150');
+    expect(screen.getByText('60/40').closest('tr')).not.toHaveTextContent('£');
   });
 
   it('applies a strategy from its row after confirming, then reloads', async () => {

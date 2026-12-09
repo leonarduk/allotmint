@@ -35,6 +35,13 @@ const DEFAULT_HORIZONS = ['1m', '3m', '1y'];
 const errorText = (error: unknown) =>
   error instanceof Error ? error.message : String(error);
 
+const gbp = new Intl.NumberFormat('en-GB', {
+  style: 'currency',
+  currency: 'GBP',
+  maximumFractionDigits: 0,
+  signDisplay: 'exceptZero',
+});
+
 const pct = new Intl.NumberFormat('en-GB', {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
@@ -74,7 +81,18 @@ function useEvents() {
   return { events, error };
 }
 
-function ReturnCell({ value }: { value: StrategyStressHorizon | undefined }) {
+/**
+ * ``baselineGbp``, when given, adds the GBP change that percentage means on
+ * the current portfolio's value (#11873). Strategies have no holdings of
+ * their own, so only the portfolio row passes it.
+ */
+function ReturnCell({
+  value,
+  baselineGbp,
+}: {
+  value: StrategyStressHorizon | undefined;
+  baselineGbp?: number | null;
+}) {
   const { t } = useTranslation();
   if (!value || value.return_pct == null) {
     const missing = missingLabels(value?.missing ?? []);
@@ -97,6 +115,17 @@ function ReturnCell({ value }: { value: StrategyStressHorizon | undefined }) {
   return (
     <td className={`px-2 py-1 text-right ${tone}`}>
       {pct.format(value.return_pct)}%
+      {baselineGbp != null && baselineGbp > 0 && (
+        <span
+          className="block text-xs"
+          data-testid="stress-gbp-change"
+          title={t('strategyStress.gbpTitle', {
+            value: gbp.format(baselineGbp).replace(/^[+-]/, ''),
+          })}
+        >
+          {gbp.format((baselineGbp * value.return_pct) / 100)}
+        </span>
+      )}
       {value.return_basis === 'price' && (
         <span title={t('strategyStress.priceOnlyTitle')}>†</span>
       )}
@@ -146,7 +175,7 @@ function seriesLine(row: StrategyStressRow): string {
     .join(' · ');
 }
 
-/** Rows sorted best-first by one horizon; rows with no number go last. */
+/** Rows ordered by one horizon, highest figure first; rows with no number go last. Opt-in only. */
 function sortRows(rows: StrategyStressRow[], horizon: string | null) {
   if (!horizon) return rows;
   const value = (row: StrategyStressRow) =>
@@ -166,6 +195,7 @@ function ResultTable({
 }) {
   const { t } = useTranslation();
   const [sortBy, setSortBy] = useState<string | null>(null);
+  // Strategies keep the server's fixed order until the user opts into a sort.
   const rows = useMemo(
     () => sortRows(result.strategies, sortBy),
     [result.strategies, sortBy]
@@ -190,7 +220,7 @@ function ResultTable({
                 <button
                   type="button"
                   className="underline decoration-dotted"
-                  onClick={() => setSortBy(h)}
+                  onClick={() => setSortBy((cur) => (cur === h ? null : h))}
                   aria-label={t('strategyStress.sortBy', { horizon: h })}
                 >
                   {h}
@@ -211,7 +241,11 @@ function ResultTable({
             <tr className="border-t bg-[var(--surface-muted-bg)] font-medium">
               <td className="px-2 py-1">{t('strategyStress.portfolio')}</td>
               {result.horizons.map((h) => (
-                <ReturnCell key={h} value={result.portfolio?.horizons[h]} />
+                <ReturnCell
+                  key={h}
+                  value={result.portfolio?.horizons[h]}
+                  baselineGbp={result.portfolio?.baseline_total_value_gbp}
+                />
               ))}
               {onApply && <td />}
             </tr>
@@ -418,7 +452,11 @@ function BatchTable({
                 </td>
               ) : (
                 batch.horizons.map((h) => (
-                  <ReturnCell key={h} value={result?.portfolio?.horizons[h]} />
+                  <ReturnCell
+                    key={h}
+                    value={result?.portfolio?.horizons[h]}
+                    baselineGbp={result?.portfolio?.baseline_total_value_gbp}
+                  />
                 ))
               )}
               <td className="px-2 py-1 text-right">

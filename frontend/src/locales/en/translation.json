@@ -4737,7 +4737,9 @@
     "target": "Target",
     "drift": "Drift",
     "driftGbp": "Drift £",
-    "targetsDiffer": "The saved rebalance targets differ from the plan target.",
+    "targetsDiffer": "The saved rebalance targets differ from the plan target. This brief measures drift against the plan; the Drift table below uses the saved rebalance targets, so their over/underweight labels can differ.",
+    "snapshot": "Saved snapshot from {{date}} ({{days}} days ago). The live Drift table below may show different weights.",
+    "outOfDate": "Out of date: this brief is {{days}} days old, so use the live Drift table below for current weights.",
     "triggers": "Review triggers",
     "verdict": {
       "fired": "Fired",
@@ -4985,8 +4987,9 @@
     "missingTitle": "No stored price history for: {{missing}}",
     "priceOnlyTitle": "Price return only: a series used has no stored dividends",
     "priced": "{{pct}}% priced",
-    "sortBy": "Sort by {{horizon}}",
-    "footnote": "† price return only. Click a horizon to sort best first.",
+    "sortBy": "Sort rows by {{horizon}} (click again to restore the original order)",
+    "footnote": "† price return only. Past results are not a forecast and do not rank the strategies. Click a horizon to sort rows by that column; click it again to restore the original order.",
+    "gbpTitle": "Change in your current portfolio value of {{value}} over this horizon",
     "col": {
       "strategy": "Strategy",
       "actions": "Actions",

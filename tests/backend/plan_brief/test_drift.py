@@ -179,3 +179,17 @@ def test_drift_counts_commodity_producers_where_the_policy_says(plan):
     assert as_equity["equity"]["current_value_gbp"] == 66_000.0
     as_commodity = _rows(drift.drift_table(plan, data, AllocationPolicy()))
     assert as_commodity["equity"]["current_value_gbp"] == 56_000.0
+
+
+def test_drift_counts_cash_with_short_gilts_as_the_saved_policy_does(plan):
+    """#11866: the brief must agree with the live Drift table on where cash is counted."""
+    data = portfolio()
+    saved = AllocationPolicy(
+        targets={"equity": 60.0, "long_gilts": 40.0}, tolerance_pct=5.0, cash_with_short_gilts=True
+    )
+    combined = _rows(drift.drift_table(plan, data, saved))
+    assert "cash" not in combined
+    assert combined["short_gilts"]["current_value_gbp"] == 4_000.0
+    separate = _rows(drift.drift_table(plan, data, AllocationPolicy(targets=saved.targets, tolerance_pct=5.0)))
+    assert separate["cash"]["current_value_gbp"] == 4_000.0
+    assert "short_gilts" not in separate

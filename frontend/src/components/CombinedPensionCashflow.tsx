@@ -112,11 +112,7 @@ export default function CombinedPensionCashflow({
   );
   return (
     <div className="space-y-4">
-      <PeopleSummary
-        people={people}
-        rows={rows}
-        formatMoney={formatMoney}
-      />
+      <PeopleSummary people={people} rows={rows} formatMoney={formatMoney} />
       <SavingsVerdict
         rows={rows}
         people={people}
@@ -360,12 +356,17 @@ function outlookText(
       ages: agesIn(people, outlook.runOutYear),
     });
   }
-  return t('pensionForecast.combine.savingsLast', {
-    year: last,
-    ages: agesIn(people, last),
-    lowest: formatMoney(outlook.lowest.balance),
-    lowestYear: outlook.lowest.year,
-  });
+  return t(
+    outlook.thin
+      ? 'pensionForecast.combine.savingsThin'
+      : 'pensionForecast.combine.savingsLast',
+    {
+      year: last,
+      ages: agesIn(people, last),
+      lowest: formatMoney(Math.max(0, outlook.lowest.balance)),
+      lowestYear: outlook.lowest.year,
+    }
+  );
 }
 
 /**
@@ -589,11 +590,7 @@ export function CashflowTooltip({
           )
         )}
         {point.lumpSum > 0 &&
-          line(
-            'lumpSum',
-            t('pensionForecast.cash.lumpColumn'),
-            point.lumpSum
-          )}
+          line('lumpSum', t('pensionForecast.cash.lumpColumn'), point.lumpSum)}
         {point.taxFreeDrawn > 0 &&
           line(
             'taxFreeDrawn',
@@ -619,11 +616,7 @@ export function CashflowTooltip({
             point.savingsUsed
           )}
         {point.spending !== null &&
-          line(
-            'spending',
-            t('pensionForecast.cash.spending'),
-            point.spending
-          )}
+          line('spending', t('pensionForecast.cash.spending'), point.spending)}
         {point.net !== null &&
           line('net', t('pensionForecast.cash.net'), point.net)}
         {point.balance !== null &&
@@ -985,7 +978,9 @@ function CashflowTable({
                 {column.label}
               </th>
             ))}
-            <th className={CELL}>{t('pensionForecast.cash.downloadYearCsv')}</th>
+            <th className={CELL}>
+              {t('pensionForecast.cash.downloadYearCsv')}
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -1025,10 +1020,9 @@ function CashflowTable({
                 <button
                   type="button"
                   onClick={() => downloadYearCsv(row, priceBasisLabel(people))}
-                  aria-label={t(
-                    'pensionForecast.cash.downloadYearCsvLabel',
-                    { year: row.year }
-                  )}
+                  aria-label={t('pensionForecast.cash.downloadYearCsvLabel', {
+                    year: row.year,
+                  })}
                   className="rounded-full border border-[var(--surface-card-border)] px-2 py-1 text-xs font-medium text-[var(--surface-card-color)]"
                 >
                   {t('pensionForecast.cash.downloadYearCsv')}

@@ -1029,7 +1029,16 @@ export type SavingsOutlook = {
   runOutYear: number | null;
   /** The year-end balance at its lowest. */
   lowest: { year: number; balance: number };
+  /**
+   * True when the balance never runs out but its lowest point is under a
+   * tenth of that year's spending (or at or below zero), so there is no
+   * real margin (#11886).
+   */
+  thin: boolean;
 };
+
+/** A lowest balance under this share of a year's spending counts as no margin. */
+export const THIN_MARGIN_SHARE = 0.1;
 
 /**
  * Plain facts about the savings balance across the cashflow rows (#11869).
@@ -1044,9 +1053,11 @@ export function savingsOutlook(rows: CashflowRow[]): SavingsOutlook | null {
     row.balance < low.balance ? row : low
   );
   const runOut = known.find((row) => row.balance < -0.5);
+  const margin = Math.max(0.5, (lowest.spending ?? 0) * THIN_MARGIN_SHARE);
   return {
     runOutYear: runOut ? runOut.year : null,
     lowest: { year: lowest.year, balance: lowest.balance },
+    thin: !runOut && lowest.balance < margin,
   };
 }
 

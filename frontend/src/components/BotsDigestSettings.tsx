@@ -159,6 +159,7 @@ function SettingsForm({
             set({ period: e.target.value as Settings['period'] })
           }
         >
+          <option value="daily">{t('botsDigest.settings.daily')}</option>
           <option value="weekly">{t('botsDigest.settings.weekly')}</option>
           <option value="monthly">{t('botsDigest.settings.monthly')}</option>
         </select>

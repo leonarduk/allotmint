@@ -5500,6 +5500,7 @@
       "loading": "Einstellungen werden geladen…",
       "loadError": "Die Digest-Einstellungen konnten nicht geladen werden.",
       "period": "Digest jede(n)",
+      "daily": "Tag",
       "weekly": "Woche",
       "monthly": "Monat",
       "email_enabled": "Digest per E-Mail senden",

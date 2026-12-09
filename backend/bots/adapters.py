@@ -199,6 +199,71 @@ class PensionReportBot:
         return RunResult(status="ok", summary=f"{sent} reports sent", report=report, raw=raw)
 
 
+# ───────────────────────────── reminder digest ────────────────────────────
+
+BOTS_DIGEST_SEND_HOUR_ENV = "BOTS_DIGEST_SEND_HOUR"
+
+
+def _digest_send_hour() -> int:
+    """The UTC hour the digest fires at (``BOTS_DIGEST_SEND_HOUR``, default 7 as cdk BotsDigestRun)."""
+
+    try:
+        hour = int(os.getenv(BOTS_DIGEST_SEND_HOUR_ENV, "7"))
+    except ValueError:
+        return 7
+    return hour if 0 <= hour <= 23 else 7
+
+
+class RemindersDigestBot:
+    id = "bots-digest"
+    name = "Reminder digest"
+    description = (
+        "Emails each owner a periodic summary of what the other bots found, with a link to log in. "
+        "Daily, weekly or monthly per owner, at most once per period; opt-in locally via local_bot_schedule."
+    )
+    kind: BotKind = "job"
+    scope: BotScope = "system"
+    settings_model: type[BotSettings] = BotSettings
+    timeout_minutes = 10
+
+    @property
+    def default_schedule(self) -> Optional[Schedule]:
+        return Schedule(hour=_digest_send_hour())
+
+    def default_settings(self) -> Dict[str, Any]:
+        return _base_settings()
+
+    def run(self, context: BotRunContext, settings: BotSettings) -> RunResult:
+        from backend.auth import system_job_context
+        from backend.emails.bots_digest_transport import transport_name
+
+        bots_digest = importlib.import_module("backend.lambda_api.bots_digest")
+        try:
+            with system_job_context():
+                raw = bots_digest.run_digest({})
+        except Exception as exc:  # run() never raises: the digest must not take the scheduler down
+            return RunResult(status="failed", summary="Reminder digest failed", error=type(exc).__name__)
+        errors = [str(e) for e in raw.get("errors") or []]
+        emailed = int(raw.get("emailed") or 0)
+        # Counts only: no addresses, owners' items or amounts reach the run record.
+        report: Dict[str, Any] = {
+            "owners": int(raw.get("owners") or 0),
+            "emailed": emailed,
+            "failed": len(errors),
+            "transport": transport_name(),
+        }
+        summary = f"{emailed} digests sent ({report['transport']}), {len(errors)} failed"
+        if errors:
+            return RunResult(
+                status="partial" if report["owners"] else "failed",
+                summary=summary,
+                report=report,
+                error="; ".join(errors),
+                raw=raw,
+            )
+        return RunResult(status="ok", summary=summary, report=report, raw=raw)
+
+
 # ─────────────────────────────── trading agent ─────────────────────────────
 
 #: The trading-agent thresholds the Bots page may edit. ``require_pro_checks``
@@ -297,6 +362,7 @@ register_bot(CashDeploymentBot(), replace=True)
 register_bot(CashDragBot(), replace=True)
 register_bot(AllowanceGuardianBot(), replace=True)
 register_bot(InterestGeneratorBot(), replace=True)
+register_bot(RemindersDigestBot(), replace=True)
 
 # Agents that register themselves from their own module (see the module docstring).
 import backend.data_steward.bot  # noqa: E402,F401  (registers the data steward, #10471)

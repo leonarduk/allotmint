@@ -235,7 +235,9 @@ def test_put_settings_merges_and_keeps_other_owners(data_root):
         ({"alert_immediately_for": {"no-such-bot": ["high"]}}, ["alert_immediately_for", "no-such-bot"]),
         ({"alert_immediately_for": {"pension-report": ["urgent"]}}, ["alert_immediately_for", "pension-report", 0]),
         ({"per_bot_cap": 0}, ["per_bot_cap"]),
-        ({"period": "daily"}, ["period"]),
+        ({"period": "hourly"}, ["period"]),
+        ({"send_weekday": 7}, ["send_weekday"]),
+        ({"send_day": 29}, ["send_day"]),
     ],
 )
 def test_put_settings_rejects_bad_values_without_saving(data_root, values, loc):
@@ -244,6 +246,14 @@ def test_put_settings_rejects_bad_values_without_saving(data_root, values, loc):
     assert resp.status_code == 422
     assert loc in [err["loc"] for err in resp.json()["detail"]]
     assert not (data_root / "settings.json").exists()
+
+
+def test_put_settings_persists_send_day_fields(data_root):
+    client = _client(data_root)
+    resp = client.put("/bots/digest/alex/settings", json={"period": "daily", "send_weekday": 3, "send_day": 15})
+    assert resp.status_code == 200
+    saved = route.load_settings("alex")
+    assert (saved.period, saved.send_weekday, saved.send_day) == ("daily", 3, 15)
 
 
 def test_other_owner_cannot_read_or_change_settings(data_root, auth_on):

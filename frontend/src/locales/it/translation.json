@@ -5500,6 +5500,7 @@
       "loading": "Caricamento impostazioni…",
       "loadError": "Impossibile caricare le impostazioni del riepilogo.",
       "period": "Riepilogo ogni",
+      "daily": "Giorno",
       "weekly": "Settimana",
       "monthly": "Mese",
       "email_enabled": "Invia il riepilogo via e-mail",

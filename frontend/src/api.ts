@@ -5073,7 +5073,7 @@ export interface BotsDigestBotStatus {
 
 export interface BotsDigest {
   owner: string;
-  period: "weekly" | "monthly";
+  period: "daily" | "weekly" | "monthly";
   generated_at: string;
   opener: string;
   items: BotsDigestEntry[];
@@ -5098,7 +5098,7 @@ export const getBotsDigestPreview = (owner: string) => fetchJson<BotsDigest>(bot
 
 /** An owner's digest settings (backend/bots/digest_settings.py:DigestSettings, #10502). */
 export interface BotsDigestSettings {
-  period: "weekly" | "monthly";
+  period: "daily" | "weekly" | "monthly";
   email_enabled: boolean;
   telegram_enabled: boolean;
   include_balances: boolean;

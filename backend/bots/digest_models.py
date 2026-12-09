@@ -46,7 +46,7 @@ RunStatus = Literal["ok", "failed", "partial", "skipped"]
 BotKind = Literal["ai", "rules", "job"]
 BotScope = Literal["owner", "system"]
 BotState = Literal["ok", "failed", "partial", "skipped", "not_run_yet"]
-DigestPeriod = Literal["weekly", "monthly"]
+DigestPeriod = Literal["daily", "weekly", "monthly"]
 
 
 def _as_utc(value: datetime) -> datetime:

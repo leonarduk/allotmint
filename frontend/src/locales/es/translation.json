@@ -5500,6 +5500,7 @@
       "loading": "Cargando ajustes…",
       "loadError": "No se pudieron cargar los ajustes del resumen.",
       "period": "Resumen cada",
+      "daily": "Día",
       "weekly": "Semana",
       "monthly": "Mes",
       "email_enabled": "Enviar el resumen por correo",

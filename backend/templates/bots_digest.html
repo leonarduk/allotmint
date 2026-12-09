@@ -17,6 +17,7 @@
   <h1>Bots digest - {{ owner }}</h1>
   <p class="muted">{{ date }}</p>
   <p>{{ opener }}</p>
+  {% if login_url %}<p><a href="{{ login_url }}">Open AllotMint</a> to review and act.</p>{% endif %}
   {% if items %}
   <section>
     <h2>What needs you</h2>

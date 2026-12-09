@@ -89,7 +89,7 @@ def allowances(
 
 
 def tax_year_timing(today: date) -> dict[str, Any]:
-    """End date of the UK tax year containing ``today`` and whole days left including that day."""
+    """End date of the UK tax year containing ``today`` and whole days left (0 on the last day)."""
     _, end = tax_year_bounds(today)
     return {"tax_year_end": end.isoformat(), "days_left": (end - today).days}
 
@@ -104,7 +104,7 @@ def planned_pension_contributions(
     """
     try:
         schedule = load_schedule(owner, Path(accounts_root).parent)
-    except (OSError, ValueError, TypeError):
+    except (OSError, ValueError, TypeError, KeyError, AttributeError):
         logger.warning("Contribution schedule unreadable for owner %s", sanitise_log_value(owner))
         return {"unreadable": True}
     pensions = [item for item in schedule.contributions if item.is_pension]

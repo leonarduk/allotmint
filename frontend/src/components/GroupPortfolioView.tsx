@@ -1093,6 +1093,17 @@ export function GroupPortfolioView({ slug, owners, onTradeInfo }: Props) {
 
   /* ── render ────────────────────────────────────────────── */
   // 1W/1M/1Y/3Y cells (#10746): "£x (y%)", or just the % in Relative view.
+  // Negative cash is real data (fees or trades booked ahead of a deposit);
+  // flag it rather than leave an unexplained minus sign (#11891).
+  const renderCash = (cash: number) =>
+    cash < 0 ? (
+      <span title={t("group.ownerTable.overdrawnHint")} data-testid="overdrawn-cash">
+        {reporting.format(cash)} ({t("group.ownerTable.overdrawn")})
+      </span>
+    ) : (
+      reporting.format(cash)
+    );
+
   const renderPeriodCells = (periods: PeriodChange[]) =>
     periods.map(({ key, change, pct }) => (
       <td
@@ -1688,7 +1699,7 @@ export function GroupPortfolioView({ slug, owners, onTradeInfo }: Props) {
                   <td className={`${tableStyles.cell} ${tableStyles.right}`}>
                     {relativeViewEnabled
                       ? percent(row.cashPct)
-                      : reporting.format(row.cash)}
+                      : renderCash(row.cash)}
                   </td>
                   {!relativeViewEnabled && (
                     <td
@@ -1741,7 +1752,7 @@ export function GroupPortfolioView({ slug, owners, onTradeInfo }: Props) {
                     <td className={`${tableStyles.cell} ${tableStyles.right}`}>
                       {relativeViewEnabled
                         ? percent(acct.cashPct)
-                        : reporting.format(acct.cash)}
+                        : renderCash(acct.cash)}
                     </td>
                     {!relativeViewEnabled && (
                       <td

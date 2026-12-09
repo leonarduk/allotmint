@@ -43,6 +43,21 @@ describe("Help page", () => {
     expect(reportLink).toHaveAttribute("href", DEFAULT_ISSUES_URL);
   });
 
+  it("opens with a retirement start-here and describes the forecast fully (#11890)", () => {
+    render(<Help />, { wrapper: MemoryRouter });
+
+    expect(
+      screen.getByRole("heading", { name: /Planning for retirement: start here/ }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/household budget/i)).toBeInTheDocument();
+    expect(
+      screen.queryByText("Project pension contributions and value forward in time."),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /Open the retirement terms/ }),
+    ).toHaveAttribute("href", "/metrics-explained#retirement-terms");
+  });
+
   it("describes Trading Rules as trading rules, not profile/display settings (#7788)", () => {
     render(<Help />, { wrapper: MemoryRouter });
 

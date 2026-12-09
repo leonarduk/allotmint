@@ -302,6 +302,18 @@ describe("AllocationCharts page", () => {
     });
   });
 
+  it("explains holdings dropped for a zero or negative value (#11891)", async () => {
+    mockGetGroupPortfolio.mockResolvedValueOnce(
+      buildPortfolio([
+        { ...baseHolding, ticker: "CASH.GBP", instrument_type: "cash", market_value_gbp: -20 },
+        { ...baseHolding, ticker: "OK", market_value_gbp: 100 },
+      ]),
+    );
+    render(<AllocationCharts />);
+    const note = await screen.findByTestId("allocation-excluded-note");
+    expect(note).toHaveTextContent(/Excludes 1 holdings with a zero or negative value/);
+  });
+
   it("excludes zero market values", async () => {
     mockGetGroupPortfolio.mockResolvedValueOnce(
       buildPortfolio([

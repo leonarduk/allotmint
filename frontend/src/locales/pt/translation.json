@@ -4840,6 +4840,8 @@
     "targetsDiffer": "Os objetivos de rebalanceamento guardados diferem do objetivo do plano.",
     "snapshot": "Instantâneo guardado de {{date}} (há {{days}} dias). A tabela de desvio abaixo pode mostrar pesos diferentes.",
     "outOfDate": "Desatualizado: este relatório tem {{days}} dias; os pesos atuais estão na tabela de desvio abaixo.",
+    "showSnapshot": "Mostrar o instantâneo guardado de {{date}} (pode diferir da tabela de desvio atual)",
+    "uncheckedTriggers": "{{count}} gatilho(s) de revisão não puderam ser verificados nesta execução",
     "triggers": "Gatilhos de revisão",
     "verdict": {
       "fired": "Acionado",

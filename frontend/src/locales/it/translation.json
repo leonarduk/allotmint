@@ -4840,6 +4840,8 @@
     "targetsDiffer": "Gli obiettivi di ribilanciamento salvati differiscono dall'obiettivo del piano.",
     "snapshot": "Istantanea salvata del {{date}} ({{days}} giorni fa). La tabella di scostamento sotto può mostrare pesi diversi.",
     "outOfDate": "Non aggiornato: questo rapporto ha {{days}} giorni; i pesi attuali sono nella tabella di scostamento sotto.",
+    "showSnapshot": "Mostra l'istantanea salvata del {{date}} (può differire dalla tabella di scostamento attuale)",
+    "uncheckedTriggers": "{{count}} trigger di revisione non verificabili in questa esecuzione",
     "triggers": "Trigger di revisione",
     "verdict": {
       "fired": "Attivato",

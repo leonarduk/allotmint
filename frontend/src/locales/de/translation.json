@@ -4840,6 +4840,8 @@
     "targetsDiffer": "Die gespeicherten Rebalancing-Ziele weichen vom Planziel ab.",
     "snapshot": "Gespeicherter Stand vom {{date}} (vor {{days}} Tagen). Die Drift-Tabelle unten kann andere Gewichte zeigen.",
     "outOfDate": "Veraltet: Dieser Bericht ist {{days}} Tage alt; aktuelle Gewichte stehen in der Drift-Tabelle unten.",
+    "showSnapshot": "Gespeicherten Stand vom {{date}} anzeigen (kann von der aktuellen Drift-Tabelle abweichen)",
+    "uncheckedTriggers": "{{count}} Prüfauslöser konnten bei diesem Lauf nicht geprüft werden",
     "triggers": "Prüfauslöser",
     "verdict": {
       "fired": "Ausgelöst",

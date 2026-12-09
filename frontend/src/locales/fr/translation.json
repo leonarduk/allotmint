@@ -4665,7 +4665,9 @@
   "firstRunHelp": {
     "title": "Nouveau sur AllotMint ?",
     "openHelp": "Ouvrir l'aide et la prise en main",
-    "dismiss": "Compris, ne plus afficher"
+    "dismiss": "Compris, ne plus afficher",
+    "showGuide": "Afficher le guide",
+    "hideGuide": "Masquer le guide"
   },
   "sinceLastVisit": {
     "title": "Depuis votre dernière visite",
@@ -5334,7 +5336,8 @@
     "totalCounted": "Comptes comptés : {{count}} ({{amount}}) ; exclus : {{left}} (dont sans taux enregistré : {{unrated}}).",
     "notComputed": "Not computed for {{left}} of {{total}} accounts ({{amount}} of the {{of}} to compare is left out)",
     "noComparableFigure": "Not counted: no difference worked out",
-    "countedDifference": "Difference a year for the {{count}} counted accounts only: {{amount}}. The rest is not included in any figure.",
+    "countedDifference_one": "Difference a year for the {{count}} counted account only: {{amount}}. The rest is not included in any figure.",
+    "countedDifference_other": "Difference a year for the {{count}} counted accounts only: {{amount}}. The rest is not included in any figure.",
     "bankRate": "Référence : Bank Rate de la Banque d'Angleterre {{rate}} au {{date}} (pas un produit).",
     "bankRateMissing": "Le Bank Rate n'est pas encore enregistré ; il arrive avec l'actualisation des données de la Banque d'Angleterre.",
     "source": "Source",

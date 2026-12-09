@@ -4658,7 +4658,9 @@
   "firstRunHelp": {
     "title": "New to AllotMint?",
     "openHelp": "Open Help & Getting Started",
-    "dismiss": "Got it, don't show again"
+    "dismiss": "Got it, don't show again",
+    "showGuide": "Show guide",
+    "hideGuide": "Hide guide"
   },
   "sinceLastVisit": {
     "title": "Since you were last here",
@@ -5327,7 +5329,8 @@
     "totalCounted": "Accounts counted: {{count}} ({{amount}}); left out: {{left}} (of which no rate recorded: {{unrated}}).",
     "notComputed": "Not computed for {{left}} of {{total}} accounts ({{amount}} of the {{of}} to compare is left out)",
     "noComparableFigure": "Not counted: no difference worked out",
-    "countedDifference": "Difference a year for the {{count}} counted accounts only: {{amount}}. The rest is not included in any figure.",
+    "countedDifference_one": "Difference a year for the {{count}} counted account only: {{amount}}. The rest is not included in any figure.",
+    "countedDifference_other": "Difference a year for the {{count}} counted accounts only: {{amount}}. The rest is not included in any figure.",
     "bankRate": "Reference: Bank of England Bank Rate {{rate}} on {{date}} (not a product).",
     "bankRateMissing": "Bank Rate is not stored yet; it arrives with the Bank of England data refresh.",
     "source": "Source",

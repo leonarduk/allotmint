@@ -109,6 +109,9 @@ describe('RetirementReadinessCard', () => {
 
     expect(await screen.findByText('95%')).toBeInTheDocument();
     expect(mockLatest).toHaveBeenCalledWith('alex');
+    expect(
+      screen.queryByTestId('retirement-readiness-empty-explain')
+    ).not.toBeInTheDocument();
     expect(screen.getByText('100%')).toBeInTheDocument();
     expect(screen.getByText(/1992–2021/)).toBeInTheDocument();
     expect(

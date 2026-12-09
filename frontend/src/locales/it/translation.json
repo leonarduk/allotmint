@@ -5071,6 +5071,7 @@
     "row": {
       "builtin": "Integrata",
       "sharedBy": "Condivisa da {{owner}}",
+      "sharedActiveNote": "Gli obiettivi di {{owner}} derivano da questa strategia condivisa; usa Duplica per impostare i tuoi.",
       "custom": "Personalizzata",
       "active": "Attiva",
       "apply": "Applica",

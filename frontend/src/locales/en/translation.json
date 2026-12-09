@@ -5064,6 +5064,7 @@
     "row": {
       "builtin": "Built-in",
       "sharedBy": "Shared by {{owner}}",
+      "sharedActiveNote": "Targets for {{owner}} come from this shared strategy; Duplicate to set your own.",
       "custom": "Custom",
       "active": "Active",
       "apply": "Apply",

@@ -1652,6 +1652,46 @@
           "short": "Il rendimento dello strumento meno quello del suo benchmark nello stesso periodo. Positivo significa che ha fatto meglio del benchmark.",
           "detail": "Il rendimento di prezzo dello strumento meno quello del suo benchmark negli stessi 3 o 12 mesi, entrambi misurati fino alla stessa data finale. Il benchmark è quello usato nella scheda Fondamentali: quello proprio dello strumento, se impostato, altrimenti uno predefinito per la sua borsa di quotazione. +5% significa che ha battuto il benchmark di cinque punti percentuali."
         }
+      },
+      "retirement": {
+        "title": "Retirement terms",
+        "intro": "Plain-English meanings of the terms used on Pension Forecast and Tax Tools. Information only, not advice: check your own situation with GOV.UK or a regulated adviser.",
+        "todaysMoney": {
+          "title": "Today's money (real vs nominal)",
+          "detail": "Figures in today's money (also called real terms) have inflation taken out, so they show what the amount would buy at today's prices. Nominal figures are the plain future numbers, which will look bigger but buy less. The forecast uses today's money so a number in 2040 can be compared with what you spend now."
+        },
+        "annualAllowance": {
+          "title": "Annual allowance",
+          "detail": "The most that can be paid into your pensions in one tax year (from you, your employer and tax relief together) while still getting tax relief. It can be lower for high earners, and for anyone who has already drawn pension money flexibly. Paying in more can lead to a tax charge."
+        },
+        "lumpSumAllowance": {
+          "title": "Lump sum allowance",
+          "detail": "A lifetime limit on how much tax-free cash you can take from your pensions. Once the tax-free cash you have taken reaches it, further withdrawals are taxed as income. The current limit is shown on the forecast page assumptions."
+        },
+        "taxFreeCash": {
+          "title": "Tax-free cash",
+          "detail": "Usually up to 25% of a pension pot can be taken without income tax, up to the lump sum allowance. It can be taken all at once or in stages alongside each withdrawal. The rest of the pot is taxed as income when you take it."
+        },
+        "drawdownOrder": {
+          "title": "Drawdown order",
+          "detail": "The order in which you spend from different pots in retirement, for example savings first, then pensions, or pension up to the personal allowance first. The order changes how much tax is paid and how long each pot lasts. The forecast lets you choose an order and shows the result; it does not say which is best."
+        },
+        "sequenceRisk": {
+          "title": "Sequence-of-returns risk",
+          "detail": "Poor investment returns early in retirement hurt more than the same returns later, because you are withdrawing money while the pot is down and it has less left to recover. Two people with the same average return can end up with very different pots depending on the order the good and bad years arrive. A forecast with one steady growth rate hides this."
+        },
+        "statePensionAge": {
+          "title": "State Pension age",
+          "detail": "The age from which the State Pension is paid. It depends on your date of birth and has been rising, so check yours on GOV.UK. It is different from the age you can first access a private pension."
+        },
+        "pensionAccessAge": {
+          "title": "Pension access age",
+          "detail": "The earliest age you can start taking money from a private pension (a SIPP or workplace pension). It is set by law, has been rising, and is not the same as State Pension age."
+        },
+        "runway": {
+          "title": "Runway",
+          "detail": "How many years your savings and pensions are projected to last at the planned spending before they run out. A longer runway than your planned retirement means money left over; a shorter one means a shortfall. It depends entirely on the assumptions you entered."
+        }
       }
     },
     "title": "Glossario"
@@ -4660,6 +4700,16 @@
       "research": "Strumenti di ricerca approfondita per singoli strumenti.",
       "settings": "Regole operative per titolare: periodo minimo di detenzione, limite mensile di operazioni e strumenti esenti da approvazione.",
       "alertsettings": "Configura le soglie che attivano gli avvisi del portafoglio."
+    },
+    "startHere": {
+      "title": "Planning for retirement: start here",
+      "intro": "If retirement is your goal, these pages are worth visiting in this order. Each one shows information and arithmetic from your own records; none of it is advice.",
+      "pension": "Pension Forecast: see whether your pensions, savings and State Pension are projected to cover your planned spending, for one person or a household.",
+      "taxtools": "Tax Tools: check how much of your ISA and pension allowances you have used this tax year.",
+      "cashdrag": "Cash Drag: see how much idle cash you hold and what it earns compared with the rates its account allows.",
+      "rebalance": "Strategy: compare your current mix of investments with a target allocation.",
+      "glossary": "Unfamiliar words such as today’s money, tax-free cash or runway are explained in the retirement terms section of the glossary.",
+      "glossaryLink": "Open the retirement terms"
     }
   },
   "firstRunHelp": {

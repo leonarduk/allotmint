@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import SectionCard from "../components/SectionCard";
 import { useConfig } from "../ConfigContext";
 import { visibleHelpPages } from "../lib/helpPages";
+import { RETIREMENT_GLOSSARY_ANCHOR } from "../lib/retirementGlossary";
 import { isAdvancedAnalyticsEnabled } from "../routes/registry";
 
 // Default issue tracker URL used when VITE_ISSUE_TRACKER_URL is not set.
@@ -18,6 +19,14 @@ const ISSUES_URL =
   (import.meta.env.VITE_ISSUE_TRACKER_URL as string | undefined)?.trim() ||
   DEFAULT_ISSUES_URL;
 
+// Retirement start-here order (#11890): mode -> i18n key suffix under help.startHere.
+const START_HERE_STEPS: ReadonlyArray<readonly [string, string, string]> = [
+  ["pension", "pension", "Pension Forecast: see whether your pensions, savings and State Pension are projected to cover your planned spending, for one person or a household."],
+  ["taxtools", "taxtools", "Tax Tools: check how much of your ISA and pension allowances you have used this tax year."],
+  ["cashdrag", "cashdrag", "Cash Drag: see how much idle cash you hold and what it earns compared with the rates its account allows."],
+  ["rebalance", "rebalance", "Strategy: compare your current mix of investments with a target allocation."],
+];
+
 export default function Help() {
   const { t } = useTranslation();
   const { tabs, disabledTabs } = useConfig();
@@ -25,6 +34,11 @@ export default function Help() {
   // /metrics-explained is only mounted with the advanced-analytics routes;
   // don't link a glossary that would 404 on this deployment (#7476).
   const glossaryEnabled = isAdvancedAnalyticsEnabled(tabs, disabledTabs);
+
+  const startSteps = START_HERE_STEPS.flatMap(([mode, key, fallback]) => {
+    const entry = visiblePages.find((page) => page.mode === mode);
+    return entry ? [{ entry, key, fallback }] : [];
+  });
 
   return (
     <div className="container mx-auto max-w-3xl space-y-8 p-4">
@@ -39,6 +53,49 @@ export default function Help() {
           )}
         </p>
       </header>
+
+      {startSteps.length > 0 && (
+        <SectionCard
+          title={t("help.startHere.title", "Planning for retirement: start here")}
+          defaultOpen
+        >
+          <p className="text-sm text-[var(--surface-muted-color)]">
+            {t(
+              "help.startHere.intro",
+              "If retirement is your goal, these pages are worth visiting in this order. Each one shows information and arithmetic from your own records; none of it is advice.",
+            )}
+          </p>
+          <ol className="mt-2 list-decimal space-y-2 pl-5">
+            {startSteps.map(({ entry, key, fallback }) => (
+              <li key={entry.path}>
+                <Link
+                  to={entry.path}
+                  className="font-medium text-blue-600 hover:underline"
+                >
+                  {t(entry.titleKey, entry.titleDefault)}
+                </Link>
+                <p className="text-sm text-[var(--surface-muted-color)]">
+                  {t(`help.startHere.${key}`, fallback)}
+                </p>
+              </li>
+            ))}
+          </ol>
+          {glossaryEnabled && (
+            <p className="mt-3 text-sm text-[var(--surface-muted-color)]">
+              {t(
+                "help.startHere.glossary",
+                "Unfamiliar words such as today’s money, tax-free cash or runway are explained in the retirement terms section of the glossary.",
+              )}{" "}
+              <GlossaryLink
+                to={`/metrics-explained#${RETIREMENT_GLOSSARY_ANCHOR}`}
+                className="text-blue-600 hover:underline"
+              >
+                {t("help.startHere.glossaryLink", "Open the retirement terms")}
+              </GlossaryLink>
+            </p>
+          )}
+        </SectionCard>
+      )}
 
       <SectionCard
         title={t("help.pagesTitle", "What each page does")}

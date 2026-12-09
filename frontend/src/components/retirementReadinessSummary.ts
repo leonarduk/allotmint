@@ -30,7 +30,9 @@ export function staleInputs(
     const savedValue = saved[key];
     // An unset field means "use the default", which the run already resolved.
     if (savedValue === undefined || savedValue === null) continue;
-    const run = inputs[key] ?? 0;
+    const run = inputs[key];
+    // A report stored before this field existed cannot be compared.
+    if (run === undefined) continue;
     if (run !== savedValue) stale.push({ key, run, saved: savedValue });
   }
   return stale;

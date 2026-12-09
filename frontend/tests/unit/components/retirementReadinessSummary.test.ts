@@ -14,6 +14,16 @@ describe('staleInputs', () => {
       { key: 'death_age', run: 86, saved: 90 },
     ]);
   });
+  it('does not flag a fresh run, which used exactly the saved values', () => {
+    expect(staleInputs(inputs, { retirement_age: 56, death_age: 86 })).toEqual(
+      []
+    );
+  });
+  it('skips a field the stored run lacks', () => {
+    expect(
+      staleInputs({ pot_gbp: 1 } as never, { state_pension_annual: 5 })
+    ).toEqual([]);
+  });
   it('ignores matching, unset or unavailable settings', () => {
     expect(staleInputs(inputs, { retirement_age: 56 })).toEqual([]);
     expect(staleInputs(inputs, {})).toEqual([]);
@@ -45,5 +55,7 @@ describe('includedParts', () => {
   });
   it('joins lists in prose', () => {
     expect(joinList(['a', 'b', 'c'])).toBe('a, b and c');
+    expect(joinList(['a'])).toBe('a');
+    expect(joinList([])).toBe('');
   });
 });

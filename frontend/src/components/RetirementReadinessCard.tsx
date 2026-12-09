@@ -191,7 +191,13 @@ export default function RetirementReadinessCard({ owner }: { owner: string }) {
           {t(
             'retirementReadiness.empty',
             'No readiness report yet. Run it to replay the historical windows.'
-          )}
+          )}{' '}
+          <span data-testid="retirement-readiness-empty-explain">
+            {t(
+              'retirementReadiness.emptyExplain',
+              "Running replays your projected pot through past market periods in today's money and saves the result as this card's report. It does not change your plan or settings."
+            )}
+          </span>
         </p>
       )}
       {report && simulation && (

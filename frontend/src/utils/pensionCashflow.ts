@@ -1022,3 +1022,42 @@ export function retirementYearIncome(
     savingsUsed: row.savingsUsed,
   };
 }
+
+/** Whether the savings balance lasts, and how low it gets. */
+export type SavingsOutlook = {
+  /** First year the balance is below zero (past rounding); null when never. */
+  runOutYear: number | null;
+  /** The year-end balance at its lowest. */
+  lowest: { year: number; balance: number };
+};
+
+/**
+ * Plain facts about the savings balance across the cashflow rows (#11869).
+ * Null when no row has a known balance, so nothing is claimed about it.
+ */
+export function savingsOutlook(rows: CashflowRow[]): SavingsOutlook | null {
+  const known = rows.filter(
+    (row): row is CashflowRow & { balance: number } => row.balance !== null
+  );
+  if (known.length === 0) return null;
+  const lowest = known.reduce((low, row) =>
+    row.balance < low.balance ? row : low
+  );
+  const runOut = known.find((row) => row.balance < -0.5);
+  return {
+    runOutYear: runOut ? runOut.year : null,
+    lowest: { year: lowest.year, balance: lowest.balance },
+  };
+}
+
+/** The same people with no expected lump sums, to see how much they carry. */
+export function withoutLumpSums(people: CashflowPerson[]): CashflowPerson[] {
+  return people.map((person) => ({ ...person, lumpSums: undefined }));
+}
+
+/** Each person's age in `year`, for naming a year by who is how old. */
+export function agesIn(people: CashflowPerson[], year: number): string {
+  return people
+    .map((person) => `${person.name} ${ageIn(person, year)}`)
+    .join(', ');
+}

@@ -106,6 +106,8 @@ export default function PensionForecast() {
     ownSettingsLoading ||
     partnerPlan.loading ||
     partnerPlan.error?.kind === "load";
+  const formRef = useRef<HTMLFormElement>(null);
+  const autoRan = useRef(false);
   const [combined, setCombined] = useState<{
     people: CashflowPerson[];
     targetAnnual: number;
@@ -262,6 +264,14 @@ export default function PensionForecast() {
     setOwner(defaultOwner);
     if (defaultOwner !== selectedOwner) setSelectedOwner(defaultOwner);
   }, [defaultOwner, selectedOwner, setSelectedOwner]);
+
+  // Show the saved plan's result on arrival rather than only after a click
+  // (#11869). It runs once, and only when the saved inputs are ready.
+  useEffect(() => {
+    if (autoRan.current || !owner || forecastBlocked) return;
+    autoRan.current = true;
+    formRef.current?.requestSubmit();
+  }, [owner, forecastBlocked]);
 
   useEffect(() => {
     setProfile(null);
@@ -634,7 +644,7 @@ export default function PensionForecast() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form ref={formRef} onSubmit={handleSubmit} className="space-y-6">
       <h1 className="text-2xl md:text-4xl">
         {t("pensionForecast.title", "Pension Forecast")}
       </h1>
@@ -1168,6 +1178,19 @@ export default function PensionForecast() {
               <p className="text-xs text-[var(--surface-muted-color)]">
                 {!readOnly && t("pensionForecast.settings.autoSaved")}
               </p>
+            )}
+            {combined && (
+              <button
+                type="button"
+                className="rounded-full border border-blue-600 px-4 py-2 text-sm font-semibold text-blue-700 lg:hidden"
+                onClick={() =>
+                  document
+                    .getElementById("pension-future-heading")
+                    ?.scrollIntoView({ behavior: "smooth" })
+                }
+              >
+                {t("pensionForecast.jumpToResult")}
+              </button>
             )}
             <button
               type="submit"

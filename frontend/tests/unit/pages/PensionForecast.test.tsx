@@ -780,6 +780,9 @@ describe("PensionForecast page", () => {
     });
 
     it("totals both people when a partner is chosen", async () => {
+      // The forecast now runs on load and its own pot wins once it arrives
+      // (#11869); hold it back to check the accounts' totals.
+      mockGetPensionForecast.mockReturnValue(new Promise(() => {}));
       mockGetPortfolio.mockImplementation(async (owner: string) => ({
         owner,
         accounts: coupleAccounts(owner),
@@ -2494,5 +2497,18 @@ describe("PensionForecast relative view (#10022)", () => {
     expect(await screen.findByText("Pension Forecast")).toBeInTheDocument();
     expect(screen.queryByTestId("pension-relative-view-notice")).not.toBeInTheDocument();
     expect(document.body.textContent).toMatch(/£/);
+  });
+});
+
+describe("PensionForecast on load (#11869)", () => {
+  it("runs the forecast once the saved settings are ready, without a click", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+    ]);
+    mockGetPensionSettings.mockResolvedValue({ monthly_savings: 400 });
+    mockGetPensionForecast.mockClear();
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+    await waitFor(() => expect(mockGetPensionForecast).toHaveBeenCalledTimes(1));
   });
 });

@@ -1751,6 +1751,11 @@
       "missingBudget": "No budget saved, so spending is unknown: working years show spending as “—” and the savings balance does not move. Enter the household budget to see whether the plan holds.",
       "afterTax": "after {{tax}} tax",
       "breakdownHeading": "{{name}}: income in {{year}}, the first year retired (before tax)",
+      "savingsLast": "On these assumptions the savings last to {{year}} ({{ages}}), the end of the plan. The lowest balance is {{lowest}}, at the end of {{lowestYear}}.",
+      "savingsRunOut": "On these assumptions the savings run out in {{year}} ({{ages}}); after that, spending is more than income.",
+      "withoutLumpSums": "Without the expected lump sums:",
+      "periodsSummary_one": "Year-by-year income against spending ({{count}} period)",
+      "periodsSummary_other": "Year-by-year income against spending ({{count}} periods)",
       "breakdownNote": "These are the {{year}} figures in the cashflow table below. Household spending that year is {{spending}}, and {{savings}} of it is covered by savings."
     },
     "settings": {
@@ -1855,6 +1860,7 @@
         "label": "Cautious"
       }
     },
+    "jumpToResult": "Jump to result",
     "forecastButton": "Forecast",
     "future": {
       "heading": "See what retirement could look like",

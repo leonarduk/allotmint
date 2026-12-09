@@ -1779,7 +1779,7 @@
       "surplusSolo": "From {{year}}, once retired, income after tax is {{total}} a year, {{gap}} above your target of {{spending}}.",
       "shortfallSolo": "From {{year}}, once retired, income after tax is {{total}} a year, {{gap}} short of your target of {{spending}}.",
       "cashflowHeadingSolo": "Cashflow",
-      "isaStart": "Savings balance starts from {{amount}}, today's value of the ISAs held.",
+      "isaStart": "Savings balance starts from {{amount}}, today's value of the ISAs and other non-pension savings accounts held.",
       "isaFailed": "ISAs could not be read, so the savings balance starts at zero: {{error}}",
       "surplusWorking": "From {{year}}, with {{working}} still working, combined income after tax is {{total}} a year, {{gap}} above current expenses of {{spending}}.",
       "shortfallWorking": "From {{year}}, with {{working}} still working, combined income after tax is {{total}} a year, {{gap}} short of current expenses of {{spending}}.",

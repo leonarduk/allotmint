@@ -1,17 +1,17 @@
 import { getPortfolio } from '../api';
-import { isAdultIsaAccount } from './accountTypes';
+import { nonPensionSavings } from './nonPensionSavings';
 
 export type IsaSavings = { total: number } | { error: string };
 
 async function isaValue(owner: string): Promise<number> {
   const portfolio = await getPortfolio(owner);
-  return portfolio.accounts
-    .filter((account) => isAdultIsaAccount(account.account_type))
-    .reduce((sum, account) => sum + (account.value_estimate_gbp ?? 0), 0);
+  // Same classifier as the household snapshot, so a non-ISA savings account
+  // counted there is not silently dropped from the forecast's starting balance.
+  return nonPensionSavings(portfolio.accounts).total;
 }
 
 /**
- * Today's value of the ISAs these owners hold. A failure is returned rather
+ * Today's value of the ISAs and other non-pension accounts these owners hold. A failure is returned rather
  * than thrown, so the forecast still runs and can say what it left out.
  */
 export async function isaSavings(owners: string[]): Promise<IsaSavings> {

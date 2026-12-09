@@ -1785,7 +1785,7 @@
       "surplusSolo": "A partir de {{year}}, já na reforma, o rendimento após impostos é de {{total}} por ano, {{gap}} acima do objetivo de {{spending}}.",
       "shortfallSolo": "A partir de {{year}}, já na reforma, o rendimento após impostos é de {{total}} por ano, {{gap}} abaixo do objetivo de {{spending}}.",
       "cashflowHeadingSolo": "Fluxo de caixa",
-      "isaStart": "O saldo poupado parte de {{amount}}, o valor atual das ISA detidas.",
+      "isaStart": "O saldo poupado parte de {{amount}}, o valor atual das ISA e de outras contas de poupança fora da pensão detidas.",
       "isaFailed": "Não foi possível ler as ISA, pelo que o saldo poupado começa em zero: {{error}}",
       "surplusWorking": "A partir de {{year}}, enquanto {{working}} ainda trabalha, o rendimento combinado após impostos é de {{total}} por ano, {{gap}} acima das despesas atuais de {{spending}}.",
       "shortfallWorking": "A partir de {{year}}, enquanto {{working}} ainda trabalha, o rendimento combinado após impostos é de {{total}} por ano, {{gap}} abaixo das despesas atuais de {{spending}}.",

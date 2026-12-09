@@ -1785,7 +1785,7 @@
       "surplusSolo": "Ab {{year}}, im Ruhestand, beträgt das Einkommen nach Steuern {{total}} pro Jahr, {{gap}} über dem Ziel von {{spending}}.",
       "shortfallSolo": "Ab {{year}}, im Ruhestand, beträgt das Einkommen nach Steuern {{total}} pro Jahr, {{gap}} unter dem Ziel von {{spending}}.",
       "cashflowHeadingSolo": "Cashflow",
-      "isaStart": "Das Sparguthaben beginnt bei {{amount}}, dem heutigen Wert der gehaltenen ISAs.",
+      "isaStart": "Das Sparguthaben beginnt bei {{amount}}, dem heutigen Wert der gehaltenen ISAs und anderer Sparkonten außerhalb der Rente.",
       "isaFailed": "Die ISAs konnten nicht gelesen werden, daher beginnt das Sparguthaben bei null: {{error}}",
       "surplusWorking": "Ab {{year}}, solange {{working}} noch arbeitet, beträgt das gemeinsame Einkommen nach Steuern {{total}} pro Jahr, {{gap}} über den aktuellen Ausgaben von {{spending}}.",
       "shortfallWorking": "Ab {{year}}, solange {{working}} noch arbeitet, beträgt das gemeinsame Einkommen nach Steuern {{total}} pro Jahr, {{gap}} unter den aktuellen Ausgaben von {{spending}}.",

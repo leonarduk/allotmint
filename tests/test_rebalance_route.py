@@ -339,3 +339,24 @@ def test_plan_targets_from_requires_access_to_that_owner(monkeypatch, tmp_path):
     monkeypatch.setattr(rebalance_route, "ensure_owner_access", only_joe)
     assert client.get("/rebalance/joe/plan").status_code == 200
     assert client.get("/rebalance/joe/plan", params={"targets_from": "alex"}).status_code == 403
+
+
+def test_plan_positions_carry_days_held(monkeypatch, tmp_path):
+    """Positions get held_since/days_held from the account's ledger, null when undatable (#11862)."""
+    import json
+    from datetime import date, timedelta
+
+    client = _owner_client(monkeypatch, tmp_path)
+    bought = date.today() - timedelta(days=100)
+    (tmp_path / "alex" / "isa_transactions.json").write_text(
+        json.dumps({"transactions": [{"type": "BUY", "ticker": "EQ1", "date": bought.isoformat(), "units": 5}]}),
+        encoding="utf-8",
+    )
+    client.put("/rebalance/alex/policy", json={"targets": {"equity": 50, "bond": 50}})
+    plan = client.get("/rebalance/alex/plan").json()
+    positions = [p for row in plan["classes"] for p in row.get("holdings", [])]
+    eq = next(p for p in positions if p["ticker"] == "EQ1")
+    assert (eq["days_held"], eq["held_since"]) == (100, bought.isoformat())
+    assert eq["accounts"][0]["days_held"] == 100
+    cash = [p for p in positions if p["ticker"] == "CASH.GBP"]
+    assert all(p["days_held"] is None for p in cash)

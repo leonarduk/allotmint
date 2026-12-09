@@ -1853,6 +1853,9 @@ export interface RebalancePositionAccount {
   /** Null when the account's holding has no GBP price. */
   value_gbp: number | null;
   pct: number | null;
+  /** Start of the current continuous holding (ISO date); null when the ledger cannot say. */
+  held_since?: string | null;
+  days_held?: number | null;
 }
 
 /**
@@ -1872,6 +1875,9 @@ export interface RebalancePosition {
   pct: number | null;
   /** Each account's part, largest first; absent from older backends. */
   accounts?: RebalancePositionAccount[];
+  /** Longest known holding across its accounts; null when none is known. */
+  held_since?: string | null;
+  days_held?: number | null;
 }
 
 /** A whole asset class, with a split class's sub-classes summed. */

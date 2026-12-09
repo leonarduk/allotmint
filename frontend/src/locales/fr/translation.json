@@ -4887,6 +4887,12 @@
       "noPrice": "Aucun prix",
       "combinedTotal": "Total",
       "byAccount": "{{ticker}} par compte",
+      "daysHeldLabel": "Détenu",
+      "daysHeld_one": "{{count}} jour",
+      "daysHeld_other": "{{count}} jours",
+      "daysHeldHint": "{{days}} ({{years}} a {{months}} m)",
+      "daysHeldTooltip": "Détenu depuis {{days}} (depuis le {{since}}). Compté depuis le premier achat de la détention continue actuelle dans le registre des transactions du compte ; en cas de vente totale puis de rachat, depuis le rachat.",
+      "daysHeldUnknown": "Durée de détention inconnue : le registre n'a pas d'achat daté pour cette ligne (par exemple un transfert entrant, un import sans ticker ou un historique manquant).",
       "classTotal": "Total de la classe"
     },
     "trades": {

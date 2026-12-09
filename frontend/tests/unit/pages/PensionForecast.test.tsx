@@ -350,6 +350,48 @@ describe("PensionForecast page", () => {
     expect(note).toHaveTextContent(/year before their .Plan until age. of 85/);
   });
 
+  describe("plan-end note edge cases", () => {
+    const person = (dob: string, lastAge: number) => ({
+      forecast: [{ age: lastAge, income: 0 }],
+      projected_pot_gbp: 1000,
+      pension_pot_gbp: 1000,
+      current_age: 50,
+      retirement_age: 67,
+      dob,
+      earliest_retirement_age: null,
+    });
+    const run = async (dobs: Record<string, [string, number]>) => {
+      mockGetOwners.mockResolvedValue([
+        { owner: "alex", full_name: "Alex Example", accounts: [] },
+        { owner: "beth", full_name: "Beth Example", accounts: [] },
+      ]);
+      mockGetPensionSettings.mockImplementation((owner: string) =>
+        Promise.resolve(owner === "alex" ? { partner: "beth" } : {}),
+      );
+      mockGetPensionForecast.mockImplementation(({ owner }: { owner: string }) =>
+        Promise.resolve(person(...dobs[owner])),
+      );
+      const { default: PensionForecast } = await import("@/pages/PensionForecast");
+      renderWithI18n(<PensionForecast />);
+      await screen.findByLabelText(/beth example: retirement age/i);
+      await userEvent.click(await readyForecastButton());
+    };
+
+    it("names the earlier-born person when two plans end in the same year", async () => {
+      await run({ alex: ["1970-01-01", 90], beth: ["1975-01-01", 85] });
+      const note = await screen.findByTestId("plan-end-note");
+      expect(note).toHaveTextContent(/run to 2060/);
+      expect(note).toHaveTextContent(/Alex Example/);
+    });
+
+    it("skips a person whose date of birth is unusable", async () => {
+      await run({ alex: ["", 95], beth: ["1980-01-01", 84] });
+      const note = await screen.findByTestId("plan-end-note");
+      expect(note).toHaveTextContent(/run to 2064/);
+      expect(note).toHaveTextContent(/Beth Example/);
+    });
+  });
+
   it("saves a pending change to the owner it was made for when switching", async () => {
     mockGetOwners.mockResolvedValue([
       { owner: "alex", full_name: "Alex Example", accounts: [] },

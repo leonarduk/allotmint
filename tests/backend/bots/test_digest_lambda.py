@@ -79,6 +79,20 @@ def test_missed_send_day_is_caught_up_once(env):
     assert lam.run_owner("alex", person, FakeSource([_item()]), next_monday)["emailed"] is True
 
 
+def test_failed_send_is_not_marked_and_is_retried(env, monkeypatch):
+    person = {"email": "alex@example.com"}
+
+    def boom(*args, **kwargs):
+        raise RuntimeError("smtp down")
+
+    monkeypatch.setattr(lam, "send_bots_digest_email", boom)
+    with pytest.raises(RuntimeError):
+        lam.run_owner("alex", person, FakeSource([_item()]), MONDAY)
+    assert digest_store.last_sent_period("alex") is None
+    monkeypatch.setattr(lam, "send_bots_digest_email", lambda to, digest, include: env["emails"].append(to))
+    assert lam.run_owner("alex", person, FakeSource([_item()]), TUESDAY)["emailed"] is True
+
+
 def test_daily_and_custom_send_weekday(env):
     person = {"email": "alex@example.com"}
     env["settings"]({"alex": {"period": "daily"}})

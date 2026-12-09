@@ -17,6 +17,10 @@ const TOGGLES = [
   'send_when_empty',
 ] as const;
 
+const WEEKDAYS = [0, 1, 2, 3, 4, 5, 6];
+// 28 is the last day every month has, so a monthly digest is never skipped.
+const MONTH_DAYS = Array.from({ length: 28 }, (_, i) => i + 1);
+
 type Load =
   | { kind: 'idle' }
   | { kind: 'loading' }
@@ -164,6 +168,41 @@ function SettingsForm({
           <option value="monthly">{t('botsDigest.settings.monthly')}</option>
         </select>
       </label>
+      {values.period === 'weekly' && (
+        <label style={{ display: 'block' }}>
+          {t('botsDigest.settings.sendWeekday')}{' '}
+          <select
+            value={values.send_weekday}
+            onChange={(e) => set({ send_weekday: Number(e.target.value) })}
+          >
+            {WEEKDAYS.map((day) => (
+              <option key={day} value={day}>
+                {t(`botsDigest.settings.weekday_${day}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {values.period === 'monthly' && (
+        <label style={{ display: 'block' }}>
+          {t('botsDigest.settings.sendDay')}{' '}
+          <select
+            value={values.send_day}
+            onChange={(e) => set({ send_day: Number(e.target.value) })}
+          >
+            {MONTH_DAYS.map((day) => (
+              <option key={day} value={day}>
+                {day}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {values.period !== 'daily' && (
+        <p style={{ margin: '0.25rem 0' }}>
+          {t('botsDigest.settings.sendHint')}
+        </p>
+      )}
       {TOGGLES.map((name) => (
         <label key={name} style={{ display: 'block' }}>
           <input

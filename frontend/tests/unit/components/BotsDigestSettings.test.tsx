@@ -21,6 +21,8 @@ import BotsDigestSettings from '@/components/BotsDigestSettings';
 
 const DEFAULTS: Settings = {
   period: 'weekly',
+  send_weekday: 0,
+  send_day: 1,
   email_enabled: true,
   telegram_enabled: false,
   include_balances: false,
@@ -57,7 +59,7 @@ describe('BotsDigestSettings', () => {
 
     await screen.findByRole('form', { name: 'Digest settings' });
     expect(mockGetSettings).toHaveBeenCalledWith('alex');
-    expect(screen.getByRole('combobox')).toHaveValue('weekly');
+    expect(screen.getByLabelText('Digest every')).toHaveValue('weekly');
     expect(
       screen.getByRole('checkbox', { name: 'Send the digest by email' })
     ).toBeChecked();
@@ -67,17 +69,60 @@ describe('BotsDigestSettings', () => {
     ).toBeChecked();
   });
 
+  it('shows the send weekday for weekly, the day of month for monthly, neither for daily', async () => {
+    const user = await openPanel();
+    const weekday = screen.getByLabelText('Send from');
+    expect(weekday).toHaveValue('0');
+    expect(screen.queryByLabelText('Send from day of month')).toBeNull();
+    expect(
+      screen.getByText(/sent later in the same week or month/)
+    ).toBeInTheDocument();
+
+    await user.selectOptions(screen.getByLabelText('Digest every'), 'monthly');
+    expect(screen.queryByLabelText('Send from')).toBeNull();
+    expect(screen.getByLabelText('Send from day of month')).toHaveValue('1');
+    expect(
+      screen.getByLabelText('Send from day of month').querySelectorAll('option')
+    ).toHaveLength(28);
+
+    await user.selectOptions(screen.getByLabelText('Digest every'), 'daily');
+    expect(screen.queryByLabelText('Send from')).toBeNull();
+    expect(screen.queryByLabelText('Send from day of month')).toBeNull();
+  });
+
+  it('saves the chosen weekday and day of month', async () => {
+    mockUpdateSettings.mockImplementation(async (_owner, values) => values);
+    const user = await openPanel();
+    await user.selectOptions(screen.getByLabelText('Send from'), '3');
+    await user.selectOptions(screen.getByLabelText('Digest every'), 'monthly');
+    await user.selectOptions(
+      screen.getByLabelText('Send from day of month'),
+      '15'
+    );
+    await user.click(screen.getByRole('button', { name: 'Save settings' }));
+    await waitFor(() =>
+      expect(mockUpdateSettings).toHaveBeenCalledWith(
+        'alex',
+        expect.objectContaining({
+          period: 'monthly',
+          send_weekday: 3,
+          send_day: 15,
+        })
+      )
+    );
+  });
+
   it('offers a daily digest', async () => {
     const user = await openPanel();
-    await user.selectOptions(screen.getByRole('combobox'), 'daily');
-    expect(screen.getByRole('combobox')).toHaveValue('daily');
+    await user.selectOptions(screen.getByLabelText('Digest every'), 'daily');
+    expect(screen.getByLabelText('Digest every')).toHaveValue('daily');
   });
 
   it('saves every field for the owner, dropping a bot with no severities', async () => {
     mockUpdateSettings.mockImplementation(async (_owner, values) => values);
     const user = await openPanel();
 
-    await user.selectOptions(screen.getByRole('combobox'), 'monthly');
+    await user.selectOptions(screen.getByLabelText('Digest every'), 'monthly');
     await user.click(
       screen.getByRole('checkbox', {
         name: 'Show £ amounts in email and Telegram',

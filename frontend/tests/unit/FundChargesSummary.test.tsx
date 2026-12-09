@@ -63,4 +63,24 @@ describe('FundChargesSummary all-in cost', () => {
     expect(value.textContent).not.toContain('fees paid only');
     expect(value.textContent).not.toContain('incomplete');
   });
+
+  it('keeps the incomplete label when fund charges are known but trades lack fee data', () => {
+    render(
+      <FundChargesSummary
+        charges={charges}
+        allInCost={part({
+          fund_charges_gbp: 20,
+          known_cost_gbp: 34,
+          known_cost_pct: 0.34,
+          unknown_count: 0,
+          unknown_value_gbp: 0,
+          trades_without_fee_data: 1,
+          complete: false,
+        })}
+      />
+    );
+    const value = screen.getByTestId('fund-charges-all-in-value');
+    expect(value.textContent).toContain('incomplete');
+    expect(value.textContent).not.toContain('fees paid only');
+  });
 });

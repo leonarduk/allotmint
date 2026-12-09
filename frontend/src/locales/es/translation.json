@@ -4842,6 +4842,8 @@
     "targetsDiffer": "Los objetivos de reequilibrio guardados difieren del objetivo del plan.",
     "snapshot": "Instantánea guardada del {{date}} (hace {{days}} días). La tabla de desviación de abajo puede mostrar otros pesos.",
     "outOfDate": "Desactualizado: este informe tiene {{days}} días; los pesos actuales están en la tabla de desviación de abajo.",
+    "showSnapshot": "Mostrar la instantánea guardada del {{date}} (puede diferir de la tabla de desviación actual)",
+    "uncheckedTriggers": "{{count}} desencadenante(s) de revisión no se pudieron comprobar en esta ejecución",
     "triggers": "Disparadores de revisión",
     "verdict": {
       "fired": "Activado",

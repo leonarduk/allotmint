@@ -99,14 +99,14 @@ def planned_pension_contributions(
 ) -> dict[str, Any] | None:
     """Saved pension schedule due so far this tax year against the recorded pension use.
 
-    ``None`` when no schedule is saved or it cannot be read, so the page says so
-    rather than implying a plan of zero. Both figures are gross allowance pounds.
+    ``None`` when no schedule is saved; ``{"unreadable": True}`` when it cannot be read,
+    so the page never says "no schedule" about a schedule that exists. Both figures are gross allowance pounds.
     """
     try:
         schedule = load_schedule(owner, Path(accounts_root).parent)
     except (OSError, ValueError, TypeError):
         logger.warning("Contribution schedule unreadable for owner %s", sanitise_log_value(owner))
-        return None
+        return {"unreadable": True}
     pensions = [item for item in schedule.contributions if item.is_pension]
     if not pensions:
         return None

@@ -213,7 +213,7 @@ def test_planned_pension_compares_schedule_with_recorded(monkeypatch, tmp_path):
     }
 
 
-def test_planned_pension_none_when_schedule_unreadable(monkeypatch, tmp_path):
+def test_planned_pension_unreadable_is_not_reported_as_absent(monkeypatch, tmp_path):
     from datetime import date
 
     from backend.routes.tax import planned_pension_contributions
@@ -222,4 +222,5 @@ def test_planned_pension_none_when_schedule_unreadable(monkeypatch, tmp_path):
         raise ValueError("bad")
 
     monkeypatch.setattr("backend.routes.tax.load_schedule", broken)
-    assert planned_pension_contributions("bob", tmp_path / "accounts", {}, date(2026, 12, 9)) is None
+    result = planned_pension_contributions("bob", tmp_path / "accounts", {}, date(2026, 12, 9))
+    assert result == {"unreadable": True}

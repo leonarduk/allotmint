@@ -198,7 +198,7 @@ describe("TaxTools", () => {
     const context = await screen.findByTestId("allowance-context");
     expect(context).toHaveTextContent("Tax year ends 5 April 2027 (117 days left)");
     expect(context).toHaveTextContent("planned (saved schedule) to date: £40,000.00; recorded: £380.00");
-    expect(context).toHaveTextContent("differ by £39,620.00");
+    expect(context).toHaveTextContent("£39,620.00 above the recorded one");
     expect(context).toHaveTextContent("carry-forward from earlier years: not checked");
     expect(context).toHaveTextContent("6 April 2027");
     expect(screen.getByText(/Unused so far:/)).toBeInTheDocument();

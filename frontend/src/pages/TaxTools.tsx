@@ -57,6 +57,13 @@ type AllowanceMap = Record<string, AllowanceInfo>;
 type AllowanceResponse = {
   owner: string;
   tax_year: string;
+  tax_year_end?: string;
+  days_left?: number;
+  planned_pension?: {
+    planned_to_date_gbp?: number;
+    recorded_gbp?: number | null;
+    unreadable?: boolean;
+  } | null;
   allowances: AllowanceMap;
 };
 
@@ -631,9 +638,12 @@ function TaxAllowancesSection() {
         year: "numeric",
       })
     : null;
-  const planned = data.planned_pension ?? null;
+  const pp = data.planned_pension ?? null;
+  const unreadable = pp?.unreadable === true;
+  const planned = pp && !unreadable && pp.planned_to_date_gbp !== undefined ? pp : null;
+  const plannedToDate = planned?.planned_to_date_gbp ?? 0;
   const plannedGap =
-    planned && planned.recorded_gbp !== null ? planned.planned_to_date_gbp - planned.recorded_gbp : null;
+    planned && planned.recorded_gbp != null ? plannedToDate - planned.recorded_gbp : null;
 
   return (
     <section aria-labelledby="tax-allowances-heading" className="flex flex-col gap-4">
@@ -670,20 +680,24 @@ function TaxAllowancesSection() {
           {planned ? (
             <p>
               {t("taxTools.allowances.plannedPension", {
-                planned: formatAllowanceValue(planned.planned_to_date_gbp),
-                recorded: planned.recorded_gbp === null ? "—" : formatAllowanceValue(planned.recorded_gbp),
+                planned: formatAllowanceValue(plannedToDate),
+                recorded: planned.recorded_gbp == null ? "—" : formatAllowanceValue(planned.recorded_gbp),
               })}
               {plannedGap !== null && Math.abs(plannedGap) >= 1 && (
                 <>
                   {" "}
                   {t("taxTools.allowances.plannedPensionMismatch", {
                     gap: formatAllowanceValue(Math.abs(plannedGap)),
+                    direction: t(plannedGap > 0 ? "taxTools.allowances.above" : "taxTools.allowances.below"),
                   })}
                 </>
               )}
             </p>
           ) : (
-            data.planned_pension === null && <p>{t("taxTools.allowances.plannedPensionNone")}</p>
+            <>
+              {unreadable && <p>{t("taxTools.allowances.plannedPensionUnreadable")}</p>}
+              {data.planned_pension === null && <p>{t("taxTools.allowances.plannedPensionNone")}</p>}
+            </>
           )}
           <p>{t("taxTools.allowances.carryForward")}</p>
           <p>{t("taxTools.allowances.cashIsaChange")}</p>

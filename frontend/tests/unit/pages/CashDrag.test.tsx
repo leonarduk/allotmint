@@ -246,7 +246,7 @@ describe('Cash drag page', () => {
 
     const headline = await screen.findByTestId('cash-drag-totalDifference');
     expect(headline).toHaveTextContent(
-      'Not computed for 4 of 5 accounts (£91,500.00 of £100,000.00 left out)'
+      'Not computed for 4 of 5 accounts (£91,500.00 of the £100,000.00 to compare is left out)'
     );
     expect(headline).not.toHaveTextContent('£0.00');
     expect(screen.getByTestId('cash-drag-counted-difference')).toHaveTextContent(

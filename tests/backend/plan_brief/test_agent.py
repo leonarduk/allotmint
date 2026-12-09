@@ -348,3 +348,10 @@ def test_percent_from_a_failed_tool_call_is_not_trusted(plan, facts):
     limits.record_call("get_market_rates", {}, "Tool call failed: 7.77", True)
     result = agent.interpret_reply(plan, facts, _reply(prose="Bank Rate is 7.77%."), limits)
     assert result["prose_source"] == "deterministic"
+
+
+def test_missing_verdict_is_explained_in_plain_english(plan, facts):
+    """#11866: no 'The agent gave no verdict' wording; say what happened and what to do."""
+    verdict = agent._verdict("Bank Rate below 3%", None, _limits_with_rates_call())
+    assert verdict["verdict"] == "cant_evaluate"
+    assert "not assessed on this run" in verdict["reason"]

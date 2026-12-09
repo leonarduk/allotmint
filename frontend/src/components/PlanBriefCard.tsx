@@ -141,7 +141,7 @@ const OUT_OF_DATE_DAYS = 7;
 function briefAgeDays(asOf: string, now: Date = new Date()): number {
   const then = Date.parse(`${asOf.slice(0, 10)}T00:00:00Z`);
   if (Number.isNaN(then)) return 0;
-  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const today = Date.parse(`${now.toISOString().slice(0, 10)}T00:00:00Z`);
   return Math.max(0, Math.floor((today - then) / 86_400_000));
 }
 

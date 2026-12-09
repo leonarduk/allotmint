@@ -30,4 +30,18 @@ describe('savingsOutlook margin (#11886)', () => {
     expect(o.runOutYear).toBe(2041);
     expect(o.thin).toBe(false);
   });
+
+  it('falls back to a 50p margin when spending is unknown', () => {
+    const unknown = (b: number[]) =>
+      b.map(
+        (balance, i) =>
+          ({ year: 2040 + i, spending: null, balance }) as CashflowRow
+      );
+    expect(savingsOutlook(unknown([100, 0.4]))!.thin).toBe(true);
+    expect(savingsOutlook(unknown([100, 0.6]))!.thin).toBe(false);
+  });
+
+  it('is not thin when the lowest balance equals the margin exactly', () => {
+    expect(savingsOutlook(rows([50000, 3000]))!.thin).toBe(false);
+  });
 });

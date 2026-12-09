@@ -1927,7 +1927,7 @@
     "jumpToResult": "Ir al resultado",
     "forecastButton": "Pronosticar",
     "future": {
-      "planEnd": "Los resultados llegan hasta {{year}}, cuando {{name}} alcanza el último año de su plan (edad {{age}}). La previsión de cada persona termina en su propia «Planificar hasta la edad», y la tabla termina en el año en que acaba el último plan.",
+      "planEnd": "Los resultados llegan hasta {{year}}, el último año del plan de {{name}} (edad {{age}}, el año anterior a su «Planificar hasta la edad» de {{until}}). La previsión de cada persona termina en su propia «Planificar hasta la edad», y la tabla termina en el año en que acaba el último plan.",
       "heading": "Cómo podría ser tu jubilación",
       "kicker": "Tu yo del futuro",
       "outOfDate": "Los datos han cambiado desde esta previsión. Pulsa «Pronosticar» para actualizar los resultados."

@@ -579,7 +579,12 @@ export default function PensionForecast() {
 
   // The cashflow runs to the last forecast year of anyone in the plan, and each
   // forecast stops at that person's own "Plan until age" (#11913).
-  let planEnd: { year: number; name: string; age: number } | null = null;
+  let planEnd: {
+    year: number;
+    name: string;
+    age: number;
+    birthYear: number;
+  } | null = null;
   for (const person of combined?.people ?? []) {
     const birthYear = Number(person.forecast.dob?.slice(0, 4));
     const rows = person.forecast.forecast;
@@ -587,8 +592,15 @@ export default function PensionForecast() {
       continue;
     }
     const age = Math.max(...rows.map((row) => row.age));
-    if (planEnd === null || birthYear + age > planEnd.year) {
-      planEnd = { year: birthYear + age, name: person.name, age };
+    // The forecast covers each age before "Plan until age", so the last row is
+    // the year before it. A tie goes to the earlier-born person.
+    const year = birthYear + age;
+    if (
+      planEnd === null ||
+      year > planEnd.year ||
+      (year === planEnd.year && birthYear < planEnd.birthYear)
+    ) {
+      planEnd = { year, name: person.name, age, birthYear };
     }
   }
 
@@ -1265,8 +1277,9 @@ export default function PensionForecast() {
                   year: planEnd.year,
                   name: planEnd.name,
                   age: planEnd.age,
+                  until: planEnd.age + 1,
                   defaultValue:
-                    "Results run to {{year}}, when {{name}} reaches the last year of their plan (age {{age}}). Each person's forecast stops at their own \"Plan until age\", and the table ends in the year the last plan ends.",
+                    "Results run to {{year}}, the last year of {{name}}'s plan (age {{age}}, the year before their \"Plan until age\" of {{until}}). Each person's forecast stops at their own \"Plan until age\", and the table ends in the year the last plan ends.",
                 })}
               </p>
             )}

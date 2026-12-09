@@ -347,6 +347,7 @@ describe("PensionForecast page", () => {
     expect(note).toHaveTextContent(/run to 2064/);
     expect(note).toHaveTextContent(/Beth Example/);
     expect(note).toHaveTextContent(/age 84/);
+    expect(note).toHaveTextContent(/year before their .Plan until age. of 85/);
   });
 
   it("saves a pending change to the owner it was made for when switching", async () => {

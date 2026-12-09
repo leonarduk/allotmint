@@ -1927,7 +1927,7 @@
     "jumpToResult": "Aller au résultat",
     "forecastButton": "Prévoir",
     "future": {
-      "planEnd": "Les résultats vont jusqu’en {{year}}, quand {{name}} atteint la dernière année de son plan (âge {{age}}). La prévision de chaque personne s’arrête à son propre « Planifier jusqu’à l’âge », et le tableau s’arrête l’année où le dernier plan se termine.",
+      "planEnd": "Les résultats vont jusqu’en {{year}}, dernière année du plan de {{name}} (âge {{age}}, l’année avant son « Planifier jusqu’à l’âge » de {{until}}). La prévision de chaque personne s’arrête à son propre « Planifier jusqu’à l’âge », et le tableau s’arrête l’année où le dernier plan se termine.",
       "heading": "À quoi pourrait ressembler votre retraite",
       "kicker": "Vous dans le futur",
       "outOfDate": "Les données ont changé depuis cette prévision. Appuyez sur « Prévoir » pour actualiser les résultats."

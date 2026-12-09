@@ -254,9 +254,91 @@ describe('Cash drag page', () => {
       'Not computed for 4 of 5 accounts (£91,500.00 of the £100,000.00 to compare is left out)'
     );
     expect(headline).not.toHaveTextContent('£0.00');
-    expect(screen.getByTestId('cash-drag-counted-difference')).toHaveTextContent(
-      '1 counted account only: £0.00'
+    expect(
+      screen.getByTestId('cash-drag-counted-difference')
+    ).toHaveTextContent('1 counted account only: £0.00');
+  });
+
+  it('shows a separate uncounted indication from a fresh same-provider rate', async () => {
+    const platform = {
+      id: 'plat',
+      provider: 'Example Platform',
+      label: 'Cash interest',
+      rate_pct: 3,
+      source_url: 'https://rates.example/platform',
+      as_of: '2026-11-25',
+      stale: false,
+      example: false,
+    };
+    const leftOut = account({
+      account_id: 'sipp',
+      account: 'SIPP',
+      provider: 'Example Platform',
+      current_rate_pct: 1,
+      comparable_gbp: 50000,
+      candidates: [],
+      best_rate_id: null,
+      difference_gbp: null,
+      platform_rates: [
+        platform,
+        { ...platform, id: 'old', rate_pct: 9, stale: true },
+        { ...platform, id: 'eg', rate_pct: 8, example: true },
+      ],
+    });
+    reportMock.mockResolvedValue(
+      report([account(), leftOut], {
+        totals: {
+          cash_gbp: 60000,
+          reserved_gbp: 0,
+          scheduled_gbp: 0,
+          comparable_gbp: 60000,
+          difference_gbp: 300,
+          counted_gbp: 10000,
+          accounts_counted: 1,
+          accounts_rate_unknown: 0,
+          accounts_not_counted: 1,
+        },
+      })
     );
+    renderPage();
+
+    const box = await screen.findByTestId('cash-drag-indication');
+    expect(box).toHaveTextContent('up to £1,000.00 a year more');
+    expect(box).toHaveTextContent('3.00%');
+    expect(box).toHaveTextContent('read 2026-11-25');
+    expect(box).toHaveTextContent('not a recommendation');
+    expect(within(box).getByRole('link', { name: 'Source' })).toHaveAttribute(
+      'href',
+      'https://rates.example/platform'
+    );
+    expect(
+      screen.getByTestId('cash-drag-counted-difference')
+    ).toHaveTextContent('£300.00');
+  });
+
+  it('shows no indication when no fresh same-provider rate beats the recorded one', async () => {
+    reportMock.mockResolvedValue(
+      report([
+        account({
+          difference_gbp: null,
+          platform_rates: [
+            {
+              id: 'low',
+              provider: 'Example Platform',
+              label: 'Cash interest',
+              rate_pct: 0.5,
+              source_url: 'https://rates.example/platform',
+              as_of: '2026-11-25',
+              stale: false,
+              example: false,
+            },
+          ],
+        }),
+      ])
+    );
+    renderPage();
+    await screen.findByTestId('cash-drag-totalDifference');
+    expect(screen.queryByTestId('cash-drag-indication')).toBeNull();
   });
 
   it('says not computed with no counted figure when nothing could be compared', async () => {
@@ -332,7 +414,9 @@ describe('Cash drag page', () => {
 
       await waitFor(() => expect(reportMock).toHaveBeenCalled());
       expect(reportMock.mock.calls.every(([o]) => o === 'pat')).toBe(true);
-      expect(screen.getByRole('combobox', { name: /Owner/ })).toHaveValue('pat');
+      expect(screen.getByRole('combobox', { name: /Owner/ })).toHaveValue(
+        'pat'
+      );
     });
 
     it('lets a routed owner win over the default', async () => {

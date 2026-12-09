@@ -10,6 +10,7 @@ import {
   ratePct,
   type CashDragAccess,
   type CashDragReport,
+  uncountedIndications,
 } from '../lib/cashDrag';
 import { money } from '../lib/money';
 import type { OwnerSummary } from '../types';
@@ -17,6 +18,44 @@ import { ViewingOwner } from '../components/ViewingOwner';
 import { OwnerSelector } from '../components/OwnerSelector';
 import { useDefaultOwner } from '../hooks/useDefaultOwner';
 import { sanitizeOwners } from '../utils/owners';
+
+function Indications({ report }: { report: CashDragReport }) {
+  const { t } = useTranslation();
+  const items = uncountedIndications(report.accounts);
+  if (!items.length) return null;
+  const sum = items.reduce((acc, item) => acc + item.amount_gbp, 0);
+  return (
+    <div className="text-sm" data-testid="cash-drag-indication">
+      <p>
+        {t('cashDrag.indicationHeading', { amount: money(sum) })}{' '}
+        {t('cashDrag.indicationNote')}
+      </p>
+      <ul>
+        {items.map((item) => (
+          <li key={item.account_id}>
+            {t('cashDrag.indicationLine', {
+              account: item.account,
+              provider: item.provider,
+              label: item.label,
+              rate: ratePct(item.rate_pct),
+              current: ratePct(item.current_rate_pct),
+              amount: money(item.amount_gbp),
+              date: item.as_of,
+            })}{' '}
+            <a
+              href={item.source_url}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="underline"
+            >
+              {t('cashDrag.source')}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 function Totals({ report }: { report: CashDragReport }) {
   const { t } = useTranslation();
@@ -65,6 +104,7 @@ function Totals({ report }: { report: CashDragReport }) {
           })}
         </p>
       )}
+      <Indications report={report} />
       <p className="text-sm">
         {t('cashDrag.totalCounted', {
           count: totals.accounts_counted,

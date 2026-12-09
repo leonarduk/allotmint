@@ -11,12 +11,19 @@ import {
 } from 'recharts';
 import {
   getRetirementReadinessHistory,
+  getPensionSettings,
   getRetirementReadinessLatest,
+  type PensionForecastSettings,
   runRetirementReadiness,
   type RetirementReadinessReport,
   type RetirementReadinessTrendPoint,
 } from '../api';
 import RetirementReadinessInputs from './RetirementReadinessInputs';
+import {
+  includedParts,
+  joinList,
+  staleInputs,
+} from './retirementReadinessSummary';
 
 // Retirement readiness monitor (#10484): the stored report's historical
 // drawdown figures, their trend across runs, and a "Run now" button. It only
@@ -37,6 +44,7 @@ export default function RetirementReadinessCard({ owner }: { owner: string }) {
   const [trend, setTrend] = useState<RetirementReadinessTrendPoint[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [running, setRunning] = useState(false);
+  const [saved, setSaved] = useState<PensionForecastSettings | null>(null);
 
   const money = useMemo(
     () =>
@@ -59,6 +67,9 @@ export default function RetirementReadinessCard({ owner }: { owner: string }) {
       ]);
       setReport(latest);
       setTrend(history.trend);
+      // The page's current saved inputs, to flag a run that predates them. A
+      // failure here only hides that flag; the stored run still shows.
+      setSaved(await getPensionSettings(owner).catch(() => null));
     } catch (err) {
       setReport(null);
       setTrend([]);
@@ -88,6 +99,25 @@ export default function RetirementReadinessCard({ owner }: { owner: string }) {
   // The first and last window actually replayed: a plan mix with a short
   // series (gold, say) starts well after the data set does.
   const startYears = simulation?.windows.start_years ?? [];
+  const stale = report ? staleInputs(report.inputs, saved) : [];
+  const parts = report ? includedParts(report.inputs) : null;
+  const fullRow = simulation?.sustainable_income.reduce<
+    (typeof simulation.sustainable_income)[number] | null
+  >(
+    (best, row) => (!best || row.survival_pct > best.survival_pct ? row : best),
+    null
+  );
+  const staleLabels: Record<string, string> = {
+    retirement_age: t(
+      'retirementReadiness.stale.retirement_age',
+      'retirement age'
+    ),
+    death_age: t('retirementReadiness.stale.death_age', 'plan until age'),
+    state_pension_annual: t(
+      'retirementReadiness.stale.state_pension_annual',
+      'State Pension'
+    ),
+  };
   const chartData = trend.filter(
     (point) => point.sustainable_income_gbp != null
   );
@@ -157,7 +187,62 @@ export default function RetirementReadinessCard({ owner }: { owner: string }) {
               date: report.run_date,
             })}
           </p>
+          {stale.length > 0 && (
+            <p
+              role="status"
+              className="text-sm text-amber-800"
+              data-testid="retirement-readiness-stale"
+            >
+              {t(
+                'retirementReadiness.stale.message',
+                'This run is out of date. The page now has {{changes}}. Run now to test the current values.',
+                {
+                  changes: stale
+                    .map((item) =>
+                      item.key === 'state_pension_annual'
+                        ? `${staleLabels[item.key]} ${money.format(item.saved)} (run used ${money.format(item.run)})`
+                        : `${staleLabels[item.key]} ${item.saved} (run used ${item.run})`
+                    )
+                    .join(', '),
+                }
+              )}
+            </p>
+          )}
           <RetirementReadinessInputs inputs={report.inputs} money={money} />
+          {parts && (
+            <p
+              className="text-sm text-[var(--surface-card-color)]"
+              data-testid="retirement-readiness-scope"
+            >
+              {t(
+                'retirementReadiness.scope',
+                'This test counts {{included}}. It leaves out {{excluded}}, so it is not comparable with the forecast above.',
+                {
+                  included: joinList(parts.included),
+                  excluded: joinList(parts.excluded),
+                }
+              )}
+            </p>
+          )}
+          {fullRow && fullRow.income_gbp != null && (
+            <p
+              className="text-sm font-semibold text-[var(--surface-card-color)]"
+              data-testid="retirement-readiness-sentence"
+            >
+              {t(
+                'retirementReadiness.sentence',
+                "Before tax, in today's money, {{income}} a year from age {{from}} to {{to}} would have lasted in {{pct}}% of the {{count}} historical {{years}}-year windows.",
+                {
+                  income: money.format(fullRow.income_gbp),
+                  from: report.inputs.retirement_age,
+                  to: report.inputs.death_age,
+                  pct: fullRow.survival_pct,
+                  count: simulation.windows.count,
+                  years: simulation.horizon_years,
+                }
+              )}
+            </p>
+          )}
           <table className="min-w-full text-sm">
             <thead>
               <tr className="text-left text-[var(--surface-muted-color)]">

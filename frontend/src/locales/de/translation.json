@@ -5678,6 +5678,14 @@
       "best": "Bestes Zeitfenster"
     },
     "windowsCount": "{{count}} Zeitfenster zu je {{years}} Jahren",
+    "scope": "Dieser Test berücksichtigt {{included}}. Nicht enthalten sind {{excluded}}; er ist daher nicht mit der obigen Prognose vergleichbar.",
+    "sentence": "Vor Steuern hätten {{income}} pro Jahr (in heutigem Geld) von Alter {{from}} bis {{to}} in {{pct}} % der {{count}} historischen {{years}}-Jahres-Zeitfenster gereicht.",
+    "stale": {
+      "message": "Dieser Lauf ist veraltet. Die Seite enthält jetzt {{changes}}. Mit „Jetzt ausführen“ werden die aktuellen Werte getestet.",
+      "retirement_age": "Rentenalter",
+      "death_age": "Planung bis Alter",
+      "state_pension_annual": "Staatsrente"
+    },
     "change": "Seit {{date}}: {{change}}",
     "contributions": "Beiträge",
     "markets": "Märkte",

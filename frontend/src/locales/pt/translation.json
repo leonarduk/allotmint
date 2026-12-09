@@ -5678,6 +5678,14 @@
       "best": "melhor janela"
     },
     "windowsCount": "{{count}} janelas de {{years}} anos",
+    "scope": "Este teste inclui {{included}}. Exclui {{excluded}}, por isso não é comparável com a previsão acima.",
+    "sentence": "Antes de impostos, {{income}} por ano (em dinheiro de hoje) dos {{from}} aos {{to}} anos teriam durado em {{pct}}% das {{count}} janelas históricas de {{years}} anos.",
+    "stale": {
+      "message": "Esta execução está desatualizada. A página tem agora {{changes}}. Execute agora para testar os valores atuais.",
+      "retirement_age": "idade de reforma",
+      "death_age": "planear até à idade de",
+      "state_pension_annual": "pensão do Estado"
+    },
     "change": "Desde {{date}}: {{change}}",
     "contributions": "contribuições",
     "markets": "mercados",

@@ -1927,7 +1927,7 @@
     "jumpToResult": "Vai al risultato",
     "forecastButton": "Prevedi",
     "future": {
-      "planEnd": "I risultati arrivano fino al {{year}}, quando {{name}} raggiunge l’ultimo anno del suo piano (età {{age}}). La previsione di ciascuno termina alla propria «Pianifica fino all’età», e la tabella termina con il piano più lungo.",
+      "planEnd": "I risultati arrivano fino al {{year}}, quando {{name}} raggiunge l’ultimo anno del suo piano (età {{age}}). La previsione di ciascuno termina alla propria «Pianifica fino all’età», e la tabella termina nell’anno in cui finisce l’ultimo piano.",
       "heading": "Come potrebbe essere la tua pensione",
       "kicker": "Il te del futuro",
       "outOfDate": "I dati sono cambiati dopo questa previsione. Premi «Prevedi» per aggiornare i risultati."

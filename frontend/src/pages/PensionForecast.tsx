@@ -1266,7 +1266,7 @@ export default function PensionForecast() {
                   name: planEnd.name,
                   age: planEnd.age,
                   defaultValue:
-                    "Results run to {{year}}, when {{name}} reaches the last year of their plan (age {{age}}). Each person's forecast stops at their own \"Plan until age\", and the table ends with whoever's plan runs longest.",
+                    "Results run to {{year}}, when {{name}} reaches the last year of their plan (age {{age}}). Each person's forecast stops at their own \"Plan until age\", and the table ends in the year the last plan ends.",
                 })}
               </p>
             )}

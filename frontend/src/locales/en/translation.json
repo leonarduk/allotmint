@@ -1921,7 +1921,7 @@
     "jumpToResult": "Jump to result",
     "forecastButton": "Forecast",
     "future": {
-      "planEnd": "Results run to {{year}}, when {{name}} reaches the last year of their plan (age {{age}}). Each person's forecast stops at their own “Plan until age”, and the table ends with whoever's plan runs longest.",
+      "planEnd": "Results run to {{year}}, when {{name}} reaches the last year of their plan (age {{age}}). Each person's forecast stops at their own “Plan until age”, and the table ends in the year the last plan ends.",
       "heading": "See what retirement could look like",
       "kicker": "Future you",
       "outOfDate": "Inputs have changed since this forecast. Press Forecast to update these results."

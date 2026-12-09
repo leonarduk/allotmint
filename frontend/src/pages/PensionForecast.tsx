@@ -80,6 +80,7 @@ import {
 
 export default function PensionForecast() {
   const [owners, setOwners] = useState<OwnerSummary[]>([]);
+  const [ownersLoaded, setOwnersLoaded] = useState(false);
   const { selectedOwner, setSelectedOwner } = useRoute();
   const [owner, setOwner] = useState("");
   const {
@@ -259,6 +260,12 @@ export default function PensionForecast() {
     [],
   );
 
+  // The snapshot shows no defaults or "no accounts" until the owner list and
+  // the saved settings have both arrived (#11916).
+  const snapshotLoading =
+    !ownersLoaded || (owners.length > 0 && !owner) || ownSettingsLoading;
+  const loadingText = t("pensionForecast.snapshot.loading");
+
   const totalMonthlyContribution = monthlySavings + employerContributionMonthly;
   // The snapshot's contributions cover the same people as its pot (#11910).
   const partnerContributions = partner
@@ -274,7 +281,8 @@ export default function PensionForecast() {
       .then((os) => {
         setOwners(sanitizeOwners(os));
       })
-      .catch(() => setOwners([]));
+      .catch(() => setOwners([]))
+      .finally(() => setOwnersLoaded(true));
   }, []);
 
   // Route owner wins, else the signed-in user's owner, else owners[0] (#10753).
@@ -747,7 +755,11 @@ export default function PensionForecast() {
               same check used to seed the pot above) keeps this honest: an
               account only appears in "used" if the backend would actually
               use it. Nothing is filtered off the page either way. */}
-          {accountDetails.length === 0 ? (
+          {snapshotLoading ? (
+            <p role="status" className="text-sm text-blue-100">
+              {loadingText}
+            </p>
+          ) : accountDetails.length === 0 ? (
             <p className="text-sm text-blue-100">
               {t("pensionForecast.header.noLinkedPots")}
             </p>
@@ -836,9 +848,13 @@ export default function PensionForecast() {
           />
           <SnapshotStat
             label={t("pensionForecast.header.employeeContribution")}
-            value={currencyFormatter.format(snapshotOwn)}
+            value={
+              snapshotLoading ? loadingText : currencyFormatter.format(snapshotOwn)
+            }
             helper={
-              partnerContributions
+              snapshotLoading
+                ? undefined
+                : partnerContributions
                 ? [
                     t("pensionForecast.header.householdTotal", { names }),
                     t("pensionForecast.header.contributionPerPerson", {
@@ -855,8 +871,15 @@ export default function PensionForecast() {
           />
           <SnapshotStat
             label={t("pensionForecast.header.employerContribution")}
-            value={currencyFormatter.format(snapshotEmployer)}
-            helper={[
+            value={
+              snapshotLoading
+                ? loadingText
+                : currencyFormatter.format(snapshotEmployer)
+            }
+            helper={
+              snapshotLoading
+                ? undefined
+                : [
               t("pensionForecast.header.totalContribution", {
                 total: currencyFormatter.format(snapshotTotal),
               }),
@@ -875,7 +898,8 @@ export default function PensionForecast() {
                     }),
                   ]
                 : []),
-            ].join(" · ")}
+            ].join(" · ")
+            }
           />
           {allLoaded && otherAccounts.length > 0 && (
             <SnapshotStat

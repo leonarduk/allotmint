@@ -144,6 +144,46 @@ describe("PensionForecast page", () => {
     expect(mockPutPensionSettings).not.toHaveBeenCalled();
   });
 
+  it("shows a loading state, not defaults or 'no accounts', until data arrives", async () => {
+    let resolveOwners!: (v: unknown) => void;
+    let resolveSettings!: (v: unknown) => void;
+    mockGetOwners.mockReturnValue(new Promise((r) => (resolveOwners = r)));
+    mockGetPensionSettings.mockReturnValue(
+      new Promise((r) => (resolveSettings = r)),
+    );
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+
+    const noAccounts = /no accounts found for this owner yet/i;
+    expect(screen.queryByText(noAccounts)).not.toBeInTheDocument();
+    expect(screen.queryByText(/£\d/, { selector: "dd" })).toBeNull();
+    expect(screen.getAllByText(/loading accounts/i).length).toBeGreaterThan(0);
+
+    resolveOwners([{ owner: "alex", full_name: "Alex Example", accounts: [] }]);
+    await screen.findByRole("option", { name: "Alex Example" });
+    // Owners are in but the saved settings are not: still no defaults.
+    expect(screen.queryByText(noAccounts)).not.toBeInTheDocument();
+    expect(screen.getAllByText(/loading accounts/i).length).toBeGreaterThan(0);
+
+    resolveSettings({ monthly_savings: 400 });
+    expect(await screen.findByText(noAccounts)).toBeInTheDocument();
+    expect(screen.queryByText(/loading accounts/i)).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ["an empty owner list", () => mockGetOwners.mockResolvedValue([])],
+    ["a failed owner list", () => mockGetOwners.mockRejectedValue(new Error("down"))],
+  ])("leaves the loading state for %s", async (_name, arrange) => {
+    arrange();
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+    expect(
+      await screen.findByText(/no accounts found for this owner yet/i),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/loading accounts/i)).not.toBeInTheDocument();
+  });
+
   it("saves only the settings the user has changed", async () => {
     mockGetOwners.mockResolvedValue([
       { owner: "alex", full_name: "Alex Example", accounts: [] },
@@ -1693,7 +1733,7 @@ describe("PensionForecast page", () => {
     });
     expect(snapshot).toBeInTheDocument();
     expect(
-      within(snapshot).getByText(en.pensionForecast.header.noLinkedPots),
+      await within(snapshot).findByText(en.pensionForecast.header.noLinkedPots),
     ).toBeInTheDocument();
     const employerSlider = screen.getByLabelText(
       en.pensionForecast.employerContributionLabel,

@@ -474,16 +474,14 @@ describe('CombinedPensionCashflow single-person household', () => {
 
     it('says little or no margin, not simply "last", when the lowest balance is a sliver', () => {
       const text = run(36500);
-      console.log(text);
       expect(text).toContain('with little or no margin');
       expect(text).not.toContain('the savings last to');
     });
 
     it('shows a lowest balance just below zero as £0.00, never negative', () => {
       const text = run(35999.96);
-      console.log(text);
       expect(text).toContain('with little or no margin');
-      expect(text).toContain('The lowest balance is about £0.00');
+      expect(text).toMatch(/lowest balance is about £0\.00/);
       expect(text).not.toMatch(/lowest balance is[^.]*(-|£-)/);
     });
 

@@ -1802,6 +1802,8 @@
       "balanceUnknown": "Das Sparguthaben wird ab {{year}} nicht angezeigt: Fehlendes Gehalt oder aktuelle Ausgaben eintragen.",
       "afterTax": "nach {{tax}} Steuer",
       "breakdownHeading": "{{name}}: Einkommen {{year}}, im ersten Ruhestandsjahr (vor Steuern)",
+      "verdictRetirementAge": "Diese Einschätzung geht vom Ruhestand mit {{age}} Jahren aus.",
+      "verdictRetirementAges": "Diese Einschätzung geht von folgenden Rentenaltern aus: {{ages}}.",
       "savingsLast": "Unter diesen Annahmen reichen die Ersparnisse bis {{year}} ({{ages}}), dem Ende des Plans. Der niedrigste Stand beträgt {{lowest}} am Ende von {{lowestYear}}.",
       "savingsThin": "Unter diesen Annahmen reichen die Ersparnisse bis {{year}} ({{ages}}), dem Ende des Plans, mit wenig oder keinem Spielraum. Der niedrigste Kontostand liegt bei etwa {{lowest}} Ende {{lowestYear}}.",
       "savingsRunOut": "Unter diesen Annahmen sind die Ersparnisse {{year}} aufgebraucht ({{ages}}); danach übersteigen die Ausgaben das Einkommen.",

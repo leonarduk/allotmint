@@ -455,6 +455,43 @@ describe('CombinedPensionCashflow single-person household', () => {
     });
   });
 
+  describe('verdict retirement ages (#11946)', () => {
+    const verdictAges = (people: CashflowPerson[]) => {
+      const { container } = renderWithI18n(
+        <CombinedPensionCashflow
+          people={people}
+          targetAnnual={6000}
+          budget={{ current_expenses_monthly: 1000 }}
+          isas={{ total: 500000 }}
+          formatMoney={(value) => `£${value.toFixed(2)}`}
+        />
+      );
+      return container.querySelector(
+        '[data-testid="savings-verdict"] [data-testid="verdict-retirement-ages"]'
+      )?.textContent;
+    };
+
+    it('names the one retirement age the verdict assumes', () => {
+      expect(verdictAges([person({ retirementAge: 63, salary: 40000 })])).toBe(
+        'This verdict assumes retirement at age 63.'
+      );
+    });
+
+    it("names each person's retirement age", () => {
+      expect(
+        verdictAges([
+          person({ retirementAge: 63, salary: 40000 }),
+          person({
+            owner: 'beth',
+            name: 'Beth',
+            retirementAge: 66,
+            salary: 40000,
+          }),
+        ])
+      ).toBe('This verdict assumes these retirement ages: Alex 63, Beth 66.');
+    });
+  });
+
   describe('no-margin verdict wording (#11938)', () => {
     // Fix the clock so the first year is a whole year and the totals are exact.
     beforeEach(() => {

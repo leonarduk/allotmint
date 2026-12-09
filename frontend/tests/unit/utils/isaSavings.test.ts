@@ -13,17 +13,20 @@ const account = (account_type: string, value: number) => ({
 });
 
 describe("isaSavings", () => {
-  it("starts from the same total as the household snapshot (ISA plus non-ISA savings)", async () => {
+  it("starts from the same total as the household snapshot (ISA plus non-ISA savings, excluding a child's Junior ISA)", async () => {
     const accounts = [
       account("ISA", 10000),
       account("Savings", 2500),
       account("SIPP", 50000),
+      account("jisa", 700),
     ];
     vi.mocked(api.getPortfolio).mockResolvedValue({ accounts } as never);
     const result = await isaSavings(["alex"]);
     expect(result).toEqual({ total: 12500 });
     expect(result).toEqual({
-      total: nonPensionSavings(accounts as never).total,
+      total:
+        nonPensionSavings(accounts as never).total -
+        accounts[3].value_estimate_gbp,
     });
   });
 });

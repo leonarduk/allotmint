@@ -5742,6 +5742,7 @@
     "running": "A executar…",
     "runNow": "Executar agora",
     "empty": "Ainda não há relatório de preparação. Execute-o para reproduzir as janelas históricas.",
+    "emptyExplain": "A execução reproduz o seu património projetado em períodos de mercado passados, a preços de hoje, e guarda o resultado como relatório deste cartão. Não altera o seu plano nem as definições.",
     "runDate": "Última execução {{date}}",
     "survival": "Janelas superadas",
     "income": "Maior rendimento real anual",

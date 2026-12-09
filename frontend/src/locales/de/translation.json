@@ -5742,6 +5742,7 @@
     "running": "Läuft…",
     "runNow": "Jetzt ausführen",
     "empty": "Noch kein Bereitschaftsbericht. Führen Sie ihn aus, um die historischen Zeitfenster durchzuspielen.",
+    "emptyExplain": "Beim Ausführen wird Ihr prognostiziertes Vermögen durch vergangene Marktphasen in heutigen Preisen gespielt und das Ergebnis als Bericht dieser Karte gespeichert. Ihr Plan und Ihre Einstellungen bleiben unverändert.",
     "runDate": "Zuletzt ausgeführt {{date}}",
     "survival": "Überstandene Zeitfenster",
     "income": "Höchstes reales Jahreseinkommen",

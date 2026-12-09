@@ -5742,6 +5742,7 @@
     "running": "En cours…",
     "runNow": "Lancer maintenant",
     "empty": "Aucun rapport de préparation pour l'instant. Lancez-le pour rejouer les fenêtres historiques.",
+    "emptyExplain": "Le lancement rejoue votre capital projeté sur des périodes de marché passées, en valeur d'aujourd'hui, et enregistre le résultat comme rapport de cette carte. Il ne modifie ni votre plan ni vos réglages.",
     "runDate": "Dernière exécution {{date}}",
     "survival": "Fenêtres tenues",
     "income": "Revenu réel annuel le plus élevé",

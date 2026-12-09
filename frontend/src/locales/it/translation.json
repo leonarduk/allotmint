@@ -5742,6 +5742,7 @@
     "running": "In esecuzione…",
     "runNow": "Esegui ora",
     "empty": "Nessun report di preparazione ancora. Eseguilo per simulare le finestre storiche.",
+    "emptyExplain": "L'esecuzione simula il tuo patrimonio proiettato su periodi di mercato passati, in valore di oggi, e salva il risultato come report di questa scheda. Non modifica il tuo piano né le impostazioni.",
     "runDate": "Ultima esecuzione {{date}}",
     "survival": "Finestre superate",
     "income": "Reddito reale annuo più alto",

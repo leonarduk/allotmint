@@ -5742,6 +5742,7 @@
     "running": "Ejecutando…",
     "runNow": "Ejecutar ahora",
     "empty": "Aún no hay informe de preparación. Ejecútelo para reproducir las ventanas históricas.",
+    "emptyExplain": "Al ejecutarlo, su patrimonio proyectado se reproduce en periodos de mercado pasados en dinero de hoy y el resultado se guarda como informe de esta tarjeta. No cambia su plan ni sus ajustes.",
     "runDate": "Última ejecución {{date}}",
     "survival": "Ventanas superadas",
     "income": "Mayor ingreso real anual",

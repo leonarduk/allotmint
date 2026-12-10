@@ -190,8 +190,8 @@ export default function PensionForecast() {
   const retirementSpendingNote = (() => {
     if (!budget.expense_items?.length) return undefined;
     if (!dob || retirementAge === null) return undefined;
-    // The cashflow table's first retired row: the birthday year, never the
-    // fractional current age, and no earlier than this year (#11956).
+    // The cashflow table's first retired row (#11956): the retirement birthday
+    // year, or this year if that has passed, as buildCashflow starts there.
     const year = Math.max(
       new Date().getFullYear(),
       retirementDate(dob, retirementAge).getFullYear(),

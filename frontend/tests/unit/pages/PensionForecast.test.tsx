@@ -6,6 +6,7 @@ import { createInstance } from "i18next";
 import en from "@/locales/en/translation.json";
 
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router-dom";
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
 
 import { humanizeForecastError } from "@/utils/forecastErrors";
@@ -1548,6 +1549,35 @@ describe("PensionForecast page", () => {
     );
   });
 
+  it("says the desired figure counts every budget line (#11955)", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+    ]);
+    mockGetPensionSettings.mockResolvedValue({
+      expense_items: [{ label: "Rent", amount: 1000, frequency: "monthly" }],
+    });
+    mockGetPensionForecast.mockResolvedValue({
+      forecast: [],
+      projected_pot_gbp: 20000,
+      pension_pot_gbp: 25,
+      current_age: 40,
+      retirement_age: 67,
+      dob: "1984-01-01",
+      earliest_retirement_age: null,
+      retirement_income_total_annual: 7000,
+      desired_income_annual: 12000,
+    });
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+
+    expect(
+      await screen.findByText(
+        "The desired figure is today's budget with every line counted; the cashflow table shows what each year costs.",
+      ),
+    ).toBeInTheDocument();
+  });
+
   it("labels the earliest age without claiming the shortfall goes away (#7103)", async () => {
     mockGetOwners.mockResolvedValue([
       { owner: "alex", full_name: "Alex Example", accounts: [] },
@@ -2334,12 +2364,58 @@ describe("PensionForecast page", () => {
     renderWithI18n(<PensionForecast />);
     await readyForecastButton();
 
+    // #11955: the total counts every line, so it is not labelled as retirement.
+    expect(
+      screen.queryByLabelText(/monthly spending in retirement/i),
+    ).not.toBeInTheDocument();
     const slider = screen.getByLabelText(
-      /monthly spending in retirement/i,
+      /today's monthly budget \(all lines\)/i,
     ) as HTMLInputElement;
     expect(slider).toBeDisabled();
     expect(slider).toHaveValue("1300");
     expect(screen.getByText(/set by your budget's line items/i)).toBeInTheDocument();
+  });
+
+  // Today is pinned to 2026. A retirement birthday already past (2020) gives
+  // this year, because the cashflow table has no earlier rows.
+  it.each([
+    { dob: "1977-03-01", currentAge: 49.6016, year: "2032" },
+    { dob: "1965-03-01", currentAge: 61.6016, year: "2026" },
+  ])("names $year as the first retired year (#11956)", async (person) => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+    ]);
+    mockGetPensionSettings.mockResolvedValue({
+      expense_items: [
+        { label: "Mortgage", amount: 900, frequency: "monthly", end_year: 2025 },
+        { label: "Groceries", amount: 400, frequency: "monthly" },
+      ],
+    });
+    mockGetPensionForecast.mockResolvedValue({
+      forecast: Array.from({ length: 30 }, (_, i) => ({ age: 49 + i, income: 0 })),
+      projected_pot_gbp: 100000,
+      pension_pot_gbp: 80000,
+      current_age: person.currentAge,
+      retirement_age: 55,
+      dob: person.dob,
+      earliest_retirement_age: null,
+    });
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+    await userEvent.click(await readyForecastButton());
+
+    expect(
+      await screen.findByText(
+        new RegExp(`first retired year \\(${person.year}\\)`, "i"),
+      ),
+    ).toBeInTheDocument();
+    // The same year as the table's first retired row.
+    const table = screen.getByRole("table", { name: /^cashflow$/i });
+    const firstRetired = within(table)
+      .getAllByRole("row")
+      .find((row) => /retired/i.test(row.textContent ?? ""));
+    expect(firstRetired).toHaveTextContent(new RegExp(`^${person.year}`));
   });
 
   it("saves the year a budget line ends", async () => {
@@ -2449,7 +2525,7 @@ describe("PensionForecast page", () => {
     );
   });
 
-  it("says when a pension record in the folder is not read", async () => {
+  it("names the person, not a file, when a pension record is not used", async () => {
     mockGetOwners.mockResolvedValue([
       { owner: "alex", full_name: "Alex Example", accounts: [] },
     ]);
@@ -2465,12 +2541,22 @@ describe("PensionForecast page", () => {
     });
 
     const { default: PensionForecast } = await import("@/pages/PensionForecast");
-    renderWithI18n(<PensionForecast />);
+    renderWithI18n(
+      <MemoryRouter>
+        <PensionForecast />
+      </MemoryRouter>,
+    );
     await userEvent.click(await readyForecastButton());
 
-    expect(
-      await screen.findByText(/does not read pension-forecast\.json/i),
-    ).toBeInTheDocument();
+    const link = await screen.findByRole("link", {
+      name: "Add an account for Alex Example",
+    });
+    expect(link).toHaveAttribute("href", "/accounts?owner=alex");
+    const warning = link.closest('[role="alert"]');
+    expect(warning).toHaveTextContent(
+      "A pension may be missing from the pot: Alex Example has",
+    );
+    expect(warning).not.toHaveTextContent(/pension-forecast|json|folder/i);
   });
 
   it("lists a defined benefit account as left out of the pot", async () => {

@@ -1778,7 +1778,9 @@
       "cashflowHeading": "Flux de trésorerie combiné",
       "year": "Année",
       "total": "Combiné",
-      "assumptions": "Tous les montants sont en argent d'aujourd'hui : les capitaux sont convertis avec une inflation de {{inflation}} % par an, et la croissance des placements choisie ci-dessus s'entend avant inflation et après frais. Le salaire est affiché après cotisation retraite, impôt sur le revenu et National Insurance, et les pensions après impôt sur le revenu (sans National Insurance), aux taux 2026/27 pour l'Angleterre, le pays de Galles et l'Irlande du Nord, les tranches et abattements étant supposés suivre l'inflation. 25 % de chaque retrait de son propre capital sont non imposables jusqu'à ce que ce total atteigne le plafond de 268 275 £ ; le capital non imposable déjà retiré n'est pas compté. À partir de 2029, seules 2 000 £ de sacrifice salarial par an échappent à la National Insurance. Chaque capital ne verse que le manque entre les dépenses et la pension d'État et à prestations définies, en début d'année, et reste investi sinon ; le reste croît et les versements cessent quand il est épuisé. Quand un plan se termine, le capital restant revient à l'autre personne, qui y puise selon ses besoins, non imposable si le plan s'est terminé avant 75 ans et imposé sinon ; la pension d'État et la pension à prestations définies de ce plan cessent, et les dépenses du foyer tombent aux deux tiers. Les droits de succession, les pensions de réversion et les augmentations ne sont pas modélisés. Les dépenses actuelles s'appliquent tant que quelqu'un travaille, puis des dépenses de retraite de {{target}} par an. L'épargne cumulée part de la valeur actuelle des ISA et conserve cette valeur en argent d'aujourd'hui ; les sommes ponctuelles sont en argent d'aujourd'hui. Les années sont des années civiles entières. Avec le relief at source, l'avantage aux taux supérieurs est supposé réclamé auprès du HMRC.",
+      "spendingByLines": "Les dépenses de chaque année, en activité ou à la retraite, sont les lignes du budget du foyer payées cette année-là ; elles changent donc quand des lignes commencent ou se terminent. Le budget d'aujourd'hui, toutes lignes comprises, est de {{target}} par an ; une année de retraite peut différer.",
+      "spendingByTarget": "Les dépenses actuelles s'appliquent tant que quelqu'un travaille, puis des dépenses de retraite de {{target}} par an.",
+      "assumptions": "Tous les montants sont en argent d'aujourd'hui : les capitaux sont convertis avec une inflation de {{inflation}} % par an, et la croissance des placements choisie ci-dessus s'entend avant inflation et après frais. Le salaire est affiché après cotisation retraite, impôt sur le revenu et National Insurance, et les pensions après impôt sur le revenu (sans National Insurance), aux taux 2026/27 pour l'Angleterre, le pays de Galles et l'Irlande du Nord, les tranches et abattements étant supposés suivre l'inflation. 25 % de chaque retrait de son propre capital sont non imposables jusqu'à ce que ce total atteigne le plafond de 268 275 £ ; le capital non imposable déjà retiré n'est pas compté. À partir de 2029, seules 2 000 £ de sacrifice salarial par an échappent à la National Insurance. Chaque capital ne verse que le manque entre les dépenses et la pension d'État et à prestations définies, en début d'année, et reste investi sinon ; le reste croît et les versements cessent quand il est épuisé. Quand un plan se termine, le capital restant revient à l'autre personne, qui y puise selon ses besoins, non imposable si le plan s'est terminé avant 75 ans et imposé sinon ; la pension d'État et la pension à prestations définies de ce plan cessent, et les dépenses du foyer tombent aux deux tiers. Les droits de succession, les pensions de réversion et les augmentations ne sont pas modélisés. {{spendingNote}} L'épargne cumulée part de la valeur actuelle des ISA et conserve cette valeur en argent d'aujourd'hui ; les sommes ponctuelles sont en argent d'aujourd'hui. Les années sont des années civiles entières. Avec le relief at source, l'avantage aux taux supérieurs est supposé réclamé auprès du HMRC.",
       "status": {
         "working": "{{age}} ans, en activité",
         "retired": "{{age}} ans, à la retraite",
@@ -1864,7 +1866,8 @@
       "statePensionHelper": "La nouvelle pension publique complète pour {{year}} est de {{weekly}} par semaine ({{annual}} par an) et nécessite 35 années de cotisation à la National Insurance. Vérifiez votre propre montant sur gov.uk/check-state-pension et saisissez-le s'il diffère.",
       "totalContribution": "Cotisations mensuelles totales : {{total}}",
       "definedBenefitExcluded": "Exclu du capital : {{accounts}}. Une pension à prestations définies verse un revenu et non un capital ; indiquez sa pension annuelle dans les pensions à prestations définies.",
-      "unreadPensionRecord": "Le plan ne lit pas {{files}} dans le dossier de ce titulaire : une pension qui n'y figure que là manque donc au capital. Ajoutez-la comme compte pour l'inclure.",
+      "unreadPensionRecord": "Une pension manque peut-être au capital : {{name}} a un relevé de pension que cette prévision n'utilise pas. Si cette pension ne figure pas ci-dessus comme compte, ajoutez-la pour l'inclure.",
+      "unreadPensionRecordLink": "Ajouter un compte pour {{name}}",
       "householdTotal": "Total pour {{names}}",
       "contributionPerPerson": "{{first}} : {{firstAmount}}, {{second}} : {{secondAmount}}"
     },
@@ -1897,6 +1900,7 @@
     "pensionPot": "Pot de pension",
     "prediction": {
       "earliest": "Âge estimé de départ le plus tôt : {{age}}",
+      "desiredFromLines": "Le montant souhaité est le budget d'aujourd'hui, toutes lignes comprises ; le tableau des flux montre le coût de chaque année.",
       "noBreakdown": "Aucune répartition de revenu disponible.",
       "onTrack": "Vous êtes sur la bonne voie : le revenu annuel projeté après impôt estimé de {{total}} atteint votre objectif de {{desired}}.",
       "onTrackWithAge": "Vous êtes sur la bonne voie : le revenu projeté après impôt estimé de {{total}} atteint votre objectif de {{desired}}. Le capital seul, avant impôt, pourrait le couvrir dès {{age}} ans.",
@@ -1932,7 +1936,10 @@
       "runOut": "l'épargne est épuisée en {{year}} ({{ages}}).",
       "lasts": "l'épargne dure jusqu'à la fin du plan ; le solde le plus bas est de {{lowest}}.",
       "unknown": "le solde de l'épargne est inconnu, aucune comparaison n'est donc affichée.",
-      "failed": "cet âge n'a pas pu être simulé."
+      "failed": "cet âge n'a pas pu être simulé.",
+      "atChosenNamed": "{{name}} : départ à {{age}} ans (votre plan) :",
+      "atAgeNamed": "{{name}} : départ à {{age}} ans :",
+      "onlyOne": "Seul l’âge de départ de {{name}} change ici. L’âge de départ de {{others}} reste inchangé."
     },
     "jumpToResult": "Aller au résultat",
     "forecastButton": "Prévoir",
@@ -1951,7 +1958,8 @@
     },
     "projectedPot": "Capital projeté à {{age}} ans (argent d'aujourd'hui)",
     "spendingFromBudget": "Part de votre budget ménager de {{amount}} par mois. Modifiez le budget ou déplacez le curseur pour prévoir un autre montant.",
-    "spendingFromLines": "Défini par les lignes de votre budget ({{amount}} par mois). Modifiez-les dans Budget du foyer.",
+    "spendingFromLines": "Toutes les lignes du budget additionnées ({{amount}} par mois), y compris celles qui commencent ou se terminent plus tard ; les années de retraite peuvent donc différer. Modifiez-les dans Budget du foyer.",
+    "spendingLinesLabel": "Budget mensuel actuel (toutes les lignes)",
     "statePensionLabel": "Pension publique (£/an)",
     "title": "Prévision de retraite",
     "contribution": {

@@ -5004,6 +5004,7 @@
       "classifyLink": "Attribuer des classes d'actifs à ces positions",
       "totalLine": "Total {{total}} · tolérance ±{{tolerance}} pp",
       "summaryNone": "Toutes les classes sont dans la tolérance de ±{{tolerance}} pp.",
+      "summaryNoneTotals": "Chaque cible de classe et de sous-classe est dans la tolérance de ±{{tolerance}} pp. Les totaux de classe ne sont pas comparés à la tolérance, même lorsque l’écart est plus grand : {{totals}}.",
       "summaryOutside_one": "{{count}} classe hors de la tolérance de ±{{tolerance}} pp. Plus grand écart : {{gaps}}.",
       "summaryOutside_other": "{{count}} classes hors de la tolérance de ±{{tolerance}} pp. Plus grands écarts : {{gaps}}.",
       "sleeveTitle": "Écart — poche {{sleeve}}",

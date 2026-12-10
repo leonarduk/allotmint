@@ -5004,6 +5004,7 @@
       "classifyLink": "Asignar clases de activo a estas posiciones",
       "totalLine": "Total {{total}} · tolerancia ±{{tolerance}} pp",
       "summaryNone": "Todas las clases están dentro de la tolerancia de ±{{tolerance}} pp.",
+      "summaryNoneTotals": "Todos los objetivos de clase y subclase están dentro de la tolerancia de ±{{tolerance}} pp. Los totales de clase no se comprueban frente a la tolerancia, aunque la desviación sea mayor: {{totals}}.",
       "summaryOutside_one": "{{count}} clase fuera de la tolerancia de ±{{tolerance}} pp. Mayor desviación: {{gaps}}.",
       "summaryOutside_other": "{{count}} clases fuera de la tolerancia de ±{{tolerance}} pp. Mayores desviaciones: {{gaps}}.",
       "sleeveTitle": "Desviación — bloque {{sleeve}}",

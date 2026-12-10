@@ -4997,6 +4997,7 @@
       "classifyLink": "Assign asset classes to these holdings",
       "totalLine": "Total {{total}} · tolerance ±{{tolerance}} pp",
       "summaryNone": "All classes are within ±{{tolerance}} pp tolerance.",
+      "summaryNoneTotals": "Every class and sub-class target is within ±{{tolerance}} pp tolerance. Class totals are not checked against tolerance, even where the gap is larger: {{totals}}.",
       "summaryOutside_one": "{{count}} class outside ±{{tolerance}} pp tolerance. Largest gap: {{gaps}}.",
       "summaryOutside_other": "{{count}} classes outside ±{{tolerance}} pp tolerance. Largest gaps: {{gaps}}.",
       "sleeveTitle": "Drift — {{sleeve}} sleeve",

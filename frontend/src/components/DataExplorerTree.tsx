@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { listDataExplorerDirectory } from "../api";
 import type { DataExplorerEntry } from "../types";
+import LocalLoginRecoveryLink from "./support/LocalLoginRecoveryLink";
 
 function formatSize(size: number | null): string {
   if (size === null) return "";
@@ -85,8 +86,12 @@ function TreeNode({
             </li>
           )}
           {error && (
-            <li style={{ paddingLeft: `${(depth + 1) * 1}rem`, color: "red" }}>
-              {error}
+            <li
+              role="alert"
+              style={{ paddingLeft: `${(depth + 1) * 1}rem`, color: "red" }}
+            >
+              <p>{error}</p>
+              <LocalLoginRecoveryLink error={error} />
             </li>
           )}
           {entries?.map((entry) =>

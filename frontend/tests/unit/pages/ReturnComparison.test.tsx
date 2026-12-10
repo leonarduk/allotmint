@@ -54,6 +54,17 @@ describe("ReturnComparison page", () => {
     expect(mockGetReturnComparison).toHaveBeenCalledWith("alex", 365);
   });
 
+  it("states the basis of the CAGR beside the figure", async () => {
+    mockGetReturnComparison.mockResolvedValue({ owner: "alex", cagr: 0.081, cash_apy: 0.045 });
+
+    renderPage();
+
+    const figure = await screen.findByText(/Portfolio CAGR: 8.10%/);
+    expect(figure).toHaveTextContent(/Price only, on today's holdings/);
+    expect(figure).toHaveTextContent(/excluding dividends and interest/);
+    expect(figure).toHaveTextContent(/Time-Weighted Return on the Performance page/);
+  });
+
   it("re-fetches with the selected timeframe's day count", async () => {
     mockGetReturnComparison.mockResolvedValue({
       owner: "alex",

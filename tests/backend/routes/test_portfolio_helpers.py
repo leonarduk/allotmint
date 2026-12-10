@@ -134,7 +134,8 @@ def test_list_owner_summaries_appends_demo_when_missing(monkeypatch: pytest.Monk
 async def test_do_refresh_prices_uses_to_thread(monkeypatch: pytest.MonkeyPatch) -> None:
     calls: dict[str, object] = {}
 
-    def fake_refresh_prices() -> dict:
+    def fake_refresh_prices(**kwargs) -> dict:
+        calls["scope"] = kwargs
         calls["refresh_called"] = True
         return {"updated": 5}
 
@@ -156,5 +157,6 @@ async def test_do_refresh_prices_uses_to_thread(monkeypatch: pytest.MonkeyPatch)
     assert calls["to_thread"] == {
         "func": fake_refresh_prices,
         "args": (),
-        "kwargs": {},
+        "kwargs": {"include_extra": False},
     }
+    assert calls["scope"] == {"include_extra": False}

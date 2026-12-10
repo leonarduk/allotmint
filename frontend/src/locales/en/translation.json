@@ -177,7 +177,8 @@
   },
   "allocation": {
     "accountCash": "{{owner}} {{account}}: {{name}}",
-    "excludedNonPositive": "Excludes {{count}} holdings with a zero or negative value (net {{amount}}), such as overdrawn cash. Dashboard totals include them, so Dashboard cash can differ from this chart.",
+    "excludedNonPositive_one": "Excludes {{count}} holding with a zero or negative value (net {{amount}}), such as overdrawn cash. Dashboard totals include it, so Dashboard cash can differ from this chart.",
+    "excludedNonPositive_other": "Excludes {{count}} holdings with a zero or negative value (net {{amount}}), such as overdrawn cash. Dashboard totals include them, so Dashboard cash can differ from this chart.",
     "showHoldings": "Show holdings",
     "allocationDescription": "Allocation shows how current portfolio value is distributed.",
     "contributionDescription": "Contribution shows which parts of the portfolio drove gains and losses.",
@@ -269,6 +270,11 @@
     "refreshing": "Refreshing…",
     "refreshingProgress": "Refreshing… ({{completed}}/{{total}})",
     "refreshingTicker": "Fetching {{ticker}}…",
+    "refreshFinishing": "Saving prices and checking alerts…",
+    "refreshAlreadyRunning": "A price refresh was already running; waiting for it to finish.",
+    "refreshRunFailed": "the refresh failed on the server",
+    "refreshRunLost": "the server lost track of the refresh; try again",
+    "refreshStillRunning": "The price refresh is still running. Check back later, or select Refresh Prices again to keep waiting.",
     "refreshingDetailUnavailable": "Refresh running — detailed progress unavailable.",
     "refreshPrices": "Refresh Prices",
     "relativeView": "Relative view",
@@ -4203,6 +4209,7 @@
     "title": "Return Comparison – {{owner}}",
     "timeframe": "Timeframe:",
     "portfolioCagr": "Portfolio CAGR: {{value}}",
+    "cagrBasis": "Price only, on today's holdings: how they would have performed over the period, excluding dividends and interest. It differs from the Time-Weighted Return on the Performance page, which follows the holdings you actually held and includes both.",
     "cashApy": "Cash APY: {{value}}"
   },
   "smokeTest": {
@@ -4997,6 +5004,7 @@
       "classifyLink": "Assign asset classes to these holdings",
       "totalLine": "Total {{total}} · tolerance ±{{tolerance}} pp",
       "summaryNone": "All classes are within ±{{tolerance}} pp tolerance.",
+      "summaryNoneTotals": "Every class and sub-class target is within ±{{tolerance}} pp tolerance. Class totals are not checked against tolerance, even where the gap is larger: {{totals}}.",
       "summaryOutside_one": "{{count}} class outside ±{{tolerance}} pp tolerance. Largest gap: {{gaps}}.",
       "summaryOutside_other": "{{count}} classes outside ±{{tolerance}} pp tolerance. Largest gaps: {{gaps}}.",
       "sleeveTitle": "Drift — {{sleeve}} sleeve",
@@ -5768,6 +5776,13 @@
     },
     "windowsCount": "{{count}} windows of {{years}} years",
     "scope": "This test counts {{included}}. It leaves out {{excluded}}, so it is not comparable with the forecast above.",
+    "headlineStale": "Out of date: not run on the page's current inputs",
+    "headlineScope": "This figure counts only: {{included}}. It is before tax.",
+    "part": {
+      "pot": "your pension pot",
+      "statePension": "State Pension",
+      "definedBenefit": "defined benefit pensions"
+    },
     "sentence": "Before tax, in today's money, {{income}} a year from age {{from}} to {{to}} would have lasted in {{pct}}% of the {{count}} historical {{years}}-year windows.",
     "stale": {
       "message": "This run is out of date. The page now has {{changes}}. Run now to test the current values.",

@@ -177,7 +177,8 @@
   },
   "allocation": {
     "accountCash": "{{owner}} {{account}}: {{name}}",
-    "excludedNonPositive": "Ohne {{count}} Positionen mit Wert null oder negativ (netto {{amount}}), z. B. überzogenes Bargeld. Die Dashboard-Summen enthalten sie, daher kann das Dashboard-Bargeld von diesem Diagramm abweichen.",
+    "excludedNonPositive_one": "Ohne {{count}} Position mit Wert null oder negativ (netto {{amount}}), z. B. überzogenes Bargeld. Die Dashboard-Summen enthalten sie, daher kann das Dashboard-Bargeld von diesem Diagramm abweichen.",
+    "excludedNonPositive_other": "Ohne {{count}} Positionen mit Wert null oder negativ (netto {{amount}}), z. B. überzogenes Bargeld. Die Dashboard-Summen enthalten sie, daher kann das Dashboard-Bargeld von diesem Diagramm abweichen.",
     "showHoldings": "Positionen anzeigen",
     "allocationDescription": "Die Allokation zeigt, wie sich der aktuelle Portfoliowert verteilt.",
     "contributionDescription": "Der Beitrag zeigt, welche Teile des Portfolios Gewinne und Verluste verursacht haben.",
@@ -269,6 +270,11 @@
     "refreshing": "Aktualisierung…",
     "refreshingProgress": "Aktualisierung… ({{completed}}/{{total}})",
     "refreshingTicker": "Lade {{ticker}}…",
+    "refreshFinishing": "Preise werden gespeichert und Benachrichtigungen geprüft…",
+    "refreshAlreadyRunning": "Eine Preisaktualisierung lief bereits; es wird auf ihren Abschluss gewartet.",
+    "refreshRunFailed": "die Aktualisierung ist auf dem Server fehlgeschlagen",
+    "refreshRunLost": "der Server kennt die Aktualisierung nicht mehr; bitte erneut versuchen",
+    "refreshStillRunning": "Die Preisaktualisierung läuft noch. Schauen Sie später wieder vorbei oder wählen Sie erneut „Preise aktualisieren“, um weiter zu warten.",
     "refreshingDetailUnavailable": "Aktualisierung läuft – Fortschrittsdetails nicht verfügbar.",
     "refreshPrices": "Preise aktualisieren",
     "relativeView": "Relative Ansicht",
@@ -4210,6 +4216,7 @@
     "title": "Renditevergleich – {{owner}}",
     "timeframe": "Zeitraum:",
     "portfolioCagr": "Portfolio-CAGR: {{value}}",
+    "cagrBasis": "Nur Kurse, mit den heutigen Positionen: wie diese sich im Zeitraum entwickelt hätten, ohne Dividenden und Zinsen. Der Wert weicht von der zeitgewichteten Rendite auf der Seite „Wertentwicklung“ ab, die den tatsächlich gehaltenen Positionen folgt und beides enthält.",
     "cashApy": "Bargeld-APY: {{value}}"
   },
   "smokeTest": {
@@ -5004,6 +5011,7 @@
       "classifyLink": "Diesen Positionen Anlageklassen zuweisen",
       "totalLine": "Gesamt {{total}} · Toleranz ±{{tolerance}} PP",
       "summaryNone": "Alle Klassen liegen innerhalb der Toleranz von ±{{tolerance}} PP.",
+      "summaryNoneTotals": "Jedes Klassen- und Unterklassenziel liegt innerhalb der Toleranz von ±{{tolerance}} PP. Klassensummen werden nicht gegen die Toleranz geprüft, auch bei größerer Abweichung: {{totals}}.",
       "summaryOutside_one": "{{count}} Klasse außerhalb der Toleranz von ±{{tolerance}} PP. Größte Abweichung: {{gaps}}.",
       "summaryOutside_other": "{{count}} Klassen außerhalb der Toleranz von ±{{tolerance}} PP. Größte Abweichungen: {{gaps}}.",
       "sleeveTitle": "Abweichung — Segment {{sleeve}}",
@@ -5775,6 +5783,13 @@
     },
     "windowsCount": "{{count}} Zeitfenster zu je {{years}} Jahren",
     "scope": "Dieser Test berücksichtigt {{included}}. Nicht enthalten sind {{excluded}}; er ist daher nicht mit der obigen Prognose vergleichbar.",
+    "headlineStale": "Veraltet: nicht mit den aktuellen Eingaben der Seite berechnet",
+    "headlineScope": "Dieser Betrag berücksichtigt nur: {{included}}. Er ist vor Steuern.",
+    "part": {
+      "pot": "Ihr Rententopf",
+      "statePension": "Staatsrente",
+      "definedBenefit": "leistungsorientierte Renten"
+    },
     "sentence": "Vor Steuern hätten {{income}} pro Jahr (in heutigem Geld) von Alter {{from}} bis {{to}} in {{pct}} % der {{count}} historischen {{years}}-Jahres-Zeitfenster gereicht.",
     "stale": {
       "message": "Dieser Lauf ist veraltet. Die Seite enthält jetzt {{changes}}. Mit „Jetzt ausführen“ werden die aktuellen Werte getestet.",

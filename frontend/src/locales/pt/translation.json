@@ -177,7 +177,8 @@
   },
   "allocation": {
     "accountCash": "{{owner}} {{account}}: {{name}}",
-    "excludedNonPositive": "Exclui {{count}} posições com valor zero ou negativo (líquido {{amount}}), como numerário a descoberto. Os totais do painel incluem-nas, pelo que o numerário do painel pode diferir deste gráfico.",
+    "excludedNonPositive_one": "Exclui {{count}} posição com valor zero ou negativo (líquido {{amount}}), como numerário a descoberto. Os totais do painel incluem-na, pelo que o numerário do painel pode diferir deste gráfico.",
+    "excludedNonPositive_other": "Exclui {{count}} posições com valor zero ou negativo (líquido {{amount}}), como numerário a descoberto. Os totais do painel incluem-nas, pelo que o numerário do painel pode diferir deste gráfico.",
     "showHoldings": "Mostrar posições",
     "allocationDescription": "A alocação mostra como o valor atual da carteira está distribuído.",
     "contributionDescription": "A contribuição mostra quais partes da carteira geraram os ganhos e as perdas.",
@@ -269,6 +270,11 @@
     "refreshing": "Atualizando…",
     "refreshingProgress": "Atualizando… ({{completed}}/{{total}})",
     "refreshingTicker": "Buscando {{ticker}}…",
+    "refreshFinishing": "A guardar os preços e a verificar alertas…",
+    "refreshAlreadyRunning": "Já havia uma atualização de preços em curso; a aguardar que termine.",
+    "refreshRunFailed": "a atualização falhou no servidor",
+    "refreshRunLost": "o servidor perdeu o registo da atualização; tente novamente",
+    "refreshStillRunning": "A atualização de preços ainda está em curso. Volte mais tarde ou selecione novamente «Atualizar preços» para continuar a aguardar.",
     "refreshingDetailUnavailable": "Atualização em curso — detalhes do progresso indisponíveis.",
     "refreshPrices": "Atualizar preços",
     "relativeView": "Visão relativa",
@@ -4210,6 +4216,7 @@
     "title": "Comparação de rentabilidade – {{owner}}",
     "timeframe": "Período:",
     "portfolioCagr": "CAGR da carteira: {{value}}",
+    "cagrBasis": "Apenas preço, com as posições de hoje: como teriam evoluído durante o período, sem dividendos nem juros. Difere do retorno ponderado no tempo da página Desempenho, que acompanha as posições que realmente detinha e inclui ambos.",
     "cashApy": "APY do numerário: {{value}}"
   },
   "smokeTest": {
@@ -5004,6 +5011,7 @@
       "classifyLink": "Atribuir classes de ativos a estas posições",
       "totalLine": "Total {{total}} · tolerância ±{{tolerance}} pp",
       "summaryNone": "Todas as classes estão dentro da tolerância de ±{{tolerance}} pp.",
+      "summaryNoneTotals": "Todos os objetivos de classe e subclasse estão dentro da tolerância de ±{{tolerance}} pp. Os totais de classe não são comparados com a tolerância, mesmo quando o desvio é maior: {{totals}}.",
       "summaryOutside_one": "{{count}} classe fora da tolerância de ±{{tolerance}} pp. Maior desvio: {{gaps}}.",
       "summaryOutside_other": "{{count}} classes fora da tolerância de ±{{tolerance}} pp. Maiores desvios: {{gaps}}.",
       "sleeveTitle": "Desvio — bloco {{sleeve}}",
@@ -5775,6 +5783,13 @@
     },
     "windowsCount": "{{count}} janelas de {{years}} anos",
     "scope": "Este teste inclui {{included}}. Exclui {{excluded}}, por isso não é comparável com a previsão acima.",
+    "headlineStale": "Desatualizado: não calculado com os dados atuais da página",
+    "headlineScope": "Este valor inclui apenas: {{included}}. É antes de impostos.",
+    "part": {
+      "pot": "o seu fundo de pensão",
+      "statePension": "pensão do Estado",
+      "definedBenefit": "pensões de benefício definido"
+    },
     "sentence": "Antes de impostos, {{income}} por ano (em dinheiro de hoje) dos {{from}} aos {{to}} anos teriam durado em {{pct}}% das {{count}} janelas históricas de {{years}} anos.",
     "stale": {
       "message": "Esta execução está desatualizada. A página tem agora {{changes}}. Execute agora para testar os valores atuais.",

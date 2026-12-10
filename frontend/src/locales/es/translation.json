@@ -5776,6 +5776,13 @@
     },
     "windowsCount": "{{count}} ventanas de {{years}} años",
     "scope": "Esta prueba incluye {{included}}. Deja fuera {{excluded}}, por lo que no es comparable con la previsión anterior.",
+    "headlineStale": "Desactualizado: no se ha calculado con los datos actuales de la página",
+    "headlineScope": "Esta cifra solo incluye: {{included}}. Es antes de impuestos.",
+    "part": {
+      "pot": "su fondo de pensión",
+      "statePension": "pensión del Estado",
+      "definedBenefit": "pensiones de prestación definida"
+    },
     "sentence": "Antes de impuestos, {{income}} al año (en dinero de hoy) desde los {{from}} hasta los {{to}} años habrían durado en el {{pct}} % de las {{count}} ventanas históricas de {{years}} años.",
     "stale": {
       "message": "Esta ejecución está desactualizada. La página ahora tiene {{changes}}. Pulsa Ejecutar ahora para probar los valores actuales.",

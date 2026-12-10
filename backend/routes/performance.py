@@ -480,6 +480,8 @@ def group_twr(slug: str, days: int = 365, as_of: str | None = None):
             group=True,
             include_missing_members=True,
         )
+        # No cache_only() here: it is part of the shared-input cache key, so it would
+        # rebuild what the TWR call above has just built.
         gain = portfolio_utils.compute_period_gain(slug, days, pricing_date=_resolve_as_of(as_of), group=True)
         return {
             **gain,

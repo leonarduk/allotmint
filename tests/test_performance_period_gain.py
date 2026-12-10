@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import date
 
 import pandas as pd
@@ -86,3 +87,30 @@ def test_routes_return_the_period_gain(monkeypatch, path):
 
     assert body["period_gain_gbp"] == 100.0
     assert body["period_gain_unavailable_reason"] is None
+
+
+def test_group_twr_builds_the_ledger_and_portfolio_once(monkeypatch):
+    from backend.app import create_app
+    from backend.common.portfolio_cache import invalidate_performance_inputs
+
+    perf, builds = _perf(), []
+
+    def build_ledger(ledgers, end, **kwargs):
+        builds.append("ledger")
+        return replace(perf, end=end)  # as the real rebuild, which ends where asked
+
+    def build_portfolio(*args, **kwargs):
+        builds.append("portfolio")
+        return {"accounts": [], "total_value_estimate_gbp": 13_100.0}
+
+    monkeypatch.setattr(pu.group_portfolio, "group_members", lambda slug: ["alice"])
+    monkeypatch.setattr(pu.group_portfolio, "build_group_portfolio", build_portfolio)
+    monkeypatch.setattr(lp, "load_owner_ledgers", lambda owner: ["ledger"])
+    monkeypatch.setattr(lp, "build_ledger_performance", build_ledger)
+    invalidate_performance_inputs()
+
+    body = TestClient(create_app()).get("/performance-group/family/twr").json()
+    invalidate_performance_inputs()
+
+    assert body["period_gain_gbp"] == 100.0
+    assert sorted(builds) == ["ledger", "portfolio"]

@@ -314,7 +314,7 @@ function TaxHarvestSection() {
     candidates,
     allSheltered,
     shelteredLosses,
-    loading:candidatesLoading,
+    loading: candidatesLoading,
     error: candidateError,
   } = useHarvestCandidates(selectedOwner);
   const [trades, setTrades] = useState<Trade[] | null>(null);

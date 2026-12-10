@@ -19,7 +19,7 @@ import { useAuth } from '../AuthContext';
 import { useDemoReadOnly } from '../hooks/useDemoReadOnly';
 import { TransactionEditorForm } from './transactions/TransactionEditorForm';
 import { TransactionsFilters } from './transactions/TransactionsFilters';
-import { findDisplayName } from '../utils/accountTypes';
+import { findDisplayName, sharedAccountNames } from '../utils/accountTypes';
 import {
   buildTransactionPayload,
   createTransactionFormValues,
@@ -189,19 +189,14 @@ export function TransactionsPage({ owners, inputOnly = false }: Props) {
     return Array.from(options);
   }, [owner, owners]);
 
-  // Without an owner selected the filter spans every owner, so merge their
-  // account display names instead of showing raw ids (#11693).
+  // Without an owner selected the filter spans every owner, so name each id by
+  // all their account display names instead of showing raw ids (#11693, #11984).
   const filterAccountNames = useMemo(() => {
-    const selected = owners.find((entry) => entry.owner === owner);
-    if (owner) return selected?.account_labels;
-    const merged: Record<string, string> = {};
-    owners.forEach((entry) => {
-      Object.entries(entry.account_labels ?? {}).forEach(([id, label]) => {
-        if (!(id in merged)) merged[id] = label;
-      });
-    });
-    return merged;
-  }, [owner, owners]);
+    if (owner) {
+      return owners.find((entry) => entry.owner === owner)?.account_labels;
+    }
+    return sharedAccountNames(owners, accountOptions);
+  }, [accountOptions, owner, owners]);
 
   const accountName = useCallback(
     (ownerId: string, accountId: string) =>

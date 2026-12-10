@@ -101,7 +101,7 @@ from typing import Dict, Iterable, Iterator, List, Optional
 import pandas as pd
 
 from backend import price_triggers
-from backend.common import feed_status, instrument_api, refresh_progress
+from backend.common import feed_status, instrument_api, portfolio_utils, refresh_progress, refresh_single_flight
 from backend.common.constants import PRICE_CHANGE_WINDOWS
 from backend.common.holding_utils import gbp_close_from_frame, load_live_prices
 from backend.common.holding_utils import load_latest_closes as _load_latest_closes
@@ -407,14 +407,19 @@ def refresh_universe() -> List[str]:
     set is never refreshed, which the Data Quality report uses to tell a
     failing refresh apart from an orphaned cache file (#8599).
     """
+    # Never raises: an unreadable or malformed list means no extras.
+    return sorted(set(held_and_watched_tickers()) | set(extra_refresh_tickers()))
+
+
+def held_and_watched_tickers() -> List[str]:
+    """Held and trigger-watched tickers: what the manual refresh prices (#11952)."""
     tickers: List[str] = list_all_unique_tickers()
     try:
         # Watched tickers are priced too so a trigger on a non-held ticker can fire.
         tickers = sorted(set(tickers) | set(price_triggers.watched_tickers()))
     except Exception as exc:  # trigger problems must not fail the price refresh
         logger.error("Could not load price trigger tickers: %s", sanitise_log_value(exc))
-    # Never raises: an unreadable or malformed list means no extras.
-    return sorted(set(tickers) | set(extra_refresh_tickers()))
+    return tickers
 
 
 def put_empty_snapshot_if_absent(client, bucket: str) -> bool:
@@ -590,13 +595,23 @@ def _unpriced_reasons(tickers: List[str], snapshot: Dict, previous: Dict) -> Dic
     return reasons
 
 
-def refresh_prices() -> Dict:
+def refresh_prices(include_extra: bool = True) -> Dict:
     """
     Pulls latest close, 7- and 30-day % moves for every ticker in
     the current portfolios.  Writes to JSON and updates the cache.
     Tickers it could not price are logged and returned under ``unpriced``.
+
+    ``include_extra=False`` prices only held and watched tickers and keeps the
+    saved prices of all others. Only one refresh runs at a time: a call that an
+    in-progress run covers waits for it and returns its result (#11952).
     """
-    tickers = refresh_universe()
+    return refresh_single_flight.run_exclusive(include_extra, lambda: run_price_refresh(include_extra))
+
+
+def run_price_refresh(include_extra: bool) -> Dict:
+    """One refresh without the single-run guard; call through :func:`refresh_prices`
+    or as a :mod:`backend.common.refresh_single_flight` job."""
+    tickers = refresh_universe() if include_extra else held_and_watched_tickers()
     if not tickers:
         # Nothing held or watched is almost always a discovery failure (e.g.
         # owners hidden from a user-less job, #8805), not a real empty book.
@@ -607,15 +622,44 @@ def refresh_prices() -> Dict:
     # persistence -- and is cleared even if any step raises (#8056).
     refresh_progress.start(len(tickers))
     try:
-        return _snapshot_and_persist(tickers)
+        return _snapshot_and_persist(tickers, partial=not include_extra)
     finally:
         refresh_progress.finish()
         # A Lambda may freeze after this run, so write what its fetches recorded.
         feed_status.flush()
 
 
-def _snapshot_and_persist(tickers: List[str]) -> Dict:
-    """Body of :func:`refresh_prices`: fetch, persist and publish the snapshot."""
+def _read_shared_snapshot() -> Optional[Dict]:
+    """The S3 price snapshot, ``{}`` if there is none yet, ``None`` if it cannot be read."""
+    bucket = os.getenv(DATA_BUCKET_ENV)
+    if not bucket:
+        return {}
+    try:
+        import boto3  # type: ignore
+
+        body = boto3.client("s3").get_object(Bucket=bucket, Key=PRICES_S3_KEY)["Body"]
+        data = json.loads(body.read().decode("utf-8"))
+        return data if isinstance(data, dict) else None
+    except Exception as exc:
+        if str(getattr(exc, "response", {}).get("Error", {}).get("Code", "")) == "NoSuchKey":
+            return {}
+        logger.warning("Could not read the S3 price snapshot: %s", sanitise_log_value(exc))
+        return None
+
+
+def _with_saved_prices(on_disk: Dict, shared: Optional[Dict]) -> Dict:
+    """``on_disk`` plus newer or missing prices from memory and S3.
+
+    A partial refresh writes back more tickers than it fetched, so its base must
+    hold every saved price: a fresh container's file may not (#11952).
+    """
+    in_memory = {t: v for t, v in portfolio_utils._PRICE_SNAPSHOT.items() if v}
+    base = portfolio_utils._merge_snapshot_keep_newer(on_disk, in_memory)
+    return portfolio_utils._merge_snapshot_keep_newer(base, shared or {})
+
+
+def _snapshot_and_persist(tickers: List[str], partial: bool = False) -> Dict:
+    """Body of :func:`run_price_refresh`: fetch, persist and publish the snapshot."""
     with _reporting_progress():
         snapshot = get_price_snapshot(tickers)
 
@@ -644,6 +688,12 @@ def _snapshot_and_persist(tickers: List[str]) -> Dict:
         except (json.JSONDecodeError, OSError):
             pass
 
+    shared: Optional[Dict] = {}
+    if partial:
+        if config.app_env == "aws":
+            shared = _read_shared_snapshot()
+        existing = _with_saved_prices(existing, shared)
+
     # Reported in the log and the return value only; never written to prices.json.
     unpriced = _unpriced_reasons(tickers, snapshot, existing)
     if unpriced:
@@ -664,7 +714,11 @@ def _snapshot_and_persist(tickers: List[str]) -> Dict:
 
     # ---- persist to S3 (primary store read by all Lambda instances) ---------
     if config.app_env == "aws":
-        _upload_snapshot_to_s3(merged)
+        if shared is None:
+            # Uploading now could drop the tickers this partial run did not fetch.
+            logger.warning("Skipping the S3 upload of a partial price refresh: current snapshot unreadable")
+        else:
+            _upload_snapshot_to_s3(merged)
 
     # ---- refresh in-memory cache -----------------------------------------
     # Use merged (which includes preserved seed prices) when available; leave

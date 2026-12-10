@@ -177,7 +177,8 @@
   },
   "allocation": {
     "accountCash": "{{owner}} {{account}}: {{name}}",
-    "excludedNonPositive": "Esclude {{count}} posizioni con valore zero o negativo (netto {{amount}}), come liquidità scoperta. I totali della dashboard le includono, quindi la liquidità della dashboard può differire da questo grafico.",
+    "excludedNonPositive_one": "Esclude {{count}} posizione con valore zero o negativo (netto {{amount}}), come liquidità scoperta. I totali della dashboard la includono, quindi la liquidità della dashboard può differire da questo grafico.",
+    "excludedNonPositive_other": "Esclude {{count}} posizioni con valore zero o negativo (netto {{amount}}), come liquidità scoperta. I totali della dashboard le includono, quindi la liquidità della dashboard può differire da questo grafico.",
     "showHoldings": "Mostra posizioni",
     "allocationDescription": "L'allocazione mostra come è distribuito il valore attuale del portafoglio.",
     "contributionDescription": "Il contributo mostra quali parti del portafoglio hanno generato guadagni e perdite.",
@@ -269,6 +270,11 @@
     "refreshing": "Rinfrescante…",
     "refreshingProgress": "Aggiornamento… ({{completed}}/{{total}})",
     "refreshingTicker": "Recupero di {{ticker}}…",
+    "refreshFinishing": "Salvataggio dei prezzi e controllo degli avvisi…",
+    "refreshAlreadyRunning": "Un aggiornamento dei prezzi era già in corso; in attesa che termini.",
+    "refreshRunFailed": "l'aggiornamento non è riuscito sul server",
+    "refreshRunLost": "il server ha perso traccia dell'aggiornamento; riprova",
+    "refreshStillRunning": "L'aggiornamento dei prezzi è ancora in corso. Ricontrolla più tardi o seleziona di nuovo «Aggiorna i prezzi» per continuare ad attendere.",
     "refreshingDetailUnavailable": "Aggiornamento in corso: dettagli sull'avanzamento non disponibili.",
     "refreshPrices": "Aggiorna i prezzi",
     "relativeView": "Vista relativa",
@@ -4210,6 +4216,7 @@
     "title": "Confronto dei rendimenti – {{owner}}",
     "timeframe": "Periodo:",
     "portfolioCagr": "CAGR del portafoglio: {{value}}",
+    "cagrBasis": "Solo prezzo, sulle posizioni di oggi: come si sarebbero comportate nel periodo, esclusi dividendi e interessi. Differisce dal rendimento ponderato nel tempo della pagina Performance, che segue le posizioni effettivamente detenute e li include entrambi.",
     "cashApy": "Tasso di interesse registrato sulla liquidità attuale: {{value}}"
   },
   "smokeTest": {
@@ -5004,6 +5011,7 @@
       "classifyLink": "Assegna classi di attività a queste posizioni",
       "totalLine": "Totale {{total}} · tolleranza ±{{tolerance}} pp",
       "summaryNone": "Tutte le classi sono entro la tolleranza di ±{{tolerance}} pp.",
+      "summaryNoneTotals": "Ogni obiettivo di classe e sottoclasse è entro la tolleranza di ±{{tolerance}} pp. I totali di classe non vengono confrontati con la tolleranza, anche quando lo scostamento è maggiore: {{totals}}.",
       "summaryOutside_one": "{{count}} classe fuori dalla tolleranza di ±{{tolerance}} pp. Scostamento maggiore: {{gaps}}.",
       "summaryOutside_other": "{{count}} classi fuori dalla tolleranza di ±{{tolerance}} pp. Scostamenti maggiori: {{gaps}}.",
       "sleeveTitle": "Scostamento — comparto {{sleeve}}",
@@ -5775,6 +5783,13 @@
     },
     "windowsCount": "{{count}} finestre di {{years}} anni",
     "scope": "Questo test considera {{included}}. Esclude {{excluded}}, quindi non è confrontabile con la previsione sopra.",
+    "headlineStale": "Obsoleto: non calcolato con i dati attuali della pagina",
+    "headlineScope": "Questa cifra considera solo: {{included}}. È al lordo delle imposte.",
+    "part": {
+      "pot": "il tuo montante pensionistico",
+      "statePension": "pensione statale",
+      "definedBenefit": "pensioni a prestazione definita"
+    },
     "sentence": "Al lordo delle imposte, {{income}} all'anno (in moneta di oggi) da {{from}} a {{to}} anni sarebbero durati nel {{pct}}% delle {{count}} finestre storiche di {{years}} anni.",
     "stale": {
       "message": "Questa esecuzione è obsoleta. La pagina ora contiene {{changes}}. Esegui ora per testare i valori attuali.",

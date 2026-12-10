@@ -177,7 +177,8 @@
   },
   "allocation": {
     "accountCash": "{{owner}} {{account}}: {{name}}",
-    "excludedNonPositive": "Excluye {{count}} posiciones con valor cero o negativo (neto {{amount}}), como efectivo en descubierto. Los totales del panel las incluyen, por lo que el efectivo del panel puede diferir de este gráfico.",
+    "excludedNonPositive_one": "Excluye {{count}} posición con valor cero o negativo (neto {{amount}}), como efectivo en descubierto. Los totales del panel la incluyen, por lo que el efectivo del panel puede diferir de este gráfico.",
+    "excludedNonPositive_other": "Excluye {{count}} posiciones con valor cero o negativo (neto {{amount}}), como efectivo en descubierto. Los totales del panel las incluyen, por lo que el efectivo del panel puede diferir de este gráfico.",
     "showHoldings": "Mostrar posiciones",
     "allocationDescription": "La asignación muestra cómo se distribuye el valor actual de la cartera.",
     "contributionDescription": "La contribución muestra qué partes de la cartera generaron las ganancias y pérdidas.",
@@ -269,6 +270,11 @@
     "refreshing": "Actualizando…",
     "refreshingProgress": "Actualizando… ({{completed}}/{{total}})",
     "refreshingTicker": "Obteniendo {{ticker}}…",
+    "refreshFinishing": "Guardando precios y comprobando alertas…",
+    "refreshAlreadyRunning": "Ya había una actualización de precios en curso; esperando a que termine.",
+    "refreshRunFailed": "la actualización falló en el servidor",
+    "refreshRunLost": "el servidor perdió el rastro de la actualización; inténtalo de nuevo",
+    "refreshStillRunning": "La actualización de precios sigue en curso. Vuelve más tarde o selecciona de nuevo «Actualizar precios» para seguir esperando.",
     "refreshingDetailUnavailable": "Actualización en curso: detalles del progreso no disponibles.",
     "refreshPrices": "Actualizar precios",
     "relativeView": "Vista relativa",
@@ -4210,6 +4216,7 @@
     "title": "Comparación de rentabilidad – {{owner}}",
     "timeframe": "Periodo:",
     "portfolioCagr": "CAGR de la cartera: {{value}}",
+    "cagrBasis": "Solo precio, con las posiciones de hoy: cómo habrían evolucionado durante el periodo, sin dividendos ni intereses. Difiere de la rentabilidad ponderada en el tiempo de la página de Rendimiento, que sigue las posiciones que realmente tenía e incluye ambos.",
     "cashApy": "Tipo de interés registrado sobre el efectivo actual: {{value}}"
   },
   "smokeTest": {
@@ -5004,6 +5011,7 @@
       "classifyLink": "Asignar clases de activo a estas posiciones",
       "totalLine": "Total {{total}} · tolerancia ±{{tolerance}} pp",
       "summaryNone": "Todas las clases están dentro de la tolerancia de ±{{tolerance}} pp.",
+      "summaryNoneTotals": "Todos los objetivos de clase y subclase están dentro de la tolerancia de ±{{tolerance}} pp. Los totales de clase no se comprueban frente a la tolerancia, aunque la desviación sea mayor: {{totals}}.",
       "summaryOutside_one": "{{count}} clase fuera de la tolerancia de ±{{tolerance}} pp. Mayor desviación: {{gaps}}.",
       "summaryOutside_other": "{{count}} clases fuera de la tolerancia de ±{{tolerance}} pp. Mayores desviaciones: {{gaps}}.",
       "sleeveTitle": "Desviación — bloque {{sleeve}}",
@@ -5775,6 +5783,13 @@
     },
     "windowsCount": "{{count}} ventanas de {{years}} años",
     "scope": "Esta prueba incluye {{included}}. Deja fuera {{excluded}}, por lo que no es comparable con la previsión anterior.",
+    "headlineStale": "Desactualizado: no se ha calculado con los datos actuales de la página",
+    "headlineScope": "Esta cifra solo incluye: {{included}}. Es antes de impuestos.",
+    "part": {
+      "pot": "su fondo de pensión",
+      "statePension": "pensión del Estado",
+      "definedBenefit": "pensiones de prestación definida"
+    },
     "sentence": "Antes de impuestos, {{income}} al año (en dinero de hoy) desde los {{from}} hasta los {{to}} años habrían durado en el {{pct}} % de las {{count}} ventanas históricas de {{years}} años.",
     "stale": {
       "message": "Esta ejecución está desactualizada. La página ahora tiene {{changes}}. Pulsa Ejecutar ahora para probar los valores actuales.",

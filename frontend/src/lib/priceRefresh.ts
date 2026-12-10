@@ -36,7 +36,8 @@ const sleep = (ms: number) =>
 
 /**
  * Wait while the server says the run is in progress (#11952). A slow run is not
- * a failure, so past `MAX_TOTAL_WAIT_MS` this stops with its own error.
+ * a failure, so past `MAX_TOTAL_WAIT_MS` this stops with its own error. The
+ * cap is checked after a poll, so can be exceeded by one interval and request.
  */
 async function waitForRun(runId: string): Promise<string | null> {
   let failedPolls = 0;

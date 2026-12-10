@@ -73,6 +73,21 @@ describe('runPriceRefresh', () => {
     expect(poll).toHaveBeenCalledTimes(polls);
   });
 
+  it('takes the result of a run that finished as the cap was reached', async () => {
+    startRun();
+    const deadline = Date.now() + MAX_TOTAL_WAIT_MS;
+    vi.spyOn(api, 'getRefreshPricesProgress').mockImplementation(async () =>
+      Date.now() < deadline
+        ? progress('running')
+        : progress('ok', '2026-01-02T00:00:00Z')
+    );
+    const result = runPriceRefresh();
+
+    await vi.advanceTimersByTimeAsync(MAX_TOTAL_WAIT_MS);
+
+    await expect(result).resolves.toBe('2026-01-02T00:00:00Z');
+  });
+
   it('says when it joined a refresh that was already running', async () => {
     startRun(true);
     vi.spyOn(api, 'getRefreshPricesProgress').mockResolvedValue(progress('ok'));

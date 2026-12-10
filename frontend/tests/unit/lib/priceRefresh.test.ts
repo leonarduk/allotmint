@@ -3,6 +3,9 @@ import * as api from '@/api';
 import {
   COMPLETION_POLL_MS,
   MAX_FAILED_POLLS,
+  MAX_TOTAL_WAIT_MS,
+  RefreshRunError,
+  RefreshStillRunningError,
   runPriceRefresh,
 } from '@/lib/priceRefresh';
 
@@ -50,6 +53,24 @@ describe('runPriceRefresh', () => {
     await vi.advanceTimersByTimeAsync(COMPLETION_POLL_MS);
     expect(done).toHaveBeenCalledWith('2026-01-02T00:00:00Z');
     expect(poll).toHaveBeenLastCalledWith('r1');
+  });
+
+  it('stops polling a run that outlasts the total wait (#11965)', async () => {
+    startRun();
+    const poll = vi
+      .spyOn(api, 'getRefreshPricesProgress')
+      .mockResolvedValue(progress('running'));
+    const failure = runPriceRefresh().catch((e: unknown) => e);
+
+    await vi.advanceTimersByTimeAsync(MAX_TOTAL_WAIT_MS);
+    const error = await failure;
+
+    expect(error).toBeInstanceOf(RefreshStillRunningError);
+    expect(error).not.toBeInstanceOf(RefreshRunError);
+    expect(error).toMatchObject({ runId: 'r1' });
+    const polls = poll.mock.calls.length;
+    await vi.advanceTimersByTimeAsync(10 * COMPLETION_POLL_MS);
+    expect(poll).toHaveBeenCalledTimes(polls);
   });
 
   it('says when it joined a refresh that was already running', async () => {

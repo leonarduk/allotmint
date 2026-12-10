@@ -273,6 +273,7 @@
     "refreshAlreadyRunning": "Ya había una actualización de precios en curso; esperando a que termine.",
     "refreshRunFailed": "la actualización falló en el servidor",
     "refreshRunLost": "el servidor perdió el rastro de la actualización; inténtalo de nuevo",
+    "refreshStillRunning": "La actualización de precios sigue en curso. Vuelve más tarde o selecciona de nuevo «Actualizar precios» para seguir esperando.",
     "refreshingDetailUnavailable": "Actualización en curso: detalles del progreso no disponibles.",
     "refreshPrices": "Actualizar precios",
     "relativeView": "Vista relativa",

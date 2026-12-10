@@ -1,10 +1,18 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, it, expect, vi, afterEach } from "vitest";
 import * as api from "@/api";
 import { PricingAsOf } from "@/components/PricingAsOf";
+import { MAX_TOTAL_WAIT_MS } from "@/lib/priceRefresh";
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.restoreAllMocks();
 });
 
@@ -106,6 +114,41 @@ describe("PricingAsOf", () => {
     await waitFor(() => expect(onRefreshed).toHaveBeenCalledTimes(1), {
       timeout: 3000,
     });
+  });
+
+  it("says to check back when a refresh outlasts the wait (#11965)", async () => {
+    vi.useFakeTimers();
+    vi.spyOn(api, "refreshPrices").mockResolvedValue({
+      status: "running",
+      run_id: "r1",
+    });
+    vi.spyOn(api, "getRefreshPricesProgress").mockResolvedValue({
+      running: true,
+      total: 10,
+      completed: 5,
+      current_ticker: null,
+      run: { state: "running", timestamp: null },
+    });
+    const onRefreshed = vi.fn();
+    const { container } = render(
+      <PricingAsOf
+        pricingDate="2026-09-18"
+        historical={false}
+        onRefreshed={onRefreshed}
+        today="2026-09-22"
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Refresh Prices" }));
+    await act(() => vi.advanceTimersByTimeAsync(MAX_TOTAL_WAIT_MS));
+
+    expect(screen.getByText(/still running\. Check back later/)).toBeVisible();
+    expect(container.querySelector("progress")).toBeNull();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(
+      screen.getByRole("button", { name: "Refresh Prices" }),
+    ).toBeEnabled();
+    expect(onRefreshed).not.toHaveBeenCalled();
   });
 
   it("never flags a deliberately chosen historical date", () => {

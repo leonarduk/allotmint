@@ -8,6 +8,8 @@ import { clearFetchCache } from '../utils/fetchCache';
 export const COMPLETION_POLL_MS = 1000;
 // Polls in a row that may fail before the server is treated as gone.
 export const MAX_FAILED_POLLS = 30;
+// Give up on a run still "running" after this long, in case it is stuck (#11965).
+export const MAX_TOTAL_WAIT_MS = 30 * 60 * 1000;
 
 /** A background refresh that did not finish: it failed, or the server lost it. */
 export class RefreshRunError extends Error {
@@ -19,15 +21,26 @@ export class RefreshRunError extends Error {
   }
 }
 
+/** Not a failure: the run was still going when we stopped waiting for it. */
+export class RefreshStillRunningError extends Error {
+  readonly runId: string;
+
+  constructor(runId: string) {
+    super(`Price refresh ${runId} is still running`);
+    this.runId = runId;
+  }
+}
+
 const sleep = (ms: number) =>
   new Promise<void>((resolve) => globalThis.setTimeout(resolve, ms));
 
 /**
- * Wait for as long as the server says the run is in progress (#11952): a slow
- * run is not a failure, so there is deliberately no overall time limit.
+ * Wait while the server says the run is in progress (#11952). A slow run is not
+ * a failure, so past `MAX_TOTAL_WAIT_MS` this stops with its own error.
  */
 async function waitForRun(runId: string): Promise<string | null> {
   let failedPolls = 0;
+  const deadline = Date.now() + MAX_TOTAL_WAIT_MS;
   for (;;) {
     await sleep(COMPLETION_POLL_MS);
     let run;
@@ -42,6 +55,7 @@ async function waitForRun(runId: string): Promise<string | null> {
     if (run?.state === 'ok') return run.timestamp;
     if (run?.state === 'failed') throw new RefreshRunError('failed');
     if (run?.state !== 'running') throw new RefreshRunError('lost');
+    if (Date.now() >= deadline) throw new RefreshStillRunningError(runId);
   }
 }
 

@@ -5776,6 +5776,8 @@
     },
     "windowsCount": "{{count}} janelas de {{years}} anos",
     "scope": "Este teste inclui o seguinte: {{included}}. Exclui o seguinte: {{excluded}}, por isso não é comparável com a previsão acima.",
+    "headlineStale": "Desatualizado: não calculado com os dados atuais da página",
+    "headlineScope": "Este valor inclui apenas: {{included}}. É antes de impostos.",
     "part": {
       "pot": "o seu fundo de pensão",
       "statePension": "pensão do Estado",

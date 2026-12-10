@@ -5769,6 +5769,8 @@
     },
     "windowsCount": "{{count}} windows of {{years}} years",
     "scope": "This test counts {{included}}. It leaves out {{excluded}}, so it is not comparable with the forecast above.",
+    "headlineStale": "Out of date: not run on the page's current inputs",
+    "headlineScope": "This figure counts only: {{included}}. It is before tax.",
     "part": {
       "pot": "your pension pot",
       "statePension": "State Pension",

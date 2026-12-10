@@ -18,6 +18,7 @@ import {
   type RetirementReadinessReport,
   type RetirementReadinessTrendPoint,
 } from '../api';
+import RetirementReadinessHeadline from './RetirementReadinessHeadline';
 import RetirementReadinessInputs from './RetirementReadinessInputs';
 import {
   includedParts,
@@ -258,23 +259,14 @@ export default function RetirementReadinessCard({ owner }: { owner: string }) {
             </p>
           )}
           {fullRow && fullRow.income_gbp != null && (
-            <p
-              className="text-sm font-semibold text-[var(--surface-card-color)]"
-              data-testid="retirement-readiness-sentence"
-            >
-              {t(
-                'retirementReadiness.sentence',
-                "Before tax, in today's money, {{income}} a year from age {{from}} to {{to}} would have lasted in {{pct}}% of the {{count}} historical {{years}}-year windows.",
-                {
-                  income: money.format(fullRow.income_gbp),
-                  from: report.inputs.retirement_age,
-                  to: report.inputs.death_age,
-                  pct: fullRow.survival_pct,
-                  count: simulation.windows.count,
-                  years: simulation.horizon_years,
-                }
-              )}
-            </p>
+            <RetirementReadinessHeadline
+              inputs={report.inputs}
+              income={money.format(fullRow.income_gbp)}
+              survivalPct={fullRow.survival_pct}
+              windowCount={simulation.windows.count}
+              horizonYears={simulation.horizon_years}
+              outOfDate={stale.length > 0}
+            />
           )}
           <table className="min-w-full text-sm">
             <thead>

@@ -5776,6 +5776,8 @@
     },
     "windowsCount": "{{count}} Zeitfenster zu je {{years}} Jahren",
     "scope": "Dieser Test berücksichtigt Folgendes: {{included}}. Nicht enthalten ist Folgendes: {{excluded}}; er ist daher nicht mit der obigen Prognose vergleichbar.",
+    "headlineStale": "Veraltet: nicht mit den aktuellen Eingaben der Seite berechnet",
+    "headlineScope": "Dieser Betrag berücksichtigt nur: {{included}}. Er ist vor Steuern.",
     "part": {
       "pot": "Ihr Rententopf",
       "statePension": "Staatsrente",

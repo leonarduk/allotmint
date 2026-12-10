@@ -5776,6 +5776,8 @@
     },
     "windowsCount": "{{count}} finestre di {{years}} anni",
     "scope": "Questo test considera quanto segue: {{included}}. Esclude quanto segue: {{excluded}}, quindi non è confrontabile con la previsione sopra.",
+    "headlineStale": "Obsoleto: non calcolato con i dati attuali della pagina",
+    "headlineScope": "Questa cifra considera solo: {{included}}. È al lordo delle imposte.",
     "part": {
       "pot": "il tuo montante pensionistico",
       "statePension": "pensione statale",

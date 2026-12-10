@@ -5776,6 +5776,8 @@
     },
     "windowsCount": "{{count}} fenêtres de {{years}} ans",
     "scope": "Ce test prend en compte les éléments suivants : {{included}}. Il exclut les éléments suivants : {{excluded}} ; il n'est donc pas comparable à la prévision ci-dessus.",
+    "headlineStale": "Périmé : non calculé avec les saisies actuelles de la page",
+    "headlineScope": "Ce montant prend uniquement en compte : {{included}}. Il est avant impôt.",
     "part": {
       "pot": "votre capital retraite",
       "statePension": "pension de l'État",

@@ -120,6 +120,33 @@ export function findDisplayName(
 }
 
 /**
+ * Labels for account ids filtered across every owner (#11984). Two owners can
+ * share an id under different names, and the filter returns both accounts, so
+ * the label lists every name. An id nobody has named gets no entry.
+ */
+export function sharedAccountNames(
+  owners: ReadonlyArray<{
+    accounts: string[];
+    account_labels?: Record<string, string> | null;
+  }>,
+  accountIds: string[],
+): Record<string, string> {
+  const labels: Record<string, string> = {};
+  for (const id of accountIds) {
+    const wanted = id.toLowerCase();
+    const names = owners
+      .filter((entry) => entry.accounts.some((a) => a.toLowerCase() === wanted))
+      .map((entry) => findDisplayName(entry.account_labels, id));
+    if (!names.some(Boolean)) continue;
+    // An owner without a name of their own shows the type label, not the id.
+    labels[id] = [...new Set(names.map((name) => name ?? accountTypeLabel(id)))].join(
+      " / ",
+    );
+  }
+  return labels;
+}
+
+/**
  * What an account_type is for the pension forecast: a defined contribution
  * pot, a defined benefit scheme (an income promise, never pot value), or
  * something else such as an ISA.

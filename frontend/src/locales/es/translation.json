@@ -4815,6 +4815,7 @@
     "assetClass": "Clase de activo",
     "currentPct": "Actual %",
     "total": "Total: {{value}}%",
+    "inBroadEquity": "en Renta variable amplia",
     "mustEqual100": "(debe sumar 100%)"
   },
   "decisionJournal": {

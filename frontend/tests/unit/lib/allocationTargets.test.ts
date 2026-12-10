@@ -5,6 +5,7 @@ import {
   draftFromCurrent,
   draftFromTargets,
   draftTotal,
+  IN_BROAD_EQUITY,
   targetsFromDraft,
   toggleSplit,
 } from '@/lib/allocationTargets';
@@ -165,6 +166,56 @@ describe('currentWeights', () => {
     expect(weights.short_gilts).toBe(49);
     expect(weights.equity).toBe(34);
     expect(weights.bond).toBe(49);
+  });
+
+  // Drift folds the untargeted Equity value holding into Broad equity (#12011).
+  const foldedPlan = plan({
+    classes: [
+      row('broad_equity', 50, 'equity'),
+      row('equity_income', 10, 'equity'),
+      row('bond', 40),
+    ],
+    class_totals: [
+      { ...row('equity', 60), label: 'Equity', holdings: [] },
+      { ...row('bond', 40), label: 'Bond', holdings: [] },
+    ],
+    sub_classes: [
+      { ...row('broad_equity', 30, 'equity'), parent: 'equity' },
+      { ...row('equity_value', 20, 'equity'), parent: 'equity' },
+      { ...row('equity_income', 10, 'equity'), parent: 'equity' },
+      { ...row('long_gilts', 40, 'bond'), parent: 'bond' },
+    ],
+  });
+
+  it('counts an untargeted equity style once, in Broad equity (#12011)', () => {
+    const weights = currentWeights(foldedPlan);
+    expect(weights.equity_value).toBe(IN_BROAD_EQUITY);
+    expect(weights.broad_equity).toBe(50);
+    expect(weights.equity_income).toBe(10);
+    const leafSum = activeKeys(['equity']).reduce((sum, key) => {
+      const weight = weights[key];
+      return sum + (typeof weight === 'number' ? weight : 0);
+    }, 0);
+    expect(leafSum).toBeCloseTo(100, 2);
+  });
+
+  it('keeps a folded style blank when starting from current', () => {
+    const draft = draftFromCurrent(foldedPlan, ['equity']);
+    expect(draft.values.equity_value).toBe('');
+    expect(draftTotal(draft)).toBe(100);
+  });
+
+  it('keeps raw style weights while Equity is targeted as a whole', () => {
+    const weights = currentWeights(
+      plan({
+        classes: [row('equity', 60)],
+        sub_classes: [
+          { ...row('broad_equity', 40, 'equity'), parent: 'equity' },
+          { ...row('equity_value', 20, 'equity'), parent: 'equity' },
+        ],
+      })
+    );
+    expect(weights.equity_value).toBe(20);
   });
 
   it('fills sub-class inputs from the current allocation', () => {

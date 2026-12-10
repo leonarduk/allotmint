@@ -16,6 +16,7 @@ import {
   draftTotalOk,
   formatStrategyTargets,
   targetsFromDraft,
+  type CurrentWeights,
 } from '../lib/allocationTargets';
 import { getOwnerDisplayName } from '../utils/owners';
 import { confirmApply } from '../lib/strategyApply';
@@ -103,7 +104,7 @@ function StrategyEditor({
   onCancel,
 }: {
   initial: Strategy | null;
-  current: Record<string, number>;
+  current: CurrentWeights;
   onSave: (input: {
     name: string;
     description: string;
@@ -373,7 +374,7 @@ export default function StrategyLibrary({
 }: {
   owner: string;
   data: StrategyList;
-  current: Record<string, number>;
+  current: CurrentWeights;
   hasTargets: boolean;
   /** Reload strategies and the plan after anything changes. */
   onChanged: () => Promise<void>;

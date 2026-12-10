@@ -4815,6 +4815,7 @@
     "assetClass": "Anlageklasse",
     "currentPct": "Aktuell %",
     "total": "Summe: {{value}}%",
+    "inBroadEquity": "in „Breite Aktien“ enthalten",
     "mustEqual100": "(muss 100% ergeben)"
   },
   "decisionJournal": {

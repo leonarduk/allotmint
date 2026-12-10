@@ -1716,8 +1716,8 @@
           "detail": "The earliest age you can start taking money from a private pension (a SIPP or workplace pension). It is set by law, has been rising, and is not the same as State Pension age."
         },
         "runway": {
-          "title": "Runway",
-          "detail": "Today's balances divided by today's monthly household budget, shown as a number of years, with or without pension pots. It assumes no growth, tax or income, so it is a cautious floor and not a projection of how long your money will last. For that judgement, see the verdict on the Pension Forecast."
+          "title": "Autonomie",
+          "detail": "Les soldes d'aujourd'hui divisés par le budget mensuel actuel du foyer, exprimés en années, avec ou sans le capital retraite. Ni croissance, ni impôt, ni revenu ne sont pris en compte : c'est donc un plancher prudent et non une projection de la durée de votre argent. Pour ce jugement, voyez le verdict de la Prévision de retraite."
         }
       }
     },

@@ -1710,6 +1710,21 @@ def test_new_cash_into_a_cash_only_account_stays_cash():
         assert result["keep_as_cash"] == 100
 
 
+def test_a_fund_in_a_cash_isa_is_not_sold_to_fund_buys():
+    portfolio = _portfolio(("ISA", [_h("EQ1", 500, "equity")]), ("isa-2", [_h("MMF1", 500, "cash", "ETF")]))
+    portfolio["accounts"][1]["isa_kind"] = "cash"
+
+    plan = build_plan(portfolio, _policy(equity=100))
+
+    assert plan["trades"] == []
+    assert plan["unfunded_amount"] == pytest.approx(500)
+
+
+def test_cash_only_note_needs_targets():
+    plan = build_plan(_cash_only_portfolio(), AllocationPolicy())
+    assert not any("can only be held as cash" in n for n in plan["notes"])
+
+
 @pytest.mark.parametrize(
     "account, expected",
     [

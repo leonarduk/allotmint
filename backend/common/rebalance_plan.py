@@ -86,7 +86,12 @@ class AccountBucket:
 
     @property
     def cash_fund_value(self) -> float:
-        """Value classified as cash that is a sellable instrument (e.g. a money-market fund)."""
+        """Value classified as cash that is a sellable instrument (e.g. a money-market fund).
+
+        None in a cash-only account, which should not hold one: nothing there is sold to fund buys.
+        """
+        if self.cash_only:
+            return 0.0
         return max(self.class_values.get(CASH, 0.0) - self.cash, 0.0)
 
     @property

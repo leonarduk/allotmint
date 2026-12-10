@@ -139,6 +139,7 @@ describe('CombinedPensionCashflow', () => {
     ] as const)('describes only the %s order', (name, settings) => {
       const text = notesText(settings);
       expect(text).not.toContain('replaces');
+      expect(text).not.toContain('drawn down before the pots');
       expect(text.match(/Order: /g)).toHaveLength(1);
       for (const [other, rule] of Object.entries(orderRules)) {
         if (other === name) expect(text).toContain(rule);

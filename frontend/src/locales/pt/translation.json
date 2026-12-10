@@ -5779,6 +5779,7 @@
     "sentence": "Antes de impostos, {{income}} por ano (em dinheiro de hoje) dos {{from}} aos {{to}} anos teriam durado em {{pct}}% das {{count}} janelas históricas de {{years}} anos.",
     "stale": {
       "message": "Esta execução está desatualizada. A página tem agora {{changes}}. Execute agora para testar os valores atuais.",
+      "change": "{{label}} {{value}} (a execução usou {{run}})",
       "retirement_age": "idade de reforma",
       "death_age": "planear até à idade de",
       "state_pension_annual": "pensão do Estado"

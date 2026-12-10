@@ -360,4 +360,33 @@ describe('RetirementReadinessCard', () => {
       await i18n.changeLanguage('en');
     }
   });
+
+  it('keeps the English out-of-date message wording (#11998)', async () => {
+    mockLatest.mockResolvedValue(report);
+    mockHistory.mockResolvedValue({ owner: 'alex', trend });
+    mockSettings.mockResolvedValue({ retirement_age: 57, death_age: 95 });
+    render(<RetirementReadinessCard owner="alex" />);
+    expect(
+      await screen.findByTestId('retirement-readiness-stale')
+    ).toHaveTextContent(
+      'This run is out of date. The page now has retirement age 57 (run used 60), plan until age 95 (run used 90). Run now to test the current values.'
+    );
+  });
+
+  it('translates each changed input in the out-of-date message (#11998)', async () => {
+    mockLatest.mockResolvedValue(report);
+    mockHistory.mockResolvedValue({ owner: 'alex', trend });
+    mockSettings.mockResolvedValue({ retirement_age: 57, death_age: 95 });
+    await i18n.changeLanguage('de');
+    try {
+      render(<RetirementReadinessCard owner="alex" />);
+      const stale = await screen.findByTestId('retirement-readiness-stale');
+      expect(stale).toHaveTextContent(
+        'Rentenalter 57 (im Lauf verwendet: 60), Planung bis Alter 95 (im Lauf verwendet: 90)'
+      );
+      expect(stale).not.toHaveTextContent('run used');
+    } finally {
+      await i18n.changeLanguage('en');
+    }
+  });
 });

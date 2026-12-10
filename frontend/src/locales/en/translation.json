@@ -5772,6 +5772,7 @@
     "sentence": "Before tax, in today's money, {{income}} a year from age {{from}} to {{to}} would have lasted in {{pct}}% of the {{count}} historical {{years}}-year windows.",
     "stale": {
       "message": "This run is out of date. The page now has {{changes}}. Run now to test the current values.",
+      "change": "{{label}} {{value}} (run used {{run}})",
       "retirement_age": "retirement age",
       "death_age": "plan until age",
       "state_pension_annual": "State Pension"

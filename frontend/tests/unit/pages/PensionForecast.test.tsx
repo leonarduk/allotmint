@@ -2343,6 +2343,48 @@ describe("PensionForecast page", () => {
     expect(screen.getByText(/set by your budget's line items/i)).toBeInTheDocument();
   });
 
+  // Today is pinned to 2026. A retirement birthday already past (2020) gives
+  // this year, because the cashflow table has no earlier rows.
+  it.each([
+    { dob: "1977-03-01", currentAge: 49.6016, year: "2032" },
+    { dob: "1965-03-01", currentAge: 61.6016, year: "2026" },
+  ])("names $year as the first retired year (#11956)", async (person) => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+    ]);
+    mockGetPensionSettings.mockResolvedValue({
+      expense_items: [
+        { label: "Mortgage", amount: 900, frequency: "monthly", end_year: 2025 },
+        { label: "Groceries", amount: 400, frequency: "monthly" },
+      ],
+    });
+    mockGetPensionForecast.mockResolvedValue({
+      forecast: Array.from({ length: 30 }, (_, i) => ({ age: 49 + i, income: 0 })),
+      projected_pot_gbp: 100000,
+      pension_pot_gbp: 80000,
+      current_age: person.currentAge,
+      retirement_age: 55,
+      dob: person.dob,
+      earliest_retirement_age: null,
+    });
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+    await userEvent.click(await readyForecastButton());
+
+    expect(
+      await screen.findByText(
+        new RegExp(`first retired year \\(${person.year}\\)`, "i"),
+      ),
+    ).toBeInTheDocument();
+    // The same year as the table's first retired row.
+    const table = screen.getByRole("table", { name: /^cashflow$/i });
+    const firstRetired = within(table)
+      .getAllByRole("row")
+      .find((row) => /retired/i.test(row.textContent ?? ""));
+    expect(firstRetired).toHaveTextContent(new RegExp(`^${person.year}`));
+  });
+
   it("saves the year a budget line ends", async () => {
     mockGetOwners.mockResolvedValue([
       { owner: "alex", full_name: "Alex Example", accounts: [] },

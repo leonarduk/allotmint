@@ -394,7 +394,7 @@ function SavingsVerdict({
     <div
       id="savings-verdict"
       data-testid="savings-verdict"
-      className="scroll-mt-4 space-y-1rounded-2xl border border-blue-300 bg-blue-50 px-4 py-3 text-sm text-blue-900"
+      className="scroll-mt-4 space-y-1 rounded-2xl border border-blue-300 bg-blue-50 px-4 py-3 text-sm text-blue-900"
     >
       <p role="status" className="font-medium">
         {main}

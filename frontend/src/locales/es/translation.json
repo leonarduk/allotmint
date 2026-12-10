@@ -1716,8 +1716,8 @@
           "detail": "The earliest age you can start taking money from a private pension (a SIPP or workplace pension). It is set by law, has been rising, and is not the same as State Pension age."
         },
         "runway": {
-          "title": "Runway",
-          "detail": "How many years your savings and pensions are projected to last at the planned spending before they run out. A longer runway than your planned retirement means money left over; a shorter one means a shortfall. It depends entirely on the assumptions you entered."
+          "title": "Autonomía",
+          "detail": "Los saldos de hoy divididos por el presupuesto mensual actual del hogar, expresados en años, con o sin los fondos de pensiones. No tiene en cuenta crecimiento, impuestos ni ingresos, así que es un mínimo prudente y no una proyección de cuánto durará su dinero. Para esa valoración, consulte el veredicto de la Previsión de pensión."
         }
       }
     },

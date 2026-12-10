@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import de from '../../../src/locales/de/translation.json';
 import en from '../../../src/locales/en/translation.json';
+import es from '../../../src/locales/es/translation.json';
+import fr from '../../../src/locales/fr/translation.json';
+import itLocale from '../../../src/locales/it/translation.json';
+import pt from '../../../src/locales/pt/translation.json';
 import {
   RETIREMENT_GLOSSARY,
   RETIREMENT_GLOSSARY_ANCHOR,
@@ -41,4 +46,20 @@ describe('Retirement glossary (#11890)', () => {
       expect(titles).toContain(term);
     }
   });
+
+  it('describes Runway as the page computes it, with no shortfall verdict (#12009)', () => {
+    const runway = RETIREMENT_GLOSSARY.find((e) => e.id === 'runway');
+    expect(runway?.detail).toContain('no growth, tax or income');
+    expect(runway?.detail).toContain('not a projection');
+    expect(runway?.detail).not.toMatch(/shortfall/i);
+  });
+
+  it.each(Object.entries({ de, es, fr, it: itLocale, pt }))(
+    'translates Runway under the name the Pension Forecast uses (%s)',
+    (_lang, locale) => {
+      const { runway } = locale.metricsExplanation.sections.retirement;
+      expect(runway.title).toBe(locale.pensionForecast.snapshot.runwayHeading);
+      expect(runway.detail).not.toBe((strings.runway as Tree).detail);
+    }
+  );
 });

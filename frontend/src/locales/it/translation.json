@@ -4789,7 +4789,6 @@
       "query": "Valore di mercato o guadagno delle tue posizioni in un intervallo di date, per titolare e ticker, con salvataggio, condivisione ed esportazione.",
       "pension": "Proietta nel tempo i contributi e il valore della pensione.",
       "taxtools": "Controlla l'uso dei limiti ISA e pensionistici e confronta i versamenti pensionistici previsti e registrati. La scheda delle perdite fiscali le simula e la scheda del costo della liquidità mostra quanto potrebbe rendere il denaro inutilizzato.",
-      "research": "Strumenti di ricerca approfondita per singoli strumenti.",
       "settings": "Regole operative per titolare: periodo minimo di detenzione, limite mensile di operazioni e strumenti esenti da approvazione.",
       "alertsettings": "Configura le soglie che attivano gli avvisi del portafoglio."
     },

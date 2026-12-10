@@ -4789,7 +4789,6 @@
       "query": "Valor de mercado ou ganho das suas próprias posições num intervalo de datas, por titular e ticker, com opções para guardar, partilhar e exportar.",
       "pension": "Projete no tempo as contribuições e o valor da sua pensão.",
       "taxtools": "Verifique a utilização dos limites de ISA e de pensão e compare as contribuições para pensões planeadas e registadas. O separador de realização de perdas simula perdas fiscais e o separador do custo do dinheiro parado mostra quanto este poderia render.",
-      "research": "Ferramentas de pesquisa aprofundada para instrumentos individuais.",
       "settings": "Regras de negociação por titular: período mínimo de detenção, limite mensal de operações e instrumentos isentos de aprovação.",
       "alertsettings": "Configure os limiares que acionam os alertas da carteira."
     },

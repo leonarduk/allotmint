@@ -4782,7 +4782,6 @@
       "query": "Market value or gain for your own holdings over a date range, by owner and ticker, with save, share and export.",
       "pension": "Plan retirement for you and a partner: contributions, State and other pensions, a household budget, savings, the order pots are drawn, staged tax-free cash and an optional annuity quote, shown in today's money.",
       "taxtools": "Check ISA and pension allowance use, and compare planned and recorded pension payments. Its Tax Harvest tab models loss harvesting, and its Cash Drag tab shows what idle cash could earn.",
-      "research": "Deeper research tools for individual instruments.",
       "settings": "Per-owner trading rules: minimum holding period, monthly trade limit and instruments exempt from approval.",
       "alertsettings": "Configure the thresholds that trigger portfolio alerts."
     },

@@ -4789,7 +4789,6 @@
       "query": "Valeur de marché ou plus-value de vos propres positions sur une période, par propriétaire et par ticker, avec enregistrement, partage et export.",
       "pension": "Projetez dans le temps les cotisations et la valeur de votre pension.",
       "taxtools": "Vérifiez l'utilisation des plafonds ISA et retraite et comparez les cotisations retraite prévues et enregistrées. L'onglet des moins-values modélise les pertes fiscales et l'onglet du coût de l'argent inactif montre ce qu'il pourrait rapporter.",
-      "research": "Outils de recherche approfondie pour des instruments individuels.",
       "settings": "Règles d'opération par propriétaire : durée minimale de détention, limite mensuelle d'opérations et instruments exemptés d'approbation.",
       "alertsettings": "Configurez les seuils qui déclenchent les alertes de portefeuille."
     },

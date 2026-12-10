@@ -172,13 +172,6 @@ export const HELP_COPY: HelpCopy[] = [
       'Check ISA and pension allowance use, and compare planned and recorded pension payments. Its Tax Harvest tab models loss harvesting, and its Cash Drag tab shows what idle cash could earn.',
   },
   {
-    mode: 'research',
-    titleKey: 'app.modes.research',
-    titleDefault: 'Instrument Research',
-    descriptionKey: 'help.pages.research',
-    descriptionDefault: 'Deeper research tools for individual instruments.',
-  },
-  {
     mode: 'settings',
     titleKey: 'app.modes.settings',
     titleDefault: 'Trading Rules',

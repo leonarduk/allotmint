@@ -4789,7 +4789,6 @@
       "query": "Valor de mercado o ganancia de sus propias posiciones en un rango de fechas, por titular y ticker, con opciones para guardar, compartir y exportar.",
       "pension": "Proyecte en el tiempo las aportaciones y el valor de su pensión.",
       "taxtools": "Revise el uso de los límites de ISA y pensión y compare las aportaciones a pensiones previstas y registradas. Su pestaña de realización de pérdidas modela pérdidas fiscales y su pestaña de coste del efectivo muestra lo que podría rendir el efectivo sin invertir.",
-      "research": "Herramientas de análisis más profundo para instrumentos individuales.",
       "settings": "Reglas de operación por titular: periodo mínimo de tenencia, límite mensual de operaciones e instrumentos exentos de aprobación.",
       "alertsettings": "Configure los umbrales que activan las alertas de la cartera."
     },

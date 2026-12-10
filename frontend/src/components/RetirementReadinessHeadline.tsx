@@ -38,7 +38,7 @@ export default function RetirementReadinessHeadline({
       >
         {outOfDate && (
           <span
-            className="mr-2 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900"
+            className="mr-1 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900"
             data-testid="retirement-readiness-headline-stale"
           >
             {t(
@@ -46,7 +46,7 @@ export default function RetirementReadinessHeadline({
               "Out of date: not run on the page's current inputs"
             )}
           </span>
-        )}
+        )}{' '}
         {t(
           'retirementReadiness.sentence',
           "Before tax, in today's money, {{income}} a year from age {{from}} to {{to}} would have lasted in {{pct}}% of the {{count}} historical {{years}}-year windows.",

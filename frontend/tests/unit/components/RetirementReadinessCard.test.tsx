@@ -313,6 +313,30 @@ describe('RetirementReadinessCard', () => {
     );
   });
 
+  it("scopes the headline from the run's inputs, not the page's (#11958)", async () => {
+    mockLatest.mockResolvedValue({
+      ...report,
+      inputs: {
+        pot_gbp: 110000,
+        retirement_age: 60,
+        death_age: 90,
+        state_pension_annual: 7000,
+        db_pensions: [
+          { name: 'Example scheme', annual_income_gbp: 2500, from_age: 60 },
+        ],
+      },
+    });
+    mockHistory.mockResolvedValue({ owner: 'alex', trend });
+    mockSettings.mockResolvedValue({ state_pension_annual: 0 });
+    render(<RetirementReadinessCard owner="alex" />);
+
+    const headline = await screen.findByTestId('retirement-readiness-headline');
+    await waitFor(() => expect(headline).toHaveTextContent('Out of date'));
+    expect(headline).toHaveTextContent(
+      'This figure counts only: your pension pot, State Pension, and defined benefit pensions. It is before tax.'
+    );
+  });
+
   it('does not mark a current headline figure as out of date (#11958)', async () => {
     mockLatest.mockResolvedValue(report);
     mockHistory.mockResolvedValue({ owner: 'alex', trend });

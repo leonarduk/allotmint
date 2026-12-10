@@ -355,6 +355,47 @@ def _record_import_transfers(
     )
 
 
+class HoldingsWrittenError(RuntimeError):
+    """The ledger transfers failed and the new holdings file could not be rolled back."""
+
+
+def _restore_holdings(acct_path: Path, previous: Optional[bytes]) -> None:
+    """Put the holdings file back as it was: ``previous`` bytes, or absent when ``None``."""
+    if previous is None:
+        acct_path.unlink(missing_ok=True)
+    else:
+        acct_path.write_bytes(previous)
+
+
+def _write_holdings_and_transfers(
+    acct_path: Path,
+    payload: Mapping[str, object],
+    owner: str,
+    account: str,
+    stored: List[Mapping[str, Any]],
+    grouped: Mapping[str, List[dict[str, Any]]],
+    imported: List[dict[str, object]],
+) -> None:
+    """Write the holdings file and its ledger transfers, or neither (#11779).
+
+    A failed transfer write restores the previous holdings file and re-raises.
+    Leaving the new holdings in place would be permanent: importing the same
+    file again would find no units change, so the transfers would never be
+    recorded. Raises :class:`HoldingsWrittenError` if the restore fails too.
+    """
+    previous = acct_path.read_bytes() if acct_path.exists() else None
+    acct_path.write_text(json.dumps(payload, indent=2))
+    try:
+        _record_import_transfers(owner, account, stored, grouped, imported)
+    except Exception as exc:
+        try:
+            _restore_holdings(acct_path, previous)
+        except OSError:
+            logger.exception("Could not roll back holdings at %s", sanitise_log_value(acct_path))
+            raise HoldingsWrittenError(f"Holdings written, ledger transfers failed: {exc}") from exc
+        raise
+
+
 def update_from_csv(
     owner: str,
     account: str,
@@ -373,7 +414,8 @@ def update_from_csv(
     document and on each holding, including ``account_type`` casing (#10906).
     Each ticker whose units change also gets a ledger TRANSFER_IN/TRANSFER_OUT
     (see :func:`_import_transfers`), so the change survives the rebuild that
-    follows the next transaction write (#10917).
+    follows the next transaction write (#10917). If that ledger write fails the
+    holdings file is restored (see :func:`_write_holdings_and_transfers`).
     Returns a mapping containing the path to the written holdings file. A
     dictionary is returned instead of a plain string so callers (and tests)
     can easily extend the response with additional metadata in the future
@@ -421,8 +463,8 @@ def update_from_csv(
     }
 
     base_dir.mkdir(parents=True, exist_ok=True)
-    acct_path.write_text(json.dumps(payload, indent=2))
     stored_mappings = [holding for holding in stored_holdings if isinstance(holding, Mapping)]
-    _record_import_transfers(owner, account, stored_mappings, _group_stored_lots(stored_mappings, provider), imported)
+    grouped = _group_stored_lots(stored_mappings, provider)
+    _write_holdings_and_transfers(acct_path, payload, owner, account, stored_mappings, grouped, imported)
 
     return {"path": str(acct_path)}

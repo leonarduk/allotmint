@@ -2727,7 +2727,7 @@ def compute_total_return(owner: str, days: int = 365, *, pricing_date: date | No
     income, so it can't give a total return.
     """
     with cache_only():
-        perf = _ledger_performance_for(owner, pricing_date)
+        perf, _ = _rebuilt_performance(owner, group=False, pricing_date=pricing_date)
     if perf is None:
         return None
     after = _ledger_window_start(perf, days)

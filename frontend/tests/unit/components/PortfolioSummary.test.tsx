@@ -7,6 +7,7 @@ import {
 import {
   dayGainFigure,
   selectYearGain,
+  toGroupYear,
   type GainFigure,
 } from "@/lib/gainPeriod";
 import type { Account, Holding } from "@/types";
@@ -131,6 +132,14 @@ describe("gain figures", () => {
       gbp: 200,
       pct: 15.4,
       since: null,
+    });
+  });
+
+  it("gives a partial group no year figure, as the sentence does", () => {
+    const year = toGroupYear({ time_weighted_return: 0.1, partial: true, period_gain_gbp: 5 });
+    expect(selectYearGain(false, year)).toEqual({
+      status: "unavailable",
+      reason: "missingMembers",
     });
   });
 

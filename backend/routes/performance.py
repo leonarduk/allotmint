@@ -205,6 +205,7 @@ def owner_twr(
 
 @router.get("/performance/{owner}/total-return")
 @handle_owner_not_found
+@_shares_performance_inputs
 def owner_total_return(
     owner: str,
     request: Request,

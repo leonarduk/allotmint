@@ -62,11 +62,16 @@ export function yearGainFigure(year: YearPerformance | null | undefined): GainFi
   };
 }
 
+type GroupTwr = PeriodGainFields & { time_weighted_return: number | null; partial?: boolean };
+
 /** The group's `/twr` response, with the return the summary sentence quotes. */
 export function toGroupYear(
-  result: (PeriodGainFields & { time_weighted_return: number | null }) | null | undefined,
+  result: GroupTwr | null | undefined,
 ): YearPerformance | null | undefined {
-  return result && { ...result, fraction: result.time_weighted_return };
+  if (!result) return result;
+  const year = { ...result, fraction: result.time_weighted_return };
+  // The sentence leaves out a partial group's year, so the card must too.
+  return result.partial ? { ...year, period_gain_unavailable_reason: "missing_members" } : year;
 }
 
 /** An owner's `/total-return` response, as the owners table shows it. */

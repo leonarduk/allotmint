@@ -850,6 +850,25 @@ describe('TransactionsPage', () => {
     }
   });
 
+  it('links manual accounts to the owner they were loaded for', async () => {
+    getManualHoldingsMock.mockResolvedValueOnce({
+      owner: 'alex',
+      accounts: [{ account_type: 'isa', currency: 'GBP', holding_count: 1 }],
+    } as never);
+    // A later owner's accounts never arrive, so alex's stay listed.
+    getManualHoldingsMock.mockReturnValue(new Promise(() => {}) as never);
+    render(
+              <TransactionsPage
+          owners={[{ owner: 'alex', full_name: 'Alex Example', accounts: ['isa'] }]}
+          inputOnly
+        />
+    );
+    const link = await screen.findByRole('link', { name: 'ISA' });
+    expect(link).toHaveAttribute('href', '/accounts?owner=alex&account=isa');
+    fireEvent.change(screen.getByLabelText('Owner'), { target: { value: 'sam' } });
+    expect(link).toHaveAttribute('href', '/accounts?owner=alex&account=isa');
+  });
+
   it("defaults the manual owner input to the logged-in user's owner", async () => {
     render(
       <AuthContext.Provider

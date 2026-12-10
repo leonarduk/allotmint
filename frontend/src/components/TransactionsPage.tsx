@@ -65,6 +65,9 @@ export function TransactionsPage({ owners, inputOnly = false }: Props) {
   const [manualAccounts, setManualAccounts] = useState<ManualHoldingAccount[]>(
     []
   );
+  // Whose accounts `manualAccounts` holds: the owner field can already name
+  // someone else while their accounts are still loading.
+  const [manualAccountsOwner, setManualAccountsOwner] = useState('');
   // The dashboard's cost-basis checklist links here with the holding to
   // fill in (#7825); prefill the set-holding form from those params.
   const [searchParams] = useSearchParams();
@@ -254,6 +257,7 @@ export function TransactionsPage({ owners, inputOnly = false }: Props) {
     try {
       const response = await getManualHoldings(trimmedOwner);
       setManualAccounts(response.accounts);
+      setManualAccountsOwner(response.owner);
       setManualError(null);
     } catch (err) {
       setManualError(
@@ -700,7 +704,7 @@ export function TransactionsPage({ owners, inputOnly = false }: Props) {
                         holdingCount: entry.holding_count,
                       }),
                     <AccountLink
-                      owner={manualOwner.trim()}
+                      owner={manualAccountsOwner}
                       account={entry.account_type}
                     >
                       {entry.display_name ?? entry.account_type.toUpperCase()}

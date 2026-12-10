@@ -227,6 +227,10 @@ describe('TradingCosts', () => {
     ).toBeInTheDocument();
     // No name on record: the id is the fallback.
     expect(screen.getByText('kid Junior ISA')).toBeInTheDocument();
+    // The link carries the owner's own account id, not the household row key.
+    expect(
+      screen.getByRole('link', { name: 'kid Junior ISA' })
+    ).toHaveAttribute('href', '/accounts?owner=kid&account=isa');
   });
 
   it('groups thousands in the last-12-months fee total (#11988)', async () => {

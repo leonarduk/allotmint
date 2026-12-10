@@ -1864,7 +1864,8 @@
       "statePensionHelper": "A nova pensão estatal completa para {{year}} é de {{weekly}} por semana ({{annual}} por ano) e exige 35 anos de contribuições para a National Insurance. Verifique o seu valor em gov.uk/check-state-pension e indique-o se for diferente.",
       "totalContribution": "Contribuições mensais totais: {{total}}",
       "definedBenefitExcluded": "Fora do fundo: {{accounts}}. Uma pensão de benefício definido paga um rendimento em vez de um fundo, por isso indique a pensão anual em pensões de benefício definido.",
-      "unreadPensionRecord": "O plano não lê {{files}} na pasta deste titular, por isso uma pensão registada apenas aí falta no fundo. Adicione-a como conta para a incluir.",
+      "unreadPensionRecord": "Pode faltar uma pensão no fundo: {{name}} tem um registo de pensão que esta previsão não utiliza. Se essa pensão não aparecer acima como conta, adicione-a para a incluir.",
+      "unreadPensionRecordLink": "Adicionar uma conta para {{name}}",
       "householdTotal": "Total de {{names}}",
       "contributionPerPerson": "{{first}}: {{firstAmount}}, {{second}}: {{secondAmount}}"
     },

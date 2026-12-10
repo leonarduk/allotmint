@@ -1864,7 +1864,8 @@
       "statePensionHelper": "La nuova pensione statale piena per il {{year}} è di {{weekly}} a settimana ({{annual}} all'anno) e richiede 35 anni di contributi National Insurance. Verifica il tuo importo su gov.uk/check-state-pension e inseriscilo se è diverso.",
       "totalContribution": "Contributi mensili totali: {{total}}",
       "definedBenefitExcluded": "Escluso dal montante: {{accounts}}. Una pensione a prestazione definita paga un reddito anziché un montante: indica la pensione annua tra le pensioni a prestazione definita.",
-      "unreadPensionRecord": "Il piano non legge {{files}} nella cartella di questo titolare, quindi una pensione registrata solo lì manca dal montante. Aggiungila come conto per includerla.",
+      "unreadPensionRecord": "Nel montante potrebbe mancare una pensione: {{name}} ha una registrazione pensionistica che questa previsione non usa. Se quella pensione non è elencata sopra come conto, aggiungila per includerla.",
+      "unreadPensionRecordLink": "Aggiungi un conto per {{name}}",
       "householdTotal": "Totale per {{names}}",
       "contributionPerPerson": "{{first}}: {{firstAmount}}, {{second}}: {{secondAmount}}"
     },

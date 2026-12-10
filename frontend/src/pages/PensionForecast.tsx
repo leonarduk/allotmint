@@ -22,6 +22,7 @@ import {
 } from "../api";
 import type { OwnerSummary } from "../types";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 import { useRoute } from "../RouteContext";
 import { useConfig } from "../ConfigContext";
 import { sanitizeOwners } from "../utils/owners";
@@ -202,7 +203,7 @@ export default function PensionForecast() {
   const [retirementIncomeTotal, setRetirementIncomeTotal] = useState<
     number | null
   >(null);
-  // Pension metadata files in the owner's folder the forecast does not read.
+  // Non-empty when the owner has pension records the forecast does not read.
   const [unreadPensionRecords, setUnreadPensionRecords] = useState<string[]>([]);
   const [desiredIncomeUsed, setDesiredIncomeUsed] = useState<number | null>(
     null,
@@ -823,8 +824,16 @@ export default function PensionForecast() {
               className="rounded-2xl border border-yellow-300 bg-yellow-50 px-4 py-3 text-sm text-yellow-900"
             >
               {t("pensionForecast.header.unreadPensionRecord", {
-                files: unreadPensionRecords.join(", "),
-              })}
+                name: ownerName(owner),
+              })}{" "}
+              <Link
+                to={`/accounts?${new URLSearchParams({ owner })}`}
+                className="font-semibold underline"
+              >
+                {t("pensionForecast.header.unreadPensionRecordLink", {
+                  name: ownerName(owner),
+                })}
+              </Link>
             </p>
           )}
         </div>

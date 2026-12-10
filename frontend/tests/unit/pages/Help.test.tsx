@@ -157,7 +157,9 @@ describe("Help page", () => {
 
     // A still-enabled page keeps its link.
     expect(
-      screen.getByRole("link", { name: i18n.t("app.modes.market") }),
+      screen.getByRole("link", {
+        name: i18n.t("help.pages.marketsOverviewTitle"),
+      }),
     ).toBeInTheDocument();
   });
 

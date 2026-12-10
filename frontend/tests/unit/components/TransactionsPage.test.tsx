@@ -10,7 +10,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { TransactionsPage } from '@/components/TransactionsPage';
 import { AuthContext } from '@/AuthContext';
 import type { ReactElement } from 'react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 import surface from '@/styles/surface.module.css';
 
 // The input-only variant renders a <Link> to /transactions, so every render
@@ -206,6 +206,34 @@ describe('TransactionsPage', () => {
         expect.objectContaining({ owner: 'sam', account: 'sipp' })
       )
     );
+  });
+
+  it('takes the owner and account filters from the URL and writes them back (#12032)', async () => {
+    const ShowSearch = () => <div data-testid="search">{useLocation().search}</div>;
+    rtlRender(
+      <MemoryRouter initialEntries={['/transactions?owner=sam&account=sipp&view=x']}>
+        <TransactionsPage
+          owners={[
+            { owner: 'alex', full_name: 'Alex Example', accounts: ['isa'] },
+            { owner: 'sam', full_name: 'Sam Example', accounts: ['sipp'] },
+          ]}
+        />
+        <ShowSearch />
+      </MemoryRouter>
+    );
+
+    await waitFor(() =>
+      expect(getTransactionsMock).toHaveBeenCalledWith(
+        expect.objectContaining({ owner: 'sam', account: 'sipp' })
+      )
+    );
+    expect(getFilterOwner()).toHaveValue('sam');
+    expect(getFilterAccount()).toHaveValue('sipp');
+
+    await userEvent.selectOptions(getFilterAccount(), '');
+    expect(screen.getByTestId('search')).toHaveTextContent('?owner=sam&view=x');
+    await userEvent.selectOptions(getFilterOwner(), '');
+    expect(screen.getByTestId('search')).toHaveTextContent('?view=x');
   });
 
   it('offers a Retry that refetches transactions after a failed load (#7115)', async () => {

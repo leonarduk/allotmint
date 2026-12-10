@@ -121,8 +121,11 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     lazyComponent: lazyPage(() => import('../gamified/PlotApp')),
   },
   {
+    // The Markets page: Market overview tab here, Your movers tab at /movers.
     mode: 'market',
-    chatPurpose: 'Market-wide overview: indices, sectors and headlines.',
+    chatPurpose:
+      'Markets, Market overview tab: market-wide indices, sectors and headlines.',
+    menuLabelKey: 'markets',
     routeSegment: 'market',
     section: 'user',
     menuCategory: 'dashboard',
@@ -132,10 +135,11 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
   {
     mode: 'movers',
     chatPurpose:
-      'Biggest daily and period price movers among held and watched instruments.',
+      'Markets, Your movers tab: biggest daily and period price movers among held and watched instruments.',
     routeSegment: 'movers',
     section: 'user',
     menuCategory: 'dashboard',
+    menuMergedInto: 'market',
     priority: 10,
     defaultPath: () => '/movers',
   },
@@ -195,15 +199,17 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     },
   },
   {
+    // The Transactions tab of Asset Mix (#12032).
     mode: 'transactions',
     chatPurpose:
-      'List of transactions (trades, dividends, cash) newest first; add, amend or delete.',
+      'Asset mix, Transactions tab: trades, dividends and cash newest first; add, amend or delete.',
     chatParams: ['owner', 'account', 'ticker'],
     routeSegment: 'transactions',
     section: 'user',
     menuCategory: 'dashboard',
+    menuMergedInto: 'allocation',
     priority: 25,
-    // The menu opens the transaction list (newest first, add/amend/delete);
+    // The menu entry (shown only when Asset Mix is disabled) opens the transaction list (newest first, add/amend/delete);
     // the /input holdings-entry screen stays reachable from a link on it.
     defaultPath: () => '/transactions',
   },
@@ -248,17 +254,19 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     lazyComponent: lazyPage(() => import('../pages/TradingCosts')),
   },
   {
-    // Idle cash against cited, wrapper-eligible rates (#11671).
+    // Idle cash against cited, wrapper-eligible rates (#11671). A tab of the
+    // Tax & Cash page (#12035).
     mode: 'cashdrag',
     chatPurpose:
       'Idle cash and what it could earn at cited, wrapper-eligible rates.',
     routeSegment: 'cash-drag',
     section: 'user',
-    menuCategory: 'insights',
+    menuCategory: 'goals',
+    menuMergedInto: 'taxtools',
     priority: 143,
     defaultPath: () => '/cash-drag',
     routePath: '/cash-drag',
-    lazyComponent: lazyPage(() => import('../pages/CashDrag')),
+    lazyComponent: lazyPage(() => import('../pages/TaxAndCash')),
   },
   {
     // The Ideas page (#9852): Signals tab here, Screen tab at /screener,
@@ -303,7 +311,8 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     defaultPath: () => '/watchlist',
   },
   {
-    // The Asset Mix page (#12005): Current tab here, Target tab at /strategy.
+    // The Asset Mix page (#12005): Current tab here, Target tab at /strategy,
+    // Transactions tab at /transactions.
     mode: 'allocation',
     chatPurpose:
       'Asset mix, Current tab: allocation charts by asset class, sector, region and account.',
@@ -489,8 +498,12 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     defaultPath: () => '/pension/forecast',
   },
   {
+    // The Tax & Cash page: Allowances and Tax Harvest tabs here, Cash Drag
+    // tab at /cash-drag.
     mode: 'taxtools',
-    chatPurpose: 'Tax tools: allowances, harvesting and wrapper planning.',
+    chatPurpose:
+      'Tax & Cash: ISA and pension allowances, with Tax Harvest (?tab=harvest) and Cash Drag tabs.',
+    menuLabelKey: 'taxAndCash',
     routeSegment: 'tax-tools',
     section: 'user',
     menuCategory: 'goals',

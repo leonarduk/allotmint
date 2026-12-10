@@ -267,6 +267,18 @@ describe('page manifest', () => {
     expect(deriveModeFromPathname('/bots')).toBe('bots');
   });
 
+  it('keeps Cash Drag a Planning tab of Tax & Cash (#12035)', () => {
+    expect(pageManifestByMode.cashdrag.menuCategory).toBe('goals');
+    expect(pageManifestByMode.cashdrag.menuMergedInto).toBe('taxtools');
+    expect(pageManifestByMode.taxtools.menuCategory).toBe('goals');
+    expect(pageManifestByMode.taxtools.menuLabelKey).toBe('taxAndCash');
+    expect(getMenuEntries('user').map((entry) => entry.mode)).toContain(
+      'cashdrag'
+    );
+    expect(buildPathForMode('cashdrag')).toBe('/cash-drag');
+    expect(deriveModeFromPathname('/cash-drag')).toBe('cashdrag');
+  });
+
   it('names Trading Rules consistently and groups it with Trade Compliance (#11696)', () => {
     expect(buildPathForMode('settings')).toBe('/trading-rules');
     expect(deriveModeFromPathname('/trading-rules')).toBe('settings');
@@ -298,6 +310,13 @@ describe('page manifest', () => {
     expect(pageManifestByMode.trading.menuLabelKey).toBe('ideas');
     expect(buildPathForMode('trading')).toBe('/trading');
     expect(buildPathForMode('screener')).toBe('/screener');
+  });
+
+  it('folds Movers into the Markets menu item', () => {
+    expect(pageManifestByMode.movers.menuMergedInto).toBe('market');
+    expect(pageManifestByMode.market.menuLabelKey).toBe('markets');
+    expect(buildPathForMode('market')).toBe('/market');
+    expect(buildPathForMode('movers')).toBe('/movers');
   });
 
   it('serves the custom query at /query and forwards old /screener query links (#9853)', () => {

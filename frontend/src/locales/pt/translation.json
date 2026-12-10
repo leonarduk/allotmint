@@ -179,11 +179,13 @@
     "tabsLabel": "Vistas da composição de ativos",
     "tabs": {
       "current": "Atual",
-      "target": "Alvo"
+      "target": "Alvo",
+      "transactions": "Transações"
     },
     "explain": {
       "current": "Atual: o que é detido agora, de um grupo inteiro ou de um titular. Agrupa as posições de forma diferente de Alvo, pelo que os valores podem não coincidir.",
-      "target": "Alvo: desvio e operações por classe de ativos para um titular de cada vez, com o seu próprio filtro de contas. Atual pode mostrar um grupo inteiro, pelo que os valores podem não coincidir."
+      "target": "Alvo: desvio e operações por classe de ativos para um titular de cada vez, com o seu próprio filtro de contas. Atual pode mostrar um grupo inteiro, pelo que os valores podem não coincidir.",
+      "transactions": "Transações: as compras, vendas, rendimentos e movimentos de caixa por detrás das posições. Filtre por titular e conta para as adicionar, alterar ou eliminar."
     }
   },
   "allocation": {
@@ -248,6 +250,7 @@
       "group": "Grupo",
       "help": "Ajuda",
       "ideas": "Ideias",
+      "markets": "Mercados",
       "instrument": "Análise setorial",
       "instrumentadmin": "Administração de instrumentos",
       "market": "Visão geral do mercado",
@@ -274,7 +277,8 @@
       "trail": "Trilha de auditoria",
       "transactions": "Transações",
       "watchlist": "Lista de observação",
-      "portfolioperformance": "Desempenho da carteira"
+      "portfolioperformance": "Desempenho da carteira",
+      "taxAndCash": "Impostos e dinheiro"
     },
     "operationsLink": "Administração",
     "opensInSeparateTab": "(abre em uma aba separada)",
@@ -3962,7 +3966,6 @@
     "clearAll": "Limpar tudo"
   },
   "taxTools": {
-    "title": "Ferramentas fiscais",
     "subtitle": "Execute cenários rápidos de realização de perdas e acompanhe os seus limites anuais num só lugar.",
     "portfolioOwner": "Titular da carteira",
     "selectOwner": "Selecione um titular",
@@ -4763,7 +4766,9 @@
       "signalsTitle": "Ideias: Sinais",
       "screenTitle": "Ideias: Filtro",
       "group": "A visão geral principal: posições, valores e alocação combinados dos titulares do grupo selecionado.",
-      "market": "Um retrato das condições gerais do mercado e dos índices.",
+      "marketsOverviewTitle": "Mercados: Panorama",
+      "marketsMoversTitle": "Mercados: Os seus movimentos",
+      "market": "Índices, setores e notícias de todo o mercado. O separador Os seus movimentos mostra as variações de preço das suas posições e listas de observação.",
       "movers": "Os instrumentos das suas carteiras que mais se moveram, para cima ou para baixo.",
       "instrument": "Todas as posições agrupadas por setor, com totais e retornos em vários períodos.",
       "performance": "Como correu a um titular ou ao agregado: retorno ao longo do tempo face a um índice de referência, retorno face à volatilidade, desempenho por setor e rendimento de dividendos, em quatro separadores.",
@@ -4777,12 +4782,13 @@
       "watchlist": "Acompanhe instrumentos que não detém atualmente.",
       "assetMixCurrentTitle": "Composição de ativos: Atual",
       "assetMixTargetTitle": "Composição de ativos: Alvo",
+      "assetMixTransactionsTitle": "Composição de ativos: Transações",
       "allocation": "Como as suas posições se dividem por classe de ativos, setor e região. O separador Alvo compara-as com uma alocação alvo e mostra os desvios e as operações de reequilíbrio.",
       "rebalance": "Escolha uma alocação-alvo entre estratégias integradas ou suas, e veja o desvio e as operações de reequilíbrio para aproximar a sua carteira dela.",
       "reports": "Gere e transfira relatórios da carteira.",
       "query": "Valor de mercado ou ganho das suas próprias posições num intervalo de datas, por titular e ticker, com opções para guardar, partilhar e exportar.",
       "pension": "Projete no tempo as contribuições e o valor da sua pensão.",
-      "taxtools": "Ajudas para a utilização de isenções e cálculos fiscais.",
+      "taxtools": "Verifique a utilização dos limites de ISA e de pensão e compare as contribuições para pensões planeadas e registadas. O separador de realização de perdas simula perdas fiscais e o separador do custo do dinheiro parado mostra quanto este poderia render.",
       "settings": "Regras de negociação por titular: período mínimo de detenção, limite mensal de operações e instrumentos isentos de aprovação.",
       "alertsettings": "Configure os limiares que acionam os alertas da carteira."
     },
@@ -4790,7 +4796,7 @@
       "title": "Planning for retirement: start here",
       "intro": "If retirement is your goal, these pages are worth visiting in this order. Each one shows information and arithmetic from your own records; none of it is advice.",
       "pension": "Pension Forecast: see whether your pensions, savings and State Pension are projected to cover your planned spending, for one person or a household.",
-      "taxtools": "Tax Tools: check how much of your ISA and pension allowances you have used this tax year.",
+      "taxtools": "Tax & Cash: check how much of your ISA and pension allowances you have used this tax year.",
       "cashdrag": "Cash Drag: see how much idle cash you hold and what it earns compared with the rates its account allows.",
       "rebalance": "Strategy: compare your current mix of investments with a target allocation.",
       "glossary": "Unfamiliar words such as today’s money, tax-free cash or runway are explained in the retirement terms section of the glossary.",
@@ -5314,6 +5320,17 @@
       }
     }
   },
+  "markets": {
+    "tabsLabel": "Vistas dos mercados",
+    "tabs": {
+      "overview": "Panorama do mercado",
+      "movers": "Os seus movimentos"
+    },
+    "explain": {
+      "overview": "Panorama do mercado: índices, setores e notícias do mercado em geral, não das suas posições.",
+      "movers": "Os seus movimentos: variações de preço das suas próprias posições ou de uma lista de observação à sua escolha."
+    }
+  },
   "ideas": {
     "explain": {
       "screen": "Filtro: filtre qualquer lista de observação ou de tickers pelos fundamentais que escolher. Não dá recomendações de compra ou venda; os Sinais fazem isso para as suas posições.",
@@ -5455,7 +5472,6 @@
   },
   "cashDrag": {
     "unvalued": "O dinheiro sem valor em libras (sem taxa de câmbio) fica fora de todos os valores, em: {{accounts}}.",
-    "title": "Custo do dinheiro parado",
     "description": "O dinheiro parado em cada conta, a taxa registada, taxas citadas e datadas que o tipo de conta permite e a diferença anual. Apenas informação e cálculo.",
     "disclaimer": "Apenas informação e cálculo, não é aconselhamento. As diferenças são brutas, a um ano, antes de impostos e encargos, com as taxas inalteradas.",
     "limits": "A lista de taxas é mantida à mão: não há feed das melhores taxas disponíveis, não é exaustiva e fica desatualizada.",
@@ -6044,5 +6060,13 @@
       "sectors": "Desempenho por setor"
     },
     "tabsLabel": "Vistas de desempenho"
+  },
+  "taxAndCash": {
+    "tabsLabel": "Vistas de impostos e dinheiro",
+    "tabs": {
+      "allowances": "Limites",
+      "harvest": "Realização de perdas fiscais",
+      "cashDrag": "Custo do dinheiro parado"
+    }
   }
 }

@@ -179,11 +179,13 @@
     "tabsLabel": "Vistas de la mezcla de activos",
     "tabs": {
       "current": "Actual",
-      "target": "Objetivo"
+      "target": "Objetivo",
+      "transactions": "Transacciones"
     },
     "explain": {
       "current": "Actual: lo que se tiene ahora, de un grupo entero o de un titular. Agrupa las posiciones de forma distinta a Objetivo, así que las cifras no tienen por qué coincidir.",
-      "target": "Objetivo: desviación y operaciones por clase de activo para un titular cada vez, con su propio filtro de cuentas. Actual puede mostrar un grupo entero, así que sus cifras no tienen por qué coincidir."
+      "target": "Objetivo: desviación y operaciones por clase de activo para un titular cada vez, con su propio filtro de cuentas. Actual puede mostrar un grupo entero, así que sus cifras no tienen por qué coincidir.",
+      "transactions": "Transacciones: las compras, ventas, ingresos y movimientos de efectivo que hay detrás de las posiciones. Filtre por titular y cuenta para añadirlas, modificarlas o eliminarlas."
     }
   },
   "allocation": {
@@ -248,6 +250,7 @@
       "group": "Grupo",
       "help": "Ayuda",
       "ideas": "Ideas",
+      "markets": "Mercados",
       "instrument": "Análisis sectorial",
       "instrumentadmin": "Administración de instrumentos",
       "market": "Resumen del mercado",
@@ -274,7 +277,8 @@
       "trail": "Registro de auditoría",
       "transactions": "Transacciones",
       "watchlist": "Lista de seguimiento",
-      "portfolioperformance": "Rendimiento de la cartera"
+      "portfolioperformance": "Rendimiento de la cartera",
+      "taxAndCash": "Impuestos y efectivo"
     },
     "operationsLink": "Administración",
     "opensInSeparateTab": "(se abre en una pestaña aparte)",
@@ -3962,7 +3966,6 @@
     "clearAll": "Borrar todo"
   },
   "taxTools": {
-    "title": "Herramientas fiscales",
     "subtitle": "Ejecute escenarios rápidos de realización de pérdidas y controle sus límites anuales en un solo lugar.",
     "portfolioOwner": "Titular de la cartera",
     "selectOwner": "Seleccione un titular",
@@ -4763,7 +4766,9 @@
       "signalsTitle": "Ideas: Señales",
       "screenTitle": "Ideas: Filtro",
       "group": "La vista general principal: posiciones, valores y asignación combinados de los titulares del grupo seleccionado.",
-      "market": "Una instantánea de la situación general del mercado y de los índices.",
+      "marketsOverviewTitle": "Mercados: Resumen",
+      "marketsMoversTitle": "Mercados: Tus movimientos",
+      "market": "Índices, sectores y titulares de todo el mercado. Su pestaña Tus movimientos muestra las variaciones de precio de tus posiciones y listas de seguimiento.",
       "movers": "Los instrumentos de sus carteras que más se han movido, al alza o a la baja.",
       "instrument": "Todas las posiciones agrupadas por sector, con totales y rentabilidades en varios periodos.",
       "performance": "Cómo le ha ido a un titular o al hogar: rentabilidad a lo largo del tiempo frente a un índice de referencia, rentabilidad frente a volatilidad, rendimiento por sector e ingresos por dividendos, en cuatro pestañas.",
@@ -4777,12 +4782,13 @@
       "watchlist": "Siga instrumentos que no posee actualmente.",
       "assetMixCurrentTitle": "Mezcla de activos: Actual",
       "assetMixTargetTitle": "Mezcla de activos: Objetivo",
+      "assetMixTransactionsTitle": "Mezcla de activos: Transacciones",
       "allocation": "Cómo se reparten sus posiciones por clase de activo, sector y región. Su pestaña Objetivo las compara con una asignación objetivo y muestra la desviación y las operaciones de reequilibrio.",
       "rebalance": "Elija una asignación objetivo entre estrategias integradas o propias y vea la desviación y las operaciones de reequilibrio para acercar su cartera a ella.",
       "reports": "Genere y descargue informes de cartera.",
       "query": "Valor de mercado o ganancia de sus propias posiciones en un rango de fechas, por titular y ticker, con opciones para guardar, compartir y exportar.",
       "pension": "Proyecte en el tiempo las aportaciones y el valor de su pensión.",
-      "taxtools": "Ayudas para el uso de las desgravaciones y los cálculos fiscales.",
+      "taxtools": "Revise el uso de los límites de ISA y pensión y compare las aportaciones a pensiones previstas y registradas. Su pestaña de realización de pérdidas modela pérdidas fiscales y su pestaña de coste del efectivo muestra lo que podría rendir el efectivo sin invertir.",
       "settings": "Reglas de operación por titular: periodo mínimo de tenencia, límite mensual de operaciones e instrumentos exentos de aprobación.",
       "alertsettings": "Configure los umbrales que activan las alertas de la cartera."
     },
@@ -4790,7 +4796,7 @@
       "title": "Planning for retirement: start here",
       "intro": "If retirement is your goal, these pages are worth visiting in this order. Each one shows information and arithmetic from your own records; none of it is advice.",
       "pension": "Pension Forecast: see whether your pensions, savings and State Pension are projected to cover your planned spending, for one person or a household.",
-      "taxtools": "Tax Tools: check how much of your ISA and pension allowances you have used this tax year.",
+      "taxtools": "Tax & Cash: check how much of your ISA and pension allowances you have used this tax year.",
       "cashdrag": "Cash Drag: see how much idle cash you hold and what it earns compared with the rates its account allows.",
       "rebalance": "Strategy: compare your current mix of investments with a target allocation.",
       "glossary": "Unfamiliar words such as today’s money, tax-free cash or runway are explained in the retirement terms section of the glossary.",
@@ -5314,6 +5320,17 @@
       }
     }
   },
+  "markets": {
+    "tabsLabel": "Vistas de mercados",
+    "tabs": {
+      "overview": "Resumen del mercado",
+      "movers": "Tus movimientos"
+    },
+    "explain": {
+      "overview": "Resumen del mercado: índices, sectores y titulares del mercado en general, no de tus posiciones.",
+      "movers": "Tus movimientos: variaciones de precio de tus propias posiciones o de una lista de seguimiento que elijas."
+    }
+  },
   "ideas": {
     "explain": {
       "screen": "Filtro: filtre cualquier lista de seguimiento o de tickers por los fundamentales que elija. No da recomendaciones de compra o venta; eso lo hacen las Señales para sus posiciones.",
@@ -5455,7 +5472,6 @@
   },
   "cashDrag": {
     "unvalued": "El efectivo sin valor en libras todavía (sin tipo de cambio) queda fuera de todas las cifras, en: {{accounts}}.",
-    "title": "Coste del efectivo",
     "description": "Efectivo sin invertir en cada cuenta, su tipo registrado, tipos citados y fechados que permite el tipo de cuenta y la diferencia anual. Solo información y cálculo.",
     "disclaimer": "Solo información y cálculo, no asesoramiento. Las diferencias son brutas, a un año, antes de impuestos y comisiones, y suponen que los tipos no cambian.",
     "limits": "La lista de tipos se mantiene a mano: no hay un flujo de los mejores tipos disponibles, no es exhaustiva y se queda anticuada.",
@@ -6044,5 +6060,13 @@
       "sectors": "Rendimiento por sector"
     },
     "tabsLabel": "Vistas de rendimiento"
+  },
+  "taxAndCash": {
+    "tabsLabel": "Vistas de impuestos y efectivo",
+    "tabs": {
+      "allowances": "Límites",
+      "harvest": "Realización de pérdidas fiscales",
+      "cashDrag": "Coste del efectivo"
+    }
   }
 }

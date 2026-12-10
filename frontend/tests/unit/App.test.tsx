@@ -928,12 +928,15 @@ describe("App", () => {
   it.each([
     ["/allocation?group=family&owner=alex&view=sector", "@/pages/AllocationCharts"],
     ["/strategy?owner=alex", "@/pages/Strategy"],
+    ["/transactions?owner=alex&account=isa", "@/components/TransactionsPage"],
   ])("opens %s on its Asset Mix tab with the parameters intact (#12005)", async (entry, page) => {
     const ShowUrl = () => {
       const { pathname, search } = useLocation();
       return <div data-testid="asset-mix-tab">{pathname + search}</div>;
     };
-    vi.doMock(page, () => ({ default: ShowUrl }));
+    vi.doMock(page, () =>
+      page.endsWith("TransactionsPage") ? { TransactionsPage: ShowUrl } : { default: ShowUrl },
+    );
     vi.doMock("@/api", async () => ({
       ...(await vi.importActual<typeof import("@/api")>("@/api")),
       getOwners: vi.fn().mockResolvedValue([]),
@@ -951,6 +954,32 @@ describe("App", () => {
     );
 
     expect(await screen.findByTestId("asset-mix-tab")).toHaveTextContent(entry);
+  });
+
+  it("renders the holdings entry screen at /input without the Asset Mix tabs (#12032)", async () => {
+    vi.doMock("@/components/TransactionsPage", () => ({
+      TransactionsPage: ({ inputOnly }: { inputOnly?: boolean }) => (
+        <div data-testid="holdings-input">{String(inputOnly)}</div>
+      ),
+    }));
+    vi.doMock("@/api", async () => ({
+      ...(await vi.importActual<typeof import("@/api")>("@/api")),
+      getOwners: vi.fn().mockResolvedValue([]),
+      getGroups: vi.fn().mockResolvedValue([]),
+    }));
+    const { default: App } = await import("@/App");
+    const { configContext } = await import("@/ConfigContext");
+
+    render(
+      <configContext.Provider value={makeConfigValue()}>
+        <MemoryRouter initialEntries={["/input?owner=alex"]}>
+          <App />
+        </MemoryRouter>
+      </configContext.Provider>,
+    );
+
+    expect(await screen.findByTestId("holdings-input")).toHaveTextContent("true");
+    expect(screen.queryByRole("link", { name: "Target" })).toBeNull();
   });
 
   it("still renders the classify page at /strategy/classify (#12005)", async () => {
@@ -2363,7 +2392,7 @@ describe("App", () => {
     expect(groupLink).toBeInTheDocument();
 
     const nav = screen.getByRole("navigation");
-    expect(within(nav).getByText("Market Overview")).toBeInTheDocument();
+    expect(within(nav).getByText("Markets")).toBeInTheDocument();
     // The owner-scoped portfolio is reachable via the dashboard's owner tabs
     // (it renders the same merged view), so the duplicate nav entry is gone.
     expect(within(nav).queryByText("Portfolio")).not.toBeInTheDocument();

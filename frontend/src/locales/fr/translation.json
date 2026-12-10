@@ -179,11 +179,13 @@
     "tabsLabel": "Vues de la répartition d’actifs",
     "tabs": {
       "current": "Actuelle",
-      "target": "Cible"
+      "target": "Cible",
+      "transactions": "Transactions"
     },
     "explain": {
       "current": "Actuelle : ce qui est détenu aujourd’hui, pour un groupe entier ou un titulaire. Les positions y sont regroupées autrement que dans Cible ; les chiffres peuvent donc différer.",
-      "target": "Cible : écart et ordres par classe d’actifs pour un titulaire à la fois, avec son propre filtre de comptes. Actuelle peut montrer un groupe entier ; les chiffres peuvent donc différer."
+      "target": "Cible : écart et ordres par classe d’actifs pour un titulaire à la fois, avec son propre filtre de comptes. Actuelle peut montrer un groupe entier ; les chiffres peuvent donc différer.",
+      "transactions": "Transactions : les achats, ventes, revenus et mouvements de trésorerie à l’origine des positions. Filtrez par titulaire et par compte pour les ajouter, les modifier ou les supprimer."
     }
   },
   "allocation": {
@@ -248,6 +250,7 @@
       "group": "Groupe",
       "help": "Aide",
       "ideas": "Idées",
+      "markets": "Marchés",
       "instrument": "Analyse sectorielle",
       "instrumentadmin": "Administration des instruments",
       "market": "Aperçu du marché",
@@ -274,7 +277,8 @@
       "trail": "Journal d'audit",
       "transactions": "Transactions",
       "watchlist": "Liste de suivi",
-      "portfolioperformance": "Performance du portefeuille"
+      "portfolioperformance": "Performance du portefeuille",
+      "taxAndCash": "Fiscalité et liquidités"
     },
     "operationsLink": "Administration",
     "opensInSeparateTab": "(s’ouvre dans un onglet séparé)",
@@ -3962,7 +3966,6 @@
     "clearAll": "Tout effacer"
   },
   "taxTools": {
-    "title": "Outils fiscaux",
     "subtitle": "Lancez des scénarios rapides de réalisation de moins-values et suivez vos plafonds annuels au même endroit.",
     "portfolioOwner": "Titulaire du portefeuille",
     "selectOwner": "Sélectionnez un titulaire",
@@ -4763,7 +4766,9 @@
       "signalsTitle": "Idées : Signaux",
       "screenTitle": "Idées : Filtre",
       "group": "La vue d'ensemble principale : positions, valeurs et répartition combinées pour les propriétaires du groupe sélectionné.",
-      "market": "Un aperçu de la situation générale des marchés et des indices.",
+      "marketsOverviewTitle": "Marchés : Aperçu",
+      "marketsMoversTitle": "Marchés : Vos mouvements",
+      "market": "Indices, secteurs et actualités de l’ensemble du marché. L’onglet Vos mouvements montre les variations de cours de vos positions et listes de suivi.",
       "movers": "Les instruments de vos portefeuilles qui ont le plus varié, à la hausse ou à la baisse.",
       "instrument": "Toutes les positions regroupées par secteur, avec totaux et rendements sur plusieurs périodes.",
       "performance": "Les résultats d'un titulaire ou du foyer : rendement dans le temps face à un indice de référence, rendement face à la volatilité, performance par secteur et revenus de dividendes, sur quatre onglets.",
@@ -4777,12 +4782,13 @@
       "watchlist": "Suivez des instruments que vous ne détenez pas actuellement.",
       "assetMixCurrentTitle": "Répartition d’actifs : Actuelle",
       "assetMixTargetTitle": "Répartition d’actifs : Cible",
+      "assetMixTransactionsTitle": "Répartition d’actifs : Transactions",
       "allocation": "La répartition de vos positions par classe d'actifs, secteur et région. Son onglet Cible les compare à une allocation cible et montre les écarts et les ordres de rééquilibrage.",
       "rebalance": "Choisissez une allocation cible parmi les stratégies intégrées ou les vôtres, puis consultez l'écart et les opérations de rééquilibrage pour ramener votre portefeuille vers elle.",
       "reports": "Générez et téléchargez des rapports de portefeuille.",
       "query": "Valeur de marché ou plus-value de vos propres positions sur une période, par propriétaire et par ticker, avec enregistrement, partage et export.",
       "pension": "Projetez dans le temps les cotisations et la valeur de votre pension.",
-      "taxtools": "Outils pour l'utilisation des abattements et les calculs fiscaux.",
+      "taxtools": "Vérifiez l'utilisation des plafonds ISA et retraite et comparez les cotisations retraite prévues et enregistrées. L'onglet des moins-values modélise les pertes fiscales et l'onglet du coût de l'argent inactif montre ce qu'il pourrait rapporter.",
       "settings": "Règles d'opération par propriétaire : durée minimale de détention, limite mensuelle d'opérations et instruments exemptés d'approbation.",
       "alertsettings": "Configurez les seuils qui déclenchent les alertes de portefeuille."
     },
@@ -4790,7 +4796,7 @@
       "title": "Planning for retirement: start here",
       "intro": "If retirement is your goal, these pages are worth visiting in this order. Each one shows information and arithmetic from your own records; none of it is advice.",
       "pension": "Pension Forecast: see whether your pensions, savings and State Pension are projected to cover your planned spending, for one person or a household.",
-      "taxtools": "Tax Tools: check how much of your ISA and pension allowances you have used this tax year.",
+      "taxtools": "Tax & Cash: check how much of your ISA and pension allowances you have used this tax year.",
       "cashdrag": "Cash Drag: see how much idle cash you hold and what it earns compared with the rates its account allows.",
       "rebalance": "Strategy: compare your current mix of investments with a target allocation.",
       "glossary": "Unfamiliar words such as today’s money, tax-free cash or runway are explained in the retirement terms section of the glossary.",
@@ -5314,6 +5320,17 @@
       }
     }
   },
+  "markets": {
+    "tabsLabel": "Vues des marchés",
+    "tabs": {
+      "overview": "Aperçu du marché",
+      "movers": "Vos mouvements"
+    },
+    "explain": {
+      "overview": "Aperçu du marché : indices, secteurs et actualités de l’ensemble du marché, et non de vos positions.",
+      "movers": "Vos mouvements : variations de cours de vos propres positions ou d’une liste de suivi de votre choix."
+    }
+  },
   "ideas": {
     "explain": {
       "screen": "Filtre : filtrez n'importe quelle liste de suivi ou de tickers selon les fondamentaux de votre choix. Aucun conseil d'achat ou de vente ; les Signaux s'en chargent pour vos positions.",
@@ -5455,7 +5472,6 @@
   },
   "cashDrag": {
     "unvalued": "Les liquidités sans valeur en livres (pas de taux de change) sont exclues de tous les chiffres, pour : {{accounts}}.",
-    "title": "Coût de l'argent inactif",
     "description": "L'argent non investi de chaque compte, son taux enregistré, des taux sourcés et datés autorisés par l'enveloppe et l'écart annuel. Information et calcul uniquement.",
     "disclaimer": "Information et calcul uniquement, pas un conseil. Les écarts sont bruts, sur un an, avant impôts et frais, à taux inchangés.",
     "limits": "La liste des taux est tenue à la main : aucun flux des meilleurs taux n'existe, elle n'est pas exhaustive et vieillit.",
@@ -6044,5 +6060,13 @@
       "sectors": "Performance par secteur"
     },
     "tabsLabel": "Vues de la performance"
+  },
+  "taxAndCash": {
+    "tabsLabel": "Vues fiscalité et liquidités",
+    "tabs": {
+      "allowances": "Plafonds",
+      "harvest": "Réalisation de moins-values fiscales",
+      "cashDrag": "Coût de l'argent inactif"
+    }
   }
 }

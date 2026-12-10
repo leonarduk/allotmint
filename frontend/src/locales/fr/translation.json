@@ -4794,6 +4794,7 @@
     "assetClass": "Classe d'actifs",
     "currentPct": "Actuel %",
     "total": "Total : {{value}}%",
+    "inBroadEquity": "dans Actions larges",
     "mustEqual100": "(doit égaler 100%)"
   },
   "decisionJournal": {

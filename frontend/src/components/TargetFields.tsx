@@ -4,10 +4,12 @@
 import { useTranslation } from 'react-i18next';
 import {
   ASSET_CLASSES,
+  IN_BROAD_EQUITY,
   draftTotal,
   draftTotalOk,
   splitTotal,
   toggleSplit,
+  type CurrentWeights,
   type TargetDraft,
 } from '../lib/allocationTargets';
 import { SUB_ASSET_CLASSES } from '../lib/assetClass';
@@ -17,8 +19,13 @@ const pct = new Intl.NumberFormat('en-GB', {
   maximumFractionDigits: 2,
 });
 
-const formatCurrent = (value: number | undefined) =>
-  value == null ? '—' : `${pct.format(value)}%`;
+function CurrentCell({ value }: { value: CurrentWeights[string] | undefined }) {
+  const { t } = useTranslation();
+  let text = '—';
+  if (value === IN_BROAD_EQUITY) text = t('targetFields.inBroadEquity');
+  else if (value != null) text = `${pct.format(value)}%`;
+  return <td className="px-2 py-1 text-right">{text}</td>;
+}
 
 function TargetInput({
   label,
@@ -58,7 +65,7 @@ interface RowsProps {
   assetClass: string;
   label: string;
   draft: TargetDraft;
-  current: Record<string, number>;
+  current: CurrentWeights;
   inputLabel: string;
   onValue: (key: string, value: string) => void;
   onToggle: (parent: string) => void;
@@ -98,9 +105,7 @@ function TargetRows({
             </button>
           )}
         </td>
-        <td className="px-2 py-1 text-right">
-          {formatCurrent(current[assetClass])}
-        </td>
+        <CurrentCell value={current[assetClass]} />
         <td className="px-2 py-1">
           {isSplit ? (
             <span className="text-sm text-[var(--surface-muted-color)]">
@@ -122,9 +127,7 @@ function TargetRows({
         subs.map((sub) => (
           <tr key={sub.key}>
             <td className="px-2 py-1 pl-6">{sub.label}</td>
-            <td className="px-2 py-1 text-right">
-              {formatCurrent(current[sub.key])}
-            </td>
+            <CurrentCell value={current[sub.key]} />
             <td className="px-2 py-1">
               <TargetInput
                 label={sub.label}
@@ -147,7 +150,7 @@ export default function TargetFields({
 }: {
   draft: TargetDraft;
   onChange: (update: (draft: TargetDraft) => TargetDraft) => void;
-  current: Record<string, number>;
+  current: CurrentWeights;
   /** Prefix of each input's accessible name, e.g. "Target % for Equity". */
   inputLabel?: string;
 }) {

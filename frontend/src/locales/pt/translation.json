@@ -4794,6 +4794,7 @@
     "assetClass": "Classe de ativos",
     "currentPct": "Atual %",
     "total": "Total: {{value}}%",
+    "inBroadEquity": "em Ações abrangentes",
     "mustEqual100": "(deve ser igual a 100%)"
   },
   "decisionJournal": {

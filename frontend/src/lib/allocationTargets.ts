@@ -30,6 +30,15 @@ export interface TargetDraft {
   split: string[];
 }
 
+/**
+ * Current-weight marker for an equity style with no target of its own: the
+ * Drift table counts its holdings in Broad equity, so it has no weight (#12011).
+ */
+export const IN_BROAD_EQUITY = 'in_broad_equity';
+
+/** Percent held per class and sub-class key, as the target editors show it. */
+export type CurrentWeights = Record<string, number | typeof IN_BROAD_EQUITY>;
+
 const parsePct = (value: string | undefined): number => {
   const parsed = parseFloat(value ?? '');
   return Number.isFinite(parsed) ? parsed : 0;
@@ -37,12 +46,12 @@ const parsePct = (value: string | undefined): number => {
 
 const round2 = (value: number): number => Math.round(value * 100) / 100;
 
-function draftValues(weights: Record<string, number>): Record<string, string> {
+function draftValues(weights: CurrentWeights): Record<string, string> {
   return Object.fromEntries(
-    ALL_KEYS.map((key) => [
-      key,
-      weights[key] != null ? String(weights[key]) : '',
-    ])
+    ALL_KEYS.map((key) => {
+      const weight = weights[key];
+      return [key, typeof weight === 'number' ? String(weight) : ''];
+    })
   );
 }
 
@@ -111,9 +120,10 @@ export function toggleSplit(draft: TargetDraft, parent: string): TargetDraft {
 /**
  * Current weight (percent) of every class and held sub-class. A split
  * class's weight is the sum of its sub-class rows, including holdings with
- * no known sub-class.
+ * no known sub-class. Each holding is counted once: a style the Drift table
+ * folds into Broad equity is marked ``IN_BROAD_EQUITY`` instead.
  */
-export function currentWeights(plan: RebalancePlan): Record<string, number> {
+export function currentWeights(plan: RebalancePlan): CurrentWeights {
   const weights: Record<string, number> = {};
   for (const row of plan.sub_classes ?? []) {
     weights[row.parent] = round2((weights[row.parent] ?? 0) + row.current_pct);
@@ -133,7 +143,23 @@ export function currentWeights(plan: RebalancePlan): Record<string, number> {
   for (const total of plan.class_totals ?? []) {
     weights[total.asset_class] = total.current_pct;
   }
-  return weights;
+  return { ...weights, ...foldedStyles(plan) };
+}
+
+/**
+ * Held equity styles with no Drift row of their own while Equity is targeted
+ * by sub-class: their holdings are already in Broad equity's weight.
+ */
+function foldedStyles(plan: RebalancePlan): CurrentWeights {
+  const driftKeys = new Set(plan.classes.map((row) => row.asset_class));
+  if (!plan.classes.some((row) => row.parent === 'equity')) return {};
+  return Object.fromEntries(
+    (plan.sub_classes ?? [])
+      .filter(
+        (row) => row.parent === 'equity' && !driftKeys.has(row.asset_class)
+      )
+      .map((row) => [row.asset_class, IN_BROAD_EQUITY])
+  );
 }
 
 /** Fill every input from the current allocation, keeping the split choice. */

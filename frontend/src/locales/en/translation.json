@@ -4787,6 +4787,7 @@
     "assetClass": "Asset class",
     "currentPct": "Current %",
     "total": "Total: {{value}}%",
+    "inBroadEquity": "in Broad equity",
     "mustEqual100": "(must equal 100%)"
   },
   "decisionJournal": {

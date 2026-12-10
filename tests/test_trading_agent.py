@@ -1125,3 +1125,48 @@ def test_alert_on_drawdown_handles_value_error(monkeypatch):
     trading_agent._alert_on_drawdown()
 
     assert alerts == []
+
+
+@pytest.mark.parametrize(
+    ("action", "expected"),
+    [("SELL", ["alice"]), ("BUY", ["alice", "bob"])],
+)
+def test_run_only_checks_holders_for_a_sell(monkeypatch, action, expected):
+    """#12017: a SELL is only checked for owners who hold the instrument; any
+    owner could place a BUY."""
+    from types import SimpleNamespace
+
+    import pandas as pd
+
+    _setup_historical_compliance(monkeypatch, [])
+    monkeypatch.setattr(
+        trading_agent,
+        "list_portfolios",
+        lambda: [
+            {"owner": "alice", "accounts": [{"holdings": [{"ticker": "AAA.L", "units": 1}]}]},
+            {"owner": "bob", "accounts": [{"holdings": [{"ticker": "ZZZ.L", "units": 1}]}]},
+        ],
+    )
+    monkeypatch.setattr(trading_agent, "list_all_unique_tickers", lambda: ["AAA.L"])
+    monkeypatch.setattr(
+        trading_agent,
+        "generate_signals",
+        lambda snapshot: [{"ticker": "AAA.L", "action": action, "reason": "r"}],
+    )
+    monkeypatch.setattr(
+        trading_agent.prices,
+        "load_prices_for_tickers",
+        lambda tickers, days=60: pd.DataFrame({"Ticker": ["AAA.L"] * 7, "close": [1] * 7}),
+    )
+    monkeypatch.setattr(
+        trading_agent,
+        "compliance",
+        SimpleNamespace(
+            check_owner=lambda owner: {"warnings": []},
+            check_trade=lambda trade: {"warnings": ["new"]},
+        ),
+    )
+
+    blocked: list = []
+    assert trading_agent.run(blocked=blocked) == []
+    assert blocked[0]["reasons"] == [f"{owner}: new" for owner in expected]

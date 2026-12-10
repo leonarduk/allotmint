@@ -2906,6 +2906,14 @@
     "blockedTitle": "Sinais bloqueados pela conformidade",
     "blockedDescription": "Estes instrumentos ultrapassaram os limites ativos, mas a operação proposta geraria um novo aviso de conformidade, por isso nenhum sinal é mostrado para eles.",
     "blockedBaselineFailed": "Base de conformidade indisponível — sinais bloqueados até que possa ser verificada",
+    "blockedScope": "As verificações de venda abrangem apenas os titulares que detêm o instrumento; as de compra abrangem todos, pois qualquer um o poderia comprar.",
+    "blockedReason": {
+      "approval": "vender {{ticker}} exigiria aprovação",
+      "holdPeriod": "{{ticker}} seria vendido após {{days}} dias (mínimo {{min}})",
+      "tradeLimit": "as operações de {{month}} chegariam a {{total}} (máximo {{max}})",
+      "checkFailed": "não foi possível executar a verificação de conformidade",
+      "other": "geraria: {{warning}}"
+    },
     "checksSkippedBadge": "Verificações ignoradas",
     "checksSkippedTitle": "Verificações ignoradas: {{checks}}",
     "checksSkippedInfo": "Não foi possível executar uma verificação opcional que requer o suplemento allotmint-pro. «compliance» significa que a operação não foi verificada face às suas regras de conformidade; «fundamental_screen» significa que os filtros de P/E e dívida/capital próprio acima (os que estiverem configurados) não foram aplicados a este candidato de compra.",

@@ -24,7 +24,7 @@ from backend.common.portfolio_utils import (
     compute_owner_performance,
     list_all_unique_tickers,
 )
-from backend.common.ticker_utils import split_ticker
+from backend.common.ticker_utils import canonical_ticker, split_ticker
 from backend.common.trade_metrics import (
     TRADE_LOG_PATH,
     load_and_compute_metrics,
@@ -518,6 +518,32 @@ def _new_compliance_warnings(owner: str, warnings: List[str], baselines: Dict[st
     return new_warnings
 
 
+def _holders_by_ticker(portfolios: Iterable[Dict]) -> Dict[str, Set[str]]:
+    """Map each canonical ticker to the owners whose accounts hold it."""
+
+    holders: Dict[str, Set[str]] = defaultdict(set)
+    for portfolio in portfolios:
+        for account in portfolio.get("accounts") or []:
+            for holding in account.get("holdings") or []:
+                ticker = canonical_ticker(holding.get("ticker"))
+                if ticker:
+                    holders[ticker].add(portfolio.get("owner", ""))
+    return holders
+
+
+def _owners_to_check(sig: Dict, owners: Sequence[str], holders: Dict[str, Set[str]]) -> Sequence[str]:
+    """Return the owners who could act on ``sig`` (#12017).
+
+    Any owner can buy an instrument, but only one holding it can sell it, so
+    a SELL is never checked (or reported as blocked) for a non-holder.
+    """
+
+    if sig["action"] != "SELL":
+        return owners
+    holding = holders.get(canonical_ticker(sig["ticker"]), set())
+    return [owner for owner in owners if owner in holding]
+
+
 def _check_signal_compliance(
     sig: Dict,
     owners: Iterable[str],
@@ -525,7 +551,7 @@ def _check_signal_compliance(
     baselines: Dict[str, Counter],
     failed_baselines: Set[str],
 ) -> tuple[List[str], bool, bool]:
-    """Run the compliance check for ``sig`` against every owner.
+    """Run the compliance check for ``sig`` against each of ``owners``.
 
     Returns ``(block_reasons, errored, baseline_failed)``; the signal is
     blocked when ``block_reasons`` is non-empty. Only warnings the proposed
@@ -628,7 +654,9 @@ def run(
 
     tickers = list(tickers) if tickers else list_all_unique_tickers()
 
-    owners = [pf.get("owner", "") for pf in list_portfolios()]
+    portfolios = list_portfolios()
+    owners = [pf.get("owner", "") for pf in portfolios]
+    holders = _holders_by_ticker(portfolios)
 
     df = prices.load_prices_for_tickers(tickers, days=60)
     snapshot: Dict[str, Dict] = {}
@@ -737,7 +765,11 @@ def run(
         compliance_errored = False
         if not compliance_unavailable:
             block_reasons, compliance_errored, baseline_failed = _check_signal_compliance(
-                sig, owners, cfg.require_pro_checks, compliance_baselines, failed_baselines
+                sig,
+                _owners_to_check(sig, owners, holders),
+                cfg.require_pro_checks,
+                compliance_baselines,
+                failed_baselines,
             )
             if block_reasons:
                 if blocked is not None:

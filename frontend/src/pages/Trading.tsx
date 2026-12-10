@@ -14,6 +14,9 @@ import {
   SignalStrength,
 } from '../components/SignalDetails';
 import { formatSignalAction } from '../utils/formatSignalAction';
+import { describeBlockedReason } from '../utils/blockedReason';
+import { createOwnerDisplayLookup } from '../utils/owners';
+import { useOwners } from '../components/support/useOwners';
 import useFetchWithRetry from '../hooks/useFetchWithRetry';
 import TableRowsSkeleton from '../components/skeletons/TableRowsSkeleton';
 import TextSkeleton from '../components/skeletons/TextSkeleton';
@@ -61,6 +64,7 @@ export default function Trading() {
   // Read directly rather than via useRoute(), which throws outside a provider.
   const selectedOwner = useContext(RouteContext)?.selectedOwner || undefined;
   const handleRetry = useCallback(() => setRetryNonce((n) => n + 1), []);
+  const ownerNames = createOwnerDisplayLookup(useOwners());
 
   // `getTradingPageData` bundles both the strategy-threshold settings and the
   // signal list in a single slow backend call (~10s+, see #7229/#3424), so
@@ -399,6 +403,10 @@ export default function Trading() {
                   {t(
                     'trading.blockedDescription',
                     'These instruments crossed the active thresholds, but the proposed trade would raise a new compliance warning, so no signal is shown for them.'
+                  )}{' '}
+                  {t(
+                    'trading.blockedScope',
+                    'Sell checks cover only owners who hold the instrument; buy checks cover every owner, since any of them could buy it.'
                   )}
                 </p>
                 <ul>
@@ -407,7 +415,12 @@ export default function Trading() {
                       <strong>
                         {b.ticker} {formatSignalAction(b.action)}
                       </strong>
-                      : {b.reasons.join('; ')}
+                      :{' '}
+                      {b.reasons
+                        .map((reason) =>
+                          describeBlockedReason(reason, ownerNames, t)
+                        )
+                        .join('; ')}
                       {b.baseline_failed && (
                         <>
                           {' '}

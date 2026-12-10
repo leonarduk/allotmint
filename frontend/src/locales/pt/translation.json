@@ -1778,7 +1778,9 @@
       "cashflowHeading": "Fluxo de caixa combinado",
       "year": "Ano",
       "total": "Combinado",
-      "assumptions": "Todos os valores estão em dinheiro de hoje: os fundos são convertidos com uma inflação de {{inflation}}% ao ano, e o crescimento do investimento escolhido acima é considerado antes da inflação e depois de comissões. O salário é apresentado após a contribuição para a pensão, o imposto sobre o rendimento e a National Insurance, e o rendimento de pensão após o imposto sobre o rendimento (sem National Insurance), às taxas de 2026/27 para Inglaterra, País de Gales e Irlanda do Norte, presumindo que escalões e isenções acompanham a inflação. {{taxFreeRule}} O dinheiro isento já levantado não é contado. A partir de 2029 só 2000 £ por ano de sacrifício salarial ficam isentas de National Insurance. {{orderRule}} Os levantamentos são feitos no início do ano; cada fundo permanece de resto investido e os pagamentos cessam quando se esgota. Quando um plano termina, o fundo restante passa para a outra pessoa, que levanta dele conforme necessário, isento se o plano terminou antes dos 75 anos e tributado caso contrário; a pensão do Estado e a de benefício definido desse plano cessam, e a despesa do agregado desce para dois terços. Imposto sucessório, pensões de sobrevivência e aumentos não são modelados. Enquanto alguém trabalhar aplicam-se as despesas atuais; depois, uma despesa na reforma de {{target}} por ano. O saldo poupado parte do valor atual das ISA e mantém esse valor em dinheiro de hoje; os montantes únicos são em dinheiro de hoje. Contam anos civis completos. No relief at source presume-se que o benefício às taxas superiores é pedido à HMRC.",
+      "spendingByLines": "A despesa de cada ano, a trabalhar ou na reforma, são as rubricas do orçamento familiar pagas nesse ano, por isso muda quando há rubricas que começam ou terminam. O orçamento de hoje, contando todas as rubricas, é de {{target}} por ano; um ano de reforma pode ser diferente.",
+      "spendingByTarget": "Enquanto alguém trabalhar aplicam-se as despesas atuais; depois, uma despesa na reforma de {{target}} por ano.",
+      "assumptions": "Todos os valores estão em dinheiro de hoje: os fundos são convertidos com uma inflação de {{inflation}}% ao ano, e o crescimento do investimento escolhido acima é considerado antes da inflação e depois de comissões. O salário é apresentado após a contribuição para a pensão, o imposto sobre o rendimento e a National Insurance, e o rendimento de pensão após o imposto sobre o rendimento (sem National Insurance), às taxas de 2026/27 para Inglaterra, País de Gales e Irlanda do Norte, presumindo que escalões e isenções acompanham a inflação. {{taxFreeRule}} O dinheiro isento já levantado não é contado. A partir de 2029 só 2000 £ por ano de sacrifício salarial ficam isentas de National Insurance. {{orderRule}} Os levantamentos são feitos no início do ano; cada fundo permanece de resto investido e os pagamentos cessam quando se esgota. Quando um plano termina, o fundo restante passa para a outra pessoa, que levanta dele conforme necessário, isento se o plano terminou antes dos 75 anos e tributado caso contrário; a pensão do Estado e a de benefício definido desse plano cessam, e a despesa do agregado desce para dois terços. Imposto sucessório, pensões de sobrevivência e aumentos não são modelados. {{spendingNote}} O saldo poupado parte do valor atual das ISA e mantém esse valor em dinheiro de hoje; os montantes únicos são em dinheiro de hoje. Contam anos civis completos. No relief at source presume-se que o benefício às taxas superiores é pedido à HMRC.",
       "status": {
         "working": "{{age}} anos, a trabalhar",
         "retired": "{{age}} anos, reformado",
@@ -1865,7 +1867,8 @@
       "statePensionHelper": "A nova pensão estatal completa para {{year}} é de {{weekly}} por semana ({{annual}} por ano) e exige 35 anos de contribuições para a National Insurance. Verifique o seu valor em gov.uk/check-state-pension e indique-o se for diferente.",
       "totalContribution": "Contribuições mensais totais: {{total}}",
       "definedBenefitExcluded": "Fora do fundo: {{accounts}}. Uma pensão de benefício definido paga um rendimento em vez de um fundo, por isso indique a pensão anual em pensões de benefício definido.",
-      "unreadPensionRecord": "O plano não lê {{files}} na pasta deste titular, por isso uma pensão registada apenas aí falta no fundo. Adicione-a como conta para a incluir.",
+      "unreadPensionRecord": "Pode faltar uma pensão no fundo: {{name}} tem um registo de pensão que esta previsão não utiliza. Se essa pensão não aparecer acima como conta, adicione-a para a incluir.",
+      "unreadPensionRecordLink": "Adicionar uma conta para {{name}}",
       "householdTotal": "Total de {{names}}",
       "contributionPerPerson": "{{first}}: {{firstAmount}}, {{second}}: {{secondAmount}}"
     },
@@ -1898,6 +1901,7 @@
     "pensionPot": "Fundo de pensão",
     "prediction": {
       "earliest": "Idade estimada de reforma mais cedo: {{age}}",
+      "desiredFromLines": "O valor desejado é o orçamento de hoje com todas as rubricas; a tabela de fluxo de caixa mostra o custo de cada ano.",
       "noBreakdown": "Não há repartição de rendimento disponível.",
       "onTrack": "Está no bom caminho: o rendimento anual projetado após impostos estimados de {{total}} atinge o seu objetivo de {{desired}}.",
       "onTrackWithAge": "Está no bom caminho: o rendimento projetado após impostos estimados de {{total}} atinge o seu objetivo de {{desired}}. O fundo sozinho, antes de impostos, poderia cobri-lo a partir dos {{age}} anos.",
@@ -1933,7 +1937,10 @@
       "runOut": "as poupanças esgotam-se em {{year}} ({{ages}}).",
       "lasts": "as poupanças duram até ao fim do plano; o saldo mais baixo é {{lowest}}.",
       "unknown": "o saldo das poupanças é desconhecido, por isso não é mostrada comparação.",
-      "failed": "não foi possível prever esta idade."
+      "failed": "não foi possível prever esta idade.",
+      "atChosenNamed": "{{name}}: reforma aos {{age}} anos (o seu plano):",
+      "atAgeNamed": "{{name}}: reforma aos {{age}} anos:",
+      "onlyOne": "Aqui só muda a idade de reforma de {{name}}. A idade de reforma de {{others}} não se altera."
     },
     "jumpToResult": "Ir para o resultado",
     "forecastButton": "Prever",
@@ -1952,7 +1959,8 @@
     },
     "projectedPot": "Fundo projetado aos {{age}} (dinheiro de hoje)",
     "spendingFromBudget": "Começa pelo seu orçamento familiar de {{amount}} por mês. Altere o orçamento ou mova o controlo para planear outro valor.",
-    "spendingFromLines": "Definido pelas rubricas do seu orçamento ({{amount}} por mês). Edite-as em Orçamento familiar.",
+    "spendingFromLines": "Todas as rubricas do orçamento somadas ({{amount}} por mês), incluindo as que começam ou terminam mais tarde, por isso os anos de reforma podem ser diferentes. Edite-as em Orçamento familiar.",
+    "spendingLinesLabel": "Orçamento mensal de hoje (todas as rubricas)",
     "statePensionLabel": "Pensão do Estado (£/ano)",
     "title": "Previsão de pensão",
     "contribution": {

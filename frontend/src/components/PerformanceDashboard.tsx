@@ -61,6 +61,8 @@ type Props = {
    */
   group?: string | null;
   asOf?: string | null;
+  /** Length of the period shown, chosen on the page; 0 means all history. */
+  days?: number;
 };
 
 // The benchmark alpha/tracking-error are measured against. Named on screen
@@ -108,14 +110,12 @@ const XIRR_REASON_KEYS: Record<string, string> = {
 // lib/metricPlausibility.ts and FractionMetric, shared with the group view
 // (#8570).
 
-export function PerformanceDashboard({ owner, group, asOf }: Props) {
+export function PerformanceDashboard({ owner, group, asOf, days = 365 }: Props) {
   const reporting = useReportingCurrency();
   const [data, setData] = useState<PerformancePoint[]>([]);
   const [err, setErr] = useState<string | null>(null);
-  const [days, setDays] = useState<number>(365);
-  // Glossary links carry the range this dashboard is showing: the range picker
-  // keeps it in local state rather than the URL, so without this the overlay's
-  // live sections would fall back to a year (#11616). 0 means "all" to the
+  // Glossary links carry the range this dashboard is showing, so the overlay's
+  // live sections don't fall back to a year (#11616). 0 means "all" to the
   // performance API, hence the 100-year window.
   const glossaryDays = days === 0 ? 36500 : days;
   const glossaryHref = (anchor: string) =>
@@ -416,20 +416,6 @@ export function PerformanceDashboard({ owner, group, asOf }: Props) {
     <div style={{ marginTop: "1rem" }}>
       <div style={{ marginBottom: "0.5rem" }}>
         <label style={{ fontSize: "0.85rem" }}>
-          {t("dashboard.range")}
-          <select
-            value={days}
-            onChange={(e) => setDays(Number(e.target.value))}
-            style={{ marginLeft: "0.25rem" }}
-          >
-            <option value={7}>{t("dashboard.rangeOptions.1w")}</option>
-            <option value={30}>{t("dashboard.rangeOptions.1m")}</option>
-            <option value={365}>{t("dashboard.rangeOptions.1y")}</option>
-            <option value={3650}>{t("dashboard.rangeOptions.10y")}</option>
-            <option value={0}>{t("dashboard.rangeOptions.max")}</option>
-          </select>
-        </label>
-        <label style={{ fontSize: "0.85rem", marginLeft: "1rem" }}>
           {t("dashboard.excludeCash")}
           <input
             type="checkbox"

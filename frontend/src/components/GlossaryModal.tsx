@@ -186,7 +186,7 @@ function GlossaryModal({
   const { pathname } = useLocation();
   // The page underneath may carry the portfolio in the path (/performance/alice)
   // rather than the query, and the link that opened the overlay may carry a
-  // range the page keeps in state (PerformanceDashboard's "since" picker), so
+  // range the page shows by default (and so keeps out of the URL), so
   // precedence is link, then current URL, then path. A portfolio kept only in
   // another component's state, with neither a path segment nor a query, is
   // deliberately left out: the surface then says it has no context rather than

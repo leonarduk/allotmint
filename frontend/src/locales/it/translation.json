@@ -261,7 +261,8 @@
       "trading": "Negoziazione",
       "trail": "Registro di controllo",
       "transactions": "Transazioni",
-      "watchlist": "Lista di osservazione"
+      "watchlist": "Lista di osservazione",
+      "portfolioperformance": "Rendimento del portafoglio"
     },
     "operationsLink": "Amministrazione",
     "opensInSeparateTab": "(si apre in una scheda separata)",
@@ -560,14 +561,15 @@
     "portfolioValue": "Valore del portafoglio",
     "reportingDate": "Data di rendicontazione",
     "previousDate": "Data precedente",
-    "range": "Allineare:",
     "rangeOptions": {
       "10y": "10y",
       "1m": "1 m",
       "1w": "1W",
       "1y": "1y",
       "3m": "3M",
-      "max": "Max"
+      "max": "Max",
+      "3y": "3A",
+      "5y": "5A"
     },
     "selectMember": "Seleziona un membro.",
     "timeWeightedReturn": "Rendimento ponderato nel tempo",
@@ -3999,7 +4001,6 @@
     "lastUpdated": "Ultimo aggiornamento: "
   },
   "dividends": {
-    "title": "Dividendi",
     "description": "Dividendi incassati, per periodo e per posizione. Gli importi in valute diverse sono mostrati separatamente, mai sommati.",
     "period": "Raggruppa per",
     "periods": {
@@ -4726,7 +4727,7 @@
       "market": "Un'istantanea delle condizioni generali di mercato e degli indici.",
       "movers": "Gli strumenti dei tuoi portafogli che si sono mossi di più, al rialzo o al ribasso.",
       "instrument": "Tutte le posizioni raggruppate per settore, con totali e rendimenti su più periodi.",
-      "performance": "Rendimenti nel tempo per un titolare, confrontati con un benchmark.",
+      "performance": "Come è andato un titolare o il nucleo familiare: rendimento nel tempo rispetto a un indice di riferimento, rendimento rispetto alla volatilità, rendimento per settore e proventi da dividendi, in quattro schede.",
       "transactions": "Registra acquisti, vendite e altre transazioni, oppure importale da un file CSV.",
       "dividends": "Dividendi incassati, per anno fiscale, anno o mese e per posizione, con il totale degli ultimi 12 mesi.",
       "cashdrag": "La liquidità inutilizzata di ogni conto, il tasso registrato, tassi citati e datati ammessi dal tipo di conto e la differenza annua. Solo informazioni e calcoli.",
@@ -5376,16 +5377,7 @@
     }
   },
   "riskReturn": {
-    "title": "Rendimento vs volatilità",
     "description": "Ogni conto, ogni titolare e l'intero portafoglio rappresentati per rendimento e volatilità, con indici di mercato per confronto. Seleziona o deseleziona una serie per mostrarla o nasconderla e aggiungi qualsiasi indice o ticker.",
-    "group": "Portafoglio",
-    "window": "Periodo",
-    "windows": {
-      "1y": "1 anno",
-      "3y": "3 anni",
-      "5y": "5 anni",
-      "10y": "10 anni"
-    },
     "entirePortfolio": "Intero portafoglio",
     "ownerTotal": "{{owner}} (tutti i conti)",
     "return": "Rendimento",
@@ -5998,5 +5990,16 @@
     "valueHistory": "Storico del valore di {{name}}",
     "valueHistoryList": "Storico del valore",
     "balanceHistoryList": "Storico del saldo: {{lender}}"
+  },
+  "portfolioPerformance": {
+    "periodLabel": "Periodo:",
+    "periodUnavailable": "{{chosen}} non è disponibile per rischio e rendimento, quindi viene mostrato {{shown}}.",
+    "tabs": {
+      "dividends": "Dividendi",
+      "overTime": "Nel tempo",
+      "risk": "Rischio e rendimento",
+      "sectors": "Rendimento per settore"
+    },
+    "tabsLabel": "Viste del rendimento"
   }
 }

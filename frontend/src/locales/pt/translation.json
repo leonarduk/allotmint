@@ -261,7 +261,8 @@
       "trading": "Negociação",
       "trail": "Trilha de auditoria",
       "transactions": "Transações",
-      "watchlist": "Lista de observação"
+      "watchlist": "Lista de observação",
+      "portfolioperformance": "Desempenho da carteira"
     },
     "operationsLink": "Administração",
     "opensInSeparateTab": "(abre em uma aba separada)",
@@ -560,14 +561,15 @@
     "portfolioValue": "Valor da carteira",
     "reportingDate": "Data do relatório",
     "previousDate": "Data anterior",
-    "range": "Intervalo:",
     "rangeOptions": {
       "10y": "10A",
       "1m": "1M",
       "1w": "1S",
       "1y": "1A",
       "3m": "3M",
-      "max": "MÁX"
+      "max": "MÁX",
+      "3y": "3A",
+      "5y": "5A"
     },
     "selectMember": "Selecione um membro.",
     "timeWeightedReturn": "Retorno ponderado no tempo",
@@ -3999,7 +4001,6 @@
     "lastUpdated": "Última atualização: "
   },
   "dividends": {
-    "title": "Dividendos",
     "description": "Rendimentos de dividendos recebidos, por período e por posição. Valores em moedas diferentes são mostrados em separado, nunca somados.",
     "period": "Agrupar por",
     "periods": {
@@ -4726,7 +4727,7 @@
       "market": "Um retrato das condições gerais do mercado e dos índices.",
       "movers": "Os instrumentos das suas carteiras que mais se moveram, para cima ou para baixo.",
       "instrument": "Todas as posições agrupadas por setor, com totais e retornos em vários períodos.",
-      "performance": "Rendibilidade ao longo do tempo de um titular, comparada com um índice de referência.",
+      "performance": "Como correu a um titular ou ao agregado: retorno ao longo do tempo face a um índice de referência, retorno face à volatilidade, desempenho por setor e rendimento de dividendos, em quatro separadores.",
       "transactions": "Registe compras, vendas e outras transações, ou importe-as de um CSV.",
       "dividends": "Dividendos recebidos, por ano fiscal, ano ou mês e por posição, com o total dos últimos 12 meses.",
       "cashdrag": "O dinheiro parado em cada conta, a taxa registada, taxas citadas e datadas que o tipo de conta permite e a diferença anual. Apenas informação e cálculo.",
@@ -5376,16 +5377,7 @@
     }
   },
   "riskReturn": {
-    "title": "Retorno vs volatilidade",
     "description": "Cada conta, cada titular e a carteira inteira representados por retorno e volatilidade, com índices de mercado para comparação. Marque ou desmarque uma série para mostrá-la ou ocultá-la, e adicione qualquer índice ou ticker.",
-    "group": "Carteira",
-    "window": "Período",
-    "windows": {
-      "1y": "1 ano",
-      "3y": "3 anos",
-      "5y": "5 anos",
-      "10y": "10 anos"
-    },
     "entirePortfolio": "Carteira inteira",
     "ownerTotal": "{{owner}} (todas as contas)",
     "return": "Retorno",
@@ -5998,5 +5990,16 @@
     "valueHistory": "Histórico de valor de {{name}}",
     "valueHistoryList": "Histórico de valor",
     "balanceHistoryList": "Histórico de saldo: {{lender}}"
+  },
+  "portfolioPerformance": {
+    "periodLabel": "Período:",
+    "periodUnavailable": "{{chosen}} não está disponível para risco e retorno, por isso é mostrado {{shown}}.",
+    "tabs": {
+      "dividends": "Dividendos",
+      "overTime": "Ao longo do tempo",
+      "risk": "Risco e retorno",
+      "sectors": "Desempenho por setor"
+    },
+    "tabsLabel": "Vistas de desempenho"
   }
 }

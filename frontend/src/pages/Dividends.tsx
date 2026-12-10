@@ -1,13 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { OwnerSelector } from '../components/OwnerSelector';
 import {
   getDividends,
   getGroupPortfolio,
-  getOwners,
   getPortfolio,
 } from '../api';
-import type { OwnerSummary, Transaction } from '../types';
+import type { Transaction } from '../types';
 import { useFetch } from '../hooks/useFetch';
 import { useHoldingRisk } from '../hooks/useHoldingRisk';
 import { useReportingCurrency } from '../hooks/useReportingCurrency';
@@ -38,10 +36,9 @@ import {
   DividendRiskNote,
 } from '../components/DividendRisk';
 import { DEFAULT_GROUP_SLUG } from '../utils/groups';
-import { sanitizeOwners } from '../utils/owners';
 import tableStyles from '../styles/table.module.css';
 
-const PERIODS: DividendPeriod[] = ['taxYear', 'year', 'month'];
+const GROUPINGS: DividendPeriod[] = ['taxYear', 'year', 'month'];
 
 const direction = <K extends string>(
   sort: SortState<K> | null,
@@ -51,11 +48,22 @@ const direction = <K extends string>(
   return sort.asc ? 'ascending' : 'descending';
 };
 
-export default function Dividends() {
+interface Props {
+  /** One owner's dividends; empty for everyone in `group`. */
+  owner?: string;
+  group?: string;
+  /** The group's members, when it is not the whole household. */
+  members?: string[];
+}
+
+/** The Dividends tab of the Portfolio performance page (#12003). */
+export default function Dividends({
+  owner = '',
+  group = DEFAULT_GROUP_SLUG,
+  members,
+}: Props) {
   const { t } = useTranslation();
   const reporting = useReportingCurrency();
-  const [owners, setOwners] = useState<OwnerSummary[]>([]);
-  const [owner, setOwner] = useState('');
   const [period, setPeriod] = useState<DividendPeriod>('taxYear');
 
   const [periodSort, setPeriodSort] = useState<SortState<PeriodSortKey>>({
@@ -65,29 +73,27 @@ export default function Dividends() {
   const [holdingSort, setHoldingSort] =
     useState<SortState<HoldingSortKey> | null>(null);
 
-  useEffect(() => {
-    getOwners()
-      .then((os) => setOwners(sanitizeOwners(os)))
-      .catch(() => setOwners([]));
-  }, []);
-
-  const fetchDividends = useCallback(
-    () => getDividends(owner ? { owner } : undefined),
-    [owner]
-  );
+  // A string, so a new array with the same members does not refetch.
+  const memberKey = members?.join('\n').toLowerCase() ?? null;
+  const fetchDividends = useCallback(async () => {
+    const rows = await getDividends(owner ? { owner } : undefined);
+    if (memberKey === null) return rows;
+    const wanted = new Set(memberKey.split('\n'));
+    return rows.filter((row) => wanted.has(row.owner.toLowerCase()));
+  }, [owner, memberKey]);
   // Held tickers let the page list holdings that have never paid, so "no
   // history" is shown as such rather than as a zero amount.
   const fetchHoldings = useCallback(async () => {
     const { accounts } = owner
       ? await getPortfolio(owner)
-      : await getGroupPortfolio(DEFAULT_GROUP_SLUG);
+      : await getGroupPortfolio(group);
     return {
       names: holdingsFromAccounts(accounts),
       marketValues: marketValuesFromAccounts(accounts),
       yields: yieldsFromAccounts(accounts),
       totalReturns: totalReturnsFromAccounts(accounts),
     };
-  }, [owner]);
+  }, [owner, group]);
   const dividends = useFetch<Transaction[]>(fetchDividends, [fetchDividends]);
   const holdings = useFetch(fetchHoldings, [fetchHoldings]);
 
@@ -133,8 +139,7 @@ export default function Dividends() {
   };
 
   return (
-    <div className="container mx-auto p-4">
-      <h2>{t('dividends.title')}</h2>
+    <div className="py-4">
       <p>{t('dividends.description')}</p>
 
       <div
@@ -145,14 +150,13 @@ export default function Dividends() {
           margin: '1rem 0',
         }}
       >
-        <OwnerSelector owners={owners} selected={owner} onSelect={setOwner} allValue="" />
         <label>
           {t('dividends.period')}{' '}
           <select
             value={period}
             onChange={(e) => setPeriod(e.target.value as DividendPeriod)}
           >
-            {PERIODS.map((p) => (
+            {GROUPINGS.map((p) => (
               <option key={p} value={p}>
                 {t(`dividends.periods.${p}`)}
               </option>

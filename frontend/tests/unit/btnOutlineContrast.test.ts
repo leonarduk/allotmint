@@ -22,7 +22,7 @@ function token(block: string, name: string): string {
 // First :root block is dark; the light override is the first media-query block.
 const darkRoot = css.slice(css.indexOf(":root"), css.indexOf("@media (prefers-color-scheme: light)"));
 const lightRoot = css.slice(css.indexOf("@media (prefers-color-scheme: light)"));
-const app = readFileSync(resolve(__dirname, "../../src/App.tsx"), "utf8");
+const view = readFileSync(resolve(__dirname, "../../src/pages/SectorPerformance.tsx"), "utf8");
 
 describe("btn-outline (#11692)", () => {
   it("takes its colours from theme tokens, not hard-coded white", () => {
@@ -46,9 +46,10 @@ describe("btn-outline (#11692)", () => {
   });
 
   it("export buttons on the instrument view use btn-outline", () => {
+    expect(view).toMatch(/'rounded btn-outline /);
     for (const aria of ["exportInstrumentsCsvAria", "exportInstrumentsPdfAria"]) {
-      const idx = app.indexOf(aria);
-      expect(app.slice(idx, idx + 200)).toContain("btn-outline");
+      const idx = view.indexOf(aria);
+      expect(view.slice(idx, idx + 100)).toContain("className={className}");
     }
   });
 });

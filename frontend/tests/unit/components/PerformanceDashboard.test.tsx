@@ -465,15 +465,16 @@ describe("PerformanceDashboard", () => {
     }
   });
 
-  // #11616: the range picker keeps its selection in state, so the glossary
+  // #11616: the range is chosen on the page and passed in, so the glossary
   // links have to carry it — otherwise the overlay explains a different window
   // from the one on screen.
   it("carries the selected range into its glossary links (#11616)", async () => {
-    const { container } = render(
+    const dashboard = (days?: number) => (
       <MemoryRouter>
-        <PerformanceDashboard owner="jane" />
-      </MemoryRouter>,
+        <PerformanceDashboard owner="jane" days={days} />
+      </MemoryRouter>
     );
+    const { container, rerender } = render(dashboard());
     await screen.findByTestId("reporting-date-summary");
 
     const glossaryHrefs = () =>
@@ -485,15 +486,19 @@ describe("PerformanceDashboard", () => {
       "/metrics-explained?days=365#alpha-vs-benchmark",
     );
 
-    await userEvent.selectOptions(screen.getByRole("combobox"), "30");
-    expect(glossaryHrefs()).toContain(
-      "/metrics-explained?days=30#alpha-vs-benchmark",
+    rerender(dashboard(30));
+    await waitFor(() =>
+      expect(glossaryHrefs()).toContain(
+        "/metrics-explained?days=30#alpha-vs-benchmark",
+      ),
     );
 
     // "Max" is sent to the API as a 100-year window, so the link says the same.
-    await userEvent.selectOptions(screen.getByRole("combobox"), "0");
-    expect(glossaryHrefs()).toContain(
-      "/metrics-explained?days=36500#max-drawdown",
+    rerender(dashboard(0));
+    await waitFor(() =>
+      expect(glossaryHrefs()).toContain(
+        "/metrics-explained?days=36500#max-drawdown",
+      ),
     );
   });
 
@@ -1148,16 +1153,17 @@ describe("PerformanceDashboard", () => {
           }),
         );
 
-      render(
+      const dashboard = (days?: number) => (
         <MemoryRouter>
-          <PerformanceDashboard owner="jane" />
-        </MemoryRouter>,
+          <PerformanceDashboard owner="jane" days={days} />
+        </MemoryRouter>
       );
+      const { rerender } = render(dashboard());
 
       await user.click(await screen.findByRole("button", { name: "Retry" }));
       // Changing the range starts a fresh load for the new window while the
       // retry for the old one is still in flight.
-      await user.selectOptions(screen.getByRole("combobox"), "30");
+      rerender(dashboard(30));
       await waitFor(() =>
         expect(screen.getByTestId("metric-tracking-error")).toHaveTextContent("2.00%"),
       );

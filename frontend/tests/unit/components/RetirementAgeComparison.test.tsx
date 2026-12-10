@@ -85,6 +85,8 @@ describe('RetirementAgeComparison verdict line (#11947)', () => {
     expect(line).not.toContain('little or no margin');
   });
 
+  // Regression guard, not a red test: the component already returns `unknown`
+  // when `savingsOutlook` is null (it sets `runOutYear` to undefined).
   it('claims no outcome when the balance is unknown (#11901)', async () => {
     // Still working with no salary entered, so no year has a known balance.
     const worker = {

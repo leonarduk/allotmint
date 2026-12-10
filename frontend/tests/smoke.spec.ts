@@ -108,6 +108,8 @@ type RouteConfig = {
   // Search string the page settles on when it adds its own state to the
   // URL (e.g. /watchlist appends ?list=<active list>, #10676).
   settledSearch?: string;
+  /** Where a legacy URL must end up. */
+  settledPathname?: string;
   extraAssertions?: (page: Page, target: URL) => Promise<void> | void;
 };
 
@@ -257,10 +259,14 @@ const ROUTES: RouteConfig[] = [
   {
     path: '/compliance',
     assertion: { kind: 'heading', name: 'Trading compliance' },
+    // The old warnings URL redirects to the Checks tab (#12004).
+    settledPathname: '/trade-compliance',
   },
   {
     path: '/compliance/demo-owner',
     assertion: { kind: 'heading', name: 'Trading compliance' },
+    // The old warnings URL redirects to the Checks tab (#12004).
+    settledPathname: '/trade-compliance/demo-owner',
   },
   {
     path: '/create-account',
@@ -487,7 +493,7 @@ test.describe('public route smoke coverage', () => {
       await page.goto(target.href);
 
       const settledPathname = await waitForStableRoutePathname(page);
-      if (settledPathname !== target.pathname) {
+      if (settledPathname !== target.pathname && !route.settledPathname) {
         await expect(getActiveRouteMarker(page)).toBeVisible();
         const redirectedMode = await getActiveRouteMarker(page).getAttribute('data-mode');
         expect(ACCEPTED_REDIRECT_MODES).toContain(redirectedMode);
@@ -496,6 +502,7 @@ test.describe('public route smoke coverage', () => {
       }
 
       const expectedUrl = new URL(target.href);
+      if (route.settledPathname) expectedUrl.pathname = route.settledPathname;
       if (route.settledSearch !== undefined) expectedUrl.search = route.settledSearch;
       await expect(page).toHaveURL(expectedUrl.href);
 

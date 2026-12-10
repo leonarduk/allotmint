@@ -125,16 +125,16 @@ export const HELP_COPY: HelpCopy[] = [
   },
   {
     mode: 'allocation',
-    titleKey: 'app.modes.allocation',
-    titleDefault: 'Allocation',
+    titleKey: 'help.pages.assetMixCurrentTitle',
+    titleDefault: 'Asset Mix: Current',
     descriptionKey: 'help.pages.allocation',
     descriptionDefault:
-      'How your holdings are split by asset class, sector and region.',
+      'How your holdings are split by asset class, sector and region. Its Target tab compares them with a target allocation and shows drift and rebalancing trades.',
   },
   {
     mode: 'rebalance',
-    titleKey: 'app.modes.rebalance',
-    titleDefault: 'Strategy',
+    titleKey: 'help.pages.assetMixTargetTitle',
+    titleDefault: 'Asset Mix: Target',
     descriptionKey: 'help.pages.rebalance',
     descriptionDefault:
       'Pick a target allocation from built-in or your own strategies, then see drift and the rebalancing trades to bring your portfolio back toward it.',

@@ -303,9 +303,11 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     defaultPath: () => '/watchlist',
   },
   {
+    // The Asset Mix page (#12005): Current tab here, Target tab at /strategy.
     mode: 'allocation',
     chatPurpose:
-      'Asset allocation charts by asset class, sector, region and account.',
+      'Asset mix, Current tab: allocation charts by asset class, sector, region and account.',
+    menuLabelKey: 'assetMix',
     routeSegment: 'allocation',
     section: 'user',
     menuCategory: 'dashboard',
@@ -322,14 +324,16 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     defaultPath: () => '/instrumentadmin',
   },
   {
-    // The Strategy page (#9653). The mode id stays 'rebalance' so saved tab
+    // The Target tab of Asset Mix, formerly the Strategy page (#9653, #12005).
+    // The mode id stays 'rebalance' so saved tab
     // config keeps working; /rebalance redirects here (see LEGACY_SEGMENTS).
     mode: 'rebalance',
     chatPurpose:
-      'Strategy: the investment plan, target allocation, drift and rebalancing.',
+      'Asset mix, Target tab (Strategy): target allocation, drift and rebalancing.',
     routeSegment: 'strategy',
     section: 'user',
     menuCategory: 'insights',
+    menuMergedInto: 'allocation',
     priority: 86,
     defaultPath: () => '/strategy',
   },

@@ -925,6 +925,58 @@ describe("App", () => {
     ).toBeInTheDocument();
   });
 
+  it.each([
+    ["/allocation?group=family&owner=alex&view=sector", "@/pages/AllocationCharts"],
+    ["/strategy?owner=alex", "@/pages/Strategy"],
+  ])("opens %s on its Asset Mix tab with the parameters intact (#12005)", async (entry, page) => {
+    const ShowUrl = () => {
+      const { pathname, search } = useLocation();
+      return <div data-testid="asset-mix-tab">{pathname + search}</div>;
+    };
+    vi.doMock(page, () => ({ default: ShowUrl }));
+    vi.doMock("@/api", async () => ({
+      ...(await vi.importActual<typeof import("@/api")>("@/api")),
+      getOwners: vi.fn().mockResolvedValue([]),
+      getGroups: vi.fn().mockResolvedValue([]),
+    }));
+    const { default: App } = await import("@/App");
+    const { configContext } = await import("@/ConfigContext");
+
+    render(
+      <configContext.Provider value={makeConfigValue()}>
+        <MemoryRouter initialEntries={[entry]}>
+          <App />
+        </MemoryRouter>
+      </configContext.Provider>,
+    );
+
+    expect(await screen.findByTestId("asset-mix-tab")).toHaveTextContent(entry);
+  });
+
+  it("still renders the classify page at /strategy/classify (#12005)", async () => {
+    vi.doMock("@/pages/ClassifyHoldings", () => ({
+      default: () => <div data-testid="classify-holdings" />,
+    }));
+    vi.doMock("@/api", async () => ({
+      ...(await vi.importActual<typeof import("@/api")>("@/api")),
+      getOwners: vi.fn().mockResolvedValue([]),
+      getGroups: vi.fn().mockResolvedValue([]),
+    }));
+    const { default: App } = await import("@/App");
+    const { configContext } = await import("@/ConfigContext");
+
+    render(
+      <configContext.Provider value={makeConfigValue()}>
+        <MemoryRouter initialEntries={["/strategy/classify?owner=alex"]}>
+          <App />
+        </MemoryRouter>
+      </configContext.Provider>,
+    );
+
+    expect(await screen.findByTestId("classify-holdings")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Target" })).toBeNull();
+  });
+
   it("hides disabled tabs and explains disabled deep links", async () => {
     window.history.pushState({}, "", "/movers");
 

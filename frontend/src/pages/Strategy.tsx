@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   getNewCashPlan,
   getOwners,
@@ -57,6 +57,7 @@ const errorText = (error: unknown) =>
 
 function useOwnerSelection() {
   const route = useRoute();
+  const [params, setParams] = useSearchParams();
   const [owners, setOwners] = useState<OwnerSummary[]>([]);
   const [ownersError, setOwnersError] = useState<string | null>(null);
   const [selectedOwner, setSelectedOwner] = useState('');
@@ -76,8 +77,12 @@ function useOwnerSelection() {
     };
   }, []);
 
-  // Route owner wins, else the signed-in user's owner, else owners[0] (#10753).
-  const preferred = useDefaultOwner(owners, route.selectedOwner);
+  // `?owner=` (shared with the Current tab, #12005) or the route owner wins,
+  // else the signed-in user's owner, else owners[0] (#10753).
+  const preferred = useDefaultOwner(
+    owners,
+    params.get('owner')?.trim() || route.selectedOwner
+  );
   useEffect(() => {
     if (!preferred) return;
     setSelectedOwner((current) => current || preferred);
@@ -86,6 +91,15 @@ function useOwnerSelection() {
   const selectOwner = (owner: string) => {
     setSelectedOwner(owner);
     route.setSelectedOwner(owner);
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.set('owner', owner);
+        next.delete('account'); // an account type picked for the previous owner
+        return next;
+      },
+      { replace: true }
+    );
   };
   return { owners, ownersError, selectedOwner, selectOwner };
 }

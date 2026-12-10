@@ -40,10 +40,9 @@ import DisabledFeature from './components/DisabledFeature';
 import AccountManagement from './pages/AccountManagement';
 import Reports from './pages/Reports';
 import ReportTemplateCreator from './pages/ReportTemplateCreator';
-import AllocationCharts from './pages/AllocationCharts';
+import AssetMix from './pages/AssetMix';
 import InstrumentAdmin from './pages/InstrumentAdmin';
 import AppHeader from './components/AppHeader';
-import Strategy from './pages/Strategy';
 import ClassifyHoldings from './pages/ClassifyHoldings';
 import PensionForecast from './pages/PensionForecast';
 import TaxTools from './pages/TaxTools';
@@ -147,7 +146,7 @@ export default function App({ onLogout }: AppProps) {
   );
 
   const scopeQuery = readRouteScopeQuery(location.search);
-  // Sub-page of Strategy for assigning asset classes (#9495).
+  // Sub-page of the Target tab for assigning asset classes (#9495).
   const isClassifyRoute = location.pathname === '/strategy/classify';
   const isReportCreationRoute =
     location.pathname === '/reports/new' ||
@@ -651,9 +650,14 @@ export default function App({ onLogout }: AppProps) {
         {mode === 'instrumentadmin' && <InstrumentAdmin />}
         {mode === 'dataadmin' && <DataAdmin />}
         {mode === 'watchlist' && <Ideas tab="watchlist" />}
-        {mode === 'allocation' && <AllocationCharts owners={owners} />}
-        {mode === 'rebalance' &&
-          (isClassifyRoute ? <ClassifyHoldings /> : <Strategy />)}
+        {(mode === 'allocation' ||
+          (mode === 'rebalance' && !isClassifyRoute)) && (
+          <AssetMix
+            tab={mode === 'allocation' ? 'current' : 'target'}
+            owners={owners}
+          />
+        )}
+        {mode === 'rebalance' && isClassifyRoute && <ClassifyHoldings />}
         {mode === 'market' && <MarketOverview />}
         {mode === 'movers' && <TopMovers />}
         {mode === 'reports' &&

@@ -175,6 +175,17 @@
     },
     "viewAlertsLink": "View recent alerts"
   },
+  "assetMix": {
+    "tabsLabel": "Asset mix views",
+    "tabs": {
+      "current": "Current",
+      "target": "Target"
+    },
+    "explain": {
+      "current": "Current: what is held now, for a whole group or one owner. It groups holdings differently from Target, so the two sets of figures need not match.",
+      "target": "Target: drift and trades by asset class for one owner at a time, with its own account filter. Current can show a whole group, so its figures need not match these."
+    }
+  },
   "allocation": {
     "accountCash": "{{owner}} {{account}}: {{name}}",
     "excludedNonPositive_one": "Excludes {{count}} holding with a zero or negative value (net {{amount}}), such as overdrawn cash. Dashboard totals include it, so Dashboard cash can differ from this chart.",
@@ -199,7 +210,7 @@
     "viewContribution": "View gain contribution",
     "chartsUnavailable": "Charts are unavailable in this environment.",
     "sleeve": "Sleeves",
-    "sleeveNote": "Value in each sleeve (core and e.g. speculative), from each owner's sleeve tags; set them up on the Strategy page."
+    "sleeveNote": "Value in each sleeve (core and e.g. speculative), from each owner's sleeve tags; set them up on the Target tab of Asset Mix."
   },
   "app": {
     "close": "Close",
@@ -224,6 +235,7 @@
       "virtual": "Virtual portfolio",
       "accounts": "Accounts",
       "alertsettings": "Alert Settings",
+      "assetMix": "Asset Mix",
       "allocation": "Allocation",
       "awscosts": "AWS Costs",
       "bots": "Bots",
@@ -4729,7 +4741,9 @@
       "trading": "Buy and sell candidates among the instruments you hold, from fixed momentum and risk rules set on the server. Informational, not trade instructions. Its Screen and Watchlist tabs filter lists by fundamentals and track instruments you don’t hold.",
       "screener": "Filter any watchlist or list of tickers by fundamentals such as P/E, margins, leverage or dividend yield.",
       "watchlist": "Track instruments you don't currently hold.",
-      "allocation": "How your holdings are split by asset class, sector and region.",
+      "assetMixCurrentTitle": "Asset Mix: Current",
+      "assetMixTargetTitle": "Asset Mix: Target",
+      "allocation": "How your holdings are split by asset class, sector and region. Its Target tab compares them with a target allocation and shows drift and rebalancing trades.",
       "rebalance": "Pick a target allocation from built-in or your own strategies, then see drift and the rebalancing trades to bring your portfolio back toward it.",
       "reports": "Generate and download portfolio reports.",
       "query": "Market value or gain for your own holdings over a date range, by owner and ticker, with save, share and export.",
@@ -4953,9 +4967,9 @@
   },
   "classify": {
     "title": "Classify holdings",
-    "intro": "These holdings have no asset class, so the Strategy page cannot count them towards your targets. Pick a class for each; it is saved to the instrument's metadata.",
+    "intro": "These holdings have no asset class, so the Target tab of Asset Mix cannot count them towards your targets. Pick a class for each; it is saved to the instrument's metadata.",
     "back": "Back to Strategy",
-    "noOwner": "Choose an owner on the Strategy page first.",
+    "noOwner": "Choose an owner on the Target tab of Asset Mix first.",
     "empty": "Every holding has an asset class — nothing to classify.",
     "loadError": "Could not load holdings for {{owner}}: {{error}}",
     "saveError": "Could not save: {{error}}",
@@ -5403,7 +5417,7 @@
     "addStrategy": "Add a strategy…",
     "strategyStandIns": "Priced on stand-ins: {{series}}",
     "strategyMissing": "no price history for {{sleeves}} over this period",
-    "strategyMethodology": "Strategies (from the Strategy page) are priced on one stand-in fund per asset class, such as VWRL.L for equity or PHAU.L for gold, with dividends reinvested where stored, rebalanced daily to their target weights. Cash earns the configured risk-free rate. A strategy is only plotted when every asset class has prices for the whole period."
+    "strategyMethodology": "Strategies (from the Target tab of Asset Mix) are priced on one stand-in fund per asset class, such as VWRL.L for equity or PHAU.L for gold, with dividends reinvested where stored, rebalanced daily to their target weights. Cash earns the configured risk-free rate. A strategy is only plotted when every asset class has prices for the whole period."
   },
   "cashDrag": {
     "unvalued": "Cash with no sterling value yet (no exchange rate) is left out of every figure here, in: {{accounts}}.",

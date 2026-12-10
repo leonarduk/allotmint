@@ -623,6 +623,45 @@ describe('Menu', () => {
     ).toBeInTheDocument();
   });
 
+  it.each([
+    ['both Asset Mix tabs enabled', {}, '/allocation', null],
+    ['the Current tab disabled', { allocation: false }, null, '/strategy'],
+    ['the Target tab disabled', { rebalance: false }, '/allocation', null],
+  ])(
+    'lists one Asset Mix entry with %s (#12005)',
+    (_label, overrides, assetMixHref, strategyHref) => {
+      render(
+        <configContext.Provider
+          value={{
+            ...configWithTransactions,
+            tabs: { ...configWithTransactions.tabs, ...overrides },
+          }}
+        >
+          <MemoryRouter initialEntries={['/strategy']}>
+            <Menu />
+          </MemoryRouter>
+        </configContext.Provider>
+      );
+      for (const category of ['dashboard', 'insights']) {
+        fireEvent.click(
+          screen.getByRole('button', {
+            name: i18n.t(`app.menuCategories.${category}`),
+          })
+        );
+        for (const [mode, href] of [
+          ['assetMix', category === 'dashboard' ? assetMixHref : null],
+          ['rebalance', category === 'insights' ? strategyHref : null],
+        ]) {
+          const link = screen.queryByRole('menuitem', {
+            name: i18n.t(`app.modes.${mode}`),
+          });
+          if (href) expect(link).toHaveAttribute('href', href);
+          else expect(link).toBeNull();
+        }
+      }
+    }
+  );
+
   it('hides menu categories whose tabs are all disabled, even in Family MVP mode', () => {
     // Visibility is driven purely by config: disable every insights/goals tab and
     // those categories disappear regardless of Family MVP being enabled.

@@ -175,6 +175,17 @@
     },
     "viewAlertsLink": "Ver alertas recentes"
   },
+  "assetMix": {
+    "tabsLabel": "Vistas da composição de ativos",
+    "tabs": {
+      "current": "Atual",
+      "target": "Alvo"
+    },
+    "explain": {
+      "current": "Atual: o que é detido agora, de um grupo inteiro ou de um titular. Agrupa as posições de forma diferente de Alvo, pelo que os valores podem não coincidir.",
+      "target": "Alvo: desvio e operações por classe de ativos para um titular de cada vez, com o seu próprio filtro de contas. Atual pode mostrar um grupo inteiro, pelo que os valores podem não coincidir."
+    }
+  },
   "allocation": {
     "accountCash": "{{owner}} {{account}}: {{name}}",
     "excludedNonPositive_one": "Exclui {{count}} posição com valor zero ou negativo (líquido {{amount}}), como numerário a descoberto. Os totais do painel incluem-na, pelo que o numerário do painel pode diferir deste gráfico.",
@@ -199,7 +210,7 @@
     "viewContribution": "Ver contribuição para o ganho",
     "chartsUnavailable": "Os gráficos não estão disponíveis neste ambiente.",
     "sleeve": "Blocos",
-    "sleeveNote": "Valor em cada bloco (núcleo e, p. ex., especulativo) segundo as atribuições de cada titular; configure-os na página Estratégia."
+    "sleeveNote": "Valor em cada bloco (núcleo e, p. ex., especulativo) segundo as atribuições de cada titular; configure-os no separador Alvo de Composição de ativos."
   },
   "app": {
     "skipToContent": "Saltar para o conteúdo principal",
@@ -224,6 +235,7 @@
       "virtual": "Carteira virtual",
       "accounts": "Contas",
       "alertsettings": "Configurações de alerta",
+      "assetMix": "Composição de ativos",
       "allocation": "Alocação",
       "awscosts": "Custos da AWS",
       "bots": "Bots",
@@ -4736,7 +4748,9 @@
       "trading": "Candidatos de compra e venda entre os instrumentos que detém, segundo regras fixas de momentum e risco definidas no servidor. Informativo, não são instruções de negociação.",
       "screener": "Filtre qualquer lista de observação ou lista de tickers por fundamentais como P/L, margens, alavancagem ou rendimento de dividendos.",
       "watchlist": "Acompanhe instrumentos que não detém atualmente.",
-      "allocation": "Como as suas posições se dividem por classe de ativos, setor e região.",
+      "assetMixCurrentTitle": "Composição de ativos: Atual",
+      "assetMixTargetTitle": "Composição de ativos: Alvo",
+      "allocation": "Como as suas posições se dividem por classe de ativos, setor e região. O separador Alvo compara-as com uma alocação alvo e mostra os desvios e as operações de reequilíbrio.",
       "rebalance": "Escolha uma alocação-alvo entre estratégias integradas ou suas, e veja o desvio e as operações de reequilíbrio para aproximar a sua carteira dela.",
       "reports": "Gere e transfira relatórios da carteira.",
       "query": "Valor de mercado ou ganho das suas próprias posições num intervalo de datas, por titular e ticker, com opções para guardar, partilhar e exportar.",
@@ -4960,9 +4974,9 @@
   },
   "classify": {
     "title": "Classificar posições",
-    "intro": "Estas posições não têm classe de ativos, por isso a página Estratégia não as conta para as suas metas. Escolha uma classe para cada uma; é guardada nos metadados do instrumento.",
+    "intro": "Estas posições não têm classe de ativos, por isso o separador Alvo de Composição de ativos não as conta para as suas metas. Escolha uma classe para cada uma; é guardada nos metadados do instrumento.",
     "back": "Voltar à Estratégia",
-    "noOwner": "Escolha primeiro um titular na página Estratégia.",
+    "noOwner": "Escolha primeiro um titular no separador Alvo de Composição de ativos.",
     "empty": "Todas as posições têm classe de ativos — nada a classificar.",
     "loadError": "Não foi possível carregar as posições de {{owner}}: {{error}}",
     "saveError": "Não foi possível guardar: {{error}}",
@@ -5410,7 +5424,7 @@
     "addStrategy": "Adicionar uma estratégia…",
     "strategyStandIns": "Avaliada com substitutos: {{series}}",
     "strategyMissing": "sem histórico de preços para {{sleeves}} neste período",
-    "strategyMethodology": "As estratégias (da página Estratégia) são avaliadas com um fundo substituto por classe de ativo, como VWRL.L para ações ou PHAU.L para ouro, com dividendos reinvestidos quando armazenados, e rebalanceadas diariamente para os pesos-alvo. O dinheiro rende a taxa livre de risco configurada. Uma estratégia só é mostrada quando todas as classes de ativo têm preços para todo o período."
+    "strategyMethodology": "As estratégias (do separador Alvo de Composição de ativos) são avaliadas com um fundo substituto por classe de ativo, como VWRL.L para ações ou PHAU.L para ouro, com dividendos reinvestidos quando armazenados, e rebalanceadas diariamente para os pesos-alvo. O dinheiro rende a taxa livre de risco configurada. Uma estratégia só é mostrada quando todas as classes de ativo têm preços para todo o período."
   },
   "cashDrag": {
     "unvalued": "O dinheiro sem valor em libras (sem taxa de câmbio) fica fora de todos os valores, em: {{accounts}}.",

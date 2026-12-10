@@ -175,6 +175,17 @@
     },
     "viewAlertsLink": "Letzte Alarme anzeigen"
   },
+  "assetMix": {
+    "tabsLabel": "Ansichten zum Anlagemix",
+    "tabs": {
+      "current": "Aktuell",
+      "target": "Ziel"
+    },
+    "explain": {
+      "current": "Aktuell: was derzeit gehalten wird, für eine ganze Gruppe oder einen Eigentümer. Die Positionen sind anders gruppiert als unter Ziel, daher müssen die Zahlen nicht übereinstimmen.",
+      "target": "Ziel: Abweichung und Trades nach Anlageklasse für jeweils einen Eigentümer, mit eigenem Kontofilter. Aktuell kann eine ganze Gruppe zeigen, daher müssen die Zahlen nicht übereinstimmen."
+    }
+  },
   "allocation": {
     "accountCash": "{{owner}} {{account}}: {{name}}",
     "excludedNonPositive_one": "Ohne {{count}} Position mit Wert null oder negativ (netto {{amount}}), z. B. überzogenes Bargeld. Die Dashboard-Summen enthalten sie, daher kann das Dashboard-Bargeld von diesem Diagramm abweichen.",
@@ -199,7 +210,7 @@
     "viewContribution": "Gewinnbeitrag anzeigen",
     "chartsUnavailable": "Diagramme sind in dieser Umgebung nicht verfügbar.",
     "sleeve": "Segmente",
-    "sleeveNote": "Wert je Segment (Kern und z. B. spekulativ) anhand der Segment-Zuordnungen jedes Eigentümers; einrichten auf der Seite Strategie."
+    "sleeveNote": "Wert je Segment (Kern und z. B. spekulativ) anhand der Segment-Zuordnungen jedes Eigentümers; einrichten auf dem Tab „Ziel“ unter Anlagemix."
   },
   "app": {
     "skipToContent": "Zum Hauptinhalt springen",
@@ -224,6 +235,7 @@
       "virtual": "Virtuelles Portfolio",
       "accounts": "Konten",
       "alertsettings": "Alarm-Einstellungen",
+      "assetMix": "Anlagemix",
       "allocation": "Allokation",
       "awscosts": "AWS-Kosten",
       "bots": "Bots",
@@ -4736,7 +4748,9 @@
       "trading": "Kauf- und Verkaufskandidaten unter Ihren gehaltenen Instrumenten, ermittelt nach festen Momentum- und Risikoregeln auf dem Server. Nur zur Information, keine Handelsanweisungen.",
       "screener": "Filtern Sie jede Beobachtungsliste oder Tickerliste nach Fundamentaldaten wie KGV, Margen, Verschuldung oder Dividendenrendite.",
       "watchlist": "Verfolgen Sie Instrumente, die Sie derzeit nicht halten.",
-      "allocation": "Wie sich Ihre Positionen auf Anlageklassen, Branchen und Regionen verteilen.",
+      "assetMixCurrentTitle": "Anlagemix: Aktuell",
+      "assetMixTargetTitle": "Anlagemix: Ziel",
+      "allocation": "Wie sich Ihre Positionen auf Anlageklassen, Branchen und Regionen verteilen. Der Tab „Ziel“ vergleicht sie mit einer Zielallokation und zeigt Abweichungen und Umschichtungen.",
       "rebalance": "Wählen Sie eine Zielallokation aus integrierten oder eigenen Strategien und sehen Sie die Abweichung sowie die Rebalancing-Trades, die Ihr Portfolio wieder dorthin bringen.",
       "reports": "Portfolioberichte erstellen und herunterladen.",
       "query": "Marktwert oder Gewinn Ihrer eigenen Positionen über einen Zeitraum, nach Eigentümer und Ticker, mit Speichern, Teilen und Export.",
@@ -4960,9 +4974,9 @@
   },
   "classify": {
     "title": "Positionen klassifizieren",
-    "intro": "Diese Positionen haben keine Anlageklasse und zählen daher auf der Strategie-Seite nicht zu Ihren Zielen. Wählen Sie für jede eine Klasse; sie wird in den Instrument-Metadaten gespeichert.",
+    "intro": "Diese Positionen haben keine Anlageklasse und zählen daher auf dem Tab „Ziel“ unter Anlagemix nicht zu Ihren Zielen. Wählen Sie für jede eine Klasse; sie wird in den Instrument-Metadaten gespeichert.",
     "back": "Zurück zur Strategie",
-    "noOwner": "Wählen Sie zuerst auf der Strategie-Seite einen Inhaber.",
+    "noOwner": "Wählen Sie zuerst auf dem Tab „Ziel“ unter Anlagemix einen Inhaber.",
     "empty": "Jede Position hat eine Anlageklasse – nichts zu klassifizieren.",
     "loadError": "Positionen für {{owner}} konnten nicht geladen werden: {{error}}",
     "saveError": "Speichern fehlgeschlagen: {{error}}",
@@ -5410,7 +5424,7 @@
     "addStrategy": "Strategie hinzufügen…",
     "strategyStandIns": "Bewertet über Stellvertreter: {{series}}",
     "strategyMissing": "keine Kurshistorie für {{sleeves}} in diesem Zeitraum",
-    "strategyMethodology": "Strategien (von der Strategie-Seite) werden über einen Stellvertreter-Fonds je Anlageklasse bewertet, etwa VWRL.L für Aktien oder PHAU.L für Gold, mit wiederangelegten Dividenden, sofern gespeichert, und täglich auf ihre Zielgewichte zurückgeführt. Barmittel verzinsen sich zum konfigurierten risikofreien Zins. Eine Strategie wird nur gezeigt, wenn jede Anlageklasse Kurse für den gesamten Zeitraum hat."
+    "strategyMethodology": "Strategien (vom Tab „Ziel“ unter Anlagemix) werden über einen Stellvertreter-Fonds je Anlageklasse bewertet, etwa VWRL.L für Aktien oder PHAU.L für Gold, mit wiederangelegten Dividenden, sofern gespeichert, und täglich auf ihre Zielgewichte zurückgeführt. Barmittel verzinsen sich zum konfigurierten risikofreien Zins. Eine Strategie wird nur gezeigt, wenn jede Anlageklasse Kurse für den gesamten Zeitraum hat."
   },
   "cashDrag": {
     "unvalued": "Bargeld ohne Pfundwert (kein Wechselkurs) fehlt in allen Zahlen hier, bei: {{accounts}}.",

@@ -190,7 +190,7 @@ describe('ClassifyHoldings page (#9495)', () => {
   it('asks for an owner when none is known', () => {
     renderPage('/strategy/classify');
     expect(
-      screen.getByText(/Choose an owner on the Strategy page/)
+      screen.getByText(/Choose an owner on the Target tab of Asset Mix/)
     ).toBeInTheDocument();
     expect(mockGetRebalancePlan).not.toHaveBeenCalled();
   });

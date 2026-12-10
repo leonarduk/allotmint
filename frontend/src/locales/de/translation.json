@@ -685,6 +685,7 @@
       "empty": "Keine Indexdaten"
     },
     "ownerTable": {
+      "livePriceEffect": "Live-Kurse verändern diese Summen um {{amount}} gegenüber den zuletzt gespeicherten Schlusskursen, die Rentenprognose und Strategie verwenden.",
       "portfolioPct": "Portfolio %",
       "totalValue": "Gesamtwert",
       "stockPct": "Aktien %",
@@ -2087,6 +2088,7 @@
       "chartHeading": "Rentenentnahmen und genutzte Ersparnisse"
     },
     "snapshot": {
+      "priceBasis": "Bewertet zu den zuletzt gespeicherten Schlusskursen. Das Dashboard nutzt Live-Kurse, soweit verfügbar, daher können seine Summen abweichen.",
       "pensionPot": "Rentenguthaben",
       "grandTotal": "Gesamtsumme (Renten und Ersparnisse)",
       "noValue": "Kein Pfundwert",
@@ -4951,6 +4953,7 @@
     }
   },
   "strategy": {
+    "priceBasis": "Bewertet zu den zuletzt gespeicherten Schlusskursen. Das Dashboard nutzt Live-Kurse, soweit verfügbar, daher können seine Summen abweichen.",
     "title": "Strategie",
     "intro": "Wählen Sie eine Zielallokation – eine integrierte Strategie, eine eigene oder individuelle Ziele – und vergleichen Sie dann Ihre Bestände damit. So sehen Sie, welche Rebalancing-Trades oder welcher Beitrag sie wieder in Ihr Toleranzband bringen würden.",
     "owner": "Portfolio-Inhaber",
@@ -4977,6 +4980,7 @@
       "save": "Ziele speichern"
     },
     "drift": {
+      "excludedNegative": "Ohne negative Werte von {{amount}}, etwa überzogenes Guthaben. Die Summen in Dashboard und Rentenprognose enthalten sie.",
       "ariaLabel": "Allokationsabweichung",
       "title": "Abweichung",
       "col": {

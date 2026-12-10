@@ -685,6 +685,7 @@
       "empty": "Sem dados de índices"
     },
     "ownerTable": {
+      "livePriceEffect": "Os preços em tempo real alteram estes totais em {{amount}} face aos últimos preços de fecho guardados, usados pela Previsão de reforma e pela Estratégia.",
       "portfolioPct": "% da carteira",
       "totalValue": "Valor total",
       "stockPct": "% em ações",
@@ -2087,6 +2088,7 @@
       "chartHeading": "Levantamentos da reforma e poupanças usadas"
     },
     "snapshot": {
+      "priceBasis": "Avaliado aos últimos preços de fecho guardados. O Painel usa preços em tempo real quando os tem, pelo que os seus totais podem diferir.",
       "pensionPot": "Fundo de pensões",
       "grandTotal": "Total geral (pensões e poupanças)",
       "noValue": "Sem valor em libras",
@@ -4951,6 +4953,7 @@
     }
   },
   "strategy": {
+    "priceBasis": "Avaliado aos últimos preços de fecho guardados. O Painel usa preços em tempo real quando os tem, pelo que os seus totais podem diferir.",
     "title": "Estratégia",
     "intro": "Escolha uma alocação-alvo (uma estratégia integrada, uma sua ou metas personalizadas), compare as suas posições com ela e veja que operações de reequilíbrio, ou que contribuição, a trariam de volta à sua banda de tolerância.",
     "owner": "Titular da carteira",
@@ -4977,6 +4980,7 @@
       "save": "Guardar metas"
     },
     "drift": {
+      "excludedNegative": "Exclui {{amount}} de valores negativos, como saldo a descoberto. Os totais do Painel e da Previsão de reforma incluem-nos.",
       "ariaLabel": "Desvio de alocação",
       "title": "Desvio",
       "col": {

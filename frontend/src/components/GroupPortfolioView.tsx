@@ -802,6 +802,13 @@ export function GroupPortfolioView({ slug, owners, onTradeInfo }: Props) {
     () => (asOfOverride ? storedAccounts : applyLiveQuotes(storedAccounts, liveQuotes)),
     [storedAccounts, liveQuotes, asOfOverride],
   );
+  // How far live prices move the totals from the stored closes that Pension
+  // Forecast and Strategy use, so the difference is stated (#11963).
+  const livePriceEffect = useMemo(() => {
+    const total = (accounts: typeof storedAccounts) =>
+      accounts.reduce((sum, acct) => sum + (acct.value_estimate_gbp ?? 0), 0);
+    return Math.round((total(filteredAccounts) - total(storedAccounts)) * 100) / 100;
+  }, [filteredAccounts, storedAccounts]);
 
   // The owner's whole portfolio value (ignoring any account-type filter, as
   // VaR is computed over every account): relative view shows VaR as a % of
@@ -1604,6 +1611,16 @@ export function GroupPortfolioView({ slug, owners, onTradeInfo }: Props) {
 
       {!portfolioLoading && ownerRows.length > 0 && (
         <IndexRowsToggle checked={showIndexRows} onChange={setShowIndexRows} />
+      )}
+      {!portfolioLoading && !relativeViewEnabled && livePriceEffect !== 0 && (
+        <p
+          data-testid="live-price-effect"
+          style={{ color: "var(--surface-muted-color)", fontSize: "0.85rem", margin: "0 0 0.5rem" }}
+        >
+          {t("group.ownerTable.livePriceEffect", {
+            amount: `${livePriceEffect > 0 ? "+" : ""}${reporting.format(livePriceEffect)}`,
+          })}
+        </p>
       )}
       {!portfolioLoading && ownerRows.length > 0 && (
         <div className={tableStyles.scrollContainer} style={{ marginBottom: "1rem" }}>

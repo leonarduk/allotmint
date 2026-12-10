@@ -457,3 +457,17 @@ describe('drift summary line', () => {
     );
   });
 });
+
+describe('DriftTable excluded negative values', () => {
+  it('says how much overdrawn cash the total leaves out (#11963)', () => {
+    renderTable(makePlan({ excluded_negative_value: -100 }));
+    expect(screen.getByTestId('drift-excluded-negative')).toHaveTextContent(
+      '-£100.00'
+    );
+  });
+
+  it('adds no line when nothing is excluded', () => {
+    renderTable(makePlan({ excluded_negative_value: 0 }));
+    expect(screen.queryByTestId('drift-excluded-negative')).toBeNull();
+  });
+});

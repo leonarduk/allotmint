@@ -1650,3 +1650,24 @@ def test_untargeted_equity_styles_count_as_broad_equity(targets, expected):
     income = {**_h("INC.L", 100, "equity"), "sub_asset_class": "equity_income"}
     holdings = bucket_for_policy(_portfolio(("isa", [growth, income])), AllocationPolicy(targets=targets))
     assert holdings.accounts[0].class_values == expected
+
+
+def test_overdrawn_cash_is_left_out_of_the_total_and_reported():
+    # Invented figures. The portfolio itself is worth 900: this is the gap a
+    # reader sees between Strategy and the Dashboard or Pension Forecast (#11963).
+    portfolio = _portfolio(
+        ("ISA", [_h("VWRL.L", 1000, "equity")]),
+        ("SIPP", [_h("CASH.GBP", -100, instrument_type="Cash")]),
+    )
+
+    plan = build_plan(portfolio, _policy(equity=100))
+
+    assert plan["total_value"] == 1000
+    assert plan["excluded_negative_value"] == -100
+    assert plan["total_value"] + plan["excluded_negative_value"] == 900
+
+
+def test_nothing_is_reported_excluded_without_negative_values():
+    plan = build_plan(_portfolio(("ISA", [_h("VWRL.L", 1000, "equity"), _h("CASH.GBP", 0)])), _policy(equity=100))
+
+    assert plan["excluded_negative_value"] == 0

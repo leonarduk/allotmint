@@ -60,3 +60,18 @@ describe('HouseholdSavingsSnapshot runway basis', () => {
     expect(screen.queryByText(/first retired year/)).toBeNull();
   });
 });
+
+describe('HouseholdSavingsSnapshot price basis', () => {
+  it('says which prices the grand total uses (#11963)', () => {
+    render(
+      <HouseholdSavingsSnapshot
+        people={[person as never]}
+        monthlyBudget={1000}
+        formatMoney={money}
+      />
+    );
+    expect(
+      screen.getByText(/latest stored closing prices/)
+    ).toBeInTheDocument();
+  });
+});

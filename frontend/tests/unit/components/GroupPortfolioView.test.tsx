@@ -408,6 +408,51 @@ describe("GroupPortfolioView", () => {
     );
   });
 
+  describe("live price effect on the totals (#11963)", () => {
+    const accounts = [
+      {
+        owner: "alice",
+        account_type: "isa",
+        value_estimate_gbp: 100,
+        holdings: [{ ticker: "AAA.L", units: 10, market_value_gbp: 100 }],
+      },
+    ];
+    const quote = (price: number) => ({
+      "AAA.L": {
+        price,
+        price_gbp: price,
+        currency: "GBP",
+        previous_close: 10,
+        change_pct: 0,
+        timestamp: "2024-01-01T12:00:00Z",
+        is_stale: false,
+        market_state: "REGULAR",
+      },
+    });
+
+    it("says how far live prices move the totals from the stored closes", async () => {
+      mockAllFetches({ accounts }, { liveQuotes: quote(9) });
+      renderWithConfig(<GroupPortfolioView slug="all" owners={ownerFixtures} />);
+
+      const note = await screen.findByTestId("live-price-effect");
+      expect(note).toHaveTextContent("-£10.00");
+      expect(note).toHaveTextContent("stored closing prices");
+    });
+
+    it("adds no note when live prices match the stored closes", async () => {
+      const fetchMock = mockAllFetches({ accounts }, { liveQuotes: quote(10) });
+      renderWithConfig(<GroupPortfolioView slug="all" owners={ownerFixtures} />);
+
+      await waitFor(() =>
+        expect(
+          fetchMock.mock.calls.some(([url]) => String(url).includes("/prices/live/quotes")),
+        ).toBe(true),
+      );
+      expect((await screen.findAllByText("Alice Example")).length).toBeGreaterThan(0);
+      expect(screen.queryByTestId("live-price-effect")).toBeNull();
+    });
+  });
+
   it("shows per-owner totals with percentages in relative view", async () => {
     const mockPortfolio = {
       name: "At a glance",

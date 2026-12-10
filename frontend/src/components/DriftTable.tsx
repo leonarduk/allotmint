@@ -530,6 +530,16 @@ export default function DriftTable({
           tolerance: pct.format(plan.policy.tolerance_pct),
         })}
       </p>
+      {(plan.excluded_negative_value ?? 0) < 0 && (
+        <p
+          className="mt-1 text-xs text-[var(--surface-muted-color)]"
+          data-testid="drift-excluded-negative"
+        >
+          {t('strategy.drift.excludedNegative', {
+            amount: gbp.format(plan.excluded_negative_value ?? 0),
+          })}
+        </p>
+      )}
     </section>
   );
 }

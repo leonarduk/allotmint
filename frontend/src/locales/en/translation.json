@@ -679,6 +679,7 @@
       "empty": "No index data"
     },
     "ownerTable": {
+      "livePriceEffect": "Live prices move these totals by {{amount}} compared with the latest stored closing prices, which Pension Forecast and Strategy use.",
       "portfolioPct": "Portfolio %",
       "totalValue": "Total Value",
       "stockPct": "Stock %",
@@ -2081,6 +2082,7 @@
       "chartHeading": "Pension withdrawals and savings used"
     },
     "snapshot": {
+      "priceBasis": "Valued at the latest stored closing prices. The Dashboard uses live prices where it has them, so its totals can differ.",
       "pensionPot": "Pension pot",
       "grandTotal": "Grand total (pensions and savings)",
       "noValue": "No pound value",
@@ -4944,6 +4946,7 @@
     }
   },
   "strategy": {
+    "priceBasis": "Valued at the latest stored closing prices. The Dashboard uses live prices where it has them, so its totals can differ.",
     "title": "Strategy",
     "intro": "Choose a target allocation — a built-in strategy, one of your own, or custom targets — then compare your holdings against it and see which rebalancing trades, or which contribution, would bring it back within your tolerance band.",
     "owner": "Portfolio owner",
@@ -4970,6 +4973,7 @@
       "save": "Save targets"
     },
     "drift": {
+      "excludedNegative": "Excludes {{amount}} of negative values, such as overdrawn cash. Dashboard and Pension Forecast totals include them.",
       "ariaLabel": "Allocation drift",
       "title": "Drift",
       "col": {

@@ -685,6 +685,7 @@
       "empty": "Aucune donnée d'indice"
     },
     "ownerTable": {
+      "livePriceEffect": "Les cours en direct modifient ces totaux de {{amount}} par rapport aux derniers cours de clôture enregistrés, utilisés par la Prévision de retraite et la Stratégie.",
       "portfolioPct": "% du portefeuille",
       "totalValue": "Valeur totale",
       "stockPct": "% en actions",
@@ -2087,6 +2088,7 @@
       "chartHeading": "Retraits de retraite et épargne utilisée"
     },
     "snapshot": {
+      "priceBasis": "Valorisé aux derniers cours de clôture enregistrés. Le tableau de bord utilise les cours en direct lorsqu'il les a, ses totaux peuvent donc différer.",
       "pensionPot": "Capital retraite",
       "grandTotal": "Total général (retraites et épargne)",
       "noValue": "Pas de valeur en livres",
@@ -4951,6 +4953,7 @@
     }
   },
   "strategy": {
+    "priceBasis": "Valorisé aux derniers cours de clôture enregistrés. Le tableau de bord utilise les cours en direct lorsqu'il les a, ses totaux peuvent donc différer.",
     "title": "Stratégie",
     "intro": "Choisissez une allocation cible (une stratégie intégrée, une des vôtres ou des cibles personnalisées), puis comparez vos positions avec elle et voyez quelles opérations de rééquilibrage, ou quel versement, la ramèneraient dans votre bande de tolérance.",
     "owner": "Titulaire du portefeuille",
@@ -4977,6 +4980,7 @@
       "save": "Enregistrer les cibles"
     },
     "drift": {
+      "excludedNegative": "Exclut {{amount}} de valeurs négatives, comme des liquidités à découvert. Les totaux du tableau de bord et de la Prévision de retraite les incluent.",
       "ariaLabel": "Écart d'allocation",
       "title": "Écart",
       "col": {

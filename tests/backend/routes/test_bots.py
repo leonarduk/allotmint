@@ -12,8 +12,9 @@ import backend.routes._admin as admin_gate
 import backend.routes.bots as bots_route
 from backend.agent import trading_agent
 from backend.auth import get_active_user
-from backend.bots import registry, runs
+from backend.bots import registry, runner, runs
 from backend.bots.registry import BotRunContext, BotSettings, RunResult, Schedule
+from backend.bots.run_records import RegistryRunRecordSource
 from backend.common.errors import PermissionDeniedError
 
 ADMIN = "admin@example.com"
@@ -278,3 +279,44 @@ def test_overdue_scheduled_bot_is_flagged(monkeypatch):
     by_id = {b["id"]: b for b in _client(monkeypatch).get("/bots").json()}
     assert by_id["price-refresh"]["overdue"] is True
     assert by_id["trading-agent"]["overdue"] is False  # not scheduled on this server
+
+
+def _page_run(owner="alex"):
+    result = RunResult(status="ok", summary="1 report written")
+    return runner.record_page_run(
+        "trading-agent", result, owner=owner, actor=USER, started_at=datetime.now(timezone.utc)
+    )
+
+
+def test_page_run_is_only_visible_to_that_owner(monkeypatch, fake_trading_bot):
+    _page_run()
+    client = _client(monkeypatch, identity=USER, disable_auth=False)
+
+    def deny(identity, owner, accounts_root=None):
+        raise PermissionDeniedError("no")
+
+    monkeypatch.setattr(bots_route, "ensure_owner_access", deny)
+    assert client.get("/bots/trading-agent").json()["last_run"] is None
+    assert client.get("/bots/trading-agent/runs").json() == []
+
+    monkeypatch.setattr(bots_route, "ensure_owner_access", lambda *args: None)
+    assert client.get("/bots/trading-agent").json()["last_run"]["owner"] == "alex"
+
+
+def test_page_run_does_not_release_run_now_or_replace_the_digest_run(monkeypatch, fake_trading_bot):
+    job = runner.start_run("trading-agent")
+    _page_run()
+    resp = _client(monkeypatch).post("/bots/trading-agent/run")
+    assert resp.status_code == 409
+    assert resp.json()["detail"]["run_id"] == job.id
+
+    runs.save_run(job.model_copy(update={"status": "ok", "summary": "job run"}))
+    assert RegistryRunRecordSource().latest_run("trading-agent").summary == "job run"
+
+
+def test_page_run_does_not_hide_an_overdue_schedule(fake_trading_bot):
+    old = datetime.now(timezone.utc) - timedelta(days=30)
+    runs.save_run(runs.RunRecord(id="old", bot_id="trading-agent", trigger="schedule", status="ok", started_at=old))
+    _page_run()
+    settings = fake_trading_bot.settings_model(**fake_trading_bot.default_settings())
+    assert runner.is_overdue(fake_trading_bot.default_schedule, settings, runs.list_runs("trading-agent"))

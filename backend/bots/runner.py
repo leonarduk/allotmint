@@ -33,7 +33,7 @@ from typing import Any, Dict, Iterable, Optional, Tuple
 
 from backend.auth import system_job_context
 from backend.bots.registry import Bot, BotRunContext, BotSettings, Cadence, RunResult, RunTrigger, Schedule, get_bot
-from backend.bots.runs import RunRecord, get_run, latest_run, list_runs, new_run_id, save_run
+from backend.bots.runs import RunRecord, get_run, list_runs, new_run_id, save_run
 from backend.bots.settings import load_settings
 from backend.common import feed_status
 from backend.config import config
@@ -136,7 +136,7 @@ def is_overdue(
 
     if schedule is None or not settings.enabled:
         return False
-    last = next((r for r in records if r.status not in ("skipped", "running")), None)
+    last = next((r for r in records if r.status not in ("skipped", "running") and not r.from_page), None)
     if last is None:
         return False
     period = max(_schedule_period(schedule), _CADENCE_PERIOD[settings.cadence])
@@ -146,8 +146,10 @@ def is_overdue(
 def running_record(bot: Bot, now: Optional[datetime] = None) -> Optional[RunRecord]:
     """The bot's in-progress run, ignoring ones older than its timeout."""
 
-    latest = latest_run(bot.id)
-    if latest is None or latest.status != "running":
+    # Not just the newest record: a page run or a skipped firing can be saved
+    # while an older run is still going.
+    latest = next((r for r in list_runs(bot.id) if r.status == "running"), None)
+    if latest is None:
         return None
     if (now or _now()) - latest.started_at > timedelta(minutes=bot.timeout_minutes):
         logger.warning(
@@ -327,6 +329,31 @@ def execute(
     return finished, result.raw
 
 
+# ─────────────────────────────── page runs ────────────────────────────────
+
+
+def record_page_run(
+    bot_id: str, result: RunResult, *, owner: str, actor: Optional[str], started_at: datetime
+) -> RunRecord:
+    """Record work a page already did with ``bot_id``'s own code (#12015).
+
+    The work is not run again. The record belongs to ``owner``, so only callers
+    with access to that owner see it. A store failure is logged, never raised.
+    """
+
+    record = RunRecord(
+        id=new_run_id(),
+        bot_id=bot_id,
+        trigger="event",
+        status="running",
+        started_at=started_at,
+        actor=actor,
+        owner=owner,
+        from_page=True,
+    )
+    return _safe_save(_finish(record, result, _now()))
+
+
 # ─────────────────────────────── run now ──────────────────────────────────
 
 
@@ -447,6 +474,7 @@ __all__ = [
     "is_overdue",
     "last_scheduled_run",
     "next_due",
+    "record_page_run",
     "running_record",
     "start_run",
     "trigger_for_event",

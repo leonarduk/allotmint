@@ -7,6 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from backend.app import create_app
+from backend.bots import runs
 from backend.bots.registry import BotRunContext
 from backend.common import ledger_performance as lp
 from backend.common.accounts_store import LocalAccountsStore
@@ -266,6 +267,21 @@ def test_generate_books_one_clearly_marked_interest_row(client, owner_dir):
     assert booked["generated_interest_period"] == body["period"]
     assert "generated" in booked["reason"]
     assert body["transaction_id"].endswith(f":{len(rows) - 1}")
+
+
+def test_booking_from_the_account_page_is_the_interest_bots_last_run(client, owner_dir):
+    _seed(owner_dir)
+    assert _generate(client, dry_run=True).json()["status"] == PREVIEWED
+    assert runs.list_runs("interest-generator") == []
+
+    booked = _generate(client).json()
+    _generate(client)  # already booked: the first run stands
+
+    last = {b["id"]: b for b in client.get("/bots").json()}["interest-generator"]["last_run"]
+    assert (last["status"], last["owner"]) == ("ok", OWNER)
+    assert last["summary"] == "Booked interest on 1 account for 1 owner"
+    assert last["report"]["booked"][0]["period"] == booked["period"]
+    assert len(runs.list_runs("interest-generator")) == 1
 
 
 def test_generating_the_same_period_twice_books_it_once(client, owner_dir):

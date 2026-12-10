@@ -16,9 +16,10 @@ from the Bots page ("Run now") and from a local server's ``local_bot_schedule``.
 from __future__ import annotations
 
 import logging
-from datetime import date
+from datetime import date, datetime
 from typing import Any, Dict, List, Optional
 
+from backend.bots import runner
 from backend.bots.digest_models import Severity
 from backend.bots.registry import (
     BotKind,
@@ -35,6 +36,7 @@ from backend.interest.accrual import interest_settings
 from backend.interest.generate import (
     ALREADY_BOOKED,
     SKIPPED,
+    GenerationResult,
     InterestError,
     account_documents,
     generate_interest,
@@ -51,6 +53,27 @@ class InterestBotSettings(BotSettings):
     """Public, non-secret settings shown on the Bots page."""
 
     cadence: Cadence = "daily"
+
+
+def record_page_run(result: GenerationResult, *, actor: Optional[str], started_at: datetime) -> None:
+    """Show interest booked from the account page as the bot's last run."""
+    context = BotRunContext(run_id="", bot_id=BOT_ID, trigger="event", started_at=started_at, actor=actor)
+    row = _row(result.owner, result.account, result)
+    outcome = _summarise([row], [row], [], context)
+    # The owner has just done this, so it is not news for their digest.
+    outcome.report = {"booked": [row], "attempted": [row], "failed": []}
+    runner.record_page_run(BOT_ID, outcome, owner=result.owner, actor=actor, started_at=started_at)
+
+
+def _row(owner: str, account: str, result: GenerationResult) -> Dict[str, Any]:
+    return {
+        "owner": owner,
+        "account": account,
+        "status": result.status,
+        "period": result.period_key,
+        "rate_pct": result.rate_pct,
+        "amount_minor": result.amount_minor,
+    }
 
 
 class InterestGeneratorBot:
@@ -110,16 +133,7 @@ class InterestGeneratorBot:
                 continue
             if result.status in (ALREADY_BOOKED, SKIPPED):
                 continue
-            rows.append(
-                {
-                    "owner": owner,
-                    "account": account,
-                    "status": result.status,
-                    "period": result.period_key,
-                    "rate_pct": result.rate_pct,
-                    "amount_minor": result.amount_minor,
-                }
-            )
+            rows.append(_row(owner, account, result))
         return rows
 
     def _is_due(self, store: Any, owner: str, account: str, today: date) -> bool:

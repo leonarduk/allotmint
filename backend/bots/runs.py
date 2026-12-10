@@ -47,6 +47,9 @@ class RunRecord(BaseModel):
     tokens_in: Optional[int] = None
     tokens_out: Optional[int] = None
     cost_usd: Optional[float] = None
+    # A page's own action on one owner (``runner.record_page_run``), not a run
+    # of the job: shown as a run, ignored by the overdue check and the digest.
+    from_page: bool = False
 
     @field_validator("started_at", "finished_at")
     @classmethod

@@ -17,6 +17,7 @@ from backend.common.portfolio_cache import sharing_performance_inputs
 from backend.config import config
 from backend.routes._accounts import resolve_accounts_root, resolve_owner_directory
 from backend.routes._group_errors import raise_group_not_found
+from backend.timeseries.cache import cache_only
 from backend.utils.pricing_dates import PricingDateCalculator
 
 router = APIRouter(tags=["performance"])
@@ -214,10 +215,14 @@ def owner_total_return(
     """Return ``owner``'s total return (price plus income, net of deposits) over ``days`` (#10763).
 
     Both figures are ``None`` when the owner has no transaction ledger.
+    The ``period_gain_*`` fields are :func:`portfolio_utils.compute_period_gain`.
     """
     owner = _authorised_owner(owner, request, identity)
     try:
-        result = portfolio_utils.compute_total_return(owner, days, pricing_date=_resolve_as_of(as_of))
+        pricing_date = _resolve_as_of(as_of)
+        result = portfolio_utils.compute_total_return(owner, days, pricing_date=pricing_date)
+        with cache_only():
+            gain = portfolio_utils.compute_period_gain(owner, days, pricing_date=pricing_date)
     except FileNotFoundError:
         raise_owner_not_found(owner)
     return {
@@ -225,6 +230,7 @@ def owner_total_return(
         "days": days,
         "total_return_gbp": result["total_return_gbp"] if result else None,
         "total_return_pct": result["total_return_pct"] if result else None,
+        **gain,
     }
 
 
@@ -461,7 +467,8 @@ def group_twr(slug: str, days: int = 365, as_of: str | None = None):
     one member's transaction ledger could not be found. The figure is
     rebuilt from the other members' pooled ledgers, so it leaves those
     members out (#9169); see ``compute_time_weighted_return`` for the
-    fallback when no member has a ledger (#7228).
+    fallback when no member has a ledger (#7228). The ``period_gain_*`` fields
+    are the same window in pounds (:func:`portfolio_utils.compute_period_gain`).
     """
     slug = _validate_owner_slug(slug, "slug")
     try:
@@ -472,7 +479,9 @@ def group_twr(slug: str, days: int = 365, as_of: str | None = None):
             group=True,
             include_missing_members=True,
         )
+        gain = portfolio_utils.compute_period_gain(slug, days, pricing_date=_resolve_as_of(as_of), group=True)
         return {
+            **gain,
             "group": slug,
             "time_weighted_return": val,
             "partial": bool(missing_members),

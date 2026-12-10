@@ -3357,23 +3357,28 @@
     "unchanged": "unverändert"
   },
   "portfolioSummary": {
-    "fxCause": "({{count}} ohne Wechselkurs)",
-    "reasonNoCostBasis": "keine verlässliche Anschaffungsbasis",
-    "reasonNoPrice": "kein Kurs",
-    "reasonNoCostBasisOrPrice": "keine verlässliche Anschaffungsbasis oder kein Kurs",
-    "gainUnavailable": "Gewinn für alle {{total}} Positionen nicht verfügbar ({{reason}}){{fxCause}}",
-    "excludesBoth": "Ohne {{unknown}} von {{total}} Positionen ohne verlässliche Anschaffungsbasis und {{unpriced}} ohne Kurs{{fxCause}}",
-    "excludesNoCostBasis": "Ohne {{unknown}} von {{total}} Positionen ohne verlässliche Anschaffungsbasis",
-    "excludesNoPrice": "Ohne {{unpriced}} von {{total}} Positionen ohne Kurs{{fxCause}}",
     "stockValue": "Aktienwert",
     "totalCash": "Bargeld gesamt",
     "overdrawnCash": "Enthält {{amount}} an negativen (überzogenen) Bargeldsalden, die diese Summe senken.",
     "totalValue": "Gesamtwert",
-    "gainLoss": "Gewinn/Verlust",
     "excludesNoFx_one": "Ohne {{count}} Position ohne Wechselkurs",
     "excludesNoFx_other": "Ohne {{count}} Positionen ohne Wechselkurs",
-    "includesEstimated_one": "Enthält {{count}} Position mit geschätzten Kosten (Gewinn seit der Schätzung, nicht seit dem Kauf)",
-    "includesEstimated_other": "Enthält {{count}} Positionen mit geschätzten Kosten (Gewinn seit der Schätzung, nicht seit dem Kauf)"
+    "gainLoss1d": "Gewinn/Verlust (1 Tag)",
+    "gainLoss1y": "Gewinn/Verlust (1 Jahr)",
+    "gainPeriodLabel": "Zeitraum für Gewinn/Verlust",
+    "gainPeriod1d": "1 Tag",
+    "gainPeriod1y": "1 Jahr",
+    "gainSince": "Seit {{date}}, dem Beginn des Transaktionsverlaufs",
+    "gainUnavailable": {
+      "noDayData": "Keine Daten zur Tagesveränderung",
+      "unpriced": "Für einige Positionen gibt es keinen Kurs",
+      "noLedger": "Kein Transaktionsverlauf",
+      "missingMembers": "Für einige Mitglieder gibt es keinen Transaktionsverlauf",
+      "partialHistory": "Der Transaktionsverlauf passt nicht zum aktuellen Portfoliowert",
+      "accountFilter": "Für eine einzelne Kontoart nicht verfügbar",
+      "implausible": "Der Wert ist unplausibel",
+      "loadFailed": "Der Wert konnte nicht geladen werden"
+    }
   },
   "performanceDiagnostics": {
     "sameDay": "am selben Tag",

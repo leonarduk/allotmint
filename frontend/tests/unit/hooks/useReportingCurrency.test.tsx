@@ -142,6 +142,10 @@ describe('useReportingCurrency', () => {
 });
 
 describe('PortfolioSummary in a non-GBP base currency', () => {
+  const gain = {
+    '1d': { status: 'ok', gbp: 0, pct: 0, since: null },
+    '1y': { status: 'ok', gbp: 200, pct: 25, since: null },
+  } as const;
   const totals = computePortfolioTotals([
     {
       account_type: 'ISA',
@@ -177,7 +181,7 @@ describe('PortfolioSummary in a non-GBP base currency', () => {
     const Wrapper = wrapperFor('USD');
     render(
       <Wrapper>
-        <PortfolioSummary totals={totals} />
+        <PortfolioSummary totals={totals} gain={gain} />
       </Wrapper>
     );
 
@@ -198,7 +202,7 @@ describe('PortfolioSummary in a non-GBP base currency', () => {
     const Wrapper = wrapperFor('USD');
     render(
       <Wrapper>
-        <PortfolioSummary totals={totals} />
+        <PortfolioSummary totals={totals} gain={gain} />
       </Wrapper>
     );
 

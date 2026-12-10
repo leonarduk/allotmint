@@ -3350,23 +3350,28 @@
     "unchanged": "unchanged"
   },
   "portfolioSummary": {
-    "fxCause": "({{count}} with no FX rate)",
-    "reasonNoCostBasis": "no reliable cost basis",
-    "reasonNoPrice": "no price",
-    "reasonNoCostBasisOrPrice": "no reliable cost basis or no price",
-    "gainUnavailable": "Gain unavailable for all {{total}} holdings ({{reason}}){{fxCause}}",
-    "excludesBoth": "Excludes {{unknown}} of {{total}} holdings with no reliable cost basis and {{unpriced}} with no price{{fxCause}}",
-    "excludesNoCostBasis": "Excludes {{unknown}} of {{total}} holdings with no reliable cost basis",
-    "excludesNoPrice": "Excludes {{unpriced}} of {{total}} holdings with no price{{fxCause}}",
     "stockValue": "Stock value",
     "totalCash": "Total cash",
     "overdrawnCash": "Includes {{amount}} of negative (overdrawn) cash balances, which lower this total.",
     "totalValue": "Total value",
-    "gainLoss": "Gain/loss",
     "excludesNoFx_one": "Excludes {{count}} holding with no FX rate",
     "excludesNoFx_other": "Excludes {{count}} holdings with no FX rate",
-    "includesEstimated_one": "Includes {{count}} holding with an estimated cost (gain since the estimate, not since purchase)",
-    "includesEstimated_other": "Includes {{count}} holdings with an estimated cost (gain since the estimate, not since purchase)"
+    "gainLoss1d": "Gain/loss (1 day)",
+    "gainLoss1y": "Gain/loss (1 year)",
+    "gainPeriodLabel": "Gain/loss period",
+    "gainPeriod1d": "1 day",
+    "gainPeriod1y": "1 year",
+    "gainSince": "Since {{date}}, when the transaction history starts",
+    "gainUnavailable": {
+      "noDayData": "No day change data",
+      "unpriced": "Some holdings have no price",
+      "noLedger": "No transaction history",
+      "missingMembers": "Some members have no transaction history",
+      "partialHistory": "The transaction history does not match the current portfolio value",
+      "accountFilter": "Not available for one account type",
+      "implausible": "The figure is implausible",
+      "loadFailed": "The figure could not be loaded"
+    }
   },
   "performanceDiagnostics": {
     "sameDay": "same day",

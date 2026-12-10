@@ -3357,23 +3357,28 @@
     "unchanged": "invariato"
   },
   "portfolioSummary": {
-    "fxCause": "({{count}} senza tasso di cambio)",
-    "reasonNoCostBasis": "nessuna base di costo affidabile",
-    "reasonNoPrice": "nessun prezzo",
-    "reasonNoCostBasisOrPrice": "nessuna base di costo affidabile o nessun prezzo",
-    "gainUnavailable": "Guadagno non disponibile per tutte le {{total}} posizioni ({{reason}}){{fxCause}}",
-    "excludesBoth": "Esclude {{unknown}} posizioni su {{total}} senza base di costo affidabile e {{unpriced}} senza prezzo{{fxCause}}",
-    "excludesNoCostBasis": "Esclude {{unknown}} posizioni su {{total}} senza base di costo affidabile",
-    "excludesNoPrice": "Esclude {{unpriced}} posizioni su {{total}} senza prezzo{{fxCause}}",
     "stockValue": "Valore azionario",
     "totalCash": "Liquidità totale",
     "overdrawnCash": "Include {{amount}} di saldi di liquidità negativi (scoperti), che riducono questo totale.",
     "totalValue": "Valore totale",
-    "gainLoss": "Guadagno/perdita",
     "excludesNoFx_one": "Esclude {{count}} posizione senza tasso di cambio",
     "excludesNoFx_other": "Esclude {{count}} posizioni senza tasso di cambio",
-    "includesEstimated_one": "Include {{count}} posizione con costo stimato (guadagno dalla stima, non dall'acquisto)",
-    "includesEstimated_other": "Include {{count}} posizioni con costo stimato (guadagno dalla stima, non dall'acquisto)"
+    "gainLoss1d": "Guadagno/perdita (1 giorno)",
+    "gainLoss1y": "Guadagno/perdita (1 anno)",
+    "gainPeriodLabel": "Periodo di guadagno/perdita",
+    "gainPeriod1d": "1 giorno",
+    "gainPeriod1y": "1 anno",
+    "gainSince": "Dal {{date}}, inizio dello storico delle transazioni",
+    "gainUnavailable": {
+      "noDayData": "Nessun dato sulla variazione giornaliera",
+      "unpriced": "Alcune posizioni non hanno un prezzo",
+      "noLedger": "Nessuno storico delle transazioni",
+      "missingMembers": "Alcuni membri non hanno uno storico delle transazioni",
+      "partialHistory": "Lo storico delle transazioni non corrisponde al valore attuale del portafoglio",
+      "accountFilter": "Non disponibile per un singolo tipo di conto",
+      "implausible": "Il dato non è plausibile",
+      "loadFailed": "Impossibile caricare il dato"
+    }
   },
   "performanceDiagnostics": {
     "sameDay": "stesso giorno",

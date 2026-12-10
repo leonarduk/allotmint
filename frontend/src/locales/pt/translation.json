@@ -3357,23 +3357,28 @@
     "unchanged": "sem alteração"
   },
   "portfolioSummary": {
-    "fxCause": "({{count}} sem taxa de câmbio)",
-    "reasonNoCostBasis": "sem base de custo fiável",
-    "reasonNoPrice": "sem preço",
-    "reasonNoCostBasisOrPrice": "sem base de custo fiável ou sem preço",
-    "gainUnavailable": "Ganho indisponível para todas as {{total}} posições ({{reason}}){{fxCause}}",
-    "excludesBoth": "Exclui {{unknown}} de {{total}} posições sem base de custo fiável e {{unpriced}} sem preço{{fxCause}}",
-    "excludesNoCostBasis": "Exclui {{unknown}} de {{total}} posições sem base de custo fiável",
-    "excludesNoPrice": "Exclui {{unpriced}} de {{total}} posições sem preço{{fxCause}}",
     "stockValue": "Valor de ações",
     "totalCash": "Dinheiro total",
     "overdrawnCash": "Inclui {{amount}} de saldos de numerário negativos (a descoberto), que reduzem este total.",
     "totalValue": "Valor total",
-    "gainLoss": "Ganho/perda",
     "excludesNoFx_one": "Exclui {{count}} posição sem taxa de câmbio",
     "excludesNoFx_other": "Exclui {{count}} posições sem taxa de câmbio",
-    "includesEstimated_one": "Inclui {{count}} posição com custo estimado (ganho desde a estimativa, não desde a compra)",
-    "includesEstimated_other": "Inclui {{count}} posições com custo estimado (ganho desde a estimativa, não desde a compra)"
+    "gainLoss1d": "Ganho/perda (1 dia)",
+    "gainLoss1y": "Ganho/perda (1 ano)",
+    "gainPeriodLabel": "Período do ganho/perda",
+    "gainPeriod1d": "1 dia",
+    "gainPeriod1y": "1 ano",
+    "gainSince": "Desde {{date}}, quando começa o histórico de transações",
+    "gainUnavailable": {
+      "noDayData": "Sem dados de variação diária",
+      "unpriced": "Algumas posições não têm preço",
+      "noLedger": "Sem histórico de transações",
+      "missingMembers": "Alguns membros não têm histórico de transações",
+      "partialHistory": "O histórico de transações não corresponde ao valor atual da carteira",
+      "accountFilter": "Não disponível para um só tipo de conta",
+      "implausible": "O valor não é plausível",
+      "loadFailed": "Não foi possível carregar o valor"
+    }
   },
   "performanceDiagnostics": {
     "sameDay": "no mesmo dia",

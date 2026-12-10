@@ -2737,6 +2737,57 @@ def compute_total_return(owner: str, days: int = 365, *, pricing_date: date | No
     }
 
 
+# ``period_gain_unavailable_reason``: why ``compute_period_gain`` gives no figure (#11953).
+PERIOD_GAIN_NO_LEDGER = "no_ledger"
+PERIOD_GAIN_MISSING_MEMBERS = "missing_members"
+PERIOD_GAIN_PARTIAL_HISTORY = "partial_history"
+# How far the rebuilt closing value may sit from the portfolio's value, as a
+# share of the latter, before the ledgers are taken not to describe it.
+_PERIOD_GAIN_VALUE_TOLERANCE = 0.05
+
+
+def compute_period_gain(
+    owner: str, days: int = 365, *, pricing_date: date | None = None, group: bool = False
+) -> Dict[str, Any]:
+    """Pounds gained over ``days``, only where the ledgers support it (#11953).
+
+    ``period_gain_gbp`` is :func:`ledger_total_return_gbp` over the same rebuild
+    and window as :func:`compute_time_weighted_return`, so money paid in or
+    withdrawn is not counted as gain. It is ``None``, with
+    ``period_gain_unavailable_reason``, when there is no ledger, a group member
+    lacks one, or the rebuilt value does not match the portfolio's (accounts or
+    holdings with no transaction history). ``period_gain_since`` is the first
+    ledger day when the history is shorter than the window, otherwise ``None``.
+    """
+    perf, missing_members = _rebuilt_performance(owner, group=group, pricing_date=pricing_date)
+    result: Dict[str, Any] = {
+        "period_gain_gbp": None,
+        "period_gain_unavailable_reason": None,
+        "period_gain_since": None,
+    }
+    if perf is None:
+        result["period_gain_unavailable_reason"] = PERIOD_GAIN_NO_LEDGER
+    elif missing_members:
+        result["period_gain_unavailable_reason"] = PERIOD_GAIN_MISSING_MEMBERS
+    elif not _ledger_covers_portfolio(perf, owner, group=group):
+        result["period_gain_unavailable_reason"] = PERIOD_GAIN_PARTIAL_HISTORY
+    else:
+        after = _ledger_window_start(perf, days)
+        result["period_gain_gbp"] = ledger_total_return_gbp(perf, after)
+        if after is not None and perf.inception > after:
+            result["period_gain_since"] = perf.inception.isoformat()
+    return result
+
+
+def _ledger_covers_portfolio(perf: ledger_performance.LedgerPerformance, owner: str, *, group: bool) -> bool:
+    """Whether the rebuild's closing value matches the portfolio's on the same day."""
+    portfolio = _performance_portfolio(owner, group=group, reporting_date=perf.end)
+    value = float(portfolio.get("total_value_estimate_gbp") or 0.0)
+    if value <= 0:
+        return False
+    return abs(float(perf.values.iloc[-1]) - value) <= value * _PERIOD_GAIN_VALUE_TOLERANCE
+
+
 def compute_account_total_returns(
     owner: str, days: int = 365, *, pricing_date: date | None = None
 ) -> List[Dict[str, Any]]:

@@ -1932,7 +1932,10 @@
       "runOut": "i risparmi si esauriscono nel {{year}} ({{ages}}).",
       "lasts": "i risparmi durano fino alla fine del piano; il saldo più basso è {{lowest}}.",
       "unknown": "il saldo dei risparmi non è noto, quindi non viene mostrato alcun confronto.",
-      "failed": "non è stato possibile prevedere questa età."
+      "failed": "non è stato possibile prevedere questa età.",
+      "atChosenNamed": "{{name}}: pensione a {{age}} anni (il tuo piano):",
+      "atAgeNamed": "{{name}}: pensione a {{age}} anni:",
+      "onlyOne": "Qui cambia solo l’età di pensionamento di {{name}}. L’età di pensionamento di {{others}} resta invariata."
     },
     "jumpToResult": "Vai al risultato",
     "forecastButton": "Prevedi",

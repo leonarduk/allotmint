@@ -1926,7 +1926,10 @@
       "runOut": "the savings run out in {{year}} ({{ages}}).",
       "lasts": "the savings last to the end of the plan; the lowest balance is {{lowest}}.",
       "unknown": "the savings balance is not known, so no comparison is shown.",
-      "failed": "this age could not be forecast."
+      "failed": "this age could not be forecast.",
+      "atChosenNamed": "{{name}} retiring at {{age}} (your plan):",
+      "atAgeNamed": "{{name}} retiring at {{age}}:",
+      "onlyOne": "Only {{name}}’s retirement age changes here. The retirement age for {{others}} is unchanged."
     },
     "jumpToResult": "Jump to result",
     "forecastButton": "Forecast",

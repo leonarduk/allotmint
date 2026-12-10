@@ -1932,7 +1932,10 @@
       "runOut": "as poupanças esgotam-se em {{year}} ({{ages}}).",
       "lasts": "as poupanças duram até ao fim do plano; o saldo mais baixo é {{lowest}}.",
       "unknown": "o saldo das poupanças é desconhecido, por isso não é mostrada comparação.",
-      "failed": "não foi possível prever esta idade."
+      "failed": "não foi possível prever esta idade.",
+      "atChosenNamed": "{{name}}: reforma aos {{age}} anos (o seu plano):",
+      "atAgeNamed": "{{name}}: reforma aos {{age}} anos:",
+      "onlyOne": "Aqui só muda a idade de reforma de {{name}}. A idade de reforma de {{others}} não se altera."
     },
     "jumpToResult": "Ir para o resultado",
     "forecastButton": "Prever",

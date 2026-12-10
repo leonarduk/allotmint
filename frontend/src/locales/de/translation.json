@@ -1932,7 +1932,10 @@
       "runOut": "die Ersparnisse sind {{year}} aufgebraucht ({{ages}}).",
       "lasts": "die Ersparnisse reichen bis zum Ende des Plans; der niedrigste Stand beträgt {{lowest}}.",
       "unknown": "der Stand der Ersparnisse ist unbekannt, daher wird kein Vergleich angezeigt.",
-      "failed": "für dieses Alter konnte keine Prognose erstellt werden."
+      "failed": "für dieses Alter konnte keine Prognose erstellt werden.",
+      "atChosenNamed": "{{name}}: Rente mit {{age}} (Ihr Plan):",
+      "atAgeNamed": "{{name}}: Rente mit {{age}}:",
+      "onlyOne": "Hier ändert sich nur das Rentenalter von {{name}}. Das Rentenalter für {{others}} bleibt unverändert."
     },
     "jumpToResult": "Zum Ergebnis springen",
     "forecastButton": "Prognose",

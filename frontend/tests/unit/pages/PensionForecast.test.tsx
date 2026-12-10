@@ -1861,6 +1861,9 @@ describe("PensionForecast page", () => {
     // pension and must not be folded into the figure.
     const potLabel = within(snapshot).getByText("Current pension pot");
     await within(potLabel.parentElement as HTMLElement).findByText("£4,200.00");
+    // getByText on purpose: the label renders together with the figure. It only
+    // went missing when a leaked forecast response replaced both, and awaiting
+    // it cannot bring it back (#11948).
     expect(
       within(snapshot).getByText("From your latest portfolio data"),
     ).toBeInTheDocument();

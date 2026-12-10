@@ -575,6 +575,9 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     routeSegment: 'research',
     section: 'user',
     menuCategory: 'insights',
+    // The header search opens /research/:ticker, so a menu item that only
+    // led to the same search box is redundant (#12034).
+    hideFromMenu: true,
     priority: 140,
     defaultPath: () => '/research',
   },

@@ -171,13 +171,6 @@ export const HELP_COPY: HelpCopy[] = [
       'Check ISA and pension allowance use, and compare planned and recorded pension payments, with tax-related calculations.',
   },
   {
-    mode: 'research',
-    titleKey: 'app.modes.research',
-    titleDefault: 'Instrument Research',
-    descriptionKey: 'help.pages.research',
-    descriptionDefault: 'Deeper research tools for individual instruments.',
-  },
-  {
     mode: 'settings',
     titleKey: 'app.modes.settings',
     titleDefault: 'Trading Rules',

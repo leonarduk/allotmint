@@ -4783,7 +4783,6 @@
       "query": "Valore di mercato o guadagno delle tue posizioni in un intervallo di date, per titolare e ticker, con salvataggio, condivisione ed esportazione.",
       "pension": "Proietta nel tempo i contributi e il valore della pensione.",
       "taxtools": "Strumenti per l'uso delle franchigie e per i calcoli fiscali.",
-      "research": "Strumenti di ricerca approfondita per singoli strumenti.",
       "settings": "Regole operative per titolare: periodo minimo di detenzione, limite mensile di operazioni e strumenti esenti da approvazione.",
       "alertsettings": "Configura le soglie che attivano gli avvisi del portafoglio."
     },

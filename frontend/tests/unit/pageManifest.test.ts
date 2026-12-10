@@ -247,14 +247,22 @@ describe('page manifest', () => {
     expect(buildPathForMode('help')).toBe('/help');
   });
 
-  it('lists the Bots page in the Insights menu next to Research (#10477)', () => {
+  it('keeps Instrument Research routable but out of the menu (#12034)', () => {
+    expect(getMenuEntries('user').map((entry) => entry.mode)).not.toContain(
+      'research'
+    );
+    expect(buildPathForMode('research')).toBe('/research');
+    expect(deriveModeFromPathname('/research')).toBe('research');
+    expect(deriveModeFromPathname('/research/VWRL.L')).toBe('research');
+  });
+
+  it('lists the Bots page in the Insights menu (#10477)', () => {
     expect(pageManifestByMode.bots.section).toBe('user');
     expect(pageManifestByMode.bots.menuCategory).toBe('insights');
     const insights = getMenuEntries('user')
       .filter((entry) => entry.menuCategory === 'insights')
       .map((entry) => entry.mode);
     expect(insights).toContain('bots');
-    expect(insights.indexOf('bots')).toBe(insights.indexOf('research') + 1);
     expect(buildPathForMode('bots')).toBe('/bots');
     expect(deriveModeFromPathname('/bots')).toBe('bots');
   });

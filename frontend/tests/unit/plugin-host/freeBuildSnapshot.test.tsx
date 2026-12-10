@@ -77,7 +77,7 @@ describe('free build (no frontend plugins)', () => {
         "help | help | user | preferences | 106 | - | - | - | /help | lazy | /help | /help",
         "scenario | scenario | user | insights | 120 | - | - | - | - | - | /scenario | /scenario",
         "virtual | virtual | standalone | - | 130 | - | - | - | /virtual | lazy | /virtual | /virtual",
-        "research | research | user | insights | 140 | - | - | - | - | - | /research | /research",
+        "research | research | user | insights | 140 | hidden | - | - | - | - | /research | /research",
         "bots | bots | user | insights | 141 | - | - | - | /bots | lazy | /bots | /bots",
         "createaccount | create-account | standalone | - | 150 | - | - | - | /create-account | lazy | /create-account | /create-account",
       ]
@@ -160,7 +160,6 @@ describe('free build (no frontend plugins)', () => {
           "trade-compliance",
           "settings",
           "scenario",
-          "research",
           "bots",
           "cashdrag",
         ],

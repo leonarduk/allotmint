@@ -65,6 +65,9 @@ describe('Root Family MVP route gating', () => {
           { owner: 'alice', accounts: [] },
         ]),
         getTransactionsWithCompliance,
+        complianceForOwner: vi
+          .fn()
+          .mockResolvedValue({ warnings: [], hold_countdowns: {} }),
       });
       vi.doMock('@/ConfigContext', async (importOriginal) => {
         const mod = await importOriginal<typeof import('@/ConfigContext')>();
@@ -86,7 +89,7 @@ describe('Root Family MVP route gating', () => {
       await renderRootAt(path);
 
       expect(
-        await screen.findByRole('heading', { name: 'Trade compliance' })
+        await screen.findByRole('heading', { name: 'Trading Compliance' })
       ).toBeInTheDocument();
       expect(screen.queryByTestId('app-shell-path')).not.toBeInTheDocument();
       if (path.endsWith('/alice')) {

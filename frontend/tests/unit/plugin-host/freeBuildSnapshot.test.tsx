@@ -68,7 +68,7 @@ describe('free build (no frontend plugins)', () => {
         "trail | trail | user | goals | 102 | hidden | - | - | /trail | lazy | /trail | /trail",
         "alerts | alerts | standalone | - | 103 | - | - | - | - | - | /alerts | /alerts",
         "alertsettings | alert-settings | user | preferences | 104 | - | - | - | /alert-settings | lazy | /alert-settings | /alert-settings",
-        "settings | trading-rules | user | goals | 111 | - | - | - | - | - | /trading-rules | /trading-rules",
+        "settings | trading-rules | user | goals | 111 | - | trade-compliance | - | - | - | /trading-rules | /trading-rules",
         "accounts | accounts | user | preferences | 109 | - | - | - | /accounts | - | /accounts | /accounts",
         "pension | pension | user | goals | 107 | - | - | - | - | - | /pension/forecast | /pension/forecast",
         "taxtools | tax-tools | user | goals | 108 | - | - | - | - | - | /tax-tools | /tax-tools",

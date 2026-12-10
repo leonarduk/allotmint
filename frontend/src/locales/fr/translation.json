@@ -2963,7 +2963,6 @@
     "xpLabel": "XP : {{xp}}"
   },
   "userConfig": {
-    "title": "Règles de négociation",
     "loadingOwners": "Chargement des titulaires...",
     "noOwners": "Aucun compte n'est disponible pour votre utilisateur. Contactez un administrateur si vous pensez qu'il s'agit d'une erreur.",
     "holdDays": "Durée minimale de détention (jours)",
@@ -3851,7 +3850,6 @@
     "last12": "Frais payés sur les 12 derniers mois (frais de transaction plus frais de compte) : {{total}} ({{trades}} transactions, {{unknown}} sans frais enregistrés, exclues)."
   },
   "tradeCompliance": {
-    "title": "Conformité des opérations",
     "date": "Date",
     "ticker": "Ticker",
     "type": "Type",
@@ -3859,6 +3857,15 @@
     "requested": "Demandé",
     "requestApproval": "Demander l’approbation",
     "chooseOwner": "Choisissez un propriétaire ci-dessus pour voir ses opérations et alertes de conformité."
+  },
+  "tradingCompliance": {
+    "tabsLabel": "Vues de la conformité des transactions",
+    "tabs": {
+      "checks": "Contrôles",
+      "rules": "Règles"
+    },
+    "checkedTrades": "Transactions contrôlées",
+    "warningsInTable": "Les alertes figurent ci-dessous, à côté de la transaction qui les a déclenchées."
   },
   "trade": {
     "valid": "Opération valide",
@@ -4728,7 +4735,7 @@
     "pages": {
       "plot": "Une vue ludique facultative de votre portefeuille sous forme de potager, avec des corvées pour le garder en ordre.",
       "accounts": "Les utilisateurs du foyer, leurs comptes et les transactions de chaque compte au même endroit ; créez ici de nouveaux comptes.",
-      "tradeCompliance": "Vérifie les opérations enregistrées par rapport aux règles de négociation de chaque titulaire et signale les infractions.",
+      "tradeCompliance": "Vérifie les opérations enregistrées par rapport aux règles de négociation de chaque titulaire et signale les infractions ; les règles et approbations sont dans l’onglet Règles.",
       "scenario": "Testez comment votre portefeuille aurait réagi à des chocs de marché historiques ou hypothétiques.",
       "bots": "Chaque tâche planifiée et agent IA : dernière exécution, historique et (pour les administrateurs) exécution immédiate et réglages.",
       "help": "Cette page : le rôle de chaque page, le glossaire des indicateurs et comment signaler un problème.",

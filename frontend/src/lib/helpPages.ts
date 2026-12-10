@@ -212,10 +212,10 @@ export const HELP_COPY: HelpCopy[] = [
   {
     mode: 'trade-compliance',
     titleKey: 'app.modes.trade-compliance',
-    titleDefault: 'Trade Compliance',
+    titleDefault: 'Trading Compliance',
     descriptionKey: 'help.pages.tradeCompliance',
     descriptionDefault:
-      'Checks recorded trades against the per-owner trading rules and flags any breaches.',
+      'Checks recorded trades against the per-owner trading rules and flags any breaches; the rules and approvals are on its Rules tab.',
   },
   {
     mode: 'scenario',

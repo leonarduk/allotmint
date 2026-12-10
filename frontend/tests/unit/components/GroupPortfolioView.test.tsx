@@ -1927,7 +1927,7 @@ describe("GroupPortfolioView", () => {
     renderWithConfig(<GroupPortfolioView slug="all" owners={ownerFixtures} />);
     expect(screen.queryByText("View compliance warnings")).not.toBeInTheDocument();
     await user.click(await screen.findByRole("tab", { name: "Alice Example" }));
-    expect(await screen.findByRole("link", { name: "View compliance warnings" })).toHaveAttribute("href", "/compliance/alice");
+    expect(await screen.findByRole("link", { name: "View compliance warnings" })).toHaveAttribute("href", "/trade-compliance/alice");
   });
 
   it("surfaces compliance lookup failures", async () => {

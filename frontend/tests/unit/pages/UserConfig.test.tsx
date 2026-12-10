@@ -1,6 +1,7 @@
 import { render, screen, act, waitFor, fireEvent, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, it, expect, beforeEach, vi } from "vitest";
+import { MemoryRouter } from "react-router-dom";
 
 const mockGetOwners = vi.hoisted(() => vi.fn());
 const mockGetUserConfig = vi.hoisted(() => vi.fn());
@@ -19,8 +20,15 @@ vi.mock("@/api", () => ({
   removeApproval: mockRemoveApproval,
 }));
 
-import UserConfig from "@/pages/UserConfig";
+import TradingCompliance from "@/pages/TradingCompliance";
 import { AuthContext } from "@/AuthContext";
+
+// The Rules tab of the Trading compliance page, which owns the owner selector.
+const UserConfig = ({ selectedOwner }: { selectedOwner?: string }) => (
+  <MemoryRouter initialEntries={["/trading-rules"]}>
+    <TradingCompliance tab="rules" selectedOwner={selectedOwner} />
+  </MemoryRouter>
+);
 
 beforeEach(() => {
   (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
@@ -240,7 +248,7 @@ describe("UserConfig page", () => {
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 
-  it("renders the Trading Rules title instead of the stale User Settings name (#7224)", async () => {
+  it("is headed Trading Rules when the Checks tab is off (#7224)", async () => {
     mockGetOwners.mockResolvedValue([]);
     mockGetApprovals.mockResolvedValue({ approvals: [] });
 

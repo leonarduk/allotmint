@@ -2963,7 +2963,6 @@
     "xpLabel": "XP: {{xp}}"
   },
   "userConfig": {
-    "title": "Reglas de negociación",
     "loadingOwners": "Cargando titulares...",
     "noOwners": "No hay cuentas disponibles para su usuario. Póngase en contacto con un administrador si cree que se trata de un error.",
     "holdDays": "Días mínimos de retención",
@@ -3851,7 +3850,6 @@
     "last12": "Comisiones pagadas en los últimos 12 meses (comisiones de operaciones más cargos de cuenta): {{total}} ({{trades}} operaciones, {{unknown}} sin comisión registrada, excluidas)."
   },
   "tradeCompliance": {
-    "title": "Cumplimiento de operaciones",
     "date": "Fecha",
     "ticker": "Ticker",
     "type": "Tipo",
@@ -3859,6 +3857,15 @@
     "requested": "Solicitado",
     "requestApproval": "Solicitar aprobación",
     "chooseOwner": "Elige un propietario arriba para ver sus operaciones y advertencias de cumplimiento."
+  },
+  "tradingCompliance": {
+    "tabsLabel": "Vistas de cumplimiento de operaciones",
+    "tabs": {
+      "checks": "Comprobaciones",
+      "rules": "Reglas"
+    },
+    "checkedTrades": "Operaciones comprobadas",
+    "warningsInTable": "Las alertas aparecen abajo, junto a la operación que las provocó."
   },
   "trade": {
     "valid": "Operación válida",
@@ -4728,7 +4735,7 @@
     "pages": {
       "plot": "Una vista lúdica opcional de su cartera como un huerto de cultivos, con tareas para mantenerlo en orden.",
       "accounts": "Los usuarios del hogar, sus cuentas y las transacciones de cada cuenta en un solo lugar; cree aquí cuentas nuevas.",
-      "tradeCompliance": "Comprueba las operaciones registradas con las reglas de negociación de cada titular y señala los incumplimientos.",
+      "tradeCompliance": "Comprueba las operaciones registradas con las reglas de negociación de cada titular y señala los incumplimientos; las reglas y aprobaciones están en la pestaña Reglas.",
       "scenario": "Pruebe cómo se habría comportado su cartera ante perturbaciones del mercado históricas o hipotéticas.",
       "bots": "Cada tarea programada y agente de IA: su última ejecución, su historial y (para administradores) ejecutar ahora y ajustes.",
       "help": "Esta página: para qué sirve cada página, el glosario de métricas y cómo informar de un problema.",

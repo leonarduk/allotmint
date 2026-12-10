@@ -269,7 +269,7 @@
       "support": "Configuration",
       "taxtools": "Tax Tools",
       "timeseries": "Timeseries Editor",
-      "trade-compliance": "Trade Compliance",
+      "trade-compliance": "Trading Compliance",
       "trading": "Trading",
       "trail": "Trail",
       "transactions": "Transactions",
@@ -2957,7 +2957,6 @@
     "xpLabel": "XP: {{xp}}"
   },
   "userConfig": {
-    "title": "Trading Rules",
     "loadingOwners": "Loading owners...",
     "noOwners": "No accounts are available for your account. Contact an administrator if you believe this is an error.",
     "holdDays": "Min Hold Days (days)",
@@ -3844,7 +3843,6 @@
     }
   },
   "tradeCompliance": {
-    "title": "Trade compliance",
     "date": "Date",
     "ticker": "Ticker",
     "type": "Type",
@@ -3852,6 +3850,15 @@
     "requested": "Requested",
     "requestApproval": "Request Approval",
     "chooseOwner": "Choose an owner above to see their trades and compliance warnings."
+  },
+  "tradingCompliance": {
+    "tabsLabel": "Trading compliance views",
+    "tabs": {
+      "checks": "Checks",
+      "rules": "Rules"
+    },
+    "checkedTrades": "Checked trades",
+    "warningsInTable": "Warnings are shown against the trade that triggered them, below."
   },
   "trade": {
     "valid": "Trade valid",
@@ -4721,7 +4728,7 @@
     "pages": {
       "plot": "An optional gamified view of your portfolio as a plot of crops, with chores to keep it tidy.",
       "accounts": "Household users, their accounts and each account’s transactions in one place; create new accounts here.",
-      "tradeCompliance": "Checks recorded trades against the per-owner trading rules and flags any breaches.",
+      "tradeCompliance": "Checks recorded trades against the per-owner trading rules and flags any breaches; the rules and approvals are on its Rules tab.",
       "scenario": "Test how your portfolio would have fared under historical or hypothetical market shocks.",
       "bots": "Every scheduled job and AI agent: when it last ran, its history, and (for admins) Run now and settings.",
       "help": "This page: what each page does, the metrics glossary and how to report a problem.",

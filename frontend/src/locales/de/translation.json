@@ -2963,7 +2963,6 @@
     "xpLabel": "XP: {{xp}}"
   },
   "userConfig": {
-    "title": "Handelsregeln",
     "loadingOwners": "Konten werden geladen...",
     "noOwners": "Für Ihr Konto sind keine Konten verfügbar. Wenden Sie sich an einen Administrator, wenn Sie glauben, dass dies ein Fehler ist.",
     "holdDays": "Mindesthaltedauer (Tage)",
@@ -3851,7 +3850,6 @@
     "last12": "Gezahlte Gebühren in den letzten 12 Monaten (Handelsgebühren plus Kontogebühren): {{total}} ({{trades}} Trades, {{unknown}} ohne erfasste Gebühr, nicht enthalten)."
   },
   "tradeCompliance": {
-    "title": "Handels-Compliance",
     "date": "Datum",
     "ticker": "Ticker",
     "type": "Typ",
@@ -3859,6 +3857,15 @@
     "requested": "Angefragt",
     "requestApproval": "Freigabe anfordern",
     "chooseOwner": "Wählen Sie oben einen Eigentümer, um dessen Trades und Compliance-Warnungen zu sehen."
+  },
+  "tradingCompliance": {
+    "tabsLabel": "Ansichten der Handels-Compliance",
+    "tabs": {
+      "checks": "Prüfungen",
+      "rules": "Regeln"
+    },
+    "checkedTrades": "Geprüfte Transaktionen",
+    "warningsInTable": "Warnungen stehen unten bei der Transaktion, die sie ausgelöst hat."
   },
   "trade": {
     "valid": "Handel gültig",
@@ -4728,7 +4735,7 @@
     "pages": {
       "plot": "Eine optionale spielerische Ansicht Ihres Portfolios als Beet mit Pflanzen und Aufgaben, um es in Ordnung zu halten.",
       "accounts": "Haushaltsnutzer, ihre Konten und die Transaktionen jedes Kontos an einem Ort; hier legen Sie neue Konten an.",
-      "tradeCompliance": "Prüft erfasste Transaktionen anhand der Handelsregeln jedes Inhabers und markiert Verstöße.",
+      "tradeCompliance": "Prüft erfasste Transaktionen anhand der Handelsregeln jedes Inhabers und markiert Verstöße; Regeln und Genehmigungen stehen auf dem Tab „Regeln“.",
       "scenario": "Testen Sie, wie sich Ihr Portfolio bei historischen oder hypothetischen Marktschocks entwickelt hätte.",
       "bots": "Jeder geplante Auftrag und KI-Agent: letzter Lauf, Verlauf und (für Administratoren) „Jetzt ausführen“ und Einstellungen.",
       "help": "Diese Seite: wofür jede Seite da ist, das Kennzahlen-Glossar und wie Sie ein Problem melden.",

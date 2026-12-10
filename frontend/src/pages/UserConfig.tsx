@@ -2,19 +2,15 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import {
-  getOwners,
   getUserConfig,
   updateUserConfig,
   getApprovals,
   addApproval,
   removeApproval,
 } from '../api';
-import type { Approval, OwnerSummary, UserConfig } from '../types';
+import type { Approval, UserConfig } from '../types';
 import { useAuth } from '../AuthContext';
 import { useDemoReadOnly } from '../hooks/useDemoReadOnly';
-import { sanitizeOwners } from '../utils/owners';
-import { useDefaultOwner } from '../hooks/useDefaultOwner';
-import { OwnerSelector } from '../components/OwnerSelector';
 import WorkspaceTabsToggle from '../components/WorkspaceTabsToggle';
 
 /**
@@ -116,19 +112,11 @@ function PeakDropField({
   );
 }
 
-type UserConfigPageProps = {
-  selectedOwner?: string;
-};
-
-export default function UserConfigPage({ selectedOwner = '' }: UserConfigPageProps) {
+/** The Rules tab of Trading compliance, for the owner the page has selected. */
+export default function UserConfigPage({ owner }: { owner: string }) {
   const { t } = useTranslation();
   const { demoReadOnly, reason } = useDemoReadOnly();
-  const [owners, setOwners] = useState<OwnerSummary[]>([]);
-  const [ownersLoading, setOwnersLoading] = useState(true);
   const { user } = useAuth();
-  const [picked, setPicked] = useState('');
-  // The shared default (#11733); the app-wide owner wins until one is picked here.
-  const owner = useDefaultOwner(owners, picked || selectedOwner);
   const [cfg, setCfg] = useState<UserConfig>({});
   const [status, setStatus] = useState<string | null>(null);
   const [approvals, setApprovals] = useState<Approval[]>([]);
@@ -138,15 +126,6 @@ export default function UserConfigPage({ selectedOwner = '' }: UserConfigPagePro
 
   const placeholder =
     'https://www.gravatar.com/avatar/00000000000000000000000000000000?d=mp&f=y&s=192';
-
-  useEffect(() => {
-    getOwners()
-      .then((os) => setOwners(sanitizeOwners(os)))
-      .catch(() => {
-        setOwners([]);
-      })
-      .finally(() => setOwnersLoading(false));
-  }, []);
 
   useEffect(() => {
     if (owner) {
@@ -248,10 +227,7 @@ export default function UserConfigPage({ selectedOwner = '' }: UserConfigPagePro
   }
 
   return (
-    <div className="container mx-auto max-w-xl space-y-4 p-4">
-      <h1 className="text-2xl md:text-4xl">
-        {t('userConfig.title', 'Trading Rules')}
-      </h1>
+    <div className="max-w-xl space-y-4">
       {/* No "learn more" link here (#8350): there is no published compliance
        * documentation to point at, and a placeholder URL rendered as a dead
        * external link. The per-field help text below explains each rule. */}
@@ -290,20 +266,6 @@ export default function UserConfigPage({ selectedOwner = '' }: UserConfigPagePro
         </section>
       )}
       <WorkspaceTabsToggle />
-      {ownersLoading ? (
-        <p className="text-[var(--surface-card-color)]">
-          {t('userConfig.loadingOwners', 'Loading owners...')}
-        </p>
-      ) : owners.length === 0 ? (
-        <p className="text-[var(--surface-card-color)]">
-          {t(
-            'userConfig.noOwners',
-            'No accounts are available for your account. Contact an administrator if you believe this is an error.'
-          )}
-        </p>
-      ) : (
-        <OwnerSelector owners={owners} selected={owner} onSelect={setPicked} />
-      )}
       {owner && (
         <>
           {/* noValidate: the limits below are checked in save() so the

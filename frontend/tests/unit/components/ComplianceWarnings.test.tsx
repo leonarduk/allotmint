@@ -219,6 +219,24 @@ describe("ComplianceWarnings", () => {
             expect(screen.getByRole("button", { expanded: false })).toBeInTheDocument();
         });
 
+        // #11964 point 4: the label has to be readable without expanding the banner.
+        it("labels a single approval flag while the banner is collapsed (#11964)", async () => {
+            mockComplianceTab(true);
+            (getCompliance as unknown as Mock).mockResolvedValue({
+                owner: "alice",
+                warnings: [sold],
+                trade_counts: {},
+            });
+
+            render(<ComplianceWarnings owners={["alice"]} />);
+
+            const summary = await screen.findByRole("button", { expanded: false });
+            expect(summary).toHaveTextContent(
+                "1 record-keeping flag on past trades, none about your holdings",
+            );
+            expect(summary).not.toHaveTextContent(/warning/);
+        });
+
         it("keeps the plain warning count when a non-approval warning is present", async () => {
             mockComplianceTab(true);
             (getCompliance as unknown as Mock).mockResolvedValue({

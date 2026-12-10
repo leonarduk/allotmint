@@ -7,9 +7,12 @@ const SOURCES: Array<[keyof PensionIncomeBreakdown, string]> = [
   ['defined_contribution_annual', 'definedContribution'],
 ];
 
-const HEAD = 'px-3 py-2 font-semibold text-[var(--surface-muted-color)]';
-const CELL =
-  'whitespace-nowrap px-3 py-2 text-right text-[var(--surface-card-color)]';
+// Narrow padding on phones, where the Share column gives way to a line under
+// each annual figure so that nothing sits off-screen (#12018).
+const PAD = 'px-1.5 py-2 sm:px-3';
+const HEAD = `${PAD} font-semibold text-[var(--surface-muted-color)]`;
+const CELL = `${PAD} whitespace-nowrap text-right text-[var(--surface-card-color)]`;
+const WIDE_ONLY = 'hidden sm:table-cell';
 
 const percentFormatter = new Intl.NumberFormat(undefined, {
   style: 'percent',
@@ -56,7 +59,10 @@ export default function PensionIncomeBreakdownTable({
           <tr className="bg-[var(--surface-muted-bg)] text-left">
             <th className={HEAD}>{t('pensionForecast.incomeTable.source')}</th>
             {['annual', 'monthly', 'share'].map((column) => (
-              <th key={column} className={`${HEAD} text-right`}>
+              <th
+                key={column}
+                className={`${HEAD} text-right ${column === 'share' ? WIDE_ONLY : ''}`}
+              >
                 {t(`pensionForecast.incomeTable.${column}`)}
               </th>
             ))}
@@ -65,21 +71,26 @@ export default function PensionIncomeBreakdownTable({
         <tbody>
           {SOURCES.map(([key, source]) => {
             const annual = Number(breakdown[key] ?? 0);
+            const share =
+              total && total > 0
+                ? percentFormatter.format(annual / total)
+                : '—';
             return (
               <tr
                 key={key}
                 className="odd:bg-transparent even:bg-[var(--surface-muted-bg)]"
               >
-                <td className="px-3 py-2 text-[var(--surface-muted-color)]">
+                <td className={`${PAD} text-[var(--surface-muted-color)]`}>
                   {t(`pensionForecast.incomeSources.${source}`)}
                 </td>
-                <td className={CELL}>{formatMoney(annual)}</td>
-                <td className={CELL}>{formatMoney(annual / 12)}</td>
                 <td className={CELL}>
-                  {total && total > 0
-                    ? percentFormatter.format(annual / total)
-                    : '—'}
+                  {formatMoney(annual)}
+                  <span className="block text-xs text-[var(--surface-muted-color)] sm:hidden">
+                    {t('pensionForecast.incomeTable.shareOf', { share })}
+                  </span>
                 </td>
+                <td className={CELL}>{formatMoney(annual / 12)}</td>
+                <td className={`${CELL} ${WIDE_ONLY}`}>{share}</td>
               </tr>
             );
           })}

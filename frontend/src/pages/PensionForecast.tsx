@@ -166,6 +166,9 @@ export default function PensionForecast() {
     settings.monthly_spending,
   );
   const itemisedBudget = Boolean(budget.expense_items?.length);
+  // The slider works in whole pounds; budget lines are shown to the penny, as
+  // the runway and the cashflow notes show them (#12013).
+  const linesMonthly = itemisedBudget ? monthlyExpenses(budget) : undefined;
   // Shown while the slider shows the budget rather than a saved figure, so the
   // number on it does not look like something the page invented. A budget kept
   // as line items always sets spending, so there is no saved figure to explain.
@@ -186,8 +189,8 @@ export default function PensionForecast() {
   const [currentAge, setCurrentAge] = useState<number | null>(null);
   const [retirementAge, setRetirementAge] = useState<number | null>(null);
   const [dob, setDob] = useState<string | null>(null);
-  // The runway divides by today's full budget; lines with end years stop before
-  // or after retirement, so show what the first retired year costs (#11911).
+  // The runway divides by this year's budget; lines start and end before
+  // retirement, so show what the first retired year costs (#11911, #12013).
   const retirementSpendingNote = (() => {
     if (!budget.expense_items?.length) return undefined;
     if (!dob || retirementAge === null) return undefined;
@@ -948,7 +951,7 @@ export default function PensionForecast() {
         {people.length > 0 && (
           <HouseholdSavingsSnapshot
             people={people}
-            monthlyBudget={monthlyExpenses(budget)}
+            monthlyBudget={monthlyExpenses(budget, new Date().getFullYear())}
             retirementSpending={retirementSpendingNote}
             formatMoney={(value) => currencyFormatter.format(value)}
           />
@@ -1093,13 +1096,17 @@ export default function PensionForecast() {
                 value={monthlySpending}
                 onChange={(value) => setMonthlySpending(value)}
                 disabled={itemisedBudget}
-                formatValue={(value) => currencyFormatter.format(value)}
-                getValueText={(value) => currencyFormatter.format(value)}
+                formatValue={(value) =>
+                  currencyFormatter.format(linesMonthly ?? value)
+                }
+                getValueText={(value) =>
+                  currencyFormatter.format(linesMonthly ?? value)
+                }
                 helper={
                   itemisedBudget
                     ? t("pensionForecast.spendingFromLines", {
                         amount: currencyFormatter.format(
-                          Math.round(monthlySpending),
+                          linesMonthly ?? monthlySpending,
                         ),
                       })
                     : spendingFromBudget !== undefined

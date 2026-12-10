@@ -1802,7 +1802,7 @@
       "total": "Combiné",
       "spendingByLines": "Les dépenses de chaque année, en activité ou à la retraite, sont les lignes du budget du foyer payées cette année-là ; elles changent donc quand des lignes commencent ou se terminent. Le budget d'aujourd'hui, toutes lignes comprises, est de {{target}} par an ; une année de retraite peut différer.",
       "spendingByTarget": "Les dépenses actuelles s'appliquent tant que quelqu'un travaille, puis des dépenses de retraite de {{target}} par an.",
-      "assumptions": "Tous les montants sont en argent d'aujourd'hui : les capitaux sont convertis avec une inflation de {{inflation}} % par an, et la croissance des placements choisie ci-dessus s'entend avant inflation et après frais. Le salaire est affiché après cotisation retraite, impôt sur le revenu et National Insurance, et les pensions après impôt sur le revenu (sans National Insurance), aux taux 2026/27 pour l'Angleterre, le pays de Galles et l'Irlande du Nord, les tranches et abattements étant supposés suivre l'inflation. {{taxFreeRule}} Le capital non imposable déjà retiré n'est pas compté. À partir de 2029, seules 2 000 £ de sacrifice salarial par an échappent à la National Insurance. {{orderRule}} Les retraits ont lieu en début d'année ; chaque capital reste sinon investi et les versements cessent quand il est épuisé. Quand un plan se termine, le capital restant revient à l'autre personne, qui y puise selon ses besoins, non imposable si le plan s'est terminé avant 75 ans et imposé sinon ; la pension d'État et la pension à prestations définies de ce plan cessent, et les dépenses du foyer tombent aux deux tiers. Les droits de succession, les pensions de réversion et les augmentations ne sont pas modélisés. {{spendingNote}} L'épargne cumulée part de la valeur actuelle des ISA et conserve cette valeur en argent d'aujourd'hui ; les sommes ponctuelles sont en argent d'aujourd'hui. Les années sont des années civiles entières. Avec le relief at source, l'avantage aux taux supérieurs est supposé réclamé auprès du HMRC.",
+      "assumptions": "Tous les montants sont en argent d'aujourd'hui : les capitaux sont convertis avec une inflation de {{inflation}} % par an, et la croissance des placements choisie ci-dessus s'entend avant inflation et après frais. Le salaire est affiché après cotisation retraite, impôt sur le revenu et National Insurance, et les pensions après impôt sur le revenu (sans National Insurance), aux taux 2026/27 pour l'Angleterre, le pays de Galles et l'Irlande du Nord, les tranches et abattements étant supposés suivre l'inflation. {{taxFreeRule}} Le capital non imposable déjà retiré n'est pas compté. À partir de 2029, seules 2 000 £ de sacrifice salarial par an échappent à la National Insurance. {{orderRule}} Les retraits ont lieu en début d'année ; chaque capital reste sinon investi et les versements cessent quand il est épuisé. Quand un plan se termine, le capital restant revient à l'autre personne, qui y puise selon ses besoins, non imposable si le plan s'est terminé avant 75 ans et imposé sinon ; la pension d'État et la pension à prestations définies de ce plan cessent, et les dépenses du foyer tombent aux deux tiers. Les droits de succession, les pensions de réversion et les augmentations ne sont pas modélisés. {{spendingNote}} L'épargne cumulée part de la valeur actuelle des ISA et conserve cette valeur en argent d'aujourd'hui ; les sommes ponctuelles sont en argent d'aujourd'hui. Les années sont des années civiles, sauf l'année en cours, dont seul le reste à partir d'aujourd'hui est compté. Avec le relief at source, l'avantage aux taux supérieurs est supposé réclamé auprès du HMRC.",
       "status": {
         "working": "{{age}} ans, en activité",
         "retired": "{{age}} ans, à la retraite",
@@ -1829,6 +1829,7 @@
       "breakdownHeading": "{{name}} : revenu en {{year}}, première année de retraite (avant impôt)",
       "verdictRetirementAge": "Ce constat suppose un départ à la retraite à {{age}} ans.",
       "verdictRetirementAges": "Ce constat suppose les âges de départ à la retraite suivants : {{ages}}.",
+      "wholeRetiredYear": "Le calcul se fait par années entières : à partir du 1er janvier de l'année où une personne atteint son âge de retraite, le salaire cesse et les fonds de pension peuvent être utilisés (si l'âge requis est atteint), même si l'anniversaire tombe plus tard.",
       "savingsLast": "Selon ces hypothèses, l'épargne dure jusqu'en {{year}} ({{ages}}), la fin du plan. Le solde le plus bas est de {{lowest}}, à la fin de {{lowestYear}}.",
       "savingsThin": "Avec ces hypothèses, l'épargne va jusqu'en {{year}} ({{ages}}), la fin du plan, avec peu ou pas de marge. Le solde le plus bas est d'environ {{lowest}}, fin {{lowestYear}}.",
       "savingsRunOut": "Selon ces hypothèses, l'épargne est épuisée en {{year}} ({{ages}}) ; ensuite, les dépenses dépassent les revenus.",
@@ -1859,7 +1860,7 @@
       "retirementAgeLabel": "Âge de départ à la retraite",
       "retirementAgePlaceholder": "Âge de la State Pension",
       "statePensionStartsLater": "Partir à la retraite à {{retirementAge}} ans signifie que votre State Pension n'est versée qu'à {{spa}} ans ; elle n'est donc pas incluse dans le revenu à la retraite ci-dessus.",
-      "retirementAgeAccessHelper": "La pension ne peut normalement pas être perçue avant {{age}} ans (55, ou 57 à partir du 6 avril 2028). Un départ plus tôt reste possible : vous vivriez alors de votre épargne, donc aucun revenu de pension n’est affiché avant {{age}} ans."
+      "retirementAgeAccessHelper": "Les pensions privées peuvent normalement être perçues à partir de 55 ans, puis de 57 ans à compter du 6 avril 2028 ; ici l'âge le plus précoce est {{age}} ans. Un départ plus tôt reste possible : vous vivriez alors de votre épargne, donc aucun revenu de pension n’est affiché avant {{age}} ans."
     },
     "allowance": {
       "helper": "Vous + employeur : {{total}} par mois. Cette page plafonne les cotisations combinées à l'abattement annuel standard de {{monthlyLimit}} par mois ({{annualLimit}} par an, allègement fiscal inclus). Le vôtre peut être plus bas : un avertissement apparaît si le salaire et les cotisations le réduisent. Les autres revenus imposables, le report des années précédentes et le plafond « money purchase » (après un retrait flexible) ne sont pas vérifiés."
@@ -1904,6 +1905,7 @@
       "annual": "Annuel (£)",
       "monthly": "Mensuel (£)",
       "share": "Part",
+      "shareOf": "Part : {{share}}",
       "source": "Source"
     },
     "livingStandards": {
@@ -2086,7 +2088,9 @@
       "mortgage": "Prêt immobilier restant dû (non déduit)",
       "mortgageAltClears": "Prêt immobilier restant dû : {{amount}} en {{year}}, à 0 £ en {{clearYear}}.",
       "mortgageAltRemains": "Prêt immobilier restant dû : {{amount}} en {{year}}, {{lastAmount}} en {{lastYear}}.",
-      "mortgageNote": "En monnaie d'aujourd'hui, tel qu'enregistré le {{asOf}}. Les taux sont ceux enregistrés et ne sont pas prévus : la fin d'un taux fixe ou la variation d'un taux variable n'est pas modélisée."
+      "mortgageNote": "En monnaie d'aujourd'hui, tel qu'enregistré le {{asOf}}. Les taux sont ceux enregistrés et ne sont pas prévus : la fin d'un taux fixe ou la variation d'un taux variable n'est pas modélisée.",
+      "mortgageLineEndsLate": "Le poste « {{item}} » court jusqu'en {{endYear}}, mais le prêt immobilier enregistré est remboursé en {{clearYear}}. Vérifiez son année de fin.",
+      "mortgageLineNoEnd": "Le poste « {{item}} » n'a pas d'année de fin, mais le prêt immobilier enregistré est remboursé en {{clearYear}}. Vérifiez son année de fin."
     },
     "chart": {
       "stateAndDefinedBenefit": "Retraite de l'État et prestations définies",
@@ -2132,6 +2136,7 @@
       "runwayWithPensions": "Capital retraite inclus (peut-être pas encore accessible)",
       "runwayBasis": "Au niveau actuel des dépenses mensuelles du budget du foyer, soit {{budget}}. Simple division aux valeurs d'aujourd'hui : sans croissance, impôt ni revenu.",
       "runwayRetirementBasis": "Si les dépenses changent dès la première année de retraite ({{year}}), les postes du budget avec une année de fin s'arrêtant, elles s'élèvent à {{budget}} par mois ; l'autonomie ci-dessus est donc le cas prudent.",
+      "runwayRetirementHigher": "D'ici la première année de retraite ({{year}}), des postes du budget commencent et se terminent ; les dépenses sont alors de {{budget}} par mois, et l'épargne durerait donc moins longtemps qu'indiqué ci-dessus.",
       "budgetNeeded": "Saisissez les dépenses mensuelles dans le budget du foyer pour voir l'autonomie.",
       "months_one": "{{count}} mois",
       "months_other": "{{count}} mois",

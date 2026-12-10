@@ -1,5 +1,5 @@
 import '@/setupTests';
-import { fireEvent, render } from '@testing-library/react';
+import { fireEvent, render, waitFor } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { I18nextProvider, initReactI18next } from 'react-i18next';
 import { createInstance } from 'i18next';
@@ -674,5 +674,69 @@ describe('CombinedPensionCashflow single-person household', () => {
         /relies on 2 expected lump sums; without them the savings run out in \d{4}\./
       );
     });
+  });
+});
+
+describe('CombinedPensionCashflow chart legend (#12014)', () => {
+  const alex = () => person({ currentAge: 55 });
+  const beth = () => person({ owner: 'beth', name: 'Beth', currentAge: 51 });
+
+  // The ages under each year follow the order of `people`, viewed owner first.
+  it.each([
+    ['Alex', 'Beth'],
+    ['Beth', 'Alex'],
+  ])('lists %s then %s, as their ages are listed', async (first, second) => {
+    const people =
+      first === 'Alex' ? [alex(), beth()] : [beth(), alex()];
+    const { container } = renderWithI18n(
+      <CombinedPensionCashflow
+        people={people}
+        targetAnnual={30000}
+        isas={{ total: 0 }}
+        formatMoney={(value) => `£${value.toFixed(2)}`}
+      />
+    );
+    await waitFor(() => {
+      const chart = container.querySelector('.recharts-legend-wrapper')!;
+      const items = chart.querySelectorAll('.recharts-legend-item-text');
+      expect([...items].map((item) => item.textContent)).toEqual([
+        first,
+        second,
+        'Lump sums',
+        'Savings used',
+        'Spending',
+      ]);
+    });
+  });
+});
+
+describe('CombinedPensionCashflow wording (#12013, #12018)', () => {
+  const budget: Budget = {
+    expense_items: [
+      { label: 'Food', amount: 600.25, frequency: 'monthly' },
+      { label: 'School', amount: 100, frequency: 'monthly', start_year: 2100 },
+    ],
+  };
+
+  it('quotes every budget line for a year to the penny', () => {
+    const text = cashflowText([person()], { targetAnnual: 8400, budget });
+    expect(text).toContain('every line counted, comes to £8403.00 a year');
+  });
+
+  it('quotes lines that add up to nothing as nothing, not the target', () => {
+    const text = cashflowText([person()], {
+      targetAnnual: 8400,
+      budget: {
+        expense_items: [{ label: 'Food', amount: 0, frequency: 'monthly' }],
+      },
+    });
+    expect(text).toContain('every line counted, comes to £0.00 a year');
+  });
+
+  it('states the whole-year simplifications', () => {
+    const text = cashflowText([person()], { budget });
+    expect(text).toContain('Whole years are counted');
+    expect(text).toContain('except this year');
+    expect(text).not.toContain('whole calendar years');
   });
 });

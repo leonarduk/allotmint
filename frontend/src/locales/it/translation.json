@@ -1802,7 +1802,7 @@
       "total": "Complessivo",
       "spendingByLines": "La spesa di ogni anno, al lavoro o in pensione, è data dalle voci del budget familiare pagate in quell'anno, quindi cambia quando le voci iniziano o finiscono. Il budget di oggi, contando tutte le voci, è di {{target}} l'anno; un anno di pensione può essere diverso.",
       "spendingByTarget": "Finché qualcuno lavora valgono le spese attuali, poi una spesa in pensione di {{target}} l'anno.",
-      "assumptions": "Tutte le cifre sono in valuta di oggi: i montanti sono convertiti con un'inflazione del {{inflation}}% l'anno, e la crescita degli investimenti scelta sopra si intende prima dell'inflazione e al netto dei costi. Lo stipendio è mostrato al netto di contributo pensionistico, imposta sul reddito e National Insurance, e il reddito da pensione al netto dell'imposta sul reddito (senza National Insurance), con le aliquote 2026/27 per Inghilterra, Galles e Irlanda del Nord, supponendo che scaglioni e franchigie seguano l'inflazione. {{taxFreeRule}} Il contante esente già prelevato non è contato. Dal 2029 solo 2.000 £ l'anno di sacrificio salariale sono esenti dalla National Insurance. {{orderRule}} I prelievi avvengono a inizio anno; ogni montante per il resto resta investito e i pagamenti cessano quando è esaurito. Quando un piano termina, il montante residuo passa all'altra persona, che ne preleva quanto serve, esente se il piano è terminato prima dei 75 anni e tassato altrimenti; la pensione statale e quella a benefici definiti di quel piano cessano, e la spesa familiare scende a due terzi. Imposta di successione, pensioni ai superstiti e aumenti non sono considerati. {{spendingNote}} Il saldo risparmi parte dal valore odierno degli ISA e mantiene tale valore in valuta di oggi; le somme una tantum sono in valuta di oggi. Si usano anni solari interi. Con il relief at source si presume che l'agevolazione alle aliquote superiori sia richiesta all'HMRC.",
+      "assumptions": "Tutte le cifre sono in valuta di oggi: i montanti sono convertiti con un'inflazione del {{inflation}}% l'anno, e la crescita degli investimenti scelta sopra si intende prima dell'inflazione e al netto dei costi. Lo stipendio è mostrato al netto di contributo pensionistico, imposta sul reddito e National Insurance, e il reddito da pensione al netto dell'imposta sul reddito (senza National Insurance), con le aliquote 2026/27 per Inghilterra, Galles e Irlanda del Nord, supponendo che scaglioni e franchigie seguano l'inflazione. {{taxFreeRule}} Il contante esente già prelevato non è contato. Dal 2029 solo 2.000 £ l'anno di sacrificio salariale sono esenti dalla National Insurance. {{orderRule}} I prelievi avvengono a inizio anno; ogni montante per il resto resta investito e i pagamenti cessano quando è esaurito. Quando un piano termina, il montante residuo passa all'altra persona, che ne preleva quanto serve, esente se il piano è terminato prima dei 75 anni e tassato altrimenti; la pensione statale e quella a benefici definiti di quel piano cessano, e la spesa familiare scende a due terzi. Imposta di successione, pensioni ai superstiti e aumenti non sono considerati. {{spendingNote}} Il saldo risparmi parte dal valore odierno degli ISA e mantiene tale valore in valuta di oggi; le somme una tantum sono in valuta di oggi. Si usano anni solari, tranne quello in corso, di cui conta solo la parte che resta da oggi. Con il relief at source si presume che l'agevolazione alle aliquote superiori sia richiesta all'HMRC.",
       "status": {
         "working": "{{age}} anni, al lavoro",
         "retired": "{{age}} anni, in pensione",
@@ -1829,6 +1829,7 @@
       "breakdownHeading": "{{name}}: reddito nel {{year}}, primo anno in pensione (prima delle imposte)",
       "verdictRetirementAge": "Questa valutazione presuppone il pensionamento a {{age}} anni.",
       "verdictRetirementAges": "Questa valutazione presuppone le seguenti età di pensionamento: {{ages}}.",
+      "wholeRetiredYear": "Si contano anni interi: dal 1° gennaio dell'anno in cui una persona raggiunge l'età di pensionamento, lo stipendio cessa e i fondi pensione sono utilizzabili (se l'età lo consente), anche se il compleanno è più avanti.",
       "savingsLast": "Con queste ipotesi i risparmi durano fino al {{year}} ({{ages}}), la fine del piano. Il saldo più basso è {{lowest}}, a fine {{lowestYear}}.",
       "savingsThin": "Con queste ipotesi i risparmi arrivano fino al {{year}} ({{ages}}), la fine del piano, con poco o nessun margine. Il saldo più basso è di circa {{lowest}}, a fine {{lowestYear}}.",
       "savingsRunOut": "Con queste ipotesi i risparmi si esauriscono nel {{year}} ({{ages}}); dopo, la spesa supera il reddito.",
@@ -1859,7 +1860,7 @@
       "retirementAgeLabel": "Età di pensionamento",
       "retirementAgePlaceholder": "Età per la State Pension",
       "statePensionStartsLater": "Andare in pensione a {{retirementAge}} anni significa che la State Pension non viene pagata fino a {{spa}}, quindi non è inclusa nel reddito alla pensione indicato sopra.",
-      "retirementAgeAccessHelper": "La pensione normalmente non può essere riscossa prima dei {{age}} anni (55, o 57 dal 6 aprile 2028). Puoi andare in pensione prima: fino ad allora vivresti dei tuoi risparmi, quindi nessun reddito pensionistico viene mostrato prima dei {{age}} anni."
+      "retirementAgeAccessHelper": "Le pensioni private normalmente si possono riscuotere dai 55 anni, che diventano 57 dal 6 aprile 2028; qui l'età minima è {{age}}. Puoi andare in pensione prima: fino ad allora vivresti dei tuoi risparmi, quindi nessun reddito pensionistico viene mostrato prima dei {{age}} anni."
     },
     "allowance": {
       "helper": "Tu + datore di lavoro: {{total}} al mese. Questa pagina limita i contributi complessivi all'annual allowance standard di {{monthlyLimit}} al mese ({{annualLimit}} all'anno, sgravi fiscali inclusi). La tua può essere inferiore: compare un avviso se stipendio e contributi la riducono. Altri redditi imponibili, riporto dagli anni precedenti e money purchase annual allowance (dopo un prelievo flessibile) non sono verificati."
@@ -1904,6 +1905,7 @@
       "annual": "Annuale (£)",
       "monthly": "Mensile (£)",
       "share": "Quota",
+      "shareOf": "Quota {{share}}",
       "source": "Fonte"
     },
     "livingStandards": {
@@ -2086,7 +2088,9 @@
       "mortgage": "Mutuo ancora da pagare (non sottratto)",
       "mortgageAltClears": "Mutuo ancora da pagare: {{amount}} nel {{year}}, a £0 nel {{clearYear}}.",
       "mortgageAltRemains": "Mutuo ancora da pagare: {{amount}} nel {{year}}, {{lastAmount}} nel {{lastYear}}.",
-      "mortgageNote": "In moneta di oggi, come registrato il {{asOf}}. I tassi sono quelli registrati e non sono previsti: la fine di un tasso fisso o la variazione di un tasso variabile non è modellata."
+      "mortgageNote": "In moneta di oggi, come registrato il {{asOf}}. I tassi sono quelli registrati e non sono previsti: la fine di un tasso fisso o la variazione di un tasso variabile non è modellata.",
+      "mortgageLineEndsLate": "La voce «{{item}}» prosegue fino al {{endYear}}, ma il mutuo registrato si estingue nel {{clearYear}}. Controlla il suo anno di fine.",
+      "mortgageLineNoEnd": "La voce «{{item}}» non ha un anno di fine, ma il mutuo registrato si estingue nel {{clearYear}}. Controlla il suo anno di fine."
     },
     "chart": {
       "stateAndDefinedBenefit": "Pensione statale e prestazione definita",
@@ -2132,6 +2136,7 @@
       "runwayWithPensions": "Inclusi i montanti pensionistici (forse non ancora accessibili)",
       "runwayBasis": "Con la spesa mensile attuale del bilancio familiare di {{budget}}. Semplice divisione ai valori di oggi: senza crescita, imposte o entrate.",
       "runwayRetirementBasis": "Se la spesa cambia nel primo anno di pensione ({{year}}) perché terminano le voci del bilancio con anno finale, sarà di {{budget}} al mese, quindi la durata sopra è il caso prudente.",
+      "runwayRetirementHigher": "Entro il primo anno di pensione ({{year}}), con l'inizio e la fine di voci del bilancio, la spesa è di {{budget}} al mese, quindi i risparmi non durerebbero quanto indicato sopra.",
       "budgetNeeded": "Inserisci la spesa mensile nel bilancio familiare per vedere l'autonomia.",
       "months_one": "{{count}} mese",
       "months_other": "{{count}} mesi",

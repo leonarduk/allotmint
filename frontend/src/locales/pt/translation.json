@@ -1802,7 +1802,7 @@
       "total": "Combinado",
       "spendingByLines": "A despesa de cada ano, a trabalhar ou na reforma, são as rubricas do orçamento familiar pagas nesse ano, por isso muda quando há rubricas que começam ou terminam. O orçamento de hoje, contando todas as rubricas, é de {{target}} por ano; um ano de reforma pode ser diferente.",
       "spendingByTarget": "Enquanto alguém trabalhar aplicam-se as despesas atuais; depois, uma despesa na reforma de {{target}} por ano.",
-      "assumptions": "Todos os valores estão em dinheiro de hoje: os fundos são convertidos com uma inflação de {{inflation}}% ao ano, e o crescimento do investimento escolhido acima é considerado antes da inflação e depois de comissões. O salário é apresentado após a contribuição para a pensão, o imposto sobre o rendimento e a National Insurance, e o rendimento de pensão após o imposto sobre o rendimento (sem National Insurance), às taxas de 2026/27 para Inglaterra, País de Gales e Irlanda do Norte, presumindo que escalões e isenções acompanham a inflação. {{taxFreeRule}} O dinheiro isento já levantado não é contado. A partir de 2029 só 2000 £ por ano de sacrifício salarial ficam isentas de National Insurance. {{orderRule}} Os levantamentos são feitos no início do ano; cada fundo permanece de resto investido e os pagamentos cessam quando se esgota. Quando um plano termina, o fundo restante passa para a outra pessoa, que levanta dele conforme necessário, isento se o plano terminou antes dos 75 anos e tributado caso contrário; a pensão do Estado e a de benefício definido desse plano cessam, e a despesa do agregado desce para dois terços. Imposto sucessório, pensões de sobrevivência e aumentos não são modelados. {{spendingNote}} O saldo poupado parte do valor atual das ISA e mantém esse valor em dinheiro de hoje; os montantes únicos são em dinheiro de hoje. Contam anos civis completos. No relief at source presume-se que o benefício às taxas superiores é pedido à HMRC.",
+      "assumptions": "Todos os valores estão em dinheiro de hoje: os fundos são convertidos com uma inflação de {{inflation}}% ao ano, e o crescimento do investimento escolhido acima é considerado antes da inflação e depois de comissões. O salário é apresentado após a contribuição para a pensão, o imposto sobre o rendimento e a National Insurance, e o rendimento de pensão após o imposto sobre o rendimento (sem National Insurance), às taxas de 2026/27 para Inglaterra, País de Gales e Irlanda do Norte, presumindo que escalões e isenções acompanham a inflação. {{taxFreeRule}} O dinheiro isento já levantado não é contado. A partir de 2029 só 2000 £ por ano de sacrifício salarial ficam isentas de National Insurance. {{orderRule}} Os levantamentos são feitos no início do ano; cada fundo permanece de resto investido e os pagamentos cessam quando se esgota. Quando um plano termina, o fundo restante passa para a outra pessoa, que levanta dele conforme necessário, isento se o plano terminou antes dos 75 anos e tributado caso contrário; a pensão do Estado e a de benefício definido desse plano cessam, e a despesa do agregado desce para dois terços. Imposto sucessório, pensões de sobrevivência e aumentos não são modelados. {{spendingNote}} O saldo poupado parte do valor atual das ISA e mantém esse valor em dinheiro de hoje; os montantes únicos são em dinheiro de hoje. Contam anos civis, exceto o ano em curso, do qual só conta o que falta a partir de hoje. No relief at source presume-se que o benefício às taxas superiores é pedido à HMRC.",
       "status": {
         "working": "{{age}} anos, a trabalhar",
         "retired": "{{age}} anos, reformado",
@@ -1829,6 +1829,7 @@
       "breakdownHeading": "{{name}}: rendimento em {{year}}, o primeiro ano de reforma (antes de impostos)",
       "verdictRetirementAge": "Esta avaliação pressupõe a reforma aos {{age}} anos.",
       "verdictRetirementAges": "Esta avaliação pressupõe as seguintes idades de reforma: {{ages}}.",
+      "wholeRetiredYear": "Contam-se anos completos: a partir de 1 de janeiro do ano em que alguém atinge a idade de reforma, o salário termina e os fundos de pensões podem ser usados (se a idade o permitir), mesmo que o aniversário seja mais tarde.",
       "savingsLast": "Com estes pressupostos, as poupanças duram até {{year}} ({{ages}}), o fim do plano. O saldo mais baixo é {{lowest}}, no fim de {{lowestYear}}.",
       "savingsThin": "Com estes pressupostos, as poupanças chegam até {{year}} ({{ages}}), o fim do plano, com pouca ou nenhuma margem. O saldo mais baixo é de cerca de {{lowest}}, no final de {{lowestYear}}.",
       "savingsRunOut": "Com estes pressupostos, as poupanças esgotam-se em {{year}} ({{ages}}); depois disso, a despesa excede o rendimento.",
@@ -1859,7 +1860,7 @@
       "retirementAgeLabel": "Idade de reforma",
       "retirementAgePlaceholder": "Idade da Pensão Estatal",
       "statePensionStartsLater": "Reformar-se aos {{retirementAge}} significa que a Pensão Estatal só é paga aos {{spa}}, por isso não está incluída no rendimento na reforma acima.",
-      "retirementAgeAccessHelper": "A pensão normalmente não pode ser recebida antes dos {{age}} anos (55, ou 57 a partir de 6 de abril de 2028). Pode reformar-se mais cedo: até lá viveria das suas poupanças, por isso não é mostrado rendimento de pensão antes dos {{age}} anos."
+      "retirementAgeAccessHelper": "As pensões privadas normalmente podem ser recebidas a partir dos 55 anos, passando a 57 em 6 de abril de 2028; aqui a idade mínima é {{age}}. Pode reformar-se mais cedo: até lá viveria das suas poupanças, por isso não é mostrado rendimento de pensão antes dos {{age}} anos."
     },
     "allowance": {
       "helper": "Você + empregador: {{total}} por mês. Esta página limita as contribuições combinadas ao limite anual normal de pensões de {{monthlyLimit}} por mês ({{annualLimit}} por ano, incluindo benefício fiscal). O seu pode ser inferior: surge um aviso se o salário e as contribuições o reduzirem. Outros rendimentos tributáveis, o saldo de anos anteriores e o limite «money purchase» (após levantamento flexível) não são verificados."
@@ -1904,6 +1905,7 @@
       "annual": "Anual (£)",
       "monthly": "Mensal (£)",
       "share": "Proporção",
+      "shareOf": "Parte: {{share}}",
       "source": "Fonte"
     },
     "livingStandards": {
@@ -2086,7 +2088,9 @@
       "mortgage": "Hipoteca ainda em dívida (não deduzida)",
       "mortgageAltClears": "Hipoteca ainda em dívida: {{amount}} em {{year}}, chegando a £0 em {{clearYear}}.",
       "mortgageAltRemains": "Hipoteca ainda em dívida: {{amount}} em {{year}}, {{lastAmount}} em {{lastYear}}.",
-      "mortgageNote": "Em dinheiro de hoje, conforme registado em {{asOf}}. As taxas de juro são as registadas e não são previstas: o fim de uma taxa fixa ou a mudança de uma taxa variável não é modelado."
+      "mortgageNote": "Em dinheiro de hoje, conforme registado em {{asOf}}. As taxas de juro são as registadas e não são previstas: o fim de uma taxa fixa ou a mudança de uma taxa variável não é modelado.",
+      "mortgageLineEndsLate": "A rubrica «{{item}}» prolonga-se até {{endYear}}, mas o crédito à habitação registado fica pago em {{clearYear}}. Verifique o ano de fim.",
+      "mortgageLineNoEnd": "A rubrica «{{item}}» não tem ano de fim, mas o crédito à habitação registado fica pago em {{clearYear}}. Verifique o ano de fim."
     },
     "chart": {
       "stateAndDefinedBenefit": "Pensão estatal e benefício definido",
@@ -2132,6 +2136,7 @@
       "runwayWithPensions": "Incluindo fundos de pensões (podem ainda não estar acessíveis)",
       "runwayBasis": "Com a despesa mensal atual do orçamento familiar de {{budget}}. Uma simples divisão a valores de hoje: sem crescimento, impostos ou rendimentos.",
       "runwayRetirementBasis": "Se a despesa mudar no primeiro ano de reforma ({{year}}) porque terminam as linhas do orçamento com ano final, será de {{budget}} por mês, pelo que a duração acima é o caso prudente.",
+      "runwayRetirementHigher": "Até ao primeiro ano de reforma ({{year}}), com o início e o fim de rubricas do orçamento, a despesa é de {{budget}} por mês, pelo que a poupança não duraria tanto como indicado acima.",
       "budgetNeeded": "Introduza a despesa mensal no orçamento familiar para ver a autonomia.",
       "months_one": "{{count}} mês",
       "months_other": "{{count}} meses",

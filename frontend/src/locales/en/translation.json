@@ -1796,7 +1796,7 @@
       "total": "Combined",
       "spendingByLines": "Spending in each year, working or retired, is the household budget lines being paid that year, so it changes as lines start and end. Today's budget, with every line counted, comes to {{target}} a year; a retired year can differ.",
       "spendingByTarget": "Current expenses apply while anyone is working, then retirement spending of {{target}} a year.",
-      "assumptions": "All figures are in today's money: pots are converted at {{inflation}}% a year inflation, and the investment growth chosen above is taken as before inflation and after fees. Salary is shown after your pension contribution, income tax and National Insurance, and pension income after income tax (no National Insurance), at 2026/27 rates for England, Wales and Northern Ireland, with bands and allowances assumed to rise with inflation. {{taxFreeRule}} Tax-free cash already taken is not counted. From 2029 only £2,000 a year of salary sacrifice avoids National Insurance. {{orderRule}} Money is taken at the start of the year; each pot otherwise stays invested, and payments stop when it is empty. When one plan ends, the remaining pot passes to the other person, who draws from it as needed, tax-free if the plan ended before age 75 and taxed as income otherwise; the State and defined benefit pensions of that plan stop, and household spending drops to two thirds. Pension contributions are taken as today's money and rise with inflation, so they keep their buying power. Inheritance tax, survivor pensions and real pay rises are not modelled. {{spendingNote}} The savings balance starts from today's ISA value and keeps its value in today's money; lump sums are taken as today's money. Years are whole calendar years. Relief at source assumes any higher-rate relief is claimed from HMRC.",
+      "assumptions": "All figures are in today's money: pots are converted at {{inflation}}% a year inflation, and the investment growth chosen above is taken as before inflation and after fees. Salary is shown after your pension contribution, income tax and National Insurance, and pension income after income tax (no National Insurance), at 2026/27 rates for England, Wales and Northern Ireland, with bands and allowances assumed to rise with inflation. {{taxFreeRule}} Tax-free cash already taken is not counted. From 2029 only £2,000 a year of salary sacrifice avoids National Insurance. {{orderRule}} Money is taken at the start of the year; each pot otherwise stays invested, and payments stop when it is empty. When one plan ends, the remaining pot passes to the other person, who draws from it as needed, tax-free if the plan ended before age 75 and taxed as income otherwise; the State and defined benefit pensions of that plan stop, and household spending drops to two thirds. Pension contributions are taken as today's money and rise with inflation, so they keep their buying power. Inheritance tax, survivor pensions and real pay rises are not modelled. {{spendingNote}} The savings balance starts from today's ISA value and keeps its value in today's money; lump sums are taken as today's money. Years are calendar years, except this year, which counts only the part still to come, from today. Relief at source assumes any higher-rate relief is claimed from HMRC.",
       "status": {
         "working": "Age {{age}}, working",
         "retired": "Age {{age}}, retired",
@@ -1824,6 +1824,7 @@
       "breakdownHeading": "{{name}}: income in {{year}}, the first year retired (before tax)",
       "verdictRetirementAge": "This verdict assumes retirement at age {{age}}.",
       "verdictRetirementAges": "This verdict assumes these retirement ages: {{ages}}.",
+      "wholeRetiredYear": "Whole years are counted: from 1 January of the year someone reaches their retirement age, pay stops and pension pots can be drawn (if they are old enough), even if the birthday is later.",
       "savingsLast": "On these assumptions the savings last to {{year}} ({{ages}}), the end of the plan. The lowest balance is {{lowest}}, at the end of {{lowestYear}}.",
       "savingsThin": "On these assumptions the savings reach {{year}} ({{ages}}), the end of the plan, with little or no margin. The lowest balance is about {{lowest}}, at the end of {{lowestYear}}.",
       "savingsRunOut": "On these assumptions the savings run out in {{year}} ({{ages}}); after that, spending is more than income.",
@@ -1850,7 +1851,7 @@
       "ageNowUnknown": "Add a date of birth to this owner's profile to see it.",
       "retirementAgeHelper": "When you stop work and start drawing your pension. Defaults to your State Pension age ({{spa}}), which is when the State Pension starts whatever you choose. Private pensions can usually be accessed from 55 (57 from April 2028).",
       "retirementAgeHelperNoSpa": "When you stop work and start drawing your pension. Leave blank to use your State Pension age.",
-      "retirementAgeAccessHelper": "The pension cannot normally be drawn before age {{age}} (55, or 57 from 6 April 2028). You can still retire earlier — you would live on savings until then, so no pension income is shown before {{age}}.",
+      "retirementAgeAccessHelper": "Private pensions can normally be drawn from 55, rising to 57 from 6 April 2028; here the earliest age is {{age}}. You can still retire earlier — you would live on savings until then, so no pension income is shown before {{age}}.",
       "retirementAgeLabel": "Retirement age",
       "retirementAgePlaceholder": "State pension age",
       "statePensionStartsLater": "Retiring at {{retirementAge}} means your State Pension isn't paid until {{spa}}, so it isn't included in the income at retirement above."
@@ -1898,6 +1899,7 @@
       "annual": "Annual (£)",
       "monthly": "Monthly (£)",
       "share": "Share",
+      "shareOf": "{{share}} share",
       "source": "Source"
     },
     "livingStandards": {
@@ -2037,7 +2039,9 @@
       "mortgage": "Mortgage still owed (not netted off)",
       "mortgageAltClears": "Mortgage still owed: {{amount}} in {{year}}, reaching £0 in {{clearYear}}.",
       "mortgageAltRemains": "Mortgage still owed: {{amount}} in {{year}}, {{lastAmount}} in {{lastYear}}.",
-      "mortgageNote": "In today's money, as recorded on {{asOf}}. Interest rates are as recorded and are not forecast: a fixed rate ending or a variable rate changing is not modelled."
+      "mortgageNote": "In today's money, as recorded on {{asOf}}. Interest rates are as recorded and are not forecast: a fixed rate ending or a variable rate changing is not modelled.",
+      "mortgageLineEndsLate": "The budget line \"{{item}}\" runs until {{endYear}}, but the recorded mortgage is repaid in {{clearYear}}. Check its end year.",
+      "mortgageLineNoEnd": "The budget line \"{{item}}\" has no end year, but the recorded mortgage is repaid in {{clearYear}}. Check its end year."
     },
     "chart": {
       "stateAndDefinedBenefit": "State Pension and defined benefit",
@@ -2126,6 +2130,7 @@
       "runwayWithPensions": "Including pension pots (may not be accessible yet)",
       "runwayBasis": "At the household budget's current monthly spending of {{budget}}. A simple division at today's values: no growth, tax or income.",
       "runwayRetirementBasis": "If spending changes by the first retired year ({{year}}), as budget lines with end years stop, it comes to {{budget}} a month, so the runway above is the cautious case.",
+      "runwayRetirementHigher": "By the first retired year ({{year}}), as budget lines start and end, spending is {{budget}} a month, so the savings would not last as long as shown above.",
       "budgetNeeded": "Enter monthly spending in the household budget to see the runway.",
       "months_one": "{{count}} month",
       "months_other": "{{count}} months",

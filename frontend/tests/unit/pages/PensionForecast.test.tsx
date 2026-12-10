@@ -1021,6 +1021,28 @@ describe("PensionForecast page", () => {
       expect(screen.getByText("Non-pension savings only (partial)")).toBeInTheDocument();
     });
 
+    it("divides the runway by lines being paid this year (#12013)", async () => {
+      mockGetPortfolio.mockResolvedValue({ owner: "alex", accounts: [acct("isa", 6000)] });
+      await arrange([person("alex", "Alex Example", ["isa"])], {
+        expense_items: [
+          { label: "Food", amount: 600.25, frequency: "monthly" },
+          {
+            label: "School",
+            amount: 400,
+            frequency: "monthly",
+            start_year: new Date().getFullYear() + 1,
+          },
+        ],
+      });
+      expect(await screen.findByText(/no growth, tax or income/)).toHaveTextContent(
+        "current monthly spending of £600.25",
+      );
+      // No pension pot, so both runways read the same.
+      expect(screen.getAllByText("9 months")).toHaveLength(2);
+      // The all-lines total keeps its pennies rather than rounding to a pound.
+      expect(screen.getByText(/added together \(£1,000\.25 a month\)/)).toBeInTheDocument();
+    });
+
     it("has no savings tile when there are no other accounts", async () => {
       mockGetPortfolio.mockResolvedValue({ owner: "alex", accounts: [acct("sipp", 10)] });
       await arrange([person("alex", "Alex Example", ["sipp"])], {});
@@ -1412,7 +1434,7 @@ describe("PensionForecast page", () => {
     expect(screen.getByText("Defined contribution")).toBeInTheDocument();
     expect(screen.getByText("£9,000.00")).toBeInTheDocument();
     expect(screen.getByText("£750.00")).toBeInTheDocument();
-    expect(screen.getByText("60%", { exact: false })).toBeInTheDocument();
+    expect(screen.getByRole("cell", { name: "60%" })).toBeInTheDocument();
     expect(
       screen.getByText("Total annual income (before tax): £15,000.00", {
         exact: true,
@@ -2430,7 +2452,7 @@ describe("PensionForecast page", () => {
     ]);
     mockGetPensionSettings.mockResolvedValue({
       expense_items: [
-        { label: "Mortgage", amount: 900, frequency: "monthly", end_year: 2025 },
+        { label: "Mortgage", amount: 900, frequency: "monthly", end_year: 2031 },
         { label: "Groceries", amount: 400, frequency: "monthly" },
       ],
     });
@@ -2448,13 +2470,14 @@ describe("PensionForecast page", () => {
     renderWithI18n(<PensionForecast />);
     await userEvent.click(await readyForecastButton());
 
-    expect(
-      await screen.findByText(
-        new RegExp(`first retired year \\(${person.year}\\)`, "i"),
-      ),
-    ).toBeInTheDocument();
+    const table = await screen.findByRole("table", { name: /^cashflow$/i });
+    // Retiring this year, today's spending already is the first retired year's
+    // (#12013), so only a later year needs its own note.
+    const note = new RegExp(`first retired year \\(${person.year}\\)`, "i");
+    expect(screen.queryAllByText(note)).toHaveLength(
+      person.year === "2026" ? 0 : 1,
+    );
     // The same year as the table's first retired row.
-    const table = screen.getByRole("table", { name: /^cashflow$/i });
     const firstRetired = within(table)
       .getAllByRole("row")
       .find((row) => /retired/i.test(row.textContent ?? ""));

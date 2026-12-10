@@ -5834,6 +5834,8 @@
       "noneIncluded": "Nessuna inclusa",
       "notModelled": "Non considerate",
       "scope": "Spese, stipendio, somme una tantum e ISA non fanno parte di questo test. Le modifiche salvate nel modulo si applicano dalla prossima esecuzione.",
+      "feeNoFundCharges": "solo costi di negoziazione e del conto; commissioni dei fondi sconosciute per tutte le posizioni pensionistiche",
+      "feeSomeFundCharges": "dai costi registrati; commissioni dei fondi sconosciute per {{unknown}} posizioni pensionistiche su {{total}}",
       "source": {
         "run": "impostato per questa esecuzione",
         "saved": "salvato in questa pagina",

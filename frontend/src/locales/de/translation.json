@@ -5834,6 +5834,8 @@
       "noneIncluded": "Keine enthalten",
       "notModelled": "Nicht berücksichtigt",
       "scope": "Ausgaben, Gehalt, Einmalzahlungen und ISAs sind nicht Teil dieses Tests. Im Formular gespeicherte Änderungen gelten ab dem nächsten Lauf.",
+      "feeNoFundCharges": "nur Handels- und Kontogebühren; Fondskosten für alle Rentenpositionen unbekannt",
+      "feeSomeFundCharges": "aus erfassten Kosten; Fondskosten für {{unknown}} von {{total}} Rentenpositionen unbekannt",
       "source": {
         "run": "für diesen Lauf festgelegt",
         "saved": "auf dieser Seite gespeichert",

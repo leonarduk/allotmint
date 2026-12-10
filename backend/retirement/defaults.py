@@ -40,6 +40,8 @@ class Resolved:
     value: Optional[float]
     source: Optional[str]
     notes: list[str] = field(default_factory=list)
+    #: For an all-in fee: how many pension holdings have no known fund charge.
+    coverage: Optional[dict[str, int]] = None
 
 
 def _is_dc_account(account: Any) -> bool:
@@ -109,7 +111,8 @@ def dc_fee_pct(all_in: Mapping[str, Any]) -> Resolved:
         if complete
         else [f"The {pct}% fee is a lower bound: some holdings have no known charge or some trades no fee data."]
     )
-    return Resolved(pct, "all_in_cost", notes)
+    coverage = {key: sum(int(row.get(key) or 0) for row in rows) for key in ("holding_count", "unknown_count")}
+    return Resolved(pct, "all_in_cost", notes, coverage)
 
 
 def pension_fee(

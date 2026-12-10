@@ -5834,6 +5834,8 @@
       "noneIncluded": "Nenhuma incluída",
       "notModelled": "Não consideradas",
       "scope": "Despesas, salário, montantes únicos e ISA não fazem parte deste teste. As alterações guardadas no formulário aplicam-se a partir da próxima execução.",
+      "feeNoFundCharges": "apenas custos de negociação e de conta; encargos dos fundos desconhecidos em todas as posições de pensão",
+      "feeSomeFundCharges": "com base nos custos registados; encargos dos fundos desconhecidos em {{unknown}} de {{total}} posições de pensão",
       "source": {
         "run": "definido para esta execução",
         "saved": "guardado nesta página",

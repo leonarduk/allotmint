@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { RetirementReadinessReport } from '@/api';
@@ -265,6 +265,36 @@ describe('RetirementReadinessCard', () => {
       screen.getByTestId('retirement-readiness-input-deathAge')
     ).toHaveTextContent('saved on this page');
   });
+
+  it.each([
+    [
+      5,
+      'dealing and account charges only; fund charges unknown for all pension holdings',
+    ],
+    [
+      2,
+      'from recorded costs; fund charges unknown for 2 of 5 pension holdings',
+    ],
+    [0, 'from recorded costs'],
+  ])(
+    'says on the fee row when %i of 5 holdings have no fund charge (#12012)',
+    async (unknownCount, wording) => {
+      mockLatest.mockResolvedValue({
+        ...report,
+        inputs: {
+          ...report.inputs,
+          fee_pct: 0.3,
+          sources: { fee_pct: 'all_in_cost' },
+          fee_coverage: { holding_count: 5, unknown_count: unknownCount },
+        },
+      });
+      mockHistory.mockResolvedValue({ owner: 'alex', trend });
+      render(<RetirementReadinessCard owner="alex" />);
+
+      const row = await screen.findByTestId('retirement-readiness-input-fees');
+      expect(within(row).getByText(wording)).toBeInTheDocument();
+    }
+  );
 
   it('copes with a report stored before inputs had sources', async () => {
     mockLatest.mockResolvedValue({

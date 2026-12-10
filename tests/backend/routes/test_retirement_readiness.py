@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 
 from backend.common import investment_plan as plan_mod
 from backend.common.errors import OwnerNotFoundError, PermissionDeniedError
-from backend.retirement import agent, history, readiness
+from backend.retirement import agent, defaults, history, readiness
 from backend.retirement.long_history import load_long_history
 from backend.routes import pension as pension_route
 from backend.routes import retirement_readiness as route
@@ -107,6 +107,15 @@ def test_run_accepts_an_explicit_fee(data_root):
     assert resp.status_code == 200, resp.text
     assert (resp.json()["inputs"]["fee_pct"], resp.json()["inputs"]["fee_source"]) == (0.75, "settings")
     assert client.post("/retirement-readiness/alex/run", params={**params, "fee_pct": 11}).status_code == 422
+
+
+def test_stored_report_says_how_many_holdings_have_no_fund_charge(data_root, monkeypatch):
+    coverage = {"holding_count": 5, "unknown_count": 5}
+    monkeypatch.setattr(defaults, "pension_fee", lambda *args: defaults.Resolved(0.3, "all_in_cost", [], coverage))
+    client = _client(data_root)
+    params = {"death_age": 80, "retirement_age": 60}
+    assert client.post("/retirement-readiness/alex/run", params=params).status_code == 200
+    assert client.get("/retirement-readiness/alex/latest").json()["inputs"]["fee_coverage"] == coverage
 
 
 def test_bad_survival_levels_is_400(data_root):

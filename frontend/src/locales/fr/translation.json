@@ -5834,6 +5834,8 @@
       "noneIncluded": "Aucune incluse",
       "notModelled": "Non modélisés",
       "scope": "Les dépenses, le salaire, les versements ponctuels et les ISA ne font pas partie de ce test. Les changements enregistrés dans le formulaire s'appliquent à la prochaine exécution.",
+      "feeNoFundCharges": "frais de transaction et de compte uniquement ; frais des fonds inconnus pour toutes les positions de retraite",
+      "feeSomeFundCharges": "d’après les coûts enregistrés ; frais des fonds inconnus pour {{unknown}} positions de retraite sur {{total}}",
       "source": {
         "run": "défini pour cette exécution",
         "saved": "enregistré sur cette page",

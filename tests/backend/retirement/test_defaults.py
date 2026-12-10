@@ -57,8 +57,15 @@ def test_unreadable_schedule_is_noted_not_raised(tmp_path, caplog):
     assert "Contribution schedule unreadable" in caplog.text
 
 
-def _row(account, value, cost, complete=True):
-    return {"account": account, "value_gbp": value, "known_cost_gbp": cost, "complete": complete}
+def _row(account, value, cost, complete=True, holdings=0, unknown=0):
+    return {
+        "account": account,
+        "value_gbp": value,
+        "known_cost_gbp": cost,
+        "complete": complete,
+        "holding_count": holdings,
+        "unknown_count": unknown,
+    }
 
 
 def test_dc_fee_pct_uses_pension_accounts_only():
@@ -70,6 +77,15 @@ def test_incomplete_costs_are_a_lower_bound():
     found = defaults.dc_fee_pct({"accounts": [_row("SIPP", 100_000.0, 250.0, complete=False)]})
     assert found.value == 0.25
     assert "lower bound" in found.notes[0]
+
+
+def test_fee_coverage_counts_pension_holdings_with_no_fund_charge():
+    rows = [
+        _row("sipp", 100_000.0, 250.0, complete=False, holdings=4, unknown=3),
+        _row("workplace pension", 50_000.0, 100.0, holdings=2),
+        _row("isa", 50_000.0, 1_000.0, complete=False, holdings=9, unknown=9),
+    ]
+    assert defaults.dc_fee_pct({"accounts": rows}).coverage == {"holding_count": 6, "unknown_count": 3}
 
 
 @pytest.mark.parametrize(

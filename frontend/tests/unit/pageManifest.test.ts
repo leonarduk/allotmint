@@ -259,6 +259,15 @@ describe('page manifest', () => {
     expect(deriveModeFromPathname('/bots')).toBe('bots');
   });
 
+  it('lists Cash Drag in the Planning menu (#12035)', () => {
+    expect(pageManifestByMode.cashdrag.menuCategory).toBe('goals');
+    expect(getMenuEntries('user').map((entry) => entry.mode)).toContain(
+      'cashdrag'
+    );
+    expect(buildPathForMode('cashdrag')).toBe('/cash-drag');
+    expect(deriveModeFromPathname('/cash-drag')).toBe('cashdrag');
+  });
+
   it('names Trading Rules consistently and groups it with Trade Compliance (#11696)', () => {
     expect(buildPathForMode('settings')).toBe('/trading-rules');
     expect(deriveModeFromPathname('/trading-rules')).toBe('settings');

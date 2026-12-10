@@ -6,7 +6,7 @@ import {
   refetchTimeseries,
   rebuildTimeseriesCache,
 } from "../api";
-import { LOCAL_LOGIN_RECOVERY_PATH } from "../components/support/localLoginPath";
+import LocalLoginRecoveryLink from "../components/support/LocalLoginRecoveryLink";
 import AdminWarmingNotice from "../components/AdminWarmingNotice";
 import { useAdminScan } from "../hooks/useAdminScan";
 import type { TimeseriesSummary } from "../types";
@@ -38,25 +38,10 @@ export default function DataAdmin() {
   const { warming } = useAdminScan(listTimeseriesScan, onData, onError);
 
   if (error) {
-    const needsLocalLogin = error.includes(
-      "No local login override is configured",
-    );
     return (
       <div className="container mx-auto max-w-5xl p-4" role="alert">
         <p className="text-red-600">{error}</p>
-        {/* Recovery target (#11638): LOCAL_LOGIN_RECOVERY_PATH (/support#local-login-override). The backend
-            only raises this error when disable_auth is on, and then main.tsx
-            sets needsAuth=false, so /support is reachable signed out here.
-            With sign-in required the 401 differs and this link is not shown.
-            See main.supportRoute.test.tsx and DataAdmin.test.tsx. */}
-        {needsLocalLogin && (
-          <Link
-            className="mt-2 inline-block text-blue-600 hover:underline"
-            to={LOCAL_LOGIN_RECOVERY_PATH}
-          >
-            {t("dataadmin.configureLocalLogin")}
-          </Link>
-        )}
+        <LocalLoginRecoveryLink error={error} />
       </div>
     );
   }

@@ -1718,6 +1718,7 @@ def test_a_fund_in_a_cash_isa_is_not_sold_to_fund_buys():
 
     assert plan["trades"] == []
     assert plan["unfunded_amount"] == pytest.approx(500)
+    assert any("£500.00 of cash in isa-2 can only be held as cash" in n for n in plan["notes"])
 
 
 def test_unfunded_when_the_only_cash_is_in_cash_only_accounts():

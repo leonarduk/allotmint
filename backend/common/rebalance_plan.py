@@ -762,11 +762,13 @@ def _cash_after_trades(holdings: Holdings, trades: Iterable[Mapping[str, Any]]) 
 
 def _cash_only_notes(holdings: Holdings) -> list[str]:
     """Say which cash the trades leave alone because nothing can be bought where it sits."""
-    held = [a for a in holdings.accounts if a.cash_only and a.cash > 0]
+    # The whole cash class: a money-market fund there is left alone too.
+    held = [a for a in holdings.accounts if a.cash_only and a.class_values.get(CASH, 0.0) > 0]
     if not held:
         return []
+    total = sum(a.class_values[CASH] for a in held)
     return [
-        f"£{sum(a.cash for a in held):,.2f} of cash in {', '.join(a.label for a in held)} can only be held as cash "
+        f"£{total:,.2f} of cash in {', '.join(a.label for a in held)} can only be held as cash "
         "there: it counts towards your allocation but does not fund buys."
     ]
 

@@ -43,7 +43,7 @@ function account(holdings: Holding[]): Account {
 
 const GAIN: Record<"1d" | "1y", GainFigure> = {
   "1d": { status: "ok", gbp: -12, pct: -0.5, since: null },
-  "1y": { status: "ok", gbp: 340, pct: 8, since: null },
+  "1y": { status: "ok", gbp: 340, pct: 8, since: null, timeWeighted: true },
 };
 
 function renderSummary(accounts: Account[], gain = GAIN) {
@@ -73,7 +73,7 @@ describe("gain/loss card (#11953)", () => {
     renderSummary(accounts);
     const gain = card("Gain/loss (1 year)");
     expect(gain).toHaveTextContent("£340.00");
-    expect(gain).toHaveTextContent("(8.00%)");
+    expect(gain).toHaveTextContent("(8.00% time-weighted)");
     expect(screen.getByRole("button", { name: "1 year" })).toHaveAttribute("aria-pressed", "true");
   });
 
@@ -133,7 +133,17 @@ describe("gain figures", () => {
       gbp: 200,
       pct: 15.4,
       since: null,
+      timeWeighted: true,
     });
+  });
+
+  // gbp / starting value is not this %, so the card has to name the basis (#12016).
+  it.each([
+    ["group", toGroupYear({ time_weighted_return: 0.1, period_gain_gbp: 20 })],
+    ["owner", toOwnerYear({ total_return_pct: 0.1, period_gain_gbp: 20 })],
+  ])("shows the %s time-weighted return, labelled as such", (_scope, year) => {
+    renderSummary([account([holding({})])], { ...GAIN, "1y": selectYearGain(false, year) });
+    expect(card("Gain/loss (1 year)")).toHaveTextContent("£20.00(10.00% time-weighted)");
   });
 
   it("reads an owner's total_return_pct as a fraction", () => {

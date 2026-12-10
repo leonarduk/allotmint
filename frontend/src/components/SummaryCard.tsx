@@ -40,7 +40,8 @@ export function SummaryCard({
           color: accentColor ?? "var(--summary-card-value)",
           display: "flex",
           alignItems: "baseline",
-          gap: "0.5rem",
+          flexWrap: "wrap",
+          columnGap: "0.5rem",
         }}
       >
         <span>{value}</span>

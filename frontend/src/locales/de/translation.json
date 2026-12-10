@@ -3401,6 +3401,7 @@
     "gainPeriod1d": "1 Tag",
     "gainPeriod1y": "1 Jahr",
     "gainSince": "Seit {{date}}, dem Beginn des Transaktionsverlaufs",
+    "gainTimeWeighted": "({{pct}} zeitgewichtet)",
     "gainUnavailable": {
       "noDayData": "Keine Daten zur Tagesveränderung",
       "unpriced": "Für einige Positionen gibt es keinen Kurs",

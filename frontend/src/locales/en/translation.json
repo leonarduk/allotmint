@@ -3394,6 +3394,7 @@
     "gainPeriod1d": "1 day",
     "gainPeriod1y": "1 year",
     "gainSince": "Since {{date}}, when the transaction history starts",
+    "gainTimeWeighted": "({{pct}} time-weighted)",
     "gainUnavailable": {
       "noDayData": "No day change data",
       "unpriced": "Some holdings have no price",

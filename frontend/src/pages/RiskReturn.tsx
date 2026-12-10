@@ -170,13 +170,21 @@ function strategyOwner(
   return members.find((m) => known.has(m)) ?? (fallback || null);
 }
 
+/** Owner ids typed into a URL may differ in case from the stored ones. */
+function sameOwner(a: string, b: string): boolean {
+  return a.toLowerCase() === b.toLowerCase();
+}
+
 /** The series of one owner (total and accounts), or all of them. */
 function pointsForOwner(
   data: GroupRiskReturn | null | undefined,
   owner: string | null
 ): GroupRiskReturn | null | undefined {
   if (!data || !owner) return data;
-  return { ...data, points: data.points.filter((p) => p.owner === owner) };
+  return {
+    ...data,
+    points: data.points.filter((p) => p.owner && sameOwner(p.owner, owner)),
+  };
 }
 
 function formatPct(value: number | null): string {
@@ -399,7 +407,7 @@ export default function RiskReturn({
     [points.data, onlyOwner]
   );
   const missingMembers = (points.data?.missing_members ?? []).filter(
-    (member) => !onlyOwner || member === onlyOwner
+    (member) => !onlyOwner || sameOwner(member, onlyOwner)
   );
   const tickers = useMemo(() => benchmarks.map((b) => b.ticker), [benchmarks]);
   const benchmarkResults = useWindowResults(

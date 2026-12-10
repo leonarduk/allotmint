@@ -102,6 +102,7 @@ export function performanceTabPath(
     path += `/${encodePathSegment(scope.slug)}`;
   } else if (scope?.kind === 'group') params.set('group', scope.slug);
   else if (scope) params.set('owner', scope.owner);
+  // Kept on the tabs with no period too, so it survives a round trip.
   if (days !== DEFAULT_PERIOD_DAYS) params.set('days', String(days));
   const search = params.toString();
   return search ? `${path}?${search}` : path;

@@ -72,6 +72,16 @@ describe('performance tab URLs (#12003)', () => {
     });
   });
 
+  it('scopes sectors to the owner before any group has been picked', () => {
+    // /instrument?owner=alex on a cold load: no segment, no selected group.
+    expect(
+      performanceScope('sectors', {
+        ...route,
+        query: { owner: 'alex', group: null },
+      })
+    ).toEqual({ kind: 'owner', owner: 'alex' });
+  });
+
   it('falls back to a year for an unknown period', () => {
     expect(parsePeriodDays(null)).toBe(365);
     expect(parsePeriodDays('12')).toBe(365);

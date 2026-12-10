@@ -388,17 +388,23 @@ describe('RiskReturn page', () => {
     expect(screen.getAllByText('Annualised return').length).toBeGreaterThan(0);
   });
 
-  it('narrows the portfolio series to one owner (#12003)', async () => {
-    render(<RiskReturn owner="lucy" />);
+  it.each(['steve', 'Steve'])(
+    'narrows the portfolio series to owner %s (#12003)',
+    async (owner) => {
+      render(<RiskReturn owner={owner} />);
 
-    await waitFor(() => expect(strategiesMock).toHaveBeenCalledWith('lucy'));
-    expect(
-      screen.queryByRole('checkbox', { name: 'Entire portfolio' })
-    ).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole('checkbox', { name: 'Steve ISA' })
-    ).not.toBeInTheDocument();
-  });
+      expect(
+        await screen.findByRole('checkbox', { name: 'Steve ISA' })
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByRole('checkbox', { name: 'Entire portfolio' })
+      ).not.toBeInTheDocument();
+      // Another member's missing history is not this owner's concern.
+      expect(
+        screen.queryByText(/No transaction history for lucy/)
+      ).not.toBeInTheDocument();
+    }
+  );
 
   it('fetches every series over a 10-year window', async () => {
     window.localStorage.setItem(

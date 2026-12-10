@@ -187,6 +187,14 @@ describe('Portfolio performance page (#12003)', () => {
     );
   });
 
+  it('shows household dividends for a group that does not exist', async () => {
+    renderPage('dividends', { scope: { kind: 'group', slug: 'nobody' } });
+
+    expect(await screen.findByTestId('dividends')).toHaveTextContent(
+      'undefined|undefined|undefined'
+    );
+  });
+
   it('changes scope without leaving the tab', async () => {
     renderPage('risk', { url: '/returns-volatility?group=all' });
     await screen.findByTestId('risk');

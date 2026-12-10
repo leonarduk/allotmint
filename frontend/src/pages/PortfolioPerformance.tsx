@@ -141,7 +141,9 @@ function DividendsTab({
   if (scope.kind === 'owner') return <Dividends owner={scope.owner} />;
   if (isDefaultGroupSlug(scope.slug)) return <Dividends />;
   const members = groups.find((g) => g.slug === scope.slug)?.members;
-  if (!members) return <p>{t('common.loading')}</p>;
+  // A slug no group has shows the household, rather than "loading" for good.
+  if (!members)
+    return groups.length ? <Dividends /> : <p>{t('common.loading')}</p>;
   return <Dividends group={scope.slug} members={members} />;
 }
 

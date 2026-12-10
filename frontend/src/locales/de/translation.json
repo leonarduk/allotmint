@@ -4224,7 +4224,7 @@
     "timeframe": "Zeitraum:",
     "portfolioCagr": "Portfolio-CAGR: {{value}}",
     "cagrBasis": "Nur Kurse, mit den heutigen Positionen: wie diese sich im Zeitraum entwickelt hätten, ohne Dividenden und Zinsen. Der Wert weicht von der zeitgewichteten Rendite auf der Seite „Wertentwicklung“ ab, die den tatsächlich gehaltenen Positionen folgt und beides enthält.",
-    "cashApy": "Bargeld-APY: {{value}}"
+    "cashApy": "Hinterlegter Zinssatz auf das heutige Bargeld: {{value}}"
   },
   "smokeTest": {
     "title": "Smoke-Test",

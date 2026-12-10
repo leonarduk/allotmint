@@ -4224,7 +4224,7 @@
     "timeframe": "Período:",
     "portfolioCagr": "CAGR da carteira: {{value}}",
     "cagrBasis": "Apenas preço, com as posições de hoje: como teriam evoluído durante o período, sem dividendos nem juros. Difere do retorno ponderado no tempo da página Desempenho, que acompanha as posições que realmente detinha e inclui ambos.",
-    "cashApy": "APY do numerário: {{value}}"
+    "cashApy": "Taxa de juro registada sobre o numerário atual: {{value}}"
   },
   "smokeTest": {
     "title": "Teste de fumo",

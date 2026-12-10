@@ -65,7 +65,7 @@ export default function ReturnComparison() {
           {t("returnComparison.portfolioCagr", { value: percent(cagr != null ? cagr * 100 : null) })}
           <p className="text-sm">{t("returnComparison.cagrBasis")}</p>
         </li>
-        <li>{t("returnComparison.cashApy", { value: percent(cashApy != null ? cashApy * 100 : null) })}</li>
+        {cashApy != null && <li>{t("returnComparison.cashApy", { value: percent(cashApy * 100) })}</li>}
       </ul>
     </div>
   );

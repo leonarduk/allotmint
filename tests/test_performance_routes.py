@@ -358,13 +358,12 @@ def test_returns_compare_success(client, monkeypatch):
         assert days == 365
         return 0.05
 
-    def fake_cash(owner, days):
+    def fake_cash(owner):
         assert owner == "alice"
-        assert days == 365
         return 0.02
 
     monkeypatch.setattr(portfolio_utils, "compute_cagr", fake_cagr)
-    monkeypatch.setattr(portfolio_utils, "compute_cash_apy", fake_cash)
+    monkeypatch.setattr(portfolio_utils, "compute_cash_rate", fake_cash)
     resp = client.get("/returns/compare", params={"owner": "alice", "days": 365})
     assert resp.status_code == 200
     assert resp.json() == {"owner": "alice", "cagr": 0.05, "cash_apy": 0.02}
@@ -375,7 +374,7 @@ def test_returns_compare_not_found(client, monkeypatch):
         raise FileNotFoundError
 
     monkeypatch.setattr(portfolio_utils, "compute_cagr", fake)
-    monkeypatch.setattr(portfolio_utils, "compute_cash_apy", fake)
+    monkeypatch.setattr(portfolio_utils, "compute_cash_rate", fake)
     resp = client.get("/returns/compare", params={"owner": "bob"})
     assert resp.status_code == 404
     assert resp.json()["detail"] == "Owner not found"

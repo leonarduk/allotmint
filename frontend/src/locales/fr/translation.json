@@ -1803,8 +1803,8 @@
       "shortfallSurvivor": "À partir de {{year}}, après la fin du plan de {{ended}}, le revenu après impôt est de {{total}} par an, soit {{gap}} en dessous de dépenses de {{spending}} (deux tiers du montant du foyer).",
       "unknownGap": "À partir de {{year}}, le revenu après impôt est de {{total}} par an. Saisissez le salaire ou les dépenses actuelles manquants pour le comparer aux dépenses.",
       "savingsCover": "L'épargne couvre {{amount}} de ce manque cette année.",
-      "basis": "Le revenu est après impôt sur le revenu estimé, 25 % de chaque retrait de son propre capital étant non imposables. Tous les montants sont en argent d'aujourd'hui avec une inflation de {{inflation}} %.",
-      "basisStaged": "Le revenu est après impôt sur le revenu estimé, le capital non imposable étant versé en versements annuels. Tous les montants sont en argent d'aujourd'hui avec une inflation de {{inflation}} %.",
+      "basis": "Les revenus des comparaisons année par année et du tableau des flux s'entendent après impôt sur le revenu estimé, avec 25 % de chaque retrait de votre propre capital exonérés. Les revenus ventilés par source s'entendent avant impôt. Tous les montants sont en valeur actuelle avec une inflation de {{inflation}} %.",
+      "basisStaged": "Les revenus des comparaisons année par année et du tableau des flux s'entendent après impôt sur le revenu estimé, avec la part non imposable prélevée en versements annuels. Les revenus ventilés par source s'entendent avant impôt. Tous les montants sont en valeur actuelle avec une inflation de {{inflation}} %.",
       "potEmpty": "Le capital retraite de {{name}} est épuisé en {{year}} ; il ne verse plus rien ensuite.",
       "potEmptyCell": "Capital épuisé",
       "balanceNegative": "L'épargne cumulée passe sous zéro en {{year}} : les dépenses dépassent ce que couvrent revenus et épargne.",
@@ -1824,7 +1824,7 @@
       "lumpSumRelianceSee": "Voir la comparaison ci-dessous.",
       "periodsSummary_one": "Revenus et dépenses année par année ({{count}} période)",
       "periodsSummary_other": "Revenus et dépenses année par année ({{count}} périodes)",
-      "breakdownNote": "Ce sont les chiffres de {{year}} du tableau de flux de trésorerie ci-dessous. Les dépenses du foyer cette année-là sont de {{spending}}, dont {{savings}} couverts par l'épargne.",
+      "breakdownNote": "Il s'agit de montants avant impôt ; la ligne {{year}} du tableau des flux ci-dessous indique le revenu de chaque personne après impôt sur le revenu estimé. Les dépenses du foyer cette année-là sont de {{spending}}, dont {{savings}} couverts par l'épargne.",
       "missingBudget": "Aucun budget enregistré : les dépenses sont inconnues, les années travaillées affichent « — » et le solde d'épargne ne bouge pas. Saisissez le budget du foyer pour voir si le plan tient."
     },
     "settings": {
@@ -4877,7 +4877,8 @@
     "drift": "Écart",
     "driftGbp": "Écart £",
     "targetsDiffer": "Les cibles de rééquilibrage enregistrées diffèrent de la cible du plan.",
-    "snapshot": "Instantané enregistré du {{date}} (il y a {{days}} jours). Le tableau d'écart ci-dessous peut afficher d'autres poids.",
+    "snapshot_one": "Instantané enregistré du {{date}} (il y a {{days}} jour). Le tableau d'écart ci-dessous peut afficher d'autres poids.",
+    "snapshot_other": "Instantané enregistré du {{date}} (il y a {{days}} jours). Le tableau d'écart ci-dessous peut afficher d'autres poids.",
     "outOfDate": "Périmé : ce rapport date de {{days}} jours ; les poids actuels figurent dans le tableau d'écart ci-dessous.",
     "showSnapshot": "Afficher l'instantané enregistré du {{date}} (peut différer du tableau d'écart actuel)",
     "uncheckedTriggers": "{{count}} déclencheur(s) de revue n'ont pas pu être vérifiés lors de cette exécution",
@@ -4887,7 +4888,8 @@
       "not_fired": "Non déclenché",
       "cant_evaluate": "Non évaluable"
     },
-    "idleCash": "{{account}} : {{amount}} en liquidités, {{days}} jours sans achat depuis leur arrivée",
+    "idleCash_one": "{{account}} : {{amount}} en liquidités, {{days}} jour sans achat depuis leur arrivée",
+    "idleCash_other": "{{account}} : {{amount}} en liquidités, {{days}} jours sans achat depuis leur arrivée",
     "staleEvidence": "Éléments de plus de six mois : {{items}}",
     "earlier": "Bilans précédents",
     "summaryLine": "{{outside}} hors bande, {{fired}} déclencheur(s) déclenché(s)"

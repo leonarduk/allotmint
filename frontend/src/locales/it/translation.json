@@ -1803,8 +1803,8 @@
       "shortfallSurvivor": "Dal {{year}}, terminato il piano di {{ended}}, il reddito al netto delle imposte è {{total}} l'anno, {{gap}} sotto una spesa di {{spending}} (due terzi della cifra familiare).",
       "unknownGap": "Dal {{year}} il reddito al netto delle imposte è {{total}} l'anno. Inserisci lo stipendio o le spese attuali mancanti per confrontarlo con la spesa.",
       "savingsCover": "I risparmi coprono {{amount}} di quella differenza quest'anno.",
-      "basis": "Il reddito è al netto dell'imposta sul reddito stimata, con il 25% di ogni prelievo dal proprio montante esente. Tutte le cifre sono in valuta di oggi con un'inflazione del {{inflation}}%.",
-      "basisStaged": "Il reddito è al netto dell'imposta sul reddito stimata, con il contante esente prelevato in rate annuali. Tutte le cifre sono in valuta di oggi con un'inflazione del {{inflation}}%.",
+      "basis": "Il reddito nei confronti anno per anno e nella tabella dei flussi di cassa è al netto dell'imposta sul reddito stimata, con il 25% di ogni prelievo dal proprio fondo esente. Il reddito suddiviso per fonte è al lordo delle imposte. Tutte le cifre sono in valore odierno con inflazione al {{inflation}}%.",
+      "basisStaged": "Il reddito nei confronti anno per anno e nella tabella dei flussi di cassa è al netto dell'imposta sul reddito stimata, con la quota esente prelevata in rate annuali. Il reddito suddiviso per fonte è al lordo delle imposte. Tutte le cifre sono in valore odierno con inflazione al {{inflation}}%.",
       "potEmpty": "Il montante pensionistico di {{name}} si esaurisce nel {{year}}; dopo non paga più nulla.",
       "potEmptyCell": "Montante esaurito",
       "balanceNegative": "Il saldo risparmi scende sotto zero nel {{year}}: la spesa supera quanto coprono reddito e risparmi.",
@@ -1824,7 +1824,7 @@
       "lumpSumRelianceSee": "Vedi il confronto qui sotto.",
       "periodsSummary_one": "Reddito e spesa anno per anno ({{count}} periodo)",
       "periodsSummary_other": "Reddito e spesa anno per anno ({{count}} periodi)",
-      "breakdownNote": "Sono le cifre del {{year}} nella tabella del flusso di cassa qui sotto. La spesa della famiglia quell'anno è {{spending}}, di cui {{savings}} coperti dai risparmi.",
+      "breakdownNote": "Sono importi al lordo delle imposte; la riga {{year}} della tabella dei flussi di cassa qui sotto mostra il reddito di ogni persona dopo l'imposta sul reddito stimata. La spesa familiare di quell'anno è {{spending}}, di cui {{savings}} coperti dai risparmi.",
       "missingBudget": "Nessun bilancio salvato, quindi la spesa è sconosciuta: negli anni lavorativi è «—» e il saldo risparmi non si muove. Indica il bilancio familiare per vedere se il piano regge."
     },
     "settings": {
@@ -4877,7 +4877,8 @@
     "drift": "Scostamento",
     "driftGbp": "Scostamento £",
     "targetsDiffer": "Gli obiettivi di ribilanciamento salvati differiscono dall'obiettivo del piano.",
-    "snapshot": "Istantanea salvata del {{date}} ({{days}} giorni fa). La tabella di scostamento sotto può mostrare pesi diversi.",
+    "snapshot_one": "Istantanea salvata del {{date}} ({{days}} giorno fa). La tabella di scostamento sotto può mostrare pesi diversi.",
+    "snapshot_other": "Istantanea salvata del {{date}} ({{days}} giorni fa). La tabella di scostamento sotto può mostrare pesi diversi.",
     "outOfDate": "Non aggiornato: questo rapporto ha {{days}} giorni; i pesi attuali sono nella tabella di scostamento sotto.",
     "showSnapshot": "Mostra l'istantanea salvata del {{date}} (può differire dalla tabella di scostamento attuale)",
     "uncheckedTriggers": "{{count}} trigger di revisione non verificabili in questa esecuzione",
@@ -4887,7 +4888,8 @@
       "not_fired": "Non attivato",
       "cant_evaluate": "Non valutabile"
     },
-    "idleCash": "{{account}}: {{amount}} in liquidità, {{days}} giorni senza acquisti dall'arrivo",
+    "idleCash_one": "{{account}}: {{amount}} in liquidità, {{days}} giorno senza acquisti dall'arrivo",
+    "idleCash_other": "{{account}}: {{amount}} in liquidità, {{days}} giorni senza acquisti dall'arrivo",
     "staleEvidence": "Evidenze più vecchie di sei mesi: {{items}}",
     "earlier": "Resoconti precedenti",
     "summaryLine": "{{outside}} fuori banda, {{fired}} trigger attivati"

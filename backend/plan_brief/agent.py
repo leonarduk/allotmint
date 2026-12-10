@@ -84,9 +84,10 @@ def fallback_prose(facts: Mapping[str, Any]) -> str:
         parts.append(f"Every class is within the {drift['tolerance_pct']:g}pp band of its target.")
     for row in facts["cash"]:
         if row["days_uninvested"] is not None:
+            days = "1 day" if row["days_uninvested"] == 1 else f"{row['days_uninvested']} days"
             parts.append(
                 f"{row['account']} has {_fmt_gbp(row['cash_gbp'])} in cash, "
-                f"received since {row['uninvested_since']} ({row['days_uninvested']} days) with no purchase since."
+                f"received since {row['uninvested_since']} ({days}) with no purchase since."
             )
     review = facts["review"]
     if review["due"]:

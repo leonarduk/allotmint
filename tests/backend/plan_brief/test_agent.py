@@ -355,3 +355,10 @@ def test_missing_verdict_is_explained_in_plain_english(plan, facts):
     verdict = agent._verdict("Bank Rate below 3%", None, _limits_with_rates_call())
     assert verdict["verdict"] == "cant_evaluate"
     assert "not assessed on this run" in verdict["reason"]
+
+
+@pytest.mark.parametrize("days, wording", [(1, "(1 day)"), (2, "(2 days)")])
+def test_fallback_prose_counts_idle_days_in_singular_and_plural(facts, days, wording):
+    cash = {"account": "ISA", "cash_gbp": 500.0, "uninvested_since": "2026-10-01", "days_uninvested": days}
+
+    assert wording in agent.fallback_prose({**facts, "cash": [cash]})

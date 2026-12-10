@@ -1797,8 +1797,8 @@
       "shortfallSurvivor": "From {{year}}, after the plan for {{ended}} ends, income after tax is {{total}} a year, {{gap}} short of spending of {{spending}} (two thirds of the household figure).",
       "unknownGap": "From {{year}}, income after tax is {{total}} a year. Enter the missing salary or current expenses to compare it with spending.",
       "savingsCover": "Savings pay {{amount}} of that shortfall this year.",
-      "basis": "Income is after estimated income tax, with 25% of each draw from your own pot tax-free. All figures are in today's money at {{inflation}}% inflation.",
-      "basisStaged": "Income is after estimated income tax, with tax-free cash taken in yearly instalments. All figures are in today's money at {{inflation}}% inflation.",
+      "basis": "Income in the year-by-year comparisons and the cashflow table is after estimated income tax, with 25% of each draw from your own pot tax-free. Income broken down by source is before tax. All figures are in today's money at {{inflation}}% inflation.",
+      "basisStaged": "Income in the year-by-year comparisons and the cashflow table is after estimated income tax, with tax-free cash taken in yearly instalments. Income broken down by source is before tax. All figures are in today's money at {{inflation}}% inflation.",
       "potEmpty": "The pension pot of {{name}} runs out in {{year}}; after that it pays nothing.",
       "potEmptyCell": "Pot empty",
       "balanceNegative": "The savings balance falls below zero in {{year}}: spending is more than income and savings can cover.",
@@ -1819,7 +1819,7 @@
       "lumpSumRelianceSee": "See the comparison below.",
       "periodsSummary_one": "Year-by-year income against spending ({{count}} period)",
       "periodsSummary_other": "Year-by-year income against spending ({{count}} periods)",
-      "breakdownNote": "These are the {{year}} figures in the cashflow table below. Household spending that year is {{spending}}, and {{savings}} of it is covered by savings."
+      "breakdownNote": "These are before-tax amounts; the {{year}} row of the cashflow table below shows each person's income after estimated income tax. Household spending that year is {{spending}}, and {{savings}} of it is covered by savings."
     },
     "settings": {
       "autoSaved": "Your settings are saved automatically.",
@@ -4870,7 +4870,8 @@
     "drift": "Drift",
     "driftGbp": "Drift £",
     "targetsDiffer": "The saved rebalance targets differ from the plan target. This brief measures drift against the plan; the Drift table below uses the saved rebalance targets, so their over/underweight labels can differ.",
-    "snapshot": "Saved snapshot from {{date}} ({{days}} days ago). The live Drift table below may show different weights.",
+    "snapshot_one": "Saved snapshot from {{date}} ({{days}} day ago). The live Drift table below may show different weights.",
+    "snapshot_other": "Saved snapshot from {{date}} ({{days}} days ago). The live Drift table below may show different weights.",
     "outOfDate": "Out of date: this brief is {{days}} days old, so use the live Drift table below for current weights.",
     "showSnapshot": "Show saved snapshot from {{date}} (may differ from the live Drift table)",
     "uncheckedTriggers": "{{count}} review trigger(s) could not be checked on this run",
@@ -4880,7 +4881,8 @@
       "not_fired": "Not fired",
       "cant_evaluate": "Can't evaluate"
     },
-    "idleCash": "{{account}}: {{amount}} cash, {{days}} days with no purchase since it arrived",
+    "idleCash_one": "{{account}}: {{amount}} cash, {{days}} day with no purchase since it arrived",
+    "idleCash_other": "{{account}}: {{amount}} cash, {{days}} days with no purchase since it arrived",
     "staleEvidence": "Evidence over six months old: {{items}}",
     "earlier": "Earlier briefs",
     "summaryLine": "{{outside}} outside band, {{fired}} trigger(s) fired"

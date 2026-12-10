@@ -25,7 +25,11 @@ function strategy(shared_by?: string): Strategy {
   };
 }
 
-function renderLibrary(s: Strategy, owner: string) {
+function renderLibrary(
+  s: Strategy,
+  owner: string,
+  ownerLookup?: Map<string, string>
+) {
   const data: StrategyList = {
     strategies: [s],
     active: {
@@ -45,6 +49,7 @@ function renderLibrary(s: Strategy, owner: string) {
       current={{}}
       hasTargets
       onChanged={async () => {}}
+      ownerLookup={ownerLookup}
     />
   );
 }
@@ -66,5 +71,30 @@ describe('StrategyLibrary shared active note', () => {
   it('shows no note when the creator is the viewed owner', () => {
     renderLibrary(strategy('bob'), 'bob');
     expect(screen.queryByText(NOTE)).not.toBeInTheDocument();
+  });
+});
+
+describe('StrategyLibrary owner names (#11964)', () => {
+  const names = new Map([
+    ['alice', 'Alice Example'],
+    ['bob', 'Bob Example'],
+  ]);
+
+  it('names owners by display name, not id', () => {
+    renderLibrary(strategy('alice'), 'bob', names);
+    expect(
+      screen.getByText(/^Targets for Bob Example come from/)
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Alice Example/)).toBeInTheDocument();
+    expect(
+      screen.getAllByTitle(/^Alice Example created this strategy/)
+    ).toHaveLength(2);
+  });
+
+  it('falls back to the id for an owner without a known name', () => {
+    renderLibrary(strategy('carol'), 'bob', names);
+    expect(screen.getAllByTitle(/^carol created this strategy/)).toHaveLength(
+      2
+    );
   });
 });

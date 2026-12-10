@@ -1803,8 +1803,8 @@
       "shortfallSurvivor": "Ab {{year}}, nach dem Ende des Plans für {{ended}}, beträgt das Einkommen nach Steuern {{total}} pro Jahr, {{gap}} unter den Ausgaben von {{spending}} (zwei Drittel des Haushaltswerts).",
       "unknownGap": "Ab {{year}} beträgt das Einkommen nach Steuern {{total}} pro Jahr. Für den Vergleich mit den Ausgaben fehlendes Gehalt oder aktuelle Ausgaben eintragen.",
       "savingsCover": "Ersparnisse decken {{amount}} dieser Lücke in diesem Jahr.",
-      "basis": "Das Einkommen ist nach geschätzter Einkommensteuer; 25 % jeder Entnahme aus dem eigenen Topf sind steuerfrei. Alle Beträge in heutigem Geld bei {{inflation}} % Inflation.",
-      "basisStaged": "Das Einkommen ist nach geschätzter Einkommensteuer; der steuerfreie Betrag wird in jährlichen Raten entnommen. Alle Beträge in heutigem Geld bei {{inflation}} % Inflation.",
+      "basis": "Das Einkommen in den Jahresvergleichen und in der Cashflow-Tabelle versteht sich nach geschätzter Einkommensteuer, wobei 25 % jeder Entnahme aus dem eigenen Topf steuerfrei sind. Das nach Quellen aufgeschlüsselte Einkommen versteht sich vor Steuern. Alle Beträge in heutigem Geld bei {{inflation}} % Inflation.",
+      "basisStaged": "Das Einkommen in den Jahresvergleichen und in der Cashflow-Tabelle versteht sich nach geschätzter Einkommensteuer, wobei der steuerfreie Betrag in jährlichen Raten entnommen wird. Das nach Quellen aufgeschlüsselte Einkommen versteht sich vor Steuern. Alle Beträge in heutigem Geld bei {{inflation}} % Inflation.",
       "potEmpty": "Der Rententopf von {{name}} ist {{year}} aufgebraucht; danach zahlt er nichts mehr.",
       "potEmptyCell": "Topf leer",
       "balanceNegative": "Das Sparguthaben fällt {{year}} unter null: Die Ausgaben übersteigen, was Einkommen und Ersparnisse decken.",
@@ -1824,7 +1824,7 @@
       "lumpSumRelianceSee": "Siehe den Vergleich unten.",
       "periodsSummary_one": "Einkommen und Ausgaben je Jahr ({{count}} Zeitraum)",
       "periodsSummary_other": "Einkommen und Ausgaben je Jahr ({{count}} Zeiträume)",
-      "breakdownNote": "Das sind die Zahlen für {{year}} aus der Cashflow-Tabelle unten. Die Haushaltsausgaben in diesem Jahr betragen {{spending}}, davon werden {{savings}} aus Ersparnissen gedeckt.",
+      "breakdownNote": "Dies sind Beträge vor Steuern; die Zeile {{year}} der Cashflow-Tabelle unten zeigt das Einkommen jeder Person nach geschätzter Einkommensteuer. Die Haushaltsausgaben in diesem Jahr betragen {{spending}}, davon werden {{savings}} aus Ersparnissen gedeckt.",
       "missingBudget": "Kein Budget gespeichert, daher sind die Ausgaben unbekannt: In den Erwerbsjahren stehen sie als „—“ und das Guthaben bewegt sich nicht. Erfassen Sie das Haushaltsbudget, um zu sehen, ob der Plan trägt."
     },
     "settings": {
@@ -4877,7 +4877,8 @@
     "drift": "Abweichung",
     "driftGbp": "Abweichung £",
     "targetsDiffer": "Die gespeicherten Rebalancing-Ziele weichen vom Planziel ab.",
-    "snapshot": "Gespeicherter Stand vom {{date}} (vor {{days}} Tagen). Die Drift-Tabelle unten kann andere Gewichte zeigen.",
+    "snapshot_one": "Gespeicherter Stand vom {{date}} (vor {{days}} Tag). Die Drift-Tabelle unten kann andere Gewichte zeigen.",
+    "snapshot_other": "Gespeicherter Stand vom {{date}} (vor {{days}} Tagen). Die Drift-Tabelle unten kann andere Gewichte zeigen.",
     "outOfDate": "Veraltet: Dieser Bericht ist {{days}} Tage alt; aktuelle Gewichte stehen in der Drift-Tabelle unten.",
     "showSnapshot": "Gespeicherten Stand vom {{date}} anzeigen (kann von der aktuellen Drift-Tabelle abweichen)",
     "uncheckedTriggers": "{{count}} Prüfauslöser konnten bei diesem Lauf nicht geprüft werden",
@@ -4887,7 +4888,8 @@
       "not_fired": "Nicht ausgelöst",
       "cant_evaluate": "Nicht auswertbar"
     },
-    "idleCash": "{{account}}: {{amount}} Bargeld, seit Eingang {{days}} Tage ohne Kauf",
+    "idleCash_one": "{{account}}: {{amount}} Bargeld, seit Eingang {{days}} Tag ohne Kauf",
+    "idleCash_other": "{{account}}: {{amount}} Bargeld, seit Eingang {{days}} Tage ohne Kauf",
     "staleEvidence": "Belege älter als sechs Monate: {{items}}",
     "earlier": "Frühere Berichte",
     "summaryLine": "{{outside}} außerhalb des Bands, {{fired}} Auslöser ausgelöst"

@@ -164,6 +164,17 @@ describe('CombinedPensionCashflow', () => {
     });
   });
 
+  it('says which income figures are before and after tax (#11964)', () => {
+    const text = cashflowText([
+      person(),
+      person({ owner: 'beth', name: 'Beth' }),
+    ]);
+    expect(text).toContain('(before tax)');
+    expect(text).toContain('These are before-tax amounts');
+    expect(text).toContain('Income broken down by source is before tax.');
+    expect(text).toContain('cashflow table is after estimated income tax');
+  });
+
   // #11955: today's total is not where itemised retirement spending starts.
   it('does not say itemised retirement spending starts at the total', () => {
     const text = cashflowText([person({ currentAge: 55 })], {

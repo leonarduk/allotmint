@@ -130,6 +130,25 @@ describe('PlanBriefCard', () => {
     }
   });
 
+  it('uses the singular for one day, in the snapshot note and idle cash (#11964)', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(new Date('2026-10-10T09:00:00Z'));
+      const brief = makeBrief();
+      mockGetLatest.mockResolvedValue({
+        ...brief,
+        cash: brief.cash.map((row) => ({ ...row, days_uninvested: 1 })),
+      });
+      render(<PlanBriefCard owner="alex" />);
+      expect(
+        await screen.findByTestId('plan-brief-snapshot')
+      ).toHaveTextContent('(1 day ago)');
+      expect(screen.getByText(/1 day with no purchase/)).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('renders the latest brief: drift, triggers, review due, cash and disclaimer', async () => {
     mockGetLatest.mockResolvedValue(makeBrief());
     render(<PlanBriefCard owner="alex" />);

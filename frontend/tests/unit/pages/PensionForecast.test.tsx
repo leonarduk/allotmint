@@ -103,6 +103,10 @@ describe("PensionForecast page", () => {
     });
     mockGetPensionSettings.mockResolvedValue({});
     mockPutPensionSettings.mockResolvedValue({});
+    // The page runs a forecast on arrival (#11869), and clearAllMocks keeps the
+    // previous test's response. Default to one that never settles, so a test
+    // that wants forecast figures has to ask for them (#11948).
+    mockGetPensionForecast.mockReset().mockReturnValue(new Promise(() => {}));
     // Default: no dob on file, so the form falls back to its "unknown" age
     // copy and leaves the retirement age for the backend to default.
     mockGetPensionProfile.mockRejectedValue(
@@ -1857,6 +1861,9 @@ describe("PensionForecast page", () => {
     // pension and must not be folded into the figure.
     const potLabel = within(snapshot).getByText("Current pension pot");
     await within(potLabel.parentElement as HTMLElement).findByText("£4,200.00");
+    // getByText on purpose: the label renders together with the figure. It only
+    // went missing when a leaked forecast response replaced both, and awaiting
+    // it cannot bring it back (#11948).
     expect(
       within(snapshot).getByText("From your latest portfolio data"),
     ).toBeInTheDocument();

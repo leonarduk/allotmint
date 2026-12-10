@@ -1724,6 +1724,7 @@
     "title": "Glossaire"
   },
   "movers": {
+    "description": "Consultez les variations de cours de votre portefeuille ou d'une liste de suivi. Les signaux sont informatifs et ne constituent pas des instructions de transaction.",
     "deltaGbpHeader": "Variation de valeur ({{symbol}}, {{period}})",
     "excludeSmall": "Exclure les positions <{{min}} %",
     "loadFailed": "Échec du chargement des mouvements{{status}}",
@@ -3762,6 +3763,7 @@
     "spread": "Écart achat-vente : non mesuré. Il n'est inclus dans aucun total.",
     "coverage": {
       "title": "Couverture",
+      "scope": "Ces décomptes portent sur les opérations des comptes en GBP, hors lignes d'ajustement ou estimées. Transactions compte tous les comptes ainsi que ces lignes ; ses totaux peuvent donc différer.",
       "trades": "Transactions des comptes en GBP",
       "withoutFees": "Transactions sans frais enregistrés (coût inconnu)",
       "withoutBreakdown": "Transactions avec frais mais sans détail du droit de timbre ou du change",
@@ -3964,6 +3966,7 @@
         "marketValue": "Valeur de marché",
         "loss": "Perte"
       },
+      "shelteredLossesOnly": "Aucun candidat à la moins-value dans les comptes imposables. Certaines positions en ISA ou en retraite (p. ex. SIPP) sont sous leur coût, mais ces pertes ne sont pas déductibles de l'impôt sur les plus-values.",
       "noCandidates": "Aucun candidat clair en moins-value trouvé.",
       "allSheltered": "Toutes vos positions sont dans des ISA ou des retraites (p. ex. SIPP), dont les plus et moins-values échappent à l'impôt sur les plus-values : il n'y a donc rien à récolter.",
       "advancedToggle": "Avancé : ajouter une position manuelle",
@@ -4099,6 +4102,9 @@
     "realisedGainCaveat": "La plus-value réalisée utilise le pool au coût moyen de la Section 104. Les règles d'appariement HMRC du jour même et des 30 jours (bed-and-breakfast) ne sont pas appliquées : c'est une estimation, pas un calcul fiscal.",
     "title": "Transactions",
     "income": "Revenus :",
+    "incomeScope": "dividendes et intérêts",
+    "incomeExcludesEstimates_one": "hors {{count}} dividende estimé déjà compté dans les virements de revenus de votre courtier",
+    "incomeExcludesEstimates_other": "hors {{count}} dividendes estimés déjà comptés dans les virements de revenus de votre courtier",
     "incomeHint": "Dividendes et intérêts reçus (tous types, pas seulement les dividendes).",
     "fees": "Frais :",
     "loadManualFailed": "Échec du chargement des positions manuelles.",

@@ -1724,6 +1724,7 @@
     "title": "Glosario"
   },
   "movers": {
+    "description": "Revise los movimientos de precios de su cartera o de una lista de seguimiento. Las señales son informativas y no son instrucciones de operación.",
     "deltaGbpHeader": "Cambio de valor ({{symbol}}, {{period}})",
     "excludeSmall": "Excluir posiciones <{{min}}%",
     "loadFailed": "Error al cargar los movers{{status}}",
@@ -3762,6 +3763,7 @@
     "spread": "Diferencial: no medido. No se incluye en ningún total.",
     "coverage": {
       "title": "Cobertura",
+      "scope": "Estos recuentos incluyen las operaciones en cuentas en GBP y omiten las filas de ajuste o estimadas. Transacciones cuenta todas las cuentas y también esas filas, por lo que sus totales pueden diferir.",
       "trades": "Operaciones en cuentas en GBP",
       "withoutFees": "Operaciones sin comisión registrada (coste desconocido)",
       "withoutBreakdown": "Operaciones con comisión pero sin desglose de timbre o divisa",
@@ -3964,6 +3966,7 @@
         "marketValue": "Valor de mercado",
         "loss": "Pérdida"
       },
+      "shelteredLossesOnly": "No hay candidatos a pérdidas en cuentas sujetas a impuestos. Algunas posiciones en ISA o pensiones (p. ej., SIPP) están por debajo del coste, pero esas pérdidas no sirven para el impuesto sobre plusvalías.",
       "noCandidates": "No se encontraron candidatos claros con pérdidas.",
       "allSheltered": "Todas sus posiciones están en ISA o pensiones (p. ej., SIPP), cuyas ganancias y pérdidas quedan fuera del impuesto sobre plusvalías, así que no hay nada que cosechar.",
       "advancedToggle": "Avanzado: añadir posición manual",
@@ -4099,6 +4102,9 @@
     "realisedGainCaveat": "La ganancia realizada usa el pool de coste medio de la Section 104. No se aplican las reglas de emparejamiento de HMRC del mismo día y de 30 días (bed-and-breakfast), así que es una estimación, no un cálculo fiscal.",
     "title": "Transacciones",
     "income": "Ingresos:",
+    "incomeScope": "dividendos e intereses",
+    "incomeExcludesEstimates_one": "excluye {{count}} dividendo estimado ya incluido en las transferencias de ingresos de su bróker",
+    "incomeExcludesEstimates_other": "excluye {{count}} dividendos estimados ya incluidos en las transferencias de ingresos de su bróker",
     "incomeHint": "Dividendos e intereses recibidos (todos los tipos, no solo dividendos).",
     "fees": "Comisiones:",
     "loadManualFailed": "No se pudieron cargar las posiciones manuales.",

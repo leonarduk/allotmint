@@ -1724,6 +1724,7 @@
     "title": "Glossar"
   },
   "movers": {
+    "description": "Prüfen Sie die Kursbewegungen Ihres Portfolios oder einer Watchlist. Signale dienen nur zur Information und sind keine Handelsanweisungen.",
     "deltaGbpHeader": "Wertänderung ({{symbol}}, {{period}})",
     "excludeSmall": "Positionen <{{min}}% ausschließen",
     "loadFailed": "Laden der Movers fehlgeschlagen{{status}}",
@@ -3762,6 +3763,7 @@
     "spread": "Spread: nicht gemessen. Er ist in keiner Summe enthalten.",
     "coverage": {
       "title": "Abdeckung",
+      "scope": "Diese Zählungen umfassen Trades in GBP-Konten ohne Ausgleichs- oder Schätzbuchungen. „Transaktionen“ zählt alle Konten und auch diese Buchungen, daher können die Summen abweichen.",
       "trades": "Handel in GBP-Konten",
       "withoutFees": "Handel ohne erfasste Gebühr (Kosten unbekannt)",
       "withoutBreakdown": "Handel mit Gebühr, aber ohne Aufschlüsselung von Stempelsteuer oder FX",
@@ -3964,6 +3966,7 @@
         "marketValue": "Marktwert",
         "loss": "Verlust"
       },
+      "shelteredLossesOnly": "Keine Verlustkandidaten in steuerpflichtigen Konten. Einige Positionen in ISAs oder Rentenkonten (z. B. SIPPs) liegen unter dem Einstandswert, dortige Verluste sind aber nicht mit der Kapitalertragsteuer verrechenbar.",
       "noCandidates": "Keine eindeutigen Verlustkandidaten gefunden.",
       "allSheltered": "Alle Ihre Positionen liegen in ISAs oder Pensionen (z. B. SIPPs), deren Gewinne und Verluste nicht der Kapitalertragsteuer unterliegen – es gibt also nichts zu ernten.",
       "advancedToggle": "Erweitert: Position manuell hinzufügen",
@@ -4099,6 +4102,9 @@
     "realisedGainCaveat": "Der realisierte Gewinn nutzt den Durchschnittskosten-Pool nach Section 104. Die HMRC-Zuordnungsregeln für denselben Tag und 30 Tage (Bed-and-Breakfast) werden nicht angewendet; der Wert ist daher eine Schätzung, keine Steuerberechnung.",
     "title": "Transaktionen",
     "income": "Erträge:",
+    "incomeScope": "Dividenden und Zinsen",
+    "incomeExcludesEstimates_one": "ohne {{count}} geschätzte Dividende, die bereits in den Ertragsüberweisungen Ihres Brokers enthalten ist",
+    "incomeExcludesEstimates_other": "ohne {{count}} geschätzte Dividenden, die bereits in den Ertragsüberweisungen Ihres Brokers enthalten sind",
     "incomeHint": "Erhaltene Dividenden und Zinsen (alle Arten, nicht nur Dividenden).",
     "fees": "Gebühren:",
     "loadManualFailed": "Manuelle Bestände konnten nicht geladen werden.",

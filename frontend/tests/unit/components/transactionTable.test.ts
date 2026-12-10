@@ -151,7 +151,17 @@ describe("realised gain helpers", () => {
         { ...base, type: "FEES", amount_minor: 500 },
         { ...base, type: "FEES_REFUND", amount_minor: 200 },
       ]),
-    ).toEqual({ realisedGain: 60, sellsWithUnknownGain: 1, income: 12.5, fees: 3, tradesWithoutFees: 3 });
+    ).toEqual({ realisedGain: 60, sellsWithUnknownGain: 1, income: 12.5, estimatesLeftOut: 0, fees: 3, tradesWithoutFees: 3 });
+  });
+
+  it("leaves estimates already covered by booked income out of income (#12019)", () => {
+    const summary = summariseTransactions([
+      { ...base, type: "DIVIDEND", amount_minor: 1000 },
+      { ...base, type: "DIVIDEND", amount_minor: 400, attribution_only: true },
+      { ...base, type: "INTEREST", amount_minor: 250 },
+    ]);
+    expect(summary.income).toBe(12.5);
+    expect(summary.estimatesLeftOut).toBe(1);
   });
 
   it("counts trade fees once, plus account charges, and keeps missing fees unknown (#11690)", () => {

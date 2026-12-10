@@ -82,6 +82,7 @@ export function CoverageSection({ report }: Props) {
   return (
     <section aria-labelledby="trading-costs-coverage">
       <h3 id="trading-costs-coverage">{t('tradingCosts.coverage.title')}</h3>
+      <p>{t('tradingCosts.coverage.scope')}</p>
       <ul>
         {counts.map(([key, count]) => (
           <li key={key}>

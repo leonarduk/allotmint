@@ -147,6 +147,21 @@ describe('TransactionsPage', () => {
     ).toBeInTheDocument();
   });
 
+  it('says what Income covers and which estimates it leaves out (#12019)', async () => {
+    const dividend = { owner: 'alex', account: 'isa', type: 'DIVIDEND', date: '2026-01-02' };
+    getTransactionsMock.mockResolvedValueOnce([
+      { ...dividend, id: '1', amount_minor: 1000 },
+      { ...dividend, id: '2', amount_minor: 400, attribution_only: true },
+    ]);
+    render(<TransactionsPage owners={[{ owner: 'alex', accounts: ['isa'] }]} />);
+
+    const scope = await screen.findByTestId('transactions-income-scope');
+    expect(scope).toHaveTextContent(
+      "(dividends and interest; excludes 1 estimated dividend already counted in your broker's income transfers)"
+    );
+    expect(screen.getByTestId('transactions-summary')).toHaveTextContent('Income: £10.00');
+  });
+
   it('has an h1, names accounts in the filter, scrolls the table and explains Income (#11693)', async () => {
     const { container } = render(
       <TransactionsPage

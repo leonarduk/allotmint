@@ -1724,6 +1724,7 @@
     "title": "Glossario"
   },
   "movers": {
+    "description": "Esamina le variazioni di prezzo del portafoglio o di una watchlist. I segnali sono informativi e non sono istruzioni di negoziazione.",
     "deltaGbpHeader": "Variazione di valore ({{symbol}}, {{period}})",
     "excludeSmall": "Escludere le posizioni <{{min}}%",
     "loadFailed": "Impossibile caricare i motori {{status}}",
@@ -3762,6 +3763,7 @@
     "spread": "Spread: non misurato. Non è incluso in alcun totale.",
     "coverage": {
       "title": "Copertura",
+      "scope": "Questi conteggi riguardano le operazioni nei conti in GBP ed escludono le righe di quadratura o stimate. Transazioni conta tutti i conti e anche quelle righe, quindi i totali possono differire.",
       "trades": "Operazioni nei conti in GBP",
       "withoutFees": "Operazioni senza commissione registrata (costo sconosciuto)",
       "withoutBreakdown": "Operazioni con commissione ma senza dettaglio di bollo o cambio",
@@ -3964,6 +3966,7 @@
         "marketValue": "Valore di mercato",
         "loss": "Perdita"
       },
+      "shelteredLossesOnly": "Nessun candidato in perdita nei conti tassabili. Alcune posizioni in ISA o fondi pensione (es. SIPP) sono sotto il costo, ma lì le perdite non sono deducibili dall'imposta sulle plusvalenze.",
       "noCandidates": "Nessun candidato chiaro in perdita trovato.",
       "allSheltered": "Tutte le tue posizioni sono in ISA o pensioni (es. SIPP), i cui guadagni e perdite sono esclusi dall'imposta sulle plusvalenze, quindi non c'è nulla da raccogliere.",
       "advancedToggle": "Avanzate: aggiungi posizione manuale",
@@ -4099,6 +4102,9 @@
     "realisedGainCaveat": "La plusvalenza realizzata usa il pool a costo medio della Section 104. Le regole di abbinamento HMRC dello stesso giorno e dei 30 giorni (bed-and-breakfast) non sono applicate, quindi è una stima, non un calcolo fiscale.",
     "title": "Transazioni",
     "income": "Reddito:",
+    "incomeScope": "dividendi e interessi",
+    "incomeExcludesEstimates_one": "esclude {{count}} dividendo stimato già incluso nei trasferimenti di reddito del broker",
+    "incomeExcludesEstimates_other": "esclude {{count}} dividendi stimati già inclusi nei trasferimenti di reddito del broker",
     "incomeHint": "Dividendi e interessi ricevuti (tutti i tipi, non solo i dividendi).",
     "fees": "Commissioni:",
     "loadManualFailed": "Impossibile caricare le posizioni manuali.",

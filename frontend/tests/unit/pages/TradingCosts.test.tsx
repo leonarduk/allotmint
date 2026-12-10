@@ -132,6 +132,9 @@ describe('TradingCosts', () => {
 
   it('shows unknown figures as unknown and spread as not measured', async () => {
     render(<TradingCosts />);
+    expect(
+      await screen.findByText(/leave out balancing or estimated rows/)
+    ).toBeInTheDocument();
 
     const table = await screen.findByRole('region', { name: 'Trades' });
     const row = within(table).getByText('FAKE.L').closest('tr') as HTMLElement;

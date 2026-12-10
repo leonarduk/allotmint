@@ -379,7 +379,7 @@ describe("TopMoversPage", () => {
     );
   });
 
-  it("reuses the Trading page's exact disclaimer string (trading.description) and labels the time windows (#7231)", async () => {
+  it("describes the movers list, not the Signals page, and labels the time windows (#7231, #12019)", async () => {
     render(
       <MemoryRouter>
         <TopMoversPage />
@@ -391,12 +391,12 @@ describe("TopMoversPage", () => {
     // moment later when the fetch resolves.
     await screen.findAllByText("AAA");
 
-    // Assert against the shared translation key's actual value, not a
-    // hardcoded copy of the English sentence, so a second, drifted
-    // disclaimer variant on Movers would fail this test.
     expect(
-      screen.getByText(enTranslation.trading.description),
+      screen.getByText(enTranslation.movers.description),
     ).toBeInTheDocument();
+    expect(
+      screen.queryByText(enTranslation.trading.description),
+    ).not.toBeInTheDocument();
     expect(
       screen.getByText(enTranslation.movers.windowNote),
     ).toBeInTheDocument();
@@ -453,10 +453,10 @@ describe("TopMoversPage", () => {
       within(section).getByText(/in the last 7 days/),
     ).toBeInTheDocument();
     // The rest of #7217's Movers ACs landed with #7231 and must hold here
-    // too: the Trading page's own "not trade instructions" caveat is on the
+    // too: a "not trade instructions" caveat is on the
     // page, and the % / value headers name their period and unit in words.
-    expect(screen.getByText(enTranslation.trading.description)).toBeInTheDocument();
-    expect(enTranslation.trading.description).toMatch(/not trade instructions/);
+    expect(screen.getByText(enTranslation.movers.description)).toBeInTheDocument();
+    expect(enTranslation.movers.description).toMatch(/not trade instructions/);
     expect(
       screen.getByRole("columnheader", {
         name: enTranslation.movers.pctChangeHeader.replace("{{period}}", "1d"),

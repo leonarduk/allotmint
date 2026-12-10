@@ -1718,6 +1718,7 @@
     "title": "Glossary"
   },
   "movers": {
+    "description": "Review price movements for your portfolio or a watchlist. Signals are informational and are not trade instructions.",
     "deltaGbpHeader": "Value change ({{symbol}}, {{period}})",
     "excludeSmall": "Exclude positions <{{min}}%",
     "loadFailed": "Failed to load movers{{status}}",
@@ -3758,6 +3759,7 @@
     "spread": "Spread: not measured. It is not included in any total.",
     "coverage": {
       "title": "Coverage",
+      "scope": "These counts cover trades in GBP accounts and leave out balancing or estimated rows. Transactions counts every account and those rows too, so its totals can differ.",
       "trades": "Trades in GBP accounts",
       "withoutFees": "Trades with no fee recorded (cost unknown)",
       "withoutBreakdown": "Trades with a fee but no stamp duty or FX breakdown",
@@ -3957,6 +3959,7 @@
         "marketValue": "Market value",
         "loss": "Loss"
       },
+      "shelteredLossesOnly": "No loss candidates in taxable accounts. Some holdings in ISAs or pensions (e.g. SIPPs) are below cost, but losses there can't be used against Capital Gains Tax.",
       "noCandidates": "No clear loss candidates found.",
       "allSheltered": "Your holdings are all in ISAs or pensions (e.g. SIPPs), where gains and losses are outside Capital Gains Tax, so there is nothing to harvest.",
       "advancedToggle": "Advanced: add manual position",
@@ -4092,6 +4095,9 @@
     "realisedGainCaveat": "Realised gain uses Section 104 average-cost pooling. HMRC's same-day and 30-day (bed-and-breakfast) matching rules are not applied, so treat it as an estimate, not a tax computation.",
     "title": "Transactions",
     "income": "Income:",
+    "incomeScope": "dividends and interest",
+    "incomeExcludesEstimates_one": "excludes {{count}} estimated dividend already counted in your broker's income transfers",
+    "incomeExcludesEstimates_other": "excludes {{count}} estimated dividends already counted in your broker's income transfers",
     "incomeHint": "Dividends and interest received (all types, not just dividends).",
     "fees": "Fees paid:",
     "allOwners": "all owners",

@@ -275,6 +275,15 @@ describe('TradingCosts', () => {
     expect(getTradingCosts).toHaveBeenCalledWith('alex');
   });
 
+  it('says so when no member of the group is a known owner', () => {
+    render(<TradingCosts owners={pair} members={['gone']} />);
+
+    expect(
+      screen.getByText('No known owners are in this selection.')
+    ).toBeInTheDocument();
+    expect(getTradingCosts).not.toHaveBeenCalled();
+  });
+
   it('fetches nothing before any owner is known', () => {
     render(<TradingCosts owners={[]} />);
 

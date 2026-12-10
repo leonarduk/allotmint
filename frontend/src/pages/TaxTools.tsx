@@ -812,7 +812,12 @@ function TaxAllowancesSection() {
   );
 }
 
-export default function TaxTools() {
+/** The Allowances or Tax Harvest tab of the Tax & Cash page (#12035). */
+export default function TaxTools({
+  section,
+}: {
+  section: "allowances" | "harvest";
+}) {
   const { t } = useTranslation();
   const { selectedOwner, setSelectedOwner } = useRoute();
   const {
@@ -849,12 +854,9 @@ export default function TaxTools() {
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-        <div>
-          <h1 className="mb-2 text-2xl md:text-4xl">{t("taxTools.title")}</h1>
-          <p className="text-[var(--surface-muted-color)]">
-            {t("taxTools.subtitle")}
-          </p>
-        </div>
+        <p className="text-[var(--surface-muted-color)]">
+          {t("taxTools.subtitle")}
+        </p>
         <div className="md:w-64">
           <label
             htmlFor="tax-owner-select"
@@ -891,8 +893,7 @@ export default function TaxTools() {
         </div>
       </header>
       <ViewingOwner owners={owners} owner={ownerSelectValue} />
-      <TaxHarvestSection />
-      <TaxAllowancesSection />
+      {section === "harvest" ? <TaxHarvestSection /> : <TaxAllowancesSection />}
     </div>
   );
 }

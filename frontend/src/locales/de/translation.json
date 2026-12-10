@@ -179,11 +179,13 @@
     "tabsLabel": "Ansichten zum Anlagemix",
     "tabs": {
       "current": "Aktuell",
-      "target": "Ziel"
+      "target": "Ziel",
+      "transactions": "Transaktionen"
     },
     "explain": {
       "current": "Aktuell: was derzeit gehalten wird, für eine ganze Gruppe oder einen Eigentümer. Die Positionen sind anders gruppiert als unter Ziel, daher müssen die Zahlen nicht übereinstimmen.",
-      "target": "Ziel: Abweichung und Trades nach Anlageklasse für jeweils einen Eigentümer, mit eigenem Kontofilter. Aktuell kann eine ganze Gruppe zeigen, daher müssen die Zahlen nicht übereinstimmen."
+      "target": "Ziel: Abweichung und Trades nach Anlageklasse für jeweils einen Eigentümer, mit eigenem Kontofilter. Aktuell kann eine ganze Gruppe zeigen, daher müssen die Zahlen nicht übereinstimmen.",
+      "transactions": "Transaktionen: die Käufe, Verkäufe, Erträge und Geldbewegungen hinter den Positionen. Nach Eigentümer und Konto filtern, um sie hinzuzufügen, zu ändern oder zu löschen."
     }
   },
   "allocation": {
@@ -248,6 +250,7 @@
       "group": "Gruppe",
       "help": "Hilfe",
       "ideas": "Ideen",
+      "markets": "Märkte",
       "instrument": "Sektoranalyse",
       "instrumentadmin": "Instrumentverwaltung",
       "market": "Marktübersicht",
@@ -274,7 +277,8 @@
       "trail": "Prüfpfad",
       "transactions": "Transaktionen",
       "watchlist": "Beobachtungsliste",
-      "portfolioperformance": "Portfolio-Wertentwicklung"
+      "portfolioperformance": "Portfolio-Wertentwicklung",
+      "taxAndCash": "Steuern & Bargeld"
     },
     "operationsLink": "Verwaltung",
     "opensInSeparateTab": "(öffnet in einem separaten Tab)",
@@ -3768,6 +3772,7 @@
     "sell": "Verkauf"
   },
   "tradingCosts": {
+    "noOwners": "Diese Auswahl enthält keine bekannten Inhaber.",
     "title": "Handelskosten",
     "description": "Was die Handel in Ihrem Hauptbuch gekostet haben und dieselben Handel nach veröffentlichten Plattformtarifen. Nur Information und Berechnung, keine Beratung.",
     "loading": "Handelskosten werden geladen…",
@@ -3962,7 +3967,6 @@
     "clearAll": "Alle löschen"
   },
   "taxTools": {
-    "title": "Steuer-Tools",
     "subtitle": "Spielen Sie schnelle Verlustverrechnungs-Szenarien durch und behalten Sie Ihre jährlichen Freibeträge an einem Ort im Blick.",
     "portfolioOwner": "Portfolio-Inhaber",
     "selectOwner": "Inhaber auswählen",
@@ -4763,7 +4767,9 @@
       "signalsTitle": "Ideen: Signale",
       "screenTitle": "Ideen: Filter",
       "group": "Die Hauptübersicht: zusammengefasste Positionen, Werte und Allokation über alle Eigentümer der ausgewählten Gruppe.",
-      "market": "Eine Momentaufnahme der allgemeinen Marktlage und der Indizes.",
+      "marketsOverviewTitle": "Märkte: Überblick",
+      "marketsMoversTitle": "Märkte: Ihre Top-Beweger",
+      "market": "Indizes, Sektoren und Schlagzeilen zum Gesamtmarkt. Der Tab „Ihre Top-Beweger“ zeigt Kursbewegungen Ihrer Positionen und Watchlists.",
       "movers": "Die Instrumente in Ihren Portfolios mit den größten Kursbewegungen, nach oben oder unten.",
       "instrument": "Alle Positionen nach Sektor gruppiert, mit Summen und Renditen über mehrere Zeiträume.",
       "performance": "Wie sich eine Person oder der Haushalt entwickelt hat: Rendite im Zeitverlauf gegenüber einer Benchmark, Rendite gegenüber Volatilität, Wertentwicklung nach Sektor, Dividendenerträge und Handelskosten, auf fünf Registerkarten.",
@@ -4777,12 +4783,13 @@
       "watchlist": "Verfolgen Sie Instrumente, die Sie derzeit nicht halten.",
       "assetMixCurrentTitle": "Anlagemix: Aktuell",
       "assetMixTargetTitle": "Anlagemix: Ziel",
+      "assetMixTransactionsTitle": "Anlagemix: Transaktionen",
       "allocation": "Wie sich Ihre Positionen auf Anlageklassen, Branchen und Regionen verteilen. Der Tab „Ziel“ vergleicht sie mit einer Zielallokation und zeigt Abweichungen und Umschichtungen.",
       "rebalance": "Wählen Sie eine Zielallokation aus integrierten oder eigenen Strategien und sehen Sie die Abweichung sowie die Rebalancing-Trades, die Ihr Portfolio wieder dorthin bringen.",
       "reports": "Portfolioberichte erstellen und herunterladen.",
       "query": "Marktwert oder Gewinn Ihrer eigenen Positionen über einen Zeitraum, nach Eigentümer und Ticker, mit Speichern, Teilen und Export.",
       "pension": "Rentenbeiträge und -wert in die Zukunft projizieren.",
-      "taxtools": "Hilfen zur Nutzung von Freibeträgen und für steuerliche Berechnungen.",
+      "taxtools": "Nutzung der ISA- und Rentenfreibeträge prüfen und geplante mit erfassten Rentenbeiträgen vergleichen. Der Reiter zur Verlustverrechnung modelliert steuerliche Verluste, der Reiter „Zinsverlust auf Bargeld“ zeigt, was ungenutztes Bargeld einbringen könnte.",
       "research": "Weiterführende Analysewerkzeuge für einzelne Instrumente.",
       "settings": "Handelsregeln pro Eigentümer: Mindesthaltedauer, monatliches Handelslimit und von der Genehmigung ausgenommene Instrumente.",
       "alertsettings": "Legen Sie die Schwellenwerte fest, die Portfolio-Warnungen auslösen."
@@ -4791,7 +4798,7 @@
       "title": "Planning for retirement: start here",
       "intro": "If retirement is your goal, these pages are worth visiting in this order. Each one shows information and arithmetic from your own records; none of it is advice.",
       "pension": "Pension Forecast: see whether your pensions, savings and State Pension are projected to cover your planned spending, for one person or a household.",
-      "taxtools": "Tax Tools: check how much of your ISA and pension allowances you have used this tax year.",
+      "taxtools": "Tax & Cash: check how much of your ISA and pension allowances you have used this tax year.",
       "cashdrag": "Cash Drag: see how much idle cash you hold and what it earns compared with the rates its account allows.",
       "rebalance": "Strategy: compare your current mix of investments with a target allocation.",
       "glossary": "Unfamiliar words such as today’s money, tax-free cash or runway are explained in the retirement terms section of the glossary.",
@@ -5315,6 +5322,17 @@
       }
     }
   },
+  "markets": {
+    "tabsLabel": "Marktansichten",
+    "tabs": {
+      "overview": "Marktüberblick",
+      "movers": "Ihre Top-Beweger"
+    },
+    "explain": {
+      "overview": "Marktüberblick: Indizes, Sektoren und Schlagzeilen für den Gesamtmarkt, nicht für Ihre Positionen.",
+      "movers": "Ihre Top-Beweger: Kursbewegungen Ihrer eigenen Positionen oder einer ausgewählten Watchlist."
+    }
+  },
   "ideas": {
     "explain": {
       "screen": "Filter: Durchsuchen Sie beliebige Watchlists oder Tickerlisten nach selbst gewählten Kennzahlen. Es gibt keine Kauf- oder Verkaufsempfehlung; das leisten die Signale für Ihre Bestände.",
@@ -5456,7 +5474,6 @@
   },
   "cashDrag": {
     "unvalued": "Bargeld ohne Pfundwert (kein Wechselkurs) fehlt in allen Zahlen hier, bei: {{accounts}}.",
-    "title": "Zinsverlust auf Bargeld",
     "description": "Ungenutztes Bargeld je Konto, der erfasste Zinssatz, belegte und datierte Zinssätze, die die Kontoart zulässt, und die jährliche Differenz. Nur Information und Rechnung.",
     "disclaimer": "Nur Information und Rechnung, keine Beratung. Differenzen sind brutto, für ein Jahr, vor Steuern und Gebühren, bei unveränderten Zinssätzen.",
     "limits": "Die Zinsliste wird von Hand gepflegt: Es gibt keinen Datenfeed der besten Zinssätze, sie ist nicht vollständig und veraltet.",
@@ -6046,5 +6063,13 @@
       "sectors": "Wertentwicklung nach Sektor"
     },
     "tabsLabel": "Ansichten der Wertentwicklung"
+  },
+  "taxAndCash": {
+    "tabsLabel": "Ansichten zu Steuern und Bargeld",
+    "tabs": {
+      "allowances": "Freibeträge",
+      "harvest": "Steuerliche Verlustverrechnung",
+      "cashDrag": "Zinsverlust auf Bargeld"
+    }
   }
 }

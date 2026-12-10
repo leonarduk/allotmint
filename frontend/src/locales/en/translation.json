@@ -179,11 +179,13 @@
     "tabsLabel": "Asset mix views",
     "tabs": {
       "current": "Current",
-      "target": "Target"
+      "target": "Target",
+      "transactions": "Transactions"
     },
     "explain": {
       "current": "Current: what is held now, for a whole group or one owner. It groups holdings differently from Target, so the two sets of figures need not match.",
-      "target": "Target: drift and trades by asset class for one owner at a time, with its own account filter. Current can show a whole group, so its figures need not match these."
+      "target": "Target: drift and trades by asset class for one owner at a time, with its own account filter. Current can show a whole group, so its figures need not match these.",
+      "transactions": "Transactions: the buys, sells, income and cash movements behind the holdings. Filter by owner and account to add, amend or delete them."
     }
   },
   "allocation": {
@@ -248,6 +250,7 @@
       "group": "Group",
       "help": "Help",
       "ideas": "Ideas",
+      "markets": "Markets",
       "instrument": "Instruments",
       "instrumentadmin": "Instrument Admin",
       "market": "Market Overview",
@@ -274,7 +277,8 @@
       "trail": "Trail",
       "transactions": "Transactions",
       "watchlist": "Watchlist",
-      "portfolioperformance": "Portfolio performance"
+      "portfolioperformance": "Portfolio performance",
+      "taxAndCash": "Tax & Cash"
     },
     "operationsLink": "Admin",
     "opensInSeparateTab": "(opens in a separate tab)",
@@ -3761,6 +3765,7 @@
     "sell": "Sell"
   },
   "tradingCosts": {
+    "noOwners": "No known owners are in this selection.",
     "title": "Trading costs",
     "description": "What the trades in your ledger cost, and the same trades priced under published platform tariffs. Information and arithmetic only, not advice.",
     "scope": "Scope: {{scope}}; all recorded dates to {{today}}. Fees = trade fees (including stamp duty and FX) plus account charges.",
@@ -3955,7 +3960,6 @@
     "clearAll": "Clear all"
   },
   "taxTools": {
-    "title": "Tax Tools",
     "subtitle": "Run quick harvest scenarios and keep tabs on your annual allowances in one place.",
     "portfolioOwner": "Portfolio owner",
     "selectOwner": "Select an owner",
@@ -4756,7 +4760,9 @@
       "signalsTitle": "Ideas: Signals",
       "screenTitle": "Ideas: Screen",
       "group": "The main overview: combined holdings, values and allocation across the owners in the selected group.",
-      "market": "A snapshot of overall market conditions and indices.",
+      "marketsOverviewTitle": "Markets: Overview",
+      "marketsMoversTitle": "Markets: Your movers",
+      "market": "Market-wide indices, sectors and headlines. Its Your movers tab shows price moves among your holdings and watchlists.",
       "movers": "The instruments in your portfolios that moved the most, up or down.",
       "instrument": "Every holding grouped by sector, with totals and returns over several periods.",
       "performance": "How an owner or the household has done: returns over time against a benchmark, return against volatility, performance by sector, dividend income and trading costs, on five tabs.",
@@ -4770,12 +4776,13 @@
       "watchlist": "Track instruments you don't currently hold.",
       "assetMixCurrentTitle": "Asset Mix: Current",
       "assetMixTargetTitle": "Asset Mix: Target",
+      "assetMixTransactionsTitle": "Asset Mix: Transactions",
       "allocation": "How your holdings are split by asset class, sector and region. Its Target tab compares them with a target allocation and shows drift and rebalancing trades.",
       "rebalance": "Pick a target allocation from built-in or your own strategies, then see drift and the rebalancing trades to bring your portfolio back toward it.",
       "reports": "Generate and download portfolio reports.",
       "query": "Market value or gain for your own holdings over a date range, by owner and ticker, with save, share and export.",
       "pension": "Plan retirement for you and a partner: contributions, State and other pensions, a household budget, savings, the order pots are drawn, staged tax-free cash and an optional annuity quote, shown in today's money.",
-      "taxtools": "Check ISA and pension allowance use, and compare planned and recorded pension payments, with tax-related calculations.",
+      "taxtools": "Check ISA and pension allowance use, and compare planned and recorded pension payments. Its Tax Harvest tab models loss harvesting, and its Cash Drag tab shows what idle cash could earn.",
       "research": "Deeper research tools for individual instruments.",
       "settings": "Per-owner trading rules: minimum holding period, monthly trade limit and instruments exempt from approval.",
       "alertsettings": "Configure the thresholds that trigger portfolio alerts."
@@ -4784,7 +4791,7 @@
       "title": "Planning for retirement: start here",
       "intro": "If retirement is your goal, these pages are worth visiting in this order. Each one shows information and arithmetic from your own records; none of it is advice.",
       "pension": "Pension Forecast: see whether your pensions, savings and State Pension are projected to cover your planned spending, for one person or a household.",
-      "taxtools": "Tax Tools: check how much of your ISA and pension allowances you have used this tax year.",
+      "taxtools": "Tax & Cash: check how much of your ISA and pension allowances you have used this tax year.",
       "cashdrag": "Cash Drag: see how much idle cash you hold and what it earns compared with the rates its account allows.",
       "rebalance": "Strategy: compare your current mix of investments with a target allocation.",
       "glossary": "Unfamiliar words such as today’s money, tax-free cash or runway are explained in the retirement terms section of the glossary.",
@@ -5308,6 +5315,17 @@
       }
     }
   },
+  "markets": {
+    "tabsLabel": "Markets views",
+    "tabs": {
+      "overview": "Market overview",
+      "movers": "Your movers"
+    },
+    "explain": {
+      "overview": "Market overview: indices, sectors and headlines for the market as a whole, not your holdings.",
+      "movers": "Your movers: price moves among your own holdings, or a watchlist you pick."
+    }
+  },
   "ideas": {
     "explain": {
       "screen": "Screen: filter any watchlist or list of tickers by fundamentals you choose. It makes no buy or sell call; Signals does that for your holdings.",
@@ -5449,7 +5467,6 @@
   },
   "cashDrag": {
     "unvalued": "Cash with no sterling value yet (no exchange rate) is left out of every figure here, in: {{accounts}}.",
-    "title": "Cash Drag",
     "description": "Idle cash in each account, the rate recorded for it, cited and dated rates its wrapper allows, and the yearly difference. Information and arithmetic only.",
     "disclaimer": "Information and arithmetic only, not advice. Differences are gross, over one year, before tax and charges, and assume the rates stay as listed.",
     "limits": "The rate list is maintained by hand: there is no feed of the best available rates, it is not exhaustive and it goes stale.",
@@ -6039,5 +6056,13 @@
       "sectors": "Performance by sector"
     },
     "tabsLabel": "Portfolio performance views"
+  },
+  "taxAndCash": {
+    "tabsLabel": "Tax and cash views",
+    "tabs": {
+      "allowances": "Allowances",
+      "harvest": "Tax Harvest",
+      "cashDrag": "Cash Drag"
+    }
   }
 }

@@ -241,8 +241,7 @@ export default function CashDrag() {
   const owner = useDefaultOwner(owners ?? [], params.get('owner'));
 
   return (
-    <div className="container mx-auto p-4">
-      <h2>{t('cashDrag.title')}</h2>
+    <div>
       <p>{t('cashDrag.description')}</p>
       <p className="font-medium">{t('cashDrag.disclaimer')}</p>
       <div className="my-3 flex flex-wrap gap-4">

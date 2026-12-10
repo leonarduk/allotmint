@@ -1,6 +1,7 @@
 # Cash-drag and rate monitor
 
-Page `/cash-drag`, API `GET /cash-drag/{owner}` (#11671). For each account
+Page `/cash-drag` (the Cash Drag tab of the Tax & Cash page, beside
+Allowances and Tax Harvest at `/tax-tools`), API `GET /cash-drag/{owner}` (#11671). For each account
 holding cash it shows the cash, how long it has been idle, the interest rate
 recorded for the account, the entries in a cited rate list that the account's
 wrapper allows, and the difference over a year. It is information and

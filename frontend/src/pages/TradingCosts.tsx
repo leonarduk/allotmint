@@ -109,6 +109,10 @@ export default function TradingCosts(props: Props) {
       {/* The tab link names the view; the heading keeps the outline. */}
       <h2 className="sr-only">{t('tradingCosts.title')}</h2>
       <p>{t('tradingCosts.description')}</p>
+      {/* A group none of whose members is a known owner has nothing to fetch. */}
+      {owners.length > 0 && ids.length === 0 && (
+        <p>{t('tradingCosts.noOwners')}</p>
+      )}
       {report.error && (
         <p role="alert">
           {t('tradingCosts.error', { message: report.error.message })}

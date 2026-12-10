@@ -179,11 +179,13 @@
     "tabsLabel": "Viste del mix di attività",
     "tabs": {
       "current": "Attuale",
-      "target": "Obiettivo"
+      "target": "Obiettivo",
+      "transactions": "Transazioni"
     },
     "explain": {
       "current": "Attuale: ciò che è detenuto ora, per un intero gruppo o per un titolare. Raggruppa le posizioni in modo diverso da Obiettivo, quindi le cifre possono non coincidere.",
-      "target": "Obiettivo: scostamento e operazioni per classe di attività per un titolare alla volta, con un proprio filtro dei conti. Attuale può mostrare un intero gruppo, quindi le cifre possono non coincidere."
+      "target": "Obiettivo: scostamento e operazioni per classe di attività per un titolare alla volta, con un proprio filtro dei conti. Attuale può mostrare un intero gruppo, quindi le cifre possono non coincidere.",
+      "transactions": "Transazioni: gli acquisti, le vendite, i proventi e i movimenti di cassa alla base delle posizioni. Filtra per titolare e conto per aggiungerle, modificarle o eliminarle."
     }
   },
   "allocation": {
@@ -248,6 +250,7 @@
       "group": "Gruppo",
       "help": "Aiuto",
       "ideas": "Idee",
+      "markets": "Mercati",
       "instrument": "Analisi settoriale",
       "instrumentadmin": "Amministrazione strumenti",
       "market": "Panoramica del mercato",
@@ -274,7 +277,8 @@
       "trail": "Registro di controllo",
       "transactions": "Transazioni",
       "watchlist": "Lista di osservazione",
-      "portfolioperformance": "Rendimento del portafoglio"
+      "portfolioperformance": "Rendimento del portafoglio",
+      "taxAndCash": "Fisco e liquidità"
     },
     "operationsLink": "Amministrazione",
     "opensInSeparateTab": "(si apre in una scheda separata)",
@@ -3768,6 +3772,7 @@
     "sell": "Vendita"
   },
   "tradingCosts": {
+    "noOwners": "Questa selezione non include alcun titolare noto.",
     "title": "Costi di negoziazione",
     "description": "Quanto sono costate le operazioni del registro e le stesse operazioni alle tariffe pubblicate delle piattaforme. Solo informazioni e calcoli, non consulenza.",
     "loading": "Caricamento dei costi di negoziazione…",
@@ -3962,7 +3967,6 @@
     "clearAll": "Cancella tutto"
   },
   "taxTools": {
-    "title": "Strumenti fiscali",
     "subtitle": "Esegui rapidi scenari di realizzo delle perdite e tieni sotto controllo i tuoi limiti annuali in un unico posto.",
     "portfolioOwner": "Titolare del portafoglio",
     "selectOwner": "Seleziona un titolare",
@@ -4763,7 +4767,9 @@
       "signalsTitle": "Idee: Segnali",
       "screenTitle": "Idee: Filtro",
       "group": "La panoramica principale: posizioni, valori e allocazione combinati per i titolari del gruppo selezionato.",
-      "market": "Un'istantanea delle condizioni generali di mercato e degli indici.",
+      "marketsOverviewTitle": "Mercati: Panoramica",
+      "marketsMoversTitle": "Mercati: I tuoi movimenti",
+      "market": "Indici, settori e notizie dell’intero mercato. La scheda I tuoi movimenti mostra le variazioni di prezzo delle tue posizioni e watchlist.",
       "movers": "Gli strumenti dei tuoi portafogli che si sono mossi di più, al rialzo o al ribasso.",
       "instrument": "Tutte le posizioni raggruppate per settore, con totali e rendimenti su più periodi.",
       "performance": "Come è andato un titolare o il nucleo familiare: rendimento nel tempo rispetto a un indice di riferimento, rendimento rispetto alla volatilità, rendimento per settore, proventi da dividendi e costi di negoziazione, in cinque schede.",
@@ -4777,12 +4783,13 @@
       "watchlist": "Segui strumenti che al momento non detieni.",
       "assetMixCurrentTitle": "Mix di attività: Attuale",
       "assetMixTargetTitle": "Mix di attività: Obiettivo",
+      "assetMixTransactionsTitle": "Mix di attività: Transazioni",
       "allocation": "Come le tue posizioni sono suddivise per classe di attività, settore e regione. La scheda Obiettivo le confronta con un’allocazione obiettivo e mostra gli scostamenti e le operazioni di ribilanciamento.",
       "rebalance": "Scegli un'allocazione obiettivo tra le strategie integrate o le tue, poi visualizza lo scostamento e le operazioni di ribilanciamento per riportare il portafoglio verso di essa.",
       "reports": "Genera e scarica report del portafoglio.",
       "query": "Valore di mercato o guadagno delle tue posizioni in un intervallo di date, per titolare e ticker, con salvataggio, condivisione ed esportazione.",
       "pension": "Proietta nel tempo i contributi e il valore della pensione.",
-      "taxtools": "Strumenti per l'uso delle franchigie e per i calcoli fiscali.",
+      "taxtools": "Controlla l'uso dei limiti ISA e pensionistici e confronta i versamenti pensionistici previsti e registrati. La scheda delle perdite fiscali le simula e la scheda del costo della liquidità mostra quanto potrebbe rendere il denaro inutilizzato.",
       "research": "Strumenti di ricerca approfondita per singoli strumenti.",
       "settings": "Regole operative per titolare: periodo minimo di detenzione, limite mensile di operazioni e strumenti esenti da approvazione.",
       "alertsettings": "Configura le soglie che attivano gli avvisi del portafoglio."
@@ -4791,7 +4798,7 @@
       "title": "Planning for retirement: start here",
       "intro": "If retirement is your goal, these pages are worth visiting in this order. Each one shows information and arithmetic from your own records; none of it is advice.",
       "pension": "Pension Forecast: see whether your pensions, savings and State Pension are projected to cover your planned spending, for one person or a household.",
-      "taxtools": "Tax Tools: check how much of your ISA and pension allowances you have used this tax year.",
+      "taxtools": "Tax & Cash: check how much of your ISA and pension allowances you have used this tax year.",
       "cashdrag": "Cash Drag: see how much idle cash you hold and what it earns compared with the rates its account allows.",
       "rebalance": "Strategy: compare your current mix of investments with a target allocation.",
       "glossary": "Unfamiliar words such as today’s money, tax-free cash or runway are explained in the retirement terms section of the glossary.",
@@ -5315,6 +5322,17 @@
       }
     }
   },
+  "markets": {
+    "tabsLabel": "Viste dei mercati",
+    "tabs": {
+      "overview": "Panoramica del mercato",
+      "movers": "I tuoi movimenti"
+    },
+    "explain": {
+      "overview": "Panoramica del mercato: indici, settori e notizie del mercato nel suo insieme, non delle tue posizioni.",
+      "movers": "I tuoi movimenti: variazioni di prezzo delle tue posizioni o di una watchlist a tua scelta."
+    }
+  },
   "ideas": {
     "explain": {
       "screen": "Filtro: filtra qualsiasi watchlist o elenco di ticker in base ai fondamentali che scegli. Non dà indicazioni di acquisto o vendita; lo fanno i Segnali per le tue posizioni.",
@@ -5456,7 +5474,6 @@
   },
   "cashDrag": {
     "unvalued": "La liquidità senza valore in sterline (manca il cambio) è esclusa da tutte le cifre, per: {{accounts}}.",
-    "title": "Costo della liquidità",
     "description": "La liquidità inutilizzata di ogni conto, il tasso registrato, tassi citati e datati ammessi dal tipo di conto e la differenza annua. Solo informazioni e calcoli.",
     "disclaimer": "Solo informazioni e calcoli, non consulenza. Le differenze sono lorde, su un anno, prima di imposte e costi, a tassi invariati.",
     "limits": "L'elenco dei tassi è tenuto a mano: non esiste un flusso dei tassi migliori disponibili, non è esaustivo e invecchia.",
@@ -6046,5 +6063,13 @@
       "sectors": "Rendimento per settore"
     },
     "tabsLabel": "Viste del rendimento"
+  },
+  "taxAndCash": {
+    "tabsLabel": "Viste su fisco e liquidità",
+    "tabs": {
+      "allowances": "Limiti",
+      "harvest": "Realizzo perdite fiscali",
+      "cashDrag": "Costo della liquidità"
+    }
   }
 }

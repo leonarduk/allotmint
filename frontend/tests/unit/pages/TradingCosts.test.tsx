@@ -284,6 +284,15 @@ describe('TradingCosts', () => {
     expect(getTradingCosts).not.toHaveBeenCalled();
   });
 
+  it('does not widen a group with no members to every owner', () => {
+    render(<TradingCosts owners={pair} members={[]} />);
+
+    expect(
+      screen.getByText('No known owners are in this selection.')
+    ).toBeInTheDocument();
+    expect(getTradingCosts).not.toHaveBeenCalled();
+  });
+
   it('fetches nothing before any owner is known', () => {
     render(<TradingCosts owners={[]} />);
 

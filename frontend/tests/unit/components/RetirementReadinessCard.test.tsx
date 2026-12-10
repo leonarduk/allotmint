@@ -287,6 +287,45 @@ describe('RetirementReadinessCard', () => {
     expect(screen.queryByText(/saved on this page/)).not.toBeInTheDocument();
   });
 
+  it('states the scope and out-of-date state with the headline figure (#11958)', async () => {
+    mockLatest.mockResolvedValue({
+      ...report,
+      inputs: {
+        pot_gbp: 110000,
+        retirement_age: 60,
+        death_age: 90,
+        state_pension_annual: 7000,
+      },
+    });
+    mockHistory.mockResolvedValue({ owner: 'alex', trend });
+    mockSettings.mockResolvedValue({ retirement_age: 62 });
+    render(<RetirementReadinessCard owner="alex" />);
+
+    const headline = await screen.findByTestId('retirement-readiness-headline');
+    await waitFor(() =>
+      expect(headline).toHaveTextContent(
+        "Out of date: not run on the page's current inputs"
+      )
+    );
+    expect(headline).toHaveTextContent('£8,700.25 a year');
+    expect(headline).toHaveTextContent(
+      'This figure counts only: your pension pot and State Pension. It is before tax.'
+    );
+  });
+
+  it('does not mark a current headline figure as out of date (#11958)', async () => {
+    mockLatest.mockResolvedValue(report);
+    mockHistory.mockResolvedValue({ owner: 'alex', trend });
+    mockSettings.mockResolvedValue({ retirement_age: 60, death_age: 90 });
+    render(<RetirementReadinessCard owner="alex" />);
+
+    const headline = await screen.findByTestId('retirement-readiness-headline');
+    expect(headline).toHaveTextContent(
+      'This figure counts only: your pension pot. It is before tax.'
+    );
+    expect(headline).not.toHaveTextContent('Out of date');
+  });
+
   it('shows a model narrative when there is one', async () => {
     mockLatest.mockResolvedValue({
       ...report,

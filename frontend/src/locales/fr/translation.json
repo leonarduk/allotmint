@@ -5767,6 +5767,13 @@
     },
     "windowsCount": "{{count}} fenêtres de {{years}} ans",
     "scope": "Ce test prend en compte {{included}}. Il exclut {{excluded}} ; il n'est donc pas comparable à la prévision ci-dessus.",
+    "headlineStale": "Périmé : non calculé avec les saisies actuelles de la page",
+    "headlineScope": "Ce montant prend uniquement en compte : {{included}}. Il est avant impôt.",
+    "part": {
+      "pot": "votre capital retraite",
+      "statePension": "pension de l'État",
+      "definedBenefit": "pensions à prestations définies"
+    },
     "sentence": "Avant impôt, {{income}} par an (en monnaie d'aujourd'hui) de {{from}} à {{to}} ans auraient tenu dans {{pct}} % des {{count}} fenêtres historiques de {{years}} ans.",
     "stale": {
       "message": "Cette exécution est périmée. La page contient maintenant {{changes}}. Lancez-la à nouveau pour tester les valeurs actuelles.",

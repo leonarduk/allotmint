@@ -33,9 +33,12 @@ from backend.common import (
     instrument_api,
     live_prices,
     look_through,
+    portfolio_utils,
+    prices,
+    refresh_progress,
+    refresh_single_flight,
 )
 from backend.common import portfolio as portfolio_mod
-from backend.common import portfolio_utils, prices, refresh_progress, refresh_single_flight
 from backend.common.account_identity import read_display_names
 from backend.common.account_models import ACCOUNT_METADATA_STEMS, OwnerSummaryRecord, PersonMetadata
 from backend.common.authz import ensure_owner_access
@@ -1142,7 +1145,11 @@ def _start_background_refresh() -> dict:
     if owner:
         # Copy the context so owner discovery still sees the request's user.
         context = contextvars.copy_context()
-        threading.Thread(target=context.run, args=(_run_background_refresh, run), daemon=True).start()
+        try:
+            threading.Thread(target=context.run, args=(_run_background_refresh, run), daemon=True).start()
+        except Exception as exc:
+            refresh_single_flight.abandon(run, exc)
+            raise
     return {"status": "running", "run_id": run.id, "joined": not owner}
 
 

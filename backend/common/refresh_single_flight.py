@@ -99,7 +99,6 @@ def begin(include_extra: bool) -> Tuple[RefreshRun, bool]:
 
 def execute(run: RefreshRun, job: Callable[[], Dict]) -> Dict:
     """Run ``job`` as ``run``, record the outcome and free the slot."""
-    global _current
     try:
         run.result = job()
         return run.result
@@ -107,14 +106,25 @@ def execute(run: RefreshRun, job: Callable[[], Dict]) -> Dict:
         run.error = exc
         raise
     finally:
-        with _lock:
-            _current = None
-            run._closed = True
-            callbacks = list(run._callbacks)
-        if run.error is None:
-            for callback in callbacks:
-                _call(callback)
-        run.done.set()
+        _finish(run)
+
+
+def abandon(run: RefreshRun, error: BaseException) -> None:
+    """Fail a run its owner could not start, so it does not hold the slot for ever."""
+    run.error = error
+    _finish(run)
+
+
+def _finish(run: RefreshRun) -> None:
+    global _current
+    with _lock:
+        _current = None
+        run._closed = True
+        callbacks = list(run._callbacks)
+    if run.error is None:
+        for callback in callbacks:
+            _call(callback)
+    run.done.set()
 
 
 def run_exclusive(include_extra: bool, job: Callable[[], Dict]) -> Dict:

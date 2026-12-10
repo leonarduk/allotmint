@@ -236,6 +236,18 @@ def test_progress_reports_a_failed_run_and_an_unknown_one(client, monkeypatch):
     assert _poll(client, "nope")["state"] == "unknown"
 
 
+def test_a_thread_that_cannot_start_does_not_hold_the_slot(monkeypatch):
+    def _no_thread(**_):
+        raise RuntimeError("can't start new thread")
+
+    monkeypatch.setattr(portfolio_routes, "threading", types.SimpleNamespace(Thread=_no_thread))
+
+    with pytest.raises(RuntimeError, match="new thread"):
+        portfolio_routes._start_background_refresh()
+
+    assert flight.run_exclusive(False, lambda: {"timestamp": "next"}) == {"timestamp": "next"}
+
+
 def test_lambda_ignores_wait_false(client, monkeypatch):
     monkeypatch.setenv("AWS_LAMBDA_FUNCTION_NAME", "backend")
     monkeypatch.setattr(prices, "run_price_refresh", lambda include_extra: {"timestamp": "now"})

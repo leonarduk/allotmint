@@ -662,38 +662,48 @@ describe('Menu', () => {
     }
   );
 
-  it('lists Cash Drag under Planning only and highlights it on /cash-drag (#12035)', () => {
-    render(
-      <configContext.Provider
-        value={{
-          ...configWithTransactions,
-          tabs: { ...configWithTransactions.tabs, cashdrag: true },
-        }}
-      >
-        <MemoryRouter initialEntries={['/cash-drag']}>
-          <Menu />
-        </MemoryRouter>
-      </configContext.Provider>
-    );
-    const category = (id: string) =>
-      screen.getByRole('button', {
-        name: i18n.t(`app.menuCategories.${id}`),
-      });
-    expect(category('goals')).toHaveClass('border-blue-600');
-    expect(category('insights')).not.toHaveClass('border-blue-600');
+  it.each([
+    ['Tax Tools enabled', true, 'taxAndCash', '/tax-tools', 'cashdrag'],
+    ['Tax Tools disabled', false, 'cashdrag', '/cash-drag', 'taxAndCash'],
+  ])(
+    'lists one Planning entry for Cash Drag with %s (#12035)',
+    (_label, taxtools, label, href, absent) => {
+      render(
+        <configContext.Provider
+          value={{
+            ...configWithTransactions,
+            tabs: {
+              ...configWithTransactions.tabs,
+              taxtools,
+              cashdrag: true,
+            },
+          }}
+        >
+          <MemoryRouter initialEntries={['/cash-drag']}>
+            <Menu />
+          </MemoryRouter>
+        </configContext.Provider>
+      );
+      const category = (id: string) =>
+        screen.getByRole('button', {
+          name: i18n.t(`app.menuCategories.${id}`),
+        });
+      const item = (mode: string) =>
+        screen.queryByRole('menuitem', {
+          name: i18n.t(`app.modes.${mode}`),
+        });
+      expect(category('goals')).toHaveClass('border-blue-600');
+      expect(category('insights')).not.toHaveClass('border-blue-600');
 
-    fireEvent.click(category('goals'));
-    const link = screen.getByRole('menuitem', {
-      name: i18n.t('app.modes.cashdrag'),
-    });
-    expect(link).toHaveAttribute('href', '/cash-drag');
-    expect(link).toHaveClass('font-semibold');
+      fireEvent.click(category('goals'));
+      expect(item(label)).toHaveAttribute('href', href);
+      expect(item(label)).toHaveClass('font-semibold');
+      expect(item(absent)).toBeNull();
 
-    fireEvent.click(category('insights'));
-    expect(
-      screen.queryByRole('menuitem', { name: i18n.t('app.modes.cashdrag') })
-    ).toBeNull();
-  });
+      fireEvent.click(category('insights'));
+      expect(item(label)).toBeNull();
+    }
+  );
 
   it('hides menu categories whose tabs are all disabled, even in Family MVP mode', () => {
     // Visibility is driven purely by config: disable every insights/goals tab and

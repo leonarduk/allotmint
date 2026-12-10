@@ -274,7 +274,8 @@
       "trail": "Registro de auditoría",
       "transactions": "Transacciones",
       "watchlist": "Lista de seguimiento",
-      "portfolioperformance": "Rendimiento de la cartera"
+      "portfolioperformance": "Rendimiento de la cartera",
+      "taxAndCash": "Impuestos y efectivo"
     },
     "operationsLink": "Administración",
     "opensInSeparateTab": "(se abre en una pestaña aparte)",
@@ -3962,7 +3963,6 @@
     "clearAll": "Borrar todo"
   },
   "taxTools": {
-    "title": "Herramientas fiscales",
     "subtitle": "Ejecute escenarios rápidos de realización de pérdidas y controle sus límites anuales en un solo lugar.",
     "portfolioOwner": "Titular de la cartera",
     "selectOwner": "Seleccione un titular",
@@ -4782,7 +4782,7 @@
       "reports": "Genere y descargue informes de cartera.",
       "query": "Valor de mercado o ganancia de sus propias posiciones en un rango de fechas, por titular y ticker, con opciones para guardar, compartir y exportar.",
       "pension": "Proyecte en el tiempo las aportaciones y el valor de su pensión.",
-      "taxtools": "Ayudas para el uso de las desgravaciones y los cálculos fiscales.",
+      "taxtools": "Revise el uso de los límites de ISA y pensión y compare las aportaciones a pensiones previstas y registradas. Su pestaña de realización de pérdidas modela pérdidas fiscales y su pestaña de coste del efectivo muestra lo que podría rendir el efectivo sin invertir.",
       "research": "Herramientas de análisis más profundo para instrumentos individuales.",
       "settings": "Reglas de operación por titular: periodo mínimo de tenencia, límite mensual de operaciones e instrumentos exentos de aprobación.",
       "alertsettings": "Configure los umbrales que activan las alertas de la cartera."
@@ -4791,7 +4791,7 @@
       "title": "Planning for retirement: start here",
       "intro": "If retirement is your goal, these pages are worth visiting in this order. Each one shows information and arithmetic from your own records; none of it is advice.",
       "pension": "Pension Forecast: see whether your pensions, savings and State Pension are projected to cover your planned spending, for one person or a household.",
-      "taxtools": "Tax Tools: check how much of your ISA and pension allowances you have used this tax year.",
+      "taxtools": "Tax & Cash: check how much of your ISA and pension allowances you have used this tax year.",
       "cashdrag": "Cash Drag: see how much idle cash you hold and what it earns compared with the rates its account allows.",
       "rebalance": "Strategy: compare your current mix of investments with a target allocation.",
       "glossary": "Unfamiliar words such as today’s money, tax-free cash or runway are explained in the retirement terms section of the glossary.",
@@ -5456,7 +5456,6 @@
   },
   "cashDrag": {
     "unvalued": "El efectivo sin valor en libras todavía (sin tipo de cambio) queda fuera de todas las cifras, en: {{accounts}}.",
-    "title": "Coste del efectivo",
     "description": "Efectivo sin invertir en cada cuenta, su tipo registrado, tipos citados y fechados que permite el tipo de cuenta y la diferencia anual. Solo información y cálculo.",
     "disclaimer": "Solo información y cálculo, no asesoramiento. Las diferencias son brutas, a un año, antes de impuestos y comisiones, y suponen que los tipos no cambian.",
     "limits": "La lista de tipos se mantiene a mano: no hay un flujo de los mejores tipos disponibles, no es exhaustiva y se queda anticuada.",
@@ -6045,5 +6044,13 @@
       "sectors": "Rendimiento por sector"
     },
     "tabsLabel": "Vistas de rendimiento"
+  },
+  "taxAndCash": {
+    "tabsLabel": "Vistas de impuestos y efectivo",
+    "tabs": {
+      "allowances": "Límites",
+      "harvest": "Realización de pérdidas fiscales",
+      "cashDrag": "Coste del efectivo"
+    }
   }
 }

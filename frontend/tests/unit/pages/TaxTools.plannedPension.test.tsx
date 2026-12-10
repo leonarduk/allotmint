@@ -37,7 +37,7 @@ function renderPage(plannedPension: unknown) {
   return render(
     <MemoryRouter>
       <RouteContext.Provider value={route}>
-        <TaxTools />
+        <TaxTools section="allowances" />
       </RouteContext.Provider>
     </MemoryRouter>,
   );

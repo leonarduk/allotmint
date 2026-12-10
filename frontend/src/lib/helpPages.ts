@@ -164,11 +164,11 @@ export const HELP_COPY: HelpCopy[] = [
   },
   {
     mode: 'taxtools',
-    titleKey: 'app.modes.taxtools',
-    titleDefault: 'Tax Tools',
+    titleKey: 'app.modes.taxAndCash',
+    titleDefault: 'Tax & Cash',
     descriptionKey: 'help.pages.taxtools',
     descriptionDefault:
-      'Check ISA and pension allowance use, and compare planned and recorded pension payments, with tax-related calculations.',
+      'Check ISA and pension allowance use, and compare planned and recorded pension payments. Its Tax Harvest tab models loss harvesting, and its Cash Drag tab shows what idle cash could earn.',
   },
   {
     mode: 'research',

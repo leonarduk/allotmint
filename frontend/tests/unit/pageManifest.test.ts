@@ -259,8 +259,11 @@ describe('page manifest', () => {
     expect(deriveModeFromPathname('/bots')).toBe('bots');
   });
 
-  it('lists Cash Drag in the Planning menu (#12035)', () => {
+  it('keeps Cash Drag a Planning tab of Tax & Cash (#12035)', () => {
     expect(pageManifestByMode.cashdrag.menuCategory).toBe('goals');
+    expect(pageManifestByMode.cashdrag.menuMergedInto).toBe('taxtools');
+    expect(pageManifestByMode.taxtools.menuCategory).toBe('goals');
+    expect(pageManifestByMode.taxtools.menuLabelKey).toBe('taxAndCash');
     expect(getMenuEntries('user').map((entry) => entry.mode)).toContain(
       'cashdrag'
     );

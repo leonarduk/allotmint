@@ -274,7 +274,8 @@
       "trail": "Registro di controllo",
       "transactions": "Transazioni",
       "watchlist": "Lista di osservazione",
-      "portfolioperformance": "Rendimento del portafoglio"
+      "portfolioperformance": "Rendimento del portafoglio",
+      "taxAndCash": "Fisco e liquidità"
     },
     "operationsLink": "Amministrazione",
     "opensInSeparateTab": "(si apre in una scheda separata)",
@@ -3962,7 +3963,6 @@
     "clearAll": "Cancella tutto"
   },
   "taxTools": {
-    "title": "Strumenti fiscali",
     "subtitle": "Esegui rapidi scenari di realizzo delle perdite e tieni sotto controllo i tuoi limiti annuali in un unico posto.",
     "portfolioOwner": "Titolare del portafoglio",
     "selectOwner": "Seleziona un titolare",
@@ -4782,7 +4782,7 @@
       "reports": "Genera e scarica report del portafoglio.",
       "query": "Valore di mercato o guadagno delle tue posizioni in un intervallo di date, per titolare e ticker, con salvataggio, condivisione ed esportazione.",
       "pension": "Proietta nel tempo i contributi e il valore della pensione.",
-      "taxtools": "Strumenti per l'uso delle franchigie e per i calcoli fiscali.",
+      "taxtools": "Controlla l'uso dei limiti ISA e pensionistici e confronta i versamenti pensionistici previsti e registrati. La scheda delle perdite fiscali le simula e la scheda del costo della liquidità mostra quanto potrebbe rendere il denaro inutilizzato.",
       "research": "Strumenti di ricerca approfondita per singoli strumenti.",
       "settings": "Regole operative per titolare: periodo minimo di detenzione, limite mensile di operazioni e strumenti esenti da approvazione.",
       "alertsettings": "Configura le soglie che attivano gli avvisi del portafoglio."
@@ -4791,7 +4791,7 @@
       "title": "Planning for retirement: start here",
       "intro": "If retirement is your goal, these pages are worth visiting in this order. Each one shows information and arithmetic from your own records; none of it is advice.",
       "pension": "Pension Forecast: see whether your pensions, savings and State Pension are projected to cover your planned spending, for one person or a household.",
-      "taxtools": "Tax Tools: check how much of your ISA and pension allowances you have used this tax year.",
+      "taxtools": "Tax & Cash: check how much of your ISA and pension allowances you have used this tax year.",
       "cashdrag": "Cash Drag: see how much idle cash you hold and what it earns compared with the rates its account allows.",
       "rebalance": "Strategy: compare your current mix of investments with a target allocation.",
       "glossary": "Unfamiliar words such as today’s money, tax-free cash or runway are explained in the retirement terms section of the glossary.",
@@ -5456,7 +5456,6 @@
   },
   "cashDrag": {
     "unvalued": "La liquidità senza valore in sterline (manca il cambio) è esclusa da tutte le cifre, per: {{accounts}}.",
-    "title": "Costo della liquidità",
     "description": "La liquidità inutilizzata di ogni conto, il tasso registrato, tassi citati e datati ammessi dal tipo di conto e la differenza annua. Solo informazioni e calcoli.",
     "disclaimer": "Solo informazioni e calcoli, non consulenza. Le differenze sono lorde, su un anno, prima di imposte e costi, a tassi invariati.",
     "limits": "L'elenco dei tassi è tenuto a mano: non esiste un flusso dei tassi migliori disponibili, non è esaustivo e invecchia.",
@@ -6045,5 +6044,13 @@
       "sectors": "Rendimento per settore"
     },
     "tabsLabel": "Viste del rendimento"
+  },
+  "taxAndCash": {
+    "tabsLabel": "Viste su fisco e liquidità",
+    "tabs": {
+      "allowances": "Limiti",
+      "harvest": "Realizzo perdite fiscali",
+      "cashDrag": "Costo della liquidità"
+    }
   }
 }

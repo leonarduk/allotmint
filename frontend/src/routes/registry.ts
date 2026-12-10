@@ -248,17 +248,19 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     lazyComponent: lazyPage(() => import('../pages/TradingCosts')),
   },
   {
-    // Idle cash against cited, wrapper-eligible rates (#11671).
+    // Idle cash against cited, wrapper-eligible rates (#11671). A tab of the
+    // Tax & Cash page (#12035).
     mode: 'cashdrag',
     chatPurpose:
       'Idle cash and what it could earn at cited, wrapper-eligible rates.',
     routeSegment: 'cash-drag',
     section: 'user',
     menuCategory: 'goals',
+    menuMergedInto: 'taxtools',
     priority: 143,
     defaultPath: () => '/cash-drag',
     routePath: '/cash-drag',
-    lazyComponent: lazyPage(() => import('../pages/CashDrag')),
+    lazyComponent: lazyPage(() => import('../pages/TaxAndCash')),
   },
   {
     // The Ideas page (#9852): Signals tab here, Screen tab at /screener,
@@ -489,8 +491,12 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     defaultPath: () => '/pension/forecast',
   },
   {
+    // The Tax & Cash page: Allowances and Tax Harvest tabs here, Cash Drag
+    // tab at /cash-drag.
     mode: 'taxtools',
-    chatPurpose: 'Tax tools: allowances, harvesting and wrapper planning.',
+    chatPurpose:
+      'Tax & Cash: ISA and pension allowances, with Tax Harvest (?tab=harvest) and Cash Drag tabs.',
+    menuLabelKey: 'taxAndCash',
     routeSegment: 'tax-tools',
     section: 'user',
     menuCategory: 'goals',

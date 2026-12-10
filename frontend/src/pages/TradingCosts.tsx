@@ -15,6 +15,7 @@ import {
   lastTwelveMonths,
   mergeReports,
 } from '../lib/tradingCostsHousehold';
+import { money } from '../lib/money';
 import { useDefaultOwner } from '../hooks/useDefaultOwner';
 import { OwnerSelector } from '../components/OwnerSelector';
 import { useFetch } from '../hooks/useFetch';
@@ -98,7 +99,7 @@ export default function TradingCosts() {
                   total:
                     last.total === null
                       ? t('tradingCosts.unknown')
-                      : `£${last.total.toFixed(2)}`,
+                      : money(last.total, 'GBP'),
                   trades: last.trades,
                   unknown: last.unknown,
                 })}

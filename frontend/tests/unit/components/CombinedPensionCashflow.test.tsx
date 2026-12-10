@@ -10,6 +10,7 @@ import CombinedPensionCashflow, {
   CashflowTooltip,
   YearAgeTick,
 } from '@/components/CombinedPensionCashflow';
+import { DEFAULT_DRAWDOWN, type Drawdown } from '@/utils/drawdown';
 import type { Budget } from '@/utils/expenses';
 import { buildCashflow, type CashflowPerson } from '@/utils/pensionCashflow';
 import { chartPoints } from '@/utils/pensionCashflowChart';
@@ -109,7 +110,58 @@ describe('CombinedPensionCashflow', () => {
     const text = cashflowText([person()]);
     expect(text).toContain('25% of each draw from your own pot tax-free');
     expect(text).toContain("in today's money at 2% inflation");
-    expect(text).toContain('£268,275 lump sum allowance');
+    expect(text).toContain('£268275.00 lump sum allowance');
+  });
+
+  describe('drawdown rules in the notes (#11960)', () => {
+    const notesText = (drawdown: Partial<Drawdown>) =>
+      renderWithI18n(
+        <CombinedPensionCashflow
+          people={[person()]}
+          targetAnnual={30000}
+          isas={{ total: 0 }}
+          drawdown={{ ...DEFAULT_DRAWDOWN, ...drawdown }}
+          formatMoney={(value) => `£${value.toFixed(2)}`}
+        />
+      ).container.textContent ?? '';
+    const orderRules = {
+      savings: 'Order: savings pay the shortfall',
+      allowance: 'up to the £12570.00 personal allowance first',
+      basicNeeded: 'as far as spending needs after tax',
+      basicSave: 'whether or not spending needs it. Any surplus',
+    };
+
+    it.each([
+      ['savings', { order: 'savings_first' }],
+      ['allowance', { order: 'allowance_first' }],
+      ['basicNeeded', { order: 'basic_rate_first' }],
+      ['basicSave', { order: 'basic_rate_first', bandSurplus: 'save' }],
+    ] as const)('describes only the %s order', (name, settings) => {
+      const text = notesText(settings);
+      expect(text).not.toContain('replaces');
+      expect(text).not.toContain('drawn down before the pots');
+      expect(text.match(/Order: /g)).toHaveLength(1);
+      for (const [other, rule] of Object.entries(orderRules)) {
+        if (other === name) expect(text).toContain(rule);
+        else expect(text).not.toContain(rule);
+      }
+    });
+
+    it('describes only 25% of each draw when tax-free cash comes that way', () => {
+      const text = notesText({ taxFreeCash: 'with_withdrawals' });
+      expect(text).toContain('25% of each is tax-free');
+      expect(text).toContain('25% of each draw from your own pot tax-free');
+      expect(text).not.toContain('yearly instalments');
+    });
+
+    it('describes only the instalments when tax-free cash is staged', () => {
+      const text = notesText({ taxFreeCash: 'staged', taxFreeYears: 5 });
+      expect(text).toContain('paid in 5 equal yearly instalments');
+      expect(text).toContain('tax-free cash taken in yearly instalments');
+      expect(text).not.toContain('25% of each is tax-free');
+      expect(text).not.toContain('25% of each draw');
+      expect(text).not.toContain('replaces');
+    });
   });
 
   it('says which income figures are before and after tax (#11964)', () => {

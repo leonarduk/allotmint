@@ -96,7 +96,7 @@ def mock_group_portfolio(monkeypatch):
 def mock_refresh_prices(monkeypatch):
     """Stub out refresh_prices to avoid expensive operations."""
 
-    def _refresh() -> dict:
+    def _refresh(**_) -> dict:
         return {"tickers": [], "snapshot": {}, "timestamp": "stub"}
 
     monkeypatch.setattr("backend.common.prices.refresh_prices", _refresh)

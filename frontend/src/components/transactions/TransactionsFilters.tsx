@@ -14,7 +14,7 @@ interface TransactionsFiltersProps {
   owners: OwnerSummary[];
   ownerLookup: Map<string, string>;
   accountOptions: string[];
-  /** Display names of the selected owner's accounts that have one. */
+  /** Labels for the account options that have a display name. */
   accountNames?: Record<string, string> | null;
   ownerLabel: string;
   startLabel: string;

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { getDataExplorerFile } from "../api";
 import DataExplorerTree from "../components/DataExplorerTree";
+import LocalLoginRecoveryLink from "../components/support/LocalLoginRecoveryLink";
 import type { DataExplorerFile } from "../types";
 
 export default function DataExplorer() {
@@ -55,7 +56,12 @@ export default function DataExplorer() {
         >
           {!selectedPath && <p>{t("dataExplorer.selectFile")}</p>}
           {loading && <p>{t("common.loading")}</p>}
-          {error && <p style={{ color: "red" }}>{error}</p>}
+          {error && (
+            <div role="alert">
+              <p style={{ color: "red" }}>{error}</p>
+              <LocalLoginRecoveryLink error={error} />
+            </div>
+          )}
           {file && (
             <div>
               <p>

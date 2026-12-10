@@ -4202,6 +4202,7 @@
     "title": "Comparación de rentabilidad – {{owner}}",
     "timeframe": "Periodo:",
     "portfolioCagr": "CAGR de la cartera: {{value}}",
+    "cagrBasis": "Solo precio, con las posiciones de hoy: cómo habrían evolucionado durante el periodo, sin dividendos ni intereses. Difiere de la rentabilidad ponderada en el tiempo de la página de Rendimiento, que sigue las posiciones que realmente tenía e incluye ambos.",
     "cashApy": "APY del efectivo: {{value}}"
   },
   "smokeTest": {

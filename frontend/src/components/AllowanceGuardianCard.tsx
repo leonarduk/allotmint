@@ -90,11 +90,10 @@ function ContributionsTable({ report }: { report: AllowanceGuardianReport }) {
           <tr key={`${row.account}-${row.source}-${row.expected_date}-${row.label ?? ""}`}>
             <td className="border p-1">{row.expected_date}</td>
             <td className="border p-1">
-              {row.label ?? (
-                <AccountLink owner={report.owner} account={row.account}>
-                  {row.account}
-                </AccountLink>
-              )}
+              {/* A schedule's label stands in for the account name. */}
+              <AccountLink owner={report.owner} account={row.account}>
+                {row.label ?? row.account}
+              </AccountLink>
             </td>
             <td className="border p-1 text-right">{formatMinor(row.expected_amount_minor)}</td>
             <td className="border p-1 text-right">{formatMinor(row.received_amount_minor)}</td>

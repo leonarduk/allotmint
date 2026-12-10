@@ -4202,7 +4202,7 @@
     "title": "Renditevergleich – {{owner}}",
     "timeframe": "Zeitraum:",
     "portfolioCagr": "Portfolio-CAGR: {{value}}",
-    "cashApy": "Bargeld-APY: {{value}}"
+    "cashApy": "Hinterlegter Zinssatz auf das heutige Bargeld: {{value}}"
   },
   "smokeTest": {
     "title": "Smoke-Test",

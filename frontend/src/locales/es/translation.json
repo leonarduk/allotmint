@@ -4202,7 +4202,7 @@
     "title": "Comparación de rentabilidad – {{owner}}",
     "timeframe": "Periodo:",
     "portfolioCagr": "CAGR de la cartera: {{value}}",
-    "cashApy": "APY del efectivo: {{value}}"
+    "cashApy": "Tipo de interés registrado sobre el efectivo actual: {{value}}"
   },
   "smokeTest": {
     "title": "Prueba de humo",

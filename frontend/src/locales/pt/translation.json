@@ -4202,7 +4202,7 @@
     "title": "Comparação de rentabilidade – {{owner}}",
     "timeframe": "Período:",
     "portfolioCagr": "CAGR da carteira: {{value}}",
-    "cashApy": "APY do numerário: {{value}}"
+    "cashApy": "Taxa de juro registada sobre o numerário atual: {{value}}"
   },
   "smokeTest": {
     "title": "Teste de fumo",

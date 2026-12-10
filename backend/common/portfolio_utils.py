@@ -68,6 +68,7 @@ from backend.common.virtual_portfolio import (
     list_virtual_portfolios,
 )
 from backend.config import config
+from backend.interest.accrual import interest_settings
 from backend.logging_setup import sanitise_log_value
 from backend.timeseries.cache import (
     _MAX_FX_GAP_FILL_DAYS,
@@ -3154,56 +3155,29 @@ def compute_cagr(owner: str, days: int = 365) -> float | None:
     return float((end_val / start_val) ** (1 / years) - 1)
 
 
-def _cash_value_series(owner: str, days: int = 365) -> pd.Series:
-    """Helper to compute daily cash values for an owner."""
+def compute_cash_rate(owner: str) -> float | None:
+    """The annual interest rate recorded on ``owner``'s cash, as a fraction.
 
-    pf = portfolio_mod.build_owner_portfolio(owner)
-    from backend.common import instrument_api
-
-    holdings: list[tuple[str, str, float]] = []
-    for acct in pf.get("accounts", []):
-        for h in acct.get("holdings", []):
-            tkr = (h.get("ticker") or "").upper()
-            if not is_cash_ticker(tkr):
+    Each account's ``interest_rate`` is weighted by the cash it holds today.
+    Cash is priced at a constant 1, so price growth cannot say what it earns
+    (#11983). ``None`` when there is no cash, or any of it has no rate to go on
+    (none recorded, or not sterling): a partial figure would speak for money it
+    knows nothing about.
+    """
+    cash_total = 0.0
+    interest_total = 0.0
+    for account in portfolio_mod.build_owner_portfolio(owner).get("accounts", []):
+        rate_pct = interest_settings(account).rate_pct
+        for holding in account.get("holdings", []):
+            ticker = holding.get("ticker")
+            value = _safe_num(holding.get("market_value_gbp"))
+            if not is_cash_ticker(ticker) or value <= 0:
                 continue
-            units = _safe_num(h.get("units"))
-            if not units:
-                continue
-            resolved = instrument_api._resolve_full_ticker(tkr, _PRICE_SNAPSHOT)
-            if resolved:
-                sym, inferred = resolved
-            else:
-                sym, inferred = (tkr.split(".", 1) + [None])[:2]
-            exch = (h.get("exchange") or inferred or "GBP").upper()
-            sym, exch = cash_price_key(tkr, sym, exch)
-            holdings.append((sym, exch, units))
-
-    total = pd.Series(dtype=float)
-    for ticker, exchange, units in holdings:
-        df = load_meta_timeseries(ticker, exchange, days)
-        if df.empty or "Date" not in df.columns or "Close" not in df.columns:
-            continue
-        df = df[["Date", "Close"]].copy()
-        df["Date"] = pd.to_datetime(df["Date"]).dt.date
-        values = df.set_index("Date")["Close"] * units
-        total = total.add(values, fill_value=0)
-
-    return total.sort_index()
-
-
-def compute_cash_apy(owner: str, days: int = 365) -> float | None:
-    """Compute the APY of cash holdings for ``owner`` over ``days``."""
-
-    total = _cash_value_series(owner, days)
-    if total.empty or len(total) < 2:
-        return None
-
-    start_val = float(total.iloc[0])
-    end_val = float(total.iloc[-1])
-    years = (total.index[-1] - total.index[0]).days / 365.0
-    if start_val <= 0 or years <= 0:
-        return None
-    return float((end_val / start_val) ** (1 / years) - 1)
+            if rate_pct is None or cash_ticker_currency(ticker) not in (None, "GBP", "GBX"):
+                return None
+            cash_total += value
+            interest_total += value * rate_pct / 100.0
+    return interest_total / cash_total if cash_total > 0 else None
 
 
 # ──────────────────────────────────────────────────────────────

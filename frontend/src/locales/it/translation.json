@@ -4202,7 +4202,7 @@
     "title": "Confronto dei rendimenti – {{owner}}",
     "timeframe": "Periodo:",
     "portfolioCagr": "CAGR del portafoglio: {{value}}",
-    "cashApy": "APY della liquidità: {{value}}"
+    "cashApy": "Tasso di interesse registrato sulla liquidità attuale: {{value}}"
   },
   "smokeTest": {
     "title": "Smoke test",

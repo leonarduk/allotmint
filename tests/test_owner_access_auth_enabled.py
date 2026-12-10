@@ -65,7 +65,7 @@ def writes(monkeypatch):
         "compute_time_weighted_return",
         "compute_fx_attribution",
         "compute_cagr",
-        "compute_cash_apy",
+        "compute_cash_rate",
     ):
         monkeypatch.setattr(portfolio_utils, name, lambda *a, **k: _SECRET)
     monkeypatch.setattr(

@@ -481,21 +481,30 @@ def test_compute_cagr_invalid_series(monkeypatch):
     assert pu.compute_cagr("owner") is None
 
 
-def test_compute_cash_apy(monkeypatch):
-    idx = pd.Index([date(2024, 1, 1), date(2025, 1, 1)])
-    cash_series = pd.Series([5000.0, 5250.0], index=idx)
-    monkeypatch.setattr(pu, "_cash_value_series", lambda owner, days=365: cash_series)
-
-    result = pu.compute_cash_apy("owner")
-
-    assert result == pytest.approx(0.05, abs=1e-3)
+def _cash_account(rate, value=1000.0, ticker="CASH.GBP"):
+    account = {"holdings": [{"ticker": ticker, "market_value_gbp": value}, {"ticker": "ABC.L", "market_value_gbp": 50}]}
+    if rate is not None:
+        account["interest_rate"] = rate
+    return account
 
 
-def test_compute_cash_apy_empty(monkeypatch):
-    empty_series = pd.Series(dtype=float)
-    monkeypatch.setattr(pu, "_cash_value_series", lambda owner, days=365: empty_series)
+@pytest.mark.parametrize(
+    "accounts, expected",
+    [
+        ([_cash_account("4", 3000.0), _cash_account("2")], 0.035),
+        ([_cash_account("4"), _cash_account(None, 0.0)], 0.04),
+        ([_cash_account("4"), _cash_account(None)], None),
+        ([_cash_account("4", ticker="CASH.USD")], None),
+        ([_cash_account(None)], None),
+        ([], None),
+    ],
+)
+def test_compute_cash_rate(monkeypatch, accounts, expected):
+    monkeypatch.setattr(pu.portfolio_mod, "build_owner_portfolio", lambda owner: {"accounts": accounts})
 
-    assert pu.compute_cash_apy("owner") is None
+    result = pu.compute_cash_rate("owner")
+
+    assert result is None if expected is None else result == pytest.approx(expected)
 
 
 @pytest.fixture

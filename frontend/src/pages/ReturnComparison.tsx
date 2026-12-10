@@ -62,7 +62,7 @@ export default function ReturnComparison() {
       </label>
       <ul>
         <li>{t("returnComparison.portfolioCagr", { value: percent(cagr != null ? cagr * 100 : null) })}</li>
-        <li>{t("returnComparison.cashApy", { value: percent(cashApy != null ? cashApy * 100 : null) })}</li>
+        {cashApy != null && <li>{t("returnComparison.cashApy", { value: percent(cashApy * 100) })}</li>}
       </ul>
     </div>
   );

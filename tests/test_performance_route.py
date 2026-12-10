@@ -514,13 +514,12 @@ def test_returns_compare_success(monkeypatch):
         assert days == 180
         return 0.11
 
-    def fake_cash(owner, days):
+    def fake_cash(owner):
         assert owner == "alice"
-        assert days == 180
         return 0.03
 
     monkeypatch.setattr(portfolio_utils, "compute_cagr", fake_cagr)
-    monkeypatch.setattr(portfolio_utils, "compute_cash_apy", fake_cash)
+    monkeypatch.setattr(portfolio_utils, "compute_cash_rate", fake_cash)
     client = _auth_client()
     resp = client.get("/returns/compare", params={"owner": "alice", "days": 180})
     assert resp.status_code == 200
@@ -533,7 +532,7 @@ def test_returns_compare_not_found(monkeypatch):
         raise FileNotFoundError
 
     monkeypatch.setattr(portfolio_utils, "compute_cagr", fake)
-    monkeypatch.setattr(portfolio_utils, "compute_cash_apy", fake)
+    monkeypatch.setattr(portfolio_utils, "compute_cash_rate", lambda owner: fake(owner, 0))
     client = _auth_client()
     resp = client.get("/returns/compare", params={"owner": "missing"})
     assert resp.status_code == 404

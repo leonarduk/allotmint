@@ -4202,7 +4202,7 @@
     "title": "Comparaison des rendements – {{owner}}",
     "timeframe": "Période :",
     "portfolioCagr": "TCAC du portefeuille : {{value}}",
-    "cashApy": "APY des liquidités : {{value}}"
+    "cashApy": "Taux d'intérêt enregistré sur les liquidités actuelles : {{value}}"
   },
   "smokeTest": {
     "title": "Test de fumée",

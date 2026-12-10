@@ -557,11 +557,15 @@ def compare_returns(
     days: int = 365,
     identity: Optional[str] = Depends(get_owner_check_identity),
 ):
-    """Return portfolio CAGR and cash APY for ``owner``."""
+    """Return portfolio CAGR over ``days`` and the recorded cash rate for ``owner``.
+
+    ``cash_apy`` is today's rate, so it does not vary with ``days``; it is
+    ``null`` when it cannot be worked out.
+    """
     owner = _authorised_owner(owner, request, identity)
     try:
         cagr = portfolio_utils.compute_cagr(owner, days)
-        cash_apy = portfolio_utils.compute_cash_apy(owner, days)
+        cash_apy = portfolio_utils.compute_cash_rate(owner)
         return {"owner": owner, "cagr": cagr, "cash_apy": cash_apy}
     except FileNotFoundError:
         raise_owner_not_found(owner)

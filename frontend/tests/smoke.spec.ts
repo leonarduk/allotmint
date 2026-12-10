@@ -242,7 +242,7 @@ const ROUTES: RouteConfig[] = [
   },
   {
     path: '/returns/compare?owner=demo-owner',
-    assertion: { kind: 'heading', name: 'Return Comparison – demo-owner' },
+    assertion: { kind: 'heading', name: 'Return Comparison – Demo Owner' },
   },
   {
     path: '/performance/demo-owner/diagnostics',

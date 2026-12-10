@@ -91,6 +91,7 @@ from backend.common.ticker_utils import canonical_ticker, normalise_filter_ticke
 from backend.common.trade_fees import FEE_BREAKDOWN_FIELDS, breakdown_error
 from backend.config import config
 from backend.integrations.moneyhub_api import MoneyhubClient, MoneyhubNotConfiguredError
+from backend.interest import bot as interest_bot
 from backend.interest.accrual import (
     GENERATED_LEDGER_FIELDS,
     INTEREST_DAY_MAX,
@@ -2777,10 +2778,13 @@ def generate_account_interest(
 
     store = _require_writable_store(request)
     stem = _account_filename(store, owner, account).removesuffix(".json")
+    started_at = datetime.now(timezone.utc)
     try:
         result = generate_interest(store, owner, stem, as_of=when, rate_pct=payload.rate, dry_run=payload.dry_run)
     except InterestError as exc:
         raise HTTPException(status_code=exc.status_code, detail=exc.detail) from exc
+    if result.booked:
+        interest_bot.record_page_run(result, actor=identity, started_at=started_at)
     return result.as_response()
 
 

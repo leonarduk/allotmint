@@ -56,6 +56,12 @@ backend lives in `backend/bots/`; the API in `backend/routes/bots.py`.
   owner as a background task after a transaction import persists rows
   (`run_after_import`), unless it is disabled or its `run_after_import`
   setting is off; it turns each report alert into an owner-scoped digest item.
+- **Page runs** (#12015): "Run now" on Pension Forecast (retirement
+  readiness) and "Generate interest" on an account do their own work, then call
+  `runner.record_page_run`, so the bot shows as run. The record belongs to that
+  owner. It does not count for the overdue check or the digest, which follow the
+  job's own runs. An interest preview, or a generation that books nothing,
+  records no run.
 - **Run now** (`POST /bots/{id}/run`, admin only): refused with 409 while a
   run is in progress. Locally it runs as a FastAPI background task; on AWS the
   backend invokes the bot's Lambda asynchronously (`BOT_LAMBDA_FUNCTIONS` in

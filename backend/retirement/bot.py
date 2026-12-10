@@ -18,7 +18,8 @@ names what changed but carries no amounts, incomes, pots or percentages.
 It runs quarterly, at :data:`QUARTERLY` (the ``QuarterlyRetirementReadinessRun``
 EventBridge rule in ``cdk/stacks/backend_lambda_stack.py``, which invokes
 :mod:`backend.lambda_api.retirement_readiness`), and on demand from the Bots
-page's Run now and ``POST /retirement-readiness/{owner}/run``.
+page's Run now and ``POST /retirement-readiness/{owner}/run``, which records
+its run through :func:`record_page_run`.
 """
 
 from __future__ import annotations
@@ -27,6 +28,7 @@ import logging
 from datetime import datetime
 from typing import Any, Dict, List, Mapping, Optional
 
+from backend.bots import runner
 from backend.bots.digest_models import Severity
 from backend.bots.registry import BotKind, BotRunContext, BotScope, BotSettings, RunResult, RunStatus, Schedule
 from backend.bots.run_records import DIGEST_ITEMS_KEY, digest_item
@@ -144,6 +146,14 @@ def _result(ran: int, not_stored: int, failed: List[str], items: List[Dict[str, 
     elif not_stored:
         status = "partial"
     return RunResult(status=status, summary=summary, report=report, error="\n".join(failed) or None)
+
+
+def record_page_run(owner: str, report: Mapping[str, Any], *, actor: Optional[str], started_at: datetime) -> None:
+    """Show a run started on the Pension Forecast page as the bot's last run (counts only)."""
+
+    not_stored = 0 if (report.get("storage") or {}).get("stored") else 1
+    result = _result(1, not_stored, [], [])
+    runner.record_page_run(BOT_ID, result, owner=owner, actor=actor, started_at=started_at)
 
 
 class RetirementReadinessBot:

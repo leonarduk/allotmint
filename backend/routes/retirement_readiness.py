@@ -5,11 +5,13 @@
 ``POST /retirement-readiness/{owner}/run``     run the monitor now and store it
 
 Access follows the other ``/{owner}`` routes (e.g. ``/plans/{owner}``). The
-run writes only the monitor's own report; the owner's plan and data are read.
+run writes the monitor's own report and the bot's run record (so the Bots page
+shows it, #12015); the owner's plan and data are read.
 """
 
 from __future__ import annotations
 
+from datetime import datetime, timezone
 from typing import Annotated, Any, Dict, List, Optional, Tuple
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
@@ -17,7 +19,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from backend.auth import get_active_user
 from backend.common.authz import ensure_owner_access
 from backend.common.errors import raise_owner_not_found
-from backend.retirement import history
+from backend.retirement import bot, history
 from backend.retirement.readiness import ReadinessError, run
 from backend.routes._accounts import resolve_accounts_root, resolve_owner_directory
 
@@ -97,9 +99,12 @@ def run_now(
         "assumed_inflation_pct": assumed_inflation_pct,
         "fee_pct": fee_pct,
     }
+    started_at = datetime.now(timezone.utc)
     try:
-        return run(owner, overrides=overrides, request=request)
+        report = run(owner, overrides=overrides, request=request)
     except ReadinessError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+    bot.record_page_run(owner, report, actor=identity, started_at=started_at)
+    return report

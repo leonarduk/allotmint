@@ -8,10 +8,12 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
+from backend.bots import runs
 from backend.common import investment_plan as plan_mod
 from backend.common.errors import OwnerNotFoundError, PermissionDeniedError
 from backend.retirement import agent, defaults, history, readiness
 from backend.retirement.long_history import load_long_history
+from backend.routes import bots as bots_route
 from backend.routes import pension as pension_route
 from backend.routes import retirement_readiness as route
 from tests.backend.retirement.conftest import FIXTURE
@@ -50,6 +52,31 @@ def _client(data_root, raise_server_exceptions=True):
     app.include_router(route.router)
     app.state.accounts_root = data_root / "accounts"
     return TestClient(app, raise_server_exceptions=raise_server_exceptions)
+
+
+def _bot_runs():
+    return runs.list_runs("retirement-readiness")
+
+
+def test_page_run_is_the_bots_last_run_and_stores_one_report(data_root):
+    client = _client(data_root)
+    resp = client.post("/retirement-readiness/alex/run", params={"death_age": 80, "retirement_age": 60})
+    assert resp.status_code == 200, resp.text
+
+    bots_app = FastAPI()
+    bots_app.include_router(bots_route.router)
+    listed = {b["id"]: b for b in TestClient(bots_app).get("/bots").json()}
+    last = listed["retirement-readiness"]["last_run"]
+    assert (last["status"], last["owner"], last["summary"]) == ("ok", "alex", "1 report written")
+    assert last["report"] == {"owners": 1, "reports": 1, "not_stored": 0, "failed": 0, "digest_items": []}
+    assert len(_bot_runs()) == 1
+    assert len(history.load_runs("alex")) == 1
+
+
+def test_a_page_run_that_fails_records_no_bot_run(data_root):
+    (data_root / "plans" / "alex.json").unlink()
+    assert _client(data_root).post("/retirement-readiness/alex/run").status_code == 422
+    assert _bot_runs() == []
 
 
 def test_latest_is_404_before_any_run(data_root):

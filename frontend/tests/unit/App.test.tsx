@@ -925,6 +925,30 @@ describe("App", () => {
     ).toBeInTheDocument();
   });
 
+  it("still renders the classify page at /strategy/classify (#12005)", async () => {
+    vi.doMock("@/pages/ClassifyHoldings", () => ({
+      default: () => <div data-testid="classify-holdings" />,
+    }));
+    vi.doMock("@/api", async () => ({
+      ...(await vi.importActual<typeof import("@/api")>("@/api")),
+      getOwners: vi.fn().mockResolvedValue([]),
+      getGroups: vi.fn().mockResolvedValue([]),
+    }));
+    const { default: App } = await import("@/App");
+    const { configContext } = await import("@/ConfigContext");
+
+    render(
+      <configContext.Provider value={makeConfigValue()}>
+        <MemoryRouter initialEntries={["/strategy/classify?owner=alex"]}>
+          <App />
+        </MemoryRouter>
+      </configContext.Provider>,
+    );
+
+    expect(await screen.findByTestId("classify-holdings")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Target" })).toBeNull();
+  });
+
   it("hides disabled tabs and explains disabled deep links", async () => {
     window.history.pushState({}, "", "/movers");
 

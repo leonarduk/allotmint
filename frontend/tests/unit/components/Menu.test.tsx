@@ -626,6 +626,7 @@ describe('Menu', () => {
   it.each([
     ['both Asset Mix tabs enabled', {}, '/allocation', null],
     ['the Current tab disabled', { allocation: false }, null, '/strategy'],
+    ['the Target tab disabled', { rebalance: false }, '/allocation', null],
   ])(
     'lists one Asset Mix entry with %s (#12005)',
     (_label, overrides, assetMixHref, strategyHref) => {

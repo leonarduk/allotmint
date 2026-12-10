@@ -151,7 +151,7 @@ function AllInCostBlock({
             {accounts.map((row) => (
               <li key={`${row.owner ?? ''}:${row.account ?? ''}`}>
                 {row.owner && `${row.owner} `}
-                <AccountLink owner={row.owner ?? owner} account={row.account}>
+                <AccountLink owner={row.owner || owner} account={row.account}>
                   {row.account}
                 </AccountLink>
                 :{' '}

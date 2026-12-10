@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ChangeEvent, ChangeEventHandler, FormEvent } from 'react';
 import type { OwnerSummary, Transaction } from '../types';
 import {
@@ -248,7 +248,10 @@ export function TransactionsPage({ owners, inputOnly = false }: Props) {
     [setOwnerAccount]
   );
 
+  // Only the latest request may set the list: an earlier owner's can arrive last.
+  const manualRequest = useRef(0);
   const fetchManualAccounts = useCallback(async (ownerValue: string) => {
+    const request = ++manualRequest.current;
     const trimmedOwner = ownerValue.trim();
     if (!trimmedOwner) {
       setManualAccounts([]);
@@ -256,10 +259,12 @@ export function TransactionsPage({ owners, inputOnly = false }: Props) {
     }
     try {
       const response = await getManualHoldings(trimmedOwner);
+      if (request !== manualRequest.current) return;
       setManualAccounts(response.accounts);
       setManualAccountsOwner(response.owner);
       setManualError(null);
     } catch (err) {
+      if (request !== manualRequest.current) return;
       setManualError(
         err instanceof Error ? err.message : t('transactionsPage.loadManualFailed')
       );

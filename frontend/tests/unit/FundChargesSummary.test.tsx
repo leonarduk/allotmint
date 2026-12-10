@@ -106,6 +106,7 @@ describe('FundChargesSummary account links', () => {
           allInCost={part()}
           allInAccounts={[
             part({ account: 'isa' }),
+            part({ owner: '', account: 'cash' }),
             part({ owner: 'sam', account: 'sipp' }),
           ]}
           owner="alex"
@@ -118,6 +119,10 @@ describe('FundChargesSummary account links', () => {
     expect(link('isa')).toHaveAttribute(
       'href',
       '/accounts?owner=alex&account=isa'
+    );
+    expect(link('cash')).toHaveAttribute(
+      'href',
+      '/accounts?owner=alex&account=cash'
     );
     expect(link('sipp')).toHaveAttribute(
       'href',

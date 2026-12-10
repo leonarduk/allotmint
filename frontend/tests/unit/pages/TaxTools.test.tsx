@@ -93,6 +93,18 @@ describe("TaxTools", () => {
     expect(portfolioMock).toHaveBeenCalledWith("alice");
   });
 
+  it("does not tick a holding when its account link is clicked", async () => {
+    render(<TaxTools section="harvest" />, { wrapper: MemoryRouter });
+
+    const checkbox = await screen.findByRole("checkbox", { name: /abc/i });
+    const link = within(checkbox.closest("label")!).getByRole("link");
+    fireEvent.click(link);
+    // A modified click is left to the browser (new tab), still without ticking.
+    fireEvent.click(link, { ctrlKey: true });
+
+    expect(checkbox).not.toBeChecked();
+  });
+
   it("calls harvest API with selected holdings and shows results", async () => {
     harvestMock.mockResolvedValue({ trades: [{ ticker: "ABC", loss: 123 }] });
 

@@ -175,6 +175,17 @@
     },
     "viewAlertsLink": "Vedi gli avvisi recenti"
   },
+  "assetMix": {
+    "tabsLabel": "Viste del mix di attività",
+    "tabs": {
+      "current": "Attuale",
+      "target": "Obiettivo"
+    },
+    "explain": {
+      "current": "Attuale: ciò che è detenuto ora, per un intero gruppo o per un titolare. Raggruppa le posizioni in modo diverso da Obiettivo, quindi le cifre possono non coincidere.",
+      "target": "Obiettivo: scostamento e operazioni per classe di attività per un titolare alla volta, con un proprio filtro dei conti. Attuale può mostrare un intero gruppo, quindi le cifre possono non coincidere."
+    }
+  },
   "allocation": {
     "accountCash": "{{owner}} {{account}}: {{name}}",
     "excludedNonPositive_one": "Esclude {{count}} posizione con valore zero o negativo (netto {{amount}}), come liquidità scoperta. I totali della dashboard la includono, quindi la liquidità della dashboard può differire da questo grafico.",
@@ -199,7 +210,7 @@
     "viewContribution": "Vedi contributo ai guadagni",
     "chartsUnavailable": "I grafici non sono disponibili in questo ambiente.",
     "sleeve": "Comparti",
-    "sleeveNote": "Valore in ogni comparto (nucleo e ad es. speculativo) in base alle assegnazioni di ciascun titolare; configurali nella pagina Strategia."
+    "sleeveNote": "Valore in ogni comparto (nucleo e ad es. speculativo) in base alle assegnazioni di ciascun titolare; configurali nella scheda Obiettivo di Mix di attività."
   },
   "app": {
     "skipToContent": "Vai al contenuto principale",
@@ -224,6 +235,7 @@
       "virtual": "Portafoglio virtuale",
       "accounts": "Conti",
       "alertsettings": "Impostazioni di avviso",
+      "assetMix": "Mix di attività",
       "allocation": "Allocazione",
       "awscosts": "Costi AWS",
       "bots": "Bot",
@@ -4735,7 +4747,9 @@
       "trading": "Candidati all'acquisto e alla vendita tra gli strumenti che detieni, secondo regole fisse di momentum e di rischio impostate sul server. Informativo, non istruzioni operative.",
       "screener": "Filtra qualsiasi lista di osservazione o elenco di ticker per fondamentali come P/E, margini, leva finanziaria o rendimento da dividendi.",
       "watchlist": "Segui strumenti che al momento non detieni.",
-      "allocation": "Come le tue posizioni sono suddivise per classe di attività, settore e regione.",
+      "assetMixCurrentTitle": "Mix di attività: Attuale",
+      "assetMixTargetTitle": "Mix di attività: Obiettivo",
+      "allocation": "Come le tue posizioni sono suddivise per classe di attività, settore e regione. La scheda Obiettivo le confronta con un’allocazione obiettivo e mostra gli scostamenti e le operazioni di ribilanciamento.",
       "rebalance": "Scegli un'allocazione obiettivo tra le strategie integrate o le tue, poi visualizza lo scostamento e le operazioni di ribilanciamento per riportare il portafoglio verso di essa.",
       "reports": "Genera e scarica report del portafoglio.",
       "query": "Valore di mercato o guadagno delle tue posizioni in un intervallo di date, per titolare e ticker, con salvataggio, condivisione ed esportazione.",
@@ -4959,9 +4973,9 @@
   },
   "classify": {
     "title": "Classifica posizioni",
-    "intro": "Queste posizioni non hanno una classe di attività, quindi la pagina Strategia non può conteggiarle nei tuoi obiettivi. Scegli una classe per ciascuna; viene salvata nei metadati dello strumento.",
+    "intro": "Queste posizioni non hanno una classe di attività, quindi la scheda Obiettivo di Mix di attività non può conteggiarle nei tuoi obiettivi. Scegli una classe per ciascuna; viene salvata nei metadati dello strumento.",
     "back": "Torna a Strategia",
-    "noOwner": "Scegli prima un titolare nella pagina Strategia.",
+    "noOwner": "Scegli prima un titolare nella scheda Obiettivo di Mix di attività.",
     "empty": "Ogni posizione ha una classe di attività: niente da classificare.",
     "loadError": "Impossibile caricare le posizioni di {{owner}}: {{error}}",
     "saveError": "Salvataggio non riuscito: {{error}}",
@@ -5418,7 +5432,7 @@
     "addStrategy": "Aggiungi una strategia…",
     "strategyStandIns": "Valutata con sostituti: {{series}}",
     "strategyMissing": "nessuno storico prezzi per {{sleeves}} in questo periodo",
-    "strategyMethodology": "Le strategie (dalla pagina Strategia) sono valutate con un fondo sostitutivo per classe di attivo, come VWRL.L per le azioni o PHAU.L per l'oro, con dividendi reinvestiti se memorizzati, e ribilanciate ogni giorno ai pesi obiettivo. La liquidità rende il tasso privo di rischio configurato. Una strategia viene mostrata solo se ogni classe di attivo ha prezzi per l'intero periodo."
+    "strategyMethodology": "Le strategie (dalla scheda Obiettivo di Mix di attività) sono valutate con un fondo sostitutivo per classe di attivo, come VWRL.L per le azioni o PHAU.L per l'oro, con dividendi reinvestiti se memorizzati, e ribilanciate ogni giorno ai pesi obiettivo. La liquidità rende il tasso privo di rischio configurato. Una strategia viene mostrata solo se ogni classe di attivo ha prezzi per l'intero periodo."
   },
   "cashDrag": {
     "unvalued": "La liquidità senza valore in sterline (manca il cambio) è esclusa da tutte le cifre, per: {{accounts}}.",

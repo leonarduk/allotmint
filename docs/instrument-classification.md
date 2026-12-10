@@ -107,7 +107,7 @@ ignored. An `asset_class` outside the six values above is logged and ignored. Th
 
 ## Sub-asset classes (Equity, Bond, Commodity)
 
-The Strategy page (`/strategy`, formerly `/rebalance`) can target Equity, Bond
+The Target tab of the Asset Mix page (`/strategy`, formerly `/rebalance`) can target Equity, Bond
 and Commodity by sub-class (#9543, #9653). Each
 held instrument gets a `sub_asset_class` at read time from
 `backend/common/sub_asset_class.py`; nothing is written back to disk. The keys

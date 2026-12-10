@@ -175,6 +175,17 @@
     },
     "viewAlertsLink": "Voir les alertes récentes"
   },
+  "assetMix": {
+    "tabsLabel": "Vues de la répartition d’actifs",
+    "tabs": {
+      "current": "Actuelle",
+      "target": "Cible"
+    },
+    "explain": {
+      "current": "Actuelle : ce qui est détenu aujourd’hui, pour un groupe entier ou un titulaire. Les positions y sont regroupées autrement que dans Cible ; les chiffres peuvent donc différer.",
+      "target": "Cible : écart et ordres par classe d’actifs pour un titulaire à la fois, avec son propre filtre de comptes. Actuelle peut montrer un groupe entier ; les chiffres peuvent donc différer."
+    }
+  },
   "allocation": {
     "accountCash": "{{owner}} {{account}}: {{name}}",
     "excludedNonPositive_one": "Exclut {{count}} position de valeur nulle ou négative (net {{amount}}), comme des liquidités à découvert. Les totaux du tableau de bord l’incluent, donc les liquidités du tableau de bord peuvent différer de ce graphique.",
@@ -199,7 +210,7 @@
     "viewContribution": "Voir la contribution aux gains",
     "chartsUnavailable": "Les graphiques ne sont pas disponibles dans cet environnement.",
     "sleeve": "Poches",
-    "sleeveNote": "Valeur de chaque poche (cœur et p. ex. spéculative) d'après les affectations de chaque titulaire ; configurez-les sur la page Stratégie."
+    "sleeveNote": "Valeur de chaque poche (cœur et p. ex. spéculative) d'après les affectations de chaque titulaire ; configurez-les dans l’onglet Cible de Répartition d’actifs."
   },
   "app": {
     "skipToContent": "Passer au contenu principal",
@@ -224,6 +235,7 @@
       "virtual": "Portefeuille virtuel",
       "accounts": "Comptes",
       "alertsettings": "Paramètres d'alerte",
+      "assetMix": "Répartition d’actifs",
       "allocation": "Allocation",
       "awscosts": "Coûts AWS",
       "bots": "Bots",
@@ -4735,7 +4747,9 @@
       "trading": "Candidats à l'achat et à la vente parmi les instruments que vous détenez, selon des règles fixes de momentum et de risque définies sur le serveur. À titre informatif, pas des instructions d'opération.",
       "screener": "Filtrez n'importe quelle liste de suivi ou liste de tickers selon des fondamentaux comme le PER, les marges, l'endettement ou le rendement du dividende.",
       "watchlist": "Suivez des instruments que vous ne détenez pas actuellement.",
-      "allocation": "La répartition de vos positions par classe d'actifs, secteur et région.",
+      "assetMixCurrentTitle": "Répartition d’actifs : Actuelle",
+      "assetMixTargetTitle": "Répartition d’actifs : Cible",
+      "allocation": "La répartition de vos positions par classe d'actifs, secteur et région. Son onglet Cible les compare à une allocation cible et montre les écarts et les ordres de rééquilibrage.",
       "rebalance": "Choisissez une allocation cible parmi les stratégies intégrées ou les vôtres, puis consultez l'écart et les opérations de rééquilibrage pour ramener votre portefeuille vers elle.",
       "reports": "Générez et téléchargez des rapports de portefeuille.",
       "query": "Valeur de marché ou plus-value de vos propres positions sur une période, par propriétaire et par ticker, avec enregistrement, partage et export.",
@@ -4959,9 +4973,9 @@
   },
   "classify": {
     "title": "Classer les positions",
-    "intro": "Ces positions n'ont pas de classe d'actifs, la page Stratégie ne peut donc pas les compter dans vos objectifs. Choisissez une classe pour chacune ; elle est enregistrée dans les métadonnées de l'instrument.",
+    "intro": "Ces positions n'ont pas de classe d'actifs, l’onglet Cible de Répartition d’actifs ne peut donc pas les compter dans vos objectifs. Choisissez une classe pour chacune ; elle est enregistrée dans les métadonnées de l'instrument.",
     "back": "Retour à Stratégie",
-    "noOwner": "Choisissez d'abord un titulaire sur la page Stratégie.",
+    "noOwner": "Choisissez d'abord un titulaire dans l’onglet Cible de Répartition d’actifs.",
     "empty": "Chaque position a une classe d'actifs — rien à classer.",
     "loadError": "Impossible de charger les positions de {{owner}} : {{error}}",
     "saveError": "Échec de l'enregistrement : {{error}}",
@@ -5418,7 +5432,7 @@
     "addStrategy": "Ajouter une stratégie…",
     "strategyStandIns": "Valorisée par des substituts : {{series}}",
     "strategyMissing": "pas d'historique de prix pour {{sleeves}} sur cette période",
-    "strategyMethodology": "Les stratégies (de la page Stratégie) sont valorisées avec un fonds substitut par classe d'actifs, par exemple VWRL.L pour les actions ou PHAU.L pour l'or, dividendes réinvestis lorsqu'ils sont enregistrés, et rééquilibrées chaque jour vers leurs pondérations cibles. Les liquidités rapportent le taux sans risque configuré. Une stratégie n'est tracée que si chaque classe d'actifs a des prix sur toute la période."
+    "strategyMethodology": "Les stratégies (de l’onglet Cible de Répartition d’actifs) sont valorisées avec un fonds substitut par classe d'actifs, par exemple VWRL.L pour les actions ou PHAU.L pour l'or, dividendes réinvestis lorsqu'ils sont enregistrés, et rééquilibrées chaque jour vers leurs pondérations cibles. Les liquidités rapportent le taux sans risque configuré. Une stratégie n'est tracée que si chaque classe d'actifs a des prix sur toute la période."
   },
   "cashDrag": {
     "unvalued": "Les liquidités sans valeur en livres (pas de taux de change) sont exclues de tous les chiffres, pour : {{accounts}}.",

@@ -314,6 +314,46 @@ describe('Strategy page', () => {
     }
   );
 
+  it('opens on the ?owner= shared with the Current tab (#12005)', async () => {
+    routeOwner.current = 'alex';
+    mockGetOwners.mockResolvedValue([
+      { owner: 'alex', accounts: [] },
+      { owner: 'joe', accounts: [] },
+    ]);
+    const { default: Strategy } = await import('@/pages/Strategy');
+    render(
+      <MemoryRouter initialEntries={['/strategy?owner=joe']}>
+        <Strategy />
+      </MemoryRouter>
+    );
+    const select = await screen.findByLabelText('Portfolio owner');
+    await waitFor(() => expect(select).toHaveValue('joe'));
+  });
+
+  it('writes a picked owner to the URL and drops the account type (#12005)', async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: 'alex', accounts: [] },
+      { owner: 'joe', accounts: [] },
+    ]);
+    const { default: Strategy } = await import('@/pages/Strategy');
+    const { useLocation } = await import('react-router-dom');
+    const Search = () => <div data-testid="search">{useLocation().search}</div>;
+    render(
+      <MemoryRouter
+        initialEntries={['/strategy?group=family&owner=alex&account=isa']}
+      >
+        <Strategy />
+        <Search />
+      </MemoryRouter>
+    );
+    const select = await screen.findByLabelText('Portfolio owner');
+    await waitFor(() => expect(select).toHaveValue('alex'));
+    fireEvent.change(select, { target: { value: 'joe' } });
+    expect(screen.getByTestId('search').textContent).toBe(
+      '?group=family&owner=joe'
+    );
+  });
+
   it('keeps a single stress test panel when the owner changes', async () => {
     mockGetOwners.mockResolvedValue([
       { owner: 'alex', accounts: [] },

@@ -723,6 +723,16 @@ describe('CombinedPensionCashflow wording (#12013, #12018)', () => {
     expect(text).toContain('every line counted, comes to £8403.00 a year');
   });
 
+  it('quotes lines that add up to nothing as nothing, not the target', () => {
+    const text = cashflowText([person()], {
+      targetAnnual: 8400,
+      budget: {
+        expense_items: [{ label: 'Food', amount: 0, frequency: 'monthly' }],
+      },
+    });
+    expect(text).toContain('every line counted, comes to £0.00 a year');
+  });
+
   it('states the whole-year simplifications', () => {
     const text = cashflowText([person()], { budget });
     expect(text).toContain('Whole years are counted');

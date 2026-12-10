@@ -1097,16 +1097,16 @@ export default function PensionForecast() {
                 onChange={(value) => setMonthlySpending(value)}
                 disabled={itemisedBudget}
                 formatValue={(value) =>
-                  currencyFormatter.format(linesMonthly || value)
+                  currencyFormatter.format(linesMonthly ?? value)
                 }
                 getValueText={(value) =>
-                  currencyFormatter.format(linesMonthly || value)
+                  currencyFormatter.format(linesMonthly ?? value)
                 }
                 helper={
                   itemisedBudget
                     ? t("pensionForecast.spendingFromLines", {
                         amount: currencyFormatter.format(
-                          linesMonthly || monthlySpending,
+                          linesMonthly ?? monthlySpending,
                         ),
                       })
                     : spendingFromBudget !== undefined

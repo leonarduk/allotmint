@@ -252,7 +252,7 @@ function notesAnnual(budget: Budget | undefined, targetAnnual: number) {
   const monthly = budget?.expense_items?.length
     ? monthlyExpenses(budget)
     : undefined;
-  return monthly ? monthly * 12 : targetAnnual;
+  return monthly === undefined ? targetAnnual : monthly * 12;
 }
 
 /** The tax-free cash and withdrawal order rules in force, for the notes. */
@@ -675,7 +675,9 @@ function legendRank(dataKey: unknown, people: CashflowPerson[]) {
     'savingsUsed',
     'spending',
   ];
-  return keys.indexOf(String(dataKey));
+  const rank = keys.indexOf(String(dataKey));
+  // A series added later goes after these rather than before the people.
+  return rank < 0 ? keys.length : rank;
 }
 
 function CashflowChart({

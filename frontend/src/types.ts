@@ -350,7 +350,18 @@ export type AllInCost = {
  * An owner's total return from `GET /performance/{owner}/total-return` (#10763): price
  * moves plus dividends and interest, net of deposits. Both null without a transaction ledger.
  */
-export type OwnerTotalReturn = {
+export type PeriodGainUnavailableReason = "no_ledger" | "missing_members" | "partial_history";
+
+/** Pounds gained over a window, net of money paid in or withdrawn (#11953). */
+export type PeriodGainFields = {
+  period_gain_gbp?: number | null;
+  period_gain_unavailable_reason?: PeriodGainUnavailableReason | null;
+  /** First ledger day, when the history is shorter than the window. */
+  period_gain_since?: string | null;
+};
+
+export type OwnerTotalReturn = PeriodGainFields & {
+  /** `total_return_pct` is a fraction despite its name: 0.05 means 5%. */
   owner: string;
   days: number;
   total_return_gbp: number | null;

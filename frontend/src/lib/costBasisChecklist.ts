@@ -17,8 +17,7 @@ export type CostBasisGap = {
 /**
  * Holdings with an unreliable cost basis, largest market value first, so the
  * first few entries recover most of the portfolio by value. Unpriced holdings
- * sort last. Uses the same test as the dashboard's gain exclusion
- * (computePortfolioTotals), so the list length matches its "Excludes N" count.
+ * sort last. Uses the same unreliable-cost test as the holdings table.
  */
 export function buildCostBasisChecklist(accounts: Account[]): CostBasisGap[] {
   const gaps: CostBasisGap[] = [];

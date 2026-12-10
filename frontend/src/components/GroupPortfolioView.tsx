@@ -54,6 +54,7 @@ import {
 import PortfolioSummary, { computePortfolioTotals } from "./PortfolioSummary";
 import { PropertyEquitySummary } from "./PropertyEquitySummary";
 import { buildPortfolioSentence } from "../lib/portfolioSentence";
+import { dayGainFigure, selectYearGain, toGroupYear, toOwnerYear } from "../lib/gainPeriod";
 import FundChargesSummary from "./FundChargesSummary";
 import { computeFundCharges, selectAllInCost } from "../lib/fundCharges";
 import { CostBasisChecklist } from "./CostBasisChecklist";
@@ -550,26 +551,26 @@ export function GroupPortfolioView({ slug, owners, onTradeInfo }: Props) {
     portfolio,
   );
 
-  // The group's one-year TWR for the summary sentence (#7826), fetched only
-  // once the portfolio has loaded so it never competes with that request.
-  // Null while loading, when unavailable, or when a member's ledger is missing.
-  const [oneYearTwr, setOneYearTwr] = useState<number | null>(null);
+  // The group's one-year performance, for the summary sentence (#7826) and the
+  // gain card (#11953), fetched only once the portfolio has loaded so it never
+  // competes with that request. Undefined while loading, null if it failed.
+  const [groupYear, setGroupYear] = useState<Awaited<ReturnType<typeof api.getGroupTwr>> | null>();
   const portfolioLoaded = Boolean(portfolio);
   useEffect(() => {
-    setOneYearTwr(null);
+    setGroupYear(undefined);
     if (!slug || !portfolioLoaded) return;
     let cancelled = false;
     api
       .getGroupTwr(slug, 365, { asOf: asOfOverride })
       .then((result) => {
-        if (cancelled || result.partial) return;
-        setOneYearTwr(result.time_weighted_return ?? null);
+        if (!cancelled) setGroupYear(result);
       })
       .catch((e) => {
         // A stale request (unmounted, or slug/as-of changed) is not this
         // view's failure to report, just as its result is not applied.
         if (cancelled) return;
         console.warn("One-year TWR unavailable for group", slug, e);
+        setGroupYear(null);
       });
     return () => {
       cancelled = true;
@@ -1074,18 +1075,32 @@ export function GroupPortfolioView({ slug, owners, onTradeInfo }: Props) {
   // `portfolioLoading`.
   const portfolioLoading = loading || !portfolio;
   const loadingLabel = t("group.loadingPortfolio");
+  const dayInput = {
+    totalValue: totals.totalValue,
+    totalDayChange: totals.totalDayChange,
+    hasDayChange,
+    hasUnpricedHoldings,
+  };
   const portfolioSentence = buildPortfolioSentence(
     t,
     {
-      totalValue: totals.totalValue,
-      totalDayChange: totals.totalDayChange,
-      hasDayChange,
-      hasUnpricedHoldings,
-      // The group TWR covers every member, so it only describes the unfiltered view.
-      oneYearTwr: isAllPositions ? oneYearTwr : null,
+      ...dayInput,
+      // The group TWR covers every member, so it only describes the unfiltered
+      // view, and only when no member is left out of it.
+      oneYearTwr:
+        isAllPositions && !groupYear?.partial ? (groupYear?.time_weighted_return ?? null) : null,
     },
     (value) => reporting.format(value),
   );
+  const gain = {
+    "1d": dayGainFigure(dayInput),
+    "1y": selectYearGain(
+      Boolean(activeAccountType),
+      activeOwner
+        ? toOwnerYear(totalReturns[activeOwner]?.["1y"])
+        : toGroupYear(groupYear),
+    ),
+  };
 
   // alpha / tracking error / max drawdown are FRACTIONS from the group
   // routes; FractionMetric formats them directly and shows N/A for
@@ -1340,7 +1355,7 @@ export function GroupPortfolioView({ slug, owners, onTradeInfo }: Props) {
               {portfolioSentence}
             </p>
           )}
-          <PortfolioSummary totals={totals} />
+          <PortfolioSummary totals={totals} gain={gain} />
           {/* Optional, off by default; only for the whole of an owner or group,
               since an account filter narrows the investments but not the house. */}
           {!activeAccountType && (

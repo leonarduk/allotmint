@@ -3373,23 +3373,28 @@
     "unchanged": "inchangé"
   },
   "portfolioSummary": {
-    "fxCause": "({{count}} sans taux de change)",
-    "reasonNoCostBasis": "pas de prix de revient fiable",
-    "reasonNoPrice": "pas de cours",
-    "reasonNoCostBasisOrPrice": "pas de prix de revient fiable ou pas de cours",
-    "gainUnavailable": "Gain indisponible pour les {{total}} positions ({{reason}}){{fxCause}}",
-    "excludesBoth": "Exclut {{unknown}} positions sur {{total}} sans prix de revient fiable et {{unpriced}} sans cours{{fxCause}}",
-    "excludesNoCostBasis": "Exclut {{unknown}} positions sur {{total}} sans prix de revient fiable",
-    "excludesNoPrice": "Exclut {{unpriced}} positions sur {{total}} sans cours{{fxCause}}",
     "stockValue": "Valeur des actions",
     "totalCash": "Liquidités totales",
     "overdrawnCash": "Inclut {{amount}} de soldes de liquidités négatifs (à découvert), qui réduisent ce total.",
     "totalValue": "Valeur totale",
-    "gainLoss": "Gain/perte",
     "excludesNoFx_one": "Exclut {{count}} position sans taux de change",
     "excludesNoFx_other": "Exclut {{count}} positions sans taux de change",
-    "includesEstimated_one": "Inclut {{count}} position au coût estimé (gain depuis l'estimation, pas depuis l'achat)",
-    "includesEstimated_other": "Inclut {{count}} positions au coût estimé (gain depuis l'estimation, pas depuis l'achat)"
+    "gainLoss1d": "Gain/perte (1 jour)",
+    "gainLoss1y": "Gain/perte (1 an)",
+    "gainPeriodLabel": "Période du gain/perte",
+    "gainPeriod1d": "1 jour",
+    "gainPeriod1y": "1 an",
+    "gainSince": "Depuis le {{date}}, début de l'historique des transactions",
+    "gainUnavailable": {
+      "noDayData": "Aucune donnée de variation du jour",
+      "unpriced": "Certaines positions n'ont pas de cours",
+      "noLedger": "Aucun historique des transactions",
+      "missingMembers": "Certains membres n'ont pas d'historique des transactions",
+      "partialHistory": "L'historique des transactions ne correspond pas à la valeur actuelle du portefeuille",
+      "accountFilter": "Indisponible pour un seul type de compte",
+      "implausible": "Le chiffre n'est pas plausible",
+      "loadFailed": "Le chiffre n'a pas pu être chargé"
+    }
   },
   "performanceDiagnostics": {
     "sameDay": "le même jour",

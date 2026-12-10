@@ -238,6 +238,8 @@ def test_owner_total_return(result, expected_gbp, expected_pct, monkeypatch):
         return result
 
     monkeypatch.setattr(portfolio_utils, "compute_total_return", fake)
+    gain = {"period_gain_gbp": expected_gbp}
+    monkeypatch.setattr(portfolio_utils, "compute_period_gain", lambda *a, **k: gain)
     client = _auth_client()
 
     resp = client.get("/performance/alice/total-return?days=90")
@@ -248,6 +250,7 @@ def test_owner_total_return(result, expected_gbp, expected_pct, monkeypatch):
         "days": 90,
         "total_return_gbp": expected_gbp,
         "total_return_pct": expected_pct,
+        "period_gain_gbp": expected_gbp,
     }
 
 

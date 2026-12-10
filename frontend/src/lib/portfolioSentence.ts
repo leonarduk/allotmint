@@ -21,17 +21,32 @@ const direction = (t: TFunction, value: number, amount: string): string =>
       ? t("portfolioSentence.down", { amount })
       : t("portfolioSentence.unchanged");
 
-/** The day clause, or null when the day change is missing or would be misleading. */
+export type DayMoveInput = Pick<
+  PortfolioSentenceInput,
+  "totalValue" | "totalDayChange" | "hasDayChange" | "hasUnpricedHoldings"
+>;
+
+/**
+ * The size of today's move as a percentage, or null when the day change is
+ * missing or would be misleading. Shared with the gain card (#11953).
+ */
+export const dayMove = (input: DayMoveInput): { pct: number } | null => {
+  const { totalValue, totalDayChange, hasDayChange, hasUnpricedHoldings } = input;
+  if (!hasDayChange || hasUnpricedHoldings || !Number.isFinite(totalDayChange)) return null;
+  const baseline = totalValue - totalDayChange;
+  if (!Number.isFinite(baseline) || baseline <= 0) return null;
+  return { pct: (totalDayChange / baseline) * 100 };
+};
+
 const dayClause = (
   t: TFunction,
   input: PortfolioSentenceInput,
   formatMoney: (value: number) => string,
 ): string | null => {
-  const { totalValue, totalDayChange, hasDayChange, hasUnpricedHoldings } = input;
-  if (!hasDayChange || hasUnpricedHoldings || !Number.isFinite(totalDayChange)) return null;
-  const baseline = totalValue - totalDayChange;
-  if (!Number.isFinite(baseline) || baseline <= 0) return null;
-  const pct = percent(Math.abs((totalDayChange / baseline) * 100));
+  const move = dayMove(input);
+  if (!move) return null;
+  const { totalDayChange } = input;
+  const pct = percent(Math.abs(move.pct));
   return direction(t, totalDayChange, `${formatMoney(Math.abs(totalDayChange))} (${pct})`);
 };
 

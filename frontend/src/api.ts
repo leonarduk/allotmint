@@ -83,6 +83,7 @@ import type {
   LookThroughExposure,
   AllInCost,
   OwnerTotalReturn,
+  PeriodGainFields,
   AccountTotalReturns,
   FundUpkeepProposal,
   InstrumentAllocation,
@@ -1431,12 +1432,14 @@ export const getGroupTwr = (
   days = 365,
   opts: { asOf?: string | null } = {},
 ) =>
-  fetchGroupPerformanceJson<{
-    group: string;
-    time_weighted_return: number | null;
-    partial?: boolean;
-    missing_members?: string[];
-  }>(
+  fetchGroupPerformanceJson<
+    PeriodGainFields & {
+      group: string;
+      time_weighted_return: number | null;
+      partial?: boolean;
+      missing_members?: string[];
+    }
+  >(
     `${API_BASE}/performance-group/${slug}/twr?days=${days}${
       opts.asOf ? `&as_of=${encodeURIComponent(opts.asOf)}` : ""
     }`,

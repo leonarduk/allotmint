@@ -3373,23 +3373,28 @@
     "unchanged": "sin cambios"
   },
   "portfolioSummary": {
-    "fxCause": "({{count}} sin tipo de cambio)",
-    "reasonNoCostBasis": "sin base de coste fiable",
-    "reasonNoPrice": "sin precio",
-    "reasonNoCostBasisOrPrice": "sin base de coste fiable o sin precio",
-    "gainUnavailable": "Ganancia no disponible para las {{total}} posiciones ({{reason}}){{fxCause}}",
-    "excludesBoth": "Excluye {{unknown}} de {{total}} posiciones sin base de coste fiable y {{unpriced}} sin precio{{fxCause}}",
-    "excludesNoCostBasis": "Excluye {{unknown}} de {{total}} posiciones sin base de coste fiable",
-    "excludesNoPrice": "Excluye {{unpriced}} de {{total}} posiciones sin precio{{fxCause}}",
     "stockValue": "Valor de acciones",
     "totalCash": "Efectivo total",
     "overdrawnCash": "Incluye {{amount}} de saldos de efectivo negativos (en descubierto), que reducen este total.",
     "totalValue": "Valor total",
-    "gainLoss": "Ganancia/pérdida",
     "excludesNoFx_one": "Excluye {{count}} posición sin tipo de cambio",
     "excludesNoFx_other": "Excluye {{count}} posiciones sin tipo de cambio",
-    "includesEstimated_one": "Incluye {{count}} posición con coste estimado (ganancia desde la estimación, no desde la compra)",
-    "includesEstimated_other": "Incluye {{count}} posiciones con coste estimado (ganancia desde la estimación, no desde la compra)"
+    "gainLoss1d": "Ganancia/pérdida (1 día)",
+    "gainLoss1y": "Ganancia/pérdida (1 año)",
+    "gainPeriodLabel": "Periodo de ganancia/pérdida",
+    "gainPeriod1d": "1 día",
+    "gainPeriod1y": "1 año",
+    "gainSince": "Desde {{date}}, cuando empieza el historial de transacciones",
+    "gainUnavailable": {
+      "noDayData": "Sin datos de variación diaria",
+      "unpriced": "Algunas posiciones no tienen precio",
+      "noLedger": "Sin historial de transacciones",
+      "missingMembers": "Algunos miembros no tienen historial de transacciones",
+      "partialHistory": "El historial de transacciones no coincide con el valor actual de la cartera",
+      "accountFilter": "No disponible para un solo tipo de cuenta",
+      "implausible": "La cifra no es verosímil",
+      "loadFailed": "No se pudo cargar la cifra"
+    }
   },
   "performanceDiagnostics": {
     "sameDay": "el mismo día",

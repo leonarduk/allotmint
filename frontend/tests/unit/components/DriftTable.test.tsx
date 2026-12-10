@@ -426,4 +426,34 @@ describe('drift summary line', () => {
       '4 classes outside ±5.00 pp tolerance. Largest gaps: Beta -20.00 pp, Gamma +12.00 pp, Delta -9.00 pp.'
     );
   });
+
+  // #11947: a "Class total" row has no band of its own, so however large its
+  // gap the summary counts only the rows the table marks over or underweight.
+  it('leaves "Class total" rows out of the count and the largest gaps', () => {
+    const classes = [
+      { ...row('gold', 'Gold', -8, false), parent: 'commodity' },
+      { ...row('other', 'Other', 4, true), parent: 'commodity' },
+    ];
+    const total = {
+      asset_class: 'commodity',
+      label: 'Commodity',
+      current_value: 200,
+      current_pct: 20,
+      target_pct: 60,
+      drift_pct: -40,
+      holdings: [],
+    };
+    render(
+      <MemoryRouter>
+        <DriftTable
+          plan={makePlan({ classes, class_totals: [total] })}
+          owner="demo"
+        />
+      </MemoryRouter>
+    );
+    expect(screen.getByText('Class total')).toBeInTheDocument();
+    expect(screen.getByTestId('drift-summary')).toHaveTextContent(
+      '1 class outside ±5.00 pp tolerance. Largest gap: Gold -8.00 pp.'
+    );
+  });
 });

@@ -1933,7 +1933,10 @@
       "runOut": "los ahorros se agotan en {{year}} ({{ages}}).",
       "lasts": "los ahorros duran hasta el final del plan; el saldo más bajo es {{lowest}}.",
       "unknown": "no se conoce el saldo de los ahorros, así que no se muestra comparación.",
-      "failed": "no se pudo calcular la previsión para esta edad."
+      "failed": "no se pudo calcular la previsión para esta edad.",
+      "atChosenNamed": "{{name}}: jubilación a los {{age}} (su plan):",
+      "atAgeNamed": "{{name}}: jubilación a los {{age}}:",
+      "onlyOne": "Aquí solo cambia la edad de jubilación de {{name}}. La edad de jubilación de {{others}} no cambia."
     },
     "jumpToResult": "Ir al resultado",
     "forecastButton": "Pronosticar",

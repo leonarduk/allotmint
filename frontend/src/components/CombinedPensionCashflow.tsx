@@ -179,9 +179,12 @@ export default function CombinedPensionCashflow({
           ) : null;
         })}
       <p className="text-sm text-[var(--surface-card-color)]">
-        {t('pensionForecast.combine.basis', {
-          inflation: people[0].forecast.inflation_pct ?? 0,
-        })}
+        {t(
+          drawdown.taxFreeCash === 'staged'
+            ? 'pensionForecast.combine.basisStaged'
+            : 'pensionForecast.combine.basis',
+          { inflation: people[0].forecast.inflation_pct ?? 0 }
+        )}
       </p>
       {missingBudget && (
         <p
@@ -218,7 +221,6 @@ export default function CombinedPensionCashflow({
         inflationPct={people[0].forecast.inflation_pct ?? 0}
       />
       <CashflowTable rows={rows} people={people} formatMoney={formatMoney} />
-      <DrawdownNotes drawdown={drawdown} formatMoney={formatMoney} />
       <p className="text-xs text-[var(--surface-muted-color)]">
         {t('pensionForecast.combine.assumptions', {
           // Budget lines start and end, so no single figure is where
@@ -230,52 +232,40 @@ export default function CombinedPensionCashflow({
             { target: formatMoney(targetAnnual) }
           ),
           inflation: people[0].forecast.inflation_pct ?? 0,
+          ...drawdownRules(t, drawdown, formatMoney),
         })}
       </p>
     </div>
   );
 }
 
-/** The drawdown rules in force, when they differ from the notes below. */
-function DrawdownNotes({
-  drawdown,
-  formatMoney,
-}: {
-  drawdown: Drawdown;
-  formatMoney: FormatMoney;
-}) {
-  const { t } = useTranslation();
-  const staged = drawdown.taxFreeCash === 'staged';
-  const allowanceFirst = drawdown.order === 'allowance_first';
+/** The tax-free cash and withdrawal order rules in force, for the notes. */
+function drawdownRules(
+  t: TFunction,
+  drawdown: Drawdown,
+  formatMoney: FormatMoney
+) {
   const lumpSum = formatMoney(drawdown.lumpSumAllowance);
-  const notes = [
-    staged
+  const taxFreeRule =
+    drawdown.taxFreeCash === 'staged'
       ? t('pensionForecast.drawdown.assumptionStaged', {
           lumpSum,
           years: drawdown.taxFreeYears,
         })
-      : drawdown.lumpSumAllowance !== DEFAULT_DRAWDOWN.lumpSumAllowance &&
-        t('pensionForecast.drawdown.assumptionWithWithdrawals', { lumpSum }),
-    allowanceFirst &&
-      t('pensionForecast.drawdown.assumptionAllowanceFirst', {
-        allowance: formatMoney(drawdown.personalAllowance),
-      }),
-    drawdown.order === 'basic_rate_first' &&
-      t(
-        drawdown.bandSurplus === 'save'
-          ? 'pensionForecast.drawdown.assumptionBasicRateSave'
-          : 'pensionForecast.drawdown.assumptionBasicRateNeeded',
-        {
-          limit: formatMoney(drawdown.basicRateLimit),
-          allowance: formatMoney(drawdown.personalAllowance),
-        }
-      ),
-  ].filter((note): note is string => !!note);
-  return notes.map((note) => (
-    <p key={note} className="text-xs text-[var(--surface-muted-color)]">
-      {note}
-    </p>
-  ));
+      : t('pensionForecast.drawdown.assumptionWithWithdrawals', { lumpSum });
+  const orderKeys = {
+    savings_first: 'assumptionSavingsFirst',
+    allowance_first: 'assumptionAllowanceFirst',
+    basic_rate_first:
+      drawdown.bandSurplus === 'save'
+        ? 'assumptionBasicRateSave'
+        : 'assumptionBasicRateNeeded',
+  };
+  const orderRule = t(`pensionForecast.drawdown.${orderKeys[drawdown.order]}`, {
+    limit: formatMoney(drawdown.basicRateLimit),
+    allowance: formatMoney(drawdown.personalAllowance),
+  });
+  return { taxFreeRule, orderRule };
 }
 
 function PeopleSummary({

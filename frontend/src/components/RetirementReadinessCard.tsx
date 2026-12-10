@@ -42,7 +42,7 @@ function errorMessage(err: unknown): string {
 }
 
 export default function RetirementReadinessCard({ owner }: { owner: string }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [report, setReport] = useState<RetirementReadinessReport | null>(null);
   const [trend, setTrend] = useState<RetirementReadinessTrendPoint[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -115,7 +115,7 @@ export default function RetirementReadinessCard({ owner }: { owner: string }) {
       items.map((part) =>
         t(`retirementReadiness.part.${part}`, SCOPE_PART_DEFAULTS[part])
       ),
-      i18n.language
+      t('retirementReadiness.listAnd', 'and')
     );
   const staleLabels: Record<string, string> = {
     retirement_age: t(

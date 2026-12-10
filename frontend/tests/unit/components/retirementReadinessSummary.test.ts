@@ -54,10 +54,8 @@ describe('includedParts', () => {
     expect(joinList(['a'])).toBe('a');
     expect(joinList([])).toBe('');
   });
-  it("uses the language's conjunction, and no serial comma in English", () => {
-    expect(joinList(['a', 'b', 'c'], 'en-US')).toBe('a, b and c');
-    expect(joinList(['a', 'b', 'c'], 'de')).toBe('a, b und c');
-    // Spanish "y" becomes "e" before an i- sound.
-    expect(joinList(['a', 'impuestos'], 'es')).toBe('a e impuestos');
+  it('joins with a translated conjunction', () => {
+    expect(joinList(['a', 'b', 'c'], 'und')).toBe('a, b und c');
+    expect(joinList(['a', 'b'])).toBe('a and b');
   });
 });

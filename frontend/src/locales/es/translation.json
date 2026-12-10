@@ -5776,6 +5776,7 @@
     },
     "windowsCount": "{{count}} ventanas de {{years}} años",
     "scope": "Esta prueba incluye lo siguiente: {{included}}. Deja fuera lo siguiente: {{excluded}}, por lo que no es comparable con la previsión anterior.",
+    "listAnd": "y",
     "headlineStale": "Desactualizado: no se ha calculado con los datos actuales de la página",
     "headlineScope": "Esta cifra solo incluye: {{included}}. Es antes de impuestos.",
     "part": {
@@ -5785,7 +5786,7 @@
       "savings": "ahorros e ISA",
       "lumpSums": "cantidades únicas",
       "partner": "su pareja",
-      "tax": "impuestos"
+      "tax": "los impuestos"
     },
     "sentence": "Antes de impuestos, {{income}} al año (en dinero de hoy) desde los {{from}} hasta los {{to}} años habrían durado en el {{pct}} % de las {{count}} ventanas históricas de {{years}} años.",
     "stale": {

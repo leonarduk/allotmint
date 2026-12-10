@@ -65,9 +65,8 @@ export function includedParts(inputs: RetirementReadinessInputs) {
   return { included, excluded };
 }
 
-/** "a, b and c", with the conjunction and separators of the given language. */
-export function joinList(items: string[], language = 'en'): string {
-  // Plain 'en' formats as US English, which adds a comma before "and".
-  const locale = language.startsWith('en') ? 'en-GB' : language;
-  return new Intl.ListFormat(locale).format(items);
+/** "a, b and c". `and` is the translated conjunction. */
+export function joinList(items: string[], and = 'and'): string {
+  if (items.length <= 1) return items.join('');
+  return `${items.slice(0, -1).join(', ')} ${and} ${items[items.length - 1]}`;
 }

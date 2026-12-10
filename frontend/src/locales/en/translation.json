@@ -273,6 +273,7 @@
     "refreshAlreadyRunning": "A price refresh was already running; waiting for it to finish.",
     "refreshRunFailed": "the refresh failed on the server",
     "refreshRunLost": "the server lost track of the refresh; try again",
+    "refreshStillRunning": "The price refresh is still running. Check back later, or select Refresh Prices again to keep waiting.",
     "refreshingDetailUnavailable": "Refresh running — detailed progress unavailable.",
     "refreshPrices": "Refresh Prices",
     "relativeView": "Relative view",

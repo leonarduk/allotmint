@@ -3,11 +3,17 @@ import type { RefreshState } from './useRefreshPrices';
 
 const NOTE_CLASS = 'text-sm text-[var(--surface-muted-color)]';
 
-/** Progress of a running price refresh; renders nothing when idle. */
+/** Progress of a price refresh; renders nothing when there is none to report. */
 export default function RefreshProgress({ state }: { state: RefreshState }) {
   const { t } = useTranslation();
-  const { refreshing, progress, unavailable, joined } = state;
-  if (!refreshing) return null;
+  const { refreshing, progress, unavailable, joined, stillRunning } = state;
+  if (!refreshing) {
+    return stillRunning ? (
+      <div className={`mt-2 ${NOTE_CLASS}`} role="status">
+        {t('app.refreshStillRunning')}
+      </div>
+    ) : null;
+  }
   // Every ticker fetched, but saving and alert checks still take a while.
   const finishing =
     progress && progress.total > 0 && progress.completed >= progress.total;

@@ -221,7 +221,14 @@ export default function CombinedPensionCashflow({
       <DrawdownNotes drawdown={drawdown} formatMoney={formatMoney} />
       <p className="text-xs text-[var(--surface-muted-color)]">
         {t('pensionForecast.combine.assumptions', {
-          target: formatMoney(targetAnnual),
+          // Budget lines start and end, so no single figure is where
+          // retirement spending starts (#11955).
+          spendingNote: t(
+            budget?.expense_items?.length
+              ? 'pensionForecast.combine.spendingByLines'
+              : 'pensionForecast.combine.spendingByTarget',
+            { target: formatMoney(targetAnnual) }
+          ),
           inflation: people[0].forecast.inflation_pct ?? 0,
         })}
       </p>

@@ -41,4 +41,11 @@ describe('Retirement glossary (#11890)', () => {
       expect(titles).toContain(term);
     }
   });
+
+  it('describes Runway as the page computes it, with no shortfall verdict (#12009)', () => {
+    const runway = RETIREMENT_GLOSSARY.find((e) => e.id === 'runway');
+    expect(runway?.detail).toContain('no growth, tax or income');
+    expect(runway?.detail).toContain('not a projection');
+    expect(runway?.detail).not.toMatch(/shortfall/i);
+  });
 });

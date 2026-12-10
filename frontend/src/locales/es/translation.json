@@ -5795,6 +5795,7 @@
     "sentence": "Antes de impuestos, {{income}} al año (en dinero de hoy) desde los {{from}} hasta los {{to}} años habrían durado en el {{pct}} % de las {{count}} ventanas históricas de {{years}} años.",
     "stale": {
       "message": "Esta ejecución está desactualizada. La página ahora tiene {{changes}}. Pulsa Ejecutar ahora para probar los valores actuales.",
+      "change": "{{label}} {{value}} (la ejecución usó {{run}})",
       "retirement_age": "edad de jubilación",
       "death_age": "planificar hasta la edad",
       "state_pension_annual": "pensión del Estado"

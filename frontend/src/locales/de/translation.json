@@ -5795,6 +5795,7 @@
     "sentence": "Vor Steuern hätten {{income}} pro Jahr (in heutigem Geld) von Alter {{from}} bis {{to}} in {{pct}} % der {{count}} historischen {{years}}-Jahres-Zeitfenster gereicht.",
     "stale": {
       "message": "Dieser Lauf ist veraltet. Die Seite enthält jetzt {{changes}}. Mit „Jetzt ausführen“ werden die aktuellen Werte getestet.",
+      "change": "{{label}} {{value}} (im Lauf verwendet: {{run}})",
       "retirement_age": "Rentenalter",
       "death_age": "Planung bis Alter",
       "state_pension_annual": "Staatsrente"

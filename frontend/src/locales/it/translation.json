@@ -5795,6 +5795,7 @@
     "sentence": "Al lordo delle imposte, {{income}} all'anno (in moneta di oggi) da {{from}} a {{to}} anni sarebbero durati nel {{pct}}% delle {{count}} finestre storiche di {{years}} anni.",
     "stale": {
       "message": "Questa esecuzione è obsoleta. La pagina ora contiene {{changes}}. Esegui ora per testare i valori attuali.",
+      "change": "{{label}} {{value}} (l'esecuzione ha usato {{run}})",
       "retirement_age": "età di pensionamento",
       "death_age": "pianifica fino all'età di",
       "state_pension_annual": "pensione statale"

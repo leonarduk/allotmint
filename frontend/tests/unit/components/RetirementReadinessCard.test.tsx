@@ -373,6 +373,19 @@ describe('RetirementReadinessCard', () => {
     );
   });
 
+  it('formats a changed State Pension as money in the out-of-date message (#11998)', async () => {
+    mockLatest.mockResolvedValue({
+      ...report,
+      inputs: { ...report.inputs, state_pension_annual: 11000 },
+    });
+    mockHistory.mockResolvedValue({ owner: 'alex', trend });
+    mockSettings.mockResolvedValue({ state_pension_annual: 12000 });
+    render(<RetirementReadinessCard owner="alex" />);
+    expect(
+      await screen.findByTestId('retirement-readiness-stale')
+    ).toHaveTextContent('State Pension £12,000.00 (run used £11,000.00)');
+  });
+
   it('translates each changed input in the out-of-date message (#11998)', async () => {
     mockLatest.mockResolvedValue(report);
     mockHistory.mockResolvedValue({ owner: 'alex', trend });

@@ -5,14 +5,19 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const mockGetOwners = vi.hoisted(() => vi.fn());
 const mockGetTransactionsWithCompliance = vi.hoisted(() => vi.fn());
 const mockRequestApproval = vi.hoisted(() => vi.fn());
+const mockComplianceForOwner = vi.hoisted(() => vi.fn());
+
+// setupTests stubs useNavigate; picking an owner here navigates for real.
+vi.mock("react-router-dom", () => vi.importActual("react-router-dom"));
 
 vi.mock("@/api", () => ({
   getOwners: mockGetOwners,
   getTransactionsWithCompliance: mockGetTransactionsWithCompliance,
   requestApproval: mockRequestApproval,
+  complianceForOwner: mockComplianceForOwner,
 }));
 
-import TradeCompliance from "@/pages/TradeCompliance";
+import TradingCompliance from "@/pages/TradingCompliance";
 import { AuthContext } from "@/AuthContext";
 import type { OwnerSummary, TransactionWithCompliance } from "@/types";
 
@@ -26,19 +31,20 @@ function renderAtOwner(owner?: string) {
   return render(
     <MemoryRouter initialEntries={[initialEntry]}>
       <Routes>
-        <Route path="/trade-compliance" element={<TradeCompliance />} />
-        <Route path="/trade-compliance/:owner" element={<TradeCompliance />} />
+        <Route path="/trade-compliance" element={<TradingCompliance />} />
+        <Route path="/trade-compliance/:owner" element={<TradingCompliance />} />
       </Routes>
     </MemoryRouter>,
   );
 }
 
-describe("TradeCompliance page", () => {
+describe("Trading compliance Checks tab", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockGetOwners.mockResolvedValue(owners);
     mockGetTransactionsWithCompliance.mockResolvedValue({ transactions: [] });
     mockRequestApproval.mockResolvedValue({ requests: [] });
+    mockComplianceForOwner.mockResolvedValue({ warnings: [], hold_countdowns: {} });
   });
 
   it("loads owners and renders them via OwnerSelector", async () => {
@@ -219,7 +225,7 @@ describe("TradeCompliance page", () => {
       >
         <MemoryRouter initialEntries={["/trade-compliance"]}>
           <Routes>
-            <Route path="/trade-compliance" element={<TradeCompliance />} />
+            <Route path="/trade-compliance" element={<TradingCompliance />} />
           </Routes>
         </MemoryRouter>
       </AuthContext.Provider>,

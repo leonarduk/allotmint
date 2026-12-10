@@ -250,15 +250,15 @@ const ROUTES: RouteConfig[] = [
   },
   {
     path: '/trade-compliance',
-    assertion: { kind: 'heading', name: 'Trade compliance' },
+    assertion: { kind: 'heading', name: 'Trading compliance' },
   },
   {
     path: '/compliance',
-    assertion: { kind: 'heading', name: 'Compliance warnings' },
+    assertion: { kind: 'heading', name: 'Trading compliance' },
   },
   {
     path: '/compliance/demo-owner',
-    assertion: { kind: 'heading', name: 'Compliance warnings' },
+    assertion: { kind: 'heading', name: 'Trading compliance' },
   },
   {
     path: '/create-account',

@@ -2949,7 +2949,6 @@
     "xpLabel": "XP: {{xp}}"
   },
   "userConfig": {
-    "title": "Regras de negociação",
     "loadingOwners": "Carregando titulares...",
     "noOwners": "Nenhuma conta está disponível para o seu usuário. Entre em contato com um administrador se acredita que isso é um erro.",
     "holdDays": "Dias mínimos de retenção",
@@ -3837,7 +3836,6 @@
     "last12": "Comissões pagas nos últimos 12 meses (comissões de negociação mais encargos da conta): {{total}} ({{trades}} operações, {{unknown}} sem comissão registada, excluídas)."
   },
   "tradeCompliance": {
-    "title": "Conformidade das operações",
     "date": "Data",
     "ticker": "Ticker",
     "type": "Tipo",
@@ -3845,6 +3843,15 @@
     "requested": "Solicitado",
     "requestApproval": "Pedir aprovação",
     "chooseOwner": "Escolha um proprietário acima para ver as suas operações e avisos de conformidade."
+  },
+  "tradingCompliance": {
+    "tabsLabel": "Vistas da conformidade de negociações",
+    "tabs": {
+      "checks": "Verificações",
+      "rules": "Regras"
+    },
+    "checkedTrades": "Transações verificadas",
+    "warningsInTable": "Os alertas aparecem abaixo, junto da transação que os originou."
   },
   "trade": {
     "valid": "Operação válida",
@@ -4715,7 +4722,7 @@
     "pages": {
       "plot": "Uma vista lúdica opcional da sua carteira como uma horta, com tarefas para a manter em ordem.",
       "accounts": "Os utilizadores do agregado, as suas contas e as transações de cada conta num só local; crie aqui novas contas.",
-      "tradeCompliance": "Verifica as transações registadas face às regras de negociação de cada titular e assinala as infrações.",
+      "tradeCompliance": "Verifica as transações registadas face às regras de negociação de cada titular e assinala as infrações; as regras e aprovações estão no separador Regras.",
       "scenario": "Teste como a sua carteira se teria comportado perante choques de mercado históricos ou hipotéticos.",
       "bots": "Cada tarefa agendada e agente de IA: última execução, histórico e (para administradores) executar agora e definições.",
       "help": "Esta página: para que serve cada página, o glossário de métricas e como comunicar um problema.",

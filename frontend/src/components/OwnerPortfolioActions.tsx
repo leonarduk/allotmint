@@ -72,7 +72,7 @@ export function OwnerPortfolioActions({ owner, asOf, accounts, activeAccountType
     {showImport && accounts.length > 0 && <div className="mb-6"><CsvImportForm owner={owner} accountTypes={accountTypes} accountNames={accountNames} onImported={finishMutation} /><button type="button" onClick={() => setShowImport(false)} className="mt-2 text-xs text-gray-400 underline">{t("ownerPortfolioActions.cancelImport")}</button></div>}
     {showReconcile && accounts.length > 0 && <div className="mb-6"><StatementReconcilePanel owner={owner} accountTypes={accountTypes} accountNames={accountNames} onApplied={onMutated} /><button type="button" onClick={() => setShowReconcile(false)} className="mt-2 text-xs text-gray-400 underline">{t("ownerPortfolioActions.closeReconcile")}</button></div>}
     {showEdit && accounts.length > 0 && <div className="mb-6"><EditAccountForm key={`${owner}:${activeAccountType}`} owner={owner} accounts={accounts} defaultAccount={activeAccountType} onSaved={finishMutation} onCancel={() => setShowEdit(false)} /></div>}
-    {hasWarnings && <div className="mb-4"><Link to={`/compliance/${owner}`} className="text-blue-400 hover:text-blue-300">{t("ownerPortfolioActions.viewCompliance")}</Link></div>}
+    {hasWarnings && <div className="mb-4"><Link to={`/trade-compliance/${owner}`} className="text-blue-400 hover:text-blue-300">{t("ownerPortfolioActions.viewCompliance")}</Link></div>}
     {complianceError && <p role="alert" className="mb-4 text-sm text-red-400">{t("ownerPortfolioActions.complianceError")}</p>}
     {enableAdvancedAnalytics && <div className="rounded-lg border border-[var(--surface-card-border)] bg-black/30 p-4"><ValueAtRisk owner={owner} onDateChange={onDateChange} portfolioValue={portfolioValue} /></div>}
   </section>;

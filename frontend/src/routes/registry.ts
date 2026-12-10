@@ -447,12 +447,13 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     mode: 'settings',
     chatPurpose:
       'Trading rules: holding periods and trade limits used by compliance checks.',
-    // Trading Rules (the mode id stays 'settings' so saved tab config keeps
-    // working). Listed under Planning beside Trade Compliance, which enforces
-    // these rules; /settings redirects here (see LEGACY_SEGMENTS) (#11696).
+    // The Rules tab of Trading compliance (#12004); it has its own menu entry
+    // only when that page is disabled. The mode id stays 'settings' so saved
+    // tab config keeps working; /settings redirects here (see LEGACY_SEGMENTS).
     routeSegment: 'trading-rules',
     section: 'user',
     menuCategory: 'goals',
+    menuMergedInto: 'trade-compliance',
     priority: 111,
     defaultPath: () => '/trading-rules',
   },
@@ -491,7 +492,7 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
   {
     mode: 'trade-compliance',
     chatPurpose:
-      'Trade compliance: holding-period and trade-limit warnings for an owner.',
+      'Trading compliance: holding-period and trade-limit warnings and checked trades for an owner.',
     chatParams: ['owner'],
     routeSegment: 'trade-compliance',
     section: 'user',
@@ -499,7 +500,7 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     priority: 110,
     defaultPath: () => '/trade-compliance',
     routePath: '/trade-compliance/:owner?',
-    lazyComponent: lazyPage(() => import('../pages/TradeCompliance')),
+    lazyComponent: lazyPage(() => import('../pages/TradingCompliance')),
   },
   {
     // Internal operations console (login override, data explorer, logs,
@@ -654,6 +655,8 @@ export function getPageManifestEntry(
 export const LEGACY_SEGMENTS: Readonly<Record<string, string>> = {
   rebalance: 'strategy',
   settings: 'trading-rules',
+  // The warnings page is now part of the Checks tab (#12004).
+  compliance: 'trade-compliance',
 };
 
 // Share links copied from the custom query when it lived on /screener carry

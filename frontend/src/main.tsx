@@ -101,7 +101,6 @@ const MAX_CONFIG_FETCH_ATTEMPTS = 5;
 let runtimeAwsUiAuth: AwsUiAuthConfig | undefined;
 
 const App = lazy(() => import('./App.tsx'));
-const ComplianceWarnings = lazy(() => import('./pages/ComplianceWarnings'));
 const Goals = lazy(() => import('./pages/Goals'));
 const PerformanceDiagnostics = lazy(
   () => import('./pages/PerformanceDiagnostics')
@@ -201,11 +200,6 @@ export function Root({
   const navigate = useNavigate();
   const location = useLocation();
   const { tabs, disabledTabs } = useConfig();
-  const complianceRoutesEnabled = isModeEnabled(
-    'trade-compliance',
-    tabs,
-    disabledTabs
-  );
   const advancedAnalyticsEnabled = isAdvancedAnalyticsEnabled(
     tabs,
     disabledTabs
@@ -520,15 +514,6 @@ export function Root({
         <ErrorBoundary key={location.pathname}>
           <Suspense fallback={<div>{t('mainApp.loading')}</div>}>
             <Routes>
-              {complianceRoutesEnabled ? (
-                <>
-                  <Route path="/compliance" element={<ComplianceWarnings />} />
-                  <Route
-                    path="/compliance/:owner"
-                    element={<ComplianceWarnings />}
-                  />
-                </>
-              ) : null}
               {standalonePageRoutes.flatMap((route) => {
                 if (route.routePath === '/virtual' || !route.lazyComponent) {
                   return [];

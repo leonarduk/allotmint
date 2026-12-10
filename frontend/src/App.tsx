@@ -3,6 +3,7 @@ import {
   useEffect,
   useMemo,
   useState,
+  lazy,
   Suspense,
   type CSSProperties,
 } from 'react';
@@ -43,7 +44,6 @@ import { usePriceRefresh } from './PriceRefreshContext';
 import DataAdmin from './pages/DataAdmin';
 import Support from './pages/Support';
 import ScenarioTester from './pages/ScenarioTester';
-import UserConfigPage from './pages/UserConfig';
 import BackendUnavailableCard from './components/BackendUnavailableCard';
 import DisabledFeature from './components/DisabledFeature';
 import AccountManagement from './pages/AccountManagement';
@@ -93,6 +93,8 @@ const InstrumentResearch = lazyWithDelay(
 const VirtualPortfolio = lazyWithDelay(
   () => import('./pages/VirtualPortfolio')
 );
+// Also the lazy /trade-compliance route in the registry, so it stays one chunk.
+const TradingCompliance = lazy(() => import('./pages/TradingCompliance'));
 
 interface AppProps {
   onLogout?: () => void;
@@ -835,7 +837,11 @@ export default function App({ onLogout }: AppProps) {
         {mode === 'alerts' && <Alerts />}
         {mode === 'taxtools' && <TaxTools />}
         {mode === 'support' && <Support />}
-        {mode === 'settings' && <UserConfigPage selectedOwner={selectedOwner} />}
+        {mode === 'settings' && (
+          <Suspense fallback={<div>{t('app.loading')}</div>}>
+            <TradingCompliance tab="rules" selectedOwner={selectedOwner} />
+          </Suspense>
+        )}
         {mode === 'accounts' && <AccountManagement />}
         {mode === 'scenario' && <ScenarioTester />}
         {mode === 'research' && (

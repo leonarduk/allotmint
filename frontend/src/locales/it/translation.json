@@ -2949,7 +2949,6 @@
     "xpLabel": "XP: {{xp}}"
   },
   "userConfig": {
-    "title": "Regole di negoziazione",
     "loadingOwners": "Caricamento dei titolari...",
     "noOwners": "Nessun account disponibile per il tuo utente. Contatta un amministratore se ritieni che si tratti di un errore.",
     "holdDays": "Giorni minimi di detenzione",
@@ -3837,7 +3836,6 @@
     "last12": "Commissioni pagate negli ultimi 12 mesi (commissioni di negoziazione più spese di conto): {{total}} ({{trades}} operazioni, {{unknown}} senza commissione registrata, escluse)."
   },
   "tradeCompliance": {
-    "title": "Conformità delle operazioni",
     "date": "Data",
     "ticker": "Ticker",
     "type": "Tipo",
@@ -3845,6 +3843,15 @@
     "requested": "Richiesto",
     "requestApproval": "Richiedi approvazione",
     "chooseOwner": "Scegli un proprietario sopra per vedere le sue operazioni e gli avvisi di conformità."
+  },
+  "tradingCompliance": {
+    "tabsLabel": "Viste della conformità delle operazioni",
+    "tabs": {
+      "checks": "Controlli",
+      "rules": "Regole"
+    },
+    "checkedTrades": "Operazioni controllate",
+    "warningsInTable": "Gli avvisi sono riportati sotto, accanto all’operazione che li ha generati."
   },
   "trade": {
     "valid": "Operazione valida",
@@ -4715,7 +4722,7 @@
     "pages": {
       "plot": "Una vista facoltativa in forma di gioco del portafoglio come un orto, con faccende per tenerlo in ordine.",
       "accounts": "Gli utenti del nucleo familiare, i loro conti e le transazioni di ogni conto in un unico posto; qui si creano nuovi conti.",
-      "tradeCompliance": "Controlla le operazioni registrate rispetto alle regole di negoziazione di ogni intestatario e segnala le violazioni.",
+      "tradeCompliance": "Controlla le operazioni registrate rispetto alle regole di negoziazione di ogni intestatario e segnala le violazioni; regole e approvazioni sono nella scheda Regole.",
       "scenario": "Verifica come si sarebbe comportato il portafoglio con shock di mercato storici o ipotetici.",
       "bots": "Ogni attività pianificata e agente IA: ultima esecuzione, cronologia e (per gli amministratori) esegui ora e impostazioni.",
       "help": "Questa pagina: a cosa serve ogni pagina, il glossario delle metriche e come segnalare un problema.",

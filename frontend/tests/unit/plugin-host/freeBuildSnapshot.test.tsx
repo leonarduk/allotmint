@@ -46,7 +46,7 @@ describe('free build (no frontend plugins)', () => {
         "instrument | instrument | user | dashboard | 6 | - | performance | - | - | - | /instrument | /instrument/kids",
         "owner | portfolio | user | dashboard | 30 | hidden | - | - | - | - | /portfolio | /?owner=alice",
         "performance | performance | user | dashboard | 40 | - | - | portfolioperformance | - | - | /performance | /performance/alice",
-        "transactions | transactions | user | dashboard | 25 | - | - | - | - | - | /transactions | /transactions",
+        "transactions | transactions | user | dashboard | 25 | - | allocation | - | - | - | /transactions | /transactions",
         "dividends | dividends | user | dashboard | 26 | - | performance | - | - | - | /dividends | /dividends",
         "riskreturn | returns-volatility | user | dashboard | 42 | - | performance | - | - | - | /returns-volatility | /returns-volatility",
         "tradingcosts | trading-costs | user | dashboard | 44 | - | - | - | /trading-costs | lazy | /trading-costs | /trading-costs",

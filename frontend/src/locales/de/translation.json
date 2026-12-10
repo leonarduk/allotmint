@@ -179,11 +179,13 @@
     "tabsLabel": "Ansichten zum Anlagemix",
     "tabs": {
       "current": "Aktuell",
-      "target": "Ziel"
+      "target": "Ziel",
+      "transactions": "Transaktionen"
     },
     "explain": {
       "current": "Aktuell: was derzeit gehalten wird, für eine ganze Gruppe oder einen Eigentümer. Die Positionen sind anders gruppiert als unter Ziel, daher müssen die Zahlen nicht übereinstimmen.",
-      "target": "Ziel: Abweichung und Trades nach Anlageklasse für jeweils einen Eigentümer, mit eigenem Kontofilter. Aktuell kann eine ganze Gruppe zeigen, daher müssen die Zahlen nicht übereinstimmen."
+      "target": "Ziel: Abweichung und Trades nach Anlageklasse für jeweils einen Eigentümer, mit eigenem Kontofilter. Aktuell kann eine ganze Gruppe zeigen, daher müssen die Zahlen nicht übereinstimmen.",
+      "transactions": "Transaktionen: die Käufe, Verkäufe, Erträge und Geldbewegungen hinter den Positionen. Nach Eigentümer und Konto filtern, um sie hinzuzufügen, zu ändern oder zu löschen."
     }
   },
   "allocation": {
@@ -4777,6 +4779,7 @@
       "watchlist": "Verfolgen Sie Instrumente, die Sie derzeit nicht halten.",
       "assetMixCurrentTitle": "Anlagemix: Aktuell",
       "assetMixTargetTitle": "Anlagemix: Ziel",
+      "assetMixTransactionsTitle": "Anlagemix: Transaktionen",
       "allocation": "Wie sich Ihre Positionen auf Anlageklassen, Branchen und Regionen verteilen. Der Tab „Ziel“ vergleicht sie mit einer Zielallokation und zeigt Abweichungen und Umschichtungen.",
       "rebalance": "Wählen Sie eine Zielallokation aus integrierten oder eigenen Strategien und sehen Sie die Abweichung sowie die Rebalancing-Trades, die Ihr Portfolio wieder dorthin bringen.",
       "reports": "Portfolioberichte erstellen und herunterladen.",

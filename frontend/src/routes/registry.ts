@@ -195,15 +195,17 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     },
   },
   {
+    // The Transactions tab of Asset Mix (#12032).
     mode: 'transactions',
     chatPurpose:
-      'List of transactions (trades, dividends, cash) newest first; add, amend or delete.',
+      'Asset mix, Transactions tab: trades, dividends and cash newest first; add, amend or delete.',
     chatParams: ['owner', 'account', 'ticker'],
     routeSegment: 'transactions',
     section: 'user',
     menuCategory: 'dashboard',
+    menuMergedInto: 'allocation',
     priority: 25,
-    // The menu opens the transaction list (newest first, add/amend/delete);
+    // The menu entry (shown only when Asset Mix is disabled) opens the transaction list (newest first, add/amend/delete);
     // the /input holdings-entry screen stays reachable from a link on it.
     defaultPath: () => '/transactions',
   },
@@ -303,7 +305,8 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     defaultPath: () => '/watchlist',
   },
   {
-    // The Asset Mix page (#12005): Current tab here, Target tab at /strategy.
+    // The Asset Mix page (#12005): Current tab here, Target tab at /strategy,
+    // Transactions tab at /transactions.
     mode: 'allocation',
     chatPurpose:
       'Asset mix, Current tab: allocation charts by asset class, sector, region and account.',

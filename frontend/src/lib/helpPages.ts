@@ -62,8 +62,8 @@ export const HELP_COPY: HelpCopy[] = [
   },
   {
     mode: 'transactions',
-    titleKey: 'app.modes.transactions',
-    titleDefault: 'Transactions',
+    titleKey: 'help.pages.assetMixTransactionsTitle',
+    titleDefault: 'Asset Mix: Transactions',
     descriptionKey: 'help.pages.transactions',
     descriptionDefault:
       'Record buys, sells and other transactions, or import them from a CSV.',

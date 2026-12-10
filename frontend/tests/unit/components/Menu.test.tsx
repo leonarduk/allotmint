@@ -70,17 +70,17 @@ describe('Menu', () => {
     ).not.toBeInTheDocument();
     fireEvent.click(settingsToggle);
     expect(settingsToggle).toHaveAttribute('aria-expanded', 'true');
-    const transactionsLink = await screen.findByRole('menuitem', {
-      name: i18n.t('app.modes.transactions'),
+    const assetMixLink = await screen.findByRole('menuitem', {
+      name: i18n.t('app.modes.assetMix'),
     });
-    expect(transactionsLink).toBeVisible();
-    expect(transactionsLink).toHaveAttribute('href', '/transactions');
+    expect(assetMixLink).toBeVisible();
+    expect(assetMixLink).toHaveAttribute('href', '/allocation');
     fireEvent.click(settingsToggle);
     expect(settingsToggle).toHaveAttribute('aria-expanded', 'false');
     await waitFor(() =>
       expect(
         screen.queryByRole('menuitem', {
-          name: i18n.t('app.modes.transactions'),
+          name: i18n.t('app.modes.assetMix'),
         })
       ).not.toBeInTheDocument()
     );
@@ -101,7 +101,7 @@ describe('Menu', () => {
     expect(dashboardToggle).toHaveAttribute('aria-expanded', 'true');
     fireEvent.click(
       await screen.findByRole('menuitem', {
-        name: i18n.t('app.modes.transactions'),
+        name: i18n.t('app.modes.assetMix'),
       })
     );
     await waitFor(() =>
@@ -565,8 +565,8 @@ describe('Menu', () => {
     });
     fireEvent.click(dashboardToggle);
 
-    const transactionsLink = await screen.findByRole('menuitem', {
-      name: i18n.t('app.modes.transactions'),
+    const assetMixLink = await screen.findByRole('menuitem', {
+      name: i18n.t('app.modes.assetMix'),
     });
     const preferencesToggle = screen.getByRole('button', {
       name: i18n.t('app.menuCategories.preferences'),
@@ -576,7 +576,7 @@ describe('Menu', () => {
       name: i18n.t('app.logout'),
     });
 
-    expect(transactionsLink).toHaveClass('min-h-11', 'w-full', 'px-3', 'py-2');
+    expect(assetMixLink).toHaveClass('min-h-11', 'w-full', 'px-3', 'py-2');
     expect(logoutButton).toHaveClass('min-h-11', 'w-full', 'px-3', 'py-2');
   });
 
@@ -622,6 +622,38 @@ describe('Menu', () => {
       screen.getByRole('button', { name: i18n.t('app.menuCategories.goals') })
     ).toBeInTheDocument();
   });
+
+  it.each([
+    ['Asset Mix enabled', {}, null],
+    ['the Current tab disabled', { allocation: false }, '/transactions'],
+    ['Transactions disabled', { transactions: false }, null],
+  ])(
+    'lists Transactions on its own only without Asset Mix: %s (#12032)',
+    (_label, overrides, href) => {
+      render(
+        <configContext.Provider
+          value={{
+            ...configWithTransactions,
+            tabs: { ...configWithTransactions.tabs, ...overrides },
+          }}
+        >
+          <MemoryRouter>
+            <Menu />
+          </MemoryRouter>
+        </configContext.Provider>
+      );
+      fireEvent.click(
+        screen.getByRole('button', {
+          name: i18n.t('app.menuCategories.dashboard'),
+        })
+      );
+      const link = screen.queryByRole('menuitem', {
+        name: i18n.t('app.modes.transactions'),
+      });
+      if (href) expect(link).toHaveAttribute('href', href);
+      else expect(link).toBeNull();
+    }
+  );
 
   it.each([
     ['both Asset Mix tabs enabled', {}, '/allocation', null],

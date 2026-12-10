@@ -8,6 +8,9 @@ import { configContext, type ConfigContextValue } from "@/ConfigContext";
 // A page module is only evaluated when its tab is rendered, so these counters
 // show whether opening one tab pulls in the other.
 const loaded = vi.hoisted(() => ({ current: 0, target: 0 }));
+vi.mock("@/components/TransactionsPage", () => ({
+  TransactionsPage: () => <div data-testid="transactions-list" />,
+}));
 vi.mock("@/pages/AllocationCharts", () => {
   loaded.current += 1;
   return { default: () => <div data-testid="current-mix" /> };
@@ -20,7 +23,7 @@ vi.mock("@/pages/Strategy", () => {
 const baseConfig = {
   relativeViewEnabled: false,
   disabledTabs: [],
-  tabs: { allocation: true, rebalance: true },
+  tabs: { allocation: true, rebalance: true, transactions: true },
   theme: "system",
   reportingCurrency: "GBP",
   refreshConfig: async () => {},
@@ -63,6 +66,16 @@ describe("Asset Mix page (#12005)", () => {
     expect(tabLink("current")).not.toHaveAttribute("aria-current");
   });
 
+  it("mounts only the Transactions tab on /transactions (#12032)", () => {
+    renderAssetMix("transactions", "/transactions?owner=alex");
+    expect(screen.getByTestId("transactions-list")).toBeInTheDocument();
+    expect(screen.queryByTestId("current-mix")).toBeNull();
+    expect(screen.queryByTestId("target-mix")).toBeNull();
+    expect(screen.getByText(i18n.t("assetMix.explain.transactions"))).toBeInTheDocument();
+    expect(tabLink("transactions")).toHaveAttribute("aria-current", "page");
+    expect(tabLink("current")).toHaveAttribute("href", "/allocation?owner=alex");
+  });
+
   it("keeps the query string, and so the selected owner, across tabs", () => {
     renderAssetMix("current", "/allocation?group=family&owner=alex&view=sector");
     expect(tabLink("current")).toHaveAttribute(
@@ -73,6 +86,10 @@ describe("Asset Mix page (#12005)", () => {
       "href",
       "/strategy?group=family&owner=alex&view=sector",
     );
+    expect(tabLink("transactions")).toHaveAttribute(
+      "href",
+      "/transactions?group=family&owner=alex&view=sector",
+    );
   });
 
   it.each([
@@ -81,7 +98,7 @@ describe("Asset Mix page (#12005)", () => {
   ] as const)("hides the tab bar on %s when the other tab is disabled", (tab, own, other) => {
     renderAssetMix(tab, "/allocation", {
       ...baseConfig,
-      tabs: { ...baseConfig.tabs, [own]: true, [other]: false },
+      tabs: { ...baseConfig.tabs, transactions: false, [own]: true, [other]: false },
     });
     expect(screen.queryByRole("navigation")).toBeNull();
     expect(screen.queryByText(i18n.t(`assetMix.explain.${tab}`))).toBeNull();

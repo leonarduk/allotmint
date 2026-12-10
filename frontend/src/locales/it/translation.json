@@ -3772,6 +3772,7 @@
     "sell": "Vendita"
   },
   "tradingCosts": {
+    "noOwners": "Questa selezione non include alcun titolare noto.",
     "title": "Costi di negoziazione",
     "description": "Quanto sono costate le operazioni del registro e le stesse operazioni alle tariffe pubblicate delle piattaforme. Solo informazioni e calcoli, non consulenza.",
     "loading": "Caricamento dei costi di negoziazione…",
@@ -4771,7 +4772,7 @@
       "market": "Indici, settori e notizie dell’intero mercato. La scheda I tuoi movimenti mostra le variazioni di prezzo delle tue posizioni e watchlist.",
       "movers": "Gli strumenti dei tuoi portafogli che si sono mossi di più, al rialzo o al ribasso.",
       "instrument": "Tutte le posizioni raggruppate per settore, con totali e rendimenti su più periodi.",
-      "performance": "Come è andato un titolare o il nucleo familiare: rendimento nel tempo rispetto a un indice di riferimento, rendimento rispetto alla volatilità, rendimento per settore e proventi da dividendi, in quattro schede.",
+      "performance": "Come è andato un titolare o il nucleo familiare: rendimento nel tempo rispetto a un indice di riferimento, rendimento rispetto alla volatilità, rendimento per settore, proventi da dividendi e costi di negoziazione, in cinque schede.",
       "transactions": "Registra acquisti, vendite e altre transazioni, oppure importale da un file CSV.",
       "dividends": "Dividendi incassati, per anno fiscale, anno o mese e per posizione, con il totale degli ultimi 12 mesi.",
       "cashdrag": "La liquidità inutilizzata di ogni conto, il tasso registrato, tassi citati e datati ammessi dal tipo di conto e la differenza annua. Solo informazioni e calcoli.",
@@ -6054,6 +6055,7 @@
     "periodLabel": "Periodo:",
     "periodUnavailable": "{{chosen}} non è disponibile per rischio e rendimento, quindi viene mostrato {{shown}}.",
     "tabs": {
+      "costs": "Costi di negoziazione",
       "dividends": "Dividendi",
       "overTime": "Nel tempo",
       "risk": "Rischio e rendimento",

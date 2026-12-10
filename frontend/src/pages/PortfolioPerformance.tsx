@@ -28,6 +28,7 @@ const PerformanceDashboard = lazyWithDelay(
 const RiskReturn = lazyWithDelay(() => import('./RiskReturn'));
 const Dividends = lazyWithDelay(() => import('./Dividends'));
 const SectorPerformance = lazyWithDelay(() => import('./SectorPerformance'));
+const TradingCosts = lazyWithDelay(() => import('./TradingCosts'));
 
 interface Props {
   tab: PerformanceTab;
@@ -145,15 +146,43 @@ function DividendsTab({
   return <Dividends group={scope.slug} members={members} />;
 }
 
+/** Trading costs cover one owner, a group's members, or every owner. */
+function CostsTab({
+  scope,
+  owners,
+  groups,
+}: {
+  scope: PerformanceScope;
+  owners: OwnerSummary[];
+  groups: GroupSummary[];
+}) {
+  const { t } = useTranslation();
+  if (scope.kind === 'owner') {
+    return <TradingCosts owners={owners} owner={scope.owner} />;
+  }
+  if (isDefaultGroupSlug(scope.slug)) return <TradingCosts owners={owners} />;
+  const group = groups.find((g) => g.slug === scope.slug);
+  if (!group) return <p>{t('common.loading')}</p>;
+  return (
+    <TradingCosts
+      owners={owners}
+      members={group.members}
+      groupName={group.name}
+    />
+  );
+}
+
 function TabContent({
   tab,
   scope,
   days,
+  owners,
   groups,
 }: {
   tab: PerformanceTab;
   scope: PerformanceScope | null;
   days: number;
+  owners: OwnerSummary[];
   groups: GroupSummary[];
 }) {
   const owner = scope?.kind === 'owner' ? scope.owner : null;
@@ -173,6 +202,9 @@ function TabContent({
   }
   if (tab === 'sectors') {
     return <SectorPerformance owner={owner} group={group ?? undefined} />;
+  }
+  if (tab === 'costs') {
+    return <CostsTab scope={scope} owners={owners} groups={groups} />;
   }
   return <DividendsTab scope={scope} groups={groups} />;
 }
@@ -199,8 +231,8 @@ export default function PortfolioPerformance({
           value={scope}
           onSelect={(next) => navigate(performanceTabPath(tab, next, days))}
         />
-        {/* Sectors show their own fixed periods side by side, and dividends
-            cover all history, grouped by the tab's own control. */}
+        {/* Sectors show their own fixed periods side by side; dividends and
+            trading costs cover all recorded history. */}
         {(tab === 'overTime' || tab === 'risk') && (
           <PeriodSelector
             tab={tab}
@@ -212,7 +244,13 @@ export default function PortfolioPerformance({
         )}
       </div>
       <Suspense fallback={<PortfolioDashboardSkeleton />}>
-        <TabContent tab={tab} scope={scope} days={days} groups={groups} />
+        <TabContent
+          tab={tab}
+          scope={scope}
+          days={days}
+          owners={owners}
+          groups={groups}
+        />
       </Suspense>
     </div>
   );

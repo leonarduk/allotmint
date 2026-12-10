@@ -3765,6 +3765,7 @@
     "sell": "Sell"
   },
   "tradingCosts": {
+    "noOwners": "No known owners are in this selection.",
     "title": "Trading costs",
     "description": "What the trades in your ledger cost, and the same trades priced under published platform tariffs. Information and arithmetic only, not advice.",
     "scope": "Scope: {{scope}}; all recorded dates to {{today}}. Fees = trade fees (including stamp duty and FX) plus account charges.",
@@ -4764,7 +4765,7 @@
       "market": "Market-wide indices, sectors and headlines. Its Your movers tab shows price moves among your holdings and watchlists.",
       "movers": "The instruments in your portfolios that moved the most, up or down.",
       "instrument": "Every holding grouped by sector, with totals and returns over several periods.",
-      "performance": "How an owner or the household has done: returns over time against a benchmark, return against volatility, performance by sector and dividend income, on four tabs.",
+      "performance": "How an owner or the household has done: returns over time against a benchmark, return against volatility, performance by sector, dividend income and trading costs, on five tabs.",
       "transactions": "Record buys, sells and other transactions, or import them from a CSV.",
       "dividends": "Dividend income received, by tax year, year or month and by holding, with a trailing-12-month total.",
       "cashdrag": "Idle cash in each account, the rate recorded for it, cited and dated rates its wrapper allows, and the yearly difference. Information and arithmetic only.",
@@ -6047,6 +6048,7 @@
     "periodLabel": "Period:",
     "periodUnavailable": "{{chosen}} isn't available for risk vs return, so {{shown}} is shown.",
     "tabs": {
+      "costs": "Trading costs",
       "dividends": "Dividends",
       "overTime": "Over time",
       "risk": "Risk vs return",

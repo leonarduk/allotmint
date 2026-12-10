@@ -179,7 +179,7 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
   {
     mode: 'performance',
     chatPurpose:
-      'Portfolio performance: returns over time against benchmarks, with Risk vs return, Performance by sector and Dividends tabs.',
+      'Portfolio performance: returns over time against benchmarks, with Risk vs return, Performance by sector, Dividends and Trading costs tabs.',
     chatParams: ['owner', 'group'],
     routeSegment: 'performance',
     section: 'user',
@@ -242,16 +242,17 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
   },
   {
     // What each trade cost, and the same trades under other tariffs (#11670).
+    // A tab of the Portfolio performance page.
     mode: 'tradingcosts',
     chatPurpose:
       'What each trade cost, and the same trades priced under other tariffs.',
+    chatParams: ['owner', 'group'],
     routeSegment: 'trading-costs',
     section: 'user',
     menuCategory: 'dashboard',
+    menuMergedInto: 'performance',
     priority: 44,
     defaultPath: () => '/trading-costs',
-    routePath: '/trading-costs',
-    lazyComponent: lazyPage(() => import('../pages/TradingCosts')),
   },
   {
     // Idle cash against cited, wrapper-eligible rates (#11671). A tab of the

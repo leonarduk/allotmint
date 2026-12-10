@@ -59,7 +59,7 @@ export const HELP_COPY: HelpCopy[] = [
     titleDefault: 'Portfolio performance',
     descriptionKey: 'help.pages.performance',
     descriptionDefault:
-      'How an owner or the household has done: returns over time against a benchmark, return against volatility, performance by sector and dividend income, on four tabs.',
+      'How an owner or the household has done: returns over time against a benchmark, return against volatility, performance by sector, dividend income and trading costs, on five tabs.',
   },
   {
     mode: 'transactions',

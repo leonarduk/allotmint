@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 import {
   includedParts,
   joinList,
+  SCOPE_PART_DEFAULTS,
   staleInputs,
 } from '@/components/retirementReadinessSummary';
+import en from '@/locales/en/translation.json';
 
 const inputs = { pot_gbp: 1, retirement_age: 56, death_age: 86 };
 
@@ -43,6 +45,9 @@ describe('includedParts', () => {
     });
     expect(some.included).toEqual(['pot', 'statePension', 'definedBenefit']);
     expect(some.excluded).toEqual(['savings', 'lumpSums', 'partner', 'tax']);
+  });
+  it('has English wording matching each fallback, so no key is misspelt', () => {
+    expect(en.retirementReadiness.part).toEqual(SCOPE_PART_DEFAULTS);
   });
   it('joins lists in prose', () => {
     expect(joinList(['a', 'b', 'c'])).toBe('a, b and c');

@@ -109,6 +109,9 @@ describe("TaxTools", () => {
       [{ ticker: "ABC", basis: 100, price: 80 }],
       0,
     );
+    // One section per tab (#12042).
+    expect(screen.queryByRole("heading", { name: /tax allowances/i })).toBeNull();
+    expect(allowancesMock).not.toHaveBeenCalled();
   });
 
   it("disables button and shows spinner while loading", async () => {
@@ -178,6 +181,8 @@ describe("TaxTools", () => {
     expect(isaRow).toHaveTextContent("£20,000.00");
     expect(isaRow).toHaveTextContent("£19,000.00");
     expect(allowancesMock).toHaveBeenCalledWith("alice");
+    expect(screen.queryByRole("button", { name: /run harvest/i })).toBeNull();
+    expect(portfolioMock).not.toHaveBeenCalled();
   });
 
   it("shows year end, days left, planned vs recorded pension and not-checked carry-forward", async () => {

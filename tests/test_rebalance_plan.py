@@ -1720,6 +1720,19 @@ def test_a_fund_in_a_cash_isa_is_not_sold_to_fund_buys():
     assert plan["unfunded_amount"] == pytest.approx(500)
 
 
+def test_unfunded_when_the_only_cash_is_in_cash_only_accounts():
+    portfolio = _portfolio(
+        ("ISA", [_h("EQ1", 500, "equity")]),
+        ("savings", [_h("MMF1", 500, "cash", "ETF")]),
+    )
+
+    plan = build_plan(portfolio, _policy(equity=100))
+
+    assert plan["trades"] == []
+    assert plan["unfunded_amount"] == pytest.approx(500)
+    assert any("could not be funded" in n for n in plan["notes"])
+
+
 def test_cash_only_note_needs_targets():
     plan = build_plan(_cash_only_portfolio(), AllocationPolicy())
     assert not any("can only be held as cash" in n for n in plan["notes"])
@@ -1733,6 +1746,7 @@ def test_cash_only_note_needs_targets():
         ({"account_type": "ISA", "holdings": [_h("CASH.GBP", 1)]}, False),
         ({"account_type": "savings", "holdings": []}, True),
         ({"account_type": "SAVINGS", "holdings": [_h("CASH.GBP", 1)]}, True),
+        ({"account_type": "savings", "holdings": [_h("MMF1", 1, "cash", "ETF")]}, True),
         ({"account_type": "savings", "holdings": [_h("EQ1", 1, "equity")]}, False),
         ({"account_type": "SIPP", "holdings": [_h("CASH.GBP", 1)]}, False),
     ],

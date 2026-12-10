@@ -12,6 +12,8 @@ import {
   type CompareRow,
 } from '../lib/strategyCompare';
 import type { RebalancePlan } from '../types';
+import { AccountLink } from './AccountLink';
+import { joinNodes } from '../utils/accountSentences';
 
 const pct = new Intl.NumberFormat('en-GB', {
   minimumFractionDigits: 2,
@@ -195,22 +197,40 @@ function ClassRows({
 /** "Alex · ISA", from what the plan actually covers. */
 function useSideHeading() {
   const { t } = useTranslation();
-  return (name: string, plan: RebalancePlan) => {
+  return (owner: string, name: string, plan: RebalancePlan) => {
     const every = plan.available_accounts?.length ?? 0;
     const covered =
       plan.accounts.length < every
-        ? plan.accounts.map((a) => a.label).join(' + ')
+        ? joinNodes(
+            plan.accounts.map((a) => ({
+              key: a.id,
+              node: (
+                <AccountLink owner={owner} account={a.id}>
+                  {a.label}
+                </AccountLink>
+              ),
+            })),
+            ' + '
+          )
         : t('strategy.accounts.all');
-    return `${name} · ${covered}`;
+    return (
+      <>
+        {name} · {covered}
+      </>
+    );
   };
 }
 
 function CompareTable({
   plans: [left, right],
+  owner,
+  other,
   ownerName,
   otherName,
 }: {
   plans: [RebalancePlan, RebalancePlan];
+  owner: string;
+  other: string;
   ownerName: string;
   otherName: string;
 }) {
@@ -249,7 +269,10 @@ function CompareTable({
               <th rowSpan={2} className={`${cell} align-bottom`}>
                 {t('strategy.compare.colTarget')}
               </th>
-              {[heading(ownerName, left), heading(otherName, right)].map(
+              {[
+                heading(owner, ownerName, left),
+                heading(other, otherName, right),
+              ].map(
                 (name, index) => (
                   <th
                     key={index}
@@ -380,6 +403,8 @@ export default function StrategyCompare({
       ) : plans ? (
         <CompareTable
           plans={plans}
+          owner={owner}
+          other={other}
           ownerName={ownerName}
           otherName={otherName}
         />

@@ -182,11 +182,15 @@ describe('strategy comparison', () => {
         />
       </MemoryRouter>
     );
-    expect(await screen.findByText('Alex · ISA')).toBeInTheDocument();
+    expect(
+      await screen.findByRole('columnheader', { name: 'Alex · ISA' })
+    ).toBeInTheDocument();
     expect(screen.getByText('Joe · All accounts')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('checkbox', { name: 'SIPP' }));
-    expect(await screen.findByText('Joe · SIPP')).toBeInTheDocument();
+    expect(
+      await screen.findByRole('columnheader', { name: 'Joe · SIPP' })
+    ).toBeInTheDocument();
     expect(mockGetRebalancePlan).toHaveBeenCalledWith('joe', ['sipp'], 'alex');
     expect(mockGetRebalancePlan).toHaveBeenCalledWith('alex', ['isa']);
   });

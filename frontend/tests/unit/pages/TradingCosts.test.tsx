@@ -8,6 +8,7 @@ import type {
   TradingCostReport,
   TradingCostTotals,
 } from '@/tradingCostTypes';
+import { MemoryRouter } from 'react-router-dom';
 
 vi.mock('@/api', () => ({ getTradingCosts: vi.fn() }));
 
@@ -127,14 +128,14 @@ describe('TradingCosts', () => {
 
   it('shows a skeleton status, not a bare loading line, while the report loads (#11704)', async () => {
     vi.mocked(getTradingCosts).mockReturnValue(new Promise(() => {}));
-    const { container } = render(<TradingCosts owners={solo} />);
+    const { container } = render(<TradingCosts owners={solo} />, { wrapper: MemoryRouter });
 
     expect(await screen.findAllByRole('status')).not.toHaveLength(0);
     expect(container.querySelector('.animate-pulse')).not.toBeNull();
   });
 
   it('shows unknown figures as unknown and spread as not measured', async () => {
-    render(<TradingCosts owners={solo} />);
+    render(<TradingCosts owners={solo} />, { wrapper: MemoryRouter });
     expect(
       await screen.findByText(/leave out balancing or estimated rows/)
     ).toBeInTheDocument();
@@ -153,7 +154,7 @@ describe('TradingCosts', () => {
   });
 
   it('links each platform to its source with the date read, and flags old figures', async () => {
-    render(<TradingCosts owners={solo} />);
+    render(<TradingCosts owners={solo} />, { wrapper: MemoryRouter });
 
     const section = await screen.findByRole('region', {
       name: 'The same trades under each tariff',
@@ -189,7 +190,7 @@ describe('TradingCosts', () => {
       ],
     }));
 
-    render(<TradingCosts owners={pair} />);
+    render(<TradingCosts owners={pair} />, { wrapper: MemoryRouter });
 
     expect(await screen.findByTestId('trading-costs-scope')).toHaveTextContent(
       'All owners'
@@ -218,7 +219,7 @@ describe('TradingCosts', () => {
     render(
       <TradingCosts
         owners={[{ ...pair[0], full_name: 'Alex Example' }, pair[1]]}
-      />
+      />, { wrapper: MemoryRouter }
     );
 
     expect(
@@ -236,7 +237,7 @@ describe('TradingCosts', () => {
       ],
     });
 
-    render(<TradingCosts owners={solo} />);
+    render(<TradingCosts owners={solo} />, { wrapper: MemoryRouter });
 
     expect(
       await screen.findByTestId('trading-costs-last12')
@@ -246,14 +247,14 @@ describe('TradingCosts', () => {
   it('reports a failed load', async () => {
     vi.mocked(getTradingCosts).mockRejectedValue(new Error('boom'));
 
-    render(<TradingCosts owners={solo} />);
+    render(<TradingCosts owners={solo} />, { wrapper: MemoryRouter });
 
     expect(await screen.findByRole('alert')).toHaveTextContent('boom');
   });
 
   it("covers only a group's members, labelling a lone member by owner", async () => {
     render(
-      <TradingCosts owners={pair} members={['Kid']} groupName="Children" />
+      <TradingCosts owners={pair} members={['Kid']} groupName="Children" />, { wrapper: MemoryRouter }
     );
 
     // A one-member selection is that owner's report, tariff comparison included.
@@ -268,7 +269,7 @@ describe('TradingCosts', () => {
   });
 
   it('fetches the chosen owner only', async () => {
-    render(<TradingCosts owners={pair} owner="alex" />);
+    render(<TradingCosts owners={pair} owner="alex" />, { wrapper: MemoryRouter });
 
     await screen.findByTestId('trading-costs-scope');
     expect(getTradingCosts).toHaveBeenCalledTimes(1);
@@ -276,7 +277,7 @@ describe('TradingCosts', () => {
   });
 
   it('says so when no member of the group is a known owner', () => {
-    render(<TradingCosts owners={pair} members={['gone']} />);
+    render(<TradingCosts owners={pair} members={['gone']} />, { wrapper: MemoryRouter });
 
     expect(
       screen.getByText('No known owners are in this selection.')
@@ -285,7 +286,7 @@ describe('TradingCosts', () => {
   });
 
   it('does not widen a group with no members to every owner', () => {
-    render(<TradingCosts owners={pair} members={[]} />);
+    render(<TradingCosts owners={pair} members={[]} />, { wrapper: MemoryRouter });
 
     expect(
       screen.getByText('No known owners are in this selection.')
@@ -294,7 +295,7 @@ describe('TradingCosts', () => {
   });
 
   it('fetches nothing before any owner is known', () => {
-    render(<TradingCosts owners={[]} />);
+    render(<TradingCosts owners={[]} />, { wrapper: MemoryRouter });
 
     expect(getTradingCosts).not.toHaveBeenCalled();
   });

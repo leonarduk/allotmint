@@ -2,15 +2,21 @@ import type { Account } from '../types';
 import { accountLabel, pensionAccountKind } from './accountTypes';
 import { hasUnvaluedMoney, nonPensionSavings } from './nonPensionSavings';
 
-export type SnapshotLine = { key: string; label: string; value: number | null };
+export type SnapshotLine = {
+  key: string;
+  /** The account id (`account_type`), for linking to the account. */
+  account: string;
+  label: string;
+  value: number | null;
+};
 
 export type PersonSnapshot = {
   pensionLines: SnapshotLine[];
   savingsLines: SnapshotLine[];
   pensionTotal: number;
   savingsTotal: number;
-  /** Labels of accounts holding something with no pound value, so totals are partial. */
-  unvalued: string[];
+  /** Accounts holding something with no pound value, so totals are partial. */
+  unvalued: Pick<SnapshotLine, 'account' | 'label'>[];
 };
 
 const sumValues = (accounts: Account[]): number =>
@@ -18,6 +24,7 @@ const sumValues = (accounts: Account[]): number =>
 
 const toLine = (account: Account, index: number): SnapshotLine => ({
   key: `${account.account_type}-${index}`,
+  account: account.account_type,
   label: accountLabel(account),
   value: account.value_estimate_gbp ?? null,
 });
@@ -35,7 +42,7 @@ export function personSnapshot(accounts: Account[]): PersonSnapshot {
   );
   const unvalued = [...pensions, ...savings]
     .filter(hasUnvaluedMoney)
-    .map(accountLabel);
+    .map((a) => ({ account: a.account_type, label: accountLabel(a) }));
   return {
     pensionLines: pensions.map(toLine),
     savingsLines: savings.map(toLine),

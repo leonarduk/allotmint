@@ -14,6 +14,7 @@ import { useReportingCurrency } from '../hooks/useReportingCurrency';
 import { CostBasisCsvImport } from './CostBasisCsvImport';
 import { CostEstimateButton } from './CostEstimateButton';
 import tableStyles from '../styles/table.module.css';
+import { AccountLink } from './AccountLink';
 
 /** Rows shown before "Show all": enough to recover most of the value (#7825). */
 export const CHECKLIST_TOP_COUNT = 10;
@@ -100,7 +101,10 @@ export function CostBasisChecklist({ accounts, onImported }: Props) {
                 {gap.name !== gap.ticker && ` ${gap.name}`}
               </td>
               <td className={tableStyles.cell}>
-                {gap.owner ? `${gap.owner} · ${gap.account}` : gap.account}
+                {gap.owner && `${gap.owner} · `}
+                <AccountLink owner={gap.owner} account={gap.account}>
+                  {gap.account}
+                </AccountLink>
               </td>
               <td className={`${tableStyles.cell} ${tableStyles.right}`}>
                 {gap.marketValue === null

@@ -50,6 +50,7 @@ import {
   collectTradeMarkers,
   type TradeMarker,
 } from "./instrumentTradeMarkers";
+import { AccountLink } from "./AccountLink";
 
 type Variant = "drawer" | "standalone";
 
@@ -463,12 +464,18 @@ export function InstrumentPositionsTable({
     ));
 
   const accountLink = (pos: Position) => (
-    <Link
-      to={`/portfolio/${encodeURIComponent(pos.owner ?? "")}`}
-      style={{ color: linkColor, textDecoration: "none" }}
-    >
-      {resolveOwnerName ? resolveOwnerName(pos.owner) : pos.owner} – {pos.account}
-    </Link>
+    <>
+      <Link
+        to={`/portfolio/${encodeURIComponent(pos.owner ?? "")}`}
+        style={{ color: linkColor, textDecoration: "none" }}
+      >
+        {resolveOwnerName ? resolveOwnerName(pos.owner) : pos.owner}
+      </Link>
+      {" – "}
+      <AccountLink owner={pos.owner} account={pos.account}>
+        {pos.account}
+      </AccountLink>
+    </>
   );
 
   return (

@@ -8,6 +8,7 @@ import {
   type GuardianUnavailable,
 } from "../api";
 import { money } from "../lib/money";
+import { AccountLink } from "./AccountLink";
 
 /** Pence (`*_minor`) to a £ string. */
 const formatMinor = (minor: number | null | undefined): string => money(minor == null ? null : minor / 100);
@@ -88,7 +89,13 @@ function ContributionsTable({ report }: { report: AllowanceGuardianReport }) {
         {rows.map((row) => (
           <tr key={`${row.account}-${row.source}-${row.expected_date}-${row.label ?? ""}`}>
             <td className="border p-1">{row.expected_date}</td>
-            <td className="border p-1">{row.label ?? row.account}</td>
+            <td className="border p-1">
+              {row.label ?? (
+                <AccountLink owner={report.owner} account={row.account}>
+                  {row.account}
+                </AccountLink>
+              )}
+            </td>
             <td className="border p-1 text-right">{formatMinor(row.expected_amount_minor)}</td>
             <td className="border p-1 text-right">{formatMinor(row.received_amount_minor)}</td>
             <td className="border p-1">{t(`allowanceGuardian.status.${row.status}`)}</td>

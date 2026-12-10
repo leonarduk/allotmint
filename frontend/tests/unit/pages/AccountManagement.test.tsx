@@ -115,6 +115,12 @@ describe("Account management page", () => {
     vi.mocked(api.getPortfolio).mockClear();
   });
 
+  it("links each account so it can be opened in a new tab", async () => {
+    renderPage();
+    const account = await screen.findByRole("link", { name: /Main ISA/ });
+    expect(account.getAttribute("href")).toMatch(/^\/accounts\?owner=[^&]+&account=[^&]+$/);
+  });
+
   it("shows no positions section on a cash-only account", async () => {
     renderPage();
     await screen.findByText(/monthly top up/);
@@ -141,7 +147,7 @@ describe("Account management page", () => {
   it("shows a collapsed positions section, without cash rows, on a non-cash account", async () => {
     const user = userEvent.setup();
     renderPage();
-    await user.click(await screen.findByRole("button", { name: /Main ISA/ }));
+    await user.click(await screen.findByRole("link", { name: /Main ISA/ }));
 
     const toggle = await screen.findByRole("button", { name: "Positions" });
     expect(toggle).toHaveAttribute("aria-expanded", "false");
@@ -176,7 +182,7 @@ describe("Account management page", () => {
 
     expect(await screen.findByRole("heading", { name: "Account management" })).toBeInTheDocument();
     expect(await screen.findByRole("option", { name: "Alice Example" })).toBeInTheDocument();
-    expect(await screen.findByRole("button", { name: /Rainy day/ })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: /Rainy day/ })).toBeInTheDocument();
     expect(await screen.findByText(/monthly top up/)).toBeInTheDocument();
   });
 
@@ -195,7 +201,7 @@ describe("Account management page", () => {
     const user = userEvent.setup();
     renderPage();
 
-    await user.click(await screen.findByRole("button", { name: /Main ISA/ }));
+    await user.click(await screen.findByRole("link", { name: /Main ISA/ }));
     await user.click(screen.getByRole("button", { name: /Add transaction/i }));
 
     expect(screen.queryByText(/A cash ISA accepts cash transactions only/)).not.toBeInTheDocument();
@@ -227,7 +233,7 @@ describe("Account management page", () => {
 
     await screen.findByText(/monthly top up/);
     await user.click(screen.getByRole("button", { name: "Edit transaction" }));
-    await user.click(screen.getByRole("button", { name: /Main ISA/ }));
+    await user.click(screen.getByRole("link", { name: /Main ISA/ }));
 
     expect(screen.queryByRole("combobox", { name: "Type" })).not.toBeInTheDocument();
   });
@@ -240,7 +246,7 @@ describe("Account management page", () => {
     );
     renderPage();
 
-    await screen.findByRole("button", { name: /Rainy day/ });
+    await screen.findByRole("link", { name: /Rainy day/ });
     await user.click(screen.getByRole("button", { name: "Remove user" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Owner still holds accounts: isa.json");
@@ -257,7 +263,7 @@ describe("Account management page", () => {
 
   it.each([
     ["another user is selected", (user: User) => user.selectOptions(screen.getByRole("combobox", { name: "Select a household user" }), "bob")],
-    ["another account is selected", (user: User) => user.click(screen.getByRole("button", { name: /Main ISA/ }))],
+    ["another account is selected", (user: User) => user.click(screen.getByRole("link", { name: /Main ISA/ }))],
     ["an editor is opened", (user: User) => user.click(screen.getByRole("button", { name: "Edit account" }))],
     ["another removal starts", (user: User) => user.click(screen.getByRole("button", { name: "Remove account" }))],
   ])("clears a failed action's error when %s (#11642)", async (_case, act) => {
@@ -270,7 +276,7 @@ describe("Account management page", () => {
     vi.mocked(api.deleteAccount).mockResolvedValue({ status: "deleted" } as never);
     renderPage();
 
-    await screen.findByRole("button", { name: /Rainy day/ });
+    await screen.findByRole("link", { name: /Rainy day/ });
     await user.click(screen.getByRole("button", { name: "Remove user" }));
     await screen.findByRole("alert");
     await act(user);
@@ -285,7 +291,7 @@ describe("Account management page", () => {
     vi.mocked(api.deleteAccount).mockResolvedValue({ status: "deleted", owner: "alice", account: "isa", transactions_deleted: 0 });
     renderPage();
 
-    await screen.findByRole("button", { name: /Rainy day/ });
+    await screen.findByRole("link", { name: /Rainy day/ });
     await user.click(screen.getByRole("button", { name: "Remove account" }));
 
     expect(confirmSpy).toHaveBeenCalled();
@@ -327,7 +333,7 @@ describe("Account management page", () => {
       .mockResolvedValue({ status: "deleted" } as never);
     renderPage();
 
-    await screen.findByRole("button", { name: /Rainy day/ });
+    await screen.findByRole("link", { name: /Rainy day/ });
     await user.click(screen.getByRole("button", { name: "Remove account" }));
 
     await waitFor(() => expect(api.deleteAccount).toHaveBeenLastCalledWith("alice", "isa", true));
@@ -430,7 +436,7 @@ describe("Account management page", () => {
     renderPage();
 
     await screen.findByText(/monthly top up/);
-    await user.click(screen.getByRole("button", { name: /Main ISA/ }));
+    await user.click(screen.getByRole("link", { name: /Main ISA/ }));
     vi.mocked(api.getPortfolio).mockResolvedValue({
       ...portfolio,
       accounts: portfolio.accounts.map((entry) => ({ ...entry, account_type: entry.account_type.toUpperCase() })),
@@ -441,7 +447,7 @@ describe("Account management page", () => {
 
     await waitFor(() => expect(api.getPortfolio).toHaveBeenCalledTimes(2));
     expect(await screen.findByText("Imported 1 transaction.")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Main ISA/ })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("link", { name: /Main ISA/ })).toHaveAttribute("aria-current", "true");
   });
 
   it("shows why a file was refused and offers nothing to import", async () => {
@@ -463,7 +469,7 @@ describe("Account management page", () => {
 
     await screen.findByText(/monthly top up/);
     await user.click(screen.getByRole("button", { name: "Import CSV" }));
-    await user.click(screen.getByRole("button", { name: /Main ISA/ }));
+    await user.click(screen.getByRole("link", { name: /Main ISA/ }));
 
     expect(screen.queryByLabelText("CSV file")).not.toBeInTheDocument();
   });
@@ -478,11 +484,11 @@ describe("Account management page", () => {
     } as never);
     renderPage();
 
-    const account = (await screen.findByRole("button", { name: /Rainy day/ })).closest("li")!;
+    const account = (await screen.findByRole("link", { name: /Rainy day/ })).closest("li")!;
     const link = await within(account).findByRole("link", { name: "Example Bank" });
 
     expect(link).toHaveAttribute("href", "https://example.com/");
-    expect(within(account).getByRole("button", { name: /Rainy day/ })).not.toContainElement(link);
+    expect(within(account).getByRole("link", { name: /Rainy day/ })).not.toContainElement(link);
     expect(screen.getByRole("heading", { name: /^Providers/ })).toBeInTheDocument();
   });
 
@@ -512,13 +518,13 @@ describe("Account management page", () => {
     } as never);
     renderPage();
 
-    const cashAccount = (await screen.findByRole("button", { name: /Rainy day/ })).closest("li")!;
+    const cashAccount = (await screen.findByRole("link", { name: /Rainy day/ })).closest("li")!;
     const cashLine = within(cashAccount).getByText("Total cash: £1,000.00");
     expect(within(cashAccount).getByText("Interest rate: 4.5% AER")).toBeInTheDocument();
     // A cash account holds no stocks, so it has no stocks line.
     expect(within(cashAccount).queryByText(/Total stocks/)).not.toBeInTheDocument();
 
-    const stocksAccount = screen.getByRole("button", { name: /Main ISA/ }).closest("li")!;
+    const stocksAccount = screen.getByRole("link", { name: /Main ISA/ }).closest("li")!;
     expect(within(stocksAccount).getByText("Total cash: £100.00")).toBeInTheDocument();
     expect(within(stocksAccount).getByText("Total stocks: £900.00")).toBeInTheDocument();
     // No rate set, so there is nothing to say about interest.
@@ -554,7 +560,7 @@ describe("Account management page", () => {
     } as never);
     renderPage();
 
-    const button = await screen.findByRole("button", { name: /savings/i, pressed: true });
+    const button = await screen.findByRole("link", { name: /savings/i, current: true });
     const card = button.closest("li")!;
     const shown = within(card).getByText((_, node) => node?.tagName === "SPAN" && /Total cash/.test(node.textContent ?? ""));
     // Intl writes USD as "$" or "US$" depending on the locale data.
@@ -578,7 +584,7 @@ describe("Account management page", () => {
     } as never);
     renderPage();
 
-    const button = await screen.findByRole("button", { name: /savings/i, pressed: true });
+    const button = await screen.findByRole("link", { name: /savings/i, current: true });
     expect(within(button.closest("li")!).getByText("Total cash: £105.00")).toBeInTheDocument();
   });
 });
@@ -600,7 +606,7 @@ describe("Account management deep links (#11661)", () => {
     vi.mocked(api.deleteOwner).mockReset();
   });
 
-  const pressed = (name: RegExp) => screen.findByRole("button", { name, pressed: true });
+  const pressed = (name: RegExp) => screen.findByRole("link", { name, current: true });
   const params = () => Object.fromEntries(new URLSearchParams(search));
   const userSelect = () => screen.getByLabelText("Select a household user");
 
@@ -627,7 +633,7 @@ describe("Account management deep links (#11661)", () => {
     renderPage();
     await waitFor(() => expect(params()).toEqual({ owner: "alice", account: "isa" }));
 
-    await user.click(await screen.findByRole("button", { name: /Main ISA/ }));
+    await user.click(await screen.findByRole("link", { name: /Main ISA/ }));
     await waitFor(() => expect(params()).toEqual({ owner: "alice", account: "isa-2" }));
 
     await user.selectOptions(userSelect(), "bob");

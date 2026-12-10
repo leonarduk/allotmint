@@ -18,6 +18,8 @@ import { ViewingOwner } from '../components/ViewingOwner';
 import { OwnerSelector } from '../components/OwnerSelector';
 import { useDefaultOwner } from '../hooks/useDefaultOwner';
 import { sanitizeOwners } from '../utils/owners';
+import { AccountLink } from '../components/AccountLink';
+import { joinNodes, withNode } from '../utils/accountSentences';
 
 function Indications({ report }: { report: CashDragReport }) {
   const { t } = useTranslation();
@@ -33,15 +35,21 @@ function Indications({ report }: { report: CashDragReport }) {
       <ul>
         {items.map((item) => (
           <li key={item.account_id}>
-            {t('cashDrag.indicationLine', {
-              account: item.account,
-              provider: item.provider,
-              label: item.label,
-              rate: ratePct(item.rate_pct),
-              current: ratePct(item.current_rate_pct),
-              amount: money(item.amount_gbp),
-              date: item.as_of,
-            })}{' '}
+            {withNode(
+              (account) =>
+                t('cashDrag.indicationLine', {
+                  account,
+                  provider: item.provider,
+                  label: item.label,
+                  rate: ratePct(item.rate_pct),
+                  current: ratePct(item.current_rate_pct),
+                  amount: money(item.amount_gbp),
+                  date: item.as_of,
+                }),
+              <AccountLink owner={report.owner} account={item.account_id}>
+                {item.account}
+              </AccountLink>
+            )}{' '}
             <a
               href={item.source_url}
               target="_blank"
@@ -204,9 +212,19 @@ function Report({ owner, access }: { owner: string; access: CashDragAccess }) {
       {report.accounts.length === 0 && <p>{t('cashDrag.noAccounts')}</p>}
       {report.unvalued_accounts.length > 0 && (
         <p>
-          {t('cashDrag.unvalued', {
-            accounts: report.unvalued_accounts.map((a) => a.account).join(', '),
-          })}
+          {withNode(
+            (accounts) => t('cashDrag.unvalued', { accounts }),
+            joinNodes(
+              report.unvalued_accounts.map((a) => ({
+                key: a.account_id,
+                node: (
+                  <AccountLink owner={report.owner} account={a.account_id}>
+                    {a.account}
+                  </AccountLink>
+                ),
+              }))
+            )
+          )}
         </p>
       )}
       {report.accounts.map((account) => (
@@ -217,8 +235,11 @@ function Report({ owner, access }: { owner: string; access: CashDragAccess }) {
           onReserveSaved={() => setVersion((current) => current + 1)}
         />
       ))}
-      <CashDragHistorySection history={report.history} />
-      <CashDragFundsSection funds={report.funds} />
+      <CashDragHistorySection
+        owner={report.owner}
+        history={report.history}
+      />
+      <CashDragFundsSection owner={report.owner} funds={report.funds} />
     </>
   );
 }

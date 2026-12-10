@@ -1388,6 +1388,7 @@ export function GroupPortfolioView({ slug, owners, onTradeInfo }: Props) {
           allInAccounts={allInCost.accounts}
           window={allInCostData?.window}
           scope={[activeOwner, activeAccountType].filter(Boolean).join(" / ")}
+          owner={activeOwner ?? undefined}
         />
       )}
 

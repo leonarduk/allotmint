@@ -85,7 +85,7 @@ describe("TaxTools", () => {
   });
 
   it("loads the owner portfolio when an owner is selected", async () => {
-    render(<TaxTools section="harvest" />);
+    render(<TaxTools section="harvest" />, { wrapper: MemoryRouter });
 
     await screen.findByLabelText(/portfolio owner/i);
     await screen.findByRole("checkbox", { name: /abc/i });
@@ -96,7 +96,7 @@ describe("TaxTools", () => {
   it("calls harvest API with selected holdings and shows results", async () => {
     harvestMock.mockResolvedValue({ trades: [{ ticker: "ABC", loss: 123 }] });
 
-    render(<TaxTools section="harvest" />);
+    render(<TaxTools section="harvest" />, { wrapper: MemoryRouter });
 
     const checkbox = await screen.findByRole("checkbox", { name: /abc/i });
     fireEvent.click(checkbox);
@@ -120,7 +120,7 @@ describe("TaxTools", () => {
         }),
     );
 
-    render(<TaxTools section="harvest" />);
+    render(<TaxTools section="harvest" />, { wrapper: MemoryRouter });
 
     const checkbox = await screen.findByRole("checkbox", { name: /abc/i });
     fireEvent.click(checkbox);
@@ -143,7 +143,7 @@ describe("TaxTools", () => {
       }),
     );
 
-    render(<TaxTools section="allowances" />);
+    render(<TaxTools section="allowances" />, { wrapper: MemoryRouter });
 
     expect(await screen.findByRole("status", { name: /loading/i })).toBeInTheDocument();
     expect(screen.queryByText(/tax year 2024/i)).not.toBeInTheDocument();
@@ -159,7 +159,7 @@ describe("TaxTools", () => {
   });
 
   it("renders allowance data", async () => {
-    render(<TaxTools section="allowances" />);
+    render(<TaxTools section="allowances" />, { wrapper: MemoryRouter });
 
     await screen.findByText(/tax year 2024/i);
     expect(screen.getByText(/used £1,000.00 of £20,000.00 total/i)).toBeInTheDocument();
@@ -194,7 +194,7 @@ describe("TaxTools", () => {
       },
       allowances: { pension: { used: 380, limit: 60000, remaining: 59620 } },
     });
-    render(<TaxTools section="allowances" />);
+    render(<TaxTools section="allowances" />, { wrapper: MemoryRouter });
 
     const context = await screen.findByTestId("allowance-context");
     expect(context).toHaveTextContent("Tax year ends 5 April 2027 (117 days left)");
@@ -239,7 +239,7 @@ describe("TaxTools", () => {
       planned_pension: { unreadable: true },
       allowances: { isa: { used: 1000, limit: 20000, remaining: 19000 } },
     });
-    render(<TaxTools section="allowances" />);
+    render(<TaxTools section="allowances" />, { wrapper: MemoryRouter });
 
     const context = await screen.findByTestId("allowance-context");
     expect(context).toHaveTextContent("could not be read");
@@ -247,7 +247,7 @@ describe("TaxTools", () => {
   });
 
   it("shows the owner being viewed", async () => {
-    render(<TaxTools section="allowances" />);
+    render(<TaxTools section="allowances" />, { wrapper: MemoryRouter });
 
     expect(await screen.findByTestId("viewing-owner")).toHaveTextContent("Viewing: alice");
   });
@@ -261,7 +261,7 @@ describe("TaxTools", () => {
       },
     });
 
-    render(<TaxTools section="allowances" />);
+    render(<TaxTools section="allowances" />, { wrapper: MemoryRouter });
 
     const tables = await screen.findAllByRole("table");
     const allowancesTable = tables.find((table) =>
@@ -294,7 +294,7 @@ describe("TaxTools", () => {
       { owner: "bob", accounts: ["gpp"] },
     ]);
 
-    render(<TaxTools section="allowances" />);
+    render(<TaxTools section="allowances" />, { wrapper: MemoryRouter });
 
     expect(
       await screen.findByText(/choose a portfolio owner to see their allowance usage/i),
@@ -329,7 +329,7 @@ describe("TaxTools", () => {
         }}
       >
         <TaxTools section="allowances" />
-      </AuthContext.Provider>,
+      </AuthContext.Provider>, { wrapper: MemoryRouter }
     );
 
     await waitFor(() => expect(setSelectedOwner).toHaveBeenCalledWith("steve"));
@@ -343,7 +343,7 @@ describe("TaxTools", () => {
   });
 
   it("drops the empty placeholder once an owner is selected", async () => {
-    render(<TaxTools section="allowances" />);
+    render(<TaxTools section="allowances" />, { wrapper: MemoryRouter });
 
     const select = await screen.findByLabelText(/portfolio owner/i);
     await screen.findByRole("option", { name: "bob" });
@@ -369,13 +369,13 @@ describe("TaxTools", () => {
       { owner: "bob", accounts: ["gpp"] },
     ]);
 
-    render(<TaxTools section="allowances" />);
+    render(<TaxTools section="allowances" />, { wrapper: MemoryRouter });
 
     await waitFor(() => expect(setSelectedOwner).toHaveBeenCalledWith("alice"));
   });
 
   it("allows manual entry through the advanced toggle", async () => {
-    render(<TaxTools section="harvest" />);
+    render(<TaxTools section="harvest" />, { wrapper: MemoryRouter });
 
     const advancedToggle = await screen.findByLabelText(/advanced/i);
     fireEvent.click(advancedToggle);
@@ -402,7 +402,7 @@ describe("TaxTools", () => {
   });
 
   it("shows validation error when no positions are selected", async () => {
-    render(<TaxTools section="harvest" />);
+    render(<TaxTools section="harvest" />, { wrapper: MemoryRouter });
 
     await screen.findByRole("checkbox", { name: /abc/i });
 
@@ -450,7 +450,7 @@ describe("TaxTools", () => {
         ]),
       );
 
-      render(<TaxTools section="harvest" />);
+      render(<TaxTools section="harvest" />, { wrapper: MemoryRouter });
 
       await screen.findByRole("checkbox", { name: /giax/i });
       expect(screen.queryByRole("checkbox", { name: /isax/i })).not.toBeInTheDocument();
@@ -465,7 +465,7 @@ describe("TaxTools", () => {
         ]),
       );
 
-      render(<TaxTools section="harvest" />);
+      render(<TaxTools section="harvest" />, { wrapper: MemoryRouter });
 
       expect(
         await screen.findByText(/losses there can't be used against capital gains tax/i),
@@ -481,7 +481,7 @@ describe("TaxTools", () => {
         ]),
       );
 
-      render(<TaxTools section="harvest" />);
+      render(<TaxTools section="harvest" />, { wrapper: MemoryRouter });
 
       expect(
         await screen.findByText(/outside capital gains tax/i),
@@ -512,7 +512,7 @@ describe("TaxTools", () => {
         ]),
       );
 
-      render(<TaxTools section="harvest" />);
+      render(<TaxTools section="harvest" />, { wrapper: MemoryRouter });
 
       const checkbox = await screen.findByRole("checkbox", { name: /isxf\.l/i });
       const row = checkbox.closest("tr")!;

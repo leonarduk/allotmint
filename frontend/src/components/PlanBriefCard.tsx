@@ -12,6 +12,8 @@ import type {
   PlanBriefSummary,
   PlanBriefTrigger,
 } from '../types';
+import { AccountLink } from './AccountLink';
+import { withNode } from '../utils/accountSentences';
 
 const gbp = new Intl.NumberFormat('en-GB', {
   style: 'currency',
@@ -225,12 +227,18 @@ function BriefBody({ brief }: { brief: PlanBrief }) {
         <ul className="mb-3 list-disc pl-5 text-sm">
           {idleCash.map((row) => (
             <li key={row.account_id}>
-              {t('planBrief.idleCash', {
-                account: row.account,
-                amount: gbp.format(row.cash_gbp),
-                days: row.days_uninvested,
-                count: row.days_uninvested ?? 0,
-              })}
+              {withNode(
+                (account) =>
+                  t('planBrief.idleCash', {
+                    account,
+                    amount: gbp.format(row.cash_gbp),
+                    days: row.days_uninvested,
+                    count: row.days_uninvested ?? 0,
+                  }),
+                <AccountLink owner={brief.owner} account={row.account_id}>
+                  {row.account}
+                </AccountLink>
+              )}
             </li>
           ))}
         </ul>

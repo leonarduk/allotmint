@@ -82,6 +82,7 @@ import type {
   GroupingMode,
   RowWithCost,
 } from "./instrumentTable/types";
+import { AccountLink } from "./AccountLink";
 
 const VIEW_PRESET_STORAGE_KEY = "holdingsTableViewPreset";
 const ESTIMATED_ROW_HEIGHT = 32;
@@ -136,6 +137,8 @@ type IndexedGroupRow = RowWithCost & { __holdingsIndex: number };
 
 type HoldingsTableRow = Holding & Partial<TrailingChanges> & {
   source_account?: string;
+  source_account_id?: string;
+  owner?: string;
   row_key?: string;
   grouping?: string | null;
   change_7d_pct?: number | null;
@@ -1173,7 +1176,11 @@ export function HoldingsTable({
                   .join(" ") || undefined}
               >
                 {showAccount && (
-                  <td className={tableStyles.cell}>{h.source_account}</td>
+                  <td className={tableStyles.cell}>
+                    <AccountLink owner={h.owner} account={h.source_account_id}>
+                      {h.source_account}
+                    </AccountLink>
+                  </td>
                 )}
                 <td className={tableStyles.cell}>
                   <button

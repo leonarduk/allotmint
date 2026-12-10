@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CashDeploymentRun } from '@/types';
 import CashDeploymentCard from '@/components/CashDeploymentCard';
 import { orderListText, pounds } from '@/lib/cashDeployment';
+import { MemoryRouter } from 'react-router-dom';
 
 const mockGet = vi.hoisted(() => vi.fn());
 const mockCreate = vi.hoisted(() => vi.fn());
@@ -110,7 +111,7 @@ describe('CashDeploymentCard', () => {
 
   it('shows progress and the order list per your plan', async () => {
     mockGet.mockResolvedValue(makeRun());
-    render(<CashDeploymentCard owner="alex" accounts={ACCOUNTS} />);
+    render(<CashDeploymentCard owner="alex" accounts={ACCOUNTS} />, { wrapper: MemoryRouter });
     expect(await screen.findByText(/On schedule/)).toBeInTheDocument();
     expect(screen.getByText(/per your plan/i)).toBeInTheDocument();
     expect(screen.getByText('VWX.L')).toBeInTheDocument();
@@ -122,7 +123,7 @@ describe('CashDeploymentCard', () => {
     const run = makeRun();
     run.schedules[0].tranche = { ...TRANCHE, cash_basis: 'new_money' };
     mockGet.mockResolvedValue(run);
-    render(<CashDeploymentCard owner="alex" accounts={ACCOUNTS} />);
+    render(<CashDeploymentCard owner="alex" accounts={ACCOUNTS} />, { wrapper: MemoryRouter });
     expect(
       await screen.findByTestId('cash-deployment-new-money')
     ).toHaveTextContent(/sized as new money/);
@@ -132,7 +133,7 @@ describe('CashDeploymentCard', () => {
     const run = makeRun();
     run.schedules[0].tranche = { ...TRANCHE, cash_basis: 'held_cash' };
     mockGet.mockResolvedValue(run);
-    render(<CashDeploymentCard owner="alex" accounts={ACCOUNTS} />);
+    render(<CashDeploymentCard owner="alex" accounts={ACCOUNTS} />, { wrapper: MemoryRouter });
     expect(await screen.findByText('VWX.L')).toBeInTheDocument();
     expect(
       screen.queryByTestId('cash-deployment-new-money')
@@ -142,7 +143,7 @@ describe('CashDeploymentCard', () => {
   it('saves the schedule the owner entered, in pence', async () => {
     mockGet.mockResolvedValue(makeRun({ schedules: [] }));
     mockCreate.mockResolvedValue(SCHEDULE);
-    render(<CashDeploymentCard owner="alex" accounts={ACCOUNTS} />);
+    render(<CashDeploymentCard owner="alex" accounts={ACCOUNTS} />, { wrapper: MemoryRouter });
     expect(await screen.findByText('No schedules yet.')).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText('Total (£)'), {
       target: { value: '12000.50' },
@@ -167,7 +168,7 @@ describe('CashDeploymentCard', () => {
   it('keeps the entered total when saving fails', async () => {
     mockGet.mockResolvedValue(makeRun({ schedules: [] }));
     mockCreate.mockRejectedValue(new Error('Unknown account'));
-    render(<CashDeploymentCard owner="alex" accounts={ACCOUNTS} />);
+    render(<CashDeploymentCard owner="alex" accounts={ACCOUNTS} />, { wrapper: MemoryRouter });
     await screen.findByText('No schedules yet.');
     fireEvent.change(screen.getByLabelText('Total (£)'), {
       target: { value: '500' },
@@ -182,7 +183,7 @@ describe('CashDeploymentCard', () => {
   it('pauses a schedule without changing what the owner chose', async () => {
     mockGet.mockResolvedValue(makeRun());
     mockUpdate.mockResolvedValue({ ...SCHEDULE, status: 'paused' });
-    render(<CashDeploymentCard owner="alex" accounts={ACCOUNTS} />);
+    render(<CashDeploymentCard owner="alex" accounts={ACCOUNTS} />, { wrapper: MemoryRouter });
     fireEvent.click(await screen.findByRole('button', { name: 'Pause' }));
     await waitFor(() => expect(mockUpdate).toHaveBeenCalled());
     const { id: _id, created: _created, ...chosen } = SCHEDULE;
@@ -194,7 +195,7 @@ describe('CashDeploymentCard', () => {
 
   it('shows a load error', async () => {
     mockGet.mockRejectedValue(new Error('boom'));
-    render(<CashDeploymentCard owner="alex" accounts={ACCOUNTS} />);
+    render(<CashDeploymentCard owner="alex" accounts={ACCOUNTS} />, { wrapper: MemoryRouter });
     expect(
       await screen.findByText(/Could not load schedules: boom/)
     ).toBeInTheDocument();

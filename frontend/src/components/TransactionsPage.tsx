@@ -37,6 +37,8 @@ import { TransactionsTable } from './transactions/TransactionsTable';
 import { TradeJournalPrompt } from './TradeJournalPrompt';
 import { useTransactionsTableState } from '../hooks/useTransactionsTableState';
 import surface from '../styles/surface.module.css';
+import { AccountLink } from './AccountLink';
+import { withNode } from '../utils/accountSentences';
 
 type Props = {
   owners: OwnerSummary[];
@@ -691,10 +693,19 @@ export function TransactionsPage({ owners, inputOnly = false }: Props) {
                 className="rounded border border-[var(--surface-card-border)] p-2 text-sm"
               >
                 <div className="font-medium">
-                  {t('transactionsPage.accountSummary', {
-                    account: entry.display_name ?? entry.account_type.toUpperCase(),
-                    holdingCount: entry.holding_count,
-                  })}
+                  {withNode(
+                    (account) =>
+                      t('transactionsPage.accountSummary', {
+                        account,
+                        holdingCount: entry.holding_count,
+                      }),
+                    <AccountLink
+                      owner={manualOwner.trim()}
+                      account={entry.account_type}
+                    >
+                      {entry.display_name ?? entry.account_type.toUpperCase()}
+                    </AccountLink>
+                  )}
                 </div>
                 <div className={surface.surfaceMuted}>{entry.currency}</div>
               </li>

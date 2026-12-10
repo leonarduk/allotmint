@@ -60,6 +60,10 @@ globalThis.ResizeObserver = ResizeObserver;
 
 import { InstrumentDetail } from "@/components/InstrumentDetail";
 
+// The owner and account in a positions cell are two separate links.
+const cellWithText = (text: string) => (_: string, element: Element | null) =>
+  element?.tagName === "TD" && element.textContent === text;
+
 describe("InstrumentDetail", () => {
   const mockGetInstrumentDetail = getInstrumentDetail as unknown as Mock;
   const mockGetInstrumentIntraday = getInstrumentIntraday as unknown as Mock;
@@ -345,7 +349,7 @@ describe("InstrumentDetail", () => {
       <InstrumentDetail ticker="ABC.L" name="ABC" onClose={() => {}} />,
     );
 
-    await screen.findByText("Alice – Acct");
+    await screen.findByText(cellWithText("Alice – Acct"));
     const toggle = screen.getByLabelText('Relative view');
     await userEvent.click(toggle);
 
@@ -430,7 +434,7 @@ describe("InstrumentDetail", () => {
       mockGetInstrumentDetail.mockResolvedValue({ prices: [], positions, currency: null });
       i18n.changeLanguage("en");
       renderWithConfig(<InstrumentDetail ticker="ABC.L" name="ABC" onClose={() => {}} />);
-      await screen.findByText(`${positions.length ? "steve – SIPP" : "No positions"}`);
+      await screen.findByText(cellWithText(positions.length ? "steve – SIPP" : "No positions"));
     };
 
     const rowCells = (row: HTMLElement) =>
@@ -457,7 +461,7 @@ describe("InstrumentDetail", () => {
       ]) {
         expect(screen.getByRole("columnheader", { name: header })).toBeInTheDocument();
       }
-      const row = screen.getByText("steve – SIPP").closest("tr")!;
+      const row = screen.getByText(cellWithText("steve – SIPP")).closest("tr")!;
       expect(rowCells(row)).toEqual([
         "steve – SIPP",
         "73.0000",
@@ -497,7 +501,7 @@ describe("InstrumentDetail", () => {
       ]) {
         expect(screen.queryByRole("columnheader", { name: hidden })).toBeNull();
       }
-      const row = screen.getByText("steve – SIPP").closest("tr")!;
+      const row = screen.getByText(cellWithText("steve – SIPP")).closest("tr")!;
       expect(rowCells(row)).toEqual(["steve – SIPP", "20.0%", "24.1%", "87.6%", "2024-01-02", "100"]);
     });
 
@@ -516,7 +520,7 @@ describe("InstrumentDetail", () => {
         },
       ]);
 
-      const row = screen.getByText("steve – SIPP").closest("tr")!;
+      const row = screen.getByText(cellWithText("steve – SIPP")).closest("tr")!;
       const cells = rowCells(row);
       // Avg cost, Cost, Gain £, Gain % are N/A; market value still shows.
       expect(cells.slice(2, 4)).toEqual(["N/A", "N/A"]);
@@ -544,7 +548,7 @@ describe("InstrumentDetail", () => {
         },
       ]);
 
-      const row = screen.getByText("steve – SIPP").closest("tr")!;
+      const row = screen.getByText(cellWithText("steve – SIPP")).closest("tr")!;
       const cells = row.querySelectorAll("td");
       // Avg cost, Cost, Gain £, Gain % all carry the book-suspect explanation.
       for (const idx of [2, 3, 6, 7]) {
@@ -560,7 +564,7 @@ describe("InstrumentDetail", () => {
         { ...fullPosition, account: "ISA" },
       ]);
 
-      const row = screen.getByText("steve – SIPP").closest("tr")!;
+      const row = screen.getByText(cellWithText("steve – SIPP")).closest("tr")!;
       expect(rowCells(row)).not.toContain("N/A");
       const tip = i18n.t("costBasisChecklist.estimateTitle", { date: "2026-10-01" });
       // Avg cost, Cost, Gain £, Gain %, Total return £ and % are each marked.

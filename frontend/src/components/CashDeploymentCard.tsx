@@ -17,6 +17,8 @@ import type {
   CashDeploymentTranche,
   RebalanceAccount,
 } from '../types';
+import { AccountLink } from './AccountLink';
+import { withNode } from '../utils/accountSentences';
 
 const errorText = (error: unknown) =>
   error instanceof Error ? error.message : String(error);
@@ -146,10 +148,12 @@ function toInput(
 }
 
 function ScheduleHeader({
+  owner,
   schedule,
   onChange,
   onDelete,
 }: {
+  owner: string;
   schedule: CashDeploymentSchedule;
   onChange: (body: CashDeploymentScheduleInput) => void;
   onDelete: () => void;
@@ -161,13 +165,19 @@ function ScheduleHeader({
   return (
     <div className="flex flex-wrap items-center justify-between gap-2">
       <h3 className="font-medium">
-        {t('cashDeployment.heading', {
-          account: schedule.account,
-          total: pounds(schedule.total_amount_minor),
-          tranches: schedule.tranches,
-          cadence: t(`cashDeployment.${schedule.cadence}`),
-          start: schedule.start_date,
-        })}{' '}
+        {withNode(
+          (account) =>
+            t('cashDeployment.heading', {
+              account,
+              total: pounds(schedule.total_amount_minor),
+              tranches: schedule.tranches,
+              cadence: t(`cashDeployment.${schedule.cadence}`),
+              start: schedule.start_date,
+            }),
+          <AccountLink owner={owner} account={schedule.account}>
+            {schedule.account}
+          </AccountLink>
+        )}{' '}
         · {t(`cashDeployment.${schedule.status}`)}
       </h3>
       <div className="flex gap-2">
@@ -183,10 +193,12 @@ function ScheduleHeader({
 }
 
 function ScheduleView({
+  owner,
   entry,
   onChange,
   onDelete,
 }: {
+  owner: string;
   entry: CashDeploymentEntry;
   onChange: (body: CashDeploymentScheduleInput) => void;
   onDelete: () => void;
@@ -196,6 +208,7 @@ function ScheduleView({
   return (
     <article className="mb-4 rounded border p-3" aria-label={schedule.id}>
       <ScheduleHeader
+        owner={owner}
         schedule={schedule}
         onChange={onChange}
         onDelete={onDelete}
@@ -494,6 +507,7 @@ export default function CashDeploymentCard({
       {run?.schedules.map((entry) => (
         <ScheduleView
           key={entry.schedule.id}
+          owner={owner}
           entry={entry}
           onChange={(body) =>
             act(() =>

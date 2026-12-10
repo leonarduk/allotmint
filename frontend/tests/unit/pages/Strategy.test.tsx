@@ -721,7 +721,11 @@ describe('Strategy page', () => {
       'href',
       '/research/EQ2'
     );
-    expect(within(trades).getAllByRole('link')).toHaveLength(3);
+    // Account headings link too, so count only the research links.
+    const research = within(trades)
+      .getAllByRole('link')
+      .filter((a) => a.getAttribute('href')?.startsWith('/research/'));
+    expect(research).toHaveLength(3);
   });
 
   it('shows an empty state when every class is in band', async () => {

@@ -214,6 +214,12 @@ def test_group_performance_summary_unknown_slug_raises_value_error(client, monke
     assert resp.json()["detail"] == "Group not found"
 
 
+def _stub_period_gain(monkeypatch):
+    """Keep the /twr tests off the real ledger rebuild behind the period gain (#11953)."""
+    gain = {"period_gain_gbp": 12.5}
+    monkeypatch.setattr(portfolio_utils, "compute_period_gain", lambda *a, **k: gain)
+
+
 def test_group_twr_success(client, monkeypatch):
     def fake(slug, days, *, pricing_date=None, group=False, include_missing_members=False):
         assert slug == "test-group"
@@ -223,6 +229,7 @@ def test_group_twr_success(client, monkeypatch):
         return 0.042, []
 
     monkeypatch.setattr(portfolio_utils, "compute_time_weighted_return", fake)
+    _stub_period_gain(monkeypatch)
     resp = client.get("/performance-group/test-group/twr")
     assert resp.status_code == 200
     assert resp.json() == {
@@ -230,6 +237,7 @@ def test_group_twr_success(client, monkeypatch):
         "time_weighted_return": 0.042,
         "partial": False,
         "missing_members": [],
+        "period_gain_gbp": 12.5,
     }
 
 
@@ -253,6 +261,7 @@ def test_group_twr_reports_partial_when_a_member_ledger_is_missing(client, monke
         return 0.042, ["ghost"]
 
     monkeypatch.setattr(portfolio_utils, "compute_time_weighted_return", fake)
+    _stub_period_gain(monkeypatch)
     resp = client.get("/performance-group/test-group/twr")
     assert resp.status_code == 200
     body = resp.json()

@@ -48,10 +48,13 @@ export function mergeTotals(rows: TradingCostTotals[]): TradingCostTotals {
  * One report over several owners: totals, years, accounts and trades are
  * combined; the per-owner tariff replay is not (it depends on each owner's
  * holdings), and the cost percentage is left unknown rather than guessed.
+ * Account labels are prefixed with the owner's name from `ownerNames`.
  */
 export function mergeReports(
-  reports: TradingCostReport[]
+  reports: TradingCostReport[],
+  ownerNames: Map<string, string>
 ): TradingCostReport {
+  const ownerName = (owner: string) => ownerNames.get(owner) ?? owner;
   const years = new Map<string, TradingCostTotals[]>();
   reports.forEach((r) =>
     r.by_year.forEach((row) => {
@@ -82,7 +85,7 @@ export function mergeReports(
       r.by_account.map((row) => ({
         ...row,
         account: `${r.owner}:${row.account}`,
-        account_label: `${r.owner} ${row.account_label}`,
+        account_label: `${ownerName(r.owner)} ${row.account_label}`,
       }))
     ),
     account_charges_last_12_months_gbp: reports.reduce(
@@ -99,7 +102,7 @@ export function mergeReports(
     excluded_accounts: reports.flatMap((r) =>
       r.excluded_accounts.map((a) => ({
         ...a,
-        account_label: `${r.owner} ${a.account_label}`,
+        account_label: `${ownerName(r.owner)} ${a.account_label}`,
       }))
     ),
     spread: { status: 'not_measured' },

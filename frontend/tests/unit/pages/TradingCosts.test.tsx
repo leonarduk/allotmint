@@ -206,6 +206,26 @@ describe('TradingCosts', () => {
     ).not.toBeInTheDocument();
   });
 
+  it("prefixes household account rows with the owner's display name (#11986)", async () => {
+    vi.mocked(getOwners).mockResolvedValue([
+      { owner: 'alex', full_name: 'Alex Example', accounts: ['isa'] },
+      { owner: 'kid', accounts: ['isa'] },
+    ]);
+    vi.mocked(getTradingCosts).mockImplementation(async (o: string) => ({
+      ...report,
+      owner: o,
+      by_account: [{ account: 'isa', account_label: 'Junior ISA', ...totals }],
+    }));
+
+    render(<TradingCosts />);
+
+    expect(
+      await screen.findByText('Alex Example Junior ISA')
+    ).toBeInTheDocument();
+    // No name on record: the id is the fallback.
+    expect(screen.getByText('kid Junior ISA')).toBeInTheDocument();
+  });
+
   it('groups thousands in the last-12-months fee total (#11988)', async () => {
     vi.mocked(getTradingCosts).mockResolvedValue({
       ...report,

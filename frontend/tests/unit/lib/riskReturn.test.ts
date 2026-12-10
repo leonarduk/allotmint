@@ -65,6 +65,26 @@ const options = {
 };
 
 describe('riskReturn series', () => {
+  it("labels accounts by display name, else the Accounts page's type label (#11986)", () => {
+    const account = (id: string, name: string | null) => ({
+      ...data.points[2],
+      account: id,
+      account_name: name,
+    });
+    const series = buildPortfolioSeries(
+      {
+        ...data,
+        points: [account('isa-3', 'Holiday Fund'), account('savings', null)],
+      },
+      options
+    );
+
+    expect(series.map((s) => [s.id, s.label])).toEqual([
+      ['account:steve:isa-3', 'Steve Holiday Fund'],
+      ['account:steve:savings', 'Steve Savings'],
+    ]);
+  });
+
   it('labels and scales portfolio points to percent', () => {
     const series = buildPortfolioSeries(data, options);
 

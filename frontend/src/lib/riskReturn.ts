@@ -7,6 +7,7 @@ import type {
   RiskReturnPoint,
   StrategyRiskReturn,
 } from '../types';
+import { accountTypeLabel } from '../utils/accountTypes';
 
 export interface Benchmark {
   ticker: string;
@@ -82,10 +83,6 @@ function returnPct(
   return pct(days > 365 ? point.annualised_return : point.period_return);
 }
 
-function accountLabel(account: string): string {
-  return account.length <= 4 ? account.toUpperCase() : account;
-}
-
 export function portfolioSeriesId(point: RiskReturnPoint): string {
   if (point.kind === 'group') return 'group';
   if (point.kind === 'owner') return `owner:${point.owner}`;
@@ -117,7 +114,7 @@ export function buildPortfolioSeries(
         ? groupLabel
         : point.kind === 'owner'
           ? ownerTotalLabel(owner)
-          : `${owner} ${accountLabel(point.account ?? '')}`;
+          : `${owner} ${point.account_name || accountTypeLabel(point.account ?? '')}`;
     return {
       id: portfolioSeriesId(point),
       label,

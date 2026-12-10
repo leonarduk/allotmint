@@ -11,9 +11,12 @@ Owners / groups / portfolio endpoints (shared).
 from __future__ import annotations
 
 import asyncio
+import contextvars
 import datetime as dt
 import inspect
 import logging
+import os
+import threading
 from pathlib import Path
 from typing import Annotated, Any, Dict, List, Optional, Sequence, Tuple
 
@@ -33,6 +36,7 @@ from backend.common import (
     portfolio_utils,
     prices,
     refresh_progress,
+    refresh_single_flight,
 )
 from backend.common import portfolio as portfolio_mod
 from backend.common.account_identity import read_display_names
@@ -1126,9 +1130,35 @@ def instrument_detail(
     return {"prices": prices_list, "mini": series.get("mini", {}), "positions": positions_list}
 
 
-async def _do_refresh_prices() -> dict:
+def _run_background_refresh(run: refresh_single_flight.RefreshRun) -> None:
+    try:
+        refresh_single_flight.execute(run, lambda: prices.run_price_refresh(include_extra=False))
+    except Exception as exc:  # recorded on the run for the progress poll
+        logger.error("Background price refresh failed: %s", sanitise_exception_traceback(exc))
+
+
+def _start_background_refresh() -> dict:
+    """Start (or join) a refresh and return at once; poll the progress route for its end."""
+    # Never blocks: any run in progress covers a held-and-watched request.
+    run, owner = refresh_single_flight.begin(include_extra=False)
+    run.when_succeeded(invalidate_group_portfolios)
+    if owner:
+        # Copy the context so owner discovery still sees the request's user.
+        context = contextvars.copy_context()
+        try:
+            threading.Thread(target=context.run, args=(_run_background_refresh, run), daemon=True).start()
+        except Exception as exc:
+            refresh_single_flight.abandon(run, exc)
+            raise
+    return {"status": "running", "run_id": run.id, "joined": not owner}
+
+
+async def _do_refresh_prices(wait: bool = True) -> dict:
     logger.info("Refreshing prices via /prices/refresh")
-    result = await asyncio.to_thread(prices.refresh_prices)
+    # A Lambda is frozen once it responds, so a background run would stall there.
+    if not wait and not os.getenv("AWS_LAMBDA_FUNCTION_NAME"):
+        return _start_background_refresh()
+    result = await asyncio.to_thread(prices.refresh_prices, include_extra=False)
     # Every cached group portfolio was valued at the old prices, so a refresh
     # that left them in place would return "ok" and change nothing the user
     # can see for up to the TTL.
@@ -1137,22 +1167,31 @@ async def _do_refresh_prices() -> dict:
 
 
 @router.get("/prices/refresh", operation_id="refresh_prices_get")
-async def refresh_prices_get():
-    return await _do_refresh_prices()
+async def refresh_prices_get(wait: bool = True):
+    return await _do_refresh_prices(wait)
 
 
 @router.post("/prices/refresh", operation_id="refresh_prices_post")
-async def refresh_prices_post():
-    return await _do_refresh_prices()
+async def refresh_prices_post(wait: bool = True):
+    """Refresh held and watched prices. ``wait=false`` returns while it runs."""
+    return await _do_refresh_prices(wait)
 
 
 @router.get("/prices/refresh/progress", operation_id="refresh_prices_progress")
-async def refresh_prices_progress():
+async def refresh_prices_progress(run_id: Optional[str] = None):
     """Poll-friendly status for an in-flight ``/prices/refresh`` job.
 
-    Read-only and side-effect-free, unlike ``/prices/refresh`` itself.
+    Read-only and side-effect-free, unlike ``/prices/refresh`` itself. With
+    ``run_id`` (from ``wait=false``) also reports how that run stands; ``unknown``
+    means this process has no record of it, e.g. after a restart.
     """
-    return refresh_progress.snapshot()
+    progress: Dict[str, Any] = dict(refresh_progress.snapshot())
+    if run_id is not None:
+        run = refresh_single_flight.get_run(run_id)
+        state = run.state if run else "unknown"
+        timestamp = run.result.get("timestamp") if run and state == "ok" and run.result else None
+        progress["run"] = {"state": state, "timestamp": timestamp}
+    return progress
 
 
 @router.get("/prices/live", operation_id="prices_live_get")

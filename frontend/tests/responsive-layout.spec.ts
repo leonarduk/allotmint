@@ -592,3 +592,44 @@ test('issue 11857: loading placeholders in a wide table do not widen the page', 
   await expect(table.locator('.sr-only').first()).toBeAttached();
   await assertNoPageOverflow(page);
 });
+
+test('issue 12032: the Asset Mix Transactions tab fits a 375px screen', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await preparePage(page);
+  await page.route('**/transactions', (route) =>
+    // Page loads of /transactions go to the app; only API calls are mocked.
+    route.request().resourceType() === 'document'
+      ? route.fallback()
+      : route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify([
+            {
+              id: 'demo-owner:isa:0',
+              owner: 'demo-owner',
+              account: 'ISA',
+              ticker: 'DEMO.L',
+              type: 'BUY',
+              amount_minor: 10000,
+              currency: 'GBP',
+              units: 5,
+              date: '2026-01-02',
+              reason: forceOverflow('Example-reason'),
+            },
+          ]),
+        })
+  );
+
+  await page.goto(new URL('/transactions', baseUrl).toString());
+  const tab = page.getByRole('link', { name: 'Transactions', exact: true });
+  await expect(tab).toHaveAttribute('aria-current', 'page');
+  // The wide table scrolls inside its own wrapper, not the page.
+  const wrapper = page.getByRole('table').first().locator('..');
+  await expect(wrapper).toHaveCSS('overflow-x', 'auto');
+  expect(
+    await wrapper.evaluate((el) => el.scrollWidth > el.clientWidth)
+  ).toBe(true);
+  await assertNoPageOverflow(page);
+});

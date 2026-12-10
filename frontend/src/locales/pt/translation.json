@@ -179,11 +179,13 @@
     "tabsLabel": "Vistas da composição de ativos",
     "tabs": {
       "current": "Atual",
-      "target": "Alvo"
+      "target": "Alvo",
+      "transactions": "Transações"
     },
     "explain": {
       "current": "Atual: o que é detido agora, de um grupo inteiro ou de um titular. Agrupa as posições de forma diferente de Alvo, pelo que os valores podem não coincidir.",
-      "target": "Alvo: desvio e operações por classe de ativos para um titular de cada vez, com o seu próprio filtro de contas. Atual pode mostrar um grupo inteiro, pelo que os valores podem não coincidir."
+      "target": "Alvo: desvio e operações por classe de ativos para um titular de cada vez, com o seu próprio filtro de contas. Atual pode mostrar um grupo inteiro, pelo que os valores podem não coincidir.",
+      "transactions": "Transações: as compras, vendas, rendimentos e movimentos de caixa por detrás das posições. Filtre por titular e conta para as adicionar, alterar ou eliminar."
     }
   },
   "allocation": {
@@ -4777,6 +4779,7 @@
       "watchlist": "Acompanhe instrumentos que não detém atualmente.",
       "assetMixCurrentTitle": "Composição de ativos: Atual",
       "assetMixTargetTitle": "Composição de ativos: Alvo",
+      "assetMixTransactionsTitle": "Composição de ativos: Transações",
       "allocation": "Como as suas posições se dividem por classe de ativos, setor e região. O separador Alvo compara-as com uma alocação alvo e mostra os desvios e as operações de reequilíbrio.",
       "rebalance": "Escolha uma alocação-alvo entre estratégias integradas ou suas, e veja o desvio e as operações de reequilíbrio para aproximar a sua carteira dela.",
       "reports": "Gere e transfira relatórios da carteira.",

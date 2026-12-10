@@ -179,11 +179,13 @@
     "tabsLabel": "Vistas de la mezcla de activos",
     "tabs": {
       "current": "Actual",
-      "target": "Objetivo"
+      "target": "Objetivo",
+      "transactions": "Transacciones"
     },
     "explain": {
       "current": "Actual: lo que se tiene ahora, de un grupo entero o de un titular. Agrupa las posiciones de forma distinta a Objetivo, así que las cifras no tienen por qué coincidir.",
-      "target": "Objetivo: desviación y operaciones por clase de activo para un titular cada vez, con su propio filtro de cuentas. Actual puede mostrar un grupo entero, así que sus cifras no tienen por qué coincidir."
+      "target": "Objetivo: desviación y operaciones por clase de activo para un titular cada vez, con su propio filtro de cuentas. Actual puede mostrar un grupo entero, así que sus cifras no tienen por qué coincidir.",
+      "transactions": "Transacciones: las compras, ventas, ingresos y movimientos de efectivo que hay detrás de las posiciones. Filtre por titular y cuenta para añadirlas, modificarlas o eliminarlas."
     }
   },
   "allocation": {
@@ -4777,6 +4779,7 @@
       "watchlist": "Siga instrumentos que no posee actualmente.",
       "assetMixCurrentTitle": "Mezcla de activos: Actual",
       "assetMixTargetTitle": "Mezcla de activos: Objetivo",
+      "assetMixTransactionsTitle": "Mezcla de activos: Transacciones",
       "allocation": "Cómo se reparten sus posiciones por clase de activo, sector y región. Su pestaña Objetivo las compara con una asignación objetivo y muestra la desviación y las operaciones de reequilibrio.",
       "rebalance": "Elija una asignación objetivo entre estrategias integradas o propias y vea la desviación y las operaciones de reequilibrio para acercar su cartera a ella.",
       "reports": "Genere y descargue informes de cartera.",

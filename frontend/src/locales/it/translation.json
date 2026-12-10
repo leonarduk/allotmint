@@ -179,11 +179,13 @@
     "tabsLabel": "Viste del mix di attività",
     "tabs": {
       "current": "Attuale",
-      "target": "Obiettivo"
+      "target": "Obiettivo",
+      "transactions": "Transazioni"
     },
     "explain": {
       "current": "Attuale: ciò che è detenuto ora, per un intero gruppo o per un titolare. Raggruppa le posizioni in modo diverso da Obiettivo, quindi le cifre possono non coincidere.",
-      "target": "Obiettivo: scostamento e operazioni per classe di attività per un titolare alla volta, con un proprio filtro dei conti. Attuale può mostrare un intero gruppo, quindi le cifre possono non coincidere."
+      "target": "Obiettivo: scostamento e operazioni per classe di attività per un titolare alla volta, con un proprio filtro dei conti. Attuale può mostrare un intero gruppo, quindi le cifre possono non coincidere.",
+      "transactions": "Transazioni: gli acquisti, le vendite, i proventi e i movimenti di cassa alla base delle posizioni. Filtra per titolare e conto per aggiungerle, modificarle o eliminarle."
     }
   },
   "allocation": {
@@ -4777,6 +4779,7 @@
       "watchlist": "Segui strumenti che al momento non detieni.",
       "assetMixCurrentTitle": "Mix di attività: Attuale",
       "assetMixTargetTitle": "Mix di attività: Obiettivo",
+      "assetMixTransactionsTitle": "Mix di attività: Transazioni",
       "allocation": "Come le tue posizioni sono suddivise per classe di attività, settore e regione. La scheda Obiettivo le confronta con un’allocazione obiettivo e mostra gli scostamenti e le operazioni di ribilanciamento.",
       "rebalance": "Scegli un'allocazione obiettivo tra le strategie integrate o le tue, poi visualizza lo scostamento e le operazioni di ribilanciamento per riportare il portafoglio verso di essa.",
       "reports": "Genera e scarica report del portafoglio.",

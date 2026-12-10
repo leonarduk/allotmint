@@ -17,6 +17,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { createOwnerDisplayLookup, pickDefaultOwner } from '../utils/owners';
 import { useAuth } from '../AuthContext';
 import { useDemoReadOnly } from '../hooks/useDemoReadOnly';
+import { useOwnerAccountParams } from '../hooks/useOwnerAccountParams';
 import { TransactionEditorForm } from './transactions/TransactionEditorForm';
 import { TransactionsFilters } from './transactions/TransactionsFilters';
 import { findDisplayName, sharedAccountNames } from '../utils/accountTypes';
@@ -43,8 +44,7 @@ type Props = {
 };
 
 export function TransactionsPage({ owners, inputOnly = false }: Props) {
-  const [owner, setOwner] = useState('');
-  const [account, setAccount] = useState('');
+  const { owner, account, setOwnerAccount } = useOwnerAccountParams();
   const [start, setStart] = useState('');
   const [end, setEnd] = useState('');
   const [side, setSide] = useState<TradeSideFilter>('');
@@ -206,13 +206,16 @@ export function TransactionsPage({ owners, inputOnly = false }: Props) {
   const manualOwnerSummary = owners.find((entry) => entry.owner === manualOwner.trim());
 
   const handleOwnerChange = useCallback<ChangeEventHandler<HTMLSelectElement>>(
-    (event) => setOwner(event.target.value),
-    []
+    (event) => setOwnerAccount(event.target.value, account),
+    [account, setOwnerAccount]
   );
 
   const handleAccountChange = useCallback<
     ChangeEventHandler<HTMLSelectElement>
-  >((event) => setAccount(event.target.value), []);
+  >(
+    (event) => setOwnerAccount(owner, event.target.value),
+    [owner, setOwnerAccount]
+  );
 
   const handleFormFieldChange = useCallback(
     <K extends keyof TransactionFormValues>(field: K) =>
@@ -226,26 +229,18 @@ export function TransactionsPage({ owners, inputOnly = false }: Props) {
     []
   );
 
-  const setFilterOwnerAndAccount = useCallback(
-    (nextOwner: string, nextAccount: string) => {
-      setOwner(nextOwner);
-      setAccount(nextAccount);
-    },
-    []
-  );
-
   const handleEdit = useCallback(
     (transaction: Transaction) => {
       if (!transaction.id) {
         return;
       }
-      setFilterOwnerAndAccount(transaction.owner, transaction.account ?? '');
+      setOwnerAccount(transaction.owner, transaction.account ?? '');
       setEditingId(transaction.id);
       setFormValues(createTransactionFormValues(transaction));
       setFormError(null);
       setFormSuccess(null);
     },
-    [setFilterOwnerAndAccount]
+    [setOwnerAccount]
   );
 
   const fetchManualAccounts = useCallback(async (ownerValue: string) => {
@@ -399,7 +394,7 @@ export function TransactionsPage({ owners, inputOnly = false }: Props) {
           resetForm();
         }
         setFormSuccess(t('transactionsPage.deleted'));
-        setFilterOwnerAndAccount(transaction.owner, transaction.account ?? '');
+        setOwnerAccount(transaction.owner, transaction.account ?? '');
         setRefreshKey((key) => key + 1);
       } catch (err) {
         setFormError(
@@ -407,7 +402,7 @@ export function TransactionsPage({ owners, inputOnly = false }: Props) {
         );
       }
     },
-    [editingId, resetForm, setFilterOwnerAndAccount, t]
+    [editingId, resetForm, setOwnerAccount, t]
   );
 
   const validatePayload = useCallback(() => {
@@ -449,7 +444,7 @@ export function TransactionsPage({ owners, inputOnly = false }: Props) {
         ? transactionById.get(selectedIds[0])
         : null;
       if (firstSelected) {
-        setFilterOwnerAndAccount(
+        setOwnerAccount(
           firstSelected.owner,
           firstSelected.account ?? ''
         );
@@ -472,7 +467,7 @@ export function TransactionsPage({ owners, inputOnly = false }: Props) {
     resetForm,
     selectedCount,
     selectedIds,
-    setFilterOwnerAndAccount,
+    setOwnerAccount,
     setSelectedIds,
     t,
     transactionById,
@@ -504,7 +499,7 @@ export function TransactionsPage({ owners, inputOnly = false }: Props) {
       if (editingId && selectedIds.includes(editingId)) {
         setEditingId(null);
       }
-      setFilterOwnerAndAccount(payload.owner, payload.account);
+      setOwnerAccount(payload.owner, payload.account);
       setSelectedIds([]);
       setFormSuccess(
         t('transactionsPage.bulkUpdated', { count: selectedCount })
@@ -524,7 +519,7 @@ export function TransactionsPage({ owners, inputOnly = false }: Props) {
     hasSelection,
     selectedCount,
     selectedIds,
-    setFilterOwnerAndAccount,
+    setOwnerAccount,
     setSelectedIds,
     t,
     validatePayload,
@@ -552,7 +547,7 @@ export function TransactionsPage({ owners, inputOnly = false }: Props) {
           setFormSuccess(t('transactionsPage.created'));
           setSavedTrades([created]);
         }
-        setFilterOwnerAndAccount(payload.owner, payload.account);
+        setOwnerAccount(payload.owner, payload.account);
         resetForm();
         setRefreshKey((key) => key + 1);
       } catch (err) {
@@ -564,7 +559,7 @@ export function TransactionsPage({ owners, inputOnly = false }: Props) {
         setSubmitting(false);
       }
     },
-    [editingId, resetForm, setFilterOwnerAndAccount, t, validatePayload]
+    [editingId, resetForm, setOwnerAccount, t, validatePayload]
   );
 
   const manualHoldingsSection = (

@@ -40,7 +40,7 @@ import DisabledFeature from './components/DisabledFeature';
 import AccountManagement from './pages/AccountManagement';
 import Reports from './pages/Reports';
 import ReportTemplateCreator from './pages/ReportTemplateCreator';
-import AssetMix from './pages/AssetMix';
+import AssetMix, { type AssetMixTab } from './pages/AssetMix';
 import InstrumentAdmin from './pages/InstrumentAdmin';
 import AppHeader from './components/AppHeader';
 import ClassifyHoldings from './pages/ClassifyHoldings';
@@ -151,6 +151,8 @@ export default function App({ onLogout }: AppProps) {
   const scopeQuery = readRouteScopeQuery(location.search);
   // Sub-page of the Target tab for assigning asset classes (#9495).
   const isClassifyRoute = location.pathname === '/strategy/classify';
+  // Holdings-entry sub-screen of the Transactions tab.
+  const isInputRoute = location.pathname === '/input';
   const isReportCreationRoute =
     location.pathname === '/reports/new' ||
     location.pathname.startsWith('/reports/new/');
@@ -587,6 +589,14 @@ export default function App({ onLogout }: AppProps) {
     }
 
     const performanceTab = performanceTabForMode(mode);
+    const assetMixTab: AssetMixTab | null =
+      mode === 'allocation'
+        ? 'current'
+        : mode === 'rebalance' && !isClassifyRoute
+          ? 'target'
+          : mode === 'transactions' && !isInputRoute
+            ? 'transactions'
+            : null;
 
     return (
       <>
@@ -634,11 +644,8 @@ export default function App({ onLogout }: AppProps) {
           />
         )}
 
-        {mode === 'transactions' && (
-          <TransactionsPage
-            owners={owners}
-            inputOnly={location.pathname === '/input'}
-          />
+        {mode === 'transactions' && isInputRoute && (
+          <TransactionsPage owners={owners} inputOnly />
         )}
 
         {mode === 'trading' && <Ideas tab="signals" />}
@@ -653,13 +660,7 @@ export default function App({ onLogout }: AppProps) {
         {mode === 'instrumentadmin' && <InstrumentAdmin />}
         {mode === 'dataadmin' && <DataAdmin />}
         {mode === 'watchlist' && <Ideas tab="watchlist" />}
-        {(mode === 'allocation' ||
-          (mode === 'rebalance' && !isClassifyRoute)) && (
-          <AssetMix
-            tab={mode === 'allocation' ? 'current' : 'target'}
-            owners={owners}
-          />
-        )}
+        {assetMixTab && <AssetMix tab={assetMixTab} owners={owners} />}
         {mode === 'rebalance' && isClassifyRoute && <ClassifyHoldings />}
         {mode === 'market' && <MarketOverview />}
         {mode === 'movers' && <TopMovers />}

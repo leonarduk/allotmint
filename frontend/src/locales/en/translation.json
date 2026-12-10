@@ -179,11 +179,13 @@
     "tabsLabel": "Asset mix views",
     "tabs": {
       "current": "Current",
-      "target": "Target"
+      "target": "Target",
+      "transactions": "Transactions"
     },
     "explain": {
       "current": "Current: what is held now, for a whole group or one owner. It groups holdings differently from Target, so the two sets of figures need not match.",
-      "target": "Target: drift and trades by asset class for one owner at a time, with its own account filter. Current can show a whole group, so its figures need not match these."
+      "target": "Target: drift and trades by asset class for one owner at a time, with its own account filter. Current can show a whole group, so its figures need not match these.",
+      "transactions": "Transactions: the buys, sells, income and cash movements behind the holdings. Filter by owner and account to add, amend or delete them."
     }
   },
   "allocation": {
@@ -4770,6 +4772,7 @@
       "watchlist": "Track instruments you don't currently hold.",
       "assetMixCurrentTitle": "Asset Mix: Current",
       "assetMixTargetTitle": "Asset Mix: Target",
+      "assetMixTransactionsTitle": "Asset Mix: Transactions",
       "allocation": "How your holdings are split by asset class, sector and region. Its Target tab compares them with a target allocation and shows drift and rebalancing trades.",
       "rebalance": "Pick a target allocation from built-in or your own strategies, then see drift and the rebalancing trades to bring your portfolio back toward it.",
       "reports": "Generate and download portfolio reports.",

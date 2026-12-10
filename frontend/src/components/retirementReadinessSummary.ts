@@ -38,18 +38,36 @@ export function staleInputs(
   return stale;
 }
 
-/** What the run counts, from its own stored inputs. */
+/** English wording for each scope-list item, the t() fallback for its key. */
+export const SCOPE_PART_DEFAULTS = {
+  pot: 'your pension pot',
+  statePension: 'State Pension',
+  definedBenefit: 'defined benefit pensions',
+  savings: 'savings and ISAs',
+  lumpSums: 'lump sums',
+  partner: 'your partner',
+  tax: 'tax',
+} as const;
+
+export type ScopePart = keyof typeof SCOPE_PART_DEFAULTS;
+
+/**
+ * What the run counts, from its own stored inputs, as
+ * `retirementReadiness.part.*` keys for the caller to translate.
+ */
 export function includedParts(inputs: RetirementReadinessInputs) {
-  const included = ['your pension pot'];
-  if (inputs.state_pension_annual) included.push('State Pension');
-  if (inputs.db_pensions?.length) included.push('defined benefit pensions');
-  const excluded = ['savings and ISAs', 'lump sums', 'your partner', 'tax'];
-  if (!inputs.state_pension_annual) excluded.unshift('State Pension');
-  if (!inputs.db_pensions?.length) excluded.unshift('defined benefit pensions');
+  const included: ScopePart[] = ['pot'];
+  if (inputs.state_pension_annual) included.push('statePension');
+  if (inputs.db_pensions?.length) included.push('definedBenefit');
+  const excluded: ScopePart[] = ['savings', 'lumpSums', 'partner', 'tax'];
+  if (!inputs.state_pension_annual) excluded.unshift('statePension');
+  if (!inputs.db_pensions?.length) excluded.unshift('definedBenefit');
   return { included, excluded };
 }
 
-export function joinList(items: string[]): string {
-  if (items.length <= 1) return items.join('');
-  return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
+/** "a, b and c", with the conjunction and separators of the given language. */
+export function joinList(items: string[], language = 'en'): string {
+  // Plain 'en' formats as US English, which adds a comma before "and".
+  const locale = language.startsWith('en') ? 'en-GB' : language;
+  return new Intl.ListFormat(locale).format(items);
 }

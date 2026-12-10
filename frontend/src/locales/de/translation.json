@@ -5775,7 +5775,16 @@
       "best": "Bestes Zeitfenster"
     },
     "windowsCount": "{{count}} Zeitfenster zu je {{years}} Jahren",
-    "scope": "Dieser Test berücksichtigt {{included}}. Nicht enthalten sind {{excluded}}; er ist daher nicht mit der obigen Prognose vergleichbar.",
+    "scope": "Dieser Test berücksichtigt Folgendes: {{included}}. Nicht enthalten ist Folgendes: {{excluded}}; er ist daher nicht mit der obigen Prognose vergleichbar.",
+    "part": {
+      "pot": "Ihr Rententopf",
+      "statePension": "Staatsrente",
+      "definedBenefit": "leistungsorientierte Renten",
+      "savings": "Ersparnisse und ISAs",
+      "lumpSums": "Einmalzahlungen",
+      "partner": "Ihr Partner",
+      "tax": "Steuern"
+    },
     "sentence": "Vor Steuern hätten {{income}} pro Jahr (in heutigem Geld) von Alter {{from}} bis {{to}} in {{pct}} % der {{count}} historischen {{years}}-Jahres-Zeitfenster gereicht.",
     "stale": {
       "message": "Dieser Lauf ist veraltet. Die Seite enthält jetzt {{changes}}. Mit „Jetzt ausführen“ werden die aktuellen Werte getestet.",

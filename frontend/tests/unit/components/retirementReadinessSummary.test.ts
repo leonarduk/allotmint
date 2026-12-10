@@ -34,28 +34,25 @@ describe('staleInputs', () => {
 describe('includedParts', () => {
   it('lists State Pension and DB pensions only when the run used them', () => {
     const none = includedParts(inputs);
-    expect(none.included).toEqual(['your pension pot']);
-    expect(none.excluded).toContain('State Pension');
+    expect(none.included).toEqual(['pot']);
+    expect(none.excluded).toContain('statePension');
     const some = includedParts({
       ...inputs,
       state_pension_annual: 11000,
       db_pensions: [{ name: 'A', annual_income_gbp: 1, from_age: 60 }],
     });
-    expect(some.included).toEqual([
-      'your pension pot',
-      'State Pension',
-      'defined benefit pensions',
-    ]);
-    expect(some.excluded).toEqual([
-      'savings and ISAs',
-      'lump sums',
-      'your partner',
-      'tax',
-    ]);
+    expect(some.included).toEqual(['pot', 'statePension', 'definedBenefit']);
+    expect(some.excluded).toEqual(['savings', 'lumpSums', 'partner', 'tax']);
   });
   it('joins lists in prose', () => {
     expect(joinList(['a', 'b', 'c'])).toBe('a, b and c');
     expect(joinList(['a'])).toBe('a');
     expect(joinList([])).toBe('');
+  });
+  it("uses the language's conjunction, and no serial comma in English", () => {
+    expect(joinList(['a', 'b', 'c'], 'en-US')).toBe('a, b and c');
+    expect(joinList(['a', 'b', 'c'], 'de')).toBe('a, b und c');
+    // Spanish "y" becomes "e" before an i- sound.
+    expect(joinList(['a', 'impuestos'], 'es')).toBe('a e impuestos');
   });
 });

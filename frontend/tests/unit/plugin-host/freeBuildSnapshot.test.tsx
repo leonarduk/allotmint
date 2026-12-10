@@ -41,8 +41,8 @@ describe('free build (no frontend plugins)', () => {
       [
         "group | - | user | dashboard | 0 | - | - | - | - | - | /?group=all | /?group=kids",
         "plot | plot | user | dashboard | 3 | - | - | - | /plot/* | lazy | /plot | /plot",
-        "market | market | user | dashboard | 5 | - | - | - | - | - | /market | /market",
-        "movers | movers | user | dashboard | 10 | - | - | - | - | - | /movers | /movers",
+        "market | market | user | dashboard | 5 | - | - | markets | - | - | /market | /market",
+        "movers | movers | user | dashboard | 10 | - | market | - | - | - | /movers | /movers",
         "instrument | instrument | user | dashboard | 6 | - | performance | - | - | - | /instrument | /instrument/kids",
         "owner | portfolio | user | dashboard | 30 | hidden | - | - | - | - | /portfolio | /?owner=alice",
         "performance | performance | user | dashboard | 40 | - | - | portfolioperformance | - | - | /performance | /performance/alice",

@@ -28,8 +28,7 @@ import CustomQuery from './pages/CustomQuery';
 import Ideas from './pages/Ideas';
 import useFetchWithRetry from './hooks/useFetchWithRetry';
 import { TimeseriesEdit } from './pages/TimeseriesEdit';
-import TopMovers from './pages/TopMovers';
-import MarketOverview from './pages/MarketOverview';
+import Markets from './pages/Markets';
 import { useConfig } from './ConfigContext';
 import { usePriceRefresh } from './PriceRefreshContext';
 import DataAdmin from './pages/DataAdmin';
@@ -660,8 +659,8 @@ export default function App({ onLogout }: AppProps) {
           />
         )}
         {mode === 'rebalance' && isClassifyRoute && <ClassifyHoldings />}
-        {mode === 'market' && <MarketOverview />}
-        {mode === 'movers' && <TopMovers />}
+        {mode === 'market' && <Markets tab="overview" />}
+        {mode === 'movers' && <Markets tab="movers" />}
         {mode === 'reports' &&
           (isReportCreationRoute ? <ReportTemplateCreator /> : <Reports />)}
         {mode === 'alerts' && <Alerts />}

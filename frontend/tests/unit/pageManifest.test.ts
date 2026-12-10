@@ -292,6 +292,13 @@ describe('page manifest', () => {
     expect(buildPathForMode('screener')).toBe('/screener');
   });
 
+  it('folds Movers into the Markets menu item', () => {
+    expect(pageManifestByMode.movers.menuMergedInto).toBe('market');
+    expect(pageManifestByMode.market.menuLabelKey).toBe('markets');
+    expect(buildPathForMode('market')).toBe('/market');
+    expect(buildPathForMode('movers')).toBe('/movers');
+  });
+
   it('serves the custom query at /query and forwards old /screener query links (#9853)', () => {
     expect(buildPathForMode('query')).toBe('/query');
     expect(deriveModeFromPathname('/query')).toBe('query');

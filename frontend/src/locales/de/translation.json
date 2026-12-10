@@ -248,6 +248,7 @@
       "group": "Gruppe",
       "help": "Hilfe",
       "ideas": "Ideen",
+      "markets": "Märkte",
       "instrument": "Sektoranalyse",
       "instrumentadmin": "Instrumentverwaltung",
       "market": "Marktübersicht",
@@ -4763,7 +4764,9 @@
       "signalsTitle": "Ideen: Signale",
       "screenTitle": "Ideen: Filter",
       "group": "Die Hauptübersicht: zusammengefasste Positionen, Werte und Allokation über alle Eigentümer der ausgewählten Gruppe.",
-      "market": "Eine Momentaufnahme der allgemeinen Marktlage und der Indizes.",
+      "marketsOverviewTitle": "Märkte: Überblick",
+      "marketsMoversTitle": "Märkte: Ihre Top-Beweger",
+      "market": "Indizes, Sektoren und Schlagzeilen zum Gesamtmarkt. Der Tab „Ihre Top-Beweger“ zeigt Kursbewegungen Ihrer Positionen und Watchlists.",
       "movers": "Die Instrumente in Ihren Portfolios mit den größten Kursbewegungen, nach oben oder unten.",
       "instrument": "Alle Positionen nach Sektor gruppiert, mit Summen und Renditen über mehrere Zeiträume.",
       "performance": "Wie sich eine Person oder der Haushalt entwickelt hat: Rendite im Zeitverlauf gegenüber einer Benchmark, Rendite gegenüber Volatilität, Wertentwicklung nach Sektor und Dividendenerträge, auf vier Registerkarten.",
@@ -5313,6 +5316,17 @@
         "value": "Wert",
         "sleeve": "Segment"
       }
+    }
+  },
+  "markets": {
+    "tabsLabel": "Marktansichten",
+    "tabs": {
+      "overview": "Marktüberblick",
+      "movers": "Ihre Top-Beweger"
+    },
+    "explain": {
+      "overview": "Marktüberblick: Indizes, Sektoren und Schlagzeilen für den Gesamtmarkt, nicht für Ihre Positionen.",
+      "movers": "Ihre Top-Beweger: Kursbewegungen Ihrer eigenen Positionen oder einer ausgewählten Watchlist."
     }
   },
   "ideas": {

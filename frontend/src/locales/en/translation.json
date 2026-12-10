@@ -248,6 +248,7 @@
       "group": "Group",
       "help": "Help",
       "ideas": "Ideas",
+      "markets": "Markets",
       "instrument": "Instruments",
       "instrumentadmin": "Instrument Admin",
       "market": "Market Overview",
@@ -4756,7 +4757,9 @@
       "signalsTitle": "Ideas: Signals",
       "screenTitle": "Ideas: Screen",
       "group": "The main overview: combined holdings, values and allocation across the owners in the selected group.",
-      "market": "A snapshot of overall market conditions and indices.",
+      "marketsOverviewTitle": "Markets: Overview",
+      "marketsMoversTitle": "Markets: Your movers",
+      "market": "Market-wide indices, sectors and headlines. Its Your movers tab shows price moves among your holdings and watchlists.",
       "movers": "The instruments in your portfolios that moved the most, up or down.",
       "instrument": "Every holding grouped by sector, with totals and returns over several periods.",
       "performance": "How an owner or the household has done: returns over time against a benchmark, return against volatility, performance by sector and dividend income, on four tabs.",
@@ -5306,6 +5309,17 @@
         "value": "Value",
         "sleeve": "Sleeve"
       }
+    }
+  },
+  "markets": {
+    "tabsLabel": "Markets views",
+    "tabs": {
+      "overview": "Market overview",
+      "movers": "Your movers"
+    },
+    "explain": {
+      "overview": "Market overview: indices, sectors and headlines for the market as a whole, not your holdings.",
+      "movers": "Your movers: price moves among your own holdings, or a watchlist you pick."
     }
   },
   "ideas": {

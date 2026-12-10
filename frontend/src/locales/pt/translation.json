@@ -248,6 +248,7 @@
       "group": "Grupo",
       "help": "Ajuda",
       "ideas": "Ideias",
+      "markets": "Mercados",
       "instrument": "Análise setorial",
       "instrumentadmin": "Administração de instrumentos",
       "market": "Visão geral do mercado",
@@ -4763,7 +4764,9 @@
       "signalsTitle": "Ideias: Sinais",
       "screenTitle": "Ideias: Filtro",
       "group": "A visão geral principal: posições, valores e alocação combinados dos titulares do grupo selecionado.",
-      "market": "Um retrato das condições gerais do mercado e dos índices.",
+      "marketsOverviewTitle": "Mercados: Panorama",
+      "marketsMoversTitle": "Mercados: Os seus movimentos",
+      "market": "Índices, setores e notícias de todo o mercado. O separador Os seus movimentos mostra as variações de preço das suas posições e listas de observação.",
       "movers": "Os instrumentos das suas carteiras que mais se moveram, para cima ou para baixo.",
       "instrument": "Todas as posições agrupadas por setor, com totais e retornos em vários períodos.",
       "performance": "Como correu a um titular ou ao agregado: retorno ao longo do tempo face a um índice de referência, retorno face à volatilidade, desempenho por setor e rendimento de dividendos, em quatro separadores.",
@@ -5313,6 +5316,17 @@
         "value": "Valor",
         "sleeve": "Bloco"
       }
+    }
+  },
+  "markets": {
+    "tabsLabel": "Vistas dos mercados",
+    "tabs": {
+      "overview": "Panorama do mercado",
+      "movers": "Os seus movimentos"
+    },
+    "explain": {
+      "overview": "Panorama do mercado: índices, setores e notícias do mercado em geral, não das suas posições.",
+      "movers": "Os seus movimentos: variações de preço das suas próprias posições ou de uma lista de observação à sua escolha."
     }
   },
   "ideas": {

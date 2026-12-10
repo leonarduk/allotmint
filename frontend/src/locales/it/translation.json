@@ -248,6 +248,7 @@
       "group": "Gruppo",
       "help": "Aiuto",
       "ideas": "Idee",
+      "markets": "Mercati",
       "instrument": "Analisi settoriale",
       "instrumentadmin": "Amministrazione strumenti",
       "market": "Panoramica del mercato",
@@ -4763,7 +4764,9 @@
       "signalsTitle": "Idee: Segnali",
       "screenTitle": "Idee: Filtro",
       "group": "La panoramica principale: posizioni, valori e allocazione combinati per i titolari del gruppo selezionato.",
-      "market": "Un'istantanea delle condizioni generali di mercato e degli indici.",
+      "marketsOverviewTitle": "Mercati: Panoramica",
+      "marketsMoversTitle": "Mercati: I tuoi movimenti",
+      "market": "Indici, settori e notizie dell’intero mercato. La scheda I tuoi movimenti mostra le variazioni di prezzo delle tue posizioni e watchlist.",
       "movers": "Gli strumenti dei tuoi portafogli che si sono mossi di più, al rialzo o al ribasso.",
       "instrument": "Tutte le posizioni raggruppate per settore, con totali e rendimenti su più periodi.",
       "performance": "Come è andato un titolare o il nucleo familiare: rendimento nel tempo rispetto a un indice di riferimento, rendimento rispetto alla volatilità, rendimento per settore e proventi da dividendi, in quattro schede.",
@@ -5313,6 +5316,17 @@
         "value": "Valore",
         "sleeve": "Comparto"
       }
+    }
+  },
+  "markets": {
+    "tabsLabel": "Viste dei mercati",
+    "tabs": {
+      "overview": "Panoramica del mercato",
+      "movers": "I tuoi movimenti"
+    },
+    "explain": {
+      "overview": "Panoramica del mercato: indici, settori e notizie del mercato nel suo insieme, non delle tue posizioni.",
+      "movers": "I tuoi movimenti: variazioni di prezzo delle tue posizioni o di una watchlist a tua scelta."
     }
   },
   "ideas": {

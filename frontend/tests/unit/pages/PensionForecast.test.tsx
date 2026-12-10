@@ -6,6 +6,7 @@ import { createInstance } from "i18next";
 import en from "@/locales/en/translation.json";
 
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router-dom";
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
 
 import { humanizeForecastError } from "@/utils/forecastErrors";
@@ -2449,7 +2450,7 @@ describe("PensionForecast page", () => {
     );
   });
 
-  it("says when a pension record in the folder is not read", async () => {
+  it("names the person, not a file, when a pension record is not used", async () => {
     mockGetOwners.mockResolvedValue([
       { owner: "alex", full_name: "Alex Example", accounts: [] },
     ]);
@@ -2465,12 +2466,22 @@ describe("PensionForecast page", () => {
     });
 
     const { default: PensionForecast } = await import("@/pages/PensionForecast");
-    renderWithI18n(<PensionForecast />);
+    renderWithI18n(
+      <MemoryRouter>
+        <PensionForecast />
+      </MemoryRouter>,
+    );
     await userEvent.click(await readyForecastButton());
 
-    expect(
-      await screen.findByText(/does not read pension-forecast\.json/i),
-    ).toBeInTheDocument();
+    const link = await screen.findByRole("link", {
+      name: "Add an account for Alex Example",
+    });
+    expect(link).toHaveAttribute("href", "/accounts?owner=alex");
+    const warning = link.closest('[role="alert"]');
+    expect(warning).toHaveTextContent(
+      "A pension may be missing from the pot: Alex Example has",
+    );
+    expect(warning).not.toHaveTextContent(/pension-forecast|json|folder/i);
   });
 
   it("lists a defined benefit account as left out of the pot", async () => {

@@ -1864,7 +1864,8 @@
       "statePensionHelper": "Die volle neue gesetzliche Rente für {{year}} beträgt {{weekly}} pro Woche ({{annual}} pro Jahr) und setzt 35 Beitragsjahre zur National Insurance voraus. Prüfen Sie Ihren eigenen Betrag unter gov.uk/check-state-pension und tragen Sie ihn ein, falls er abweicht.",
       "totalContribution": "Gesamte monatliche Beiträge: {{total}}",
       "definedBenefitExcluded": "Nicht im Topf enthalten: {{accounts}}. Eine leistungsorientierte Rente zahlt ein Einkommen statt eines Topfs, daher tragen Sie die jährliche Rente unter leistungsorientierte Renten ein.",
-      "unreadPensionRecord": "Der Plan liest {{files}} im Ordner dieses Eigentümers nicht, daher fehlt eine nur dort erfasste Rente im Topf. Fügen Sie sie als Konto hinzu, um sie einzubeziehen.",
+      "unreadPensionRecord": "Im Topf fehlt möglicherweise eine Rente: Für {{name}} gibt es einen Rentennachweis, den diese Prognose nicht verwendet. Falls diese Rente oben nicht als Konto aufgeführt ist, fügen Sie sie hinzu, um sie einzubeziehen.",
+      "unreadPensionRecordLink": "Konto für {{name}} hinzufügen",
       "householdTotal": "Summe für {{names}}",
       "contributionPerPerson": "{{first}}: {{firstAmount}}, {{second}}: {{secondAmount}}"
     },

@@ -133,6 +133,9 @@ class PlatformRate(Cited):
     isa_kinds: list[Literal["cash", "stocks_and_shares"]] = []
     rate_basis: RateBasis = "aer"
     tiers: list[Tier] = Field(min_length=1)
+    #: Paid only on a pension in drawdown. Accounts do not record that, so the page
+    #: shows the rate but never estimates anything from it (#11957).
+    drawdown_only: bool = False
     example: bool = False
 
 

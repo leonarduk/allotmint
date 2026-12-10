@@ -39,6 +39,8 @@ export interface CashDragPlatformRate {
   as_of: string;
   stale: boolean;
   example: boolean;
+  /** Paid only on a pension in drawdown. */
+  drawdown_only: boolean;
 }
 
 export interface CashDragRule {
@@ -239,7 +241,8 @@ export interface CashDragIndication {
  * added to the counted difference and never a product the money could move to.
  * `platform_rates` is already limited by the backend to the account's own provider
  * and wrapper (`_platform_rates` in backend/cash_drag/report.py), so no provider
- * filter is repeated here.
+ * filter is repeated here. Drawdown-only rates are left out: no account record
+ * says whether a pension is in drawdown (#11957).
  */
 export function uncountedIndications(
   accounts: CashDragAccount[]
@@ -259,6 +262,7 @@ export function uncountedIndications(
         item.rate_pct !== null &&
         !item.stale &&
         !item.example &&
+        !item.drawdown_only &&
         item.rate_pct > current
     );
     if (!usable.length) continue;

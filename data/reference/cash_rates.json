@@ -141,6 +141,7 @@
       "provider_aliases": ["HL"],
       "label": "SIPP drawdown cash",
       "wrapper": "sipp_cash",
+      "drawdown_only": true,
       "tiers": [
         {"min_balance_gbp": 0, "rate_pct": 2.22},
         {"min_balance_gbp": 20000, "rate_pct": 2.32},
@@ -183,6 +184,7 @@
       "provider": "AJ Bell",
       "label": "SIPP drawdown cash",
       "wrapper": "sipp_cash",
+      "drawdown_only": true,
       "tiers": [
         {"min_balance_gbp": 0, "rate_pct": 2.65},
         {"min_balance_gbp": 100000, "rate_pct": 3.15}

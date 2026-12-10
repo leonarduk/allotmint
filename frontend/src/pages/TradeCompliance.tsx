@@ -19,6 +19,7 @@ export default function TradeCompliance({ owner }: { owner: string }) {
       })
       .catch((e) => {
         setError(e instanceof Error ? e.message : String(e));
+        // Empty, not null ("still loading"): the summary then lists every warning.
         setTrades([]);
       });
   }, [owner]);

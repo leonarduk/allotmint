@@ -140,6 +140,34 @@ describe('Trading compliance page (#12004)', () => {
     );
   });
 
+  it('keeps the default owner across tabs when the URL names none', async () => {
+    renderPage('checks', '/trade-compliance');
+
+    await waitFor(() =>
+      expect(api.complianceForOwner).toHaveBeenCalledWith('alice')
+    );
+    expect(screen.getByRole('link', { name: 'Rules' })).toHaveAttribute(
+      'href',
+      '/trading-rules?owner=alice'
+    );
+  });
+
+  it('still lists the warnings when the checked trades fail to load', async () => {
+    api.getTransactionsWithCompliance.mockRejectedValue(
+      new Error('trades unavailable')
+    );
+    api.complianceForOwner.mockResolvedValue({
+      warnings: ['Sold AAA without approval'],
+      hold_countdowns: {},
+    });
+    renderPage('checks', '/trade-compliance/alice');
+
+    expect(await screen.findByText('trades unavailable')).toBeInTheDocument();
+    expect(
+      await screen.findByText('Sold AAA without approval')
+    ).toBeInTheDocument();
+  });
+
   it.each([
     ['checks', '/trade-compliance', 'settings'],
     ['rules', '/trading-rules', 'trade-compliance'],

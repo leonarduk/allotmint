@@ -29,6 +29,8 @@ type Row = {
   label: string;
   values: string[];
   source?: RetirementInputSource;
+  // Replaces the source's own wording.
+  sourceText?: string;
 };
 
 type Props = {
@@ -110,7 +112,25 @@ function moneyInRows(inputs: Inputs, { text, yearly }: Wording): Row[] {
   return rows;
 }
 
-function rateRows(inputs: Inputs, { text, percent }: Wording): Row[] {
+// A recorded-cost fee leaves out any fund charge that isn't known (#12012).
+function feeCoverageText({ sources, fee_coverage }: Inputs, { text }: Wording) {
+  if (sources?.fee_pct !== 'all_in_cost' || !fee_coverage?.unknown_count)
+    return;
+  const { unknown_count: unknown, holding_count: total } = fee_coverage;
+  return unknown >= total
+    ? text(
+        'feeNoFundCharges',
+        'dealing and account charges only; fund charges unknown for all pension holdings'
+      )
+    : text(
+        'feeSomeFundCharges',
+        'from recorded costs; fund charges unknown for {{unknown}} of {{total}} pension holdings',
+        { unknown, total }
+      );
+}
+
+function rateRows(inputs: Inputs, wording: Wording): Row[] {
+  const { text, percent } = wording;
   const rows: Row[] = [];
   if (inputs.investment_growth_pct !== undefined) {
     rows.push({
@@ -130,6 +150,7 @@ function rateRows(inputs: Inputs, { text, percent }: Wording): Row[] {
           : percent(inputs.fee_pct),
       ],
       source: inputs.fee_pct === null ? undefined : inputs.sources?.fee_pct,
+      sourceText: feeCoverageText(inputs, wording),
     });
   }
   return rows;
@@ -150,12 +171,13 @@ function InputRow({ row, stale }: { row: Row; stale: boolean }) {
         ))}
         {row.source && (
           <span className="block text-xs text-[var(--surface-muted-color)]">
-            {t(
-              `retirementReadiness.inputs.source.${sourceKey}`,
-              sourceKey === 'savedStale'
-                ? SAVED_STALE_LABEL
-                : SOURCE_LABELS[row.source]
-            )}
+            {row.sourceText ??
+              t(
+                `retirementReadiness.inputs.source.${sourceKey}`,
+                sourceKey === 'savedStale'
+                  ? SAVED_STALE_LABEL
+                  : SOURCE_LABELS[row.source]
+              )}
           </span>
         )}
       </dd>

@@ -5861,6 +5861,8 @@
       "noneIncluded": "None included",
       "notModelled": "Not modelled",
       "scope": "Spending, salary, lump sums and ISAs are not part of this test. Changes saved in the form apply from the next run.",
+      "feeNoFundCharges": "dealing and account charges only; fund charges unknown for all pension holdings",
+      "feeSomeFundCharges": "from recorded costs; fund charges unknown for {{unknown}} of {{total}} pension holdings",
       "source": {
         "run": "set for this run",
         "saved": "saved on this page",

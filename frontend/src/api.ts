@@ -3945,6 +3945,8 @@ export interface RetirementReadinessInputs {
     fee_pct?: RetirementInputSource;
     db_pensions?: RetirementInputSource;
   };
+  /** Pension holdings behind a recorded-cost fee, and how many have no fund charge (#12012). */
+  fee_coverage?: { holding_count: number; unknown_count: number };
 }
 
 export interface RetirementReadinessReport {

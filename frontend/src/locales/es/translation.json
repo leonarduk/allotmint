@@ -5868,6 +5868,8 @@
       "noneIncluded": "Ninguna incluida",
       "notModelled": "No se modelan",
       "scope": "El gasto, el salario, los pagos únicos y las ISA no forman parte de esta prueba. Los cambios guardados en el formulario se aplican a partir de la próxima ejecución.",
+      "feeNoFundCharges": "solo costes de negociación y de cuenta; gastos de los fondos desconocidos en todas las posiciones de pensión",
+      "feeSomeFundCharges": "según los costes registrados; gastos de los fondos desconocidos en {{unknown}} de {{total}} posiciones de pensión",
       "source": {
         "run": "indicado para esta ejecución",
         "saved": "guardado en esta página",

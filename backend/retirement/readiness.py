@@ -446,8 +446,10 @@ def fill_defaults(
     accounts_root: Path,
     run_date: dt.date,
     load_transactions: Any,
-) -> tuple[ReadinessSettings, dict[str, Optional[str]], list[str]]:
-    """``settings`` with an unset contribution/fee filled from the owner's records; sources and notes.
+) -> tuple[ReadinessSettings, dict[str, Optional[str]], list[str], Optional[dict[str, int]]]:
+    """``settings`` with an unset contribution/fee filled from the owner's records.
+
+    Also returns each value's source, notes, and the filled fee's fund-charge coverage.
 
     An explicit setting (including 0) always wins: the records are only read
     for a value that is still ``None``.
@@ -458,6 +460,7 @@ def fill_defaults(
     }
     notes: list[str] = []
     filled = settings
+    fee_coverage = None
     if settings.contribution_annual is None:
         found = defaults.scheduled_contribution(owner, accounts_root.parent, run_date)
         notes += found.notes
@@ -468,7 +471,8 @@ def fill_defaults(
         notes += found.notes
         if found.value is not None:
             filled, sources["fee_pct"] = replace(filled, fee_pct=found.value), found.source
-    return filled, sources, notes
+            fee_coverage = found.coverage
+    return filled, sources, notes, fee_coverage
 
 
 #: The parts of the ``/pension/forecast`` result kept in the report.
@@ -508,7 +512,7 @@ def prepare(
     saved = _saved_forecast(owner, accounts_root)
     settings = ReadinessSettings.resolve(overrides, previous, saved.settings)
     sources = setting_sources(overrides, saved.settings, settings)
-    effective, filled, default_notes = fill_defaults(
+    effective, filled, default_notes, fee_coverage = fill_defaults(
         owner, settings, accounts_root=accounts_root, run_date=run_date, load_transactions=load_transactions
     )
     notes = [*saved.notes, *default_notes]
@@ -521,6 +525,8 @@ def prepare(
     forecast = run_forecast(owner, effective, request, saved.db_pensions)
     inputs = build_inputs(forecast, effective, weights, filled, saved.db_pensions)
     inputs["sources"] = {**sources, "db_pensions": "saved" if saved.db_pensions else "default"}
+    if fee_coverage:
+        inputs["fee_coverage"] = fee_coverage
     return Prepared(stored, forecast, inputs, notes)
 
 

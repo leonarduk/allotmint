@@ -274,7 +274,8 @@
       "trail": "Trilha de auditoria",
       "transactions": "Transações",
       "watchlist": "Lista de observação",
-      "portfolioperformance": "Desempenho da carteira"
+      "portfolioperformance": "Desempenho da carteira",
+      "taxAndCash": "Impostos e dinheiro"
     },
     "operationsLink": "Administração",
     "opensInSeparateTab": "(abre em uma aba separada)",
@@ -3962,7 +3963,6 @@
     "clearAll": "Limpar tudo"
   },
   "taxTools": {
-    "title": "Ferramentas fiscais",
     "subtitle": "Execute cenários rápidos de realização de perdas e acompanhe os seus limites anuais num só lugar.",
     "portfolioOwner": "Titular da carteira",
     "selectOwner": "Selecione um titular",
@@ -4782,7 +4782,7 @@
       "reports": "Gere e transfira relatórios da carteira.",
       "query": "Valor de mercado ou ganho das suas próprias posições num intervalo de datas, por titular e ticker, com opções para guardar, partilhar e exportar.",
       "pension": "Projete no tempo as contribuições e o valor da sua pensão.",
-      "taxtools": "Ajudas para a utilização de isenções e cálculos fiscais.",
+      "taxtools": "Verifique a utilização dos limites de ISA e de pensão e compare as contribuições para pensões planeadas e registadas. O separador de realização de perdas simula perdas fiscais e o separador do custo do dinheiro parado mostra quanto este poderia render.",
       "research": "Ferramentas de pesquisa aprofundada para instrumentos individuais.",
       "settings": "Regras de negociação por titular: período mínimo de detenção, limite mensal de operações e instrumentos isentos de aprovação.",
       "alertsettings": "Configure os limiares que acionam os alertas da carteira."
@@ -4791,7 +4791,7 @@
       "title": "Planning for retirement: start here",
       "intro": "If retirement is your goal, these pages are worth visiting in this order. Each one shows information and arithmetic from your own records; none of it is advice.",
       "pension": "Pension Forecast: see whether your pensions, savings and State Pension are projected to cover your planned spending, for one person or a household.",
-      "taxtools": "Tax Tools: check how much of your ISA and pension allowances you have used this tax year.",
+      "taxtools": "Tax & Cash: check how much of your ISA and pension allowances you have used this tax year.",
       "cashdrag": "Cash Drag: see how much idle cash you hold and what it earns compared with the rates its account allows.",
       "rebalance": "Strategy: compare your current mix of investments with a target allocation.",
       "glossary": "Unfamiliar words such as today’s money, tax-free cash or runway are explained in the retirement terms section of the glossary.",
@@ -5456,7 +5456,6 @@
   },
   "cashDrag": {
     "unvalued": "O dinheiro sem valor em libras (sem taxa de câmbio) fica fora de todos os valores, em: {{accounts}}.",
-    "title": "Custo do dinheiro parado",
     "description": "O dinheiro parado em cada conta, a taxa registada, taxas citadas e datadas que o tipo de conta permite e a diferença anual. Apenas informação e cálculo.",
     "disclaimer": "Apenas informação e cálculo, não é aconselhamento. As diferenças são brutas, a um ano, antes de impostos e encargos, com as taxas inalteradas.",
     "limits": "A lista de taxas é mantida à mão: não há feed das melhores taxas disponíveis, não é exaustiva e fica desatualizada.",
@@ -6045,5 +6044,13 @@
       "sectors": "Desempenho por setor"
     },
     "tabsLabel": "Vistas de desempenho"
+  },
+  "taxAndCash": {
+    "tabsLabel": "Vistas de impostos e dinheiro",
+    "tabs": {
+      "allowances": "Limites",
+      "harvest": "Realização de perdas fiscais",
+      "cashDrag": "Custo do dinheiro parado"
+    }
   }
 }

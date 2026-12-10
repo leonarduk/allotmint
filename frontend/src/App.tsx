@@ -45,7 +45,6 @@ import InstrumentAdmin from './pages/InstrumentAdmin';
 import AppHeader from './components/AppHeader';
 import ClassifyHoldings from './pages/ClassifyHoldings';
 import PensionForecast from './pages/PensionForecast';
-import TaxTools from './pages/TaxTools';
 import Alerts from './pages/Alerts';
 import { sanitizeOwners, pickDefaultOwner } from './utils/owners';
 import {
@@ -77,6 +76,8 @@ const VirtualPortfolio = lazyWithDelay(
 );
 // Also the lazy /trade-compliance route in the registry, so it stays one chunk.
 const TradingCompliance = lazy(() => import('./pages/TradingCompliance'));
+// Also the lazy /cash-drag route in the registry.
+const TaxAndCash = lazy(() => import('./pages/TaxAndCash'));
 
 interface AppProps {
   onLogout?: () => void;
@@ -665,7 +666,11 @@ export default function App({ onLogout }: AppProps) {
         {mode === 'reports' &&
           (isReportCreationRoute ? <ReportTemplateCreator /> : <Reports />)}
         {mode === 'alerts' && <Alerts />}
-        {mode === 'taxtools' && <TaxTools />}
+        {mode === 'taxtools' && (
+          <Suspense fallback={<div>{t('app.loading')}</div>}>
+            <TaxAndCash />
+          </Suspense>
+        )}
         {mode === 'support' && <Support />}
         {mode === 'settings' && (
           <Suspense fallback={<div>{t('app.loading')}</div>}>

@@ -3,9 +3,10 @@ import { GlossaryLink } from "../components/GlossaryModal";
 import { useTranslation } from "react-i18next";
 import SectionCard from "../components/SectionCard";
 import { useConfig } from "../ConfigContext";
-import { visibleHelpPages } from "../lib/helpPages";
+import type { Mode } from "../modes";
+import { HELP_PAGES, visibleHelpPages } from "../lib/helpPages";
 import { RETIREMENT_GLOSSARY_ANCHOR } from "../lib/retirementGlossary";
-import { isAdvancedAnalyticsEnabled } from "../routes/registry";
+import { isAdvancedAnalyticsEnabled, isModeEnabled } from "../routes/registry";
 
 // Default issue tracker URL used when VITE_ISSUE_TRACKER_URL is not set.
 // Deployments using a different tracker (Jira, GitLab, self-hosted, ...) can
@@ -20,9 +21,9 @@ const ISSUES_URL =
   DEFAULT_ISSUES_URL;
 
 // Retirement start-here order (#11890): mode -> i18n key suffix under help.startHere.
-const START_HERE_STEPS: ReadonlyArray<readonly [string, string, string]> = [
+const START_HERE_STEPS: ReadonlyArray<readonly [Mode, string, string]> = [
   ["pension", "pension", "Pension Forecast: see whether your pensions, savings and State Pension are projected to cover your planned spending, for one person or a household."],
-  ["taxtools", "taxtools", "Tax Tools: check how much of your ISA and pension allowances you have used this tax year."],
+  ["taxtools", "taxtools", "Tax & Cash: check how much of your ISA and pension allowances you have used this tax year."],
   ["cashdrag", "cashdrag", "Cash Drag: see how much idle cash you hold and what it earns compared with the rates its account allows."],
   ["rebalance", "rebalance", "Strategy: compare your current mix of investments with a target allocation."],
 ];
@@ -36,7 +37,12 @@ export default function Help() {
   const glossaryEnabled = isAdvancedAnalyticsEnabled(tabs, disabledTabs);
 
   const startSteps = START_HERE_STEPS.flatMap(([mode, key, fallback]) => {
-    const entry = visiblePages.find((page) => page.mode === mode);
+    // Cash Drag is a tab of Tax & Cash (#12035), so Help does not list it on
+    // its own, but it is still a step to visit.
+    const pages = mode === "cashdrag" ? HELP_PAGES : visiblePages;
+    const entry = isModeEnabled(mode, tabs, disabledTabs)
+      ? pages.find((page) => page.mode === mode)
+      : undefined;
     return entry ? [{ entry, key, fallback }] : [];
   });
 

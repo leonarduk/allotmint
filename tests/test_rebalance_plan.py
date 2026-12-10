@@ -5,6 +5,7 @@ import random
 
 import pytest
 
+from backend.common.account_identity import holds_only_cash
 from backend.common.allocation_policy import (
     AllocationPolicy,
     SettingsUnreadableError,
@@ -1671,3 +1672,85 @@ def test_nothing_is_reported_excluded_without_negative_values():
     plan = build_plan(_portfolio(("ISA", [_h("VWRL.L", 1000, "equity"), _h("CASH.GBP", 0)])), _policy(equity=100))
 
     assert plan["excluded_negative_value"] == 0
+
+
+def _cash_only_portfolio():
+    cash = lambda value: _h("CASH.GBP", value, instrument_type="Cash")  # noqa: E731
+    portfolio = _portfolio(
+        ("ISA", [_h("EQ1", 400, "equity"), _h("BD1", 100, "bond"), cash(100)]),
+        ("isa-2", [cash(300)]),
+        ("SAVINGS", [cash(100)]),
+    )
+    portfolio["accounts"][1]["isa_kind"] = "cash"
+    return portfolio
+
+
+def test_cash_only_accounts_get_no_buys_and_fund_none():
+    plan = build_plan(_cash_only_portfolio(), _policy(equity=80, bond=20))
+
+    assert {t["account_id"] for t in plan["trades"]} == {"isa"}
+    assert sum(t["amount"] for t in plan["trades"] if t["action"] == "buy") == pytest.approx(100)
+    assert plan["unfunded_amount"] == pytest.approx(400 + 100 - 100)
+    assert any("money held in other accounts is not counted" in n for n in plan["notes"])
+    assert any("£400.00 of cash in isa-2, SAVINGS can only be held as cash" in n for n in plan["notes"])
+
+
+def test_cash_only_accounts_still_count_in_drift():
+    plan = build_plan(_cash_only_portfolio(), _policy(equity=80, bond=20))
+    cash_row = next(r for r in plan["classes"] if r["asset_class"] == "cash")
+    assert (cash_row["current_value"], cash_row["current_pct"]) == (500, 50.0)
+    assert [a["cash"] for a in plan["accounts"]] == [100, 300, 100]
+
+
+def test_new_cash_into_a_cash_only_account_stays_cash():
+    holdings = bucket_holdings(_cash_only_portfolio())
+    for account_id in ("isa-2", "savings"):
+        result = suggest_new_cash(holdings, _policy(equity=80, bond=20), 100, account_id, from_held_cash=True)
+        assert result["trades"] == []
+        assert result["keep_as_cash"] == 100
+
+
+def test_a_fund_in_a_cash_isa_is_not_sold_to_fund_buys():
+    portfolio = _portfolio(("ISA", [_h("EQ1", 500, "equity")]), ("isa-2", [_h("MMF1", 500, "cash", "ETF")]))
+    portfolio["accounts"][1]["isa_kind"] = "cash"
+
+    plan = build_plan(portfolio, _policy(equity=100))
+
+    assert plan["trades"] == []
+    assert plan["unfunded_amount"] == pytest.approx(500)
+    assert any("£500.00 of cash in isa-2 can only be held as cash" in n for n in plan["notes"])
+
+
+def test_unfunded_when_the_only_cash_is_in_cash_only_accounts():
+    portfolio = _portfolio(
+        ("ISA", [_h("EQ1", 500, "equity")]),
+        ("savings", [_h("MMF1", 500, "cash", "ETF")]),
+    )
+
+    plan = build_plan(portfolio, _policy(equity=100))
+
+    assert plan["trades"] == []
+    assert plan["unfunded_amount"] == pytest.approx(500)
+    assert any("could not be funded" in n for n in plan["notes"])
+
+
+def test_cash_only_note_needs_targets():
+    plan = build_plan(_cash_only_portfolio(), AllocationPolicy())
+    assert not any("can only be held as cash" in n for n in plan["notes"])
+
+
+@pytest.mark.parametrize(
+    "account, expected",
+    [
+        ({"account_type": "ISA", "isa_kind": "cash"}, True),
+        ({"account_type": "ISA", "isa_kind": "stocks_and_shares"}, False),
+        ({"account_type": "ISA", "holdings": [_h("CASH.GBP", 1)]}, False),
+        ({"account_type": "savings", "holdings": []}, True),
+        ({"account_type": "SAVINGS", "holdings": [_h("CASH.GBP", 1)]}, True),
+        ({"account_type": "savings", "holdings": [_h("MMF1", 1, "cash", "ETF")]}, True),
+        ({"account_type": "savings", "holdings": [_h("EQ1", 1, "equity")]}, False),
+        ({"account_type": "SIPP", "holdings": [_h("CASH.GBP", 1)]}, False),
+    ],
+)
+def test_holds_only_cash(account, expected):
+    assert holds_only_cash(account) is expected

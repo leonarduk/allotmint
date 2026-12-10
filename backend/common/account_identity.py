@@ -25,6 +25,8 @@ from typing import Any, Collection, Dict, Iterable, Literal, Mapping, Optional
 
 from backend.common.account_models import TRANSACTIONS_STEM_SUFFIX
 from backend.common.cash_tickers import is_cash_ticker
+from backend.common.instrument_classification import CASH, normalise_asset_class
+from backend.common.sector_labels import is_cash_instrument
 from backend.logging_setup import sanitise_log_value
 
 logger = logging.getLogger(__name__)
@@ -50,6 +52,9 @@ NUMERIC_METADATA_FIELDS = frozenset({INTEREST_RATE_FIELD, INTEREST_DAY_FIELD})
 # A cash ISA may hold cash movements only (#11615). Unlike the other kinds it
 # is a constraint on the ledger, not just a label, so the write routes check it.
 CASH_ISA_KIND = "cash"
+# A bank savings account has no field of its own: it is this ``account_type``,
+# the "savings" choice when an account is added (#12010).
+SAVINGS_ACCOUNT_TYPE = "savings"
 # Row types that always concern an instrument, whatever other fields they carry.
 _INSTRUMENT_ROW_TYPES = frozenset({"BUY", "PURCHASE", "SELL", "DIVIDEND"})
 
@@ -94,6 +99,28 @@ def _metadata_number(value: Any) -> str:
 def is_cash_only_account(document: Mapping[str, Any]) -> bool:
     """Whether ``document`` is a cash ISA, which holds cash movements only (#11615)."""
     return account_metadata(document).get("isa_kind") == CASH_ISA_KIND
+
+
+def holds_only_cash(account: Mapping[str, Any]) -> bool:
+    """Whether investments cannot be bought in ``account``, so its cash stays cash (#12010).
+
+    True for a cash ISA, and for a savings account whose holdings are all in the
+    cash class (literal cash or, say, a money-market fund). A "savings" account
+    holding anything else is evidently able to invest: treating it as cash-only
+    would suggest selling there with nowhere for the proceeds to go.
+    """
+    if is_cash_only_account(account):
+        return True
+    if str(account.get("account_type") or "").strip().casefold() != SAVINGS_ACCOUNT_TYPE:
+        return False
+    return all(_is_cash_holding(h) for h in account.get("holdings") or [])
+
+
+def _is_cash_holding(holding: Mapping[str, Any]) -> bool:
+    ticker = str(holding.get("ticker") or "").strip().upper()
+    if is_cash_instrument(ticker, holding.get("instrument_type")):
+        return True
+    return normalise_asset_class(holding.get("asset_class")) == CASH
 
 
 def is_instrument_row(row: Mapping[str, Any]) -> bool:

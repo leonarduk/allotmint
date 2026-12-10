@@ -14,6 +14,8 @@ Given an owner portfolio (as built by ``build_owner_portfolio``) and an
 * suggests trades that only bring *out-of-band* classes back to target, and
   never move money between accounts: each account's buys are funded only by
   its own sells and its own deployable cash,
+* never buys in an account that can only hold cash (a cash ISA or a bank
+  savings account): its cash counts in drift but funds nothing (#12010),
 * optionally allocates a new cash contribution to one account, buys only,
   filling the most underweight classes first.
 
@@ -26,6 +28,7 @@ import math
 from dataclasses import dataclass, field
 from typing import Any, Iterable, Mapping
 
+from backend.common.account_identity import holds_only_cash
 from backend.common.allocation_policy import AllocationPolicy, cash_with_short_gilts_allowed
 from backend.common.instrument_classification import (
     ASSET_CLASS_LABELS,
@@ -63,6 +66,8 @@ class AccountBucket:
     # Literal cash (CASH.<ccy>) only; money-market funds classified as cash
     # are in class_values["cash"] but must be sold before they can fund buys.
     cash: float = 0.0
+    # A cash ISA or bank savings account: nothing can be bought in it (#12010).
+    cash_only: bool = False
     class_values: dict[str, float] = field(default_factory=dict)
     # asset class -> {ticker: value}, used for ticker hints on trades
     class_tickers: dict[str, dict[str, float]] = field(default_factory=dict)
@@ -81,8 +86,18 @@ class AccountBucket:
 
     @property
     def cash_fund_value(self) -> float:
-        """Value classified as cash that is a sellable instrument (e.g. a money-market fund)."""
+        """Value classified as cash that is a sellable instrument (e.g. a money-market fund).
+
+        None in a cash-only account, which should not hold one: nothing there is sold to fund buys.
+        """
+        if self.cash_only:
+            return 0.0
         return max(self.class_values.get(CASH, 0.0) - self.cash, 0.0)
+
+    @property
+    def investable_cash(self) -> float:
+        """Literal cash that can be spent on buys: none in a cash-only account."""
+        return 0.0 if self.cash_only else self.cash
 
     def ticker_hint(self, asset_class: str) -> str | None:
         tickers = {
@@ -202,7 +217,7 @@ def bucket_holdings(
     seen_ids: set[str] = set()
     for index, account in enumerate(portfolio.get("accounts") or []):
         label = str(account.get("display_name") or account.get("account_type") or f"Account {index + 1}")
-        bucket = AccountBucket(id=_account_id(account, seen_ids), label=label)
+        bucket = AccountBucket(id=_account_id(account, seen_ids), label=label, cash_only=holds_only_cash(account))
         for holding in account.get("holdings") or []:
             ticker = str(holding.get("ticker") or "").strip().upper()
             if not ticker:
@@ -581,6 +596,7 @@ def _cash_funding(
 ) -> tuple[dict[str, float], list[dict[str, Any]]]:
     """Fund buys from the cash class above its target, per account.
 
+    Cash-only accounts (:attr:`AccountBucket.cash_only`) fund nothing.
     Literal cash is spent first, pro rata to each account's cash. Cash-class
     funds (money-market) are sold only for whatever buys sales and literal
     cash still leave unfunded, pro rata to each account's fund holdings.
@@ -596,11 +612,11 @@ def _cash_funding(
     if excess <= 0:
         return {}, []
     funding: dict[str, float] = {}
-    total_literal = sum(a.cash for a in holdings.accounts)
+    total_literal = sum(a.investable_cash for a in holdings.accounts)
     from_literal = min(excess, total_literal)
     for account in holdings.accounts:
-        if account.cash > 0:
-            funding[account.id] = from_literal * account.cash / total_literal
+        if account.investable_cash > 0:
+            funding[account.id] = from_literal * account.investable_cash / total_literal
 
     total_funds = sum(a.cash_fund_value for a in holdings.accounts)
     still_needed = sum(d for d in deltas.values() if d > 0) - sum(proceeds.values()) - from_literal
@@ -709,7 +725,8 @@ def suggest_new_cash(
     already in ``holdings.total`` and in the cash class, so the total is
     unchanged and the cash class is measured without it. Raises
     :class:`InsufficientCashError` when the account's literal cash (not a
-    money-market fund) does not cover it.
+    money-market fund) does not cover it. In a cash-only account nothing is
+    bought and the whole ``amount`` is kept as cash.
     """
 
     if not policy.targets:
@@ -728,7 +745,7 @@ def suggest_new_cash(
         c: pct / 100.0 * new_total - (row_value(holdings, policy, c) - (held if c == cash_row else 0.0))
         for c, pct in policy.targets.items()
     }
-    allocation = _water_fill(gaps, amount)
+    allocation = {} if account.cash_only else _water_fill(gaps, amount)
     # Money allotted to the row that holds cash is simply kept as cash.
     buys = [
         _trade(account, c, "buy", value) for c, value in allocation.items() if c != cash_row and value >= MIN_TRADE_GBP
@@ -741,6 +758,19 @@ def _cash_after_trades(holdings: Holdings, trades: Iterable[Mapping[str, Any]]) 
     # Selling a cash-class fund only moves value within the cash class.
     net_sold = sum(t["amount"] if t["action"] == "sell" else -t["amount"] for t in trades if t["asset_class"] != CASH)
     return holdings.class_total(CASH) + net_sold
+
+
+def _cash_only_notes(holdings: Holdings) -> list[str]:
+    """Say which cash the trades leave alone because nothing can be bought where it sits."""
+    # The whole cash class: a money-market fund there is left alone too.
+    held = [a for a in holdings.accounts if a.cash_only and a.class_values.get(CASH, 0.0) > 0]
+    if not held:
+        return []
+    total = sum(a.class_values[CASH] for a in held)
+    return [
+        f"£{total:,.2f} of cash in {', '.join(a.label for a in held)} can only be held as cash "
+        "there: it counts towards your allocation but does not fund buys."
+    ]
 
 
 def _notes(holdings: Holdings, policy: AllocationPolicy, trades: Mapping[str, Any]) -> list[str]:
@@ -767,6 +797,8 @@ def _notes(holdings: Holdings, policy: AllocationPolicy, trades: Mapping[str, An
             f"£{unfunded:,.2f} of buys could not be funded from sales and spare cash in the same account; "
             "money held in other accounts is not counted."
         )
+    if policy.targets:
+        notes.extend(_cash_only_notes(holdings))
     if cash_in_short_gilts(policy):
         cash = holdings.class_total(CASH)
         if cash > 0:

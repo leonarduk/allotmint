@@ -8,6 +8,7 @@ import {
   dayGainFigure,
   selectYearGain,
   toGroupYear,
+  toOwnerYear,
   type GainFigure,
 } from "@/lib/gainPeriod";
 import type { Account, Holding } from "@/types";
@@ -133,6 +134,11 @@ describe("gain figures", () => {
       pct: 15.4,
       since: null,
     });
+  });
+
+  it("reads an owner's total_return_pct as a fraction", () => {
+    const year = toOwnerYear({ total_return_pct: 0.05, period_gain_gbp: 20 });
+    expect(selectYearGain(false, year)).toMatchObject({ status: "ok", pct: 5 });
   });
 
   it("gives a partial group no year figure, as the sentence does", () => {

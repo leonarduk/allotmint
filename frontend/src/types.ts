@@ -361,6 +361,7 @@ export type PeriodGainFields = {
 };
 
 export type OwnerTotalReturn = PeriodGainFields & {
+  /** `total_return_pct` is a fraction despite its name: 0.05 means 5%. */
   owner: string;
   days: number;
   total_return_gbp: number | null;

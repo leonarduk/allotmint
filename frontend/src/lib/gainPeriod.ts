@@ -74,7 +74,7 @@ export function toGroupYear(
   return result.partial ? { ...year, period_gain_unavailable_reason: "missing_members" } : year;
 }
 
-/** An owner's `/total-return` response, as the owners table shows it. */
+/** An owner's `/total-return` response; its `total_return_pct` is already a fraction. */
 export function toOwnerYear(
   result: (PeriodGainFields & { total_return_pct: number | null }) | null | undefined,
 ): YearPerformance | null | undefined {

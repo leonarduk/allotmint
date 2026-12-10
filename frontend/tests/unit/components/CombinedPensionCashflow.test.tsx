@@ -123,6 +123,37 @@ describe('CombinedPensionCashflow', () => {
     expect(text).toContain('cashflow table is after estimated income tax');
   });
 
+  // #11955: today's total is not where itemised retirement spending starts.
+  it('does not say itemised retirement spending starts at the total', () => {
+    const text = cashflowText([person({ currentAge: 55 })], {
+      targetAnnual: 18000,
+      budget: {
+        expense_items: [
+          { label: 'Rent', amount: 1000, frequency: 'monthly' },
+          {
+            label: 'Loan',
+            amount: 500,
+            frequency: 'monthly',
+            end_year: new Date().getFullYear() + 1,
+          },
+        ],
+      },
+    });
+    expect(text).not.toContain('starts at');
+    expect(text).not.toContain('retirement spending of');
+    expect(text).toContain(
+      "Today's budget, with every line counted, comes to £18000.00 a year"
+    );
+  });
+
+  it('states the retirement spending figure when there are no budget lines', () => {
+    const text = cashflowText([person()], {
+      targetAnnual: 24000,
+      currentMonthly: 2500,
+    });
+    expect(text).toContain('then retirement spending of £24000.00 a year.');
+  });
+
   it('shows the pension pot and savings left by year', () => {
     const text = cashflowText([person()], {
       targetAnnual: 30000,

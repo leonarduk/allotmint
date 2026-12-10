@@ -517,7 +517,10 @@ def _pot_income_by_age(
     shown before the money can be taken. Contributions stop at the retirement
     date, so the gap years only grow the pot (#11608).
     """
-    if not plan.annuity_multiple or plan.initial_pot <= 0:
+    # Only the illustration uses the multiple. An empty starting pot is no
+    # reason to stop: contributions can build one, and an empty projected pot
+    # already draws nothing.
+    if desired is None and not plan.annuity_multiple:
         return {}
     months = plan.months_to_drawdown
     pot = _projected_pot(

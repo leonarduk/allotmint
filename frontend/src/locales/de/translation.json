@@ -1778,7 +1778,9 @@
       "cashflowHeading": "Gemeinsamer Cashflow",
       "year": "Jahr",
       "total": "Gemeinsam",
-      "assumptions": "Alle Beträge in heutigem Geld: Töpfe werden mit {{inflation}} % Inflation pro Jahr umgerechnet; das oben gewählte Anlagewachstum gilt vor Inflation und nach Gebühren. Das Gehalt wird nach Rentenbeitrag, Einkommensteuer und National Insurance angezeigt, Renteneinkommen nach Einkommensteuer (ohne National Insurance), Sätze 2026/27 für England, Wales und Nordirland; Tarifgrenzen und Freibeträge steigen annahmegemäß mit der Inflation. 25 % jeder Entnahme aus dem eigenen Topf sind steuerfrei, bis diese Summe den Pauschalbetrag von 268.275 £ erreicht; bereits entnommenes steuerfreies Geld zählt nicht mit. Ab 2029 sind nur 2.000 £ Gehaltsumwandlung pro Jahr von der National Insurance befreit. Jeder Topf zahlt nur die Lücke zwischen den Ausgaben und der staatlichen sowie betrieblichen Rente, jeweils zu Jahresbeginn, und bleibt ansonsten investiert; der Rest wächst, und die Zahlungen enden, wenn er leer ist. Endet ein Plan, geht der restliche Topf an die andere Person, die ihn nach Bedarf entnimmt, steuerfrei, wenn der Plan vor 75 endete, sonst steuerpflichtig; die staatliche und leistungsorientierte Rente dieses Plans entfallen, und die Haushaltsausgaben sinken auf zwei Drittel. Erbschaftsteuer, Hinterbliebenenrenten und Gehaltserhöhungen werden nicht berücksichtigt. Solange jemand arbeitet, gelten die aktuellen Ausgaben, danach Ruhestandsausgaben von {{target}} pro Jahr. Das Sparguthaben beginnt beim heutigen ISA-Wert und behält diesen Wert in heutigem Geld; Einmalzahlungen gelten in heutigem Geld. Es zählen ganze Kalenderjahre. Bei Relief at Source wird angenommen, dass eine höhere Steuervergünstigung beim HMRC beantragt wird.",
+      "spendingByLines": "Die Ausgaben jedes Jahres, im Beruf wie im Ruhestand, sind die Posten des Haushaltsbudgets, die in dem Jahr bezahlt werden; sie ändern sich also, wenn Posten beginnen oder enden. Das heutige Budget mit allen Posten beträgt {{target}} pro Jahr; ein Ruhestandsjahr kann davon abweichen.",
+      "spendingByTarget": "Solange jemand arbeitet, gelten die aktuellen Ausgaben, danach Ruhestandsausgaben von {{target}} pro Jahr.",
+      "assumptions": "Alle Beträge in heutigem Geld: Töpfe werden mit {{inflation}} % Inflation pro Jahr umgerechnet; das oben gewählte Anlagewachstum gilt vor Inflation und nach Gebühren. Das Gehalt wird nach Rentenbeitrag, Einkommensteuer und National Insurance angezeigt, Renteneinkommen nach Einkommensteuer (ohne National Insurance), Sätze 2026/27 für England, Wales und Nordirland; Tarifgrenzen und Freibeträge steigen annahmegemäß mit der Inflation. 25 % jeder Entnahme aus dem eigenen Topf sind steuerfrei, bis diese Summe den Pauschalbetrag von 268.275 £ erreicht; bereits entnommenes steuerfreies Geld zählt nicht mit. Ab 2029 sind nur 2.000 £ Gehaltsumwandlung pro Jahr von der National Insurance befreit. Jeder Topf zahlt nur die Lücke zwischen den Ausgaben und der staatlichen sowie betrieblichen Rente, jeweils zu Jahresbeginn, und bleibt ansonsten investiert; der Rest wächst, und die Zahlungen enden, wenn er leer ist. Endet ein Plan, geht der restliche Topf an die andere Person, die ihn nach Bedarf entnimmt, steuerfrei, wenn der Plan vor 75 endete, sonst steuerpflichtig; die staatliche und leistungsorientierte Rente dieses Plans entfallen, und die Haushaltsausgaben sinken auf zwei Drittel. Erbschaftsteuer, Hinterbliebenenrenten und Gehaltserhöhungen werden nicht berücksichtigt. {{spendingNote}} Das Sparguthaben beginnt beim heutigen ISA-Wert und behält diesen Wert in heutigem Geld; Einmalzahlungen gelten in heutigem Geld. Es zählen ganze Kalenderjahre. Bei Relief at Source wird angenommen, dass eine höhere Steuervergünstigung beim HMRC beantragt wird.",
       "status": {
         "working": "Alter {{age}}, berufstätig",
         "retired": "Alter {{age}}, im Ruhestand",
@@ -1897,6 +1899,7 @@
     "pensionPot": "Pensionsvermögen",
     "prediction": {
       "earliest": "Geschätztes frühestes Renteneintrittsalter: {{age}}",
+      "desiredFromLines": "Der gewünschte Betrag ist das heutige Budget mit allen Posten; die Cashflow-Tabelle zeigt, was jedes Jahr kostet.",
       "noBreakdown": "Keine Einkommensaufschlüsselung verfügbar.",
       "onTrack": "Sie sind auf Kurs: Das prognostizierte Jahreseinkommen nach geschätzter Steuer von {{total}} erreicht Ihr Ziel von {{desired}}.",
       "onTrackWithAge": "Sie sind auf Kurs: Das prognostizierte Einkommen nach geschätzter Steuer von {{total}} erreicht Ihr Ziel von {{desired}}. Der Topf allein könnte es vor Steuern ab {{age}} Jahren decken.",
@@ -1951,7 +1954,8 @@
     },
     "projectedPot": "Prognostizierter Topf mit {{age}} (heutiges Geld)",
     "spendingFromBudget": "Beginnt mit Ihrem Haushaltsbudget von {{amount}} pro Monat. Ändern Sie das Budget oder verschieben Sie den Regler, um einen anderen Betrag zu planen.",
-    "spendingFromLines": "Wird durch die Posten Ihres Budgets festgelegt ({{amount}} pro Monat). Ändern Sie sie im Haushaltsbudget.",
+    "spendingFromLines": "Alle Budgetposten zusammen ({{amount}} pro Monat), auch solche, die später beginnen oder enden; Ruhestandsjahre können daher abweichen. Ändern Sie sie im Haushaltsbudget.",
+    "spendingLinesLabel": "Heutiges Monatsbudget (alle Posten)",
     "statePensionLabel": "Staatsrente (£/Jahr)",
     "title": "Rentenprognose",
     "contribution": {

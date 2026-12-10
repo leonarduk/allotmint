@@ -1548,6 +1548,35 @@ describe("PensionForecast page", () => {
     );
   });
 
+  it("says the desired figure counts every budget line (#11955)", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+    ]);
+    mockGetPensionSettings.mockResolvedValue({
+      expense_items: [{ label: "Rent", amount: 1000, frequency: "monthly" }],
+    });
+    mockGetPensionForecast.mockResolvedValue({
+      forecast: [],
+      projected_pot_gbp: 20000,
+      pension_pot_gbp: 25,
+      current_age: 40,
+      retirement_age: 67,
+      dob: "1984-01-01",
+      earliest_retirement_age: null,
+      retirement_income_total_annual: 7000,
+      desired_income_annual: 12000,
+    });
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+
+    expect(
+      await screen.findByText(
+        "The desired figure is today's budget with every line counted; the cashflow table shows what each year costs.",
+      ),
+    ).toBeInTheDocument();
+  });
+
   it("labels the earliest age without claiming the shortfall goes away (#7103)", async () => {
     mockGetOwners.mockResolvedValue([
       { owner: "alex", full_name: "Alex Example", accounts: [] },
@@ -2334,8 +2363,12 @@ describe("PensionForecast page", () => {
     renderWithI18n(<PensionForecast />);
     await readyForecastButton();
 
+    // #11955: the total counts every line, so it is not labelled as retirement.
+    expect(
+      screen.queryByLabelText(/monthly spending in retirement/i),
+    ).not.toBeInTheDocument();
     const slider = screen.getByLabelText(
-      /monthly spending in retirement/i,
+      /today's monthly budget \(all lines\)/i,
     ) as HTMLInputElement;
     expect(slider).toBeDisabled();
     expect(slider).toHaveValue("1300");

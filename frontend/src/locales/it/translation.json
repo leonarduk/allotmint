@@ -1778,7 +1778,9 @@
       "cashflowHeading": "Flusso di cassa combinato",
       "year": "Anno",
       "total": "Complessivo",
-      "assumptions": "Tutte le cifre sono in valuta di oggi: i montanti sono convertiti con un'inflazione del {{inflation}}% l'anno, e la crescita degli investimenti scelta sopra si intende prima dell'inflazione e al netto dei costi. Lo stipendio è mostrato al netto di contributo pensionistico, imposta sul reddito e National Insurance, e il reddito da pensione al netto dell'imposta sul reddito (senza National Insurance), con le aliquote 2026/27 per Inghilterra, Galles e Irlanda del Nord, supponendo che scaglioni e franchigie seguano l'inflazione. Il 25% di ogni prelievo dal proprio montante è esente finché tale totale raggiunge il limite di 268.275 £; il contante esente già prelevato non è contato. Dal 2029 solo 2.000 £ l'anno di sacrificio salariale sono esenti dalla National Insurance. Ogni montante paga solo la differenza tra la spesa e la pensione statale e a benefici definiti, a inizio anno, e per il resto resta investito; il resto cresce e i pagamenti cessano quando è esaurito. Quando un piano termina, il montante residuo passa all'altra persona, che ne preleva quanto serve, esente se il piano è terminato prima dei 75 anni e tassato altrimenti; la pensione statale e quella a benefici definiti di quel piano cessano, e la spesa familiare scende a due terzi. Imposta di successione, pensioni ai superstiti e aumenti non sono considerati. Finché qualcuno lavora valgono le spese attuali, poi una spesa in pensione di {{target}} l'anno. Il saldo risparmi parte dal valore odierno degli ISA e mantiene tale valore in valuta di oggi; le somme una tantum sono in valuta di oggi. Si usano anni solari interi. Con il relief at source si presume che l'agevolazione alle aliquote superiori sia richiesta all'HMRC.",
+      "spendingByLines": "La spesa di ogni anno, al lavoro o in pensione, è data dalle voci del budget familiare pagate in quell'anno, quindi cambia quando le voci iniziano o finiscono. Il budget di oggi, contando tutte le voci, è di {{target}} l'anno; un anno di pensione può essere diverso.",
+      "spendingByTarget": "Finché qualcuno lavora valgono le spese attuali, poi una spesa in pensione di {{target}} l'anno.",
+      "assumptions": "Tutte le cifre sono in valuta di oggi: i montanti sono convertiti con un'inflazione del {{inflation}}% l'anno, e la crescita degli investimenti scelta sopra si intende prima dell'inflazione e al netto dei costi. Lo stipendio è mostrato al netto di contributo pensionistico, imposta sul reddito e National Insurance, e il reddito da pensione al netto dell'imposta sul reddito (senza National Insurance), con le aliquote 2026/27 per Inghilterra, Galles e Irlanda del Nord, supponendo che scaglioni e franchigie seguano l'inflazione. Il 25% di ogni prelievo dal proprio montante è esente finché tale totale raggiunge il limite di 268.275 £; il contante esente già prelevato non è contato. Dal 2029 solo 2.000 £ l'anno di sacrificio salariale sono esenti dalla National Insurance. Ogni montante paga solo la differenza tra la spesa e la pensione statale e a benefici definiti, a inizio anno, e per il resto resta investito; il resto cresce e i pagamenti cessano quando è esaurito. Quando un piano termina, il montante residuo passa all'altra persona, che ne preleva quanto serve, esente se il piano è terminato prima dei 75 anni e tassato altrimenti; la pensione statale e quella a benefici definiti di quel piano cessano, e la spesa familiare scende a due terzi. Imposta di successione, pensioni ai superstiti e aumenti non sono considerati. {{spendingNote}} Il saldo risparmi parte dal valore odierno degli ISA e mantiene tale valore in valuta di oggi; le somme una tantum sono in valuta di oggi. Si usano anni solari interi. Con il relief at source si presume che l'agevolazione alle aliquote superiori sia richiesta all'HMRC.",
       "status": {
         "working": "{{age}} anni, al lavoro",
         "retired": "{{age}} anni, in pensione",
@@ -1897,6 +1899,7 @@
     "pensionPot": "Fondo pensione",
     "prediction": {
       "earliest": "Età stimata di pensionamento più precoce: {{age}}",
+      "desiredFromLines": "La cifra desiderata è il budget di oggi con tutte le voci; la tabella dei flussi mostra quanto costa ogni anno.",
       "noBreakdown": "Nessuna ripartizione del reddito disponibile.",
       "onTrack": "Sei sulla buona strada: il reddito annuo previsto al netto delle imposte stimate di {{total}} raggiunge il tuo obiettivo di {{desired}}.",
       "onTrackWithAge": "Sei sulla buona strada: il reddito previsto al netto delle imposte stimate di {{total}} raggiunge il tuo obiettivo di {{desired}}. Il solo montante, al lordo delle imposte, potrebbe coprirlo dai {{age}} anni.",
@@ -1951,7 +1954,8 @@
     },
     "projectedPot": "Montante previsto a {{age}} anni (valuta di oggi)",
     "spendingFromBudget": "Parte dal budget familiare di {{amount}} al mese. Modifica il budget o sposta il cursore per pianificare un altro importo.",
-    "spendingFromLines": "Definito dalle voci del tuo budget ({{amount}} al mese). Modificale in Budget familiare.",
+    "spendingFromLines": "Tutte le voci del budget sommate ({{amount}} al mese), comprese quelle che iniziano o finiscono più avanti, quindi gli anni di pensione possono essere diversi. Modificale in Budget familiare.",
+    "spendingLinesLabel": "Budget mensile di oggi (tutte le voci)",
     "statePensionLabel": "Pensione statale (£/anno)",
     "title": "Previsione pensionistica",
     "contribution": {

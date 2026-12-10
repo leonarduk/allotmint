@@ -1042,7 +1042,11 @@ export default function PensionForecast() {
               <SliderControl
                 id="monthly-spending"
                 label={
-                  partner
+                  // Budget lines make this today's total, which a retired year
+                  // need not match (#11955).
+                  itemisedBudget
+                    ? t("pensionForecast.spendingLinesLabel")
+                    : partner
                     ? t("pensionForecast.combine.householdSpending")
                     : t(
                         "pensionForecast.monthlySpendingLabel",
@@ -1395,6 +1399,12 @@ export default function PensionForecast() {
                 role="status"
               >
                 {banner.message}
+                {desiredIncomeUsed != null &&
+                  combined?.budget?.expense_items?.length ? (
+                  <p className="mt-1 text-xs">
+                    {t("pensionForecast.prediction.desiredFromLines")}
+                  </p>
+                ) : null}
               </div>
             )}
             <div className="space-y-3 text-sm text-[var(--surface-muted-color)]">

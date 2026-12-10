@@ -152,6 +152,17 @@ describe('Portfolio performance page (#12003)', () => {
     );
   });
 
+  it('hides Trading costs when it is switched off', async () => {
+    renderPage('overTime', { tabs: { ...allTabs, tradingcosts: false } });
+    await screen.findByTestId('over-time');
+
+    expect(
+      screen.queryByRole('link', {
+        name: i18n.t('portfolioPerformance.tabs.costs'),
+      })
+    ).toBeNull();
+  });
+
   it('hides the tabs that are switched off', async () => {
     renderPage('overTime', { tabs: { ...allTabs, riskreturn: false } });
     await screen.findByTestId('over-time');

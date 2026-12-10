@@ -662,6 +662,39 @@ describe('Menu', () => {
     }
   );
 
+  it('lists Cash Drag under Planning only and highlights it on /cash-drag (#12035)', () => {
+    render(
+      <configContext.Provider
+        value={{
+          ...configWithTransactions,
+          tabs: { ...configWithTransactions.tabs, cashdrag: true },
+        }}
+      >
+        <MemoryRouter initialEntries={['/cash-drag']}>
+          <Menu />
+        </MemoryRouter>
+      </configContext.Provider>
+    );
+    const category = (id: string) =>
+      screen.getByRole('button', {
+        name: i18n.t(`app.menuCategories.${id}`),
+      });
+    expect(category('goals')).toHaveClass('border-blue-600');
+    expect(category('insights')).not.toHaveClass('border-blue-600');
+
+    fireEvent.click(category('goals'));
+    const link = screen.getByRole('menuitem', {
+      name: i18n.t('app.modes.cashdrag'),
+    });
+    expect(link).toHaveAttribute('href', '/cash-drag');
+    expect(link).toHaveClass('font-semibold');
+
+    fireEvent.click(category('insights'));
+    expect(
+      screen.queryByRole('menuitem', { name: i18n.t('app.modes.cashdrag') })
+    ).toBeNull();
+  });
+
   it('hides menu categories whose tabs are all disabled, even in Family MVP mode', () => {
     // Visibility is driven purely by config: disable every insights/goals tab and
     // those categories disappear regardless of Family MVP being enabled.

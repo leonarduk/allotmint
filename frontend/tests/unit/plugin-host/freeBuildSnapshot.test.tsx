@@ -50,7 +50,7 @@ describe('free build (no frontend plugins)', () => {
         "dividends | dividends | user | dashboard | 26 | - | performance | - | - | - | /dividends | /dividends",
         "riskreturn | returns-volatility | user | dashboard | 42 | - | performance | - | - | - | /returns-volatility | /returns-volatility",
         "tradingcosts | trading-costs | user | dashboard | 44 | - | performance | - | - | - | /trading-costs | /trading-costs",
-        "cashdrag | cash-drag | user | insights | 143 | - | - | - | /cash-drag | lazy | /cash-drag | /cash-drag",
+        "cashdrag | cash-drag | user | goals | 143 | - | - | - | /cash-drag | lazy | /cash-drag | /cash-drag",
         "trading | trading | user | insights | 55 | - | - | ideas | - | - | /trading | /trading",
         "screener | screener | user | insights | 60 | - | trading | - | - | - | /screener | /screener",
         "timeseries | timeseries | support | operations | 70 | - | - | - | - | - | /timeseries | /timeseries",

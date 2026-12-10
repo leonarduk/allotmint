@@ -251,7 +251,7 @@ describe('TradingCosts', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('boom');
   });
 
-  it("covers only a group's members, named in the scope line", async () => {
+  it("covers only a group's members, labelling a lone member by owner", async () => {
     render(
       <TradingCosts owners={pair} members={['Kid']} groupName="Children" />
     );

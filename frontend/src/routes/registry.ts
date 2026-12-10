@@ -255,7 +255,7 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
       'Idle cash and what it could earn at cited, wrapper-eligible rates.',
     routeSegment: 'cash-drag',
     section: 'user',
-    menuCategory: 'insights',
+    menuCategory: 'goals',
     priority: 143,
     defaultPath: () => '/cash-drag',
     routePath: '/cash-drag',

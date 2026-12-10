@@ -180,6 +180,20 @@ function buildCandidateId(account: string, holding: Holding, index: number) {
   return `${account}-${holding.ticker}-${holding.acquired_date ?? index}`;
 }
 
+/** A holding's market value, cost and gain; null when any of them is unknown. */
+function holdingGain(holding: Holding) {
+  if (!holding.units || holding.units <= 0) return null;
+  const totalCost = holdingTotalCost(holding);
+  const marketValue =
+    holding.market_value_gbp ??
+    (holding.current_price_gbp != null
+      ? holding.current_price_gbp * holding.units
+      : null);
+  if (totalCost == null || marketValue == null) return null;
+  const gain = holding.gain_gbp ?? marketValue - totalCost;
+  return { units: holding.units, totalCost, marketValue, gain };
+}
+
 function useHarvestCandidates(owner?: string) {
   const [portfolio, setPortfolio] = useState<Portfolio | null>(null);
   const [loading, setLoading] = useState(false);
@@ -230,6 +244,18 @@ function useHarvestCandidates(owner?: string) {
     [portfolio],
   );
 
+  // Losses that exist but cannot be harvested, so an empty list can say why.
+  const shelteredLosses = useMemo(
+    () =>
+      !!portfolio &&
+      portfolio.accounts.some(
+        (account) =>
+          isTaxShelteredAccount(account.account_type) &&
+          account.holdings.some((h) => (holdingGain(h)?.gain ?? 0) < 0),
+      ),
+    [portfolio],
+  );
+
   const candidates = useMemo<HarvestCandidate[]>(() => {
     if (!portfolio) return [];
 
@@ -240,32 +266,14 @@ function useHarvestCandidates(owner?: string) {
         return;
       }
       account.holdings.forEach((holding, index) => {
-        if (!holding.units || holding.units <= 0) {
+        const figures = holdingGain(holding);
+        if (!figures || figures.gain >= 0) {
           return;
         }
+        const { units, totalCost, marketValue, gain } = figures;
 
-        const totalCost = holdingTotalCost(holding);
-        if (totalCost == null) {
-          return;
-        }
-
-        const marketValue =
-          holding.market_value_gbp ??
-          (holding.current_price_gbp != null
-            ? holding.current_price_gbp * holding.units
-            : null);
-        if (marketValue == null) {
-          return;
-        }
-
-        const gain = holding.gain_gbp ?? marketValue - totalCost;
-        if (gain >= 0) {
-          return;
-        }
-
-        const basisPerUnit = totalCost / holding.units;
-        const latestPrice =
-          holding.current_price_gbp ?? marketValue / holding.units;
+        const basisPerUnit = totalCost / units;
+        const latestPrice = holding.current_price_gbp ?? marketValue / units;
         const lossValue = Math.abs(gain);
         const lossPct = (lossValue / totalCost) * 100;
 
@@ -275,7 +283,7 @@ function useHarvestCandidates(owner?: string) {
           name: holding.name,
           account: account.account_type,
           accountName: account.display_name,
-          units: holding.units,
+          units,
           basisPerUnit,
           latestPrice,
           costBasis: totalCost,
@@ -289,7 +297,13 @@ function useHarvestCandidates(owner?: string) {
     return flattened.sort((a, b) => b.lossValue - a.lossValue);
   }, [portfolio]);
 
-  return { candidates, allSheltered, loading, error } as const;
+  return {
+    candidates,
+    allSheltered,
+    shelteredLosses,
+    loading,
+    error,
+  } as const;
 }
 
 function TaxHarvestSection() {
@@ -299,6 +313,7 @@ function TaxHarvestSection() {
   const {
     candidates,
     allSheltered,
+    shelteredLosses,
     loading: candidatesLoading,
     error: candidateError,
   } = useHarvestCandidates(selectedOwner);
@@ -473,7 +488,13 @@ function TaxHarvestSection() {
           ) : allSheltered ? (
             <EmptyState message={t("taxTools.harvest.allSheltered")} />
           ) : (
-            <EmptyState message={t("taxTools.harvest.noCandidates")} />
+            <EmptyState
+              message={t(
+                shelteredLosses
+                  ? "taxTools.harvest.shelteredLossesOnly"
+                  : "taxTools.harvest.noCandidates",
+              )}
+            />
           )}
           <div className="flex items-center gap-2">
             <input

@@ -128,6 +128,8 @@ export interface TransactionsSummary {
   realisedGain: number;
   sellsWithUnknownGain: number;
   income: number;
+  /** Estimated dividends left out of `income`: booked income already holds their cash. */
+  estimatesLeftOut: number;
   /**
    * Fees paid, by the one definition shared with the Dashboard and Trading
    * Costs (#11690): each trade's recorded `fees` (already including any stamp
@@ -147,6 +149,7 @@ export function summariseTransactions(transactions: Transaction[]): Transactions
     realisedGain: 0,
     sellsWithUnknownGain: 0,
     income: 0,
+    estimatesLeftOut: 0,
     fees: 0,
     tradesWithoutFees: 0,
   };
@@ -161,7 +164,12 @@ export function summariseTransactions(transactions: Transaction[]): Transactions
     } else if (type === "SELL" && ((tx.unmatched_units ?? 0) > 0 || hasUnknownProceeds(tx))) {
       summary.sellsWithUnknownGain += 1;
     }
-    if (INCOME_TYPES.has(type)) summary.income += amount;
+    // Same rule as the backend and the Dividends page (#11086, #12019): an
+    // `attribution_only` row says which holding paid, not that more cash came in.
+    if (INCOME_TYPES.has(type)) {
+      if (tx.attribution_only) summary.estimatesLeftOut += 1;
+      else summary.income += amount;
+    }
     if (TRADE_TYPES.has(type)) {
       if (typeof tx.fees === "number" && Number.isFinite(tx.fees)) {
         summary.fees += Math.abs(tx.fees);

@@ -171,7 +171,7 @@ export function TopMoversPage() {
 
   const disclaimer = (
     <p style={{ color: "#64748b", fontSize: "0.875rem", marginBottom: "0.25rem" }}>
-      {t("trading.description")}
+      {t("movers.description")}
     </p>
   );
 

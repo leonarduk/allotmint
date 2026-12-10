@@ -457,6 +457,22 @@ describe("TaxTools", () => {
       expect(screen.queryByRole("checkbox", { name: /sipx/i })).not.toBeInTheDocument();
     });
 
+    it("says when the only losses are in ISA/SIPP accounts (#12019)", async () => {
+      portfolioMock.mockResolvedValue(
+        portfolioWith([
+          { account_type: "isa", holdings: [losingHolding("ISAX")] },
+          { account_type: "gia", holdings: [] },
+        ]),
+      );
+
+      render(<TaxTools />);
+
+      expect(
+        await screen.findByText(/losses there can't be used against capital gains tax/i),
+      ).toBeInTheDocument();
+      expect(screen.queryByText(/no clear loss candidates/i)).not.toBeInTheDocument();
+    });
+
     it("shows the all-sheltered empty state when every account is an ISA/SIPP", async () => {
       portfolioMock.mockResolvedValue(
         portfolioWith([

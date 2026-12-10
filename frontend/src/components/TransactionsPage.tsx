@@ -801,6 +801,14 @@ export function TransactionsPage({ owners, inputOnly = false }: Props) {
               {' · '}
               <span title={t('transactionsPage.incomeHint')}>
                 {t('transactionsPage.income')} {reporting.format(summary.income)}
+              </span>{' '}
+              <span data-testid="transactions-income-scope">
+                ({t('transactionsPage.incomeScope')}
+                {summary.estimatesLeftOut > 0 &&
+                  `; ${t('transactionsPage.incomeExcludesEstimates', {
+                    count: summary.estimatesLeftOut,
+                  })}`}
+                )
               </span>
               {' · '}
               {t('transactionsPage.fees')}{' '}

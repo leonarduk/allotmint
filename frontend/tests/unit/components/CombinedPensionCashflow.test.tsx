@@ -112,6 +112,17 @@ describe('CombinedPensionCashflow', () => {
     expect(text).toContain('£268,275 lump sum allowance');
   });
 
+  it('says which income figures are before and after tax (#11964)', () => {
+    const text = cashflowText([
+      person(),
+      person({ owner: 'beth', name: 'Beth' }),
+    ]);
+    expect(text).toContain('(before tax)');
+    expect(text).toContain('These are before-tax amounts');
+    expect(text).toContain('Income broken down by source is before tax.');
+    expect(text).toContain('cashflow table is after estimated income tax');
+  });
+
   it('shows the pension pot and savings left by year', () => {
     const text = cashflowText([person()], {
       targetAnnual: 30000,

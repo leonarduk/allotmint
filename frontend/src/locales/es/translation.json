@@ -1795,7 +1795,7 @@
       "shortfallSurvivor": "Desde {{year}}, tras finalizar el plan de {{ended}}, los ingresos después de impuestos son {{total}} al año, {{gap}} por debajo de un gasto de {{spending}} (dos tercios de la cifra del hogar).",
       "unknownGap": "Desde {{year}}, los ingresos después de impuestos son {{total}} al año. Indica el sueldo o los gastos actuales que faltan para compararlos con el gasto.",
       "savingsCover": "Los ahorros cubren {{amount}} de esa diferencia este año.",
-      "basis": "Los ingresos son tras el impuesto sobre la renta estimado, con el 25 % de cada retirada del fondo propio libre de impuestos. Todas las cifras en dinero de hoy con una inflación del {{inflation}} %.",
+      "basis": "Los ingresos de las comparaciones año a año y de la tabla de flujo de caja son netos del impuesto sobre la renta estimado, con el 25 % de cada retirada de su propio fondo libre de impuestos. Los ingresos desglosados por fuente son antes de impuestos. Todas las cifras están en dinero de hoy con una inflación del {{inflation}} %.",
       "potEmpty": "El fondo de pensión de {{name}} se agota en {{year}}; a partir de entonces no paga nada.",
       "potEmptyCell": "Fondo agotado",
       "balanceNegative": "El saldo ahorrado cae por debajo de cero en {{year}}: el gasto supera lo que cubren ingresos y ahorros.",
@@ -1815,7 +1815,7 @@
       "lumpSumRelianceSee": "Véase la comparación más abajo.",
       "periodsSummary_one": "Ingresos y gasto año a año ({{count}} periodo)",
       "periodsSummary_other": "Ingresos y gasto año a año ({{count}} periodos)",
-      "breakdownNote": "Son las cifras de {{year}} de la tabla de flujo de caja de abajo. El gasto del hogar ese año es {{spending}}, y {{savings}} se cubren con ahorros.",
+      "breakdownNote": "Estos importes son antes de impuestos; la fila {{year}} de la tabla de flujo de caja de abajo muestra los ingresos de cada persona tras el impuesto sobre la renta estimado. El gasto del hogar ese año es {{spending}}, de los cuales {{savings}} se cubren con ahorros.",
       "missingBudget": "No hay presupuesto guardado, así que el gasto es desconocido: los años de trabajo muestran «—» y el saldo de ahorros no se mueve. Indique el presupuesto del hogar para ver si el plan se sostiene."
     },
     "settings": {
@@ -4855,7 +4855,8 @@
     "drift": "Desviación",
     "driftGbp": "Desviación £",
     "targetsDiffer": "Los objetivos de reequilibrio guardados difieren del objetivo del plan.",
-    "snapshot": "Instantánea guardada del {{date}} (hace {{days}} días). La tabla de desviación de abajo puede mostrar otros pesos.",
+    "snapshot_one": "Instantánea guardada del {{date}} (hace {{days}} día). La tabla de desviación de abajo puede mostrar otros pesos.",
+    "snapshot_other": "Instantánea guardada del {{date}} (hace {{days}} días). La tabla de desviación de abajo puede mostrar otros pesos.",
     "outOfDate": "Desactualizado: este informe tiene {{days}} días; los pesos actuales están en la tabla de desviación de abajo.",
     "showSnapshot": "Mostrar la instantánea guardada del {{date}} (puede diferir de la tabla de desviación actual)",
     "uncheckedTriggers": "{{count}} desencadenante(s) de revisión no se pudieron comprobar en esta ejecución",
@@ -4865,7 +4866,8 @@
       "not_fired": "No activado",
       "cant_evaluate": "No evaluable"
     },
-    "idleCash": "{{account}}: {{amount}} en efectivo, {{days}} días sin compras desde su llegada",
+    "idleCash_one": "{{account}}: {{amount}} en efectivo, {{days}} día sin compras desde su llegada",
+    "idleCash_other": "{{account}}: {{amount}} en efectivo, {{days}} días sin compras desde su llegada",
     "staleEvidence": "Evidencias con más de seis meses: {{items}}",
     "earlier": "Informes anteriores",
     "summaryLine": "{{outside}} fuera de banda, {{fired}} disparador(es) activado(s)"

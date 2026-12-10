@@ -741,6 +741,7 @@ export default function Strategy() {
       {strategies.data && (
         <StrategyLibrary
           owner={selectedOwner}
+          ownerLookup={ownerLookup}
           data={strategies.data}
           current={current}
           hasTargets={hasPolicy}

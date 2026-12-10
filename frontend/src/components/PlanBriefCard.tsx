@@ -189,7 +189,11 @@ function BriefBody({ brief }: { brief: PlanBrief }) {
         >
           {ageDays > OUT_OF_DATE_DAYS
             ? t('planBrief.outOfDate', { days: ageDays })
-            : t('planBrief.snapshot', { date: brief.as_of, days: ageDays })}
+            : t('planBrief.snapshot', {
+                date: brief.as_of,
+                days: ageDays,
+                count: ageDays,
+              })}
         </p>
       )}
       {brief.review.due && (
@@ -225,6 +229,7 @@ function BriefBody({ brief }: { brief: PlanBrief }) {
                 account: row.account,
                 amount: gbp.format(row.cash_gbp),
                 days: row.days_uninvested,
+                count: row.days_uninvested ?? 0,
               })}
             </li>
           ))}

@@ -17,6 +17,7 @@ import {
   formatStrategyTargets,
   targetsFromDraft,
 } from '../lib/allocationTargets';
+import { getOwnerDisplayName } from '../utils/owners';
 import { confirmApply } from '../lib/strategyApply';
 import TargetFields from './TargetFields';
 
@@ -205,9 +206,11 @@ function OwnedAction({
   strategy,
   label,
   onClick,
+  ownerLookup,
 }: {
   strategy: Strategy;
   label: string;
+  ownerLookup: Map<string, string>;
   onClick: () => void;
 }) {
   const { t } = useTranslation();
@@ -215,7 +218,7 @@ function OwnedAction({
   if (strategy.builtin) readOnlyTip = t('strategyLibrary.builtinReadOnlyTip');
   else if (strategy.shared_by)
     readOnlyTip = t('strategyLibrary.sharedReadOnlyTip', {
-      owner: strategy.shared_by,
+      owner: getOwnerDisplayName(ownerLookup, strategy.shared_by),
     });
   return (
     <span title={readOnlyTip}>
@@ -245,12 +248,14 @@ function StrategyRow({
   viewedOwner,
   busy,
   actions,
+  ownerLookup,
 }: {
   strategy: Strategy;
   isActive: boolean;
   viewedOwner: string;
   busy: boolean;
   actions: RowActions;
+  ownerLookup: Map<string, string>;
 }) {
   const { t } = useTranslation();
   return (
@@ -267,7 +272,9 @@ function StrategyRow({
           )}
           {strategy.shared_by && (
             <Badge tone={TONES.builtin}>
-              {t('strategyLibrary.row.sharedBy', { owner: strategy.shared_by })}
+              {t('strategyLibrary.row.sharedBy', {
+                owner: getOwnerDisplayName(ownerLookup, strategy.shared_by),
+              })}
             </Badge>
           )}
           {isActive && (
@@ -281,7 +288,7 @@ function StrategyRow({
             strategy.shared_by !== viewedOwner && (
               <p className="text-xs text-[var(--surface-muted-color)]">
                 {t('strategyLibrary.row.sharedActiveNote', {
-                  owner: viewedOwner,
+                  owner: getOwnerDisplayName(ownerLookup, viewedOwner),
                 })}
               </p>
             )}
@@ -312,11 +319,13 @@ function StrategyRow({
           <OwnedAction
             strategy={strategy}
             label={t('strategyLibrary.row.edit')}
+            ownerLookup={ownerLookup}
             onClick={() => actions.edit(strategy)}
           />
           <OwnedAction
             strategy={strategy}
             label={t('strategyLibrary.row.delete')}
+            ownerLookup={ownerLookup}
             onClick={() => actions.remove(strategy)}
           />
         </div>
@@ -360,6 +369,7 @@ export default function StrategyLibrary({
   hasTargets,
   onChanged,
   onApplied,
+  ownerLookup = new Map(),
 }: {
   owner: string;
   data: StrategyList;
@@ -369,6 +379,8 @@ export default function StrategyLibrary({
   onChanged: () => Promise<void>;
   /** Called after a strategy is applied and the page has reloaded. */
   onApplied?: (strategy: Strategy) => void;
+  /** Owner id to display name; ids missing from it are shown as they are. */
+  ownerLookup?: Map<string, string>;
 }) {
   const { t } = useTranslation();
   const [editing, setEditing] = useState<Editing>(null);
@@ -490,6 +502,7 @@ export default function StrategyLibrary({
             viewedOwner={owner}
             busy={busy}
             actions={actions}
+            ownerLookup={ownerLookup}
           />
         ))}
       </ul>

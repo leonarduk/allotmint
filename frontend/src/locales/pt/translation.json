@@ -1795,7 +1795,7 @@
       "shortfallSurvivor": "A partir de {{year}}, terminado o plano de {{ended}}, o rendimento após impostos é de {{total}} por ano, {{gap}} abaixo de uma despesa de {{spending}} (dois terços do valor do agregado).",
       "unknownGap": "A partir de {{year}}, o rendimento após impostos é de {{total}} por ano. Indique o salário ou as despesas atuais em falta para o comparar com a despesa.",
       "savingsCover": "As poupanças cobrem {{amount}} dessa diferença este ano.",
-      "basis": "O rendimento é após o imposto sobre o rendimento estimado, com 25% de cada levantamento do próprio fundo isento. Todos os valores em dinheiro de hoje com inflação de {{inflation}}%.",
+      "basis": "O rendimento nas comparações ano a ano e na tabela de fluxo de caixa é após o imposto sobre o rendimento estimado, com 25% de cada levantamento do seu próprio fundo isento de imposto. O rendimento discriminado por fonte é antes de impostos. Todos os valores estão em dinheiro de hoje com uma inflação de {{inflation}}%.",
       "potEmpty": "O fundo de pensão de {{name}} esgota-se em {{year}}; depois disso não paga nada.",
       "potEmptyCell": "Fundo esgotado",
       "balanceNegative": "O saldo poupado fica abaixo de zero em {{year}}: a despesa excede o que o rendimento e as poupanças cobrem.",
@@ -1815,7 +1815,7 @@
       "lumpSumRelianceSee": "Veja a comparação abaixo.",
       "periodsSummary_one": "Rendimento e despesa ano a ano ({{count}} período)",
       "periodsSummary_other": "Rendimento e despesa ano a ano ({{count}} períodos)",
-      "breakdownNote": "Estes são os valores de {{year}} na tabela de fluxo de caixa abaixo. A despesa do agregado nesse ano é {{spending}}, dos quais {{savings}} são cobertos por poupanças.",
+      "breakdownNote": "Estes são valores antes de impostos; a linha de {{year}} da tabela de fluxo de caixa abaixo mostra o rendimento de cada pessoa após o imposto sobre o rendimento estimado. A despesa do agregado nesse ano é {{spending}}, dos quais {{savings}} são cobertos por poupanças.",
       "missingBudget": "Sem orçamento guardado, a despesa é desconhecida: nos anos de trabalho aparece «—» e o saldo de poupança não se altera. Indique o orçamento do agregado para ver se o plano se sustenta."
     },
     "settings": {
@@ -4855,7 +4855,8 @@
     "drift": "Desvio",
     "driftGbp": "Desvio £",
     "targetsDiffer": "Os objetivos de rebalanceamento guardados diferem do objetivo do plano.",
-    "snapshot": "Instantâneo guardado de {{date}} (há {{days}} dias). A tabela de desvio abaixo pode mostrar pesos diferentes.",
+    "snapshot_one": "Instantâneo guardado de {{date}} (há {{days}} dia). A tabela de desvio abaixo pode mostrar pesos diferentes.",
+    "snapshot_other": "Instantâneo guardado de {{date}} (há {{days}} dias). A tabela de desvio abaixo pode mostrar pesos diferentes.",
     "outOfDate": "Desatualizado: este relatório tem {{days}} dias; os pesos atuais estão na tabela de desvio abaixo.",
     "showSnapshot": "Mostrar o instantâneo guardado de {{date}} (pode diferir da tabela de desvio atual)",
     "uncheckedTriggers": "{{count}} gatilho(s) de revisão não puderam ser verificados nesta execução",
@@ -4865,7 +4866,8 @@
       "not_fired": "Não acionado",
       "cant_evaluate": "Não avaliável"
     },
-    "idleCash": "{{account}}: {{amount}} em dinheiro, {{days}} dias sem compras desde a chegada",
+    "idleCash_one": "{{account}}: {{amount}} em dinheiro, {{days}} dia sem compras desde a chegada",
+    "idleCash_other": "{{account}}: {{amount}} em dinheiro, {{days}} dias sem compras desde a chegada",
     "staleEvidence": "Evidências com mais de seis meses: {{items}}",
     "earlier": "Relatórios anteriores",
     "summaryLine": "{{outside}} fora da banda, {{fired}} gatilho(s) acionado(s)"

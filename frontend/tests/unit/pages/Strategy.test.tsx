@@ -391,18 +391,24 @@ describe('Strategy page', () => {
   });
 
   it("lets another owner's strategy be applied but not edited or deleted", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: 'alex', full_name: 'Alex Example', accounts: [] },
+    ]);
     mockGetStrategies.mockResolvedValue({
       strategies: [{ ...MINE, shared_by: 'alex' }],
       active: null,
     });
     await renderPage();
 
-    expect(await screen.findByText('Shared by alex')).toBeInTheDocument();
+    // The creator is named, not shown as an owner id (#11964).
+    expect(
+      await screen.findByText('Shared by Alex Example')
+    ).toBeInTheDocument();
     const edit = screen.getByRole('button', { name: 'Edit Mine' });
     expect(edit).toBeDisabled();
     expect(edit.parentElement).toHaveAttribute(
       'title',
-      expect.stringMatching(/alex created this strategy/)
+      expect.stringMatching(/Alex Example created this strategy/)
     );
     expect(screen.getByRole('button', { name: 'Delete Mine' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Apply Mine' })).toBeEnabled();

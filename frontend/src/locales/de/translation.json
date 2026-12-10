@@ -4996,6 +4996,7 @@
       "classifyLink": "Diesen Positionen Anlageklassen zuweisen",
       "totalLine": "Gesamt {{total}} · Toleranz ±{{tolerance}} PP",
       "summaryNone": "Alle Klassen liegen innerhalb der Toleranz von ±{{tolerance}} PP.",
+      "summaryNoneTotals": "Jedes Klassen- und Unterklassenziel liegt innerhalb der Toleranz von ±{{tolerance}} PP. Klassensummen werden nicht gegen die Toleranz geprüft, auch bei größerer Abweichung: {{totals}}.",
       "summaryOutside_one": "{{count}} Klasse außerhalb der Toleranz von ±{{tolerance}} PP. Größte Abweichung: {{gaps}}.",
       "summaryOutside_other": "{{count}} Klassen außerhalb der Toleranz von ±{{tolerance}} PP. Größte Abweichungen: {{gaps}}.",
       "sleeveTitle": "Abweichung — Segment {{sleeve}}",

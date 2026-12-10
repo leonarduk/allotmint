@@ -4996,6 +4996,7 @@
       "classifyLink": "Assegna classi di attività a queste posizioni",
       "totalLine": "Totale {{total}} · tolleranza ±{{tolerance}} pp",
       "summaryNone": "Tutte le classi sono entro la tolleranza di ±{{tolerance}} pp.",
+      "summaryNoneTotals": "Ogni obiettivo di classe e sottoclasse è entro la tolleranza di ±{{tolerance}} pp. I totali di classe non vengono confrontati con la tolleranza, anche quando lo scostamento è maggiore: {{totals}}.",
       "summaryOutside_one": "{{count}} classe fuori dalla tolleranza di ±{{tolerance}} pp. Scostamento maggiore: {{gaps}}.",
       "summaryOutside_other": "{{count}} classi fuori dalla tolleranza di ±{{tolerance}} pp. Scostamenti maggiori: {{gaps}}.",
       "sleeveTitle": "Scostamento — comparto {{sleeve}}",

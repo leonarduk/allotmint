@@ -390,13 +390,15 @@ describe('drift summary line', () => {
     drift_pct,
     in_band,
   });
-  const renderRows = (classes: ReturnType<typeof row>[]) =>
+  const renderRows = (
+    classes: (Omit<ReturnType<typeof row>, 'parent'> & {
+      parent: string | null;
+    })[],
+    class_totals: RebalancePlan['class_totals'] = []
+  ) =>
     render(
       <MemoryRouter>
-        <DriftTable
-          plan={makePlan({ classes, class_totals: [] })}
-          owner="demo"
-        />
+        <DriftTable plan={makePlan({ classes, class_totals })} owner="demo" />
       </MemoryRouter>
     );
 
@@ -454,6 +456,56 @@ describe('drift summary line', () => {
     expect(screen.getByText('Class total')).toBeInTheDocument();
     expect(screen.getByTestId('drift-summary')).toHaveTextContent(
       '1 class outside ±5.00 pp tolerance. Largest gap: Gold -8.00 pp.'
+    );
+  });
+
+  // #11937: two sub-classes each inside the band add up to a total gap beyond it.
+  it('says class totals are not checked when only a total gap exceeds tolerance', () => {
+    const classes = [
+      { ...row('gold', 'Gold', 4, true), parent: 'commodity' },
+      { ...row('other', 'Other', 4, true), parent: 'commodity' },
+    ];
+    const total = {
+      asset_class: 'commodity',
+      label: 'Commodity',
+      current_value: 200,
+      current_pct: 28,
+      target_pct: 20,
+      drift_pct: 8,
+      holdings: [],
+    };
+    renderRows(classes, [total]);
+    expect(screen.getByText('Class total')).toBeInTheDocument();
+    expect(screen.getByTestId('drift-summary')).toHaveTextContent(
+      'Every class and sub-class target is within ±5.00 pp tolerance. Class totals are not checked against tolerance, even where the gap is larger: Commodity +8.00 pp.'
+    );
+  });
+
+  it('ignores a class total the table does not show', () => {
+    const total = {
+      asset_class: 'commodity',
+      label: 'Commodity',
+      current_value: 200,
+      current_pct: 28,
+      target_pct: 20,
+      drift_pct: 8,
+      holdings: [],
+    };
+    renderRows([row('a', 'Alpha', 4, true)], [total]);
+    expect(screen.getByTestId('drift-summary')).toHaveTextContent(
+      'All classes are within ±5.00 pp tolerance.'
+    );
+  });
+
+  it('does not count a split class\'s "no sub-class" row or rows with no figures', () => {
+    renderRows([
+      { ...row('bond', 'Bond', 9, false), parent: 'bond' },
+      row('a', 'Alpha', null, false),
+      row('b', 'Beta', 9, null),
+      row('c', 'Gamma', 4, true),
+    ]);
+    expect(screen.getByTestId('drift-summary')).toHaveTextContent(
+      'All classes are within ±5.00 pp tolerance.'
     );
   });
 });

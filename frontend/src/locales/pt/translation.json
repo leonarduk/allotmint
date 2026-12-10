@@ -4996,6 +4996,7 @@
       "classifyLink": "Atribuir classes de ativos a estas posições",
       "totalLine": "Total {{total}} · tolerância ±{{tolerance}} pp",
       "summaryNone": "Todas as classes estão dentro da tolerância de ±{{tolerance}} pp.",
+      "summaryNoneTotals": "Todos os objetivos de classe e subclasse estão dentro da tolerância de ±{{tolerance}} pp. Os totais de classe não são comparados com a tolerância, mesmo quando o desvio é maior: {{totals}}.",
       "summaryOutside_one": "{{count}} classe fora da tolerância de ±{{tolerance}} pp. Maior desvio: {{gaps}}.",
       "summaryOutside_other": "{{count}} classes fora da tolerância de ±{{tolerance}} pp. Maiores desvios: {{gaps}}.",
       "sleeveTitle": "Desvio — bloco {{sleeve}}",

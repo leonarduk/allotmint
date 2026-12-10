@@ -48,11 +48,33 @@ function driftStatus(row: RebalanceClassRow, t: TFunction): Status {
       };
 }
 
-/** Rows the table marks Overweight or Underweight: same checks, same order, as driftStatus. */
+/**
+ * Rows the table marks Overweight or Underweight: same checks, same order, as
+ * driftStatus. Class-total rows are deliberately not counted: the backend puts
+ * no tolerance band on them and the table marks them only "Class total" (see
+ * totalsBeyondTolerance for how the summary mentions them, #11937).
+ */
 const isOutsideBand = (row: RebalanceClassRow) =>
   !(row.parent != null && row.parent === row.asset_class) &&
   row.in_band === false &&
   row.drift_pct != null;
+
+/**
+ * Class-total rows the table shows (only those with sub-class rows) whose gap
+ * is larger than the tolerance. Sub-class gaps in the same direction add up, so
+ * this can happen with every row inside its band.
+ */
+function totalsBeyondTolerance(plan: RebalancePlan): RebalanceClassTotal[] {
+  const parents = new Set(plan.classes.map((row) => row.parent));
+  return (plan.class_totals ?? []).filter(
+    (total) =>
+      parents.has(total.asset_class) &&
+      Math.abs(total.drift_pct ?? 0) > plan.policy.tolerance_pct
+  );
+}
+
+const gapList = (rows: { label: string; drift_pct: number | null }[]) =>
+  rows.map((row) => `${row.label} ${formatDrift(row.drift_pct)} pp`).join(', ');
 
 const SUMMARY_GAPS = 3;
 
@@ -61,17 +83,24 @@ function DriftSummary({ plan }: { plan: RebalancePlan }) {
   const { t } = useTranslation();
   const tolerance = pct.format(plan.policy.tolerance_pct);
   const outside = plan.classes.filter(isOutsideBand);
-  if (outside.length === 0)
+  if (outside.length === 0) {
+    const totals = totalsBeyondTolerance(plan);
     return (
       <p className="mb-2 text-sm" data-testid="drift-summary">
-        {t('strategy.drift.summaryNone', { tolerance })}
+        {totals.length === 0
+          ? t('strategy.drift.summaryNone', { tolerance })
+          : t('strategy.drift.summaryNoneTotals', {
+              tolerance,
+              totals: gapList(totals),
+            })}
       </p>
     );
-  const gaps = [...outside]
-    .sort((a, b) => Math.abs(b.drift_pct ?? 0) - Math.abs(a.drift_pct ?? 0))
-    .slice(0, SUMMARY_GAPS)
-    .map((row) => `${row.label} ${formatDrift(row.drift_pct)} pp`)
-    .join(', ');
+  }
+  const gaps = gapList(
+    [...outside]
+      .sort((a, b) => Math.abs(b.drift_pct ?? 0) - Math.abs(a.drift_pct ?? 0))
+      .slice(0, SUMMARY_GAPS)
+  );
   return (
     <p className="mb-2 text-sm" data-testid="drift-summary">
       {t('strategy.drift.summaryOutside', {

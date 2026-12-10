@@ -29,7 +29,7 @@ const saver = {
   },
 } as unknown as CashflowPerson;
 
-async function compareWith(savings: number) {
+async function compareWith(savings: number, people = [saver]) {
   const i18n = createInstance();
   i18n.use(initReactI18next).init({
     lng: 'en',
@@ -39,7 +39,7 @@ async function compareWith(savings: number) {
   render(
     <I18nextProvider i18n={i18n}>
       <RetirementAgeComparison
-        people={[saver]}
+        people={people}
         targetAnnual={12000}
         budget={{ current_expenses_monthly: 1000 }}
         isas={{ total: savings }}
@@ -54,7 +54,11 @@ async function compareWith(savings: number) {
   fireEvent.click(
     screen.getByRole('button', { name: 'Compare retirement ages' })
   );
-  const chosen = await screen.findByText('Retiring at 60 (your plan):');
+  const chosen = await screen.findByText(
+    people.length > 1
+      ? 'Alex retiring at 60 (your plan):'
+      : 'Retiring at 60 (your plan):'
+  );
   return chosen.closest('li')?.textContent ?? '';
 }
 
@@ -78,5 +82,23 @@ describe('RetirementAgeComparison verdict line (#11947)', () => {
     const line = await compareWith(90000);
     expect(line).toContain('the savings last to the end of the plan');
     expect(line).not.toContain('little or no margin');
+  });
+});
+
+describe('RetirementAgeComparison with a partner (#11959)', () => {
+  const partner = { ...saver, owner: 'sam', name: 'Sam' };
+
+  it('names whose age changes and says the other age is unchanged', async () => {
+    await compareWith(90000, [saver, partner]);
+    expect(
+      screen.getByText(
+        'Only Alex’s retirement age changes here. The retirement age for Sam is unchanged.'
+      )
+    ).toBeInTheDocument();
+  });
+
+  it('keeps the single-person wording without a partner', async () => {
+    await compareWith(90000);
+    expect(screen.queryByText(/is unchanged/)).not.toBeInTheDocument();
   });
 });

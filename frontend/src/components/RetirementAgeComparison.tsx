@@ -39,6 +39,11 @@ type Props = {
   formatMoney: (value: number) => string;
 };
 
+const rowLabelKey = (isChosen: boolean, shared: boolean) => {
+  const key = isChosen ? 'atChosen' : 'atAge';
+  return `pensionForecast.compare.${key}${shared ? 'Named' : ''}`;
+};
+
 /**
  * What retiring a couple of years earlier or later would do to the savings,
  * worked out in this component only. It asks for forecasts at other ages and
@@ -65,6 +70,9 @@ export default function RetirementAgeComparison({
   );
   const [outcomes, setOutcomes] = useState<Outcome[] | null>(null);
   const [busy, setBusy] = useState(false);
+  // Only the first person's age moves, so with a partner every row says whose.
+  const [owner, ...others] = people;
+  const shared = others.length > 0;
 
   const run = async () => {
     setBusy(true);
@@ -138,6 +146,14 @@ export default function RetirementAgeComparison({
       <p className="text-xs text-[var(--surface-muted-color)]">
         {t('pensionForecast.compare.helper')}
       </p>
+      {shared && (
+        <p className="text-xs text-[var(--surface-muted-color)]">
+          {t('pensionForecast.compare.onlyOne', {
+            name: owner.name,
+            others: others.map((person) => person.name).join(', '),
+          })}
+        </p>
+      )}
       <button
         type="button"
         disabled={busy}
@@ -151,12 +167,10 @@ export default function RetirementAgeComparison({
           {outcomes.map((outcome) => (
             <li key={outcome.age}>
               <span className="font-medium">
-                {t(
-                  outcome.age === chosen
-                    ? 'pensionForecast.compare.atChosen'
-                    : 'pensionForecast.compare.atAge',
-                  { age: outcome.age }
-                )}
+                {t(rowLabelKey(outcome.age === chosen, shared), {
+                  name: owner.name,
+                  age: outcome.age,
+                })}
               </span>{' '}
               {describe(outcome)}
             </li>

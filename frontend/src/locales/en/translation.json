@@ -679,6 +679,7 @@
       "empty": "No index data"
     },
     "ownerTable": {
+      "negativeValueNote": "These totals include {{amount}} of negative values, such as overdrawn cash. Strategy leaves them out of its total.",
       "livePriceEffect": "Live prices move these totals by {{amount}} compared with the latest stored closing prices, which Pension Forecast and Strategy use.",
       "portfolioPct": "Portfolio %",
       "totalValue": "Total Value",

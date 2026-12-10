@@ -685,6 +685,7 @@
       "empty": "Nessun dato sugli indici"
     },
     "ownerTable": {
+      "negativeValueNote": "Questi totali includono {{amount}} di valori negativi, come la liquidità scoperta. La Strategia li esclude dal proprio totale.",
       "livePriceEffect": "I prezzi in tempo reale modificano questi totali di {{amount}} rispetto agli ultimi prezzi di chiusura salvati, usati da Previsione pensionistica e Strategia.",
       "portfolioPct": "% del portafoglio",
       "totalValue": "Valore totale",

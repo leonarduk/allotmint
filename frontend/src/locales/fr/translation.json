@@ -685,6 +685,7 @@
       "empty": "Aucune donnée d'indice"
     },
     "ownerTable": {
+      "negativeValueNote": "Ces totaux incluent {{amount}} de valeurs négatives, comme des liquidités à découvert. La Stratégie les exclut de son total.",
       "livePriceEffect": "Les cours en direct modifient ces totaux de {{amount}} par rapport aux derniers cours de clôture enregistrés, utilisés par la Prévision de retraite et la Stratégie.",
       "portfolioPct": "% du portefeuille",
       "totalValue": "Valeur totale",

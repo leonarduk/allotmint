@@ -809,6 +809,15 @@ export function GroupPortfolioView({ slug, owners, onTradeInfo }: Props) {
       accounts.reduce((sum, acct) => sum + (acct.value_estimate_gbp ?? 0), 0);
     return Math.round((total(filteredAccounts) - total(storedAccounts)) * 100) / 100;
   }, [filteredAccounts, storedAccounts]);
+  // These totals include negative values (overdrawn cash); the Strategy drift
+  // table leaves them out, so that difference is stated here too (#11963).
+  const negativeValue = useMemo(
+    () =>
+      filteredAccounts
+        .flatMap((acct) => acct.holdings ?? [])
+        .reduce((sum, h) => sum + Math.min(h.market_value_gbp ?? 0, 0), 0),
+    [filteredAccounts],
+  );
 
   // The owner's whole portfolio value (ignoring any account-type filter, as
   // VaR is computed over every account): relative view shows VaR as a % of
@@ -1619,6 +1628,16 @@ export function GroupPortfolioView({ slug, owners, onTradeInfo }: Props) {
         >
           {t("group.ownerTable.livePriceEffect", {
             amount: `${livePriceEffect > 0 ? "+" : ""}${reporting.format(livePriceEffect)}`,
+          })}
+        </p>
+      )}
+      {!portfolioLoading && !relativeViewEnabled && negativeValue < 0 && (
+        <p
+          data-testid="negative-value-note"
+          style={{ color: "var(--surface-muted-color)", fontSize: "0.85rem", margin: "0 0 0.5rem" }}
+        >
+          {t("group.ownerTable.negativeValueNote", {
+            amount: reporting.format(negativeValue),
           })}
         </p>
       )}

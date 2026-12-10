@@ -685,6 +685,7 @@
       "empty": "Sin datos de índices"
     },
     "ownerTable": {
+      "negativeValueNote": "Estos totales incluyen {{amount}} de valores negativos, como efectivo en descubierto. La Estrategia los excluye de su total.",
       "livePriceEffect": "Los precios en directo cambian estos totales en {{amount}} respecto a los últimos precios de cierre guardados, que usan la Previsión de pensiones y la Estrategia.",
       "portfolioPct": "% de la cartera",
       "totalValue": "Valor total",

@@ -685,6 +685,7 @@
       "empty": "Sem dados de índices"
     },
     "ownerTable": {
+      "negativeValueNote": "Estes totais incluem {{amount}} de valores negativos, como saldo a descoberto. A Estratégia exclui-os do seu total.",
       "livePriceEffect": "Os preços em tempo real alteram estes totais em {{amount}} face aos últimos preços de fecho guardados, usados pela Previsão de reforma e pela Estratégia.",
       "portfolioPct": "% da carteira",
       "totalValue": "Valor total",

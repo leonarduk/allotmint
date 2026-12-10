@@ -685,6 +685,7 @@
       "empty": "Keine Indexdaten"
     },
     "ownerTable": {
+      "negativeValueNote": "Diese Summen enthalten negative Werte von {{amount}}, etwa überzogenes Guthaben. Die Strategie lässt sie in ihrer Summe weg.",
       "livePriceEffect": "Live-Kurse verändern diese Summen um {{amount}} gegenüber den zuletzt gespeicherten Schlusskursen, die Rentenprognose und Strategie verwenden.",
       "portfolioPct": "Portfolio %",
       "totalValue": "Gesamtwert",

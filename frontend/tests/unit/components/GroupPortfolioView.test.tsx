@@ -439,6 +439,26 @@ describe("GroupPortfolioView", () => {
       expect(note).toHaveTextContent("stored closing prices");
     });
 
+    it("says the totals include overdrawn cash that Strategy leaves out", async () => {
+      mockAllFetches({
+        accounts: [
+          {
+            ...accounts[0],
+            value_estimate_gbp: 60,
+            holdings: [
+              ...accounts[0].holdings,
+              { ticker: "CASH.GBP", instrument_type: "Cash", units: -40, market_value_gbp: -40 },
+            ],
+          },
+        ],
+      });
+      renderWithConfig(<GroupPortfolioView slug="all" owners={ownerFixtures} />);
+
+      const note = await screen.findByTestId("negative-value-note");
+      expect(note).toHaveTextContent("-£40.00");
+      expect(screen.queryByTestId("live-price-effect")).toBeNull();
+    });
+
     it("adds no note when live prices match the stored closes", async () => {
       const fetchMock = mockAllFetches({ accounts }, { liveQuotes: quote(10) });
       renderWithConfig(<GroupPortfolioView slug="all" owners={ownerFixtures} />);

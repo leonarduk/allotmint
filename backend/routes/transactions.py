@@ -1616,17 +1616,38 @@ def _persist_import_rows(store: "AccountsStore", planned: List[_PlannedImportRow
 
 
 def _record_failed_import(
-    provider: str, source_file: str | None, started_at: datetime, fallback_owner: str | None, error: str
+    provider: str,
+    source_file: str | None,
+    started_at: datetime,
+    fallback_owner: str | None,
+    error: str,
+    outcomes: Optional[List[RowOutcome]] = None,
 ) -> None:
     """Leave a ``failed`` run behind for an import that never reached the ledger (#11769)."""
     record_import_run(
         provider=provider,
         source_file=source_file,
-        outcomes=[],
+        outcomes=outcomes or [],
         started_at=started_at,
         fallback_owner=fallback_owner,
         error=error,
     )
+
+
+def _holdings_outcomes(
+    rows: List[Transaction], owner: str, account: str, not_stored_reason: Optional[str] = None
+) -> List[RowOutcome]:
+    """What happened to each row of a holdings export.
+
+    Rows without a ticker are never stored. ``not_stored_reason`` rejects the
+    others too, for an import that failed and left the holdings as they were.
+    """
+    outcomes: List[RowOutcome] = []
+    for row in rows:
+        fields = {**row.model_dump(mode="json"), "owner": owner, "account": account}
+        reason = not_stored_reason if row.ticker else _NO_TICKER_REASON
+        outcomes.append(outcome_from_row("rejected" if reason else "accepted", fields, reason=reason))
+    return outcomes
 
 
 def _import_outcomes(
@@ -1856,6 +1877,9 @@ async def import_holdings(
 
     Returns a mapping containing the path of the written holdings file. The
     caller must be authorised for ``owner`` (:func:`ensure_owner_access`).
+
+    A failure leaves the holdings unchanged and is a 400, except when the new
+    file could not be rolled back: that is a 500 saying it was written (#11779).
     """
 
     _ensure_owners_access(request, identity, [owner])
@@ -1868,24 +1892,21 @@ async def import_holdings(
     except importers.UnknownProvider as exc:
         _record_failed_import(provider, source_file, started_at, owner, f"Unknown provider: {exc}")
         raise HTTPException(status_code=400, detail=f"Unknown provider: {exc}")
+    except update_holdings_from_csv.HoldingsWrittenError as exc:
+        outcomes = _holdings_outcomes(parsed_rows, owner, account)
+        _record_failed_import(provider, source_file, started_at, owner, str(exc), outcomes)
+        raise HTTPException(status_code=500, detail=str(exc))
     except Exception as exc:  # pragma: no cover - parsing errors
-        _record_failed_import(provider, source_file, started_at, owner, f"Failed to import file: {exc}")
+        outcomes = _holdings_outcomes(parsed_rows, owner, account, "not imported: the import failed")
+        _record_failed_import(provider, source_file, started_at, owner, f"Failed to import file: {exc}", outcomes)
         raise HTTPException(status_code=400, detail=f"Failed to import file: {exc}")
 
-    outcomes = [
-        (
-            outcome_from_row("accepted", {**row.model_dump(mode="json"), "owner": owner, "account": account})
-            if row.ticker
-            else outcome_from_row(
-                "rejected",
-                {**row.model_dump(mode="json"), "owner": owner, "account": account},
-                reason=_NO_TICKER_REASON,
-            )
-        )
-        for row in parsed_rows
-    ]
     record_import_run(
-        provider=provider, source_file=source_file, outcomes=outcomes, started_at=started_at, fallback_owner=owner
+        provider=provider,
+        source_file=source_file,
+        outcomes=_holdings_outcomes(parsed_rows, owner, account),
+        started_at=started_at,
+        fallback_owner=owner,
     )
     return result
 

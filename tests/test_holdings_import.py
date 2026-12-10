@@ -793,3 +793,60 @@ def test_reconcile_preview_records_no_transfer(client: TestClient, tmp_path: Pat
     assert response.status_code == 200
     assert response.json()["quantity_changed"][0]["delta"] == pytest.approx(1)
     assert ledger.read_bytes() == before
+
+
+# --- #11779: a failed ledger write must not leave the new holdings behind ----
+
+
+def _fail_transfers(monkeypatch) -> None:
+    def boom(*args, **kwargs):
+        raise RuntimeError("ledger is locked")
+
+    monkeypatch.setattr(update_holdings_from_csv, "_record_import_transfers", boom)
+
+
+def test_failed_transfers_restore_the_previous_holdings_file(tmp_path: Path, no_ticker_lookup, monkeypatch):
+    account_file = _write_account(tmp_path, [_TRACKED_3IN])
+    before = account_file.read_bytes()
+    _fail_transfers(monkeypatch)
+
+    with pytest.raises(RuntimeError, match="ledger is locked"):
+        _import_10906()
+
+    assert account_file.read_bytes() == before
+
+
+def test_failed_transfers_remove_a_newly_created_holdings_file(tmp_path: Path, no_ticker_lookup, monkeypatch):
+    _fail_transfers(monkeypatch)
+
+    with pytest.raises(RuntimeError, match="ledger is locked"):
+        _import_10906()
+
+    assert not (tmp_path / "steve" / "isa.json").exists()
+
+
+def test_retry_after_failed_transfers_records_them(tmp_path: Path, no_ticker_lookup, monkeypatch):
+    _write_account(tmp_path, [_TRACKED_3IN])
+    with monkeypatch.context() as patched:
+        _fail_transfers(patched)
+        with pytest.raises(RuntimeError):
+            _import_10906()
+
+    _import_10906()
+
+    assert {row["ticker"] for row in _ledger_rows(tmp_path)} == {"3IN.L", "AAA.L"}
+
+
+def test_failed_rollback_raises_holdings_written(tmp_path: Path, no_ticker_lookup, monkeypatch):
+    account_file = _write_account(tmp_path, [_TRACKED_3IN])
+    _fail_transfers(monkeypatch)
+
+    def cannot_restore(acct_path, previous):
+        raise OSError("read-only")
+
+    monkeypatch.setattr(update_holdings_from_csv, "_restore_holdings", cannot_restore)
+
+    with pytest.raises(update_holdings_from_csv.HoldingsWrittenError, match="Holdings written, ledger transfers"):
+        _import_10906()
+
+    assert len(json.loads(account_file.read_text())["holdings"]) == 2

@@ -17,6 +17,7 @@ from backend.common.moneyhub_tokens import TokenSet
 from backend.config import config
 from backend.routes import transactions
 from backend.routes.transactions import Transaction
+from backend.utils import update_holdings_from_csv
 
 NOW = datetime(2025, 1, 2, 3, 4, 5, tzinfo=timezone.utc)
 
@@ -357,3 +358,42 @@ def test_unsafe_owner_names_never_reach_storage(owner):
 )
 def test_safe_source_name_strips_paths(filename, expected):
     assert safe_source_name(filename) == expected
+
+
+@pytest.mark.parametrize(
+    ("restore_fails", "status_code", "error", "accepted", "rejected"),
+    [
+        (False, 400, "Failed to import file: ledger is locked", 0, 2),
+        (True, 500, "Holdings written, ledger transfers failed: ledger is locked", 1, 1),
+    ],
+)
+def test_holdings_import_ledger_failure_records_rows_read(
+    tmp_path, monkeypatch, restore_fails, status_code, error, accepted, rejected
+):
+    """A failure after the holdings write is rolled back, or reported as written (#11779)."""
+    client = _client(tmp_path, monkeypatch)
+    account_file = tmp_path / "alice" / "isa.json"
+    account_file.write_text('{"holdings": []}')
+
+    def boom(*args, **kwargs):
+        raise RuntimeError("ledger is locked")
+
+    def cannot_restore(*args):
+        raise OSError("read-only")
+
+    monkeypatch.setattr(update_holdings_from_csv, "_record_import_transfers", boom)
+    if restore_fails:
+        monkeypatch.setattr(update_holdings_from_csv, "_restore_holdings", cannot_restore)
+    csv_data = "Code,Stock,Units held,Price (pence),Cost (£)\nAAA,Alpha,10,150,15\n,Orphan Fund,5,200,10\n"
+
+    resp = client.post(
+        "/holdings/import",
+        data={"owner": "alice", "account": "isa", "provider": "hargreaves"},
+        files={"file": ("hl.csv", csv_data.encode(), "text/csv")},
+    )
+
+    assert (resp.status_code, resp.json()["detail"]) == (status_code, error)
+    assert (account_file.read_text() != '{"holdings": []}') is restore_fails
+    [run] = _runs(client)
+    assert (run["status"], run["error"]) == ("failed", error)
+    assert (run["rows_read"], run["rows_accepted"], run["rows_rejected"]) == (2, accepted, rejected)

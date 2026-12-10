@@ -114,6 +114,9 @@ the page labels them as not real.
 `platform_rates` entries are what a platform publishes it pays on cash in its own
 accounts. They are shown beside an account with that provider, with any
 disagreement with the recorded rate, and are never offered as somewhere to move.
+Mark a rate paid only on a pension in drawdown `"drawdown_only": true`. Accounts
+do not record whether they are in drawdown, so such a rate is shown but never used
+to estimate what left-out cash could earn. A list of your own needs the flag too.
 
 ## Wrapper rules
 

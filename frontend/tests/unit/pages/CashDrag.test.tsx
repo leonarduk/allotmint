@@ -399,6 +399,50 @@ describe('Cash drag page', () => {
     expect(screen.queryByTestId('cash-drag-indication')).toBeNull();
   });
 
+  it('estimates from the non-drawdown rate, never the drawdown one', async () => {
+    const rate = {
+      id: 'sipp',
+      provider: 'Example Platform',
+      label: 'SIPP cash',
+      rate_pct: 2.32,
+      source_url: 'https://rates.example/platform',
+      as_of: '2026-11-25',
+      stale: false,
+      example: false,
+      drawdown_only: false,
+    };
+    const drawdown = {
+      ...rate,
+      id: 'drawdown',
+      label: 'SIPP drawdown cash',
+      rate_pct: 2.53,
+      drawdown_only: true,
+    };
+    reportMock.mockResolvedValue(
+      report([
+        account({
+          account_id: 'a',
+          current_rate_pct: 2,
+          comparable_gbp: 100000,
+          difference_gbp: null,
+          platform_rates: [rate, drawdown],
+        }),
+        account({
+          account_id: 'b',
+          difference_gbp: null,
+          platform_rates: [drawdown],
+        }),
+      ])
+    );
+    renderPage();
+
+    const box = await screen.findByTestId('cash-drag-indication');
+    expect(box).toHaveTextContent('up to £320.00 a year more');
+    expect(box).toHaveTextContent('2.32%');
+    expect(box).not.toHaveTextContent('2.53%');
+    expect(box.querySelectorAll('li')).toHaveLength(1);
+  });
+
   it('says not computed with no counted figure when nothing could be compared', async () => {
     reportMock.mockResolvedValue(
       report([account()], {

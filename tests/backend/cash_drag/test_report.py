@@ -8,6 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from backend.app import create_app
+from backend.cash_drag.rates import load_rate_list
 from backend.cash_drag.report import build_report, split_cash, yearly_difference
 from backend.config import config
 
@@ -249,6 +250,28 @@ def pension_platform(*tiers: tuple[float, float], as_of: str = "2026-11-20") -> 
         "source_url": SOURCE,
         "as_of": as_of,
     }
+
+
+def test_platform_rate_says_whether_it_needs_drawdown(household):
+    household.account("sipp", 30_000, interest_rate=1.0, provider_id="example-pensions")
+    drawdown = {**pension_platform((0, 3.0)), "id": "drawdown", "drawdown_only": True}
+    household.rates([], platform_rates=[pension_platform((0, 2.5)), drawdown])
+
+    row = only_account(report(household, providers={"example-pensions": "Example Pensions"}))
+
+    assert [(item["id"], item["drawdown_only"]) for item in row["platform_rates"]] == [
+        ("platform", False),
+        ("drawdown", True),
+    ]
+
+
+def test_shipped_drawdown_rates_are_marked():
+    rate_list, _ = load_rate_list()
+
+    labelled = [item for item in rate_list.platform_rates if "drawdown" in item.label.lower()]
+
+    assert labelled
+    assert all(item.drawdown_only for item in labelled)
 
 
 def test_platform_rate_read_after_the_report_date_is_left_out(household):

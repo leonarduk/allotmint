@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import { MemoryRouter } from 'react-router-dom';
 import { FundChargesSummary } from '@/components/FundChargesSummary';
 import type { AllInCostPart } from '@/types';
 
@@ -93,5 +94,34 @@ describe('FundChargesSummary all-in cost', () => {
     const value = screen.getByTestId('fund-charges-all-in-value');
     expect(value.textContent).toContain('incomplete');
     expect(value.textContent).not.toContain('fees paid only');
+  });
+});
+
+describe('FundChargesSummary account links', () => {
+  it('links a row that names no owner to the owner shown', () => {
+    render(
+      <MemoryRouter>
+        <FundChargesSummary
+          charges={charges}
+          allInCost={part()}
+          allInAccounts={[
+            part({ account: 'isa' }),
+            part({ owner: 'sam', account: 'sipp' }),
+          ]}
+          owner="alex"
+        />
+      </MemoryRouter>
+    );
+    // The list sits in a closed <details>, so look past visibility.
+    const link = (name: string) =>
+      screen.getByRole('link', { name, hidden: true });
+    expect(link('isa')).toHaveAttribute(
+      'href',
+      '/accounts?owner=alex&account=isa'
+    );
+    expect(link('sipp')).toHaveAttribute(
+      'href',
+      '/accounts?owner=sam&account=sipp'
+    );
   });
 });

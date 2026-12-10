@@ -14,24 +14,24 @@ export function joinNodes(
 }
 
 // A private-use character: never part of a translation or an account name.
-const SLOT = '';
+const SLOT = '\uE000';
 
 /**
- * A translated sentence with an element (usually an account link) where one of
- * its placeholders goes: pass a function that translates with that placeholder
- * set to the value it is given.
+ * A translated sentence with an element (usually an account link) wherever one
+ * of its placeholders goes: pass a function that translates with that
+ * placeholder set to the value it is given.
  */
 export function withNode(
   translate: (slot: string) => string,
   node: ReactNode
 ): ReactNode {
-  const [before, ...after] = translate(SLOT).split(SLOT);
-  if (!after.length) return before;
-  return (
-    <>
-      {before}
-      {node}
-      {after.join('')}
-    </>
-  );
+  const parts = translate(SLOT).split(SLOT);
+  if (parts.length === 1) return parts[0];
+  return parts.map((part, index) => (
+    // The parts of one fixed sentence never reorder.
+    <Fragment key={index}>
+      {index > 0 && node}
+      {part}
+    </Fragment>
+  ));
 }

@@ -96,6 +96,14 @@ describe('sentences with account names', () => {
     expect(container).toHaveTextContent('SIPP is excluded');
   });
 
+  it('fills every occurrence of a repeated placeholder', () => {
+    const { container } = render(
+      <p>{withNode((name) => `${name}: close ${name}`, <b>SIPP</b>)}</p>
+    );
+    expect(container.querySelectorAll('b')).toHaveLength(2);
+    expect(container).toHaveTextContent('SIPP: close SIPP');
+  });
+
   it('keeps a translation that has no placeholder', () => {
     const { container } = render(<p>{withNode(() => 'Nothing', <b />)}</p>);
     expect(container).toHaveTextContent('Nothing');

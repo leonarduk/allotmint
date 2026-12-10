@@ -2894,6 +2894,14 @@
     "blockedTitle": "Signals blocked by compliance",
     "blockedDescription": "These instruments crossed the active thresholds, but the proposed trade would raise a new compliance warning, so no signal is shown for them.",
     "blockedBaselineFailed": "Compliance baseline unavailable — signals blocked until it can be checked",
+    "blockedScope": "Sell checks cover only owners who hold the instrument; buy checks cover every owner, since any of them could buy it.",
+    "blockedReason": {
+      "approval": "selling {{ticker}} would need approval",
+      "holdPeriod": "{{ticker}} would be sold after {{days}} days (minimum {{min}})",
+      "tradeLimit": "trades in {{month}} would reach {{total}} (maximum {{max}})",
+      "checkFailed": "compliance check could not be run",
+      "other": "would raise: {{warning}}"
+    },
     "checksSkippedBadge": "Checks skipped",
     "checksSkippedTitle": "Skipped checks: {{checks}}",
     "checksSkippedInfo": "An optional check that needs the allotmint-pro add-on could not run. “compliance” means the trade was not checked against your compliance rules; “fundamental_screen” means the P/E and debt/equity filters above (whichever are configured) were not applied to this buy candidate.",

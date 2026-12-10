@@ -46,7 +46,8 @@ class BlockedSignal(BaseModel):
         ticker: The instrument symbol.
         action: The action that was blocked, either ``"BUY"`` or ``"SELL"``.
         reasons: The compliance warnings the proposed trade would introduce,
-            each prefixed with the owner it applies to.
+            each prefixed with the owner it applies to. A SELL names only
+            owners who hold the instrument; a BUY may name any owner.
         baseline_failed: ``True`` when a blocking owner's compliance baseline
             could not be computed, so its warnings all counted as new and the
             signal was blocked fail-closed rather than for a genuine new

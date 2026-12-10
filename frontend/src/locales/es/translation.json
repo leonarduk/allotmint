@@ -2900,6 +2900,14 @@
     "blockedTitle": "Señales bloqueadas por cumplimiento",
     "blockedDescription": "Estos instrumentos superaron los umbrales activos, pero la operación propuesta generaría una nueva advertencia de cumplimiento, por lo que no se muestra ninguna señal para ellos.",
     "blockedBaselineFailed": "Base de cumplimiento no disponible — señales bloqueadas hasta que pueda comprobarse",
+    "blockedScope": "Las comprobaciones de venta solo incluyen a los titulares que tienen el instrumento; las de compra incluyen a todos, ya que cualquiera podría comprarlo.",
+    "blockedReason": {
+      "approval": "vender {{ticker}} requeriría aprobación",
+      "holdPeriod": "{{ticker}} se vendería tras {{days}} días (mínimo {{min}})",
+      "tradeLimit": "las operaciones de {{month}} llegarían a {{total}} (máximo {{max}})",
+      "checkFailed": "no se pudo realizar la comprobación de cumplimiento",
+      "other": "generaría: {{warning}}"
+    },
     "checksSkippedBadge": "Comprobaciones omitidas",
     "checksSkippedTitle": "Comprobaciones omitidas: {{checks}}",
     "checksSkippedInfo": "No se pudo ejecutar una comprobación opcional que requiere el complemento allotmint-pro. «compliance» significa que la operación no se comprobó con tus reglas de cumplimiento; «fundamental_screen» significa que los filtros de PER y deuda/patrimonio anteriores (los que estén configurados) no se aplicaron a este candidato de compra.",

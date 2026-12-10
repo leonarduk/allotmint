@@ -2900,6 +2900,14 @@
     "blockedTitle": "Segnali bloccati dalla conformità",
     "blockedDescription": "Questi strumenti hanno superato le soglie attive, ma l'operazione proposta genererebbe un nuovo avviso di conformità, quindi non viene mostrato alcun segnale.",
     "blockedBaselineFailed": "Base di conformità non disponibile — segnali bloccati finché non potrà essere verificata",
+    "blockedScope": "I controlli di vendita riguardano solo i titolari che possiedono lo strumento; quelli di acquisto tutti, perché chiunque potrebbe acquistarlo.",
+    "blockedReason": {
+      "approval": "la vendita di {{ticker}} richiederebbe l'approvazione",
+      "holdPeriod": "{{ticker}} verrebbe venduto dopo {{days}} giorni (minimo {{min}})",
+      "tradeLimit": "le operazioni di {{month}} arriverebbero a {{total}} (massimo {{max}})",
+      "checkFailed": "impossibile eseguire il controllo di conformità",
+      "other": "genererebbe: {{warning}}"
+    },
     "checksSkippedBadge": "Controlli saltati",
     "checksSkippedTitle": "Controlli saltati: {{checks}}",
     "checksSkippedInfo": "Un controllo opzionale che richiede il componente aggiuntivo allotmint-pro non ha potuto essere eseguito. «compliance» significa che l'operazione non è stata verificata rispetto alle tue regole di conformità; «fundamental_screen» significa che i filtri P/E e debito/patrimonio netto sopra indicati (quelli configurati) non sono stati applicati a questo candidato all'acquisto.",

@@ -13,6 +13,9 @@ import type {
 
 vi.mock('@/api', () => ({
   getTradingPageData: vi.fn(),
+  getOwners: vi.fn(() =>
+    Promise.resolve([{ owner: 'alex', full_name: 'Alex Example', accounts: [] }])
+  ),
 }));
 
 vi.mock('@/hooks/useFetchWithRetry');
@@ -179,7 +182,9 @@ describe('Trading page', () => {
       await screen.findByText('Signals blocked by compliance')
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/alex: 21 trades in 2026-10 \(max 20\)/)
+      await screen.findByText(
+        /Alex Example: trades in 2026-10 would reach 21 \(maximum 20\)/
+      )
     ).toBeInTheDocument();
     expect(screen.getByText('BBB Sell')).toBeInTheDocument();
     expect(screen.getByTestId('blocked-count')).toHaveTextContent('(1)');
@@ -216,11 +221,47 @@ describe('Trading page', () => {
     const items = await screen.findAllByRole('listitem');
     const failed = items.find((li) => li.textContent?.includes('BBB'));
     const genuine = items.find((li) => li.textContent?.includes('CCC'));
-    expect(failed).toHaveTextContent(/alex: Sold BBB without approval/);
+    expect(failed).toHaveTextContent(/selling BBB would need approval/);
+    expect(failed).not.toHaveTextContent(/Sold BBB/);
     expect(failed).toHaveTextContent(
       'Compliance baseline unavailable — signals blocked until it can be checked'
     );
     expect(genuine).not.toHaveTextContent(/Compliance baseline unavailable/);
+  });
+
+  it('words every blocked reason as a trade nobody has made', async () => {
+    mockFetchState({
+      data: [],
+      blocked: [
+        {
+          ticker: 'BBB',
+          action: 'SELL',
+          reasons: [
+            'alex: Sold BBB without approval',
+            'sam: Sold BBB after 3 days (min 30)',
+            'sam: compliance check failed',
+            'sam: Some new rule',
+          ],
+        },
+      ],
+    });
+
+    render(<Trading />);
+
+    const item = await screen.findByRole('listitem');
+    expect(
+      await screen.findByText(/Alex Example: selling BBB would need approval/)
+    ).toBe(item);
+    // An owner with no display name keeps their id.
+    expect(item).toHaveTextContent(
+      'sam: BBB would be sold after 3 days (minimum 30)'
+    );
+    expect(item).toHaveTextContent('sam: compliance check could not be run');
+    expect(item).toHaveTextContent('sam: would raise: Some new rule');
+    expect(item).not.toHaveTextContent(/Sold BBB/);
+    expect(
+      screen.getByText(/Sell checks cover only owners who hold the instrument/)
+    ).toBeInTheDocument();
   });
 
   it('renders "Not enabled" for null (disabled) thresholds', async () => {

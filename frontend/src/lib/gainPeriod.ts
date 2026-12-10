@@ -18,8 +18,11 @@ export type GainUnavailableReason =
 export type GainFigure =
   | { status: "loading" }
   | { status: "unavailable"; reason: GainUnavailableReason }
-  /** `pct` is in percent units; `since` is set when the history is shorter than the period. */
-  | { status: "ok"; gbp: number; pct: number | null; since: string | null };
+  /**
+   * `pct` is in percent units; `since` is set when the history is shorter than the period.
+   * `timeWeighted` marks a `pct` that is not `gbp` over the starting value (#12016).
+   */
+  | { status: "ok"; gbp: number; pct: number | null; since: string | null; timeWeighted?: true };
 
 const SERVER_REASONS: Record<PeriodGainUnavailableReason, GainUnavailableReason> = {
   no_ledger: "noLedger",
@@ -59,6 +62,8 @@ export function yearGainFigure(year: YearPerformance | null | undefined): GainFi
     gbp,
     pct: fraction === null ? null : fraction * 100,
     since: year.period_gain_since ?? null,
+    // Owner and group returns are both chained time-weighted returns.
+    timeWeighted: true,
   };
 }
 

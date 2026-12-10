@@ -32,6 +32,11 @@ export function GainLossCard({ figures, formatMoney }: Props) {
       : ok?.since
         ? t("portfolioSummary.gainSince", { date: ok.since })
         : undefined;
+  let secondary: string | undefined;
+  if (ok && ok.pct !== null) {
+    const pct = percent(ok.pct);
+    secondary = ok.timeWeighted ? t("portfolioSummary.gainTimeWeighted", { pct }) : `(${pct})`;
+  }
 
   return (
     <SummaryCard
@@ -39,7 +44,7 @@ export function GainLossCard({ figures, formatMoney }: Props) {
       icon={<TrendingUp size={20} />}
       value={ok ? formatMoney(ok.gbp) : figure.status === "loading" ? "…" : "—"}
       accentColor={color}
-      secondary={ok && ok.pct !== null ? `(${percent(ok.pct)})` : undefined}
+      secondary={secondary}
       note={note}
     >
       <div

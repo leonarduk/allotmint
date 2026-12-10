@@ -177,7 +177,8 @@
   },
   "allocation": {
     "accountCash": "{{owner}} {{account}}: {{name}}",
-    "excludedNonPositive": "Excludes {{count}} holdings with a zero or negative value (net {{amount}}), such as overdrawn cash. Dashboard totals include them, so Dashboard cash can differ from this chart.",
+    "excludedNonPositive_one": "Excludes {{count}} holding with a zero or negative value (net {{amount}}), such as overdrawn cash. Dashboard totals include it, so Dashboard cash can differ from this chart.",
+    "excludedNonPositive_other": "Excludes {{count}} holdings with a zero or negative value (net {{amount}}), such as overdrawn cash. Dashboard totals include them, so Dashboard cash can differ from this chart.",
     "showHoldings": "Show holdings",
     "allocationDescription": "Allocation shows how current portfolio value is distributed.",
     "contributionDescription": "Contribution shows which parts of the portfolio drove gains and losses.",
@@ -269,6 +270,11 @@
     "refreshing": "Refreshing…",
     "refreshingProgress": "Refreshing… ({{completed}}/{{total}})",
     "refreshingTicker": "Fetching {{ticker}}…",
+    "refreshFinishing": "Saving prices and checking alerts…",
+    "refreshAlreadyRunning": "A price refresh was already running; waiting for it to finish.",
+    "refreshRunFailed": "the refresh failed on the server",
+    "refreshRunLost": "the server lost track of the refresh; try again",
+    "refreshStillRunning": "The price refresh is still running. Check back later, or select Refresh Prices again to keep waiting.",
     "refreshingDetailUnavailable": "Refresh running — detailed progress unavailable.",
     "refreshPrices": "Refresh Prices",
     "relativeView": "Relative view",
@@ -1774,7 +1780,7 @@
       "total": "Combined",
       "spendingByLines": "Spending in each year, working or retired, is the household budget lines being paid that year, so it changes as lines start and end. Today's budget, with every line counted, comes to {{target}} a year; a retired year can differ.",
       "spendingByTarget": "Current expenses apply while anyone is working, then retirement spending of {{target}} a year.",
-      "assumptions": "All figures are in today's money: pots are converted at {{inflation}}% a year inflation, and the investment growth chosen above is taken as before inflation and after fees. Salary is shown after your pension contribution, income tax and National Insurance, and pension income after income tax (no National Insurance), at 2026/27 rates for England, Wales and Northern Ireland, with bands and allowances assumed to rise with inflation. 25% of each draw from your own pot is tax-free until that total reaches the £268,275 lump sum allowance; tax-free cash already taken is not counted. From 2029 only £2,000 a year of salary sacrifice avoids National Insurance. Savings pay the shortfall between spending and State and defined benefit income first, taken at the start of the year; each pot then covers what is left and otherwise stays invested, and payments stop when it is empty. When one plan ends, the remaining pot passes to the other person, who draws from it as needed, tax-free if the plan ended before age 75 and taxed as income otherwise; the State and defined benefit pensions of that plan stop, and household spending drops to two thirds. Pension contributions are taken as today's money and rise with inflation, so they keep their buying power. Inheritance tax, survivor pensions and real pay rises are not modelled. {{spendingNote}} The savings balance starts from today's ISA value, is drawn down before the pots, and keeps its value in today's money; lump sums are taken as today's money. Years are whole calendar years. Relief at source assumes any higher-rate relief is claimed from HMRC.",
+      "assumptions": "All figures are in today's money: pots are converted at {{inflation}}% a year inflation, and the investment growth chosen above is taken as before inflation and after fees. Salary is shown after your pension contribution, income tax and National Insurance, and pension income after income tax (no National Insurance), at 2026/27 rates for England, Wales and Northern Ireland, with bands and allowances assumed to rise with inflation. {{taxFreeRule}} Tax-free cash already taken is not counted. From 2029 only £2,000 a year of salary sacrifice avoids National Insurance. {{orderRule}} Money is taken at the start of the year; each pot otherwise stays invested, and payments stop when it is empty. When one plan ends, the remaining pot passes to the other person, who draws from it as needed, tax-free if the plan ended before age 75 and taxed as income otherwise; the State and defined benefit pensions of that plan stop, and household spending drops to two thirds. Pension contributions are taken as today's money and rise with inflation, so they keep their buying power. Inheritance tax, survivor pensions and real pay rises are not modelled. {{spendingNote}} The savings balance starts from today's ISA value and keeps its value in today's money; lump sums are taken as today's money. Years are whole calendar years. Relief at source assumes any higher-rate relief is claimed from HMRC.",
       "status": {
         "working": "Age {{age}}, working",
         "retired": "Age {{age}}, retired",
@@ -1792,6 +1798,7 @@
       "unknownGap": "From {{year}}, income after tax is {{total}} a year. Enter the missing salary or current expenses to compare it with spending.",
       "savingsCover": "Savings pay {{amount}} of that shortfall this year.",
       "basis": "Income is after estimated income tax, with 25% of each draw from your own pot tax-free. All figures are in today's money at {{inflation}}% inflation.",
+      "basisStaged": "Income is after estimated income tax, with tax-free cash taken in yearly instalments. All figures are in today's money at {{inflation}}% inflation.",
       "potEmpty": "The pension pot of {{name}} runs out in {{year}}; after that it pays nothing.",
       "potEmptyCell": "Pot empty",
       "balanceNegative": "The savings balance falls below zero in {{year}}: spending is more than income and savings can cover.",
@@ -2077,15 +2084,16 @@
       "lumpSumAllowance": "Lump sum allowance (£)",
       "helper": "Saved for the household. Staged tax-free cash is 25% of each pot when it can first be drawn, capped at the lump sum allowance; every other withdrawal is then taxable.",
       "assumptionWithWithdrawals": "Pension withdrawals: 25% of each is tax-free until the {{lumpSum}} lump sum allowance is used; the rest is taxed as income.",
-      "assumptionStaged": "Pension withdrawals: tax-free cash is 25% of each pot when it can first be drawn (up to the {{lumpSum}} lump sum allowance), paid in {{years}} equal yearly instalments whether or not spending needs it; every other withdrawal is taxed as income. This replaces the 25%-of-each-draw rule in the notes above.",
-      "assumptionAllowanceFirst": "Order: each person draws their pension up to the {{allowance}} personal allowance first, after State and defined benefit pension and never more than the year's spending need; savings pay the rest, and the pension covers anything left once savings run out. This replaces the savings-first rule in the notes above.",
+      "assumptionStaged": "Pension withdrawals: tax-free cash is 25% of each pot when it can first be drawn (up to the {{lumpSum}} lump sum allowance), paid in {{years}} equal yearly instalments whether or not spending needs it; every other withdrawal is taxed as income.",
+      "assumptionSavingsFirst": "Order: savings pay the shortfall between spending and State and defined benefit income first; each pot then covers what is left.",
+      "assumptionAllowanceFirst": "Order: each person draws their pension up to the {{allowance}} personal allowance first, after State and defined benefit pension and never more than the year's spending need; savings pay the rest, and the pension covers anything left once savings run out.",
       "basicRateFirst": "Pension up to the basic-rate limit, then savings, then more pension",
       "bandSurplus": "If the band is more than spending needs",
       "surplusNeeded": "Draw only what spending needs",
       "surplusSave": "Always fill the band and move the surplus into savings",
       "basicRateLimit": "Basic-rate limit (£ taxable income a year, per person)",
-      "assumptionBasicRateNeeded": "Order: State and defined benefit pensions count first, then each person's pension is drawn until their taxable income reaches {{limit}} (20% tax above the {{allowance}} personal allowance), as far as spending needs after tax; savings pay the rest, and more pension is drawn once savings run out. This replaces the savings-first rule in the notes above.",
-      "assumptionBasicRateSave": "Order: State and defined benefit pensions count first, then each person's pension is drawn until their taxable income reaches {{limit}} (20% tax above the {{allowance}} personal allowance), whether or not spending needs it. Any surplus after tax shows in Net and joins the savings balance (ISA pay-in limits are not applied). Savings pay any shortfall, and more pension is drawn once savings run out. This replaces the savings-first rule in the notes above.",
+      "assumptionBasicRateNeeded": "Order: State and defined benefit pensions count first, then each person's pension is drawn until their taxable income reaches {{limit}} (20% tax above the {{allowance}} personal allowance), as far as spending needs after tax; savings pay the rest, and more pension is drawn once savings run out.",
+      "assumptionBasicRateSave": "Order: State and defined benefit pensions count first, then each person's pension is drawn until their taxable income reaches {{limit}} (20% tax above the {{allowance}} personal allowance), whether or not spending needs it. Any surplus after tax shows in Net and joins the savings balance (ISA pay-in limits are not applied). Savings pay any shortfall, and more pension is drawn once savings run out.",
       "chartHeading": "Pension withdrawals and savings used"
     },
     "snapshot": {
@@ -4203,6 +4211,7 @@
     "title": "Return Comparison – {{owner}}",
     "timeframe": "Timeframe:",
     "portfolioCagr": "Portfolio CAGR: {{value}}",
+    "cagrBasis": "Price only, on today's holdings: how they would have performed over the period, excluding dividends and interest. It differs from the Time-Weighted Return on the Performance page, which follows the holdings you actually held and includes both.",
     "cashApy": "Cash APY: {{value}}"
   },
   "smokeTest": {
@@ -5784,6 +5793,7 @@
     "sentence": "Before tax, in today's money, {{income}} a year from age {{from}} to {{to}} would have lasted in {{pct}}% of the {{count}} historical {{years}}-year windows.",
     "stale": {
       "message": "This run is out of date. The page now has {{changes}}. Run now to test the current values.",
+      "change": "{{label}} {{value}} (run used {{run}})",
       "retirement_age": "retirement age",
       "death_age": "plan until age",
       "state_pension_annual": "State Pension"

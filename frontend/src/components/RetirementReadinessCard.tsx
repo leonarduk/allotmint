@@ -228,11 +228,20 @@ export default function RetirementReadinessCard({ owner }: { owner: string }) {
                 'This run is out of date. The page now has {{changes}}. Run now to test the current values.',
                 {
                   changes: stale
-                    .map((item) =>
-                      item.key === 'state_pension_annual'
-                        ? `${staleLabels[item.key]} ${money.format(item.saved)} (run used ${money.format(item.run)})`
-                        : `${staleLabels[item.key]} ${item.saved} (run used ${item.run})`
-                    )
+                    .map((item) => {
+                      const isMoney = item.key === 'state_pension_annual';
+                      return t(
+                        'retirementReadiness.stale.change',
+                        '{{label}} {{value}} (run used {{run}})',
+                        {
+                          label: staleLabels[item.key],
+                          value: isMoney
+                            ? money.format(item.saved)
+                            : item.saved,
+                          run: isMoney ? money.format(item.run) : item.run,
+                        }
+                      );
+                    })
                     .join(', '),
                 }
               )}

@@ -177,7 +177,8 @@
   },
   "allocation": {
     "accountCash": "{{owner}} {{account}}: {{name}}",
-    "excludedNonPositive": "Ohne {{count}} Positionen mit Wert null oder negativ (netto {{amount}}), z. B. überzogenes Bargeld. Die Dashboard-Summen enthalten sie, daher kann das Dashboard-Bargeld von diesem Diagramm abweichen.",
+    "excludedNonPositive_one": "Ohne {{count}} Position mit Wert null oder negativ (netto {{amount}}), z. B. überzogenes Bargeld. Die Dashboard-Summen enthalten sie, daher kann das Dashboard-Bargeld von diesem Diagramm abweichen.",
+    "excludedNonPositive_other": "Ohne {{count}} Positionen mit Wert null oder negativ (netto {{amount}}), z. B. überzogenes Bargeld. Die Dashboard-Summen enthalten sie, daher kann das Dashboard-Bargeld von diesem Diagramm abweichen.",
     "showHoldings": "Positionen anzeigen",
     "allocationDescription": "Die Allokation zeigt, wie sich der aktuelle Portfoliowert verteilt.",
     "contributionDescription": "Der Beitrag zeigt, welche Teile des Portfolios Gewinne und Verluste verursacht haben.",
@@ -269,6 +270,11 @@
     "refreshing": "Aktualisierung…",
     "refreshingProgress": "Aktualisierung… ({{completed}}/{{total}})",
     "refreshingTicker": "Lade {{ticker}}…",
+    "refreshFinishing": "Preise werden gespeichert und Benachrichtigungen geprüft…",
+    "refreshAlreadyRunning": "Eine Preisaktualisierung lief bereits; es wird auf ihren Abschluss gewartet.",
+    "refreshRunFailed": "die Aktualisierung ist auf dem Server fehlgeschlagen",
+    "refreshRunLost": "der Server kennt die Aktualisierung nicht mehr; bitte erneut versuchen",
+    "refreshStillRunning": "Die Preisaktualisierung läuft noch. Schauen Sie später wieder vorbei oder wählen Sie erneut „Preise aktualisieren“, um weiter zu warten.",
     "refreshingDetailUnavailable": "Aktualisierung läuft – Fortschrittsdetails nicht verfügbar.",
     "refreshPrices": "Preise aktualisieren",
     "relativeView": "Relative Ansicht",
@@ -1780,7 +1786,7 @@
       "total": "Gemeinsam",
       "spendingByLines": "Die Ausgaben jedes Jahres, im Beruf wie im Ruhestand, sind die Posten des Haushaltsbudgets, die in dem Jahr bezahlt werden; sie ändern sich also, wenn Posten beginnen oder enden. Das heutige Budget mit allen Posten beträgt {{target}} pro Jahr; ein Ruhestandsjahr kann davon abweichen.",
       "spendingByTarget": "Solange jemand arbeitet, gelten die aktuellen Ausgaben, danach Ruhestandsausgaben von {{target}} pro Jahr.",
-      "assumptions": "Alle Beträge in heutigem Geld: Töpfe werden mit {{inflation}} % Inflation pro Jahr umgerechnet; das oben gewählte Anlagewachstum gilt vor Inflation und nach Gebühren. Das Gehalt wird nach Rentenbeitrag, Einkommensteuer und National Insurance angezeigt, Renteneinkommen nach Einkommensteuer (ohne National Insurance), Sätze 2026/27 für England, Wales und Nordirland; Tarifgrenzen und Freibeträge steigen annahmegemäß mit der Inflation. 25 % jeder Entnahme aus dem eigenen Topf sind steuerfrei, bis diese Summe den Pauschalbetrag von 268.275 £ erreicht; bereits entnommenes steuerfreies Geld zählt nicht mit. Ab 2029 sind nur 2.000 £ Gehaltsumwandlung pro Jahr von der National Insurance befreit. Jeder Topf zahlt nur die Lücke zwischen den Ausgaben und der staatlichen sowie betrieblichen Rente, jeweils zu Jahresbeginn, und bleibt ansonsten investiert; der Rest wächst, und die Zahlungen enden, wenn er leer ist. Endet ein Plan, geht der restliche Topf an die andere Person, die ihn nach Bedarf entnimmt, steuerfrei, wenn der Plan vor 75 endete, sonst steuerpflichtig; die staatliche und leistungsorientierte Rente dieses Plans entfallen, und die Haushaltsausgaben sinken auf zwei Drittel. Erbschaftsteuer, Hinterbliebenenrenten und Gehaltserhöhungen werden nicht berücksichtigt. {{spendingNote}} Das Sparguthaben beginnt beim heutigen ISA-Wert und behält diesen Wert in heutigem Geld; Einmalzahlungen gelten in heutigem Geld. Es zählen ganze Kalenderjahre. Bei Relief at Source wird angenommen, dass eine höhere Steuervergünstigung beim HMRC beantragt wird.",
+      "assumptions": "Alle Beträge in heutigem Geld: Töpfe werden mit {{inflation}} % Inflation pro Jahr umgerechnet; das oben gewählte Anlagewachstum gilt vor Inflation und nach Gebühren. Das Gehalt wird nach Rentenbeitrag, Einkommensteuer und National Insurance angezeigt, Renteneinkommen nach Einkommensteuer (ohne National Insurance), Sätze 2026/27 für England, Wales und Nordirland; Tarifgrenzen und Freibeträge steigen annahmegemäß mit der Inflation. {{taxFreeRule}} Bereits entnommenes steuerfreies Geld zählt nicht mit. Ab 2029 sind nur 2.000 £ Gehaltsumwandlung pro Jahr von der National Insurance befreit. {{orderRule}} Entnommen wird jeweils zu Jahresbeginn; jeder Topf bleibt ansonsten investiert, und die Zahlungen enden, wenn er leer ist. Endet ein Plan, geht der restliche Topf an die andere Person, die ihn nach Bedarf entnimmt, steuerfrei, wenn der Plan vor 75 endete, sonst steuerpflichtig; die staatliche und leistungsorientierte Rente dieses Plans entfallen, und die Haushaltsausgaben sinken auf zwei Drittel. Erbschaftsteuer, Hinterbliebenenrenten und Gehaltserhöhungen werden nicht berücksichtigt. {{spendingNote}} Das Sparguthaben beginnt beim heutigen ISA-Wert und behält diesen Wert in heutigem Geld; Einmalzahlungen gelten in heutigem Geld. Es zählen ganze Kalenderjahre. Bei Relief at Source wird angenommen, dass eine höhere Steuervergünstigung beim HMRC beantragt wird.",
       "status": {
         "working": "Alter {{age}}, berufstätig",
         "retired": "Alter {{age}}, im Ruhestand",
@@ -1798,6 +1804,7 @@
       "unknownGap": "Ab {{year}} beträgt das Einkommen nach Steuern {{total}} pro Jahr. Für den Vergleich mit den Ausgaben fehlendes Gehalt oder aktuelle Ausgaben eintragen.",
       "savingsCover": "Ersparnisse decken {{amount}} dieser Lücke in diesem Jahr.",
       "basis": "Das Einkommen ist nach geschätzter Einkommensteuer; 25 % jeder Entnahme aus dem eigenen Topf sind steuerfrei. Alle Beträge in heutigem Geld bei {{inflation}} % Inflation.",
+      "basisStaged": "Das Einkommen ist nach geschätzter Einkommensteuer; der steuerfreie Betrag wird in jährlichen Raten entnommen. Alle Beträge in heutigem Geld bei {{inflation}} % Inflation.",
       "potEmpty": "Der Rententopf von {{name}} ist {{year}} aufgebraucht; danach zahlt er nichts mehr.",
       "potEmptyCell": "Topf leer",
       "balanceNegative": "Das Sparguthaben fällt {{year}} unter null: Die Ausgaben übersteigen, was Einkommen und Ersparnisse decken.",
@@ -2083,15 +2090,16 @@
       "lumpSumAllowance": "Freibetrag für Einmalzahlungen (£)",
       "helper": "Für den Haushalt gespeichert. Gestaffelter steuerfreier Betrag sind 25 % jedes Topfes, sobald er erstmals entnommen werden kann, höchstens der Freibetrag für Einmalzahlungen; jede weitere Entnahme ist dann steuerpflichtig.",
       "assumptionWithWithdrawals": "Rentenentnahmen: 25 % jeder Entnahme sind steuerfrei, bis der Freibetrag für Einmalzahlungen von {{lumpSum}} aufgebraucht ist; der Rest wird als Einkommen versteuert.",
-      "assumptionStaged": "Rentenentnahmen: Der steuerfreie Betrag sind 25 % jedes Topfes, sobald er erstmals entnommen werden kann (bis zum Freibetrag für Einmalzahlungen von {{lumpSum}}), ausgezahlt in {{years}} gleichen Jahresraten, ob die Ausgaben ihn brauchen oder nicht; jede weitere Entnahme wird als Einkommen versteuert. Das ersetzt die 25-%-Regel in den Hinweisen oben.",
-      "assumptionAllowanceFirst": "Reihenfolge: Jede Person entnimmt zuerst Rente bis zum Grundfreibetrag von {{allowance}}, nach staatlicher und leistungsorientierter Rente und nie mehr als der Ausgabenbedarf des Jahres; Ersparnisse zahlen den Rest, und die Rente deckt den Rest, sobald die Ersparnisse aufgebraucht sind. Das ersetzt die Regel „Ersparnisse zuerst“ in den Hinweisen oben.",
+      "assumptionStaged": "Rentenentnahmen: Der steuerfreie Betrag sind 25 % jedes Topfes, sobald er erstmals entnommen werden kann (bis zum Freibetrag für Einmalzahlungen von {{lumpSum}}), ausgezahlt in {{years}} gleichen Jahresraten, ob die Ausgaben ihn brauchen oder nicht; jede weitere Entnahme wird als Einkommen versteuert.",
+      "assumptionSavingsFirst": "Reihenfolge: Ersparnisse zahlen zuerst die Lücke zwischen den Ausgaben und der staatlichen sowie leistungsorientierten Rente; die Töpfe decken dann den Rest.",
+      "assumptionAllowanceFirst": "Reihenfolge: Jede Person entnimmt zuerst Rente bis zum Grundfreibetrag von {{allowance}}, nach staatlicher und leistungsorientierter Rente und nie mehr als der Ausgabenbedarf des Jahres; Ersparnisse zahlen den Rest, und die Rente deckt den Rest, sobald die Ersparnisse aufgebraucht sind.",
       "basicRateFirst": "Pension bis zur Basissteuersatz-Grenze, dann Ersparnisse, dann weitere Pension",
       "bandSurplus": "Wenn das Band mehr ergibt als die Ausgaben erfordern",
       "surplusNeeded": "Nur so viel entnehmen, wie die Ausgaben erfordern",
       "surplusSave": "Band immer ausschöpfen und den Überschuss zu den Ersparnissen legen",
       "basicRateLimit": "Basissteuersatz-Grenze (£ zu versteuerndes Einkommen pro Jahr und Person)",
-      "assumptionBasicRateNeeded": "Reihenfolge: Zuerst zählen die staatliche Rente und leistungsorientierte Pensionen, dann wird die Pension jeder Person entnommen, bis ihr zu versteuerndes Einkommen {{limit}} erreicht (20 % Steuer über dem Freibetrag von {{allowance}}), soweit die Ausgaben es nach Steuern erfordern; Ersparnisse zahlen den Rest, und weitere Pension wird entnommen, wenn die Ersparnisse aufgebraucht sind. Dies ersetzt die Regel „Ersparnisse zuerst“ in den Hinweisen oben.",
-      "assumptionBasicRateSave": "Reihenfolge: Zuerst zählen die staatliche Rente und leistungsorientierte Pensionen, dann wird die Pension jeder Person entnommen, bis ihr zu versteuerndes Einkommen {{limit}} erreicht (20 % Steuer über dem Freibetrag von {{allowance}}), auch wenn die Ausgaben das nicht erfordern. Ein Überschuss nach Steuern erscheint unter Netto und fließt in die Ersparnisse (ISA-Einzahlungsgrenzen werden nicht angewendet). Ersparnisse zahlen einen Fehlbetrag, und weitere Pension wird entnommen, wenn die Ersparnisse aufgebraucht sind. Dies ersetzt die Regel „Ersparnisse zuerst“ in den Hinweisen oben.",
+      "assumptionBasicRateNeeded": "Reihenfolge: Zuerst zählen die staatliche Rente und leistungsorientierte Pensionen, dann wird die Pension jeder Person entnommen, bis ihr zu versteuerndes Einkommen {{limit}} erreicht (20 % Steuer über dem Freibetrag von {{allowance}}), soweit die Ausgaben es nach Steuern erfordern; Ersparnisse zahlen den Rest, und weitere Pension wird entnommen, wenn die Ersparnisse aufgebraucht sind.",
+      "assumptionBasicRateSave": "Reihenfolge: Zuerst zählen die staatliche Rente und leistungsorientierte Pensionen, dann wird die Pension jeder Person entnommen, bis ihr zu versteuerndes Einkommen {{limit}} erreicht (20 % Steuer über dem Freibetrag von {{allowance}}), auch wenn die Ausgaben das nicht erfordern. Ein Überschuss nach Steuern erscheint unter Netto und fließt in die Ersparnisse (ISA-Einzahlungsgrenzen werden nicht angewendet). Ersparnisse zahlen einen Fehlbetrag, und weitere Pension wird entnommen, wenn die Ersparnisse aufgebraucht sind.",
       "chartHeading": "Rentenentnahmen und genutzte Ersparnisse"
     },
     "snapshot": {
@@ -4210,6 +4218,7 @@
     "title": "Renditevergleich – {{owner}}",
     "timeframe": "Zeitraum:",
     "portfolioCagr": "Portfolio-CAGR: {{value}}",
+    "cagrBasis": "Nur Kurse, mit den heutigen Positionen: wie diese sich im Zeitraum entwickelt hätten, ohne Dividenden und Zinsen. Der Wert weicht von der zeitgewichteten Rendite auf der Seite „Wertentwicklung“ ab, die den tatsächlich gehaltenen Positionen folgt und beides enthält.",
     "cashApy": "Bargeld-APY: {{value}}"
   },
   "smokeTest": {
@@ -5791,6 +5800,7 @@
     "sentence": "Vor Steuern hätten {{income}} pro Jahr (in heutigem Geld) von Alter {{from}} bis {{to}} in {{pct}} % der {{count}} historischen {{years}}-Jahres-Zeitfenster gereicht.",
     "stale": {
       "message": "Dieser Lauf ist veraltet. Die Seite enthält jetzt {{changes}}. Mit „Jetzt ausführen“ werden die aktuellen Werte getestet.",
+      "change": "{{label}} {{value}} (im Lauf verwendet: {{run}})",
       "retirement_age": "Rentenalter",
       "death_age": "Planung bis Alter",
       "state_pension_annual": "Staatsrente"

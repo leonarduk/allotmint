@@ -206,6 +206,21 @@ describe('TradingCosts', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('groups thousands in the last-12-months fee total (#11988)', async () => {
+    vi.mocked(getTradingCosts).mockResolvedValue({
+      ...report,
+      trades: [
+        { ...report.trades[0], date: '2025-12-01', total_gbp: 1234.56 },
+      ],
+    });
+
+    render(<TradingCosts />);
+
+    expect(
+      await screen.findByTestId('trading-costs-last12')
+    ).toHaveTextContent('£1,234.56 (1 trades');
+  });
+
   it('reports a failed load', async () => {
     vi.mocked(getTradingCosts).mockRejectedValue(new Error('boom'));
 

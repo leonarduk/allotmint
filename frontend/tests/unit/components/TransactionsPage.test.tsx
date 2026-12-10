@@ -169,6 +169,30 @@ describe('TransactionsPage', () => {
     );
   });
 
+  it('labels a shared account id with every owner\'s name for it (#11984)', async () => {
+    render(
+      <TransactionsPage
+        owners={[
+          { owner: 'alex', full_name: 'Alex Example', accounts: ['sipp'], account_labels: { sipp: 'Junior SIPP' } },
+          { owner: 'sam', full_name: 'Sam Example', accounts: ['sipp'], account_labels: { sipp: 'Example SIPP' } },
+        ]}
+      />
+    );
+    const option = await screen.findByRole('option', { name: 'Junior SIPP / Example SIPP' });
+    expect(option).toHaveValue('sipp');
+    expect(screen.queryByRole('option', { name: 'Junior SIPP' })).toBeNull();
+
+    // A chosen owner still sees only their own name, and filters by the id.
+    await userEvent.selectOptions(getFilterOwner(), 'sam');
+    await userEvent.selectOptions(getFilterAccount(), screen.getByRole('option', { name: 'Example SIPP' }));
+    expect(screen.queryByRole('option', { name: /Junior SIPP/ })).toBeNull();
+    await waitFor(() =>
+      expect(getTransactionsMock).toHaveBeenLastCalledWith(
+        expect.objectContaining({ owner: 'sam', account: 'sipp' })
+      )
+    );
+  });
+
   it('offers a Retry that refetches transactions after a failed load (#7115)', async () => {
     getTransactionsMock.mockRejectedValueOnce(new Error('transactions down'));
 

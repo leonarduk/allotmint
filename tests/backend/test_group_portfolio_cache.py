@@ -124,7 +124,7 @@ def test_demo_scoped_request_never_reads_an_unscoped_entry(monkeypatch):
 
 
 def test_price_refresh_invalidates(monkeypatch, counting_builder):
-    monkeypatch.setattr(portfolio.prices, "refresh_prices", lambda: {"tickers": 0})
+    monkeypatch.setattr(portfolio.prices, "refresh_prices", lambda **_: {"tickers": 0})
     client = _client()
 
     client.get("/portfolio-group/all")

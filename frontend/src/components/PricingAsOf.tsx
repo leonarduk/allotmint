@@ -1,9 +1,8 @@
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { clearGroupInstrumentCache, refreshPrices } from "../api";
 import { localDateISO } from "../lib/date";
 import { pricingFreshness } from "../lib/pricingFreshness";
-import { clearFetchCache } from "../utils/fetchCache";
+import RefreshProgress from "./RefreshProgress";
+import { useRefreshPrices } from "./useRefreshPrices";
 
 type PricingAsOfProps = {
   /** ISO `YYYY-MM-DD` date the portfolio was priced at. */
@@ -29,26 +28,14 @@ export function PricingAsOf({
   today = localDateISO(),
 }: PricingAsOfProps) {
   const { t } = useTranslation();
-  const [refreshing, setRefreshing] = useState(false);
-  const [refreshError, setRefreshError] = useState<string | null>(null);
+  const state = useRefreshPrices();
+  const { refreshing, error: refreshError, refresh } = state;
   const freshness = historical
     ? { stale: false as const }
     : pricingFreshness(pricingDate, today);
 
   async function handleRefresh() {
-    setRefreshing(true);
-    setRefreshError(null);
-    try {
-      await refreshPrices();
-      // Every cached valuation was computed against the old prices.
-      clearFetchCache();
-      clearGroupInstrumentCache();
-      onRefreshed();
-    } catch (e) {
-      setRefreshError(e instanceof Error ? e.message : String(e));
-    } finally {
-      setRefreshing(false);
-    }
+    if (await refresh()) onRefreshed();
   }
 
   return (
@@ -77,6 +64,7 @@ export function PricingAsOf({
           </button>
         </span>
       )}
+      <RefreshProgress state={state} />
       {refreshError && (
         <div role="alert" className="text-amber-400">
           {t("group.pricingRefreshError", { detail: refreshError })}

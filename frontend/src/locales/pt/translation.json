@@ -177,7 +177,8 @@
   },
   "allocation": {
     "accountCash": "{{owner}} {{account}}: {{name}}",
-    "excludedNonPositive": "Exclui {{count}} posições com valor zero ou negativo (líquido {{amount}}), como numerário a descoberto. Os totais do painel incluem-nas, pelo que o numerário do painel pode diferir deste gráfico.",
+    "excludedNonPositive_one": "Exclui {{count}} posição com valor zero ou negativo (líquido {{amount}}), como numerário a descoberto. Os totais do painel incluem-na, pelo que o numerário do painel pode diferir deste gráfico.",
+    "excludedNonPositive_other": "Exclui {{count}} posições com valor zero ou negativo (líquido {{amount}}), como numerário a descoberto. Os totais do painel incluem-nas, pelo que o numerário do painel pode diferir deste gráfico.",
     "showHoldings": "Mostrar posições",
     "allocationDescription": "A alocação mostra como o valor atual da carteira está distribuído.",
     "contributionDescription": "A contribuição mostra quais partes da carteira geraram os ganhos e as perdas.",
@@ -269,6 +270,11 @@
     "refreshing": "Atualizando…",
     "refreshingProgress": "Atualizando… ({{completed}}/{{total}})",
     "refreshingTicker": "Buscando {{ticker}}…",
+    "refreshFinishing": "A guardar os preços e a verificar alertas…",
+    "refreshAlreadyRunning": "Já havia uma atualização de preços em curso; a aguardar que termine.",
+    "refreshRunFailed": "a atualização falhou no servidor",
+    "refreshRunLost": "o servidor perdeu o registo da atualização; tente novamente",
+    "refreshStillRunning": "A atualização de preços ainda está em curso. Volte mais tarde ou selecione novamente «Atualizar preços» para continuar a aguardar.",
     "refreshingDetailUnavailable": "Atualização em curso — detalhes do progresso indisponíveis.",
     "refreshPrices": "Atualizar preços",
     "relativeView": "Visão relativa",
@@ -1780,7 +1786,7 @@
       "total": "Combinado",
       "spendingByLines": "A despesa de cada ano, a trabalhar ou na reforma, são as rubricas do orçamento familiar pagas nesse ano, por isso muda quando há rubricas que começam ou terminam. O orçamento de hoje, contando todas as rubricas, é de {{target}} por ano; um ano de reforma pode ser diferente.",
       "spendingByTarget": "Enquanto alguém trabalhar aplicam-se as despesas atuais; depois, uma despesa na reforma de {{target}} por ano.",
-      "assumptions": "Todos os valores estão em dinheiro de hoje: os fundos são convertidos com uma inflação de {{inflation}}% ao ano, e o crescimento do investimento escolhido acima é considerado antes da inflação e depois de comissões. O salário é apresentado após a contribuição para a pensão, o imposto sobre o rendimento e a National Insurance, e o rendimento de pensão após o imposto sobre o rendimento (sem National Insurance), às taxas de 2026/27 para Inglaterra, País de Gales e Irlanda do Norte, presumindo que escalões e isenções acompanham a inflação. 25% de cada levantamento do próprio fundo é isento até esse total atingir o limite de 268 275 £; o dinheiro isento já levantado não é contado. A partir de 2029 só 2000 £ por ano de sacrifício salarial ficam isentas de National Insurance. Cada fundo paga apenas a diferença entre a despesa e a pensão do Estado e de benefício definido, no início do ano, e caso contrário permanece investido; o restante cresce e os pagamentos cessam quando se esgota. Quando um plano termina, o fundo restante passa para a outra pessoa, que levanta dele conforme necessário, isento se o plano terminou antes dos 75 anos e tributado caso contrário; a pensão do Estado e a de benefício definido desse plano cessam, e a despesa do agregado desce para dois terços. Imposto sucessório, pensões de sobrevivência e aumentos não são modelados. {{spendingNote}} O saldo poupado parte do valor atual das ISA e mantém esse valor em dinheiro de hoje; os montantes únicos são em dinheiro de hoje. Contam anos civis completos. No relief at source presume-se que o benefício às taxas superiores é pedido à HMRC.",
+      "assumptions": "Todos os valores estão em dinheiro de hoje: os fundos são convertidos com uma inflação de {{inflation}}% ao ano, e o crescimento do investimento escolhido acima é considerado antes da inflação e depois de comissões. O salário é apresentado após a contribuição para a pensão, o imposto sobre o rendimento e a National Insurance, e o rendimento de pensão após o imposto sobre o rendimento (sem National Insurance), às taxas de 2026/27 para Inglaterra, País de Gales e Irlanda do Norte, presumindo que escalões e isenções acompanham a inflação. {{taxFreeRule}} O dinheiro isento já levantado não é contado. A partir de 2029 só 2000 £ por ano de sacrifício salarial ficam isentas de National Insurance. {{orderRule}} Os levantamentos são feitos no início do ano; cada fundo permanece de resto investido e os pagamentos cessam quando se esgota. Quando um plano termina, o fundo restante passa para a outra pessoa, que levanta dele conforme necessário, isento se o plano terminou antes dos 75 anos e tributado caso contrário; a pensão do Estado e a de benefício definido desse plano cessam, e a despesa do agregado desce para dois terços. Imposto sucessório, pensões de sobrevivência e aumentos não são modelados. {{spendingNote}} O saldo poupado parte do valor atual das ISA e mantém esse valor em dinheiro de hoje; os montantes únicos são em dinheiro de hoje. Contam anos civis completos. No relief at source presume-se que o benefício às taxas superiores é pedido à HMRC.",
       "status": {
         "working": "{{age}} anos, a trabalhar",
         "retired": "{{age}} anos, reformado",
@@ -1798,6 +1804,7 @@
       "unknownGap": "A partir de {{year}}, o rendimento após impostos é de {{total}} por ano. Indique o salário ou as despesas atuais em falta para o comparar com a despesa.",
       "savingsCover": "As poupanças cobrem {{amount}} dessa diferença este ano.",
       "basis": "O rendimento é após o imposto sobre o rendimento estimado, com 25% de cada levantamento do próprio fundo isento. Todos os valores em dinheiro de hoje com inflação de {{inflation}}%.",
+      "basisStaged": "O rendimento é após o imposto sobre o rendimento estimado, com o dinheiro isento levantado em prestações anuais. Todos os valores em dinheiro de hoje com inflação de {{inflation}}%.",
       "potEmpty": "O fundo de pensão de {{name}} esgota-se em {{year}}; depois disso não paga nada.",
       "potEmptyCell": "Fundo esgotado",
       "balanceNegative": "O saldo poupado fica abaixo de zero em {{year}}: a despesa excede o que o rendimento e as poupanças cobrem.",
@@ -2083,15 +2090,16 @@
       "lumpSumAllowance": "Limite do pagamento único (£)",
       "helper": "Guardado para o agregado. O dinheiro isento escalonado é 25% de cada fundo quando pode ser levantado pela primeira vez, até ao limite; qualquer outro levantamento é tributável.",
       "assumptionWithWithdrawals": "Levantamentos da reforma: 25% de cada um é isento até esgotar o limite de {{lumpSum}}; o resto é tributado como rendimento.",
-      "assumptionStaged": "Levantamentos da reforma: o dinheiro isento é 25% de cada fundo quando pode ser levantado pela primeira vez (até ao limite de {{lumpSum}}), pago em {{years}} prestações anuais iguais, quer a despesa precise dele ou não; qualquer outro levantamento é tributado como rendimento. Substitui a regra dos 25% nas notas acima.",
-      "assumptionAllowanceFirst": "Ordem: cada pessoa levanta primeiro reforma até ao mínimo pessoal de {{allowance}}, depois da pensão estatal e de benefício definido e nunca mais do que a despesa do ano; as poupanças pagam o resto e a reforma cobre o que faltar quando as poupanças acabarem. Substitui a regra «poupanças primeiro» nas notas acima.",
+      "assumptionStaged": "Levantamentos da reforma: o dinheiro isento é 25% de cada fundo quando pode ser levantado pela primeira vez (até ao limite de {{lumpSum}}), pago em {{years}} prestações anuais iguais, quer a despesa precise dele ou não; qualquer outro levantamento é tributado como rendimento.",
+      "assumptionSavingsFirst": "Ordem: as poupanças pagam primeiro a diferença entre a despesa e a pensão do Estado e de benefício definido; depois cada fundo cobre o que faltar.",
+      "assumptionAllowanceFirst": "Ordem: cada pessoa levanta primeiro reforma até ao mínimo pessoal de {{allowance}}, depois da pensão estatal e de benefício definido e nunca mais do que a despesa do ano; as poupanças pagam o resto e a reforma cobre o que faltar quando as poupanças acabarem.",
       "basicRateFirst": "Pensão até ao limite da taxa básica, depois poupanças e depois mais pensão",
       "bandSurplus": "Se o escalão exceder o que as despesas exigem",
       "surplusNeeded": "Levantar apenas o que as despesas exigem",
       "surplusSave": "Preencher sempre o escalão e passar o excedente para as poupanças",
       "basicRateLimit": "Limite da taxa básica (£ de rendimento tributável por ano, por pessoa)",
-      "assumptionBasicRateNeeded": "Ordem: primeiro contam a pensão do Estado e as de benefício definido; depois a pensão de cada pessoa é levantada até o seu rendimento tributável atingir {{limit}} (imposto de 20% acima da isenção de {{allowance}}), na medida em que as despesas o exijam após impostos; as poupanças pagam o resto e levanta-se mais pensão quando acabam. Isto substitui a regra «poupanças primeiro» das notas acima.",
-      "assumptionBasicRateSave": "Ordem: primeiro contam a pensão do Estado e as de benefício definido; depois a pensão de cada pessoa é levantada até o seu rendimento tributável atingir {{limit}} (imposto de 20% acima da isenção de {{allowance}}), quer as despesas o exijam quer não. O excedente após impostos aparece em Líquido e junta-se às poupanças (os limites de contribuição ISA não são aplicados). As poupanças pagam qualquer défice e levanta-se mais pensão quando acabam. Isto substitui a regra «poupanças primeiro» das notas acima.",
+      "assumptionBasicRateNeeded": "Ordem: primeiro contam a pensão do Estado e as de benefício definido; depois a pensão de cada pessoa é levantada até o seu rendimento tributável atingir {{limit}} (imposto de 20% acima da isenção de {{allowance}}), na medida em que as despesas o exijam após impostos; as poupanças pagam o resto e levanta-se mais pensão quando acabam.",
+      "assumptionBasicRateSave": "Ordem: primeiro contam a pensão do Estado e as de benefício definido; depois a pensão de cada pessoa é levantada até o seu rendimento tributável atingir {{limit}} (imposto de 20% acima da isenção de {{allowance}}), quer as despesas o exijam quer não. O excedente após impostos aparece em Líquido e junta-se às poupanças (os limites de contribuição ISA não são aplicados). As poupanças pagam qualquer défice e levanta-se mais pensão quando acabam.",
       "chartHeading": "Levantamentos da reforma e poupanças usadas"
     },
     "snapshot": {
@@ -4210,6 +4218,7 @@
     "title": "Comparação de rentabilidade – {{owner}}",
     "timeframe": "Período:",
     "portfolioCagr": "CAGR da carteira: {{value}}",
+    "cagrBasis": "Apenas preço, com as posições de hoje: como teriam evoluído durante o período, sem dividendos nem juros. Difere do retorno ponderado no tempo da página Desempenho, que acompanha as posições que realmente detinha e inclui ambos.",
     "cashApy": "APY do numerário: {{value}}"
   },
   "smokeTest": {
@@ -5791,6 +5800,7 @@
     "sentence": "Antes de impostos, {{income}} por ano (em dinheiro de hoje) dos {{from}} aos {{to}} anos teriam durado em {{pct}}% das {{count}} janelas históricas de {{years}} anos.",
     "stale": {
       "message": "Esta execução está desatualizada. A página tem agora {{changes}}. Execute agora para testar os valores atuais.",
+      "change": "{{label}} {{value}} (a execução usou {{run}})",
       "retirement_age": "idade de reforma",
       "death_age": "planear até à idade de",
       "state_pension_annual": "pensão do Estado"

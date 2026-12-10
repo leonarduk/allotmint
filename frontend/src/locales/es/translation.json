@@ -177,7 +177,8 @@
   },
   "allocation": {
     "accountCash": "{{owner}} {{account}}: {{name}}",
-    "excludedNonPositive": "Excluye {{count}} posiciones con valor cero o negativo (neto {{amount}}), como efectivo en descubierto. Los totales del panel las incluyen, por lo que el efectivo del panel puede diferir de este gráfico.",
+    "excludedNonPositive_one": "Excluye {{count}} posición con valor cero o negativo (neto {{amount}}), como efectivo en descubierto. Los totales del panel la incluyen, por lo que el efectivo del panel puede diferir de este gráfico.",
+    "excludedNonPositive_other": "Excluye {{count}} posiciones con valor cero o negativo (neto {{amount}}), como efectivo en descubierto. Los totales del panel las incluyen, por lo que el efectivo del panel puede diferir de este gráfico.",
     "showHoldings": "Mostrar posiciones",
     "allocationDescription": "La asignación muestra cómo se distribuye el valor actual de la cartera.",
     "contributionDescription": "La contribución muestra qué partes de la cartera generaron las ganancias y pérdidas.",
@@ -269,6 +270,11 @@
     "refreshing": "Actualizando…",
     "refreshingProgress": "Actualizando… ({{completed}}/{{total}})",
     "refreshingTicker": "Obteniendo {{ticker}}…",
+    "refreshFinishing": "Guardando precios y comprobando alertas…",
+    "refreshAlreadyRunning": "Ya había una actualización de precios en curso; esperando a que termine.",
+    "refreshRunFailed": "la actualización falló en el servidor",
+    "refreshRunLost": "el servidor perdió el rastro de la actualización; inténtalo de nuevo",
+    "refreshStillRunning": "La actualización de precios sigue en curso. Vuelve más tarde o selecciona de nuevo «Actualizar precios» para seguir esperando.",
     "refreshingDetailUnavailable": "Actualización en curso: detalles del progreso no disponibles.",
     "refreshPrices": "Actualizar precios",
     "relativeView": "Vista relativa",
@@ -1780,7 +1786,7 @@
       "total": "Combinado",
       "spendingByLines": "El gasto de cada año, trabajando o en la jubilación, son las partidas del presupuesto del hogar que se pagan ese año, así que cambia cuando empiezan o terminan partidas. El presupuesto de hoy, contando todas las partidas, es de {{target}} al año; un año de jubilación puede ser distinto.",
       "spendingByTarget": "Mientras alguien trabaje se aplican los gastos actuales; después, un gasto en la jubilación de {{target}} al año.",
-      "assumptions": "Todas las cifras están en dinero de hoy: los fondos se convierten con una inflación del {{inflation}} % anual, y el crecimiento de la inversión elegido arriba se toma antes de inflación y después de comisiones. El salario se muestra tras la aportación a la pensión, el impuesto sobre la renta y la National Insurance, y los ingresos de pensión tras el impuesto sobre la renta (sin National Insurance), con los tipos de 2026/27 para Inglaterra, Gales e Irlanda del Norte, suponiendo que tramos y exenciones suben con la inflación. El 25 % de cada retirada del fondo propio está libre de impuestos hasta que ese total alcance el límite de 268.275 £; no se cuenta el efectivo libre de impuestos ya retirado. Desde 2029 solo 2.000 £ al año de sacrificio salarial quedan exentas de National Insurance. Cada fondo paga solo la diferencia entre el gasto y la pensión estatal y de prestación definida, al inicio del año, y por lo demás permanece invertido; el resto crece y los pagos cesan cuando se agota. Cuando termina un plan, el fondo restante pasa a la otra persona, que retira de él según lo necesite, libre de impuestos si el plan terminó antes de los 75 y gravada en caso contrario; la pensión estatal y de prestación definida de ese plan cesan, y el gasto del hogar baja a dos tercios. No se modelan el impuesto de sucesiones, las pensiones de supervivencia ni las subidas de sueldo. {{spendingNote}} El saldo ahorrado parte del valor actual de las ISA y conserva ese valor en dinero de hoy; las sumas puntuales se toman en dinero de hoy. Se usan años naturales completos. Con relief at source se supone que la desgravación a tipos superiores se reclama a HMRC.",
+      "assumptions": "Todas las cifras están en dinero de hoy: los fondos se convierten con una inflación del {{inflation}} % anual, y el crecimiento de la inversión elegido arriba se toma antes de inflación y después de comisiones. El salario se muestra tras la aportación a la pensión, el impuesto sobre la renta y la National Insurance, y los ingresos de pensión tras el impuesto sobre la renta (sin National Insurance), con los tipos de 2026/27 para Inglaterra, Gales e Irlanda del Norte, suponiendo que tramos y exenciones suben con la inflación. {{taxFreeRule}} No se cuenta el efectivo libre de impuestos ya retirado. Desde 2029 solo 2.000 £ al año de sacrificio salarial quedan exentas de National Insurance. {{orderRule}} El dinero se retira al inicio del año; cada fondo permanece invertido en lo demás y los pagos cesan cuando se agota. Cuando termina un plan, el fondo restante pasa a la otra persona, que retira de él según lo necesite, libre de impuestos si el plan terminó antes de los 75 y gravada en caso contrario; la pensión estatal y de prestación definida de ese plan cesan, y el gasto del hogar baja a dos tercios. No se modelan el impuesto de sucesiones, las pensiones de supervivencia ni las subidas de sueldo. {{spendingNote}} El saldo ahorrado parte del valor actual de las ISA y conserva ese valor en dinero de hoy; las sumas puntuales se toman en dinero de hoy. Se usan años naturales completos. Con relief at source se supone que la desgravación a tipos superiores se reclama a HMRC.",
       "status": {
         "working": "{{age}} años, trabajando",
         "retired": "{{age}} años, jubilado",
@@ -1798,6 +1804,7 @@
       "unknownGap": "Desde {{year}}, los ingresos después de impuestos son {{total}} al año. Indica el sueldo o los gastos actuales que faltan para compararlos con el gasto.",
       "savingsCover": "Los ahorros cubren {{amount}} de esa diferencia este año.",
       "basis": "Los ingresos son tras el impuesto sobre la renta estimado, con el 25 % de cada retirada del fondo propio libre de impuestos. Todas las cifras en dinero de hoy con una inflación del {{inflation}} %.",
+      "basisStaged": "Los ingresos son tras el impuesto sobre la renta estimado, con el efectivo libre de impuestos retirado en cuotas anuales. Todas las cifras en dinero de hoy con una inflación del {{inflation}} %.",
       "potEmpty": "El fondo de pensión de {{name}} se agota en {{year}}; a partir de entonces no paga nada.",
       "potEmptyCell": "Fondo agotado",
       "balanceNegative": "El saldo ahorrado cae por debajo de cero en {{year}}: el gasto supera lo que cubren ingresos y ahorros.",
@@ -2083,15 +2090,16 @@
       "lumpSumAllowance": "Límite de pago único (£)",
       "helper": "Guardado para el hogar. El efectivo libre de impuestos escalonado es el 25 % de cada fondo cuando puede retirarse por primera vez, con el límite de pago único; cualquier otra retirada tributa.",
       "assumptionWithWithdrawals": "Retiradas de pensión: el 25 % de cada una está libre de impuestos hasta agotar el límite de pago único de {{lumpSum}}; el resto tributa como ingresos.",
-      "assumptionStaged": "Retiradas de pensión: el efectivo libre de impuestos es el 25 % de cada fondo cuando puede retirarse por primera vez (hasta el límite de pago único de {{lumpSum}}), pagado en {{years}} cuotas anuales iguales aunque el gasto no lo necesite; cualquier otra retirada tributa como ingresos. Sustituye a la regla del 25 % de las notas anteriores.",
-      "assumptionAllowanceFirst": "Orden: cada persona retira primero pensión hasta el mínimo personal de {{allowance}}, después de la pensión estatal y de prestación definida y nunca más que el gasto del año; los ahorros pagan el resto y la pensión cubre lo que quede cuando se agoten. Sustituye a la regla de ahorros primero de las notas anteriores.",
+      "assumptionStaged": "Retiradas de pensión: el efectivo libre de impuestos es el 25 % de cada fondo cuando puede retirarse por primera vez (hasta el límite de pago único de {{lumpSum}}), pagado en {{years}} cuotas anuales iguales aunque el gasto no lo necesite; cualquier otra retirada tributa como ingresos.",
+      "assumptionSavingsFirst": "Orden: los ahorros pagan primero la diferencia entre el gasto y la pensión estatal y de prestación definida; después cada fondo cubre lo que quede.",
+      "assumptionAllowanceFirst": "Orden: cada persona retira primero pensión hasta el mínimo personal de {{allowance}}, después de la pensión estatal y de prestación definida y nunca más que el gasto del año; los ahorros pagan el resto y la pensión cubre lo que quede cuando se agoten.",
       "basicRateFirst": "Pensión hasta el límite del tipo básico, luego ahorros y luego más pensión",
       "bandSurplus": "Si el tramo supera lo que requieren los gastos",
       "surplusNeeded": "Retirar solo lo que requieren los gastos",
       "surplusSave": "Llenar siempre el tramo y pasar el excedente a los ahorros",
       "basicRateLimit": "Límite del tipo básico (£ de renta imponible al año, por persona)",
-      "assumptionBasicRateNeeded": "Orden: primero cuentan la pensión estatal y las de prestación definida; después se retira la pensión de cada persona hasta que su renta imponible llegue a {{limit}} (20 % de impuesto por encima del mínimo exento de {{allowance}}), en la medida en que los gastos lo requieran después de impuestos; los ahorros pagan el resto y se retira más pensión cuando se agotan. Esto sustituye la regla de ahorros primero de las notas anteriores.",
-      "assumptionBasicRateSave": "Orden: primero cuentan la pensión estatal y las de prestación definida; después se retira la pensión de cada persona hasta que su renta imponible llegue a {{limit}} (20 % de impuesto por encima del mínimo exento de {{allowance}}), lo requieran o no los gastos. El excedente después de impuestos aparece en Neto y se suma a los ahorros (no se aplican los límites de aportación a ISA). Los ahorros pagan cualquier déficit y se retira más pensión cuando se agotan. Esto sustituye la regla de ahorros primero de las notas anteriores.",
+      "assumptionBasicRateNeeded": "Orden: primero cuentan la pensión estatal y las de prestación definida; después se retira la pensión de cada persona hasta que su renta imponible llegue a {{limit}} (20 % de impuesto por encima del mínimo exento de {{allowance}}), en la medida en que los gastos lo requieran después de impuestos; los ahorros pagan el resto y se retira más pensión cuando se agotan.",
+      "assumptionBasicRateSave": "Orden: primero cuentan la pensión estatal y las de prestación definida; después se retira la pensión de cada persona hasta que su renta imponible llegue a {{limit}} (20 % de impuesto por encima del mínimo exento de {{allowance}}), lo requieran o no los gastos. El excedente después de impuestos aparece en Neto y se suma a los ahorros (no se aplican los límites de aportación a ISA). Los ahorros pagan cualquier déficit y se retira más pensión cuando se agotan.",
       "chartHeading": "Retiradas de pensión y ahorros usados"
     },
     "snapshot": {
@@ -4210,6 +4218,7 @@
     "title": "Comparación de rentabilidad – {{owner}}",
     "timeframe": "Periodo:",
     "portfolioCagr": "CAGR de la cartera: {{value}}",
+    "cagrBasis": "Solo precio, con las posiciones de hoy: cómo habrían evolucionado durante el periodo, sin dividendos ni intereses. Difiere de la rentabilidad ponderada en el tiempo de la página de Rendimiento, que sigue las posiciones que realmente tenía e incluye ambos.",
     "cashApy": "APY del efectivo: {{value}}"
   },
   "smokeTest": {
@@ -5791,6 +5800,7 @@
     "sentence": "Antes de impuestos, {{income}} al año (en dinero de hoy) desde los {{from}} hasta los {{to}} años habrían durado en el {{pct}} % de las {{count}} ventanas históricas de {{years}} años.",
     "stale": {
       "message": "Esta ejecución está desactualizada. La página ahora tiene {{changes}}. Pulsa Ejecutar ahora para probar los valores actuales.",
+      "change": "{{label}} {{value}} (la ejecución usó {{run}})",
       "retirement_age": "edad de jubilación",
       "death_age": "planificar hasta la edad",
       "state_pension_annual": "pensión del Estado"

@@ -601,6 +601,51 @@ def test_forecast_rows_include_the_pot_income() -> None:
     assert rows[60]["total_income"] == pytest.approx(rows[60]["income"] + rows[60]["pot_income"])
 
 
+#: A saver starting from nothing, whose pot is built entirely by contributions.
+ZERO_START_PLAN = dict(
+    dob="1990-01-01",
+    retirement_age=60,
+    death_age=90,
+    initial_pot=0.0,
+    contribution_annual=12000.0,
+    investment_growth_pct=5.0,
+    today=dt.date(2026, 1, 1),
+)
+
+
+def test_forecast_draws_a_pot_built_from_nothing_by_contributions() -> None:
+    result = forecast_pension(desired_income_annual=20000.0, **ZERO_START_PLAN)
+    rows = {row["age"]: row for row in result["forecast"]}
+
+    assert result["projected_pot_gbp"] > 0
+    assert rows[59]["pot_income"] == 0.0
+    assert rows[60]["pot_income"] == pytest.approx(20000)
+    assert result["retirement_income_breakdown"]["defined_contribution_annual"] == pytest.approx(20000)
+
+
+def test_forecast_illustrates_a_pot_built_from_nothing() -> None:
+    result = forecast_pension(**ZERO_START_PLAN)
+    rows = {row["age"]: row for row in result["forecast"]}
+
+    assert rows[60]["pot_income"] == pytest.approx(result["projected_pot_gbp"] / DEFAULT_ANNUITY_MULTIPLE)
+    assert rows[60]["pot_income"] == pytest.approx(result["retirement_income_breakdown"]["defined_contribution_annual"])
+
+
+def test_forecast_draws_the_shortfall_without_an_annuity_multiple() -> None:
+    # The spending-shortfall rule never uses the multiple, so zero must not
+    # switch the drawdown off.
+    result = forecast_pension(desired_income_annual=20000.0, annuity_multiple=0, **ZERO_START_PLAN)
+    rows = {row["age"]: row for row in result["forecast"]}
+
+    assert rows[60]["pot_income"] == pytest.approx(20000)
+
+
+def test_forecast_without_target_or_annuity_multiple_draws_nothing() -> None:
+    result = forecast_pension(annuity_multiple=0, **ZERO_START_PLAN)
+
+    assert all(row["pot_income"] == 0.0 for row in result["forecast"])
+
+
 def test_dc_pension_pot_gbp_counts_every_defined_contribution_pension() -> None:
     accounts = [
         {"account_type": "sipp", "value_estimate_gbp": 5000},

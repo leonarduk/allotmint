@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { act } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { MemoryRouter } from "react-router-dom";
 
 const mockListDataExplorerDirectory = vi.hoisted(() => vi.fn());
 const mockGetDataExplorerFile = vi.hoisted(() => vi.fn());
@@ -105,5 +106,54 @@ describe("DataExplorer page", () => {
     expect(
       await screen.findByText("This file type can't be previewed here (binary or unsupported format)."),
     ).toBeInTheDocument();
+  });
+
+  const loginError =
+    "No local login override is configured. Go to Support -> Local login override and select a user to continue in local/demo mode.";
+
+  const renderInRouter = () =>
+    render(
+      <MemoryRouter>
+        <DataExplorer />
+      </MemoryRouter>,
+    );
+
+  const expectRecoveryLink = async () => {
+    expect(await screen.findByRole("alert")).toHaveTextContent(loginError);
+    expect(
+      screen.getByRole("link", { name: "Configure local login override" }),
+    ).toHaveAttribute("href", "/support#local-login-override");
+  };
+
+  it("links a tree 401 for a missing local login to the support control", async () => {
+    mockListDataExplorerDirectory.mockRejectedValue(new Error(loginError));
+
+    renderInRouter();
+
+    await expectRecoveryLink();
+  });
+
+  it("links a file preview 401 for a missing local login to the support control", async () => {
+    mockListDataExplorerDirectory.mockResolvedValue({
+      path: "",
+      entries: [
+        { name: "notes.txt", path: "notes.txt", type: "file", size: 11, modified: "2026-01-01T00:00:00Z" },
+      ],
+    });
+    mockGetDataExplorerFile.mockRejectedValue(new Error(loginError));
+
+    renderInRouter();
+    await userEvent.click(await screen.findByText("notes.txt"));
+
+    await expectRecoveryLink();
+  });
+
+  it("shows no login link for other errors", async () => {
+    mockListDataExplorerDirectory.mockRejectedValue(new Error("Forbidden"));
+
+    renderInRouter();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Forbidden");
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
   });
 });

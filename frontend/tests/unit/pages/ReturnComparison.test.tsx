@@ -3,8 +3,10 @@ import { MemoryRouter } from "react-router-dom";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 const mockGetReturnComparison = vi.hoisted(() => vi.fn());
+const mockGetOwners = vi.hoisted(() => vi.fn());
 
 vi.mock("@/api", () => ({
+  getOwners: mockGetOwners,
   getReturnComparison: mockGetReturnComparison,
 }));
 
@@ -21,6 +23,20 @@ function renderPage(initialEntries: string[] = ["/returns/compare?owner=alex"]) 
 describe("ReturnComparison page", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockGetOwners.mockResolvedValue([]);
+  });
+
+  it("names the owner in the heading by display name (#11986)", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+    ]);
+    mockGetReturnComparison.mockResolvedValue({ cagr: null, cash_apy: null });
+
+    renderPage();
+
+    expect(
+      await screen.findByRole("heading", { name: "Return Comparison – Alex Example" }),
+    ).toBeInTheDocument();
   });
 
   it("fetches and renders CAGR and cash APY for the owner in the query string", async () => {

@@ -50,7 +50,8 @@ def fake_data(monkeypatch):
 
     monkeypatch.setattr(lp, "load_gbp_closes", load)
     monkeypatch.setattr(lp, "load_owner_ledgers", lambda owner: list(LEDGERS.get(owner, [])))
-    monkeypatch.setattr(rr.portfolio_mod, "build_owner_portfolio", lambda owner, pricing_date=None: {"accounts": []})
+    portfolio = {"accounts": [{"_account_stem": "ISA", "display_name": "Holiday Fund"}, {"_account_stem": "sipp"}]}
+    monkeypatch.setattr(rr.portfolio_mod, "build_owner_portfolio", lambda owner, **kwargs: portfolio)
     monkeypatch.setattr(rr.group_portfolio, "group_members", lambda slug: ["alice", "bob"])
     return calls
 
@@ -79,6 +80,13 @@ def test_group_owner_and_account_points(fake_data):
     assert isa_point["volatility"] == pytest.approx(isa.volatility)
     # Only alice has a ledger, so the group is exactly alice.
     assert result["points"][0]["period_return"] == pytest.approx(result["points"][1]["period_return"])
+
+
+def test_account_points_carry_the_display_name(fake_data):
+    result = rr.compute_group_risk_return("family", DAYS, pricing_date=END)
+
+    names = {p["account"]: p["account_name"] for p in result["points"] if p["kind"] == "account"}
+    assert names == {"isa": "Holiday Fund", "sipp": None}
 
 
 def test_windows_under_a_year_are_not_annualised(fake_data):

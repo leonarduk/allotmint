@@ -22,6 +22,7 @@ import pandas as pd
 
 from backend.common import group_portfolio, instruments, ledger_performance
 from backend.common import portfolio as portfolio_mod
+from backend.common.portfolio_loader import ACCOUNT_STEM_KEY
 from backend.logging_setup import sanitise_log_value
 from backend.timeseries.cache import cache_only
 from backend.utils.lazy_import import lazy_import
@@ -123,6 +124,15 @@ def _point(kind: str, owner: str | None, account: str | None, stats: RiskReturn)
     return {"kind": kind, "owner": owner, "account": account, **stats.as_dict()}
 
 
+def _account_names(pf: Mapping[str, Any]) -> Dict[str, str]:
+    """``{account id: display name}`` for the accounts of ``pf`` that have one."""
+    return {
+        str(acct.get(ACCOUNT_STEM_KEY, "")).casefold(): acct["display_name"]
+        for acct in pf.get("accounts", [])
+        if acct.get("display_name")
+    }
+
+
 def _owner_points(
     owner: str, end: date, after: date, loader: _MemoLoader
 ) -> tuple[List[Dict[str, Any]], List[ledger_performance.AccountLedger], List[Mapping[str, Any]]]:
@@ -130,7 +140,8 @@ def _owner_points(
     ledgers = ledger_performance.load_owner_ledgers(owner)
     if not ledgers:
         return [], [], []
-    holdings = _holdings(portfolio_mod.build_owner_portfolio(owner, pricing_date=end))
+    pf = portfolio_mod.build_owner_portfolio(owner, pricing_date=end, include_account_stem=True)
+    holdings, names = _holdings(pf), _account_names(pf)
     points: List[Dict[str, Any]] = []
     owner_stats = _ledger_stats(ledgers, holdings, end, after, loader)
     if owner_stats is not None:
@@ -138,7 +149,8 @@ def _owner_points(
     for ledger in ledgers:
         account_stats = _ledger_stats([ledger], holdings, end, after, loader)
         if account_stats is not None:
-            points.append(_point("account", owner, ledger.account, account_stats))
+            point = _point("account", owner, ledger.account, account_stats)
+            points.append({**point, "account_name": names.get(ledger.account.casefold())})
     return points, ledgers, holdings
 
 

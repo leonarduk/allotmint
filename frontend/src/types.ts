@@ -2388,6 +2388,8 @@ export interface RiskReturnPoint {
   kind: 'group' | 'owner' | 'account';
   owner: string | null;
   account: string | null;
+  /** The account's display name, on account points that have one. */
+  account_name?: string | null;
   period_return: number | null;
   annualised_return: number | null;
   volatility: number | null;

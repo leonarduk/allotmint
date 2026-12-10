@@ -43,8 +43,8 @@ export default function TradingCosts() {
   const fetchReport = useCallback(
     () =>
       owner === HOUSEHOLD
-        ? Promise.all(owners.map((o) => getTradingCosts(o.owner))).then(
-            mergeReports
+        ? Promise.all(owners.map((o) => getTradingCosts(o.owner))).then((reports) =>
+            mergeReports(reports, createOwnerDisplayLookup(owners))
           )
         : getTradingCosts(owner),
     [owner, owners]

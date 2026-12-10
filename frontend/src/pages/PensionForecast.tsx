@@ -705,6 +705,24 @@ export default function PensionForecast() {
       <h1 className="text-2xl md:text-4xl">
         {t("pensionForecast.title", "Pension Forecast")}
       </h1>
+      {/* On narrow screens the results sit below every input (#11961). A jump
+          rather than a copy keeps the verdict with its caveats. */}
+      {forecastKey !== null && !err && (
+        <button
+          type="button"
+          data-testid="jump-to-verdict"
+          // Solid, as this one sits on the page background in either theme.
+          className="rounded-full bg-blue-600 px-4 py-2 text-sm font-semibold text-white lg:hidden"
+          onClick={() =>
+            (
+              document.getElementById("savings-verdict") ??
+              document.getElementById("pension-future-heading")
+            )?.scrollIntoView({ behavior: "smooth" })
+          }
+        >
+          {t("pensionForecast.jumpToResult")}
+        </button>
+      )}
       <section
         aria-labelledby="pension-snapshot-heading"
         className="rounded-3xl bg-slate-900 p-6 text-white shadow-sm"
@@ -922,7 +940,7 @@ export default function PensionForecast() {
       </section>
       <div className="grid gap-6 md:grid-cols-2">
         <section
-          className="flex h-full flex-col gap-6 rounded-3xl border border-[var(--surface-card-border)] bg-[var(--surface-card-bg)] p-6 shadow-sm"
+          className="flex h-full flex-col max-md:min-w-0 gap-6 rounded-3xl border border-[var(--surface-card-border)] bg-[var(--surface-card-bg)] p-6 shadow-sm"
           aria-labelledby="pension-now-heading"
         >
           <header className="space-y-2">
@@ -1318,7 +1336,7 @@ export default function PensionForecast() {
           </div>
         </section>
         <section
-          className="flex h-full flex-col gap-4 rounded-3xl border border-[var(--surface-card-border)] bg-[var(--surface-muted-bg)] p-6"
+          className="flex h-full flex-col max-md:min-w-0 gap-4 rounded-3xl border border-[var(--surface-card-border)] bg-[var(--surface-muted-bg)] p-6"
           aria-labelledby="pension-future-heading"
         >
           <header className="space-y-1">

@@ -861,6 +861,49 @@ describe("PensionForecast page", () => {
     expect(rows[2]).toHaveTextContent(gbp(net2026 + 55919.6));
   });
 
+  it("links to the savings verdict from above the settings once there are results (#11961)", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+    ]);
+    mockGetPensionSettings.mockResolvedValue({ current_expenses_monthly: 2000 });
+    let resolveForecast!: (value: unknown) => void;
+    mockGetPensionForecast.mockReturnValue(
+      new Promise((resolve) => (resolveForecast = resolve)),
+    );
+    const scrolled: Element[] = [];
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function (this: Element) {
+      scrolled.push(this);
+    };
+    try {
+      const { default: PensionForecast } = await import("@/pages/PensionForecast");
+      renderWithI18n(<PensionForecast />);
+      await waitFor(() => expect(mockGetPensionForecast).toHaveBeenCalled());
+      expect(screen.queryByTestId("jump-to-verdict")).not.toBeInTheDocument();
+
+      resolveForecast({
+        forecast: [{ age: 70, income: 10000 }],
+        projected_pot_gbp: 100000,
+        pension_pot_gbp: 0,
+        current_age: 50,
+        retirement_age: 60,
+        dob: "1976-03-01",
+        earliest_retirement_age: null,
+      });
+
+      const jump = await screen.findByTestId("jump-to-verdict");
+      const verdict = await screen.findByTestId("savings-verdict");
+      expect(
+        jump.compareDocumentPosition(screen.getByLabelText(/^retirement age$/i)) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+      await userEvent.click(jump);
+      expect(scrolled).toEqual([verdict]);
+    } finally {
+      Element.prototype.scrollIntoView = original;
+    }
+  });
+
   describe("snapshot breakdown and runway", () => {
     const acct = (account_type: string, value_estimate_gbp: number, holdings: unknown[] = []) => ({
       account_type,

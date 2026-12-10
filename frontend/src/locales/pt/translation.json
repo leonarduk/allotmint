@@ -5791,13 +5791,18 @@
       "best": "melhor janela"
     },
     "windowsCount": "{{count}} janelas de {{years}} anos",
-    "scope": "Este teste inclui {{included}}. Exclui {{excluded}}, por isso não é comparável com a previsão acima.",
+    "scope": "Este teste inclui o seguinte: {{included}}. Exclui o seguinte: {{excluded}}, por isso não é comparável com a previsão acima.",
+    "listAnd": "e",
     "headlineStale": "Desatualizado: não calculado com os dados atuais da página",
     "headlineScope": "Este valor inclui apenas: {{included}}. É antes de impostos.",
     "part": {
       "pot": "o seu fundo de pensão",
       "statePension": "pensão do Estado",
-      "definedBenefit": "pensões de benefício definido"
+      "definedBenefit": "pensões de benefício definido",
+      "savings": "poupanças e ISA",
+      "lumpSums": "montantes únicos",
+      "partner": "o seu parceiro",
+      "tax": "impostos"
     },
     "sentence": "Antes de impostos, {{income}} por ano (em dinheiro de hoje) dos {{from}} aos {{to}} anos teriam durado em {{pct}}% das {{count}} janelas históricas de {{years}} anos.",
     "stale": {

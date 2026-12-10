@@ -23,6 +23,8 @@ import RetirementReadinessInputs from './RetirementReadinessInputs';
 import {
   includedParts,
   joinList,
+  SCOPE_PART_DEFAULTS,
+  type ScopePart,
   staleInputs,
 } from './retirementReadinessSummary';
 
@@ -108,6 +110,13 @@ export default function RetirementReadinessCard({ owner }: { owner: string }) {
     (best, row) => (!best || row.survival_pct > best.survival_pct ? row : best),
     null
   );
+  const partList = (items: ScopePart[]) =>
+    joinList(
+      items.map((part) =>
+        t(`retirementReadiness.part.${part}`, SCOPE_PART_DEFAULTS[part])
+      ),
+      t('retirementReadiness.listAnd', 'and')
+    );
   const staleLabels: Record<string, string> = {
     retirement_age: t(
       'retirementReadiness.stale.retirement_age',
@@ -252,8 +261,8 @@ export default function RetirementReadinessCard({ owner }: { owner: string }) {
                 'retirementReadiness.scope',
                 'This test counts {{included}}. It leaves out {{excluded}}, so it is not comparable with the forecast above.',
                 {
-                  included: joinList(parts.included),
-                  excluded: joinList(parts.excluded),
+                  included: partList(parts.included),
+                  excluded: partList(parts.excluded),
                 }
               )}
             </p>

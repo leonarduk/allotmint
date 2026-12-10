@@ -465,4 +465,34 @@ describe('RetirementReadinessCard', () => {
       await i18n.changeLanguage('en');
     }
   });
+
+  it('translates the items in the scope sentence (#11885)', async () => {
+    mockLatest.mockResolvedValue(report);
+    mockHistory.mockResolvedValue({ owner: 'alex', trend });
+    await i18n.changeLanguage('de');
+    try {
+      render(<RetirementReadinessCard owner="alex" />);
+      const scope = await screen.findByTestId('retirement-readiness-scope');
+      expect(scope).toHaveTextContent('Folgendes: Ihr Rententopf.');
+      expect(scope).toHaveTextContent(
+        'leistungsorientierte Renten, Staatsrente, Ersparnisse und ISAs, Einmalzahlungen, Ihr Partner und Steuern'
+      );
+      expect(scope).not.toHaveTextContent(
+        /your|State Pension|defined benefit|savings|lump sums|\btax\b|\band\b/
+      );
+    } finally {
+      await i18n.changeLanguage('en');
+    }
+  });
+
+  it('keeps the English scope sentence unchanged (#11885)', async () => {
+    mockLatest.mockResolvedValue(report);
+    mockHistory.mockResolvedValue({ owner: 'alex', trend });
+    render(<RetirementReadinessCard owner="alex" />);
+    expect(
+      await screen.findByTestId('retirement-readiness-scope')
+    ).toHaveTextContent(
+      'This test counts your pension pot. It leaves out defined benefit pensions, State Pension, savings and ISAs, lump sums, your partner and tax, so it is not comparable with the forecast above.'
+    );
+  });
 });

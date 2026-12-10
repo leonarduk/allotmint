@@ -1802,6 +1802,8 @@
       "balanceUnknown": "Il saldo risparmi non è mostrato dal {{year}}: inserisci lo stipendio o le spese attuali mancanti.",
       "afterTax": "dopo {{tax}} di imposte",
       "breakdownHeading": "{{name}}: reddito nel {{year}}, primo anno in pensione (prima delle imposte)",
+      "verdictRetirementAge": "Questa valutazione presuppone il pensionamento a {{age}} anni.",
+      "verdictRetirementAges": "Questa valutazione presuppone le seguenti età di pensionamento: {{ages}}.",
       "savingsLast": "Con queste ipotesi i risparmi durano fino al {{year}} ({{ages}}), la fine del piano. Il saldo più basso è {{lowest}}, a fine {{lowestYear}}.",
       "savingsThin": "Con queste ipotesi i risparmi arrivano fino al {{year}} ({{ages}}), la fine del piano, con poco o nessun margine. Il saldo più basso è di circa {{lowest}}, a fine {{lowestYear}}.",
       "savingsRunOut": "Con queste ipotesi i risparmi si esauriscono nel {{year}} ({{ages}}); dopo, la spesa supera il reddito.",

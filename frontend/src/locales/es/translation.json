@@ -1802,6 +1802,8 @@
       "balanceUnknown": "El saldo ahorrado no se muestra desde {{year}}: indica el sueldo o los gastos actuales que faltan.",
       "afterTax": "tras {{tax}} de impuestos",
       "breakdownHeading": "{{name}}: ingresos en {{year}}, el primer año jubilado (antes de impuestos)",
+      "verdictRetirementAge": "Esta valoración supone la jubilación a los {{age}} años.",
+      "verdictRetirementAges": "Esta valoración supone estas edades de jubilación: {{ages}}.",
       "savingsLast": "Con estos supuestos, los ahorros duran hasta {{year}} ({{ages}}), el final del plan. El saldo más bajo es {{lowest}}, a finales de {{lowestYear}}.",
       "savingsThin": "Con estos supuestos, los ahorros llegan hasta {{year}} ({{ages}}), el final del plan, con poco o ningún margen. El saldo más bajo es de unos {{lowest}}, a finales de {{lowestYear}}.",
       "savingsRunOut": "Con estos supuestos, los ahorros se agotan en {{year}} ({{ages}}); después, el gasto supera los ingresos.",

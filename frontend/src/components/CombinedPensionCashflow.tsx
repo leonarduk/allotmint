@@ -398,6 +398,17 @@ function SavingsVerdict({
       <p role="status" className="font-medium">
         {main}
       </p>
+      <p data-testid="verdict-retirement-ages">
+        {people.length === 1
+          ? t('pensionForecast.combine.verdictRetirementAge', {
+              age: people[0].forecast.retirement_age,
+            })
+          : t('pensionForecast.combine.verdictRetirementAges', {
+              ages: people
+                .map((p) => `${p.name} ${p.forecast.retirement_age}`)
+                .join(', '),
+            })}
+      </p>
       {reliance && (
         <p data-testid="lump-sum-reliance">
           {t(

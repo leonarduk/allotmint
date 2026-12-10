@@ -1802,6 +1802,8 @@
       "balanceUnknown": "L'épargne cumulée n'est pas affichée à partir de {{year}} : saisissez le salaire ou les dépenses actuelles manquants.",
       "afterTax": "après {{tax}} d'impôt",
       "breakdownHeading": "{{name}} : revenu en {{year}}, première année de retraite (avant impôt)",
+      "verdictRetirementAge": "Ce constat suppose un départ à la retraite à {{age}} ans.",
+      "verdictRetirementAges": "Ce constat suppose les âges de départ à la retraite suivants : {{ages}}.",
       "savingsLast": "Selon ces hypothèses, l'épargne dure jusqu'en {{year}} ({{ages}}), la fin du plan. Le solde le plus bas est de {{lowest}}, à la fin de {{lowestYear}}.",
       "savingsThin": "Avec ces hypothèses, l'épargne va jusqu'en {{year}} ({{ages}}), la fin du plan, avec peu ou pas de marge. Le solde le plus bas est d'environ {{lowest}}, fin {{lowestYear}}.",
       "savingsRunOut": "Selon ces hypothèses, l'épargne est épuisée en {{year}} ({{ages}}) ; ensuite, les dépenses dépassent les revenus.",

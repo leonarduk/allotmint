@@ -261,7 +261,8 @@
       "trading": "Operativa",
       "trail": "Registro de auditoría",
       "transactions": "Transacciones",
-      "watchlist": "Lista de seguimiento"
+      "watchlist": "Lista de seguimiento",
+      "portfolioperformance": "Rendimiento de la cartera"
     },
     "operationsLink": "Administración",
     "opensInSeparateTab": "(se abre en una pestaña aparte)",
@@ -560,14 +561,15 @@
     "portfolioValue": "Valor de la cartera",
     "reportingDate": "Fecha del informe",
     "previousDate": "Fecha anterior",
-    "range": "Rango:",
     "rangeOptions": {
       "10y": "10A",
       "1m": "1M",
       "1w": "1S",
       "1y": "1A",
       "3m": "3M",
-      "max": "MÁX"
+      "max": "MÁX",
+      "3y": "3A",
+      "5y": "5A"
     },
     "selectMember": "Seleccione un miembro.",
     "timeWeightedReturn": "Rentabilidad ponderada en el tiempo",
@@ -4006,7 +4008,6 @@
     "lastUpdated": "Última actualización: "
   },
   "dividends": {
-    "title": "Dividendos",
     "description": "Ingresos por dividendos recibidos, por periodo y por posición. Los importes en distintas divisas se muestran por separado, nunca sumados.",
     "period": "Agrupar por",
     "periods": {
@@ -4733,7 +4734,7 @@
       "market": "Una instantánea de la situación general del mercado y de los índices.",
       "movers": "Los instrumentos de sus carteras que más se han movido, al alza o a la baja.",
       "instrument": "Todas las posiciones agrupadas por sector, con totales y rentabilidades en varios periodos.",
-      "performance": "Rentabilidad a lo largo del tiempo de un titular, comparada con un índice de referencia.",
+      "performance": "Cómo le ha ido a un titular o al hogar: rentabilidad a lo largo del tiempo frente a un índice de referencia, rentabilidad frente a volatilidad, rendimiento por sector e ingresos por dividendos, en cuatro pestañas.",
       "transactions": "Registre compras, ventas y otras transacciones, o impórtelas desde un CSV.",
       "dividends": "Dividendos recibidos, por año fiscal, año o mes y por posición, con un total de los últimos 12 meses.",
       "cashdrag": "Efectivo sin invertir en cada cuenta, su tipo registrado, tipos citados y fechados que permite el tipo de cuenta y la diferencia anual. Solo información y cálculo.",
@@ -5383,16 +5384,7 @@
     }
   },
   "riskReturn": {
-    "title": "Rentabilidad vs. volatilidad",
     "description": "Cada cuenta, cada titular y la cartera completa representados por rentabilidad frente a volatilidad, con índices de mercado para comparar. Marque o desmarque una serie para mostrarla u ocultarla, y añada cualquier índice o ticker.",
-    "group": "Cartera",
-    "window": "Periodo",
-    "windows": {
-      "1y": "1 año",
-      "3y": "3 años",
-      "5y": "5 años",
-      "10y": "10 años"
-    },
     "entirePortfolio": "Cartera completa",
     "ownerTotal": "{{owner}} (todas las cuentas)",
     "return": "Rentabilidad",
@@ -6005,5 +5997,16 @@
     "valueHistory": "Historial de valor de {{name}}",
     "valueHistoryList": "Historial de valor",
     "balanceHistoryList": "Historial de saldo: {{lender}}"
+  },
+  "portfolioPerformance": {
+    "periodLabel": "Periodo:",
+    "periodUnavailable": "{{chosen}} no está disponible para riesgo y rentabilidad, así que se muestra {{shown}}.",
+    "tabs": {
+      "dividends": "Dividendos",
+      "overTime": "A lo largo del tiempo",
+      "risk": "Riesgo y rentabilidad",
+      "sectors": "Rendimiento por sector"
+    },
+    "tabsLabel": "Vistas de rendimiento"
   }
 }

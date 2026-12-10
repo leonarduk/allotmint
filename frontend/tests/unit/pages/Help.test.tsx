@@ -71,7 +71,18 @@ describe("Help page", () => {
   });
 
   it("describes Sector Analysis as the grouped holdings table, not a single instrument (#10757)", () => {
-    render(<Help />, { wrapper: MemoryRouter });
+    // Instruments is a tab of Portfolio performance (#12003), so Help lists it
+    // on its own only where that page is switched off.
+    const config = {
+      tabs: { instrument: true, performance: false },
+      disabledTabs: [],
+    } as unknown as ConfigContextValue;
+    render(
+      <configContext.Provider value={config}>
+        <Help />
+      </configContext.Provider>,
+      { wrapper: MemoryRouter },
+    );
 
     expect(
       screen.getByRole("link", { name: i18n.t("app.modes.instrument") }),

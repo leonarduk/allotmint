@@ -54,11 +54,11 @@ export const HELP_COPY: HelpCopy[] = [
   },
   {
     mode: 'performance',
-    titleKey: 'app.modes.performance',
-    titleDefault: 'Performance',
+    titleKey: 'app.modes.portfolioperformance',
+    titleDefault: 'Portfolio performance',
     descriptionKey: 'help.pages.performance',
     descriptionDefault:
-      'Returns over time for an owner, compared against a benchmark.',
+      'How an owner or the household has done: returns over time against a benchmark, return against volatility, performance by sector and dividend income, on four tabs.',
   },
   {
     mode: 'transactions',

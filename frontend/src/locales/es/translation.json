@@ -1778,7 +1778,9 @@
       "cashflowHeading": "Flujo de caja combinado",
       "year": "Año",
       "total": "Combinado",
-      "assumptions": "Todas las cifras están en dinero de hoy: los fondos se convierten con una inflación del {{inflation}} % anual, y el crecimiento de la inversión elegido arriba se toma antes de inflación y después de comisiones. El salario se muestra tras la aportación a la pensión, el impuesto sobre la renta y la National Insurance, y los ingresos de pensión tras el impuesto sobre la renta (sin National Insurance), con los tipos de 2026/27 para Inglaterra, Gales e Irlanda del Norte, suponiendo que tramos y exenciones suben con la inflación. El 25 % de cada retirada del fondo propio está libre de impuestos hasta que ese total alcance el límite de 268.275 £; no se cuenta el efectivo libre de impuestos ya retirado. Desde 2029 solo 2.000 £ al año de sacrificio salarial quedan exentas de National Insurance. Cada fondo paga solo la diferencia entre el gasto y la pensión estatal y de prestación definida, al inicio del año, y por lo demás permanece invertido; el resto crece y los pagos cesan cuando se agota. Cuando termina un plan, el fondo restante pasa a la otra persona, que retira de él según lo necesite, libre de impuestos si el plan terminó antes de los 75 y gravada en caso contrario; la pensión estatal y de prestación definida de ese plan cesan, y el gasto del hogar baja a dos tercios. No se modelan el impuesto de sucesiones, las pensiones de supervivencia ni las subidas de sueldo. Mientras alguien trabaje se aplican los gastos actuales; después, un gasto en la jubilación de {{target}} al año. El saldo ahorrado parte del valor actual de las ISA y conserva ese valor en dinero de hoy; las sumas puntuales se toman en dinero de hoy. Se usan años naturales completos. Con relief at source se supone que la desgravación a tipos superiores se reclama a HMRC.",
+      "spendingByLines": "El gasto de cada año, trabajando o en la jubilación, son las partidas del presupuesto del hogar que se pagan ese año, así que cambia cuando empiezan o terminan partidas. El presupuesto de hoy, contando todas las partidas, es de {{target}} al año; un año de jubilación puede ser distinto.",
+      "spendingByTarget": "Mientras alguien trabaje se aplican los gastos actuales; después, un gasto en la jubilación de {{target}} al año.",
+      "assumptions": "Todas las cifras están en dinero de hoy: los fondos se convierten con una inflación del {{inflation}} % anual, y el crecimiento de la inversión elegido arriba se toma antes de inflación y después de comisiones. El salario se muestra tras la aportación a la pensión, el impuesto sobre la renta y la National Insurance, y los ingresos de pensión tras el impuesto sobre la renta (sin National Insurance), con los tipos de 2026/27 para Inglaterra, Gales e Irlanda del Norte, suponiendo que tramos y exenciones suben con la inflación. El 25 % de cada retirada del fondo propio está libre de impuestos hasta que ese total alcance el límite de 268.275 £; no se cuenta el efectivo libre de impuestos ya retirado. Desde 2029 solo 2.000 £ al año de sacrificio salarial quedan exentas de National Insurance. Cada fondo paga solo la diferencia entre el gasto y la pensión estatal y de prestación definida, al inicio del año, y por lo demás permanece invertido; el resto crece y los pagos cesan cuando se agota. Cuando termina un plan, el fondo restante pasa a la otra persona, que retira de él según lo necesite, libre de impuestos si el plan terminó antes de los 75 y gravada en caso contrario; la pensión estatal y de prestación definida de ese plan cesan, y el gasto del hogar baja a dos tercios. No se modelan el impuesto de sucesiones, las pensiones de supervivencia ni las subidas de sueldo. {{spendingNote}} El saldo ahorrado parte del valor actual de las ISA y conserva ese valor en dinero de hoy; las sumas puntuales se toman en dinero de hoy. Se usan años naturales completos. Con relief at source se supone que la desgravación a tipos superiores se reclama a HMRC.",
       "status": {
         "working": "{{age}} años, trabajando",
         "retired": "{{age}} años, jubilado",
@@ -1864,7 +1866,8 @@
       "statePensionHelper": "La nueva pensión pública completa para {{year}} es de {{weekly}} a la semana ({{annual}} al año) y requiere 35 años cotizados a la National Insurance. Consulta tu cifra en gov.uk/check-state-pension e introdúcela si es distinta.",
       "totalContribution": "Aportaciones mensuales totales: {{total}}",
       "definedBenefitExcluded": "Fuera del fondo: {{accounts}}. Una pensión de prestación definida paga una renta en lugar de un fondo, así que indique su pensión anual en pensiones de prestación definida.",
-      "unreadPensionRecord": "El plan no lee {{files}} en la carpeta de este titular, así que una pensión registrada solo allí falta en el fondo. Añádala como cuenta para incluirla.",
+      "unreadPensionRecord": "Puede que falte una pensión en el fondo: {{name}} tiene un registro de pensión que esta previsión no utiliza. Si esa pensión no aparece arriba como cuenta, añádala para incluirla.",
+      "unreadPensionRecordLink": "Añadir una cuenta para {{name}}",
       "householdTotal": "Total de {{names}}",
       "contributionPerPerson": "{{first}}: {{firstAmount}}, {{second}}: {{secondAmount}}"
     },
@@ -1897,6 +1900,7 @@
     "pensionPot": "Fondo de pensiones",
     "prediction": {
       "earliest": "Edad estimada de jubilación más temprana: {{age}}",
+      "desiredFromLines": "La cifra deseada es el presupuesto de hoy contando todas las partidas; la tabla de flujo de caja muestra lo que cuesta cada año.",
       "noBreakdown": "No hay desglose de ingresos disponible.",
       "onTrack": "Va por buen camino: el ingreso anual proyectado tras impuestos estimados de {{total}} alcanza su objetivo de {{desired}}.",
       "onTrackWithAge": "Va por buen camino: el ingreso proyectado tras impuestos estimados de {{total}} alcanza su objetivo de {{desired}}. El fondo por sí solo, antes de impuestos, podría cubrirlo desde los {{age}} años.",
@@ -1932,7 +1936,10 @@
       "runOut": "los ahorros se agotan en {{year}} ({{ages}}).",
       "lasts": "los ahorros duran hasta el final del plan; el saldo más bajo es {{lowest}}.",
       "unknown": "no se conoce el saldo de los ahorros, así que no se muestra comparación.",
-      "failed": "no se pudo calcular la previsión para esta edad."
+      "failed": "no se pudo calcular la previsión para esta edad.",
+      "atChosenNamed": "{{name}}: jubilación a los {{age}} (su plan):",
+      "atAgeNamed": "{{name}}: jubilación a los {{age}}:",
+      "onlyOne": "Aquí solo cambia la edad de jubilación de {{name}}. La edad de jubilación de {{others}} no cambia."
     },
     "jumpToResult": "Ir al resultado",
     "forecastButton": "Pronosticar",
@@ -1951,7 +1958,8 @@
     },
     "projectedPot": "Fondo proyectado a los {{age}} (dinero de hoy)",
     "spendingFromBudget": "Parte de tu presupuesto doméstico de {{amount}} al mes. Cambia el presupuesto o mueve el control para planificar otra cifra.",
-    "spendingFromLines": "Lo fijan las partidas de tu presupuesto ({{amount}} al mes). Edítalas en Presupuesto del hogar.",
+    "spendingFromLines": "Todas las partidas del presupuesto sumadas ({{amount}} al mes), incluidas las que empiezan o terminan más adelante, así que los años de jubilación pueden ser distintos. Edítalas en Presupuesto del hogar.",
+    "spendingLinesLabel": "Presupuesto mensual de hoy (todas las partidas)",
     "statePensionLabel": "Pensión estatal (£/año)",
     "title": "Previsión de pensión",
     "contribution": {
@@ -4996,6 +5004,7 @@
       "classifyLink": "Asignar clases de activo a estas posiciones",
       "totalLine": "Total {{total}} · tolerancia ±{{tolerance}} pp",
       "summaryNone": "Todas las clases están dentro de la tolerancia de ±{{tolerance}} pp.",
+      "summaryNoneTotals": "Todos los objetivos de clase y subclase están dentro de la tolerancia de ±{{tolerance}} pp. Los totales de clase no se comprueban frente a la tolerancia, aunque la desviación sea mayor: {{totals}}.",
       "summaryOutside_one": "{{count}} clase fuera de la tolerancia de ±{{tolerance}} pp. Mayor desviación: {{gaps}}.",
       "summaryOutside_other": "{{count}} clases fuera de la tolerancia de ±{{tolerance}} pp. Mayores desviaciones: {{gaps}}.",
       "sleeveTitle": "Desviación — bloque {{sleeve}}",

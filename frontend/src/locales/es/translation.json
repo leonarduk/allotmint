@@ -4766,7 +4766,7 @@
       "market": "Una instantánea de la situación general del mercado y de los índices.",
       "movers": "Los instrumentos de sus carteras que más se han movido, al alza o a la baja.",
       "instrument": "Todas las posiciones agrupadas por sector, con totales y rentabilidades en varios periodos.",
-      "performance": "Cómo le ha ido a un titular o al hogar: rentabilidad a lo largo del tiempo frente a un índice de referencia, rentabilidad frente a volatilidad, rendimiento por sector e ingresos por dividendos, en cuatro pestañas.",
+      "performance": "Cómo le ha ido a un titular o al hogar: rentabilidad a lo largo del tiempo frente a un índice de referencia, rentabilidad frente a volatilidad, rendimiento por sector, ingresos por dividendos y costes de negociación, en cinco pestañas.",
       "transactions": "Registre compras, ventas y otras transacciones, o impórtelas desde un CSV.",
       "dividends": "Dividendos recibidos, por año fiscal, año o mes y por posición, con un total de los últimos 12 meses.",
       "cashdrag": "Efectivo sin invertir en cada cuenta, su tipo registrado, tipos citados y fechados que permite el tipo de cuenta y la diferencia anual. Solo información y cálculo.",
@@ -6039,6 +6039,7 @@
     "periodLabel": "Periodo:",
     "periodUnavailable": "{{chosen}} no está disponible para riesgo y rentabilidad, así que se muestra {{shown}}.",
     "tabs": {
+      "costs": "Costes de negociación",
       "dividends": "Dividendos",
       "overTime": "A lo largo del tiempo",
       "risk": "Riesgo y rentabilidad",

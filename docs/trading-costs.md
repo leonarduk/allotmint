@@ -1,7 +1,8 @@
 # Trading-cost analyser
 
 What each trade in an owner's ledger cost, and the same trades priced under
-other platforms' published tariffs (#11670). Page: `/trading-costs`. API:
+other platforms' published tariffs (#11670). Page: the Trading costs tab of Portfolio performance, `/trading-costs`
+(`?owner=` or `?group=` picks whose; every owner by default). API:
 `GET /trading-costs/{owner}`. Read-only: no ledger row, cost basis or `fees`
 value is changed. It is information and arithmetic, not advice.
 

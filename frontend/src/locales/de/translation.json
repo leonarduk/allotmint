@@ -4766,7 +4766,7 @@
       "market": "Eine Momentaufnahme der allgemeinen Marktlage und der Indizes.",
       "movers": "Die Instrumente in Ihren Portfolios mit den größten Kursbewegungen, nach oben oder unten.",
       "instrument": "Alle Positionen nach Sektor gruppiert, mit Summen und Renditen über mehrere Zeiträume.",
-      "performance": "Wie sich eine Person oder der Haushalt entwickelt hat: Rendite im Zeitverlauf gegenüber einer Benchmark, Rendite gegenüber Volatilität, Wertentwicklung nach Sektor und Dividendenerträge, auf vier Registerkarten.",
+      "performance": "Wie sich eine Person oder der Haushalt entwickelt hat: Rendite im Zeitverlauf gegenüber einer Benchmark, Rendite gegenüber Volatilität, Wertentwicklung nach Sektor, Dividendenerträge und Handelskosten, auf fünf Registerkarten.",
       "transactions": "Käufe, Verkäufe und andere Transaktionen erfassen oder aus einer CSV-Datei importieren.",
       "dividends": "Erhaltene Dividendenerträge nach Steuerjahr, Jahr oder Monat und nach Position, mit einer Summe der letzten 12 Monate.",
       "cashdrag": "Ungenutztes Bargeld je Konto, der erfasste Zinssatz, belegte und datierte Zinssätze, die die Kontoart zulässt, und die jährliche Differenz. Nur Information und Rechnung.",
@@ -6039,6 +6039,7 @@
     "periodLabel": "Zeitraum:",
     "periodUnavailable": "{{chosen}} steht für Risiko und Rendite nicht zur Verfügung, daher wird {{shown}} angezeigt.",
     "tabs": {
+      "costs": "Handelskosten",
       "dividends": "Dividenden",
       "overTime": "Im Zeitverlauf",
       "risk": "Risiko und Rendite",

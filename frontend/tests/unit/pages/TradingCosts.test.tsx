@@ -1,8 +1,7 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { getOwners, getTradingCosts } from '@/api';
-import { AuthContext } from '@/AuthContext';
+import { getTradingCosts } from '@/api';
 import TradingCosts from '@/pages/TradingCosts';
 import type {
   TariffReplay,
@@ -10,7 +9,7 @@ import type {
   TradingCostTotals,
 } from '@/tradingCostTypes';
 
-vi.mock('@/api', () => ({ getOwners: vi.fn(), getTradingCosts: vi.fn() }));
+vi.mock('@/api', () => ({ getTradingCosts: vi.fn() }));
 
 const totals: TradingCostTotals = {
   trades: 2,
@@ -114,24 +113,28 @@ const report: TradingCostReport = {
   not_covered: ['instrument_availability'],
 };
 
+const solo = [{ owner: 'demo', accounts: ['isa'] }];
+const pair = [
+  { owner: 'alex', accounts: ['isa'] },
+  { owner: 'kid', accounts: ['isa'] },
+];
+
 describe('TradingCosts', () => {
   beforeEach(() => {
-    vi.mocked(getOwners).mockResolvedValue([
-      { owner: 'demo', accounts: ['isa'] },
-    ]);
+    vi.mocked(getTradingCosts).mockReset();
     vi.mocked(getTradingCosts).mockResolvedValue(report);
   });
 
   it('shows a skeleton status, not a bare loading line, while the report loads (#11704)', async () => {
     vi.mocked(getTradingCosts).mockReturnValue(new Promise(() => {}));
-    const { container } = render(<TradingCosts />);
+    const { container } = render(<TradingCosts owners={solo} />);
 
     expect(await screen.findAllByRole('status')).not.toHaveLength(0);
     expect(container.querySelector('.animate-pulse')).not.toBeNull();
   });
 
   it('shows unknown figures as unknown and spread as not measured', async () => {
-    render(<TradingCosts />);
+    render(<TradingCosts owners={solo} />);
     expect(
       await screen.findByText(/leave out balancing or estimated rows/)
     ).toBeInTheDocument();
@@ -150,7 +153,7 @@ describe('TradingCosts', () => {
   });
 
   it('links each platform to its source with the date read, and flags old figures', async () => {
-    render(<TradingCosts />);
+    render(<TradingCosts owners={solo} />);
 
     const section = await screen.findByRole('region', {
       name: 'The same trades under each tariff',
@@ -175,10 +178,6 @@ describe('TradingCosts', () => {
   });
 
   it('defaults to the whole household and sums every owner (#11690)', async () => {
-    vi.mocked(getOwners).mockResolvedValue([
-      { owner: 'alex', accounts: ['isa'] },
-      { owner: 'kid', accounts: ['isa'] },
-    ]);
     vi.mocked(getTradingCosts).mockImplementation(async (o: string) => ({
       ...report,
       owner: o,
@@ -190,7 +189,7 @@ describe('TradingCosts', () => {
       ],
     }));
 
-    render(<TradingCosts />);
+    render(<TradingCosts owners={pair} />);
 
     expect(await screen.findByTestId('trading-costs-scope')).toHaveTextContent(
       'All owners'
@@ -210,17 +209,17 @@ describe('TradingCosts', () => {
   });
 
   it("prefixes household account rows with the owner's display name (#11986)", async () => {
-    vi.mocked(getOwners).mockResolvedValue([
-      { owner: 'alex', full_name: 'Alex Example', accounts: ['isa'] },
-      { owner: 'kid', accounts: ['isa'] },
-    ]);
     vi.mocked(getTradingCosts).mockImplementation(async (o: string) => ({
       ...report,
       owner: o,
       by_account: [{ account: 'isa', account_label: 'Junior ISA', ...totals }],
     }));
 
-    render(<TradingCosts />);
+    render(
+      <TradingCosts
+        owners={[{ ...pair[0], full_name: 'Alex Example' }, pair[1]]}
+      />
+    );
 
     expect(
       await screen.findByText('Alex Example Junior ISA')
@@ -237,7 +236,7 @@ describe('TradingCosts', () => {
       ],
     });
 
-    render(<TradingCosts />);
+    render(<TradingCosts owners={solo} />);
 
     expect(
       await screen.findByTestId('trading-costs-last12')
@@ -247,52 +246,38 @@ describe('TradingCosts', () => {
   it('reports a failed load', async () => {
     vi.mocked(getTradingCosts).mockRejectedValue(new Error('boom'));
 
-    render(<TradingCosts />);
+    render(<TradingCosts owners={solo} />);
 
     expect(await screen.findByRole('alert')).toHaveTextContent('boom');
   });
 
-  it("opens on the whole household rather than the first owner alphabetically (#11698, #11690)", async () => {
-    vi.mocked(getOwners).mockResolvedValue([
-      { owner: 'child', accounts: [], email: 'child@example.test' },
-      { owner: 'parent', accounts: [], email: 'parent@example.test' },
-    ]);
+  it("covers only a group's members, named in the scope line", async () => {
     render(
-      <AuthContext.Provider
-        value={
-          {
-            user: { email: 'parent@example.test' },
-            setUser: vi.fn(),
-            logout: null,
-            setLogout: vi.fn(),
-            demoReadOnly: false,
-            setDemoReadOnly: vi.fn(),
-          } as never
-        }
-      >
-        <TradingCosts />
-      </AuthContext.Provider>
+      <TradingCosts owners={pair} members={['Kid']} groupName="Children" />
     );
 
-    // With several owners the default is the household, so no single owner
-    // (the first, or the signed-in one) is silently the only slice shown.
-    await waitFor(() =>
-      expect(getTradingCosts).toHaveBeenCalledWith('parent')
-    );
-    expect(getTradingCosts).toHaveBeenCalledWith('child');
-    expect(screen.getByRole('combobox')).toHaveValue('__household__');
+    // A one-member selection is that owner's report, tariff comparison included.
+    expect(
+      await screen.findByRole('region', {
+        name: 'The same trades under each tariff',
+      })
+    ).toBeInTheDocument();
+    expect(screen.getByTestId('trading-costs-scope')).toHaveTextContent('kid');
+    expect(getTradingCosts).toHaveBeenCalledTimes(1);
+    expect(getTradingCosts).toHaveBeenCalledWith('kid');
   });
 
-  it('falls back to the first owner when no signed-in owner matches, never fetching for ""', async () => {
-    vi.mocked(getOwners).mockResolvedValue([
-      { owner: 'child', accounts: [] },
-      { owner: 'parent', accounts: [] },
-    ]);
-    render(<TradingCosts />);
+  it('fetches the chosen owner only', async () => {
+    render(<TradingCosts owners={pair} owner="alex" />);
 
-    await waitFor(() =>
-      expect(getTradingCosts).toHaveBeenCalledWith('child')
-    );
-    expect(getTradingCosts).not.toHaveBeenCalledWith('');
+    await screen.findByTestId('trading-costs-scope');
+    expect(getTradingCosts).toHaveBeenCalledTimes(1);
+    expect(getTradingCosts).toHaveBeenCalledWith('alex');
+  });
+
+  it('fetches nothing before any owner is known', () => {
+    render(<TradingCosts owners={[]} />);
+
+    expect(getTradingCosts).not.toHaveBeenCalled();
   });
 });

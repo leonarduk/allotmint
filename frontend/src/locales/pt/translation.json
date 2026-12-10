@@ -4766,7 +4766,7 @@
       "market": "Um retrato das condições gerais do mercado e dos índices.",
       "movers": "Os instrumentos das suas carteiras que mais se moveram, para cima ou para baixo.",
       "instrument": "Todas as posições agrupadas por setor, com totais e retornos em vários períodos.",
-      "performance": "Como correu a um titular ou ao agregado: retorno ao longo do tempo face a um índice de referência, retorno face à volatilidade, desempenho por setor e rendimento de dividendos, em quatro separadores.",
+      "performance": "Como correu a um titular ou ao agregado: retorno ao longo do tempo face a um índice de referência, retorno face à volatilidade, desempenho por setor, rendimento de dividendos e custos de negociação, em cinco separadores.",
       "transactions": "Registe compras, vendas e outras transações, ou importe-as de um CSV.",
       "dividends": "Dividendos recebidos, por ano fiscal, ano ou mês e por posição, com o total dos últimos 12 meses.",
       "cashdrag": "O dinheiro parado em cada conta, a taxa registada, taxas citadas e datadas que o tipo de conta permite e a diferença anual. Apenas informação e cálculo.",
@@ -6039,6 +6039,7 @@
     "periodLabel": "Período:",
     "periodUnavailable": "{{chosen}} não está disponível para risco e retorno, por isso é mostrado {{shown}}.",
     "tabs": {
+      "costs": "Custos de negociação",
       "dividends": "Dividendos",
       "overTime": "Ao longo do tempo",
       "risk": "Risco e retorno",

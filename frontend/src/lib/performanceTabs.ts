@@ -7,7 +7,8 @@ import { decodePathSegment, encodePathSegment } from '../utils/urlUtils';
  * The tabs of the Portfolio performance page (#12003). Each keeps its own mode
  * and URL, so old links, bookmarks and disabled-tab settings keep working.
  */
-export type PerformanceTab = 'overTime' | 'risk' | 'sectors' | 'dividends';
+export type PerformanceTab =
+  'overTime' | 'risk' | 'sectors' | 'dividends' | 'costs';
 
 export const PERFORMANCE_TABS: readonly {
   id: PerformanceTab;
@@ -18,6 +19,7 @@ export const PERFORMANCE_TABS: readonly {
   { id: 'risk', mode: 'riskreturn', path: '/returns-volatility' },
   { id: 'sectors', mode: 'instrument', path: '/instrument' },
   { id: 'dividends', mode: 'dividends', path: '/dividends' },
+  { id: 'costs', mode: 'tradingcosts', path: '/trading-costs' },
 ];
 
 export function performanceTabForMode(mode: string): PerformanceTab | null {

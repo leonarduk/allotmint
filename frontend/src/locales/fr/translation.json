@@ -4766,7 +4766,7 @@
       "market": "Un aperçu de la situation générale des marchés et des indices.",
       "movers": "Les instruments de vos portefeuilles qui ont le plus varié, à la hausse ou à la baisse.",
       "instrument": "Toutes les positions regroupées par secteur, avec totaux et rendements sur plusieurs périodes.",
-      "performance": "Les résultats d'un titulaire ou du foyer : rendement dans le temps face à un indice de référence, rendement face à la volatilité, performance par secteur et revenus de dividendes, sur quatre onglets.",
+      "performance": "Les résultats d'un titulaire ou du foyer : rendement dans le temps face à un indice de référence, rendement face à la volatilité, performance par secteur, revenus de dividendes et frais de transaction, sur cinq onglets.",
       "transactions": "Enregistrez achats, ventes et autres transactions, ou importez-les depuis un fichier CSV.",
       "dividends": "Dividendes perçus, par année fiscale, année ou mois et par position, avec un total sur 12 mois glissants.",
       "cashdrag": "L'argent non investi de chaque compte, son taux enregistré, des taux sourcés et datés autorisés par l'enveloppe et l'écart annuel. Information et calcul uniquement.",
@@ -6039,6 +6039,7 @@
     "periodLabel": "Période :",
     "periodUnavailable": "{{chosen}} n'est pas disponible pour le risque et rendement, {{shown}} est donc affiché.",
     "tabs": {
+      "costs": "Frais de transaction",
       "dividends": "Dividendes",
       "overTime": "Dans le temps",
       "risk": "Risque et rendement",

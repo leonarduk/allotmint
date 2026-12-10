@@ -29,6 +29,9 @@ describe('performance tab URLs (#12003)', () => {
     expect(performanceTabPath('dividends', household, 365)).toBe(
       '/dividends?group=all'
     );
+    expect(performanceTabPath('costs', household, 365)).toBe(
+      '/trading-costs?group=all'
+    );
   });
 
   it('carries the owner and a non-default period to every tab', () => {
@@ -44,6 +47,9 @@ describe('performance tab URLs (#12003)', () => {
     );
     expect(performanceTabPath('dividends', owner, 365)).toBe(
       '/dividends?owner=alex'
+    );
+    expect(performanceTabPath('costs', owner, 365)).toBe(
+      '/trading-costs?owner=alex'
     );
   });
 

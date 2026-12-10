@@ -130,6 +130,7 @@ const ROUTES: RouteConfig[] = [
   { path: '/instrument', assertion: { kind: 'mode', mode: 'instrument' } },
   { path: '/returns-volatility', assertion: { kind: 'mode', mode: 'riskreturn' } },
   { path: '/dividends', assertion: { kind: 'mode', mode: 'dividends' } },
+  { path: '/trading-costs', assertion: { kind: 'mode', mode: 'tradingcosts' } },
   { path: '/transactions', assertion: { kind: 'mode', mode: 'transactions' } },
   { path: '/trading', assertion: { kind: 'mode', mode: 'trading' } },
   { path: '/screener', assertion: { kind: 'mode', mode: 'screener' } },

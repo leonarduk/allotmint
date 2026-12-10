@@ -49,7 +49,7 @@ describe('free build (no frontend plugins)', () => {
         "transactions | transactions | user | dashboard | 25 | - | - | - | - | - | /transactions | /transactions",
         "dividends | dividends | user | dashboard | 26 | - | performance | - | - | - | /dividends | /dividends",
         "riskreturn | returns-volatility | user | dashboard | 42 | - | performance | - | - | - | /returns-volatility | /returns-volatility",
-        "tradingcosts | trading-costs | user | dashboard | 44 | - | - | - | /trading-costs | lazy | /trading-costs | /trading-costs",
+        "tradingcosts | trading-costs | user | dashboard | 44 | - | performance | - | - | - | /trading-costs | /trading-costs",
         "cashdrag | cash-drag | user | insights | 143 | - | - | - | /cash-drag | lazy | /cash-drag | /cash-drag",
         "trading | trading | user | insights | 55 | - | - | ideas | - | - | /trading | /trading",
         "screener | screener | user | insights | 60 | - | trading | - | - | - | /screener | /screener",
@@ -88,7 +88,6 @@ describe('free build (no frontend plugins)', () => {
     expect(standalonePageRoutes.map((entry) => entry.routePath)).toMatchInlineSnapshot(`
       [
         "/plot/*",
-        "/trading-costs",
         "/cash-drag",
         "/data-quality",
         "/data-sources",

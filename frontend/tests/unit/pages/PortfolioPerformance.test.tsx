@@ -46,12 +46,25 @@ vi.mock('@/pages/Dividends', () => ({
     );
   },
 }));
+vi.mock('@/pages/TradingCosts', () => ({
+  default: (props: {
+    owner?: string;
+    members?: string[];
+    groupName?: string;
+  }) => {
+    loaded.push('costs');
+    return (
+      <div data-testid="costs">{`${props.owner}|${props.members}|${props.groupName}`}</div>
+    );
+  },
+}));
 
 const allTabs = {
   performance: true,
   riskreturn: true,
   instrument: true,
   dividends: true,
+  tradingcosts: true,
 };
 const owners = [{ owner: 'alex', accounts: ['isa'] }];
 const groups = [
@@ -105,6 +118,7 @@ describe('Portfolio performance page (#12003)', () => {
     ['risk', 'risk', 'null|all|365'],
     ['sectors', 'sectors', 'null|all'],
     ['dividends', 'dividends', 'undefined|undefined|undefined'],
+    ['costs', 'costs', 'undefined|undefined|undefined'],
   ] as const)('mounts only the %s tab', async (tab, testId, props) => {
     renderPage(tab);
 
@@ -131,6 +145,10 @@ describe('Portfolio performance page (#12003)', () => {
     expect(tabLink('dividends')).toHaveAttribute(
       'href',
       '/dividends?owner=alex&days=30'
+    );
+    expect(tabLink('costs')).toHaveAttribute(
+      'href',
+      '/trading-costs?owner=alex&days=30'
     );
   });
 
@@ -168,7 +186,7 @@ describe('Portfolio performance page (#12003)', () => {
     expect(screen.getByRole('option', { name: '1M' })).toBeDisabled();
   });
 
-  it.each(['sectors', 'dividends'] as const)(
+  it.each(['sectors', 'dividends', 'costs'] as const)(
     'has no shared period on %s',
     (tab) => {
       renderPage(tab);
@@ -184,6 +202,14 @@ describe('Portfolio performance page (#12003)', () => {
 
     expect(await screen.findByTestId('dividends')).toHaveTextContent(
       'undefined|adults|alex'
+    );
+  });
+
+  it("narrows trading costs to a group's members", async () => {
+    renderPage('costs', { scope: { kind: 'group', slug: 'adults' } });
+
+    expect(await screen.findByTestId('costs')).toHaveTextContent(
+      'undefined|alex|Adults'
     );
   });
 

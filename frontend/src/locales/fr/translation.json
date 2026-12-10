@@ -250,6 +250,7 @@
       "group": "Groupe",
       "help": "Aide",
       "ideas": "Idées",
+      "markets": "Marchés",
       "instrument": "Analyse sectorielle",
       "instrumentadmin": "Administration des instruments",
       "market": "Aperçu du marché",
@@ -4765,7 +4766,9 @@
       "signalsTitle": "Idées : Signaux",
       "screenTitle": "Idées : Filtre",
       "group": "La vue d'ensemble principale : positions, valeurs et répartition combinées pour les propriétaires du groupe sélectionné.",
-      "market": "Un aperçu de la situation générale des marchés et des indices.",
+      "marketsOverviewTitle": "Marchés : Aperçu",
+      "marketsMoversTitle": "Marchés : Vos mouvements",
+      "market": "Indices, secteurs et actualités de l’ensemble du marché. L’onglet Vos mouvements montre les variations de cours de vos positions et listes de suivi.",
       "movers": "Les instruments de vos portefeuilles qui ont le plus varié, à la hausse ou à la baisse.",
       "instrument": "Toutes les positions regroupées par secteur, avec totaux et rendements sur plusieurs périodes.",
       "performance": "Les résultats d'un titulaire ou du foyer : rendement dans le temps face à un indice de référence, rendement face à la volatilité, performance par secteur et revenus de dividendes, sur quatre onglets.",
@@ -5316,6 +5319,17 @@
         "value": "Valeur",
         "sleeve": "Poche"
       }
+    }
+  },
+  "markets": {
+    "tabsLabel": "Vues des marchés",
+    "tabs": {
+      "overview": "Aperçu du marché",
+      "movers": "Vos mouvements"
+    },
+    "explain": {
+      "overview": "Aperçu du marché : indices, secteurs et actualités de l’ensemble du marché, et non de vos positions.",
+      "movers": "Vos mouvements : variations de cours de vos propres positions ou d’une liste de suivi de votre choix."
     }
   },
   "ideas": {

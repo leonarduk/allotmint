@@ -1002,3 +1002,43 @@ describe('Menu: Ideas page (#9852)', () => {
     ).toBeNull();
   });
 });
+
+describe('Menu: Markets page', () => {
+  const renderOpenMenu = (path = '/', tabs = {}) => {
+    render(
+      <configContext.Provider
+        value={{
+          ...configWithTransactions,
+          tabs: { ...configWithTransactions.tabs, ...tabs },
+        }}
+      >
+        <MemoryRouter initialEntries={[path]}>
+          <Menu />
+        </MemoryRouter>
+      </configContext.Provider>
+    );
+    fireEvent.click(
+      screen.getByRole('button', { name: i18n.t('app.menuCategories.dashboard') })
+    );
+  };
+  const item = (key: string) =>
+    screen.queryByRole('menuitem', { name: i18n.t(`app.modes.${key}`) });
+
+  it('shows one Markets item instead of Market Overview and Movers', () => {
+    renderOpenMenu();
+    expect(item('markets')).toHaveAttribute('href', '/market');
+    expect(item('market')).toBeNull();
+    expect(item('movers')).toBeNull();
+  });
+
+  it('highlights Markets while on the Your movers tab', () => {
+    renderOpenMenu('/movers');
+    expect(item('markets')).toHaveClass('font-semibold');
+  });
+
+  it('keeps a Movers item when the market tab is disabled', () => {
+    renderOpenMenu('/', { market: false });
+    expect(item('movers')).toHaveAttribute('href', '/movers');
+    expect(item('markets')).toBeNull();
+  });
+});

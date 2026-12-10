@@ -32,15 +32,16 @@ export const HELP_COPY: HelpCopy[] = [
   },
   {
     mode: 'market',
-    titleKey: 'app.modes.market',
-    titleDefault: 'Market Overview',
+    titleKey: 'help.pages.marketsOverviewTitle',
+    titleDefault: 'Markets: Overview',
     descriptionKey: 'help.pages.market',
-    descriptionDefault: 'A snapshot of overall market conditions and indices.',
+    descriptionDefault:
+      'Market-wide indices, sectors and headlines. Its Your movers tab shows price moves among your holdings and watchlists.',
   },
   {
     mode: 'movers',
-    titleKey: 'app.modes.movers',
-    titleDefault: 'Movers',
+    titleKey: 'help.pages.marketsMoversTitle',
+    titleDefault: 'Markets: Your movers',
     descriptionKey: 'help.pages.movers',
     descriptionDefault:
       'The instruments in your portfolios that moved the most, up or down.',
@@ -257,7 +258,7 @@ const HELP_COPY_BY_MODE = new Map<Mode, HelpCopy>(
  * The Help list, derived from the route registry so it cannot drift from the
  * nav (#11701): one entry per nav-visible user menu entry, in nav order, with
  * the page copy looked up by mode. Modes folded into another page's menu item
- * (Screener, Watchlist -> Ideas) carry `host`: they are tabs, not pages, so
+ * (e.g. Screener, Watchlist -> Ideas) carry `host`: they are tabs, not pages, so
  * visibleHelpPages() lists them only when their host page is disabled. A nav
  * page with no copy entry is skipped (the parity test fails on it).
  */

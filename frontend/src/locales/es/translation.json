@@ -250,6 +250,7 @@
       "group": "Grupo",
       "help": "Ayuda",
       "ideas": "Ideas",
+      "markets": "Mercados",
       "instrument": "Análisis sectorial",
       "instrumentadmin": "Administración de instrumentos",
       "market": "Resumen del mercado",
@@ -4765,7 +4766,9 @@
       "signalsTitle": "Ideas: Señales",
       "screenTitle": "Ideas: Filtro",
       "group": "La vista general principal: posiciones, valores y asignación combinados de los titulares del grupo seleccionado.",
-      "market": "Una instantánea de la situación general del mercado y de los índices.",
+      "marketsOverviewTitle": "Mercados: Resumen",
+      "marketsMoversTitle": "Mercados: Tus movimientos",
+      "market": "Índices, sectores y titulares de todo el mercado. Su pestaña Tus movimientos muestra las variaciones de precio de tus posiciones y listas de seguimiento.",
       "movers": "Los instrumentos de sus carteras que más se han movido, al alza o a la baja.",
       "instrument": "Todas las posiciones agrupadas por sector, con totales y rentabilidades en varios periodos.",
       "performance": "Cómo le ha ido a un titular o al hogar: rentabilidad a lo largo del tiempo frente a un índice de referencia, rentabilidad frente a volatilidad, rendimiento por sector e ingresos por dividendos, en cuatro pestañas.",
@@ -5316,6 +5319,17 @@
         "value": "Valor",
         "sleeve": "Bloque"
       }
+    }
+  },
+  "markets": {
+    "tabsLabel": "Vistas de mercados",
+    "tabs": {
+      "overview": "Resumen del mercado",
+      "movers": "Tus movimientos"
+    },
+    "explain": {
+      "overview": "Resumen del mercado: índices, sectores y titulares del mercado en general, no de tus posiciones.",
+      "movers": "Tus movimientos: variaciones de precio de tus propias posiciones o de una lista de seguimiento que elijas."
     }
   },
   "ideas": {

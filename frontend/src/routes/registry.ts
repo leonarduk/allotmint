@@ -121,8 +121,11 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     lazyComponent: lazyPage(() => import('../gamified/PlotApp')),
   },
   {
+    // The Markets page: Market overview tab here, Your movers tab at /movers.
     mode: 'market',
-    chatPurpose: 'Market-wide overview: indices, sectors and headlines.',
+    chatPurpose:
+      'Markets, Market overview tab: market-wide indices, sectors and headlines.',
+    menuLabelKey: 'markets',
     routeSegment: 'market',
     section: 'user',
     menuCategory: 'dashboard',
@@ -132,10 +135,11 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
   {
     mode: 'movers',
     chatPurpose:
-      'Biggest daily and period price movers among held and watched instruments.',
+      'Markets, Your movers tab: biggest daily and period price movers among held and watched instruments.',
     routeSegment: 'movers',
     section: 'user',
     menuCategory: 'dashboard',
+    menuMergedInto: 'market',
     priority: 10,
     defaultPath: () => '/movers',
   },

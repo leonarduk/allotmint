@@ -311,7 +311,21 @@ describe("AllocationCharts page", () => {
     );
     render(<AllocationCharts />);
     const note = await screen.findByTestId("allocation-excluded-note");
-    expect(note).toHaveTextContent(/Excludes 1 holdings with a zero or negative value/);
+    expect(note).toHaveTextContent(/Excludes 1 holding with a zero or negative value/);
+    expect(note).toHaveTextContent(/Dashboard totals include it,/);
+  });
+
+  it("uses the plural wording when several holdings are dropped (#11988)", async () => {
+    mockGetGroupPortfolio.mockResolvedValueOnce(
+      buildPortfolio([
+        { ...baseHolding, ticker: "NEG", market_value_gbp: -20 },
+        { ...baseHolding, ticker: "ZERO", market_value_gbp: 0 },
+        { ...baseHolding, ticker: "OK", market_value_gbp: 100 },
+      ]),
+    );
+    render(<AllocationCharts />);
+    const note = await screen.findByTestId("allocation-excluded-note");
+    expect(note).toHaveTextContent(/Excludes 2 holdings with a zero or negative value/);
   });
 
   it("excludes zero market values", async () => {

@@ -177,7 +177,8 @@
   },
   "allocation": {
     "accountCash": "{{owner}} {{account}}: {{name}}",
-    "excludedNonPositive": "Exclui {{count}} posições com valor zero ou negativo (líquido {{amount}}), como numerário a descoberto. Os totais do painel incluem-nas, pelo que o numerário do painel pode diferir deste gráfico.",
+    "excludedNonPositive_one": "Exclui {{count}} posição com valor zero ou negativo (líquido {{amount}}), como numerário a descoberto. Os totais do painel incluem-na, pelo que o numerário do painel pode diferir deste gráfico.",
+    "excludedNonPositive_other": "Exclui {{count}} posições com valor zero ou negativo (líquido {{amount}}), como numerário a descoberto. Os totais do painel incluem-nas, pelo que o numerário do painel pode diferir deste gráfico.",
     "showHoldings": "Mostrar posições",
     "allocationDescription": "A alocação mostra como o valor atual da carteira está distribuído.",
     "contributionDescription": "A contribuição mostra quais partes da carteira geraram os ganhos e as perdas.",

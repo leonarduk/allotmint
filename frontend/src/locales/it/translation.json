@@ -177,7 +177,8 @@
   },
   "allocation": {
     "accountCash": "{{owner}} {{account}}: {{name}}",
-    "excludedNonPositive": "Esclude {{count}} posizioni con valore zero o negativo (netto {{amount}}), come liquidità scoperta. I totali della dashboard le includono, quindi la liquidità della dashboard può differire da questo grafico.",
+    "excludedNonPositive_one": "Esclude {{count}} posizione con valore zero o negativo (netto {{amount}}), come liquidità scoperta. I totali della dashboard la includono, quindi la liquidità della dashboard può differire da questo grafico.",
+    "excludedNonPositive_other": "Esclude {{count}} posizioni con valore zero o negativo (netto {{amount}}), come liquidità scoperta. I totali della dashboard le includono, quindi la liquidità della dashboard può differire da questo grafico.",
     "showHoldings": "Mostra posizioni",
     "allocationDescription": "L'allocazione mostra come è distribuito il valore attuale del portafoglio.",
     "contributionDescription": "Il contributo mostra quali parti del portafoglio hanno generato guadagni e perdite.",

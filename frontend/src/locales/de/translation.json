@@ -177,7 +177,8 @@
   },
   "allocation": {
     "accountCash": "{{owner}} {{account}}: {{name}}",
-    "excludedNonPositive": "Ohne {{count}} Positionen mit Wert null oder negativ (netto {{amount}}), z. B. überzogenes Bargeld. Die Dashboard-Summen enthalten sie, daher kann das Dashboard-Bargeld von diesem Diagramm abweichen.",
+    "excludedNonPositive_one": "Ohne {{count}} Position mit Wert null oder negativ (netto {{amount}}), z. B. überzogenes Bargeld. Die Dashboard-Summen enthalten sie, daher kann das Dashboard-Bargeld von diesem Diagramm abweichen.",
+    "excludedNonPositive_other": "Ohne {{count}} Positionen mit Wert null oder negativ (netto {{amount}}), z. B. überzogenes Bargeld. Die Dashboard-Summen enthalten sie, daher kann das Dashboard-Bargeld von diesem Diagramm abweichen.",
     "showHoldings": "Positionen anzeigen",
     "allocationDescription": "Die Allokation zeigt, wie sich der aktuelle Portfoliowert verteilt.",
     "contributionDescription": "Der Beitrag zeigt, welche Teile des Portfolios Gewinne und Verluste verursacht haben.",

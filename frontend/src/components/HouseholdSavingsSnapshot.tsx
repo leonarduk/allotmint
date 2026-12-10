@@ -15,7 +15,7 @@ export type SnapshotPerson = {
 type Props = {
   people: SnapshotPerson[];
   monthlyBudget: number | undefined;
-  /** What the budget comes to in the first retired year, once lines with end years stop. */
+  /** What the budget comes to in the first retired year, as lines start and end. */
   retirementSpending?: { monthly: number; year: number };
   formatMoney: (value: number) => string;
 };
@@ -247,10 +247,17 @@ function Runway({
             Math.round(retirementSpending.monthly) !==
               Math.round(monthlyBudget ?? 0) && (
               <p className="mt-1 text-xs text-blue-100">
-                {t('pensionForecast.snapshot.runwayRetirementBasis', {
-                  budget: formatMoney(retirementSpending.monthly),
-                  year: retirementSpending.year,
-                })}
+                {/* Lines that start later can raise it, and then the runway
+                    above is no longer the cautious figure (#12013). */}
+                {t(
+                  retirementSpending.monthly < (monthlyBudget ?? 0)
+                    ? 'pensionForecast.snapshot.runwayRetirementBasis'
+                    : 'pensionForecast.snapshot.runwayRetirementHigher',
+                  {
+                    budget: formatMoney(retirementSpending.monthly),
+                    year: retirementSpending.year,
+                  }
+                )}
               </p>
             )}
         </>

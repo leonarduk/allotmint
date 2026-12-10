@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as api from '@/api';
 import CombinedPensionCashflow from '@/components/CombinedPensionCashflow';
 import en from '@/locales/en/translation.json';
+import type { Budget } from '@/utils/expenses';
 import type { CashflowPerson } from '@/utils/pensionCashflow';
 
 vi.mock('@/api', async (importOriginal) => ({
@@ -41,7 +42,7 @@ function person(owner: string, name: string, inflation = 0): CashflowPerson {
   } as unknown as CashflowPerson;
 }
 
-function view(people: CashflowPerson[]) {
+function view(people: CashflowPerson[], budget?: Budget) {
   const i18n = createInstance();
   i18n.use(initReactI18next).init({
     lng: 'en',
@@ -53,6 +54,7 @@ function view(people: CashflowPerson[]) {
       <CombinedPensionCashflow
         people={people}
         targetAnnual={30000}
+        budget={budget}
         isas={{ total: 0 }}
         formatMoney={(value) => `£${value.toFixed(0)}`}
       />
@@ -143,5 +145,44 @@ describe('mortgage line on the pension pots and savings chart', () => {
       'Pension pots and savings left'
     );
     expect(failed.container.textContent).not.toContain('Mortgage still owed');
+  });
+});
+
+describe('budget mortgage lines that outlast the loan (#12018)', () => {
+  const line = (label: string, end_year?: number) => ({
+    label,
+    amount: 500,
+    frequency: 'monthly' as const,
+    end_year,
+  });
+  // The recorded loan is repaid by the end of next year.
+  const render_ = async (...expense_items: ReturnType<typeof line>[]) => {
+    vi.mocked(api.getMortgageProjection).mockResolvedValue(
+      projection([1000, 0, 0])
+    );
+    const screen = view([person('alex', 'Alex')], { expense_items });
+    await screen.findByText(/reaching £0/);
+    return screen.container.textContent ?? '';
+  };
+
+  it('warns about a line that runs past the payoff year', async () => {
+    const text = await render_(line('Mortgage', year + 2));
+    expect(text).toContain(
+      `"Mortgage" runs until ${year + 2}, but the recorded mortgage is repaid in ${year + 1}`
+    );
+  });
+
+  it('warns about a mortgage line with no end year', async () => {
+    const text = await render_(line('Our mortgage'));
+    expect(text).toContain('"Our mortgage" has no end year');
+  });
+
+  it('says nothing for a line ending in the payoff year, or other lines', async () => {
+    const text = await render_(
+      line('Mortgage', year + 1),
+      line('Mortgage protection insurance'),
+      line('Food')
+    );
+    expect(text).not.toContain('Check its end year');
   });
 });

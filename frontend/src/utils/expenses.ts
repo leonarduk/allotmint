@@ -96,3 +96,21 @@ export function retirementMonthlySpending(
     ? Math.round(budgetMonthly)
     : DEFAULT_MONTHLY_SPENDING;
 }
+
+// A budget line names no mortgage, so it is recognised by its label in the
+// app's languages. Cover bought alongside a mortgage outlives it, so is left out.
+const MORTGAGE_LABEL = /mortgage|hypoth|hipoteca|mutuo/i;
+const MORTGAGE_COVER = /insur|protect|assur|versicher|seguro|assicura/i;
+
+/** Mortgage lines that go on being paid after the year the loan is repaid. */
+export function mortgageLinesAfter(
+  items: PensionExpenseItem[] = [],
+  clearYear: number
+): PensionExpenseItem[] {
+  return items.filter(
+    (item) =>
+      MORTGAGE_LABEL.test(item.label) &&
+      !MORTGAGE_COVER.test(item.label) &&
+      (item.end_year == null || item.end_year > clearYear)
+  );
+}

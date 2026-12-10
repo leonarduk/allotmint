@@ -48,6 +48,21 @@ describe('HouseholdSavingsSnapshot runway basis', () => {
     expect(screen.getByText(/£600 a month/)).toBeTruthy();
   });
 
+  it('does not call the runway cautious when later lines raise spending', () => {
+    render(
+      <HouseholdSavingsSnapshot
+        people={[person as never]}
+        monthlyBudget={600}
+        retirementSpending={{ monthly: 900, year: 2035 }}
+        formatMoney={money}
+      />
+    );
+    expect(screen.getByText(/£900 a month/)).toHaveTextContent(
+      'would not last as long'
+    );
+    expect(screen.queryByText(/cautious case/)).toBeNull();
+  });
+
   it('adds nothing when retirement spending is unchanged', () => {
     render(
       <HouseholdSavingsSnapshot

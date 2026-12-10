@@ -37,7 +37,11 @@ import AnnuitySummary from './AnnuitySummary';
 import PensionIncomeBreakdownTable from './PensionIncomeBreakdownTable';
 import type { IsaSavings } from '../utils/isaSavings';
 import { DEFAULT_DRAWDOWN, type Drawdown } from '../utils/drawdown';
-import { monthlyExpenses, type Budget } from '../utils/expenses';
+import {
+  monthlyExpenses,
+  mortgageLinesAfter,
+  type Budget,
+} from '../utils/expenses';
 
 const PERSON_COLOURS = ['#2563eb', '#10b981'];
 const CELL = 'whitespace-nowrap px-3 py-2 text-right';
@@ -218,6 +222,7 @@ export default function CombinedPensionCashflow({
         people={people}
         formatMoney={formatMoney}
         mortgage={mortgage}
+        budget={budget}
         inflationPct={people[0].forecast.inflation_pct ?? 0}
       />
       <CashflowTable rows={rows} people={people} formatMoney={formatMoney} />
@@ -229,7 +234,7 @@ export default function CombinedPensionCashflow({
             budget?.expense_items?.length
               ? 'pensionForecast.combine.spendingByLines'
               : 'pensionForecast.combine.spendingByTarget',
-            { target: formatMoney(targetAnnual) }
+            { target: formatMoney(notesAnnual(budget, targetAnnual)) }
           ),
           inflation: people[0].forecast.inflation_pct ?? 0,
           ...drawdownRules(t, drawdown, formatMoney),
@@ -237,6 +242,17 @@ export default function CombinedPensionCashflow({
       </p>
     </div>
   );
+}
+
+/**
+ * The yearly spending the notes quote: budget lines to the penny, as the
+ * runway shows them (#12013), otherwise the retirement target.
+ */
+function notesAnnual(budget: Budget | undefined, targetAnnual: number) {
+  const monthly = budget?.expense_items?.length
+    ? monthlyExpenses(budget)
+    : undefined;
+  return monthly ? monthly * 12 : targetAnnual;
 }
 
 /** The tax-free cash and withdrawal order rules in force, for the notes. */
@@ -407,6 +423,7 @@ function SavingsVerdict({
                 .join(', '),
             })}
       </p>
+      <p>{t('pensionForecast.combine.wholeRetiredYear')}</p>
       {reliance && (
         <p data-testid="lump-sum-reliance">
           {t(
@@ -650,6 +667,17 @@ export function CashflowTooltip({
   );
 }
 
+/** People first, in the order their ages are listed, then the other series. */
+function legendRank(dataKey: unknown, people: CashflowPerson[]) {
+  const keys = [
+    ...people.map((_, i) => `person${i}`),
+    'lumpSum',
+    'savingsUsed',
+    'spending',
+  ];
+  return keys.indexOf(String(dataKey));
+}
+
 function CashflowChart({
   rows,
   people,
@@ -699,7 +727,9 @@ function CashflowChart({
                 <CashflowTooltip points={points} formatMoney={formatMoney} />
               }
             />
-            <Legend />
+            {/* Recharts sorts the legend by name unless told otherwise, and the
+                ages under each year are matched to it (#12014). */}
+            <Legend itemSorter={(item) => legendRank(item.dataKey, people)} />
             {people.map((person, i) => (
               <Bar
                 key={person.owner}
@@ -809,12 +839,14 @@ function WealthChart({
   people,
   formatMoney,
   mortgage,
+  budget,
   inflationPct,
 }: {
   rows: CashflowRow[];
   people: CashflowPerson[];
   formatMoney: FormatMoney;
   mortgage: MortgageProjection | null;
+  budget?: Budget;
   inflationPct: number;
 }) {
   const { t } = useTranslation();
@@ -931,6 +963,9 @@ function WealthChart({
           })}
         </p>
       )}
+      {mortgageClear && (
+        <MortgageLineWarnings budget={budget} clearYear={mortgageClear.year} />
+      )}
       {unknownSavings && (
         <p className="text-xs text-[var(--surface-muted-color)]">
           {t('pensionForecast.wealth.savingsUnknown', {
@@ -947,6 +982,31 @@ function WealthChart({
       )}
     </section>
   );
+}
+
+/** Budget lines still being paid after the recorded mortgage is repaid. */
+function MortgageLineWarnings({
+  budget,
+  clearYear,
+}: {
+  budget?: Budget;
+  clearYear: number;
+}) {
+  const { t } = useTranslation();
+  return mortgageLinesAfter(budget?.expense_items, clearYear).map((item, i) => (
+    <p
+      key={`${item.label}-${i}`}
+      role="alert"
+      className="rounded-2xl border border-yellow-300 bg-yellow-50 px-4 py-3 text-sm text-yellow-900"
+    >
+      {t(
+        item.end_year == null
+          ? 'pensionForecast.wealth.mortgageLineNoEnd'
+          : 'pensionForecast.wealth.mortgageLineEndsLate',
+        { item: item.label, endYear: item.end_year, clearYear }
+      )}
+    </p>
+  ));
 }
 
 function CashflowTable({

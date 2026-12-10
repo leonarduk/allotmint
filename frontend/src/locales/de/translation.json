@@ -1790,7 +1790,7 @@
       "total": "Gemeinsam",
       "spendingByLines": "Die Ausgaben jedes Jahres, im Beruf wie im Ruhestand, sind die Posten des Haushaltsbudgets, die in dem Jahr bezahlt werden; sie ändern sich also, wenn Posten beginnen oder enden. Das heutige Budget mit allen Posten beträgt {{target}} pro Jahr; ein Ruhestandsjahr kann davon abweichen.",
       "spendingByTarget": "Solange jemand arbeitet, gelten die aktuellen Ausgaben, danach Ruhestandsausgaben von {{target}} pro Jahr.",
-      "assumptions": "Alle Beträge in heutigem Geld: Töpfe werden mit {{inflation}} % Inflation pro Jahr umgerechnet; das oben gewählte Anlagewachstum gilt vor Inflation und nach Gebühren. Das Gehalt wird nach Rentenbeitrag, Einkommensteuer und National Insurance angezeigt, Renteneinkommen nach Einkommensteuer (ohne National Insurance), Sätze 2026/27 für England, Wales und Nordirland; Tarifgrenzen und Freibeträge steigen annahmegemäß mit der Inflation. {{taxFreeRule}} Bereits entnommenes steuerfreies Geld zählt nicht mit. Ab 2029 sind nur 2.000 £ Gehaltsumwandlung pro Jahr von der National Insurance befreit. {{orderRule}} Entnommen wird jeweils zu Jahresbeginn; jeder Topf bleibt ansonsten investiert, und die Zahlungen enden, wenn er leer ist. Endet ein Plan, geht der restliche Topf an die andere Person, die ihn nach Bedarf entnimmt, steuerfrei, wenn der Plan vor 75 endete, sonst steuerpflichtig; die staatliche und leistungsorientierte Rente dieses Plans entfallen, und die Haushaltsausgaben sinken auf zwei Drittel. Erbschaftsteuer, Hinterbliebenenrenten und Gehaltserhöhungen werden nicht berücksichtigt. {{spendingNote}} Das Sparguthaben beginnt beim heutigen ISA-Wert und behält diesen Wert in heutigem Geld; Einmalzahlungen gelten in heutigem Geld. Es zählen ganze Kalenderjahre. Bei Relief at Source wird angenommen, dass eine höhere Steuervergünstigung beim HMRC beantragt wird.",
+      "assumptions": "Alle Beträge in heutigem Geld: Töpfe werden mit {{inflation}} % Inflation pro Jahr umgerechnet; das oben gewählte Anlagewachstum gilt vor Inflation und nach Gebühren. Das Gehalt wird nach Rentenbeitrag, Einkommensteuer und National Insurance angezeigt, Renteneinkommen nach Einkommensteuer (ohne National Insurance), Sätze 2026/27 für England, Wales und Nordirland; Tarifgrenzen und Freibeträge steigen annahmegemäß mit der Inflation. {{taxFreeRule}} Bereits entnommenes steuerfreies Geld zählt nicht mit. Ab 2029 sind nur 2.000 £ Gehaltsumwandlung pro Jahr von der National Insurance befreit. {{orderRule}} Entnommen wird jeweils zu Jahresbeginn; jeder Topf bleibt ansonsten investiert, und die Zahlungen enden, wenn er leer ist. Endet ein Plan, geht der restliche Topf an die andere Person, die ihn nach Bedarf entnimmt, steuerfrei, wenn der Plan vor 75 endete, sonst steuerpflichtig; die staatliche und leistungsorientierte Rente dieses Plans entfallen, und die Haushaltsausgaben sinken auf zwei Drittel. Erbschaftsteuer, Hinterbliebenenrenten und Gehaltserhöhungen werden nicht berücksichtigt. {{spendingNote}} Das Sparguthaben beginnt beim heutigen ISA-Wert und behält diesen Wert in heutigem Geld; Einmalzahlungen gelten in heutigem Geld. Es zählen Kalenderjahre, außer im laufenden Jahr, von dem nur der Rest ab heute zählt. Bei Relief at Source wird angenommen, dass eine höhere Steuervergünstigung beim HMRC beantragt wird.",
       "status": {
         "working": "Alter {{age}}, berufstätig",
         "retired": "Alter {{age}}, im Ruhestand",
@@ -1817,6 +1817,7 @@
       "breakdownHeading": "{{name}}: Einkommen {{year}}, im ersten Ruhestandsjahr (vor Steuern)",
       "verdictRetirementAge": "Diese Einschätzung geht vom Ruhestand mit {{age}} Jahren aus.",
       "verdictRetirementAges": "Diese Einschätzung geht von folgenden Rentenaltern aus: {{ages}}.",
+      "wholeRetiredYear": "Es wird in ganzen Jahren gerechnet: Ab dem 1. Januar des Jahres, in dem jemand das Ruhestandsalter erreicht, endet das Gehalt und die Pensionstöpfe können (bei ausreichendem Alter) genutzt werden, auch wenn der Geburtstag später liegt.",
       "savingsLast": "Unter diesen Annahmen reichen die Ersparnisse bis {{year}} ({{ages}}), dem Ende des Plans. Der niedrigste Stand beträgt {{lowest}} am Ende von {{lowestYear}}.",
       "savingsThin": "Unter diesen Annahmen reichen die Ersparnisse bis {{year}} ({{ages}}), dem Ende des Plans, mit wenig oder keinem Spielraum. Der niedrigste Kontostand liegt bei etwa {{lowest}} Ende {{lowestYear}}.",
       "savingsRunOut": "Unter diesen Annahmen sind die Ersparnisse {{year}} aufgebraucht ({{ages}}); danach übersteigen die Ausgaben das Einkommen.",
@@ -1847,7 +1848,7 @@
       "retirementAgeLabel": "Rentenalter",
       "retirementAgePlaceholder": "Alter für gesetzliche Rente",
       "statePensionStartsLater": "Bei Ruhestand mit {{retirementAge}} wird Ihre gesetzliche Rente erst ab {{spa}} gezahlt und ist daher im oben angezeigten Einkommen im Ruhestand nicht enthalten.",
-      "retirementAgeAccessHelper": "Die Rente kann normalerweise erst mit {{age}} bezogen werden (55, bzw. 57 ab 6. April 2028). Ein früherer Ruhestand ist trotzdem möglich – bis dahin leben Sie von Ihren Ersparnissen, daher wird vor {{age}} kein Renteneinkommen angezeigt."
+      "retirementAgeAccessHelper": "Private Renten können normalerweise ab 55 bezogen werden, ab dem 6. April 2028 erst ab 57; hier ist das früheste Alter {{age}}. Ein früherer Ruhestand ist trotzdem möglich – bis dahin leben Sie von Ihren Ersparnissen, daher wird vor {{age}} kein Renteneinkommen angezeigt."
     },
     "allowance": {
       "helper": "Sie + Arbeitgeber: {{total}} pro Monat. Diese Seite begrenzt die gesamten Beiträge auf den regulären jährlichen Rentenfreibetrag von {{monthlyLimit}} pro Monat ({{annualLimit}} pro Jahr, einschließlich Steuererleichterung). Ihrer kann niedriger sein: Eine Warnung erscheint, wenn Gehalt und Beiträge ihn abschmelzen. Anderes steuerpflichtiges Einkommen, Übertrag aus Vorjahren und der Money Purchase Annual Allowance (nach flexiblem Rentenbezug) werden nicht geprüft."
@@ -1892,6 +1893,7 @@
       "annual": "Jährlich (£)",
       "monthly": "Monatlich (£)",
       "share": "Anteil",
+      "shareOf": "Anteil {{share}}",
       "source": "Quelle"
     },
     "livingStandards": {
@@ -2074,7 +2076,9 @@
       "mortgage": "Noch geschuldete Hypothek (nicht verrechnet)",
       "mortgageAltClears": "Noch geschuldete Hypothek: {{amount}} im Jahr {{year}}, bei 0 £ im Jahr {{clearYear}}.",
       "mortgageAltRemains": "Noch geschuldete Hypothek: {{amount}} im Jahr {{year}}, {{lastAmount}} im Jahr {{lastYear}}.",
-      "mortgageNote": "In heutigem Geldwert, Stand der Erfassung {{asOf}}. Zinssätze sind wie erfasst und werden nicht prognostiziert: Das Ende einer Zinsbindung oder ein variabler Zins wird nicht abgebildet."
+      "mortgageNote": "In heutigem Geldwert, Stand der Erfassung {{asOf}}. Zinssätze sind wie erfasst und werden nicht prognostiziert: Das Ende einer Zinsbindung oder ein variabler Zins wird nicht abgebildet.",
+      "mortgageLineEndsLate": "Der Budgetposten „{{item}}“ läuft bis {{endYear}}, die erfasste Hypothek ist aber {{clearYear}} abbezahlt. Prüfen Sie sein Endjahr.",
+      "mortgageLineNoEnd": "Der Budgetposten „{{item}}“ hat kein Endjahr, die erfasste Hypothek ist aber {{clearYear}} abbezahlt. Prüfen Sie sein Endjahr."
     },
     "chart": {
       "stateAndDefinedBenefit": "Gesetzliche Rente und leistungsorientierte Rente",
@@ -2120,6 +2124,7 @@
       "runwayWithPensions": "Einschließlich Rentenguthaben (möglicherweise noch nicht verfügbar)",
       "runwayBasis": "Bei den aktuellen monatlichen Ausgaben des Haushaltsbudgets von {{budget}}. Einfache Division zu heutigen Werten: ohne Wachstum, Steuern oder Einkommen.",
       "runwayRetirementBasis": "Ändern sich die Ausgaben bis zum ersten Jahr im Ruhestand ({{year}}), weil Budgetposten mit Enddatum enden, betragen sie {{budget}} im Monat; die Laufzeit oben ist also der vorsichtige Fall.",
+      "runwayRetirementHigher": "Bis zum ersten Ruhestandsjahr ({{year}}) beginnen und enden Budgetposten; die Ausgaben betragen dann {{budget}} im Monat, sodass die Ersparnisse nicht so lange reichen wie oben angegeben.",
       "budgetNeeded": "Geben Sie im Haushaltsbudget die monatlichen Ausgaben ein, um die Reichweite zu sehen.",
       "months_one": "{{count}} Monat",
       "months_other": "{{count}} Monate",

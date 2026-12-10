@@ -1,40 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { usePriceRefresh } from '../PriceRefreshContext';
 import SectionCard from './SectionCard';
-import { type RefreshState, useRefreshPrices } from './useRefreshPrices';
-
-function RefreshProgress({ state }: { state: RefreshState }) {
-  const { t } = useTranslation();
-  const { refreshing, progress, unavailable } = state;
-  if (!refreshing) return null;
-  return (
-    <>
-      {progress && progress.total > 0 && (
-        <div className="mt-2" role="status">
-          <progress
-            className="w-full"
-            value={progress.completed}
-            max={progress.total}
-          />
-          {progress.currentTicker && (
-            <div className="text-sm text-[var(--surface-muted-color)]">
-              {t('app.refreshingTicker', { ticker: progress.currentTicker })}
-            </div>
-          )}
-        </div>
-      )}
-      {/* Also shown under a bar whose last-known count has gone stale. */}
-      {unavailable && (
-        <div
-          className="mt-2 text-sm text-[var(--surface-muted-color)]"
-          role="status"
-        >
-          {t('app.refreshingDetailUnavailable')}
-        </div>
-      )}
-    </>
-  );
-}
+import RefreshProgress from './RefreshProgress';
+import { useRefreshPrices } from './useRefreshPrices';
 
 export default function PriceRefreshCard() {
   const { t } = useTranslation();

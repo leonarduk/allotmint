@@ -635,21 +635,43 @@ export const getGroupPortfolio = async (
   );
 };
 
-/** Trigger a price refresh in the backend and return snapshot metadata. */
+// Only a backend that cannot refresh in the background (Lambda) answers
+// POST /prices/refresh after the run, which can far exceed the default timeout.
+const REFRESH_PRICES_TIMEOUT_MS = 10 * 60 * 1000;
+
+/**
+ * Start a price refresh of held and watched tickers. `status` is "running"
+ * (poll `getRefreshPricesProgress(run_id)`) or "ok" when already complete.
+ */
 export const refreshPrices = () =>
-  fetchJson<{ status: string; tickers: number; timestamp?: string | null }>(
-    `${API_BASE}/prices/refresh`,
-    { method: "POST" }
+  fetchJson<{
+    status: string;
+    timestamp?: string | null;
+    run_id?: string;
+    /** True when a refresh was already running and this request joined it. */
+    joined?: boolean;
+  }>(
+    `${API_BASE}/prices/refresh?wait=false`,
+    { method: "POST" },
+    REFRESH_PRICES_TIMEOUT_MS
   );
 
 /** Poll-friendly status for an in-flight price refresh (see /prices/refresh). */
-export const getRefreshPricesProgress = () =>
+export const getRefreshPricesProgress = (runId?: string) =>
   fetchJson<{
     running: boolean;
     total: number;
     completed: number;
     current_ticker: string | null;
-  }>(`${API_BASE}/prices/refresh/progress`);
+    run?: {
+      state: "running" | "ok" | "failed" | "unknown";
+      timestamp: string | null;
+    };
+  }>(
+    `${API_BASE}/prices/refresh/progress${
+      runId ? `?run_id=${encodeURIComponent(runId)}` : ""
+    }`
+  );
 
 /**
  * An intraday quote scaled exactly like the stored closes (see

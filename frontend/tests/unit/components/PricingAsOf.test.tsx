@@ -64,6 +64,50 @@ describe("PricingAsOf", () => {
     expect(onRefreshed).not.toHaveBeenCalled();
   });
 
+  it("shows progress while a background refresh runs (#11952)", async () => {
+    vi.spyOn(api, "refreshPrices").mockResolvedValue({
+      status: "running",
+      run_id: "r1",
+      joined: true,
+    });
+    const poll = vi.spyOn(api, "getRefreshPricesProgress").mockResolvedValue({
+      running: true,
+      total: 10,
+      completed: 10,
+      current_ticker: null,
+      run: { state: "running", timestamp: null },
+    });
+    const onRefreshed = vi.fn();
+    render(
+      <PricingAsOf
+        pricingDate="2026-09-18"
+        historical={false}
+        onRefreshed={onRefreshed}
+        today="2026-09-22"
+      />,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Refresh Prices" }));
+
+    expect(
+      await screen.findByText("Saving prices and checking alerts…"),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/was already running/)).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(onRefreshed).not.toHaveBeenCalled();
+
+    poll.mockResolvedValue({
+      running: false,
+      total: 10,
+      completed: 10,
+      current_ticker: null,
+      run: { state: "ok", timestamp: "2026-09-22T00:00:00Z" },
+    });
+    await waitFor(() => expect(onRefreshed).toHaveBeenCalledTimes(1), {
+      timeout: 3000,
+    });
+  });
+
   it("never flags a deliberately chosen historical date", () => {
     render(
       <PricingAsOf

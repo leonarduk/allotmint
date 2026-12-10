@@ -227,14 +227,12 @@ describe('RiskReturn page', () => {
   });
 
   it('warns that short periods are noisy, but not from 3 years', async () => {
-    render(<RiskReturn />);
+    const { rerender } = render(<RiskReturn />);
     await screen.findByRole('checkbox', { name: 'Entire portfolio' });
 
     expect(screen.getByText(/shorter than 3 years/)).toBeInTheDocument();
 
-    fireEvent.change(screen.getByLabelText('Period'), {
-      target: { value: String(365 * 3) },
-    });
+    rerender(<RiskReturn days={365 * 3} />);
 
     await waitFor(() =>
       expect(screen.queryByText(/shorter than 3 years/)).not.toBeInTheDocument()
@@ -378,12 +376,10 @@ describe('RiskReturn page', () => {
   });
 
   it('refetches everything for a longer window', async () => {
-    render(<RiskReturn />);
+    const { rerender } = render(<RiskReturn />);
     await screen.findByRole('checkbox', { name: 'Entire portfolio' });
 
-    fireEvent.change(screen.getByLabelText('Period'), {
-      target: { value: String(365 * 3) },
-    });
+    rerender(<RiskReturn days={365 * 3} />);
 
     await waitFor(() => expect(groupMock).toHaveBeenCalledWith('all', 365 * 3));
     await waitFor(() =>
@@ -392,21 +388,25 @@ describe('RiskReturn page', () => {
     expect(screen.getAllByText('Annualised return').length).toBeGreaterThan(0);
   });
 
-  it('offers a 10-year window and fetches every series over it', async () => {
+  it('narrows the portfolio series to one owner (#12003)', async () => {
+    render(<RiskReturn owner="lucy" />);
+
+    await waitFor(() => expect(strategiesMock).toHaveBeenCalledWith('lucy'));
+    expect(
+      screen.queryByRole('checkbox', { name: 'Entire portfolio' })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('checkbox', { name: 'Steve ISA' })
+    ).not.toBeInTheDocument();
+  });
+
+  it('fetches every series over a 10-year window', async () => {
     window.localStorage.setItem(
       'riskReturn.strategies',
       JSON.stringify([{ id: 'golden_butterfly', label: 'Golden Butterfly' }])
     );
-    render(<RiskReturn />);
-    await screen.findByRole('checkbox', { name: 'Entire portfolio' });
-
-    fireEvent.change(screen.getByLabelText('Period'), {
-      target: { value: String(365 * 10) },
-    });
-
-    expect(
-      screen.getByRole('option', { name: '10 years' })
-    ).toBeInTheDocument();
+    render(<RiskReturn days={365 * 10} />);
+    await screen.findByRole('checkbox', { name: /Entire portfolio/ });
     await waitFor(() => expect(groupMock).toHaveBeenCalledWith('all', 3650));
     await waitFor(() =>
       expect(benchmarkMock).toHaveBeenCalledWith('^FTSE', 3650)

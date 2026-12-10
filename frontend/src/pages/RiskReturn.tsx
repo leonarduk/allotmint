@@ -30,6 +30,7 @@ import {
   getStrategyRiskReturn,
 } from '../api';
 import type {
+  GroupRiskReturn,
   GroupSummary,
   OwnerSummary,
   StrategyList,
@@ -64,13 +65,6 @@ import {
 } from '../lib/riskReturn';
 import { DEFAULT_GROUP_SLUG } from '../utils/groups';
 import { createOwnerDisplayLookup, sanitizeOwners } from '../utils/owners';
-
-const WINDOWS = [
-  { key: '1y', days: 365 },
-  { key: '3y', days: 365 * 3 },
-  { key: '5y', days: 365 * 5 },
-  { key: '10y', days: 365 * 10 },
-] as const;
 
 const BENCHMARKS_KEY = 'riskReturn.benchmarks';
 const STRATEGIES_KEY = 'riskReturn.strategies';
@@ -174,6 +168,15 @@ function strategyOwner(
   const known = new Set((owners ?? []).map((o) => o.owner));
   const members = groups?.find((g) => g.slug === group)?.members ?? [];
   return members.find((m) => known.has(m)) ?? (fallback || null);
+}
+
+/** The series of one owner (total and accounts), or all of them. */
+function pointsForOwner(
+  data: GroupRiskReturn | null | undefined,
+  owner: string | null
+): GroupRiskReturn | null | undefined {
+  if (!data || !owner) return data;
+  return { ...data, points: data.points.filter((p) => p.owner === owner) };
 }
 
 function formatPct(value: number | null): string {
@@ -352,10 +355,21 @@ function SeriesToggle({
   );
 }
 
-export default function RiskReturn() {
+interface Props {
+  /** Group whose household, owner and account series are plotted. */
+  group?: string;
+  /** Narrows the portfolio series to one owner. */
+  owner?: string | null;
+  days?: number;
+}
+
+/** The Risk vs return tab of the Portfolio performance page (#12003). */
+export default function RiskReturn({
+  group = DEFAULT_GROUP_SLUG,
+  owner: onlyOwner = null,
+  days = 365,
+}: Props) {
   const { t } = useTranslation();
-  const [days, setDays] = useState<number>(365);
-  const [group, setGroup] = useState<string>(DEFAULT_GROUP_SLUG);
   const [benchmarks, setBenchmarks] = useState<Benchmark[]>(() =>
     parseStoredBenchmarks(readStorage(BENCHMARKS_KEY))
   );
@@ -380,6 +394,13 @@ export default function RiskReturn() {
     [group, days]
   );
   const points = useFetch(fetchPoints, [fetchPoints]);
+  const shownPoints = useMemo(
+    () => pointsForOwner(points.data, onlyOwner),
+    [points.data, onlyOwner]
+  );
+  const missingMembers = (points.data?.missing_members ?? []).filter(
+    (member) => !onlyOwner || member === onlyOwner
+  );
   const tickers = useMemo(() => benchmarks.map((b) => b.ticker), [benchmarks]);
   const benchmarkResults = useWindowResults(
     tickers,
@@ -388,7 +409,8 @@ export default function RiskReturn() {
     getBenchmarkRiskReturn
   );
   const defaultOwner = useDefaultOwner(owners.data ?? []);
-  const owner = strategyOwner(group, groups.data, owners.data, defaultOwner);
+  const owner =
+    onlyOwner ?? strategyOwner(group, groups.data, owners.data, defaultOwner);
   const fetchStrategyList = useCallback(
     () => getStrategies(owner ?? ''),
     [owner]
@@ -434,13 +456,13 @@ export default function RiskReturn() {
   );
   const portfolioSeries = useMemo(
     () =>
-      buildPortfolioSeries(points.data, {
+      buildPortfolioSeries(shownPoints, {
         days,
         ownerNames,
         groupLabel: t('riskReturn.entirePortfolio'),
         ownerTotalLabel: (owner) => t('riskReturn.ownerTotal', { owner }),
       }),
-    [points.data, days, ownerNames, t]
+    [shownPoints, days, ownerNames, t]
   );
   const benchmarkSeries = useMemo(
     () =>
@@ -572,8 +594,7 @@ export default function RiskReturn() {
   };
 
   return (
-    <div className="container mx-auto p-4">
-      <h2>{t('riskReturn.title')}</h2>
+    <div className="py-4">
       <p>{t('riskReturn.description')}</p>
 
       <div
@@ -584,38 +605,6 @@ export default function RiskReturn() {
           margin: '1rem 0',
         }}
       >
-        <label>
-          {t('riskReturn.group')}{' '}
-          <select value={group} onChange={(e) => setGroup(e.target.value)}>
-            {(groups.data?.length
-              ? groups.data
-              : [
-                  {
-                    slug: DEFAULT_GROUP_SLUG,
-                    name: DEFAULT_GROUP_SLUG,
-                    members: [],
-                  },
-                ]
-            ).map((g) => (
-              <option key={g.slug} value={g.slug}>
-                {g.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          {t('riskReturn.window')}{' '}
-          <select
-            value={days}
-            onChange={(e) => setDays(Number(e.target.value))}
-          >
-            {WINDOWS.map((w) => (
-              <option key={w.key} value={w.days}>
-                {t(`riskReturn.windows.${w.key}`)}
-              </option>
-            ))}
-          </select>
-        </label>
         <label>
           <input
             type="checkbox"
@@ -666,10 +655,10 @@ export default function RiskReturn() {
           <ChartSkeleton height={400} />
         </LoadingStatus>
       )}
-      {!!points.data?.missing_members.length && (
+      {missingMembers.length > 0 && (
         <p role="note">
           {t('riskReturn.missingMembers', {
-            members: points.data.missing_members
+            members: missingMembers
               .map((m) => ownerNames.get(m) ?? m)
               .join(', '),
           })}

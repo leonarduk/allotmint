@@ -9,26 +9,17 @@ import {
 import { Navigate, useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useRouteDocumentTitle } from './hooks/useRouteDocumentTitle';
-import { getGroupInstruments, getGroups, getOwners } from './api';
+import { getGroups, getOwners } from './api';
 
-import type {
-  GroupSummary,
-  InstrumentSummary,
-  OwnerSummary,
-} from './types';
+import type { GroupSummary, OwnerSummary } from './types';
 
 import { OwnerSelector } from './components/OwnerSelector';
-import { PerformanceScopeSelector } from './components/PerformanceScopeSelector';
-import type { PerformanceScope } from './components/PerformanceScopeSelector';
 import { GroupPortfolioView } from './components/GroupPortfolioView';
-import { InstrumentTable } from './components/InstrumentTable';
-import { useLiveQuotes } from './hooks/useLiveQuotes';
-import { applyLiveQuotesToInstruments } from './lib/liveValuation';
-import { isCashInstrument } from './lib/instruments';
 import { TransactionsPage } from './components/TransactionsPage';
 import lazyWithDelay from './utils/lazyWithDelay';
+import PortfolioPerformance from './pages/PortfolioPerformance';
+import { performanceScope, performanceTabForMode } from './lib/performanceTabs';
 import PortfolioDashboardSkeleton from './components/skeletons/PortfolioDashboardSkeleton';
-import TableSkeleton from './components/skeletons/TableSkeleton';
 import ChartSkeleton from './components/skeletons/ChartSkeleton';
 
 import { ComplianceWarnings } from './components/ComplianceWarnings';
@@ -66,12 +57,7 @@ import {
 import { useAuth } from './AuthContext';
 import { isDefaultGroupSlug, normaliseGroupSlug } from './utils/groups';
 import { deriveModeFromPathname } from './pageManifest';
-import { MAX_INSTRUMENT_CATALOGUE_ROWS } from './constants/renderLimits';
 import { decodePathSegment, encodePathSegment } from './utils/urlUtils';
-import {
-  downloadInstrumentsCsv,
-  printInstrumentsPdf,
-} from './lib/instrumentExports';
 import { getFamilyMvpEntryPath } from './familyMvp';
 import { completeTrackedChore } from './choreCompletion';
 import { ensureWatchlistsLoaded } from './lib/watchlistSync';
@@ -84,9 +70,6 @@ import {
 // eslint-disable-next-line react-refresh/only-export-components
 export { getOwnerRootRedirectPath };
 
-const PerformanceDashboard = lazyWithDelay(
-  () => import('./components/PerformanceDashboard')
-);
 const InstrumentResearch = lazyWithDelay(
   () => import('./pages/InstrumentResearch')
 );
@@ -200,49 +183,12 @@ export default function App({ onLogout }: AppProps) {
 
   const [owners, setOwners] = useState<OwnerSummary[]>([]);
   const [groups, setGroups] = useState<GroupSummary[]>([]);
-  // Full catalogue stored in state — never truncated here.
-  const [instruments, setInstruments] = useState<InstrumentSummary[]>([]);
-
-  const [loading, setLoading] = useState(false);
-  const [err, setErr] = useState<string | null>(null);
-
   const [backendUnavailable, setBackendUnavailable] = useState(false);
   const [retryNonce, setRetryNonce] = useState(0);
 
   const handleRetry = useCallback(() => {
     setRetryNonce((n) => n + 1);
   }, []);
-
-  const handleOwnerSelectPerformance = useCallback(
-    (owner: string) => {
-      const trimmedOwner = owner.trim();
-      setSelectedOwner(trimmedOwner);
-      setSelectedGroup('');
-      navigate(`/performance/${encodePathSegment(trimmedOwner)}`);
-    },
-    [navigate]
-  );
-
-  const handleGroupSelectPerformance = useCallback(
-    (slug: string) => {
-      const trimmedSlug = slug.trim();
-      setSelectedGroup(trimmedSlug);
-      setSelectedOwner('');
-      navigate(`/performance?group=${encodeURIComponent(trimmedSlug)}`);
-    },
-    [navigate]
-  );
-
-  const handleScopeSelectPerformance = useCallback(
-    (scope: PerformanceScope) => {
-      if (scope.kind === 'group') {
-        handleGroupSelectPerformance(scope.slug);
-      } else {
-        handleOwnerSelectPerformance(scope.owner);
-      }
-    },
-    [handleGroupSelectPerformance, handleOwnerSelectPerformance]
-  );
 
   const handleOwnerSelectPortfolio = useCallback(
     (owner: string) => {
@@ -464,7 +410,7 @@ export default function App({ onLogout }: AppProps) {
     if (nextPath) {
       navigate(nextPath, { replace: true });
     }
-    if (mode === 'instrument' && !selectedGroup && groups.length) {
+    if (mode === 'instrument' && !selectedGroup && groups.length && !readRouteScopeQuery(location.search).owner) {
       const slug = groups[0].slug;
       setSelectedGroup(slug);
       if (slug && slug !== 'all') {
@@ -495,53 +441,6 @@ export default function App({ onLogout }: AppProps) {
     location.search,
     user,
   ]);
-
-  // data fetching based on route
-  useEffect(() => {
-    if (mode === 'instrument' && selectedGroup) {
-      setLoading(true);
-      setErr(null);
-      // Fetch live group holdings data for every group slug, including "all".
-      const fetchPromise = getGroupInstruments(selectedGroup);
-      fetchPromise
-        .then(setInstruments)
-        .catch((e) => setErr(String(e)))
-        .finally(() => setLoading(false));
-    }
-  }, [mode, selectedGroup]);
-
-  // Render-only cap: never mutate the full instruments state.
-  // Same live quotes the Dashboard applies, so both pages show one valuation (#11691).
-  const liveInstrumentTickers = useMemo(
-    () =>
-      mode === 'instrument'
-        ? instruments
-            .filter(
-              (r) =>
-                !isCashInstrument({
-                  instrument_type: r.instrument_type,
-                  ticker: r.ticker,
-                })
-            )
-            .map((r) => r.ticker)
-        : [],
-    [mode, instruments]
-  );
-  const instrumentLiveQuotes = useLiveQuotes(liveInstrumentTickers);
-  const liveInstruments = useMemo(
-    () => applyLiveQuotesToInstruments(instruments, instrumentLiveQuotes),
-    [instruments, instrumentLiveQuotes]
-  );
-  const instrumentPricingDate = useMemo(
-    // The group portfolio's as_of, identical on every row: the Dashboard's date.
-    () => instruments.find((r) => r.pricing_date)?.pricing_date ?? null,
-    [instruments]
-  );
-  const visibleInstruments = useMemo(
-    () => liveInstruments.slice(0, MAX_INSTRUMENT_CATALOGUE_ROWS),
-    [liveInstruments]
-  );
-  const exportGroupLabel = selectedGroup || 'all';
 
   const portfolioGroupSlug =
     selectedOwnerGroup?.slug ?? (selectedGroup || '');
@@ -591,14 +490,6 @@ export default function App({ onLogout }: AppProps) {
     singleSelectedOwnerCompliance ??
     groupSummaryComplianceMembers ??
     emptyComplianceOwners;
-
-  const handleInstrumentExportCsv = useCallback(() => {
-    downloadInstrumentsCsv(instruments, exportGroupLabel);
-  }, [instruments, exportGroupLabel]);
-
-  const handleInstrumentExportPdf = useCallback(() => {
-    printInstrumentsPdf(instruments, exportGroupLabel);
-  }, [instruments, exportGroupLabel]);
 
   const renderMainContent = () => {
     const isDisabled =
@@ -693,6 +584,8 @@ export default function App({ onLogout }: AppProps) {
       if (destPath) return <Navigate to={destPath} replace />;
     }
 
+    const performanceTab = performanceTabForMode(mode);
+
     return (
       <>
         <AppHeader
@@ -723,87 +616,20 @@ export default function App({ onLogout }: AppProps) {
           </>
         )}
 
-        {/* INSTRUMENT VIEW */}
-        {mode === 'instrument' && groups.length > 0 && (
-          <>
-            <h1 className="mb-4 text-2xl">
-              {t('app.modes.instrument', { defaultValue: 'Instruments' })}
-            </h1>
-            {selectedGroup === 'all' && instruments.length > 0 && (
-              <div className="mb-4 rounded-lg border border-[var(--surface-card-border)] bg-[var(--surface-card-bg)] p-3">
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--surface-muted-color)]">
-                  {t('app.exportInstruments')}
-                </p>
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={handleInstrumentExportCsv}
-                    aria-label={t('app.exportInstrumentsCsvAria')}
-                    className="rounded btn-outline px-3 py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400"
-                  >
-                    {t('app.exportCsv')}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleInstrumentExportPdf}
-                    aria-label={t('app.exportInstrumentsPdfAria')}
-                    className="rounded btn-outline px-3 py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400"
-                  >
-                    {t('app.exportPdf')}
-                  </button>
-                </div>
-              </div>
-            )}
-            {instrumentPricingDate && (
-              <p
-                className="mb-2 text-sm text-[var(--summary-card-label)]"
-                data-testid="instrument-pricing-as-of"
-              >
-                {t('group.pricingAsOf', { date: instrumentPricingDate })}
-              </p>
-            )}
-            {err && <p style={{ color: 'red' }}>{err}</p>}
-            {loading ? (
-              <TableSkeleton rows={8} columns={6} label={t('app.loading')} />
-            ) : (
-              <>
-                <InstrumentTable rows={visibleInstruments} />
-                {instruments.length > MAX_INSTRUMENT_CATALOGUE_ROWS && (
-                  <p className="mt-2 text-xs text-[var(--surface-muted-color)]">
-                    {t('app.instrumentCatalogueTruncated', {
-                      shown: MAX_INSTRUMENT_CATALOGUE_ROWS.toLocaleString(),
-                      total: instruments.length.toLocaleString(),
-                      defaultValue: `Showing first ${MAX_INSTRUMENT_CATALOGUE_ROWS.toLocaleString()} of ${instruments.length.toLocaleString()} instruments.`,
-                    })}
-                  </p>
-                )}
-              </>
-            )}
-          </>
-        )}
-
-        {/* PERFORMANCE VIEW */}
-        {mode === 'performance' && (
-          <>
-            <PerformanceScopeSelector
-              owners={owners}
-              groups={groups}
-              value={
-                performanceGroupSlug
-                  ? { kind: 'group', slug: performanceGroupSlug }
-                  : performanceOwner
-                    ? { kind: 'owner', owner: performanceOwner }
-                    : null
-              }
-              onSelect={handleScopeSelectPerformance}
-            />
-            <Suspense fallback={<PortfolioDashboardSkeleton />}>
-              <PerformanceDashboard
-                owner={performanceOwner}
-                group={performanceGroupSlug}
-              />
-            </Suspense>
-          </>
+        {/* PORTFOLIO PERFORMANCE: over time, risk vs return and dividends */}
+        {performanceTab && (
+          <PortfolioPerformance
+            tab={performanceTab}
+            scope={performanceScope(performanceTab, {
+              owner: performanceOwner,
+              group: performanceGroupSlug,
+              query: redirectScope,
+              segment: redirectSegs[1],
+              selectedGroup,
+            })}
+            owners={owners}
+            groups={groups}
+          />
         )}
 
         {mode === 'transactions' && (

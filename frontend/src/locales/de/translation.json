@@ -261,7 +261,8 @@
       "trading": "Handel",
       "trail": "Prüfpfad",
       "transactions": "Transaktionen",
-      "watchlist": "Beobachtungsliste"
+      "watchlist": "Beobachtungsliste",
+      "portfolioperformance": "Portfolio-Wertentwicklung"
     },
     "operationsLink": "Verwaltung",
     "opensInSeparateTab": "(öffnet in einem separaten Tab)",
@@ -560,14 +561,15 @@
     "portfolioValue": "Portfoliowert",
     "reportingDate": "Berichtsdatum",
     "previousDate": "Vorheriges Datum",
-    "range": "Zeitraum:",
     "rangeOptions": {
       "10y": "10J",
       "1m": "1M",
       "1w": "1W",
       "1y": "1J",
       "3m": "3M",
-      "max": "MAX"
+      "max": "MAX",
+      "3y": "3J",
+      "5y": "5J"
     },
     "selectMember": "Wählen Sie ein Mitglied.",
     "timeWeightedReturn": "Zeitgewichtete Rendite",
@@ -3999,7 +4001,6 @@
     "lastUpdated": "Zuletzt aktualisiert: "
   },
   "dividends": {
-    "title": "Dividenden",
     "description": "Erhaltene Dividendenerträge nach Zeitraum und nach Position. Beträge in verschiedenen Währungen werden getrennt angezeigt, nie addiert.",
     "period": "Gruppieren nach",
     "periods": {
@@ -4726,7 +4727,7 @@
       "market": "Eine Momentaufnahme der allgemeinen Marktlage und der Indizes.",
       "movers": "Die Instrumente in Ihren Portfolios mit den größten Kursbewegungen, nach oben oder unten.",
       "instrument": "Alle Positionen nach Sektor gruppiert, mit Summen und Renditen über mehrere Zeiträume.",
-      "performance": "Renditen im Zeitverlauf für einen Eigentümer, verglichen mit einer Benchmark.",
+      "performance": "Wie sich eine Person oder der Haushalt entwickelt hat: Rendite im Zeitverlauf gegenüber einer Benchmark, Rendite gegenüber Volatilität, Wertentwicklung nach Sektor und Dividendenerträge, auf vier Registerkarten.",
       "transactions": "Käufe, Verkäufe und andere Transaktionen erfassen oder aus einer CSV-Datei importieren.",
       "dividends": "Erhaltene Dividendenerträge nach Steuerjahr, Jahr oder Monat und nach Position, mit einer Summe der letzten 12 Monate.",
       "cashdrag": "Ungenutztes Bargeld je Konto, der erfasste Zinssatz, belegte und datierte Zinssätze, die die Kontoart zulässt, und die jährliche Differenz. Nur Information und Rechnung.",
@@ -5376,16 +5377,7 @@
     }
   },
   "riskReturn": {
-    "title": "Rendite vs. Volatilität",
     "description": "Jedes Konto, jeder Inhaber und das gesamte Portfolio nach Rendite und Volatilität dargestellt, mit Marktindizes zum Vergleich. Haken Sie eine Reihe an oder ab, um sie ein- oder auszublenden, und fügen Sie beliebige Indizes oder Ticker hinzu.",
-    "group": "Portfolio",
-    "window": "Zeitraum",
-    "windows": {
-      "1y": "1 Jahr",
-      "3y": "3 Jahre",
-      "5y": "5 Jahre",
-      "10y": "10 Jahre"
-    },
     "entirePortfolio": "Gesamtes Portfolio",
     "ownerTotal": "{{owner}} (alle Konten)",
     "return": "Rendite",
@@ -5998,5 +5990,16 @@
     "valueHistory": "Wertverlauf für {{name}}",
     "valueHistoryList": "Wertverlauf",
     "balanceHistoryList": "Verlauf der Restschuld: {{lender}}"
+  },
+  "portfolioPerformance": {
+    "periodLabel": "Zeitraum:",
+    "periodUnavailable": "{{chosen}} steht für Risiko und Rendite nicht zur Verfügung, daher wird {{shown}} angezeigt.",
+    "tabs": {
+      "dividends": "Dividenden",
+      "overTime": "Im Zeitverlauf",
+      "risk": "Risiko und Rendite",
+      "sectors": "Wertentwicklung nach Sektor"
+    },
+    "tabsLabel": "Ansichten der Wertentwicklung"
   }
 }

@@ -143,12 +143,14 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     // Sits with Market overview in the first (dashboard) menu column: both
     // are market-wide reference views rather than portfolio insights.
     mode: 'instrument',
+    // The Performance by sector tab of the Portfolio performance page (#12003).
     chatPurpose:
       'Sector analysis: holdings grouped by sector and region for a group.',
-    chatParams: ['group'],
+    chatParams: ['group', 'owner'],
     routeSegment: 'instrument',
     section: 'user',
     menuCategory: 'dashboard',
+    menuMergedInto: 'performance',
     priority: 6,
     defaultPath: (context) => {
       const { group } = routeContext(context);
@@ -173,11 +175,12 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
   {
     mode: 'performance',
     chatPurpose:
-      'Portfolio returns over time against benchmarks, for an owner or a group.',
+      'Portfolio performance: returns over time against benchmarks, with Risk vs return, Performance by sector and Dividends tabs.',
     chatParams: ['owner', 'group'],
     routeSegment: 'performance',
     section: 'user',
     menuCategory: 'dashboard',
+    menuLabelKey: 'portfolioperformance',
     priority: 40,
     defaultPath: (context) => {
       const { owner, group } = routeContext(context);
@@ -205,30 +208,31 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     defaultPath: () => '/transactions',
   },
   {
-    // Received dividend income by period and holding (#7831).
+    // Received dividend income by period and holding (#7831). A tab of the
+    // Portfolio performance page (#12003).
     mode: 'dividends',
     chatPurpose: 'Dividend income received, by period and by holding.',
+    chatParams: ['owner', 'group'],
     routeSegment: 'dividends',
     section: 'user',
     menuCategory: 'dashboard',
+    menuMergedInto: 'performance',
     priority: 26,
     defaultPath: () => '/dividends',
-    routePath: '/dividends',
-    lazyComponent: lazyPage(() => import('../pages/Dividends')),
   },
   {
     // Return vs volatility scatter of the group, owners, accounts and
-    // benchmark indices.
+    // benchmark indices. A tab of the Portfolio performance page (#12003).
     mode: 'riskreturn',
     chatPurpose:
       'Return versus volatility scatter of the group, owners, accounts and benchmarks.',
+    chatParams: ['owner', 'group'],
     routeSegment: 'returns-volatility',
     section: 'user',
     menuCategory: 'dashboard',
+    menuMergedInto: 'performance',
     priority: 42,
     defaultPath: () => '/returns-volatility',
-    routePath: '/returns-volatility',
-    lazyComponent: lazyPage(() => import('../pages/RiskReturn')),
   },
   {
     // What each trade cost, and the same trades under other tariffs (#11670).

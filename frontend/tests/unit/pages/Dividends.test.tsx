@@ -178,19 +178,27 @@ describe('Dividends page', () => {
   });
 
   it('refetches for the selected owner', async () => {
-    renderPage();
+    const { rerender } = renderPage();
     await screen.findByText('NOPAY.L');
-    await screen.findByRole('option', { name: 'joe' });
 
-    fireEvent.change(screen.getByLabelText(i18n.t('owner.label'), { exact: false }), {
-      target: { value: 'joe' },
-    });
+    rerender(<Dividends owner="joe" />);
 
     await waitFor(() =>
       expect(dividendsMock).toHaveBeenLastCalledWith({ owner: 'joe' })
     );
     expect(portfolioMock).toHaveBeenCalledWith('joe');
     expect(await screen.findByText('ONLY.L')).toBeInTheDocument();
+  });
+
+  it("keeps only the group members' dividends (#12003)", async () => {
+    render(<Dividends group="adults" members={['joe']} />, {
+      wrapper: MemoryRouter,
+    });
+
+    await waitFor(() => expect(groupMock).toHaveBeenCalledWith('adults'));
+    expect(
+      await screen.findByTestId('dividends-total')
+    ).not.toHaveTextContent('£17.50');
   });
 
   it('offers a Retry that refetches after a failed load (#7115)', async () => {

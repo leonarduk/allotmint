@@ -4216,6 +4216,7 @@
     "title": "Comparaison des rendements – {{owner}}",
     "timeframe": "Période :",
     "portfolioCagr": "TCAC du portefeuille : {{value}}",
+    "cagrBasis": "Prix uniquement, sur les positions d'aujourd'hui : comment elles auraient évolué sur la période, hors dividendes et intérêts. Ce chiffre diffère du rendement pondéré dans le temps de la page Performance, qui suit les positions réellement détenues et inclut les deux.",
     "cashApy": "APY des liquidités : {{value}}"
   },
   "smokeTest": {

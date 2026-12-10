@@ -4216,6 +4216,7 @@
     "title": "Confronto dei rendimenti – {{owner}}",
     "timeframe": "Periodo:",
     "portfolioCagr": "CAGR del portafoglio: {{value}}",
+    "cagrBasis": "Solo prezzo, sulle posizioni di oggi: come si sarebbero comportate nel periodo, esclusi dividendi e interessi. Differisce dal rendimento ponderato nel tempo della pagina Performance, che segue le posizioni effettivamente detenute e li include entrambi.",
     "cashApy": "APY della liquidità: {{value}}"
   },
   "smokeTest": {

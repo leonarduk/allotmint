@@ -99,6 +99,8 @@ class Holdings:
     unpriced: list[str]
     #: Asset classes bucketed by sub-class rather than as a whole.
     split: frozenset[str] = frozenset()
+    #: Net of the negative values (overdrawn cash) left out of the buckets, so <= 0 (#11963).
+    excluded_negative: float = 0.0
 
     @property
     def total(self) -> float:
@@ -196,6 +198,7 @@ def bucket_holdings(
 
     accounts: list[AccountBucket] = []
     unpriced: set[str] = set()
+    excluded_negative = 0.0
     seen_ids: set[str] = set()
     for index, account in enumerate(portfolio.get("accounts") or []):
         label = str(account.get("display_name") or account.get("account_type") or f"Account {index + 1}")
@@ -214,13 +217,14 @@ def bucket_holdings(
                     bucket.ticker_names.setdefault(ticker, name)
                 continue
             if value <= 0:
+                excluded_negative += value
                 continue
             bucket.add(asset_class, ticker, value, name)
             if is_cash_instrument(ticker, holding.get("instrument_type")):
                 bucket.cash += value
                 bucket.literal_cash_tickers.add(ticker)
         accounts.append(bucket)
-    return Holdings(accounts=accounts, unpriced=sorted(unpriced), split=split)
+    return Holdings(accounts=accounts, unpriced=sorted(unpriced), split=split, excluded_negative=excluded_negative)
 
 
 def bucket_for_policy(portfolio: Mapping[str, Any], policy: AllocationPolicy) -> Holdings:
@@ -819,6 +823,7 @@ def build_plan(portfolio: Mapping[str, Any], policy: AllocationPolicy) -> dict[s
     return {
         "policy": policy.to_dict(),
         "total_value": round(holdings.total, 2),
+        "excluded_negative_value": round(holdings.excluded_negative, 2),
         "classes": drift,
         "class_totals": class_totals(holdings, policy),
         "sub_classes": sub_class_breakdown(

@@ -83,6 +83,9 @@ export default function HouseholdSavingsSnapshot({
               strong
             />
           </dl>
+          <p className="text-xs text-blue-100">
+            {t('pensionForecast.snapshot.priceBasis')}
+          </p>
           <Runway
             savings={savings}
             pensions={pensions}

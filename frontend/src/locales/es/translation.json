@@ -691,6 +691,8 @@
       "empty": "Sin datos de índices"
     },
     "ownerTable": {
+      "negativeValueNote": "Estos totales incluyen {{amount}} de valores negativos, como efectivo en descubierto. La Estrategia los excluye de su total.",
+      "livePriceEffect": "Los precios en directo cambian estos totales en {{amount}} respecto a los últimos precios de cierre guardados, que usan la Previsión de pensiones y la Estrategia.",
       "portfolioPct": "% de la cartera",
       "totalValue": "Valor total",
       "stockPct": "% en acciones",
@@ -2103,6 +2105,7 @@
       "chartHeading": "Retiradas de pensión y ahorros usados"
     },
     "snapshot": {
+      "priceBasis": "Valorado a los últimos precios de cierre guardados. El Panel usa precios en directo cuando los tiene, por lo que sus totales pueden diferir.",
       "pensionPot": "Fondo de pensiones",
       "grandTotal": "Total general (pensiones y ahorros)",
       "noValue": "Sin valor en libras",
@@ -4975,6 +4978,7 @@
     }
   },
   "strategy": {
+    "priceBasis": "Valorado a los últimos precios de cierre guardados. El Panel usa precios en directo cuando los tiene, por lo que sus totales pueden diferir.",
     "title": "Estrategia",
     "intro": "Elija una asignación objetivo (una estrategia integrada, una propia u objetivos personalizados), compare sus posiciones con ella y vea qué operaciones de reequilibrio, o qué aportación, la devolverían a su banda de tolerancia.",
     "owner": "Titular de la cartera",
@@ -5001,6 +5005,7 @@
       "save": "Guardar objetivos"
     },
     "drift": {
+      "excludedNegative": "Excluye {{amount}} de valores negativos, como efectivo en descubierto. Los totales del Panel y de la Previsión de pensiones sí los incluyen.",
       "ariaLabel": "Desviación de la asignación",
       "title": "Desviación",
       "col": {

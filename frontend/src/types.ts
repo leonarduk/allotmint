@@ -1944,6 +1944,8 @@ export interface UnclassifiedHolding {
 export interface RebalancePlan {
   policy: AllocationPolicy;
   total_value: number;
+  /** Negative values (overdrawn cash) left out of `total_value`; zero or less (#11963). */
+  excluded_negative_value?: number;
   classes: RebalanceClassRow[];
   /** Whole-class totals, so a sub-class policy still shows the overall mix. */
   class_totals?: RebalanceClassTotal[];

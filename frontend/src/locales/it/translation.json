@@ -691,6 +691,8 @@
       "empty": "Nessun dato sugli indici"
     },
     "ownerTable": {
+      "negativeValueNote": "Questi totali includono {{amount}} di valori negativi, come la liquidità scoperta. La Strategia li esclude dal proprio totale.",
+      "livePriceEffect": "I prezzi in tempo reale modificano questi totali di {{amount}} rispetto agli ultimi prezzi di chiusura salvati, usati da Previsione pensionistica e Strategia.",
       "portfolioPct": "% del portafoglio",
       "totalValue": "Valore totale",
       "stockPct": "% azioni",
@@ -2103,6 +2105,7 @@
       "chartHeading": "Prelievi di pensione e risparmi usati"
     },
     "snapshot": {
+      "priceBasis": "Valutato agli ultimi prezzi di chiusura salvati. La Dashboard usa i prezzi in tempo reale quando disponibili, quindi i suoi totali possono differire.",
       "pensionPot": "Montante pensionistico",
       "grandTotal": "Totale complessivo (pensioni e risparmi)",
       "noValue": "Nessun valore in sterline",
@@ -4975,6 +4978,7 @@
     }
   },
   "strategy": {
+    "priceBasis": "Valutato agli ultimi prezzi di chiusura salvati. La Dashboard usa i prezzi in tempo reale quando disponibili, quindi i suoi totali possono differire.",
     "title": "Strategia",
     "intro": "Scegli un'allocazione obiettivo (una strategia integrata, una tua o obiettivi personalizzati), poi confronta le tue posizioni e scopri quali operazioni di ribilanciamento, o quale contributo, la riporterebbero entro la tua banda di tolleranza.",
     "owner": "Titolare del portafoglio",
@@ -5001,6 +5005,7 @@
       "save": "Salva obiettivi"
     },
     "drift": {
+      "excludedNegative": "Esclude {{amount}} di valori negativi, come la liquidità scoperta. I totali di Dashboard e Previsione pensionistica li includono.",
       "ariaLabel": "Scostamento di allocazione",
       "title": "Scostamento",
       "col": {

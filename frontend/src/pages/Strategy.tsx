@@ -769,6 +769,9 @@ export default function Strategy() {
       {plan && (
         <>
           <DriftTable plan={plan} owner={selectedOwner} title={coreTitle} />
+          <p className="-mt-5 mb-6 text-xs text-[var(--surface-muted-color)]">
+            {t('strategy.priceBasis')}
+          </p>
           {plan.notes.length > 0 && (
             <ul
               className="mb-6 list-disc pl-5 text-sm text-amber-700 dark:text-amber-300"

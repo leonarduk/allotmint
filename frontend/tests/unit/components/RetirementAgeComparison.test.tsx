@@ -54,10 +54,11 @@ async function compareWith(savings: number, people = [saver]) {
   fireEvent.click(
     screen.getByRole('button', { name: 'Compare retirement ages' })
   );
+  const age = people[0].forecast.retirement_age;
   const chosen = await screen.findByText(
     people.length > 1
-      ? 'Alex retiring at 60 (your plan):'
-      : 'Retiring at 60 (your plan):'
+      ? `Alex retiring at ${age} (your plan):`
+      : `Retiring at ${age} (your plan):`
   );
   return chosen.closest('li')?.textContent ?? '';
 }
@@ -82,6 +83,18 @@ describe('RetirementAgeComparison verdict line (#11947)', () => {
     const line = await compareWith(90000);
     expect(line).toContain('the savings last to the end of the plan');
     expect(line).not.toContain('little or no margin');
+  });
+
+  it('claims no outcome when the balance is unknown (#11901)', async () => {
+    // Still working with no salary entered, so no year has a known balance.
+    const worker = {
+      ...saver,
+      forecast: { ...saver.forecast, retirement_age: 62 },
+    };
+    const line = await compareWith(90000, [worker]);
+    expect(line).toContain('the savings balance is not known');
+    expect(line).not.toContain('the savings last to');
+    expect(line).not.toContain('£0');
   });
 });
 

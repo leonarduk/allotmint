@@ -177,7 +177,8 @@
   },
   "allocation": {
     "accountCash": "{{owner}} {{account}}: {{name}}",
-    "excludedNonPositive": "Excludes {{count}} holdings with a zero or negative value (net {{amount}}), such as overdrawn cash. Dashboard totals include them, so Dashboard cash can differ from this chart.",
+    "excludedNonPositive_one": "Excludes {{count}} holding with a zero or negative value (net {{amount}}), such as overdrawn cash. Dashboard totals include it, so Dashboard cash can differ from this chart.",
+    "excludedNonPositive_other": "Excludes {{count}} holdings with a zero or negative value (net {{amount}}), such as overdrawn cash. Dashboard totals include them, so Dashboard cash can differ from this chart.",
     "showHoldings": "Show holdings",
     "allocationDescription": "Allocation shows how current portfolio value is distributed.",
     "contributionDescription": "Contribution shows which parts of the portfolio drove gains and losses.",

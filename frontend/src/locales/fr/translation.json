@@ -177,7 +177,8 @@
   },
   "allocation": {
     "accountCash": "{{owner}} {{account}}: {{name}}",
-    "excludedNonPositive": "Exclut {{count}} positions de valeur nulle ou négative (net {{amount}}), comme des liquidités à découvert. Les totaux du tableau de bord les incluent, donc les liquidités du tableau de bord peuvent différer de ce graphique.",
+    "excludedNonPositive_one": "Exclut {{count}} position de valeur nulle ou négative (net {{amount}}), comme des liquidités à découvert. Les totaux du tableau de bord l’incluent, donc les liquidités du tableau de bord peuvent différer de ce graphique.",
+    "excludedNonPositive_other": "Exclut {{count}} positions de valeur nulle ou négative (net {{amount}}), comme des liquidités à découvert. Les totaux du tableau de bord les incluent, donc les liquidités du tableau de bord peuvent différer de ce graphique.",
     "showHoldings": "Afficher les positions",
     "allocationDescription": "La répartition montre comment la valeur actuelle du portefeuille est distribuée.",
     "contributionDescription": "La contribution montre quelles parties du portefeuille ont généré les gains et les pertes.",

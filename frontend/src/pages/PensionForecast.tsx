@@ -52,7 +52,10 @@ import { usePortfolioAccounts } from "../hooks/usePortfolioAccounts";
 import { personSnapshot } from "../utils/householdSnapshot";
 import CombinedPensionCashflow from "../components/CombinedPensionCashflow";
 import RetirementAgeComparison from "../components/RetirementAgeComparison";
-import type { CashflowPerson } from "../utils/pensionCashflow";
+import {
+  retirementDate,
+  type CashflowPerson,
+} from "../utils/pensionCashflow";
 import { netRetirementIncome } from "../utils/pensionPots";
 import {
   DEFAULT_DEATH_AGE,
@@ -181,17 +184,21 @@ export default function PensionForecast() {
   const partnerPortfolio = usePortfolioAccounts(partner);
   const [currentAge, setCurrentAge] = useState<number | null>(null);
   const [retirementAge, setRetirementAge] = useState<number | null>(null);
+  const [dob, setDob] = useState<string | null>(null);
   // The runway divides by today's full budget; lines with end years stop before
   // or after retirement, so show what the first retired year costs (#11911).
   const retirementSpendingNote = (() => {
     if (!budget.expense_items?.length) return undefined;
-    if (currentAge === null || retirementAge === null) return undefined;
-    const year =
-      new Date().getFullYear() + Math.max(0, retirementAge - currentAge);
+    if (!dob || retirementAge === null) return undefined;
+    // The cashflow table's first retired row: the birthday year, never the
+    // fractional current age, and no earlier than this year (#11956).
+    const year = Math.max(
+      new Date().getFullYear(),
+      retirementDate(dob, retirementAge).getFullYear(),
+    );
     const monthly = monthlyExpenses(budget, year);
     return monthly === undefined ? undefined : { monthly, year };
   })();
-  const [dob, setDob] = useState<string | null>(null);
   const [forecastStatePensionAge, setForecastStatePensionAge] = useState<
     number | null
   >(null);

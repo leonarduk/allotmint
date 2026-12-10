@@ -2342,6 +2342,41 @@ describe("PensionForecast page", () => {
     expect(screen.getByText(/set by your budget's line items/i)).toBeInTheDocument();
   });
 
+  it("names a whole first retired year in the runway note (#11956)", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+    ]);
+    mockGetPensionSettings.mockResolvedValue({
+      expense_items: [
+        { label: "Mortgage", amount: 900, frequency: "monthly", end_year: 2029 },
+        { label: "Groceries", amount: 400, frequency: "monthly" },
+      ],
+    });
+    mockGetPensionForecast.mockResolvedValue({
+      forecast: Array.from({ length: 12 }, (_, i) => ({ age: 49 + i, income: 0 })),
+      projected_pot_gbp: 100000,
+      pension_pot_gbp: 80000,
+      current_age: 49.6016,
+      retirement_age: 55,
+      dob: "1977-03-01",
+      earliest_retirement_age: null,
+    });
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+    await userEvent.click(await readyForecastButton());
+
+    expect(
+      await screen.findByText(/first retired year \(2032\)/i),
+    ).toBeInTheDocument();
+    // The same year as the table's first retired row.
+    const table = screen.getByRole("table", { name: /^cashflow$/i });
+    const firstRetired = within(table)
+      .getAllByRole("row")
+      .find((row) => /retired/i.test(row.textContent ?? ""));
+    expect(firstRetired).toHaveTextContent(/^2032/);
+  });
+
   it("saves the year a budget line ends", async () => {
     mockGetOwners.mockResolvedValue([
       { owner: "alex", full_name: "Alex Example", accounts: [] },

@@ -63,6 +63,6 @@ The page and `manifest.json` list what a backup leaves out, and why. In short:
   household's JSON compresses far below this.
 - On AWS, `settings.json` and approvals are kept only in Lambda's temporary storage
   today, so a backup taken there may not contain them.
-- On AWS, a `person.json` in the read-only `accounts/` prefix takes precedence over a
-  restored copy. Documents that exist only in the read-only prefix are kept, not
-  removed.
+- On AWS the app reads a `person.json` in the read-only `accounts/` prefix before any
+  writable copy, so a restore keeps it as it is and shows it as "kept". Documents that
+  exist only in the read-only prefix are kept too, never changed or removed.

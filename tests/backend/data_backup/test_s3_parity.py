@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pytest
@@ -84,3 +85,21 @@ def test_a_document_only_in_the_read_only_prefix_is_exported_and_kept(local_back
     assert results[0].kept_read_only == ["account/legacy.json"]
     exported = _documents(export_backup(stores, [ALICE]).archive)
     assert exported[f"owners/{ALICE}/account/legacy.json"] == {"note": "from the shared dataset"}
+
+
+def test_a_read_only_person_file_is_kept_not_shadowed_by_a_writable_copy(local_backup, s3_stores, tmp_path):
+    """The app reads a shared ``person.json`` before a writable one, so a restore must leave it be."""
+    stores, fake = s3_stores
+    shared = {"owner": ALICE, "dob": "1975-06-01", "email": ALICE_EMAIL, "viewers": ["viewer@example.com"]}
+    fake.objects[(BUCKET, f"accounts/{ALICE}/person.json")] = json.dumps(shared).encode("utf-8")
+    caller = Caller(identity=None, is_admin=True, accounts_root=tmp_path)
+
+    preview = preview_restore(stores, local_backup, caller)
+    changes = {c.path: c.change for c in preview.owners[0].changes}
+    results = restore_backup(stores, local_backup, caller, [ALICE], preview.archive_sha256)
+
+    assert changes["account/person.json"] == "kept_read_only"
+    assert results[0].kept_read_only == ["account/person.json"]
+    assert "account/person.json" not in results[0].written
+    assert (BUCKET, f"writable-accounts/{ALICE}/person.json") not in fake.objects
+    assert _documents(export_backup(stores, [ALICE]).archive)[f"owners/{ALICE}/account/person.json"] == shared

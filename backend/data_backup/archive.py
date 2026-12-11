@@ -22,11 +22,13 @@ import re
 import zipfile
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
-from typing import Any, Literal, Optional
+from typing import Any, Final, Literal, Optional
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field
 
-FORMAT = "allotmint-backup"
+from backend.data_backup.problems import model_problem
+
+FORMAT: Final = "allotmint-backup"
 SCHEMA_VERSION = 1
 SUPPORTED_SCHEMA_VERSIONS = frozenset({1})
 MANIFEST_NAME = "manifest.json"
@@ -196,16 +198,14 @@ def _read_manifest(archive: zipfile.ZipFile, infos: dict[str, zipfile.ZipInfo]) 
     try:
         raw = json.loads(archive.read(infos[MANIFEST_NAME]).decode("utf-8"))
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-        raise ArchiveError([f"manifest.json is not valid JSON: {exc}"]) from exc
+        raise ArchiveError(["manifest.json is not valid JSON"]) from exc
     if isinstance(raw, dict) and raw.get("format") == FORMAT:
         version = raw.get("schema_version")
         if version not in SUPPORTED_SCHEMA_VERSIONS:
             raise ArchiveError([f"Backup schema version {version!r} is not supported by this version of the app"])
-    try:
-        return Manifest.model_validate(raw)
-    except ValidationError as exc:
-        details = [f"manifest.json: {'.'.join(str(p) for p in err['loc'])}: {err['msg']}" for err in exc.errors()]
-        raise ArchiveError(details) from exc
+    if problem := model_problem(Manifest, raw):
+        raise ArchiveError([f"manifest.json: {problem}"])
+    return Manifest.model_validate(raw)
 
 
 def _read_listed_files(
@@ -258,8 +258,8 @@ def _parse_documents(manifest: Manifest, contents: dict[str, bytes]) -> dict[str
             continue
         try:
             document = json.loads(contents[entry.path].decode("utf-8"))
-        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-            problems.append(f"{entry.path}: not valid JSON ({exc})")
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            problems.append(f"{entry.path}: not valid JSON")
             continue
         rel = entry.path[len(f"{OWNERS_DIR}/{entry.owner}/") :]
         documents[entry.owner][rel] = document

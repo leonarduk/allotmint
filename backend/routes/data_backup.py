@@ -59,7 +59,8 @@ def _stores(request: Request, *, writable: bool) -> BackupStores:
         raise HTTPException(status_code=400, detail=_READ_ONLY_DETAIL)
     shared = None
     if isinstance(store, S3AccountsStore):
-        shared = S3AccountsStore(bucket=store.bucket, prefix=PLOTS_PREFIX.strip("/"), client=store.client)
+        s3_store: S3AccountsStore = store
+        shared = S3AccountsStore(bucket=s3_store.bucket, prefix=PLOTS_PREFIX.strip("/"), client=s3_store.client)
     return BackupStores(accounts=store, data_root=_accounts_root(request).parent, shared_accounts=shared)
 
 

@@ -6,7 +6,8 @@ so a backup taken from local files restores into S3 and the other way round:
 * ``account/<file>.json``: every JSON document in the owner's folder (person,
   accounts, ledgers, ``settings.json``, approvals, legacy files) through the
   writable accounts store. On AWS the read-only ``accounts/`` prefix is read
-  too; a writable copy wins, as it does when the app reads.
+  too, in the order the app reads: a writable copy wins, except for
+  ``person.json``, whose read-only copy wins (``data_loader.person_meta_keys``).
 * ``investment_plan.json``, ``decision_journal.json``,
   ``contribution_schedule.json``: :class:`~backend.common.owner_documents.OwnerDocumentStore`.
 * ``retirement_readiness.json``, ``plan_briefs.json``: the owner's history documents.
@@ -18,13 +19,14 @@ What a backup leaves out, and why, is :data:`NOT_INCLUDED`.
 from __future__ import annotations
 
 import json
+import logging
 import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Mapping, Optional
 
 from botocore.exceptions import BotoCoreError, ClientError
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field
 
 from backend.allowance_guardian.schedule import SCHEDULE_DOCUMENTS, parse_schedule
 from backend.common.account_models import ACCOUNT_METADATA_STEMS, AccountRecord, PersonMetadata
@@ -37,13 +39,19 @@ from backend.common.pension_snapshots import snapshots_storage
 from backend.common.storage import FileJSONStorage, JSONStorage
 from backend.common.user_config import validate_stored_user_config
 from backend.data_backup.archive import NotIncluded
+from backend.data_backup.problems import NOT_AN_OBJECT, model_problem, owner_mismatch, parse_problem
 from backend.decision_journal.store import JOURNAL_DOCUMENTS, Journal
+from backend.logging_setup import sanitise_log_value
 from backend.plan_brief import store as plan_brief_store
 from backend.retirement import history as readiness_history
 
+logger = logging.getLogger(__name__)
+
 AccountsStore = LocalAccountsStore | S3AccountsStore
+Validator = Callable[[str, Any], Optional[str]]
 
 ACCOUNT_DIR = "account/"
+PERSON_FILE = "person.json"
 _FILE_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._ -]{0,99}\.json$")
 _TRANSACTIONS_SUFFIX = "_transactions.json"
 
@@ -75,20 +83,32 @@ class PensionSnapshot(BaseModel):
 
 
 def account_file_names(stores: BackupStores, owner: str) -> tuple[list[str], set[str]]:
-    """``owner``'s JSON documents, and those only the read-only shared prefix holds."""
+    """``owner``'s JSON documents, and those a restore cannot change.
+
+    A restore cannot change a document only the read-only shared prefix holds,
+    nor a shared ``person.json``: the app reads that copy before any writable one.
+    """
     writable = {name for name in stores.accounts.list_owner_files(owner) if _FILE_RE.match(name)}
     shared: set[str] = set()
     if stores.shared_accounts is not None:
         shared = {name for name in stores.shared_accounts.list_owner_files(owner) if _FILE_RE.match(name)}
-    return sorted(writable | shared), shared - writable
+    return sorted(writable | shared), (shared - writable) | (shared & {PERSON_FILE})
 
 
 def read_account_file(stores: BackupStores, owner: str, name: str) -> Optional[dict[str, Any]]:
-    """One owner-folder document, the writable copy first; ``None`` when unreadable or absent."""
-    document = stores.accounts.read_document(owner, name)
-    if document is None and stores.shared_accounts is not None:
-        document = stores.shared_accounts.read_document(owner, name)
-    return document
+    """One owner-folder document as the app reads it; ``None`` when unreadable or absent.
+
+    The writable copy comes first, except for ``person.json``, whose read-only
+    shared copy the app reads first (``data_loader.person_meta_keys``).
+    """
+    stores_in_order = [stores.accounts, stores.shared_accounts]
+    if name == PERSON_FILE:
+        stores_in_order.reverse()
+    for store in stores_in_order:
+        document = store.read_document(owner, name) if store is not None else None
+        if document is not None:
+            return document
+    return None
 
 
 def write_account_file(stores: BackupStores, owner: str, name: str, document: Mapping[str, Any]) -> None:
@@ -113,7 +133,7 @@ class OwnerDocumentKind:
     read: Callable[[BackupStores, str], Optional[Any]]
     write: Callable[[BackupStores, str, dict[str, Any]], None]
     delete: Callable[[BackupStores, str], None]
-    validate: Callable[[str, Any], None]
+    validate: Validator
 
 
 def _load_existing(storage: JSONStorage) -> Optional[dict[str, Any]]:
@@ -136,29 +156,22 @@ def _delete(storage: JSONStorage) -> None:
     storage.delete()  # type: ignore[attr-defined]
 
 
-def _owner_matches(owner: str, document: Mapping[str, Any]) -> None:
-    """Refuse a document naming another owner: the app would file it under that owner."""
-    stored = document.get("owner")
-    if stored is not None and (not isinstance(stored, str) or stored.strip().casefold() != owner.casefold()):
-        raise ValueError(f"owner is {stored!r}, not {owner!r}")
-
-
-def _validate_list_document(key: str) -> Callable[[str, Any], None]:
-    def validate(owner: str, document: Any) -> None:
+def _validate_list_document(key: str) -> Validator:
+    def validate(owner: str, document: Any) -> Optional[str]:
         if not isinstance(document, dict):
-            raise ValueError("expected a JSON object")
-        _owner_matches(owner, document)
+            return NOT_AN_OBJECT
         items = document.get(key, [])
         if not isinstance(items, list) or not all(isinstance(item, dict) for item in items):
-            raise ValueError(f"{key} must be a list of objects")
+            return f"{key} must be a list of objects"
+        return owner_mismatch(owner, document.get("owner"))
 
     return validate
 
 
-def _validate_journal(owner: str, document: Any) -> None:
-    journal = Journal.model_validate(document)
-    if journal.owner != owner:
-        raise ValueError(f"owner is {journal.owner!r}, not {owner!r}")
+def _validate_journal(owner: str, document: Any) -> Optional[str]:
+    if not isinstance(document, dict):
+        return NOT_AN_OBJECT
+    return model_problem(Journal, document) or owner_mismatch(owner, document.get("owner"))
 
 
 def _snapshot_entry(stores: BackupStores, owner: str) -> Optional[Any]:
@@ -189,7 +202,7 @@ OWNER_DOCUMENT_KINDS: tuple[OwnerDocumentKind, ...] = (
         read=lambda s, o: PLAN_DOCUMENTS.read(o, s.data_root),
         write=lambda s, o, d: _ignore_path(PLAN_DOCUMENTS.write(o, d, s.data_root)),
         delete=lambda s, o: PLAN_DOCUMENTS.delete(o, s.data_root),
-        validate=lambda o, d: _ignore_path(parse_plan(d, o)),
+        validate=lambda o, d: parse_problem(lambda: parse_plan(d, o), "investment plan"),
     ),
     OwnerDocumentKind(
         rel="decision_journal.json",
@@ -203,7 +216,7 @@ OWNER_DOCUMENT_KINDS: tuple[OwnerDocumentKind, ...] = (
         read=lambda s, o: SCHEDULE_DOCUMENTS.read(o, s.data_root),
         write=lambda s, o, d: _ignore_path(SCHEDULE_DOCUMENTS.write(o, d, s.data_root)),
         delete=lambda s, o: SCHEDULE_DOCUMENTS.delete(o, s.data_root),
-        validate=lambda o, d: _ignore_path(parse_schedule(d, o)),
+        validate=lambda o, d: parse_problem(lambda: parse_schedule(d, o), "contribution schedule"),
     ),
     OwnerDocumentKind(
         rel="retirement_readiness.json",
@@ -224,7 +237,7 @@ OWNER_DOCUMENT_KINDS: tuple[OwnerDocumentKind, ...] = (
         read=_snapshot_entry,
         write=_write_snapshot_entry,
         delete=_delete_snapshot_entry,
-        validate=lambda o, d: _ignore_path(PensionSnapshot.model_validate(d)),
+        validate=lambda o, d: model_problem(PensionSnapshot, d),
     ),
 )
 KINDS_BY_REL = {kind.rel: kind for kind in OWNER_DOCUMENT_KINDS}
@@ -237,113 +250,117 @@ def _ignore_path(_: Any) -> None:
 # --- validation of owner-folder documents ------------------------------------
 
 
-def _validate_settings(owner: str, document: Any) -> None:
+def _validate_settings(owner: str, document: Any) -> Optional[str]:
     del owner
     if not isinstance(document, dict):
-        raise ValueError("expected a JSON object")
-    PensionForecastSettings.model_validate(document.get(PENSION_SETTINGS_KEY) or {})
+        return NOT_AN_OBJECT
     policy = document.get(POLICY_KEY)
-    if policy is not None:
-        if not isinstance(policy, dict):
-            raise ValueError(f"{POLICY_KEY} must be an object")
-        parse_policy(policy)
-    validate_stored_user_config(document)
+    if policy is not None and not isinstance(policy, dict):
+        return f"{POLICY_KEY} must be an object"
+    pension = model_problem(PensionForecastSettings, document.get(PENSION_SETTINGS_KEY) or {})
+    if pension:
+        return f"{PENSION_SETTINGS_KEY}: {pension}"
+    if policy is not None and (problem := parse_problem(lambda: parse_policy(policy), "allocation policy")):
+        return f"{POLICY_KEY}: {problem}"
+    return parse_problem(lambda: validate_stored_user_config(document), "settings document")
 
 
-def _validate_person(owner: str, document: Any) -> None:
+def _validate_person(owner: str, document: Any) -> Optional[str]:
     if not isinstance(document, dict):
-        raise ValueError("expected a JSON object")
-    _owner_matches(owner, document)
-    PersonMetadata.model_validate(document)
+        return NOT_AN_OBJECT
+    return owner_mismatch(owner, document.get("owner")) or model_problem(PersonMetadata, document)
 
 
-def _validate_ledger(owner: str, account: str, document: Any) -> None:
+def _transaction_problem(owner: str, account: str, number: int, row: Any) -> Optional[str]:
+    """Why ledger row ``number`` cannot be restored, or ``None``.
+
+    A row naming another owner is refused: the transactions API lets a row's own
+    ``owner`` win over its file's, so it would be reported as that owner's.
+    """
     from backend.routes.transactions import Transaction
 
+    if not isinstance(row, dict):
+        return f"transaction {number} is not an object"
+    if problem := owner_mismatch(owner, row.get("owner")):
+        return f"transaction {number}: {problem}"
+    if problem := model_problem(Transaction, {**row, "owner": owner, "account": account}):
+        return f"transaction {number}: {problem}"
+    return None
+
+
+def _validate_ledger(owner: str, account: str, document: Any) -> Optional[str]:
     if not isinstance(document, dict):
-        raise ValueError("expected a JSON object")
-    _owner_matches(owner, document)
+        return NOT_AN_OBJECT
     rows = document.get("transactions", [])
     if not isinstance(rows, list):
-        raise ValueError("transactions must be a list")
-    for index, row in enumerate(rows):
-        if not isinstance(row, dict):
-            raise ValueError(f"transaction {index + 1} is not an object")
-        try:
-            Transaction.model_validate({**row, "owner": owner, "account": account})
-        except ValidationError as exc:
-            raise ValueError(f"transaction {index + 1}: {_first_error(exc)}") from exc
+        return "transactions must be a list"
+    if problem := owner_mismatch(owner, document.get("owner")):
+        return problem
+    for number, row in enumerate(rows, start=1):
+        if problem := _transaction_problem(owner, account, number, row):
+            return problem
+    return None
 
 
-def _validate_dated_list(key: str, date_key: str) -> Callable[[str, Any], None]:
-    def validate(owner: str, document: Any) -> None:
-        del owner
+def _validate_dated_list(key: str, date_key: str) -> Validator:
+    def validate(owner: str, document: Any) -> Optional[str]:
+        if isinstance(document, dict) and (problem := owner_mismatch(owner, document.get("owner"))):
+            return problem
         items = document.get(key) if isinstance(document, dict) else document
         if not isinstance(items, list):
-            raise ValueError(f"expected a list of {key}")
-        for index, item in enumerate(items):
+            return f"expected a list of {key}"
+        for number, item in enumerate(items, start=1):
             if not isinstance(item, dict) or not isinstance(item.get("ticker"), str):
-                raise ValueError(f"{key} entry {index + 1} needs a ticker")
+                return f"{key} entry {number} needs a ticker"
             if not isinstance(item.get(date_key, item.get("date")), str):
-                raise ValueError(f"{key} entry {index + 1} needs {date_key}")
+                return f"{key} entry {number} needs {date_key}"
+        return None
 
     return validate
 
 
-def _validate_object(owner: str, document: Any) -> None:
+def _validate_object(owner: str, document: Any) -> Optional[str]:
     del owner
+    return None if isinstance(document, dict) else NOT_AN_OBJECT
+
+
+def _validate_account(owner: str, document: Any) -> Optional[str]:
     if not isinstance(document, dict):
-        raise ValueError("expected a JSON object")
+        return NOT_AN_OBJECT
+    return owner_mismatch(owner, document.get("owner")) or model_problem(AccountRecord, document)
 
 
-def _validate_account(owner: str, document: Any) -> None:
-    if not isinstance(document, dict):
-        raise ValueError("expected a JSON object")
-    _owner_matches(owner, document)
-    AccountRecord.model_validate(document)
-
-
-_FOLDER_VALIDATORS: dict[str, Callable[[str, Any], None]] = {
-    "person.json": _validate_person,
+_FOLDER_VALIDATORS: dict[str, Validator] = {
+    PERSON_FILE: _validate_person,
     "settings.json": _validate_settings,
     "approvals.json": _validate_dated_list("approvals", "approved_on"),
     "approval_requests.json": _validate_dated_list("requests", "requested_on"),
 }
 
 
-def _first_error(exc: ValidationError) -> str:
-    err = exc.errors()[0]
-    location = ".".join(str(part) for part in err["loc"])
-    return f"{location}: {err['msg']}" if location else err["msg"]
-
-
-def _validate_folder_document(owner: str, name: str, document: Any) -> None:
+def _validate_folder_document(owner: str, name: str, document: Any) -> Optional[str]:
     if not _FILE_RE.match(name):
-        raise ValueError("not a file name an owner folder uses")
+        return "not a file name an owner folder uses"
     if name in _FOLDER_VALIDATORS:
-        _FOLDER_VALIDATORS[name](owner, document)
-    elif name.endswith(_TRANSACTIONS_SUFFIX):
-        _validate_ledger(owner, name.removesuffix(_TRANSACTIONS_SUFFIX), document)
-    elif name.removesuffix(".json").lower() in ACCOUNT_METADATA_STEMS:
-        _validate_object(owner, document)
-    else:
-        _validate_account(owner, document)
+        return _FOLDER_VALIDATORS[name](owner, document)
+    if name.endswith(_TRANSACTIONS_SUFFIX):
+        return _validate_ledger(owner, name.removesuffix(_TRANSACTIONS_SUFFIX), document)
+    if name.removesuffix(".json").lower() in ACCOUNT_METADATA_STEMS:
+        return _validate_object(owner, document)
+    return _validate_account(owner, document)
 
 
 def validate_document(owner: str, rel: str, document: Any) -> Optional[str]:
-    """Why ``document`` cannot be restored as ``owner``'s ``rel``, or ``None`` when it can."""
-    try:
-        if rel.startswith(ACCOUNT_DIR):
-            _validate_folder_document(owner, rel[len(ACCOUNT_DIR) :], document)
-        elif rel in KINDS_BY_REL:
-            KINDS_BY_REL[rel].validate(owner, document)
-        else:
-            return "not something a backup holds"
-    except ValidationError as exc:
-        return _first_error(exc)
-    except ValueError as exc:
-        return str(exc)
-    return None
+    """Why ``document`` cannot be restored as ``owner``'s ``rel``, or ``None`` when it can.
+
+    The text names the problem from the document and the models alone, never from
+    an exception, because it is shown to the user (see :mod:`.problems`).
+    """
+    if rel.startswith(ACCOUNT_DIR):
+        return _validate_folder_document(owner, rel[len(ACCOUNT_DIR) :], document)
+    if rel in KINDS_BY_REL:
+        return KINDS_BY_REL[rel].validate(owner, document)
+    return "not something a backup holds"
 
 
 # --- the owner's whole set ---------------------------------------------------
@@ -369,7 +386,13 @@ def read_owner_documents(stores: BackupStores, owner: str) -> tuple[dict[str, An
         try:
             document = kind.read(stores, owner)
         except (OSError, ValueError, RuntimeError, ClientError, BotoCoreError) as exc:
-            unreadable.append(f"{kind.rel} ({type(exc).__name__})")
+            logger.warning(
+                "Backup: cannot read %s for %s: %s",
+                sanitise_log_value(kind.rel),
+                sanitise_log_value(owner),
+                sanitise_log_value(type(exc).__name__),
+            )
+            unreadable.append(kind.rel)
             continue
         if document is not None:
             documents[kind.rel] = document

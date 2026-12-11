@@ -14,6 +14,7 @@ from __future__ import annotations
 import csv
 import io
 import json
+import logging
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -39,16 +40,21 @@ from backend.data_backup.archive import (
 from backend.data_backup.kinds import (
     ACCOUNT_DIR,
     NOT_INCLUDED,
+    PERSON_FILE,
     BackupStores,
     account_file_names,
     delete_document,
+    read_account_file,
     read_owner_documents,
     same_document,
     validate_document,
     write_document,
 )
+from backend.logging_setup import sanitise_log_value
 
-PERSON_PATH = f"{ACCOUNT_DIR}person.json"
+logger = logging.getLogger(__name__)
+
+PERSON_PATH = f"{ACCOUNT_DIR}{PERSON_FILE}"
 
 Change = Literal["added", "changed", "removed", "unchanged", "kept_read_only"]
 BlockedReason = Literal["not_allowed", "needs_admin"]
@@ -163,7 +169,8 @@ def _csv_copies(owner: str, documents: dict[str, Any]) -> tuple[list[ArchiveEntr
         try:
             text = export_csv(rows) if stem.endswith("_transactions") else _holdings_csv(rows)
         except (TypeError, ValueError, AttributeError) as exc:
-            problems.append(f"{owner}/{rel}: no CSV copy could be made ({type(exc).__name__})")
+            _log_failure("make a CSV copy of", owner, rel, exc)
+            problems.append(f"{owner}/{rel}: no CSV copy could be made")
             continue
         name = f"csv/{stem}.csv" if stem.endswith("_transactions") else f"csv/{stem}_holdings.csv"
         entries.append(ArchiveEntry(owner=owner, rel=name, data=text.encode("utf-8"), kind="csv_copy"))
@@ -211,7 +218,8 @@ def _acl(person: Any) -> Optional[tuple[str, frozenset[str]]]:
     if not isinstance(person, dict):
         return None
     email = person.get("email")
-    viewers = person.get("viewers") if isinstance(person.get("viewers"), list) else []
+    listed = person.get("viewers")
+    viewers: list[Any] = listed if isinstance(listed, list) else []
     return (
         email.strip().lower() if isinstance(email, str) else "",
         frozenset(v.strip().lower() for v in viewers if isinstance(v, str) and v.strip()),
@@ -236,11 +244,9 @@ def _blocked(caller: Caller, stores: BackupStores, owner: str, archived: dict[st
         ensure_owner_access(caller.identity, owner, caller.accounts_root)
     except PermissionDeniedError:
         return "not_allowed"
-    if caller.is_admin:
-        return None
-    current = stores.accounts.read_document(owner, "person.json")
-    if current is None and stores.shared_accounts is not None:
-        current = stores.shared_accounts.read_document(owner, "person.json")
+    if caller.is_admin or PERSON_PATH in _read_only_paths(stores, owner):
+        return None  # a read-only person.json is kept as it is, so a restore changes no access
+    current = read_account_file(stores, owner, PERSON_FILE)
     return None if _acl(current) == _acl(archived.get(PERSON_PATH)) else "needs_admin"
 
 
@@ -249,10 +255,12 @@ def _changes(current: dict[str, Any], desired: dict[str, Any], read_only: set[st
     for path in sorted(set(current) | set(desired)):
         if path not in current:
             change: Change = "added"
-        elif path not in desired:
-            change = "kept_read_only" if path in read_only else "removed"
+        elif path in desired and same_document(current[path], desired[path]):
+            change = "unchanged"
+        elif path in read_only:
+            change = "kept_read_only"  # a restore cannot change or remove it
         else:
-            change = "unchanged" if same_document(current[path], desired[path]) else "changed"
+            change = "changed" if path in desired else "removed"
         changes.append(DocumentChange(path=path, change=change))
     return changes
 
@@ -318,16 +326,17 @@ def _write_order(path: str) -> tuple[int, str]:
 
 
 def _apply(stores: BackupStores, plan: _OwnerPlan) -> OwnerResult:
-    written = []
-    for path in sorted(plan.desired, key=_write_order):
+    written, removed = [], []
+    kept = sorted(
+        path
+        for path in plan.read_only
+        if path not in plan.desired or not same_document(plan.before.get(path), plan.desired[path])
+    )
+    for path in sorted(set(plan.desired) - plan.read_only, key=_write_order):
         if path not in plan.before or not same_document(plan.before[path], plan.desired[path]):
             write_document(stores, plan.owner, path, plan.desired[path])
             written.append(path)
-    removed, kept = [], []
-    for path in sorted(set(plan.before) - set(plan.desired), key=_write_order, reverse=True):
-        if path in plan.read_only:
-            kept.append(path)
-            continue
+    for path in sorted(set(plan.before) - set(plan.desired) - plan.read_only, key=_write_order, reverse=True):
         delete_document(stores, plan.owner, path)
         removed.append(path)
     return OwnerResult(owner=plan.owner, written=written, removed=removed, kept_read_only=kept)
@@ -336,15 +345,27 @@ def _apply(stores: BackupStores, plan: _OwnerPlan) -> OwnerResult:
 def _put_back(stores: BackupStores, plan: _OwnerPlan) -> list[str]:
     """Return ``plan.owner``'s objects to how they were; what could not be put back."""
     problems = []
-    for path in sorted(set(plan.before) | set(plan.desired), key=_write_order):
+    for path in sorted((set(plan.before) | set(plan.desired)) - plan.read_only, key=_write_order):
         try:
             if path in plan.before:
                 write_document(stores, plan.owner, path, plan.before[path])
-            elif path not in plan.read_only:
+            else:
                 delete_document(stores, plan.owner, path)
         except Exception as exc:  # reported to the caller, never dropped
-            problems.append(f"{plan.owner}/{path}: {type(exc).__name__}")
+            _log_failure("put back", plan.owner, path, exc)
+            problems.append(f"{plan.owner}/{path}: could not be put back")
     return problems
+
+
+def _log_failure(action: str, owner: str, path: str, exc: BaseException) -> None:
+    """Log what failed; the problem text a caller sees never carries exception detail."""
+    logger.warning(
+        "Backup: could not %s %s/%s: %s",
+        sanitise_log_value(action),
+        sanitise_log_value(owner),
+        sanitise_log_value(path),
+        sanitise_log_value(type(exc).__name__),
+    )
 
 
 def restore_backup(

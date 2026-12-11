@@ -103,11 +103,18 @@ def test_an_archive_over_the_size_limit_is_refused(monkeypatch):
     ("rel", "document", "reason"),
     [
         ("account/isa_transactions.json", {"owner": "bob", "transactions": []}, "owner is 'bob'"),
-        ("account/isa_transactions.json", {"transactions": [{"units": "many"}]}, "transaction 1"),
+        ("account/isa_transactions.json", {"transactions": [{"units": "many"}]}, "transaction 1: units"),
+        (
+            "account/isa_transactions.json",
+            {"transactions": [{"owner": "bob", "date": "2026-01-01", "type": "DEPOSIT"}]},
+            "transaction 1: owner is 'bob'",
+        ),
         ("account/person.json", {"owner": "bob"}, "owner is 'bob'"),
-        ("account/settings.json", {"pension_forecast": {"retirement_age": 500}}, "retirement_age"),
+        ("account/person.json", {"owner": "alice", "viewers": "everyone"}, "viewers is missing or not valid"),
+        ("account/settings.json", {"pension_forecast": {"retirement_age": 500}}, "pension_forecast: retirement_age"),
         ("account/approvals.json", {"approvals": [{"approved_on": "2026-01-01"}]}, "needs a ticker"),
-        ("investment_plan.json", {"owner": "alice"}, "Field required"),
+        ("account/approvals.json", {"owner": "bob", "approvals": []}, "owner is 'bob'"),
+        ("investment_plan.json", {"owner": "alice"}, "is not a valid investment plan"),
         ("secrets.json", {}, "not something a backup holds"),
     ],
 )
@@ -115,6 +122,14 @@ def test_documents_that_would_not_load_are_refused(rel, document, reason):
     problem = validate_document("alice", rel, document)
 
     assert problem is not None and reason in problem
+
+
+def test_problem_texts_never_carry_exception_detail():
+    """Problems are shown to the user, so they name fields, never an exception's message."""
+    problem = validate_document("alice", "pension_snapshot.json", {"year": "soon"})
+
+    assert problem == "year is missing or not valid"
+    assert _problems(_zip({"manifest.json": b"{not json"})) == ["manifest.json is not valid JSON"]
 
 
 def test_an_owner_named_in_a_different_case_is_the_same_owner():

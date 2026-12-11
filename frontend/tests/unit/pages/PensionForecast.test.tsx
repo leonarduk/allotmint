@@ -1497,16 +1497,18 @@ describe("PensionForecast page", () => {
     const futureWithin = within(futurePanel);
     expect(futureWithin.getByText(/^pension pot$/i)).toBeInTheDocument();
     expect(futureWithin.getByText("£123.00")).toBeInTheDocument();
-    // projected_pot_gbp already includes the current pot (#10764). The cashflow
-    // table repeats the figure as the pot left, so read it beside its label.
+    // projected_pot_gbp already includes the current pot (#10764). The line is
+    // read on its own: the cashflow table lists the pot too (#12128).
     expect(
       futureWithin.getByText(/projected pot at 65/i).parentElement,
     ).toHaveTextContent("£40,000.00");
     expect(futureWithin.queryByText("£40,123.00")).not.toBeInTheDocument();
     await screen.findByText("Retirement income breakdown");
+    // The household cashflow is shown, so the pot-only age is left to its own
+    // solved figure (#12120).
     expect(
       screen.getByText(
-        "You're on track: projected income after estimated tax of £14,614.00 meets your desired £14,000.00. The pot alone, before tax, could cover it from age 64.",
+        "You're on track: projected annual income after estimated tax of £14,614.00 meets your desired £14,000.00.",
       ),
     ).toBeInTheDocument();
     expect(screen.getByText("State pension")).toBeInTheDocument();
@@ -1728,7 +1730,9 @@ describe("PensionForecast page", () => {
       { owner: "alex", full_name: "Alex Example", accounts: [] },
     ]);
     mockGetPensionForecast.mockResolvedValue({
-      forecast: [],
+      // Still working with no salary entered, so the household cashflow has no
+      // balance to give its own age from (#12120).
+      forecast: [{ age: new Date().getFullYear() - 1984, income: 0 }],
       // Twenty times the £1,000 draw, as the forecast projects it.
       projected_pot_gbp: 20000,
       pension_pot_gbp: 25,
@@ -2884,12 +2888,14 @@ describe("PensionForecast relative view (#10022)", () => {
   };
 
   it("replaces the £ forecast with a notice", async () => {
-    await renderPage(true);
+    const { container } = await renderPage(true);
 
     expect(await screen.findByTestId("pension-relative-view-notice")).toHaveTextContent(
       "hidden while relative view is on",
     );
-    expect(document.body.textContent).not.toMatch(/£/);
+    // Not document.body: Recharts leaves its off-screen text-measuring span
+    // there after an earlier test has drawn money ticks.
+    expect(container.textContent).not.toMatch(/£/);
   });
 
   it("renders the forecast form when relative view is off", async () => {
@@ -2945,6 +2951,12 @@ describe("PensionForecast what-if comparison (#11871, #12076)", () => {
     const button = await screen.findByRole("button", {
       name: /compare what-ifs/i,
     });
+    // The headroom figures forecast other ages on their own; let them finish.
+    await waitFor(() =>
+      expect(screen.getByTestId("headroom-age")).not.toHaveTextContent(
+        en.pensionForecast.headroom.working,
+      ),
+    );
     mockGetPensionForecast.mockClear();
     mockPutPensionSettings.mockClear();
 

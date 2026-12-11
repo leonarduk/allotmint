@@ -82,3 +82,138 @@ export function whatIfOutcome(
     ages: runOutYear === null ? '' : agesIn(people, runOutYear),
   };
 }
+
+/**
+ * Whether a cashflow lasts to the end of the plan; null when the balance is
+ * unknown. The one definition behind the headroom figures: it reads the same
+ * outcome as the what-if lines, so a change to the verdict carries through.
+ */
+export function planLasts(
+  people: CashflowPerson[],
+  rows: CashflowRow[]
+): boolean | null {
+  const { runOutYear } = whatIfOutcome(people, rows);
+  return runOutYear === undefined ? null : runOutYear === null;
+}
+
+/** No further than this many times the plan's spending is searched. */
+const MOST_SPENDING_FACTOR = 11;
+
+export type SpendingHeadroom = {
+  /**
+   * `edge`: lasts at `monthlyChange` and not at £1 a month more.
+   * `beyond`: still lasts at `monthlyChange`, the most tried.
+   * `never`: does not last even with no spending.
+   */
+  kind: 'edge' | 'beyond' | 'never';
+  /** Pounds a month against the plan's spending in `year`; negative is less. */
+  monthlyChange: number;
+  /** The plan's own monthly spending that the change is measured against. */
+  monthly: number;
+  /** The first full retired year; null when the plan has none to measure. */
+  year: number | null;
+};
+
+/** Monthly spending in the first full year with nobody working. */
+function retiredSpending(
+  plan: WhatIfPlan,
+  rows: CashflowRow[],
+  today: Date
+): { monthly: number; year: number | null } {
+  const row = rows.find(
+    (item) =>
+      item.year > today.getFullYear() &&
+      !item.survivor &&
+      item.people.every((entry) => entry.status !== 'working')
+  );
+  return row?.spending
+    ? { monthly: row.spending / 12, year: row.year }
+    : { monthly: plan.targetAnnual / 12, year: null };
+}
+
+/**
+ * The most spending at which the plan still lasts, found by bisecting on the
+ * what-if spending factor in steps of £1 a month. Every year's spending moves
+ * by the same share, as in the "lower" and "higher" what-ifs. Null when the
+ * balance is unknown or there is no spending to change.
+ */
+export function spendingHeadroom(
+  plan: WhatIfPlan,
+  today: Date
+): SpendingHeadroom | null {
+  const rows = whatIfCashflow(plan, today);
+  const now = planLasts(plan.people, rows);
+  const basis = retiredSpending(plan, rows, today);
+  if (now === null || basis.monthly <= 0) return null;
+  const lasts = (change: number) =>
+    planLasts(
+      plan.people,
+      whatIfCashflow(plan, today, 1 + change / basis.monthly)
+    ) === true;
+  const none = -Math.floor(basis.monthly);
+  let low = now ? 0 : none;
+  let high = now ? Math.ceil(basis.monthly) : 0;
+  if (!now && !lasts(none)) {
+    return { kind: 'never', monthlyChange: none, ...basis };
+  }
+  const most = basis.monthly * (MOST_SPENDING_FACTOR - 1);
+  while (now && lasts(high)) {
+    if (high >= most) {
+      return { kind: 'beyond', monthlyChange: high, ...basis };
+    }
+    low = high;
+    high *= 2;
+  }
+  while (high - low > 1) {
+    const middle = Math.floor((low + high) / 2);
+    if (lasts(middle)) low = middle;
+    else high = middle;
+  }
+  return { kind: 'edge', monthlyChange: low, ...basis };
+}
+
+export type EarliestAge =
+  /** Lasts at `age`; does not at `age - 1`. */
+  | { kind: 'earliest'; age: number }
+  /** Lasts even at `age`, the youngest that can be tried. */
+  | { kind: 'youngest'; age: number }
+  /** Lasts at no age up to `age`. */
+  | { kind: 'none'; age: number }
+  | { kind: 'unknown' };
+
+/** No later retirement age than this is tried. */
+export const OLDEST_AGE_TRIED = 75;
+
+/**
+ * The earliest retirement age at which the plan lasts, stepping a year at a
+ * time from the plan's own age: down while it lasts, otherwise up until it does.
+ * The oldest age is tried before stepping up, so a plan that lasts at no age
+ * does not forecast every one of them.
+ */
+export async function earliestLastingAge(
+  planAge: number,
+  youngest: number,
+  oldest: number,
+  lastsAt: (age: number) => Promise<boolean | null>
+): Promise<EarliestAge> {
+  const start = await lastsAt(planAge);
+  if (start === null) return { kind: 'unknown' };
+  if (start) {
+    for (let age = planAge - 1; age >= youngest; age -= 1) {
+      const lasts = await lastsAt(age);
+      if (lasts === null) return { kind: 'unknown' };
+      if (!lasts) return { kind: 'earliest', age: age + 1 };
+    }
+    return { kind: 'youngest', age: Math.min(planAge, youngest) };
+  }
+  const last = Math.max(planAge, Math.min(oldest, OLDEST_AGE_TRIED));
+  const ever = last > planAge ? await lastsAt(last) : false;
+  if (ever === null) return { kind: 'unknown' };
+  if (!ever) return { kind: 'none', age: last };
+  for (let age = planAge + 1; age < last; age += 1) {
+    const lasts = await lastsAt(age);
+    if (lasts === null) return { kind: 'unknown' };
+    if (lasts) return { kind: 'earliest', age };
+  }
+  return { kind: 'earliest', age: last };
+}

@@ -710,21 +710,45 @@ describe('CombinedPensionCashflow single-person household', () => {
         expect(text).toMatch(/Pension pots still hold £[\d.]+ at the end of/);
       });
 
-      it('shows the pot left in the cashflow table', () => {
-        const rows = planRows(pensioner(), options);
-        const { container } = renderWithI18n(
+      const tableOf = (who: CashflowPerson[]) =>
+        renderWithI18n(
           <CombinedPensionCashflow
-            people={[pensioner()]}
+            people={who}
             targetAnnual={options.targetAnnual}
             budget={{ current_expenses_monthly: options.currentMonthly }}
             isas={{ total: options.startingSavings }}
             formatMoney={(value) => `£${value.toFixed(2)}`}
           />
-        );
-        expect(container.textContent).toContain('Pension pot left');
+        ).container;
+
+      it("shows one person's pot left once in the cashflow table", () => {
+        const rows = planRows(pensioner(), options);
+        const container = tableOf([pensioner()]);
+        expect(container.textContent).not.toContain('Pension pot left');
         expect(container.querySelector('tbody tr')?.textContent).toContain(
           `£${rows[0].pensionPot.toFixed(2)}`
         );
+      });
+
+      it("adds a total pot left beside a couple's own pots", () => {
+        const sam = { ...pensioner(), owner: 'sam', name: 'Sam' };
+        const container = tableOf([pensioner(), sam]);
+        const headings = [...container.querySelectorAll('thead th')].map(
+          (cell) => cell.textContent
+        );
+        expect(headings).toContain('Pension pot left');
+        const [first] = buildCashflow(
+          [pensioner(), sam],
+          options.targetAnnual,
+          2026,
+          options.currentMonthly,
+          options.startingSavings,
+          { today: new Date(), drawdown: DEFAULT_DRAWDOWN }
+        );
+        const cells = [...container.querySelectorAll('tbody tr:first-child td')];
+        expect(
+          cells[headings.indexOf('Pension pot left') - 1]?.textContent
+        ).toBe(`£${first.pensionPot.toFixed(2)}`);
       });
     });
   });

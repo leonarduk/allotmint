@@ -222,6 +222,8 @@
     "loading": "Loading…",
     "skipToContent": "Skip to main content",
     "stillLoading": "Still working — the first load can take up to a minute.",
+    "advancedMenu": "Advanced",
+    "advancedMenuHint": "Show every page, including trading and admin tools",
     "logout": "Logout",
     "menu": "Menu",
     "menuCategories": {

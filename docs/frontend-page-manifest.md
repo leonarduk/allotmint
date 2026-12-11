@@ -68,6 +68,20 @@ That manifest is the source of truth for:
 4. Update or delete tests that covered the removed page.
 5. Run `npm --prefix frontend run test -- --run` to confirm navigation metadata still matches the remaining pages.
 
+## Simple and advanced menu
+
+The user menu has a short "simple" view for retirement planning, with an
+"Advanced" switch for the rest (#12077). `simpleMenu: true` on an entry puts it
+in the simple view, along with any tab that names it in `menuMergedInto`.
+Leave it off for a new page unless the product decision says otherwise;
+`pageManifest.test.ts` pins the list.
+
+The view only filters the menu. Routes, redirects, Help and the chat assistant
+include every page, and a tab disabled by the deployment stays hidden in both
+views. The choice is stored per browser (`allotmint.menuView`, see
+`src/lib/menuView.ts`): an empty browser starts on the simple view, and one
+that already holds app data keeps the full menu.
+
 ## Guardrails
 
 `frontend/tests/unit/pageManifest.test.ts` verifies that:

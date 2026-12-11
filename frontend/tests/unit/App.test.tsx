@@ -956,6 +956,33 @@ describe("App", () => {
     expect(await screen.findByTestId("asset-mix-tab")).toHaveTextContent(entry);
   });
 
+  it("opens an advanced page from its URL while the menu is simple (#12077)", async () => {
+    vi.doMock("@/pages/ScenarioTester", () => ({
+      default: () => <div data-testid="scenario-page" />,
+    }));
+    vi.doMock("@/api", async () => ({
+      ...(await vi.importActual<typeof import("@/api")>("@/api")),
+      getOwners: vi.fn().mockResolvedValue([]),
+      getGroups: vi.fn().mockResolvedValue([]),
+    }));
+    const { default: App } = await import("@/App");
+    const { configContext } = await import("@/ConfigContext");
+    const { saveMenuView } = await import("@/lib/menuView");
+    saveMenuView("simple");
+
+    render(
+      <configContext.Provider value={makeConfigValue()}>
+        <MemoryRouter initialEntries={["/scenario"]}>
+          <App />
+        </MemoryRouter>
+      </configContext.Provider>,
+    );
+
+    expect(await screen.findByTestId("scenario-page")).toBeInTheDocument();
+    expect(screen.getByRole("switch", { name: "Advanced" })).not.toBeChecked();
+    localStorage.clear();
+  });
+
   it("renders the holdings entry screen at /input without the Asset Mix tabs (#12032)", async () => {
     vi.doMock("@/components/TransactionsPage", () => ({
       TransactionsPage: ({ inputOnly }: { inputOnly?: boolean }) => (

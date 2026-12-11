@@ -222,6 +222,8 @@
     "last": "Último:",
     "loading": "Carregando…",
     "stillLoading": "Ainda a carregar — o primeiro carregamento pode demorar até um minuto.",
+    "advancedMenu": "Avançado",
+    "advancedMenuHint": "Mostrar todas as páginas, incluindo as ferramentas de negociação e administração",
     "logout": "Sair",
     "menu": "Menu",
     "menuCategories": {

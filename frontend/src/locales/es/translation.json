@@ -222,6 +222,8 @@
     "last": "Último:",
     "loading": "Cargando…",
     "stillLoading": "Seguimos trabajando — la primera carga puede tardar hasta un minuto.",
+    "advancedMenu": "Avanzado",
+    "advancedMenuHint": "Mostrar todas las páginas, incluidas las herramientas de trading y administración",
     "logout": "Cerrar sesión",
     "menu": "Menú",
     "menuCategories": {

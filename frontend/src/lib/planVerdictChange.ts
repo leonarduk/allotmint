@@ -163,8 +163,9 @@ export function verdictChangeText(
     );
     return lines;
   }
-  // The brief's parts are in pence: rounded together, so pennies spread over
-  // several parts are not all dropped and the named parts sum to the total.
+  // The brief's parts are pounds to the penny (summed visit by visit), not
+  // whole pounds: rounded together, so pennies spread over several parts are
+  // not all dropped and the named parts sum to the total.
   const shown = roundToTotal<ShownPart>(
     { ...change.parts_gbp, unexplained: change.unexplained_gbp ?? 0 },
     SHOWN_PARTS

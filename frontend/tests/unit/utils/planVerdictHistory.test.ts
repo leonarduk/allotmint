@@ -462,7 +462,7 @@ describe('verdict change wording (#12079)', () => {
     });
   });
 
-  it('names parts in pence (the brief) as whole pounds that add up to the total', () => {
+  it('names parts in pounds and pence (the brief) as whole pounds that add up to the total', () => {
     const brief = (
       parts: Record<(typeof VERDICT_PARTS)[number], number>,
       unexplained: number

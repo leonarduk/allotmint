@@ -7,7 +7,8 @@ import { usePlanGaps, type PlanGap, type PlanPerson } from './usePlanGaps';
 /**
  * `owner`'s saved plan, run as Pension Forecast runs it, with the people in it
  * and its data gaps. `saved` is null until this owner's result arrives, so one
- * owner's figures are never shown under another's name.
+ * owner's figures are never shown under another's name. `owners` must keep the
+ * same reference between renders, or the plan is loaded again each time.
  */
 export function useSavedPlan(
   owner: string,

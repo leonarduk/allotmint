@@ -288,6 +288,15 @@ describe('plan summary (#12100)', () => {
     );
   });
 
+  it('asks for the salary instead of showing a summary without it', async () => {
+    api.getPensionSettings.mockResolvedValue({ savings_basis: 'percent' });
+    await renderSummary();
+    expect(
+      await screen.findByText(en.planStatus.needsSalary)
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId('plan-summary-sheet')).not.toBeInTheDocument();
+  });
+
   it('covers only owners the user may see', async () => {
     // The server lists Alex alone: neither the link nor the saved partner may
     // bring Sam's plan in.

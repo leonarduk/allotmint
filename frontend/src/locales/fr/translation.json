@@ -19,7 +19,17 @@
     "wealthSummaryPotsOnly": "L'épargne n'est pas connue, seul le capital retraite est donc compté : de {{start}} en {{from}} à {{end}} en {{to}}, avec un maximum de {{peak}} en {{peakYear}}.",
     "trendSummary": "Sur {{runs}} tests du {{from}} au {{to}}, le revenu réel annuel maximal est passé de {{start}} à {{end}}."
   },
+  "closeAccountForm": {
+    "explain": "Clôturer {{account}} ? Il est masqué dans les listes et les sélecteurs. Ses transactions et son historique sont conservés, et vous pouvez le rouvrir.",
+    "date": "Date de clôture",
+    "confirm": "Clôturer le compte",
+    "failed": "Non clôturé : {{error}}"
+  },
   "accountManagement": {
+    "closeAccount": "Clôturer le compte",
+    "reopenAccount": "Rouvrir le compte",
+    "showClosed": "Afficher les comptes clôturés",
+    "closedOn": "Clôturé le {{date}}",
     "unknownUser": "Aucun utilisateur du foyer « {{value}} » : un autre est affiché.",
     "unknownAccount": "Cet utilisateur n'a pas de compte « {{value}} » : un autre est affiché.",
     "csv": {
@@ -4194,6 +4204,7 @@
     "saving": "Enregistrement..."
   },
   "transactionsFilters": {
+    "closedAccount": "{{account}} (clôturé)",
     "all": "Tous",
     "account": "Compte",
     "side": "Type",

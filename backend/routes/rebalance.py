@@ -10,6 +10,7 @@ from pydantic import BaseModel
 
 from backend.auth import get_active_user
 from backend.common import portfolio as portfolio_mod
+from backend.common.account_identity import is_closed
 from backend.common.allocation_policy import (
     SettingsUnreadableError,
     carry_cash_with_short_gilts,
@@ -99,7 +100,7 @@ def _select_accounts(portfolio: Dict[str, Any], accounts: Optional[str]) -> Tupl
     Returns the (possibly narrowed) portfolio and every account the owner has,
     so the client can keep offering the full list while a subset is selected.
     """
-    everything = portfolio.get("accounts") or []
+    everything = [a for a in portfolio.get("accounts") or [] if not is_closed(a)]
     available = [
         {
             "id": str(a.get(ACCOUNT_STEM_KEY)),

@@ -3,6 +3,8 @@ export type OwnerSummary = {
   accounts: string[];
   /** `{account: display_name}` for the accounts that have one (#11551). */
   account_labels?: Record<string, string> | null;
+  /** `{account: closed_date}` for closed accounts, which `getOwners` leaves out of `accounts` (#12161). */
+  closed_accounts?: Record<string, string> | null;
   full_name?: string | null;
   email?: string | null;
   has_transactions_artifact?: boolean;
@@ -131,6 +133,8 @@ export type Account = {
   interest_day?: string | null;
   /** Id of an entry in `GET /account-providers` (#11643). */
   provider_id?: string | null;
+  /** ISO date the account was closed; absent while it is open (#12161). */
+  closed_date?: string | null;
   currency: string;
   last_updated?: string | null;
   value_estimate_gbp: number;

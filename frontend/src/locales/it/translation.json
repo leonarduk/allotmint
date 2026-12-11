@@ -19,7 +19,17 @@
     "wealthSummaryPotsOnly": "I risparmi non sono noti, quindi si contano solo i fondi pensione: da {{start}} nel {{from}} a {{end}} nel {{to}}, con un massimo di {{peak}} nel {{peakYear}}.",
     "trendSummary": "In {{runs}} test dal {{from}} al {{to}}, il reddito reale annuo massimo è passato da {{start}} a {{end}}."
   },
+  "closeAccountForm": {
+    "explain": "Chiudere {{account}}? Viene nascosto da elenchi e selettori. Transazioni e cronologia restano e puoi riaprirlo.",
+    "date": "Data di chiusura",
+    "confirm": "Chiudi conto",
+    "failed": "Non chiuso: {{error}}"
+  },
   "accountManagement": {
+    "closeAccount": "Chiudi conto",
+    "reopenAccount": "Riapri conto",
+    "showClosed": "Mostra conti chiusi",
+    "closedOn": "Chiuso il {{date}}",
     "unknownUser": "Non esiste l'utente \"{{value}}\", quindi ne viene mostrato un altro.",
     "unknownAccount": "Questo utente non ha il conto \"{{value}}\", quindi ne viene mostrato un altro.",
     "csv": {
@@ -4194,6 +4204,7 @@
     "saving": "Salvataggio..."
   },
   "transactionsFilters": {
+    "closedAccount": "{{account}} (chiuso)",
     "all": "Tutti",
     "account": "Conto",
     "side": "Tipo",

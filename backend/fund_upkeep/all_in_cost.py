@@ -31,6 +31,7 @@ import math
 from datetime import date, timedelta
 from typing import Any, Dict, Iterable, List, Mapping, Optional
 
+from backend.common.account_identity import is_closed
 from backend.common.fund_charges import ongoing_charge_pct
 from backend.common.sector_labels import is_cash_instrument
 from backend.common.trade_fees import split_fees
@@ -158,6 +159,8 @@ def compute_all_in_cost(
     parts: Dict[tuple, Dict[str, Any]] = {}
     labels: Dict[tuple, Dict[str, Any]] = {}
     for account in portfolio.get("accounts") or []:
+        if is_closed(account):
+            continue
         key = (str(account.get("owner") or "").lower(), str(account.get("account_type") or "").lower())
         labels.setdefault(key, {"owner": account.get("owner"), "account": account.get("account_type")})
         _add_holdings(parts.setdefault(key, _empty_part()), account.get("holdings") or [])

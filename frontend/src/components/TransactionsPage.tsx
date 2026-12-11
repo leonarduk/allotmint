@@ -163,12 +163,21 @@ export function TransactionsPage({ owners, inputOnly = false }: Props) {
   // With no owner chosen an account id alone says nothing about whose it is, so
   // each option is one owner's account and choosing it selects both (#12054).
   const accountOptions = useMemo<AccountOption[]>(() => {
-    const optionsFor = (entry: OwnerSummary) =>
-      entry.accounts.map((id) => ({
+    // History filters keep closed accounts, marked as such (#12161).
+    const optionsFor = (entry: OwnerSummary) => [
+      ...entry.accounts.map((id) => ({
         id,
         owner: entry.owner,
         name: findDisplayName(entry.account_labels, id),
-      }));
+      })),
+      ...Object.keys(entry.closed_accounts ?? {}).map((id) => ({
+        id,
+        owner: entry.owner,
+        name: t('transactionsFilters.closedAccount', {
+          account: findDisplayName(entry.account_labels, id) ?? accountTypeLabel(id),
+        }),
+      })),
+    ];
     if (owner) {
       const entry = owners.find((candidate) => candidate.owner === owner);
       return entry

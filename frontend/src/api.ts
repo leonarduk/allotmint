@@ -4,6 +4,7 @@ import type { CashDragAccess, CashDragReport } from "./lib/cashDrag";
 import type { AccountInput } from "./utils/accountInputs";
 import type { AllowanceMap } from "./utils/allowanceTotals";
 import type {
+  Account,
   IsaKind,
   Provider,
   GroupPortfolio,
@@ -556,11 +557,29 @@ export const fetchText = defaultClient.fetchText;
 type OwnersParseResult = ReturnType<typeof ownersContractSchema.parse>;
 let inFlightOwnersFetch: Promise<OwnersParseResult> | null = null;
 
-/** List all owners and their available accounts. */
+// Closed accounts are left out of every current view here, in one place, so no
+// list or picker has to remember to (#12161). Only empty accounts can be
+// closed, so totals do not change.
+const withoutClosedAccountIds = <T extends OwnerSummary>(summary: T): T => {
+  const closed = new Set(Object.keys(summary.closed_accounts ?? {}).map((id) => id.toLowerCase()));
+  if (closed.size === 0) return summary;
+  return { ...summary, accounts: summary.accounts.filter((id) => !closed.has(id.toLowerCase())) };
+};
+
+// For a past date an account still counts if it was open then, so closing one
+// never rewrites an earlier figure.
+const withoutClosedAccounts = <T extends { accounts: Account[] }>(portfolio: T, asOf?: string | null): T => ({
+  ...portfolio,
+  accounts: portfolio.accounts.filter(
+    (account) => !account.closed_date || (asOf != null && asOf !== "" && account.closed_date > asOf),
+  ),
+});
+
+/** List all owners and their open accounts; `closed_accounts` names the rest. */
 export const getOwners = async () => {
   if (!inFlightOwnersFetch) {
     inFlightOwnersFetch = fetchJson<OwnerSummary[]>(`${API_BASE}/owners`)
-      .then((raw) => ownersContractSchema.parse(raw))
+      .then((raw) => ownersContractSchema.parse(raw).map(withoutClosedAccountIds))
       .finally(() => {
         inFlightOwnersFetch = null;
       });
@@ -568,17 +587,18 @@ export const getOwners = async () => {
   return inFlightOwnersFetch;
 };
 
-/** Fetch the portfolio tree for a single owner. */
+/** Fetch the portfolio tree for a single owner, open accounts only unless `includeClosed`. */
 export const getPortfolio = async (
   owner: string,
-  opts: { asOf?: string | null } = {},
+  opts: { asOf?: string | null; includeClosed?: boolean } = {},
 ) => {
   const params = new URLSearchParams();
   if (opts.asOf) params.set("as_of", opts.asOf);
   const qs = params.toString();
-  return portfolioContractSchema.parse(
+  const portfolio = portfolioContractSchema.parse(
     await fetchJson<Portfolio>(`${API_BASE}/portfolio/${owner}${qs ? `?${qs}` : ""}`),
   );
+  return opts.includeClosed ? portfolio : withoutClosedAccounts(portfolio, opts.asOf);
 };
 
 /** Retrieve return contribution aggregated by sector for an owner portfolio. */
@@ -628,16 +648,17 @@ export const getGroups = async () => {
 /** Get the aggregated portfolio for a group of owners. */
 export const getGroupPortfolio = async (
   slug: string,
-  opts: { asOf?: string | null } = {},
+  opts: { asOf?: string | null; includeClosed?: boolean } = {},
 ) => {
   const params = new URLSearchParams();
   if (opts.asOf) params.set("as_of", opts.asOf);
   const qs = params.toString();
-  return groupPortfolioContractSchema.parse(
+  const group = groupPortfolioContractSchema.parse(
     await fetchJson<GroupPortfolio>(
       `${API_BASE}/portfolio-group/${slug}${qs ? `?${qs}` : ""}`,
     ),
   );
+  return opts.includeClosed ? group : withoutClosedAccounts(group, opts.asOf);
 };
 
 // Only a backend that cannot refresh in the background (Lambda) answers
@@ -4518,6 +4539,30 @@ export const generateAccountInterest = (
       body: JSON.stringify(payload),
     },
   );
+
+export interface AccountClosureResponse {
+  status: "closed" | "reopened";
+  owner: string;
+  account: string;
+  closed_date?: string;
+}
+
+const accountClosureUrl = (owner: string, account: string, action: "close" | "reopen") =>
+  `${API_BASE}/accounts/${encodeURIComponent(owner)}/${encodeURIComponent(account)}/${action}`;
+
+/**
+ * Mark an account closed, keeping its history (#12161). The API refuses with
+ * 409 while the account still holds cash or investments.
+ */
+export const closeAccount = (owner: string, account: string, closedDate: string) =>
+  fetchJson<AccountClosureResponse>(accountClosureUrl(owner, account, "close"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ closed_date: closedDate }),
+  });
+
+export const reopenAccount = (owner: string, account: string) =>
+  fetchJson<AccountClosureResponse>(accountClosureUrl(owner, account, "reopen"), { method: "POST" });
 
 export interface DeleteAccountResponse {
   status: string;

@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import type { CashTransactionType } from "../api";
 import {
+  closeAccount,
   createCashTransaction,
   createOwner,
   createTransaction,
@@ -14,12 +15,14 @@ import {
   getOwners,
   getPortfolio,
   getTransactions,
+  reopenAccount,
   updateCashTransaction,
   updateTransaction,
 } from "../api";
 import { accountCurrency, isSterling, nativeCash } from "../components/accountFormFields";
 import { CollapsibleSection } from "../components/CollapsibleSection";
 import { AddAccountForm } from "../components/AddAccountForm";
+import { CloseAccountForm } from "../components/CloseAccountForm";
 import { EditAccountForm } from "../components/EditAccountForm";
 import { computePortfolioTotals } from "../components/PortfolioSummary";
 import { TransactionCsvImport } from "../components/TransactionCsvImport";
@@ -466,7 +469,7 @@ function NewOwnerForm({ onCreated, onCancel }: NewOwnerFormProps) {
     </form>
   );
 }
-type Panel = "new-user" | "add-account" | "edit-account" | "add-tx" | "import-tx" | null;
+type Panel = "new-user" | "add-account" | "edit-account" | "close-account" | "add-tx" | "import-tx" | null;
 
 /** One owner's portfolio, never shown under another owner. */
 function useOwnerPortfolio(owner: string, fail: (err: unknown) => void) {
@@ -479,7 +482,7 @@ function useOwnerPortfolio(owner: string, fail: (err: unknown) => void) {
     async (target: string) => {
       const request = ++latest.current;
       try {
-        const next = target ? await getPortfolio(target) : null;
+        const next = target ? await getPortfolio(target, { includeClosed: true }) : null;
         if (request === latest.current) setLoaded({ owner: target, portfolio: next, failed: false });
       } catch (err) {
         if (request !== latest.current) return;
@@ -723,15 +726,21 @@ type AccountsCardProps = {
   onAdd: () => void;
   onEdit: () => void;
   onRemove: (account: Account) => void;
+  onClose: () => void;
+  onReopen: (account: Account) => void;
   adding: boolean;
   children?: ReactNode;
 };
 
-/** One owner's accounts: add, edit, remove and pick the one to work on. */
-function AccountsCard({ owner, accounts, loadFailed, selected, onSelect, onAdd, onEdit, onRemove, adding, children }: AccountsCardProps) {
+/** One owner's accounts: add, edit, close, remove and pick the one to work on. */
+function AccountsCard({ owner, accounts, loadFailed, selected, onSelect, onAdd, onEdit, onRemove, onClose, onReopen, adding, children }: AccountsCardProps) {
   const { t } = useTranslation();
   const { demoReadOnly, reason: disabledReason } = useDemoReadOnly();
+  const [showClosed, setShowClosed] = useState(false);
   const current = accounts.find((entry) => sameAccount(entry, selected)) ?? null;
+  const hasClosed = accounts.some((entry) => entry.closed_date);
+  // The selected account stays listed, so a link to a closed one still works.
+  const visible = accounts.filter((entry) => showClosed || !entry.closed_date || sameAccount(entry, selected));
   return (
     <section className={CARD}>
       <div className="mb-3 flex flex-wrap items-center gap-2">
@@ -751,6 +760,15 @@ function AccountsCard({ owner, accounts, loadFailed, selected, onSelect, onAdd, 
           </button>
           <button
             type="button"
+            onClick={() => (current?.closed_date ? onReopen(current) : onClose())}
+            disabled={!current || demoReadOnly}
+            title={disabledReason()}
+            className={BUTTON}
+          >
+            {t(current?.closed_date ? "accountManagement.reopenAccount" : "accountManagement.closeAccount")}
+          </button>
+          <button
+            type="button"
             onClick={() => current && onRemove(current)}
             disabled={!current || demoReadOnly}
             title={disabledReason()}
@@ -760,13 +778,19 @@ function AccountsCard({ owner, accounts, loadFailed, selected, onSelect, onAdd, 
           </button>
         </span>
       </div>
+      {hasClosed && (
+        <label className="mb-2 flex items-center gap-2 text-sm text-[var(--surface-muted-color)]">
+          <input type="checkbox" checked={showClosed} onChange={(event) => setShowClosed(event.target.checked)} />
+          {t("accountManagement.showClosed")}
+        </label>
+      )}
       {accounts.length === 0 ? (
         <p className="text-sm text-[var(--surface-muted-color)]">
           {t(loadFailed ? "accountManagement.accountsUnavailable" : "accountManagement.noAccounts")}
         </p>
       ) : (
         <ul className="flex flex-wrap gap-2">
-          {accounts.map((entry) => (
+          {visible.map((entry) => (
             <li key={entry.account_type}>
               {/* A link, so an account can be opened in a new tab; a plain
                   click selects it here (and closes any open editor). */}
@@ -786,6 +810,11 @@ function AccountsCard({ owner, accounts, loadFailed, selected, onSelect, onAdd, 
               </Link>
               {/* Beside the account link, not in it: links cannot nest. */}
               <ProviderLink providerId={entry.provider_id} className="mt-1 block text-xs" />
+              {entry.closed_date && (
+                <span className="mt-1 block text-xs text-[var(--surface-muted-color)]">
+                  {t("accountManagement.closedOn", { date: entry.closed_date })}
+                </span>
+              )}
               <AccountTotals account={entry} />
             </li>
           ))}
@@ -1016,6 +1045,16 @@ export function AccountManagement() {
     reload();
   }
 
+  async function reopen(target: Account) {
+    clearError();
+    try {
+      await reopenAccount(data.owner, target.account_type);
+      reload();
+    } catch (err) {
+      data.fail(err);
+    }
+  }
+
   async function removeRow(row: Transaction) {
     if (!row.id || !window.confirm(t("accountManagement.removeTransactionConfirm"))) return;
     clearError();
@@ -1084,6 +1123,8 @@ export function AccountManagement() {
         onAdd={() => togglePanel("add-account")}
         onEdit={() => togglePanel("edit-account")}
         onRemove={(target) => void removeAccount(target)}
+        onClose={() => togglePanel("close-account")}
+        onReopen={(target) => void reopen(target)}
       >
         {panel === "add-account" && data.owner && (
           <div className="mt-3">
@@ -1097,12 +1138,26 @@ export function AccountManagement() {
             />
           </div>
         )}
+        {panel === "close-account" && account && !account.closed_date && (
+          <div className="mt-3">
+            <CloseAccountForm
+              key={account.account_type}
+              name={accountLabel(account)}
+              onConfirm={(closedDate) => closeAccount(data.owner, account.account_type, closedDate)}
+              onClosed={() => {
+                setPanel(null);
+                reload();
+              }}
+              onCancel={() => setPanel(null)}
+            />
+          </div>
+        )}
         {panel === "edit-account" && account && (
           <div className="mt-3">
             <EditAccountForm
               key={account.account_type}
               owner={data.owner}
-              accounts={accounts}
+              accounts={accounts.filter((entry) => !entry.closed_date || entry === account)}
               defaultAccount={account.account_type}
               onSaved={() => {
                 setPanel(null);

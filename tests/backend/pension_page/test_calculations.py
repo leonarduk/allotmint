@@ -83,6 +83,18 @@ def test_cashflow_matches_page(case):
         for key in ("year", "total", "lump_sum", "spending", "savings_used", "net", "balance", "gap"):
             assert row[key] == (None if expected[key] is None else pytest.approx(expected[key])), key
     assert [row["year"] for row in calc.income_milestones(rows)] == case["expected_milestone_years"]
+    if "expected_survivor_pensions" in case:
+        # A partner's DB survivor's pension, before tax (#12097).
+        for row, expected in zip(rows, case["expected_survivor_pensions"]):
+            assert [e.get("survivor_pension", 0.0) for e in row["people"]] == pytest.approx(expected)
+
+
+def test_survivor_pension_is_absent_without_a_share():
+    """A scheme saved without ``survivor_pct`` pays nothing on, as before #12097."""
+    scheme = {"name": "Works", "annual_income_gbp": 10000.0, "normal_retirement_age": 60}
+    assert calc.survivor_pension(calc.CashflowPerson(owner="alex", forecast={}, db_pensions=(scheme,))) == 0.0
+    shared = {**scheme, "survivor_pct": 50.0}
+    assert calc.survivor_pension(calc.CashflowPerson(owner="alex", forecast={}, db_pensions=(shared,))) == 5000.0
 
 
 def test_cashflow_treats_a_missing_split_half_as_zero():

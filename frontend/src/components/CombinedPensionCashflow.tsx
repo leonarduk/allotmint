@@ -35,6 +35,7 @@ import { savingsVerdictText } from '../lib/savingsVerdictText';
 import { planRows } from '../utils/savedPlan';
 import AnnuitySummary from './AnnuitySummary';
 import PensionIncomeBreakdownTable from './PensionIncomeBreakdownTable';
+import SurvivorWhatIf from './SurvivorWhatIf';
 import type { IsaSavings } from '../utils/isaSavings';
 import { DEFAULT_DRAWDOWN, type Drawdown } from '../utils/drawdown';
 import { savingsGrowthText } from '../utils/savingsGrowth';
@@ -144,6 +145,16 @@ export default function CombinedPensionCashflow({
           ))}
         </div>
       </details>
+      {people.length > 1 && (
+        <SurvivorWhatIf
+          people={people}
+          targetAnnual={targetAnnual}
+          budget={budget}
+          isas={isas}
+          drawdown={drawdown}
+          formatMoney={formatMoney}
+        />
+      )}
       {people.length > 1 &&
         people.map((person, index) => {
           const income = retirementYearIncome(rows, index);
@@ -327,11 +338,17 @@ function PeopleSummary({
               key={`${scheme.name}-${index}`}
               className="block text-xs text-[var(--surface-muted-color)]"
             >
-              {t('pensionForecast.combine.dbPension', {
-                scheme: scheme.name,
-                amount: formatMoney(scheme.annual_income_gbp),
-                age: scheme.normal_retirement_age,
-              })}
+              {t(
+                scheme.survivor_pct
+                  ? 'pensionForecast.combine.dbPensionSurvivor'
+                  : 'pensionForecast.combine.dbPension',
+                {
+                  scheme: scheme.name,
+                  amount: formatMoney(scheme.annual_income_gbp),
+                  age: scheme.normal_retirement_age,
+                  pct: scheme.survivor_pct,
+                }
+              )}
             </span>
           ))}
           {annuity && (
@@ -1110,6 +1127,7 @@ function PersonCell({
 }) {
   const { t } = useTranslation();
   const note = 'block text-xs text-[var(--surface-muted-color)]';
+  const survivor = (entry.survivorDb ?? 0) + (entry.survivorAnnuity ?? 0);
   return (
     <td className={CELL}>
       {entry.status === 'ended' ? '—' : formatMoney(entry.income)}
@@ -1122,6 +1140,13 @@ function PersonCell({
         <span className={note}>
           {t('pensionForecast.combine.afterTax', {
             tax: formatMoney(entry.tax),
+          })}
+        </span>
+      )}
+      {survivor >= 0.5 && (
+        <span className={note}>
+          {t('pensionForecast.combine.survivorPensionCell', {
+            amount: formatMoney(survivor),
           })}
         </span>
       )}

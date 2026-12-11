@@ -1855,6 +1855,7 @@
       "personSummary": "{{name}} part à la retraite à {{age}} ans ({{date}}) avec un capital prévu de {{pot}} en argent d'aujourd'hui",
       "statePensionSummary": "Pension de l’État de {{amount}} par an à partir de {{age}} ans",
       "dbPension": "Retraite professionnelle {{scheme}} : {{amount}} par an à partir de {{age}} ans",
+      "dbPensionSurvivor": "Retraite professionnelle {{scheme}} : {{amount}} par an à partir de {{age}} ans, puis {{pct}} % en réversion au partenaire survivant",
       "combinedPot": "Capitaux prévus cumulés : {{pot}}",
       "surplus": "À partir de {{year}}, une fois les deux à la retraite, le revenu combiné après impôt est de {{total}} par an, soit {{gap}} au-dessus de l'objectif de {{spending}}.",
       "shortfall": "À partir de {{year}}, une fois les deux à la retraite, le revenu combiné après impôt est de {{total}} par an, soit {{gap}} en dessous de l'objectif de {{spending}}.",
@@ -1863,7 +1864,7 @@
       "total": "Combiné",
       "spendingByLines": "Les dépenses de chaque année, en activité ou à la retraite, sont les lignes du budget du foyer payées cette année-là ; elles changent donc quand des lignes commencent ou se terminent. Le budget d'aujourd'hui, toutes lignes comprises, est de {{target}} par an ; une année de retraite peut différer.",
       "spendingByTarget": "Les dépenses actuelles s'appliquent tant que quelqu'un travaille, puis des dépenses de retraite de {{target}} par an.",
-      "assumptions": "Tous les montants sont en argent d'aujourd'hui : les capitaux sont convertis avec une inflation de {{inflation}} % par an, et la croissance des placements choisie ci-dessus s'entend avant inflation et après frais. Le salaire est affiché après cotisation retraite, impôt sur le revenu et National Insurance, et les pensions après impôt sur le revenu (sans National Insurance), aux taux {{taxYear}} pour l'Angleterre, le pays de Galles et l'Irlande du Nord, les tranches et abattements étant supposés suivre l'inflation. {{taxFreeRule}} Le capital non imposable déjà retiré n'est pas compté. À partir de 2029, seules 2 000 £ de sacrifice salarial par an échappent à la National Insurance. {{orderRule}} Les retraits ont lieu en début d'année ; chaque capital reste sinon investi et les versements cessent quand il est épuisé. Quand un plan se termine, le capital restant revient à l'autre personne, qui y puise selon ses besoins, non imposable si le plan s'est terminé avant 75 ans et imposé sinon ; la pension d'État et la pension à prestations définies de ce plan cessent, et les dépenses du foyer tombent aux deux tiers. Les droits de succession, les pensions de réversion et les augmentations ne sont pas modélisés. {{spendingNote}} {{savingsRule}} ; les sommes ponctuelles sont en argent d'aujourd'hui. Les années sont des années civiles, sauf l'année en cours, dont seul le reste à partir d'aujourd'hui est compté. Avec le relief at source, l'avantage aux taux supérieurs est supposé réclamé auprès du HMRC.",
+      "assumptions": "Tous les montants sont en argent d'aujourd'hui : les capitaux sont convertis avec une inflation de {{inflation}} % par an, et la croissance des placements choisie ci-dessus s'entend avant inflation et après frais. Le salaire est affiché après cotisation retraite, impôt sur le revenu et National Insurance, et les pensions après impôt sur le revenu (sans National Insurance), aux taux {{taxYear}} pour l'Angleterre, le pays de Galles et l'Irlande du Nord, les tranches et abattements étant supposés suivre l'inflation. {{taxFreeRule}} Le capital non imposable déjà retiré n'est pas compté. À partir de 2029, seules 2 000 £ de sacrifice salarial par an échappent à la National Insurance. {{orderRule}} Les retraits ont lieu en début d'année ; chaque capital reste sinon investi et les versements cessent quand il est épuisé. Quand un plan se termine, le capital restant revient à l'autre personne, qui y puise selon ses besoins, non imposable si le plan s'est terminé avant 75 ans et imposé sinon ; la pension d'État et la pension à prestations définies de ce plan cessent, sauf la part de réversion saisie pour une pension à prestations définies ou une rente réversible, que l'autre personne reçoit et sur laquelle elle est imposée, et les dépenses du foyer tombent aux deux tiers. Les augmentations réelles de salaire ne sont pas modélisées. {{spendingNote}} {{savingsRule}} ; les sommes ponctuelles sont en argent d'aujourd'hui. Les années sont des années civiles, sauf l'année en cours, dont seul le reste à partir d'aujourd'hui est compté. Avec le relief at source, l'avantage aux taux supérieurs est supposé réclamé auprès du HMRC.",
       "status": {
         "working": "{{age}} ans, en activité",
         "retired": "{{age}} ans, à la retraite",
@@ -1887,6 +1888,7 @@
       "balanceNegative": "L'épargne cumulée passe sous zéro en {{year}} : les dépenses dépassent ce que couvrent revenus et épargne.",
       "balanceUnknown": "L'épargne cumulée n'est pas affichée à partir de {{year}} : saisissez le salaire ou les dépenses actuelles manquants.",
       "afterTax": "après {{tax}} d'impôt",
+      "survivorPensionCell": "dont {{amount}} de réversion",
       "breakdownHeading": "{{name}} : revenu en {{year}}, première année de retraite (avant impôt)",
       "verdictRetirementAge": "Ce constat suppose un départ à la retraite à {{age}} ans.",
       "verdictRetirementAges": "Ce constat suppose les âges de départ à la retraite suivants : {{ages}}.",
@@ -2074,6 +2076,21 @@
       "growthLowestLabel": "Croissance plus faible des placements de la retraite :",
       "growthLowest": "votre plan utilise déjà le choix de croissance le plus bas, il n'y a pas de niveau inférieur."
     },
+    "survivor": {
+      "heading": "Si l'un des deux décède en premier",
+      "helper": "Une simulation en lecture seule : le même flux de trésorerie, le plan d'une personne se terminant à l'âge choisi, pour comparer les revenus du survivant aux dépenses du foyer. Son capital revient au survivant, les pensions de réversion saisies plus haut sont versées et les dépenses tombent aux deux tiers. Rien ici ne modifie vos réglages enregistrés.",
+      "who": "Plan qui se termine en premier",
+      "age": "{{name}} : décès à l'âge de",
+      "range": "Saisissez un âge entier de {{min}} à {{max}}, avant l'âge de fin du plan de {{name}} ({{until}}).",
+      "noRange": "Le plan de {{name}} est trop court pour se terminer plus tôt.",
+      "noSurvivor": "Quand le plan de {{name}} se termine, l'autre plan est déjà terminé : il ne reste personne.",
+      "firstYearShortfall": "À partir de {{year}}, il ne reste que {{survivor}} ({{age}} ans) : revenus après impôt de {{income}} par an pour des dépenses du foyer de {{spending}}, soit {{gap}} de moins.",
+      "firstYearSurplus": "À partir de {{year}}, il ne reste que {{survivor}} ({{age}} ans) : revenus après impôt de {{income}} par an pour des dépenses du foyer de {{spending}}, soit {{gap}} de plus.",
+      "firstYearUnknown": "À partir de {{year}}, il ne reste que {{survivor}} ({{age}} ans), avec des revenus après impôt de {{income}} par an ; les dépenses du foyer ne sont pas connues, donc aucune comparaison.",
+      "pensionPaid": "Cela comprend {{amount}} par an avant impôt de pensions de réversion issues des régimes et de la rente de {{name}}.",
+      "pensionNone": "Aucune réversion n'est saisie pour les régimes à prestations définies ni la rente de {{name}} : elles cessent.",
+      "savings": "Si le plan de {{name}} se termine à {{age}} ans :"
+    },
     "jumpToResult": "Aller au résultat",
     "forecastButton": "Prévoir",
     "future": {
@@ -2157,7 +2174,7 @@
       "addLabel": "{{name}} : ajouter la rente",
       "removeLabel": "{{name}} : supprimer la rente",
       "entry": "Rente : {{price}} achète {{amount}} par an à partir de {{age}} ans. Revalorisation : {{increase}}. Taux implicite (montant ÷ prix) : {{rate}} %.",
-      "helper": "Inactive tant qu'elle n'est pas ajoutée. Utilisez votre propre devis : aucun taux n'est supposé. Les montants sont pris en monnaie d'aujourd'hui à la date d'achat. La part non imposable est d'abord prélevée sur le fonds de retraite de cette personne, puis le prix. Laissez vide pour prendre les 25 % liés au prix (ou vos versements échelonnés) ; un montant saisi est limité à 25 % du fonds et au plafond de capital non imposable. Achetée au plus tardif de l'âge choisi, de la retraite et de l'âge d'accès. Versée jusqu'à l'âge de fin du plan, puis rien pour le partenaire ou la succession.",
+      "helper": "Inactive tant qu'elle n'est pas ajoutée. Utilisez votre propre devis : aucun taux n'est supposé. Les montants sont pris en monnaie d'aujourd'hui à la date d'achat. La part non imposable est d'abord prélevée sur le fonds de retraite de cette personne, puis le prix. Laissez vide pour prendre les 25 % liés au prix (ou vos versements échelonnés) ; un montant saisi est limité à 25 % du fonds et au plafond de capital non imposable. Achetée au plus tardif de l'âge choisi, de la retraite et de l'âge d'accès. Versée jusqu'à l'âge de fin du plan. Pour une rente réversible, saisissez la part qui continue : le partenaire du plan la reçoit alors, imposée comme son propre revenu. Rien ne va à la succession.",
       "bought": "Achetée en {{year}} ({{age}} ans) pour {{price}}, soit {{amount}} sur une première année complète.",
       "taxFree": "{{amount}} non imposables sont versés du fonds en même temps.",
       "capped": "Le fonds ne couvrait pas {{requested}} après la part non imposable : le prix et le montant sont réduits en proportion.",
@@ -2165,7 +2182,9 @@
       "income": "Revenu de rente (avant impôt)",
       "summaryExcludes": "Le résumé ci-dessous repose sur le seul fonds de retraite et n'inclut pas la rente. Voir les flux de trésorerie ci-dessus.",
       "taxFreeInput": "{{name}} : capital non imposable à l'achat (£, facultatif)",
+      "jointLife": "{{name}} : part pour le partenaire survivant (%, facultatif)",
       "taxFreeAsked": "Capital non imposable demandé à l'achat : {{amount}}.",
+      "jointLifeEntry": "Réversible : {{pct}} % continuent au partenaire survivant.",
       "taxFreeCapped": "Seuls {{amount}} du capital non imposable demandé ont pu être pris."
     },
     "dbPension": {
@@ -2173,10 +2192,12 @@
       "schemeName": "{{name}} : nom du régime",
       "income": "{{name}} : pension du régime (£/an)",
       "startAge": "{{name}} : régime versé à partir de l'âge",
+      "survivorPct": "{{name}} : pension de réversion (% de celle-ci, facultatif)",
       "addLabel": "{{name}} : ajouter un régime",
       "removeLabel": "{{name}} : retirer {{scheme}}",
       "entry": "{{scheme}} : {{amount}} par an à partir de {{age}} ans",
-      "helper": "Saisissez la pension annuelle de chaque régime d'après son dernier relevé et l'âge de versement. Elle est utilisée telle quelle, en argent d'aujourd'hui, comme si elle suivait l'inflation, sans ajustement pour liquidation anticipée ou différée. Ajoutez tout capital non imposable aux sommes attendues."
+      "entrySurvivor": "{{scheme}} : {{amount}} par an à partir de {{age}} ans, dont {{pct}} % en réversion au partenaire survivant",
+      "helper": "Saisissez la pension annuelle de chaque régime d'après son dernier relevé et l'âge de versement. Elle est utilisée telle quelle, en argent d'aujourd'hui, comme si elle suivait l'inflation, sans ajustement pour liquidation anticipée ou différée. Ajoutez tout capital non imposable aux sommes attendues. Si le régime verse une pension de réversion, saisissez-la en pourcentage de cette pension : le partenaire du plan la reçoit, imposée comme son propre revenu, à partir de l'année où ce plan se termine."
     },
     "taper": {
       "reduced": "{{name}} : l'abattement annuel de retraite est réduit à {{allowance}} par an ({{monthly}} par mois), sur la base d'un « threshold income » de {{threshold}} et d'un « adjusted income » de {{adjusted}}.",

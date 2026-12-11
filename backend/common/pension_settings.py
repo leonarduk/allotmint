@@ -58,6 +58,10 @@ class DbPension(BaseModel):
     name: str = Field(min_length=1, max_length=100)
     annual_income_gbp: float = Field(ge=0, allow_inf_nan=False)
     normal_retirement_age: int = Field(ge=0, le=100)
+    #: Share of ``annual_income_gbp`` paid to a surviving partner once this
+    #: person's plan ends, as the scheme's statement gives it; absent pays
+    #: nothing on (#12097).
+    survivor_pct: Optional[float] = Field(None, ge=0, le=100)
 
 
 class Annuity(BaseModel):
@@ -75,6 +79,9 @@ class Annuity(BaseModel):
     increase_pct: Optional[float] = Field(None, ge=0, le=20)
     #: Tax-free cash to take at purchase; absent takes what the price brings.
     tax_free_cash_gbp: Optional[float] = Field(None, ge=0, allow_inf_nan=False)
+    #: Share of each payment that goes on to a surviving partner (a joint-life
+    #: annuity); absent is a single-life annuity that stops (#12097).
+    joint_life_pct: Optional[float] = Field(None, ge=0, le=100)
 
 
 class DrawdownSettings(BaseModel):

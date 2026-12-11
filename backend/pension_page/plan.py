@@ -122,7 +122,9 @@ def forecast_inputs(
     values["state_pension_annual"], sources["state_pension_annual"] = _pick(
         overrides, "state_pension_annual", settings.state_pension_annual, calc.FULL_NEW_STATE_PENSION_ANNUAL_GBP
     )
-    saved_db = None if settings.db_pensions is None else [p.model_dump() for p in settings.db_pensions]
+    # Unset optional fields stay out, so a plan saved before ``survivor_pct``
+    # reports its schemes exactly as before (#12097).
+    saved_db = None if settings.db_pensions is None else [p.model_dump(exclude_none=True) for p in settings.db_pensions]
     values["db_pensions"], sources["db_pensions"] = _pick(overrides, "db_pensions", saved_db, [])
     split, sources["contribution_monthly"] = _contributions(person, overrides)
     values["contribution_monthly"] = split["total"]
@@ -210,6 +212,7 @@ def _person_plan(
         salary_gross=person.settings.current_salary_annual,
         pension_method=method,
         lump_sums=tuple(person.settings.lump_sums or ()),
+        db_pensions=tuple(values["db_pensions"]),
     )
     take_home = None
     if cash.salary_gross is not None:

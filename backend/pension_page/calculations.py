@@ -221,6 +221,22 @@ class CashflowPerson:
     salary_gross: Optional[float] = None
     pension_method: str = DEFAULT_PENSION_METHOD
     lump_sums: Sequence[LumpSum] = ()
+    #: The defined benefit schemes behind the forecast, as saved (``DbPension``
+    #: fields); only ``survivor_pct`` is read here (#12097).
+    db_pensions: Sequence[Mapping[str, Any]] = ()
+
+
+def survivor_pension(person: CashflowPerson) -> float:
+    """A year of what ``person``'s schemes pay a surviving partner (pensionCashflow.ts ``survivorDbIncome``).
+
+    Each scheme pays its ``survivor_pct`` of its yearly pension, in today's
+    money, from the year the person's plan ends; a scheme without one pays
+    nothing on.
+    """
+    return sum(
+        float(scheme.get("annual_income_gbp") or 0.0) * float(scheme.get("survivor_pct") or 0.0) / 100
+        for scheme in person.db_pensions
+    )
 
 
 def retirement_date(dob: str, retirement_age: int) -> dt.date:
@@ -471,6 +487,20 @@ def _year_base(person: CashflowPerson, at: Mapping[str, Any], year: int, window:
     }
 
 
+def _pay_survivor_pensions(bases: Sequence[dict[str, Any]], share: float) -> None:
+    """Add what ended plans' schemes pay on to the survivor's taxable pension (``paySurvivorPensions``).
+
+    As with the pots, the first person whose plan has not ended is the survivor.
+    """
+    survivor = next((base for base in bases if base["status"] != "ended"), None)
+    if survivor is None:
+        return
+    paid = sum(survivor_pension(base["person"]) for base in bases if base["status"] == "ended") * share
+    if paid > 0:
+        survivor["pension"] += paid
+        survivor["survivor_pension"] = paid
+
+
 def _empty_draw() -> dict[str, Any]:
     return {"paid": 0.0, "taxable": 0.0, "pot_empty": False, "emptied": []}
 
@@ -505,7 +535,7 @@ def _person_entry(base: Mapping[str, Any], draw: Mapping[str, Any], pots: list[P
         )
         * base["share"]
     )
-    return {
+    entry = {
         "owner": person.owner,
         "age": age,
         "income": base["take_home"] * base["share"] + base["pension"] + draw["paid"] - tax,
@@ -513,6 +543,10 @@ def _person_entry(base: Mapping[str, Any], draw: Mapping[str, Any], pots: list[P
         "status": status,
         "pot_empty": draw["pot_empty"] or any(pot.holder == person.owner and pot.empty for pot in pots),
     }
+    if "survivor_pension" in base:
+        # Before tax, and already part of ``income``.
+        entry["survivor_pension"] = base["survivor_pension"]
+    return entry
 
 
 def _spending_in(
@@ -558,6 +592,7 @@ def _cashflow_year(household: "_Household", year: int, savings_available: float)
         year,
     )
     bases = [_year_base(person, timeline, year, window) for person, timeline in zip(people, timelines)]
+    _pay_survivor_pensions(bases, window["share"])
     draws = [_empty_draw() for _ in bases]
     salaries_known = all(base["status"] != "working" or base["person"].salary_gross is not None for base in bases)
     known = spending is not None and salaries_known

@@ -1855,6 +1855,7 @@
       "personSummary": "{{name}} geht mit {{age}} in den Ruhestand ({{date}}), voraussichtliches Guthaben {{pot}} in heutigem Geld",
       "statePensionSummary": "Staatliche Rente {{amount}} pro Jahr ab {{age}} Jahren",
       "dbPension": "Betriebsrente {{scheme}}: {{amount}} pro Jahr ab {{age}} Jahren",
+      "dbPensionSurvivor": "Betriebsrente {{scheme}}: {{amount}} pro Jahr ab {{age}} Jahren, danach {{pct}} % davon an einen hinterbliebenen Partner",
       "combinedPot": "Gemeinsames voraussichtliches Guthaben: {{pot}}",
       "surplus": "Ab {{year}}, wenn beide im Ruhestand sind, beträgt das gemeinsame Einkommen nach Steuern {{total}} pro Jahr, {{gap}} über eurem Ziel von {{spending}}.",
       "shortfall": "Ab {{year}}, wenn beide im Ruhestand sind, beträgt das gemeinsame Einkommen nach Steuern {{total}} pro Jahr, {{gap}} unter eurem Ziel von {{spending}}.",
@@ -1863,7 +1864,7 @@
       "total": "Gemeinsam",
       "spendingByLines": "Die Ausgaben jedes Jahres, im Beruf wie im Ruhestand, sind die Posten des Haushaltsbudgets, die in dem Jahr bezahlt werden; sie ändern sich also, wenn Posten beginnen oder enden. Das heutige Budget mit allen Posten beträgt {{target}} pro Jahr; ein Ruhestandsjahr kann davon abweichen.",
       "spendingByTarget": "Solange jemand arbeitet, gelten die aktuellen Ausgaben, danach Ruhestandsausgaben von {{target}} pro Jahr.",
-      "assumptions": "Alle Beträge in heutigem Geld: Töpfe werden mit {{inflation}} % Inflation pro Jahr umgerechnet; das oben gewählte Anlagewachstum gilt vor Inflation und nach Gebühren. Das Gehalt wird nach Rentenbeitrag, Einkommensteuer und National Insurance angezeigt, Renteneinkommen nach Einkommensteuer (ohne National Insurance), Sätze {{taxYear}} für England, Wales und Nordirland; Tarifgrenzen und Freibeträge steigen annahmegemäß mit der Inflation. {{taxFreeRule}} Bereits entnommenes steuerfreies Geld zählt nicht mit. Ab 2029 sind nur 2.000 £ Gehaltsumwandlung pro Jahr von der National Insurance befreit. {{orderRule}} Entnommen wird jeweils zu Jahresbeginn; jeder Topf bleibt ansonsten investiert, und die Zahlungen enden, wenn er leer ist. Endet ein Plan, geht der restliche Topf an die andere Person, die ihn nach Bedarf entnimmt, steuerfrei, wenn der Plan vor 75 endete, sonst steuerpflichtig; die staatliche und leistungsorientierte Rente dieses Plans entfallen, und die Haushaltsausgaben sinken auf zwei Drittel. Erbschaftsteuer, Hinterbliebenenrenten und Gehaltserhöhungen werden nicht berücksichtigt. {{spendingNote}} {{savingsRule}}; Einmalzahlungen gelten in heutigem Geld. Es zählen Kalenderjahre, außer im laufenden Jahr, von dem nur der Rest ab heute zählt. Bei Relief at Source wird angenommen, dass eine höhere Steuervergünstigung beim HMRC beantragt wird.",
+      "assumptions": "Alle Beträge in heutigem Geld: Töpfe werden mit {{inflation}} % Inflation pro Jahr umgerechnet; das oben gewählte Anlagewachstum gilt vor Inflation und nach Gebühren. Das Gehalt wird nach Rentenbeitrag, Einkommensteuer und National Insurance angezeigt, Renteneinkommen nach Einkommensteuer (ohne National Insurance), Sätze {{taxYear}} für England, Wales und Nordirland; Tarifgrenzen und Freibeträge steigen annahmegemäß mit der Inflation. {{taxFreeRule}} Bereits entnommenes steuerfreies Geld zählt nicht mit. Ab 2029 sind nur 2.000 £ Gehaltsumwandlung pro Jahr von der National Insurance befreit. {{orderRule}} Entnommen wird jeweils zu Jahresbeginn; jeder Topf bleibt ansonsten investiert, und die Zahlungen enden, wenn er leer ist. Endet ein Plan, geht der restliche Topf an die andere Person, die ihn nach Bedarf entnimmt, steuerfrei, wenn der Plan vor 75 endete, sonst steuerpflichtig; die staatliche und leistungsorientierte Rente dieses Plans entfallen, außer einem eingegebenen Hinterbliebenenanteil einer leistungsorientierten Rente oder einer Rente auf verbundene Leben, den die andere Person erhält und versteuert, und die Haushaltsausgaben sinken auf zwei Drittel. Reale Gehaltserhöhungen werden nicht berücksichtigt. {{spendingNote}} {{savingsRule}}; Einmalzahlungen gelten in heutigem Geld. Es zählen Kalenderjahre, außer im laufenden Jahr, von dem nur der Rest ab heute zählt. Bei Relief at Source wird angenommen, dass eine höhere Steuervergünstigung beim HMRC beantragt wird.",
       "status": {
         "working": "Alter {{age}}, berufstätig",
         "retired": "Alter {{age}}, im Ruhestand",
@@ -1887,6 +1888,7 @@
       "balanceNegative": "Das Sparguthaben fällt {{year}} unter null: Die Ausgaben übersteigen, was Einkommen und Ersparnisse decken.",
       "balanceUnknown": "Das Sparguthaben wird ab {{year}} nicht angezeigt: Fehlendes Gehalt oder aktuelle Ausgaben eintragen.",
       "afterTax": "nach {{tax}} Steuer",
+      "survivorPensionCell": "inkl. {{amount}} Hinterbliebenenrente",
       "breakdownHeading": "{{name}}: Einkommen {{year}}, im ersten Ruhestandsjahr (vor Steuern)",
       "verdictRetirementAge": "Diese Einschätzung geht vom Ruhestand mit {{age}} Jahren aus.",
       "verdictRetirementAges": "Diese Einschätzung geht von folgenden Rentenaltern aus: {{ages}}.",
@@ -2074,6 +2076,21 @@
       "growthLowestLabel": "Niedrigeres Anlagewachstum der Rente:",
       "growthLowest": "Ihr Plan verwendet bereits die niedrigste Wachstumsannahme, eine Stufe darunter gibt es nicht."
     },
+    "survivor": {
+      "heading": "Wenn einer von beiden zuerst stirbt",
+      "helper": "Ein reines Was-wäre-wenn: dieselbe Cashflow-Rechnung, wobei der Plan einer Person im gewählten Alter endet, um das Einkommen der hinterbliebenen Person mit den Haushaltsausgaben zu vergleichen. Ihr Topf geht an die hinterbliebene Person, oben eingegebene Hinterbliebenenrenten werden gezahlt, und die Ausgaben sinken auf zwei Drittel. Ihre gespeicherten Einstellungen ändern sich dadurch nicht.",
+      "who": "Wessen Plan endet zuerst",
+      "age": "{{name}}: stirbt mit",
+      "range": "Geben Sie ein ganzes Alter von {{min}} bis {{max}} ein, vor dem Planungsalter von {{name}} ({{until}}).",
+      "noRange": "Der Plan von {{name}} ist zu kurz, um früher zu enden.",
+      "noSurvivor": "Wenn der Plan von {{name}} endet, ist auch der andere Plan beendet, sodass niemand bleibt.",
+      "firstYearShortfall": "Ab {{year}} bleibt nur {{survivor}} (Alter {{age}}): Einkommen nach Steuern von {{income}} pro Jahr bei Haushaltsausgaben von {{spending}}, {{gap}} zu wenig.",
+      "firstYearSurplus": "Ab {{year}} bleibt nur {{survivor}} (Alter {{age}}): Einkommen nach Steuern von {{income}} pro Jahr bei Haushaltsausgaben von {{spending}}, {{gap}} übrig.",
+      "firstYearUnknown": "Ab {{year}} bleibt nur {{survivor}} (Alter {{age}}), mit einem Einkommen nach Steuern von {{income}} pro Jahr; die Haushaltsausgaben sind nicht bekannt, daher kein Vergleich.",
+      "pensionPaid": "Darin enthalten sind {{amount}} pro Jahr vor Steuern an Hinterbliebenenrenten aus den Plänen und der Rente von {{name}}.",
+      "pensionNone": "Für die leistungsorientierten Renten und die Rente von {{name}} ist keine Hinterbliebenenrente eingegeben, daher entfallen sie.",
+      "savings": "Wenn der Plan von {{name}} mit {{age}} endet:"
+    },
     "jumpToResult": "Zum Ergebnis springen",
     "forecastButton": "Prognose",
     "future": {
@@ -2157,7 +2174,7 @@
       "addLabel": "{{name}}: Rente hinzufügen",
       "removeLabel": "{{name}}: Rente entfernen",
       "entry": "Leibrente: {{price}} kauft {{amount}} pro Jahr ab Alter {{age}}. Erhöhung: {{increase}}. Rechnerischer Satz (Betrag ÷ Preis): {{rate}}%.",
-      "helper": "Nur aktiv, wenn hinzugefügt. Nutzen Sie Ihr eigenes Angebot: Es werden keine Rentensätze angenommen. Beträge gelten als heutige Kaufkraft zum Kaufzeitpunkt. Zuerst wird die steuerfreie Auszahlung aus dem Pensionstopf dieser Person genommen, dann der Preis. Leer lassen für die zum Preis gehörenden 25% (oder Ihre Raten); ein eingegebener Betrag ist auf 25% des Topfs und den Pauschalfreibetrag begrenzt. Gekauft zum spätesten Zeitpunkt aus gewähltem Alter, Ruhestand und Zugangsalter. Zahlung bis zum Planungsalter, danach nichts für Partner oder Nachlass.",
+      "helper": "Nur aktiv, wenn hinzugefügt. Nutzen Sie Ihr eigenes Angebot: Es werden keine Rentensätze angenommen. Beträge gelten als heutige Kaufkraft zum Kaufzeitpunkt. Zuerst wird die steuerfreie Auszahlung aus dem Pensionstopf dieser Person genommen, dann der Preis. Leer lassen für die zum Preis gehörenden 25% (oder Ihre Raten); ein eingegebener Betrag ist auf 25% des Topfs und den Pauschalfreibetrag begrenzt. Gekauft zum spätesten Zeitpunkt aus gewähltem Alter, Ruhestand und Zugangsalter. Zahlung bis zum Planungsalter. Bei einer Rente auf verbundene Leben geben Sie den weiterlaufenden Anteil ein: Die Partnerin oder der Partner im Plan erhält ihn dann und versteuert ihn als eigenes Einkommen. An den Nachlass geht nichts.",
       "bought": "Gekauft {{year}} (Alter {{age}}) für {{price}}, mit {{amount}} im ersten vollen Jahr.",
       "taxFree": "Gleichzeitig werden {{amount}} steuerfrei aus dem Topf ausgezahlt.",
       "capped": "Der Topf reichte nach der steuerfreien Auszahlung nicht für {{requested}}, daher sind Preis und Betrag anteilig gekürzt.",
@@ -2165,7 +2182,9 @@
       "income": "Renteneinkommen (vor Steuern)",
       "summaryExcludes": "Die Übersicht unten beruht nur auf dem Pensionstopf und enthält die Leibrente nicht. Siehe Cashflow oben.",
       "taxFreeInput": "{{name}}: steuerfreie Auszahlung beim Kauf (£, optional)",
+      "jointLife": "{{name}}: Anteil für einen hinterbliebenen Partner (%, optional)",
       "taxFreeAsked": "Gewünschte steuerfreie Auszahlung beim Kauf: {{amount}}.",
+      "jointLifeEntry": "Verbundene Leben: {{pct}} % laufen an einen hinterbliebenen Partner weiter.",
       "taxFreeCapped": "Nur {{amount}} der gewünschten steuerfreien Auszahlung waren möglich."
     },
     "dbPension": {
@@ -2173,10 +2192,12 @@
       "schemeName": "{{name}}: Name des Versorgungswerks",
       "income": "{{name}}: Rente aus dem Plan (£/Jahr)",
       "startAge": "{{name}}: Rente gezahlt ab Alter",
+      "survivorPct": "{{name}}: Hinterbliebenenrente (% davon, optional)",
       "addLabel": "{{name}}: Plan hinzufügen",
       "removeLabel": "{{name}}: {{scheme}} entfernen",
       "entry": "{{scheme}}: {{amount}} pro Jahr ab Alter {{age}}",
-      "helper": "Geben Sie je Plan die Jahresrente laut letzter Mitteilung und das Zahlungsalter ein. Sie wird unverändert verwendet, in heutigem Geld, als stiege sie mit der Inflation, ohne Zu- und Abschläge. Eine steuerfreie Einmalzahlung erfassen Sie unter den erwarteten Einmalzahlungen."
+      "entrySurvivor": "{{scheme}}: {{amount}} pro Jahr ab Alter {{age}}, davon {{pct}} % an einen hinterbliebenen Partner",
+      "helper": "Geben Sie je Plan die Jahresrente laut letzter Mitteilung und das Zahlungsalter ein. Sie wird unverändert verwendet, in heutigem Geld, als stiege sie mit der Inflation, ohne Zu- und Abschläge. Eine steuerfreie Einmalzahlung erfassen Sie unter den erwarteten Einmalzahlungen. Zahlt der Plan eine Hinterbliebenenrente, geben Sie sie als Prozentsatz dieser Rente ein: Die Partnerin oder der Partner im Plan erhält sie ab dem Jahr, in dem dieser Plan endet, und versteuert sie als eigenes Einkommen."
     },
     "taper": {
       "reduced": "{{name}}: Der jährliche Rentenfreibetrag ist auf {{allowance}} pro Jahr ({{monthly}} pro Monat) abgeschmolzen, ausgehend von einem Threshold Income von {{threshold}} und einem Adjusted Income von {{adjusted}}.",

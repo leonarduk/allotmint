@@ -11,9 +11,9 @@ import {
   SPENDING_CHANGE,
   whatIfCashflow,
   whatIfOutcome,
-  type WhatIfOutcome,
   type WhatIfPlan,
 } from '../utils/pensionWhatIf';
+import { whatIfOutcomeText } from '../lib/whatIfOutcomeText';
 
 const OFFSETS = [-2, 2];
 
@@ -61,26 +61,6 @@ const attempt = async (
     return 'failed';
   }
 };
-
-function outcomeText(
-  t: TFunction,
-  outcome: WhatIfOutcome,
-  formatMoney: Props['formatMoney']
-): string {
-  const { runOutYear, lowest, thin, ages } = outcome;
-  if (runOutYear === undefined) return t('pensionForecast.compare.unknown');
-  if (runOutYear !== null) {
-    return t('pensionForecast.compare.runOut', {
-      year: runOutYear,
-      ages,
-      lowest: formatMoney(lowest ?? 0),
-    });
-  }
-  return t(
-    thin ? 'pensionForecast.compare.thin' : 'pensionForecast.compare.lasts',
-    { lowest: formatMoney(Math.max(0, lowest ?? 0)) }
-  );
-}
 
 /** The plan's own verdict, then one line for each other retirement age. */
 function ageLines(
@@ -218,7 +198,7 @@ export default function RetirementAgeComparison(props: Props) {
         today,
         spendingFactor
       );
-      return outcomeText(t, whatIfOutcome(changed, rows), formatMoney);
+      return whatIfOutcomeText(t, whatIfOutcome(changed, rows), formatMoney);
     };
     return [
       ...ageLines(t, plan, done.ages, describe),

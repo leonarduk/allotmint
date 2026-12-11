@@ -1855,6 +1855,7 @@
       "personSummary": "{{name}} va in pensione a {{age}} anni ({{date}}) con un montante previsto di {{pot}} in valuta di oggi",
       "statePensionSummary": "Pensione statale di {{amount}} all’anno dai {{age}} anni",
       "dbPension": "Pensione aziendale {{scheme}}: {{amount}} all’anno dai {{age}} anni",
+      "dbPensionSurvivor": "Pensione aziendale {{scheme}}: {{amount}} all’anno dai {{age}} anni, poi il {{pct}}% al partner superstite",
       "combinedPot": "Montanti previsti complessivi: {{pot}}",
       "surplus": "Dal {{year}}, con entrambi in pensione, il reddito complessivo al netto delle imposte è {{total}} l'anno, {{gap}} sopra l'obiettivo di {{spending}}.",
       "shortfall": "Dal {{year}}, con entrambi in pensione, il reddito complessivo al netto delle imposte è {{total}} l'anno, {{gap}} sotto l'obiettivo di {{spending}}.",
@@ -1863,7 +1864,7 @@
       "total": "Complessivo",
       "spendingByLines": "La spesa di ogni anno, al lavoro o in pensione, è data dalle voci del budget familiare pagate in quell'anno, quindi cambia quando le voci iniziano o finiscono. Il budget di oggi, contando tutte le voci, è di {{target}} l'anno; un anno di pensione può essere diverso.",
       "spendingByTarget": "Finché qualcuno lavora valgono le spese attuali, poi una spesa in pensione di {{target}} l'anno.",
-      "assumptions": "Tutte le cifre sono in valuta di oggi: i montanti sono convertiti con un'inflazione del {{inflation}}% l'anno, e la crescita degli investimenti scelta sopra si intende prima dell'inflazione e al netto dei costi. Lo stipendio è mostrato al netto di contributo pensionistico, imposta sul reddito e National Insurance, e il reddito da pensione al netto dell'imposta sul reddito (senza National Insurance), con le aliquote {{taxYear}} per Inghilterra, Galles e Irlanda del Nord, supponendo che scaglioni e franchigie seguano l'inflazione. {{taxFreeRule}} Il contante esente già prelevato non è contato. Dal 2029 solo 2.000 £ l'anno di sacrificio salariale sono esenti dalla National Insurance. {{orderRule}} I prelievi avvengono a inizio anno; ogni montante per il resto resta investito e i pagamenti cessano quando è esaurito. Quando un piano termina, il montante residuo passa all'altra persona, che ne preleva quanto serve, esente se il piano è terminato prima dei 75 anni e tassato altrimenti; la pensione statale e quella a benefici definiti di quel piano cessano, e la spesa familiare scende a due terzi. Imposta di successione, pensioni ai superstiti e aumenti non sono considerati. {{spendingNote}} {{savingsRule}}; le somme una tantum sono in valuta di oggi. Si usano anni solari, tranne quello in corso, di cui conta solo la parte che resta da oggi. Con il relief at source si presume che l'agevolazione alle aliquote superiori sia richiesta all'HMRC.",
+      "assumptions": "Tutte le cifre sono in valuta di oggi: i montanti sono convertiti con un'inflazione del {{inflation}}% l'anno, e la crescita degli investimenti scelta sopra si intende prima dell'inflazione e al netto dei costi. Lo stipendio è mostrato al netto di contributo pensionistico, imposta sul reddito e National Insurance, e il reddito da pensione al netto dell'imposta sul reddito (senza National Insurance), con le aliquote {{taxYear}} per Inghilterra, Galles e Irlanda del Nord, supponendo che scaglioni e franchigie seguano l'inflazione. {{taxFreeRule}} Il contante esente già prelevato non è contato. Dal 2029 solo 2.000 £ l'anno di sacrificio salariale sono esenti dalla National Insurance. {{orderRule}} I prelievi avvengono a inizio anno; ogni montante per il resto resta investito e i pagamenti cessano quando è esaurito. Quando un piano termina, il montante residuo passa all'altra persona, che ne preleva quanto serve, esente se il piano è terminato prima dei 75 anni e tassato altrimenti; la pensione statale e quella a benefici definiti di quel piano cessano, salvo la quota al superstite inserita per una pensione a benefici definiti o una rendita reversibile, che l'altra persona riceve ed è tassata come suo reddito, e la spesa familiare scende a due terzi. Gli aumenti reali di stipendio non sono considerati. {{spendingNote}} {{savingsRule}}; le somme una tantum sono in valuta di oggi. Si usano anni solari, tranne quello in corso, di cui conta solo la parte che resta da oggi. Con il relief at source si presume che l'agevolazione alle aliquote superiori sia richiesta all'HMRC.",
       "status": {
         "working": "{{age}} anni, al lavoro",
         "retired": "{{age}} anni, in pensione",
@@ -1887,6 +1888,7 @@
       "balanceNegative": "Il saldo risparmi scende sotto zero nel {{year}}: la spesa supera quanto coprono reddito e risparmi.",
       "balanceUnknown": "Il saldo risparmi non è mostrato dal {{year}}: inserisci lo stipendio o le spese attuali mancanti.",
       "afterTax": "dopo {{tax}} di imposte",
+      "survivorPensionCell": "incl. {{amount}} di pensione al superstite",
       "breakdownHeading": "{{name}}: reddito nel {{year}}, primo anno in pensione (prima delle imposte)",
       "verdictRetirementAge": "Questa valutazione presuppone il pensionamento a {{age}} anni.",
       "verdictRetirementAges": "Questa valutazione presuppone le seguenti età di pensionamento: {{ages}}.",
@@ -2074,6 +2076,21 @@
       "growthLowestLabel": "Crescita più bassa degli investimenti della pensione:",
       "growthLowest": "il tuo piano usa già la scelta di crescita più bassa, quindi non c’è un livello inferiore."
     },
+    "survivor": {
+      "heading": "Se uno dei due muore per primo",
+      "helper": "Un'ipotesi di sola lettura: lo stesso flusso di cassa con il piano di una persona che termina all'età scelta, per confrontare il reddito di chi resta con la spesa familiare. Il suo montante passa a chi resta, le pensioni al superstite inserite sopra vengono pagate e la spesa scende a due terzi. Nulla qui modifica le impostazioni salvate.",
+      "who": "Piano che termina per primo",
+      "age": "{{name}}: muore all'età di",
+      "range": "Inserisci un'età intera da {{min}} a {{max}}, prima dell'età di fine piano di {{name}} ({{until}}).",
+      "noRange": "Il piano di {{name}} è troppo breve per terminare prima.",
+      "noSurvivor": "Quando termina il piano di {{name}}, anche l'altro piano è terminato: non resta nessuno.",
+      "firstYearShortfall": "Dal {{year}} resta solo {{survivor}} ({{age}} anni): reddito al netto delle imposte di {{income}} l'anno contro una spesa familiare di {{spending}}, {{gap}} in meno.",
+      "firstYearSurplus": "Dal {{year}} resta solo {{survivor}} ({{age}} anni): reddito al netto delle imposte di {{income}} l'anno contro una spesa familiare di {{spending}}, {{gap}} in più.",
+      "firstYearUnknown": "Dal {{year}} resta solo {{survivor}} ({{age}} anni), con un reddito al netto delle imposte di {{income}} l'anno; la spesa familiare non è nota, quindi nessun confronto.",
+      "pensionPaid": "Comprende {{amount}} l'anno al lordo delle imposte di pensioni al superstite dai piani e dalla rendita di {{name}}.",
+      "pensionNone": "Nessuna pensione al superstite è inserita per i piani a benefici definiti o la rendita di {{name}}, quindi cessano.",
+      "savings": "Se il piano di {{name}} termina a {{age}} anni:"
+    },
     "jumpToResult": "Vai al risultato",
     "forecastButton": "Prevedi",
     "future": {
@@ -2157,7 +2174,7 @@
       "addLabel": "{{name}}: aggiungi rendita",
       "removeLabel": "{{name}}: rimuovi rendita",
       "entry": "Rendita: {{price}} acquista {{amount}} all'anno dall'età di {{age}}. Aumento: {{increase}}. Tasso implicito (importo ÷ prezzo): {{rate}}%.",
-      "helper": "Disattivata finché non viene aggiunta. Usa il tuo preventivo: non si presume alcun tasso. Le cifre sono in valore di oggi alla data di acquisto. Dal fondo pensione di questa persona esce prima la somma esentasse, poi il prezzo. Lascia vuoto per prendere il 25% che accompagna il prezzo (o le rate); un importo indicato è limitato al 25% del fondo e al tetto di capitale esente. Acquistata nel momento più tardo tra età scelta, pensionamento ed età di accesso. Pagata fino all'età di fine piano, poi nulla a partner o eredi.",
+      "helper": "Disattivata finché non viene aggiunta. Usa il tuo preventivo: non si presume alcun tasso. Le cifre sono in valore di oggi alla data di acquisto. Dal fondo pensione di questa persona esce prima la somma esentasse, poi il prezzo. Lascia vuoto per prendere il 25% che accompagna il prezzo (o le rate); un importo indicato è limitato al 25% del fondo e al tetto di capitale esente. Acquistata nel momento più tardo tra età scelta, pensionamento ed età di accesso. Pagata fino all'età di fine piano. Per una rendita reversibile, inserisci la quota che prosegue: il partner nel piano la riceve, tassata come suo reddito. Nulla va agli eredi.",
       "bought": "Acquistata nel {{year}} (età {{age}}) per {{price}}, con {{amount}} nel primo anno intero.",
       "taxFree": "Nello stesso momento dal fondo si pagano {{amount}} esentasse.",
       "capped": "Il fondo non copriva {{requested}} dopo la somma esentasse, quindi prezzo e importo sono ridotti in proporzione.",
@@ -2165,7 +2182,9 @@
       "income": "Reddito da rendita (lordo)",
       "summaryExcludes": "Il riepilogo sotto si basa solo sul fondo pensione e non include la rendita. Vedi i flussi di cassa sopra.",
       "taxFreeInput": "{{name}}: somma esentasse all'acquisto (£, facoltativa)",
+      "jointLife": "{{name}}: quota per il partner superstite (%, facoltativa)",
       "taxFreeAsked": "Somma esentasse richiesta all'acquisto: {{amount}}.",
+      "jointLifeEntry": "Reversibile: il {{pct}}% prosegue al partner superstite.",
       "taxFreeCapped": "È stato possibile prendere solo {{amount}} della somma esentasse richiesta."
     },
     "dbPension": {
@@ -2173,10 +2192,12 @@
       "schemeName": "{{name}}: nome del piano",
       "income": "{{name}}: pensione del piano (£/anno)",
       "startAge": "{{name}}: piano pagato dall'età",
+      "survivorPct": "{{name}}: pensione al superstite (% di essa, facoltativa)",
       "addLabel": "{{name}}: aggiungi piano",
       "removeLabel": "{{name}}: rimuovi {{scheme}}",
       "entry": "{{scheme}}: {{amount}} l'anno dall'età di {{age}} anni",
-      "helper": "Inserisci la pensione annua di ogni piano dall'ultimo estratto e l'età da cui è pagata. È usata così com'è, in valuta di oggi, come se seguisse l'inflazione, senza adeguamenti per anticipo o rinvio. Aggiungi l'eventuale capitale esentasse tra le somme attese."
+      "entrySurvivor": "{{scheme}}: {{amount}} l'anno dall'età di {{age}} anni, di cui il {{pct}}% al partner superstite",
+      "helper": "Inserisci la pensione annua di ogni piano dall'ultimo estratto e l'età da cui è pagata. È usata così com'è, in valuta di oggi, come se seguisse l'inflazione, senza adeguamenti per anticipo o rinvio. Aggiungi l'eventuale capitale esentasse tra le somme attese. Se il piano paga una pensione al superstite, inseriscila come percentuale di questa pensione: il partner nel piano la riceve, tassata come suo reddito, dall'anno in cui termina questo piano."
     },
     "taper": {
       "reduced": "{{name}}: l'annual allowance pensionistica è ridotta a {{allowance}} all'anno ({{monthly}} al mese), in base a un threshold income di {{threshold}} e a un adjusted income di {{adjusted}}.",

@@ -1849,6 +1849,7 @@
       "personSummary": "{{name}} retires at {{age}} ({{date}}) with a projected pot of {{pot}} in today's money",
       "statePensionSummary": "State Pension {{amount}} a year from age {{age}}",
       "dbPension": "DB pension {{scheme}}: {{amount}} a year from age {{age}}",
+      "dbPensionSurvivor": "DB pension {{scheme}}: {{amount}} a year from age {{age}}, then {{pct}}% of it to a surviving partner",
       "combinedPot": "Combined projected pots: {{pot}}",
       "surplus": "From {{year}}, with both retired, combined income after tax is {{total}} a year, {{gap}} above your target of {{spending}}.",
       "shortfall": "From {{year}}, with both retired, combined income after tax is {{total}} a year, {{gap}} short of your target of {{spending}}.",
@@ -1857,7 +1858,7 @@
       "total": "Combined",
       "spendingByLines": "Spending in each year, working or retired, is the household budget lines being paid that year, so it changes as lines start and end. Today's budget, with every line counted, comes to {{target}} a year; a retired year can differ.",
       "spendingByTarget": "Current expenses apply while anyone is working, then retirement spending of {{target}} a year.",
-      "assumptions": "All figures are in today's money: pots are converted at {{inflation}}% a year inflation, and the investment growth chosen above is taken as before inflation and after fees. Salary is shown after your pension contribution, income tax and National Insurance, and pension income after income tax (no National Insurance), at {{taxYear}} rates for England, Wales and Northern Ireland, with bands and allowances assumed to rise with inflation. {{taxFreeRule}} Tax-free cash already taken is not counted. From 2029 only £2,000 a year of salary sacrifice avoids National Insurance. {{orderRule}} Money is taken at the start of the year; each pot otherwise stays invested, and payments stop when it is empty. When one plan ends, the remaining pot passes to the other person, who draws from it as needed, tax-free if the plan ended before age 75 and taxed as income otherwise; the State and defined benefit pensions of that plan stop, and household spending drops to two thirds. Pension contributions are taken as today's money and rise with inflation, so they keep their buying power. Inheritance tax, survivor pensions and real pay rises are not modelled. {{spendingNote}} {{savingsRule}}; lump sums are taken as today's money. Years are calendar years, except this year, which counts only the part still to come, from today. Relief at source assumes any higher-rate relief is claimed from HMRC.",
+      "assumptions": "All figures are in today's money: pots are converted at {{inflation}}% a year inflation, and the investment growth chosen above is taken as before inflation and after fees. Salary is shown after your pension contribution, income tax and National Insurance, and pension income after income tax (no National Insurance), at {{taxYear}} rates for England, Wales and Northern Ireland, with bands and allowances assumed to rise with inflation. {{taxFreeRule}} Tax-free cash already taken is not counted. From 2029 only £2,000 a year of salary sacrifice avoids National Insurance. {{orderRule}} Money is taken at the start of the year; each pot otherwise stays invested, and payments stop when it is empty. When one plan ends, the remaining pot passes to the other person, who draws from it as needed, tax-free if the plan ended before age 75 and taxed as income otherwise; the State and defined benefit pensions of that plan stop, apart from any survivor's share entered for a defined benefit pension or a joint-life annuity, which the other person receives and is taxed on, and household spending drops to two thirds. Pension contributions are taken as today's money and rise with inflation, so they keep their buying power. Real pay rises are not modelled. {{spendingNote}} {{savingsRule}}; lump sums are taken as today's money. Years are calendar years, except this year, which counts only the part still to come, from today. Relief at source assumes any higher-rate relief is claimed from HMRC.",
       "status": {
         "working": "Age {{age}}, working",
         "retired": "Age {{age}}, retired",
@@ -1882,6 +1883,7 @@
       "balanceUnknown": "The savings balance is not shown from {{year}}: enter the missing salary or current expenses.",
       "missingBudget": "No budget saved, so spending is unknown: working years show spending as “—” and the savings balance does not move. Enter the household budget to see whether the plan holds.",
       "afterTax": "after {{tax}} tax",
+      "survivorPensionCell": "incl. {{amount}} survivor's pension",
       "breakdownHeading": "{{name}}: income in {{year}}, the first year retired (before tax)",
       "verdictRetirementAge": "This verdict assumes retirement at age {{age}}.",
       "verdictRetirementAges": "This verdict assumes these retirement ages: {{ages}}.",
@@ -2068,6 +2070,21 @@
       "growthLowestLabel": "Lower pension investment growth:",
       "growthLowest": "your plan already uses the lowest growth choice, so there is no lower step."
     },
+    "survivor": {
+      "heading": "If one of you dies first",
+      "helper": "A read-only what-if: the same cashflow with one person's plan ending at the age you choose, to see the survivor's income against the household's spending. Their pot passes to the survivor, any survivor's pensions entered above are paid, and spending drops to two thirds. Nothing here changes your saved settings.",
+      "who": "Whose plan ends first",
+      "age": "{{name}}: dies at age",
+      "range": "Enter a whole age from {{min}} to {{max}}, before {{name}}'s plan-until age of {{until}}.",
+      "noRange": "{{name}}'s plan is too short to end any earlier.",
+      "noSurvivor": "By the time {{name}}'s plan ends, the other plan has ended too, so no one is left.",
+      "firstYearShortfall": "From {{year}}, {{survivor}} (age {{age}}) is on their own: income after tax of {{income}} a year against household spending of {{spending}}, {{gap}} short.",
+      "firstYearSurplus": "From {{year}}, {{survivor}} (age {{age}}) is on their own: income after tax of {{income}} a year against household spending of {{spending}}, {{gap}} to spare.",
+      "firstYearUnknown": "From {{year}}, {{survivor}} (age {{age}}) is on their own, with income after tax of {{income}} a year; household spending is not known, so no comparison is shown.",
+      "pensionPaid": "That includes {{amount}} a year before tax in survivor's pensions from {{name}}'s schemes and annuity.",
+      "pensionNone": "No survivor's pension is entered for {{name}}'s defined benefit schemes or annuity, so they stop.",
+      "savings": "With {{name}}'s plan ending at {{age}}:"
+    },
     "jumpToResult": "Jump to result",
     "forecastButton": "Forecast",
     "future": {
@@ -2171,7 +2188,7 @@
       "addLabel": "{{name}}: add annuity",
       "removeLabel": "{{name}}: remove annuity",
       "entry": "Annuity: {{price}} buys {{amount}} a year from age {{age}}. Increase: {{increase}}. Implied rate (amount ÷ price): {{rate}}%.",
-      "helper": "Off unless added. Use your own quote: no annuity rates are assumed. Figures are taken as today's money at the purchase date. Tax-free cash comes out of this person's pension pot first, then the price. Leave the tax-free amount blank to take the 25% that goes with the price (or your staged instalments); any amount you enter is limited to 25% of the pot and the lump sum allowance. Bought in the later of the chosen age, retirement and the pension access age. Paid until the plan-until age, with nothing for a partner or estate afterwards.",
+      "helper": "Off unless added. Use your own quote: no annuity rates are assumed. Figures are taken as today's money at the purchase date. Tax-free cash comes out of this person's pension pot first, then the price. Leave the tax-free amount blank to take the 25% that goes with the price (or your staged instalments); any amount you enter is limited to 25% of the pot and the lump sum allowance. Bought in the later of the chosen age, retirement and the pension access age. Paid until the plan-until age. For a joint-life annuity, enter the share that continues: the partner in the plan then receives it, taxed as their income. Nothing goes to the estate.",
       "bought": "Bought in {{year}} (age {{age}}) for {{price}}, paying {{amount}} in a full first year.",
       "taxFree": "{{amount}} tax-free cash is paid from the pot at the same time.",
       "capped": "The pot could not cover {{requested}} after tax-free cash, so the price and amount are reduced in proportion.",
@@ -2179,7 +2196,9 @@
       "income": "Annuity income (before tax)",
       "summaryExcludes": "The summary below comes from the pension pot alone and does not include the annuity. See the cashflow above.",
       "taxFreeInput": "{{name}}: tax-free cash at purchase (£, optional)",
+      "jointLife": "{{name}}: share for a surviving partner (%, optional)",
       "taxFreeAsked": "Tax-free cash asked for at purchase: {{amount}}.",
+      "jointLifeEntry": "Joint life: {{pct}}% continues to a surviving partner.",
       "taxFreeCapped": "Only {{amount}} of the tax-free cash asked for could be taken."
     },
     "dbPension": {
@@ -2187,10 +2206,12 @@
       "schemeName": "{{name}}: scheme name",
       "income": "{{name}}: scheme pension (£/yr)",
       "startAge": "{{name}}: scheme paid from age",
+      "survivorPct": "{{name}}: survivor's pension (% of it, optional)",
       "addLabel": "{{name}}: add scheme",
       "removeLabel": "{{name}}: remove {{scheme}}",
       "entry": "{{scheme}}: {{amount}} a year from age {{age}}",
-      "helper": "Enter each scheme's yearly pension from its latest statement and the age it is paid from. It is used as given, in today's money, as if it rises with inflation, with no early or late payment adjustments. Add any tax-free lump sum under expected lump sums."
+      "entrySurvivor": "{{scheme}}: {{amount}} a year from age {{age}}, {{pct}}% of it to a surviving partner",
+      "helper": "Enter each scheme's yearly pension from its latest statement and the age it is paid from. It is used as given, in today's money, as if it rises with inflation, with no early or late payment adjustments. Add any tax-free lump sum under expected lump sums. If the scheme pays a survivor's pension, enter it as a percentage of this pension: the partner in the plan receives it, taxed as their income, from the year this plan ends."
     },
     "taper": {
       "reduced": "{{name}}: the pension annual allowance is tapered to {{allowance}} a year ({{monthly}} a month), based on threshold income of {{threshold}} and adjusted income of {{adjusted}}.",

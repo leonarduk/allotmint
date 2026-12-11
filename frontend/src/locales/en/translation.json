@@ -4,6 +4,21 @@
     "delayed": "Delayed {{time}}",
     "close": "Close {{date}}"
   },
+  "charts": {
+    "viewAsTable": "View as table",
+    "age": "Age",
+    "runDate": "Run date",
+    "incomeLabel": "Yearly retirement income by age",
+    "cashflowLabel": "Household money coming in and spending by year",
+    "trendLabel": "Highest sustainable real income by test run",
+    "incomeSummary": "From age {{from}} to {{to}}, State Pension and defined benefit income reaches up to {{state}} a year and income from the pot up to {{pot}} a year.",
+    "cashflowSummary": "From {{from}} to {{to}}, the money coming in each year, including lump sums and savings used, ranges from {{low}} to {{high}}, against spending of up to {{spending}} a year.",
+    "cashflowSummaryNoSpend": "From {{from}} to {{to}}, the money coming in each year, including lump sums and savings used, ranges from {{low}} to {{high}}.",
+    "withdrawalSummary": "From {{from}} to {{to}}, {{total}} in all is taken from pensions and savings, with the most, {{peak}}, in {{peakYear}}.",
+    "wealthSummary": "Pension pots and savings together go from {{start}} in {{from}} to {{end}} in {{to}}, with a high of {{peak}} in {{peakYear}}.",
+    "wealthSummaryPotsOnly": "Savings are not known, so counting pension pots only: from {{start}} in {{from}} to {{end}} in {{to}}, with a high of {{peak}} in {{peakYear}}.",
+    "trendSummary": "Across {{runs}} test runs from {{from}} to {{to}}, the highest real income a year went from {{start}} to {{end}}."
+  },
   "accountManagement": {
     "unknownUser": "There is no household user \"{{value}}\", so another is shown.",
     "unknownAccount": "This user has no account \"{{value}}\", so another is shown.",

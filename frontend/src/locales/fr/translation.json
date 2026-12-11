@@ -4,6 +4,21 @@
     "delayed": "Différé {{time}}",
     "close": "Clôture {{date}}"
   },
+  "charts": {
+    "viewAsTable": "Afficher sous forme de tableau",
+    "age": "Âge",
+    "runDate": "Date du test",
+    "incomeLabel": "Revenu annuel de retraite par âge",
+    "cashflowLabel": "Rentrées d'argent et dépenses du foyer par année",
+    "trendLabel": "Revenu réel soutenable maximal par test",
+    "incomeSummary": "De {{from}} à {{to}} ans, la pension d'État et la pension à prestations définies atteignent jusqu'à {{state}} par an et le revenu tiré du capital jusqu'à {{pot}} par an.",
+    "cashflowSummary": "De {{from}} à {{to}}, les rentrées annuelles, versements uniques et épargne utilisée compris, vont de {{low}} à {{high}}, pour des dépenses allant jusqu'à {{spending}} par an.",
+    "cashflowSummaryNoSpend": "De {{from}} à {{to}}, les rentrées annuelles, versements uniques et épargne utilisée compris, vont de {{low}} à {{high}}.",
+    "withdrawalSummary": "De {{from}} à {{to}}, {{total}} au total sont prélevés sur les retraites et l'épargne, le maximum, {{peak}}, en {{peakYear}}.",
+    "wealthSummary": "Le capital retraite et l'épargne réunis passent de {{start}} en {{from}} à {{end}} en {{to}}, avec un maximum de {{peak}} en {{peakYear}}.",
+    "wealthSummaryPotsOnly": "L'épargne n'est pas connue, seul le capital retraite est donc compté : de {{start}} en {{from}} à {{end}} en {{to}}, avec un maximum de {{peak}} en {{peakYear}}.",
+    "trendSummary": "Sur {{runs}} tests du {{from}} au {{to}}, le revenu réel annuel maximal est passé de {{start}} à {{end}}."
+  },
   "accountManagement": {
     "unknownUser": "Aucun utilisateur du foyer « {{value}} » : un autre est affiché.",
     "unknownAccount": "Cet utilisateur n'a pas de compte « {{value}} » : un autre est affiché.",

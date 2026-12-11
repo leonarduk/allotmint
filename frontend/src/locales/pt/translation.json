@@ -4,6 +4,21 @@
     "delayed": "Atrasado {{time}}",
     "close": "Fecho {{date}}"
   },
+  "charts": {
+    "viewAsTable": "Ver como tabela",
+    "age": "Idade",
+    "runDate": "Data do teste",
+    "incomeLabel": "Rendimento anual na reforma por idade",
+    "cashflowLabel": "Dinheiro que entra e despesas do agregado por ano",
+    "trendLabel": "Máximo rendimento real sustentável por teste",
+    "incomeSummary": "Dos {{from}} aos {{to}} anos, a pensão do Estado e a de benefício definido chegam a {{state}} por ano e o rendimento do fundo a {{pot}} por ano.",
+    "cashflowSummary": "De {{from}} a {{to}}, o dinheiro que entra em cada ano, incluindo pagamentos únicos e poupanças usadas, varia entre {{low}} e {{high}}, face a despesas até {{spending}} por ano.",
+    "cashflowSummaryNoSpend": "De {{from}} a {{to}}, o dinheiro que entra em cada ano, incluindo pagamentos únicos e poupanças usadas, varia entre {{low}} e {{high}}.",
+    "withdrawalSummary": "De {{from}} a {{to}}, são levantados no total {{total}} das pensões e poupanças, com o máximo, {{peak}}, em {{peakYear}}.",
+    "wealthSummary": "Os fundos de pensões e as poupanças juntos passam de {{start}} em {{from}} para {{end}} em {{to}}, com um máximo de {{peak}} em {{peakYear}}.",
+    "wealthSummaryPotsOnly": "As poupanças não são conhecidas, pelo que contam só os fundos de pensões: de {{start}} em {{from}} para {{end}} em {{to}}, com um máximo de {{peak}} em {{peakYear}}.",
+    "trendSummary": "Em {{runs}} testes de {{from}} a {{to}}, o máximo rendimento real anual passou de {{start}} para {{end}}."
+  },
   "accountManagement": {
     "unknownUser": "Não existe o utilizador \"{{value}}\", por isso é mostrado outro.",
     "unknownAccount": "Este utilizador não tem a conta \"{{value}}\", por isso é mostrada outra.",

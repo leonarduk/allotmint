@@ -1497,9 +1497,11 @@ describe("PensionForecast page", () => {
     const futureWithin = within(futurePanel);
     expect(futureWithin.getByText(/^pension pot$/i)).toBeInTheDocument();
     expect(futureWithin.getByText("£123.00")).toBeInTheDocument();
-    expect(futureWithin.getByText(/projected pot at 65/i)).toBeInTheDocument();
-    // projected_pot_gbp already includes the current pot (#10764).
-    expect(futureWithin.getByText("£40,000.00")).toBeInTheDocument();
+    // projected_pot_gbp already includes the current pot (#10764). The line is
+    // read on its own: the cashflow table lists the pot too (#12128).
+    expect(
+      futureWithin.getByText(/projected pot at 65/i).parentElement,
+    ).toHaveTextContent("£40,000.00");
     expect(futureWithin.queryByText("£40,123.00")).not.toBeInTheDocument();
     await screen.findByText("Retirement income breakdown");
     expect(
@@ -1555,8 +1557,8 @@ describe("PensionForecast page", () => {
       name: /see what retirement could look like/i,
     });
     const futureWithin = within(futurePanel);
-    await futureWithin.findByText(/projected pot at 67/i);
-    expect(futureWithin.getByText("£1,807,532.00")).toBeInTheDocument();
+    const label = await futureWithin.findByText(/projected pot at 67/i);
+    expect(label.parentElement).toHaveTextContent("£1,807,532.00");
     expect(futureWithin.queryByText("£2,580,960.88")).not.toBeInTheDocument();
   });
 
@@ -2882,12 +2884,14 @@ describe("PensionForecast relative view (#10022)", () => {
   };
 
   it("replaces the £ forecast with a notice", async () => {
-    await renderPage(true);
+    const { container } = await renderPage(true);
 
     expect(await screen.findByTestId("pension-relative-view-notice")).toHaveTextContent(
       "hidden while relative view is on",
     );
-    expect(document.body.textContent).not.toMatch(/£/);
+    // Not document.body: Recharts leaves its off-screen text-measuring span
+    // there after an earlier test has drawn money ticks.
+    expect(container.textContent).not.toMatch(/£/);
   });
 
   it("renders the forecast form when relative view is off", async () => {

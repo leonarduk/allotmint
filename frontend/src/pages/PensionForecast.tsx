@@ -1,15 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import {
-  LineChart,
-  Line,
-  Legend,
-  ResponsiveContainer,
-  XAxis,
-  YAxis,
-  Tooltip,
-} from "recharts";
-import {
   getOwners,
   getPensionForecast,
   getPensionProfile,
@@ -79,6 +70,7 @@ import {
 } from "../utils/accountTypes";
 import { humanizeForecastError } from "../utils/forecastErrors";
 import RetirementReadinessCard from "../components/RetirementReadinessCard";
+import ForecastIncomeChart from "../components/ForecastIncomeChart";
 import {
   PlanStatusView,
   type PlanStatusState,
@@ -1649,37 +1641,10 @@ export default function PensionForecast() {
               </div>
             )}
             {data.length > 0 && (
-              <div className="space-y-2">
-                <div className="h-72 rounded-2xl bg-[var(--surface-card-bg)] p-4 shadow-sm">
-                  <ResponsiveContainer width="100%" height="100%" minWidth={1} minHeight={1}>
-                    <LineChart data={data}>
-                      <XAxis dataKey="age" />
-                      <YAxis />
-                      <Tooltip />
-                      <Legend />
-                      {/* The pot is drawn down from retirement; without its own
-                          line the chart looked like the whole income (#11570). */}
-                      <Line
-                        type="monotone"
-                        dataKey="income"
-                        name={t("pensionForecast.chart.stateAndDefinedBenefit")}
-                        stroke="#2563eb"
-                        dot={false}
-                      />
-                      <Line
-                        type="monotone"
-                        dataKey="pot_income"
-                        name={t("pensionForecast.chart.potIncome")}
-                        stroke="#10b981"
-                        dot={false}
-                      />
-                    </LineChart>
-                  </ResponsiveContainer>
-                </div>
-                <p className="text-xs text-[var(--surface-muted-color)]">
-                  {t("pensionForecast.chart.helper")}
-                </p>
-              </div>
+              <ForecastIncomeChart
+                data={data}
+                formatMoney={(value) => currencyFormatter.format(value)}
+              />
             )}
               </>
             )}

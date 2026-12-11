@@ -18,6 +18,13 @@ import {
   type RetirementReadinessReport,
   type RetirementReadinessTrendPoint,
 } from '../api';
+import ChartText from './ChartText';
+import { readinessTrendSummary } from '../lib/chartSummaries';
+import {
+  chartTickStyle,
+  chartTooltipProps,
+  moneyAxisProps,
+} from '../lib/chartTheme';
 import RetirementReadinessHeadline from './RetirementReadinessHeadline';
 import RetirementReadinessInputs from './RetirementReadinessInputs';
 import {
@@ -350,26 +357,7 @@ export default function RetirementReadinessCard({ owner }: { owner: string }) {
             </p>
           )}
           {chartData.length > 1 && (
-            <div className="h-56" data-testid="retirement-readiness-trend">
-              <ResponsiveContainer
-                width="100%"
-                height="100%"
-                minWidth={1}
-                minHeight={1}
-              >
-                <LineChart data={chartData}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="run_date" />
-                  <YAxis />
-                  <Tooltip formatter={(value) => money.format(Number(value))} />
-                  <Line
-                    type="monotone"
-                    dataKey="sustainable_income_gbp"
-                    stroke="#2563eb"
-                  />
-                </LineChart>
-              </ResponsiveContainer>
-            </div>
+            <ReadinessTrend points={chartData} money={money} />
           )}
           {[...report.market.flags, ...changedLabels].length > 0 && (
             <ul
@@ -417,5 +405,61 @@ export default function RetirementReadinessCard({ owner }: { owner: string }) {
         </>
       )}
     </section>
+  );
+}
+
+function ReadinessTrend({
+  points,
+  money,
+}: {
+  points: RetirementReadinessTrendPoint[];
+  money: Intl.NumberFormat;
+}) {
+  const { t } = useTranslation();
+  const formatMoney = (value: number) => money.format(value);
+  const date = t('charts.runDate');
+  const income = t('retirementReadiness.income', 'Highest real income a year');
+  return (
+    <div className="space-y-2">
+      <div className="h-56" data-testid="retirement-readiness-trend">
+        <ResponsiveContainer
+          width="100%"
+          height="100%"
+          minWidth={1}
+          minHeight={1}
+        >
+          <LineChart
+            data={points}
+            aria-label={t('charts.trendLabel')}
+            aria-describedby="retirement-readiness-trend-summary"
+          >
+            <CartesianGrid strokeDasharray="3 3" />
+            <XAxis dataKey="run_date" tick={chartTickStyle} />
+            <YAxis {...moneyAxisProps} />
+            <Tooltip
+              {...chartTooltipProps}
+              formatter={(value) => formatMoney(Number(value))}
+            />
+            <Line
+              type="monotone"
+              dataKey="sustainable_income_gbp"
+              name={income}
+              stroke="#2563eb"
+            />
+          </LineChart>
+        </ResponsiveContainer>
+      </div>
+      <ChartText
+        id="retirement-readiness-trend-summary"
+        summary={readinessTrendSummary(t, points, formatMoney)}
+        table={{
+          columns: [date, income],
+          rows: points.map((point) => [
+            point.run_date,
+            formatMoney(point.sustainable_income_gbp ?? 0),
+          ]),
+        }}
+      />
+    </div>
   );
 }

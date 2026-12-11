@@ -4,6 +4,21 @@
     "delayed": "Verzögert {{time}}",
     "close": "Schluss {{date}}"
   },
+  "charts": {
+    "viewAsTable": "Als Tabelle anzeigen",
+    "age": "Alter",
+    "runDate": "Testdatum",
+    "incomeLabel": "Jährliches Ruhestandseinkommen nach Alter",
+    "cashflowLabel": "Einnahmen und Ausgaben des Haushalts nach Jahr",
+    "trendLabel": "Höchstes tragfähiges reales Einkommen je Testlauf",
+    "incomeSummary": "Von Alter {{from}} bis {{to}} erreichen staatliche Rente und leistungsorientierte Rente bis zu {{state}} pro Jahr und das Einkommen aus dem Rententopf bis zu {{pot}} pro Jahr.",
+    "cashflowSummary": "Von {{from}} bis {{to}} liegen die jährlichen Einnahmen einschließlich Einmalzahlungen und genutzter Ersparnisse zwischen {{low}} und {{high}}, bei Ausgaben von bis zu {{spending}} pro Jahr.",
+    "cashflowSummaryNoSpend": "Von {{from}} bis {{to}} liegen die jährlichen Einnahmen einschließlich Einmalzahlungen und genutzter Ersparnisse zwischen {{low}} und {{high}}.",
+    "withdrawalSummary": "Von {{from}} bis {{to}} werden insgesamt {{total}} aus Renten und Ersparnissen entnommen, am meisten ({{peak}}) im Jahr {{peakYear}}.",
+    "wealthSummary": "Rententöpfe und Ersparnisse zusammen entwickeln sich von {{start}} ({{from}}) zu {{end}} ({{to}}), mit einem Höchststand von {{peak}} im Jahr {{peakYear}}.",
+    "wealthSummaryPotsOnly": "Die Ersparnisse sind nicht bekannt, daher zählen nur die Rententöpfe: von {{start}} ({{from}}) zu {{end}} ({{to}}), mit einem Höchststand von {{peak}} im Jahr {{peakYear}}.",
+    "trendSummary": "Über {{runs}} Testläufe von {{from}} bis {{to}} entwickelte sich das höchste reale Jahreseinkommen von {{start}} zu {{end}}."
+  },
   "accountManagement": {
     "unknownUser": "Es gibt keinen Haushaltsnutzer \"{{value}}\", daher wird ein anderer angezeigt.",
     "unknownAccount": "Dieser Nutzer hat kein Konto \"{{value}}\", daher wird ein anderes angezeigt.",

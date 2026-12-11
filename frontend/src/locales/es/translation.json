@@ -4,6 +4,21 @@
     "delayed": "Con retraso {{time}}",
     "close": "Cierre {{date}}"
   },
+  "charts": {
+    "viewAsTable": "Ver como tabla",
+    "age": "Edad",
+    "runDate": "Fecha de la prueba",
+    "incomeLabel": "Ingresos anuales de jubilación por edad",
+    "cashflowLabel": "Dinero que entra y gasto del hogar por año",
+    "trendLabel": "Máximo ingreso real sostenible por prueba",
+    "incomeSummary": "De los {{from}} a los {{to}} años, la pensión estatal y la de prestación definida llegan hasta {{state}} al año y los ingresos del fondo hasta {{pot}} al año.",
+    "cashflowSummary": "De {{from}} a {{to}}, el dinero que entra cada año, incluidos los pagos únicos y los ahorros usados, va de {{low}} a {{high}}, frente a un gasto de hasta {{spending}} al año.",
+    "cashflowSummaryNoSpend": "De {{from}} a {{to}}, el dinero que entra cada año, incluidos los pagos únicos y los ahorros usados, va de {{low}} a {{high}}.",
+    "withdrawalSummary": "De {{from}} a {{to}} se retiran en total {{total}} de las pensiones y los ahorros; la mayor cantidad, {{peak}}, en {{peakYear}}.",
+    "wealthSummary": "Los fondos de pensión y los ahorros juntos pasan de {{start}} en {{from}} a {{end}} en {{to}}, con un máximo de {{peak}} en {{peakYear}}.",
+    "wealthSummaryPotsOnly": "Los ahorros no se conocen, así que solo se cuentan los fondos de pensión: de {{start}} en {{from}} a {{end}} en {{to}}, con un máximo de {{peak}} en {{peakYear}}.",
+    "trendSummary": "En {{runs}} pruebas entre {{from}} y {{to}}, el máximo ingreso real anual pasó de {{start}} a {{end}}."
+  },
   "accountManagement": {
     "unknownUser": "No existe el usuario del hogar \"{{value}}\", así que se muestra otro.",
     "unknownAccount": "Este usuario no tiene la cuenta \"{{value}}\", así que se muestra otra.",

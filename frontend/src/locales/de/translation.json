@@ -1992,7 +1992,14 @@
     "currentAge": "Aktuelles Alter: {{age}}",
     "employerContributionLabel": "Arbeitgeberbeitrag",
     "growthAssumption": "Wachstumsannahme (%):",
+    "loadError": {
+      "heading": "Ihr Rentenplan konnte nicht geladen werden",
+      "body": "Es werden keine Zahlen angezeigt, weil Ihre gespeicherten Angaben nicht gelesen werden konnten. Es wurde nichts geändert.",
+      "details": "Details",
+      "planAlone": "Ohne Partner planen"
+    },
     "header": {
+      "defaultFigure": "Standardwert, noch nicht gespeichert",
       "contributionDefaultHelper": "Beispielhafter Startwert -- passen Sie den Regler an den tatsächlichen Beitrag an.",
       "deathAgeHelper": "Wie weit in den Ruhestand geplant werden soll. Standard: 90.",
       "deathAgeLabel": "Planen bis Alter",

@@ -542,8 +542,9 @@ describe("stalled-request timeout (issue #7074)", () => {
 
     const pending = testFetchJson("/chat", { method: "POST" }, 20000);
     // ChatPanel keys its timeout message off `timeout: true` (#7721).
+    // The message is shown to users, so it carries no URL (#12124).
     const assertion = expect(pending).rejects.toMatchObject({
-      message: expect.stringMatching(/timed out after 20s/i),
+      message: expect.stringMatching(/^Request timed out after 20s$/),
       timeout: true,
     });
 

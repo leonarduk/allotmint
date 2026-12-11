@@ -1992,7 +1992,14 @@
     "currentAge": "Idade atual: {{age}}",
     "employerContributionLabel": "Contribuição do empregador",
     "growthAssumption": "Suposição de crescimento (%):",
+    "loadError": {
+      "heading": "Não foi possível carregar o seu plano de pensões",
+      "body": "Não são apresentados valores porque não conseguimos ler os dados guardados. Nada foi alterado.",
+      "details": "Detalhes",
+      "planAlone": "Planear sem parceiro"
+    },
     "header": {
+      "defaultFigure": "Valor predefinido, ainda não guardado",
       "contributionDefaultHelper": "Valor inicial de exemplo -- ajuste o controlo deslizante para a contribuição real.",
       "deathAgeHelper": "Até que idade planear a reforma. Padrão: 90.",
       "deathAgeLabel": "Planear até à idade de",

@@ -1992,7 +1992,14 @@
     "currentAge": "Âge actuel : {{age}}",
     "employerContributionLabel": "Contribution de l'employeur",
     "growthAssumption": "Hypothèse de croissance (%) :",
+    "loadError": {
+      "heading": "Votre plan de retraite n'a pas pu être chargé",
+      "body": "Aucun chiffre n'est affiché, car vos informations enregistrées n'ont pas pu être lues. Rien n'a été modifié.",
+      "details": "Détails",
+      "planAlone": "Planifier sans partenaire"
+    },
     "header": {
+      "defaultFigure": "Valeur par défaut, pas encore enregistrée",
       "contributionDefaultHelper": "Valeur de départ à titre d'exemple -- ajustez le curseur selon la cotisation réelle.",
       "deathAgeHelper": "Jusqu'à quel âge planifier la retraite. Par défaut : 90.",
       "deathAgeLabel": "Planifier jusqu'à l'âge de",

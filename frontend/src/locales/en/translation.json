@@ -1986,7 +1986,14 @@
     "currentAge": "Current age: {{age}}",
     "employerContributionLabel": "Employer contribution",
     "growthAssumption": "Growth assumption (%):",
+    "loadError": {
+      "heading": "Your pension plan couldn't be loaded",
+      "body": "No figures are shown because we couldn't read your saved details. Nothing has been changed.",
+      "details": "Details",
+      "planAlone": "Plan without a partner"
+    },
     "header": {
+      "defaultFigure": "Default figure, not saved yet",
       "contributionDefaultHelper": "Starting example value -- adjust the slider to the real contribution.",
       "deathAgeHelper": "How far into retirement to plan for. Defaults to 90.",
       "deathAgeLabel": "Plan until age",

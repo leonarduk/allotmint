@@ -365,6 +365,23 @@ describe('plan status verdict working (#12098)', () => {
     expect(pot.body[1][3]).toContain('1 holding not priced');
   });
 
+  it('lists savings growth, so grown balances still follow', async () => {
+    api.getPensionSettings.mockResolvedValue({
+      ...SETTINGS,
+      savings_growth_pct: 5,
+    });
+    const { panel } = await openVerdict();
+    expect(fact(panel, 'Savings growth a year')).toBe('5%');
+    expect(panel).toHaveTextContent('grows at 5% a year before inflation');
+    const rows = table(panel, 'Year by year').body;
+    let balance = amount(fact(panel, 'ISAs and savings today'));
+    for (const row of rows) {
+      balance += amount(row[4]) + amount(row[5]);
+      expect(Math.abs(amount(row[6]) - balance)).toBeLessThan(1);
+    }
+    expect(rows.some((row) => amount(row[5]) > 0)).toBe(true);
+  });
+
   it('shows the yearly rows the verdict was read from', async () => {
     const { verdict, panel } = await openVerdict();
     const years = table(panel, 'Year by year').body.map((row) => ({

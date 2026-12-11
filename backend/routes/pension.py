@@ -1,10 +1,12 @@
 import inspect
 import logging
 import math
+from datetime import date
 from pathlib import Path
 from typing import Annotated, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from pydantic import BaseModel, ConfigDict
 
 from backend.auth import get_active_user
 from backend.common.authz import ensure_owner_access
@@ -67,6 +69,58 @@ def pension_profile(
     }
 
 
+class PensionProfileUpdate(BaseModel):
+    """A date of birth to record for an owner (#12078)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    dob: date
+
+
+#: The earliest date of birth accepted; anything before it is a typing slip.
+_EARLIEST_DOB = date(1900, 1, 1)
+
+
+def _write_dob(request: Request, owner: str, dob: Optional[str]) -> Optional[str]:
+    """Set ``dob`` in ``owner``'s writable ``person.json``, keeping every other key.
+
+    ``None`` removes the key. Returns the value it replaced, ``None`` if there
+    was none. 400 where the store is the read-only demo data; 409 when the
+    writable store holds no readable ``person.json`` for the owner, which is
+    never replaced.
+    """
+    # A route module, imported here as backend/retirement/readiness.py does.
+    from backend.routes.transactions import resolve_writable_store
+
+    store, _ = resolve_writable_store(request)
+    if getattr(store, "is_global", False):
+        raise HTTPException(status_code=400, detail="This data is read-only, so the date of birth cannot be saved")
+    existing = store.read_document(owner, "person.json")
+    if existing is None:
+        raise HTTPException(status_code=409, detail="The owner's details cannot be updated here")
+    with store.edit_document(owner, "person.json", default=existing) as document:
+        # Read inside the edit, so an undo restores what this write replaced.
+        previous = document.get("dob")
+        if dob is None:
+            document.pop("dob", None)
+        else:
+            document["dob"] = dob
+    return previous
+
+
+def _undo_dob(request: Request, owner: str, previous: Optional[str]) -> None:
+    """Put back the date of birth a refused save replaced, in the writable copy.
+
+    That is the copy the save wrote; a read-only copy that wins on read-back
+    was never changed. Logged rather than raised when this fails too, so the
+    caller still answers with why the save was refused.
+    """
+    try:
+        _write_dob(request, owner, previous)
+    except Exception:
+        logger.exception("Could not undo a refused date-of-birth save for %s", sanitise_log_value(owner))
+
+
 def _resolve_settings_owner(request: Request, owner: str, identity: Optional[str]) -> tuple[str, Path]:
     """Canonical owner name and accounts root, once the caller is authorised for them."""
     accounts_root = resolve_accounts_root(request)
@@ -76,6 +130,36 @@ def _resolve_settings_owner(request: Request, owner: str, identity: Optional[str
     if owner_dir is None:
         raise HTTPException(status_code=404, detail="Owner not found")
     return name, accounts_root
+
+
+@router.put("/pension/profile")
+def put_pension_profile(
+    request: Request,
+    body: PensionProfileUpdate,
+    owner: str = Query(..., description="Portfolio owner"),
+    identity: Optional[str] = Depends(get_active_user),
+):
+    """Record ``owner``'s date of birth and return the age facts it gives.
+
+    The forecast cannot run without one, and a new owner starts with none
+    (#12078). 409 if the date read back differs, as it does where a read-only
+    copy of the owner's details takes precedence over the writable one.
+    """
+    name, accounts_root = _resolve_settings_owner(request, owner, identity)
+    if not _EARLIEST_DOB <= body.dob <= date.today():
+        raise HTTPException(status_code=400, detail="dob must be a past date")
+    previous = _write_dob(request, name, body.dob.isoformat())
+    dob, current_age = _load_dob(name, accounts_root)
+    if dob != body.dob.isoformat():
+        # Put the old value back, so a refused save leaves nothing behind.
+        _undo_dob(request, name, previous)
+        raise HTTPException(status_code=409, detail="The owner's details cannot be updated here")
+    return {
+        "dob": dob,
+        "current_age": current_age,
+        "state_pension_age": state_pension_age_uk(dob),
+        "pension_access_age": pension_access_age(dob),
+    }
 
 
 def _unreadable_settings(exc: SettingsUnreadableError) -> HTTPException:

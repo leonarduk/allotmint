@@ -1,15 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import {
-  LineChart,
-  Line,
-  Legend,
-  ResponsiveContainer,
-  XAxis,
-  YAxis,
-  Tooltip,
-} from "recharts";
-import {
   getOwners,
   getPensionForecast,
   getPensionProfile,
@@ -56,11 +47,13 @@ import { usePortfolioAccounts } from "../hooks/usePortfolioAccounts";
 import { personSnapshot } from "../utils/householdSnapshot";
 import CombinedPensionCashflow from "../components/CombinedPensionCashflow";
 import RetirementAgeComparison from "../components/RetirementAgeComparison";
+import PlanHeadroom from "../components/PlanHeadroom";
 import RetirementTimeline, {
   RETIREMENT_TIMELINE_ID,
 } from "../components/RetirementTimeline";
 import {
   retirementDate,
+  savingsOutlook,
   type CashflowPerson,
 } from "../utils/pensionCashflow";
 import { netRetirementIncome } from "../utils/pensionPots";
@@ -70,6 +63,7 @@ import {
   ownForecastRequest,
   partnerForecastRequest,
   planHasCashflow,
+  planRows,
 } from "../utils/savedPlan";
 import { DEFAULT_DEATH_AGE } from "../utils/pensionDefaults";
 import {
@@ -79,11 +73,13 @@ import {
 } from "../utils/accountTypes";
 import { humanizeForecastError } from "../utils/forecastErrors";
 import RetirementReadinessCard from "../components/RetirementReadinessCard";
+import ForecastIncomeChart from "../components/ForecastIncomeChart";
 import {
   PlanStatusView,
   type PlanStatusState,
 } from "../components/PlanStatusCard";
 import { usePlanGaps } from "../hooks/usePlanGaps";
+import { planPeople } from "../hooks/useSavedPlanStatus";
 import { ageInWholeYears } from "../utils/age";
 import {
   FULL_NEW_STATE_PENSION_ANNUAL_GBP,
@@ -98,6 +94,7 @@ import {
 } from "../utils/ukPensionFigures";
 import { AccountLink } from "../components/AccountLink";
 import { joinNodes, withNode } from "../utils/accountSentences";
+import { isModeEnabled } from "../routes/registry";
 
 export default function PensionForecast() {
   const [owners, setOwners] = useState<OwnerSummary[]>([]);
@@ -281,7 +278,7 @@ export default function PensionForecast() {
     setStatusBase(null);
   }, [peopleKey]);
   const { t } = useTranslation();
-  const { relativeViewEnabled } = useConfig();
+  const { relativeViewEnabled, tabs, disabledTabs } = useConfig();
 
   const currencyFormatter = useMemo(
     () =>
@@ -412,6 +409,18 @@ export default function PensionForecast() {
 
   const ownerName = (id: string) =>
     owners.find((o) => o.owner === id)?.full_name?.trim() || id;
+
+  // What the plan status's data checks look at for a run (#12071), the
+  // setup inputs included (#12078); a failed run has no forecasts.
+  const statusBaseFor = (
+    forecasts: Pick<PensionForecastResponse, "unread_pension_records">[],
+  ) => ({
+    owner,
+    settings,
+    partnerSettings: partner ? partnerPlan.settings : undefined,
+    people: planPeople([owner, partner], owners),
+    forecasts,
+  });
 
   // Every account of everyone being planned for is listed, split by whether the
   // backend's pot would include it, so the page never claims an account is used
@@ -613,12 +622,7 @@ export default function PensionForecast() {
           : null,
       );
       setForecastKey(inputsKey);
-      setStatusBase({
-        owner,
-        settings,
-        people: forecasts.map(({ owner: id, name }) => ({ owner: id, name })),
-        forecasts: forecasts.map((person) => person.forecast),
-      });
+      setStatusBase(statusBaseFor(forecasts.map((person) => person.forecast)));
       setErr(null);
     } catch (ex: any) {
       if (peopleRef.current !== peopleKey) return;
@@ -642,7 +646,8 @@ export default function PensionForecast() {
       setRetirementIncomeTotal(null);
       setUnreadPensionRecords([]);
       setDesiredIncomeUsed(null);
-      setStatusBase(null);
+      // Still lists what is missing, such as the date of birth it needs.
+      setStatusBase(statusBaseFor([]));
     } finally {
       setSubmitting(false);
     }
@@ -710,6 +715,19 @@ export default function PensionForecast() {
     }
   }
 
+  // The household cashflow solves its own earliest age beside its verdict
+  // (#12120), so the pot-only one is left out wherever that verdict is shown.
+  const cashflowAnswers =
+    combined !== null &&
+    savingsOutlook(
+      planRows({
+        ...combined,
+        drawdown,
+        savingsGrowthPct: settings.savings_growth_pct,
+      }).rows,
+    ) !== null;
+  const bannerAge = cashflowAnswers ? null : earliestRetirementAge;
+
   let banner:
     | { variant: "success" | "warning" | "info"; message: string }
     | null = null;
@@ -718,11 +736,11 @@ export default function PensionForecast() {
       banner = {
         variant: "success",
         message:
-          earliestRetirementAge != null
+          bannerAge != null
             ? t("pensionForecast.prediction.onTrackWithAge", {
                 total: currencyFormatter.format(netIncomeTotal),
                 desired: currencyFormatter.format(desiredIncomeUsed),
-                age: earliestRetirementAge,
+                age: bannerAge,
               })
             : t("pensionForecast.prediction.onTrack", {
                 total: currencyFormatter.format(netIncomeTotal),
@@ -734,12 +752,12 @@ export default function PensionForecast() {
       banner = {
         variant: "warning",
         message:
-          earliestRetirementAge != null
+          bannerAge != null
             ? t("pensionForecast.prediction.shortfallWithAge", {
                 desired: currencyFormatter.format(desiredIncomeUsed),
                 shortfallAnnual: currencyFormatter.format(shortfallAnnual),
                 shortfallMonthly: currencyFormatter.format(shortfallAnnual / 12),
-                age: earliestRetirementAge,
+                age: bannerAge,
               })
             : t("pensionForecast.prediction.shortfall", {
                 desired: currencyFormatter.format(desiredIncomeUsed),
@@ -748,11 +766,11 @@ export default function PensionForecast() {
               }),
       };
     }
-  } else if (earliestRetirementAge != null) {
+  } else if (bannerAge != null) {
     banner = {
       variant: "info",
       message: t("pensionForecast.prediction.earliest", {
-        age: earliestRetirementAge,
+        age: bannerAge,
       }),
     };
   }
@@ -810,6 +828,17 @@ export default function PensionForecast() {
           where="forecast"
           stale={stale}
         />
+      )}
+      {/* The summary page lives under Reports, so it follows that tab (#12100). */}
+      {owner && isModeEnabled("reports", tabs, disabledTabs) && (
+        <p>
+          <Link
+            to={`/reports/plan-summary?${new URLSearchParams({ owner })}`}
+            className="text-sm font-semibold underline"
+          >
+            {t("planSummary.printLink")}
+          </Link>
+        </p>
       )}
       <section
         aria-labelledby="pension-snapshot-heading"
@@ -1533,6 +1562,26 @@ export default function PensionForecast() {
                 drawdown={drawdown}
                 savingsGrowthPct={settings.savings_growth_pct}
                 formatMoney={(value) => currencyFormatter.format(value)}
+                besideVerdict={
+                  !stale && (
+                    <PlanHeadroom
+                      key={forecastKey}
+                      people={combined.people}
+                      targetAnnual={combined.targetAnnual}
+                      budget={combined.budget}
+                      isas={combined.isas}
+                      drawdown={drawdown}
+                      savingsGrowthPct={settings.savings_growth_pct}
+                      currentAge={combined.people[0].forecast.current_age}
+                      deathAge={deathAge}
+                      forecastAt={requestOwnForecast}
+                      personFrom={(forecast) =>
+                        cashflowPerson(owner, forecast, settings)
+                      }
+                      formatMoney={(value) => currencyFormatter.format(value)}
+                    />
+                  )
+                }
               />
             )}
             {combined && !stale && (
@@ -1637,37 +1686,10 @@ export default function PensionForecast() {
               </div>
             )}
             {data.length > 0 && (
-              <div className="space-y-2">
-                <div className="h-72 rounded-2xl bg-[var(--surface-card-bg)] p-4 shadow-sm">
-                  <ResponsiveContainer width="100%" height="100%" minWidth={1} minHeight={1}>
-                    <LineChart data={data}>
-                      <XAxis dataKey="age" />
-                      <YAxis />
-                      <Tooltip />
-                      <Legend />
-                      {/* The pot is drawn down from retirement; without its own
-                          line the chart looked like the whole income (#11570). */}
-                      <Line
-                        type="monotone"
-                        dataKey="income"
-                        name={t("pensionForecast.chart.stateAndDefinedBenefit")}
-                        stroke="#2563eb"
-                        dot={false}
-                      />
-                      <Line
-                        type="monotone"
-                        dataKey="pot_income"
-                        name={t("pensionForecast.chart.potIncome")}
-                        stroke="#10b981"
-                        dot={false}
-                      />
-                    </LineChart>
-                  </ResponsiveContainer>
-                </div>
-                <p className="text-xs text-[var(--surface-muted-color)]">
-                  {t("pensionForecast.chart.helper")}
-                </p>
-              </div>
+              <ForecastIncomeChart
+                data={data}
+                formatMoney={(value) => currencyFormatter.format(value)}
+              />
             )}
               </>
             )}

@@ -4,13 +4,10 @@ import { getGroupInstruments } from '../api';
 import { InstrumentTable } from '../components/InstrumentTable';
 import TableSkeleton from '../components/skeletons/TableSkeleton';
 import { MAX_INSTRUMENT_CATALOGUE_ROWS } from '../constants/renderLimits';
-import { useLiveQuotes } from '../hooks/useLiveQuotes';
 import {
   downloadInstrumentsCsv,
   printInstrumentsPdf,
 } from '../lib/instrumentExports';
-import { isCashInstrument } from '../lib/instruments';
-import { applyLiveQuotesToInstruments } from '../lib/liveValuation';
 import type { InstrumentSummary } from '../types';
 import { DEFAULT_GROUP_SLUG, isDefaultGroupSlug } from '../utils/groups';
 
@@ -43,28 +40,6 @@ function useGroupHoldings(group: string, owner: string | null) {
   }, [group, owner]);
 
   return { instruments, loading, error };
-}
-
-/** The same valuation the Dashboard shows (#11691). */
-function useLiveInstruments(instruments: InstrumentSummary[]) {
-  const tickers = useMemo(
-    () =>
-      instruments
-        .filter(
-          (r) =>
-            !isCashInstrument({
-              instrument_type: r.instrument_type,
-              ticker: r.ticker,
-            })
-        )
-        .map((r) => r.ticker),
-    [instruments]
-  );
-  const quotes = useLiveQuotes(tickers);
-  return useMemo(
-    () => applyLiveQuotesToInstruments(instruments, quotes),
-    [instruments, quotes]
-  );
 }
 
 function ExportButtons({
@@ -114,11 +89,10 @@ export default function SectorPerformance({
 }: Props) {
   const { t } = useTranslation();
   const { instruments, loading, error } = useGroupHoldings(group, owner);
-  const live = useLiveInstruments(instruments);
   // Render-only cap: never mutate the full instruments state.
   const visible = useMemo(
-    () => live.slice(0, MAX_INSTRUMENT_CATALOGUE_ROWS),
-    [live]
+    () => instruments.slice(0, MAX_INSTRUMENT_CATALOGUE_ROWS),
+    [instruments]
   );
   // The group portfolio's as_of, identical on every row: the Dashboard's date.
   const pricingDate = instruments.find((r) => r.pricing_date)?.pricing_date;

@@ -7,6 +7,8 @@ export type PortfolioSentenceInput = {
   totalDayChange: number;
   /** False when no holding reported a day change, so 0 would mean "no data". */
   hasDayChange: boolean;
+  /** Value the day change is measured from; `totalValue - totalDayChange` when absent. */
+  dayChangeBase?: number;
   /** Some holding has no price (#8607), so its day move is missing from the total. */
   hasUnpricedHoldings: boolean;
   /** One-year time-weighted return as a fraction; null when unknown or still loading. */
@@ -23,7 +25,11 @@ const direction = (t: TFunction, value: number, amount: string): string =>
 
 export type DayMoveInput = Pick<
   PortfolioSentenceInput,
-  "totalValue" | "totalDayChange" | "hasDayChange" | "hasUnpricedHoldings"
+  | "totalValue"
+  | "totalDayChange"
+  | "dayChangeBase"
+  | "hasDayChange"
+  | "hasUnpricedHoldings"
 >;
 
 /**
@@ -33,7 +39,7 @@ export type DayMoveInput = Pick<
 export const dayMove = (input: DayMoveInput): { pct: number } | null => {
   const { totalValue, totalDayChange, hasDayChange, hasUnpricedHoldings } = input;
   if (!hasDayChange || hasUnpricedHoldings || !Number.isFinite(totalDayChange)) return null;
-  const baseline = totalValue - totalDayChange;
+  const baseline = input.dayChangeBase ?? totalValue - totalDayChange;
   if (!Number.isFinite(baseline) || baseline <= 0) return null;
   return { pct: (totalDayChange / baseline) * 100 };
 };

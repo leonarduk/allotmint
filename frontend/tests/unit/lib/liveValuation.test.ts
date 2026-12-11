@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import type { LiveQuote } from '@/api';
-import { applyLiveQuotes } from '@/lib/liveValuation';
+import { computePortfolioTotals } from '@/components/PortfolioSummary';
+import { dayChangePct } from '@/lib/holdingsTrailingChanges';
+import { applyLiveDayChange } from '@/lib/liveValuation';
 import type { Account, Holding } from '@/types';
+import { personSnapshot } from '@/utils/householdSnapshot';
 
 const quote = (overrides: Partial<LiveQuote> = {}): LiveQuote => ({
   price: 12,
@@ -16,8 +19,7 @@ const quote = (overrides: Partial<LiveQuote> = {}): LiveQuote => ({
   ...overrides,
 });
 
-// 10 units at a stored £10: cost_for_gain £80 (gain £20 = 25%), invested £90
-// (total return £30 incl. realised/income = 33.33%).
+// 10 units at a stored £10.
 const holding = (overrides: Partial<Holding> = {}): Holding => ({
   ticker: 'VOD.L',
   name: 'Vodafone',
@@ -42,25 +44,33 @@ const account = (holdings: Holding[], value = 150): Account => ({
   holdings,
 });
 
-describe('applyLiveQuotes', () => {
-  it("revalues a holding with the backend's formulas", () => {
-    const [acct] = applyLiveQuotes([account([holding()])], {
+describe('applyLiveDayChange (#12074)', () => {
+  it("changes only a quoted holding's day change, leaving its stored value", () => {
+    const stored = holding();
+    const { accounts, quoteTime } = applyLiveDayChange([account([stored])], {
       'VOD.L': quote(),
     });
-    const h = acct.holdings[0];
+    const h = accounts[0].holdings[0];
 
-    expect(h.current_price_gbp).toBe(12);
-    expect(h.price).toBe(12);
-    expect(h.market_value_gbp).toBe(120);
-    expect(h.gain_gbp).toBe(40);
-    expect(h.gain_pct).toBeCloseTo(50); // 40 / 80
-    expect(h.total_return_gbp).toBe(50);
-    expect(h.total_return_pct).toBeCloseTo((50 / 90) * 100);
-    expect(h.day_change_gbp).toBeCloseTo(5); // 10 x (12 - 11.5)
-    expect(h.is_stale).toBe(false);
-    expect(h.last_price_time).toBe('2026-10-08T10:15:00Z');
-    // The account value moves by the market value delta (cash untouched).
-    expect(acct.value_estimate_gbp).toBe(170);
+    expect(h).toEqual({
+      ...stored,
+      day_change_gbp: 5, // 10 x (12 - 11.5)
+      day_change_base_gbp: 115, // 10 x 11.5
+    });
+    expect(accounts[0].value_estimate_gbp).toBe(150);
+    expect(quoteTime).toBe('2026-10-08T10:15:00Z');
+  });
+
+  it('keeps the total at the stored value and the day % at the quoted move', () => {
+    const { accounts } = applyLiveDayChange([account([holding()], 100)], {
+      'VOD.L': quote(),
+    });
+    const totals = computePortfolioTotals(accounts);
+
+    expect(totals.totalValue).toBe(100);
+    expect(totals.totalDayChange).toBe(5);
+    expect(totals.totalDayChangePct).toBeCloseTo((5 / 115) * 100);
+    expect(dayChangePct(accounts[0].holdings[0])).toBeCloseTo((5 / 115) * 100);
   });
 
   it('matches tickers case-insensitively and leaves cash and unquoted holdings alone', () => {
@@ -70,60 +80,59 @@ describe('applyLiveQuotes', () => {
       market_value_gbp: 50,
     });
     const other = holding({ ticker: 'BP.L' });
-    const [acct] = applyLiveQuotes(
+    const { accounts } = applyLiveDayChange(
       [account([holding({ ticker: 'vod.l' }), cash, other])],
+      { 'VOD.L': quote(), 'CASH.GBP': quote({ price_gbp: 2 }) }
+    );
+
+    expect(accounts[0].holdings[0].day_change_gbp).toBe(5);
+    expect(accounts[0].holdings[1]).toBe(cash);
+    expect(accounts[0].holdings[2]).toBe(other);
+  });
+
+  it('gives the newest quote time used', () => {
+    const { quoteTime } = applyLiveDayChange(
+      [account([holding(), holding({ ticker: 'BP.L' })])],
       {
         'VOD.L': quote(),
-        'CASH.GBP': quote({ price_gbp: 2 }),
+        'BP.L': quote({ timestamp: '2026-10-08T11:00:00Z' }),
       }
     );
-
-    expect(acct.holdings[0].market_value_gbp).toBe(120);
-    expect(acct.holdings[1]).toBe(cash);
-    expect(acct.holdings[2]).toBe(other);
+    expect(quoteTime).toBe('2026-10-08T11:00:00Z');
   });
 
-  it('keeps unknown gains unknown and skips unpriced holdings', () => {
-    const unknownCost = holding({
-      gain_gbp: null,
-      gain_pct: null,
-      total_return_gbp: null,
-      total_return_pct: null,
-    });
-    const unpriced = holding({ ticker: 'MISS.N', market_value_gbp: null });
-    const [acct] = applyLiveQuotes([account([unknownCost, unpriced])], {
+  it('returns the input when no quote can say how today moved', () => {
+    const input = [
+      account([holding(), holding({ ticker: 'MISS.N', market_value_gbp: null })]),
+    ];
+    for (const quotes of [
+      {},
+      { 'BP.L': quote() },
+      { 'VOD.L': quote({ change_pct: null }) },
+      { 'MISS.N': quote() },
+    ]) {
+      const { accounts, quoteTime } = applyLiveDayChange(input, quotes);
+      expect(accounts).toBe(input);
+      expect(quoteTime).toBeNull();
+    }
+  });
+});
+
+describe('Dashboard and Pension Forecast totals (#12074)', () => {
+  it("match for the same owner while live quotes move today's change", () => {
+    const accounts = [
+      { ...account([holding()], 100), account_type: 'sipp' },
+      { ...account([holding({ ticker: 'BP.L' })], 100), account_type: 'isa' },
+    ];
+    const dashboard = applyLiveDayChange(accounts, {
       'VOD.L': quote(),
-      'MISS.N': quote(),
+      'BP.L': quote(),
     });
+    const forecast = personSnapshot(accounts);
 
-    expect(acct.holdings[0].market_value_gbp).toBe(120);
-    expect(acct.holdings[0].gain_gbp).toBeNull();
-    expect(acct.holdings[0].total_return_pct).toBeNull();
-    expect(acct.holdings[1]).toBe(unpriced);
-  });
-
-  it('keeps the stored day change when the quote has no previous close', () => {
-    const [acct] = applyLiveQuotes([account([holding()])], {
-      'VOD.L': quote({ change_pct: null }),
-    });
-    expect(acct.holdings[0].day_change_gbp).toBe(1);
-  });
-
-  it('moves 1W/1M/1Y changes by the live delta and leaves unknown ones unknown', () => {
-    const [acct] = applyLiveQuotes(
-      [account([holding({ change_1w_gbp: 5, change_1m_gbp: -3, change_1y_gbp: null })])],
-      { 'VOD.L': quote() }
+    expect(dashboard.quoteTime).not.toBeNull();
+    expect(computePortfolioTotals(dashboard.accounts).totalValue).toBe(
+      forecast.pensionTotal + forecast.savingsTotal
     );
-    const h = acct.holdings[0];
-    // Market value moves £100 -> £120; the window start close is unchanged.
-    expect(h.change_1w_gbp).toBe(25);
-    expect(h.change_1m_gbp).toBe(17);
-    expect(h.change_1y_gbp).toBeNull();
-  });
-
-  it('returns the same array when no quote applies', () => {
-    const accounts = [account([holding()])];
-    expect(applyLiveQuotes(accounts, {})).toBe(accounts);
-    expect(applyLiveQuotes(accounts, { 'BP.L': quote() })).toBe(accounts);
   });
 });

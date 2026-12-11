@@ -436,6 +436,8 @@ type Household = {
   current?: Budget | number;
   /** The day the table is built; the current year counts only the rest of it. */
   today?: Date;
+  /** Scales every year's spending, for a what-if; 1 when omitted. */
+  spendingFactor?: number;
   pots: Pot[];
   drawdown: Drawdown;
   /** Annuities already bought, with the year of purchase. */
@@ -505,7 +507,7 @@ function spendingIn(
     statuses.some((status) => status !== 'ended');
   const share = survivor ? SURVIVOR_SPENDING_SHARE : 1;
   const basis = spendingBasis(household, working, year);
-  const scale = share * window.share;
+  const scale = share * window.share * (household.spendingFactor ?? 1);
   return {
     survivor,
     spending: basis.total === null ? null : basis.total * scale,
@@ -938,6 +940,9 @@ function savingsGrowthFactor(people: CashflowPerson[], pct?: number): number {
  * `options.savingsGrowthPct` grows the savings left after each year's money in
  * and out; omitted, they keep their value in today's money. A balance below
  * zero does not grow.
+ *
+ * `options.spendingFactor` scales the household's spending in every year,
+ * working and retired, for a read-only what-if (#12076).
  */
 export function buildCashflow(
   people: CashflowPerson[],
@@ -949,6 +954,7 @@ export function buildCashflow(
     today?: Date;
     drawdown?: Drawdown;
     savingsGrowthPct?: number;
+    spendingFactor?: number;
   } = {}
 ): CashflowRow[] {
   const last = Math.max(
@@ -962,6 +968,7 @@ export function buildCashflow(
     retirementSpending,
     current,
     today: options.today,
+    spendingFactor: options.spendingFactor,
     drawdown: options.drawdown ?? DEFAULT_DRAWDOWN,
     pots: startingPots(people, options.drawdown ?? DEFAULT_DRAWDOWN),
     annuities: new Map(),
@@ -1117,6 +1124,23 @@ export function withoutLumpSums(people: CashflowPerson[]): CashflowPerson[] {
   return people.map((person) => ({ ...person, lumpSums: undefined }));
 }
 
+/** How many lump sums reach the plan: non-zero and within its years. */
+export function lumpSumCount(
+  people: CashflowPerson[],
+  rows: CashflowRow[]
+): number {
+  const first = rows[0]?.year ?? 0;
+  const last = rows[rows.length - 1]?.year ?? -1;
+  return people
+    .flatMap((person) => person.lumpSums ?? [])
+    .filter(
+      (lump) =>
+        Math.abs(lump.amount) >= 0.005 &&
+        lump.year >= first &&
+        lump.year <= last
+    ).length;
+}
+
 /**
  * How the plan depends on expected lump sums (#11914): the number of lump
  * sums entered, and how the outcome changes without them. A plan depends on
@@ -1135,20 +1159,7 @@ export function lumpSumDependency(
   withRows: CashflowRow[],
   withoutRows: CashflowRow[]
 ): LumpSumDependency | null {
-  // Only lump sums that reach the plan: non-zero and within its years.
-  const first = withRows[0]?.year ?? 0;
-  const last = withRows[withRows.length - 1]?.year ?? -1;
-  const count = people.reduce(
-    (total, person) =>
-      total +
-      (person.lumpSums ?? []).filter(
-        (lump) =>
-          Math.abs(lump.amount) >= 0.005 &&
-          lump.year >= first &&
-          lump.year <= last
-      ).length,
-    0
-  );
+  const count = lumpSumCount(people, withRows);
   const withOutlook = savingsOutlook(withRows);
   const withoutOutlook = savingsOutlook(withoutRows);
   if (count === 0 || !withOutlook || !withoutOutlook) return null;

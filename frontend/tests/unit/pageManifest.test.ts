@@ -331,4 +331,52 @@ describe('page manifest', () => {
     expect(legacyRedirectPath('/screener')).toBeNull();
     expect(legacyRedirectPath('/screener', '?foo=bar')).toBeNull();
   });
+
+  // Change these lists only with a product decision: they are what a new
+  // user's menu shows (#12077).
+  it('pins which pages are in the simple menu', () => {
+    const simple = getMenuEntries('user', 'simple');
+
+    expect(
+      simple.filter((entry) => !entry.menuMergedInto).map((entry) => entry.mode)
+    ).toEqual([
+      'group',
+      'performance',
+      'allocation',
+      'help',
+      'pension',
+      'taxtools',
+      'accounts',
+    ]);
+    // Tabs of those pages: listed on their own only if the page is disabled.
+    expect(
+      simple.filter((entry) => entry.menuMergedInto).map((entry) => entry.mode)
+    ).toEqual([
+      'instrument',
+      'transactions',
+      'dividends',
+      'riskreturn',
+      'tradingcosts',
+      'rebalance',
+      'cashdrag',
+    ]);
+  });
+
+  it('never narrows the admin menu', () => {
+    expect(getMenuEntries('support', 'simple')).toEqual(
+      getMenuEntries('support')
+    );
+  });
+
+  it('lists every menu page, simple ones included, in the advanced menu', () => {
+    const advanced = getMenuEntries('user', 'advanced');
+
+    expect(advanced).toEqual(getMenuEntries('user'));
+    expect(advanced).toEqual(
+      expect.arrayContaining(getMenuEntries('user', 'simple'))
+    );
+    expect(advanced.map((entry) => entry.mode)).toEqual(
+      expect.arrayContaining(['market', 'trading', 'scenario', 'bots'])
+    );
+  });
 });

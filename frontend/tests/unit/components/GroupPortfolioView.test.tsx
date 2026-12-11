@@ -408,51 +408,62 @@ describe("GroupPortfolioView", () => {
     );
   });
 
-  describe("live price effect on the totals (#11963)", () => {
+  describe("stored-price basis for totals (#12074)", () => {
+    // 10 units stored at £10. Pension Forecast and Strategy value the same
+    // stored prices, so the total must be £100 whatever the market says now.
     const accounts = [
       {
         owner: "alice",
         account_type: "isa",
         value_estimate_gbp: 100,
-        holdings: [{ ticker: "AAA.L", units: 10, market_value_gbp: 100 }],
+        holdings: [
+          { ticker: "AAA.L", units: 10, market_value_gbp: 100, last_price_date: "2023-12-29" },
+        ],
       },
     ];
-    const quote = (price: number) => ({
+    // £9 against a previous close of £10: down £1 a unit today, 10%.
+    const quotes = {
       "AAA.L": {
-        price,
-        price_gbp: price,
+        price: 9,
+        price_gbp: 9,
         currency: "GBP",
         previous_close: 10,
-        change_pct: 0,
+        change_pct: -10,
         timestamp: "2024-01-01T12:00:00Z",
         is_stale: false,
         market_state: "REGULAR",
       },
-    });
+    };
 
-    it("says how far live prices move the totals from the stored closes", async () => {
-      mockAllFetches({ accounts }, { liveQuotes: quote(9) });
+    it("values the total at stored prices and shows the live move as today's change", async () => {
+      mockAllFetches({ accounts }, { liveQuotes: quotes });
       renderWithConfig(<GroupPortfolioView slug="all" owners={ownerFixtures} />);
 
-      const note = await screen.findByTestId("live-price-effect");
-      expect(note).toHaveTextContent("-£10.00");
-      expect(note).toHaveTextContent("stored closing prices");
+      await waitFor(() =>
+        expect(screen.getByTestId("portfolio-sentence")).toHaveTextContent(
+          "worth £100.00 — down £10.00 (10.00%) today",
+        ),
+      );
+      expect(screen.queryByText("£90.00")).not.toBeInTheDocument();
     });
 
-    it("dates the figures by the live quote used, not the page load (#12046)", async () => {
-      mockAllFetches({ accounts }, { liveQuotes: quote(9) });
+    it("dates the stored prices once and labels when today's quotes are from", async () => {
+      mockAllFetches({ accounts, as_of: "2023-12-29T00:00:00Z" }, { liveQuotes: quotes });
       renderWithConfig(<GroupPortfolioView slug="all" owners={ownerFixtures} />);
 
-      const expected = new Date("2024-01-01T12:00:00Z").toLocaleString(undefined, {
+      const quoteTime = new Date("2024-01-01T12:00:00Z").toLocaleString(undefined, {
         dateStyle: "medium",
         timeStyle: "short",
       });
       await waitFor(() =>
-        expect(screen.getByTestId("price-timestamps")).toHaveTextContent(`quoted ${expected}`),
+        expect(screen.getByTestId("price-timestamps").textContent).toBe(
+          `Today's change uses live quotes from ${quoteTime}; totals don't include it.`,
+        ),
       );
+      expect(screen.getAllByText(/Pricing as of|stored closing prices/)).toHaveLength(1);
     });
 
-    it("says the totals include overdrawn cash that Strategy leaves out", async () => {
+    it("says the totals include overdrawn cash that Strategy leaves out (#11963)", async () => {
       mockAllFetches({
         accounts: [
           {
@@ -469,20 +480,6 @@ describe("GroupPortfolioView", () => {
 
       const note = await screen.findByTestId("negative-value-note");
       expect(note).toHaveTextContent("-£40.00");
-      expect(screen.queryByTestId("live-price-effect")).toBeNull();
-    });
-
-    it("adds no note when live prices match the stored closes", async () => {
-      const fetchMock = mockAllFetches({ accounts }, { liveQuotes: quote(10) });
-      renderWithConfig(<GroupPortfolioView slug="all" owners={ownerFixtures} />);
-
-      await waitFor(() =>
-        expect(
-          fetchMock.mock.calls.some(([url]) => String(url).includes("/prices/live/quotes")),
-        ).toBe(true),
-      );
-      expect((await screen.findAllByText("Alice Example")).length).toBeGreaterThan(0);
-      expect(screen.queryByTestId("live-price-effect")).toBeNull();
     });
   });
 
@@ -2183,7 +2180,7 @@ describe("GroupPortfolioView", () => {
     expect(within(aaaRow).getAllByText("£60.00").length).toBeGreaterThan(0);
   });
 
-  it("revalues holdings, owner totals and the summary at live prices", async () => {
+  it("keeps holdings, owner totals and the summary at stored prices under live quotes (#12074)", async () => {
     const mockPortfolio = {
       name: "At a glance",
       accounts: [
@@ -2215,13 +2212,17 @@ describe("GroupPortfolioView", () => {
 
     renderWithConfig(<GroupPortfolioView slug="all" owners={ownerFixtures} />);
 
-    // AAA.L: 10 x £7 = £70 (was £60); the total moves from £100 to £110.
-    await waitFor(() => expect(screen.getAllByText("£110.00").length).toBeGreaterThan(0));
-    expect(screen.getAllByText("£70.00").length).toBeGreaterThan(0);
-    expect(screen.queryByText("£100.00")).not.toBeInTheDocument();
+    // AAA.L is quoted at £7 against a £6 close: up £10 today. Values stay stored.
+    await waitFor(() =>
+      expect(screen.getByTestId("portfolio-sentence")).toHaveTextContent("up £10.00"),
+    );
+    expect(screen.getAllByText("£100.00").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("£60.00").length).toBeGreaterThan(0);
+    expect(screen.queryByText("£110.00")).not.toBeInTheDocument();
+    expect(screen.queryByText("£70.00")).not.toBeInTheDocument();
   });
 
-  it("shows the stored as-of valuation, not live prices, for a past pricing date (#10819)", async () => {
+  it("takes no live today change for a past pricing date (#10819)", async () => {
     const user = userEvent.setup();
     const mockPortfolio = {
       name: "At a glance",
@@ -2259,7 +2260,8 @@ describe("GroupPortfolioView", () => {
     const { container } = renderWithConfig(
       <GroupPortfolioView slug="all" owners={ownerFixtures} />,
     );
-    await waitFor(() => expect(screen.getAllByText("£110.00").length).toBeGreaterThan(0));
+    const sentence = () => screen.getByTestId("portfolio-sentence");
+    await waitFor(() => expect(sentence()).toHaveTextContent("up £10.00"));
 
     const callsBeforeDateChange = liveQuoteCalls();
     const dateInput = container.querySelector('input[type="date"]') as HTMLInputElement;
@@ -2272,15 +2274,14 @@ describe("GroupPortfolioView", () => {
         ),
       ).toBe(true),
     );
-    await waitFor(() => expect(screen.getAllByText("£100.00").length).toBeGreaterThan(0));
-    expect(screen.queryByText("£110.00")).not.toBeInTheDocument();
+    await waitFor(() => expect(sentence()).not.toHaveTextContent("up £10.00"));
     // No live quote request is made while the past pricing date is active.
     const callsWhileHistorical = liveQuoteCalls();
     expect(callsWhileHistorical).toBe(callsBeforeDateChange);
 
-    // "Reset to latest" restores live revaluation.
+    // "Reset to latest" restores the live today change.
     await user.click(screen.getByRole("button", { name: "Reset to latest" }));
-    await waitFor(() => expect(screen.getAllByText("£110.00").length).toBeGreaterThan(0));
+    await waitFor(() => expect(sentence()).toHaveTextContent("up £10.00"));
     expect(liveQuoteCalls()).toBeGreaterThan(callsWhileHistorical);
   });
 

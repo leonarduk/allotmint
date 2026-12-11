@@ -222,6 +222,8 @@
     "loading": "Loading…",
     "skipToContent": "Skip to main content",
     "stillLoading": "Still working — the first load can take up to a minute.",
+    "advancedMenu": "Advanced",
+    "advancedMenuHint": "Show every page, including trading and admin tools",
     "logout": "Logout",
     "menu": "Menu",
     "menuCategories": {
@@ -707,10 +709,10 @@
     },
     "ownerTable": {
       "negativeValueNote": "These totals include {{amount}} of negative values, such as overdrawn cash. Strategy leaves them out of its total.",
-      "priceTimeQuote": "Latest price: quoted {{time}}.",
-      "priceTimeClose": "Latest price: stored closing price dated {{date}}.",
-      "priceTimeQuoteAndClose": "Latest quoted price: {{time}}. Holdings without a quote use stored closing prices, the latest dated {{date}}.",
-      "livePriceEffect": "Live prices move these totals by {{amount}} compared with the latest stored closing prices, which Pension Forecast and Strategy use.",
+      "priceTimeQuote": "Prices: stored, quoted {{time}}.",
+      "priceTimeClose": "Prices: stored closing prices, latest dated {{date}}.",
+      "priceTimeQuoteAndClose": "Prices: stored, latest quoted {{time}}; others are closing prices, latest dated {{date}}.",
+      "priceTimeLive": "Today's change uses live quotes from {{time}}; totals don't include it.",
       "portfolioPct": "Portfolio %",
       "totalValue": "Total Value",
       "stockPct": "Stock %",
@@ -1976,19 +1978,26 @@
       }
     },
     "compare": {
-      "heading": "Retiring earlier or later",
-      "helper": "A read-only comparison with the same spending, budget, savings and lump sums. Nothing here changes your saved settings.",
-      "button": "Compare retirement ages",
+      "heading": "What if one thing changed?",
+      "helper": "A read-only comparison with your plan. Each line changes one thing and keeps the rest. Nothing here changes your saved settings.",
+      "button": "Compare what-ifs",
       "atChosen": "Retiring at {{age}} (your plan):",
       "atAge": "Retiring at {{age}}:",
       "thin": "the savings reach the end of the plan with little or no margin; the lowest balance is about {{lowest}}.",
-      "runOut": "the savings run out in {{year}} ({{ages}}).",
+      "runOut": "the savings run out in {{year}} ({{ages}}); the lowest balance is {{lowest}}.",
       "lasts": "the savings last to the end of the plan; the lowest balance is {{lowest}}.",
       "unknown": "the savings balance is not known, so no comparison is shown.",
-      "failed": "this age could not be forecast.",
+      "failed": "this change could not be forecast.",
       "atChosenNamed": "{{name}} retiring at {{age}} (your plan):",
       "atAgeNamed": "{{name}} retiring at {{age}}:",
-      "onlyOne": "Only {{name}}’s retirement age changes here. The retirement age for {{others}} is unchanged."
+      "onlyOne": "The retirement age lines change only {{name}}’s age; the retirement age for {{others}} is unchanged. The other lines apply to the whole plan.",
+      "spendingLower": "All spending {{percent}}% lower, every year:",
+      "spendingHigher": "All spending {{percent}}% higher, every year:",
+      "noLumpSums": "Without the expected lump sums:",
+      "noLumpSumsEntered": "no expected lump sums fall within the plan, so there is nothing to leave out.",
+      "growth": "Pension investment growth {{to}}% a year instead of {{from}}%:",
+      "growthLowestLabel": "Lower pension investment growth:",
+      "growthLowest": "your plan already uses the lowest growth choice, so there is no lower step."
     },
     "jumpToResult": "Jump to result",
     "forecastButton": "Forecast",
@@ -2147,7 +2156,6 @@
       "chartHeading": "Pension withdrawals and savings used"
     },
     "snapshot": {
-      "priceBasis": "Valued at the latest stored closing prices. The Dashboard uses live prices where it has them, so its totals can differ.",
       "pensionPot": "Pension pot",
       "grandTotal": "Grand total (pensions and savings)",
       "noValue": "No pound value",
@@ -5015,7 +5023,6 @@
     }
   },
   "strategy": {
-    "priceBasis": "Valued at the latest stored closing prices. The Dashboard uses live prices where it has them, so its totals can differ.",
     "title": "Strategy",
     "intro": "Choose a target allocation — a built-in strategy, one of your own, or custom targets — then compare your holdings against it and see which rebalancing trades, or which contribution, would bring it back within your tolerance band.",
     "owner": "Portfolio owner",

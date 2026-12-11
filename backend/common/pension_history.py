@@ -7,6 +7,8 @@ follows the same owner access checks and is bounded to :data:`MAX_ENTRIES`.
 from __future__ import annotations
 
 import json
+import os
+import tempfile
 import uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -124,5 +126,14 @@ def load_history(owner: str, accounts_root: Optional[Path] = None) -> PlanHistor
 
 
 def save_history(owner: str, history: PlanHistory, accounts_root: Optional[Path] = None) -> None:
+    """Replace the file in one step: a half-written one would block every later save."""
     path = history_path(owner, accounts_root)
-    path.write_text(json.dumps(history.model_dump(mode="json"), indent=2))
+    payload = json.dumps(history.model_dump(mode="json"), indent=2)
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=".pension_history.", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(payload)
+        os.replace(tmp, path)
+    except BaseException:
+        Path(tmp).unlink(missing_ok=True)
+        raise

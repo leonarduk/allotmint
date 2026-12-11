@@ -8,6 +8,9 @@ type NamedPlan = { name: string; plan: Plan };
 
 const MUTED = "text-xs text-[var(--surface-muted-color)]";
 
+/** Changes made this close together are one edit, saved on two people. */
+const SAME_EDIT_MS = 100;
+
 /** Values the server stores as codes, shown in words. */
 const CODED_FIELDS = new Set([
   "household",
@@ -69,7 +72,7 @@ export function PlanSaveStatus({
   // One edit to the shared budget saves on both people, and is undone on both.
   const undoable = plans.filter(
     ({ plan }) =>
-      plan.savedChange && latest - plan.savedChange.changedAt < 100,
+      plan.savedChange && latest - plan.savedChange.changedAt < SAME_EDIT_MS,
   );
   const undo = async () => {
     await Promise.all(undoable.map(({ plan }) => plan.undo()));

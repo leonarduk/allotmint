@@ -240,5 +240,21 @@ def test_unreadable_history_blocks_writes(client, tmp_path):
     assert path.read_text() == "not json"
 
 
+def test_a_failed_history_write_keeps_the_previous_file(client, tmp_path, monkeypatch):
+    _put(client, {"retirement_age": 60})
+    path = tmp_path / "alice" / pension_history.HISTORY_FILE
+    stored = path.read_text()
+
+    def fail(*args, **kwargs):
+        raise OSError("disk full")
+
+    monkeypatch.setattr(pension_history.os, "replace", fail)
+    with pytest.raises(OSError):
+        pension_history.save_history("alice", pension_history.PlanHistory(locked=True), tmp_path)
+
+    assert path.read_text() == stored
+    assert list(path.parent.glob("*.tmp")) == []
+
+
 def test_the_history_file_is_not_an_account():
     assert not is_account_file_stem("pension_history")

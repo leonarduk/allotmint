@@ -201,26 +201,91 @@ describe("PensionForecast page", () => {
     expect(screen.queryByText(/loading accounts/i)).not.toBeInTheDocument();
   });
 
-  it.each([
-    ["an empty owner list", () => mockGetOwners.mockResolvedValue([])],
-    ["a failed owner list", () => mockGetOwners.mockRejectedValue(new Error("down"))],
-    [
-      "a failed settings fetch",
-      () => {
-        mockGetOwners.mockResolvedValue([
-          { owner: "alex", full_name: "Alex Example", accounts: [] },
-        ]);
-        mockGetPensionSettings.mockRejectedValue(new Error("boom"));
-      },
-    ],
-  ])("leaves the loading state for %s", async (_name, arrange) => {
-    arrange();
+  it("leaves the loading state for an empty owner list", async () => {
+    mockGetOwners.mockResolvedValue([]);
     const { default: PensionForecast } = await import("@/pages/PensionForecast");
     renderWithI18n(<PensionForecast />);
     expect(
       await screen.findByText(/no accounts found for this owner yet/i),
     ).toBeInTheDocument();
     expect(screen.queryByText(/loading accounts/i)).not.toBeInTheDocument();
+  });
+
+  const alexOwner = { owner: "alex", full_name: "Alex Example", accounts: [] };
+  const timeout = () => new Error("Request timed out after 30s");
+
+  it.each([
+    [
+      "the owner list",
+      () => mockGetOwners.mockRejectedValueOnce(timeout()),
+    ],
+    [
+      "the saved settings",
+      () => mockGetPensionSettings.mockRejectedValueOnce(timeout()),
+    ],
+  ])(
+    "shows no figures and a Retry when %s cannot be read (#12124)",
+    async (_name, arrange) => {
+      mockGetOwners.mockResolvedValue([alexOwner]);
+      mockGetPensionSettings.mockResolvedValue({ monthly_savings: 400 });
+      arrange();
+      const user = userEvent.setup();
+      const { default: PensionForecast } = await import(
+        "@/pages/PensionForecast"
+      );
+      renderWithI18n(<PensionForecast />);
+
+      const alert = await screen.findByRole("alert");
+      expect(alert).toHaveTextContent(/couldn't be loaded/i);
+      expect(alert).toHaveTextContent(/nothing has been changed/i);
+      expect(document.body.textContent).not.toMatch(/£\d|https?:/);
+      expect(screen.queryByText(/no accounts found/i)).toBeNull();
+      expect(mockGetPensionForecast).not.toHaveBeenCalled();
+
+      await user.click(within(alert).getByRole("button", { name: "Retry" }));
+
+      expect(
+        await screen.findByRole("slider", {
+          name: /monthly pension contribution/i,
+        }),
+      ).toHaveValue("400");
+      // The run that was waiting on the saved inputs now happens.
+      await waitFor(() => expect(mockGetPensionForecast).toHaveBeenCalled());
+      expect(mockPutPensionSettings).not.toHaveBeenCalled();
+    },
+  );
+
+  it("lets the owner plan alone when the partner cannot be read", async () => {
+    mockGetOwners.mockResolvedValue([
+      alexOwner,
+      { owner: "sam", full_name: "Sam Example", accounts: [] },
+    ]);
+    mockGetPensionSettings.mockImplementation(async (owner: string) => {
+      if (owner === "sam") throw timeout();
+      return { partner: "sam" };
+    });
+    const user = userEvent.setup();
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+
+    await user.click(
+      await screen.findByRole("button", { name: "Plan without a partner" }),
+    );
+
+    expect(
+      await screen.findByRole("slider", { name: /monthly pension contribution/i }),
+    ).toBeInTheDocument();
+  });
+
+  it("labels the header contributions as defaults when none are saved", async () => {
+    mockGetOwners.mockResolvedValue([alexOwner]);
+    mockGetPensionSettings.mockResolvedValue({ monthly_savings: 400 });
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+    await readyForecastButton();
+
+    // Only the employer figure is a default here.
+    expect(screen.getAllByText(/default figure, not saved yet/i)).toHaveLength(1);
   });
 
   it("saves only the settings the user has changed", async () => {
@@ -296,10 +361,8 @@ describe("PensionForecast page", () => {
     const { default: PensionForecast } = await import("@/pages/PensionForecast");
     const view = renderWithI18n(<PensionForecast />);
 
-    await screen.findByText(/couldn't load your saved settings.*boom/i);
-    fireEvent.change(screen.getByLabelText(/monthly pension contribution/i), {
-      target: { value: "500" },
-    });
+    await screen.findByRole("button", { name: "Retry" });
+    expect(screen.queryByLabelText(/monthly pension contribution/i)).toBeNull();
     view.unmount();
     await new Promise((resolve) => setTimeout(resolve, 0));
 
@@ -1088,6 +1151,14 @@ describe("PensionForecast page", () => {
       expect(screen.queryByText(/Grand total/)).not.toBeInTheDocument();
       expect(screen.queryByText("Runway")).not.toBeInTheDocument();
       expect(screen.getByText("Current pension pot").parentElement).not.toHaveTextContent("£");
+
+      // Retry reads the portfolio again and restores the household figures.
+      mockGetPortfolio.mockImplementation(async (owner: string) => ({
+        owner,
+        accounts: coupleAccounts(owner),
+      }));
+      await userEvent.click(screen.getByRole("button", { name: "Retry" }));
+      expect(await screen.findByText("Runway")).toBeInTheDocument();
     });
 
     it.each([{}, { current_expenses_monthly: 0 }])(
@@ -1271,8 +1342,8 @@ describe("PensionForecast page", () => {
     expect(
       await screen.findByText(/beth example: unreadable/i),
     ).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /^forecast$/i })).toBeDisabled();
-    fireEvent.submit(document.querySelector("form")!);
+    // No form, so no figures and nothing to submit (#12124).
+    expect(document.querySelector("form")).toBeNull();
     expect(mockGetPensionForecast).not.toHaveBeenCalled();
   });
 
@@ -2129,6 +2200,7 @@ describe("PensionForecast page", () => {
     const { default: PensionForecast } = await import("@/pages/PensionForecast");
 
     renderWithI18n(<PensionForecast />);
+    await readyForecastButton();
 
     const form = document.querySelector("form")!;
     const statePension = within(form).getByLabelText(/state pension \(/i) as HTMLInputElement;
@@ -2334,6 +2406,7 @@ describe("PensionForecast page", () => {
     const { default: PensionForecast } = await import("@/pages/PensionForecast");
 
     renderWithI18n(<PensionForecast />);
+    await readyForecastButton();
 
     const savings = screen.getByLabelText(/monthly pension contribution/i) as HTMLInputElement;
     const employer = screen.getByLabelText(

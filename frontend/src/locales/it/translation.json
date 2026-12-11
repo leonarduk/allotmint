@@ -2007,7 +2007,14 @@
     "currentAge": "Età attuale: {{age}}",
     "employerContributionLabel": "Contributo del datore di lavoro",
     "growthAssumption": "Ipotesi di crescita (%):",
+    "loadError": {
+      "heading": "Impossibile caricare il tuo piano pensionistico",
+      "body": "Non viene mostrata alcuna cifra perché non è stato possibile leggere i dati salvati. Non è stato modificato nulla.",
+      "details": "Dettagli",
+      "planAlone": "Pianifica senza partner"
+    },
     "header": {
+      "defaultFigure": "Valore predefinito, non ancora salvato",
       "contributionDefaultHelper": "Valore iniziale di esempio -- regola il cursore in base al contributo effettivo.",
       "deathAgeHelper": "Fino a che età pianificare la pensione. Predefinito: 90.",
       "deathAgeLabel": "Pianifica fino all'età di",

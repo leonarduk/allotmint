@@ -64,6 +64,18 @@ def test_salary_expenses_and_lump_sums_round_trip(client):
     assert _get(client).json() == body
 
 
+def test_state_pension_forecast_date_round_trips(client):
+    body = {"state_pension_annual": 11000, "state_pension_as_of": "2026-04-06"}
+
+    assert _put(client, body).status_code == 200
+    assert _get(client).json() == body
+
+
+def test_state_pension_forecast_date_must_be_a_date(client, tmp_path):
+    assert _put(client, {"state_pension_as_of": "last spring"}).status_code == 422
+    assert not (tmp_path / "alice" / "settings.json").exists()
+
+
 def test_drawdown_strategy_round_trips(client):
     body = {
         "drawdown": {

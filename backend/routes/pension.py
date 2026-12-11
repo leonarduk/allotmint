@@ -1,10 +1,12 @@
 import inspect
 import logging
 import math
+from datetime import date
 from pathlib import Path
 from typing import Annotated, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from pydantic import BaseModel, ConfigDict
 
 from backend.auth import get_active_user
 from backend.common.authz import ensure_owner_access
@@ -66,6 +68,37 @@ def pension_profile(
     }
 
 
+class PensionProfileUpdate(BaseModel):
+    """A date of birth to record for an owner (#12078)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    dob: date
+
+
+#: The earliest date of birth accepted; anything before it is a typing slip.
+_EARLIEST_DOB = date(1900, 1, 1)
+
+
+def _write_dob(request: Request, owner: str, dob: str) -> None:
+    """Set ``dob`` in ``owner``'s writable ``person.json``, keeping every other key.
+
+    400 where the store is the read-only demo data; 409 when the writable store
+    holds no readable ``person.json`` for the owner, which is never replaced.
+    """
+    # A route module, imported here as backend/retirement/readiness.py does.
+    from backend.routes.transactions import resolve_writable_store
+
+    store, _ = resolve_writable_store(request)
+    if getattr(store, "is_global", False):
+        raise HTTPException(status_code=400, detail="This data is read-only, so the date of birth cannot be saved")
+    existing = store.read_document(owner, "person.json")
+    if existing is None:
+        raise HTTPException(status_code=409, detail="The owner's details cannot be updated here")
+    with store.edit_document(owner, "person.json", default=existing) as document:
+        document["dob"] = dob
+
+
 def _resolve_settings_owner(request: Request, owner: str, identity: Optional[str]) -> tuple[str, Path]:
     """Canonical owner name and accounts root, once the caller is authorised for them."""
     accounts_root = resolve_accounts_root(request)
@@ -75,6 +108,34 @@ def _resolve_settings_owner(request: Request, owner: str, identity: Optional[str
     if owner_dir is None:
         raise HTTPException(status_code=404, detail="Owner not found")
     return name, accounts_root
+
+
+@router.put("/pension/profile")
+def put_pension_profile(
+    request: Request,
+    body: PensionProfileUpdate,
+    owner: str = Query(..., description="Portfolio owner"),
+    identity: Optional[str] = Depends(get_active_user),
+):
+    """Record ``owner``'s date of birth and return the age facts it gives.
+
+    The forecast cannot run without one, and a new owner starts with none
+    (#12078). 409 if the date read back differs, as it does where a read-only
+    copy of the owner's details takes precedence over the writable one.
+    """
+    name, accounts_root = _resolve_settings_owner(request, owner, identity)
+    if not _EARLIEST_DOB <= body.dob <= date.today():
+        raise HTTPException(status_code=400, detail="dob must be a past date")
+    _write_dob(request, name, body.dob.isoformat())
+    dob, current_age = _load_dob(name, accounts_root)
+    if dob != body.dob.isoformat():
+        raise HTTPException(status_code=409, detail="The owner's details cannot be updated here")
+    return {
+        "dob": dob,
+        "current_age": current_age,
+        "state_pension_age": state_pension_age_uk(dob),
+        "pension_access_age": pension_access_age(dob),
+    }
 
 
 def _unreadable_settings(exc: SettingsUnreadableError) -> HTTPException:

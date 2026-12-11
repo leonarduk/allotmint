@@ -31,6 +31,14 @@ export function createOwnerDisplayLookup(
   return lookup;
 }
 
+/** An owner's full name, or their id when no name is recorded. */
+export function ownerDisplayName(
+  owners: OwnerSummary[],
+  owner: string,
+): string {
+  return owners.find((o) => o.owner === owner)?.full_name?.trim() || owner;
+}
+
 export function getOwnerDisplayName(
   lookup: Map<string, string>,
   owner: string | null | undefined,

@@ -136,6 +136,9 @@ class PensionForecastSettings(BaseModel):
     death_age: Optional[int] = Field(None, ge=50, le=120)
     retirement_age: Optional[int] = Field(None, ge=0, le=100)
     state_pension_annual: Optional[float] = Field(None, ge=0, allow_inf_nan=False)
+    #: The date of the State Pension forecast that figure came from (#12078).
+    #: Shown beside the figure; the projection does not read it.
+    state_pension_as_of: Optional[date] = None
     monthly_savings: Optional[int] = Field(None, ge=0, le=_MAX_MONTHLY_CONTRIBUTION)
     employer_contribution_monthly: Optional[int] = Field(None, ge=0, le=_MAX_MONTHLY_CONTRIBUTION)
     #: Contributions entered as a share of gross salary rather than an amount.

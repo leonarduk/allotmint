@@ -5,13 +5,13 @@ import { transactionUnits } from "@/lib/transactionQuantity";
 import tableStyles from "@/styles/table.module.css";
 import type { Transaction } from "@/types";
 import { getOwnerDisplayName } from "@/utils/owners";
-import { useDemoReadOnly } from "@/hooks/useDemoReadOnly";
 import type { MoneyFormatter } from "@/hooks/useReportingCurrency";
 import {
   formatRealisedGain,
   formatTransactionAmount,
   getTransactionRowKey,
 } from "./transactionTable";
+import { accountPagePath } from "@/routes/registry";
 import { AccountLink } from "../AccountLink";
 
 interface TransactionsTableProps {
@@ -21,6 +21,8 @@ interface TransactionsTableProps {
   ownerLookup: Map<string, string>;
   /** The account's display name, when it has one (#11551). */
   accountName?: (owner: string, account: string) => string | undefined;
+  /** Whether the Accounts page, the one ledger editor, is there to link to. */
+  canEdit: boolean;
   pageSize: number;
   pageSizeOptions: number[];
   showingRangeLabel: string;
@@ -28,19 +30,9 @@ interface TransactionsTableProps {
   totalPagesDisplay: number;
   isFirstPage: boolean;
   isLastPage: boolean;
-  hasSelection: boolean;
-  selectedCount: number;
-  selectedIds: string[];
-  isAllPageSelected: boolean;
-  allPageIds: string[];
   onPageSizeChange: (pageSize: number) => void;
-  onBulkDelete: () => void;
   onPreviousPage: () => void;
   onNextPage: () => void;
-  onToggleSelectAllOnPage: (checked: boolean) => void;
-  onToggleSelect: (txId: string, checked: boolean) => void;
-  onEdit: (transaction: Transaction) => void;
-  onDelete: (transaction: Transaction) => void;
 }
 
 /** Marks interest this app booked, so it never reads as a bank credit (#11617). */
@@ -65,6 +57,7 @@ export function TransactionsTable({
   format,
   ownerLookup,
   accountName,
+  canEdit,
   pageSize,
   pageSizeOptions,
   showingRangeLabel,
@@ -72,22 +65,11 @@ export function TransactionsTable({
   totalPagesDisplay,
   isFirstPage,
   isLastPage,
-  hasSelection,
-  selectedCount,
-  selectedIds,
-  isAllPageSelected,
-  allPageIds,
   onPageSizeChange,
-  onBulkDelete,
   onPreviousPage,
   onNextPage,
-  onToggleSelectAllOnPage,
-  onToggleSelect,
-  onEdit,
-  onDelete,
 }: TransactionsTableProps) {
   const { t } = useTranslation();
-  const { demoReadOnly, reason } = useDemoReadOnly();
   return (
     <>
       <div
@@ -114,15 +96,6 @@ export function TransactionsTable({
             ))}
           </select>
         </label>
-        <button
-          type="button"
-          onClick={onBulkDelete}
-          disabled={!hasSelection || demoReadOnly}
-          title={reason()}
-        >
-          {t("transactionsTable.deleteSelected")}
-          {hasSelection ? ` (${selectedCount})` : ""}
-        </button>
         <div
           className="flex-wrap-row"
           style={{ alignItems: "center", gap: "0.5rem" }}
@@ -146,15 +119,6 @@ export function TransactionsTable({
       <table className={tableStyles.table}>
         <thead>
           <tr>
-            <th className={tableStyles.cell}>
-              <input
-                type="checkbox"
-                checked={isAllPageSelected && allPageIds.length > 0}
-                disabled={allPageIds.length === 0}
-                onChange={(event) => onToggleSelectAllOnPage(event.target.checked)}
-                aria-label={t("transactionsTable.selectAll")}
-              />
-            </th>
             <th className={tableStyles.cell}>{t("transactionsTable.date")}</th>
             <th className={tableStyles.cell}>{t("transactionsTable.owner")}</th>
             <th className={tableStyles.cell}>{t("transactionsTable.account")}</th>
@@ -169,13 +133,13 @@ export function TransactionsTable({
             >
               {t("transactionsTable.gainLoss")}
             </th>
-            <th className={tableStyles.cell}>{t("transactionsTable.actions")}</th>
+            {canEdit && <th className={tableStyles.cell}>{t("transactionsTable.actions")}</th>}
           </tr>
         </thead>
         <tbody>
           {transactions.length === 0 ? (
             <tr>
-              <td className={tableStyles.cell} colSpan={11} style={{ textAlign: "center" }}>
+              <td className={tableStyles.cell} colSpan={canEdit ? 10 : 9} style={{ textAlign: "center" }}>
                 {t("transactionsTable.empty")}
               </td>
             </tr>
@@ -186,19 +150,6 @@ export function TransactionsTable({
 
               return (
                 <tr key={key}>
-                  <td className={tableStyles.cell}>
-                    <input
-                      type="checkbox"
-                      disabled={!transaction.id}
-                      checked={transaction.id ? selectedIds.includes(transaction.id) : false}
-                      onChange={(event) =>
-                        transaction.id && onToggleSelect(transaction.id, event.target.checked)
-                      }
-                      aria-label={t("transactionsTable.selectTransaction", {
-                        id: transaction.id ?? key,
-                      })}
-                    />
-                  </td>
                   <td className={tableStyles.cell}>
                     {transaction.date ? formatDateISO(new Date(transaction.date)) : ""}
                   </td>
@@ -248,26 +199,15 @@ export function TransactionsTable({
                   >
                     {gain.text}
                   </td>
-                  <td className={tableStyles.cell}>
-                    <div style={{ display: "flex", gap: "0.5rem" }}>
-                      <button
-                        type="button"
-                        onClick={() => onEdit(transaction)}
-                        disabled={!transaction.id || demoReadOnly}
-                        title={reason()}
-                      >
-                        {t("transactionsTable.edit")}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onDelete(transaction)}
-                        disabled={!transaction.id || demoReadOnly}
-                        title={reason()}
-                      >
-                        {t("transactionsTable.delete")}
-                      </button>
-                    </div>
-                  </td>
+                  {canEdit && (
+                    <td className={tableStyles.cell}>
+                      {transaction.owner && transaction.account && (
+                        <Link to={accountPagePath(transaction.owner, transaction.account)}>
+                          {t("transactionsPage.editInAccounts")}
+                        </Link>
+                      )}
+                    </td>
+                  )}
                 </tr>
               );
             })

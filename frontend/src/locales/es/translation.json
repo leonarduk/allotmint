@@ -83,7 +83,9 @@
       "DIVIDEND": "Dividendo"
     },
     "amountRequired": "Introduce un importe mayor que cero.",
-    "reasonRequired": "Añade un motivo para esta transacción."
+    "reasonRequired": "Añade un motivo para esta transacción.",
+    "fees": "Comisiones (£)",
+    "feesInvalid": "Introduce una comisión válida o déjala en blanco."
   },
   "addPosition": {
     "title": "Añadir posición",
@@ -185,7 +187,7 @@
     "explain": {
       "current": "Actual: lo que se tiene ahora, de un grupo entero o de un titular. Agrupa las posiciones de forma distinta a Objetivo, así que las cifras no tienen por qué coincidir.",
       "target": "Objetivo: desviación y operaciones por clase de activo para un titular cada vez, con su propio filtro de cuentas. Actual puede mostrar un grupo entero, así que sus cifras no tienen por qué coincidir.",
-      "transactions": "Transacciones: las compras, ventas, ingresos y movimientos de efectivo que hay detrás de las posiciones. Filtre por titular y cuenta para añadirlas, modificarlas o eliminarlas."
+      "transactions": "Transacciones: las compras, ventas, ingresos y movimientos de efectivo detrás de las posiciones. Filtra por titular y cuenta; para cambiarlas, usa la página Cuentas."
     }
   },
   "allocation": {
@@ -3719,11 +3721,9 @@
   },
   "transactionsTable": {
     "rowsPerPage": "Filas por página:",
-    "deleteSelected": "Eliminar seleccionadas",
     "previous": "Anterior",
     "pageOf": "Página {{current}} de {{total}}",
     "next": "Siguiente",
-    "selectAll": "Seleccionar todas las transacciones de esta página",
     "date": "Fecha",
     "owner": "Titular",
     "account": "Cuenta",
@@ -3735,41 +3735,28 @@
     "gainLoss": "Ganancia/Pérdida",
     "actions": "Acciones",
     "empty": "No se encontraron transacciones.",
-    "selectTransaction": "Seleccionar transacción {{id}}",
-    "edit": "Editar",
-    "delete": "Eliminar",
     "generated": "Generado",
     "generatedTitle": "Intereses generados por AllotMint al {{rate}} % para {{period}}"
   },
   "transactionEditor": {
-    "appliesTo": "Se aplica a",
-    "selectOwnerAccount": "Selecciona un titular y una cuenta en los filtros de arriba.",
     "type": "Tipo",
     "buy": "Compra",
     "sell": "Venta",
     "untyped": "Sin tipo",
-    "unchangedType": "{{type}} (sin cambios)",
     "date": "Fecha",
-    "ticker": "Ticker",
-    "tickerPlaceholder": "p. ej. VUSA",
-    "price": "Precio (GBP)",
     "units": "Participaciones",
-    "fees": "Comisiones (GBP)",
     "reason": "Motivo",
     "comments": "Comentarios",
     "optional": "Opcional",
-    "updating": "Actualizando...",
-    "saving": "Guardando...",
-    "update": "Actualizar transacción",
-    "add": "Añadir transacción",
-    "applyToSelected": "Aplicar a las seleccionadas"
+    "saving": "Guardando..."
   },
   "transactionsFilters": {
     "all": "Todos",
     "account": "Cuenta",
     "side": "Tipo",
     "buy": "Compra",
-    "sell": "Venta"
+    "sell": "Venta",
+    "everyOwner": "{{account}} (todos los titulares)"
   },
   "tradingCosts": {
     "noOwners": "Esta selección no incluye ningún titular conocido.",
@@ -4120,7 +4107,6 @@
     "savedAccounts": "Cuentas guardadas",
     "noSavedAccounts": "Aún no hay cuentas guardadas para este titular.",
     "accountSummary": "{{account}} ({{holdingCount}} posiciones)",
-    "editingNotice": "Editando una transacción existente. Los filtros de titular y cuenta están bloqueados hasta que guardes o canceles.",
     "realisedGainLoss": "Ganancia/pérdida realizada:",
     "excludesUnknownSales_one": "(excluye {{count}} venta con coste desconocido)",
     "excludesUnknownSales_other": "(excluye {{count}} ventas con coste desconocido)",
@@ -4141,30 +4127,14 @@
     "valueOrUnitsPrice": "Indica el valor (GBP) o bien unidades + precio (GBP).",
     "holdingSaved": "Posición guardada.",
     "saveHoldingFailed": "No se pudo guardar la posición.",
-    "confirmDelete": "¿Eliminar esta transacción?",
-    "deleted": "Transacción eliminada correctamente.",
-    "deleteFailed": "No se pudo eliminar la transacción.",
-    "selectOwnerAccount": "Selecciona un titular y una cuenta en los filtros antes de guardar.",
-    "confirmBulkDelete_one": "¿Eliminar {{count}} transacción seleccionada?",
-    "confirmBulkDelete_other": "¿Eliminar {{count}} transacciones seleccionadas?",
-    "bulkDeleted_one": "{{count}} transacción eliminada correctamente.",
-    "bulkDeleted_other": "{{count}} transacciones eliminadas correctamente.",
-    "bulkDeleteFailed": "No se pudieron eliminar las transacciones seleccionadas.",
-    "confirmBulkUpdate_one": "¿Actualizar {{count}} transacción seleccionada?",
-    "confirmBulkUpdate_other": "¿Actualizar {{count}} transacciones seleccionadas?",
-    "bulkUpdated_one": "{{count}} transacción actualizada correctamente.",
-    "bulkUpdated_other": "{{count}} transacciones actualizadas correctamente.",
-    "bulkUpdateFailed": "No se pudieron actualizar las transacciones seleccionadas.",
-    "updated": "Transacción actualizada correctamente.",
-    "created": "Transacción creada correctamente.",
-    "updateFailed": "No se pudo actualizar la transacción.",
-    "createFailed": "No se pudo crear la transacción.",
     "inputLink": "Crear cuentas o introducir posiciones directamente →",
     "allOwners": "todos los titulares",
     "feesAllDates": "todas las fechas",
     "feesRange": "{{from}} a {{to}}",
     "feesExcludesUnknown_one": "excluye {{count}} operación sin comisión registrada",
-    "feesExcludesUnknown_other": "excluye {{count}} operaciones sin comisión registrada"
+    "feesExcludesUnknown_other": "excluye {{count}} operaciones sin comisión registrada",
+    "readOnly": "Esta lista es de solo lectura. Las transacciones se añaden, editan, importan y eliminan en la página Cuentas.",
+    "editInAccounts": "Editar en Cuentas"
   },
   "alerts": {
     "title": "Alertas",

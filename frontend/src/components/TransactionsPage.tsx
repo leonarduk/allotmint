@@ -1,44 +1,43 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { ChangeEvent, ChangeEventHandler, FormEvent } from 'react';
+import type { ChangeEventHandler } from 'react';
 import type { OwnerSummary, Transaction } from '../types';
 import {
   type ManualHoldingAccount,
   createManualHolding,
-  createTransaction,
-  deleteTransaction,
   getManualHoldings,
   getTransactions,
-  updateTransaction,
 } from '../api';
 import { useFetch } from '../hooks/useFetch';
 import { useReportingCurrency } from '../hooks/useReportingCurrency';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
-import { createOwnerDisplayLookup, pickDefaultOwner } from '../utils/owners';
+import {
+  createOwnerDisplayLookup,
+  getOwnerDisplayName,
+  pickDefaultOwner,
+} from '../utils/owners';
 import { useAuth } from '../AuthContext';
 import { useDemoReadOnly } from '../hooks/useDemoReadOnly';
 import { useOwnerAccountParams } from '../hooks/useOwnerAccountParams';
-import { TransactionEditorForm } from './transactions/TransactionEditorForm';
+import { useConfig } from '../ConfigContext';
+import { accountPagePath, isModeEnabled } from '../routes/registry';
 import { TransactionsFilters } from './transactions/TransactionsFilters';
-import { findDisplayName, sharedAccountNames } from '../utils/accountTypes';
+import { accountTypeLabel, findDisplayName } from '../utils/accountTypes';
 import {
-  buildTransactionPayload,
-  createTransactionFormValues,
-  EMPTY_TRANSACTION_FORM_VALUES,
-  type TransactionFormValues,
-} from './transactions/transactionForm';
-import {
-  buildBulkDeletionOrder,
   filterAndSortTransactions,
   summariseTransactions,
   type TradeSideFilter,
 } from './transactions/transactionTable';
 import { TransactionsTable } from './transactions/TransactionsTable';
-import { TradeJournalPrompt } from './TradeJournalPrompt';
 import { useTransactionsTableState } from '../hooks/useTransactionsTableState';
 import surface from '../styles/surface.module.css';
 import { AccountLink } from './AccountLink';
 import { withNode } from '../utils/accountSentences';
+
+type AccountOption = { value: string; label: string };
+
+// Neither an owner id nor an account id can contain a slash.
+const OWNER_ACCOUNT_SEPARATOR = '/';
 
 type Props = {
   owners: OwnerSummary[];
@@ -50,16 +49,7 @@ export function TransactionsPage({ owners, inputOnly = false }: Props) {
   const [start, setStart] = useState('');
   const [end, setEnd] = useState('');
   const [side, setSide] = useState<TradeSideFilter>('');
-  const [refreshKey, setRefreshKey] = useState(0);
-  const [formValues, setFormValues] = useState<TransactionFormValues>(
-    EMPTY_TRANSACTION_FORM_VALUES
-  );
-  const [submitting, setSubmitting] = useState(false);
   const [manualSubmitting, setManualSubmitting] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
-  const [formSuccess, setFormSuccess] = useState<string | null>(null);
-  // The trade just created, offered for the decision journal (#10488).
-  const [savedTrades, setSavedTrades] = useState<Transaction[] | null>(null);
   const [manualError, setManualError] = useState<string | null>(null);
   const [manualSuccess, setManualSuccess] = useState<string | null>(null);
   const [manualAccounts, setManualAccounts] = useState<ManualHoldingAccount[]>(
@@ -89,17 +79,14 @@ export function TransactionsPage({ owners, inputOnly = false }: Props) {
   // which #7825 forbids (an estimate must never read as a recorded cost).
   const costBasisMode =
     costBasisTicker !== '' && manualTicker.trim() === costBasisTicker;
-  const [editingId, setEditingId] = useState<string | null>(null);
   const { t } = useTranslation();
   const reporting = useReportingCurrency();
   const { user } = useAuth();
   const { demoReadOnly, reason } = useDemoReadOnly();
+  const { tabs, disabledTabs } = useConfig();
+  const accountsPageEnabled = isModeEnabled('accounts', tabs, disabledTabs);
   const pageSizeOptions = [10, 20, 50, 100];
   const ownerLookup = useMemo(() => createOwnerDisplayLookup(owners), [owners]);
-
-  const resetForm = useCallback(() => {
-    setFormValues({ ...EMPTY_TRANSACTION_FORM_VALUES });
-  }, []);
 
   const fetchTransactions = useCallback(
     () =>
@@ -124,7 +111,6 @@ export function TransactionsPage({ owners, inputOnly = false }: Props) {
     account,
     start,
     end,
-    refreshKey,
   ]);
 
   const transactions = useMemo(
@@ -139,21 +125,12 @@ export function TransactionsPage({ owners, inputOnly = false }: Props) {
     pageSize,
     setPageSize,
     resetToFirstPage,
-    selectedIds,
-    setSelectedIds,
-    transactionById,
     paginatedTransactions,
-    allPageIds,
-    selectedCount,
-    hasSelection,
-    isAllPageSelected,
     isFirstPage,
     isLastPage,
     showingRangeLabel,
     currentPageDisplay,
     totalPagesDisplay,
-    handleToggleSelect,
-    handleToggleSelectAllOnPage,
     handlePreviousPage,
     handleNextPage,
   } = useTransactionsTableState(transactions ?? undefined);
@@ -183,25 +160,40 @@ export function TransactionsPage({ owners, inputOnly = false }: Props) {
         })
       : t('transactionsPage.feesAllDates');
 
-  const accountOptions = useMemo(() => {
+  // With no owner chosen an account id alone says nothing about whose it is, so
+  // each option is one owner's account and choosing it selects both (#12054).
+  const accountOptions = useMemo<AccountOption[]>(() => {
+    const optionsFor = (entry: OwnerSummary) =>
+      entry.accounts.map((id) => ({
+        id,
+        owner: entry.owner,
+        name: findDisplayName(entry.account_labels, id),
+      }));
     if (owner) {
-      return owners.find((entry) => entry.owner === owner)?.accounts ?? [];
+      const entry = owners.find((candidate) => candidate.owner === owner);
+      return entry
+        ? optionsFor(entry).map(({ id, name }) => ({ value: id, label: name ?? id }))
+        : [];
     }
-    const options = new Set<string>();
-    owners.forEach((entry) =>
-      entry.accounts.forEach((value) => options.add(value))
-    );
-    return Array.from(options);
-  }, [owner, owners]);
-
-  // Without an owner selected the filter spans every owner, so name each id by
-  // all their account display names instead of showing raw ids (#11693, #11984).
-  const filterAccountNames = useMemo(() => {
-    if (owner) {
-      return owners.find((entry) => entry.owner === owner)?.account_labels;
-    }
-    return sharedAccountNames(owners, accountOptions);
-  }, [accountOptions, owner, owners]);
+    const options = owners.flatMap(optionsFor).map((option) => ({
+      value: `${option.owner}${OWNER_ACCOUNT_SEPARATOR}${option.id}`,
+      label: `${getOwnerDisplayName(ownerLookup, option.owner, option.owner)} – ${
+        option.name ?? accountTypeLabel(option.id)
+      }`,
+    }));
+    // An older link can name an account without an owner: it spans every owner.
+    return account
+      ? [
+          {
+            value: account,
+            label: t('transactionsFilters.everyOwner', {
+              account: accountTypeLabel(account),
+            }),
+          },
+          ...options,
+        ]
+      : options;
+  }, [account, owner, ownerLookup, owners, t]);
 
   const accountName = useCallback(
     (ownerId: string, accountId: string) =>
@@ -218,34 +210,12 @@ export function TransactionsPage({ owners, inputOnly = false }: Props) {
   const handleAccountChange = useCallback<
     ChangeEventHandler<HTMLSelectElement>
   >(
-    (event) => setOwnerAccount(owner, event.target.value),
-    [owner, setOwnerAccount]
-  );
-
-  const handleFormFieldChange = useCallback(
-    <K extends keyof TransactionFormValues>(field: K) =>
-      (event: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-        const nextValue =
-          field === 'ticker'
-            ? event.target.value.toUpperCase()
-            : event.target.value;
-        setFormValues((current) => ({ ...current, [field]: nextValue }));
-      },
-    []
-  );
-
-  const handleEdit = useCallback(
-    (transaction: Transaction) => {
-      if (!transaction.id) {
-        return;
-      }
-      setOwnerAccount(transaction.owner, transaction.account ?? '');
-      setEditingId(transaction.id);
-      setFormValues(createTransactionFormValues(transaction));
-      setFormError(null);
-      setFormSuccess(null);
+    (event) => {
+      const [first, second] = event.target.value.split(OWNER_ACCOUNT_SEPARATOR);
+      if (second === undefined) setOwnerAccount(owner, first);
+      else setOwnerAccount(first, second);
     },
-    [setOwnerAccount]
+    [owner, setOwnerAccount]
   );
 
   // Only the latest request may set the list: an earlier owner's can arrive last.
@@ -377,201 +347,6 @@ export function TransactionsPage({ owners, inputOnly = false }: Props) {
     manualValue,
     t,
   ]);
-
-  const handleCancelEdit = useCallback(() => {
-    setEditingId(null);
-    resetForm();
-    setFormError(null);
-    setFormSuccess(null);
-  }, [resetForm]);
-
-  const handleDelete = useCallback(
-    async (transaction: Transaction) => {
-      if (!transaction.id) {
-        return;
-      }
-      if (
-        typeof window !== 'undefined' &&
-        !window.confirm(t('transactionsPage.confirmDelete'))
-      ) {
-        return;
-      }
-      setFormError(null);
-      setFormSuccess(null);
-      try {
-        await deleteTransaction(transaction.id);
-        if (editingId === transaction.id) {
-          setEditingId(null);
-          resetForm();
-        }
-        setFormSuccess(t('transactionsPage.deleted'));
-        setOwnerAccount(transaction.owner, transaction.account ?? '');
-        setRefreshKey((key) => key + 1);
-      } catch (err) {
-        setFormError(
-          err instanceof Error ? err.message : t('transactionsPage.deleteFailed')
-        );
-      }
-    },
-    [editingId, resetForm, setOwnerAccount, t]
-  );
-
-  const validatePayload = useCallback(() => {
-    if (!owner || !account) {
-      setFormError(t('transactionsPage.selectOwnerAccount'));
-      return null;
-    }
-    const result = buildTransactionPayload(formValues, owner, account);
-    if (result.error) {
-      setFormError(result.error);
-      return null;
-    }
-    return result.payload;
-  }, [account, formValues, owner, t]);
-
-  const handleBulkDelete = useCallback(async () => {
-    if (!hasSelection) {
-      return;
-    }
-    if (
-      typeof window !== 'undefined' &&
-      !window.confirm(
-        t('transactionsPage.confirmBulkDelete', { count: selectedCount })
-      )
-    ) {
-      return;
-    }
-    setFormError(null);
-    setFormSuccess(null);
-    try {
-      for (const id of buildBulkDeletionOrder(selectedIds)) {
-        await deleteTransaction(id);
-      }
-      if (editingId && selectedIds.includes(editingId)) {
-        setEditingId(null);
-        resetForm();
-      }
-      const firstSelected = selectedIds[0]
-        ? transactionById.get(selectedIds[0])
-        : null;
-      if (firstSelected) {
-        setOwnerAccount(
-          firstSelected.owner,
-          firstSelected.account ?? ''
-        );
-      }
-      setSelectedIds([]);
-      setFormSuccess(
-        t('transactionsPage.bulkDeleted', { count: selectedCount })
-      );
-      setRefreshKey((key) => key + 1);
-    } catch (err) {
-      setFormError(
-        err instanceof Error
-          ? err.message
-          : t('transactionsPage.bulkDeleteFailed')
-      );
-    }
-  }, [
-    editingId,
-    hasSelection,
-    resetForm,
-    selectedCount,
-    selectedIds,
-    setOwnerAccount,
-    setSelectedIds,
-    t,
-    transactionById,
-  ]);
-
-  const handleApplyToSelected = useCallback(async () => {
-    if (!hasSelection) {
-      return;
-    }
-    const payload = validatePayload();
-    if (!payload) {
-      return;
-    }
-    if (
-      typeof window !== 'undefined' &&
-      !window.confirm(
-        t('transactionsPage.confirmBulkUpdate', { count: selectedCount })
-      )
-    ) {
-      return;
-    }
-    setFormError(null);
-    setFormSuccess(null);
-    setSubmitting(true);
-    try {
-      await Promise.all(
-        selectedIds.map((id) => updateTransaction(id, payload))
-      );
-      if (editingId && selectedIds.includes(editingId)) {
-        setEditingId(null);
-      }
-      setOwnerAccount(payload.owner, payload.account);
-      setSelectedIds([]);
-      setFormSuccess(
-        t('transactionsPage.bulkUpdated', { count: selectedCount })
-      );
-      setRefreshKey((key) => key + 1);
-    } catch (err) {
-      setFormError(
-        err instanceof Error
-          ? err.message
-          : t('transactionsPage.bulkUpdateFailed')
-      );
-    } finally {
-      setSubmitting(false);
-    }
-  }, [
-    editingId,
-    hasSelection,
-    selectedCount,
-    selectedIds,
-    setOwnerAccount,
-    setSelectedIds,
-    t,
-    validatePayload,
-  ]);
-
-  const handleSubmit = useCallback(
-    async (event: FormEvent<HTMLFormElement>) => {
-      event.preventDefault();
-      setFormError(null);
-      setFormSuccess(null);
-      setSavedTrades(null);
-
-      const payload = validatePayload();
-      if (!payload) {
-        return;
-      }
-      setSubmitting(true);
-      try {
-        if (editingId) {
-          await updateTransaction(editingId, payload);
-          setFormSuccess(t('transactionsPage.updated'));
-          setEditingId(null);
-        } else {
-          const created = await createTransaction(payload);
-          setFormSuccess(t('transactionsPage.created'));
-          setSavedTrades([created]);
-        }
-        setOwnerAccount(payload.owner, payload.account);
-        resetForm();
-        setRefreshKey((key) => key + 1);
-      } catch (err) {
-        const defaultMessage = editingId
-          ? t('transactionsPage.updateFailed')
-          : t('transactionsPage.createFailed');
-        setFormError(err instanceof Error ? err.message : defaultMessage);
-      } finally {
-        setSubmitting(false);
-      }
-    },
-    [editingId, resetForm, setOwnerAccount, t, validatePayload]
-  );
 
   const manualHoldingsSection = (
     <section className={`mb-6 ${surface.surfaceCard}`}>
@@ -734,6 +509,19 @@ export function TransactionsPage({ owners, inputOnly = false }: Props) {
           <p className={`mb-3 text-sm ${surface.surfaceMuted}`}>
             <Link to="/input">{t('transactionsPage.inputLink')}</Link>
           </p>
+          <p role="note" data-testid="ledger-read-only" className="mb-3 text-sm">
+            {t('transactionsPage.readOnly')}
+            {accountsPageEnabled && (
+              <>
+                {' '}
+                <Link
+                  to={owner && account ? accountPagePath(owner, account) : '/accounts'}
+                >
+                  {t('transactionsPage.editInAccounts')}
+                </Link>
+              </>
+            )}
+          </p>
           <TransactionsFilters
             owner={owner}
             account={account}
@@ -742,7 +530,6 @@ export function TransactionsPage({ owners, inputOnly = false }: Props) {
             owners={owners}
             ownerLookup={ownerLookup}
             accountOptions={accountOptions}
-            accountNames={filterAccountNames}
             ownerLabel={t('owner.label')}
             startLabel={t('query.start')}
             endLabel={t('query.end')}
@@ -754,38 +541,8 @@ export function TransactionsPage({ owners, inputOnly = false }: Props) {
             onSideChange={(event) =>
               setSide(event.target.value as TradeSideFilter)
             }
-            ownerAccountLocked={Boolean(editingId)}
           />
 
-          <TransactionEditorForm
-            values={formValues}
-            activeOwner={owner}
-            activeAccount={accountName(owner, account) ?? account}
-            editingId={editingId}
-            hasSelection={hasSelection}
-            selectedCount={selectedCount}
-            submitting={submitting}
-            onSubmit={handleSubmit}
-            onFieldChange={handleFormFieldChange}
-            onCancelEdit={handleCancelEdit}
-            onApplyToSelected={handleApplyToSelected}
-          />
-
-          {editingId && (
-            <p style={{ color: '#ffd24d' }}>
-              {t('transactionsPage.editingNotice')}
-            </p>
-          )}
-
-          {formError && <p style={{ color: 'red' }}>{formError}</p>}
-          {formSuccess && <p style={{ color: 'limegreen' }}>{formSuccess}</p>}
-          {savedTrades?.[0]?.owner && (
-            <TradeJournalPrompt
-              owner={savedTrades[0].owner}
-              trades={savedTrades}
-              onClose={() => setSavedTrades(null)}
-            />
-          )}
           {error && (
             <div>
               <p style={{ color: 'red' }}>{error.message}</p>
@@ -859,6 +616,7 @@ export function TransactionsPage({ owners, inputOnly = false }: Props) {
               transactions={paginatedTransactions}
               format={reporting.format}
               ownerLookup={ownerLookup}
+              canEdit={accountsPageEnabled}
               pageSize={pageSize}
               pageSizeOptions={pageSizeOptions}
               showingRangeLabel={showingRangeLabel}
@@ -866,19 +624,9 @@ export function TransactionsPage({ owners, inputOnly = false }: Props) {
               totalPagesDisplay={totalPagesDisplay}
               isFirstPage={isFirstPage}
               isLastPage={isLastPage}
-              hasSelection={hasSelection}
-              selectedCount={selectedCount}
-              selectedIds={selectedIds}
-              isAllPageSelected={isAllPageSelected}
-              allPageIds={allPageIds}
               onPageSizeChange={setPageSize}
-              onBulkDelete={handleBulkDelete}
               onPreviousPage={handlePreviousPage}
               onNextPage={handleNextPage}
-              onToggleSelectAllOnPage={handleToggleSelectAllOnPage}
-              onToggleSelect={handleToggleSelect}
-              onEdit={handleEdit}
-              onDelete={handleDelete}
             />
           )}
         </>

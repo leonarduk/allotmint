@@ -10,6 +10,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { TransactionsPage } from '@/components/TransactionsPage';
 import { AuthContext } from '@/AuthContext';
+import { configContext, type ConfigContextValue } from '@/ConfigContext';
 import type { ReactElement } from 'react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import surface from '@/styles/surface.module.css';
@@ -20,7 +21,6 @@ const render = (ui: ReactElement) => rtlRender(ui, { wrapper: MemoryRouter });
 
 const {
   getTransactionsMock,
-  createTransactionMock,
   getManualHoldingsMock,
   createManualHoldingMock,
 } = vi.hoisted(() => ({
@@ -53,28 +53,15 @@ const {
       },
     ])
   ),
-  createTransactionMock: vi.fn(() => Promise.resolve({})),
   getManualHoldingsMock: vi.fn(() =>
     Promise.resolve({ owner: 'alex', accounts: [] })
   ),
   createManualHoldingMock: vi.fn(() => Promise.resolve({ status: 'saved' })),
 }));
-const getDecisionJournalMock = vi.hoisted(() =>
-  vi.fn(() =>
-    Promise.resolve({ settings: { threshold_gbp: 1000 }, entries: [], unlogged: [] })
-  )
-);
-
 vi.mock('@/api', () => ({
   getTransactions: getTransactionsMock,
-  createTransaction: createTransactionMock,
   getManualHoldings: getManualHoldingsMock,
   createManualHolding: createManualHoldingMock,
-  updateTransaction: vi.fn(() => Promise.resolve({})),
-  deleteTransaction: vi.fn(() => Promise.resolve({})),
-  getDecisionJournal: getDecisionJournalMock,
-  createDecisionDraft: vi.fn(),
-  confirmDecision: vi.fn(),
 }));
 
 describe('generated interest in the ledger (#11617)', () => {
@@ -112,22 +99,10 @@ describe('generated interest in the ledger (#11617)', () => {
 });
 
 describe('TransactionsPage', () => {
-  const getEditButtonForTicker = (ticker: string): HTMLButtonElement => {
-    const tickerCell = screen.getByText(ticker);
-    const row = tickerCell.closest('tr');
-    if (!row) {
-      throw new Error(`Could not find table row for ticker ${ticker}`);
-    }
-    return within(row).getByRole('button', { name: 'Edit' });
-  };
-
   // The Account + Holdings Input form only renders when inputOnly is true
-  // (#5089), so outside that mode these labels only match the filters/editor.
+  // (#5089), so outside that mode these labels only match the filters.
   const getFilterOwner = () => screen.getAllByLabelText(/owner/i)[0];
   const getFilterAccount = () => screen.getAllByLabelText(/account/i)[0];
-  const getEditorTicker = () => screen.getAllByLabelText('Ticker')[0];
-  const getEditorPrice = () => screen.getAllByLabelText('Price (GBP)')[0];
-  const getEditorUnits = () => screen.getAllByLabelText('Units')[0];
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -163,7 +138,7 @@ describe('TransactionsPage', () => {
     expect(screen.getByTestId('transactions-summary')).toHaveTextContent('Income: £10.00');
   });
 
-  it('has an h1, names accounts in the filter, scrolls the table and explains Income (#11693)', async () => {
+  it('has an h1, names each account by owner in the filter, scrolls the table and explains Income (#11693)', async () => {
     const { container } = render(
       <TransactionsPage
         owners={[
@@ -173,9 +148,9 @@ describe('TransactionsPage', () => {
       />
     );
     expect(screen.getByRole('heading', { level: 1, name: 'Transactions' })).toBeInTheDocument();
-    const option = await screen.findByRole('option', { name: 'Example SIPP' });
-    expect(option).toHaveValue('sipp');
-    expect(screen.getByRole('option', { name: 'Example ISA' })).toHaveValue('isa');
+    const option = await screen.findByRole('option', { name: 'Sam Example \u2013 Example SIPP' });
+    expect(option).toHaveValue('sam/sipp');
+    expect(screen.getByRole('option', { name: 'Alex Example \u2013 Example ISA' })).toHaveValue('alex/isa');
     expect(screen.queryByRole('option', { name: 'sipp' })).toBeNull();
     const table = container.querySelector('table') as HTMLElement;
     expect(table.parentElement).toHaveStyle({ overflowX: 'auto' });
@@ -185,28 +160,39 @@ describe('TransactionsPage', () => {
     );
   });
 
-  it('labels a shared account id with every owner\'s name for it (#11984)', async () => {
+  it('lists a shared account id once per owner and selects both (#12054)', async () => {
     render(
       <TransactionsPage
         owners={[
           { owner: 'alex', full_name: 'Alex Example', accounts: ['sipp'], account_labels: { sipp: 'Junior SIPP' } },
-          { owner: 'sam', full_name: 'Sam Example', accounts: ['sipp'], account_labels: { sipp: 'Example SIPP' } },
+          { owner: 'sam', full_name: 'Sam Example', accounts: ['sipp'] },
         ]}
       />
     );
-    const option = await screen.findByRole('option', { name: 'Junior SIPP / Example SIPP' });
-    expect(option).toHaveValue('sipp');
-    expect(screen.queryByRole('option', { name: 'Junior SIPP' })).toBeNull();
+    await screen.findByRole('option', { name: 'Alex Example \u2013 Junior SIPP' });
+    // An unnamed account shows its type label, and no option merges owners.
+    expect(screen.getByRole('option', { name: 'Sam Example \u2013 SIPP' })).toHaveValue('sam/sipp');
+    expect(screen.queryByRole('option', { name: /\// })).toBeNull();
 
-    // A chosen owner still sees only their own name, and filters by the id.
-    await userEvent.selectOptions(getFilterOwner(), 'sam');
-    await userEvent.selectOptions(getFilterAccount(), screen.getByRole('option', { name: 'Example SIPP' }));
+    await userEvent.selectOptions(getFilterAccount(), 'sam/sipp');
+    expect(getFilterOwner()).toHaveValue('sam');
+    expect(getFilterAccount()).toHaveValue('sipp');
     expect(screen.queryByRole('option', { name: /Junior SIPP/ })).toBeNull();
     await waitFor(() =>
       expect(getTransactionsMock).toHaveBeenLastCalledWith(
         expect.objectContaining({ owner: 'sam', account: 'sipp' })
       )
     );
+  });
+
+  it('says a link with only an account spans all owners (#12054)', async () => {
+    rtlRender(
+      <MemoryRouter initialEntries={['/transactions?account=sipp']}>
+        <TransactionsPage owners={[{ owner: 'sam', full_name: 'Sam Example', accounts: ['sipp'] }]} />
+      </MemoryRouter>
+    );
+    expect(await screen.findByRole('option', { name: 'SIPP (all owners)' })).toHaveValue('sipp');
+    expect(getFilterAccount()).toHaveValue('sipp');
   });
 
   it('takes the owner and account filters from the URL and writes them back (#12032)', async () => {
@@ -264,7 +250,7 @@ describe('TransactionsPage', () => {
     expect(link).toHaveAttribute('href', '/research/PFE');
   });
 
-  it('shows a PP-imported row in real units, in the table and the editor (#10203)', async () => {
+  it('shows a PP-imported row in real units (#10203)', async () => {
     render(
       <TransactionsPage
         owners={[{ owner: 'alex', full_name: 'Alex Example', accounts: ['isa'] }]}
@@ -274,9 +260,6 @@ describe('TransactionsPage', () => {
     const row = screen.getByText('PFE').closest('tr') as HTMLElement;
     expect(within(row).getByText('5')).toBeInTheDocument();
     expect(within(row).queryByText('500000000')).not.toBeInTheDocument();
-
-    fireEvent.click(getEditButtonForTicker('PFE'));
-    expect(getEditorUnits()).toHaveValue(5);
   });
 
   it('lists the newest transaction first', async () => {
@@ -336,7 +319,6 @@ describe('TransactionsPage', () => {
       />
     );
     await screen.findByText('PFE');
-    // Filter selectors label as "Type:"; the editor's field is plain "Type".
     fireEvent.change(screen.getByLabelText('Type:'), {
       target: { value: 'SELL' },
     });
@@ -358,29 +340,7 @@ describe('TransactionsPage', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('locks owner and account filters while editing', async () => {
-    render(
-      <TransactionsPage
-        owners={[
-          { owner: 'alex', full_name: 'Alex Example', accounts: ['isa'] },
-        ]}
-      />
-    );
-
-    await screen.findByText('PFE');
-    fireEvent.click(getEditButtonForTicker('PFE'));
-
-    expect(getFilterOwner()).toBeDisabled();
-    expect(getFilterAccount()).toBeDisabled();
-    expect(
-      screen.getByText(
-        /owner and account filters are locked until you save or cancel/i
-      )
-    ).toBeInTheDocument();
-  });
-
-  it('rejects owner select interaction while editing (owner value stays unchanged)', async () => {
-    const user = userEvent.setup();
+  it('is view-only and sends each row to the Accounts page to edit (#12054)', async () => {
     render(
       <TransactionsPage
         owners={[
@@ -389,216 +349,37 @@ describe('TransactionsPage', () => {
         ]}
       />
     );
-
-    await screen.findByText('MSFT');
-    const ownerFilter = getFilterOwner();
-    const accountFilter = getFilterAccount();
-    expect(ownerFilter).toHaveValue('');
-    expect(accountFilter).toHaveValue('');
-
-    await user.click(getEditButtonForTicker('PFE'));
-
-    expect(ownerFilter).toHaveValue('alex');
-    expect(accountFilter).toHaveValue('isa');
-    expect(ownerFilter).toBeDisabled();
-    expect(accountFilter).toBeDisabled();
-
-    await user.selectOptions(ownerFilter, 'sam');
-    expect(ownerFilter).toHaveValue('alex');
-  });
-
-  it('syncs filter owner/account when editing and reflects it in the editor context', async () => {
-    render(
-      <TransactionsPage
-        owners={[
-          { owner: 'alex', full_name: 'Alex Example', accounts: ['isa'] },
-          { owner: 'sam', full_name: 'Sam Example', accounts: ['sipp'] },
-        ]}
-      />
+    const row = (await screen.findByText('MSFT')).closest('tr') as HTMLElement;
+    expect(within(row).getByRole('link', { name: 'Edit in Accounts' })).toHaveAttribute(
+      'href',
+      '/accounts?owner=sam&account=sipp'
     );
-
-    await screen.findByText('MSFT');
-    const ownerFilter = getFilterOwner();
-    const accountFilter = getFilterAccount();
-
-    expect(ownerFilter).toHaveValue('');
-    expect(accountFilter).toHaveValue('');
-
-    fireEvent.click(getEditButtonForTicker('MSFT'));
-
-    expect(ownerFilter).toHaveValue('sam');
-    expect(accountFilter).toHaveValue('sipp');
-    expect(screen.getByText('sam / sipp')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /add|edit|delete|apply/i })).toBeNull();
+    expect(screen.queryByRole('checkbox')).toBeNull();
+    expect(screen.queryByLabelText('Reason')).toBeNull();
+    const note = screen.getByTestId('ledger-read-only');
+    expect(within(note).getByRole('link')).toHaveAttribute('href', '/accounts');
   });
 
-  it('re-enables owner and account filters after canceling edit', async () => {
-    const user = userEvent.setup();
-    render(
-      <TransactionsPage
-        owners={[
-          { owner: 'alex', full_name: 'Alex Example', accounts: ['isa'] },
-          { owner: 'sam', full_name: 'Sam Example', accounts: ['sipp'] },
-        ]}
-      />
+  it('points the page link at the filtered account (#12054)', async () => {
+    rtlRender(
+      <MemoryRouter initialEntries={['/transactions?owner=sam&account=sipp']}>
+        <TransactionsPage owners={[{ owner: 'sam', full_name: 'Sam Example', accounts: ['sipp'] }]} />
+      </MemoryRouter>
     );
-
-    await screen.findByText('MSFT');
-    const ownerFilter = getFilterOwner();
-    const accountFilter = getFilterAccount();
-
-    await user.click(getEditButtonForTicker('MSFT'));
-    expect(ownerFilter).toBeDisabled();
-    expect(accountFilter).toBeDisabled();
-    expect(
-      screen.getByText(
-        /owner and account filters are locked until you save or cancel/i
-      )
-    ).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: 'Cancel' }));
-
-    expect(ownerFilter).not.toBeDisabled();
-    expect(accountFilter).not.toBeDisabled();
-    expect(
-      screen.queryByText(
-        /owner and account filters are locked until you save or cancel/i
-      )
-    ).not.toBeInTheDocument();
+    const note = await screen.findByTestId('ledger-read-only');
+    expect(within(note).getByRole('link')).toHaveAttribute('href', '/accounts?owner=sam&account=sipp');
   });
 
-  it('submits a SELL when Sell is chosen in the editor', async () => {
+  it('offers no Accounts link when that page is disabled', async () => {
     render(
-      <TransactionsPage
-        owners={[
-          { owner: 'alex', full_name: 'Alex Example', accounts: ['isa'] },
-        ]}
-      />
+      <configContext.Provider value={{ tabs: {}, disabledTabs: ['accounts'] } as unknown as ConfigContextValue}>
+        <TransactionsPage owners={[{ owner: 'alex', accounts: ['isa'] }]} />
+      </configContext.Provider>
     );
     await screen.findByText('PFE');
-
-    const [ownerFilter, accountFilter] = screen.getAllByRole('combobox');
-    fireEvent.change(ownerFilter, { target: { value: 'alex' } });
-    fireEvent.change(accountFilter, { target: { value: 'isa' } });
-    fireEvent.change(screen.getByLabelText('Type'), {
-      target: { value: 'SELL' },
-    });
-    fireEvent.change(screen.getByLabelText('Date'), {
-      target: { value: '2024-03-01' },
-    });
-    fireEvent.change(getEditorTicker(), { target: { value: 'PFE' } });
-    fireEvent.change(getEditorPrice(), { target: { value: '12' } });
-    fireEvent.change(getEditorUnits(), { target: { value: '2' } });
-    fireEvent.change(screen.getByLabelText('Reason'), {
-      target: { value: 'take profit' },
-    });
-
-    fireEvent.submit(
-      screen.getByRole('button', { name: 'Add transaction' }).closest('form')!
-    );
-
-    await waitFor(() => {
-      expect(createTransactionMock).toHaveBeenCalledWith(
-        expect.objectContaining({
-          owner: 'alex',
-          account: 'isa',
-          ticker: 'PFE',
-          type: 'SELL',
-          units: 2,
-        })
-      );
-    });
-  });
-
-  it('offers to log a created trade above the journal threshold (#10488)', async () => {
-    // Synthetic saved row, as POST /transactions returns it.
-    createTransactionMock.mockResolvedValueOnce({
-      id: 'alex:isa:9',
-      owner: 'alex',
-      account: 'isa',
-      date: '2024-03-01',
-      type: 'SELL',
-      ticker: 'PFE',
-      units: 2,
-      price_gbp: 600,
-    } as never);
-    render(
-      <TransactionsPage
-        owners={[
-          { owner: 'alex', full_name: 'Alex Example', accounts: ['isa'] },
-        ]}
-      />
-    );
-    await screen.findByText('PFE');
-    const [ownerFilter, accountFilter] = screen.getAllByRole('combobox');
-    fireEvent.change(ownerFilter, { target: { value: 'alex' } });
-    fireEvent.change(accountFilter, { target: { value: 'isa' } });
-    fireEvent.change(screen.getByLabelText('Type'), {
-      target: { value: 'SELL' },
-    });
-    fireEvent.change(screen.getByLabelText('Date'), {
-      target: { value: '2024-03-01' },
-    });
-    fireEvent.change(getEditorTicker(), { target: { value: 'PFE' } });
-    fireEvent.change(getEditorPrice(), { target: { value: '600' } });
-    fireEvent.change(getEditorUnits(), { target: { value: '2' } });
-    fireEvent.change(screen.getByLabelText('Reason'), {
-      target: { value: 'take profit' },
-    });
-    fireEvent.submit(
-      screen.getByRole('button', { name: 'Add transaction' }).closest('form')!
-    );
-
-    const prompt = await screen.findByRole('region', {
-      name: 'Log trade decisions',
-    });
-    expect(getDecisionJournalMock).toHaveBeenCalledWith('alex');
-    expect(
-      within(prompt).getByText('SELL £1,200 of PFE on 2024-03-01')
-    ).toBeInTheDocument();
-    fireEvent.click(within(prompt).getByRole('button', { name: 'Dismiss' }));
-    expect(
-      screen.queryByRole('region', { name: 'Log trade decisions' })
-    ).not.toBeInTheDocument();
-  });
-
-  it('guards validation when submitting without filter owner/account context', async () => {
-    render(
-      <TransactionsPage
-        owners={[
-          { owner: 'alex', full_name: 'Alex Example', accounts: ['isa'] },
-        ]}
-      />
-    );
-    await screen.findByText('PFE');
-
-    fireEvent.change(screen.getByLabelText('Date'), {
-      target: { value: '2024-03-01' },
-    });
-    fireEvent.change(getEditorTicker(), {
-      target: { value: 'VUSA' },
-    });
-    fireEvent.change(getEditorPrice(), {
-      target: { value: '10' },
-    });
-    fireEvent.change(getEditorUnits(), {
-      target: { value: '2' },
-    });
-    fireEvent.change(screen.getByLabelText('Reason'), {
-      target: { value: 'test reason' },
-    });
-
-    fireEvent.submit(
-      screen.getByRole('button', { name: 'Add transaction' }).closest('form')!
-    );
-
-    await waitFor(() => {
-      expect(
-        screen.getByText(
-          'Select an owner and account in the filters before saving.'
-        )
-      ).toBeInTheDocument();
-    });
-    expect(createTransactionMock).not.toHaveBeenCalled();
+    expect(screen.queryByRole('link', { name: 'Edit in Accounts' })).toBeNull();
+    expect(screen.queryByRole('columnheader', { name: 'Actions' })).toBeNull();
   });
 
   it('uses the input-only variant without loading transactions', async () => {
@@ -618,9 +399,6 @@ describe('TransactionsPage', () => {
       'href',
       '/transactions'
     );
-    expect(
-      screen.queryByRole('button', { name: 'Add transaction' })
-    ).not.toBeInTheDocument();
     expect(getTransactionsMock).not.toHaveBeenCalled();
   });
 
@@ -966,35 +744,6 @@ describe('TransactionsPage', () => {
       demoReadOnly: true,
       setDemoReadOnly: vi.fn(),
     };
-
-    it('disables the transaction editor submit and the bulk actions', async () => {
-      render(
-        <AuthContext.Provider value={demoAuthValue}>
-          <TransactionsPage
-            owners={[
-              { owner: 'alex', full_name: 'Alex Example', accounts: ['isa'] },
-            ]}
-          />
-        </AuthContext.Provider>
-      );
-
-      await screen.findByText('PFE');
-      expect(
-        screen.getByRole('button', { name: /add transaction/i })
-      ).toBeDisabled();
-      expect(
-        screen.getByRole('button', { name: /apply to selected/i })
-      ).toBeDisabled();
-      expect(
-        screen.getByRole('button', { name: /delete selected/i })
-      ).toBeDisabled();
-      expect(getEditButtonForTicker('PFE')).toBeDisabled();
-      const row = screen.getByText('PFE').closest('tr');
-      if (!row) throw new Error('row not found');
-      expect(
-        within(row).getByRole('button', { name: 'Delete' })
-      ).toBeDisabled();
-    });
 
     it('disables the manual "Save holding" button', async () => {
       render(

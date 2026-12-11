@@ -61,7 +61,10 @@ async function loadSources(owners: string[]): Promise<Sources> {
   return { transactions, runs: listOrNull<BotRun>(runs, 'reconciliations') };
 }
 
-/** Transactions and reconciliation runs; reloaded when the accounts change. */
+/**
+ * Transactions and reconciliation runs. Keyed on the accounts array itself, which
+ * only a new portfolio fetch replaces, so an import or edit reloads the dates.
+ */
 function useFreshnessSources(accounts: Account[]): Sources | null {
   const [sources, setSources] = useState<Sources | null>(null);
   useEffect(() => {

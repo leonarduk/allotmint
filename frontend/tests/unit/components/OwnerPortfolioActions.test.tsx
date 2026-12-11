@@ -1,5 +1,5 @@
 import { render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, useLocation } from "react-router-dom";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { OwnerPortfolioActions } from "@/components/OwnerPortfolioActions";
 import { AuthContext } from "@/AuthContext";
@@ -25,6 +25,8 @@ const baseProps = {
   onDateChange: vi.fn(),
   onMutated: vi.fn(),
 };
+
+const LocationSearch = () => <output data-testid="search">{useLocation().search}</output>;
 
 describe("OwnerPortfolioActions", () => {
   beforeEach(() => {
@@ -84,9 +86,12 @@ describe("OwnerPortfolioActions", () => {
     render(
       <MemoryRouter initialEntries={["/?owner=alice&reconcile=sipp"]}>
         <OwnerPortfolioActions {...baseProps} accounts={twoAccounts} />
+        <LocationSearch />
       </MemoryRouter>,
     );
 
     expect(screen.getByRole("combobox", { name: /account/i })).toHaveValue("sipp");
+    // The request is spent, so a reload or Back does not reopen the panel.
+    expect(screen.getByTestId("search")).toHaveTextContent(/^\?owner=alice$/);
   });
 });

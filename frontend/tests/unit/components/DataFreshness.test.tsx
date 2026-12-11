@@ -132,6 +132,22 @@ describe('DataFreshness', () => {
     expect(getTransactions).not.toHaveBeenCalled();
   });
 
+  it('reloads the dates when the portfolio is fetched again', async () => {
+    vi.mocked(getTransactions).mockClear();
+    const tree = (list: Account[]) => (
+      <MemoryRouter>
+        <DataFreshness accounts={list} ownerName={() => 'Alice'} />
+      </MemoryRouter>
+    );
+    const { rerender } = render(tree(accounts));
+    await row('alice:sipp');
+
+    // An import or edit refetches the portfolio, giving a new array.
+    rerender(tree([...accounts]));
+
+    await vi.waitFor(() => expect(getTransactions).toHaveBeenCalledTimes(2));
+  });
+
   it('does not request again when only a filter changes', async () => {
     vi.mocked(getBotRuns).mockClear();
     vi.mocked(getTransactions).mockClear();

@@ -350,6 +350,22 @@ describe('CombinedPensionCashflow', () => {
       expect(document.querySelector('[role="alert"]')).toBeNull();
     });
 
+    it('does not call an emptied pot planned when the balance is unknown', () => {
+      // Beth still works with no salary or current spending recorded.
+      cashflowText([
+        ...emptied(),
+        person({ owner: 'beth', name: 'Beth', retirementAge: 75 }),
+      ]);
+      expect(notes('check')).toEqual(
+        expect.arrayContaining([
+          expect.stringContaining('The pension pot of Alex runs out in'),
+          expect.stringContaining('The savings balance is not shown from'),
+        ])
+      );
+      expect(notes('info')).toEqual([]);
+      expect(notes('problem')).toEqual([]);
+    });
+
     it('keeps uncovered spending as the only alert', () => {
       cashflowText(emptied());
       const alerts = document.querySelectorAll('[role="alert"]');

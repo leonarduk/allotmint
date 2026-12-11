@@ -18,6 +18,7 @@ import { useDefaultOwner } from "../hooks/useDefaultOwner";
 import { isTaxShelteredAccount } from "../utils/accountTypes";
 import LoadingStatus from "../components/skeletons/LoadingStatus";
 import TableSkeleton from "../components/skeletons/TableSkeleton";
+import { AccountLink } from "../components/AccountLink";
 
 type Trade = {
   ticker: string;
@@ -466,7 +467,10 @@ function TaxHarvestSection() {
                               <span className="font-medium">{candidate.ticker}</span>
                             </span>
                             <span className="text-xs text-[var(--surface-muted-color)]">
-                              {candidate.name} · {candidate.accountName || candidate.account.toUpperCase()}
+                              {candidate.name} ·{" "}
+                              <AccountLink owner={selectedOwner} account={candidate.account}>
+                                {candidate.accountName || candidate.account.toUpperCase()}
+                              </AccountLink>
                             </span>
                           </label>
                         </td>

@@ -4,6 +4,7 @@ import { percent } from '../lib/money';
 import type { FundChargeTotals } from '../lib/fundCharges';
 import type { AllInCostPart } from '../types';
 import { useReportingCurrency } from '../hooks/useReportingCurrency';
+import { AccountLink } from './AccountLink';
 
 type Props = {
   charges: FundChargeTotals;
@@ -15,6 +16,8 @@ type Props = {
   window?: { start: string; end: string };
   /** Owner/account the figures cover; empty means every owner. */
   scope?: string;
+  /** The owner shown, for rows that name an account but no owner. */
+  owner?: string;
 };
 
 const labelStyle = { fontSize: '0.9rem', color: 'var(--summary-card-label)' };
@@ -70,11 +73,13 @@ function AllInCostBlock({
   accounts,
   window,
   scope,
+  owner,
 }: {
   part: AllInCostPart;
   accounts: AllInCostPart[];
   window?: { start: string; end: string };
   scope?: string;
+  owner?: string;
 }) {
   const { t } = useTranslation();
   const reporting = useReportingCurrency();
@@ -145,7 +150,11 @@ function AllInCostBlock({
           <ul data-testid="fund-charges-all-in-accounts">
             {accounts.map((row) => (
               <li key={`${row.owner ?? ''}:${row.account ?? ''}`}>
-                {[row.owner, row.account].filter(Boolean).join(' ')}:{' '}
+                {row.owner && `${row.owner} `}
+                <AccountLink owner={row.owner || owner} account={row.account}>
+                  {row.account}
+                </AccountLink>
+                :{' '}
                 <CostFigure part={row} />
               </li>
             ))}
@@ -163,6 +172,7 @@ export function FundChargesSummary({
   allInAccounts = [],
   window,
   scope,
+  owner,
 }: Props) {
   const { t } = useTranslation();
   const reporting = useReportingCurrency();
@@ -218,6 +228,7 @@ export function FundChargesSummary({
           accounts={allInAccounts}
           window={window}
           scope={scope}
+          owner={owner}
         />
       )}
     </div>

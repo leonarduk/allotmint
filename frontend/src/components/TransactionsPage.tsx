@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ChangeEvent, ChangeEventHandler, FormEvent } from 'react';
 import type { OwnerSummary, Transaction } from '../types';
 import {
@@ -37,6 +37,8 @@ import { TransactionsTable } from './transactions/TransactionsTable';
 import { TradeJournalPrompt } from './TradeJournalPrompt';
 import { useTransactionsTableState } from '../hooks/useTransactionsTableState';
 import surface from '../styles/surface.module.css';
+import { AccountLink } from './AccountLink';
+import { withNode } from '../utils/accountSentences';
 
 type Props = {
   owners: OwnerSummary[];
@@ -63,6 +65,9 @@ export function TransactionsPage({ owners, inputOnly = false }: Props) {
   const [manualAccounts, setManualAccounts] = useState<ManualHoldingAccount[]>(
     []
   );
+  // Whose accounts `manualAccounts` holds: the owner field can already name
+  // someone else while their accounts are still loading.
+  const [manualAccountsOwner, setManualAccountsOwner] = useState('');
   // The dashboard's cost-basis checklist links here with the holding to
   // fill in (#7825); prefill the set-holding form from those params.
   const [searchParams] = useSearchParams();
@@ -243,7 +248,10 @@ export function TransactionsPage({ owners, inputOnly = false }: Props) {
     [setOwnerAccount]
   );
 
+  // Only the latest request may set the list: an earlier owner's can arrive last.
+  const manualRequest = useRef(0);
   const fetchManualAccounts = useCallback(async (ownerValue: string) => {
+    const request = ++manualRequest.current;
     const trimmedOwner = ownerValue.trim();
     if (!trimmedOwner) {
       setManualAccounts([]);
@@ -251,9 +259,12 @@ export function TransactionsPage({ owners, inputOnly = false }: Props) {
     }
     try {
       const response = await getManualHoldings(trimmedOwner);
+      if (request !== manualRequest.current) return;
       setManualAccounts(response.accounts);
+      setManualAccountsOwner(response.owner);
       setManualError(null);
     } catch (err) {
+      if (request !== manualRequest.current) return;
       setManualError(
         err instanceof Error ? err.message : t('transactionsPage.loadManualFailed')
       );
@@ -691,10 +702,19 @@ export function TransactionsPage({ owners, inputOnly = false }: Props) {
                 className="rounded border border-[var(--surface-card-border)] p-2 text-sm"
               >
                 <div className="font-medium">
-                  {t('transactionsPage.accountSummary', {
-                    account: entry.display_name ?? entry.account_type.toUpperCase(),
-                    holdingCount: entry.holding_count,
-                  })}
+                  {withNode(
+                    (account) =>
+                      t('transactionsPage.accountSummary', {
+                        account,
+                        holdingCount: entry.holding_count,
+                      }),
+                    <AccountLink
+                      owner={manualAccountsOwner}
+                      account={entry.account_type}
+                    >
+                      {entry.display_name ?? entry.account_type.toUpperCase()}
+                    </AccountLink>
+                  )}
                 </div>
                 <div className={surface.surfaceMuted}>{entry.currency}</div>
               </li>

@@ -34,6 +34,8 @@ import { accountLabel } from "../utils/accountTypes";
 import { money } from "../lib/money";
 import { downloadCsvText } from "../utils/downloadCsvText";
 import { newestFirst } from "../utils/transactionOrder";
+import { Link } from "react-router-dom";
+import { accountPagePath } from "../routes/registry";
 
 const CASH_TYPES: CashTransactionType[] = ["DEPOSIT", "WITHDRAWAL", "INTEREST", "FEES", "DIVIDEND"];
 const FIELD = "w-full rounded border border-gray-700 bg-gray-800 p-2 text-white";
@@ -660,6 +662,7 @@ function AccountTotals({ account }: { account: Account }) {
 }
 
 type AccountsCardProps = {
+  owner: string;
   accounts: Account[];
   /** The accounts could not be read, so an empty list says nothing about them. */
   loadFailed: boolean;
@@ -673,7 +676,7 @@ type AccountsCardProps = {
 };
 
 /** One owner's accounts: add, edit, remove and pick the one to work on. */
-function AccountsCard({ accounts, loadFailed, selected, onSelect, onAdd, onEdit, onRemove, adding, children }: AccountsCardProps) {
+function AccountsCard({ owner, accounts, loadFailed, selected, onSelect, onAdd, onEdit, onRemove, adding, children }: AccountsCardProps) {
   const { t } = useTranslation();
   const { demoReadOnly, reason: disabledReason } = useDemoReadOnly();
   const current = accounts.find((entry) => sameAccount(entry, selected)) ?? null;
@@ -713,16 +716,23 @@ function AccountsCard({ accounts, loadFailed, selected, onSelect, onAdd, onEdit,
         <ul className="flex flex-wrap gap-2">
           {accounts.map((entry) => (
             <li key={entry.account_type}>
-              <button
-                type="button"
-                aria-pressed={sameAccount(entry, selected)}
-                onClick={() => onSelect(entry.account_type)}
-                className={`${BUTTON} ${sameAccount(entry, selected) ? "bg-[var(--surface-muted-bg)]" : ""}`}
+              {/* A link, so an account can be opened in a new tab; a plain
+                  click selects it here (and closes any open editor). */}
+              <Link
+                to={accountPagePath(owner, entry.account_type)}
+                aria-current={sameAccount(entry, selected) ? "true" : undefined}
+                onClick={(event) => {
+                  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                  event.preventDefault();
+                  onSelect(entry.account_type);
+                }}
+                style={{ color: "inherit" }}
+                className={`inline-block underline underline-offset-2 ${BUTTON} ${sameAccount(entry, selected) ? "bg-[var(--surface-muted-bg)]" : ""}`}
               >
                 {accountLabel(entry)}
                 {isCashIsa(entry) ? ` · ${t("addAccountForm.isaKinds.cash")}` : ""}
-              </button>
-              {/* Beside the button, not in it: a link cannot nest inside one. */}
+              </Link>
+              {/* Beside the account link, not in it: links cannot nest. */}
               <ProviderLink providerId={entry.provider_id} className="mt-1 block text-xs" />
               <AccountTotals account={entry} />
             </li>
@@ -1009,6 +1019,7 @@ export function AccountManagement() {
         )}
       </UsersCard>
       <AccountsCard
+        owner={data.owner}
         accounts={accounts}
         loadFailed={data.loadFailed}
         selected={data.accountName}

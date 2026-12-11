@@ -63,6 +63,7 @@ const defaultConfig: AppConfig = {
 };
 import type { LiveQuote } from "@/api";
 import type { Holding } from "@/types";
+import { toScopedHoldingRows } from "@/lib/rollupAdapter";
 
 describe("HoldingsTable", () => {
     beforeEach(() => {
@@ -1941,3 +1942,27 @@ describe("HoldingsTable", () => {
       });
   });
   });
+
+describe("HoldingsTable account column", () => {
+  it("links each lot's account to its owner's account page", () => {
+    const rows = toScopedHoldingRows([
+      {
+        owner: "sam",
+        account_type: "SAVINGS",
+        display_name: "Rainy Day",
+        currency: "GBP",
+        value_estimate_gbp: 10,
+        holdings: [{ ticker: "AAA.L", name: "Alpha", units: 1 }],
+      },
+    ]);
+    render(
+      <MemoryRouter>
+        <HoldingsTable holdings={rows} showAccount />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole("link", { name: "Rainy Day" })).toHaveAttribute(
+      "href",
+      "/accounts?owner=sam&account=SAVINGS",
+    );
+  });
+});

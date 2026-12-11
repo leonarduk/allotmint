@@ -67,7 +67,10 @@ function renderWithI18n(ui: ReactElement) {
     // Match src/i18n.ts -- React already escapes, so "2026/27" stays literal.
     interpolation: { escapeValue: false },
   });
-  return render(<I18nextProvider i18n={i18n}>{ui}</I18nextProvider>);
+  // Account names are links, so the page needs a router around it.
+  return render(<I18nextProvider i18n={i18n}>{ui}</I18nextProvider>, {
+    wrapper: ui.type === MemoryRouter ? undefined : MemoryRouter,
+  });
 }
 
 /** The Forecast button once an owner is chosen and their settings are in. */
@@ -981,6 +984,15 @@ describe("PensionForecast page", () => {
       expect(screen.getByText("10 months")).toBeInTheDocument();
       expect(screen.getByText("24 months (2 years 0 months)")).toBeInTheDocument();
       expect(screen.getByText("Beth Example: Savings")).toBeInTheDocument();
+      // Each name links to that person's account, partner's included.
+      expect(screen.getByRole("link", { name: "Beth Example: Savings" })).toHaveAttribute(
+        "href",
+        expect.stringMatching(/^\/accounts\?owner=beth&account=/),
+      );
+      const beth = screen.getByRole("region", { name: "Beth Example" });
+      for (const link of within(beth).getAllByRole("link")) {
+        expect(link.getAttribute("href")).toMatch(/^\/accounts\?owner=beth&account=/);
+      }
     });
 
     it("shows no household total when the partner's accounts cannot be read", async () => {
@@ -2639,9 +2651,12 @@ describe("PensionForecast page", () => {
 
     // #11572: a defined benefit scheme is an income promise, so it must not be
     // silently treated as a pot of £0.
-    expect(
-      await screen.findByText(/left out of the pot: Final Salary Pension/i),
-    ).toBeInTheDocument();
+    const account = await screen.findByRole("link", {
+      name: "Final Salary Pension",
+    });
+    expect(account.closest("p")).toHaveTextContent(
+      /left out of the pot: Final Salary Pension/i,
+    );
   });
 
   // The extraction of `humanizeForecastError` into `@/utils/forecastErrors`

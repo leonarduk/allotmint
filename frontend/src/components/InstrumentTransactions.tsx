@@ -10,6 +10,7 @@ import {
   createTransactionFormValues,
   type TransactionFormValues,
 } from './transactions/transactionForm';
+import { AccountLink } from './AccountLink';
 
 type Props = {
   ticker: string;
@@ -172,7 +173,9 @@ export function InstrumentTransactions({ ticker, refreshToken = 0 }: Props) {
                       <td className={tableStyles.cell}>{tx.date ?? ''}</td>
                       <td className={tableStyles.cell}>{tx.owner}</td>
                       <td className={tableStyles.cell}>
-                        {(tx.account ?? '').toUpperCase()}
+                        <AccountLink owner={tx.owner} account={tx.account}>
+                          {(tx.account ?? '').toUpperCase()}
+                        </AccountLink>
                       </td>
                       <td className={tableStyles.cell}>{tx.type ?? ''}</td>
                       <td

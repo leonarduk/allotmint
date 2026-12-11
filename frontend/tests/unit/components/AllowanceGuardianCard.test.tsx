@@ -2,6 +2,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import AllowanceGuardianCard from "@/components/AllowanceGuardianCard";
 import { getAllowanceGuardian, type AllowanceGuardianReport } from "@/api";
+import { MemoryRouter } from "react-router-dom";
 
 vi.mock("@/api", () => ({ getAllowanceGuardian: vi.fn() }));
 const mockGetGuardian = vi.mocked(getAllowanceGuardian);
@@ -76,7 +77,7 @@ const table = () => screen.getByRole("table");
 describe("AllowanceGuardianCard", () => {
   it("shows the projection, statuses, alerts and guardrails", async () => {
     mockGetGuardian.mockResolvedValue(report());
-    render(<AllowanceGuardianCard owner="alex" />);
+    render(<AllowanceGuardianCard owner="alex" />, { wrapper: MemoryRouter });
 
     expect(await screen.findByText("Projected over in 2027-02.")).toBeInTheDocument();
     expect(mockGetGuardian).toHaveBeenCalledWith("alex");
@@ -84,6 +85,9 @@ describe("AllowanceGuardianCard", () => {
     expect(screen.getByText("2026-10")).toBeInTheDocument();
     expect(screen.getByText("£100,000.00")).toBeInTheDocument(); // 10,000 + 90,000 available, from pence
     expect(within(table()).getAllByText("£2,500.00")).toHaveLength(3); // 250,000 pence
+
+    const [labelled] = within(table()).getAllByRole("link", { name: "Salary sacrifice" });
+    expect(labelled).toHaveAttribute("href", "/accounts?owner=alex&account=sipp");
 
     expect(within(table()).getByText("Late")).toBeInTheDocument();
     expect(within(table()).getByText("Missing")).toBeInTheDocument();
@@ -95,7 +99,7 @@ describe("AllowanceGuardianCard", () => {
 
   it("still shows what is not modelled and the adviser note when loading fails", async () => {
     mockGetGuardian.mockRejectedValue(new Error("boom"));
-    render(<AllowanceGuardianCard owner="alex" />);
+    render(<AllowanceGuardianCard owner="alex" />, { wrapper: MemoryRouter });
 
     expect(await screen.findByText(/failed to load the allowance guardian/i)).toBeInTheDocument();
     expect(screen.getByText(/tapered annual allowance/i)).toBeInTheDocument();
@@ -106,13 +110,13 @@ describe("AllowanceGuardianCard", () => {
     mockGetGuardian.mockResolvedValue(
       report({ schedule_count: 0, contributions: { results: [], counts: report().contributions.counts } }),
     );
-    render(<AllowanceGuardianCard owner="alex" />);
+    render(<AllowanceGuardianCard owner="alex" />, { wrapper: MemoryRouter });
     expect(await screen.findByText(/no contribution schedule recorded/i)).toBeInTheDocument();
   });
 
   it("reloads the report when refreshKey changes (schedule saved, #10496)", async () => {
     mockGetGuardian.mockResolvedValue(report());
-    const { rerender } = render(<AllowanceGuardianCard owner="alex" refreshKey={0} />);
+    const { rerender } = render(<AllowanceGuardianCard owner="alex" refreshKey={0} />, { wrapper: MemoryRouter });
     await screen.findByText("Projected over in 2027-02.");
 
     rerender(<AllowanceGuardianCard owner="alex" refreshKey={1} />);

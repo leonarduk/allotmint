@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Transaction } from '@/types';
 import DividendAttribution from '@/components/DividendAttribution';
 import { unattributedDividends } from '@/lib/dividends';
+import { MemoryRouter } from 'react-router-dom';
 
 const api = vi.hoisted(() => ({ attributeDividend: vi.fn() }));
 vi.mock('@/api', () => api);
@@ -38,7 +39,7 @@ const openForm = () => {
       transactions={ROWS}
       tickers={['AAA.L', 'BBB.L']}
       onAttributed={onAttributed}
-    />
+    />, { wrapper: MemoryRouter }
   );
   fireEvent.click(screen.getByRole('button', { name: 'Split by holding' }));
 };
@@ -60,7 +61,7 @@ describe('DividendAttribution', () => {
         transactions={[ROWS[1]]}
         tickers={[]}
         onAttributed={onAttributed}
-      />
+      />, { wrapper: MemoryRouter }
     );
     expect(screen.queryByTestId('dividend-attribution')).toBeNull();
   });

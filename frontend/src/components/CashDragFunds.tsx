@@ -7,6 +7,7 @@ import {
 import { money } from '../lib/money';
 import tableStyles from '../styles/table.module.css';
 import { SourceLink } from './CashDragSource';
+import { AccountLink } from './AccountLink';
 
 const MUTED = 'text-sm text-[var(--surface-muted-color)]';
 
@@ -68,8 +69,10 @@ function Note({ fund }: { fund: CashDragFund }) {
 }
 
 export default function CashDragFundsSection({
+  owner,
   funds,
 }: {
+  owner: string;
   funds: CashDragFunds;
 }) {
   const { t } = useTranslation();
@@ -118,7 +121,11 @@ export default function CashDragFundsSection({
                     <td className={tableStyles.cell}>
                       {fund.name} ({fund.ticker})
                     </td>
-                    <td className={tableStyles.cell}>{fund.account}</td>
+                    <td className={tableStyles.cell}>
+                      <AccountLink owner={owner} account={fund.account_id}>
+                        {fund.account}
+                      </AccountLink>
+                    </td>
                     <td className={tableStyles.cell}>
                       {fund.value_gbp === null
                         ? t('cashDrag.unknown')

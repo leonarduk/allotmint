@@ -46,6 +46,7 @@ import {
   type TargetDraft,
 } from '../lib/allocationTargets';
 import { SUB_ASSET_CLASSES, allocationKeyLabel } from '../lib/assetClass';
+import { AccountLink } from '../components/AccountLink';
 
 const gbp = new Intl.NumberFormat('en-GB', {
   style: 'currency',
@@ -409,8 +410,10 @@ function TradeTable({ trades }: { trades: RebalanceTrade[] }) {
 
 function SuggestedTrades({
   plan,
+  owner,
   title,
 }: {
+  owner: string;
   plan: RebalancePlan;
   title?: string;
 }) {
@@ -453,7 +456,11 @@ function SuggestedTrades({
       ) : (
         byAccount.map(([id, group]) => (
           <div key={id} className="mb-4 overflow-x-auto">
-            <h3 className="mb-1 font-medium">{group.label}</h3>
+            <h3 className="mb-1 font-medium">
+              <AccountLink owner={owner} account={id}>
+                {group.label}
+              </AccountLink>
+            </h3>
             <TradeTable trades={group.trades} />
           </div>
         ))
@@ -619,7 +626,7 @@ function OtherSleevePlans({
                 ))}
               </ul>
             )}
-            <SuggestedTrades plan={row.plan} title={row.name} />
+            <SuggestedTrades plan={row.plan} owner={owner} title={row.name} />
           </div>
         ) : null
       )}
@@ -799,7 +806,7 @@ export default function Strategy() {
           <TargetEditor owner={selectedOwner} plan={plan} onSaved={reloadAll} />
           {hasPolicy ? (
             <>
-              <SuggestedTrades plan={plan} title={coreTitle} />
+              <SuggestedTrades plan={plan} owner={selectedOwner} title={coreTitle} />
               <NewCashPlanner
                 key={`${selectedOwner}:${selectedAccounts.join(',')}`}
                 accountIds={selectedAccounts}

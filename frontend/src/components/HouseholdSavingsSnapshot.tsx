@@ -1,6 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { savingsRunwayMonths } from '../utils/nonPensionSavings';
 import type { PersonSnapshot, SnapshotLine } from '../utils/householdSnapshot';
+import { AccountLink } from './AccountLink';
+import { joinNodes, withNode } from '../utils/accountSentences';
+import type { ReactNode } from 'react';
 
 export type SnapshotPerson = {
   id: string;
@@ -35,7 +38,14 @@ export default function HouseholdSavingsSnapshot({
   const pensions = people.reduce((s, p) => s + (p.pensionTotal ?? 0), 0);
   const failed = people.filter((person) => person.failed);
   const unvalued = people.flatMap((person) =>
-    (person.snapshot?.unvalued ?? []).map((label) => `${person.name}: ${label}`)
+    (person.snapshot?.unvalued ?? []).map(({ account, label }) => ({
+      key: `${person.id}:${account}`,
+      node: (
+        <AccountLink owner={person.id} account={account}>
+          {`${person.name}: ${label}`}
+        </AccountLink>
+      ),
+    }))
   );
 
   const grandTotal = t('pensionForecast.snapshot.grandTotal');
@@ -63,9 +73,10 @@ export default function HouseholdSavingsSnapshot({
       </div>
       {unvalued.length > 0 && (
         <p className="text-xs text-yellow-200">
-          {t('pensionForecast.snapshot.partial', {
-            accounts: unvalued.join(', '),
-          })}
+          {withNode(
+            (accounts) => t('pensionForecast.snapshot.partial', { accounts }),
+            joinNodes(unvalued)
+          )}
         </p>
       )}
       {complete && (
@@ -118,12 +129,14 @@ function PersonBreakdown({
             title={t('pensionForecast.snapshot.pensionPot')}
             total={person.pensionTotal ?? 0}
             lines={snapshot.pensionLines}
+            owner={person.id}
             formatMoney={formatMoney}
           />
           <Group
             title={t('pensionForecast.header.nonPensionSavings')}
             total={snapshot.savingsTotal}
             lines={snapshot.savingsLines}
+            owner={person.id}
             formatMoney={formatMoney}
           />
         </div>
@@ -144,8 +157,10 @@ function Group({
   title,
   total,
   lines,
+  owner,
   formatMoney,
 }: {
+  owner: string;
   title: string;
   total: number;
   lines: SnapshotLine[];
@@ -158,7 +173,11 @@ function Group({
       {lines.map((line) => (
         <Row
           key={line.key}
-          label={line.label}
+          label={
+            <AccountLink owner={owner} account={line.account}>
+              {line.label}
+            </AccountLink>
+          }
           value={
             line.value === null
               ? t('pensionForecast.snapshot.noValue')
@@ -175,7 +194,7 @@ function Row({
   value,
   strong = false,
 }: {
-  label: string;
+  label: ReactNode;
   value: string;
   strong?: boolean;
 }) {

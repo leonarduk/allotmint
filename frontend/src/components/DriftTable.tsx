@@ -11,6 +11,7 @@ import type {
 } from '../types';
 import { assetClassLabel } from '../lib/assetClass';
 import tableStyles from '../styles/table.module.css';
+import { AccountLink } from './AccountLink';
 
 const pct = new Intl.NumberFormat('en-GB', {
   minimumFractionDigits: 2,
@@ -233,9 +234,11 @@ export function DaysHeld({
 
 /** Each account's part of a holding held in several accounts (#11480). */
 function AccountBreakdown({
+  owner,
   ticker,
   accounts,
 }: {
+  owner: string;
   ticker: string;
   accounts: RebalancePositionAccount[];
 }) {
@@ -247,7 +250,11 @@ function AccountBreakdown({
     >
       {accounts.map((a) => (
         <li key={a.account_id} className="whitespace-nowrap">
-          <span className="text-[var(--surface-muted-color)]">{a.account}</span>{' '}
+          <span className="text-[var(--surface-muted-color)]">
+            <AccountLink owner={owner} account={a.account_id}>
+              {a.account}
+            </AccountLink>
+          </span>{' '}
           <Amount value={a.value_gbp} />
           {' · '}
           <DaysHeld days={a.days_held} since={a.held_since} />
@@ -257,7 +264,13 @@ function AccountBreakdown({
   );
 }
 
-function PositionItem({ position }: { position: RebalancePosition }) {
+function PositionItem({
+  owner,
+  position,
+}: {
+  owner: string;
+  position: RebalancePosition;
+}) {
   const { t } = useTranslation();
   const accounts = position.accounts ?? [];
   const multi = accounts.length > 1;
@@ -279,7 +292,13 @@ function PositionItem({ position }: { position: RebalancePosition }) {
       </span>
       <span className="whitespace-nowrap tabular-nums">
         <span className="text-[var(--surface-muted-color)]">
-          {multi ? t('strategy.drift.combinedTotal') : position.account}
+          {multi ? (
+            t('strategy.drift.combinedTotal')
+          ) : (
+            <AccountLink owner={owner} account={position.account_id}>
+              {position.account}
+            </AccountLink>
+          )}
         </span>
         {' · '}
         <Amount value={position.value_gbp} />
@@ -291,7 +310,11 @@ function PositionItem({ position }: { position: RebalancePosition }) {
         <DaysHeld days={position.days_held} since={position.held_since} />
       </span>
       {multi && (
-        <AccountBreakdown ticker={position.ticker} accounts={accounts} />
+        <AccountBreakdown
+          owner={owner}
+          ticker={position.ticker}
+          accounts={accounts}
+        />
       )}
     </li>
   );
@@ -299,10 +322,12 @@ function PositionItem({ position }: { position: RebalancePosition }) {
 
 /** The expanded row: every position in the bucket, as the backend sorted them. */
 function PositionsRow({
+  owner,
   id,
   label,
   positions,
 }: {
+  owner: string;
   id: string;
   label: string;
   positions: RebalancePosition[];
@@ -324,6 +349,7 @@ function PositionsRow({
           {positions.map((p) => (
             <PositionItem
               key={`${p.account_id ?? '*'}:${p.ticker}`}
+              owner={owner}
               position={p}
             />
           ))}
@@ -345,11 +371,13 @@ type RowSpec = {
 };
 
 function ExpandableRow({
+  owner,
   spec,
   idPrefix,
   expanded,
   onToggle,
 }: {
+  owner: string;
   spec: RowSpec;
   idPrefix: string;
   expanded: boolean;
@@ -371,6 +399,7 @@ function ExpandableRow({
       </tr>
       {expanded && spec.positions.length > 0 && (
         <PositionsRow
+          owner={owner}
           id={controls}
           label={spec.label}
           positions={spec.positions}
@@ -541,6 +570,7 @@ export default function DriftTable({
             {rowSpecs(plan, t).map((spec) => (
               <ExpandableRow
                 key={spec.key}
+                owner={owner}
                 spec={spec}
                 idPrefix={idPrefix}
                 expanded={expanded.has(spec.key)}

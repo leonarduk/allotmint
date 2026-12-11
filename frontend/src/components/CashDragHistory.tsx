@@ -6,6 +6,7 @@ import {
 } from '../lib/cashDrag';
 import { money } from '../lib/money';
 import { SourceLink } from './CashDragSource';
+import { AccountLink } from './AccountLink';
 
 const MUTED = 'text-sm text-[var(--surface-muted-color)]';
 
@@ -80,8 +81,10 @@ function ComparedWith({ account }: { account: CashDragHistoryAccount }) {
 }
 
 export default function CashDragHistorySection({
+  owner,
   history,
 }: {
+  owner: string;
   history: CashDragHistory;
 }) {
   const { t } = useTranslation();
@@ -118,7 +121,11 @@ export default function CashDragHistorySection({
           key={account.account_id}
           className="mt-3 rounded border border-[var(--surface-card-border)] p-3"
         >
-          <h4 className="font-medium">{account.account}</h4>
+          <h4 className="font-medium">
+            <AccountLink owner={owner} account={account.account_id}>
+              {account.account}
+            </AccountLink>
+          </h4>
           <Status account={account} />
           <Coverage account={account} />
           <ComparedWith account={account} />

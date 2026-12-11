@@ -8,6 +8,8 @@ import type {
   TradingCostReport,
   TradingCostTotals,
 } from '../tradingCostTypes';
+import { AccountLink } from './AccountLink';
+import { withNode } from '../utils/accountSentences';
 
 type Props = { report: TradingCostReport };
 
@@ -91,10 +93,19 @@ export function CoverageSection({ report }: Props) {
         ))}
         {report.excluded_accounts.map((account) => (
           <li key={account.account}>
-            {t('tradingCosts.coverage.excludedAccount', {
-              account: account.account_label,
-              currency: account.currency,
-            })}
+            {withNode(
+              (name) =>
+                t('tradingCosts.coverage.excludedAccount', {
+                  account: name,
+                  currency: account.currency,
+                }),
+              <AccountLink
+                owner={account.owner ?? report.owner}
+                account={account.account}
+              >
+                {account.account_label}
+              </AccountLink>
+            )}
           </li>
         ))}
       </ul>
@@ -116,7 +127,7 @@ export function TotalsSection({ report }: Props) {
     'total',
     'costPct',
   ].map((key) => t(`tradingCosts.columns.${key}`));
-  const cells = (label: string, row: TradingCostTotals) => [
+  const cells = (label: React.ReactNode, row: TradingCostTotals) => [
     label,
     row.trades,
     row.trades_without_fees,
@@ -138,7 +149,18 @@ export function TotalsSection({ report }: Props) {
           <Row key={row.year} cells={cells(row.year, row)} />
         ))}
         {report.by_account.map((row) => (
-          <Row key={row.account} cells={cells(row.account_label, row)} />
+          <Row
+            key={row.account}
+            cells={cells(
+              <AccountLink
+                owner={row.owner ?? report.owner}
+                account={row.account_id ?? row.account}
+              >
+                {row.account_label}
+              </AccountLink>,
+              row
+            )}
+          />
         ))}
         <Row cells={cells(t('tradingCosts.totals.all'), report.totals)} />
       </Table>
@@ -346,7 +368,13 @@ export function TradesSection({ report }: Props) {
               key={index}
               cells={[
                 trade.date ?? t('tradingCosts.unknown'),
-                trade.account_label,
+                <AccountLink
+                  key="account"
+                  owner={trade.owner ?? report.owner}
+                  account={trade.account}
+                >
+                  {trade.account_label}
+                </AccountLink>,
                 trade.type,
                 trade.ticker ?? trade.name ?? t('tradingCosts.unknown'),
                 amount(trade.consideration_gbp),

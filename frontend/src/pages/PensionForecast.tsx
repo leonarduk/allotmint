@@ -81,6 +81,8 @@ import {
   livingStandardMonthly,
   type Household,
 } from "../utils/ukPensionFigures";
+import { AccountLink } from "../components/AccountLink";
+import { joinNodes, withNode } from "../utils/accountSentences";
 
 export default function PensionForecast() {
   const [owners, setOwners] = useState<OwnerSummary[]>([]);
@@ -388,7 +390,11 @@ export default function PensionForecast() {
       return {
         key: `${id}:${accountType}`,
         kind: pensionAccountKind(accountType),
-        label: partner ? `${ownerName(id)}: ${label}` : label,
+        link: (
+          <AccountLink owner={id} account={accountType}>
+            {partner ? `${ownerName(id)}: ${label}` : label}
+          </AccountLink>
+        ),
       };
     });
   });
@@ -803,12 +809,12 @@ export default function PensionForecast() {
                 </p>
                 {includedAccounts.length > 0 ? (
                   <ul className="mt-3 flex flex-wrap gap-2">
-                    {includedAccounts.map(({ key, label }) => (
+                    {includedAccounts.map(({ key, link }) => (
                       <li
                         key={key}
                         className="rounded-full bg-emerald-400/20 px-3 py-1 text-xs font-medium text-emerald-100"
                       >
-                        {label}
+                        {link}
                       </li>
                     ))}
                   </ul>
@@ -824,12 +830,12 @@ export default function PensionForecast() {
                     {t("pensionForecast.header.otherAccountsHeading")}
                   </p>
                   <ul className="mt-3 flex flex-wrap gap-2">
-                    {otherAccounts.map(({ key, label }) => (
+                    {otherAccounts.map(({ key, link }) => (
                       <li
                         key={key}
                         className="rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-white"
                       >
-                        {label}
+                        {link}
                       </li>
                     ))}
                   </ul>
@@ -837,11 +843,18 @@ export default function PensionForecast() {
               )}
               {definedBenefitAccounts.length > 0 && (
                 <p className="text-xs text-blue-100">
-                  {t("pensionForecast.header.definedBenefitExcluded", {
-                    accounts: definedBenefitAccounts
-                      .map((account) => account.label)
-                      .join(", "),
-                  })}
+                  {withNode(
+                    (accounts) =>
+                      t("pensionForecast.header.definedBenefitExcluded", {
+                        accounts,
+                      }),
+                    joinNodes(
+                      definedBenefitAccounts.map(({ key, link }) => ({
+                        key,
+                        node: link,
+                      })),
+                    ),
+                  )}
                 </p>
               )}
             </>

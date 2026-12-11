@@ -13,6 +13,7 @@ vi.mock('@/hooks/useDemoReadOnly', () => ({
 
 import { getTransactions, splitTransaction, updateTransaction } from '@/api';
 import { InstrumentTransactions } from '@/components/InstrumentTransactions';
+import { MemoryRouter } from 'react-router-dom';
 
 const ROW = {
   id: 'alice:ISA:0',
@@ -40,7 +41,7 @@ describe('InstrumentTransactions', () => {
   });
 
   it('lists transactions for the ticker', async () => {
-    render(<InstrumentTransactions ticker="PFE" />);
+    render(<InstrumentTransactions ticker="PFE" />, { wrapper: MemoryRouter });
     expect(await screen.findByText('alice')).toBeInTheDocument();
     expect(mockGet).toHaveBeenCalledWith({ ticker: 'PFE' });
   });
@@ -49,14 +50,14 @@ describe('InstrumentTransactions', () => {
     mockGet.mockResolvedValue([
       { ...ROW, units: undefined, shares: 1_000_000_000 },
     ]);
-    render(<InstrumentTransactions ticker="PFE" />);
+    render(<InstrumentTransactions ticker="PFE" />, { wrapper: MemoryRouter });
     expect(await screen.findByText('10')).toBeInTheDocument();
     expect(screen.queryByText('1000000000')).not.toBeInTheDocument();
   });
 
   it('splits a transaction and reloads', async () => {
     const user = userEvent.setup();
-    render(<InstrumentTransactions ticker="PFE" />);
+    render(<InstrumentTransactions ticker="PFE" />, { wrapper: MemoryRouter });
     await user.click(await screen.findByRole('button', { name: 'Split' }));
     await user.type(screen.getByLabelText('Units in first part'), '4');
     await user.click(screen.getByRole('button', { name: 'Confirm split' }));
@@ -68,7 +69,7 @@ describe('InstrumentTransactions', () => {
 
   it("rejects a split size outside the transaction's units", async () => {
     const user = userEvent.setup();
-    render(<InstrumentTransactions ticker="PFE" />);
+    render(<InstrumentTransactions ticker="PFE" />, { wrapper: MemoryRouter });
     await user.click(await screen.findByRole('button', { name: 'Split' }));
     await user.type(screen.getByLabelText('Units in first part'), '10');
     await user.click(screen.getByRole('button', { name: 'Confirm split' }));
@@ -78,7 +79,7 @@ describe('InstrumentTransactions', () => {
 
   it('edits a transaction via updateTransaction', async () => {
     const user = userEvent.setup();
-    render(<InstrumentTransactions ticker="PFE" />);
+    render(<InstrumentTransactions ticker="PFE" />, { wrapper: MemoryRouter });
     await user.click(await screen.findByRole('button', { name: 'Edit' }));
     const units = screen.getByLabelText('Units');
     await user.clear(units);

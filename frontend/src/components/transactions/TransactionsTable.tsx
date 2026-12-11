@@ -12,6 +12,7 @@ import {
   formatTransactionAmount,
   getTransactionRowKey,
 } from "./transactionTable";
+import { AccountLink } from "../AccountLink";
 
 interface TransactionsTableProps {
   transactions: Transaction[];
@@ -209,8 +210,13 @@ export function TransactionsTable({
                     )}
                   </td>
                   <td className={tableStyles.cell}>
-                    {accountName?.(transaction.owner ?? "", transaction.account ?? "") ??
-                      transaction.account}
+                    <AccountLink
+                      owner={transaction.owner}
+                      account={transaction.account}
+                    >
+                      {accountName?.(transaction.owner ?? "", transaction.account ?? "") ??
+                        transaction.account}
+                    </AccountLink>
                   </td>
                   <td className={tableStyles.cell}>
                     {/* security_ref is an unresolved Portfolio Performance reference,

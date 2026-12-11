@@ -1,4 +1,5 @@
 import {
+  act,
   fireEvent,
   render as rtlRender,
   screen,
@@ -848,6 +849,54 @@ describe('TransactionsPage', () => {
     for (const label of labels) {
       expect(label.className).not.toMatch(/\btext-(?:slate|gray|white|black)/);
     }
+  });
+
+  it('links manual accounts to the owner they were loaded for', async () => {
+    getManualHoldingsMock.mockResolvedValueOnce({
+      owner: 'alex',
+      accounts: [{ account_type: 'isa', currency: 'GBP', holding_count: 1 }],
+    } as never);
+    // A later owner's accounts never arrive, so alex's stay listed.
+    getManualHoldingsMock.mockReturnValue(new Promise(() => {}) as never);
+    render(
+              <TransactionsPage
+          owners={[{ owner: 'alex', full_name: 'Alex Example', accounts: ['isa'] }]}
+          inputOnly
+        />
+    );
+    const link = await screen.findByRole('link', { name: 'ISA' });
+    expect(link).toHaveAttribute('href', '/accounts?owner=alex&account=isa');
+    fireEvent.change(screen.getByLabelText('Owner'), { target: { value: 'sam' } });
+    expect(link).toHaveAttribute('href', '/accounts?owner=alex&account=isa');
+  });
+
+  it("ignores an earlier owner's accounts that arrive late", async () => {
+    const holdings = (owner: string, account_type: string) => ({
+      owner,
+      accounts: [{ account_type, currency: 'GBP', holding_count: 1 }],
+    });
+    let finishAlex: (value: unknown) => void = () => {};
+    getManualHoldingsMock.mockReturnValueOnce(
+      new Promise((resolve) => {
+        finishAlex = resolve;
+      }) as never
+    );
+    getManualHoldingsMock.mockResolvedValue(holdings('sam', 'sipp') as never);
+    render(
+      <TransactionsPage
+        owners={[{ owner: 'alex', full_name: 'Alex Example', accounts: ['isa'] }]}
+        inputOnly
+      />
+    );
+    await waitFor(() => expect(getManualHoldingsMock).toHaveBeenCalledWith('alex'));
+    fireEvent.change(screen.getByLabelText('Owner'), { target: { value: 'sam' } });
+    await screen.findByRole('link', { name: 'SIPP' });
+    await act(async () => finishAlex(holdings('alex', 'isa')));
+    expect(screen.getByRole('link', { name: 'SIPP' })).toHaveAttribute(
+      'href',
+      '/accounts?owner=sam&account=sipp'
+    );
+    expect(screen.queryByRole('link', { name: 'ISA' })).toBeNull();
   });
 
   it("defaults the manual owner input to the logged-in user's owner", async () => {

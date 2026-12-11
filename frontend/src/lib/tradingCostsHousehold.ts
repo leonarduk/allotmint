@@ -84,6 +84,8 @@ export function mergeReports(
     by_account: reports.flatMap((r) =>
       r.by_account.map((row) => ({
         ...row,
+        owner: r.owner,
+        account_id: row.account,
         account: `${r.owner}:${row.account}`,
         account_label: `${ownerName(r.owner)} ${row.account_label}`,
       }))
@@ -98,10 +100,13 @@ export function mergeReports(
         year,
         account_charges_gbp: Math.round(value * 100) / 100,
       })),
-    trades: reports.flatMap((r) => r.trades),
+    trades: reports.flatMap((r) =>
+      r.trades.map((trade) => ({ ...trade, owner: r.owner }))
+    ),
     excluded_accounts: reports.flatMap((r) =>
       r.excluded_accounts.map((a) => ({
         ...a,
+        owner: r.owner,
         account_label: `${ownerName(r.owner)} ${a.account_label}`,
       }))
     ),

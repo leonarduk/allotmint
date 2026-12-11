@@ -143,18 +143,21 @@ describe('DriftTable positions', () => {
       toggle.getAttribute('aria-controls')
     );
     const items = within(list).getAllByRole('listitem');
-    expect(items.map((li) => within(li).getByRole('link').textContent)).toEqual(
-      ['SPGP.L', 'THX.L', 'B.N', 'SGLN.L']
-    );
+    // Each row links its ticker and then the account holding it.
+    expect(
+      items.map((li) => within(li).getAllByRole('link')[0].textContent)
+    ).toEqual(['SPGP.L', 'THX.L', 'B.N', 'SGLN.L']);
     expect(items[0]).toHaveTextContent('SIPP');
     expect(items[0]).toHaveTextContent('£60.00');
     expect(items[0]).toHaveTextContent('6.00%');
     expect(items[1]).toHaveTextContent('Thor Explorations');
     expect(items[3]).toHaveTextContent('No price');
-    expect(within(items[0]).getByRole('link')).toHaveAttribute(
-      'href',
-      '/research/SPGP.L'
-    );
+    expect(
+      within(items[0]).getByRole('link', { name: 'SPGP.L' })
+    ).toHaveAttribute('href', '/research/SPGP.L');
+    expect(
+      within(items[0]).getByRole('link', { name: 'SIPP' })
+    ).toHaveAttribute('href', expect.stringMatching(/^\/accounts\?owner=/));
 
     fireEvent.click(toggle);
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
@@ -190,7 +193,7 @@ describe('DriftTable positions', () => {
       within(screen.getByRole('list', { name: 'Positions in Equity' }))
         .getAllByRole('link')
         .map((a) => a.textContent)
-    ).toEqual(['IWDA.L', 'VWRL.L']);
+    ).toEqual(['IWDA.L', 'SIPP', 'VWRL.L', 'ISA']);
     fireEvent.click(toggleFor(region, 'Equity'));
     expect(
       screen.queryByRole('list', { name: 'Positions in Equity' })
@@ -254,7 +257,9 @@ describe('DriftTable positions', () => {
     const top = within(list)
       .getAllByRole('listitem')
       .filter((li) => li.parentElement === list);
-    expect(top.map((li) => within(li).getByRole('link').textContent)).toEqual([
+    expect(
+      top.map((li) => within(li).getAllByRole('link')[0].textContent)
+    ).toEqual([
       'IEFV.L',
       'VWRL.L',
       'HALF.L',
@@ -301,21 +306,21 @@ describe('DriftTable positions', () => {
 
 describe('DaysHeld (#11862)', () => {
   it('shows days with a years/months hint and the definition as a tooltip', () => {
-    render(<DaysHeld days={412} since="2025-04-01" />);
+    render(<DaysHeld days={412} since="2025-04-01" />, { wrapper: MemoryRouter });
     const el = screen.getByText('412 days (1y 1m)');
     expect(el.getAttribute('title')).toMatch(/since 2025-04-01/);
     expect(el.getAttribute('title')).toMatch(/earliest buy/);
   });
 
   it('omits the hint under a month and singularises one day', () => {
-    const { rerender } = render(<DaysHeld days={1} since="2026-01-01" />);
+    const { rerender } = render(<DaysHeld days={1} since="2026-01-01" />, { wrapper: MemoryRouter });
     expect(screen.getByText('1 day')).toBeInTheDocument();
     rerender(<DaysHeld days={29} since="2026-01-01" />);
     expect(screen.getByText('29 days')).toBeInTheDocument();
   });
 
   it('shows a dash with an explanatory tooltip when unknown', () => {
-    render(<DaysHeld days={null} since={null} />);
+    render(<DaysHeld days={null} since={null} />, { wrapper: MemoryRouter });
     const dash = screen.getByText('-');
     expect(dash.getAttribute('title')).toMatch(/no dated purchase/);
   });
@@ -369,7 +374,7 @@ describe('DaysHeld (#11862)', () => {
 
 describe('DaysHeld mismatch (#11862)', () => {
   it('shows a dash when days is sent without a start date', () => {
-    render(<DaysHeld days={5} since={null} />);
+    render(<DaysHeld days={5} since={null} />, { wrapper: MemoryRouter });
     expect(screen.getByText('-')).toBeInTheDocument();
   });
 });

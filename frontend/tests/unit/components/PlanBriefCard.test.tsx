@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PlanBrief } from '@/types';
 import PlanBriefCard from '@/components/PlanBriefCard';
+import { MemoryRouter } from 'react-router-dom';
 
 const mockGetLatest = vi.hoisted(() => vi.fn());
 const mockGetOne = vi.hoisted(() => vi.fn());
@@ -115,13 +116,13 @@ describe('PlanBriefCard', () => {
     try {
       vi.setSystemTime(new Date('2026-10-12T09:00:00Z'));
       mockGetLatest.mockResolvedValue(makeBrief());
-      const { unmount } = render(<PlanBriefCard owner="alex" />);
+      const { unmount } = render(<PlanBriefCard owner="alex" />, { wrapper: MemoryRouter });
       expect(
         await screen.findByTestId('plan-brief-snapshot')
       ).toHaveTextContent('Saved snapshot from 2026-10-09 (3 days ago)');
       unmount();
       vi.setSystemTime(new Date('2026-10-20T09:00:00Z'));
-      render(<PlanBriefCard owner="alex" />);
+      render(<PlanBriefCard owner="alex" />, { wrapper: MemoryRouter });
       expect(
         await screen.findByTestId('plan-brief-snapshot')
       ).toHaveTextContent('Out of date: this brief is 11 days old');
@@ -139,7 +140,7 @@ describe('PlanBriefCard', () => {
         ...brief,
         cash: brief.cash.map((row) => ({ ...row, days_uninvested: 1 })),
       });
-      render(<PlanBriefCard owner="alex" />);
+      render(<PlanBriefCard owner="alex" />, { wrapper: MemoryRouter });
       expect(
         await screen.findByTestId('plan-brief-snapshot')
       ).toHaveTextContent('(1 day ago)');
@@ -151,7 +152,7 @@ describe('PlanBriefCard', () => {
 
   it('renders the latest brief: drift, triggers, review due, cash and disclaimer', async () => {
     mockGetLatest.mockResolvedValue(makeBrief());
-    render(<PlanBriefCard owner="alex" />);
+    render(<PlanBriefCard owner="alex" />, { wrapper: MemoryRouter });
 
     expect(
       await screen.findByText(/6\.0pp above its 60% target/)
@@ -178,7 +179,7 @@ describe('PlanBriefCard', () => {
       Object.assign(new Error('not found'), { status: 404 })
     );
     mockRun.mockResolvedValue(makeBrief());
-    render(<PlanBriefCard owner="alex" />);
+    render(<PlanBriefCard owner="alex" />, { wrapper: MemoryRouter });
 
     expect(await screen.findByText(/No brief yet/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Run brief now' }));
@@ -191,7 +192,7 @@ describe('PlanBriefCard', () => {
     mockGetLatest.mockRejectedValue(
       Object.assign(new Error('boom'), { status: 500 })
     );
-    render(<PlanBriefCard owner="alex" />);
+    render(<PlanBriefCard owner="alex" />, { wrapper: MemoryRouter });
     expect(
       await screen.findByText(/Could not load the brief: boom/)
     ).toBeInTheDocument();
@@ -229,7 +230,7 @@ describe('PlanBriefCard', () => {
         prose: 'Every class is within the 5pp band of its target.',
       })
     );
-    render(<PlanBriefCard owner="alex" />);
+    render(<PlanBriefCard owner="alex" />, { wrapper: MemoryRouter });
 
     fireEvent.click(
       await screen.findByRole('button', { name: 'Earlier briefs' })

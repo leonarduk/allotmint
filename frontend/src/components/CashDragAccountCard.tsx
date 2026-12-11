@@ -12,6 +12,7 @@ import { money } from '../lib/money';
 import { accountPagePath } from '../pageManifest';
 import tableStyles from '../styles/table.module.css';
 import { SourceLink } from './CashDragSource';
+import { AccountLink } from './AccountLink';
 
 const MUTED = 'text-sm text-[var(--surface-muted-color)]';
 
@@ -328,7 +329,11 @@ export default function CashDragAccountCard({
       aria-label={account.account}
       className="mb-4 rounded border border-[var(--surface-card-border)] p-3"
     >
-      <h3 className="text-lg font-semibold">{account.account}</h3>
+      <h3 className="text-lg font-semibold">
+        <AccountLink owner={owner} account={account.account_id}>
+          {account.account}
+        </AccountLink>
+      </h3>
       <p className={MUTED}>
         {t(`cashDrag.wrapper.${account.wrapper}`)}
         {account.provider && ` · ${account.provider}`}

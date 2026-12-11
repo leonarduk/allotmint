@@ -12,6 +12,7 @@ import type {
   IndirectExposureFund,
   InstrumentIndirectExposure,
 } from '../types';
+import { AccountLink } from './AccountLink';
 
 const cellClass = (align: 'left' | 'right') =>
   align === 'right'
@@ -132,8 +133,12 @@ export function HeldThroughFundsTable({
                   </td>
                   <td className={cellClass('left')}>
                     <Link to={`/portfolio/${encodeURIComponent(f.owner)}`}>
-                      {f.owner} – {f.account}
+                      {f.owner}
                     </Link>
+                    {' – '}
+                    <AccountLink owner={f.owner} account={f.account}>
+                      {f.account}
+                    </AccountLink>
                   </td>
                   <td className={cellClass('right')}>
                     {percent(f.weight_pct, 2)}

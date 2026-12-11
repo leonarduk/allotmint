@@ -4,6 +4,8 @@ import { COST_BASIS_UNKNOWN, isCostBasisUnreliable } from "./costBasis";
 export type ScopedHoldingRow = Holding & {
   owner: string;
   source_account: string;
+  /** The source account's id (`account_type`), for linking to it. */
+  source_account_id?: string;
   row_key: string;
 };
 
@@ -185,6 +187,7 @@ export function toScopedHoldingRows(accounts: Account[]): ScopedHoldingRow[] {
         ...holding,
         owner,
         source_account: account.display_name || account.account_type,
+        source_account_id: account.account_type,
         row_key: `${owner}:${account.account_type}:${holding.ticker}:${rowIndex}`,
       };
       rowIndex += 1;

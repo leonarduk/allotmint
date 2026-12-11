@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { attributeDividend } from '../api';
 import type { Transaction } from '../types';
 import { unattributedDividends } from '../lib/dividends';
+import { AccountLink } from './AccountLink';
 
 interface Part {
   ticker: string;
@@ -153,7 +154,11 @@ export default function DividendAttribution({
       <ul>
         {rows.map((tx) => (
           <li key={tx.id as string}>
-            {tx.date?.slice(0, 10)} · {tx.owner} {tx.account} ·{' '}
+            {tx.date?.slice(0, 10)} · {tx.owner}{' '}
+            <AccountLink owner={tx.owner} account={tx.account}>
+              {tx.account}
+            </AccountLink>{' '}
+            ·{' '}
             {formatPounds(tx.amount_minor ?? 0)}{' '}
             {open === tx.id ? (
               <AttributionForm

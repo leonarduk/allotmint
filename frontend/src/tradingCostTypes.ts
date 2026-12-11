@@ -17,6 +17,8 @@ export interface TradingCostTotals {
 }
 
 export interface TradingCostTrade {
+  /** Set on rows of a household report, which spans owners. */
+  owner?: string;
   date: string | null;
   account: string;
   account_label: string;
@@ -85,6 +87,9 @@ export interface TradingCostReport {
   bookkeeping_rows_excluded: number;
   by_year: (TradingCostTotals & { year: string })[];
   by_account: (TradingCostTotals & {
+    owner?: string;
+    /** The account id, where `account` is made unique across owners. */
+    account_id?: string;
     account: string;
     account_label: string;
   })[];
@@ -93,6 +98,7 @@ export interface TradingCostReport {
   account_charges_last_12_months_gbp?: number;
   trades: TradingCostTrade[];
   excluded_accounts: {
+    owner?: string;
     account: string;
     account_label: string;
     currency: string;

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { PensionOtherIncome } from '@/api';
 import { buildCashflow, type CashflowPerson } from '@/utils/pensionCashflow';
 import { withPartTimeWork } from '@/utils/pensionWhatIf';
+import { planHasCashflow } from '@/utils/savedPlan';
 import { buildCashflowCsv, buildYearCsv } from '@/lib/pensionCashflowCsv';
 
 const person = (
@@ -49,6 +50,28 @@ describe('other income in the cashflow', () => {
   it('pays no National Insurance from State Pension age', () => {
     const row = rowsFor(line('earnings')).find((r) => r.year === 2033)!;
     expect(row.total).toBeCloseTo(20_000 - incomeTax);
+  });
+
+  it('pays National Insurance on a second job while still working', () => {
+    const working = (items?: PensionOtherIncome[]) => ({
+      ...person(items, { retirement_age: 65 }),
+      salaryGross: 30_000,
+    });
+    const net = (items?: PensionOtherIncome[]) =>
+      buildCashflow([working(items)], 20_000, 2026)[0].total;
+    expect(net([line('earnings')]) - net()).toBeCloseTo(
+      20_000 - 0.2 * 20_000 - insurance
+    );
+  });
+
+  it('counts an empty list as no income', () => {
+    const empty = planHasCashflow(
+      { other_income: [] },
+      {},
+      { total: 0 } as never,
+      [person([])]
+    );
+    expect(empty).toBe(false);
   });
 
   it('counts only between its start and end years', () => {

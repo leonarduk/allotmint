@@ -179,7 +179,8 @@ export function planHasCashflow(
     !('total' in isas) ||
     isas.total > 0 ||
     settings.lump_sums !== undefined ||
-    settings.other_income !== undefined ||
+    // An empty list is no income, as the backend counts it.
+    Boolean(settings.other_income?.length) ||
     settings.annuity !== undefined ||
     people.some((person) => person.forecast.projected_pot_gbp > 0)
   );

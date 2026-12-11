@@ -6,6 +6,7 @@ import type { ReactElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import OtherIncomeFields from '@/components/OtherIncomeFields';
+import CombinedPensionCashflow from '@/components/CombinedPensionCashflow';
 import PartTimeWhatIf from '@/components/PartTimeWhatIf';
 import en from '@/locales/en/translation.json';
 import type { CashflowPerson } from '@/utils/pensionCashflow';
@@ -123,5 +124,43 @@ describe('PartTimeWhatIf', () => {
     const shown = screen.getByRole('status').textContent;
     expect(shown).toContain('As planned:');
     expect(shown).toContain('Alex earning £10000 a year for 3 years:');
+  });
+});
+
+describe('pot warnings with contributions from earnings', () => {
+  it('warns once for a run of years in which a refilled pot empties', () => {
+    const person: CashflowPerson = {
+      owner: 'alex',
+      name: 'Alex',
+      forecast: {
+        dob: '1966-06-15',
+        retirement_age: 60,
+        state_pension_age: 67,
+        projected_pot_gbp: 1_000,
+        forecast: Array.from({ length: 20 }, (_, i) => ({
+          age: 60 + i,
+          income: 0,
+        })),
+      } as unknown as CashflowPerson['forecast'],
+      contributionAnnual: 0,
+      pensionMethod: 'net_pay',
+      otherIncome: [
+        {
+          label: 'Job',
+          amount: 5_000,
+          type: 'earnings',
+          contribution_annual: 1_000,
+        },
+      ],
+    };
+    show(
+      <CombinedPensionCashflow
+        people={[person]}
+        targetAnnual={30_000}
+        isas={{ total: 0, byOwner: {} } as never}
+        formatMoney={formatMoney}
+      />
+    );
+    expect(screen.getAllByText(/pension pot .*run/i)).toHaveLength(1);
   });
 });

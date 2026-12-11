@@ -471,17 +471,18 @@ function Warnings({
     people.find((person) => person.owner === owner)?.name ?? owner;
   const negative = rows.find((row) => isShortfall(row.balance));
   const unknown = rows.find((row) => row.balance === null);
-  // Contributions from later earnings can refill a pot that then empties
-  // again; only the first year is worth a warning.
-  const emptied = new Map<string, number>();
-  for (const row of rows) {
-    for (const owner of row.emptied) {
-      if (!emptied.has(owner)) emptied.set(owner, row.year);
-    }
-  }
   const warnings = [
-    ...[...emptied].map(([owner, year]) =>
-      t('pensionForecast.combine.potEmpty', { name: nameOf(owner), year })
+    // Contributions from earnings refill a pot that can empty again the next
+    // year, so a run of such years is warned about once, at its start.
+    ...rows.flatMap((row, i) =>
+      row.emptied
+        .filter((owner) => !rows[i - 1]?.emptied.includes(owner))
+        .map((owner) =>
+          t('pensionForecast.combine.potEmpty', {
+            name: nameOf(owner),
+            year: row.year,
+          })
+        )
     ),
     negative &&
       t('pensionForecast.combine.balanceNegative', { year: negative.year }),

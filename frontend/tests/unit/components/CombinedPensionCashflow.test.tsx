@@ -361,6 +361,11 @@ describe('CombinedPensionCashflow', () => {
       .querySelector('td.font-semibold')!;
     expect(cell.textContent).toBe('£0.00');
     expect(cell.className).not.toContain('text-red-600');
+    const short = getByRole('rowheader', { name: String(base[3].year) })
+      .closest('tr')!
+      .querySelector('td.font-semibold')!;
+    expect(short.textContent).toContain('£-');
+    expect(short.className).toContain('text-red-600');
     const runOut = base[3].year;
     expect(getByTestId('savings-verdict').textContent).toContain(`${runOut}`);
     expect(container.textContent).toContain(

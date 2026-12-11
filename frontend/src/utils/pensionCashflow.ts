@@ -1034,7 +1034,10 @@ export function isShortfall(balance: number | null): boolean {
   return balance !== null && balance < -NIL_ROUNDING;
 }
 
-/** The amount to show: nil when only rounding puts it below zero. */
+/**
+ * The amount to show: nil when only rounding puts it below zero. For display
+ * and export only; calculations keep the unrounded figure.
+ */
 export function settledAmount(amount: number | null): number | null {
   if (amount === null || amount > 0 || isShortfall(amount)) return amount;
   return 0;

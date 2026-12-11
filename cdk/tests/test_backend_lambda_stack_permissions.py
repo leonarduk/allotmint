@@ -1697,11 +1697,13 @@ def test_plan_verdicts_grants_cover_the_store() -> None:
     from stacks.backend_lambda_stack import PLAN_VERDICTS_PREFIX
 
     def covers(resource: str) -> bool:
-        # The bucket-wide object ARN (…/*) or one scoped to the prefix.
-        return resource.endswith("'/*']]}") or f"{PLAN_VERDICTS_PREFIX}/*" in resource
+        # The data bucket's objects: all of them (…/*) or those under the prefix.
+        return "PortfolioDataBucket" in resource and (
+            resource.endswith("'/*']]}") or f"{PLAN_VERDICTS_PREFIX}/*" in resource
+        )
 
     template = _stack_template()
-    backend =_role_logical_id_for_lambda(template, "BackendLambda")
+    backend = _role_logical_id_for_lambda(template, "BackendLambda")
     brief = _role_logical_id_for_lambda(template, "PlanBriefLambda")
     assert any(covers(r) for r in _resources_for_s3_action(template, backend, "s3:PutObject"))
     for role in (backend, brief):

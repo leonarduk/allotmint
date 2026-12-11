@@ -351,13 +351,26 @@ def _allowance_notes(total: Optional[float]) -> list[str]:
 
 
 def _annuity_notes(people: list[Person]) -> list[str]:
-    """Say when a saved annuity is left out: only the page's cashflow models it."""
-    return [
-        f"{person.owner} has a saved annuity that this plan does not model: it keeps the price in the pot "
-        "and leaves out the annuity income. See the Pension Forecast page."
-        for person in people
-        if person.settings.annuity is not None
-    ]
+    """Say when a saved annuity is left out: only the page's cashflow models it.
+
+    That includes a joint-life share for a surviving partner (#12097), which
+    the note names so the plan does not read as if the partner gets nothing.
+    """
+    notes = []
+    for person in people:
+        annuity = person.settings.annuity
+        if annuity is None:
+            continue
+        shared = (
+            f", and the {annuity.joint_life_pct:g}% joint-life share it would pay a surviving partner"
+            if annuity.joint_life_pct
+            else ""
+        )
+        notes.append(
+            f"{person.owner} has a saved annuity that this plan does not model: it keeps the price in the pot "
+            f"and leaves out the annuity income{shared}. See the Pension Forecast page."
+        )
+    return notes
 
 
 def household_plan(

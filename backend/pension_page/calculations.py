@@ -235,7 +235,8 @@ def survivor_pension(person: CashflowPerson) -> float:
     """A year of what ``person``'s schemes pay a surviving partner (pensionCashflow.ts ``survivorDbIncome``).
 
     Each scheme pays its ``survivor_pct`` of its yearly pension, in today's
-    money, from the year the person's plan ends; a scheme without one pays
+    money, from the year the person's plan ends, whatever the scheme's normal
+    retirement age: the share is used as entered. A scheme without one pays
     nothing on.
     """
     return sum(

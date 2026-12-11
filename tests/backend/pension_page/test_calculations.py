@@ -102,6 +102,19 @@ def test_survivor_pension_is_absent_without_a_share():
     assert calc.survivor_pension(calc.CashflowPerson(owner="alex", forecast={}, db_pensions=(shared,))) == 5000.0
 
 
+def test_survivor_pension_needs_someone_left_to_receive_it():
+    """With every plan ended there is no survivor, so nothing is paid on (#12097)."""
+    scheme = {"name": "Works", "annual_income_gbp": 10_000.0, "normal_retirement_age": 60, "survivor_pct": 50.0}
+    person = calc.CashflowPerson(owner="alex", forecast={}, db_pensions=(scheme,))
+    bases = [{"person": person, "status": "ended", "pension": 0.0}]
+    calc._pay_survivor_pensions(bases, 1.0)
+    assert bases == [{"person": person, "status": "ended", "pension": 0.0}]
+    survivor = {"person": calc.CashflowPerson(owner="beth", forecast={}), "status": "retired", "pension": 1_000.0}
+    calc._pay_survivor_pensions([bases[0], survivor], 0.5)
+    assert survivor["pension"] == 3_500.0
+    assert survivor["survivor_pension"] == 2_500.0
+
+
 def test_estate_estimate_counts_pots_from_2027_with_a_band_each():
     """Pots join the estate from April 2027; each person brings a nil-rate band (#12097)."""
     assert calc.estate_estimate(2026, 300_000.0, 400_000.0, 1)["tax"] == pytest.approx(30_000)

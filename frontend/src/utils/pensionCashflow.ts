@@ -747,8 +747,10 @@ function applyAnnuity(
 
 /**
  * A year of what `person`'s defined benefit schemes pay a surviving partner:
- * each scheme's `survivor_pct` of its yearly pension, in today's money. A
- * scheme without one pays nothing on (#12097).
+ * each scheme's `survivor_pct` of its yearly pension, in today's money, from
+ * the year the person's plan ends, whatever the scheme's normal retirement
+ * age: the share is used as entered. A scheme without one pays nothing on
+ * (#12097).
  */
 export function survivorDbIncome(person: CashflowPerson): number {
   return (person.dbPensions ?? []).reduce(

@@ -9,17 +9,18 @@ stores use (:mod:`backend.common.storage`):
   ``data/alert_triggers.json``.
 * state, written by the daily checks so that a trigger fires once when its
   condition starts, not on every price refresh while it lasts:
-  ``{"cost_basis": {owner: {ticker: "above" | "below"}},
-  "portfolio_drawdown": {owner: peak_date}}``. ``ALERT_TRIGGER_STATE_URI``
-  when set, else ``s3://$DATA_BUCKET/alerts/alert_trigger_state.json``, else
+  ``{"cost_basis": {owner: {ticker: {"side": "above" | "below", "threshold": t}}},
+  "portfolio_drawdown": {owner: {"peak_date": d, "threshold": t}}}``, owners
+  lower-cased. ``ALERT_TRIGGER_STATE_URI`` when set, else
+  ``s3://$DATA_BUCKET/alerts/alert_trigger_state.json``, else
   ``data/alerts/alert_trigger_state.json``.
 
 They are separate documents so the daily check never rewrites a setting saved
 meanwhile. Across processes writes are last-writer-wins, as for the other
-alert stores; a lock serialises them within one process. Reads that are
-written back, and reads of the state, fail rather than return an empty
-document when S3 cannot be read, so a transient error neither wipes saved
-settings nor repeats every alert.
+alert stores; a lock serialises them within one process. On S3, reads that
+are written back, and reads of the state, fail rather than return an empty
+document when the object cannot be read, so a transient error neither wipes
+saved settings nor repeats every alert (see :func:`_load_strict`).
 
 Settings apply to an owner through :func:`owner_identities`: the owner's email,
 then its id, never a viewer's.
@@ -70,7 +71,13 @@ def _load(storage: JSONStorage) -> Dict[str, Any]:
 
 
 def _load_strict(storage: JSONStorage) -> Dict[str, Any]:
-    """The stored document; ``{}`` only when none exists. S3 read failures raise (see module docstring)."""
+    """The stored document; ``{}`` when none exists.
+
+    Only the S3 store has ``load_existing``, whose failed reads raise. The local
+    file and SSM stores have no such read: theirs logs the failure and returns
+    ``{}``, so there a corrupt document is replaced on the next write. Deployed
+    stores are on S3 (see :func:`_uri`).
+    """
     load_existing = getattr(storage, "load_existing", None)
     data = load_existing() if callable(load_existing) else storage.load()
     return data if isinstance(data, dict) else {}

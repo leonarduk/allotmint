@@ -150,6 +150,8 @@ def check_cost_basis_alerts(
 
     today = today or date.today()
     previous_all = alert_trigger_store.load_state(SECTION)
+    # Built afresh and saved whole (save_state replaces the section), so an
+    # owner left out here (turned off, or no longer listed) is forgotten.
     state_all: Dict[str, Any] = {}
     published: List[Dict[str, Any]] = []
     for portfolio in portfolios:

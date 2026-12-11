@@ -312,6 +312,8 @@ def owners_for_identity(identity: str) -> List[str]:
     wanted = identity.strip().lower()
     if not wanted:
         return []
+    # list_plots(current_user=...) lists every portfolio the identity may see,
+    # including ones it only views; owner_identities keeps the ones it owns.
     return sorted(
         plot.owner for plot in list_plots(current_user=identity) if wanted in owner_identities(plot.owner, plot.email)
     )

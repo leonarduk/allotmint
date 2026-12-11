@@ -7,6 +7,8 @@ from backend.auth import get_current_user
 from backend.common import alert_trigger_store
 from backend.routes.alert_settings import router
 
+_REAL_OWNERS_FOR_IDENTITY = alerts.owners_for_identity
+
 
 @pytest.fixture(autouse=True)
 def _owners(monkeypatch):
@@ -44,11 +46,12 @@ def test_get_threshold_reads_a_legacy_percentage_as_a_fraction(monkeypatch):
 
 
 def test_get_threshold_names_no_owners_when_the_owner_list_fails(monkeypatch):
-    def boom(identity):
+    def boom(current_user=None):
         raise RuntimeError("provider down")
 
     monkeypatch.setattr(alerts, "get_user_threshold", lambda u: 0.1)
-    monkeypatch.setattr(alerts, "owners_for_identity", boom)
+    monkeypatch.setattr(alerts, "owners_for_identity", _REAL_OWNERS_FOR_IDENTITY)
+    monkeypatch.setattr("backend.common.data_loader.list_plots", boom)
     resp = _client_for("alice").get("/alert-thresholds/alice")
     assert resp.status_code == 200
     assert resp.json()["owners"] is None
@@ -115,10 +118,13 @@ def test_drawdown_threshold_saves_and_turns_off_without_touching_the_threshold(m
 
     on = client.post("/alert-thresholds/Frank@Example.com", json={"drawdown_threshold": 0.15})
     assert on.json()["drawdown_threshold"] == pytest.approx(0.15)
+    assert on.json()["threshold"] == pytest.approx(0.1)  # not sent: the saved one comes back
     assert alert_trigger_store.get_drawdown_threshold("frank@example.com") == pytest.approx(0.15)
 
     # A POST without the field leaves it alone; an explicit null turns it off.
-    client.post("/alert-thresholds/Frank@Example.com", json={"threshold": 0.2})
+    kept = client.post("/alert-thresholds/Frank@Example.com", json={"threshold": 0.2})
+    assert kept.json()["threshold"] == pytest.approx(0.2)
+    assert kept.json()["drawdown_threshold"] == pytest.approx(0.15)
     assert alert_trigger_store.get_drawdown_threshold("frank@example.com") == pytest.approx(0.15)
     off = client.post("/alert-thresholds/Frank@Example.com", json={"drawdown_threshold": None})
     assert off.json()["drawdown_threshold"] is None

@@ -122,7 +122,7 @@ def narrow_refresh(tmp_path: Path, monkeypatch):
     monkeypatch.setattr(prices, "get_price_snapshot", lambda tickers: {t: _entry(2.0, "2026-01-02") for t in tickers})
     for name in ("_refresh_reference_data", "log_large_move_suspects", "refresh_snapshot_in_memory"):
         monkeypatch.setattr(prices, name, lambda *_: None)
-    for name in ("check_price_alerts", "check_peak_drop_alerts"):
+    for name in ("check_price_alerts", "check_peak_drop_alerts", "check_portfolio_drawdown_alerts"):
         monkeypatch.setattr(prices, name, lambda: None)
     monkeypatch.setattr(prices.price_triggers, "evaluate", lambda *_: [])
     monkeypatch.setattr(portfolio_utils, "_PRICE_SNAPSHOT", {})

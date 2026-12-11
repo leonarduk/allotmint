@@ -122,10 +122,30 @@
     }
   },
   "alertSettings": {
-    "description": "Este umbral aún no está conectado a la generación de alertas en este entorno. Las alertas actuales provienen de una comprobación fija que se ejecuta en toda la cuenta durante la actualización diaria de precios: cualquier posición que se desvíe más del 10 % de su precio de coste se marca en todas las carteras.",
+    "appliesTo": "Se aplican a: {{owners}}.",
+    "appliesToNone": "Esta sesión no corresponde a ningún titular de cartera, así que estos ajustes no cambian ninguna alerta.",
+    "costBasis": {
+      "title": "Desviación de una posición respecto a su coste",
+      "help": "Marca una posición cuando su valor esté al menos esta distancia por encima o por debajo de lo que se pagó por ella. 0 lo desactiva; el valor por defecto es 10 %."
+    },
+    "description": "Estos ajustes deciden qué alertas aparecen en la página de alertas para tus propias carteras. Se comprueban cada vez que se actualizan los precios, y cada alerta se genera una sola vez, cuando empieza su condición, no cada día que dura.",
+    "drawdown": {
+      "title": "Caída de la cartera desde su máximo",
+      "label": "Caída %:",
+      "help": "Avisa cuando el valor de la cartera esté al menos esta distancia por debajo de su máximo de los últimos 12 meses. Las posiciones actuales se valoran al precio de cierre de cada día, así que el dinero aportado o retirado no cuenta como caída. Déjalo en blanco para desactivarlo.",
+      "invalid": "Introduce un número hasta 90, o déjalo en blanco para desactivarlo."
+    },
+    "elsewhere": {
+      "title": "Otras alertas",
+      "holdingPeak": "La caída de una posición desde su precio más alto desde la compra se configura en:",
+      "isaDeadline": "El plazo del límite anual del ISA lo comunica el bot Allowance Guardian, no una alerta de aquí:",
+      "idleCash": "El efectivo sin invertir lo comunica el bot Cash-drag, no una alerta de aquí:",
+      "verdict": "Un cambio en el resultado del plan de jubilación (llega al final del plan, o el año en que se agota).",
+      "notYet": "Aún no disponible"
+    },
     "forbiddenNotice": "Las alertas están asociadas a una única identidad con sesión iniciada y no se pueden cambiar para {{owner}} desde aquí.",
+    "loadError": "No se pudieron cargar tus ajustes de alertas.",
     "managingFor": "Gestionando este ajuste para {{owner}}.",
-    "preview": "Vista previa — aún no se aplica a las alertas",
     "push": {
       "denied": "Permiso de push denegado.",
       "disable": "Desactivar alertas push",
@@ -139,9 +159,11 @@
     "signInNotice": "Inicia sesión para configurar las alertas",
     "status": {
       "error": "Error",
-      "saved": "Guardado"
+      "saved": "Guardado",
+      "saving": "Guardando…"
     },
     "threshold": "Umbral %:",
+    "thresholdInvalid": "Introduce un número de 0 (desactivado) a 100.",
     "title": "Configuración de alertas",
     "triggers": {
       "above": "Sube hasta o por encima de",
@@ -3613,6 +3635,10 @@
       "lumpSumColumn": "Cantidades únicas",
       "spending": "Gastos",
       "leftOver": "Sobrante",
+      "savingsGrowth": "Crecimiento anual de los ahorros",
+      "savingsGrowthFlat": "Ninguno: constantes en dinero de hoy",
+      "growthColumn": "Crecimiento de los ahorros",
+      "stepGrowth": "Lo que queda en ahorros tras cada año crece después un {{pct}} % anual antes de la inflación, por la parte del año contada. Un saldo de cero o menos no crece.",
       "savingsEnd": "Ahorros al final del año",
       "savingsWithoutLumpSums": "Ahorros sin cantidades únicas",
       "editForecast": "Previsión de pensión: edades, aportaciones, sueldo, gastos, cantidades únicas y retiradas"
@@ -6259,6 +6285,32 @@
       "harvest": "Realización de pérdidas fiscales",
       "cashDrag": "Coste del efectivo"
     }
+  },
+  "planSummary": {
+    "title": "Resumen del plan",
+    "heading": "Resumen del plan de jubilación: {{names}}",
+    "prepared": "Preparado el {{date}}, con las cifras de pensiones del Reino Unido para {{year}}.",
+    "intro": "El plan guardado en la previsión de pensión, en una página para compartir con la pareja o llevar a un asesor.",
+    "preparing": "Preparando el resumen…",
+    "print": "Imprimir o guardar como PDF",
+    "printHint": "En la ventana de impresión, elija «Guardar como PDF» para conservar una copia.",
+    "printLink": "Imprimir resumen",
+    "open": "Abrir resumen del plan",
+    "reportsDescription": "El plan de jubilación guardado en una página: el resultado, en qué se basa y qué falta, para imprimir o guardar como PDF.",
+    "lowestBalance": "El saldo de ahorro más bajo es {{amount}}, al final de {{year}}.",
+    "assumptions": "Supuestos principales",
+    "inflation": "Cifras en dinero de hoy, con una inflación del {{pct}}% anual.",
+    "person": "{{name}}: plan hasta los {{until}} años; pensión estatal de {{statePension}} al año; aportaciones a la pensión de {{contributions}} al mes, incluida la parte de la empresa.",
+    "personFromAge": "{{name}}: plan hasta los {{until}} años; pensión estatal de {{statePension}} al año desde los {{spa}} años; aportaciones a la pensión de {{contributions}} al mes, incluida la parte de la empresa.",
+    "lumpSum": "{{name}}: pago único previsto de {{amount}} en {{year}}.",
+    "lumpSumNamed": "{{name}}: pago único previsto de {{amount}} en {{year}} ({{label}}).",
+    "noLumpSums": "No hay pagos únicos previstos.",
+    "annuity": "{{name}}: una renta vitalicia comprada por {{price}} paga {{amount}} al año desde los {{age}} años.",
+    "forPerson": "{{name}}: {{detail}}",
+    "today": "Pensiones y ahorros hoy",
+    "pensionPot": "{{name}}: fondo de pensión de {{amount}}.",
+    "whatIfsLoading": "Calculando los escenarios alternativos…",
+    "footer": "Solo informativo, no es asesoramiento. Son los propios resultados de la previsión con los ajustes guardados a {{date}}."
   },
   "planStatus": {
     "heading": "Estado del plan",

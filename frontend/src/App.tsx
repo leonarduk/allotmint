@@ -39,6 +39,7 @@ import DisabledFeature from './components/DisabledFeature';
 import AccountManagement from './pages/AccountManagement';
 import Reports from './pages/Reports';
 import ReportTemplateCreator from './pages/ReportTemplateCreator';
+import PlanSummary from './pages/PlanSummary';
 import AssetMix, { type AssetMixTab } from './pages/AssetMix';
 import InstrumentAdmin from './pages/InstrumentAdmin';
 import AppHeader from './components/AppHeader';
@@ -155,6 +156,7 @@ export default function App({ onLogout }: AppProps) {
   const isReportCreationRoute =
     location.pathname === '/reports/new' ||
     location.pathname.startsWith('/reports/new/');
+  const isPlanSummaryRoute = location.pathname === '/reports/plan-summary';
   const [mode, setMode] = useState(() =>
     deriveModeFromLocation(location.pathname, location.search)
   );
@@ -664,7 +666,9 @@ export default function App({ onLogout }: AppProps) {
         {mode === 'market' && <Markets tab="overview" />}
         {mode === 'movers' && <Markets tab="movers" />}
         {mode === 'reports' &&
+          !isPlanSummaryRoute &&
           (isReportCreationRoute ? <ReportTemplateCreator /> : <Reports />)}
+        {mode === 'reports' && isPlanSummaryRoute && <PlanSummary />}
         {mode === 'alerts' && <Alerts />}
         {mode === 'taxtools' && (
           <Suspense fallback={<div>{t('app.loading')}</div>}>

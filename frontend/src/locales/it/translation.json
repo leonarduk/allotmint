@@ -122,10 +122,30 @@
     }
   },
   "alertSettings": {
-    "description": "Questa soglia non è ancora collegata alla generazione degli avvisi in questo ambiente. Gli avvisi attuali derivano da un controllo fisso, valido per l'intero account, eseguito durante l'aggiornamento giornaliero dei prezzi: qualsiasi posizione che si discosti di oltre il 10% dal proprio prezzo di carico viene segnalata, in tutti i portafogli.",
+    "appliesTo": "Si applicano a: {{owners}}.",
+    "appliesToNone": "Questo accesso non corrisponde a nessun titolare di portafoglio, quindi queste impostazioni non cambiano alcun avviso.",
+    "costBasis": {
+      "title": "Scostamento di una posizione dal costo",
+      "help": "Segnala una posizione quando il suo valore è almeno di questo scostamento sopra o sotto il prezzo pagato. 0 lo disattiva; il valore predefinito è 10%."
+    },
+    "description": "Queste impostazioni decidono quali avvisi compaiono nella pagina degli avvisi per i tuoi portafogli. Vengono controllate a ogni aggiornamento dei prezzi, e ogni avviso viene generato una sola volta, quando inizia la sua condizione, non ogni giorno in cui dura.",
+    "drawdown": {
+      "title": "Calo del portafoglio dal suo massimo",
+      "label": "Calo %:",
+      "help": "Segnala quando il valore del portafoglio è almeno di tanto sotto il suo massimo degli ultimi 12 mesi. Le posizioni attuali sono valutate al prezzo di chiusura di ogni giorno, quindi il denaro versato o prelevato non conta come calo. Lascia vuoto per disattivarlo.",
+      "invalid": "Inserisci un numero fino a 90, o lascia vuoto per disattivarlo."
+    },
+    "elsewhere": {
+      "title": "Altri avvisi",
+      "holdingPeak": "Il calo di una posizione dal suo prezzo più alto dall'acquisto si imposta in:",
+      "isaDeadline": "La scadenza del limite ISA è segnalata dal bot Allowance Guardian, non da un avviso qui:",
+      "idleCash": "La liquidità non investita è segnalata dal bot Cash-drag, non da un avviso qui:",
+      "verdict": "Un cambiamento nel risultato del piano pensionistico (dura fino alla fine del piano, o l'anno in cui si esaurisce).",
+      "notYet": "Non ancora disponibile"
+    },
     "forbiddenNotice": "Gli avvisi sono legati a una singola identità con cui hai effettuato l'accesso e da qui non possono essere modificati per {{owner}}.",
+    "loadError": "Impossibile caricare le impostazioni degli avvisi.",
     "managingFor": "Stai gestendo questa impostazione per {{owner}}.",
-    "preview": "Anteprima — non ancora applicato agli avvisi",
     "push": {
       "denied": "Autorizzazione push negata.",
       "disable": "Disattiva avvisi push",
@@ -139,9 +159,11 @@
     "signInNotice": "Accedi per configurare gli avvisi",
     "status": {
       "error": "Errore",
-      "saved": "Salvato"
+      "saved": "Salvato",
+      "saving": "Salvataggio…"
     },
     "threshold": "Soglia %:",
+    "thresholdInvalid": "Inserisci un numero da 0 (disattivato) a 100.",
     "title": "Impostazioni di avviso",
     "triggers": {
       "above": "Sale fino a o sopra",
@@ -3613,6 +3635,10 @@
       "lumpSumColumn": "Una tantum",
       "spending": "Spese",
       "leftOver": "Residuo",
+      "savingsGrowth": "Crescita annua dei risparmi",
+      "savingsGrowthFlat": "Nessuna: invariati in denaro di oggi",
+      "growthColumn": "Crescita dei risparmi",
+      "stepGrowth": "Ciò che resta nei risparmi dopo ogni anno cresce poi del {{pct}}% l'anno al lordo dell'inflazione, per la parte dell'anno conteggiata. Un saldo pari a zero o negativo non cresce.",
       "savingsEnd": "Risparmi a fine anno",
       "savingsWithoutLumpSums": "Risparmi senza una tantum",
       "editForecast": "Previsione pensione: età, contributi, stipendio, spese, una tantum e prelievi"
@@ -6259,6 +6285,32 @@
       "harvest": "Realizzo perdite fiscali",
       "cashDrag": "Costo della liquidità"
     }
+  },
+  "planSummary": {
+    "title": "Riepilogo del piano",
+    "heading": "Riepilogo del piano pensionistico: {{names}}",
+    "prepared": "Preparato il {{date}}, con i dati pensionistici del Regno Unito per {{year}}.",
+    "intro": "Il piano salvato nella previsione pensionistica, in una pagina da condividere in coppia o da portare a un consulente.",
+    "preparing": "Preparazione del riepilogo…",
+    "print": "Stampa o salva come PDF",
+    "printHint": "Nella finestra di stampa, scegli «Salva come PDF» per conservarne una copia.",
+    "printLink": "Stampa riepilogo",
+    "open": "Apri riepilogo del piano",
+    "reportsDescription": "Il piano pensionistico salvato in una pagina: il risultato, su cosa si basa e cosa manca, da stampare o salvare come PDF.",
+    "lowestBalance": "Il saldo dei risparmi più basso è {{amount}}, alla fine del {{year}}.",
+    "assumptions": "Ipotesi principali",
+    "inflation": "Cifre in denaro di oggi, con un'inflazione del {{pct}}% annuo.",
+    "person": "{{name}}: piano fino all'età di {{until}} anni; pensione statale di {{statePension}} all'anno; contributi pensionistici di {{contributions}} al mese, compresa la quota del datore di lavoro.",
+    "personFromAge": "{{name}}: piano fino all'età di {{until}} anni; pensione statale di {{statePension}} all'anno dai {{spa}} anni; contributi pensionistici di {{contributions}} al mese, compresa la quota del datore di lavoro.",
+    "lumpSum": "{{name}}: somma una tantum prevista di {{amount}} nel {{year}}.",
+    "lumpSumNamed": "{{name}}: somma una tantum prevista di {{amount}} nel {{year}} ({{label}}).",
+    "noLumpSums": "Non è inserita alcuna somma una tantum prevista.",
+    "annuity": "{{name}}: una rendita acquistata per {{price}} paga {{amount}} all'anno dai {{age}} anni.",
+    "forPerson": "{{name}}: {{detail}}",
+    "today": "Pensioni e risparmi oggi",
+    "pensionPot": "{{name}}: montante pensionistico di {{amount}}.",
+    "whatIfsLoading": "Calcolo degli scenari alternativi…",
+    "footer": "Solo a scopo informativo, non è una consulenza. Sono i risultati della previsione con le impostazioni salvate al {{date}}."
   },
   "planStatus": {
     "heading": "Stato del piano",

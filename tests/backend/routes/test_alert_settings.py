@@ -63,7 +63,7 @@ async def test_get_threshold_uses_resolved_identity(app: FastAPI, monkeypatch: p
 
     def fake_get_user_threshold(user: str) -> float:
         calls.append(user)
-        return 3.14
+        return 0.314
 
     monkeypatch.setattr(alert_settings.alert_utils, "get_user_threshold", fake_get_user_threshold)
 
@@ -73,7 +73,7 @@ async def test_get_threshold_uses_resolved_identity(app: FastAPI, monkeypatch: p
     response = await alert_settings.get_threshold(user="resolved-user", request=request, current_user=None)
 
     assert calls == ["resolved-user"]
-    assert response == {"threshold": 3.14}
+    assert response["threshold"] == 0.314
 
 
 @pytest.mark.anyio("asyncio")
@@ -87,14 +87,14 @@ async def test_set_threshold_uses_resolved_identity(app: FastAPI, monkeypatch: p
 
     app.dependency_overrides[get_current_user] = lambda: "resolved-user"
     request = _make_request(app)
-    payload = alert_settings.ThresholdPayload(threshold=1.23)
+    payload = alert_settings.ThresholdPayload(threshold=0.123)
 
     response = await alert_settings.set_threshold(
         user="resolved-user", payload=payload, request=request, current_user=None
     )
 
-    assert calls == [("resolved-user", 1.23)]
-    assert response == {"threshold": 1.23}
+    assert calls == [("resolved-user", 0.123)]
+    assert response["threshold"] == 0.123
 
 
 @pytest.mark.anyio("asyncio")
@@ -110,7 +110,7 @@ async def test_get_threshold_owner_mismatch(app: FastAPI) -> None:
 @pytest.mark.anyio("asyncio")
 async def test_set_threshold_owner_mismatch(app: FastAPI) -> None:
     request = _make_request(app)
-    payload = alert_settings.ThresholdPayload(threshold=5.0)
+    payload = alert_settings.ThresholdPayload(threshold=0.5)
 
     with pytest.raises(alert_settings.HTTPException) as excinfo:
         await alert_settings.set_threshold(user="alice", payload=payload, request=request, current_user="bob")

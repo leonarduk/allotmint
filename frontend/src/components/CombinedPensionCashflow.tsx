@@ -154,6 +154,7 @@ export default function CombinedPensionCashflow({
           budget={budget}
           isas={isas}
           drawdown={drawdown}
+          savingsGrowthPct={savingsGrowthPct}
           formatMoney={formatMoney}
         />
       )}

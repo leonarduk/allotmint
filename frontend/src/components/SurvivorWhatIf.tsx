@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { whatIfOutcomeText } from '../lib/whatIfOutcomeText';
@@ -67,7 +67,8 @@ function firstYearText(
  */
 export default function SurvivorWhatIf(props: Props) {
   const { formatMoney, ...plan } = props;
-  const { people } = plan;
+  const { people, targetAnnual, budget, isas, drawdown, savingsGrowthPct } =
+    plan;
   const { t } = useTranslation();
   const [index, setIndex] = useState(0);
   const range = planEndRange(people[index]);
@@ -79,7 +80,29 @@ export default function SurvivorWhatIf(props: Props) {
     chosen >= range.min &&
     chosen <= range.max;
   const ended = people[index].name;
-  const result = valid ? survivorWhatIf(plan, index, chosen, new Date()) : null;
+  // A whole cashflow, so worked out again only when an input changes.
+  const result = useMemo(
+    () =>
+      valid
+        ? survivorWhatIf(
+            { people, targetAnnual, budget, isas, drawdown, savingsGrowthPct },
+            index,
+            chosen,
+            new Date()
+          )
+        : null,
+    [
+      valid,
+      people,
+      targetAnnual,
+      budget,
+      isas,
+      drawdown,
+      savingsGrowthPct,
+      index,
+      chosen,
+    ]
+  );
 
   const choose = (next: number) => {
     setIndex(next);

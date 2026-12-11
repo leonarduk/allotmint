@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { PensionDbScheme } from '@/api';
@@ -46,7 +46,7 @@ const works = (survivor_pct?: number): PensionDbScheme => ({
   ...(survivor_pct === undefined ? {} : { survivor_pct }),
 });
 
-const show = (schemes: PensionDbScheme[]) =>
+const show = (schemes: PensionDbScheme[], savingsGrowthPct?: number) =>
   render(
     <SurvivorWhatIf
       people={[
@@ -55,6 +55,7 @@ const show = (schemes: PensionDbScheme[]) =>
       ]}
       targetAnnual={9000}
       isas={{ total: 50000 }}
+      savingsGrowthPct={savingsGrowthPct}
       formatMoney={(value) => `£${Math.round(value)}`}
     />
   );
@@ -78,6 +79,14 @@ describe('SurvivorWhatIf (#12097)', () => {
       "That includes £5000 a year before tax in survivor's pensions from Alex's schemes and annuity."
     );
     expect(status).toHaveTextContent("With Alex's plan ending at 75:");
+  });
+
+  it("grows savings at the plan's rate, as the verdict does", () => {
+    show([works(50)]);
+    const flat = screen.getByRole('status').textContent;
+    cleanup();
+    show([works(50)], 5);
+    expect(screen.getByRole('status').textContent).not.toBe(flat);
   });
 
   it('says when no survivor pension is entered for a scheme', () => {

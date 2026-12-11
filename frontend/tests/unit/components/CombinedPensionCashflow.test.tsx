@@ -869,7 +869,9 @@ describe('CombinedPensionCashflow single-person household', () => {
           options.startingSavings,
           { today: new Date(), drawdown: DEFAULT_DRAWDOWN }
         );
-        const cells = [...container.querySelectorAll('tbody tr:first-child td')];
+        const cells = [
+          ...container.querySelectorAll('tbody tr:first-child td'),
+        ];
         expect(
           cells[headings.indexOf('Pension pot left') - 1]?.textContent
         ).toBe(`£${first.pensionPot.toFixed(2)}`);

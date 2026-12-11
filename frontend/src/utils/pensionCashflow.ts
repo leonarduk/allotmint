@@ -39,9 +39,15 @@ export type CashflowPerson = {
   pensionMethod: PensionMethod;
   lumpSums?: PensionLumpSum[];
   otherIncome?: PensionOtherIncome[];
-  /** The saved DB schemes, so the results can list each one and its start age. */
+  /**
+   * The saved DB schemes, so the results can list each one and its start age,
+   * and pay any survivor's share to the partner once this plan ends.
+   */
   dbPensions?: PensionDbScheme[];
-  /** Bought from this person's own pot; paid until their plan ends. */
+  /**
+   * Bought from this person's own pot; paid until their plan ends, then any
+   * joint-life share to the partner.
+   */
   annuity?: PensionAnnuity;
 };
 
@@ -69,6 +75,16 @@ export type CashflowEntry = {
   definedBenefit?: number;
   /** Other income received this year, before tax; absent when there is none. */
   otherIncome?: number;
+  /**
+   * A partner's defined benefit survivor's pension received this year, before
+   * tax; absent when there is none. Not part of `definedBenefit`.
+   */
+  survivorDb?: number;
+  /**
+   * A partner's joint-life annuity share received this year, before tax;
+   * absent when there is none. Already part of `annuityIncome`.
+   */
+  survivorAnnuity?: number;
 };
 
 /** One item of a year's money in or out. */
@@ -228,6 +244,10 @@ type PensionIn = {
   defined: number;
   /** Added once the year's purchases are made; part of `total`. */
   annuity?: number;
+  /** A partner's schemes' survivor's pensions; part of `total`. */
+  survivorDb?: number;
+  /** A partner's joint-life annuity share; part of `total` and `annuity`. */
+  survivorAnnuity?: number;
 };
 
 function pensionIn(
@@ -268,6 +288,8 @@ type YearBase = {
   other: OtherIncomeYear;
   whole: number;
   share: number;
+  /** One line per survivor's pension received, for the year download. */
+  survivorLines?: CashflowLine[];
 };
 
 /**
@@ -377,6 +399,10 @@ function personEntry(
     statePension: pension.state,
     definedBenefit: pension.defined,
     ...(other.gross ? { otherIncome: other.gross * share } : {}),
+    ...(pension.survivorDb ? { survivorDb: pension.survivorDb } : {}),
+    ...(pension.survivorAnnuity
+      ? { survivorAnnuity: pension.survivorAnnuity }
+      : {}),
     emptied: draw.emptied,
     lines: personLines(base, draw, tax),
   };
@@ -432,7 +458,8 @@ function personLines(base: YearBase, draw: Draw, tax: number): CashflowLine[] {
     schemes.length ? 'DB pension (other)' : 'DB pension',
     pension.defined - named
   );
-  add('Annuity', pension.annuity ?? 0);
+  add('Annuity', (pension.annuity ?? 0) - (pension.survivorAnnuity ?? 0));
+  lines.push(...(base.survivorLines ?? []));
   add('DC pot draw - tax-free', draw.paid - draw.taxable);
   add('DC pot draw - taxable', draw.taxable);
   base.other.lines.forEach((line) => add(line.item, line.amount * share));
@@ -723,7 +750,8 @@ function drawBeforeSavings(fill: BandFill, drawdown: Drawdown): void {
  * Buy the person's annuity in the first year they are the chosen age and can
  * draw their own pot, then add the year's payment to their taxable pension
  * income, so it uses the allowance and basic-rate band before any draw. It
- * stops, with nothing for a survivor, when their plan ends.
+ * stops when their plan ends; any joint-life share then goes to the survivor
+ * (`paySurvivorPensions`).
  */
 function applyAnnuity(
   household: Household,
@@ -757,6 +785,109 @@ function applyAnnuity(
     annuity: paid,
   };
   return bought;
+}
+
+/**
+ * A year of what `person`'s defined benefit schemes pay a surviving partner:
+ * each scheme's `survivor_pct` of its yearly pension, in today's money, from
+ * the year the person's plan ends, whatever the scheme's normal retirement
+ * age: the share is used as entered. A scheme without one pays nothing on
+ * (#12097).
+ */
+export function survivorDbIncome(person: CashflowPerson): number {
+  return (person.dbPensions ?? []).reduce(
+    (sum, scheme) =>
+      sum + (scheme.annual_income_gbp * (scheme.survivor_pct ?? 0)) / 100,
+    0
+  );
+}
+
+/**
+ * This year's joint-life share of `person`'s annuity, before the part-year
+ * share: nothing unless it was bought before their plan ended (#12097). An
+ * annuity not yet bought does not exist, so its whole pot passes to the
+ * survivor instead (`passOnPots`), and the annuity panel reads "Not bought".
+ */
+function jointLifeIncome(
+  household: Household,
+  person: CashflowPerson,
+  year: number
+): number {
+  const { annuity, owner, forecast } = person;
+  const held = household.annuities.get(owner);
+  if (!annuity?.joint_life_pct || !held) return 0;
+  const factor = annuityFactor(
+    annuity,
+    forecast.inflation_pct ?? 0,
+    year - held.year
+  );
+  return (held.annualAmount * factor * annuity.joint_life_pct) / 100;
+}
+
+/** What one ended plan pays its survivor this year, as download lines. */
+function survivorLinesFor(
+  household: Household,
+  ended: CashflowPerson,
+  survivor: CashflowPerson,
+  year: number,
+  share: number
+): CashflowLine[] {
+  const line = (item: string, amount: number): CashflowLine => ({
+    direction: 'income',
+    person: survivor.name,
+    item,
+    amount,
+  });
+  return [
+    ...(ended.dbPensions ?? []).map((scheme) =>
+      line(
+        `Survivor's pension - ${scheme.name?.trim() || 'DB pension'} (from ${ended.name})`,
+        ((scheme.annual_income_gbp * (scheme.survivor_pct ?? 0)) / 100) * share
+      )
+    ),
+    line(
+      `Joint-life annuity (from ${ended.name})`,
+      jointLifeIncome(household, ended, year) * share
+    ),
+  ].filter((item) => item.amount >= 0.005);
+}
+
+/**
+ * Once a plan ends, its defined benefit schemes' survivor's shares and any
+ * joint-life annuity share are paid to the survivor and taxed as their pension
+ * income (#12097). As with the pots, the first person whose plan has not ended
+ * is the survivor, whether still working or retired: a scheme pays from the
+ * member's death, and a working survivor's share is taxed on top of their pay.
+ */
+function paySurvivorPensions(
+  household: Household,
+  bases: YearBase[],
+  year: number,
+  share: number
+): void {
+  const survivor = bases.find((base) => base.status !== 'ended');
+  if (!survivor) return;
+  const ended = bases.filter((base) => base.status === 'ended');
+  const db =
+    ended.reduce((sum, base) => sum + survivorDbIncome(base.person), 0) * share;
+  const annuity =
+    ended.reduce(
+      (sum, base) => sum + jointLifeIncome(household, base.person, year),
+      0
+    ) * share;
+  if (db <= 0 && annuity <= 0) return;
+  const { pension } = survivor;
+  survivor.pension = {
+    ...pension,
+    total: pension.total + db + annuity,
+    ...(db > 0 ? { survivorDb: db } : {}),
+    ...(annuity > 0
+      ? { survivorAnnuity: annuity, annuity: (pension.annuity ?? 0) + annuity }
+      : {}),
+  };
+  survivor.survivorLines = ended.flatMap((base) =>
+    survivorLinesFor(household, base.person, survivor.person, year, share)
+  );
 }
 
 function cashflowYear(
@@ -823,6 +954,8 @@ function cashflowYear(
       paid: bought.taxFreeCash,
     });
   });
+  // After the year's purchases, so a joint-life annuity bought earlier is held.
+  paySurvivorPensions(household, bases, year, window.share);
   if (spending === null) {
     // No spending figure: keep the old illustrative annuity draw.
     bases.forEach((base, i) => {
@@ -1195,7 +1328,9 @@ export function retirementYearIncome(
   if (!row || !entry) return null;
   const breakdown = {
     state_pension_annual: entry.statePension ?? 0,
-    defined_benefit_annual: entry.definedBenefit ?? 0,
+    // A partner's survivor's pension is defined benefit income too.
+    defined_benefit_annual:
+      (entry.definedBenefit ?? 0) + (entry.survivorDb ?? 0),
     defined_contribution_annual:
       entry.taxFreeDrawn + entry.taxableDrawn + (entry.annuityIncome ?? 0),
     ...(entry.otherIncome ? { other_income_annual: entry.otherIncome } : {}),

@@ -222,8 +222,8 @@
       "transactions": "Transaktionen"
     },
     "explain": {
-      "current": "Aktuell: was derzeit gehalten wird, für eine ganze Gruppe oder einen Eigentümer. Die Positionen sind anders gruppiert als unter Ziel, daher müssen die Zahlen nicht übereinstimmen.",
-      "target": "Ziel: Abweichung und Trades nach Anlageklasse für jeweils einen Eigentümer, mit eigenem Kontofilter. Aktuell kann eine ganze Gruppe zeigen, daher müssen die Zahlen nicht übereinstimmen.",
+      "current": "Aktuell: was derzeit gehalten wird, für eine ganze Gruppe oder einen Kontoinhaber. Die Positionen sind anders gruppiert als unter Ziel, daher müssen die Zahlen nicht übereinstimmen.",
+      "target": "Ziel: Abweichung und Trades nach Anlageklasse für jeweils einen Kontoinhaber, mit eigenem Kontofilter. Aktuell kann eine ganze Gruppe zeigen, daher müssen die Zahlen nicht übereinstimmen.",
       "transactions": "Transaktionen: die Käufe, Verkäufe, Erträge und Geldbewegungen hinter den Beständen. Nach Inhaber und Konto filtern; Änderungen erfolgen auf der Seite Konten."
     }
   },
@@ -251,7 +251,7 @@
     "viewContribution": "Gewinnbeitrag anzeigen",
     "chartsUnavailable": "Diagramme sind in dieser Umgebung nicht verfügbar.",
     "sleeve": "Segmente",
-    "sleeveNote": "Wert je Segment (Kern und z. B. spekulativ) anhand der Segment-Zuordnungen jedes Eigentümers; einrichten auf dem Tab „Ziel“ unter Anlagemix."
+    "sleeveNote": "Wert je Segment (Kern und z. B. spekulativ) anhand der Segment-Zuordnungen jedes Kontoinhabers; einrichten auf dem Tab „Ziel“ unter Anlagemix."
   },
   "app": {
     "skipToContent": "Zum Hauptinhalt springen",
@@ -1822,9 +1822,9 @@
     "signalsTableNote": "Jedes Signal wird über sein eigenes Zeitfenster gemessen (in der Spalte „Warum“ genannt), das von der oben angezeigten {{period}}-Kursänderung abweichen kann."
   },
   "owner": {
-    "all": "Alle Eigentümer",
-    "label": "Besitzer",
-    "select": "Wählen Sie einen Besitzer.",
+    "all": "Alle Kontoinhaber",
+    "label": "Kontoinhaber",
+    "select": "Wählen Sie einen Kontoinhaber.",
     "viewing": "Viewing: {{name}}"
   },
   "pensionForecast": {
@@ -2342,7 +2342,7 @@
     "columns": {
       "instrumentType": "Instrumenttyp",
       "name": "Name",
-      "owner": "Eigentümer",
+      "owner": "Kontoinhaber",
       "returnBasis": "Renditebasis",
       "startValueGbp": "Wert zu Beginn (£)",
       "ticker": "Ticker",
@@ -2353,7 +2353,7 @@
     "exportCsv": "CSV exportieren",
     "exportXlsx": "XLSX exportieren",
     "gainNote": "Der Gewinn bezieht sich auf die zum Enddatum gehaltene Position: zu Beginn gehaltene Anteile ab dem Kurs am Startdatum, im Zeitraum gekaufte Anteile ab ihren durchschnittlichen Kosten.",
-    "intro": "Marktwert oder Gewinn Ihrer Bestände über einen Zeitraum, nach Eigentümer und Ticker, dazu Value at Risk und Wertpapierinfo pro Ticker. Ergebnisse speichern, teilen oder exportieren.",
+    "intro": "Marktwert oder Gewinn Ihrer Bestände über einen Zeitraum, nach Kontoinhaber und Ticker, dazu Value at Risk und Wertpapierinfo pro Ticker. Ergebnisse speichern, teilen oder exportieren.",
     "metricGainGbp": "Gewinn (£)",
     "metricMarketValueGbp": "Marktwert (£)",
     "metricMeta": "Wertpapierinfo",
@@ -2361,7 +2361,7 @@
     "metrics": "Metriken",
     "noResults": "Keine Ergebnisse.",
     "noTickers": "Keine Ticker in Ihrem Bestand gefunden.",
-    "owners": "Eigentümer",
+    "owners": "Kontoinhaber",
     "run": "Ausführen",
     "running": "Wird ausgeführt…",
     "save": "Speichern",
@@ -2370,17 +2370,17 @@
     "saved": "\"{{name}}\" gespeichert.",
     "savedQueriesLoading": "Gespeicherte Abfragen werden geladen…",
     "savedQueriesTitle": "Gespeicherte Abfragen",
-    "selectionRequired": "Wählen Sie mindestens einen Eigentümer und eine Kennzahl aus, um die Abfrage auszuführen.",
+    "selectionRequired": "Wählen Sie mindestens einen Kontoinhaber und eine Kennzahl aus, um die Abfrage auszuführen.",
     "start": "Start",
     "tickerNotHeld": "derzeit nicht gehalten",
     "tickers": "Ticker",
-    "tickersEmpty": "Keine Bestände für die ausgewählten Eigentümer gefunden.",
+    "tickersEmpty": "Keine Bestände für die ausgewählten Kontoinhaber gefunden.",
     "tickersLoading": "Ticker werden geladen…",
     "tickersPartialError": "Bestände konnten nicht geladen werden für: {{owners}}"
   },
   "reports": {
     "csv": "CSV herunterladen",
-    "noOwners": "No owners available—check backend connection",
+    "noOwners": "No account holders available—check backend connection",
     "pdf": "PDF herunterladen",
     "title": "Berichte",
     "templatesTitle": "Berichtsvorlagen",
@@ -2415,7 +2415,7 @@
     },
     "downloadsTitle": "Berichte herunterladen",
     "downloadsDescription": "Erstellen Sie CSV- oder PDF-Exporte mit der ausgewählten Vorlage und dem Datumsbereich.",
-    "downloadsDisabled": "Wählen Sie einen Eigentümer und eine Vorlage, um Downloads zu aktivieren.",
+    "downloadsDisabled": "Wählen Sie einen Kontoinhaber und eine Vorlage, um Downloads zu aktivieren.",
     "builder": {
       "headingCreate": "Berichtsvorlage erstellen",
       "headingEdit": "Berichtsvorlage bearbeiten",
@@ -2905,7 +2905,7 @@
         "offline_mode": "Nur zwischengespeicherte Daten verwenden und keine Aufrufe an externe Kurs- oder Datenanbieter senden.",
         "google_auth_enabled": "Google-Anmeldung zur Nutzung der App verlangen.",
         "disable_auth": "Authentifizierung vollständig deaktivieren (nur lokale Nutzung).",
-        "enforce_owner_access": "E-Mail und Betrachter jedes Eigentümers auch bei deaktivierter Authentifizierung prüfen (für Bereitstellungen hinter einem Anmelde-Gateway).",
+        "enforce_owner_access": "E-Mail und Betrachter jedes Kontoinhabers auch bei deaktivierter Authentifizierung prüfen (für Bereitstellungen hinter einem Anmelde-Gateway).",
         "demo_identity": "Inhaber, der angezeigt wird, wenn die App ohne Anmeldung im lokalen oder Demo-Modus läuft.",
         "smoke_identity": "Inhaber, als der die automatisierten Smoke-Tests laufen.",
         "demo_link_enabled": "Erstellen teilbarer schreibgeschützter Demo-Links erlauben (Hauptschalter).",
@@ -2985,7 +2985,7 @@
       "description": "Select which user email should be assumed when authentication is disabled.",
       "label": "Active user",
       "none": "No override configured",
-      "noOwners": "No owners available to assume.",
+      "noOwners": "No account holders available to assume.",
       "confirmTitle": "Änderung der lokalen Anmeldung bestätigen",
       "confirmSwitch": "Angemeldeten Benutzer zu {{name}} wechseln?",
       "confirmClear": "Die lokale Anmeldeüberschreibung ausschalten?",
@@ -3269,7 +3269,7 @@
     "pctLabel": "Änderung des GBP-Werts von 1 {{currency}} (%)",
     "signConvention": "Eine negative Änderung bedeutet, dass {{currency}} gegenüber GBP schwächer wird: In {{currency}} notierte Positionen, einschließlich {{currency}}-Bargeld, verlieren diesen Anteil ihres GBP-Werts. GBP- und GBX-Positionen bleiben unverändert.",
     "run": "Währungsschock ausführen",
-    "owner": "Eigentümer",
+    "owner": "Kontoinhaber",
     "exposed": "{{currency}}-Engagement",
     "baseline": "Ausgangswert",
     "shocked": "Nach Schock",
@@ -3770,7 +3770,7 @@
     "colAction": "Aktion",
     "stillRecovering": "Noch in Erholung",
     "inspectHoldings": "Positionen ansehen",
-    "noHistory": "Für diesen Eigentümer liegt noch kein Performance-Verlauf vor.",
+    "noHistory": "Für diesen Kontoinhaber liegt noch kein Performance-Verlauf vor.",
     "dataQualityReport": "Datenqualitätsbericht",
     "ignoredDates_one": "Wir haben ein Datum ignoriert, an dem der rekonstruierte Portfoliowert vorübergehend auf nahezu null fiel. Bitte prüfen Sie die Kurse für:",
     "ignoredDates_other": "Wir haben {{count}} Daten ignoriert, an denen der rekonstruierte Portfoliowert vorübergehend auf nahezu null fiel. Bitte prüfen Sie die Kurse für:",
@@ -4125,7 +4125,7 @@
     },
     "trades": {
       "title": "Handel",
-      "none": "Für diesen Eigentümer sind keine Handel erfasst.",
+      "none": "Für diesen Kontoinhaber sind keine Handel erfasst.",
       "ownTariff": "Tarif {{expected}}, erfasst minus Tarif {{difference}}"
     },
     "reasons": {
@@ -4171,7 +4171,7 @@
     "warnings": "Warnungen",
     "requested": "Angefragt",
     "requestApproval": "Freigabe anfordern",
-    "chooseOwner": "Wählen Sie oben einen Eigentümer, um dessen Trades und Compliance-Warnungen zu sehen."
+    "chooseOwner": "Wählen Sie oben einen Kontoinhaber, um dessen Trades und Compliance-Warnungen zu sehen."
   },
   "tradingCompliance": {
     "tabsLabel": "Ansichten der Handels-Compliance",
@@ -5050,7 +5050,7 @@
       "dashboardTitle": "Übersicht",
       "signalsTitle": "Ideen: Signale",
       "screenTitle": "Ideen: Filter",
-      "group": "Die Hauptübersicht: zusammengefasste Positionen, Werte und Allokation über alle Eigentümer der ausgewählten Gruppe.",
+      "group": "Die Hauptübersicht: zusammengefasste Positionen, Werte und Allokation über alle Kontoinhaber der ausgewählten Gruppe.",
       "marketsOverviewTitle": "Märkte: Überblick",
       "marketsMoversTitle": "Märkte: Ihre Top-Beweger",
       "market": "Indizes, Sektoren und Schlagzeilen zum Gesamtmarkt. Der Tab „Ihre Top-Beweger“ zeigt Kursbewegungen Ihrer Positionen und Watchlists.",
@@ -5060,7 +5060,7 @@
       "transactions": "Käufe, Verkäufe und andere Transaktionen erfassen oder aus einer CSV-Datei importieren.",
       "dividends": "Erhaltene Dividendenerträge nach Steuerjahr, Jahr oder Monat und nach Position, mit einer Summe der letzten 12 Monate.",
       "cashdrag": "Ungenutztes Bargeld je Konto, der erfasste Zinssatz, belegte und datierte Zinssätze, die die Kontoart zulässt, und die jährliche Differenz. Nur Information und Rechnung.",
-      "riskreturn": "Jedes Konto, jeder Eigentümer und das gesamte Portfolio nach Rendite und Volatilität dargestellt, neben Marktindizes, die Sie hinzufügen oder entfernen können.",
+      "riskreturn": "Jedes Konto, jeder Kontoinhaber und das gesamte Portfolio nach Rendite und Volatilität dargestellt, neben Marktindizes, die Sie hinzufügen oder entfernen können.",
       "tradingcosts": "Was jeder erfasste Handel gekostet hat und dieselben Handel nach den veröffentlichten Tarifen anderer Plattformen.",
       "trading": "Kauf- und Verkaufskandidaten unter Ihren gehaltenen Instrumenten, ermittelt nach festen Momentum- und Risikoregeln auf dem Server. Nur zur Information, keine Handelsanweisungen.",
       "screener": "Filtern Sie jede Beobachtungsliste oder Tickerliste nach Fundamentaldaten wie KGV, Margen, Verschuldung oder Dividendenrendite.",
@@ -5071,10 +5071,10 @@
       "allocation": "Wie sich Ihre Positionen auf Anlageklassen, Branchen und Regionen verteilen. Der Tab „Ziel“ vergleicht sie mit einer Zielallokation und zeigt Abweichungen und Umschichtungen.",
       "rebalance": "Wählen Sie eine Zielallokation aus integrierten oder eigenen Strategien und sehen Sie die Abweichung sowie die Rebalancing-Trades, die Ihr Portfolio wieder dorthin bringen.",
       "reports": "Portfolioberichte erstellen und herunterladen.",
-      "query": "Marktwert oder Gewinn Ihrer eigenen Positionen über einen Zeitraum, nach Eigentümer und Ticker, mit Speichern, Teilen und Export.",
+      "query": "Marktwert oder Gewinn Ihrer eigenen Positionen über einen Zeitraum, nach Kontoinhaber und Ticker, mit Speichern, Teilen und Export.",
       "pension": "Rentenbeiträge und -wert in die Zukunft projizieren.",
       "taxtools": "Nutzung der ISA- und Rentenfreibeträge prüfen und geplante mit erfassten Rentenbeiträgen vergleichen. Der Reiter zur Verlustverrechnung modelliert steuerliche Verluste, der Reiter „Zinsverlust auf Bargeld“ zeigt, was ungenutztes Bargeld einbringen könnte.",
-      "settings": "Handelsregeln pro Eigentümer: Mindesthaltedauer, monatliches Handelslimit und von der Genehmigung ausgenommene Instrumente.",
+      "settings": "Handelsregeln pro Kontoinhaber: Mindesthaltedauer, monatliches Handelslimit und von der Genehmigung ausgenommene Instrumente.",
       "alertsettings": "Legen Sie die Schwellenwerte fest, die Portfolio-Warnungen auslösen."
     },
     "startHere": {
@@ -6046,7 +6046,7 @@
     },
     "scope": {
       "system": "gesamtes System",
-      "owner": "pro Eigentümer"
+      "owner": "pro Kontoinhaber"
     },
     "scheduleLine": "Zeitplan: {{schedule}} · Bereich: {{scope}}",
     "onEvent": "läuft bei einem Ereignis",
@@ -6210,7 +6210,7 @@
     "mute": "Stummschalten (langfristige Position)",
     "new": "neu",
     "context": "{{value}} ({{share}} des Portfolios); Einstandskosten {{cost}}, Gewinn {{gain}}.",
-    "ownersError": "Eigentümer konnten nicht geladen werden.",
+    "ownersError": "Kontoinhaber konnten nicht geladen werden.",
     "loadError": "Der Trendbericht konnte nicht geladen werden.",
     "runError": "Die Trendbeobachtung ist fehlgeschlagen.",
     "muteError": "Die Stummschaltliste konnte nicht aktualisiert werden.",

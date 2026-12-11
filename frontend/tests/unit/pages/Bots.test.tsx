@@ -246,7 +246,7 @@ describe('Bots page', () => {
     api.getOwners.mockResolvedValue([]);
     renderPage();
     expect(
-      await screen.findByText('There is no owner to show a digest for.')
+      await screen.findByText('There is no account holder to show a digest for.')
     ).toBeInTheDocument();
     expect(api.getBotsDigestLatest).not.toHaveBeenCalled();
   });
@@ -256,7 +256,7 @@ describe('Bots page', () => {
     renderPage();
     const section = await screen.findByTestId('bots-digest-section');
     expect(await within(section).findByRole('alert')).toHaveTextContent(
-      'Could not load owners for the digest.'
+      'Could not load account holders for the digest.'
     );
     expect(await screen.findByText('Price refresh')).toBeInTheDocument();
   });

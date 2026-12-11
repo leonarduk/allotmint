@@ -1280,7 +1280,7 @@ describe("App", () => {
     const ownerSelectorContainer = await screen.findByTestId(
       "portfolio-owner-selector",
     );
-    const portfolioSelector = within(ownerSelectorContainer).getByLabelText(/owner/i);
+    const portfolioSelector = within(ownerSelectorContainer).getByLabelText(/account holder/i);
     await waitFor(() => {
       expect((portfolioSelector as HTMLSelectElement).options.length).toBeGreaterThan(1);
     });

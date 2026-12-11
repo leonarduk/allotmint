@@ -562,6 +562,12 @@ def test_holdings_csv_writes_blanks_and_nested_values_safely():
     assert text.splitlines() == ["ticker,units,meta", '\'=X,,"{""note"": ""a""}"']
 
 
+def test_an_empty_ledger_or_holdings_list_gets_no_spreadsheet_copy():
+    documents = {"account/isa.json": {"holdings": []}, "account/isa_transactions.json": {"transactions": []}}
+
+    assert backup_service._csv_copies(ALICE, documents) == ([], [])
+
+
 def test_a_document_the_backup_does_not_hold_is_removed(source, deployment):
     (source.root / "retirement_readiness" / f"{ALICE}.json").unlink()
     blob = _export(source.client())

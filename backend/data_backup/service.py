@@ -176,7 +176,9 @@ def _csv_copies(owner: str, documents: dict[str, Any]) -> tuple[list[ArchiveEntr
             continue
         stem = rel[len(ACCOUNT_DIR) :].removesuffix(".json")
         rows = document.get("transactions") if stem.endswith("_transactions") else document.get("holdings")
-        if not isinstance(rows, list) or not (stem.endswith("_transactions") or is_account_file_stem(stem)):
+        if not isinstance(rows, list) or not rows:
+            continue  # nothing to copy: an empty list makes an empty sheet
+        if not (stem.endswith("_transactions") or is_account_file_stem(stem)):
             continue
         try:
             text = export_csv(rows) if stem.endswith("_transactions") else _holdings_csv(rows)

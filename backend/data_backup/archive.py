@@ -244,8 +244,9 @@ def _read_entry(archive: zipfile.ZipFile, info: zipfile.ZipInfo) -> Optional[byt
     ``ZipFile.read`` inflates a whole entry in one step before cutting it to
     the declared size, so a small entry whose header understates its size
     could expand to gigabytes in memory. Reading at most ``file_size + 1``
-    bytes bounds every step by the size :func:`_checked_infos` allowed; a
-    longer entry then fails its CRC check here.
+    bytes holds each entry to its declared size, which :func:`_checked_infos`
+    limits to ``MAX_ENTRY_BYTES`` each and ``MAX_TOTAL_BYTES`` in all; an
+    entry that inflates further then fails its CRC check here.
     """
     try:
         with archive.open(info) as stream:

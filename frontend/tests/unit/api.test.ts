@@ -6,6 +6,7 @@ import {
   fetchJson,
   fetchText,
   fetchBlob,
+  restoreBackup,
   getLogs,
   setAuthToken,
   setApiBase,
@@ -666,6 +667,24 @@ describe("fetchBlob (backup download, #12101)", () => {
     });
     await expect(fetchBlob("/data-backup/export")).rejects.toThrow("There is no data to back up");
     expect(blobBody).not.toHaveBeenCalled();
+  });
+
+  it("uploads a backup as multipart form data, leaving the browser to set its boundary", async () => {
+    const mockFetch = vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve({ status: "restored" }) });
+    // @ts-expect-error: replacing global fetch with mock
+    global.fetch = mockFetch;
+    const file = new File(["zip"], "backup.zip", { type: "application/zip" });
+
+    await restoreBackup(file, ["alice", "bob"], "a".repeat(64));
+
+    const [url, init] = mockFetch.mock.calls[0];
+    expect(url).toBe(`${API_BASE}/data-backup/restore`);
+    expect((init.headers as Headers).has("Content-Type")).toBe(false);
+    const form = init.body as FormData;
+    expect(form.get("file")).toBeInstanceOf(File);
+    expect(form.getAll("owners")).toEqual(["alice", "bob"]);
+    expect(form.get("archive_sha256")).toBe("a".repeat(64));
+    expect(form.get("confirm")).toBe("true");
   });
 });
 

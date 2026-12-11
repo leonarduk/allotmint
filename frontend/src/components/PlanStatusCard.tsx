@@ -293,6 +293,7 @@ export function RestsOn({
       </li>
       <li>
         {savingsGrowthText(t, plan.savingsGrowthPct)}
+        {/* Undefined means held flat: the wording with "today's money". */}
         {plan.savingsGrowthPct === undefined && (
           <GlossaryTerm id="todays-money" />
         )}

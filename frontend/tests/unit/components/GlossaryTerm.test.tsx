@@ -66,6 +66,17 @@ describe('Glossary section order (#12132)', () => {
       .map((heading) => heading.textContent);
   };
 
+  it('renders an entry for every id a tip can point at', () => {
+    render(
+      <MemoryRouter>
+        <GlossarySurface />
+      </MemoryRouter>
+    );
+    for (const id of ids) {
+      expect(document.getElementById(id)).not.toBeNull();
+    }
+  });
+
   it('leads with retirement terms under the simple menu', () => {
     saveMenuView('simple');
     expect(headings()[0]).toBe('Retirement terms');

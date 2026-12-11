@@ -120,6 +120,8 @@ export function PensionsStep({
   );
   const [asOf, setAsOf] = useState(record.settings.state_pension_as_of ?? '');
   const amount = amountText === '' ? undefined : Number(amountText);
+  // YYYY-MM-DD strings sort as dates do, so this compares calendar days
+  // without the time-zone shifts of parsing them into Date objects.
   const invalid = !isAmountText(amountText)
     ? t('planSetup.pensions.badAmount')
     : asOf > localDateISO()

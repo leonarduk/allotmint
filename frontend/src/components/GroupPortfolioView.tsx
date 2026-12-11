@@ -56,7 +56,7 @@ import {
 } from "../lib/metricPlausibility";
 import PortfolioSummary, { computePortfolioTotals } from "./PortfolioSummary";
 import { PropertyEquitySummary } from "./PropertyEquitySummary";
-import { buildPortfolioSentence } from "../lib/portfolioSentence";
+import { buildPortfolioSentence, dayMove } from "../lib/portfolioSentence";
 import { dayGainFigure, selectYearGain, toGroupYear, toOwnerYear } from "../lib/gainPeriod";
 import FundChargesSummary from "./FundChargesSummary";
 
@@ -1380,11 +1380,28 @@ export function GroupPortfolioView({ slug, owners, onTradeInfo }: Props) {
 
       {portfolioLoading && kpiTilesSkeleton}
 
+      {/* Loads on its own, after the page, so the Dashboard never waits on the
+          forecast (#12071). Every figure in it is £, so not in relative view.
+          It comes before the day's change (#12126). */}
+      {!relativeViewEnabled && !activeAccountType && pensionPageEnabled && (
+        <Suspense fallback={null}>
+          <div style={{ margin: "1rem 0" }}>
+            <DashboardPlanStatus portfolioAccounts={portfolio?.accounts} />
+          </div>
+        </Suspense>
+      )}
+
       {!portfolioLoading && !relativeViewEnabled && hasFilteredAccounts && (
         <>
           {portfolioSentence && (
             <p data-testid="portfolio-sentence" style={{ fontSize: "1.1rem", margin: "1rem 0 0" }}>
               {portfolioSentence}
+            </p>
+          )}
+          {/* Only where the plan status is shown, and only with a day move. */}
+          {portfolioSentence && !activeAccountType && pensionPageEnabled && dayMove(dayInput) && (
+            <p data-testid="portfolio-day-context" style={{ fontSize: "0.85rem", margin: "0.25rem 0 0" }}>
+              {t("portfolioSentence.dayContext")}
             </p>
           )}
           <PortfolioSummary totals={totals} gain={gain} />
@@ -1395,16 +1412,6 @@ export function GroupPortfolioView({ slug, owners, onTradeInfo }: Props) {
           )}
           <CostBasisChecklist accounts={filteredAccounts} onImported={refetchPortfolio} />
         </>
-      )}
-
-      {/* Loads on its own, after the page, so the Dashboard never waits on the
-          forecast (#12071). Every figure in it is £, so not in relative view. */}
-      {!relativeViewEnabled && !activeAccountType && pensionPageEnabled && (
-        <Suspense fallback={null}>
-          <div style={{ margin: "1rem 0" }}>
-            <DashboardPlanStatus portfolioAccounts={portfolio?.accounts} />
-          </div>
-        </Suspense>
       )}
 
       {!portfolioLoading && !relativeViewEnabled && hasFilteredAccounts && (

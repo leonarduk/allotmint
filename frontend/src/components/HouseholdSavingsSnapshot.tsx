@@ -25,6 +25,8 @@ type Props = {
   /** What the budget comes to in the first retired year, as lines start and end. */
   retirementSpending?: { monthly: number; year: number };
   formatMoney: (value: number) => string;
+  /** Reads the portfolios again after one could not be loaded. */
+  onRetry?: () => void;
 };
 
 export default function HouseholdSavingsSnapshot({
@@ -33,6 +35,7 @@ export default function HouseholdSavingsSnapshot({
   monthlyBudget,
   retirementSpending,
   formatMoney,
+  onRetry,
 }: Props) {
   const { t } = useTranslation();
   const complete = people.every((person) => person.snapshot);
@@ -64,7 +67,16 @@ export default function HouseholdSavingsSnapshot({
         >
           {t('pensionForecast.snapshot.loadFailed', {
             names: failed.map((person) => person.name).join(', '),
-          })}
+          })}{' '}
+          {onRetry && (
+            <button
+              type="button"
+              onClick={onRetry}
+              className="font-semibold underline"
+            >
+              {t('common.retry')}
+            </button>
+          )}
         </p>
       )}
       <div className="grid gap-4 md:grid-cols-2">

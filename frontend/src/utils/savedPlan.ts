@@ -169,6 +169,7 @@ export function planHasCashflow(
   people: CashflowPerson[]
 ): boolean {
   return (
+    // Not a change: the page always showed it with a partner (#12071 review).
     people.length > 1 ||
     settings.current_salary_annual !== undefined ||
     monthlyExpenses(budget) !== undefined ||

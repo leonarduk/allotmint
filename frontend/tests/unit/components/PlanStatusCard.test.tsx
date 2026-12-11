@@ -226,4 +226,34 @@ describe('plan status (#12071)', () => {
     expect(await screen.findByText(/no salary is entered/)).toBeInTheDocument();
     expect(api.getPensionForecast).not.toHaveBeenCalled();
   });
+
+  it('marks a result whose inputs have changed, and says when none has run', async () => {
+    const { PlanStatusView } = await import('@/components/PlanStatusCard');
+    const { unmount } = renderWithI18n(
+      <PlanStatusView
+        state={{ kind: 'ready', settings: {}, plan: null, people: [] }}
+        gaps={[]}
+        where="forecast"
+        stale
+      />
+    );
+    expect(screen.getByText(/inputs have changed/)).toBeInTheDocument();
+    unmount();
+    renderWithI18n(
+      <PlanStatusView state={{ kind: 'notRun' }} gaps={null} where="forecast" />
+    );
+    expect(screen.getByText(/Press Forecast/)).toBeInTheDocument();
+  });
+
+  it('words a failed forecast as Pension Forecast does', async () => {
+    api.getPensionForecast.mockRejectedValue(
+      Object.assign(new Error('missing or invalid dob'), { status: 400 })
+    );
+    const { default: DashboardPlanStatus } =
+      await import('@/components/DashboardPlanStatus');
+    renderWithI18n(<DashboardPlanStatus />);
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      "couldn't determine this owner's date of birth"
+    );
+  });
 });

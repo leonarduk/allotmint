@@ -2085,6 +2085,16 @@
       "pensionNone": "No survivor's pension is entered for {{name}}'s defined benefit schemes or annuity, so they stop.",
       "savings": "With {{name}}'s plan ending at {{age}}:"
     },
+    "estate": {
+      "heading": "Estate and inheritance tax (estimate)",
+      "column": "Estate (estimate)",
+      "taxColumn": "Inheritance tax (estimate)",
+      "atEnd": "At the end of {{year}}, the last year of the plan, the estimated estate is {{estate}} ({{pensions}} in pension pots and {{savings}} in savings), and the estimated inheritance tax on it is {{tax}}, above nil-rate bands of {{allowance}}.",
+      "atEndNoTax": "At the end of {{year}}, the last year of the plan, the estimated estate is {{estate}} ({{pensions}} in pension pots and {{savings}} in savings), within nil-rate bands of {{allowance}}, so no inheritance tax is estimated.",
+      "unknown": "The savings balance is not known by the end of the plan, so no estate is estimated.",
+      "note": "Each year's estate is what would be left if the last person in the plan died at the end of that year: the savings balance, plus the pension pots from {{pensionsFrom}}, when unused pension funds come into the estate. The home and anything else not in this plan are left out, so the residence nil-rate band (up to {{residence}} a person for a home left to children or grandchildren, reduced for estates above {{taper}}) is not applied. Inheritance tax is estimated at {{rate}}% above a nil-rate band of {{band}} a person, at {{taxYear}} allowances, kept level in today's money like the other allowances; the bands are in fact frozen in pounds, so in later years they would be worth less and the tax would be higher. Gifts, debts, reliefs and costs are not counted. An estimate from published allowances, not an assessment of anyone's actual liability.",
+      "couple": "The two of you are taken as married or civil partners: the first to die leaves everything to the other, free of inheritance tax, and their unused nil-rate band passes on."
+    },
     "jumpToResult": "Jump to result",
     "forecastButton": "Forecast",
     "future": {

@@ -59,6 +59,11 @@ LUMP_SUM_ALLOWANCE = float(_RULES.lump_sum_allowance_gbp.value)
 #: From this age at death, whoever inherits a pot pays income tax on it.
 INHERITED_TAXED_FROM_AGE = _RULES.inherited_taxed_from_age.value
 
+# Inheritance tax (inheritanceTax.ts), from the rules table (#12097).
+IHT_NIL_RATE_BAND = float(_RULES.iht_nil_rate_band_gbp.value)
+IHT_RATE = _RULES.iht_rate.value
+IHT_PENSIONS_IN_ESTATE_FROM_YEAR = int(_RULES.iht_pensions_in_estate_from_year.value)
+
 
 def _pennies(value: float) -> float:
     """``Math.round(value * 100) / 100``: halves round up, unlike :func:`round`."""
@@ -658,11 +663,49 @@ def _cashflow_year(household: "_Household", year: int, savings_available: float)
         "total": total,
         "lump_sum": lump_sum,
         "spending": spending,
+        "pension_pot": sum(max(_shown_balance(pot, people, statuses, year), 0.0) for pot in pots),
         "survivor": survivor,
         "emptied": [owner for draw in draws for owner in draw["emptied"]],
         "savings_used": savings_used,
         "net": total + lump_sum - spending if known else None,
         "gap": total - spending if stopped and known else None,
+    }
+
+
+def _shown_balance(pot: Pot, people: Sequence[CashflowPerson], statuses: Sequence[str], year: int) -> float:
+    """A pot as the page shows it at the year end (pensionCashflow.ts ``workingBalance``).
+
+    A working person's own pot follows the forecast's ``pot_path`` towards its
+    retirement value; any other pot shows its own balance.
+    """
+    at = next((i for i, person in enumerate(people) if person.owner == pot.owner), None)
+    if at is None or statuses[at] != "working" or pot.passed_at_age is not None:
+        return pot.balance
+    entry = next((item for item in people[at].forecast.get("pot_path") or [] if item["year"] == year), None)
+    return pot.balance if entry is None else float(entry["pot_gbp"])
+
+
+def estate_estimate(year: int, pension_pot: float, balance: Optional[float], people: int) -> Optional[dict[str, float]]:
+    """The estate and estimated inheritance tax at a year end (inheritanceTax.ts ``estateEstimate``).
+
+    What would be left if the last person in the plan died then: the savings
+    balance, plus the pension pots from April 2027. One nil-rate band for each
+    person, as a couple's first death leaves everything to the other. ``None``
+    when the savings balance is unknown. An estimate, not anyone's liability.
+    """
+    if balance is None:
+        return None
+    pensions = max(pension_pot, 0.0) if year >= IHT_PENSIONS_IN_ESTATE_FROM_YEAR else 0.0
+    savings = max(balance, 0.0)
+    estate = pensions + savings
+    allowance = IHT_NIL_RATE_BAND * max(people, 1)
+    return {
+        "year": year,
+        "pensions": pensions,
+        "savings": savings,
+        "estate": estate,
+        "allowance": allowance,
+        "tax": max(estate - allowance, 0.0) * IHT_RATE,
     }
 
 
@@ -709,6 +752,9 @@ def build_cashflow(
     year to the part of it still to come, so a mid-year run matches the page
     (#11568). ``savings_growth_pct`` grows the savings left after each year;
     omitted, they keep their value, and a balance below zero does not grow.
+    ``pension_pot`` is the pots as the page shows them at the year end, and
+    ``estate`` the estimated estate and inheritance tax then
+    (:func:`estate_estimate`, #12097).
     """
     last = max(
         (
@@ -735,7 +781,8 @@ def build_cashflow(
         balance = None if balance is None or row["net"] is None else balance + row["net"]
         if balance is not None and balance > 0:
             balance *= factor ** _year_window(year, today)["share"]
-        rows.append({**row, "balance": balance})
+        estate = estate_estimate(year, row["pension_pot"], balance, len(people))
+        rows.append({**row, "balance": balance, "estate": estate})
     return rows
 
 

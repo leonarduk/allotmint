@@ -2091,6 +2091,16 @@
       "pensionNone": "No hay pensión de supervivencia indicada para los planes de prestación definida ni la renta de {{name}}, así que cesan.",
       "savings": "Si el plan de {{name}} termina a los {{age}}:"
     },
+    "estate": {
+      "heading": "Herencia e impuesto de sucesiones (estimación)",
+      "column": "Herencia (estimación)",
+      "taxColumn": "Impuesto de sucesiones (estimación)",
+      "atEnd": "Al final de {{year}}, el último año del plan, la herencia estimada es de {{estate}} ({{pensions}} en fondos de pensiones y {{savings}} en ahorros), y el impuesto de sucesiones estimado es de {{tax}}, por encima de mínimos exentos de {{allowance}}.",
+      "atEndNoTax": "Al final de {{year}}, el último año del plan, la herencia estimada es de {{estate}} ({{pensions}} en fondos de pensiones y {{savings}} en ahorros), dentro de mínimos exentos de {{allowance}}, así que no se estima impuesto de sucesiones.",
+      "unknown": "El saldo ahorrado no se conoce al final del plan, así que no se estima la herencia.",
+      "note": "La herencia de cada año es lo que quedaría si la última persona del plan falleciera al final de ese año: el saldo ahorrado y, desde {{pensionsFrom}}, cuando los fondos de pensiones no usados pasan a formar parte de la herencia, los fondos de pensiones. La vivienda y todo lo que no está en este plan quedan fuera, así que no se aplica el mínimo exento por vivienda (hasta {{residence}} por persona por una vivienda dejada a hijos o nietos, reducido en herencias de más de {{taper}}). El impuesto se estima al {{rate}} % por encima de un mínimo exento de {{band}} por persona, con los importes de {{taxYear}}, mantenidos en dinero de hoy como los demás límites; en realidad están congelados en libras, así que más adelante valdrían menos y el impuesto sería mayor. No se cuentan donaciones, deudas, desgravaciones ni gastos. Es una estimación con los importes publicados, no una evaluación de la obligación real de nadie.",
+      "couple": "Se considera que están casados o son pareja civil registrada: quien fallece primero deja todo al otro, libre de impuesto, y su mínimo exento no usado pasa al otro."
+    },
     "jumpToResult": "Ir al resultado",
     "forecastButton": "Pronosticar",
     "future": {

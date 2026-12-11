@@ -2183,6 +2183,397 @@
           0,
           5000
         ]
+      ],
+      "expected_estates": [
+        {
+          "estate": 0,
+          "tax": 0
+        },
+        {
+          "estate": 2031.1133939999982,
+          "tax": 0
+        },
+        {
+          "estate": 0,
+          "tax": 0
+        },
+        {
+          "estate": 0,
+          "tax": 0
+        },
+        {
+          "estate": 0,
+          "tax": 0
+        },
+        {
+          "estate": 0,
+          "tax": 0
+        },
+        {
+          "estate": 0,
+          "tax": 0
+        },
+        {
+          "estate": 0,
+          "tax": 0
+        },
+        {
+          "estate": 0,
+          "tax": 0
+        },
+        {
+          "estate": 0,
+          "tax": 0
+        }
+      ]
+    },
+    {
+      "name": "a large estate owes inheritance tax above two nil-rate bands once pensions count from 2027",
+      "people": [
+        {
+          "owner": "alex",
+          "forecast": {
+            "dob": "1958-05-01",
+            "current_age": 68.6,
+            "retirement_age": 66,
+            "state_pension_age": 66,
+            "projected_pot_gbp": 400000,
+            "retirement_income_breakdown": {
+              "defined_contribution_annual": 16000
+            },
+            "forecast": [
+              {
+                "age": 68,
+                "income": 11000,
+                "defined_benefit_income": 0,
+                "state_pension_income": 11000
+              },
+              {
+                "age": 69,
+                "income": 11000,
+                "defined_benefit_income": 0,
+                "state_pension_income": 11000
+              },
+              {
+                "age": 70,
+                "income": 11000,
+                "defined_benefit_income": 0,
+                "state_pension_income": 11000
+              },
+              {
+                "age": 71,
+                "income": 11000,
+                "defined_benefit_income": 0,
+                "state_pension_income": 11000
+              },
+              {
+                "age": 72,
+                "income": 11000,
+                "defined_benefit_income": 0,
+                "state_pension_income": 11000
+              },
+              {
+                "age": 73,
+                "income": 11000,
+                "defined_benefit_income": 0,
+                "state_pension_income": 11000
+              }
+            ]
+          },
+          "contribution_annual": 0,
+          "salary_gross": null,
+          "pension_method": "net_pay",
+          "lump_sums": [],
+          "db_pensions": []
+        },
+        {
+          "owner": "beth",
+          "forecast": {
+            "dob": "1960-09-01",
+            "current_age": 66.2,
+            "retirement_age": 65,
+            "state_pension_age": 66,
+            "projected_pot_gbp": 300000,
+            "retirement_income_breakdown": {
+              "defined_contribution_annual": 12000
+            },
+            "forecast": [
+              {
+                "age": 66,
+                "income": 11000,
+                "defined_benefit_income": 0,
+                "state_pension_income": 11000
+              },
+              {
+                "age": 67,
+                "income": 11000,
+                "defined_benefit_income": 0,
+                "state_pension_income": 11000
+              },
+              {
+                "age": 68,
+                "income": 11000,
+                "defined_benefit_income": 0,
+                "state_pension_income": 11000
+              },
+              {
+                "age": 69,
+                "income": 11000,
+                "defined_benefit_income": 0,
+                "state_pension_income": 11000
+              },
+              {
+                "age": 70,
+                "income": 11000,
+                "defined_benefit_income": 0,
+                "state_pension_income": 11000
+              },
+              {
+                "age": 71,
+                "income": 11000,
+                "defined_benefit_income": 0,
+                "state_pension_income": 11000
+              },
+              {
+                "age": 72,
+                "income": 11000,
+                "defined_benefit_income": 0,
+                "state_pension_income": 11000
+              },
+              {
+                "age": 73,
+                "income": 11000,
+                "defined_benefit_income": 0,
+                "state_pension_income": 11000
+              }
+            ]
+          },
+          "contribution_annual": 0,
+          "salary_gross": null,
+          "pension_method": "net_pay",
+          "lump_sums": [],
+          "db_pensions": []
+        }
+      ],
+      "retirement_spending": 40000,
+      "current_year": 2026,
+      "current_monthly": null,
+      "starting_savings": 200000,
+      "expected_rows": [
+        {
+          "year": 2026,
+          "ages": [
+            68,
+            66
+          ],
+          "incomes": [
+            11000,
+            11000
+          ],
+          "statuses": [
+            "retired",
+            "retired"
+          ],
+          "total": 22000,
+          "lump_sum": 0,
+          "spending": 40000,
+          "savings_used": 18000,
+          "net": -18000,
+          "balance": 182000,
+          "gap": -18000
+        },
+        {
+          "year": 2027,
+          "ages": [
+            69,
+            67
+          ],
+          "incomes": [
+            11000,
+            11000
+          ],
+          "statuses": [
+            "retired",
+            "retired"
+          ],
+          "total": 22000,
+          "lump_sum": 0,
+          "spending": 40000,
+          "savings_used": 18000,
+          "net": -18000,
+          "balance": 164000,
+          "gap": -18000
+        },
+        {
+          "year": 2028,
+          "ages": [
+            70,
+            68
+          ],
+          "incomes": [
+            11000,
+            11000
+          ],
+          "statuses": [
+            "retired",
+            "retired"
+          ],
+          "total": 22000,
+          "lump_sum": 0,
+          "spending": 40000,
+          "savings_used": 18000,
+          "net": -18000,
+          "balance": 146000,
+          "gap": -18000
+        },
+        {
+          "year": 2029,
+          "ages": [
+            71,
+            69
+          ],
+          "incomes": [
+            11000,
+            11000
+          ],
+          "statuses": [
+            "retired",
+            "retired"
+          ],
+          "total": 22000,
+          "lump_sum": 0,
+          "spending": 40000,
+          "savings_used": 18000,
+          "net": -18000,
+          "balance": 128000,
+          "gap": -18000
+        },
+        {
+          "year": 2030,
+          "ages": [
+            72,
+            70
+          ],
+          "incomes": [
+            11000,
+            11000
+          ],
+          "statuses": [
+            "retired",
+            "retired"
+          ],
+          "total": 22000,
+          "lump_sum": 0,
+          "spending": 40000,
+          "savings_used": 18000,
+          "net": -18000,
+          "balance": 110000,
+          "gap": -18000
+        },
+        {
+          "year": 2031,
+          "ages": [
+            73,
+            71
+          ],
+          "incomes": [
+            11000,
+            11000
+          ],
+          "statuses": [
+            "retired",
+            "retired"
+          ],
+          "total": 22000,
+          "lump_sum": 0,
+          "spending": 40000,
+          "savings_used": 18000,
+          "net": -18000,
+          "balance": 92000,
+          "gap": -18000
+        },
+        {
+          "year": 2032,
+          "ages": [
+            74,
+            72
+          ],
+          "incomes": [
+            0,
+            11000
+          ],
+          "statuses": [
+            "ended",
+            "retired"
+          ],
+          "total": 11000,
+          "lump_sum": 0,
+          "spending": 26666.666666666664,
+          "savings_used": 15666.666666666664,
+          "net": -15666.666666666664,
+          "balance": 76333.33333333334,
+          "gap": -15666.666666666664
+        },
+        {
+          "year": 2033,
+          "ages": [
+            75,
+            73
+          ],
+          "incomes": [
+            0,
+            11000
+          ],
+          "statuses": [
+            "ended",
+            "retired"
+          ],
+          "total": 11000,
+          "lump_sum": 0,
+          "spending": 26666.666666666664,
+          "savings_used": 15666.666666666664,
+          "net": -15666.666666666664,
+          "balance": 60666.66666666668,
+          "gap": -15666.666666666664
+        }
+      ],
+      "expected_milestone_years": [
+        2026,
+        2032
+      ],
+      "expected_estates": [
+        {
+          "estate": 182000,
+          "tax": 0
+        },
+        {
+          "estate": 864000,
+          "tax": 85600
+        },
+        {
+          "estate": 846000,
+          "tax": 78400
+        },
+        {
+          "estate": 828000,
+          "tax": 71200
+        },
+        {
+          "estate": 810000,
+          "tax": 64000
+        },
+        {
+          "estate": 792000,
+          "tax": 56800
+        },
+        {
+          "estate": 776333.3333333334,
+          "tax": 50533.33333333335
+        },
+        {
+          "estate": 760666.6666666666,
+          "tax": 44266.66666666666
+        }
       ]
     }
   ],

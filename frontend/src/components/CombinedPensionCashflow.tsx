@@ -36,6 +36,8 @@ import { planRows } from '../utils/savedPlan';
 import AnnuitySummary from './AnnuitySummary';
 import PensionIncomeBreakdownTable from './PensionIncomeBreakdownTable';
 import SurvivorWhatIf from './SurvivorWhatIf';
+import EstateNote from './EstateNote';
+import { estateEstimate } from '../utils/inheritanceTax';
 import type { IsaSavings } from '../utils/isaSavings';
 import { DEFAULT_DRAWDOWN, type Drawdown } from '../utils/drawdown';
 import { savingsGrowthText } from '../utils/savingsGrowth';
@@ -229,6 +231,7 @@ export default function CombinedPensionCashflow({
         inflationPct={people[0].forecast.inflation_pct ?? 0}
       />
       <CashflowTable rows={rows} people={people} formatMoney={formatMoney} />
+      <EstateNote rows={rows} people={people} formatMoney={formatMoney} />
       <p className="text-xs text-[var(--surface-muted-color)]">
         {t('pensionForecast.combine.assumptions', {
           // Budget lines start and end, so no single figure is where
@@ -1038,7 +1041,11 @@ function CashflowTable({
     { key: 'spending', label: t('pensionForecast.cash.spending') },
     { key: 'net', label: t('pensionForecast.cash.net') },
     { key: 'balance', label: t('pensionForecast.cash.balance') },
+    { key: 'estate', label: t('pensionForecast.estate.column') },
+    { key: 'inheritanceTax', label: t('pensionForecast.estate.taxColumn') },
   ];
+  // Estimates only, from published allowances (#12097).
+  const estates = rows.map((row) => estateEstimate(row, people.length));
   const optional = (value: number | null) =>
     value === null ? '—' : formatMoney(value);
   const amount = (value: number) => (value >= 0.5 ? formatMoney(value) : '—');
@@ -1066,7 +1073,7 @@ function CashflowTable({
           </tr>
         </thead>
         <tbody>
-          {rows.map((row) => (
+          {rows.map((row, i) => (
             <tr key={row.year} className="even:bg-[var(--surface-muted-bg)]">
               <th scope="row" className="px-3 py-2 text-left font-normal">
                 {row.year}
@@ -1098,6 +1105,8 @@ function CashflowTable({
               >
                 {optional(settledAmount(row.balance))}
               </td>
+              <td className={CELL}>{optional(estates[i]?.estate ?? null)}</td>
+              <td className={CELL}>{optional(estates[i]?.tax ?? null)}</td>
               <td className="whitespace-nowrap px-3 py-2 text-right">
                 <button
                   type="button"

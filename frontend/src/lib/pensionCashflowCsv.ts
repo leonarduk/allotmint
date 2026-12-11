@@ -4,6 +4,7 @@ import {
   type CashflowPerson,
   type CashflowRow,
 } from '../utils/pensionCashflow';
+import { estateEstimate } from '../utils/inheritanceTax';
 
 const escapeCell = (value: string | number | null | undefined): string => {
   const text = value == null ? '' : String(value);
@@ -59,6 +60,9 @@ function headerFor(
     ...(growth ? ['savings_growth'] : []),
     'savings_balance',
     'pension_pot',
+    // Estimates only, from published allowances (#12097).
+    'estate_estimate',
+    'inheritance_tax_estimate',
     'price_basis',
   ];
 }
@@ -82,6 +86,7 @@ export function buildCashflowCsv(
   ];
   const basis = priceBasisLabel(people);
   for (const row of rows) {
+    const estate = estateEstimate(row, people.length);
     const cells = [
       escapeCell(row.year),
       ...row.people.flatMap((entry) => [
@@ -106,6 +111,8 @@ export function buildCashflowCsv(
       ...(growth ? [escapeCell(money(row.savingsGrowth ?? 0))] : []),
       escapeCell(money(settledAmount(row.balance))),
       escapeCell(money(row.pensionPot)),
+      escapeCell(money(estate?.estate)),
+      escapeCell(money(estate?.tax)),
       escapeCell(basis),
     ];
     lines.push(cells.join(','));

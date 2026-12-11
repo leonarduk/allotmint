@@ -87,6 +87,11 @@ def test_cashflow_matches_page(case):
         # A partner's DB survivor's pension, before tax (#12097).
         for row, expected in zip(rows, case["expected_survivor_pensions"]):
             assert [e.get("survivor_pension", 0.0) for e in row["people"]] == pytest.approx(expected)
+    if "expected_estates" in case:
+        # An estimated estate and inheritance tax at each year end (#12097).
+        for row, expected in zip(rows, case["expected_estates"]):
+            shown = row["estate"] and {"estate": row["estate"]["estate"], "tax": row["estate"]["tax"]}
+            assert shown == (None if expected is None else pytest.approx(expected))
 
 
 def test_survivor_pension_is_absent_without_a_share():
@@ -95,6 +100,17 @@ def test_survivor_pension_is_absent_without_a_share():
     assert calc.survivor_pension(calc.CashflowPerson(owner="alex", forecast={}, db_pensions=(scheme,))) == 0.0
     shared = {**scheme, "survivor_pct": 50.0}
     assert calc.survivor_pension(calc.CashflowPerson(owner="alex", forecast={}, db_pensions=(shared,))) == 5000.0
+
+
+def test_estate_estimate_counts_pots_from_2027_with_a_band_each():
+    """Pots join the estate from April 2027; each person brings a nil-rate band (#12097)."""
+    assert calc.estate_estimate(2026, 300_000.0, 400_000.0, 1)["tax"] == pytest.approx(30_000)
+    after = calc.estate_estimate(2027, 300_000.0, 400_000.0, 2)
+    assert after["estate"] == 700_000
+    assert after["allowance"] == 650_000
+    assert after["tax"] == pytest.approx(20_000)
+    assert calc.estate_estimate(2030, 10_000.0, -5_000.0, 1)["savings"] == 0
+    assert calc.estate_estimate(2030, 10_000.0, None, 1) is None
 
 
 def test_cashflow_treats_a_missing_split_half_as_zero():

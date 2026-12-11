@@ -79,6 +79,18 @@ class TaxRules:
     junior_isa_limit_gbp: Rule
     child_pension_limit_gbp: Rule
 
+    # Inheritance tax (#12097).
+    #: Each person's nil-rate band; what the first of a married couple or civil
+    #: partners leaves unused passes to the other.
+    iht_nil_rate_band_gbp: Rule
+    #: Extra band for a home left to direct descendants, also transferable.
+    iht_residence_nil_rate_band_gbp: Rule
+    #: The residence band falls by £1 for every £2 of estate above this.
+    iht_residence_taper_from_gbp: Rule
+    iht_rate: Rule
+    #: From April of this year unused pension funds count towards the estate.
+    iht_pensions_in_estate_from_year: Rule
+
 
 _INCOME_TAX = "https://www.gov.uk/income-tax-rates"
 _PAYROLL = "https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027"
@@ -96,6 +108,11 @@ _ISA = "https://www.gov.uk/individual-savings-accounts"
 _JUNIOR_ISA = "https://www.gov.uk/junior-individual-savings-accounts/overview"
 # Finance Act 2004 s.190: the "basic amount" relievable with no relevant UK earnings.
 _CHILD_PENSION = "https://www.legislation.gov.uk/ukpga/2004/12/section/190"
+_INHERITANCE_TAX = "https://www.gov.uk/inheritance-tax"
+_RESIDENCE_BAND = "https://www.gov.uk/guidance/inheritance-tax-residence-nil-rate-band"
+_PENSIONS_IN_ESTATE = (
+    "https://www.gov.uk/government/publications/inheritance-tax-unused-pension-funds-and-death-benefits"
+)
 
 _in_2026_27 = partial(Rule, tax_year="2026/27")
 
@@ -129,6 +146,11 @@ RULES_2026_27 = TaxRules(
     isa_annual_limit_gbp=_in_2026_27(20_000, _ISA),
     junior_isa_limit_gbp=_in_2026_27(9_000, _JUNIOR_ISA),
     child_pension_limit_gbp=_in_2026_27(3_600, _CHILD_PENSION),
+    iht_nil_rate_band_gbp=_in_2026_27(325_000, _INHERITANCE_TAX),
+    iht_residence_nil_rate_band_gbp=_in_2026_27(175_000, _RESIDENCE_BAND),
+    iht_residence_taper_from_gbp=_in_2026_27(2_000_000, _RESIDENCE_BAND),
+    iht_rate=_in_2026_27(0.4, _INHERITANCE_TAX),
+    iht_pensions_in_estate_from_year=_in_2026_27(2027, _PENSIONS_IN_ESTATE),
 )
 
 #: The table every calculation reads.

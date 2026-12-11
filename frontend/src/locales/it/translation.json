@@ -2091,6 +2091,16 @@
       "pensionNone": "Nessuna pensione al superstite è inserita per i piani a benefici definiti o la rendita di {{name}}, quindi cessano.",
       "savings": "Se il piano di {{name}} termina a {{age}} anni:"
     },
+    "estate": {
+      "heading": "Patrimonio ereditario e imposta di successione (stima)",
+      "column": "Patrimonio (stima)",
+      "taxColumn": "Imposta di successione (stima)",
+      "atEnd": "Alla fine del {{year}}, ultimo anno del piano, il patrimonio stimato è di {{estate}} ({{pensions}} nei fondi pensione e {{savings}} di risparmi), e l'imposta di successione stimata è di {{tax}}, oltre franchigie di {{allowance}}.",
+      "atEndNoTax": "Alla fine del {{year}}, ultimo anno del piano, il patrimonio stimato è di {{estate}} ({{pensions}} nei fondi pensione e {{savings}} di risparmi), entro franchigie di {{allowance}}, quindi non si stima alcuna imposta di successione.",
+      "unknown": "Il saldo dei risparmi non è noto alla fine del piano, quindi non si stima il patrimonio.",
+      "note": "Il patrimonio di ogni anno è ciò che resterebbe se l'ultima persona del piano morisse alla fine di quell'anno: il saldo dei risparmi e, dal {{pensionsFrom}}, quando i fondi pensione non usati entrano nel patrimonio, i fondi pensione. La casa e tutto ciò che non è in questo piano sono esclusi, quindi la franchigia per l'abitazione (fino a {{residence}} a persona per una casa lasciata a figli o nipoti, ridotta oltre {{taper}}) non è applicata. L'imposta è stimata al {{rate}}% oltre una franchigia di {{band}} a persona, con gli importi {{taxYear}}, mantenuti in valuta di oggi come le altre franchigie; in realtà sono congelati in sterline, quindi in seguito varrebbero meno e l'imposta sarebbe più alta. Donazioni, debiti, agevolazioni e spese non sono considerati. Una stima dagli importi pubblicati, non una valutazione dell'imposta effettivamente dovuta da qualcuno.",
+      "couple": "Vi si considera sposati o uniti civilmente: chi muore per primo lascia tutto all'altro, senza imposta, e la sua franchigia non usata passa all'altro."
+    },
     "jumpToResult": "Vai al risultato",
     "forecastButton": "Prevedi",
     "future": {

@@ -2091,6 +2091,16 @@
       "pensionNone": "Für die leistungsorientierten Renten und die Rente von {{name}} ist keine Hinterbliebenenrente eingegeben, daher entfallen sie.",
       "savings": "Wenn der Plan von {{name}} mit {{age}} endet:"
     },
+    "estate": {
+      "heading": "Nachlass und Erbschaftsteuer (Schätzung)",
+      "column": "Nachlass (Schätzung)",
+      "taxColumn": "Erbschaftsteuer (Schätzung)",
+      "atEnd": "Ende {{year}}, im letzten Jahr des Plans, beträgt der geschätzte Nachlass {{estate}} ({{pensions}} in Pensionstöpfen und {{savings}} an Ersparnissen); die geschätzte Erbschaftsteuer darauf beträgt {{tax}}, oberhalb der Freibeträge von {{allowance}}.",
+      "atEndNoTax": "Ende {{year}}, im letzten Jahr des Plans, beträgt der geschätzte Nachlass {{estate}} ({{pensions}} in Pensionstöpfen und {{savings}} an Ersparnissen); er liegt innerhalb der Freibeträge von {{allowance}}, daher wird keine Erbschaftsteuer geschätzt.",
+      "unknown": "Das Sparguthaben ist zum Ende des Plans nicht bekannt, daher wird kein Nachlass geschätzt.",
+      "note": "Der Nachlass eines Jahres ist das, was bliebe, wenn die letzte Person im Plan am Ende dieses Jahres stürbe: das Sparguthaben und ab {{pensionsFrom}}, wenn ungenutzte Rentenvermögen in den Nachlass fallen, die Pensionstöpfe. Das Eigenheim und alles, was nicht in diesem Plan steht, bleiben außen vor, daher wird der Freibetrag für das Familienheim (bis zu {{residence}} pro Person für ein an Kinder oder Enkel vererbtes Heim, gekürzt bei Nachlässen über {{taper}}) nicht angesetzt. Die Erbschaftsteuer wird mit {{rate}} % oberhalb eines Freibetrags von {{band}} pro Person geschätzt, nach den Freibeträgen {{taxYear}}, in heutigem Geld gleich gehalten wie die übrigen Freibeträge; tatsächlich sind die Freibeträge in Pfund eingefroren, sodass sie später weniger wert wären und die Steuer höher. Schenkungen, Schulden, Vergünstigungen und Kosten werden nicht berücksichtigt. Eine Schätzung nach veröffentlichten Freibeträgen, keine Beurteilung einer tatsächlichen Steuerschuld.",
+      "couple": "Sie beide gelten als verheiratet oder verpartnert: Wer zuerst stirbt, hinterlässt alles der anderen Person steuerfrei, und der ungenutzte Freibetrag geht auf sie über."
+    },
     "jumpToResult": "Zum Ergebnis springen",
     "forecastButton": "Prognose",
     "future": {

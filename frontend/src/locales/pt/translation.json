@@ -2091,6 +2091,16 @@
       "pensionNone": "Não há pensão de sobrevivência indicada para os planos de benefício definido nem para a renda de {{name}}, por isso cessam.",
       "savings": "Se o plano de {{name}} terminar aos {{age}}:"
     },
+    "estate": {
+      "heading": "Herança e imposto sucessório (estimativa)",
+      "column": "Herança (estimativa)",
+      "taxColumn": "Imposto sucessório (estimativa)",
+      "atEnd": "No fim de {{year}}, o último ano do plano, a herança estimada é de {{estate}} ({{pensions}} em fundos de pensões e {{savings}} em poupanças), e o imposto sucessório estimado é de {{tax}}, acima de isenções de {{allowance}}.",
+      "atEndNoTax": "No fim de {{year}}, o último ano do plano, a herança estimada é de {{estate}} ({{pensions}} em fundos de pensões e {{savings}} em poupanças), dentro de isenções de {{allowance}}, por isso não se estima imposto sucessório.",
+      "unknown": "O saldo poupado não é conhecido no fim do plano, por isso não se estima a herança.",
+      "note": "A herança de cada ano é o que ficaria se a última pessoa do plano morresse no fim desse ano: o saldo poupado e, a partir de {{pensionsFrom}}, quando os fundos de pensões não usados passam a contar para a herança, os fundos de pensões. A casa e tudo o que não está neste plano ficam de fora, por isso não se aplica a isenção pela residência (até {{residence}} por pessoa por uma casa deixada a filhos ou netos, reduzida acima de {{taper}}). O imposto é estimado a {{rate}}% acima de uma isenção de {{band}} por pessoa, com os valores de {{taxYear}}, mantidos em dinheiro de hoje como as outras isenções; na realidade estão congelados em libras, por isso mais tarde valeriam menos e o imposto seria maior. Doações, dívidas, benefícios e custos não são contados. Uma estimativa a partir dos valores publicados, não uma avaliação do imposto realmente devido por alguém.",
+      "couple": "Consideram-se casados ou em parceria civil: quem morre primeiro deixa tudo ao outro, sem imposto, e a sua isenção não usada passa para o outro."
+    },
     "jumpToResult": "Ir para o resultado",
     "forecastButton": "Prever",
     "future": {

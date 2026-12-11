@@ -2091,6 +2091,16 @@
       "pensionNone": "Aucune réversion n'est saisie pour les régimes à prestations définies ni la rente de {{name}} : elles cessent.",
       "savings": "Si le plan de {{name}} se termine à {{age}} ans :"
     },
+    "estate": {
+      "heading": "Succession et droits de succession (estimation)",
+      "column": "Succession (estimation)",
+      "taxColumn": "Droits de succession (estimation)",
+      "atEnd": "Fin {{year}}, dernière année du plan, la succession estimée est de {{estate}} ({{pensions}} en capitaux de retraite et {{savings}} d'épargne), et les droits de succession estimés sont de {{tax}}, au-delà d'abattements de {{allowance}}.",
+      "atEndNoTax": "Fin {{year}}, dernière année du plan, la succession estimée est de {{estate}} ({{pensions}} en capitaux de retraite et {{savings}} d'épargne), dans la limite d'abattements de {{allowance}} : aucun droit de succession n'est estimé.",
+      "unknown": "Le solde d'épargne n'est pas connu à la fin du plan, donc aucune succession n'est estimée.",
+      "note": "La succession de chaque année est ce qui resterait si la dernière personne du plan décédait à la fin de cette année : le solde d'épargne et, à partir de {{pensionsFrom}}, quand les capitaux de retraite non utilisés entrent dans la succession, les capitaux de retraite. Le logement et tout ce qui ne figure pas dans ce plan sont exclus, donc l'abattement pour résidence principale (jusqu'à {{residence}} par personne pour un logement laissé aux enfants ou petits-enfants, réduit au-delà de {{taper}}) n'est pas appliqué. Les droits sont estimés à {{rate}} % au-delà d'un abattement de {{band}} par personne, aux montants {{taxYear}}, maintenus en argent d'aujourd'hui comme les autres abattements ; en réalité ils sont gelés en livres, donc plus tard ils vaudraient moins et les droits seraient plus élevés. Les donations, dettes, allègements et frais ne sont pas comptés. Une estimation à partir des montants publiés, pas une évaluation des droits réellement dus par quiconque.",
+      "couple": "Vous êtes considérés comme mariés ou partenaires civils : le premier à décéder laisse tout à l'autre, en franchise de droits, et son abattement non utilisé lui est transféré."
+    },
     "jumpToResult": "Aller au résultat",
     "forecastButton": "Prévoir",
     "future": {

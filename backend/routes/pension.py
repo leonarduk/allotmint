@@ -216,16 +216,34 @@ def _relink(
     return changed
 
 
+def _link_to_restore(
+    link: LinkChange, accounts_root, identity: Optional[str]
+) -> Optional[tuple[str, PensionForecastSettings]]:
+    """Whose partner an undo has to give back for ``link``, if anyone's."""
+    name = _accessible_owner(link.owner, accounts_root, identity) if link.old else None
+    if name is None:
+        return None
+    settings = load_pension_settings(name, accounts_root)
+    # Left alone if they have chosen someone else since.
+    if settings.partner not in (None, link.new) or settings.partner == link.old:
+        return None
+    return name, settings
+
+
+def _ensure_links_unlocked(links: list[LinkChange], accounts_root, identity: Optional[str]) -> None:
+    """Refuse an undo that could only give some of the partners back."""
+    for link in links:
+        found = _link_to_restore(link, accounts_root, identity)
+        if found:
+            _ensure_unlocked(found[0], load_history(found[0], accounts_root))
+
+
 def _restore_links(links: list[LinkChange], accounts_root, identity: Optional[str]) -> None:
     """Give back the partners that an undone save had taken away from other people."""
     for link in links:
-        name = _accessible_owner(link.owner, accounts_root, identity) if link.old else None
-        if name is None:
-            continue
-        settings = load_pension_settings(name, accounts_root)
-        # Left alone if they have chosen someone else since.
-        if settings.partner in (None, link.new) and settings.partner != link.old:
-            _set_partner(name, settings, link.old, accounts_root, None)
+        found = _link_to_restore(link, accounts_root, identity)
+        if found:
+            _set_partner(found[0], found[1], link.old, accounts_root, None)
 
 
 @router.get("/pension/settings")
@@ -340,6 +358,7 @@ def undo_pension_settings(
                 values[change.field] = change.old
         restored = PensionForecastSettings.model_validate(values)
         _ensure_partners_unlocked(name, current.partner, restored.partner, accounts_root, identity)
+        _ensure_links_unlocked(entry.links, accounts_root, identity)
         save_pension_settings(name, restored, accounts_root)
         _relink(name, current.partner, restored.partner, accounts_root, identity)
         _restore_links(entry.links, accounts_root, identity)

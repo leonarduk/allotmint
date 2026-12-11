@@ -162,6 +162,18 @@ def test_undoing_a_link_gives_the_third_party_back(client, no_coalescing):
     assert _get(client, "carol") == {"partner": "bob"}
 
 
+def test_undo_is_refused_whole_when_a_third_party_has_locked_since(client, no_coalescing):
+    _put(client, {"partner": "carol"}, owner="bob")
+    _put(client, {"partner": "bob"})
+    _lock(client, owner="carol")
+
+    assert _undo(client).status_code == 423
+
+    assert _get(client) == {"partner": "bob"}
+    assert _get(client, "bob") == {"partner": "alice"}
+    assert _history(client)["entries"][0]["undone"] is False
+
+
 def test_the_partners_log_shows_the_link(client):
     _put(client, {"partner": "bob"})
 

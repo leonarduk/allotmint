@@ -3817,6 +3817,11 @@ export interface PensionForecastSettings {
   monthly_spending?: number;
   household?: "single" | "couple";
   career_path?: "steady" | "balanced" | "accelerated";
+  /**
+   * Yearly growth of ISAs and other savings, before inflation; absent holds
+   * them flat in today's money.
+   */
+  savings_growth_pct?: number;
   /** Another owner whose forecast is combined with this one. */
   partner?: string;
   /** Gross pay before tax, received until retirement. */

@@ -32,6 +32,7 @@ import { usePensionSettings } from "../hooks/usePensionSettings";
 import { usePensionNumberFields } from "../hooks/usePensionNumberFields";
 import { usePartnerProfile } from "../hooks/usePartnerProfile";
 import { SliderControl } from "../components/SliderControl";
+import SavingsGrowthControl from "../components/SavingsGrowthControl";
 import PartnerPensionFields from "../components/PartnerPensionFields";
 import PersonCashFields from "../components/PersonCashFields";
 import ContributionControl, { TaperWarning } from "../components/ContributionControl";
@@ -1044,6 +1045,11 @@ export default function PensionForecast() {
                 "This rate is applied to the whole pension pot, including any part of it held as cash. Cash inside a pension is not given a lower rate of its own.",
               )}
             </p>
+            <SavingsGrowthControl
+              value={settings.savings_growth_pct}
+              onChange={(value) => update({ savings_growth_pct: value })}
+              disabled={ownSettingsLoading}
+            />
             <ContributionControl
               side="own"
               owner={owner}
@@ -1420,17 +1426,21 @@ export default function PensionForecast() {
               <CombinedPensionCashflow
                 {...combined}
                 drawdown={drawdown}
+                savingsGrowthPct={settings.savings_growth_pct}
                 formatMoney={(value) => currencyFormatter.format(value)}
               />
             )}
             {combined && !stale && (
               <RetirementAgeComparison
-                key={forecastKey}
+                // Its results are worked out on request, so a new savings
+                // rate must clear them.
+                key={`${forecastKey}:${settings.savings_growth_pct}`}
                 people={combined.people}
                 targetAnnual={combined.targetAnnual}
                 budget={combined.budget}
                 isas={combined.isas}
                 drawdown={drawdown}
+                savingsGrowthPct={settings.savings_growth_pct}
                 currentAge={combined.people[0].forecast.current_age}
                 deathAge={deathAge}
                 forecastAt={requestOwnForecast}

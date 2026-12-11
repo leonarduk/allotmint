@@ -1756,6 +1756,15 @@
     "viewing": "Viewing: {{name}}"
   },
   "pensionForecast": {
+    "savingsGrowth": {
+      "label": "Wachstum von ISAs und anderen Ersparnissen",
+      "flatOption": "Gleichbleibend in heutigem Geld",
+      "rateOption": "{{rate}} % pro Jahr",
+      "flat": "ISAs und andere Ersparnisse bleiben in heutigem Geld gleich: Sie erhalten nicht das Anlagewachstum der Rente.",
+      "rate": "ISAs und andere Ersparnisse wachsen um {{rate}} % pro Jahr vor Inflation, angewendet auf das gesamte Guthaben einschließlich Bargeld.",
+      "ruleFlat": "Das Sparguthaben beginnt beim heutigen ISA-Wert und behält diesen Wert in heutigem Geld",
+      "ruleRate": "Das Sparguthaben beginnt beim heutigen ISA-Wert und wächst um {{rate}} % pro Jahr vor Inflation, bezogen auf das, was nach den Ein- und Auszahlungen des Jahres übrig ist; ein negatives Guthaben wächst nicht"
+    },
     "cash": {
       "salary": "{{name}}: Bruttogehalt (£/Jahr, vor Steuern)",
       "helper": "Gehalt vor Steuern, gezahlt bis zum Ruhestand. Ihr eigener Rentenbeitrag zählt einschließlich Steuervergünstigung.",
@@ -1810,7 +1819,7 @@
       "total": "Gemeinsam",
       "spendingByLines": "Die Ausgaben jedes Jahres, im Beruf wie im Ruhestand, sind die Posten des Haushaltsbudgets, die in dem Jahr bezahlt werden; sie ändern sich also, wenn Posten beginnen oder enden. Das heutige Budget mit allen Posten beträgt {{target}} pro Jahr; ein Ruhestandsjahr kann davon abweichen.",
       "spendingByTarget": "Solange jemand arbeitet, gelten die aktuellen Ausgaben, danach Ruhestandsausgaben von {{target}} pro Jahr.",
-      "assumptions": "Alle Beträge in heutigem Geld: Töpfe werden mit {{inflation}} % Inflation pro Jahr umgerechnet; das oben gewählte Anlagewachstum gilt vor Inflation und nach Gebühren. Das Gehalt wird nach Rentenbeitrag, Einkommensteuer und National Insurance angezeigt, Renteneinkommen nach Einkommensteuer (ohne National Insurance), Sätze 2026/27 für England, Wales und Nordirland; Tarifgrenzen und Freibeträge steigen annahmegemäß mit der Inflation. {{taxFreeRule}} Bereits entnommenes steuerfreies Geld zählt nicht mit. Ab 2029 sind nur 2.000 £ Gehaltsumwandlung pro Jahr von der National Insurance befreit. {{orderRule}} Entnommen wird jeweils zu Jahresbeginn; jeder Topf bleibt ansonsten investiert, und die Zahlungen enden, wenn er leer ist. Endet ein Plan, geht der restliche Topf an die andere Person, die ihn nach Bedarf entnimmt, steuerfrei, wenn der Plan vor 75 endete, sonst steuerpflichtig; die staatliche und leistungsorientierte Rente dieses Plans entfallen, und die Haushaltsausgaben sinken auf zwei Drittel. Erbschaftsteuer, Hinterbliebenenrenten und Gehaltserhöhungen werden nicht berücksichtigt. {{spendingNote}} Das Sparguthaben beginnt beim heutigen ISA-Wert und behält diesen Wert in heutigem Geld; Einmalzahlungen gelten in heutigem Geld. Es zählen Kalenderjahre, außer im laufenden Jahr, von dem nur der Rest ab heute zählt. Bei Relief at Source wird angenommen, dass eine höhere Steuervergünstigung beim HMRC beantragt wird.",
+      "assumptions": "Alle Beträge in heutigem Geld: Töpfe werden mit {{inflation}} % Inflation pro Jahr umgerechnet; das oben gewählte Anlagewachstum gilt vor Inflation und nach Gebühren. Das Gehalt wird nach Rentenbeitrag, Einkommensteuer und National Insurance angezeigt, Renteneinkommen nach Einkommensteuer (ohne National Insurance), Sätze 2026/27 für England, Wales und Nordirland; Tarifgrenzen und Freibeträge steigen annahmegemäß mit der Inflation. {{taxFreeRule}} Bereits entnommenes steuerfreies Geld zählt nicht mit. Ab 2029 sind nur 2.000 £ Gehaltsumwandlung pro Jahr von der National Insurance befreit. {{orderRule}} Entnommen wird jeweils zu Jahresbeginn; jeder Topf bleibt ansonsten investiert, und die Zahlungen enden, wenn er leer ist. Endet ein Plan, geht der restliche Topf an die andere Person, die ihn nach Bedarf entnimmt, steuerfrei, wenn der Plan vor 75 endete, sonst steuerpflichtig; die staatliche und leistungsorientierte Rente dieses Plans entfallen, und die Haushaltsausgaben sinken auf zwei Drittel. Erbschaftsteuer, Hinterbliebenenrenten und Gehaltserhöhungen werden nicht berücksichtigt. {{spendingNote}} {{savingsRule}}; Einmalzahlungen gelten in heutigem Geld. Es zählen Kalenderjahre, außer im laufenden Jahr, von dem nur der Rest ab heute zählt. Bei Relief at Source wird angenommen, dass eine höhere Steuervergünstigung beim HMRC beantragt wird.",
       "status": {
         "working": "Alter {{age}}, berufstätig",
         "retired": "Alter {{age}}, im Ruhestand",

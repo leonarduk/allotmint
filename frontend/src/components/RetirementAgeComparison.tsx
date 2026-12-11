@@ -29,6 +29,7 @@ type Props = {
   budget?: Budget;
   isas: IsaSavings;
   drawdown?: Drawdown;
+  savingsGrowthPct?: number;
   /** The first person's current age and the age the plan runs to. */
   currentAge: number;
   deathAge: number;
@@ -57,6 +58,7 @@ export default function RetirementAgeComparison({
   budget,
   isas,
   drawdown = DEFAULT_DRAWDOWN,
+  savingsGrowthPct,
   currentAge,
   deathAge,
   forecastAt,
@@ -89,7 +91,7 @@ export default function RetirementAgeComparison({
             today.getFullYear(),
             budget,
             'total' in isas ? isas.total : 0,
-            { today, drawdown }
+            { today, drawdown, savingsGrowthPct }
           );
           const outlook = savingsOutlook(rows);
           return {

@@ -32,7 +32,8 @@ export function priceBasisLabel(people: CashflowPerson[]): string {
  */
 function headerFor(
   people: CashflowPerson[],
-  annuities: boolean
+  annuities: boolean,
+  growth: boolean
 ): string[] {
   return [
     'year',
@@ -50,6 +51,7 @@ function headerFor(
     'total_income',
     'spending',
     'net',
+    ...(growth ? ['savings_growth'] : []),
     'savings_balance',
     'pension_pot',
     'price_basis',
@@ -68,7 +70,11 @@ export function buildCashflowCsv(
 ): string {
   // Annuity columns appear only in a plan that has one.
   const annuities = rows.some((row) => row.annuityIncome || purchased(row));
-  const lines = [headerFor(people, annuities).map(escapeCell).join(',')];
+  // Likewise growth, which explains a balance moving by more than `net`.
+  const growth = rows.some((row) => row.savingsGrowth);
+  const lines = [
+    headerFor(people, annuities, growth).map(escapeCell).join(','),
+  ];
   const basis = priceBasisLabel(people);
   for (const row of rows) {
     const cells = [
@@ -92,6 +98,7 @@ export function buildCashflowCsv(
       escapeCell(money(row.total)),
       escapeCell(money(row.spending)),
       escapeCell(money(row.net)),
+      ...(growth ? [escapeCell(money(row.savingsGrowth ?? 0))] : []),
       escapeCell(money(row.balance)),
       escapeCell(money(row.pensionPot)),
       escapeCell(basis),
@@ -226,6 +233,17 @@ export function buildYearCsv(row: CashflowRow, basis?: string): string {
             '',
             'Annuity purchase price',
             money(purchased(row)),
+          ],
+        ]
+      : []),
+    ...(row.savingsGrowth
+      ? [
+          [
+            row.year,
+            'summary',
+            '',
+            'Savings growth',
+            money(row.savingsGrowth),
           ],
         ]
       : []),

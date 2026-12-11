@@ -37,6 +37,7 @@ import AnnuitySummary from './AnnuitySummary';
 import PensionIncomeBreakdownTable from './PensionIncomeBreakdownTable';
 import type { IsaSavings } from '../utils/isaSavings';
 import { DEFAULT_DRAWDOWN, type Drawdown } from '../utils/drawdown';
+import { savingsGrowthText } from '../utils/savingsGrowth';
 import {
   monthlyExpenses,
   mortgageLinesAfter,
@@ -86,6 +87,8 @@ type Props = {
   isas: IsaSavings;
   /** How tax-free cash and savings are taken; the defaults when omitted. */
   drawdown?: Drawdown;
+  /** Yearly growth of savings; omitted, they are held flat in today's money. */
+  savingsGrowthPct?: number;
   formatMoney: FormatMoney;
 };
 
@@ -95,6 +98,7 @@ export default function CombinedPensionCashflow({
   budget,
   isas,
   drawdown = DEFAULT_DRAWDOWN,
+  savingsGrowthPct,
   formatMoney,
 }: Props) {
   const { t } = useTranslation();
@@ -105,7 +109,7 @@ export default function CombinedPensionCashflow({
     today.getFullYear(),
     budget,
     'total' in isas ? isas.total : 0,
-    { today, drawdown }
+    { today, drawdown, savingsGrowthPct }
   );
   // Without a budget the working years have no spending to compare with, which
   // used to look like a complete plan with a flat savings balance (#11569).
@@ -129,10 +133,11 @@ export default function CombinedPensionCashflow({
                 today.getFullYear(),
                 budget,
                 'total' in isas ? isas.total : 0,
-                { today, drawdown }
+                { today, drawdown, savingsGrowthPct }
               )
             : null
         }
+        savingsGrowthPct={savingsGrowthPct}
         formatMoney={formatMoney}
       />
       <details className="space-y-2">
@@ -238,6 +243,12 @@ export default function CombinedPensionCashflow({
           ),
           inflation: people[0].forecast.inflation_pct ?? 0,
           ...drawdownRules(t, drawdown, formatMoney),
+          savingsRule: t(
+            savingsGrowthPct === undefined
+              ? 'pensionForecast.savingsGrowth.ruleFlat'
+              : 'pensionForecast.savingsGrowth.ruleRate',
+            { rate: savingsGrowthPct }
+          ),
         })}
       </p>
     </div>
@@ -391,11 +402,13 @@ function SavingsVerdict({
   rows,
   people,
   without,
+  savingsGrowthPct,
   formatMoney,
 }: {
   rows: CashflowRow[];
   people: CashflowPerson[];
   without: CashflowRow[] | null;
+  savingsGrowthPct?: number;
   formatMoney: FormatMoney;
 }) {
   const { t } = useTranslation();
@@ -424,6 +437,9 @@ function SavingsVerdict({
             })}
       </p>
       <p>{t('pensionForecast.combine.wholeRetiredYear')}</p>
+      <p data-testid="verdict-savings-growth">
+        {savingsGrowthText(t, savingsGrowthPct)}
+      </p>
       {reliance && (
         <p data-testid="lump-sum-reliance">
           {t(

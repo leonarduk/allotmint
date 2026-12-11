@@ -241,3 +241,15 @@ def test_saved_annuity_is_noted_as_not_modelled(accounts):
     _save(accounts, "alex", {"annuity": annuity})
     notes = plan.household_plan("alex", accounts, identity=None)["notes"]
     assert any("annuity that this plan does not model" in note for note in notes)
+
+
+def test_saved_savings_growth_grows_the_cashflow_balance(accounts):
+    saved = {"retirement_age": 60, "current_expenses_monthly": 0, "current_salary_annual": 40_000}
+    _save(accounts, "alex", saved)
+    flat = plan.household_plan("alex", accounts, identity=None)["household"]
+    _save(accounts, "alex", {**saved, "savings_growth_pct": 5})
+    grown = plan.household_plan("alex", accounts, identity=None)["household"]
+
+    assert flat["savings_growth_pct"] is None
+    assert grown["savings_growth_pct"] == 5
+    assert grown["cashflow"][1]["balance"] > flat["cashflow"][1]["balance"]

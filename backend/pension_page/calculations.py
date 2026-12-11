@@ -642,6 +642,17 @@ class _Household:
     current_items: Optional[Sequence[ExpenseItem]] = None
 
 
+def _savings_growth_factor(people: Sequence[CashflowPerson], pct: Optional[float]) -> float:
+    """What a pound of savings is worth a year later (``savingsGrowthFactor``).
+
+    With no rate it keeps its value in the forecast's price basis; a chosen rate
+    is before inflation, like the pension growth rate (#12057).
+    """
+    if pct is None or not people:
+        return 1.0
+    return (1 + pct / 100) / (1 + (people[0].forecast.get("inflation_pct") or 0.0) / 100)
+
+
 def build_cashflow(
     people: Sequence[CashflowPerson],
     retirement_spending: float,
@@ -650,6 +661,7 @@ def build_cashflow(
     starting_savings: float = 0.0,
     today: Optional[dt.date] = None,
     current_items: Optional[Sequence[ExpenseItem]] = None,
+    savings_growth_pct: Optional[float] = None,
 ) -> list[dict[str, Any]]:
     """Household cashflow by calendar year until the last plan ends (pensionCashflow.ts ``buildCashflow``).
 
@@ -658,7 +670,8 @@ def build_cashflow(
     cover the spending gap first, then pots are run down as they are drawn,
     after income tax. ``today`` limits the current
     year to the part of it still to come, so a mid-year run matches the page
-    (#11568).
+    (#11568). ``savings_growth_pct`` grows the savings left after each year;
+    omitted, they keep their value, and a balance below zero does not grow.
     """
     last = max(
         (
@@ -678,10 +691,13 @@ def build_cashflow(
         current_items=current_items,
     )
     rows: list[dict[str, Any]] = []
+    factor = _savings_growth_factor(people, savings_growth_pct)
     balance: Optional[float] = starting_savings
     for year in range(current_year, last + 1):
         row = _cashflow_year(household, year, max(balance or 0.0, 0.0))
         balance = None if balance is None or row["net"] is None else balance + row["net"]
+        if balance is not None and balance > 0:
+            balance *= factor ** _year_window(year, today)["share"]
         rows.append({**row, "balance": balance})
     return rows
 

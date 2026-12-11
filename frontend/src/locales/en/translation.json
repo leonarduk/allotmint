@@ -1750,6 +1750,15 @@
     "viewing": "Viewing: {{name}}"
   },
   "pensionForecast": {
+    "savingsGrowth": {
+      "label": "Growth on ISAs and other savings",
+      "flatOption": "Flat in today's money",
+      "rateOption": "{{rate}}% a year",
+      "flat": "ISAs and other savings are held flat in today's money: they are not given the pension's investment growth.",
+      "rate": "ISAs and other savings grow at {{rate}}% a year before inflation, applied to the whole balance, including any cash.",
+      "ruleFlat": "The savings balance starts from today's ISA value and keeps its value in today's money",
+      "ruleRate": "The savings balance starts from today's ISA value and grows at {{rate}}% a year before inflation on what is left after each year's money in and out; a balance below zero does not grow"
+    },
     "cash": {
       "salary": "{{name}}: gross salary (£/yr, before tax)",
       "helper": "Salary before tax, paid until retirement. Your own pension contribution counts including tax relief.",
@@ -1804,7 +1813,7 @@
       "total": "Combined",
       "spendingByLines": "Spending in each year, working or retired, is the household budget lines being paid that year, so it changes as lines start and end. Today's budget, with every line counted, comes to {{target}} a year; a retired year can differ.",
       "spendingByTarget": "Current expenses apply while anyone is working, then retirement spending of {{target}} a year.",
-      "assumptions": "All figures are in today's money: pots are converted at {{inflation}}% a year inflation, and the investment growth chosen above is taken as before inflation and after fees. Salary is shown after your pension contribution, income tax and National Insurance, and pension income after income tax (no National Insurance), at 2026/27 rates for England, Wales and Northern Ireland, with bands and allowances assumed to rise with inflation. {{taxFreeRule}} Tax-free cash already taken is not counted. From 2029 only £2,000 a year of salary sacrifice avoids National Insurance. {{orderRule}} Money is taken at the start of the year; each pot otherwise stays invested, and payments stop when it is empty. When one plan ends, the remaining pot passes to the other person, who draws from it as needed, tax-free if the plan ended before age 75 and taxed as income otherwise; the State and defined benefit pensions of that plan stop, and household spending drops to two thirds. Pension contributions are taken as today's money and rise with inflation, so they keep their buying power. Inheritance tax, survivor pensions and real pay rises are not modelled. {{spendingNote}} The savings balance starts from today's ISA value and keeps its value in today's money; lump sums are taken as today's money. Years are calendar years, except this year, which counts only the part still to come, from today. Relief at source assumes any higher-rate relief is claimed from HMRC.",
+      "assumptions": "All figures are in today's money: pots are converted at {{inflation}}% a year inflation, and the investment growth chosen above is taken as before inflation and after fees. Salary is shown after your pension contribution, income tax and National Insurance, and pension income after income tax (no National Insurance), at 2026/27 rates for England, Wales and Northern Ireland, with bands and allowances assumed to rise with inflation. {{taxFreeRule}} Tax-free cash already taken is not counted. From 2029 only £2,000 a year of salary sacrifice avoids National Insurance. {{orderRule}} Money is taken at the start of the year; each pot otherwise stays invested, and payments stop when it is empty. When one plan ends, the remaining pot passes to the other person, who draws from it as needed, tax-free if the plan ended before age 75 and taxed as income otherwise; the State and defined benefit pensions of that plan stop, and household spending drops to two thirds. Pension contributions are taken as today's money and rise with inflation, so they keep their buying power. Inheritance tax, survivor pensions and real pay rises are not modelled. {{spendingNote}} {{savingsRule}}; lump sums are taken as today's money. Years are calendar years, except this year, which counts only the part still to come, from today. Relief at source assumes any higher-rate relief is claimed from HMRC.",
       "status": {
         "working": "Age {{age}}, working",
         "retired": "Age {{age}}, retired",

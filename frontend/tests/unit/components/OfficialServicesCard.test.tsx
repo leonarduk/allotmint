@@ -23,5 +23,9 @@ describe("OfficialServicesCard (#12133)", () => {
     for (const link of links) {
       expect(link).toHaveAttribute("rel", "noopener noreferrer");
     }
+    // The readiness caveat links to these two entries.
+    for (const id of ["official-fcaRegister", "official-pensionWise"]) {
+      expect(document.getElementById(id)).toBeInTheDocument();
+    }
   });
 });

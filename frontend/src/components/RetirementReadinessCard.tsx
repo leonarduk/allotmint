@@ -414,6 +414,15 @@ export default function RetirementReadinessCard({ owner }: { owner: string }) {
               <li key={caveat}>{caveat}</li>
             ))}
           </ul>
+          {/* Where to take the adviser caveat, in the card below (#12133). */}
+          <p className="flex flex-wrap gap-x-4 text-xs">
+            <a href="#official-fcaRegister" className="underline">
+              {t('officialServices.adviserLink')}
+            </a>
+            <a href="#official-pensionWise" className="underline">
+              {t('officialServices.guidanceLink')}
+            </a>
+          </p>
         </>
       )}
     </section>

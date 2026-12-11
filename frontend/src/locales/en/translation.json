@@ -4966,6 +4966,8 @@
     "readOnlyBanner": "Read-only demo — sign in to use AllotMint"
   },
   "officialServices": {
+    "adviserLink": "Checking an adviser: the FCA register",
+    "guidanceLink": "Free guidance: Pension Wise",
     "title": "Check this elsewhere",
     "intro": "Official, non-commercial UK services for checking what AllotMint tells you. None of them is part of AllotMint.",
     "statePensionForecast": {

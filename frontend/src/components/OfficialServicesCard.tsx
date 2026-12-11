@@ -3,6 +3,7 @@ import { OFFICIAL_GUIDANCE_URLS } from "../utils/officialGuidance";
 import SectionCard from "./SectionCard";
 
 // Official, non-commercial UK services and the question each answers (#12133).
+// Each entry has the id `official-<service>`, which page caveats link to.
 const SERVICES = [
   "statePensionForecast",
   "niRecord",
@@ -34,7 +35,7 @@ export default function OfficialServicesCard() {
       </p>
       <dl className="mt-3 space-y-3">
         {SERVICES.map((service) => (
-          <div key={service}>
+          <div key={service} id={`official-${service}`}>
             <dt className="font-medium">
               <ExternalLink href={OFFICIAL_GUIDANCE_URLS[service]}>
                 {t(`officialServices.${service}.name`)}

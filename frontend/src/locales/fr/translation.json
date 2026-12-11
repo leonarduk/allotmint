@@ -4973,6 +4973,8 @@
     "readOnlyBanner": "Démo en lecture seule – connectez-vous pour utiliser AllotMint"
   },
   "officialServices": {
+    "adviserLink": "Vérifier un conseiller : le registre de la FCA",
+    "guidanceLink": "Orientation gratuite : Pension Wise",
     "title": "Vérifiez ailleurs",
     "intro": "Des services britanniques officiels et non commerciaux (en anglais) pour vérifier ce qu'AllotMint vous indique. Aucun ne fait partie d'AllotMint.",
     "statePensionForecast": {

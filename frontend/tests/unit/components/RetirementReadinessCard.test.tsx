@@ -380,6 +380,19 @@ describe('RetirementReadinessCard', () => {
     expect(headline).not.toHaveTextContent('Out of date');
   });
 
+  it('links the adviser caveat to the matching official services (#12133)', async () => {
+    mockLatest.mockResolvedValue(report);
+    mockHistory.mockResolvedValue({ owner: 'alex', trend });
+    render(<RetirementReadinessCard owner="alex" />);
+
+    expect(
+      await screen.findByRole('link', { name: /FCA register/ })
+    ).toHaveAttribute('href', '#official-fcaRegister');
+    expect(
+      screen.getByRole('link', { name: /Pension Wise/ })
+    ).toHaveAttribute('href', '#official-pensionWise');
+  });
+
   it('shows a model narrative when there is one', async () => {
     mockLatest.mockResolvedValue({
       ...report,

@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
-import type { OwnerSummary, PensionPlanChange } from "../api";
+import type { PensionPlanChange } from "../api";
+import type { OwnerSummary } from "../types";
 import type { usePensionSettings } from "../hooks/usePensionSettings";
 
 type Plan = ReturnType<typeof usePensionSettings>;

@@ -438,6 +438,8 @@ type Household = {
   today?: Date;
   /** Scales every year's spending, for a what-if; 1 when omitted. */
   spendingFactor?: number;
+  /** Scales every pot once, in `year`, for a what-if market fall. */
+  potFall?: { year: number; factor: number };
   pots: Pot[];
   drawdown: Drawdown;
   /** Annuities already bought, with the year of purchase. */
@@ -730,6 +732,10 @@ function cashflowYear(
     pots,
     people.map((p, i) => ({ owner: p.owner, ...timelines[i] }))
   );
+  // Before the year's draws, so the draws and growth start from the lower pot.
+  if (year === household.potFall?.year) {
+    for (const pot of pots) pot.balance *= household.potFall.factor;
+  }
   const statuses = timelines.map((timeline) => timeline.status);
   const lumpSum = lumpSumsIn(people, year);
   const {
@@ -922,6 +928,17 @@ function savingsGrowthFactor(people: CashflowPerson[], pct?: number): number {
   return (1 + pct / 100) / (1 + inflation / 100);
 }
 
+/** The first table year in which anyone is retired. */
+const firstRetiredYear = (people: CashflowPerson[], currentYear: number) =>
+  Math.max(
+    currentYear,
+    Math.min(
+      ...people.map(
+        (person) => birthYear(person) + person.forecast.retirement_age
+      )
+    )
+  );
+
 /**
  * Household cashflow by calendar year, from the current year until the last
  * person's plan ends, in the price basis of the forecasts passed in. A year's
@@ -943,6 +960,10 @@ function savingsGrowthFactor(people: CashflowPerson[], pct?: number): number {
  *
  * `options.spendingFactor` scales the household's spending in every year,
  * working and retired, for a read-only what-if (#12076).
+ *
+ * `options.retirementPotFactor` scales every pension pot once, at the start of
+ * the first year anyone is retired, for a read-only what-if (#12121). Savings
+ * and the pots' growth rate are unchanged.
  */
 export function buildCashflow(
   people: CashflowPerson[],
@@ -955,6 +976,7 @@ export function buildCashflow(
     drawdown?: Drawdown;
     savingsGrowthPct?: number;
     spendingFactor?: number;
+    retirementPotFactor?: number;
   } = {}
 ): CashflowRow[] {
   const last = Math.max(
@@ -969,6 +991,13 @@ export function buildCashflow(
     current,
     today: options.today,
     spendingFactor: options.spendingFactor,
+    potFall:
+      options.retirementPotFactor === undefined
+        ? undefined
+        : {
+            year: firstRetiredYear(people, currentYear),
+            factor: options.retirementPotFactor,
+          },
     drawdown: options.drawdown ?? DEFAULT_DRAWDOWN,
     pots: startingPots(people, options.drawdown ?? DEFAULT_DRAWDOWN),
     annuities: new Map(),

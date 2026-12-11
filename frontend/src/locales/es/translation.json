@@ -2008,10 +2008,19 @@
     "currentAge": "Edad actual: {{age}}",
     "employerContributionLabel": "Aportación del empleador",
     "growthAssumption": "Suposición de crecimiento (%):",
+    "loadError": {
+      "heading": "No se pudo cargar tu plan de pensiones",
+      "body": "No se muestra ninguna cifra porque no pudimos leer tus datos guardados. No se ha cambiado nada.",
+      "details": "Detalles",
+      "planAlone": "Planificar sin pareja"
+    },
     "header": {
+      "defaultFigure": "Cifra predeterminada, aún sin guardar",
       "contributionDefaultHelper": "Valor de ejemplo inicial -- ajusta el control deslizante a la aportación real.",
       "deathAgeHelper": "Hasta qué edad planificar la jubilación. Por defecto, 90.",
       "deathAgeLabel": "Planificar hasta la edad",
+      "deathAgeChoice": "El plan termina a esta edad porque usted la ha elegido, no porque nadie sepa cuánto vivirá.",
+      "lifeExpectancyLink": "Calculadora de esperanza de vida de la ONS (en inglés)",
       "employeeContribution": "Tu aportación mensual a la pensión",
       "employerContribution": "Aportación del empleador",
       "heading": "Controla tus aportaciones de un vistazo",
@@ -2110,7 +2119,10 @@
       "noLumpSumsEntered": "no hay sumas puntuales previstas dentro del plan, así que no hay nada que quitar.",
       "growth": "Crecimiento de la inversión de la pensión del {{to}} % anual en lugar del {{from}} %:",
       "growthLowestLabel": "Menor crecimiento de la inversión de la pensión:",
-      "growthLowest": "su plan ya usa la opción de crecimiento más baja, así que no hay un nivel inferior."
+      "growthLowest": "su plan ya usa la opción de crecimiento más baja, así que no hay un nivel inferior.",
+      "longerPlan": "El plan llega hasta los {{age}}:",
+      "longerPlanBoth": "Cada plan llega al menos hasta los {{age}}:",
+      "potFall": "Los fondos de pensión caen un {{percent}} % en el primer año de jubilación y luego crecen según lo previsto (un ejemplo, no una previsión):"
     },
     "jumpToResult": "Ir al resultado",
     "forecastButton": "Pronosticar",

@@ -2008,10 +2008,19 @@
     "currentAge": "Âge actuel : {{age}}",
     "employerContributionLabel": "Contribution de l'employeur",
     "growthAssumption": "Hypothèse de croissance (%) :",
+    "loadError": {
+      "heading": "Votre plan de retraite n'a pas pu être chargé",
+      "body": "Aucun chiffre n'est affiché, car vos informations enregistrées n'ont pas pu être lues. Rien n'a été modifié.",
+      "details": "Détails",
+      "planAlone": "Planifier sans partenaire"
+    },
     "header": {
+      "defaultFigure": "Valeur par défaut, pas encore enregistrée",
       "contributionDefaultHelper": "Valeur de départ à titre d'exemple -- ajustez le curseur selon la cotisation réelle.",
       "deathAgeHelper": "Jusqu'à quel âge planifier la retraite. Par défaut : 90.",
       "deathAgeLabel": "Planifier jusqu'à l'âge de",
+      "deathAgeChoice": "Le plan s'arrête à cet âge parce que vous l'avez choisi, et non parce que quiconque sait combien de temps vous vivrez.",
+      "lifeExpectancyLink": "Calculateur d'espérance de vie de l'ONS (en anglais)",
       "employeeContribution": "Votre cotisation retraite mensuelle",
       "employerContribution": "Contribution de l'employeur",
       "heading": "Suivez vos cotisations en un coup d’œil",
@@ -2110,7 +2119,10 @@
       "noLumpSumsEntered": "aucune somme ponctuelle prévue ne tombe dans la durée du plan, il n'y a donc rien à retirer.",
       "growth": "Croissance des placements de la retraite de {{to}} % par an au lieu de {{from}} % :",
       "growthLowestLabel": "Croissance plus faible des placements de la retraite :",
-      "growthLowest": "votre plan utilise déjà le choix de croissance le plus bas, il n'y a pas de niveau inférieur."
+      "growthLowest": "votre plan utilise déjà le choix de croissance le plus bas, il n'y a pas de niveau inférieur.",
+      "longerPlan": "Le plan va jusqu'à {{age}} ans :",
+      "longerPlanBoth": "Chaque plan va au moins jusqu'à {{age}} ans :",
+      "potFall": "Les fonds de pension baissent de {{percent}} % la première année de retraite, puis croissent comme prévu (une illustration, pas une prévision) :"
     },
     "jumpToResult": "Aller au résultat",
     "forecastButton": "Prévoir",

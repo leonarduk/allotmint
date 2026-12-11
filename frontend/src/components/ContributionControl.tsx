@@ -56,6 +56,20 @@ export default function ContributionControl(props: Props) {
   const percent = settings[basis] === 'percent';
   const inputId = `${owner}-${basis}`;
 
+  // A page default shown now could be mistaken for the saved figure.
+  if (props.loading) {
+    return (
+      <div className="space-y-2">
+        <p className="text-sm font-medium text-[var(--surface-muted-color)]">
+          {props.label}
+        </p>
+        <p role="status" className={NOTE_CLASS}>
+          {t('common.loading')}
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-2">
       {percent ? <PercentInput {...props} /> : <AmountSlider {...props} />}
@@ -83,9 +97,9 @@ export default function ContributionControl(props: Props) {
 
 /** The slider stops at whatever the other contribution leaves of the allowance. */
 function AmountSlider(props: Props) {
-  const { side, settings, update, formatMoney, loading } = props;
+  const { side, settings, update, formatMoney } = props;
   const { t } = useTranslation();
-  const unsaved = !loading && settings[SIDES[side].amount] === undefined;
+  const unsaved = settings[SIDES[side].amount] === undefined;
   const paid = monthlyContributions(settings);
   const other = side === 'own' ? paid.employer : paid.own;
   return (

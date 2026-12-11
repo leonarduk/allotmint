@@ -30,6 +30,7 @@ import PersonCashFields from "../components/PersonCashFields";
 import ContributionControl, { TaperWarning } from "../components/ContributionControl";
 import PensionIncomeBreakdownTable from "../components/PensionIncomeBreakdownTable";
 import PensionContributionGapNote from "../components/PensionContributionGapNote";
+import PensionLoadError from "../components/PensionLoadError";
 import ContributionStartField from "../components/ContributionStartField";
 import { monthlyContributions } from "../utils/pensionContributions";
 import { forecastInputsKey } from "../utils/pensionForecastInputs";
@@ -98,9 +99,15 @@ import { joinNodes, withNode } from "../utils/accountSentences";
 import TaxRulesWarning from "../components/TaxRulesWarning";
 import { isModeEnabled } from "../routes/registry";
 
+// Linked rather than quoted: the app states no chance of living to any age.
+const ONS_LIFE_EXPECTANCY_URL =
+  "https://www.ons.gov.uk/peoplepopulationandcommunity/healthandsocialcare/healthandlifeexpectancies/articles/lifeexpectancycalculator/2019-06-07";
+
 export default function PensionForecast() {
   const [owners, setOwners] = useState<OwnerSummary[]>([]);
   const [ownersLoaded, setOwnersLoaded] = useState(false);
+  const [ownersError, setOwnersError] = useState<string | null>(null);
+  const [ownersAttempt, setOwnersAttempt] = useState(0);
   const { selectedOwner, setSelectedOwner } = useRoute();
   const [owner, setOwner] = useState("");
   const {
@@ -110,6 +117,7 @@ export default function PensionForecast() {
     loading: ownSettingsLoading,
     readOnly,
     savedVersion,
+    reload: reloadSettings,
   } = usePensionSettings(owner);
   // Planning together is optional: it needs a saved partner who still exists.
   const partner =
@@ -128,6 +136,7 @@ export default function PensionForecast() {
   const forecastBlocked =
     needsSalary ||
     ownSettingsLoading ||
+    settingsError?.kind === "load" ||
     partnerPlan.loading ||
     partnerPlan.error?.kind === "load";
   const formRef = useRef<HTMLFormElement>(null);
@@ -308,6 +317,23 @@ export default function PensionForecast() {
   const snapshotLoading =
     !ownersLoaded || (owners.length > 0 && !owner) || ownSettingsLoading;
   const loadingText = t("pensionForecast.snapshot.loading");
+  const contributionsLoading = snapshotLoading || partnerPlan.loading;
+  // Marked on the cards so a page default is never read as a saved figure.
+  const usesDefault = (side: "own" | "employer") =>
+    [settings, ...(partner ? [partnerPlan.settings] : [])].some((saved) => {
+      if (side === "own") {
+        return saved.savings_basis === "percent"
+          ? saved.savings_percent === undefined
+          : saved.monthly_savings === undefined;
+      }
+      return saved.employer_basis === "percent"
+        ? saved.employer_percent === undefined
+        : saved.employer_contribution_monthly === undefined;
+    });
+  const defaultNote = (side: "own" | "employer") =>
+    !contributionsLoading && usesDefault(side)
+      ? t("pensionForecast.header.defaultFigure")
+      : undefined;
 
   const totalMonthlyContribution = monthlySavings + employerContributionMonthly;
   // The snapshot's contributions cover the same people as its pot (#11910).
@@ -320,13 +346,19 @@ export default function PensionForecast() {
   const snapshotTotal = snapshotOwn + snapshotEmployer;
 
   useEffect(() => {
+    setOwnersLoaded(false);
+    setOwnersError(null);
     getOwners()
       .then((os) => {
         setOwners(sanitizeOwners(os));
       })
-      .catch(() => setOwners([]))
+      .catch((ex: unknown) => {
+        console.warn("Could not load owners for the pension forecast", ex);
+        setOwners([]);
+        setOwnersError(ex instanceof Error ? ex.message : String(ex));
+      })
       .finally(() => setOwnersLoaded(true));
-  }, []);
+  }, [ownersAttempt]);
 
   // Route owner wins, else the signed-in user's owner, else owners[0] (#10753).
   const defaultOwner = useDefaultOwner(owners, selectedOwner);
@@ -522,20 +554,25 @@ export default function PensionForecast() {
   // Built by the same helpers as the plan status, so the two agree (#12071).
   const fetchPartnerForecast = (
     investmentGrowthPct: number = selectedCareerPath.investmentGrowthPct,
-  ) =>
-    getPensionForecast(
-      partnerForecastRequest(
-        partner,
-        partnerPlan.settings,
-        // The default the partner's field shows, as for the owner's own.
-        partnerProfile?.state_pension_age,
-        investmentGrowthPct,
-      ),
-    ).catch((ex: unknown) => {
+    // A what-if can ask for a longer plan, never a shorter one.
+    planAtLeast = 0,
+  ) => {
+    const request = partnerForecastRequest(
+      partner,
+      partnerPlan.settings,
+      // The default the partner's field shows, as for the owner's own.
+      partnerProfile?.state_pension_age,
+      investmentGrowthPct,
+    );
+    return getPensionForecast({
+      ...request,
+      deathAge: Math.max(request.deathAge, planAtLeast),
+    }).catch((ex: unknown) => {
       // Say whose forecast failed; the two share one error line.
       const message = ex instanceof Error ? ex.message : String(ex);
       throw new Error(`${ownerName(partner)}: ${message}`);
     });
+  };
 
   const cashflowPerson = (
     id: string,
@@ -543,15 +580,17 @@ export default function PensionForecast() {
     saved: PensionForecastSettings,
   ): CashflowPerson => savedCashflowPerson(id, ownerName(id), forecast, saved);
 
-  // The owner's forecast for the inputs on screen. A given age or growth rate
-  // only changes what is asked for: the comparison never saves it (#11871).
+  // The owner's forecast for the inputs on screen. A given age, growth rate or
+  // longer plan only changes what is asked for: the comparison never saves it
+  // (#11871, #12121).
   const requestOwnForecast = (
     age?: number,
     investmentGrowthPct: number = selectedCareerPath.investmentGrowthPct,
+    planAtLeast = 0,
   ) =>
     getPensionForecast({
       ...ownForecastRequest(owner, settings, monthlySpending, {
-        deathAge,
+        deathAge: Math.max(deathAge, planAtLeast),
         retirementAge:
           age ??
           (plannedRetirementAge ? Number(plannedRetirementAge) : undefined),
@@ -562,12 +601,12 @@ export default function PensionForecast() {
       investmentGrowthPct,
     });
 
-  // Everyone's forecast at another growth rate, for a what-if. The growth
-  // choice is the household's, so a partner's pot moves with it.
-  const peopleAtGrowth = async (pct: number) => {
+  // Everyone's forecast at another growth rate or with a longer plan, for a
+  // what-if. The change is the household's, so a partner's moves too.
+  const peopleWith = async (pct: number, planAtLeast = 0) => {
     const [own, other] = await Promise.all([
-      requestOwnForecast(undefined, pct),
-      partner ? fetchPartnerForecast(pct) : null,
+      requestOwnForecast(undefined, pct, planAtLeast),
+      partner ? fetchPartnerForecast(pct, planAtLeast) : null,
     ]);
     const household = [cashflowPerson(owner, own, settings)];
     if (other) {
@@ -800,6 +839,38 @@ export default function PensionForecast() {
     );
   }
 
+  // Page defaults would read as saved figures, so nothing is shown until the
+  // owner list and everyone's saved inputs have been read (#12124).
+  const partnerLoadError =
+    partnerPlan.error?.kind === "load" ? partnerPlan.error.message : null;
+  const loadError =
+    ownersError ??
+    (settingsError?.kind === "load" ? settingsError.message : null) ??
+    (partnerLoadError === null
+      ? null
+      : `${ownerName(partner)}: ${partnerLoadError}`);
+  if (loadError !== null) {
+    return (
+      <PensionLoadError
+        detail={loadError}
+        onRetry={() => {
+          if (ownersError !== null) setOwnersAttempt((n) => n + 1);
+          if (settingsError?.kind === "load") reloadSettings();
+          if (partnerLoadError !== null) partnerPlan.reload();
+        }}
+        owners={owners}
+        owner={owner}
+        onSelectOwner={handleSelectOwner}
+        // A partner who cannot be read must not lock the owner out.
+        onPlanAlone={
+          partnerLoadError !== null
+            ? () => update({ partner: undefined })
+            : undefined
+        }
+      />
+    );
+  }
+
   return (
     <form ref={formRef} onSubmit={handleSubmit} className="space-y-6">
       <h1 className="text-2xl md:text-4xl">
@@ -1002,10 +1073,13 @@ export default function PensionForecast() {
           <SnapshotStat
             label={t("pensionForecast.header.employeeContribution")}
             value={
-              snapshotLoading ? loadingText : currencyFormatter.format(snapshotOwn)
+              contributionsLoading
+                ? loadingText
+                : currencyFormatter.format(snapshotOwn)
             }
+            note={defaultNote("own")}
             helper={
-              snapshotLoading
+              contributionsLoading
                 ? undefined
                 : partnerContributions
                 ? [
@@ -1025,12 +1099,13 @@ export default function PensionForecast() {
           <SnapshotStat
             label={t("pensionForecast.header.employerContribution")}
             value={
-              snapshotLoading
+              contributionsLoading
                 ? loadingText
                 : currencyFormatter.format(snapshotEmployer)
             }
+            note={defaultNote("employer")}
             helper={
-              snapshotLoading
+              contributionsLoading
                 ? undefined
                 : [
               t("pensionForecast.header.totalContribution", {
@@ -1071,6 +1146,10 @@ export default function PensionForecast() {
             monthlyBudget={monthlyExpenses(budget, new Date().getFullYear())}
             retirementSpending={retirementSpendingNote}
             formatMoney={(value) => currencyFormatter.format(value)}
+            onRetry={() => {
+              if (ownerPortfolio.failed) ownerPortfolio.reload();
+              if (partnerPortfolio.failed) partnerPortfolio.reload();
+            }}
           />
         )}
       </section>
@@ -1162,7 +1241,7 @@ export default function PensionForecast() {
                 "pensionForecast.monthlySavingsLabel",
                 "Your monthly pension contribution",
               )}
-              loading={ownSettingsLoading}
+              loading={snapshotLoading}
               settings={settings}
               update={update}
               formatMoney={(value) => currencyFormatter.format(value)}
@@ -1173,7 +1252,7 @@ export default function PensionForecast() {
               name={ownerName(owner)}
               id="employer-contribution"
               label={t("pensionForecast.employerContributionLabel")}
-              loading={ownSettingsLoading}
+              loading={snapshotLoading}
               settings={settings}
               update={update}
               formatMoney={(value) => currencyFormatter.format(value)}
@@ -1182,6 +1261,7 @@ export default function PensionForecast() {
               value={settings.contribution_start_date}
               onChange={(value) => update({ contribution_start_date: value })}
             />
+            {!snapshotLoading && (
             <p
               className={`text-xs ${
                 totalMonthlyContribution >= PENSION_MONTHLY_ALLOWANCE_GBP
@@ -1196,6 +1276,7 @@ export default function PensionForecast() {
                 annualLimit: currencyFormatter.format(PENSION_ANNUAL_ALLOWANCE_GBP),
               })}
             </p>
+            )}
             <TaperWarning
               name={ownerName(owner)}
               settings={settings}
@@ -1388,7 +1469,16 @@ export default function PensionForecast() {
                   aria-describedby="death-age-description"
                 />
                 <p id="death-age-description" className="text-xs text-[var(--surface-muted-color)]">
-                  {t("pensionForecast.header.deathAgeHelper")}
+                  {t("pensionForecast.header.deathAgeHelper")}{" "}
+                  {t("pensionForecast.header.deathAgeChoice")}{" "}
+                  <a
+                    href={ONS_LIFE_EXPECTANCY_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline"
+                  >
+                    {t("pensionForecast.header.lifeExpectancyLink")}
+                  </a>
                 </p>
               </div>
               <div className="space-y-2">
@@ -1614,9 +1704,19 @@ export default function PensionForecast() {
                     from: selectedCareerPath.investmentGrowthPct,
                     to: lowerCareerPath.investmentGrowthPct,
                     load: () =>
-                      peopleAtGrowth(lowerCareerPath.investmentGrowthPct),
+                      peopleWith(lowerCareerPath.investmentGrowthPct),
                   }
                 }
+                longerPlan={{
+                  until: partner
+                    ? Math.min(
+                        deathAge,
+                        partnerPlan.settings.death_age ?? DEFAULT_DEATH_AGE,
+                      )
+                    : deathAge,
+                  load: (age) =>
+                    peopleWith(selectedCareerPath.investmentGrowthPct, age),
+                }}
                 formatMoney={formatProjectedMoney}
               />
             )}
@@ -1724,15 +1824,18 @@ function SnapshotStat({
   label,
   value,
   helper,
+  note,
 }: {
   label: string;
   value: string;
   helper?: string;
+  note?: string;
 }) {
   return (
     <div className="rounded-2xl bg-white/10 p-4">
       <dt className="text-sm font-medium text-blue-100">{label}</dt>
       <dd className="mt-2 text-2xl font-semibold">{value}</dd>
+      {note && <p className="mt-1 text-xs text-amber-200">{note}</p>}
       {helper && <p className="mt-1 text-xs text-blue-100">{helper}</p>}
     </div>
   );

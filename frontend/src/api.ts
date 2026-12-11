@@ -438,9 +438,10 @@ export function createClient(
       // is left as-is — those are already swallowed by hooks' `cancelled`
       // checks and aren't a "request stalled" condition.
       if (timedOut.current) {
-        const timeoutErr = new Error(
-          `Request timed out after ${Math.round(timeoutMs / 1000)}s: ${safeUrl}`,
-        );
+        // The URL stays out of the message, which pages show to the user.
+        const seconds = Math.round(timeoutMs / 1000);
+        console.warn(`Request timed out after ${seconds}s: ${safeUrl}`);
+        const timeoutErr = new Error(`Request timed out after ${seconds}s`);
         (timeoutErr as any).timeout = true;
         throw timeoutErr;
       }
@@ -457,7 +458,8 @@ export function createClient(
       // instead of a bare "HTTP 401 - Unauthorized" (#6058).
       let message = TRANSIENT_HTTP_STATUSES.has(res.status)
         ? "The backend service is temporarily unavailable. Please try again."
-        : `HTTP ${res.status} - ${res.statusText} (${safeUrl})`;
+        : `HTTP ${res.status} - ${res.statusText}`;
+      console.warn(`HTTP ${res.status} from ${safeUrl}`);
       let code: string | undefined;
       let body: any;
       try {

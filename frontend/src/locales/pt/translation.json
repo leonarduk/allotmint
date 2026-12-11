@@ -2008,10 +2008,19 @@
     "currentAge": "Idade atual: {{age}}",
     "employerContributionLabel": "Contribuição do empregador",
     "growthAssumption": "Suposição de crescimento (%):",
+    "loadError": {
+      "heading": "Não foi possível carregar o seu plano de pensões",
+      "body": "Não são apresentados valores porque não conseguimos ler os dados guardados. Nada foi alterado.",
+      "details": "Detalhes",
+      "planAlone": "Planear sem parceiro"
+    },
     "header": {
+      "defaultFigure": "Valor predefinido, ainda não guardado",
       "contributionDefaultHelper": "Valor inicial de exemplo -- ajuste o controlo deslizante para a contribuição real.",
       "deathAgeHelper": "Até que idade planear a reforma. Padrão: 90.",
       "deathAgeLabel": "Planear até à idade de",
+      "deathAgeChoice": "O plano termina nesta idade porque a escolheu, não porque alguém saiba quanto tempo vai viver.",
+      "lifeExpectancyLink": "Calculadora de esperança de vida do ONS (em inglês)",
       "employeeContribution": "A sua contribuição mensal para a pensão",
       "employerContribution": "Contribuição do empregador",
       "heading": "Acompanhe suas contribuições de relance",
@@ -2110,7 +2119,10 @@
       "noLumpSumsEntered": "não há somas pontuais previstas dentro do plano, por isso não há nada a retirar.",
       "growth": "Crescimento do investimento da pensão de {{to}}% ao ano em vez de {{from}}%:",
       "growthLowestLabel": "Menor crescimento do investimento da pensão:",
-      "growthLowest": "o seu plano já usa a opção de crescimento mais baixa, por isso não há um nível inferior."
+      "growthLowest": "o seu plano já usa a opção de crescimento mais baixa, por isso não há um nível inferior.",
+      "longerPlan": "O plano vai até aos {{age}}:",
+      "longerPlanBoth": "Cada plano vai pelo menos até aos {{age}}:",
+      "potFall": "Os fundos de pensão caem {{percent}}% no primeiro ano de reforma e depois crescem como planeado (uma ilustração, não uma previsão):"
     },
     "jumpToResult": "Ir para o resultado",
     "forecastButton": "Prever",

@@ -2008,10 +2008,19 @@
     "currentAge": "Età attuale: {{age}}",
     "employerContributionLabel": "Contributo del datore di lavoro",
     "growthAssumption": "Ipotesi di crescita (%):",
+    "loadError": {
+      "heading": "Impossibile caricare il tuo piano pensionistico",
+      "body": "Non viene mostrata alcuna cifra perché non è stato possibile leggere i dati salvati. Non è stato modificato nulla.",
+      "details": "Dettagli",
+      "planAlone": "Pianifica senza partner"
+    },
     "header": {
+      "defaultFigure": "Valore predefinito, non ancora salvato",
       "contributionDefaultHelper": "Valore iniziale di esempio -- regola il cursore in base al contributo effettivo.",
       "deathAgeHelper": "Fino a che età pianificare la pensione. Predefinito: 90.",
       "deathAgeLabel": "Pianifica fino all'età di",
+      "deathAgeChoice": "Il piano termina a questa età perché l'ha scelta lei, non perché qualcuno sappia quanto vivrà.",
+      "lifeExpectancyLink": "Calcolatore dell'aspettativa di vita dell'ONS (in inglese)",
       "employeeContribution": "Il tuo contributo pensionistico mensile",
       "employerContribution": "Contributo del datore di lavoro",
       "heading": "Tieni traccia dei contributi a colpo d’occhio",
@@ -2110,7 +2119,10 @@
       "noLumpSumsEntered": "nessuna somma una tantum prevista rientra nel piano, quindi non c’è nulla da togliere.",
       "growth": "Crescita degli investimenti della pensione del {{to}}% l'anno invece del {{from}}%:",
       "growthLowestLabel": "Crescita più bassa degli investimenti della pensione:",
-      "growthLowest": "il tuo piano usa già la scelta di crescita più bassa, quindi non c’è un livello inferiore."
+      "growthLowest": "il tuo piano usa già la scelta di crescita più bassa, quindi non c’è un livello inferiore.",
+      "longerPlan": "Il piano arriva fino a {{age}} anni:",
+      "longerPlanBoth": "Ogni piano arriva almeno fino a {{age}} anni:",
+      "potFall": "I fondi pensione calano del {{percent}}% nel primo anno di pensione, poi crescono come previsto (un esempio, non una previsione):"
     },
     "jumpToResult": "Vai al risultato",
     "forecastButton": "Prevedi",

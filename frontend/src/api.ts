@@ -518,7 +518,22 @@ export function createClient(
     return res.text();
   }
 
-  return { setAuthToken, getStoredAuthToken, login, logout, fetchJson, fetchJsonWithHeaders, fetchText };
+  // Same again for a binary download (the backup zip, #12101).
+  async function fetchBlob(url: string, init: RequestInit = {}): Promise<Blob> {
+    const res = await sendAuthenticated(url, init);
+    return res.blob();
+  }
+
+  return {
+    setAuthToken,
+    getStoredAuthToken,
+    login,
+    logout,
+    fetchJson,
+    fetchJsonWithHeaders,
+    fetchText,
+    fetchBlob,
+  };
 }
 
 // Use a dynamic fetch that resolves to the current global fetch implementation
@@ -538,6 +553,7 @@ export const logout = defaultClient.logout;
 export const fetchJson = defaultClient.fetchJson;
 export const fetchJsonWithHeaders = defaultClient.fetchJsonWithHeaders;
 export const fetchText = defaultClient.fetchText;
+export const fetchBlob = defaultClient.fetchBlob;
 
 /* ------------------------------------------------------------------ */
 /* API wrappers                                                        */
@@ -5337,3 +5353,66 @@ export const updateBotSettings = (id: string, settings: Record<string, unknown>)
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(settings),
   });
+
+// ───────────── Backup & restore (#12101) ─────────────
+export interface BackupNotIncluded {
+  what: string;
+  reason: string;
+}
+
+export interface BackupSummary {
+  owners: { owner: string; documents: number }[];
+  /** Documents that could not be read, or would not pass a restore's checks. */
+  problems: string[];
+  not_included: BackupNotIncluded[];
+  /** False when this deployment's data is read-only. */
+  can_restore: boolean;
+}
+
+export type BackupChange = "added" | "changed" | "removed" | "unchanged" | "kept_read_only";
+
+export interface BackupOwnerPreview {
+  owner: string;
+  restorable: boolean;
+  blocked: "not_allowed" | "needs_admin" | null;
+  new_owner: boolean;
+  changes: { path: string; change: BackupChange }[];
+}
+
+export interface BackupPreview {
+  archive_sha256: string;
+  created_at: string;
+  schema_version: number;
+  owners: BackupOwnerPreview[];
+  not_included: BackupNotIncluded[];
+}
+
+export interface BackupRestoreResult {
+  status: "restored";
+  owners: { owner: string; written: string[]; removed: string[]; kept_read_only: string[] }[];
+}
+
+/** What a backup of the owners the user can see would hold. */
+export const getBackupSummary = () => fetchJson<BackupSummary>(`${API_BASE}/data-backup/summary`);
+
+/** The backup zip of every owner the user can see. */
+export const downloadBackup = () => fetchBlob(`${API_BASE}/data-backup/export`);
+
+const backupForm = (file: File) => {
+  const formData = new FormData();
+  formData.append("file", file);
+  return formData;
+};
+
+/** Check an uploaded backup in full and say what restoring it would change. Writes nothing. */
+export const previewBackup = (file: File) =>
+  fetchJson<BackupPreview>(`${API_BASE}/data-backup/preview`, { method: "POST", body: backupForm(file) });
+
+/** Restore ``owners`` from the backup that was previewed as ``archiveSha256``. */
+export const restoreBackup = (file: File, owners: string[], archiveSha256: string) => {
+  const formData = backupForm(file);
+  owners.forEach((owner) => formData.append("owners", owner));
+  formData.append("archive_sha256", archiveSha256);
+  formData.append("confirm", "true");
+  return fetchJson<BackupRestoreResult>(`${API_BASE}/data-backup/restore`, { method: "POST", body: formData });
+};

@@ -263,6 +263,7 @@
       "virtual": "Virtual portfolio",
       "accounts": "Accounts",
       "alertsettings": "Alert Settings",
+      "backup": "Backup & Restore",
       "assetMix": "Asset Mix",
       "allocation": "Allocation",
       "awscosts": "AWS Costs",
@@ -4988,7 +4989,8 @@
       "pension": "Plan retirement for you and a partner: contributions, State and other pensions, a household budget, savings, the order pots are drawn, staged tax-free cash and an optional annuity quote, shown in today's money.",
       "taxtools": "Check ISA and pension allowance use, and compare planned and recorded pension payments. Its Tax Harvest tab models loss harvesting, and its Cash Drag tab shows what idle cash could earn.",
       "settings": "Per-owner trading rules: minimum holding period, monthly trade limit and instruments exempt from approval.",
-      "alertsettings": "Configure the thresholds that trigger portfolio alerts."
+      "alertsettings": "Configure the thresholds that trigger portfolio alerts.",
+      "backup": "Download all of your data as one file, and restore it from that file after checking what would change."
     },
     "startHere": {
       "title": "Planning for retirement: start here",
@@ -6305,5 +6307,47 @@
       "timeline": "See key dates"
     },
     "infoOnly": "Information only: the forecast's own result on the saved settings, not advice."
+  },
+  "backup": {
+    "intro": "Keep your own copy of everything you have entered, and put it back after a bad edit or when moving to another installation.",
+    "loading": "Loading…",
+    "notIncluded": "What a backup leaves out",
+    "download": {
+      "title": "Download my data",
+      "intro": "One zip file with every saved document of the people you can see, a spreadsheet copy of each ledger and holdings list, and a manifest with a checksum for each file.",
+      "none": "There is no data to back up.",
+      "ownerLine": "{{owner}}: {{count}} saved documents",
+      "problems": "These documents could not be read or would not pass a restore check. Fix them before relying on this backup:",
+      "busy": "Preparing…",
+      "button": "Download backup"
+    },
+    "restore": {
+      "title": "Restore from a backup",
+      "intro": "Choose a backup file. It is checked in full and nothing changes until you confirm. Each person you tick is replaced with exactly what the backup holds; everyone else is left alone.",
+      "readOnly": "This deployment's data is read-only, so it cannot be restored here.",
+      "file": "Backup file",
+      "checking": "Working…",
+      "made": "Backup made {{date}}.",
+      "confirm": "I understand the ticked people's current data will be replaced by the backup's.",
+      "button": "Restore the ticked people ({{count}})",
+      "needsAdmin": "Changes who can see this person, so only an admin can restore it.",
+      "notAllowed": "You can't restore this person: it is not one you can see, or restoring it would add a household user, which needs an admin.",
+      "noChanges": "Nothing would change.",
+      "newOwner": "New person",
+      "restoreColumn": "Restore",
+      "ownerColumn": "Person",
+      "changesColumn": "What would change",
+      "choose": "Restore {{owner}}",
+      "details": "Details",
+      "done": "Restore complete.",
+      "doneLine": "{{owner}}: {{written}} written, {{removed}} removed"
+    },
+    "change": {
+      "added": "added",
+      "changed": "changed",
+      "removed": "removed",
+      "unchanged": "unchanged",
+      "keptReadOnly": "kept (read-only)"
+    }
   }
 }

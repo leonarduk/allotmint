@@ -25,6 +25,7 @@ If you are onboarding, start with:
 - [`decisions/6517-market-list-surfaces.md`](decisions/6517-market-list-surfaces.md) — decision to retain Watchlist, Movers, and Screener as distinct workflows.
 - [`REPORT_WORKFLOW.md`](REPORT_WORKFLOW.md) — report generation and lifecycle notes.
 - [`transactions.md`](transactions.md) — transaction import and handling reference.
+- [`data-backup.md`](data-backup.md) — backup download and owner-by-owner restore.
 - [`value_at_risk.md`](value_at_risk.md) — VaR model and implementation notes.
 - [`historical_scenario_schema.md`](historical_scenario_schema.md) — schema for historical scenario data.
 - [`screener-builder.md`](screener-builder.md) — screener pipeline and builder behavior.

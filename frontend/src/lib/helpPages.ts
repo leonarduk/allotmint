@@ -188,6 +188,14 @@ export const HELP_COPY: HelpCopy[] = [
       'Configure the thresholds that trigger portfolio alerts.',
   },
   {
+    mode: 'backup',
+    titleKey: 'app.modes.backup',
+    titleDefault: 'Backup & Restore',
+    descriptionKey: 'help.pages.backup',
+    descriptionDefault:
+      'Download all of your data as one file, and restore it from that file after checking what would change.',
+  },
+  {
     mode: 'plot',
     titleKey: 'app.modes.plot',
     titleDefault: 'Plot Mode',

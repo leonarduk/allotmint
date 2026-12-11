@@ -263,6 +263,7 @@
       "virtual": "Portafoglio virtuale",
       "accounts": "Conti",
       "alertsettings": "Impostazioni di avviso",
+      "backup": "Backup e ripristino",
       "assetMix": "Mix di attività",
       "allocation": "Allocazione",
       "awscosts": "Costi AWS",
@@ -4995,7 +4996,8 @@
       "pension": "Proietta nel tempo i contributi e il valore della pensione.",
       "taxtools": "Controlla l'uso dei limiti ISA e pensionistici e confronta i versamenti pensionistici previsti e registrati. La scheda delle perdite fiscali le simula e la scheda del costo della liquidità mostra quanto potrebbe rendere il denaro inutilizzato.",
       "settings": "Regole operative per titolare: periodo minimo di detenzione, limite mensile di operazioni e strumenti esenti da approvazione.",
-      "alertsettings": "Configura le soglie che attivano gli avvisi del portafoglio."
+      "alertsettings": "Configura le soglie che attivano gli avvisi del portafoglio.",
+      "backup": "Scarica tutti i tuoi dati in un unico file e ripristinali da quel file dopo aver controllato cosa cambierebbe."
     },
     "startHere": {
       "title": "Planning for retirement: start here",
@@ -6312,5 +6314,47 @@
       "timeline": "Vedi le date chiave"
     },
     "infoOnly": "Solo a scopo informativo: il risultato della previsione con le impostazioni salvate, non una consulenza."
+  },
+  "backup": {
+    "intro": "Conserva una copia personale di tutto ciò che hai inserito e ripristinala dopo una modifica errata o quando passi a un'altra installazione.",
+    "loading": "Caricamento…",
+    "notIncluded": "Cosa non include un backup",
+    "download": {
+      "title": "Scarica i miei dati",
+      "intro": "Un file zip con ogni documento salvato delle persone che puoi vedere, una copia in foglio di calcolo di ogni registro movimenti ed elenco di posizioni, e un manifesto con un checksum per ogni file.",
+      "none": "Non ci sono dati da salvare.",
+      "ownerLine": "{{owner}}: {{count}} documenti salvati",
+      "problems": "Questi documenti non sono stati letti o non supererebbero un controllo di ripristino. Correggili prima di affidarti a questo backup:",
+      "busy": "Preparazione…",
+      "button": "Scarica backup"
+    },
+    "restore": {
+      "title": "Ripristina da un backup",
+      "intro": "Scegli un file di backup. Viene controllato per intero e nulla cambia finché non confermi. Ogni persona selezionata viene sostituita esattamente con il contenuto del backup; tutte le altre restano invariate.",
+      "readOnly": "I dati di questa installazione sono di sola lettura, quindi non possono essere ripristinati qui.",
+      "file": "File di backup",
+      "checking": "Elaborazione…",
+      "made": "Backup creato il {{date}}.",
+      "confirm": "Ho capito che i dati attuali delle persone selezionate saranno sostituiti da quelli del backup.",
+      "button": "Ripristina le persone selezionate ({{count}})",
+      "needsAdmin": "Cambia chi può vedere questa persona, quindi solo un amministratore può ripristinarla.",
+      "notAllowed": "Non puoi ripristinare questa persona: non è una che puoi vedere, oppure il ripristino aggiungerebbe un membro del nucleo familiare, il che richiede un amministratore.",
+      "noChanges": "Non cambierebbe nulla.",
+      "newOwner": "Nuova persona",
+      "restoreColumn": "Ripristina",
+      "ownerColumn": "Persona",
+      "changesColumn": "Cosa cambierebbe",
+      "choose": "Ripristina {{owner}}",
+      "details": "Dettagli",
+      "done": "Ripristino completato.",
+      "doneLine": "{{owner}}: {{written}} scritti, {{removed}} rimossi"
+    },
+    "change": {
+      "added": "aggiunto",
+      "changed": "modificato",
+      "removed": "rimosso",
+      "unchanged": "invariato",
+      "keptReadOnly": "mantenuto (sola lettura)"
+    }
   }
 }

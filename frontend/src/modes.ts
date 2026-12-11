@@ -39,7 +39,8 @@ export type Mode =
   | "plot"
   | "help"
   | "awscosts"
-  | "accounts";
+  | "accounts"
+  | "backup";
 
 export const MODES: Mode[] = [
   "group",
@@ -83,4 +84,5 @@ export const MODES: Mode[] = [
   "help",
   "awscosts",
   "accounts",
+  "backup",
 ];

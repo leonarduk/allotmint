@@ -263,6 +263,7 @@
       "virtual": "Cartera virtual",
       "accounts": "Cuentas",
       "alertsettings": "Configuración de alertas",
+      "backup": "Copia de seguridad y restauración",
       "assetMix": "Mezcla de activos",
       "allocation": "Asignación",
       "awscosts": "Costes de AWS",
@@ -4995,7 +4996,8 @@
       "pension": "Proyecte en el tiempo las aportaciones y el valor de su pensión.",
       "taxtools": "Revise el uso de los límites de ISA y pensión y compare las aportaciones a pensiones previstas y registradas. Su pestaña de realización de pérdidas modela pérdidas fiscales y su pestaña de coste del efectivo muestra lo que podría rendir el efectivo sin invertir.",
       "settings": "Reglas de operación por titular: periodo mínimo de tenencia, límite mensual de operaciones e instrumentos exentos de aprobación.",
-      "alertsettings": "Configure los umbrales que activan las alertas de la cartera."
+      "alertsettings": "Configure los umbrales que activan las alertas de la cartera.",
+      "backup": "Descargue todos sus datos en un solo archivo y restáurelos desde ese archivo después de comprobar qué cambiaría."
     },
     "startHere": {
       "title": "Planning for retirement: start here",
@@ -6312,5 +6314,47 @@
       "timeline": "Ver fechas clave"
     },
     "infoOnly": "Solo informativo: el propio resultado de la previsión con los ajustes guardados, no asesoramiento."
+  },
+  "backup": {
+    "intro": "Guarde su propia copia de todo lo que ha introducido y recupérela tras una edición errónea o al pasar a otra instalación.",
+    "loading": "Cargando…",
+    "notIncluded": "Lo que una copia de seguridad no incluye",
+    "download": {
+      "title": "Descargar mis datos",
+      "intro": "Un archivo zip con cada documento guardado de las personas que puede ver, una copia en hoja de cálculo de cada libro de movimientos y lista de posiciones, y un manifiesto con una suma de comprobación para cada archivo.",
+      "none": "No hay datos que copiar.",
+      "ownerLine": "{{owner}}: {{count}} documentos guardados",
+      "problems": "Estos documentos no se pudieron leer o no superarían una comprobación al restaurar. Corríjalos antes de confiar en esta copia:",
+      "busy": "Preparando…",
+      "button": "Descargar copia de seguridad"
+    },
+    "restore": {
+      "title": "Restaurar desde una copia de seguridad",
+      "intro": "Elija un archivo de copia de seguridad. Se comprueba por completo y nada cambia hasta que confirme. Cada persona que marque se sustituye exactamente por lo que contiene la copia; las demás no se tocan.",
+      "readOnly": "Los datos de esta instalación son de solo lectura, por lo que no se pueden restaurar aquí.",
+      "file": "Archivo de copia de seguridad",
+      "checking": "Procesando…",
+      "made": "Copia creada el {{date}}.",
+      "confirm": "Entiendo que los datos actuales de las personas marcadas se sustituirán por los de la copia.",
+      "button": "Restaurar las personas marcadas ({{count}})",
+      "needsAdmin": "Cambia quién puede ver a esta persona, así que solo un administrador puede restaurarla.",
+      "notAllowed": "No puede restaurar a esta persona: no es una que pueda ver, o restaurarla añadiría un usuario al hogar, lo que requiere un administrador.",
+      "noChanges": "No cambiaría nada.",
+      "newOwner": "Persona nueva",
+      "restoreColumn": "Restaurar",
+      "ownerColumn": "Persona",
+      "changesColumn": "Qué cambiaría",
+      "choose": "Restaurar {{owner}}",
+      "details": "Detalles",
+      "done": "Restauración completada.",
+      "doneLine": "{{owner}}: {{written}} escritos, {{removed}} eliminados"
+    },
+    "change": {
+      "added": "añadido",
+      "changed": "modificado",
+      "removed": "eliminado",
+      "unchanged": "sin cambios",
+      "keptReadOnly": "conservado (solo lectura)"
+    }
   }
 }

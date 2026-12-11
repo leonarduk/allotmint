@@ -263,6 +263,7 @@
       "virtual": "Carteira virtual",
       "accounts": "Contas",
       "alertsettings": "Configurações de alerta",
+      "backup": "Cópia de segurança e restauro",
       "assetMix": "Composição de ativos",
       "allocation": "Alocação",
       "awscosts": "Custos da AWS",
@@ -4995,7 +4996,8 @@
       "pension": "Projete no tempo as contribuições e o valor da sua pensão.",
       "taxtools": "Verifique a utilização dos limites de ISA e de pensão e compare as contribuições para pensões planeadas e registadas. O separador de realização de perdas simula perdas fiscais e o separador do custo do dinheiro parado mostra quanto este poderia render.",
       "settings": "Regras de negociação por titular: período mínimo de detenção, limite mensal de operações e instrumentos isentos de aprovação.",
-      "alertsettings": "Configure os limiares que acionam os alertas da carteira."
+      "alertsettings": "Configure os limiares que acionam os alertas da carteira.",
+      "backup": "Transfira todos os seus dados num único ficheiro e restaure-os a partir desse ficheiro depois de verificar o que mudaria."
     },
     "startHere": {
       "title": "Planning for retirement: start here",
@@ -6312,5 +6314,47 @@
       "timeline": "Ver datas-chave"
     },
     "infoOnly": "Apenas informativo: o próprio resultado da previsão com as definições guardadas, não aconselhamento."
+  },
+  "backup": {
+    "intro": "Guarde a sua própria cópia de tudo o que introduziu e reponha-a após uma edição errada ou ao mudar para outra instalação.",
+    "loading": "A carregar…",
+    "notIncluded": "O que uma cópia de segurança não inclui",
+    "download": {
+      "title": "Transferir os meus dados",
+      "intro": "Um ficheiro zip com cada documento guardado das pessoas que pode ver, uma cópia em folha de cálculo de cada registo de movimentos e lista de posições, e um manifesto com uma soma de verificação para cada ficheiro.",
+      "none": "Não há dados para copiar.",
+      "ownerLine": "{{owner}}: {{count}} documentos guardados",
+      "problems": "Estes documentos não puderam ser lidos ou não passariam numa verificação de restauro. Corrija-os antes de confiar nesta cópia:",
+      "busy": "A preparar…",
+      "button": "Transferir cópia de segurança"
+    },
+    "restore": {
+      "title": "Restaurar a partir de uma cópia de segurança",
+      "intro": "Escolha um ficheiro de cópia de segurança. É verificado na íntegra e nada muda até confirmar. Cada pessoa que marcar é substituída exatamente pelo conteúdo da cópia; as restantes não são alteradas.",
+      "readOnly": "Os dados desta instalação são só de leitura, por isso não podem ser restaurados aqui.",
+      "file": "Ficheiro de cópia de segurança",
+      "checking": "A processar…",
+      "made": "Cópia criada em {{date}}.",
+      "confirm": "Compreendo que os dados atuais das pessoas marcadas serão substituídos pelos da cópia.",
+      "button": "Restaurar as pessoas marcadas ({{count}})",
+      "needsAdmin": "Altera quem pode ver esta pessoa, por isso só um administrador a pode restaurar.",
+      "notAllowed": "Não pode restaurar esta pessoa: não é uma que possa ver, ou restaurá-la adicionaria um membro ao agregado, o que requer um administrador.",
+      "noChanges": "Nada mudaria.",
+      "newOwner": "Pessoa nova",
+      "restoreColumn": "Restaurar",
+      "ownerColumn": "Pessoa",
+      "changesColumn": "O que mudaria",
+      "choose": "Restaurar {{owner}}",
+      "details": "Detalhes",
+      "done": "Restauro concluído.",
+      "doneLine": "{{owner}}: {{written}} escritos, {{removed}} removidos"
+    },
+    "change": {
+      "added": "adicionado",
+      "changed": "alterado",
+      "removed": "removido",
+      "unchanged": "sem alterações",
+      "keptReadOnly": "mantido (só de leitura)"
+    }
   }
 }

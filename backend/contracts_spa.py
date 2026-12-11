@@ -59,6 +59,7 @@ class ConfigTabsContract(SpaContractBase):
     help: bool
     bots: bool
     accounts: bool
+    backup: bool
 
 
 class ConfigContract(SpaContractBase):

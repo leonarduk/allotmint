@@ -471,6 +471,20 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     lazyComponent: lazyPage(() => import('../pages/AlertSettings')),
   },
   {
+    // Download every object of the owners the user can see, and restore it
+    // owner by owner after a preview (#12101).
+    mode: 'backup',
+    chatPurpose:
+      'Backup & restore: download all of your data as one file, and restore it from that file.',
+    routeSegment: 'backup',
+    section: 'user',
+    menuCategory: 'preferences',
+    priority: 105,
+    defaultPath: () => '/backup',
+    routePath: '/backup',
+    lazyComponent: lazyPage(() => import('../pages/Backup')),
+  },
+  {
     mode: 'settings',
     chatPurpose:
       'Trading rules: holding periods and trade limits used by compliance checks.',

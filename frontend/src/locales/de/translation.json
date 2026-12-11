@@ -122,10 +122,30 @@
     }
   },
   "alertSettings": {
-    "description": "Dieser Schwellenwert ist in dieser Umgebung noch nicht mit der Alarmerzeugung verbunden. Die heutigen Alarme stammen aus einer festen, kontoübergreifenden Prüfung, die während der täglichen Kursaktualisierung läuft: Jede Position, die mehr als 10 % von ihrem Einstandspreis abweicht, wird über alle Portfolios hinweg markiert.",
+    "appliesTo": "Sie gelten für: {{owners}}.",
+    "appliesToNone": "Diese Anmeldung gehört zu keinem Portfolio-Inhaber, daher ändern diese Einstellungen keine Alarme.",
+    "costBasis": {
+      "title": "Abweichung einer Position vom Einstandspreis",
+      "help": "Eine Position markieren, wenn ihr Wert mindestens so weit über oder unter dem gezahlten Preis liegt. 0 schaltet dies aus; Standard sind 10 %."
+    },
+    "description": "Diese Einstellungen bestimmen, welche Alarme auf der Benachrichtigungsseite für Ihre eigenen Portfolios erscheinen. Sie werden bei jeder Kursaktualisierung geprüft, und jeder Alarm wird einmal ausgelöst, wenn seine Bedingung eintritt, nicht an jedem Tag, an dem sie anhält.",
+    "drawdown": {
+      "title": "Rückgang des Portfolios vom Höchststand",
+      "label": "Rückgang %:",
+      "help": "Melden, wenn der Portfoliowert mindestens so weit unter seinem Höchststand der letzten 12 Monate liegt. Die heutigen Positionen werden zu den Schlusskursen jedes Tages bewertet, daher zählen Ein- und Auszahlungen nicht als Rückgang. Leer lassen, um dies auszuschalten.",
+      "invalid": "Geben Sie eine Zahl bis 90 ein oder lassen Sie das Feld leer, um dies auszuschalten."
+    },
+    "elsewhere": {
+      "title": "Weitere Alarme",
+      "holdingPeak": "Der Rückgang einer Position von ihrem höchsten Kurs seit dem Kauf wird hier eingestellt:",
+      "isaDeadline": "Die Frist für den ISA-Freibetrag meldet der Allowance-Guardian-Bot, nicht ein Alarm hier:",
+      "idleCash": "Nicht angelegtes Bargeld meldet der Cash-Drag-Bot, nicht ein Alarm hier:",
+      "verdict": "Eine Änderung im Ergebnis des Ruhestandsplans (reicht bis zum Planende oder das Jahr, in dem das Geld ausgeht).",
+      "notYet": "Noch nicht verfügbar"
+    },
     "forbiddenNotice": "Alarme gelten nur für eine einzelne angemeldete Identität und können hier nicht für {{owner}} geändert werden.",
+    "loadError": "Ihre Alarm-Einstellungen konnten nicht geladen werden.",
     "managingFor": "Sie verwalten diese Einstellung für {{owner}}.",
-    "preview": "Vorschau — noch nicht auf Alarme angewendet",
     "push": {
       "denied": "Push-Berechtigung verweigert.",
       "disable": "Push-Alerts deaktivieren",
@@ -139,9 +159,11 @@
     "signInNotice": "Melden Sie sich an, um Alarme zu konfigurieren",
     "status": {
       "error": "Fehler",
-      "saved": "Gespeichert"
+      "saved": "Gespeichert",
+      "saving": "Wird gespeichert…"
     },
     "threshold": "Schwellenwert %:",
+    "thresholdInvalid": "Geben Sie eine Zahl von 0 (aus) bis 100 ein.",
     "title": "Alarm-Einstellungen",
     "triggers": {
       "above": "Steigt auf oder über",
@@ -3613,6 +3635,10 @@
       "lumpSumColumn": "Einmalzahlungen",
       "spending": "Ausgaben",
       "leftOver": "Übrig",
+      "savingsGrowth": "Wachstum der Ersparnisse pro Jahr",
+      "savingsGrowthFlat": "Keines: in heutigem Geldwert unverändert",
+      "growthColumn": "Wachstum der Ersparnisse",
+      "stepGrowth": "Was nach jedem Jahr an Ersparnissen übrig ist, wächst dann mit {{pct}} % pro Jahr vor Inflation, für den gezählten Teil des Jahres. Ein Guthaben von null oder weniger wächst nicht.",
       "savingsEnd": "Ersparnisse am Jahresende",
       "savingsWithoutLumpSums": "Ersparnisse ohne Einmalzahlungen",
       "editForecast": "Rentenprognose: Alter, Beiträge, Gehalt, Ausgaben, Einmalzahlungen und Entnahme"

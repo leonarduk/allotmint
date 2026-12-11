@@ -122,10 +122,30 @@
     }
   },
   "alertSettings": {
-    "description": "Este limite ainda não está ligado à geração de alertas neste ambiente. Os alertas atuais vêm de uma verificação fixa, válida para toda a conta, executada durante a atualização diária de preços: qualquer posição que se desvie mais de 10% do seu preço de custo é sinalizada, em todas as carteiras.",
+    "appliesTo": "Aplicam-se a: {{owners}}.",
+    "appliesToNone": "Esta sessão não corresponde a nenhum titular de carteira, por isso estas definições não alteram nenhum alerta.",
+    "costBasis": {
+      "title": "Desvio de uma posição face ao custo",
+      "help": "Assinala uma posição quando o seu valor está pelo menos esta distância acima ou abaixo do que foi pago por ela. 0 desliga; o valor predefinido é 10%."
+    },
+    "description": "Estas definições decidem que alertas aparecem na página de alertas para as suas próprias carteiras. São verificadas a cada atualização de preços, e cada alerta é gerado uma só vez, quando a sua condição começa, não em cada dia em que dura.",
+    "drawdown": {
+      "title": "Queda da carteira desde o seu máximo",
+      "label": "Queda %:",
+      "help": "Avisa quando o valor da carteira está pelo menos esta distância abaixo do seu máximo dos últimos 12 meses. As posições atuais são avaliadas ao preço de fecho de cada dia, por isso o dinheiro depositado ou levantado não conta como queda. Deixe em branco para desligar.",
+      "invalid": "Introduza um número até 90, ou deixe em branco para desligar."
+    },
+    "elsewhere": {
+      "title": "Outros alertas",
+      "holdingPeak": "A queda de uma posição desde o seu preço mais alto desde a compra é definida em:",
+      "isaDeadline": "O prazo do limite do ISA é comunicado pelo bot Allowance Guardian, não por um alerta aqui:",
+      "idleCash": "O dinheiro por investir é comunicado pelo bot Cash-drag, não por um alerta aqui:",
+      "verdict": "Uma alteração no resultado do plano de reforma (dura até ao fim do plano, ou o ano em que se esgota).",
+      "notYet": "Ainda não disponível"
+    },
     "forbiddenNotice": "Os alertas são limitados a uma única identidade com sessão iniciada e não podem ser alterados para {{owner}} a partir daqui.",
+    "loadError": "Não foi possível carregar as suas definições de alertas.",
     "managingFor": "A gerir esta definição para {{owner}}.",
-    "preview": "Pré-visualização — ainda não aplicado aos alertas",
     "push": {
       "denied": "Permissão de push negada.",
       "disable": "Desativar alertas push",
@@ -139,9 +159,11 @@
     "signInNotice": "Faça login para configurar os alertas",
     "status": {
       "error": "Erro",
-      "saved": "Salvo"
+      "saved": "Salvo",
+      "saving": "A guardar…"
     },
     "threshold": "Percentual de limite:",
+    "thresholdInvalid": "Introduza um número de 0 (desligado) a 100.",
     "title": "Configurações de alerta",
     "triggers": {
       "above": "Sobe até ou acima de",
@@ -3613,6 +3635,10 @@
       "lumpSumColumn": "Montantes únicos",
       "spending": "Despesas",
       "leftOver": "Sobra",
+      "savingsGrowth": "Crescimento anual das poupanças",
+      "savingsGrowthFlat": "Nenhum: constantes em dinheiro de hoje",
+      "growthColumn": "Crescimento das poupanças",
+      "stepGrowth": "O que resta nas poupanças após cada ano cresce depois {{pct}}% por ano antes da inflação, pela parte do ano contada. Um saldo igual ou inferior a zero não cresce.",
       "savingsEnd": "Poupanças no fim do ano",
       "savingsWithoutLumpSums": "Poupanças sem montantes únicos",
       "editForecast": "Previsão de pensão: idades, contribuições, salário, despesas, montantes únicos e levantamentos"

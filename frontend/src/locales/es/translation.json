@@ -1873,6 +1873,46 @@
       "saveFailed": "No se pudieron guardar tus ajustes: {{error}}"
     },
     "relativeViewNotice": "La previsión de pensión se basa en importes en libras, por lo que se oculta con la vista relativa activada. Desactiva la vista relativa para verla.",
+    "timeline": {
+      "heading": "Fechas clave de este plan",
+      "intro": "A partir del plan guardado y las fechas de nacimiento registradas, por orden de fecha. Solo a título informativo.",
+      "outOfDate": "Los datos han cambiado desde que se calcularon estas fechas. El botón «Pronosticar» las actualiza.",
+      "jump": "Fechas clave de este plan",
+      "passed": "Fecha pasada",
+      "age": "{{age}} años",
+      "ageMonths_one": "{{age}} años y {{count}} mes",
+      "ageMonths_other": "{{age}} años y {{count}} meses",
+      "turns": "Cumple {{age}} años ese año",
+      "named": "{{name}} · {{age}}",
+      "setting": "Ajuste del plan",
+      "guidance": "Información en GOV.UK",
+      "titles": {
+        "accessAge": "Edad de acceso a la pensión",
+        "retirement": "Jubilación prevista",
+        "dbStart": "Empieza la pensión de prestación definida",
+        "statePension": "Edad de la pensión estatal",
+        "lumpSum": "Ingreso puntual previsto",
+        "lineStart": "Empieza una partida del presupuesto",
+        "lineEnd": "Termina una partida del presupuesto"
+      },
+      "facts": {
+        "accessAge": "Una pensión de aportación definida suele poder cobrarse desde esta fecha, con la parte libre de impuestos de una vez o por tramos.",
+        "retirement": "En el plan, el salario y las aportaciones a la pensión cesan a partir de esta fecha.",
+        "retirementBeforeAccess": "En el plan, el salario y las aportaciones a la pensión cesan a partir de esta fecha. La pensión no suele poder cobrarse hasta el {{date}}.",
+        "dbStart": "El plan cuenta {{amount}} al año de {{scheme}} a partir de esta fecha.",
+        "statePension": "La pensión estatal puede solicitarse desde esta fecha. No se paga automáticamente.",
+        "lumpSum": "Se esperan {{amount}} durante {{year}}: {{label}}.",
+        "lumpSumUnlabelled": "Se esperan {{amount}} durante {{year}}.",
+        "lineStart": {
+          "monthly": "{{label}} ({{amount}} al mes) cuenta desde {{year}}.",
+          "yearly": "{{label}} ({{amount}} al año) cuenta desde {{year}}."
+        },
+        "lineEnd": {
+          "monthly": "{{label}} ({{amount}} al mes) cuenta hasta el final de {{year}}.",
+          "yearly": "{{label}} ({{amount}} al año) cuenta hasta el final de {{year}}."
+        }
+      }
+    },
     "ages": {
       "ageNowHelper": "Según la fecha de nacimiento registrada ({{dob}}).",
       "ageNowLabel": "Edad actual",
@@ -6097,7 +6137,8 @@
       "allowances": "Ver desgravaciones",
       "readiness": "Ejecutar preparación",
       "accounts": "Ver cuentas",
-      "charges": "Ver comisiones de fondos"
+      "charges": "Ver comisiones de fondos",
+      "timeline": "Ver fechas clave"
     },
     "infoOnly": "Solo informativo: el propio resultado de la previsión con los ajustes guardados, no asesoramiento."
   }

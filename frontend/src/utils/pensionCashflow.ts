@@ -134,7 +134,7 @@ const birthYear = (person: CashflowPerson) =>
  * Keying rows by the birthday rather than by the age on the day the page is
  * opened keeps them lined up with the retirement date above the table (#11568).
  */
-const ageIn = (person: CashflowPerson, year: number) =>
+export const ageIn = (person: CashflowPerson, year: number) =>
   year - birthYear(person);
 
 /** The day the State Pension starts, when the API gives the legislated date. */

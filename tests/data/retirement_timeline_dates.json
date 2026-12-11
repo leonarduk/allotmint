@@ -1,0 +1,65 @@
+{
+  "_comment": "Invented birth dates either side of each pension rule change, with the dates the gov.uk timetables give. Read by tests/backend/common/test_retirement_timeline_dates.py (the forecast returns them) and frontend/tests/unit/utils/retirementTimeline.test.ts (the timeline shows them).",
+  "cases": [
+    {
+      "change": "State Pension age: last birth date at 66",
+      "dob": "1960-04-05",
+      "access": { "age": 55, "date": "2015-04-05" },
+      "state_pension": { "years": 66, "months": 0, "date": "2026-04-05" }
+    },
+    {
+      "change": "State Pension age: first birth date at 66 and 1 month",
+      "dob": "1960-04-06",
+      "access": { "age": 55, "date": "2015-04-06" },
+      "state_pension": { "years": 66, "months": 1, "date": "2026-05-06" }
+    },
+    {
+      "change": "State Pension age: last birth date in the 66-to-67 transition",
+      "dob": "1961-03-05",
+      "access": { "age": 55, "date": "2016-03-05" },
+      "state_pension": { "years": 66, "months": 11, "date": "2028-02-05" }
+    },
+    {
+      "change": "State Pension age: first birth date at 67",
+      "dob": "1961-03-06",
+      "access": { "age": 55, "date": "2016-03-06" },
+      "state_pension": { "years": 67, "months": 0, "date": "2028-03-06" }
+    },
+    {
+      "change": "Pension access age: turns 55 the day before it rises to 57",
+      "dob": "1973-04-05",
+      "access": { "age": 55, "date": "2028-04-05" },
+      "state_pension": { "years": 67, "months": 0, "date": "2040-04-05" }
+    },
+    {
+      "change": "Pension access age: turns 55 on the day it rises to 57",
+      "dob": "1973-04-06",
+      "access": { "age": 57, "date": "2030-04-06" },
+      "state_pension": { "years": 67, "months": 0, "date": "2040-04-06" }
+    },
+    {
+      "change": "State Pension age: last birth date at 67 before the move to 68",
+      "dob": "1977-04-05",
+      "access": { "age": 57, "date": "2034-04-05" },
+      "state_pension": { "years": 67, "months": 0, "date": "2044-04-05" }
+    },
+    {
+      "change": "State Pension age: first fixed date in the 67-to-68 transition",
+      "dob": "1977-04-06",
+      "access": { "age": 57, "date": "2034-04-06" },
+      "state_pension": { "years": 67, "months": 1, "date": "2044-05-06" }
+    },
+    {
+      "change": "State Pension age: last fixed date in the 67-to-68 transition",
+      "dob": "1978-04-05",
+      "access": { "age": 57, "date": "2035-04-05" },
+      "state_pension": { "years": 67, "months": 11, "date": "2046-03-06" }
+    },
+    {
+      "change": "State Pension age: first birth date at 68",
+      "dob": "1978-04-06",
+      "access": { "age": 57, "date": "2035-04-06" },
+      "state_pension": { "years": 68, "months": 0, "date": "2046-04-06" }
+    }
+  ]
+}

@@ -790,6 +790,44 @@ describe("PensionForecast page", () => {
     expect(screen.getByText(/combined income after tax is £24,000\.00 a year, £0\.00 above/i)).toBeInTheDocument();
   });
 
+  it("lists both people's key dates on a timeline (#12081)", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+      { owner: "beth", full_name: "Beth Example", accounts: [] },
+    ]);
+    mockGetPensionSettings.mockImplementation(async (owner: string) =>
+      owner === "alex"
+        ? { retirement_age: 60, partner: "beth" }
+        : { retirement_age: 62 },
+    );
+    mockGetPensionForecast.mockImplementation(
+      async ({ retirementAge }: { retirementAge: number }) => ({
+        forecast: [{ age: 70, income: 10000 }],
+        projected_pot_gbp: 100000,
+        pension_pot_gbp: 0,
+        current_age: 50,
+        retirement_age: retirementAge,
+        dob: "1976-03-01",
+        pension_access_date: "2033-03-01",
+        state_pension_date: "2043-03-01",
+        earliest_retirement_age: null,
+      }),
+    );
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+
+    const timeline = await screen.findByRole("region", {
+      name: /key dates in this plan/i,
+    });
+    expect(
+      within(timeline).getByText("Alex Example · Age 60"),
+    ).toBeInTheDocument();
+    expect(
+      within(timeline).getByText("Beth Example · Age 62"),
+    ).toBeInTheDocument();
+  });
+
   it("does not forecast until the partner's saved settings have loaded", async () => {
     mockGetOwners.mockResolvedValue([
       { owner: "alex", full_name: "Alex Example", accounts: [] },

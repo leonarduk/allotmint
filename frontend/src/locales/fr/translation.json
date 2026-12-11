@@ -1873,6 +1873,46 @@
       "saveFailed": "Impossible d'enregistrer vos paramètres : {{error}}"
     },
     "relativeViewNotice": "La prévision de retraite repose sur des montants en livres ; elle est donc masquée en vue relative. Désactivez la vue relative pour la voir.",
+    "timeline": {
+      "heading": "Dates clés de ce plan",
+      "intro": "D'après le plan enregistré et les dates de naissance au dossier, par ordre chronologique. À titre d'information uniquement.",
+      "outOfDate": "Les données ont changé depuis le calcul de ces dates. Le bouton « Prévoir » les actualise.",
+      "jump": "Dates clés de ce plan",
+      "passed": "Date passée",
+      "age": "{{age}} ans",
+      "ageMonths_one": "{{age}} ans et {{count}} mois",
+      "ageMonths_other": "{{age}} ans et {{count}} mois",
+      "turns": "{{age}} ans cette année-là",
+      "named": "{{name}} · {{age}}",
+      "setting": "Réglage du plan",
+      "guidance": "Informations sur GOV.UK",
+      "titles": {
+        "accessAge": "Âge d'accès à la pension",
+        "retirement": "Départ à la retraite prévu",
+        "dbStart": "Début de la pension à prestations définies",
+        "statePension": "Âge de la retraite de l'État",
+        "lumpSum": "Somme ponctuelle attendue",
+        "lineStart": "Début d'un poste du budget",
+        "lineEnd": "Fin d'un poste du budget"
+      },
+      "facts": {
+        "accessAge": "Une pension à cotisations définies peut normalement être perçue à partir de cette date, avec la part non imposable en une fois ou par étapes.",
+        "retirement": "Dans le plan, le salaire et les cotisations de retraite cessent à partir de cette date.",
+        "retirementBeforeAccess": "Dans le plan, le salaire et les cotisations de retraite cessent à partir de cette date. La pension ne peut normalement pas être perçue avant le {{date}}.",
+        "dbStart": "Le plan compte {{amount}} par an de {{scheme}} à partir de cette date.",
+        "statePension": "La retraite de l'État peut être demandée à partir de cette date. Elle n'est pas versée automatiquement.",
+        "lumpSum": "{{amount}} sont attendus en {{year}} : {{label}}.",
+        "lumpSumUnlabelled": "{{amount}} sont attendus en {{year}}.",
+        "lineStart": {
+          "monthly": "{{label}} ({{amount}} par mois) compte à partir de {{year}}.",
+          "yearly": "{{label}} ({{amount}} par an) compte à partir de {{year}}."
+        },
+        "lineEnd": {
+          "monthly": "{{label}} ({{amount}} par mois) compte jusqu'à la fin de {{year}}.",
+          "yearly": "{{label}} ({{amount}} par an) compte jusqu'à la fin de {{year}}."
+        }
+      }
+    },
     "ages": {
       "ageNowHelper": "D'après la date de naissance enregistrée ({{dob}}).",
       "ageNowLabel": "Âge actuel",
@@ -6097,7 +6137,8 @@
       "allowances": "Voir les plafonds",
       "readiness": "Lancer le test de préparation",
       "accounts": "Voir les comptes",
-      "charges": "Voir les frais de fonds"
+      "charges": "Voir les frais de fonds",
+      "timeline": "Voir les dates clés"
     },
     "infoOnly": "À titre d'information uniquement : le résultat de la prévision avec les réglages enregistrés, pas un conseil."
   }

@@ -1867,6 +1867,46 @@
       "saveFailed": "Couldn't save your settings: {{error}}"
     },
     "relativeViewNotice": "The pension forecast is built from pound amounts, so it is hidden while relative view is on. Turn off relative view to see it.",
+    "timeline": {
+      "heading": "Key dates in this plan",
+      "intro": "From the saved plan and the dates of birth on file, in date order. For information only.",
+      "outOfDate": "Inputs have changed since these dates were worked out. The Forecast button updates them.",
+      "jump": "Key dates in this plan",
+      "passed": "Date passed",
+      "age": "Age {{age}}",
+      "ageMonths_one": "Age {{age}} and {{count}} month",
+      "ageMonths_other": "Age {{age}} and {{count}} months",
+      "turns": "Turns {{age}} that year",
+      "named": "{{name}} · {{age}}",
+      "setting": "Plan setting",
+      "guidance": "GOV.UK guidance",
+      "titles": {
+        "accessAge": "Pension access age",
+        "retirement": "Planned retirement",
+        "dbStart": "Defined benefit pension starts",
+        "statePension": "State Pension age",
+        "lumpSum": "Lump sum expected",
+        "lineStart": "Budget line starts",
+        "lineEnd": "Budget line ends"
+      },
+      "facts": {
+        "accessAge": "A defined contribution pension can normally be drawn from this date, with tax-free cash taken in one go or in stages.",
+        "retirement": "Salary and pension contributions stop in the plan from this date.",
+        "retirementBeforeAccess": "Salary and pension contributions stop in the plan from this date. The pension cannot normally be drawn until {{date}}.",
+        "dbStart": "The plan counts {{amount}} a year from {{scheme}} from this date.",
+        "statePension": "The State Pension can be claimed from this date. It is not paid automatically.",
+        "lumpSum": "{{amount}} is expected during {{year}}: {{label}}.",
+        "lumpSumUnlabelled": "{{amount}} is expected during {{year}}.",
+        "lineStart": {
+          "monthly": "{{label}} ({{amount}} a month) counts from {{year}}.",
+          "yearly": "{{label}} ({{amount}} a year) counts from {{year}}."
+        },
+        "lineEnd": {
+          "monthly": "{{label}} ({{amount}} a month) counts up to the end of {{year}}.",
+          "yearly": "{{label}} ({{amount}} a year) counts up to the end of {{year}}."
+        }
+      }
+    },
     "ages": {
       "ageNowHelper": "From the date of birth on file ({{dob}}).",
       "ageNowLabel": "Age now",
@@ -6090,7 +6130,8 @@
       "allowances": "Check allowances",
       "readiness": "Run readiness",
       "accounts": "See accounts",
-      "charges": "See fund charges"
+      "charges": "See fund charges",
+      "timeline": "See key dates"
     },
     "infoOnly": "Information only: the forecast's own result on the saved settings, not advice."
   }

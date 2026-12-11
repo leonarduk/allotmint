@@ -55,6 +55,9 @@ import { usePortfolioAccounts } from "../hooks/usePortfolioAccounts";
 import { personSnapshot } from "../utils/householdSnapshot";
 import CombinedPensionCashflow from "../components/CombinedPensionCashflow";
 import RetirementAgeComparison from "../components/RetirementAgeComparison";
+import RetirementTimeline, {
+  RETIREMENT_TIMELINE_ID,
+} from "../components/RetirementTimeline";
 import {
   retirementDate,
   type CashflowPerson,
@@ -134,6 +137,11 @@ export default function PensionForecast() {
     targetAnnual: number;
     budget?: Budget;
     isas: IsaSavings;
+  } | null>(null);
+  // The plan behind the results, for the dated timeline below them (#12081).
+  const [timelinePlan, setTimelinePlan] = useState<{
+    people: CashflowPerson[];
+    budget: Budget;
   } | null>(null);
   // Age facts loaded per owner before any forecast runs, so the form can show
   // "age now" and default the retirement age to the owner's state pension age.
@@ -255,6 +263,7 @@ export default function PensionForecast() {
   useEffect(() => {
     setForecastKey(null);
     setCombined(null);
+    setTimelinePlan(null);
     setData([]);
     setProjectedPot(null);
     setPensionPot(null);
@@ -585,6 +594,7 @@ export default function PensionForecast() {
             }
           : null,
       );
+      setTimelinePlan({ people: forecasts, budget });
       setData(res.forecast);
       setProjectedPot(res.projected_pot_gbp);
       setPensionPot(res.pension_pot_gbp);
@@ -625,6 +635,7 @@ export default function PensionForecast() {
       );
       setData([]);
       setCombined(null);
+      setTimelinePlan(null);
       setEarliestRetirementAge(null);
       setRetirementIncomeBreakdown(null);
       setRetirementIncomeTotal(null);
@@ -1444,6 +1455,19 @@ export default function PensionForecast() {
             <h2 id="pension-future-heading" className="text-2xl font-semibold text-[var(--surface-card-color)]">
               {t("pensionForecast.future.heading", "See what retirement could look like")}
             </h2>
+            {timelinePlan && (
+              <button
+                type="button"
+                className="text-sm font-medium text-[var(--surface-card-color)] underline"
+                onClick={() =>
+                  document
+                    .getElementById(RETIREMENT_TIMELINE_ID)
+                    ?.scrollIntoView({ behavior: "smooth" })
+                }
+              >
+                {t("pensionForecast.timeline.jump")}
+              </button>
+            )}
           </header>
           {err && <p className="text-sm text-red-600">{err}</p>}
           {stale && (
@@ -1636,6 +1660,13 @@ export default function PensionForecast() {
           </div>
         </section>
       </div>
+      {timelinePlan && (
+        <RetirementTimeline
+          {...timelinePlan}
+          stale={stale}
+          formatMoney={(value) => currencyFormatter.format(value)}
+        />
+      )}
       {owner && <RetirementReadinessCard owner={owner} />}
     </form>
   );

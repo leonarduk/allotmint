@@ -22,6 +22,7 @@ from backend.common.rebalance_plan import (
     bucket_holdings,
     build_plan,
     group_by_ticker,
+    latest_price_times,
     split_classes,
     suggest_account_trades,
     suggest_new_cash,
@@ -1816,3 +1817,25 @@ def test_plan_accounts_say_which_hold_only_cash():
     plan = build_plan(_cash_only_portfolio(), _policy(equity=100))
     flags = {a["id"]: a["cash_only"] for a in plan["accounts"]}
     assert True in flags.values() and False in flags.values()
+
+
+def test_latest_price_times_keeps_the_newest_quote_and_unquoted_close():
+    def priced(ticker, **fields):
+        return {"ticker": ticker, "units": 1, "market_value_gbp": 10.0, **fields}
+
+    holdings = [
+        priced("AAA.L", last_price_time="2026-09-18T14:31:00Z", last_price_date="2026-09-17"),
+        priced("BBB.L", last_price_time="2026-09-18T09:00:00Z"),
+        priced("CCC.L", last_price_date="2026-09-16"),
+        priced("DDD.L", last_price_date="2026-09-15"),
+        # Quoted, so its (newer) close date is not an unquoted close.
+        priced("EEE.L", last_price_time="2026-09-10T10:00:00Z", last_price_date="2026-09-25"),
+        priced("CASH.GBP", last_price_date="2026-09-20", instrument_type="Cash"),
+        priced("EMPTY.L", units=0, last_price_date="2026-09-21"),
+        priced("UNPRICED.L", market_value_gbp=None, last_price_date="2026-09-22"),
+    ]
+    assert latest_price_times({"accounts": [{"holdings": holdings}]}) == {
+        "quote_time": "2026-09-18T14:31:00Z",
+        "close_date": "2026-09-16",
+    }
+    assert latest_price_times({"accounts": []}) == {"quote_time": None, "close_date": None}

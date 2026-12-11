@@ -55,6 +55,9 @@ import { usePortfolioAccounts } from "../hooks/usePortfolioAccounts";
 import { personSnapshot } from "../utils/householdSnapshot";
 import CombinedPensionCashflow from "../components/CombinedPensionCashflow";
 import RetirementAgeComparison from "../components/RetirementAgeComparison";
+import RetirementTimeline, {
+  RETIREMENT_TIMELINE_ID,
+} from "../components/RetirementTimeline";
 import {
   retirementDate,
   type CashflowPerson,
@@ -135,6 +138,11 @@ export default function PensionForecast() {
     targetAnnual: number;
     budget?: Budget;
     isas: IsaSavings;
+  } | null>(null);
+  // The plan behind the results, for the dated timeline below them (#12081).
+  const [timelinePlan, setTimelinePlan] = useState<{
+    people: CashflowPerson[];
+    budget: Budget;
   } | null>(null);
   // Age facts loaded per owner before any forecast runs, so the form can show
   // "age now" and default the retirement age to the owner's state pension age.
@@ -256,6 +264,7 @@ export default function PensionForecast() {
   useEffect(() => {
     setForecastKey(null);
     setCombined(null);
+    setTimelinePlan(null);
     setData([]);
     setProjectedPot(null);
     setPensionPot(null);
@@ -390,6 +399,10 @@ export default function PensionForecast() {
   );
   const careerPathIndex = savedCareerPathIndex < 0 ? 1 : savedCareerPathIndex;
   const selectedCareerPath = careerPathOptions[careerPathIndex];
+  // The options run from the lowest growth rate to the highest, so the one
+  // before is one step lower (the "lower growth" what-if relies on this).
+  const lowerCareerPath =
+    careerPathIndex > 0 ? careerPathOptions[careerPathIndex - 1] : undefined;
 
   const handleSelectOwner = (value: string) => {
     rememberOwner(owners, value);
@@ -485,6 +498,10 @@ export default function PensionForecast() {
     0,
   );
   const names = people.map((person) => person.name).join(" + ");
+  const priceAccounts = [
+    ...(ownerPortfolio.accounts ?? []),
+    ...(partner ? (partnerPortfolio.accounts ?? []) : []),
+  ];
   // An account with no pound value leaves every total short, so say so.
   const partial = people.some((person) => person.snapshot?.unvalued.length);
   const markPartial = (label: string) =>
@@ -504,14 +521,16 @@ export default function PensionForecast() {
   const pensionAccessAge = profile?.pension_access_age ?? null;
   const retirementAgeFloor = displayedWholeAge ?? 40;
   // Built by the same helpers as the plan status, so the two agree (#12071).
-  const fetchPartnerForecast = () =>
+  const fetchPartnerForecast = (
+    investmentGrowthPct: number = selectedCareerPath.investmentGrowthPct,
+  ) =>
     getPensionForecast(
       partnerForecastRequest(
         partner,
         partnerPlan.settings,
         // The default the partner's field shows, as for the owner's own.
         partnerProfile?.state_pension_age,
-        selectedCareerPath.investmentGrowthPct,
+        investmentGrowthPct,
       ),
     ).catch((ex: unknown) => {
       // Say whose forecast failed; the two share one error line.
@@ -525,9 +544,12 @@ export default function PensionForecast() {
     saved: PensionForecastSettings,
   ): CashflowPerson => savedCashflowPerson(id, ownerName(id), forecast, saved);
 
-  // The owner's forecast for the inputs on screen. A given age only changes
-  // what is asked for: the comparison never saves it (#11871).
-  const requestOwnForecast = (age?: number) =>
+  // The owner's forecast for the inputs on screen. A given age or growth rate
+  // only changes what is asked for: the comparison never saves it (#11871).
+  const requestOwnForecast = (
+    age?: number,
+    investmentGrowthPct: number = selectedCareerPath.investmentGrowthPct,
+  ) =>
     getPensionForecast({
       ...ownForecastRequest(owner, settings, monthlySpending, {
         deathAge,
@@ -537,7 +559,23 @@ export default function PensionForecast() {
       }),
       // What the field shows, so an emptied field is left to the backend.
       statePensionAnnual: statePension ? parseFloat(statePension) : undefined,
+      // The saved growth choice, unless a what-if asks for another.
+      investmentGrowthPct,
     });
+
+  // Everyone's forecast at another growth rate, for a what-if. The growth
+  // choice is the household's, so a partner's pot moves with it.
+  const peopleAtGrowth = async (pct: number) => {
+    const [own, other] = await Promise.all([
+      requestOwnForecast(undefined, pct),
+      partner ? fetchPartnerForecast(pct) : null,
+    ]);
+    const household = [cashflowPerson(owner, own, settings)];
+    if (other) {
+      household.push(cashflowPerson(partner, other, partnerPlan.settings));
+    }
+    return household;
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -569,6 +607,7 @@ export default function PensionForecast() {
             }
           : null,
       );
+      setTimelinePlan({ people: forecasts, budget });
       setData(res.forecast);
       setProjectedPot(res.projected_pot_gbp);
       setPensionPot(res.pension_pot_gbp);
@@ -604,6 +643,7 @@ export default function PensionForecast() {
       );
       setData([]);
       setCombined(null);
+      setTimelinePlan(null);
       setEarliestRetirementAge(null);
       setRetirementIncomeBreakdown(null);
       setRetirementIncomeTotal(null);
@@ -997,6 +1037,7 @@ export default function PensionForecast() {
         {people.length > 0 && (
           <HouseholdSavingsSnapshot
             people={people}
+            accounts={priceAccounts}
             monthlyBudget={monthlyExpenses(budget, new Date().getFullYear())}
             retirementSpending={retirementSpendingNote}
             formatMoney={(value) => currencyFormatter.format(value)}
@@ -1423,6 +1464,19 @@ export default function PensionForecast() {
             <h2 id="pension-future-heading" className="text-2xl font-semibold text-[var(--surface-card-color)]">
               {t("pensionForecast.future.heading", "See what retirement could look like")}
             </h2>
+            {timelinePlan && (
+              <button
+                type="button"
+                className="text-sm font-medium text-[var(--surface-card-color)] underline"
+                onClick={() =>
+                  document
+                    .getElementById(RETIREMENT_TIMELINE_ID)
+                    ?.scrollIntoView({ behavior: "smooth" })
+                }
+              >
+                {t("pensionForecast.timeline.jump")}
+              </button>
+            )}
           </header>
           {err && <p className="text-sm text-red-600">{err}</p>}
           {stale && (
@@ -1489,6 +1543,14 @@ export default function PensionForecast() {
                 deathAge={deathAge}
                 forecastAt={requestOwnForecast}
                 personFrom={(forecast) => cashflowPerson(owner, forecast, settings)}
+                lowerGrowth={
+                  lowerCareerPath && {
+                    from: selectedCareerPath.investmentGrowthPct,
+                    to: lowerCareerPath.investmentGrowthPct,
+                    load: () =>
+                      peopleAtGrowth(lowerCareerPath.investmentGrowthPct),
+                  }
+                }
                 formatMoney={(value) => currencyFormatter.format(value)}
               />
             )}
@@ -1607,6 +1669,13 @@ export default function PensionForecast() {
           </div>
         </section>
       </div>
+      {timelinePlan && (
+        <RetirementTimeline
+          {...timelinePlan}
+          stale={stale}
+          formatMoney={(value) => currencyFormatter.format(value)}
+        />
+      )}
       {owner && <RetirementReadinessCard owner={owner} />}
     </form>
   );

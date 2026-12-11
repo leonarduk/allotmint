@@ -222,6 +222,8 @@
     "last": "Último:",
     "loading": "Cargando…",
     "stillLoading": "Seguimos trabajando — la primera carga puede tardar hasta un minuto.",
+    "advancedMenu": "Avanzado",
+    "advancedMenuHint": "Mostrar todas las páginas, incluidas las herramientas de trading y administración",
     "logout": "Cerrar sesión",
     "menu": "Menú",
     "menuCategories": {
@@ -713,10 +715,10 @@
     },
     "ownerTable": {
       "negativeValueNote": "Estos totales incluyen {{amount}} de valores negativos, como efectivo en descubierto. La Estrategia los excluye de su total.",
-      "priceTimeQuote": "Último precio: cotizado el {{time}}.",
-      "priceTimeClose": "Último precio: precio de cierre guardado del {{date}}.",
-      "priceTimeQuoteAndClose": "Último precio cotizado: {{time}}. Las posiciones sin cotización usan precios de cierre guardados, el más reciente del {{date}}.",
-      "livePriceEffect": "Los precios en directo cambian estos totales en {{amount}} respecto a los últimos precios de cierre guardados, que usan la Previsión de pensiones y la Estrategia.",
+      "priceTimeQuote": "Precios: guardados, cotizados el {{time}}.",
+      "priceTimeClose": "Precios: precios de cierre guardados, el más reciente del {{date}}.",
+      "priceTimeQuoteAndClose": "Precios: guardados, la cotización más reciente del {{time}}; el resto son precios de cierre, el más reciente del {{date}}.",
+      "priceTimeLive": "La variación de hoy usa cotizaciones en directo del {{time}}; los totales no la incluyen.",
       "portfolioPct": "% de la cartera",
       "totalValue": "Valor total",
       "stockPct": "% en acciones",
@@ -1871,6 +1873,46 @@
       "saveFailed": "No se pudieron guardar tus ajustes: {{error}}"
     },
     "relativeViewNotice": "La previsión de pensión se basa en importes en libras, por lo que se oculta con la vista relativa activada. Desactiva la vista relativa para verla.",
+    "timeline": {
+      "heading": "Fechas clave de este plan",
+      "intro": "A partir del plan guardado y las fechas de nacimiento registradas, por orden de fecha. Solo a título informativo.",
+      "outOfDate": "Los datos han cambiado desde que se calcularon estas fechas. El botón «Pronosticar» las actualiza.",
+      "jump": "Fechas clave de este plan",
+      "passed": "Fecha pasada",
+      "age": "{{age}} años",
+      "ageMonths_one": "{{age}} años y {{count}} mes",
+      "ageMonths_other": "{{age}} años y {{count}} meses",
+      "turns": "Cumple {{age}} años ese año",
+      "named": "{{name}} · {{age}}",
+      "setting": "Ajuste del plan",
+      "guidance": "Información en GOV.UK",
+      "titles": {
+        "accessAge": "Edad de acceso a la pensión",
+        "retirement": "Jubilación prevista",
+        "dbStart": "Empieza la pensión de prestación definida",
+        "statePension": "Edad de la pensión estatal",
+        "lumpSum": "Ingreso puntual previsto",
+        "lineStart": "Empieza una partida del presupuesto",
+        "lineEnd": "Termina una partida del presupuesto"
+      },
+      "facts": {
+        "accessAge": "Una pensión de aportación definida suele poder cobrarse desde esta fecha, con la parte libre de impuestos de una vez o por tramos.",
+        "retirement": "En el plan, el salario y las aportaciones a la pensión cesan a partir de esta fecha.",
+        "retirementBeforeAccess": "En el plan, el salario y las aportaciones a la pensión cesan a partir de esta fecha. La pensión no suele poder cobrarse hasta el {{date}}.",
+        "dbStart": "El plan cuenta {{amount}} al año de {{scheme}} a partir de esta fecha.",
+        "statePension": "La pensión estatal puede solicitarse desde esta fecha. No se paga automáticamente.",
+        "lumpSum": "Se esperan {{amount}} durante {{year}}: {{label}}.",
+        "lumpSumUnlabelled": "Se esperan {{amount}} durante {{year}}.",
+        "lineStart": {
+          "monthly": "{{label}} ({{amount}} al mes) cuenta desde {{year}}.",
+          "yearly": "{{label}} ({{amount}} al año) cuenta desde {{year}}."
+        },
+        "lineEnd": {
+          "monthly": "{{label}} ({{amount}} al mes) cuenta hasta el final de {{year}}.",
+          "yearly": "{{label}} ({{amount}} al año) cuenta hasta el final de {{year}}."
+        }
+      }
+    },
     "ages": {
       "ageNowHelper": "Según la fecha de nacimiento registrada ({{dob}}).",
       "ageNowLabel": "Edad actual",
@@ -1973,19 +2015,26 @@
       }
     },
     "compare": {
-      "heading": "Jubilarse antes o después",
-      "helper": "Una comparación de solo lectura con el mismo gasto, presupuesto, ahorros y sumas puntuales. Nada de esto cambia sus ajustes guardados.",
-      "button": "Comparar edades de jubilación",
+      "heading": "¿Y si cambiara una sola cosa?",
+      "helper": "Una comparación de solo lectura con su plan. Cada línea cambia una cosa y mantiene el resto. Nada de esto cambia sus ajustes guardados.",
+      "button": "Comparar escenarios",
       "atChosen": "Jubilación a los {{age}} (su plan):",
       "atAge": "Jubilación a los {{age}}:",
       "thin": "los ahorros llegan al final del plan con poco o ningún margen; el saldo más bajo es de unos {{lowest}}.",
-      "runOut": "los ahorros se agotan en {{year}} ({{ages}}).",
+      "runOut": "los ahorros se agotan en {{year}} ({{ages}}); el saldo más bajo es {{lowest}}.",
       "lasts": "los ahorros duran hasta el final del plan; el saldo más bajo es {{lowest}}.",
       "unknown": "no se conoce el saldo de los ahorros, así que no se muestra comparación.",
-      "failed": "no se pudo calcular la previsión para esta edad.",
+      "failed": "no se pudo calcular la previsión para este cambio.",
       "atChosenNamed": "{{name}}: jubilación a los {{age}} (su plan):",
       "atAgeNamed": "{{name}}: jubilación a los {{age}}:",
-      "onlyOne": "Aquí solo cambia la edad de jubilación de {{name}}. La edad de jubilación de {{others}} no cambia."
+      "onlyOne": "Las líneas de edad de jubilación solo cambian la edad de {{name}}; la edad de jubilación de {{others}} no cambia. Las demás líneas se aplican a todo el plan.",
+      "spendingLower": "Todo el gasto un {{percent}} % menor, cada año:",
+      "spendingHigher": "Todo el gasto un {{percent}} % mayor, cada año:",
+      "noLumpSums": "Sin las sumas puntuales previstas:",
+      "noLumpSumsEntered": "no hay sumas puntuales previstas dentro del plan, así que no hay nada que quitar.",
+      "growth": "Crecimiento de la inversión de la pensión del {{to}} % anual en lugar del {{from}} %:",
+      "growthLowestLabel": "Menor crecimiento de la inversión de la pensión:",
+      "growthLowest": "su plan ya usa la opción de crecimiento más baja, así que no hay un nivel inferior."
     },
     "jumpToResult": "Ir al resultado",
     "forecastButton": "Pronosticar",
@@ -2144,7 +2193,6 @@
       "chartHeading": "Retiradas de pensión y ahorros usados"
     },
     "snapshot": {
-      "priceBasis": "Valorado a los últimos precios de cierre guardados. El Panel usa precios en directo cuando los tiene, por lo que sus totales pueden diferir.",
       "pensionPot": "Fondo de pensiones",
       "grandTotal": "Total general (pensiones y ahorros)",
       "noValue": "Sin valor en libras",
@@ -5017,7 +5065,6 @@
     }
   },
   "strategy": {
-    "priceBasis": "Valorado a los últimos precios de cierre guardados. El Panel usa precios en directo cuando los tiene, por lo que sus totales pueden diferir.",
     "title": "Estrategia",
     "intro": "Elija una asignación objetivo (una estrategia integrada, una propia u objetivos personalizados), compare sus posiciones con ella y vea qué operaciones de reequilibrio, o qué aportación, la devolverían a su banda de tolerancia.",
     "owner": "Titular de la cartera",
@@ -6099,7 +6146,8 @@
       "readiness": "Ejecutar preparación",
       "accounts": "Ver cuentas",
       "charges": "Ver comisiones de fondos",
-      "setup": "Abrir la configuración"
+      "setup": "Abrir la configuración",
+      "timeline": "Ver fechas clave"
     },
     "infoOnly": "Solo informativo: el propio resultado de la previsión con los ajustes guardados, no asesoramiento."
   },

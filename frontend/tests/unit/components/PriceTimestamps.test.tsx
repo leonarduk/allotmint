@@ -61,14 +61,14 @@ describe('PriceTimestamps', () => {
   it('gives the quote date and time', () => {
     render(<PriceTimestamps accounts={accounts(quoted)} />);
     expect(text()).toBe(
-      `Latest price: quoted ${formatQuoteTime('2026-09-18T14:31:00Z')}.`
+      `Prices: stored, quoted ${formatQuoteTime('2026-09-18T14:31:00Z')}.`
     );
   });
 
   it('says a close-only figure is a stored closing price', () => {
     render(<PriceTimestamps accounts={accounts(closed)} />);
     expect(text()).toBe(
-      `Latest price: stored closing price dated ${formatCloseDate('2026-09-16')}.`
+      `Prices: stored closing prices, latest dated ${formatCloseDate('2026-09-16')}.`
     );
   });
 
@@ -85,6 +85,19 @@ describe('PriceTimestamps', () => {
     rerender(<PriceTimestamps accounts={accounts(quoted)} />);
     expect(text()).toContain(formatQuoteTime('2026-09-18T14:31:00Z'));
     expect(text()).not.toContain(formatCloseDate('2026-09-16'));
+  });
+
+  it('adds when a live today change is from, in the same statement', () => {
+    render(
+      <PriceTimestamps
+        accounts={accounts(closed)}
+        liveTime="2026-09-18T14:31:00Z"
+      />
+    );
+    expect(text()).toContain(formatCloseDate('2026-09-16'));
+    expect(text()).toContain(
+      `Today's change uses live quotes from ${formatQuoteTime('2026-09-18T14:31:00Z')}`
+    );
   });
 
   it('renders nothing when no price is dated', () => {

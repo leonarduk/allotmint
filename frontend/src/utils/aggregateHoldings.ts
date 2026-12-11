@@ -1,11 +1,11 @@
-import type { Holding } from "../types";
+import { dayChangeShift, type DayChangeHolding } from "../lib/dayChange";
 import {
   COST_BASIS_ESTIMATE,
   isCostBasisEstimate,
   isCostBasisUnreliable,
 } from "../lib/costBasis";
 
-export type ScopedHolding = Holding & {
+export type ScopedHolding = DayChangeHolding & {
   source_account?: string;
   row_key: string;
 };
@@ -93,6 +93,9 @@ export const aggregateHoldingsByTicker = (
       cost_basis_estimate_date:
         estimatedLot?.cost_basis_estimate_date ?? first.cost_basis_estimate_date,
       day_change_gbp: sum(lots.map((lot) => lot.day_change_gbp)),
+      day_change_base_gbp: lots.some((lot) => lot.day_change_base_gbp != null)
+        ? sum(lots.map((lot) => (lot.market_value_gbp ?? 0) - dayChangeShift(lot)))
+        : undefined,
       acquired_date: acquiredDate,
       days_held: daysHeld,
       sell_eligible: oldest.sell_eligible,

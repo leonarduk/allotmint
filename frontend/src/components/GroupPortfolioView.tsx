@@ -37,7 +37,8 @@ import {
   GROUP_BENCHMARK_METRIC_LABEL_KEYS,
   useGroupBenchmarkMetrics,
 } from "../hooks/useGroupBenchmarkMetrics";
-import { applyLiveQuotes } from "../lib/liveValuation";
+import { applyLiveDayChange } from "../lib/liveValuation";
+import { dayChangeShift } from "../lib/dayChange";
 import { InstrumentDetail } from "./InstrumentDetail";
 import { TopMoversSummary } from "./TopMoversSummary";
 import { IndexBenchmarkRows, IndexRowsToggle } from "./IndexBenchmarkRows";
@@ -101,7 +102,7 @@ import { OwnerPortfolioActions } from "./OwnerPortfolioActions";
 import { FirstRunHelpBanner } from "./FirstRunHelpBanner";
 import { SinceLastVisitDigest } from "./SinceLastVisitDigest";
 import { PricingAsOf } from "./PricingAsOf";
-import { PriceTimestamps } from "./PriceTimestamps";
+import { PriceTimeNote } from "./PriceTimestamps";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { GlossaryLink } from "./GlossaryModal";
 import { accountPagePath, isModeEnabled, readRouteScopeQuery } from "../routes/registry";
@@ -143,12 +144,14 @@ const CONTRIB_MIN_HEIGHT_PX = 160;
 const contribChartHeight = (rows: number): number =>
   Math.max(CONTRIB_MIN_HEIGHT_PX, rows * CONTRIB_ROW_HEIGHT_PX + CONTRIB_AXIS_HEIGHT_PX);
 
-const computeDayChangePct = (value: number, delta: number): number | null => {
+// ``shift`` is what comes off ``value`` to give the starting value: ``delta``,
+// except for a live day change beside a stored value (#12074).
+const computeDayChangePct = (value: number, delta: number, shift: number = delta): number | null => {
   if (!Number.isFinite(value) || !Number.isFinite(delta)) {
     return null;
   }
 
-  const baseline = value - delta;
+  const baseline = value - shift;
 
   if (!Number.isFinite(baseline) || Math.abs(baseline) < DAY_CHANGE_BASELINE_EPSILON) {
     return null;
@@ -804,19 +807,12 @@ export function GroupPortfolioView({ slug, owners, onTradeInfo }: Props) {
     [storedAccounts, asOfOverride],
   );
   const liveQuotes = useLiveQuotes(liveTickers);
-  // Holdings with a live quote are revalued at it, so the rows, rollups,
-  // totals and allocations below all show live figures.
-  const filteredAccounts = useMemo(
-    () => (asOfOverride ? storedAccounts : applyLiveQuotes(storedAccounts, liveQuotes)),
+  // Values stay at the stored prices Pension Forecast and Strategy use; live
+  // quotes only replace today's change (#12074).
+  const { accounts: filteredAccounts, quoteTime: liveQuoteTime } = useMemo(
+    () => applyLiveDayChange(storedAccounts, asOfOverride ? {} : liveQuotes),
     [storedAccounts, liveQuotes, asOfOverride],
   );
-  // How far live prices move the totals from the stored closes that Pension
-  // Forecast and Strategy use, so the difference is stated (#11963).
-  const livePriceEffect = useMemo(() => {
-    const total = (accounts: typeof storedAccounts) =>
-      accounts.reduce((sum, acct) => sum + (acct.value_estimate_gbp ?? 0), 0);
-    return Math.round((total(filteredAccounts) - total(storedAccounts)) * 100) / 100;
-  }, [filteredAccounts, storedAccounts]);
   // These totals include negative values (overdrawn cash); the Strategy drift
   // table leaves them out, so that difference is stated here too (#11963).
   const negativeValue = useMemo(
@@ -900,6 +896,7 @@ export function GroupPortfolioView({ slug, owners, onTradeInfo }: Props) {
     type OwnerAggregate = {
       value: number;
       dayChange: number;
+      dayShift: number;
       stock: number;
       cash: number;
       periods: PeriodTotals;
@@ -910,6 +907,7 @@ export function GroupPortfolioView({ slug, owners, onTradeInfo }: Props) {
         label: string;
         value: number;
         dayChange: number;
+        dayShift: number;
         stock: number;
         cash: number;
         periods: PeriodTotals;
@@ -925,6 +923,7 @@ export function GroupPortfolioView({ slug, owners, onTradeInfo }: Props) {
         (perOwner[owner] = {
           value: 0,
           dayChange: 0,
+          dayShift: 0,
           stock: 0,
           cash: 0,
           periods: emptyPeriodTotals(),
@@ -945,6 +944,7 @@ export function GroupPortfolioView({ slug, owners, onTradeInfo }: Props) {
         label: accountLabel,
         value: acct.value_estimate_gbp ?? 0,
         dayChange: 0,
+        dayShift: 0,
         stock: 0,
         cash: 0,
         periods: emptyPeriodTotals(),
@@ -963,6 +963,9 @@ export function GroupPortfolioView({ slug, owners, onTradeInfo }: Props) {
 
         entry.dayChange += dayChg;
         accountEntry.dayChange += dayChg;
+        const shift = dayChangeShift(h);
+        entry.dayShift += shift;
+        accountEntry.dayShift += shift;
         addPeriodChanges(entry.periods, h, market);
         addPeriodChanges(accountEntry.periods, h, market);
 
@@ -983,12 +986,12 @@ export function GroupPortfolioView({ slug, owners, onTradeInfo }: Props) {
     const totalValue = totals.totalValue;
 
     const ownerRows = Object.entries(perOwner).map(([owner, data]) => {
-      const dayChangePct = computeDayChangePct(data.value, data.dayChange);
+      const dayChangePct = computeDayChangePct(data.value, data.dayChange, data.dayShift);
       const valuePct = totalValue > 0 ? (data.value / totalValue) * 100 : 0;
       const stockPct = totalValue > 0 ? (data.stock / totalValue) * 100 : 0;
       const cashPct = totalValue > 0 ? (data.cash / totalValue) * 100 : 0;
       const accounts = data.accounts.map((acct) => {
-        const accountDayChangePct = computeDayChangePct(acct.value, acct.dayChange);
+        const accountDayChangePct = computeDayChangePct(acct.value, acct.dayChange, acct.dayShift);
         const accountValuePct =
           totalValue > 0 ? (acct.value / totalValue) * 100 : 0;
         const accountStockPct =
@@ -1101,6 +1104,7 @@ export function GroupPortfolioView({ slug, owners, onTradeInfo }: Props) {
   const dayInput = {
     totalValue: totals.totalValue,
     totalDayChange: totals.totalDayChange,
+    dayChangeBase: totals.dayChangeBase,
     hasDayChange,
     hasUnpricedHoldings,
   };
@@ -1286,6 +1290,8 @@ export function GroupPortfolioView({ slug, owners, onTradeInfo }: Props) {
               onRefreshed={refetchPortfolio}
             />
           )}
+          {/* The price date is the line above; this only dates today's change. */}
+          <PriceTimeNote liveTime={liveQuoteTime} />
         </div>
         <div
           style={{
@@ -1653,17 +1659,6 @@ export function GroupPortfolioView({ slug, owners, onTradeInfo }: Props) {
 
       {!portfolioLoading && ownerRows.length > 0 && (
         <IndexRowsToggle checked={showIndexRows} onChange={setShowIndexRows} />
-      )}
-      {!portfolioLoading && <PriceTimestamps accounts={filteredAccounts} />}
-      {!portfolioLoading && !relativeViewEnabled && livePriceEffect !== 0 && (
-        <p
-          data-testid="live-price-effect"
-          style={{ color: "var(--surface-muted-color)", fontSize: "0.85rem", margin: "0 0 0.5rem" }}
-        >
-          {t("group.ownerTable.livePriceEffect", {
-            amount: `${livePriceEffect > 0 ? "+" : ""}${reporting.format(livePriceEffect)}`,
-          })}
-        </p>
       )}
       {!portfolioLoading && !relativeViewEnabled && negativeValue < 0 && (
         <p

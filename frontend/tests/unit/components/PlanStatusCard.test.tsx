@@ -1,0 +1,272 @@
+import '@/setupTests';
+import {
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
+import type { ReactElement } from 'react';
+import { createInstance } from 'i18next';
+import { I18nextProvider, initReactI18next } from 'react-i18next';
+import { MemoryRouter } from 'react-router-dom';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import en from '@/locales/en/translation.json';
+
+const api = vi.hoisted(() => ({
+  getOwners: vi.fn(),
+  getPensionForecast: vi.fn(),
+  getPensionProfile: vi.fn(),
+  getPensionSettings: vi.fn(),
+  putPensionSettings: vi.fn(),
+  getPortfolio: vi.fn(),
+  getAllowances: vi.fn(),
+  getRetirementReadinessLatest: vi.fn(),
+  getRetirementReadinessHistory: vi.fn(),
+  getMortgageProjection: vi.fn(),
+}));
+
+vi.mock('@/api', async () => ({
+  ...(await vi.importActual<typeof import('@/api')>('@/api')),
+  ...api,
+}));
+
+const route = vi.hoisted(() => ({
+  selectedOwner: 'alex',
+  setSelectedOwner: () => {},
+}));
+
+vi.mock('@/RouteContext', async () => ({
+  RouteContext: (
+    await vi.importActual<typeof import('@/contexts/route')>('@/contexts/route')
+  ).RouteContext,
+  useRoute: () => route,
+}));
+
+const notFound = () =>
+  Promise.reject(Object.assign(new Error('not found'), { status: 404 }));
+
+/** A 51-year-old planning to retire at 57, with one expected lump sum. */
+const SETTINGS = {
+  retirement_age: 57,
+  death_age: 95,
+  monthly_spending: 2500,
+  current_expenses_monthly: 2200,
+  current_salary_annual: 60000,
+  lump_sums: [{ year: 2032, amount: 80000, label: 'Inheritance' }],
+};
+
+const FORECAST = {
+  dob: '1975-06-15',
+  current_age: 51,
+  retirement_age: 57,
+  state_pension_age: 67,
+  projected_pot_gbp: 260000,
+  pension_pot_gbp: 200000,
+  earliest_retirement_age: null,
+  investment_growth_pct: 5,
+  inflation_pct: 2,
+  state_pension_annual: 11500,
+  retirement_income_breakdown: { defined_contribution_annual: 9000 },
+  forecast: Array.from({ length: 95 - 51 }, (_, i) => ({
+    age: 51 + i,
+    income: 51 + i >= 67 ? 11500 : 0,
+  })),
+};
+
+function renderWithI18n(ui: ReactElement) {
+  const i18n = createInstance();
+  i18n.use(initReactI18next).init({
+    lng: 'en',
+    resources: { en: { translation: en } },
+    interpolation: { escapeValue: false },
+  });
+  return render(
+    <MemoryRouter>
+      <I18nextProvider i18n={i18n}>{ui}</I18nextProvider>
+    </MemoryRouter>
+  );
+}
+
+describe('plan status (#12071)', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 9, 6));
+    api.getOwners.mockResolvedValue([
+      { owner: 'alex', full_name: 'Alex Example', accounts: ['isa'] },
+    ]);
+    api.getPensionSettings.mockResolvedValue(SETTINGS);
+    api.putPensionSettings.mockResolvedValue({});
+    api.getPensionProfile.mockResolvedValue({
+      dob: '1975-06-15',
+      current_age: 51,
+      state_pension_age: 67,
+    });
+    api.getPensionForecast.mockResolvedValue(FORECAST);
+    api.getPortfolio.mockResolvedValue({
+      accounts: [
+        {
+          account_type: 'isa',
+          value_estimate_gbp: 90000,
+          holdings: [
+            {
+              ticker: 'FUND.L',
+              instrument_type: 'fund',
+              market_value_gbp: 90000,
+              ongoing_charge_pct: null,
+            },
+          ],
+        },
+      ],
+    });
+    api.getAllowances.mockResolvedValue({
+      planned_pension: {
+        source: 'forecast',
+        planned_to_date_gbp: 3000,
+        planned_tax_year_gbp: 6000,
+        recorded_gbp: 1200,
+        carry_forward: 'not_checked',
+      },
+    });
+    api.getRetirementReadinessLatest.mockImplementation(notFound);
+    api.getRetirementReadinessHistory.mockImplementation(notFound);
+    api.getMortgageProjection.mockImplementation(notFound);
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.clearAllMocks();
+    vi.useRealTimers();
+  });
+
+  it.each([
+    ['held flat', undefined, 'held flat'],
+    ['grown at 5%', 5, 'grow at 5% a year'],
+  ])(
+    'shows the same verdict as Pension Forecast, savings %s',
+    async (_name, rate, rule) => {
+      api.getPensionSettings.mockResolvedValue({
+        ...SETTINGS,
+        savings_growth_pct: rate,
+      });
+      const { default: PensionForecast } =
+        await import('@/pages/PensionForecast');
+      renderWithI18n(<PensionForecast />);
+      const verdict = await screen.findByTestId('savings-verdict');
+      const forecastText = within(verdict).getByRole('status').textContent;
+      expect(forecastText).toMatch(/^On these assumptions the savings/);
+      // The page's own status card, above the settings form, agrees with it.
+      expect(screen.getByTestId('plan-status-verdict').textContent).toBe(
+        forecastText
+      );
+      const forecastCalls = api.getPensionForecast.mock.calls.map(([q]) => q);
+      cleanup();
+      api.getPensionForecast.mockClear();
+
+      const { default: DashboardPlanStatus } =
+        await import('@/components/DashboardPlanStatus');
+      renderWithI18n(<DashboardPlanStatus />);
+      const card = await screen.findByTestId('plan-status-verdict');
+      expect(card.textContent).toBe(forecastText);
+      expect(screen.getByTestId('plan-status-rests-on')).toHaveTextContent(
+        rule
+      );
+      // Built from the same request the page sends.
+      expect(api.getPensionForecast.mock.calls.map(([q]) => q)).toEqual(
+        forecastCalls
+      );
+    }
+  );
+
+  it('lists what the plan rests on and the data it is missing', async () => {
+    const { default: DashboardPlanStatus } =
+      await import('@/components/DashboardPlanStatus');
+    renderWithI18n(<DashboardPlanStatus />);
+    await screen.findByTestId('plan-status-verdict');
+    expect(screen.getByTestId('plan-status-lump-sums')).toBeInTheDocument();
+    const restsOn = screen.getByTestId('plan-status-rests-on');
+    expect(restsOn).toHaveTextContent('retirement at age 57');
+    expect(restsOn).toHaveTextContent('Balanced (5% a year)');
+    expect(restsOn).toHaveTextContent('£2,500.00 a month');
+    const gaps = screen.getByTestId('plan-status-gaps');
+    await waitFor(() =>
+      expect(gaps.querySelector('[data-gap="readinessMissing"]')).not.toBeNull()
+    );
+    expect(
+      gaps.querySelector('[data-gap="contributionsBelow"]')
+    ).toHaveTextContent('(£1,200.00) are below the plan to date (£3,000.00)');
+    expect(gaps.querySelector('[data-gap="unknownCharges"]')).toHaveTextContent(
+      '1 of 1 holdings has no fund charge recorded'
+    );
+    for (const link of within(screen.getByTestId('plan-status')).getAllByRole(
+      'link',
+      { name: 'Check allowances' }
+    )) {
+      expect(link).toHaveAttribute('href', '/tax-tools');
+    }
+    // Information only: nothing tells the reader what to do.
+    expect(screen.getByTestId('plan-status').textContent).not.toMatch(
+      /\byou should\b|\bwe recommend\b/i
+    );
+  });
+
+  it('renders at once and fills in once the forecast arrives', async () => {
+    let resolve: (value: unknown) => void = () => {};
+    api.getPensionForecast.mockReturnValue(
+      new Promise((done) => {
+        resolve = done;
+      })
+    );
+    const { default: DashboardPlanStatus } =
+      await import('@/components/DashboardPlanStatus');
+    renderWithI18n(<DashboardPlanStatus />);
+    expect(screen.getByTestId('plan-status-loading')).toBeInTheDocument();
+    resolve(FORECAST);
+    expect(
+      await screen.findByTestId('plan-status-verdict')
+    ).toBeInTheDocument();
+  });
+
+  it('says why there is no verdict when a percentage has no salary', async () => {
+    api.getPensionSettings.mockResolvedValue({
+      savings_basis: 'percent',
+      savings_percent: 5,
+    });
+    const { default: DashboardPlanStatus } =
+      await import('@/components/DashboardPlanStatus');
+    renderWithI18n(<DashboardPlanStatus />);
+    expect(await screen.findByText(/no salary is entered/)).toBeInTheDocument();
+    expect(api.getPensionForecast).not.toHaveBeenCalled();
+  });
+
+  it('marks a result whose inputs have changed, and says when none has run', async () => {
+    const { PlanStatusView } = await import('@/components/PlanStatusCard');
+    const { unmount } = renderWithI18n(
+      <PlanStatusView
+        state={{ kind: 'ready', settings: {}, plan: null, people: [] }}
+        gaps={[]}
+        where="forecast"
+        stale
+      />
+    );
+    expect(screen.getByText(/inputs have changed/)).toBeInTheDocument();
+    unmount();
+    renderWithI18n(
+      <PlanStatusView state={{ kind: 'notRun' }} gaps={null} where="forecast" />
+    );
+    expect(screen.getByText(/Press Forecast/)).toBeInTheDocument();
+  });
+
+  it('words a failed forecast as Pension Forecast does', async () => {
+    api.getPensionForecast.mockRejectedValue(
+      Object.assign(new Error('missing or invalid dob'), { status: 400 })
+    );
+    const { default: DashboardPlanStatus } =
+      await import('@/components/DashboardPlanStatus');
+    renderWithI18n(<DashboardPlanStatus />);
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      "couldn't determine this owner's date of birth"
+    );
+  });
+});

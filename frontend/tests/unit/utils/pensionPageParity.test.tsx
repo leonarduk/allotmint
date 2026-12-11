@@ -15,6 +15,7 @@ import {
 } from '@testing-library/react';
 import { I18nextProvider, initReactI18next } from 'react-i18next';
 import { createInstance } from 'i18next';
+import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import en from '@/locales/en/translation.json';
@@ -188,9 +189,11 @@ describe('pension page forecast query parity with the backend', () => {
       interpolation: { escapeValue: false },
     });
     render(
-      <I18nextProvider i18n={i18n}>
-        <PensionForecast />
-      </I18nextProvider>
+      <MemoryRouter>
+        <I18nextProvider i18n={i18n}>
+          <PensionForecast />
+        </I18nextProvider>
+      </MemoryRouter>
     );
     await waitFor(() =>
       expect(screen.getByLabelText(/retirement age/i)).toHaveValue(

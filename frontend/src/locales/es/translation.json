@@ -6066,5 +6066,41 @@
       "harvest": "Realización de pérdidas fiscales",
       "cashDrag": "Coste del efectivo"
     }
+  },
+  "planStatus": {
+    "heading": "Estado del plan",
+    "headingFor": "Estado del plan: {{names}}",
+    "loading": "Calculando el estado del plan guardado…",
+    "notRun": "Pulse Previsión para ver el estado de este plan.",
+    "needsSalary": "El plan guardado fija una aportación a la pensión como porcentaje del salario, pero no hay salario introducido, así que la previsión aún no puede calcularse.",
+    "error": "No se pudo calcular el estado del plan: {{error}}",
+    "stale": "Los datos han cambiado desde este resultado. Pulse Previsión para actualizarlo.",
+    "noVerdict": "Este plan no tiene ahorros ni fondo de pensiones que consumir, así que no hay veredicto sobre los ahorros. La previsión muestra sus ingresos.",
+    "noBalance": "La previsión aún no puede decir si los ahorros alcanzan: sin el gasto actual o el salario de los años de trabajo, el saldo de ahorros es desconocido.",
+    "lumpSumsNotRelied": "El resultado de los ahorros no empeora sin las cantidades únicas previstas.",
+    "restsOnHeading": "En qué se basa",
+    "growth": "Crecimiento de la inversión: {{label}} ({{pct}} % al año).",
+    "spendingLines": "Gasto según las partidas del presupuesto: {{amount}} al mes ahora.",
+    "spendingTarget": "Gasto en la jubilación: {{amount}} al mes.",
+    "gapsHeading": "Qué falta o está desactualizado",
+    "gapsLoading": "Comprobando los datos…",
+    "noGaps": "No se han encontrado datos que falten o estén desactualizados.",
+    "gaps": {
+      "notSaved": "No hay ajustes de previsión guardados, así que se usan los valores por defecto de la página.",
+      "unreadRecords": "{{name}} tiene registros de pensión que la previsión no lee.",
+      "contributionsBelow": "Las aportaciones a la pensión registradas de {{name}} en este año fiscal ({{recorded}}) están por debajo de lo previsto hasta la fecha ({{planned}}).",
+      "unknownCharges_one": "{{count}} de {{total}} posiciones no tiene comisión del fondo registrada.",
+      "unknownCharges_other": "{{count}} de {{total}} posiciones no tienen comisión del fondo registrada.",
+      "readinessMissing": "La prueba de preparación para la jubilación no se ha ejecutado.",
+      "readinessStale": "La prueba de preparación para la jubilación (ejecutada el {{date}}) usó datos distintos del plan guardado."
+    },
+    "links": {
+      "forecast": "Abrir previsión",
+      "allowances": "Ver desgravaciones",
+      "readiness": "Ejecutar preparación",
+      "accounts": "Ver cuentas",
+      "charges": "Ver comisiones de fondos"
+    },
+    "infoOnly": "Solo informativo: el propio resultado de la previsión con los ajustes guardados, no asesoramiento."
   }
 }

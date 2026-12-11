@@ -10,6 +10,10 @@ import { MemoryRouter, useLocation, useNavigate } from "react-router-dom";
 import { WorkspaceTabsContext } from "@/contexts/workspaceTabs";
 import type { OwnerSummary } from "@/types";
 import { buildPortfolioCsv } from "@/lib/portfolioExport";
+// The card loads its own data and has its own tests; here only its place matters.
+vi.mock("@/components/DashboardPlanStatus", () => ({
+  default: () => <div data-testid="plan-status" />,
+}));
 vi.mock("@/components/TopMoversSummary", () => ({
   TopMoversSummary: () => <div data-testid="top-movers-summary" />,
 }));

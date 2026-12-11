@@ -87,11 +87,17 @@ describe('AnnuitySummary', () => {
   it('says when the price was reduced to fit the pot', () => {
     summary(75000);
     expect(screen.getByText(/Bought in 2026 \(age 66\)/)).toBeInTheDocument();
-    expect(screen.getByRole('alert')).toHaveTextContent('could not cover');
+    expect(screen.getByText(/could not cover/)).toHaveAttribute(
+      'data-level',
+      'check'
+    );
   });
 
   it('says when nothing was bought', () => {
     summary(null);
-    expect(screen.getByRole('alert')).toHaveTextContent('Not bought');
+    expect(screen.getByText(/Not bought/)).toHaveAttribute(
+      'data-level',
+      'check'
+    );
   });
 });

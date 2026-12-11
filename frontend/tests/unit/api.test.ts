@@ -293,7 +293,8 @@ describe("unauthorized event (issue #4674)", () => {
     });
     // @ts-expect-error: replacing global fetch with mock
     global.fetch = mockFetch;
-    await expect(fetchJson("/owners")).rejects.toThrow("HTTP 500");
+    // Shown to users, so it carries no URL (#12124).
+    await expect(fetchJson("/owners")).rejects.toThrow(/^HTTP 500 - Server Error$/);
   });
 });
 

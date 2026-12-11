@@ -2166,6 +2166,7 @@ describe("PensionForecast page", () => {
     const { default: PensionForecast } = await import("@/pages/PensionForecast");
 
     renderWithI18n(<PensionForecast />);
+    await readyForecastButton();
 
     const form = document.querySelector("form")!;
     const statePension = within(form).getByLabelText(/state pension \(/i) as HTMLInputElement;
@@ -2371,6 +2372,7 @@ describe("PensionForecast page", () => {
     const { default: PensionForecast } = await import("@/pages/PensionForecast");
 
     renderWithI18n(<PensionForecast />);
+    await readyForecastButton();
 
     const savings = screen.getByLabelText(/monthly pension contribution/i) as HTMLInputElement;
     const employer = screen.getByLabelText(

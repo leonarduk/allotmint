@@ -1210,7 +1210,7 @@ export default function PensionForecast() {
                 "pensionForecast.monthlySavingsLabel",
                 "Your monthly pension contribution",
               )}
-              loading={ownSettingsLoading}
+              loading={snapshotLoading}
               settings={settings}
               update={update}
               formatMoney={(value) => currencyFormatter.format(value)}
@@ -1221,7 +1221,7 @@ export default function PensionForecast() {
               name={ownerName(owner)}
               id="employer-contribution"
               label={t("pensionForecast.employerContributionLabel")}
-              loading={ownSettingsLoading}
+              loading={snapshotLoading}
               settings={settings}
               update={update}
               formatMoney={(value) => currencyFormatter.format(value)}
@@ -1230,7 +1230,7 @@ export default function PensionForecast() {
               value={settings.contribution_start_date}
               onChange={(value) => update({ contribution_start_date: value })}
             />
-            {!ownSettingsLoading && (
+            {!snapshotLoading && (
             <p
               className={`text-xs ${
                 totalMonthlyContribution >= PENSION_MONTHLY_ALLOWANCE_GBP

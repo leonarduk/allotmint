@@ -124,9 +124,33 @@ describe('DataFreshness', () => {
 
   it('renders nothing and requests nothing without accounts', () => {
     vi.mocked(getBotRuns).mockClear();
+    vi.mocked(getTransactions).mockClear();
     const { container } = renderList([]);
 
     expect(container).toBeEmptyDOMElement();
     expect(getBotRuns).not.toHaveBeenCalled();
+    expect(getTransactions).not.toHaveBeenCalled();
+  });
+
+  it('does not request again when only a filter changes', async () => {
+    vi.mocked(getBotRuns).mockClear();
+    vi.mocked(getTransactions).mockClear();
+    const tree = (accountType: string | null) => (
+      <MemoryRouter initialEntries={['/?group=all']}>
+        <DataFreshness
+          accounts={accounts}
+          accountType={accountType}
+          ownerName={() => 'Alice'}
+        />
+      </MemoryRouter>
+    );
+    const { rerender } = render(tree(null));
+    await row('alice:sipp');
+
+    rerender(tree('isa'));
+
+    expect(screen.queryByTestId('freshness-alice:sipp')).toBeNull();
+    expect(getBotRuns).toHaveBeenCalledTimes(1);
+    expect(getTransactions).toHaveBeenCalledTimes(1);
   });
 });

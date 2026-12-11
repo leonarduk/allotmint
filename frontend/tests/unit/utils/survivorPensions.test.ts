@@ -151,6 +151,36 @@ describe('survivor pensions (#12097)', () => {
       amount: 1500,
     });
   });
+
+  it('pays no joint-life share on an annuity the plan never bought; the pot passes on whole', () => {
+    // a's plan ends in 2030, two years before the annuity's purchase age.
+    const rows = buildCashflow(
+      [
+        person('a', 1960, 66, 70, {
+          pot: 60000,
+          annuity: {
+            price_gbp: 50000,
+            annual_income_gbp: 3000,
+            start_age: 72,
+            increase: 'inflation',
+            tax_free_cash_gbp: 0,
+            joint_life_pct: 50,
+          },
+        }),
+        person('b', 1962, 60, 80),
+      ],
+      0,
+      2026
+    );
+    const first = byYear(rows, 2030);
+    expect(first.people[0].status).toBe('ended');
+    expect(first.people[1].survivorAnnuity).toBeUndefined();
+    expect(first.annuityIncome).toBeUndefined();
+    // Nothing was spent on the annuity, so the whole pot is still there for b.
+    expect(first.pensionPots.find((pot) => pot.owner === 'a')?.balance).toBe(
+      60000
+    );
+  });
 });
 
 describe('if one of us dies at age X (#12097)', () => {

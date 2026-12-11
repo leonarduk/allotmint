@@ -496,7 +496,9 @@ def _year_base(person: CashflowPerson, at: Mapping[str, Any], year: int, window:
 def _pay_survivor_pensions(bases: Sequence[dict[str, Any]], share: float) -> None:
     """Add what ended plans' schemes pay on to the survivor's taxable pension (``paySurvivorPensions``).
 
-    As with the pots, the first person whose plan has not ended is the survivor.
+    As with the pots, the first person whose plan has not ended is the survivor,
+    whether still working or retired: a scheme pays from the member's death, and
+    a working survivor's share is taxed on top of their pay.
     """
     survivor = next((base for base in bases if base["status"] != "ended"), None)
     if survivor is None:

@@ -764,7 +764,9 @@ export function survivorDbIncome(person: CashflowPerson): number {
 
 /**
  * This year's joint-life share of `person`'s annuity, before the part-year
- * share: nothing unless it was bought before their plan ended (#12097).
+ * share: nothing unless it was bought before their plan ended (#12097). An
+ * annuity not yet bought does not exist, so its whole pot passes to the
+ * survivor instead (`passOnPots`), and the annuity panel reads "Not bought".
  */
 function jointLifeIncome(
   household: Household,
@@ -814,7 +816,8 @@ function survivorLinesFor(
  * Once a plan ends, its defined benefit schemes' survivor's shares and any
  * joint-life annuity share are paid to the survivor and taxed as their pension
  * income (#12097). As with the pots, the first person whose plan has not ended
- * is the survivor.
+ * is the survivor, whether still working or retired: a scheme pays from the
+ * member's death, and a working survivor's share is taxed on top of their pay.
  */
 function paySurvivorPensions(
   household: Household,

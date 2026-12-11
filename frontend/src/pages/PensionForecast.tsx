@@ -25,7 +25,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { useRoute } from "../RouteContext";
 import { useConfig } from "../ConfigContext";
-import { sanitizeOwners } from "../utils/owners";
+import { rememberOwner, sanitizeOwners } from "../utils/owners";
 import { useDefaultOwner } from "../hooks/useDefaultOwner";
 import { ViewingOwner } from "../components/ViewingOwner";
 import { usePensionSettings } from "../hooks/usePensionSettings";
@@ -371,6 +371,7 @@ export default function PensionForecast() {
   const selectedCareerPath = careerPathOptions[careerPathIndex];
 
   const handleSelectOwner = (value: string) => {
+    rememberOwner(owners, value);
     setOwner(value);
     setSelectedOwner(value);
   };

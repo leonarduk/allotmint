@@ -1921,6 +1921,8 @@ export interface RebalanceAccount {
   label: string;
   value: number;
   cash: number;
+  /** A cash ISA or bank savings account: nothing can be bought in it. */
+  cash_only?: boolean;
 }
 
 /** Current weight of a held sub-class, reported whatever the policy level. */

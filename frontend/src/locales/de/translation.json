@@ -83,7 +83,9 @@
       "DIVIDEND": "Dividende"
     },
     "amountRequired": "Bitte einen Betrag größer als null eingeben.",
-    "reasonRequired": "Bitte einen Grund für diese Buchung angeben."
+    "reasonRequired": "Bitte einen Grund für diese Buchung angeben.",
+    "fees": "Gebühren (£)",
+    "feesInvalid": "Geben Sie eine gültige Gebühr ein oder lassen Sie das Feld leer."
   },
   "addPosition": {
     "title": "Position hinzufügen",
@@ -185,7 +187,7 @@
     "explain": {
       "current": "Aktuell: was derzeit gehalten wird, für eine ganze Gruppe oder einen Eigentümer. Die Positionen sind anders gruppiert als unter Ziel, daher müssen die Zahlen nicht übereinstimmen.",
       "target": "Ziel: Abweichung und Trades nach Anlageklasse für jeweils einen Eigentümer, mit eigenem Kontofilter. Aktuell kann eine ganze Gruppe zeigen, daher müssen die Zahlen nicht übereinstimmen.",
-      "transactions": "Transaktionen: die Käufe, Verkäufe, Erträge und Geldbewegungen hinter den Positionen. Nach Eigentümer und Konto filtern, um sie hinzuzufügen, zu ändern oder zu löschen."
+      "transactions": "Transaktionen: die Käufe, Verkäufe, Erträge und Geldbewegungen hinter den Beständen. Nach Inhaber und Konto filtern; Änderungen erfolgen auf der Seite Konten."
     }
   },
   "allocation": {
@@ -549,6 +551,7 @@
   "dashboard": {
     "performanceScopeLabel": "Ansicht",
     "performanceScopeGroups": "Haushalt",
+    "performanceScopeAll": "Alle Inhaber",
     "performanceScopeOwners": "Einzelpersonen",
     "alphaVsBenchmark": "Alpha vs Benchmark",
     "cumulativeReturn": "Kumulierte Rendite",
@@ -1183,7 +1186,7 @@
       "cost": "Kosten {{symbol}}",
       "delta30d": "30T %",
       "delta90d": "90T %",
-      "delta1y": "1J %",
+      "delta1y": "1J Kurs %",
       "delta7d": "7T %",
       "gain": "Gewinn {{symbol}}",
       "gainPct": "Gewinn %",
@@ -1198,6 +1201,7 @@
       "units": "Einheiten",
       "groupActions": "Gruppe"
     },
+    "priceChangeHint": "Nur Kursänderung: ohne Dividenden sowie Ein- und Auszahlungen.",
     "exchangesLabel": "Börsen:",
     "groupTotals": {
       "delta30d": "30T %",
@@ -3731,11 +3735,9 @@
   },
   "transactionsTable": {
     "rowsPerPage": "Zeilen pro Seite:",
-    "deleteSelected": "Auswahl löschen",
     "previous": "Zurück",
     "pageOf": "Seite {{current}} von {{total}}",
     "next": "Weiter",
-    "selectAll": "Alle Transaktionen auf dieser Seite auswählen",
     "date": "Datum",
     "owner": "Inhaber",
     "account": "Konto",
@@ -3747,41 +3749,28 @@
     "gainLoss": "Gewinn/Verlust",
     "actions": "Aktionen",
     "empty": "Keine Transaktionen gefunden.",
-    "selectTransaction": "Transaktion {{id}} auswählen",
-    "edit": "Bearbeiten",
-    "delete": "Löschen",
     "generated": "Generiert",
     "generatedTitle": "Von AllotMint generierte Zinsen zu {{rate}} % für {{period}}"
   },
   "transactionEditor": {
-    "appliesTo": "Gilt für",
-    "selectOwnerAccount": "Wählen Sie oben in den Filtern einen Inhaber und ein Konto aus.",
     "type": "Typ",
     "buy": "Kauf",
     "sell": "Verkauf",
     "untyped": "Ohne Typ",
-    "unchangedType": "{{type}} (unverändert)",
     "date": "Datum",
-    "ticker": "Ticker",
-    "tickerPlaceholder": "z. B. VUSA",
-    "price": "Preis (GBP)",
     "units": "Anteile",
-    "fees": "Gebühren (GBP)",
     "reason": "Grund",
     "comments": "Kommentare",
     "optional": "Optional",
-    "updating": "Wird aktualisiert...",
-    "saving": "Wird gespeichert...",
-    "update": "Transaktion aktualisieren",
-    "add": "Transaktion hinzufügen",
-    "applyToSelected": "Auf Auswahl anwenden"
+    "saving": "Wird gespeichert..."
   },
   "transactionsFilters": {
     "all": "Alle",
     "account": "Konto",
     "side": "Art",
     "buy": "Kauf",
-    "sell": "Verkauf"
+    "sell": "Verkauf",
+    "everyOwner": "{{account}} (alle Inhaber)"
   },
   "tradingCosts": {
     "noOwners": "Diese Auswahl enthält keine bekannten Inhaber.",
@@ -3884,7 +3873,9 @@
   },
   "tradeCompliance": {
     "date": "Datum",
-    "ticker": "Ticker",
+    "instrument": "Instrument",
+    "showAll": "Alle Buchungszeilen anzeigen",
+    "noTrades": "Keine Trades oder markierten Zeilen.",
     "type": "Typ",
     "warnings": "Warnungen",
     "requested": "Angefragt",
@@ -4132,7 +4123,6 @@
     "savedAccounts": "Gespeicherte Konten",
     "noSavedAccounts": "Für diesen Inhaber gibt es noch keine gespeicherten Konten.",
     "accountSummary": "{{account}} ({{holdingCount}} Bestände)",
-    "editingNotice": "Bestehende Transaktion wird bearbeitet. Inhaber- und Kontofilter sind gesperrt, bis Sie speichern oder abbrechen.",
     "realisedGainLoss": "Realisierter Gewinn/Verlust:",
     "excludesUnknownSales_one": "(ohne {{count}} Verkauf mit unbekannten Kosten)",
     "excludesUnknownSales_other": "(ohne {{count}} Verkäufe mit unbekannten Kosten)",
@@ -4153,30 +4143,14 @@
     "valueOrUnitsPrice": "Geben Sie entweder den Wert (GBP) oder Anteile + Preis (GBP) an.",
     "holdingSaved": "Bestand gespeichert.",
     "saveHoldingFailed": "Bestand konnte nicht gespeichert werden.",
-    "confirmDelete": "Diese Transaktion löschen?",
-    "deleted": "Transaktion erfolgreich gelöscht.",
-    "deleteFailed": "Transaktion konnte nicht gelöscht werden.",
-    "selectOwnerAccount": "Wählen Sie vor dem Speichern in den Filtern einen Inhaber und ein Konto aus.",
-    "confirmBulkDelete_one": "{{count}} ausgewählte Transaktion löschen?",
-    "confirmBulkDelete_other": "{{count}} ausgewählte Transaktionen löschen?",
-    "bulkDeleted_one": "{{count}} Transaktion erfolgreich gelöscht.",
-    "bulkDeleted_other": "{{count}} Transaktionen erfolgreich gelöscht.",
-    "bulkDeleteFailed": "Ausgewählte Transaktionen konnten nicht gelöscht werden.",
-    "confirmBulkUpdate_one": "{{count}} ausgewählte Transaktion aktualisieren?",
-    "confirmBulkUpdate_other": "{{count}} ausgewählte Transaktionen aktualisieren?",
-    "bulkUpdated_one": "{{count}} Transaktion erfolgreich aktualisiert.",
-    "bulkUpdated_other": "{{count}} Transaktionen erfolgreich aktualisiert.",
-    "bulkUpdateFailed": "Ausgewählte Transaktionen konnten nicht aktualisiert werden.",
-    "updated": "Transaktion erfolgreich aktualisiert.",
-    "created": "Transaktion erfolgreich erstellt.",
-    "updateFailed": "Transaktion konnte nicht aktualisiert werden.",
-    "createFailed": "Transaktion konnte nicht erstellt werden.",
     "inputLink": "Konten anlegen oder Bestände direkt erfassen →",
     "allOwners": "alle Inhaber",
     "feesAllDates": "alle Daten",
     "feesRange": "{{from}} bis {{to}}",
     "feesExcludesUnknown_one": "ohne {{count}} Trade ohne erfasste Gebühr",
-    "feesExcludesUnknown_other": "ohne {{count}} Trades ohne erfasste Gebühr"
+    "feesExcludesUnknown_other": "ohne {{count}} Trades ohne erfasste Gebühr",
+    "readOnly": "Diese Liste ist schreibgeschützt. Transaktionen werden auf der Seite Konten hinzugefügt, bearbeitet, importiert und gelöscht.",
+    "editInAccounts": "In Konten bearbeiten"
   },
   "alerts": {
     "title": "Warnungen",
@@ -5142,7 +5116,8 @@
       "intoAccount": "Auf Konto",
       "plan": "Beitrag planen",
       "keepAsCash": "{{amount}} als Cash behalten.",
-      "forSleeve": "Für Segment"
+      "forSleeve": "Für Segment",
+      "noAccounts": "Kein Konto kann Anlagen halten, daher kann neues Geld nirgends investiert werden."
     }
   },
   "strategyLibrary": {

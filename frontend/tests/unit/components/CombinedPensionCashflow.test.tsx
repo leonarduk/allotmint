@@ -337,6 +337,46 @@ describe('CombinedPensionCashflow', () => {
     expect(text).toContain('The savings balance falls below zero in');
   });
 
+  it('treats a balance within rounding of zero as nil, not a shortfall (#12068)', () => {
+    const people = [person({ drawdown: 5000 })];
+    const base = buildCashflow(
+      people,
+      60000,
+      new Date().getFullYear(),
+      undefined,
+      0,
+      { today: new Date(), drawdown: DEFAULT_DRAWDOWN }
+    );
+    // Savings that leave the third year a penny short.
+    const startingSavings = -base[2].balance! - 0.01;
+    const { container, getByTestId, getByRole } = renderWithI18n(
+      <CombinedPensionCashflow
+        people={people}
+        targetAnnual={60000}
+        isas={{ total: startingSavings }}
+        formatMoney={(value) => `£${value.toFixed(2)}`}
+      />
+    );
+    const cell = getByRole('rowheader', { name: String(base[2].year) })
+      .closest('tr')!
+      .querySelector('td.font-semibold')!;
+    expect(cell.textContent).toBe('£0.00');
+    expect(cell.className).not.toContain('text-red-600');
+    const short = getByRole('rowheader', { name: String(base[3].year) })
+      .closest('tr')!
+      .querySelector('td.font-semibold')!;
+    expect(short.textContent).toContain('£-');
+    expect(short.className).toContain('text-red-600');
+    const runOut = base[3].year;
+    expect(getByTestId('savings-verdict').textContent).toContain(`${runOut}`);
+    expect(container.textContent).toContain(
+      `The savings balance falls below zero in ${runOut}`
+    );
+    expect(container.textContent).not.toContain(
+      `The savings balance falls below zero in ${base[2].year}`
+    );
+  });
+
   it('warns when the savings balance cannot be worked out', () => {
     const text = cashflowText(
       [person({ drawdown: 0 }), person({ owner: 'beth', retirementAge: 75 })],

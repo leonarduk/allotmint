@@ -575,9 +575,9 @@ export function AllocationCharts({ slug = "all", owners }: AllocationChartsProps
   return (
     <div className="container mx-auto p-4">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl md:text-4xl">
+        <h2 className="mb-4 text-xl md:text-2xl">
           {t("app.modes.allocation", { defaultValue: "Allocation" })}
-        </h1>
+        </h2>
         <RelativeViewToggle />
       </div>
       <p className="mb-4 text-sm text-[var(--surface-muted-color)]">

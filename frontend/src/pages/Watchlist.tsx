@@ -281,9 +281,9 @@ export function Watchlist() {
 
   return (
     <div className="container mx-auto p-4">
-      <h1 className="mb-4 text-2xl md:text-4xl">
+      <h2 className="mb-4 text-xl md:text-2xl">
         {t("watchlist.title", { defaultValue: "Watchlist" })}
-      </h1>
+      </h2>
       <WatchlistBar />
       {missingList && (
         <div role="status" className="mb-2 text-amber-700 dark:text-amber-300">

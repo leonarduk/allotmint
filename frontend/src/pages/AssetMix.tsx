@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import ChartSkeleton from "../components/skeletons/ChartSkeleton";
+import TabbedPageHeading from "../components/TabbedPageHeading";
 import { TransactionsPage } from "../components/TransactionsPage";
 import { useConfig } from "../ConfigContext";
 import { isModeEnabled } from "../pageManifest";
@@ -45,14 +46,18 @@ export default function AssetMix({
   const { t } = useTranslation();
   const { tabs, disabledTabs } = useConfig();
   const { search } = useLocation();
+  const mode = ASSET_MIX_TABS.find((item) => item.id === tab)!.mode;
   const visibleTabs = ASSET_MIX_TABS.filter(
     (item) => item.id === tab || isModeEnabled(item.mode, tabs, disabledTabs),
   );
 
   return (
     <div>
+      <div className="container mx-auto px-4 pt-4">
+        <TabbedPageHeading mode={mode} />
+      </div>
       {visibleTabs.length > 1 && (
-        <div className="container mx-auto px-4 pt-4">
+        <div className="container mx-auto px-4">
           <nav aria-label={t("assetMix.tabsLabel")} className="mb-2 flex flex-wrap gap-2">
             {visibleTabs.map((item) => (
               <Link

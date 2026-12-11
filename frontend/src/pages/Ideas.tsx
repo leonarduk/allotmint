@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import TabbedPageHeading from "../components/TabbedPageHeading";
 import { useConfig } from "../ConfigContext";
 import { isModeEnabled } from "../pageManifest";
 import type { Mode } from "../modes";
@@ -30,16 +31,20 @@ export default function Ideas({ tab }: { tab: IdeasTab }) {
   const { t } = useTranslation();
   const { tabs, disabledTabs } = useConfig();
   const TabContent = TAB_CONTENT[tab];
+  const mode = IDEAS_TABS.find((item) => item.id === tab)!.mode;
   const visibleTabs = IDEAS_TABS.filter(
     (item) => item.id === tab || isModeEnabled(item.mode, tabs, disabledTabs),
   );
 
   return (
     <div>
+      <div className="container mx-auto px-4 pt-4">
+        <TabbedPageHeading mode={mode} />
+      </div>
       {visibleTabs.length > 1 && (
         <nav
           aria-label={t("ideas.tabsLabel")}
-          className="container mx-auto mb-2 flex flex-wrap gap-2 px-4 pt-4"
+          className="container mx-auto mb-2 flex flex-wrap gap-2 px-4"
         >
           {visibleTabs.map((item) => (
             <Link

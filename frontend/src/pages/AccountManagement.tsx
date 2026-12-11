@@ -23,15 +23,18 @@ import { AddAccountForm } from "../components/AddAccountForm";
 import { EditAccountForm } from "../components/EditAccountForm";
 import { computePortfolioTotals } from "../components/PortfolioSummary";
 import { TransactionCsvImport } from "../components/TransactionCsvImport";
+import { createTransactionFormValues, isTradeType, type TransactionFormValues } from "../components/transactions/transactionForm";
 import { ProviderLink } from "../components/ProviderLink";
 import { PropertyCard } from "../components/PropertyCard";
 import { ProvidersCard } from "../components/ProvidersCard";
 import { useAccountSelection, useOwnerSelection, type UnknownSelection } from "../hooks/useAccountSelection";
+import { rememberOwner } from "../utils/owners";
 import { useDemoReadOnly } from "../hooks/useDemoReadOnly";
 import { useReportingCurrency } from "../hooks/useReportingCurrency";
 import type { Account, Holding, OwnerSummary, Portfolio, Transaction } from "../types";
 import { accountLabel } from "../utils/accountTypes";
 import { money } from "../lib/money";
+import { transactionUnits } from "../lib/transactionQuantity";
 import { downloadCsvText } from "../utils/downloadCsvText";
 import { newestFirst } from "../utils/transactionOrder";
 import { Link } from "react-router-dom";
@@ -49,6 +52,11 @@ const isForeign = (account: Account) => !isSterling(accountCurrency(account));
 // so account ids are compared ignoring case.
 const sameAccount = (account: Account, id: string) => account.account_type.toLowerCase() === id.toLowerCase();
 const isTradeRow = (row: Transaction) => row.type === "BUY" || row.type === "SELL";
+/** A row that moves an instrument rather than cash, whatever its type says. */
+const isInstrumentRow = (row: Transaction) =>
+  isTradeRow(row) || (row.amount_minor == null && transactionUnits(row) != null);
+// The API requires the trade fields to save a row with no type (a legacy entry).
+const isUntypedRow = (row?: Transaction | null) => Boolean(row) && !row?.type;
 const pounds = (minor?: number | null) => ((minor ?? 0) / 100).toFixed(2);
 /** What a trade row is about: ticker, else the instrument name, else an explicit unknown (#11694). */
 const instrumentLabel = (row: Transaction, unknown: string) =>
@@ -59,29 +67,56 @@ const statusOf = (error: unknown) => (error as { status?: number } | undefined)?
 const errorText = (error: unknown) =>
   statusOf(error) && error instanceof Error && error.message ? error.message : `HTTP ${statusOf(error)}`;
 
-type TransactionDraft = {
-  type: CashTransactionType | "BUY" | "SELL";
-  date: string;
+type TransactionDraft = Pick<TransactionFormValues, "date" | "ticker" | "units" | "price" | "fees"> & {
+  /** A cash type, BUY or SELL; "" for an untyped row being edited. */
+  type: string;
   amount: string;
-  ticker: string;
-  units: string;
-  price: string;
   note: string;
 };
 
+/** Trade fields are shown for a buy or sell, and for any untyped row. */
+const isTradeDraft = (draft: TransactionDraft, row?: Transaction | null) =>
+  isTradeType(draft.type) || (isUntypedRow(row) && draft.type === "");
+/** A saved non-trade row with no cash amount, such as a transfer in. */
+const hasNoAmount = (row?: Transaction | null) =>
+  Boolean(row) && !isUntypedRow(row) && !isTradeRow(row!) && row!.amount_minor == null;
+
+function createDraft(row?: Transaction | null): TransactionDraft {
+  // Reads `shares`, derives a missing price and finds a legacy reason.
+  const values = createTransactionFormValues(row);
+  return {
+    type: row ? (row.type ?? "") : "DEPOSIT",
+    date: values.date || todayIso(),
+    amount: row?.amount_minor != null ? pounds(row.amount_minor) : "",
+    ticker: values.ticker,
+    units: values.units,
+    price: values.price,
+    fees: values.fees,
+    note: values.reason,
+  };
+}
+
 /**
  * Write one transaction: a cash movement (no instrument) or, on an account that
- * is not cash-only, a trade. `rowId` edits the row in place (#11615).
+ * is not cash-only, a trade. `row` edits that row in place (#11615).
  */
 async function saveTransaction(
   owner: string,
   account: string,
   draft: TransactionDraft,
-  rowId?: string | null,
+  row?: Transaction | null,
 ): Promise<void> {
   const note = draft.note.trim();
   if (!note) throw new Error("reason");
-  if (draft.type === "BUY" || draft.type === "SELL") {
+  const fees = draft.fees.trim() ? Number(draft.fees) : undefined;
+  if (fees !== undefined && !(fees >= 0)) throw new Error("fees");
+  // The API drops the fees and comments of a row unless an edit resends them.
+  const kept = {
+    ...(fees === undefined ? {} : { fees }),
+    ...(row?.comments ? { comments: row.comments } : {}),
+  };
+  const rowId = row?.id;
+  if (isTradeDraft(draft, row)) {
     const trade = {
       owner,
       account,
@@ -90,33 +125,41 @@ async function saveTransaction(
       price_gbp: Number(draft.price),
       units: Number(draft.units),
       reason: note,
-      type: draft.type,
+      ...(isTradeType(draft.type) ? { type: draft.type } : {}),
+      ...kept,
     };
     if (rowId) await updateTransaction(rowId, trade);
     else await createTransaction(trade);
     return;
   }
+  const update = { owner, account, date: draft.date, reason: note, ...kept };
+  if (rowId && hasNoAmount(row)) {
+    await updateCashTransaction(rowId, update);
+    return;
+  }
   const amountMinor = Math.round(Number(draft.amount) * 100);
   if (!Number.isFinite(amountMinor) || amountMinor <= 0) throw new Error("amount");
   if (rowId) {
-    await updateCashTransaction(rowId, {
-      owner,
-      account,
-      amount_minor: amountMinor,
-      date: draft.date,
-      reason: note,
-    });
+    await updateCashTransaction(rowId, { ...update, amount_minor: amountMinor });
     return;
   }
   await createCashTransaction({
     owner,
     account,
     date: draft.date,
-    type: draft.type,
+    type: draft.type as CashTransactionType,
     amount_minor: amountMinor,
     reason: note,
   });
 }
+
+/** The message key for each field the form checks before calling the API. */
+const FORM_ERRORS: Record<string, string> = {
+  amount: "accountManagement.amountRequired",
+  reason: "accountManagement.reasonRequired",
+  fees: "accountManagement.feesInvalid",
+};
+
 type TransactionFormProps = {
   owner: string;
   account: Account;
@@ -131,23 +174,18 @@ function TransactionForm({ owner, account, row, onSaved, onCancel }: Transaction
   const { demoReadOnly, reason: disabledReason } = useDemoReadOnly();
   const cashOnly = isCashIsa(account);
   const editingTrade = row ? isTradeRow(row) : false;
-  // A saved cash row keeps its type (the API takes no cash type on update), and
-  // a saved trade can only swap between buy and sell.
-  const lockedType = row && !editingTrade ? (row.type ?? "") : null;
+  const untyped = isUntypedRow(row);
+  // A saved cash row keeps its type (the API takes no cash type on update), a
+  // saved trade can only swap between buy and sell, and an untyped row can be
+  // given either.
+  const lockedType = row && !editingTrade && !untyped ? (row.type ?? "") : null;
   // A cash ISA earns interest; it holds nothing that could pay a dividend.
   const cashTypes = cashOnly ? CASH_TYPES.filter((type) => type !== "DIVIDEND") : CASH_TYPES;
-  const [draft, setDraft] = useState<TransactionDraft>({
-    type: (row?.type as TransactionDraft["type"] | null) ?? "DEPOSIT",
-    date: row?.date ?? todayIso(),
-    amount: row?.amount_minor != null ? pounds(row.amount_minor) : "",
-    ticker: row?.ticker ?? "",
-    units: row?.units != null ? String(row.units) : "",
-    price: row?.price_gbp != null ? String(row.price_gbp) : "",
-    note: row?.reason ?? "",
-  });
+  const [draft, setDraft] = useState<TransactionDraft>(() => createDraft(row));
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const trade = draft.type === "BUY" || draft.type === "SELL";
+  const trade = isTradeDraft(draft, row);
+  const noAmount = hasNoAmount(row);
   const field = (id: string) => `${id}-${row?.id ?? "new"}`;
   const update = (patch: Partial<TransactionDraft>) => setDraft((current) => ({ ...current, ...patch }));
 
@@ -156,13 +194,10 @@ function TransactionForm({ owner, account, row, onSaved, onCancel }: Transaction
     setError(null);
     setBusy(true);
     try {
-      await saveTransaction(owner, account.account_type, draft, row?.id);
+      await saveTransaction(owner, account.account_type, draft, row);
       onSaved();
     } catch (err) {
-      const key =
-        err instanceof Error && (err.message === "amount" || err.message === "reason")
-          ? `accountManagement.${err.message === "amount" ? "amountRequired" : "reasonRequired"}`
-          : null;
+      const key = err instanceof Error ? FORM_ERRORS[err.message] : undefined;
       setError(t("accountManagement.failed", { error: key ? t(key) : errorText(err) }));
     } finally {
       setBusy(false);
@@ -188,14 +223,16 @@ function TransactionForm({ owner, account, row, onSaved, onCancel }: Transaction
           <select
             id={field("tx-type")}
             value={draft.type}
-            onChange={(event) => update({ type: event.target.value as TransactionDraft["type"] })}
+            onChange={(event) => update({ type: event.target.value })}
             disabled={lockedType !== null}
             className={FIELD}
           >
             {lockedType !== null && !(cashTypes as string[]).includes(lockedType) && (
               <option value={lockedType}>{lockedType}</option>
             )}
+            {untyped && <option value="">{t("transactionEditor.untyped")}</option>}
             {!editingTrade &&
+              !untyped &&
               cashTypes.map((type) => (
                 <option key={type} value={type}>
                   {t(`accountManagement.cashTypes.${type}`)}
@@ -225,9 +262,8 @@ function TransactionForm({ owner, account, row, onSaved, onCancel }: Transaction
             className={FIELD}
           />
         </div>
-        {trade ? (
-          <TradeFields draft={draft} field={field} onChange={update} />
-        ) : (
+        {trade && <TradeFields draft={draft} field={field} onChange={update} />}
+        {!trade && !noAmount && (
           <div>
             <label htmlFor={field("tx-amount")} className="mb-1 block text-sm text-[var(--surface-muted-color)]">
               {t("accountManagement.amount")}
@@ -239,6 +275,22 @@ function TransactionForm({ owner, account, row, onSaved, onCancel }: Transaction
               step="0.01"
               value={draft.amount}
               onChange={(event) => update({ amount: event.target.value })}
+              className={FIELD}
+            />
+          </div>
+        )}
+        {(trade || noAmount) && (
+          <div>
+            <label htmlFor={field("tx-fees")} className="mb-1 block text-sm text-[var(--surface-muted-color)]">
+              {t("accountManagement.fees")}
+            </label>
+            <input
+              id={field("tx-fees")}
+              type="number"
+              min="0"
+              step="0.01"
+              value={draft.fees}
+              onChange={(event) => update({ fees: event.target.value })}
               className={FIELD}
             />
           </div>
@@ -870,8 +922,8 @@ function TransactionsCard(props: TransactionsCardProps) {
                   <td className="py-1">{row.date}</td>
                   <td className="py-1">{row.type}</td>
                   <td className="py-1">
-                    {isTradeRow(row)
-                      ? `${row.units ?? "—"} × ${instrumentLabel(row, t("accountManagement.unknownInstrument"))} @ ${money(row.price_gbp)}`
+                    {isInstrumentRow(row)
+                      ? `${transactionUnits(row) ?? "—"} × ${instrumentLabel(row, t("accountManagement.unknownInstrument"))} @ ${money(row.price_gbp)}`
                       : money((row.amount_minor ?? 0) / 100)}
                   </td>
                   <td className="py-1">{row.reason}</td>
@@ -1001,6 +1053,7 @@ export function AccountManagement() {
         owner={data.owner}
         onSelect={(next) => {
           closeEditors();
+          rememberOwner(data.owners, next);
           data.selectOwner(next);
         }}
         adding={panel === "new-user"}

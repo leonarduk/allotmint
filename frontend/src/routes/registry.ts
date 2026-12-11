@@ -202,7 +202,7 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     // The Transactions tab of Asset Mix (#12032).
     mode: 'transactions',
     chatPurpose:
-      'Asset mix, Transactions tab: trades, dividends and cash newest first; add, amend or delete.',
+      'Asset mix, Transactions tab: trades, dividends and cash newest first; view-only, edit on the accounts page.',
     chatParams: ['owner', 'account', 'ticker'],
     routeSegment: 'transactions',
     section: 'user',
@@ -480,7 +480,7 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     // place; account creation lives here and not in the group view (#11615).
     mode: 'accounts',
     chatPurpose:
-      "Household users, their accounts and each account's transactions; create accounts here.",
+      "Household users and accounts; create accounts, and add, edit or delete transactions here.",
     chatParams: ['owner', 'account'],
     routeSegment: 'accounts',
     section: 'user',

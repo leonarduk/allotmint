@@ -13,7 +13,7 @@ import { ViewingOwner } from "../components/ViewingOwner";
 import i18n from "../i18n";
 import { useRoute } from "../RouteContext";
 import type { Holding, OwnerSummary, Portfolio } from "../types";
-import { sanitizeOwners } from "../utils/owners";
+import { rememberOwner, sanitizeOwners } from "../utils/owners";
 import { useDefaultOwner } from "../hooks/useDefaultOwner";
 import { isTaxShelteredAccount } from "../utils/accountTypes";
 import LoadingStatus from "../components/skeletons/LoadingStatus";
@@ -847,9 +847,10 @@ export default function TaxTools({
 
   const handleOwnerChange = useCallback(
     (event: ChangeEvent<HTMLSelectElement>) => {
+      rememberOwner(owners, event.target.value);
       setSelectedOwner(event.target.value);
     },
-    [setSelectedOwner],
+    [owners, setSelectedOwner],
   );
 
   const ownerSelectDisabled =

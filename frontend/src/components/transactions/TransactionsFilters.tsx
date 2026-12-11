@@ -2,7 +2,6 @@ import type { ChangeEventHandler } from "react";
 import { useTranslation } from "react-i18next";
 import type { OwnerSummary } from "@/types";
 import { Selector } from "@/components/Selector";
-import { findDisplayName } from "@/utils/accountTypes";
 import { getOwnerDisplayName } from "@/utils/owners";
 import type { TradeSideFilter } from "./transactionTable";
 
@@ -13,9 +12,7 @@ interface TransactionsFiltersProps {
   end: string;
   owners: OwnerSummary[];
   ownerLookup: Map<string, string>;
-  accountOptions: string[];
-  /** Labels for the account options that have a display name. */
-  accountNames?: Record<string, string> | null;
+  accountOptions: { value: string; label: string }[];
   ownerLabel: string;
   startLabel: string;
   endLabel: string;
@@ -25,7 +22,6 @@ interface TransactionsFiltersProps {
   onEndChange: ChangeEventHandler<HTMLInputElement>;
   side: TradeSideFilter;
   onSideChange: ChangeEventHandler<HTMLSelectElement>;
-  ownerAccountLocked?: boolean;
 }
 
 export function TransactionsFilters({
@@ -36,7 +32,6 @@ export function TransactionsFilters({
   owners,
   ownerLookup,
   accountOptions,
-  accountNames,
   ownerLabel,
   startLabel,
   endLabel,
@@ -46,7 +41,6 @@ export function TransactionsFilters({
   onEndChange,
   side,
   onSideChange,
-  ownerAccountLocked = false,
 }: TransactionsFiltersProps) {
   const { t } = useTranslation();
   return (
@@ -62,7 +56,6 @@ export function TransactionsFilters({
             label: getOwnerDisplayName(ownerLookup, entry.owner, entry.owner),
           })),
         ]}
-        disabled={ownerAccountLocked}
       />
       <Selector
         label={t("transactionsFilters.account")}
@@ -70,12 +63,8 @@ export function TransactionsFilters({
         onChange={onAccountChange}
         options={[
           { value: "", label: t("transactionsFilters.all") },
-          ...accountOptions.map((option) => ({
-            value: option,
-            label: findDisplayName(accountNames, option) ?? option,
-          })),
+          ...accountOptions,
         ]}
-        disabled={ownerAccountLocked}
       />
       <Selector
         label={t("transactionsFilters.side")}

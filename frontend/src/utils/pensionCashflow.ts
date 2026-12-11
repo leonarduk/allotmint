@@ -1057,6 +1057,23 @@ export function retirementYearIncome(
   };
 }
 
+/** An amount within this much of zero is rounding, not money owed (#12068). */
+const NIL_ROUNDING = 0.5;
+
+/** True when a savings balance is below zero past rounding. */
+export function isShortfall(balance: number | null): boolean {
+  return balance !== null && balance < -NIL_ROUNDING;
+}
+
+/**
+ * The amount to show: nil when only rounding puts it below zero. For display
+ * and export only; calculations keep the unrounded figure.
+ */
+export function settledAmount(amount: number | null): number | null {
+  if (amount === null || amount > 0 || isShortfall(amount)) return amount;
+  return 0;
+}
+
 /** Whether the savings balance lasts, and how low it gets. */
 export type SavingsOutlook = {
   /** First year the balance is below zero (past rounding); null when never. */
@@ -1086,7 +1103,7 @@ export function savingsOutlook(rows: CashflowRow[]): SavingsOutlook | null {
   const lowest = known.reduce((low, row) =>
     row.balance < low.balance ? row : low
   );
-  const runOut = known.find((row) => row.balance < -0.5);
+  const runOut = known.find((row) => isShortfall(row.balance));
   const margin = Math.max(0.5, (lowest.spending ?? 0) * THIN_MARGIN_SHARE);
   return {
     runOutYear: runOut ? runOut.year : null,

@@ -880,8 +880,8 @@ function WealthChart({
         ),
       ])
     ),
-    // Rounding must not leave a -0, which formats as "-£0.00".
-    savings: row.balance === null ? null : Math.round(row.balance) || 0,
+    savings:
+      row.balance === null ? null : Math.round(settledAmount(row.balance)!),
     ...(mortgage ? { mortgage: mortgageFor(row.year) } : {}),
   }));
   const mortgageStart = mortgage ? data.find((d) => d.mortgage != null) : null;

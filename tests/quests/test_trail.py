@@ -197,8 +197,11 @@ def test_mark_complete_updates_streak(memory_storage):
     assert memory_storage[user]["daily_totals"][today_str]["completed"] == len(daily_ids)
 
 
-def test_threshold_once_task_ignores_seeded_default(memory_storage, monkeypatch):
-    monkeypatch.setattr(alerts, "_USER_THRESHOLDS", {"demo": 5})
+# The default is a fraction (DEFAULT_THRESHOLD_PCT); older saves hold the
+# percentage typed into the page, so the default counts in either form.
+@pytest.mark.parametrize("saved", [alerts.DEFAULT_THRESHOLD_PCT, alerts.DEFAULT_THRESHOLD_PCT * 100])
+def test_threshold_once_task_ignores_seeded_default(memory_storage, monkeypatch, saved):
+    monkeypatch.setattr(alerts, "_USER_THRESHOLDS", {"demo": saved})
 
     response = trail.get_tasks("demo")
     threshold_task = next(task for task in response["tasks"] if task["id"] == "set_alert_threshold")
@@ -207,7 +210,7 @@ def test_threshold_once_task_ignores_seeded_default(memory_storage, monkeypatch)
 
 
 def test_threshold_once_task_marks_custom_value(memory_storage, monkeypatch):
-    monkeypatch.setattr(alerts, "_USER_THRESHOLDS", {"demo": 10})
+    monkeypatch.setattr(alerts, "_USER_THRESHOLDS", {"demo": 25})
 
     response = trail.get_tasks("demo")
     threshold_task = next(task for task in response["tasks"] if task["id"] == "set_alert_threshold")
@@ -216,7 +219,7 @@ def test_threshold_once_task_marks_custom_value(memory_storage, monkeypatch):
 
 
 def test_threshold_once_task_handles_percent_strings(memory_storage, monkeypatch):
-    monkeypatch.setattr(alerts, "_USER_THRESHOLDS", {"demo": "5%"})
+    monkeypatch.setattr(alerts, "_USER_THRESHOLDS", {"demo": f"{alerts.DEFAULT_THRESHOLD_PCT * 100:g}%"})
 
     response = trail.get_tasks("demo")
     threshold_task = next(task for task in response["tasks"] if task["id"] == "set_alert_threshold")

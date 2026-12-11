@@ -122,10 +122,30 @@
     }
   },
   "alertSettings": {
-    "description": "Ce seuil n'est pas encore relié à la génération des alertes dans cet environnement. Les alertes actuelles proviennent d'une vérification fixe, appliquée à l'ensemble du compte, exécutée lors de l'actualisation quotidienne des prix : toute position s'écartant de plus de 10 % de son prix de revient est signalée, pour tous les portefeuilles.",
+    "appliesTo": "Ils s'appliquent à : {{owners}}.",
+    "appliesToNone": "Cette connexion ne correspond à aucun titulaire de portefeuille ; ces paramètres ne modifient donc aucune alerte.",
+    "costBasis": {
+      "title": "Écart d'une position par rapport à son coût",
+      "help": "Signaler une position quand sa valeur est au moins à cet écart au-dessus ou au-dessous du prix payé. 0 désactive cette alerte ; la valeur par défaut est 10 %."
+    },
+    "description": "Ces paramètres déterminent les alertes affichées sur la page des alertes pour vos propres portefeuilles. Ils sont vérifiés à chaque actualisation des prix, et chaque alerte est émise une seule fois, quand sa condition commence, pas chaque jour où elle dure.",
+    "drawdown": {
+      "title": "Baisse du portefeuille depuis son plus haut",
+      "label": "Baisse % :",
+      "help": "Signaler quand la valeur du portefeuille est au moins à cet écart sous son plus haut des 12 derniers mois. Les positions actuelles sont valorisées au cours de clôture de chaque jour, donc l'argent versé ou retiré n'est pas compté comme une baisse. Laissez vide pour désactiver.",
+      "invalid": "Saisissez un nombre jusqu'à 90, ou laissez vide pour désactiver."
+    },
+    "elsewhere": {
+      "title": "Autres alertes",
+      "holdingPeak": "La baisse d'une position depuis son plus haut prix depuis l'achat se règle sur :",
+      "isaDeadline": "L'échéance du plafond ISA est signalée par le bot Allowance Guardian, pas par une alerte ici :",
+      "idleCash": "Les liquidités non investies sont signalées par le bot Cash-drag, pas par une alerte ici :",
+      "verdict": "Un changement du résultat du plan de retraite (tient jusqu'à la fin du plan, ou l'année où il s'épuise).",
+      "notYet": "Pas encore disponible"
+    },
     "forbiddenNotice": "Les alertes sont liées à une seule identité connectée et ne peuvent pas être modifiées pour {{owner}} depuis ici.",
+    "loadError": "Impossible de charger vos paramètres d'alerte.",
     "managingFor": "Gestion de ce paramètre pour {{owner}}.",
-    "preview": "Aperçu — pas encore appliqué aux alertes",
     "push": {
       "denied": "Permission de push refusée.",
       "disable": "Désactiver les alertes Push",
@@ -139,9 +159,11 @@
     "signInNotice": "Connectez-vous pour configurer les alertes",
     "status": {
       "error": "Erreur",
-      "saved": "Enregistré"
+      "saved": "Enregistré",
+      "saving": "Enregistrement…"
     },
     "threshold": "Seuil % :",
+    "thresholdInvalid": "Saisissez un nombre de 0 (désactivé) à 100.",
     "title": "Paramètres d'alerte",
     "triggers": {
       "above": "Monte à ou au-dessus de",

@@ -794,3 +794,57 @@ def test_refresh_prices_survives_a_failing_fall_from_peak_check(
         prices.refresh_prices()
     assert "Fall-from-peak alert check failed" in caplog.text
     assert not [r for r in caplog.records if r.levelno >= logging.ERROR and "Fall-from-peak" in r.getMessage()]
+
+
+def test_refresh_prices_runs_the_portfolio_fall_from_high_check(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """The price refresh calls the portfolio fall-from-high alert check (#12080)."""
+    _stub_refresh_prices(tmp_path, monkeypatch)
+    calls: list[bool] = []
+    monkeypatch.setattr(prices, "check_portfolio_drawdown_alerts", lambda: calls.append(True))
+    prices.refresh_prices()
+    assert calls == [True]
+
+
+@pytest.mark.parametrize(
+    ("check", "logged"),
+    [
+        ("check_price_alerts", "Cost-basis alert check failed"),
+        ("check_portfolio_drawdown_alerts", "Portfolio fall-from-high alert check failed"),
+    ],
+)
+def test_refresh_prices_survives_a_failing_owner_alert_check(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog, check: str, logged: str
+):
+    """A failing per-owner alert check is logged and never fails the refresh, nor stops the later checks (#12080)."""
+    _stub_refresh_prices(tmp_path, monkeypatch)
+
+    def boom():
+        raise RuntimeError("alert state unreadable")
+
+    later: list[bool] = []
+    monkeypatch.setattr(prices, check, boom)
+    monkeypatch.setattr(prices, "check_peak_drop_alerts", lambda: later.append(True))
+    import logging
+
+    with caplog.at_level(logging.WARNING):
+        prices.refresh_prices()
+    assert logged in caplog.text
+    assert later == [True]
+
+
+def test_refresh_prices_survives_failing_price_triggers(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog):
+    """Price trigger problems are logged and the later alert checks still run (#12080 kept this)."""
+    _stub_refresh_prices(tmp_path, monkeypatch)
+
+    def boom(prices_by_ticker):
+        raise RuntimeError("triggers unreadable")
+
+    later: list[bool] = []
+    monkeypatch.setattr(prices.price_triggers, "evaluate", boom)
+    monkeypatch.setattr(prices, "check_portfolio_drawdown_alerts", lambda: later.append(True))
+    import logging
+
+    with caplog.at_level(logging.ERROR):
+        prices.refresh_prices()
+    assert "Price trigger evaluation failed" in caplog.text
+    assert later == [True]

@@ -8,7 +8,8 @@ Statements are personal financial data, so nothing from the document may
 reach the run history:
 
 * the payload is a closed model (``extra="forbid"``) of counts, the provider
-  name and, on failure, the HTTP status and exception *type*;
+  name, the account the user picked and, on failure, the HTTP status and
+  exception *type*;
 * :meth:`StatementReconciliationBot.run` never raises, because the runner
   stores a raising bot's traceback and ``str(exc)``, and an exception message
   could quote statement text.
@@ -42,11 +43,14 @@ BOT_ID = "statement-reconciliation"
 
 
 class ReconciledPayload(BaseModel):
-    """What a finished reconciliation records: counts and the provider, never values."""
+    """What a finished reconciliation records: counts, provider and account, never values."""
 
     model_config = ConfigDict(extra="forbid")
 
     outcome: Literal["reconciled"] = "reconciled"
+    # The account the upload was for, from the form, so the Dashboard can show
+    # when each account was last reconciled (#12075).
+    account: str
     rows: int = Field(ge=0)
     matched: int = Field(ge=0)
     differences: int = Field(ge=0)
@@ -74,10 +78,11 @@ class _Payload(BaseModel):
     data: Union[ReconciledPayload, FailedPayload] = Field(discriminator="outcome")
 
 
-def reconciled_payload(result: ReconciliationResult) -> Dict[str, Any]:
+def reconciled_payload(result: ReconciliationResult, account: str) -> Dict[str, Any]:
     """Build the run payload for a finished reconciliation."""
 
     return ReconciledPayload(
+        account=account,
         rows=len(result.extracted.rows),
         matched=len(result.matched),
         differences=len(result.diffs),

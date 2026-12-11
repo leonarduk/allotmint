@@ -87,6 +87,8 @@ export interface AppConfig {
    * false, only the write tabs (Issues/Holdings/Audit) are hidden.
    */
   dataQualityAdmin?: boolean;
+  /** Days after which the Dashboard flags an account's data as stale (#12075). */
+  dataStaleAfterDays?: number;
 }
 
 export interface RawConfig {
@@ -98,6 +100,7 @@ export interface RawConfig {
   enable_advanced_analytics?: boolean;
   enable_reporting_extended?: boolean;
   enable_data_quality_admin?: boolean;
+  data_stale_after_days?: number | null;
   theme?: string | null;
   allowed_emails?: string[] | null;
   base_currency?: string | null;
@@ -257,6 +260,10 @@ export function ConfigProvider({ children }: { children: ReactNode }) {
         reportingCurrency: parseReportingCurrency(cfg.base_currency),
         enableAdvancedAnalytics: cfg.enable_advanced_analytics !== false,
         dataQualityAdmin: cfg.enable_data_quality_admin !== false,
+        dataStaleAfterDays:
+          typeof cfg.data_stale_after_days === "number"
+            ? cfg.data_stale_after_days
+            : undefined,
       }));
       applyTheme(theme);
     } catch {

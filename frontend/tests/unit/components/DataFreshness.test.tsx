@@ -1,0 +1,132 @@
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { getBotRuns, getTransactions } from '@/api';
+import DataFreshness from '@/components/DataFreshness';
+import { localDateISO } from '@/lib/date';
+import type { Account } from '@/types';
+
+vi.mock('@/api', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/api')>()),
+  getBotRuns: vi.fn(),
+  getTransactions: vi.fn(),
+}));
+
+const daysAgo = (days: number) =>
+  localDateISO(new Date(Date.now() - days * 86_400_000));
+
+const account = (type: string, updated: string): Account =>
+  ({
+    owner: 'alice',
+    account_type: type,
+    currency: 'GBP',
+    last_updated: updated,
+    value_estimate_gbp: 100,
+    holdings: [{ ticker: 'AAA.L', name: 'AAA', units: 1 }],
+  }) as Account;
+
+const accounts = [account('isa', daysAgo(3)), account('sipp', daysAgo(200))];
+
+const renderList = (list: Account[] = accounts) =>
+  render(
+    <MemoryRouter initialEntries={['/?group=all']}>
+      <DataFreshness accounts={list} ownerName={() => 'Alice'} />
+    </MemoryRouter>
+  );
+
+const row = (key: string) => screen.findByTestId(`freshness-${key}`);
+
+describe('DataFreshness', () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+    vi.mocked(getTransactions).mockResolvedValue([]);
+    vi.mocked(getBotRuns).mockResolvedValue([
+      {
+        id: 'r1',
+        bot_id: 'statement-reconciliation',
+        trigger: 'event',
+        status: 'ok',
+        owner: 'alice',
+        started_at: new Date().toISOString(),
+        report: { account: 'isa', differences: 0 },
+      },
+    ]);
+  });
+
+  it('lists a fresh account without flags', async () => {
+    renderList();
+
+    const fresh = await row('alice:isa');
+    expect(within(fresh).getByText(daysAgo(3))).toBeInTheDocument();
+    expect(within(fresh).getByText('Recent')).toBeInTheDocument();
+    expect(within(fresh).queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.getByTestId('freshness-summary')).toHaveTextContent(
+      '1 account is flagged.'
+    );
+  });
+
+  it('flags a stale, never-reconciled account with links to update it', async () => {
+    renderList();
+
+    const old = await row('alice:sipp');
+    expect(within(old).getByText('Out of date')).toBeInTheDocument();
+    expect(
+      within(old).getByText('No reconciliation on record')
+    ).toBeInTheDocument();
+    expect(
+      within(old).getByRole('link', { name: 'Update Alice · SIPP' })
+    ).toHaveAttribute('href', '/accounts?owner=alice&account=sipp');
+    expect(
+      within(old).getByRole('link', {
+        name: 'Reconcile a statement for Alice · SIPP',
+      })
+    ).toHaveAttribute('href', '/?group=all&owner=alice&reconcile=sipp');
+  });
+
+  it('remembers an account the user does not want flagged', async () => {
+    const user = userEvent.setup();
+    const first = renderList();
+    await user.click(
+      await screen.findByRole('button', { name: "Don't flag Alice · SIPP" })
+    );
+
+    expect(screen.getByTestId('freshness-summary')).toHaveTextContent(
+      'No account is flagged.'
+    );
+    first.unmount();
+    renderList();
+
+    const old = await row('alice:sipp');
+    expect(within(old).getByText('Not flagged')).toBeInTheDocument();
+    await user.click(
+      within(old).getByRole('button', { name: 'Flag Alice · SIPP again' })
+    );
+    expect(within(old).getByText('Out of date')).toBeInTheDocument();
+  });
+
+  it('says so, and flags nothing, when the dates cannot be loaded', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    vi.mocked(getTransactions).mockRejectedValue(new Error('offline'));
+    vi.mocked(getBotRuns).mockRejectedValue(new Error('offline'));
+    renderList();
+
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'could not be loaded'
+    );
+    expect(screen.queryByText('Out of date')).not.toBeInTheDocument();
+    expect(
+      screen.queryByText('No reconciliation on record')
+    ).not.toBeInTheDocument();
+    warn.mockRestore();
+  });
+
+  it('renders nothing and requests nothing without accounts', () => {
+    vi.mocked(getBotRuns).mockClear();
+    const { container } = renderList([]);
+
+    expect(container).toBeEmptyDOMElement();
+    expect(getBotRuns).not.toHaveBeenCalled();
+  });
+});

@@ -6,6 +6,8 @@ import {
   useMemo,
   useRef,
   Fragment,
+  Suspense,
+  lazy,
   type ChangeEvent,
 } from "react";
 
@@ -103,6 +105,9 @@ import { accountPagePath, isModeEnabled, readRouteScopeQuery } from "../routes/r
 import { useViewportWidth } from "../hooks/useViewportWidth";
 import { useOwnerSleeveControl } from "../hooks/useOwnerSleeveControl";
 import { useAccountTotalReturns } from "../hooks/useAccountTotalReturns";
+
+// Loads its own dates once the page is up, so it is not part of first render (#12075).
+const DataFreshness = lazy(() => import("./DataFreshness"));
 
 const PIE_COLORS = [
   "#8884d8",
@@ -1841,6 +1846,17 @@ export function GroupPortfolioView({ slug, owners, onTradeInfo }: Props) {
           </tbody>
           </table>
         </div>
+      )}
+
+      {!portfolioLoading && (
+        <Suspense fallback={null}>
+          <DataFreshness
+            accounts={portfolio.accounts}
+            owner={activeOwner}
+            accountType={activeAccountType}
+            ownerName={(owner) => getOwnerDisplayName(ownerLookup, owner, owner)}
+          />
+        </Suspense>
       )}
 
       {portfolioLoading && holdingsTableSkeleton}

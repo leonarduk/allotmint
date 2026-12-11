@@ -288,7 +288,7 @@
       "dataquality": "Qualità dei dati",
       "datasources": "Fonti dati",
       "dividends": "Dividendi",
-      "group": "Gruppo",
+      "group": "Panoramica",
       "help": "Aiuto",
       "ideas": "Idee",
       "markets": "Mercati",
@@ -1828,6 +1828,7 @@
     "viewing": "Viewing: {{name}}"
   },
   "pensionForecast": {
+    "figuresRounded": "Gli importi previsti sono arrotondati alla sterlina più vicina, quindi le somme potrebbero non coincidere esattamente.",
     "savingsGrowth": {
       "label": "Crescita di ISA e altri risparmi",
       "flatOption": "Costante in valuta di oggi",
@@ -6420,6 +6421,12 @@
     "footer": "Solo a scopo informativo, non è una consulenza. Sono i risultati della previsione con le impostazioni salvate al {{date}}."
   },
   "planStatus": {
+    "waitingFor": "In attesa della previsione per {{names}} e del valore degli ISA e degli altri risparmi.",
+    "asOf": {
+      "time": "Al {{time}}.",
+      "updating": "Aggiornamento in corso…",
+      "failed": "Aggiornamento non riuscito: {{error}}"
+    },
     "heading": "Stato del piano",
     "headingFor": "Stato del piano: {{names}}",
     "loading": "Calcolo dello stato del piano salvato…",

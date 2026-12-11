@@ -102,7 +102,10 @@ type Props = {
   drawdown?: Drawdown;
   /** Yearly growth of savings; omitted, they are held flat in today's money. */
   savingsGrowthPct?: number;
+  /** For the projected figures. */
   formatMoney: FormatMoney;
+  /** For today's balances and spending, when projections are rounded. */
+  formatExact?: FormatMoney;
   /** Shown straight after the savings verdict. */
   besideVerdict?: ReactNode;
 };
@@ -115,6 +118,7 @@ export default function CombinedPensionCashflow({
   drawdown = DEFAULT_DRAWDOWN,
   savingsGrowthPct,
   formatMoney,
+  formatExact = formatMoney,
   besideVerdict,
 }: Props) {
   const { t } = useTranslation();
@@ -207,7 +211,7 @@ export default function CombinedPensionCashflow({
       {'total' in isas ? (
         <p className="text-sm text-[var(--surface-card-color)]">
           {t('pensionForecast.combine.isaStart', {
-            amount: formatMoney(isas.total),
+            amount: formatExact(isas.total),
           })}
         </p>
       ) : (
@@ -237,7 +241,7 @@ export default function CombinedPensionCashflow({
         budget={budget}
         drawdown={drawdown}
         savingsGrowthPct={savingsGrowthPct}
-        formatMoney={formatMoney}
+        formatMoney={formatExact}
       />
     </div>
   );

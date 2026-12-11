@@ -288,7 +288,7 @@
       "dataquality": "Qualité des données",
       "datasources": "Sources de données",
       "dividends": "Dividendes",
-      "group": "Groupe",
+      "group": "Vue d'ensemble",
       "help": "Aide",
       "ideas": "Idées",
       "markets": "Marchés",
@@ -1828,6 +1828,7 @@
     "viewing": "Viewing: {{name}}"
   },
   "pensionForecast": {
+    "figuresRounded": "Les montants projetés sont arrondis à la livre la plus proche ; les totaux peuvent donc différer légèrement.",
     "savingsGrowth": {
       "label": "Croissance des ISA et autres épargnes",
       "flatOption": "Stable en argent d'aujourd'hui",
@@ -6420,6 +6421,12 @@
     "footer": "À titre d'information uniquement, pas un conseil. Ce sont les résultats de la prévision avec les réglages enregistrés au {{date}}."
   },
   "planStatus": {
+    "waitingFor": "En attente de la projection pour {{names}} et de la valeur des ISA et autres économies.",
+    "asOf": {
+      "time": "Au {{time}}.",
+      "updating": "Mise à jour en cours…",
+      "failed": "La mise à jour a échoué : {{error}}"
+    },
     "heading": "État du plan",
     "headingFor": "État du plan : {{names}}",
     "loading": "Calcul de l'état du plan enregistré…",

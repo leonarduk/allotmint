@@ -288,7 +288,7 @@
       "dataquality": "Data Quality",
       "datasources": "Data sources",
       "dividends": "Dividends",
-      "group": "Group",
+      "group": "Overview",
       "help": "Help",
       "ideas": "Ideas",
       "markets": "Markets",
@@ -1822,6 +1822,7 @@
     "viewing": "Viewing: {{name}}"
   },
   "pensionForecast": {
+    "figuresRounded": "Projected figures are rounded to the nearest pound, so they may not add up exactly.",
     "savingsGrowth": {
       "label": "Growth on ISAs and other savings",
       "flatOption": "Flat in today's money",
@@ -6413,6 +6414,12 @@
     "footer": "Information only, not advice. These are the forecast's own results on the settings saved on {{date}}."
   },
   "planStatus": {
+    "waitingFor": "Waiting for the forecast for {{names}} and the value of ISAs and other savings.",
+    "asOf": {
+      "time": "As of {{time}}.",
+      "updating": "Updating now…",
+      "failed": "The update failed: {{error}}"
+    },
     "heading": "Plan status",
     "headingFor": "Plan status: {{names}}",
     "loading": "Working out the saved plan's status…",

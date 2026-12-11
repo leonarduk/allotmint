@@ -782,6 +782,9 @@ def _cashflow_year_with_allowance(household: _Household, year: int, savings_avai
     )
     if not pays_in:
         return _cashflow_year(household, year, savings_available)
+    # The year's draws mutate the pots, so they are put back. ``accessed`` is
+    # deliberately kept: the second run needs it. The backend has no annuities
+    # to restore (the page's annuity purchases are not modelled here).
     pots = copy.deepcopy(household.pots)
     known = len(household.accessed)
     row = _cashflow_year(household, year, savings_available)

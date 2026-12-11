@@ -1101,6 +1101,8 @@ function cashflowYear(
  * Pay this year's contributions from earnings into each person's own pot, after
  * its draws and growth. A pot that had run out can be drawn again.
  */
+// Each person has one pot of their own that is not yet passed on, so the first
+// match is that pot.
 function payIntoPots(pots: Pot[], bases: YearBase[], share: number): number {
   let paid = 0;
   for (const { person, other } of bases) {
@@ -1257,6 +1259,9 @@ function cashflowYearWithAllowance(
     )
   );
   if (!paysIn) return cashflowYear(household, year, savingsAvailable);
+  // The year's draws mutate the pots and annuities, so those are put back.
+  // `accessed` is deliberately kept: the second run needs it, and only a
+  // person who drew taxable money in the first run can have been added.
   const before = structuredClone({
     pots: household.pots,
     annuities: household.annuities,

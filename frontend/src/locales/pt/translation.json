@@ -1753,6 +1753,15 @@
     "viewing": "Viewing: {{name}}"
   },
   "pensionForecast": {
+    "contributionGap": {
+      "short": "{{name}}: as contribuições para a pensão registadas neste ano fiscal são {{recorded}}, muito abaixo dos {{planned}} previstos até à data. A projeção usa a contribuição definida nesta página, não o montante registado. Esta página não consegue saber se as contribuições não foram feitas ou não foram registadas.",
+      "unknown": "{{name}}: não foi possível comparar as contribuições registadas com o plano.",
+      "link": "Ver Impostos e dinheiro"
+    },
+    "contributionStart": {
+      "label": "Data de início das contribuições (opcional)",
+      "helper": "Usada apenas para calcular o previsto até à data neste ano fiscal, não a projeção. Um calendário de contribuições guardado usa as suas próprias datas de início."
+    },
     "cash": {
       "salary": "{{name}}: salário bruto (£/ano, antes de impostos)",
       "helper": "Salário antes de impostos, pago até à reforma. A sua contribuição para a pensão conta com o benefício fiscal incluído.",

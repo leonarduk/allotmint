@@ -1,3 +1,4 @@
+import pytest
 from fastapi.testclient import TestClient
 
 from backend.config import config
@@ -332,3 +333,23 @@ def test_planned_pension_forecast_os_error_is_unreadable(monkeypatch, tmp_path):
     monkeypatch.setattr("backend.routes.tax.load_schedule", lambda owner, root: _schedule([]))
     monkeypatch.setattr("backend.routes.tax.load_pension_settings", denied)
     assert planned_pension_contributions("bob", tmp_path / "accounts", {}, date(2026, 12, 9)) == {"unreadable": True}
+
+
+@pytest.mark.parametrize(
+    ("started", "to_date", "for_year"),
+    [
+        ("2026-10-06", 10000.0, 30000.0),  # mid-year: 2 whole months so far, 6 in the year
+        ("2025-01-01", 40000.0, 60000.0),  # before this tax year: counts from 6 April
+        ("2027-01-06", 0.0, 15000.0),  # not started yet
+        ("2027-05-01", 0.0, 0.0),  # starts next tax year
+    ],
+)
+def test_planned_pension_forecast_counts_from_contribution_start(monkeypatch, tmp_path, started, to_date, for_year):
+    from datetime import date
+
+    from backend.routes.tax import planned_pension_contributions
+
+    monkeypatch.setattr("backend.routes.tax.load_schedule", lambda owner, root: _schedule([]))
+    root = _forecast_root(tmp_path, {"monthly_savings": 5000, "contribution_start_date": started})
+    result = planned_pension_contributions("bob", root, {}, date(2026, 12, 9))
+    assert (result["planned_to_date_gbp"], result["planned_tax_year_gbp"]) == (to_date, for_year)

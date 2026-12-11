@@ -36,6 +36,8 @@ import PartnerPensionFields from "../components/PartnerPensionFields";
 import PersonCashFields from "../components/PersonCashFields";
 import ContributionControl, { TaperWarning } from "../components/ContributionControl";
 import PensionIncomeBreakdownTable from "../components/PensionIncomeBreakdownTable";
+import PensionContributionGapNote from "../components/PensionContributionGapNote";
+import ContributionStartField from "../components/ContributionStartField";
 import { monthlyContributions } from "../utils/pensionContributions";
 import { forecastInputsKey } from "../utils/pensionForecastInputs";
 import {
@@ -95,6 +97,7 @@ export default function PensionForecast() {
     error: settingsError,
     loading: ownSettingsLoading,
     readOnly,
+    savedVersion,
   } = usePensionSettings(owner);
   // Planning together is optional: it needs a saved partner who still exists.
   const partner =
@@ -1069,6 +1072,10 @@ export default function PensionForecast() {
               update={update}
               formatMoney={(value) => currencyFormatter.format(value)}
             />
+            <ContributionStartField
+              value={settings.contribution_start_date}
+              onChange={(value) => update({ contribution_start_date: value })}
+            />
             <p
               className={`text-xs ${
                 totalMonthlyContribution >= PENSION_MONTHLY_ALLOWANCE_GBP
@@ -1395,6 +1402,23 @@ export default function PensionForecast() {
             >
               {t("pensionForecast.future.outOfDate")}
             </p>
+          )}
+          {/* Outside the results: it is about saved inputs, not the last run. */}
+          {owner && (
+            <PensionContributionGapNote
+              owner={owner}
+              name={ownerName(owner)}
+              refreshKey={savedVersion}
+              formatMoney={(value) => currencyFormatter.format(value)}
+            />
+          )}
+          {partner && (
+            <PensionContributionGapNote
+              owner={partner}
+              name={ownerName(partner)}
+              refreshKey={partnerPlan.savedVersion}
+              formatMoney={(value) => currencyFormatter.format(value)}
+            />
           )}
           <div
             className={`flex flex-col gap-4 ${stale ? "opacity-60" : ""}`}

@@ -1753,6 +1753,15 @@
     "viewing": "Viewing: {{name}}"
   },
   "pensionForecast": {
+    "contributionGap": {
+      "short": "{{name}}: Die in diesem Steuerjahr erfassten Rentenbeiträge betragen {{recorded}} und liegen deutlich unter den bisher geplanten {{planned}}. Die Prognose verwendet den auf dieser Seite eingestellten Beitrag, nicht den erfassten Betrag. Diese Seite kann nicht erkennen, ob die Beiträge nicht gezahlt oder nicht erfasst wurden.",
+      "unknown": "{{name}}: Die erfassten Rentenbeiträge konnten nicht mit dem Plan verglichen werden.",
+      "link": "Steuern & Bargeld ansehen"
+    },
+    "contributionStart": {
+      "label": "Beiträge begonnen am (optional)",
+      "helper": "Wird nur verwendet, um den in diesem Steuerjahr bisher geplanten Betrag zu berechnen, nicht für die Prognose. Ein gespeicherter Beitragsplan verwendet seine eigenen Startdaten."
+    },
     "cash": {
       "salary": "{{name}}: Bruttogehalt (£/Jahr, vor Steuern)",
       "helper": "Gehalt vor Steuern, gezahlt bis zum Ruhestand. Ihr eigener Rentenbeitrag zählt einschließlich Steuervergünstigung.",

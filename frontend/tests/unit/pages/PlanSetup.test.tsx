@@ -252,6 +252,28 @@ describe('guided plan setup (#12078)', () => {
     expect(saved.alex).toEqual(RECORDED);
   });
 
+  it('with nobody recorded, says so and offers no steps it cannot complete', async () => {
+    api.getOwners.mockResolvedValue([]);
+    await open('/pension/setup');
+    const box = within(await screen.findByTestId('setup-no-users'));
+    expect(box.getByText('No household users are recorded yet.')).toBeTruthy();
+    expect(box.getByRole('link', { name: 'Open Accounts' })).toHaveAttribute(
+      'href',
+      '/accounts'
+    );
+    expect(screen.queryByRole('heading', { level: 2 })).toBeNull();
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it('says the household users could not load, not that there are none', async () => {
+    api.getOwners.mockRejectedValue(new Error('offline'));
+    await open('/pension/setup');
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'What is recorded could not be loaded: offline'
+    );
+    expect(screen.queryByTestId('setup-no-users')).toBeNull();
+  });
+
   it('refuses an entry it cannot save, and saves nothing', async () => {
     await open('/pension/setup?owner=alex&step=ages');
     fireEvent.change(await screen.findByLabelText('Planned retirement age'), {

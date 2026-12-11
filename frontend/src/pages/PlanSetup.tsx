@@ -1,6 +1,6 @@
 import { useContext, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { getOwners } from '../api';
 import { useAuth } from '../AuthContext';
 import { RouteContext } from '../RouteContext';
@@ -24,22 +24,57 @@ import {
   type SetupStepId,
 } from '../utils/setupGaps';
 
-function useOwnerList(): OwnerSummary[] | null {
-  const [owners, setOwners] = useState<OwnerSummary[] | null>(null);
+type OwnerList = {
+  /** Null until the list arrives; empty if it could not load. */
+  owners: OwnerSummary[] | null;
+  /** Why the list could not load; null when it did. */
+  error: string | null;
+};
+
+function useOwnerList(): OwnerList {
+  const [list, setList] = useState<OwnerList>({ owners: null, error: null });
   useEffect(() => {
     let current = true;
     getOwners().then(
-      (list) => current && setOwners(sanitizeOwners(list)),
+      (owners) =>
+        current && setList({ owners: sanitizeOwners(owners), error: null }),
       (ex: unknown) => {
         console.warn('Plan setup: household users could not load', ex);
-        if (current) setOwners([]);
+        const error = ex instanceof Error ? ex.message : String(ex);
+        if (current) setList({ owners: [], error });
       }
     );
     return () => {
       current = false;
     };
   }, []);
-  return owners;
+  return list;
+}
+
+/**
+ * Nobody is recorded, so no step has anyone to record facts about: say so,
+ * and where people are added, instead of steps that cannot be completed.
+ */
+function NoOneToSetUp({ error }: { error: string | null }) {
+  const { t } = useTranslation();
+  if (error) {
+    return <p role="alert">{t('planSetup.loadFailed', { error })}</p>;
+  }
+  return (
+    <section
+      data-testid="setup-no-users"
+      className="space-y-2 rounded-2xl border border-[var(--surface-card-border)] p-4 text-sm"
+    >
+      <p>{t('planSetup.you.noUsers')}</p>
+      <p>{t('planSetup.you.needsUser')}</p>
+      <p>
+        {t('planSetup.you.addUsers')}{' '}
+        <Link to="/accounts" className="font-semibold underline">
+          {t('planSetup.links.accounts')}
+        </Link>
+      </p>
+    </section>
+  );
 }
 
 function Progress({
@@ -120,7 +155,7 @@ function useSetupPlace(you: string, reload: () => void) {
 export default function PlanSetup() {
   const { t } = useTranslation();
   const [params] = useSearchParams();
-  const owners = useOwnerList();
+  const { owners, error: ownersError } = useOwnerList();
   const selectedOwner = useContext(RouteContext)?.selectedOwner;
   const you = useDefaultOwner(
     owners ?? [],
@@ -141,6 +176,8 @@ export default function PlanSetup() {
       </header>
       {owners === null ? (
         <p>{t('planSetup.loading')}</p>
+      ) : owners.length === 0 ? (
+        <NoOneToSetUp error={ownersError} />
       ) : (
         <>
           <Progress place={place} outcomes={mine} onGoTo={(step) => go(step)} />

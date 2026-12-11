@@ -6350,7 +6350,8 @@
       "current": "Now set up for: {{name}}.",
       "question": "Who are you?",
       "choose": "Choose who you are.",
-      "addUsers": "Household users are added and removed on the Accounts page."
+      "addUsers": "Household users are added and removed on the Accounts page.",
+      "needsUser": "Each step records facts about a household user, so the steps start once one is added."
     },
     "accounts": {
       "none": "No accounts are recorded for {{name}}.",

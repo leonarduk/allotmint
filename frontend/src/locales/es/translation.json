@@ -6357,7 +6357,8 @@
       "current": "Se configura para: {{name}}.",
       "question": "¿Quién eres?",
       "choose": "Elige quién eres.",
-      "addUsers": "Los miembros del hogar se añaden y se quitan en la página Cuentas."
+      "addUsers": "Los miembros del hogar se añaden y se quitan en la página Cuentas.",
+      "needsUser": "Cada paso registra datos de un miembro del hogar, así que los pasos empiezan cuando se añada uno."
     },
     "accounts": {
       "none": "No hay cuentas registradas para {{name}}.",

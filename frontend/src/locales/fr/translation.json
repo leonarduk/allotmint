@@ -6357,7 +6357,8 @@
       "current": "Configuration pour : {{name}}.",
       "question": "Qui êtes-vous ?",
       "choose": "Choisissez qui vous êtes.",
-      "addUsers": "Les membres du foyer sont ajoutés et retirés sur la page Comptes."
+      "addUsers": "Les membres du foyer sont ajoutés et retirés sur la page Comptes.",
+      "needsUser": "Chaque étape enregistre des informations sur un membre du foyer : les étapes commencent dès qu'il y en a un."
     },
     "accounts": {
       "none": "Aucun compte n'est enregistré pour {{name}}.",

@@ -108,10 +108,11 @@ def _write_dob(request: Request, owner: str, dob: Optional[str]) -> Optional[str
 
 
 def _undo_dob(request: Request, owner: str, previous: Optional[str]) -> None:
-    """Put back the date of birth a refused save replaced.
+    """Put back the date of birth a refused save replaced, in the writable copy.
 
-    Logged rather than raised when that fails too, so the caller still answers
-    with why the save was refused.
+    That is the copy the save wrote; a read-only copy that wins on read-back
+    was never changed. Logged rather than raised when this fails too, so the
+    caller still answers with why the save was refused.
     """
     try:
         _write_dob(request, owner, previous)

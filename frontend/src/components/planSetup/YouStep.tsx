@@ -26,19 +26,16 @@ export function YouStep({
   const { t } = useTranslation();
   const adults = owners.filter((o) => !o.is_child);
   const [chosen, setChosen] = useState(you);
-  const recorded =
-    owners.length === 0 ? (
-      <p>{t('planSetup.you.noUsers')}</p>
-    ) : (
-      <>
-        <p>
-          {t('planSetup.you.users', {
-            names: owners.map((o) => ownerLabel(owners, o.owner)).join(', '),
-          })}
-        </p>
-        <p>{t('planSetup.you.current', { name: ownerLabel(owners, you) })}</p>
-      </>
-    );
+  const recorded = (
+    <>
+      <p>
+        {t('planSetup.you.users', {
+          names: owners.map((o) => ownerLabel(owners, o.owner)).join(', '),
+        })}
+      </p>
+      <p>{t('planSetup.you.current', { name: ownerLabel(owners, you) })}</p>
+    </>
+  );
   // Leaving the step as done carries on with the person chosen.
   const chooseNav: StepNav = {
     ...nav,

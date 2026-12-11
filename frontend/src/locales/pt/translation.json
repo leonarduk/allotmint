@@ -6357,7 +6357,8 @@
       "current": "A configurar para: {{name}}.",
       "question": "Quem é?",
       "choose": "Escolha quem é.",
-      "addUsers": "Os membros do agregado são adicionados e removidos na página Contas."
+      "addUsers": "Os membros do agregado são adicionados e removidos na página Contas.",
+      "needsUser": "Cada passo regista dados sobre um membro do agregado, por isso os passos começam quando for adicionado um."
     },
     "accounts": {
       "none": "Não há contas registadas para {{name}}.",

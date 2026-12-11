@@ -6357,7 +6357,8 @@
       "current": "Eingerichtet wird für: {{name}}.",
       "question": "Wer sind Sie?",
       "choose": "Wählen Sie aus, wer Sie sind.",
-      "addUsers": "Haushaltsmitglieder werden auf der Seite „Konten“ hinzugefügt und entfernt."
+      "addUsers": "Haushaltsmitglieder werden auf der Seite „Konten“ hinzugefügt und entfernt.",
+      "needsUser": "Jeder Schritt erfasst Angaben zu einem Haushaltsmitglied, daher beginnen die Schritte, sobald eines hinzugefügt ist."
     },
     "accounts": {
       "none": "Für {{name}} sind keine Konten erfasst.",

@@ -6357,7 +6357,8 @@
       "current": "Configurazione per: {{name}}.",
       "question": "Chi sei?",
       "choose": "Scegli chi sei.",
-      "addUsers": "I membri del nucleo familiare si aggiungono e si rimuovono nella pagina Conti."
+      "addUsers": "I membri del nucleo familiare si aggiungono e si rimuovono nella pagina Conti.",
+      "needsUser": "Ogni passaggio registra dati su un membro del nucleo familiare, quindi i passaggi iniziano quando ne viene aggiunto uno."
     },
     "accounts": {
       "none": "Non ci sono conti registrati per {{name}}.",

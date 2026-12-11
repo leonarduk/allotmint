@@ -32,8 +32,9 @@ SUPPORTED_SCHEMA_VERSIONS = frozenset({1})
 MANIFEST_NAME = "manifest.json"
 OWNERS_DIR = "owners"
 
-#: Upload cap; also under API Gateway's 10 MB request limit once base64 is accounted for.
-MAX_ARCHIVE_BYTES = 7 * 1024 * 1024
+#: Upload cap. On AWS the HTTP API passes a zip upload to Lambda base64-encoded, and a Lambda
+#: request may be at most 6 MB, so 4 MB (about 5.4 MB once encoded, plus multipart headers) fits.
+MAX_ARCHIVE_BYTES = 4 * 1024 * 1024
 MAX_ENTRIES = 5000
 MAX_ENTRY_BYTES = 32 * 1024 * 1024
 MAX_TOTAL_BYTES = 256 * 1024 * 1024

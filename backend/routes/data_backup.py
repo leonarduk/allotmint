@@ -132,7 +132,7 @@ def export_data(
     if not owners:
         raise HTTPException(status_code=404, detail="There is no data to back up")
     result = export_backup(_stores(request, writable=False), owners)
-    logger.info("Exported a backup of %s owners", len(result.owners))
+    logger.info("Exported a backup of %s owners", sanitise_log_value(len(result.owners)))
     filename = f"allotmint-backup-{date.today().isoformat()}.zip"
     return Response(
         content=result.archive,
@@ -196,7 +196,7 @@ def _failed(exc: RestoreFailed) -> JSONResponse:
     logger.error(
         "Backup restore failed for %s; %s objects could not be put back",
         sanitise_log_value(exc.owner),
-        len(exc.rollback_problems),
+        sanitise_log_value(len(exc.rollback_problems)),
     )
     detail = (
         "The restore failed and every change was undone"

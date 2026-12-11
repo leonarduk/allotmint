@@ -34,7 +34,7 @@ from backend.common.investment_plan import PLAN_DOCUMENTS, parse_plan
 from backend.common.pension_settings import SETTINGS_KEY as PENSION_SETTINGS_KEY
 from backend.common.pension_settings import PensionForecastSettings
 from backend.common.pension_snapshots import snapshots_storage
-from backend.common.storage import JSONStorage
+from backend.common.storage import FileJSONStorage, JSONStorage
 from backend.common.user_config import validate_stored_user_config
 from backend.data_backup.archive import NotIncluded
 from backend.decision_journal.store import JOURNAL_DOCUMENTS, Journal
@@ -117,7 +117,15 @@ class OwnerDocumentKind:
 
 
 def _load_existing(storage: JSONStorage) -> Optional[dict[str, Any]]:
-    """The stored document, ``None`` when there is none; a failed read raises."""
+    """The stored document, ``None`` when there is none; a failed read raises.
+
+    ``FileJSONStorage.load`` reads a corrupt file as ``{}``, which a backup must not
+    mistake for "no document", so local files are read strictly here. It is done here
+    rather than as ``FileJSONStorage.load_existing``, because other stores probe for
+    that method by name and would change behaviour.
+    """
+    if isinstance(storage, FileJSONStorage):
+        return json.loads(storage.path.read_text()) if storage.path.exists() else None
     loader = getattr(storage, "load_existing", None)
     if loader is not None:
         return loader()

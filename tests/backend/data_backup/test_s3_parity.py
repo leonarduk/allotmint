@@ -1,0 +1,86 @@
+"""A backup taken from local files restores into S3 and exports the same documents back (#12101)."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+
+from backend.common.accounts_store import LocalAccountsStore, S3AccountsStore
+from backend.config import config
+from backend.data_backup.kinds import BackupStores
+from backend.data_backup.service import Caller, export_backup, preview_restore, restore_backup
+from tests.backend.fake_s3 import FakeS3
+from tests.test_data_backup import ALICE, ALICE_EMAIL, _documents, _seed_owner, _write
+
+BUCKET = "backup-bucket"
+S3_URIS = {
+    "PLANS_URI": f"s3://{BUCKET}/plans",
+    "DECISION_JOURNAL_URI": f"s3://{BUCKET}/decision_journal",
+    "CONTRIBUTION_SCHEDULES_URI": f"s3://{BUCKET}/contribution_schedules",
+    "PLAN_BRIEFS_URI": f"s3://{BUCKET}/plan_briefs",
+    "RETIREMENT_READINESS_URI": f"s3://{BUCKET}/retirement_readiness",
+    "PENSION_SNAPSHOTS_URI": f"s3://{BUCKET}/pension-reports/pension_snapshots.json",
+}
+
+
+@pytest.fixture
+def local_backup(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> bytes:
+    """A backup of one owner, taken from local files."""
+    root = tmp_path / "local"
+    _seed_owner(root, ALICE, ALICE_EMAIL, 12_000)
+    snapshots = root / "pension_snapshots.json"
+    _write(
+        snapshots, {ALICE: {"year": 2026, "start_of_year_pot_gbp": 1, "last_pot_gbp": 2, "last_as_of": "2026-11-30"}}
+    )
+    for name in S3_URIS:
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("RETIREMENT_READINESS_URI", str(root / "retirement_readiness"))
+    monkeypatch.setenv("PENSION_SNAPSHOTS_URI", f"file://{snapshots}")
+    stores = BackupStores(accounts=LocalAccountsStore(root=root / "accounts"), data_root=root)
+    return export_backup(stores, [ALICE]).archive
+
+
+@pytest.fixture
+def s3_stores(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[BackupStores, FakeS3]:
+    fake = FakeS3(page_size=100)
+    monkeypatch.setattr("boto3.client", lambda service, *args, **kwargs: fake)
+    for name, uri in S3_URIS.items():
+        monkeypatch.setenv(name, uri)
+    monkeypatch.setattr(config, "disable_auth", True)
+    stores = BackupStores(
+        accounts=S3AccountsStore(bucket=BUCKET, client=fake),
+        data_root=tmp_path / "unused",
+        shared_accounts=S3AccountsStore(bucket=BUCKET, prefix="accounts", client=fake),
+    )
+    return stores, fake
+
+
+def test_a_local_backup_restores_into_s3_and_exports_the_same(local_backup, s3_stores, tmp_path):
+    stores, fake = s3_stores
+    caller = Caller(identity=None, is_admin=True, accounts_root=tmp_path)
+
+    preview = preview_restore(stores, local_backup, caller)
+    results = restore_backup(stores, local_backup, caller, [ALICE], preview.archive_sha256)
+
+    assert results[0].removed == [] and len(results[0].written) == len(_documents(local_backup))
+    assert _documents(export_backup(stores, [ALICE]).archive) == _documents(local_backup)
+    assert (BUCKET, f"writable-accounts/{ALICE}/isa.json") in fake.objects
+    assert (BUCKET, f"plans/{ALICE}.json") in fake.objects
+    assert not any(key.startswith("accounts/") for _, key in fake.objects), "the shared prefix is never written"
+    assert not (tmp_path / "unused").exists(), "nothing goes to local disk when S3 is configured"
+
+
+def test_a_document_only_in_the_read_only_prefix_is_exported_and_kept(local_backup, s3_stores, tmp_path):
+    stores, fake = s3_stores
+    fake.objects[(BUCKET, f"accounts/{ALICE}/legacy.json")] = b'{"note": "from the shared dataset"}'
+    caller = Caller(identity=None, is_admin=True, accounts_root=tmp_path)
+
+    preview = preview_restore(stores, local_backup, caller)
+    changes = {c.path: c.change for c in preview.owners[0].changes}
+    results = restore_backup(stores, local_backup, caller, [ALICE], preview.archive_sha256)
+
+    assert changes["account/legacy.json"] == "kept_read_only"
+    assert results[0].kept_read_only == ["account/legacy.json"]
+    exported = _documents(export_backup(stores, [ALICE]).archive)
+    assert exported[f"owners/{ALICE}/account/legacy.json"] == {"note": "from the shared dataset"}

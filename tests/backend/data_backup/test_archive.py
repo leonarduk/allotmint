@@ -1,0 +1,121 @@
+"""The backup archive format and document checks (#12101): every problem is reported, nothing is trusted."""
+
+from __future__ import annotations
+
+import hashlib
+import io
+import json
+import zipfile
+
+import pytest
+
+from backend.data_backup import archive as archive_mod
+from backend.data_backup.archive import ArchiveEntry, ArchiveError, build_archive, document_bytes, read_archive
+from backend.data_backup.kinds import validate_document
+
+PERSON = {"owner": "alice", "dob": "1975-06-01", "viewers": []}
+
+
+def _good() -> bytes:
+    entry = ArchiveEntry(owner="alice", rel="account/person.json", data=document_bytes(PERSON))
+    return build_archive([entry], owners=["alice"], not_included=[], problems=[])
+
+
+def _zip(files: dict[str, bytes]) -> bytes:
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        for name, data in files.items():
+            archive.writestr(name, data)
+    return buffer.getvalue()
+
+
+def _manifest(files: dict[str, bytes], **overrides) -> bytes:
+    manifest = {
+        "format": "allotmint-backup",
+        "schema_version": 1,
+        "created_at": "2026-12-01T10:00:00Z",
+        "owners": ["alice"],
+        "files": [
+            {
+                "path": path,
+                "owner": "alice",
+                "kind": "document",
+                "sha256": hashlib.sha256(data).hexdigest(),
+                "bytes": len(data),
+            }
+            for path, data in files.items()
+        ],
+        **overrides,
+    }
+    return json.dumps(manifest).encode()
+
+
+def _problems(blob: bytes) -> list[str]:
+    with pytest.raises(ArchiveError) as caught:
+        read_archive(blob)
+    return caught.value.problems
+
+
+def test_a_built_archive_reads_back_with_its_documents():
+    parsed = read_archive(_good())
+
+    assert parsed.manifest.owners == ["alice"]
+    assert parsed.documents == {"alice": {"account/person.json": PERSON}}
+    assert len(parsed.sha256) == 64
+
+
+def test_a_file_that_is_not_a_zip_is_refused():
+    assert _problems(b"not a zip") == ["The file is not a zip archive"]
+
+
+def test_an_archive_without_a_manifest_is_refused():
+    assert "manifest.json is missing" in _problems(_zip({"owners/alice/account/person.json": b"{}"}))[0]
+
+
+def test_a_newer_schema_version_is_refused():
+    files = {"owners/alice/account/person.json": document_bytes(PERSON)}
+    blob = _zip({"manifest.json": _manifest(files, schema_version=99), **files})
+
+    assert "schema version 99" in _problems(blob)[0]
+
+
+def test_files_the_manifest_does_not_list_are_refused():
+    files = {"owners/alice/account/person.json": document_bytes(PERSON)}
+    blob = _zip({"manifest.json": _manifest(files), **files, "owners/alice/account/extra.json": b"{}"})
+
+    assert _problems(blob) == ["owners/alice/account/extra.json: not listed in the manifest"]
+
+
+def test_a_path_outside_an_owner_folder_is_refused():
+    files = {"owners/alice/../../evil.json": b"{}"}
+    blob = _zip({"manifest.json": _manifest(files), **files})
+
+    assert any("not a path a backup uses" in problem for problem in _problems(blob))
+
+
+def test_an_archive_over_the_size_limit_is_refused(monkeypatch):
+    monkeypatch.setattr(archive_mod, "MAX_ARCHIVE_BYTES", 10)
+
+    assert "larger than" in _problems(_good())[0]
+
+
+@pytest.mark.parametrize(
+    ("rel", "document", "reason"),
+    [
+        ("account/isa_transactions.json", {"owner": "bob", "transactions": []}, "owner is 'bob'"),
+        ("account/isa_transactions.json", {"transactions": [{"units": "many"}]}, "transaction 1"),
+        ("account/person.json", {"owner": "bob"}, "owner is 'bob'"),
+        ("account/settings.json", {"pension_forecast": {"retirement_age": 500}}, "retirement_age"),
+        ("account/approvals.json", {"approvals": [{"approved_on": "2026-01-01"}]}, "needs a ticker"),
+        ("investment_plan.json", {"owner": "alice"}, "Field required"),
+        ("secrets.json", {}, "not something a backup holds"),
+    ],
+)
+def test_documents_that_would_not_load_are_refused(rel, document, reason):
+    problem = validate_document("alice", rel, document)
+
+    assert problem is not None and reason in problem
+
+
+def test_an_owner_named_in_a_different_case_is_the_same_owner():
+    assert validate_document("alice", "account/isa.json", {"owner": "Alice", "holdings": []}) is None

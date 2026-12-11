@@ -59,16 +59,6 @@ class FileJSONStorage:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.path.write_text(json.dumps(data))
 
-    def load_existing(self) -> Optional[Dict[str, Any]]:
-        """The stored object, ``None`` when the file does not exist; an unreadable file raises.
-
-        Unlike :meth:`load`, a corrupt file is never an empty document, so a
-        backup cannot silently leave it out (#12101).
-        """
-        if not self.path.exists():
-            return None
-        return json.loads(self.path.read_text())
-
     def delete(self) -> None:
         """Remove the file; nothing to do when it does not exist."""
         self.path.unlink(missing_ok=True)

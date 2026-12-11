@@ -5,6 +5,7 @@ Synthetic owners and figures only; every deployment lives in ``tmp_path``.
 
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 import zipfile
@@ -181,8 +182,6 @@ def _manifest(blob: bytes) -> dict[str, Any]:
 
 def _rebuild(blob: bytes, change: Callable[[dict[str, bytes]], None]) -> bytes:
     """``blob`` with its files changed by ``change`` and the manifest's checksums recomputed."""
-    import hashlib
-
     with zipfile.ZipFile(io.BytesIO(blob)) as archive:
         files = {name: archive.read(name) for name in archive.namelist()}
     change(files)
@@ -387,6 +386,23 @@ def test_a_deployment_with_no_writable_data_refuses_a_restore(source, deployment
     assert _preview(client, blob).status_code == 400
     assert _restore(client, blob, [ALICE], "0" * 64).status_code == 400
     assert target.files() == {}
+
+
+def test_a_corrupt_local_document_is_reported_and_blocks_its_owners_restore(source, deployment):
+    """A corrupt file is not "no document": a backup names it, and a restore will not overwrite it."""
+    blob = _export(source.client())
+    sha256 = hashlib.sha256(blob).hexdigest()
+    target = deployment("target")
+    _seed_owner(target.root, ALICE, ALICE_EMAIL, 500)
+    (target.root / "plan_briefs" / f"{ALICE}.json").write_text("{not json", encoding="utf-8")
+    before = target.files()
+    client = target.client()
+
+    problems = client.get("/data-backup/summary").json()["problems"]
+    assert any(p.startswith(f"{ALICE}/plan_briefs.json") for p in problems)
+    assert _preview(client, blob).status_code == 409
+    assert _restore(client, blob, [ALICE], sha256).status_code == 409
+    assert target.files() == before
 
 
 # --- owner access ----------------------------------------------------------------------

@@ -13,6 +13,7 @@ import type {
   PlanBriefTrigger,
 } from '../types';
 import { AccountLink } from './AccountLink';
+import { verdictChangeText } from '../lib/planVerdictChange';
 import { withNode } from '../utils/accountSentences';
 
 const gbp = new Intl.NumberFormat('en-GB', {
@@ -220,6 +221,13 @@ function BriefBody({ brief }: { brief: PlanBrief }) {
       {brief.drift.rebalance_targets_match === false && (
         <p className="mb-2 text-xs text-amber-700 dark:text-amber-300">
           {t('planBrief.targetsDiffer')}
+        </p>
+      )}
+      {brief.retirement_verdict && (
+        // Same wording as the Dashboard's since-last-visit line (#12079), in
+        // the card's en-GB money format.
+        <p data-testid="plan-brief-retirement" className="mb-2 text-sm">
+          {verdictChangeText(t, brief.retirement_verdict, 'en-GB').join(' ')}
         </p>
       )}
       <TriggerList triggers={brief.triggers} />

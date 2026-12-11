@@ -161,6 +161,40 @@ def test_changes_compare_with_the_last_brief_from_an_earlier_day(data_root, mock
         assert brief["changes"]["contributions_gbp"] == 4000.0
 
 
+def test_brief_reports_how_the_stored_retirement_verdict_moved(data_root, mocked_llm, monkeypatch):
+    """#12079: the brief adds up the verdict changes the Dashboard stored since the last brief."""
+    from backend.common import plan_verdict
+
+    monkeypatch.delenv(plan_verdict.PLAN_VERDICTS_URI_ENV, raising=False)
+
+    def verdict(lowest):
+        return {"run_out_year": None, "end_year": 2070, "lowest_balance_gbp": lowest, "lowest_year": 2060}
+
+    first = plan_verdict.save_snapshot(
+        "alex", data_root, {"verdict": verdict(1_000.0)}, datetime(2026, 9, 1, 9, tzinfo=timezone.utc)
+    )
+    parts = {"time": 0.0, "ledger": 100.0, "markets": 150.0, "spending": 0.0, "assumptions": 0.0}
+    plan_verdict.save_snapshot(
+        "alex",
+        data_root,
+        {
+            "verdict": verdict(1_250.0),
+            "change": {"previous_recorded_at": first["recorded_at"], "change_gbp": 250.0, "parts_gbp": parts},
+        },
+        datetime(2026, 10, 2, 9, tzinfo=timezone.utc),
+    )
+    brief = _client(data_root).post("/plan-brief/alex/run").json()
+    change = brief["retirement_verdict"]
+    assert change["since"] == "2026-09-01" and change["as_of"] == "2026-10-02"
+    assert change["change_gbp"] == 250.0
+    assert change["parts_gbp"] == parts
+    assert change["unexplained_gbp"] == 0.0
+
+
+def test_brief_without_stored_verdicts_has_no_verdict_change(data_root, mocked_llm):
+    assert _client(data_root).post("/plan-brief/alex/run").json()["retirement_verdict"] is None
+
+
 def test_latest_is_404_before_any_brief(data_root):
     resp = _client(data_root).get("/plan-brief/alex/latest")
     assert resp.status_code == 404

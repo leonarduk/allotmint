@@ -130,7 +130,9 @@ def check_portfolio_drawdown_alerts(
 
         portfolios = list_portfolios()
     if performance is None:
-        from backend.common.portfolio_utils import compute_owner_performance as performance
+        from backend.common.portfolio_utils import compute_owner_performance
+
+        performance = compute_owner_performance
     previous_all = alert_trigger_store.load_state(SECTION)
     state_all: Dict[str, Any] = {}
     published: List[Dict[str, Any]] = []

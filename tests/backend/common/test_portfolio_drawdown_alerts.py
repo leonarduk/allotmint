@@ -71,6 +71,21 @@ def test_unreadable_settings_change_nothing_so_a_later_run_does_not_repeat_the_a
     assert store.load_state(pdd.SECTION) == remembered
 
 
+def test_a_settings_store_that_raises_fails_the_check_and_keeps_the_last_high(monkeypatch, published):
+    """The error reaches the price refresh, which logs it (prices._run_alert_checks); nothing is rewritten."""
+    remembered = {"alice": {"peak_date": "2026-11-02", "threshold": 0.1}}
+    store.save_state(pdd.SECTION, remembered)
+
+    def unavailable():
+        raise RuntimeError("settings store unavailable")
+
+    monkeypatch.setattr(store, "load_settings", unavailable)
+    with pytest.raises(RuntimeError):
+        pdd.check_portfolio_drawdown_alerts([_owner("alice")], _performance({}))
+    assert published == []
+    assert store.load_state(pdd.SECTION) == remembered
+
+
 def test_a_fall_past_the_threshold_is_reported_once_per_high(published):
     store.set_drawdown_threshold("alice@example.com", 0.1)
     owners = [_owner("alice", "alice@example.com")]

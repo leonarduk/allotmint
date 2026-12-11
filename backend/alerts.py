@@ -283,6 +283,9 @@ def normalise_threshold(value: object) -> Optional[float]:
 
     Saves made before #12080 came from a box labelled "%" that posted the
     typed number, so a stored value above 1 is read as a percentage (10 is 10%).
+    A value from 0 to 1 is read as the fraction the page saves now, so an old
+    save of 1 (meant as 1%) reads as 100%. The two cannot be told apart, and
+    those old saves were never applied to any alert.
     """
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return None
@@ -313,7 +316,8 @@ def owners_for_identity(identity: str) -> List[str]:
     if not wanted:
         return []
     # list_plots(current_user=...) lists every portfolio the identity may see,
-    # including ones it only views; owner_identities keeps the ones it owns.
+    # including ones it only views. Keeping only plots whose owner email or id
+    # is the identity drops those: a viewer's identity never matches them.
     return sorted(
         plot.owner for plot in list_plots(current_user=identity) if wanted in owner_identities(plot.owner, plot.email)
     )

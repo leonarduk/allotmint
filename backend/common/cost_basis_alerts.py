@@ -157,7 +157,8 @@ def check_cost_basis_alerts(
     for portfolio in portfolios:
         owner = str(portfolio.get("owner") or "")
         key = owner.strip().lower()
-        previous = previous_all.get(key) if isinstance(previous_all.get(key), dict) else {}
+        stored = previous_all.get(key)
+        previous: Dict[str, Any] = stored if isinstance(stored, dict) else {}
         limit = _owner_threshold(portfolio, threshold)
         if not limit:
             continue  # off: forget what was flagged, so turning it on reports what is past it

@@ -163,7 +163,7 @@ def test_check_price_alerts_uses_each_owners_threshold(monkeypatch, published):
 
 @pytest.mark.parametrize(
     ("value", "expected"),
-    [(0.1, 0.1), (0, 0.0), (10, 0.1), (100, 1.0), (150, None), (-1, None), (True, None), ("5%", None)],
+    [(0.1, 0.1), (0, 0.0), (1, 1.0), (10, 0.1), (100, 1.0), (150, None), (-1, None), (True, None), ("5%", None)],
 )
 def test_normalise_threshold(value, expected):
     assert alerts.normalise_threshold(value) == (pytest.approx(expected) if expected is not None else None)

@@ -164,18 +164,18 @@ describe('buildCashflow', () => {
       return retiree;
     };
     const rows = buildCashflow(
-      [withState('steve', 1975, 67, '2042-03-31'), withState('lucy', 1979, 68, '2047-02-01')],
+      [withState('pat', 1972, 67, '2039-09-10'), withState('sam', 1981, 68, '2049-11-23')],
       0,
       2026
     );
 
-    const steveStart = rows.find((row) => row.year === 2042)!;
-    expect(steveStart.people[0].income).toBeCloseTo(12548, 0);
-    expect(steveStart.people[1].income).toBe(0);
+    const patStart = rows.find((row) => row.year === 2039)!;
+    expect(patStart.people[0].income).toBeCloseTo(12548, 0);
+    expect(patStart.people[1].income).toBe(0);
 
-    const lucyStart = rows.find((row) => row.year === 2047)!;
-    expect(lucyStart.people[0].income).toBeCloseTo(12548, 0);
-    expect(lucyStart.people[1].income).toBeCloseTo(12548, 0);
+    const samStart = rows.find((row) => row.year === 2049)!;
+    expect(samStart.people[0].income).toBeCloseTo(12548, 0);
+    expect(samStart.people[1].income).toBeCloseTo(12548, 0);
   });
 
   it('gives no gap while one of them is still working', () => {

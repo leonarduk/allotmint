@@ -531,10 +531,9 @@ def test_earliest_retirement_age_when_birthday_and_retirement_date_differ_in_mon
 @pytest.mark.parametrize(
     "dob, expected_age, expected_date",
     [
-        # Steve in the local household data.
-        ("1975-03-31", 67, dt.date(2042, 3, 31)),
-        # Lucy in the local household data.
-        ("1979-02-01", 68, dt.date(2047, 2, 1)),
+        # Invented owners: one in the 67 band, one in the 68 band.
+        ("1972-09-10", 67, dt.date(2039, 9, 10)),
+        ("1981-11-23", 68, dt.date(2049, 11, 23)),
     ],
 )
 def test_state_pension_starts_at_each_owners_own_age(dob: str, expected_age: int, expected_date: dt.date) -> None:
@@ -544,12 +543,12 @@ def test_state_pension_starts_at_each_owners_own_age(dob: str, expected_age: int
 
 def test_forecast_rows_split_state_pension_from_defined_benefit() -> None:
     result = forecast_pension(
-        dob="1975-03-31",
+        dob="1972-09-10",
         retirement_age=60,
         death_age=95,
         state_pension_annual=12548.0,
         state_pension_age=67,
-        state_pension_starts=dt.date(2042, 3, 31),
+        state_pension_starts=dt.date(2039, 9, 10),
         initial_pot=0.0,
         today=dt.date(2026, 12, 4),
     )
@@ -557,31 +556,31 @@ def test_forecast_rows_split_state_pension_from_defined_benefit() -> None:
 
     assert rows[66]["state_pension_income"] == 0
     assert rows[66]["defined_benefit_income"] == 0
-    # The State Pension starts on his 67th birthday, so that birthday year is full.
+    # The State Pension starts on the 67th birthday, so that birthday year is full.
     assert rows[67]["state_pension_income"] == pytest.approx(12548)
     assert rows[68]["state_pension_income"] == pytest.approx(12548)
 
 
 def test_forecast_includes_every_defined_benefit_scheme_from_its_start_age() -> None:
-    # Lucy's two NHS schemes in the demo household: 1995 from 60, 2015 from 68.
+    # Two invented schemes with different start ages: one from 60, one from 68.
     result = forecast_pension(
-        dob="1979-02-01",
+        dob="1981-11-23",
         retirement_age=60,
         death_age=90,
         db_pensions=[
-            {"annual_income_gbp": 7162.0, "normal_retirement_age": 60},
-            {"annual_income_gbp": 4585.0, "normal_retirement_age": 68},
+            {"annual_income_gbp": 6800.0, "normal_retirement_age": 60},
+            {"annual_income_gbp": 4300.0, "normal_retirement_age": 68},
         ],
         initial_pot=0.0,
         today=dt.date(2026, 12, 4),
     )
     rows = {row["age"]: row for row in result["forecast"]}
 
-    assert rows[60]["defined_benefit_income"] == pytest.approx(7162)
-    assert rows[67]["defined_benefit_income"] == pytest.approx(7162)
+    assert rows[60]["defined_benefit_income"] == pytest.approx(6800)
+    assert rows[67]["defined_benefit_income"] == pytest.approx(6800)
     # Both schemes are in payment from 68, and neither is dropped.
-    assert rows[68]["defined_benefit_income"] == pytest.approx(11747)
-    assert rows[89]["defined_benefit_income"] == pytest.approx(11747)
+    assert rows[68]["defined_benefit_income"] == pytest.approx(11100)
+    assert rows[89]["defined_benefit_income"] == pytest.approx(11100)
 
 
 def test_forecast_rows_include_the_pot_income() -> None:

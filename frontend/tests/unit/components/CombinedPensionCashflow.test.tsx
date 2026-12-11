@@ -220,20 +220,20 @@ describe('CombinedPensionCashflow', () => {
   it("stacks each owner's pension pot separately", () => {
     const text = cashflowText([
       person(),
-      person({ owner: 'lucy', name: 'Lucy', pot: 200000 }),
+      person({ owner: 'sam', name: 'Sam', pot: 200000 }),
     ]);
     expect(text).toContain("Alex's pension pot");
-    expect(text).toContain("Lucy's pension pot");
+    expect(text).toContain("Sam's pension pot");
   });
 
   it("shows each owner's State Pension amount and start age", () => {
     const alex = person();
     alex.forecast.state_pension_annual = 12548;
     alex.forecast.state_pension_age = 67;
-    const lucy = person({ owner: 'lucy', name: 'Lucy' });
-    lucy.forecast.state_pension_annual = 12548;
-    lucy.forecast.state_pension_age = 68;
-    const text = cashflowText([alex, lucy]);
+    const sam = person({ owner: 'sam', name: 'Sam' });
+    sam.forecast.state_pension_annual = 12548;
+    sam.forecast.state_pension_age = 68;
+    const text = cashflowText([alex, sam]);
     expect(text).toContain('State Pension £12548.00 a year from age 67');
     expect(text).toContain('State Pension £12548.00 a year from age 68');
   });
@@ -268,14 +268,14 @@ describe('CombinedPensionCashflow', () => {
   });
 
   it('lists every defined benefit scheme with its own start age', () => {
-    const lucy = person({ owner: 'lucy', name: 'Lucy' });
-    lucy.dbPensions = [
-      { name: 'NHS 1995', annual_income_gbp: 7162, normal_retirement_age: 60 },
-      { name: 'NHS 2015', annual_income_gbp: 4585, normal_retirement_age: 68 },
+    const sam = person({ owner: 'sam', name: 'Sam' });
+    sam.dbPensions = [
+      { name: 'Scheme A', annual_income_gbp: 6800, normal_retirement_age: 60 },
+      { name: 'Scheme B', annual_income_gbp: 4300, normal_retirement_age: 68 },
     ];
-    const text = cashflowText([lucy]);
-    expect(text).toContain('DB pension NHS 1995: £7162.00 a year from age 60');
-    expect(text).toContain('DB pension NHS 2015: £4585.00 a year from age 68');
+    const text = cashflowText([sam]);
+    expect(text).toContain('DB pension Scheme A: £6800.00 a year from age 60');
+    expect(text).toContain('DB pension Scheme B: £4300.00 a year from age 68');
   });
 
   it('picks the solo verdict when one person is short after tax', () => {

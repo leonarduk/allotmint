@@ -505,7 +505,7 @@ export function TransactionsPage({ owners, inputOnly = false }: Props) {
       {inputOnly && manualHoldingsSection}
       {!inputOnly && (
         <>
-          <h1>{t('transactionsPage.title')}</h1>
+          <h2 className="mb-4 text-xl md:text-2xl">{t('transactionsPage.title')}</h2>
           <p className={`mb-3 text-sm ${surface.surfaceMuted}`}>
             <Link to="/input">{t('transactionsPage.inputLink')}</Link>
           </p>

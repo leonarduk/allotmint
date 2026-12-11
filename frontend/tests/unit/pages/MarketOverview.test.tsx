@@ -52,7 +52,7 @@ describe("MarketOverview loading state (#11704)", () => {
     mockGetMarketOverview.mockReturnValue(new Promise(() => {}));
     const { container } = render(<MarketOverview />);
 
-    expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
+    expect(screen.getAllByRole("heading", { level: 2 })[0]).toBeInTheDocument();
     expect(screen.getByRole("status")).toBeInTheDocument();
     expect(container.querySelector(".animate-pulse")).not.toBeNull();
   });

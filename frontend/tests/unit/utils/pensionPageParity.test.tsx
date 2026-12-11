@@ -37,6 +37,8 @@ const api = vi.hoisted(() => ({
   getPensionSettings: vi.fn(),
   putPensionSettings: vi.fn(),
   getPortfolio: vi.fn(),
+  // No saved plan, so no contribution-gap note (#12049).
+  getAllowances: vi.fn(async () => ({ planned_pension: null })),
 }));
 
 vi.mock('@/api', async () => ({

@@ -173,7 +173,7 @@ export default function Trading() {
           <p className={styles.eyebrow}>
             {t('trading.eyebrow', 'Decision support')}
           </p>
-          <h1>{t('trading.title', 'Trading signals')}</h1>
+          <h2 className="text-xl md:text-2xl">{t('trading.title', 'Trading signals')}</h2>
           <p className={styles.intro}>
             {t(
               'trading.description',

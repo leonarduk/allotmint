@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { savingsOutlook, type CashflowRow } from '@/utils/pensionCashflow';
+import {
+  isShortfall,
+  savingsOutlook,
+  settledAmount,
+  type CashflowRow,
+} from '@/utils/pensionCashflow';
 
 function rows(balances: number[], spending = 30000): CashflowRow[] {
   return balances.map(
@@ -43,5 +48,21 @@ describe('savingsOutlook margin (#11886)', () => {
 
   it('is not thin when the lowest balance equals the margin exactly', () => {
     expect(savingsOutlook(rows([50000, 3000]))!.thin).toBe(false);
+  });
+});
+
+describe('the 50p nil tolerance (#12068)', () => {
+  it('is a shortfall only past 50p below zero', () => {
+    expect(isShortfall(-0.5)).toBe(false);
+    expect(isShortfall(-0.51)).toBe(true);
+    expect(isShortfall(null)).toBe(false);
+  });
+
+  it('settles only the negatives within rounding', () => {
+    expect(settledAmount(-0.5)).toBe(0);
+    expect(settledAmount(-0)).toBe(0);
+    expect(settledAmount(-0.51)).toBe(-0.51);
+    expect(settledAmount(0.4)).toBe(0.4);
+    expect(settledAmount(null)).toBeNull();
   });
 });

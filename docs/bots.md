@@ -24,6 +24,11 @@ backend lives in `backend/bots/`; the API in `backend/routes/bots.py`.
 4. Register it: `register_bot(MyBot())` at import, and import the module at
    the bottom of `backend/bots/adapters.py`.
 
+A bot whose output is dated and kept can also define
+`latest_stored_output(can_view)` (`backend/bots/stored_output.py`). The Bots page
+shows that date while it has no run record for the bot, so output made before
+runs were recorded does not read "Never run" (#12050). Nothing is written.
+
 ## Running
 
 - **Scheduled**: the Lambda handler calls

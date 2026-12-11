@@ -138,7 +138,7 @@ describe('TransactionsPage', () => {
     expect(screen.getByTestId('transactions-summary')).toHaveTextContent('Income: £10.00');
   });
 
-  it('has an h1, names each account by owner in the filter, scrolls the table and explains Income (#11693)', async () => {
+  it('has a heading, names each account by owner in the filter, scrolls the table and explains Income (#11693)', async () => {
     const { container } = render(
       <TransactionsPage
         owners={[
@@ -147,7 +147,7 @@ describe('TransactionsPage', () => {
         ]}
       />
     );
-    expect(screen.getByRole('heading', { level: 1, name: 'Transactions' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Transactions' })).toBeInTheDocument();
     const option = await screen.findByRole('option', { name: 'Sam Example \u2013 Example SIPP' });
     expect(option).toHaveValue('sam/sipp');
     expect(screen.getByRole('option', { name: 'Alex Example \u2013 Example ISA' })).toHaveValue('alex/isa');

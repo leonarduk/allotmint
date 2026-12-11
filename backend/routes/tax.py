@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import logging
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Any, List
 
@@ -140,7 +140,7 @@ def _plan_payload(source: str, to_date: float, for_year: float, recorded: float 
 
 
 def _months_elapsed(start: date, today: date) -> int:
-    """Whole months from the tax year start (6 April) to ``today``."""
+    """Whole months from ``start`` to ``today``; 0 when ``start`` is later."""
     months = (today.year - start.year) * 12 + today.month - start.month
     return max(0, months - (1 if today.day < start.day else 0))
 
@@ -158,9 +158,12 @@ def _forecast_plan(owner: str, accounts_root: Any, today: date, recorded: float 
     annual, _ = saved_contribution(saved)
     if annual is None:
         return None
-    start, _ = tax_year_bounds(today)
+    start, end = tax_year_bounds(today)
+    paid_from = max(start, saved.contribution_start_date or start)
     monthly = annual / 12
-    return _plan_payload("forecast", round(monthly * _months_elapsed(start, today), 2), round(annual, 2), recorded)
+    to_date = monthly * _months_elapsed(paid_from, today)
+    for_year = monthly * _months_elapsed(paid_from, end + timedelta(days=1))
+    return _plan_payload("forecast", round(to_date, 2), round(for_year, 2), recorded)
 
 
 def _owner_dob(owner: str, accounts_root: Any) -> str | None:

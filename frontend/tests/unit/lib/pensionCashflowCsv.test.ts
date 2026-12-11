@@ -92,6 +92,26 @@ describe('buildCashflowCsv', () => {
     );
   });
 
+  it('writes nil, not -0.00, for a net and balance within rounding of zero (#12068)', () => {
+    const nearNil = row({ net: -0.001, balance: -0.01 });
+
+    expect(buildCashflowCsv([nearNil], [person('Alex')])).toContain(
+      '"30000.00","0.00","0.00","100000.00"'
+    );
+    const year = buildYearCsv(itemisedRow({ net: -0.001, balance: -0.01 }));
+    expect(year).toContain('"Net","0.00"');
+    expect(year).toContain('"Savings balance","0.00"');
+  });
+
+  it('keeps a real shortfall negative (#12068)', () => {
+    const short = row({ balance: -5 });
+
+    expect(buildCashflowCsv([short], [person('Alex')])).toContain('"-5.00"');
+    expect(buildYearCsv(itemisedRow({ balance: -5 }))).toContain(
+      '"Savings balance","-5.00"'
+    );
+  });
+
   it('keeps a comma in a name inside one cell', () => {
     const csv = buildCashflowCsv([row()], [person('Alex, Jr')]);
 

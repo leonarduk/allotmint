@@ -28,6 +28,7 @@ from backend.bots.registry import Bot, BotKind, BotScope, get_bot, list_bots
 from backend.bots.run_records import DIGEST_ITEMS_KEY
 from backend.bots.runs import MAX_RUNS, RunRecord, get_run, list_runs
 from backend.bots.settings import load_settings, save_settings
+from backend.bots.stored_output import stored_output_run
 from backend.common.authz import ensure_owner_access
 from backend.common.errors import PermissionDeniedError
 from backend.config import config
@@ -140,6 +141,10 @@ def _summary(bot: Bot, identity: Optional[str]) -> Dict[str, Any]:
     all_runs = list_runs(bot.id)
     visible = [r for r in all_runs if _can_view(r, identity)]
     schedule = bot.default_schedule if is_scheduled_here(bot, config) else None
+    if visible:
+        last_run: Optional[RunRecord] = _redacted(visible[0], identity)
+    else:
+        last_run = stored_output_run(bot, lambda owner: _can_access_owner(owner, identity))
     return {
         "id": bot.id,
         "name": bot.name,
@@ -153,7 +158,7 @@ def _summary(bot: Bot, identity: Optional[str]) -> Dict[str, Any]:
         "scheduled_here": schedule is not None,
         "overdue": runner.is_overdue(schedule, settings, all_runs),
         "running": runner.running_record(bot) is not None,
-        "last_run": _redacted(visible[0], identity) if visible else None,
+        "last_run": last_run,
     }
 
 

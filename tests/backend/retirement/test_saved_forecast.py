@@ -168,6 +168,13 @@ def test_unreadable_saved_settings_stop_the_run_without_quoting_values(env, capl
     assert history.load_runs("alex") == []
 
 
+def test_contribution_start_date_does_not_change_the_projection_inputs():
+    """The date only moves planned-to-date, never what a run projects with (#12049)."""
+    without = saved_forecast.from_settings("alex", PensionForecastSettings(**SAVED))
+    started = PensionForecastSettings(**SAVED, contribution_start_date=dt.date(2030, 3, 1))
+    assert saved_forecast.from_settings("alex", started) == without
+
+
 def test_missing_account_folder_is_a_readiness_error(tmp_path):
     with pytest.raises(saved_forecast.SavedForecastError, match="no account folder"):
         saved_forecast.load_saved_forecast("nobody", tmp_path)

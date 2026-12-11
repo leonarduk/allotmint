@@ -14,9 +14,11 @@ import {
 import { getMortgageProjection, type MortgageProjection } from '../api';
 import {
   incomeMilestones,
+  isShortfall,
   retirementDate,
   retirementYearIncome,
   savingsCovered,
+  settledAmount,
   lumpSumDependency,
   type CashflowEntry,
   type CashflowPerson,
@@ -480,7 +482,7 @@ function Warnings({
   const { t } = useTranslation();
   const nameOf = (owner: string) =>
     people.find((person) => person.owner === owner)?.name ?? owner;
-  const negative = rows.find((row) => (row.balance ?? 0) < 0);
+  const negative = rows.find((row) => isShortfall(row.balance));
   const unknown = rows.find((row) => row.balance === null);
   const warnings = [
     ...rows.flatMap((row) =>
@@ -836,7 +838,8 @@ function WealthChart({
         ),
       ])
     ),
-    savings: row.balance === null ? null : Math.round(row.balance),
+    savings:
+      row.balance === null ? null : Math.round(settledAmount(row.balance)!),
     ...(mortgage ? { mortgage: mortgageFor(row.year) } : {}),
   }));
   const mortgageStart = mortgage ? data.find((d) => d.mortgage != null) : null;
@@ -846,7 +849,7 @@ function WealthChart({
     ? data.find((d) => owed.get(d.year) === 0)
     : null;
   const unknownSavings = rows.find((row) => row.balance === null);
-  const negativeSavings = rows.find((row) => (row.balance ?? 0) < 0);
+  const negativeSavings = rows.find((row) => isShortfall(row.balance));
   return (
     <section className="space-y-2" aria-labelledby="pension-wealth-heading">
       <div>
@@ -1054,11 +1057,11 @@ function CashflowTable({
               )}
               <td className={CELL}>{amount(row.savingsUsed)}</td>
               <td className={CELL}>{optional(row.spending)}</td>
-              <td className={CELL}>{optional(row.net)}</td>
+              <td className={CELL}>{optional(settledAmount(row.net))}</td>
               <td
-                className={`${CELL} font-semibold ${(row.balance ?? 0) < 0 ? 'text-red-600' : ''}`}
+                className={`${CELL} font-semibold ${isShortfall(row.balance) ? 'text-red-600' : ''}`}
               >
-                {optional(row.balance)}
+                {optional(settledAmount(row.balance))}
               </td>
               <td className="whitespace-nowrap px-3 py-2 text-right">
                 <button

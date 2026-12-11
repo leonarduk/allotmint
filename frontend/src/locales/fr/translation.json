@@ -1760,6 +1760,15 @@
     "viewing": "Viewing: {{name}}"
   },
   "pensionForecast": {
+    "contributionGap": {
+      "short": "{{name}} : les cotisations retraite enregistrées cette année fiscale s’élèvent à {{recorded}}, bien en dessous des {{planned}} prévus à ce jour. La projection utilise la cotisation définie sur cette page, pas le montant enregistré. Cette page ne peut pas savoir si les cotisations n’ont pas été versées ou n’ont pas été enregistrées.",
+      "unknown": "{{name}} : les cotisations enregistrées n’ont pas pu être comparées au plan.",
+      "link": "Voir Impôts et liquidités"
+    },
+    "contributionStart": {
+      "label": "Début des cotisations (facultatif)",
+      "helper": "Sert uniquement à calculer le montant prévu à ce jour pour cette année fiscale, pas la projection. Un échéancier de cotisations enregistré utilise ses propres dates de début."
+    },
     "cash": {
       "salary": "{{name}} : salaire brut (£/an, avant impôts)",
       "helper": "Salaire avant impôts, versé jusqu'à la retraite. Votre cotisation retraite compte avantage fiscal compris.",

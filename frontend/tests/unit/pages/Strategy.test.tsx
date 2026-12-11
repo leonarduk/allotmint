@@ -399,7 +399,7 @@ describe('Strategy page', () => {
   it('is titled Strategy', async () => {
     await renderPage();
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Strategy' })
+      screen.getByRole('heading', { level: 2, name: 'Strategy' })
     ).toBeInTheDocument();
   });
 

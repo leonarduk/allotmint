@@ -1,11 +1,14 @@
 import { renderHook } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import { useRouteDocumentTitle } from '../../../src/hooks/useRouteDocumentTitle';
+import type { Mode } from '../../../src/modes';
 
 describe('useRouteDocumentTitle', () => {
   it('sets a distinct title per mode', () => {
     const { rerender } = renderHook(({ mode }) => useRouteDocumentTitle(mode), {
-      initialProps: { mode: 'pension' },
+      initialProps: { mode: 'pension' as Mode },
+      wrapper: MemoryRouter,
     });
     const first = document.title;
     expect(first).toMatch(/ - AllotMint$/);
@@ -15,7 +18,9 @@ describe('useRouteDocumentTitle', () => {
   });
 
   it('falls back to the app title for an unknown mode', () => {
-    renderHook(() => useRouteDocumentTitle('no-such-mode'));
+    renderHook(() => useRouteDocumentTitle('no-such-mode' as Mode), {
+      wrapper: MemoryRouter,
+    });
     expect(document.title).toBe('AllotMint');
   });
 });

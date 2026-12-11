@@ -290,6 +290,33 @@ describe('guided plan setup (#12078)', () => {
     expect(api.putPensionSettings).not.toHaveBeenCalled();
   });
 
+  it('clears a saved retirement age when its field is emptied', async () => {
+    await open('/pension/setup?owner=alex&step=ages');
+    fireEvent.change(await screen.findByLabelText('Planned retirement age'), {
+      target: { value: '' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save and continue' }));
+    await heading('Household budget');
+    // As sent: a key left undefined is dropped, so the server clears it.
+    const sent = JSON.parse(JSON.stringify(saved.alex));
+    expect(sent).not.toHaveProperty('retirement_age');
+    expect(sent).toMatchObject({ monthly_spending: 2400 });
+  });
+
+  it('refuses a State Pension forecast dated in the future', async () => {
+    await open('/pension/setup?owner=alex&step=pensions');
+    fireEvent.change(await screen.findByLabelText('Date of the forecast'), {
+      target: { value: '2026-10-07' },
+    });
+    expect(
+      screen.getByText('The forecast date cannot be in the future.')
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Save and continue' })
+    ).toBeDisabled();
+    expect(api.putPensionSettings).not.toHaveBeenCalled();
+  });
+
   it('saves nothing on read-only data, but each step can still be read', async () => {
     await open('/pension/setup?owner=alex&step=ages', { readOnly: true });
     await screen.findByLabelText('Date of birth');

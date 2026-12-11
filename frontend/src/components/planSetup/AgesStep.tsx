@@ -6,7 +6,8 @@ import {
   type SetupRecord,
 } from '../../hooks/useSetupRecord';
 import { DEFAULT_DEATH_AGE } from '../../utils/pensionDefaults';
-import { formatIsoDate, todayIso } from './dates';
+import { localDateISO } from '../../lib/date';
+import { formatIsoDate } from './dates';
 import { agesProblem, EARLIEST_DOB } from './validation';
 import {
   SETUP_INPUT_CLASS,
@@ -86,7 +87,7 @@ export function AgesStep({
             id="setup-dob"
             type="date"
             min={EARLIEST_DOB}
-            max={todayIso()}
+            max={localDateISO()}
             className={SETUP_INPUT_CLASS}
             value={dob}
             onChange={(e) => setDob(e.target.value)}

@@ -10,7 +10,8 @@ import { formatPlanMoney } from '../../lib/savingsVerdictText';
 import { monthlyContributions } from '../../utils/pensionContributions';
 import { FULL_NEW_STATE_PENSION_ANNUAL_GBP } from '../../utils/ukPensionFigures';
 import DbPensions from '../DbPensions';
-import { formatIsoDate, todayIso } from './dates';
+import { localDateISO } from '../../lib/date';
+import { formatIsoDate } from './dates';
 import {
   SETUP_INPUT_CLASS,
   SETUP_LABEL_CLASS,
@@ -121,7 +122,7 @@ export function PensionsStep({
   const amount = amountText === '' ? undefined : Number(amountText);
   const invalid = !isAmountText(amountText)
     ? t('planSetup.pensions.badAmount')
-    : asOf > todayIso()
+    : asOf > localDateISO()
       ? t('planSetup.pensions.badDate')
       : null;
   const confirm = () =>
@@ -180,7 +181,7 @@ export function PensionsStep({
           <input
             id="setup-state-pension-date"
             type="date"
-            max={todayIso()}
+            max={localDateISO()}
             className={SETUP_INPUT_CLASS}
             value={asOf}
             onChange={(e) => setAsOf(e.target.value)}

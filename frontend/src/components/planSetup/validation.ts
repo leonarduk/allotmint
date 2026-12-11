@@ -1,6 +1,6 @@
 import type { TFunction } from 'i18next';
 import { ageInWholeYears } from '../../utils/age';
-import { todayIso } from './dates';
+import { localDateISO } from '../../lib/date';
 
 /** The earliest date of birth the server accepts. */
 export const EARLIEST_DOB = '1900-01-01';
@@ -20,7 +20,7 @@ export function agesProblem(
   deathAge: number
 ): string | null {
   const age = ageInWholeYears(dob);
-  if (dob && (age === null || dob < EARLIEST_DOB || dob > todayIso())) {
+  if (dob && (age === null || dob < EARLIEST_DOB || dob > localDateISO())) {
     return t('planSetup.ages.badDob');
   }
   if (ageText === '') return null;

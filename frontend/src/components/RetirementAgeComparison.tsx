@@ -15,8 +15,9 @@ type Props = WhatIfPlan &
 
 /**
  * "What if one thing changed?" beside the savings verdict: another retirement
- * age, spending a little lower or higher, no expected lump sums, or lower
- * investment growth (#11871, #12076). Each line changes that one input and runs
+ * age, spending a little lower or higher, no expected lump sums, lower
+ * investment growth, a longer plan, or a fall in the pots at retirement
+ * (#11871, #12076, #12121). Each line changes that one input and runs
  * the same cashflow. It never writes the settings, so the saved plan is
  * untouched. The pot still cannot be drawn before the access age: the forecast
  * and the cashflow both apply that rule.

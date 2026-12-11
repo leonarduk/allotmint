@@ -6,6 +6,8 @@ import {
   type CashflowPerson,
 } from './pensionCashflow';
 import {
+  LONGER_PLAN_AGES,
+  POT_FALL,
   SPENDING_CHANGE,
   whatIfCashflow,
   whatIfOutcome,
@@ -14,7 +16,7 @@ import {
 } from './pensionWhatIf';
 
 /**
- * The "what if one thing changed?" lines (#11871, #12076): which forecasts they
+ * The "what if one thing changed?" lines (#11871, #12076, #12121): which forecasts they
  * need and how each is worded. Pension Forecast and the plan summary (#12100)
  * both build them here, so the two cannot disagree.
  */
@@ -29,6 +31,14 @@ export type LowerGrowth = {
   load: () => Promise<CashflowPerson[]>;
 };
 
+/** Plans that run longer than the one entered. */
+export type LongerPlan = {
+  /** The earliest plan-until age among the people planned for. */
+  until: number;
+  /** Everyone's forecast planned to at least `age`. Read only. */
+  load: (age: number) => Promise<CashflowPerson[]>;
+};
+
 /** People with one input changed, or 'failed' when they could not be forecast. */
 type Changed = CashflowPerson[] | 'failed';
 
@@ -36,6 +46,7 @@ type Changed = CashflowPerson[] | 'failed';
 export type FetchedWhatIfs = {
   ages: Array<{ age: number; people: Changed }>;
   growth: Changed | null;
+  longer: Array<{ age: number; people: Changed }>;
 };
 
 export type WhatIfSource = {
@@ -49,11 +60,16 @@ export type WhatIfSource = {
   personFrom: (forecast: PensionForecastResponse) => CashflowPerson;
   /** Absent when the plan already uses the lowest growth choice. */
   lowerGrowth?: LowerGrowth;
+  longerPlan?: LongerPlan;
 };
 
 export type WhatIfLine = { id: string; label: string; text: string };
 
-type Describe = (people: Changed, spendingFactor?: number) => string;
+type Describe = (
+  people: Changed,
+  spendingFactor?: number,
+  retirementPotFactor?: number
+) => string;
 
 type FormatMoney = (value: number) => string;
 
@@ -73,11 +89,15 @@ export async function fetchWhatIfs(
   source: WhatIfSource
 ): Promise<FetchedWhatIfs> {
   const { people, currentAge, deathAge, forecastAt, personFrom } = source;
+  const { longerPlan } = source;
   const [owner, ...others] = people;
   const otherAges = OFFSETS.map(
     (offset) => owner.forecast.retirement_age + offset
   ).filter((age) => age >= currentAge && age < deathAge);
-  const [ages, growth] = await Promise.all([
+  const longerAges = longerPlan
+    ? LONGER_PLAN_AGES.filter((age) => age > longerPlan.until)
+    : [];
+  const [ages, growth, longer] = await Promise.all([
     Promise.all(
       otherAges.map(async (age) => ({
         age,
@@ -88,8 +108,14 @@ export async function fetchWhatIfs(
       }))
     ),
     source.lowerGrowth ? attempt(source.lowerGrowth.load) : null,
+    Promise.all(
+      longerAges.map(async (age) => ({
+        age,
+        people: await attempt(() => longerPlan!.load(age)),
+      }))
+    ),
   ]);
-  return { ages, growth };
+  return { ages, growth, longer };
 }
 
 function outcomeText(
@@ -97,7 +123,7 @@ function outcomeText(
   outcome: WhatIfOutcome,
   formatMoney: FormatMoney
 ): string {
-  const { runOutYear, lowest, thin, ages } = outcome;
+  const { runOutYear, lowest, left, usedUpYear, thin, ages } = outcome;
   if (runOutYear === undefined) return t('pensionForecast.compare.unknown');
   if (runOutYear !== null) {
     return t('pensionForecast.compare.runOut', {
@@ -106,10 +132,13 @@ function outcomeText(
       lowest: formatMoney(lowest ?? 0),
     });
   }
-  return t(
-    thin ? 'pensionForecast.compare.thin' : 'pensionForecast.compare.lasts',
-    { lowest: formatMoney(Math.max(0, lowest ?? 0)) }
-  );
+  let key = usedUpYear === null ? 'lasts' : 'usedUp';
+  if (thin) key = 'thin';
+  return t(`pensionForecast.compare.${key}`, {
+    year: usedUpYear,
+    lowest: formatMoney(lowest ?? 0),
+    left: formatMoney(left ?? 0),
+  });
 }
 
 /** The plan's own verdict, then one line for each other retirement age. */
@@ -170,6 +199,34 @@ function lumpSumLine(
   };
 }
 
+function longerPlanLines(
+  t: TFunction,
+  people: CashflowPerson[],
+  longer: FetchedWhatIfs['longer'],
+  describe: Describe
+): WhatIfLine[] {
+  const key = people.length > 1 ? 'longerPlanBoth' : 'longerPlan';
+  return longer.map(({ age, people: changed }) => ({
+    id: `plan-to-${age}`,
+    label: t(`pensionForecast.compare.${key}`, { age }),
+    text: describe(changed),
+  }));
+}
+
+function potFallLine(
+  t: TFunction,
+  people: CashflowPerson[],
+  describe: Describe
+): WhatIfLine {
+  return {
+    id: 'potFall',
+    label: t('pensionForecast.compare.potFall', {
+      percent: Math.round(POT_FALL * 100),
+    }),
+    text: describe(people, undefined, 1 - POT_FALL),
+  };
+}
+
 function growthLine(
   t: TFunction,
   lowerGrowth: LowerGrowth | undefined,
@@ -200,12 +257,13 @@ export function whatIfLines(
   formatMoney: FormatMoney
 ): WhatIfLine[] {
   const today = new Date();
-  const describe: Describe = (changed, spendingFactor) => {
+  const describe: Describe = (changed, spendingFactor, retirementPotFactor) => {
     if (changed === 'failed') return t('pensionForecast.compare.failed');
     const rows = whatIfCashflow(
       { ...plan, people: changed },
       today,
-      spendingFactor
+      spendingFactor,
+      retirementPotFactor
     );
     return outcomeText(t, whatIfOutcome(changed, rows), formatMoney);
   };
@@ -214,5 +272,7 @@ export function whatIfLines(
     ...spendingLines(t, plan.people, describe),
     lumpSumLine(t, plan, today, describe),
     growthLine(t, lowerGrowth, fetched.growth, describe),
+    ...longerPlanLines(t, plan.people, fetched.longer, describe),
+    potFallLine(t, plan.people, describe),
   ];
 }

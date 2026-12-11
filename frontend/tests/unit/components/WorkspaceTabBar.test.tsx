@@ -81,7 +81,7 @@ describe('WorkspaceTabBar', () => {
     fireEvent.click(screen.getByText('go to VWRL'));
     expect(path()).toBe('/research/VWRL.L');
 
-    const groupTab = screen.getByRole('button', { name: 'Group: family' });
+    const groupTab = screen.getByRole('button', { name: 'Overview: family' });
     fireEvent.click(groupTab);
     expect(path()).toBe('/?group=family');
     expect(groupTab).toHaveAttribute('aria-current', 'page');
@@ -110,7 +110,7 @@ describe('WorkspaceTabBar', () => {
       'page'
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'Group: family' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Overview: family' }));
     expect(path()).toBe('/?group=family');
   });
 
@@ -165,7 +165,7 @@ describe('WorkspaceTabBar', () => {
 
     renderShell('/research/VWRL.L');
     expect(
-      screen.getByRole('button', { name: 'Group: family' })
+      screen.getByRole('button', { name: 'Overview: family' })
     ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'VWRL.L' })).toHaveAttribute(
       'aria-current',

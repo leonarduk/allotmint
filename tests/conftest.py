@@ -162,8 +162,10 @@ def clear_shared_performance_inputs():
     from backend.common import portfolio_cache
 
     portfolio_cache.invalidate_performance_inputs()
+    portfolio_cache.invalidate_owner_portfolios()
     yield
     portfolio_cache.invalidate_performance_inputs()
+    portfolio_cache.invalidate_owner_portfolios()
 
 
 @pytest.fixture(autouse=True)

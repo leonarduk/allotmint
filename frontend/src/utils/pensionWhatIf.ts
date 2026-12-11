@@ -11,6 +11,10 @@ import { planRows } from './savedPlan';
 
 /** The share of spending the "lower" and "higher" what-ifs move by. */
 export const SPENDING_CHANGE = 0.1;
+/** The share of every pension pot the market-fall what-if takes away. */
+export const POT_FALL = 0.3;
+/** The later plan-until ages the longevity what-ifs try. */
+export const LONGER_PLAN_AGES = [95, 100];
 
 /** What the plan's cashflow is built from. A what-if changes one part of it. */
 export type WhatIfPlan = {
@@ -27,22 +31,35 @@ export type WhatIfPlan = {
 export type WhatIfOutcome = {
   /** Null when savings never run out; undefined when the balance is unknown. */
   runOutYear: number | null | undefined;
+  /**
+   * Run out: the lowest savings balance. Otherwise the least in savings and
+   * drawable pension pots together (#12119).
+   */
   lowest: number | null;
+  /** Savings and pension pots left at the end of the plan. */
+  left: number | null;
+  /** First year savings are drawn down to nothing; null when never. */
+  usedUpYear: number | null;
   thin: boolean;
   /** Everyone's ages in the run-out year. */
   ages: string;
 };
 
-/** The same cashflow the verdict is read from, optionally spending more or less. */
+/**
+ * The same cashflow the verdict is read from, optionally spending more or less,
+ * or with the pots falling at retirement.
+ */
 export function whatIfCashflow(
   plan: WhatIfPlan,
   today: Date,
-  spendingFactor?: number
+  spendingFactor?: number,
+  retirementPotFactor?: number
 ): CashflowRow[] {
   return planRows(
     { ...plan, drawdown: plan.drawdown ?? DEFAULT_DRAWDOWN },
     today,
-    spendingFactor
+    spendingFactor,
+    retirementPotFactor
   ).rows;
 }
 
@@ -51,11 +68,27 @@ export function whatIfOutcome(
   rows: CashflowRow[]
 ): WhatIfOutcome {
   const outlook = savingsOutlook(rows);
+  if (!outlook) {
+    return {
+      runOutYear: undefined,
+      lowest: null,
+      left: null,
+      usedUpYear: null,
+      thin: false,
+      ages: '',
+    };
+  }
+  const { runOutYear, lowestMoney, end } = outlook;
   return {
-    runOutYear: outlook ? outlook.runOutYear : undefined,
-    lowest: outlook ? outlook.lowest.balance : null,
-    thin: outlook?.thin ?? false,
-    ages: outlook?.runOutYear ? agesIn(people, outlook.runOutYear) : '',
+    runOutYear,
+    lowest:
+      runOutYear === null
+        ? lowestMoney.savings + lowestMoney.pots
+        : outlook.lowest.balance,
+    left: end.savings + end.pots + end.locked,
+    usedUpYear: outlook.usedUpYear,
+    thin: outlook.thin,
+    ages: runOutYear === null ? '' : agesIn(people, runOutYear),
   };
 }
 

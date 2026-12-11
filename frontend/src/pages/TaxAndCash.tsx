@@ -2,6 +2,7 @@ import { lazy, Suspense, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import ChartSkeleton from '../components/skeletons/ChartSkeleton';
+import TaxRulesWarning from '../components/TaxRulesWarning';
 import { useConfig } from '../ConfigContext';
 import { useRouteDocumentTitle } from '../hooks/useRouteDocumentTitle';
 import { isModeEnabled } from '../pageManifest';
@@ -87,6 +88,7 @@ function Shell({
     <div className="container mx-auto space-y-4 p-4">
       <h1 className="text-2xl md:text-4xl">{t(`app.modes.${title}`)}</h1>
       <TabLinks tab={tab} owner={owner} />
+      <TaxRulesWarning />
       <Suspense fallback={<ChartSkeleton height={400} label={t('app.loading')} />}>
         {children}
       </Suspense>

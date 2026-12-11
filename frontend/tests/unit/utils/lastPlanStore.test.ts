@@ -26,6 +26,7 @@ describe('last plan store (#12122)', () => {
   });
 
   it('does not keep a plan whose savings could not be loaded', () => {
+    writeLastPlan('alex', 'a', last);
     writeLastPlan('alex', 'a', {
       ...last,
       plan: { ...plan, isas: { error: 'offline' } },

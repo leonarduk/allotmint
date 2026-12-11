@@ -46,8 +46,9 @@ export function readLastPlan(owner: string, inputs: string): LastPlan | null {
 }
 
 /**
- * Keep `owner`'s plan status. A plan whose savings could not be loaded is not
- * kept, nor is one with no verdict, which replaces any older entry.
+ * Keep `owner`'s plan status. One with no verdict, or whose savings could not
+ * be loaded, is not kept, and drops the older entry: the latest run no longer
+ * bears it out.
  */
 export function writeLastPlan(
   owner: string,
@@ -55,8 +56,10 @@ export function writeLastPlan(
   last: Omit<LastPlan, 'plan'> & { plan: PlanInput | null }
 ): void {
   try {
-    if (!last.plan) localStorage.removeItem(PREFIX + owner);
-    if (!last.plan || !('total' in last.plan.isas)) return;
+    if (!last.plan || !('total' in last.plan.isas)) {
+      localStorage.removeItem(PREFIX + owner);
+      return;
+    }
     const entry: Entry = {
       ...last,
       plan: last.plan,

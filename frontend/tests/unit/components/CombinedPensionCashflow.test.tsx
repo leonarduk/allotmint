@@ -178,17 +178,20 @@ describe('CombinedPensionCashflow', () => {
     expect(
       getByRole('heading', { name: 'What the cashflow assumes' })
     ).toBeInTheDocument();
+    // Exact counts, so a line cannot be dropped unnoticed.
     const groups = [
-      ['moneyValues', 'Money values', 'at 2% a year inflation'],
-      ['tax', 'Tax', 'From 2029 only £2000.00 a year of salary sacrifice'],
-      ['withdrawalOrder', 'Withdrawal order', 'Order: savings pay'],
-      ['planEnds', 'When one plan ends', 'ended before age 75'],
-      ['notModelled', 'Not modelled', 'Inheritance tax.'],
-    ];
-    for (const [id, heading, line] of groups) {
+      ['moneyValues', 'Money values', 'at 2% a year inflation', 7],
+      ['tax', 'Tax', 'From 2029 only £2000.00 a year of salary sacrifice', 7],
+      ['withdrawalOrder', 'Withdrawal order', 'Order: savings pay', 2],
+      ['planEnds', 'When one plan ends', 'ended before age 75', 3],
+      ['notModelled', 'Not modelled', 'Inheritance tax.', 3],
+    ] as const;
+    for (const [id, heading, line, count] of groups) {
       const group = getByTestId(`assumptions-${id}`);
       expect(group.querySelector('h4')).toHaveTextContent(heading);
-      expect(group.querySelectorAll('li').length).toBeGreaterThan(1);
+      expect(group.querySelectorAll('li')).toHaveLength(count);
+      // 14 px: readable on a phone.
+      expect(group.closest('section')).toHaveClass('text-sm');
       expect(group).toHaveTextContent(line);
     }
   });

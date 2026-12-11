@@ -5006,7 +5006,14 @@
   "demo": {
     "readOnlyBanner": "Read-only demo — sign in to use AllotMint"
   },
+  "taxRules": {
+    "outOfDate": "These figures use the {{rulesYear}} tax and pension rules. Today is in the {{currentYear}} tax year, so rates and allowances may have changed."
+  },
   "help": {
+    "taxRules": {
+      "title": "Tax and pension rules",
+      "body": "Calculations use the rules for the {{rulesYear}} tax year ({{from}} to {{to}}) for England, Wales and Northern Ireland, checked against official sources on {{checkedOn}}."
+    },
     "title": "Help & Getting Started",
     "intro": "A quick guide to what each page in AllotMint is for, plus how to look up unfamiliar terms and how to report a problem.",
     "pagesTitle": "What each page does",

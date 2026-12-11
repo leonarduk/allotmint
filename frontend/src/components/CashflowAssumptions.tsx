@@ -3,12 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { Drawdown } from '../utils/drawdown';
 import { drawdownRules } from '../utils/drawdownRules';
 import { monthlyExpenses, type Budget } from '../utils/expenses';
-import { INHERITED_TAXED_FROM_AGE } from '../utils/pensionPots';
-import {
-  SACRIFICE_NI_CAP,
-  SACRIFICE_NI_CAP_FROM_YEAR,
-} from '../utils/takeHomePay';
-import { UK_PENSION_FIGURES_TAX_YEAR } from '../utils/ukPensionFigures';
+import { TAX_RULES, TAX_RULES_TAX_YEAR } from '../utils/taxRules.generated';
 
 type Props = {
   inflationPct: number;
@@ -78,14 +73,14 @@ function useAssumptionGroups({
     {
       id: 'tax',
       lines: [
-        line('rates', { taxYear: UK_PENSION_FIGURES_TAX_YEAR }),
+        line('rates', { taxYear: TAX_RULES_TAX_YEAR }),
         line('salary'),
         line('pensionIncome'),
         `${taxFreeRule} ${howTaken}`,
         line('taxFreeTaken'),
         line('sacrifice', {
-          year: SACRIFICE_NI_CAP_FROM_YEAR,
-          cap: formatMoney(SACRIFICE_NI_CAP),
+          year: TAX_RULES.sacrificeNiCapFromYear.value,
+          cap: formatMoney(TAX_RULES.sacrificeNiCapGbp.value),
         }),
         line('reliefAtSource'),
       ],
@@ -97,7 +92,9 @@ function useAssumptionGroups({
     {
       id: 'planEnds',
       lines: [
-        line('potPasses', { age: INHERITED_TAXED_FROM_AGE }),
+        line('potPasses', {
+          age: TAX_RULES.inheritedTaxedFromAge.value,
+        }),
         line('pensionsStop'),
         line('survivorSpending'),
       ],

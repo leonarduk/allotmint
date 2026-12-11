@@ -5013,7 +5013,14 @@
   "demo": {
     "readOnlyBanner": "Demo de solo lectura: inicia sesión para usar AllotMint"
   },
+  "taxRules": {
+    "outOfDate": "Estas cifras usan las normas fiscales y de pensiones de {{rulesYear}}. Hoy corresponde al año fiscal {{currentYear}}, por lo que los tipos y las asignaciones pueden haber cambiado."
+  },
   "help": {
+    "taxRules": {
+      "title": "Normas fiscales y de pensiones",
+      "body": "Los cálculos usan las normas del año fiscal {{rulesYear}} (del {{from}} al {{to}}) para Inglaterra, Gales e Irlanda del Norte, contrastadas con fuentes oficiales el {{checkedOn}}."
+    },
     "title": "Ayuda y primeros pasos",
     "intro": "Una guía rápida de para qué sirve cada página de AllotMint, además de cómo consultar términos desconocidos y cómo informar de un problema.",
     "pagesTitle": "Qué hace cada página",

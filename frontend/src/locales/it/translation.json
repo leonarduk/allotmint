@@ -5013,7 +5013,14 @@
   "demo": {
     "readOnlyBanner": "Demo in sola lettura: accedi per usare AllotMint"
   },
+  "taxRules": {
+    "outOfDate": "Questi importi usano le regole fiscali e pensionistiche del {{rulesYear}}. Oggi siamo nell'anno fiscale {{currentYear}}, quindi aliquote e franchigie potrebbero essere cambiate."
+  },
   "help": {
+    "taxRules": {
+      "title": "Regole fiscali e pensionistiche",
+      "body": "I calcoli usano le regole dell'anno fiscale {{rulesYear}} (dal {{from}} al {{to}}) per Inghilterra, Galles e Irlanda del Nord, verificate sulle fonti ufficiali il {{checkedOn}}."
+    },
     "title": "Guida e primi passi",
     "intro": "Una guida rapida a cosa serve ogni pagina di AllotMint, con come cercare i termini sconosciuti e come segnalare un problema.",
     "pagesTitle": "A cosa serve ogni pagina",

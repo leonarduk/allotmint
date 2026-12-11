@@ -1,20 +1,23 @@
-// Income tax and employee (Class 1) National Insurance for 2026/27 in England,
-// Wales and Northern Ireland. Scottish income tax bands are not modelled.
+// Income tax and employee (Class 1) National Insurance in England, Wales and
+// Northern Ireland. Scottish income tax bands are not modelled. The figures and
+// their tax year come from the rules table (taxRules.generated.ts).
 
-const PERSONAL_ALLOWANCE = 12_570;
-const ALLOWANCE_TAPER_FROM = 100_000;
-const BASIC_RATE_BAND = 37_700;
-const ADDITIONAL_RATE_FROM = 125_140;
-const BASIC_RATE = 0.2;
-const HIGHER_RATE = 0.4;
-const ADDITIONAL_RATE = 0.45;
-const NI_PRIMARY_THRESHOLD = 12_570;
-const NI_UPPER_LIMIT = 50_270;
-const NI_MAIN_RATE = 0.08;
-const NI_UPPER_RATE = 0.02;
-/** From April 2029 only this much sacrificed salary a year avoids NI. */
-export const SACRIFICE_NI_CAP_FROM_YEAR = 2029;
-export const SACRIFICE_NI_CAP = 2_000;
+import { TAX_RULES } from './taxRules.generated';
+
+const PERSONAL_ALLOWANCE = TAX_RULES.personalAllowanceGbp.value;
+const ALLOWANCE_TAPER_FROM = TAX_RULES.allowanceTaperFromGbp.value;
+const BASIC_RATE_BAND = TAX_RULES.basicRateBandGbp.value;
+const ADDITIONAL_RATE_FROM = TAX_RULES.additionalRateFromGbp.value;
+const BASIC_RATE = TAX_RULES.basicRate.value;
+const HIGHER_RATE = TAX_RULES.higherRate.value;
+const ADDITIONAL_RATE = TAX_RULES.additionalRate.value;
+const NI_PRIMARY_THRESHOLD = TAX_RULES.niPrimaryThresholdGbp.value;
+const NI_UPPER_LIMIT = TAX_RULES.niUpperLimitGbp.value;
+const NI_MAIN_RATE = TAX_RULES.niMainRate.value;
+const NI_UPPER_RATE = TAX_RULES.niUpperRate.value;
+/** From April of this year only the capped sacrificed salary avoids NI. */
+const SACRIFICE_NI_CAP_FROM_YEAR = TAX_RULES.sacrificeNiCapFromYear.value;
+const SACRIFICE_NI_CAP = TAX_RULES.sacrificeNiCapGbp.value;
 
 export type PensionMethod = 'salary_sacrifice' | 'net_pay' | 'relief_at_source';
 

@@ -5013,7 +5013,14 @@
   "demo": {
     "readOnlyBanner": "Schreibgeschützte Demo – melden Sie sich an, um AllotMint zu nutzen"
   },
+  "taxRules": {
+    "outOfDate": "Diese Zahlen verwenden die Steuer- und Rentenregeln von {{rulesYear}}. Heute gilt bereits das Steuerjahr {{currentYear}}, Sätze und Freibeträge können sich also geändert haben."
+  },
   "help": {
+    "taxRules": {
+      "title": "Steuer- und Rentenregeln",
+      "body": "Die Berechnungen verwenden die Regeln für das Steuerjahr {{rulesYear}} ({{from}} bis {{to}}) für England, Wales und Nordirland, zuletzt am {{checkedOn}} mit den amtlichen Quellen abgeglichen."
+    },
     "title": "Hilfe & erste Schritte",
     "intro": "Eine Kurzübersicht, wofür jede Seite in AllotMint da ist, wie Sie unbekannte Begriffe nachschlagen und wie Sie ein Problem melden.",
     "pagesTitle": "Was jede Seite bietet",

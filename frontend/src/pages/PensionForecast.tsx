@@ -94,6 +94,7 @@ import {
 } from "../utils/ukPensionFigures";
 import { AccountLink } from "../components/AccountLink";
 import { joinNodes, withNode } from "../utils/accountSentences";
+import TaxRulesWarning from "../components/TaxRulesWarning";
 import { isModeEnabled } from "../routes/registry";
 
 export default function PensionForecast() {
@@ -803,6 +804,7 @@ export default function PensionForecast() {
       <h1 className="text-2xl md:text-4xl">
         {t("pensionForecast.title", "Pension Forecast")}
       </h1>
+      <TaxRulesWarning />
       {/* On narrow screens the results sit below every input (#11961). A jump
           rather than a copy keeps the verdict with its caveats. */}
       {forecastKey !== null && !err && (

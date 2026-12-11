@@ -6297,6 +6297,32 @@
       "cashDrag": "Coût de l'argent inactif"
     }
   },
+  "planSummary": {
+    "title": "Synthèse du plan",
+    "heading": "Synthèse du plan de retraite : {{names}}",
+    "prepared": "Établie le {{date}}, avec les chiffres britanniques des retraites pour {{year}}.",
+    "intro": "Le plan enregistré dans la prévision de retraite, sur une page à partager en couple ou à montrer à un conseiller.",
+    "preparing": "Préparation de la synthèse…",
+    "print": "Imprimer ou enregistrer en PDF",
+    "printHint": "Dans la fenêtre d'impression, choisissez « Enregistrer au format PDF » pour garder une copie.",
+    "printLink": "Imprimer la synthèse",
+    "open": "Ouvrir la synthèse du plan",
+    "reportsDescription": "Le plan de retraite enregistré sur une page : le résultat, ses hypothèses et ce qui manque, à imprimer ou enregistrer en PDF.",
+    "lowestBalance": "Le solde d'épargne le plus bas est de {{amount}}, à la fin de {{year}}.",
+    "assumptions": "Hypothèses principales",
+    "inflation": "Montants en argent d'aujourd'hui, avec une inflation de {{pct}} % par an.",
+    "person": "{{name}} : plan jusqu'à l'âge de {{until}} ans ; pension publique de {{statePension}} par an ; cotisations retraite de {{contributions}} par mois, part employeur comprise.",
+    "personFromAge": "{{name}} : plan jusqu'à l'âge de {{until}} ans ; pension publique de {{statePension}} par an à partir de {{spa}} ans ; cotisations retraite de {{contributions}} par mois, part employeur comprise.",
+    "lumpSum": "{{name}} : versement unique attendu de {{amount}} en {{year}}.",
+    "lumpSumNamed": "{{name}} : versement unique attendu de {{amount}} en {{year}} ({{label}}).",
+    "noLumpSums": "Aucun versement unique attendu n'est saisi.",
+    "annuity": "{{name}} : une rente achetée {{price}} verse {{amount}} par an à partir de {{age}} ans.",
+    "forPerson": "{{name}} : {{detail}}",
+    "today": "Retraite et épargne aujourd'hui",
+    "pensionPot": "{{name}} : épargne retraite de {{amount}}.",
+    "whatIfsLoading": "Calcul des scénarios…",
+    "footer": "À titre d'information uniquement, pas un conseil. Ce sont les résultats de la prévision avec les réglages enregistrés au {{date}}."
+  },
   "planStatus": {
     "heading": "État du plan",
     "headingFor": "État du plan : {{names}}",

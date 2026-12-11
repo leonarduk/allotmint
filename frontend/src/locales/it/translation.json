@@ -6297,6 +6297,32 @@
       "cashDrag": "Costo della liquidità"
     }
   },
+  "planSummary": {
+    "title": "Riepilogo del piano",
+    "heading": "Riepilogo del piano pensionistico: {{names}}",
+    "prepared": "Preparato il {{date}}, con i dati pensionistici del Regno Unito per {{year}}.",
+    "intro": "Il piano salvato nella previsione pensionistica, in una pagina da condividere in coppia o da portare a un consulente.",
+    "preparing": "Preparazione del riepilogo…",
+    "print": "Stampa o salva come PDF",
+    "printHint": "Nella finestra di stampa, scegli «Salva come PDF» per conservarne una copia.",
+    "printLink": "Stampa riepilogo",
+    "open": "Apri riepilogo del piano",
+    "reportsDescription": "Il piano pensionistico salvato in una pagina: il risultato, su cosa si basa e cosa manca, da stampare o salvare come PDF.",
+    "lowestBalance": "Il saldo dei risparmi più basso è {{amount}}, alla fine del {{year}}.",
+    "assumptions": "Ipotesi principali",
+    "inflation": "Cifre in denaro di oggi, con un'inflazione del {{pct}}% annuo.",
+    "person": "{{name}}: piano fino all'età di {{until}} anni; pensione statale di {{statePension}} all'anno; contributi pensionistici di {{contributions}} al mese, compresa la quota del datore di lavoro.",
+    "personFromAge": "{{name}}: piano fino all'età di {{until}} anni; pensione statale di {{statePension}} all'anno dai {{spa}} anni; contributi pensionistici di {{contributions}} al mese, compresa la quota del datore di lavoro.",
+    "lumpSum": "{{name}}: somma una tantum prevista di {{amount}} nel {{year}}.",
+    "lumpSumNamed": "{{name}}: somma una tantum prevista di {{amount}} nel {{year}} ({{label}}).",
+    "noLumpSums": "Non è inserita alcuna somma una tantum prevista.",
+    "annuity": "{{name}}: una rendita acquistata per {{price}} paga {{amount}} all'anno dai {{age}} anni.",
+    "forPerson": "{{name}}: {{detail}}",
+    "today": "Pensioni e risparmi oggi",
+    "pensionPot": "{{name}}: montante pensionistico di {{amount}}.",
+    "whatIfsLoading": "Calcolo degli scenari alternativi…",
+    "footer": "Solo a scopo informativo, non è una consulenza. Sono i risultati della previsione con le impostazioni salvate al {{date}}."
+  },
   "planStatus": {
     "heading": "Stato del piano",
     "headingFor": "Stato del piano: {{names}}",

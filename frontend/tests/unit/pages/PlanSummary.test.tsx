@@ -343,6 +343,17 @@ describe('plan summary (#12100)', () => {
     );
   });
 
+  it("checks each partner's own saved inputs for gaps (#12078)", async () => {
+    await renderSummary();
+    const list = await screen.findByTestId('plan-summary-gaps');
+    const gaps = [...list.querySelectorAll('[data-gap]')].map((item) =>
+      item.getAttribute('data-gap')
+    );
+    // Sam saved a retirement age but no State Pension figure; so did Alex.
+    expect(gaps).not.toContain('noRetirementAge');
+    expect(gaps.filter((kind) => kind === 'noStatePension')).toHaveLength(2);
+  });
+
   it('cannot be printed until the data checks are in', async () => {
     let finish = () => {};
     api.getRetirementReadinessLatest.mockReturnValueOnce(

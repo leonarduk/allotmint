@@ -25,7 +25,7 @@ export function AlertsPanel({ user = "default" }: { user?: string }) {
 
   const save = () => {
     if (threshold !== undefined && api.setAlertSettings) {
-      api.setAlertSettings(user, threshold);
+      api.setAlertSettings(user, { threshold });
     }
   };
 

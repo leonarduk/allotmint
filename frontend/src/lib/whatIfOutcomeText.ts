@@ -3,7 +3,8 @@ import type { WhatIfOutcome } from '../utils/pensionWhatIf';
 
 /**
  * One what-if's savings outcome, as a phrase that follows its label (#12076).
- * The what-ifs beside the verdict and the survivor what-if (#12097) share it.
+ * The what-if lines (`utils/whatIfLines.ts`, used beside the verdict and in
+ * the plan summary) and the survivor what-if (#12097) share it.
  */
 export function whatIfOutcomeText(
   t: TFunction,

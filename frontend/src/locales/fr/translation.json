@@ -122,10 +122,30 @@
     }
   },
   "alertSettings": {
-    "description": "Ce seuil n'est pas encore relié à la génération des alertes dans cet environnement. Les alertes actuelles proviennent d'une vérification fixe, appliquée à l'ensemble du compte, exécutée lors de l'actualisation quotidienne des prix : toute position s'écartant de plus de 10 % de son prix de revient est signalée, pour tous les portefeuilles.",
+    "appliesTo": "Ils s'appliquent à : {{owners}}.",
+    "appliesToNone": "Cette connexion ne correspond à aucun titulaire de portefeuille ; ces paramètres ne modifient donc aucune alerte.",
+    "costBasis": {
+      "title": "Écart d'une position par rapport à son coût",
+      "help": "Signaler une position quand sa valeur est au moins à cet écart au-dessus ou au-dessous du prix payé. 0 désactive cette alerte ; la valeur par défaut est 10 %."
+    },
+    "description": "Ces paramètres déterminent les alertes affichées sur la page des alertes pour vos propres portefeuilles. Ils sont vérifiés à chaque actualisation des prix, et chaque alerte est émise une seule fois, quand sa condition commence, pas chaque jour où elle dure.",
+    "drawdown": {
+      "title": "Baisse du portefeuille depuis son plus haut",
+      "label": "Baisse % :",
+      "help": "Signaler quand la valeur du portefeuille est au moins à cet écart sous son plus haut des 12 derniers mois. Les positions actuelles sont valorisées au cours de clôture de chaque jour, donc l'argent versé ou retiré n'est pas compté comme une baisse. Laissez vide pour désactiver.",
+      "invalid": "Saisissez un nombre jusqu'à 90, ou laissez vide pour désactiver."
+    },
+    "elsewhere": {
+      "title": "Autres alertes",
+      "holdingPeak": "La baisse d'une position depuis son plus haut prix depuis l'achat se règle sur :",
+      "isaDeadline": "L'échéance du plafond ISA est signalée par le bot Allowance Guardian, pas par une alerte ici :",
+      "idleCash": "Les liquidités non investies sont signalées par le bot Cash-drag, pas par une alerte ici :",
+      "verdict": "Un changement du résultat du plan de retraite (tient jusqu'à la fin du plan, ou l'année où il s'épuise).",
+      "notYet": "Pas encore disponible"
+    },
     "forbiddenNotice": "Les alertes sont liées à une seule identité connectée et ne peuvent pas être modifiées pour {{owner}} depuis ici.",
+    "loadError": "Impossible de charger vos paramètres d'alerte.",
     "managingFor": "Gestion de ce paramètre pour {{owner}}.",
-    "preview": "Aperçu — pas encore appliqué aux alertes",
     "push": {
       "denied": "Permission de push refusée.",
       "disable": "Désactiver les alertes Push",
@@ -139,9 +159,11 @@
     "signInNotice": "Connectez-vous pour configurer les alertes",
     "status": {
       "error": "Erreur",
-      "saved": "Enregistré"
+      "saved": "Enregistré",
+      "saving": "Enregistrement…"
     },
     "threshold": "Seuil % :",
+    "thresholdInvalid": "Saisissez un nombre de 0 (désactivé) à 100.",
     "title": "Paramètres d'alerte",
     "triggers": {
       "above": "Monte à ou au-dessus de",
@@ -3644,6 +3666,10 @@
       "lumpSumColumn": "Versements exceptionnels",
       "spending": "Dépenses",
       "leftOver": "Reste",
+      "savingsGrowth": "Croissance annuelle de l'épargne",
+      "savingsGrowthFlat": "Aucune : constante en monnaie d'aujourd'hui",
+      "growthColumn": "Croissance de l'épargne",
+      "stepGrowth": "Ce qui reste d'épargne après chaque année croît ensuite de {{pct}} % par an avant inflation, pour la partie de l'année comptée. Un solde nul ou négatif ne croît pas.",
       "savingsEnd": "Épargne en fin d'année",
       "savingsWithoutLumpSums": "Épargne sans versements exceptionnels",
       "editForecast": "Prévision de retraite : âges, cotisations, salaire, dépenses, versements exceptionnels et retraits"
@@ -6290,6 +6316,32 @@
       "harvest": "Réalisation de moins-values fiscales",
       "cashDrag": "Coût de l'argent inactif"
     }
+  },
+  "planSummary": {
+    "title": "Synthèse du plan",
+    "heading": "Synthèse du plan de retraite : {{names}}",
+    "prepared": "Établie le {{date}}, avec les chiffres britanniques des retraites pour {{year}}.",
+    "intro": "Le plan enregistré dans la prévision de retraite, sur une page à partager en couple ou à montrer à un conseiller.",
+    "preparing": "Préparation de la synthèse…",
+    "print": "Imprimer ou enregistrer en PDF",
+    "printHint": "Dans la fenêtre d'impression, choisissez « Enregistrer au format PDF » pour garder une copie.",
+    "printLink": "Imprimer la synthèse",
+    "open": "Ouvrir la synthèse du plan",
+    "reportsDescription": "Le plan de retraite enregistré sur une page : le résultat, ses hypothèses et ce qui manque, à imprimer ou enregistrer en PDF.",
+    "lowestBalance": "Le solde d'épargne le plus bas est de {{amount}}, à la fin de {{year}}.",
+    "assumptions": "Hypothèses principales",
+    "inflation": "Montants en argent d'aujourd'hui, avec une inflation de {{pct}} % par an.",
+    "person": "{{name}} : plan jusqu'à l'âge de {{until}} ans ; pension publique de {{statePension}} par an ; cotisations retraite de {{contributions}} par mois, part employeur comprise.",
+    "personFromAge": "{{name}} : plan jusqu'à l'âge de {{until}} ans ; pension publique de {{statePension}} par an à partir de {{spa}} ans ; cotisations retraite de {{contributions}} par mois, part employeur comprise.",
+    "lumpSum": "{{name}} : versement unique attendu de {{amount}} en {{year}}.",
+    "lumpSumNamed": "{{name}} : versement unique attendu de {{amount}} en {{year}} ({{label}}).",
+    "noLumpSums": "Aucun versement unique attendu n'est saisi.",
+    "annuity": "{{name}} : une rente achetée {{price}} verse {{amount}} par an à partir de {{age}} ans.",
+    "forPerson": "{{name}} : {{detail}}",
+    "today": "Retraite et épargne aujourd'hui",
+    "pensionPot": "{{name}} : épargne retraite de {{amount}}.",
+    "whatIfsLoading": "Calcul des scénarios…",
+    "footer": "À titre d'information uniquement, pas un conseil. Ce sont les résultats de la prévision avec les réglages enregistrés au {{date}}."
   },
   "planStatus": {
     "heading": "État du plan",

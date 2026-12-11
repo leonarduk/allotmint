@@ -29,6 +29,8 @@ export interface UseAlertIdentityResult {
   identity: string;
   /** Display-only owner name for the resolved identity, if any. */
   displayOwner: string;
+  /** The owners /owners listed, for display names only. */
+  owners: OwnerSummary[];
   /** True until the initial config/owners fetches have settled. */
   resolving: boolean;
   /** True when the backend rejected this identity as an authorisation mismatch. */
@@ -136,6 +138,7 @@ export function useAlertIdentity(): UseAlertIdentityResult {
   return {
     identity,
     displayOwner,
+    owners,
     resolving,
     forbidden,
     saveDisabled,

@@ -3,11 +3,11 @@ import type { Budget } from './expenses';
 import type { IsaSavings } from './isaSavings';
 import {
   agesIn,
-  buildCashflow,
   savingsOutlook,
   type CashflowPerson,
   type CashflowRow,
 } from './pensionCashflow';
+import { planRows } from './savedPlan';
 
 /** The share of spending the "lower" and "higher" what-ifs move by. */
 export const SPENDING_CHANGE = 0.1;
@@ -37,14 +37,11 @@ export function whatIfCashflow(
   today: Date,
   spendingFactor?: number
 ): CashflowRow[] {
-  return buildCashflow(
-    plan.people,
-    plan.targetAnnual,
-    today.getFullYear(),
-    plan.budget,
-    'total' in plan.isas ? plan.isas.total : 0,
-    { today, drawdown: plan.drawdown ?? DEFAULT_DRAWDOWN, spendingFactor }
-  );
+  return planRows(
+    { ...plan, drawdown: plan.drawdown ?? DEFAULT_DRAWDOWN },
+    today,
+    spendingFactor
+  ).rows;
 }
 
 export function whatIfOutcome(

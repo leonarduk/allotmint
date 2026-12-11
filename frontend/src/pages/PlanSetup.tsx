@@ -89,13 +89,15 @@ function Progress({
 function useSetupPlace(you: string, reload: () => void) {
   const [params, setParams] = useSearchParams();
   const place = setupPlace(params.get('step'));
-  const [outcomes, setOutcomes] = useState<Record<string, StepOutcomes>>({});
+  // A Map, as the person comes from the address and is never a property name.
+  const [outcomes, setOutcomes] = useState<ReadonlyMap<string, StepOutcomes>>(
+    () => new Map()
+  );
   const go = (next: Place, owner = you) => setParams({ owner, step: next });
   const leave = (step: SetupStepId, owner: string, outcome: StepOutcome) => {
-    setOutcomes((all) => ({
-      ...all,
-      [owner]: { ...all[owner], [step]: outcome },
-    }));
+    setOutcomes((all) =>
+      new Map(all).set(owner, { ...all.get(owner), [step]: outcome })
+    );
     if (outcome === 'done') reload();
     go(SETUP_STEPS[SETUP_STEPS.indexOf(step) + 1] ?? 'done', owner);
   };
@@ -107,7 +109,7 @@ function useSetupPlace(you: string, reload: () => void) {
     onDone: (outcome) => leave(step, you, outcome),
     onBack: index > 0 ? () => go(SETUP_STEPS[index - 1]) : undefined,
   });
-  return { place, outcomes: outcomes[you] ?? {}, go, leave, nav };
+  return { place, outcomes: outcomes.get(you) ?? {}, go, leave, nav };
 }
 
 /**

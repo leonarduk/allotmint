@@ -2190,8 +2190,10 @@ describe("PensionForecast page", () => {
     ).toBeInTheDocument();
     // The end of the plan is the user's choice, not a prediction (#12121).
     expect(within(form).getByText(/because you chose it/i)).toBeInTheDocument();
+    // The official services card lists the same calculator, so look beside
+    // the field.
     expect(
-      within(form).getByRole("link", {
+      within(document.getElementById("death-age-description")!).getByRole("link", {
         name: "ONS life expectancy calculator",
       }),
     ).toHaveAttribute(

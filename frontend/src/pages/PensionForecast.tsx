@@ -98,10 +98,7 @@ import { joinNodes, withNode } from "../utils/accountSentences";
 import TaxRulesWarning from "../components/TaxRulesWarning";
 import { isModeEnabled } from "../routes/registry";
 import OfficialServicesCard from "../components/OfficialServicesCard";
-
-// Linked rather than quoted: the app states no chance of living to any age.
-const ONS_LIFE_EXPECTANCY_URL =
-  "https://www.ons.gov.uk/peoplepopulationandcommunity/healthandsocialcare/healthandlifeexpectancies/articles/lifeexpectancycalculator/2019-06-07";
+import { OFFICIAL_GUIDANCE_URLS } from "../utils/officialGuidance";
 
 export default function PensionForecast() {
   const [owners, setOwners] = useState<OwnerSummary[]>([]);
@@ -1471,8 +1468,9 @@ export default function PensionForecast() {
                 <p id="death-age-description" className="text-xs text-[var(--surface-muted-color)]">
                   {t("pensionForecast.header.deathAgeHelper")}{" "}
                   {t("pensionForecast.header.deathAgeChoice")}{" "}
+                  {/* Linked, not quoted: the app states no chance of living to any age. */}
                   <a
-                    href={ONS_LIFE_EXPECTANCY_URL}
+                    href={OFFICIAL_GUIDANCE_URLS.lifeExpectancy}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="underline"

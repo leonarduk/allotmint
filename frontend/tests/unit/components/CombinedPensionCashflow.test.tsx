@@ -194,6 +194,12 @@ describe('CombinedPensionCashflow', () => {
       expect(group.closest('section')).toHaveClass('text-sm');
       expect(group).toHaveTextContent(line);
     }
+    expect(getByTestId('assumptions-moneyValues')).toHaveTextContent(
+      'then retirement spending of £30000.00 a year'
+    );
+    expect(getByTestId('assumptions-withdrawalOrder')).toHaveTextContent(
+      'Change it under “How you take your pension”.'
+    );
   });
 
   it('says which income figures are before and after tax (#11964)', () => {

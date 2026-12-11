@@ -4,6 +4,21 @@
     "delayed": "Verzögert {{time}}",
     "close": "Schluss {{date}}"
   },
+  "charts": {
+    "viewAsTable": "Als Tabelle anzeigen",
+    "age": "Alter",
+    "runDate": "Testdatum",
+    "incomeLabel": "Jährliches Ruhestandseinkommen nach Alter",
+    "cashflowLabel": "Einnahmen und Ausgaben des Haushalts nach Jahr",
+    "trendLabel": "Höchstes tragfähiges reales Einkommen je Testlauf",
+    "incomeSummary": "Von Alter {{from}} bis {{to}} erreichen staatliche Rente und leistungsorientierte Rente bis zu {{state}} pro Jahr und das Einkommen aus dem Rententopf bis zu {{pot}} pro Jahr.",
+    "cashflowSummary": "Von {{from}} bis {{to}} liegen die jährlichen Einnahmen einschließlich Einmalzahlungen und genutzter Ersparnisse zwischen {{low}} und {{high}}, bei Ausgaben von bis zu {{spending}} pro Jahr.",
+    "cashflowSummaryNoSpend": "Von {{from}} bis {{to}} liegen die jährlichen Einnahmen einschließlich Einmalzahlungen und genutzter Ersparnisse zwischen {{low}} und {{high}}.",
+    "withdrawalSummary": "Von {{from}} bis {{to}} werden insgesamt {{total}} aus Renten und Ersparnissen entnommen, am meisten ({{peak}}) im Jahr {{peakYear}}.",
+    "wealthSummary": "Rententöpfe und Ersparnisse zusammen entwickeln sich von {{start}} ({{from}}) zu {{end}} ({{to}}), mit einem Höchststand von {{peak}} im Jahr {{peakYear}}.",
+    "wealthSummaryPotsOnly": "Die Ersparnisse sind nicht bekannt, daher zählen nur die Rententöpfe: von {{start}} ({{from}}) zu {{end}} ({{to}}), mit einem Höchststand von {{peak}} im Jahr {{peakYear}}.",
+    "trendSummary": "Über {{runs}} Testläufe von {{from}} bis {{to}} entwickelte sich das höchste reale Jahreseinkommen von {{start}} zu {{end}}."
+  },
   "accountManagement": {
     "unknownUser": "Es gibt keinen Haushaltsnutzer \"{{value}}\", daher wird ein anderer angezeigt.",
     "unknownAccount": "Dieser Nutzer hat kein Konto \"{{value}}\", daher wird ein anderes angezeigt.",
@@ -2129,6 +2144,24 @@
       "heading": "So könnte Ihr Ruhestand aussehen",
       "kicker": "Ihr zukünftiges Ich",
       "outOfDate": "Die Eingaben haben sich seit dieser Prognose geändert. Drücken Sie „Prognose“, um die Ergebnisse zu aktualisieren."
+    },
+    "headroom": {
+      "heading": "Spielraum im Plan",
+      "working": "Wird berechnet…",
+      "spendingMore": "Ausgaben: Die Ersparnisse reichen noch, wenn alle Ausgaben {{amount}} im Monat über dem Plan liegen ({{percent}} %). Mit {{step}} im Monat mehr sind sie aufgebraucht.",
+      "spendingLess": "Ausgaben: Die Ersparnisse reichen nur, wenn alle Ausgaben {{amount}} im Monat unter dem Plan liegen ({{percent}} %). Mit {{step}} im Monat mehr sind sie aufgebraucht.",
+      "spendingNone": "Ausgaben: Die Ersparnisse reichen bei den Ausgaben des Plans und sind mit {{step}} im Monat mehr aufgebraucht.",
+      "spendingBeyond": "Ausgaben: Die Ersparnisse reichen noch, wenn alle Ausgaben {{amount}} im Monat über dem Plan liegen ({{percent}} %); mehr wurde nicht geprüft.",
+      "spendingNever": "Ausgaben: Die Ersparnisse sind selbst ohne jegliche Ausgaben aufgebraucht.",
+      "basisYear": "Die Beträge gelten je Monat im Jahr {{year}}, dem ersten vollen Ruhestandsjahr, in dem der Plan {{monthly}} im Monat ausgibt. Die Ausgaben jedes Jahres ändern sich um denselben Anteil.",
+      "basisTarget": "Die Beträge beziehen sich auf die Ruhestandsausgaben des Plans von {{monthly}} im Monat. Die Ausgaben jedes Jahres ändern sich um denselben Anteil.",
+      "heldFixed": "Beim Ausgabenwert bleiben Rentenalter, Einkommen, Pensionen, Wachstumsraten, Einmalzahlungen und Entnahmereihenfolge unverändert. Beim Alterswert bleiben statt des Rentenalters die Ausgaben unverändert. Nichts hier ändert Ihre gespeicherten Einstellungen.",
+      "onlyOne": "Nur das Rentenalter von {{name}} ändert sich; das Rentenalter von {{others}} bleibt gleich.",
+      "ageEarliest": "Rentenalter: {{age}} ist das früheste Alter, bei dem die Ersparnisse reichen. Bei Ruhestand mit {{below}} sind sie aufgebraucht.",
+      "ageYoungest": "Rentenalter: Die Ersparnisse reichen sogar bei Ruhestand mit {{age}}, dem jüngsten geprüften Alter.",
+      "ageNone": "Rentenalter: Die Ersparnisse sind bei jedem geprüften Alter bis {{age}} aufgebraucht.",
+      "ageUnknown": "Rentenalter: Der Stand der Ersparnisse ist bei einem anderen Alter nicht bekannt, daher wird kein Wert angezeigt.",
+      "ageFailed": "Rentenalter: Ein anderes Alter konnte nicht berechnet werden."
     },
     "monthlySavingsLabel": "Ihr monatlicher Rentenbeitrag",
     "monthlySpendingLabel": "Monatliche Ausgaben im Ruhestand",
@@ -5035,7 +5068,9 @@
       "cashdrag": "Cash Drag: see how much idle cash you hold and what it earns compared with the rates its account allows.",
       "rebalance": "Strategy: compare your current mix of investments with a target allocation.",
       "glossary": "Unfamiliar words such as today’s money, tax-free cash or runway are explained in the retirement terms section of the glossary.",
-      "glossaryLink": "Open the retirement terms"
+      "glossaryLink": "Open the retirement terms",
+      "setup": "Die geführte Einrichtung fragt Schritt für Schritt nach den Angaben, die die Prognose verwendet, und endet beim Planstatus.",
+      "setupLink": "Plan einrichten"
     }
   },
   "firstRunHelp": {
@@ -5043,7 +5078,9 @@
     "openHelp": "Hilfe & Erste Schritte öffnen",
     "dismiss": "Verstanden, nicht mehr anzeigen",
     "showGuide": "Anleitung anzeigen",
-    "hideGuide": "Anleitung ausblenden"
+    "hideGuide": "Anleitung ausblenden",
+    "setup": "Plan einrichten",
+    "setupIntro": "Ein paar Fragen zu den Angaben, die die Rentenprognose verwendet. Jeder Schritt kann übersprungen werden."
   },
   "sinceLastVisit": {
     "title": "Seit Ihrem letzten Besuch",
@@ -6350,7 +6387,11 @@
     "gapsLoading": "Daten werden geprüft…",
     "noGaps": "Keine fehlenden oder veralteten Daten gefunden.",
     "gaps": {
-      "notSaved": "Es sind keine Prognoseeinstellungen gespeichert; verwendet werden die Standardwerte der Seite.",
+      "noAccounts": "Für {{name}} sind keine Konten erfasst.",
+      "noDob": "Das Geburtsdatum von {{name}} ist nicht erfasst; ohne es kann die Prognose nicht berechnet werden.",
+      "noRetirementAge": "Für {{name}} ist kein geplantes Rentenalter gespeichert, daher verwendet die Prognose das Alter für die staatliche Rente.",
+      "noBudget": "Es ist kein Budget gespeichert, daher geht die Prognose von Ausgaben von {{amount}} pro Monat aus.",
+      "noStatePension": "Für {{name}} ist keine Prognose der staatlichen Rente gespeichert, daher geht die Prognose von der vollen neuen staatlichen Rente von {{amount}} pro Jahr aus.",
       "unreadRecords": "{{name}} hat Rentenunterlagen, die die Prognose nicht liest.",
       "account": "{{account}}: {{flags}}. Bestände aktualisiert: {{updated}}, letzte Transaktion: {{transaction}}, letzter Abgleich: {{reconciled}}.",
       "contributionsBelow": "Die erfassten Rentenbeiträge von {{name}} in diesem Steuerjahr ({{recorded}}) liegen unter dem bisherigen Plan ({{planned}}).",
@@ -6365,8 +6406,134 @@
       "readiness": "Bereitschaftstest ausführen",
       "accounts": "Konten ansehen",
       "charges": "Fondsgebühren ansehen",
+      "setup": "Einrichtung öffnen",
       "timeline": "Wichtige Termine ansehen"
     },
     "infoOnly": "Nur zur Information: das eigene Ergebnis der Prognose mit den gespeicherten Einstellungen, keine Beratung."
+  },
+  "planSetup": {
+    "title": "Plan einrichten",
+    "intro": "Diese Schritte fragen nach den Angaben, die die Rentenprognose verwendet, zeigen, was bereits erfasst ist, und enden beim Planstatus. Jeder Schritt kann übersprungen werden, und nichts wird gespeichert, bevor Sie „Speichern und weiter“ wählen.",
+    "infoOnly": "Nur zur Information: Die Einrichtung erfasst Angaben und gibt keine Beratung.",
+    "loading": "Erfasste Angaben werden geladen…",
+    "loadFailed": "Die erfassten Angaben konnten nicht geladen werden: {{error}}",
+    "readOnly": "Diese Daten sind schreibgeschützt, daher kann hier nichts gespeichert werden.",
+    "saveFailed": "Nicht gespeichert: {{error}}",
+    "saving": "Wird gespeichert…",
+    "saveAndContinue": "Speichern und weiter",
+    "continue": "Weiter",
+    "skip": "Diesen Schritt überspringen",
+    "back": "Zurück",
+    "stepOf": "Schritt {{number}} von {{total}}",
+    "recordedHeading": "Derzeit erfasst",
+    "progressLabel": "Schritte der Einrichtung",
+    "outcome": {
+      "done": "Erledigt",
+      "skipped": "Übersprungen",
+      "notVisited": "Nicht besucht"
+    },
+    "links": {
+      "accounts": "Konten öffnen",
+      "forecast": "Rentenprognose öffnen"
+    },
+    "steps": {
+      "you": {
+        "title": "Wer Sie sind",
+        "intro": "Wählen Sie aus, wer Sie unter den Haushaltsmitgliedern sind. Seiten mit den Zahlen einer Person öffnen sich dann in diesem Browser mit Ihnen."
+      },
+      "accounts": {
+        "title": "Konten",
+        "intro": "Die Prognose beginnt mit den Werten der Konten, die für Sie erfasst sind."
+      },
+      "ages": {
+        "title": "Geburtsdatum und Rentenalter",
+        "intro": "Daraus berechnet die Prognose Ihr Alter, Ihr Alter für die staatliche Rente und die Jahre bis zum Ruhestand."
+      },
+      "budget": {
+        "title": "Haushaltsbudget",
+        "intro": "Was der Haushalt jetzt und im Ruhestand ausgibt. Die Prognose vergleicht das Einkommen mit diesen Ausgaben."
+      },
+      "pensions": {
+        "title": "Renten",
+        "intro": "Rententöpfe, leistungsorientierte Renten und die staatliche Rente tragen in der Prognose jeweils zum Einkommen im Ruhestand bei."
+      },
+      "partner": {
+        "title": "Partner",
+        "intro": "Allein planen oder gemeinsam mit einer anderen erwachsenen Person im Haushalt, sodass die Prognose beide zusammenführt."
+      }
+    },
+    "you": {
+      "noUsers": "Es sind noch keine Haushaltsmitglieder erfasst.",
+      "users": "Haushaltsmitglieder: {{names}}.",
+      "current": "Eingerichtet wird für: {{name}}.",
+      "question": "Wer sind Sie?",
+      "choose": "Wählen Sie aus, wer Sie sind.",
+      "addUsers": "Haushaltsmitglieder werden auf der Seite „Konten“ hinzugefügt und entfernt.",
+      "needsUser": "Jeder Schritt erfasst Angaben zu einem Haushaltsmitglied, daher beginnen die Schritte, sobald eines hinzugefügt ist."
+    },
+    "accounts": {
+      "none": "Für {{name}} sind keine Konten erfasst.",
+      "count_one": "Für {{name}} ist {{count}} Konto erfasst:",
+      "count_other": "Für {{name}} sind {{count}} Konten erfasst:",
+      "how": "Konten werden auf der Seite „Konten“ hinzugefügt; dort können die Transaktionen jedes Kontos von Hand eingegeben oder aus einer CSV-Datei importiert werden."
+    },
+    "ages": {
+      "dob": "Geburtsdatum: {{date}}.",
+      "noDob": "Es ist kein Geburtsdatum erfasst. Ohne es kann die Prognose nicht berechnet werden.",
+      "statePensionAge": "Alter für die staatliche Rente: {{age}}.",
+      "retirementAge": "Geplantes Rentenalter: {{age}}.",
+      "noRetirementAge": "Es ist kein geplantes Rentenalter gespeichert, daher verwendet die Prognose das Alter für die staatliche Rente.",
+      "dobLabel": "Geburtsdatum",
+      "retirementAgeLabel": "Geplantes Rentenalter",
+      "retirementAgeHelp": "Bleibt es leer, verwendet die Prognose das Alter für die staatliche Rente.",
+      "badDob": "Geben Sie ein Geburtsdatum zwischen dem 1. Januar 1900 und heute ein.",
+      "badAge": "Geben Sie ein ganzzahliges Alter von {{min}} bis {{max}} ein."
+    },
+    "budget": {
+      "noSpending": "Es sind keine aktuellen Ausgaben erfasst.",
+      "spending": "Ausgaben jetzt: {{amount}} pro Monat.",
+      "spendingLines_one": "Ausgaben jetzt: {{amount}} pro Monat, aus {{count}} Budgetposten.",
+      "spendingLines_other": "Ausgaben jetzt: {{amount}} pro Monat, aus {{count}} Budgetposten.",
+      "shared": "Das Budget wird mit {{name}} geteilt und für beide gespeichert.",
+      "retirement": "Ausgaben im Ruhestand: {{amount}} pro Monat.",
+      "noRetirement": "Es sind keine Ausgaben für den Ruhestand gespeichert, daher verwendet die Prognose {{amount}} pro Monat.",
+      "retirementFromLines": "Mit Budgetposten richten sich die Ausgaben im Ruhestand nach den Posten.",
+      "retirementLabel": "Ausgaben im Ruhestand (£/Monat)",
+      "retirementHelp": "Bleibt es leer, verwendet die Prognose die aktuellen Ausgaben oder {{amount}} pro Monat, wenn keine erfasst sind.",
+      "badAmount": "Geben Sie einen Betrag von 0 oder mehr ein."
+    },
+    "pensions": {
+      "contributions": "Rentenbeiträge: {{own}} pro Monat von Ihnen und {{employer}} pro Monat vom Arbeitgeber.",
+      "contributionsDefault": "Es sind keine Rentenbeiträge gespeichert, daher verwendet die Prognose {{own}} pro Monat von Ihnen und {{employer}} pro Monat vom Arbeitgeber.",
+      "contributionsNeedSalary": "Die Rentenbeiträge sind als Anteil am Gehalt festgelegt, und es ist kein Gehalt eingegeben.",
+      "schemes": "Leistungsorientierte Renten: {{list}}.",
+      "noSchemes": "Es sind keine leistungsorientierten Renten erfasst.",
+      "noStatePension": "Es ist keine Prognose der staatlichen Rente gespeichert, daher geht die Prognose von der vollen neuen staatlichen Rente von {{amount}} pro Jahr aus.",
+      "statePension": "Staatliche Rente: {{amount}} pro Jahr, ohne erfasstes Prognosedatum.",
+      "statePensionAsOf": "Staatliche Rente: {{amount}} pro Jahr, aus einer Prognose vom {{date}}.",
+      "pots": "Rententöpfe sind die Rentenkonten auf der Seite „Konten“; Beiträge werden in der Rentenprognose festgelegt.",
+      "statePensionHeading": "Prognose der staatlichen Rente",
+      "amountLabel": "Staatliche Rente (£/Jahr)",
+      "dateLabel": "Datum der Prognose",
+      "statePensionHelp": "Der Jahresbetrag und das Datum aus einer Prognose der staatlichen Rente unter gov.uk/check-state-pension. Bleibt es leer, geht die Prognose von der vollen neuen staatlichen Rente von {{amount}} pro Jahr aus.",
+      "badAmount": "Geben Sie einen Betrag von 0 oder mehr ein.",
+      "badDate": "Das Datum der Prognose darf nicht in der Zukunft liegen.",
+      "dateNeedsAmount": "Geben Sie den Betrag aus dieser Prognose ein oder löschen Sie ihr Datum."
+    },
+    "partner": {
+      "alone": "Allein planen",
+      "planningAlone": "Es wird allein geplant.",
+      "together": "Es wird gemeinsam mit {{name}} geplant.",
+      "question": "Allein planen oder gemeinsam mit:",
+      "noOthers": "In diesem Haushalt ist keine andere erwachsene Person erfasst, daher gilt der Plan für eine Person.",
+      "theirInputs": "Geburtsdatum, Rentenalter und Renten eines Partners werden erfasst, indem diese Einrichtung für ihn durchlaufen wird."
+    },
+    "finish": {
+      "title": "Ihr Planstatus",
+      "short": "Planstatus",
+      "intro": "Das ist der Status des gespeicherten Plans, mit allem, was noch fehlt. Jeder Schritt kann erneut geöffnet werden.",
+      "stillMissing": "Fehlt noch",
+      "openStep": "{{step}} öffnen"
+    }
   }
 }

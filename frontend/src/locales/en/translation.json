@@ -4,6 +4,21 @@
     "delayed": "Delayed {{time}}",
     "close": "Close {{date}}"
   },
+  "charts": {
+    "viewAsTable": "View as table",
+    "age": "Age",
+    "runDate": "Run date",
+    "incomeLabel": "Yearly retirement income by age",
+    "cashflowLabel": "Household money coming in and spending by year",
+    "trendLabel": "Highest sustainable real income by test run",
+    "incomeSummary": "From age {{from}} to {{to}}, State Pension and defined benefit income reaches up to {{state}} a year and income from the pot up to {{pot}} a year.",
+    "cashflowSummary": "From {{from}} to {{to}}, the money coming in each year, including lump sums and savings used, ranges from {{low}} to {{high}}, against spending of up to {{spending}} a year.",
+    "cashflowSummaryNoSpend": "From {{from}} to {{to}}, the money coming in each year, including lump sums and savings used, ranges from {{low}} to {{high}}.",
+    "withdrawalSummary": "From {{from}} to {{to}}, {{total}} in all is taken from pensions and savings, with the most, {{peak}}, in {{peakYear}}.",
+    "wealthSummary": "Pension pots and savings together go from {{start}} in {{from}} to {{end}} in {{to}}, with a high of {{peak}} in {{peakYear}}.",
+    "wealthSummaryPotsOnly": "Savings are not known, so counting pension pots only: from {{start}} in {{from}} to {{end}} in {{to}}, with a high of {{peak}} in {{peakYear}}.",
+    "trendSummary": "Across {{runs}} test runs from {{from}} to {{to}}, the highest real income a year went from {{start}} to {{end}}."
+  },
   "accountManagement": {
     "unknownUser": "There is no household user \"{{value}}\", so another is shown.",
     "unknownAccount": "This user has no account \"{{value}}\", so another is shown.",
@@ -2123,6 +2138,24 @@
       "heading": "See what retirement could look like",
       "kicker": "Future you",
       "outOfDate": "Inputs have changed since this forecast. Press Forecast to update these results."
+    },
+    "headroom": {
+      "heading": "Room in the plan",
+      "working": "Working this out…",
+      "spendingMore": "Spending: the savings still last with all spending {{amount}} a month higher than the plan ({{percent}}%). With {{step}} a month more than that, they run out.",
+      "spendingLess": "Spending: the savings last only with all spending {{amount}} a month lower than the plan ({{percent}}%). With {{step}} a month more than that, they run out.",
+      "spendingNone": "Spending: the savings last at the plan’s spending, and run out with {{step}} a month more.",
+      "spendingBeyond": "Spending: the savings still last with all spending {{amount}} a month higher than the plan ({{percent}}%), the most tried.",
+      "spendingNever": "Spending: the savings run out even with no spending at all.",
+      "basisYear": "Amounts are a month in {{year}}, the first full retired year, when the plan spends {{monthly}} a month. Every year’s spending changes by the same share.",
+      "basisTarget": "Amounts are against the plan’s retirement spending of {{monthly}} a month. Every year’s spending changes by the same share.",
+      "heldFixed": "The spending figure holds retirement ages, income, pensions, growth rates, lump sums and withdrawal order fixed. The age figure holds spending fixed in place of retirement ages. Nothing here changes your saved settings.",
+      "onlyOne": "Only {{name}}’s retirement age moves; the retirement age for {{others}} is unchanged.",
+      "ageEarliest": "Retirement age: {{age}} is the earliest at which the savings last. Retiring at {{below}}, they run out.",
+      "ageYoungest": "Retirement age: the savings last even when retiring at {{age}}, the youngest age tried.",
+      "ageNone": "Retirement age: the savings run out at every age tried, up to {{age}}.",
+      "ageUnknown": "Retirement age: the savings balance is not known at another age, so no figure is shown.",
+      "ageFailed": "Retirement age: another age could not be forecast."
     },
     "monthlySavingsLabel": "Your monthly pension contribution",
     "monthlySpendingLabel": "Monthly spending in retirement",
@@ -5028,7 +5061,9 @@
       "cashdrag": "Cash Drag: see how much idle cash you hold and what it earns compared with the rates its account allows.",
       "rebalance": "Strategy: compare your current mix of investments with a target allocation.",
       "glossary": "Unfamiliar words such as today’s money, tax-free cash or runway are explained in the retirement terms section of the glossary.",
-      "glossaryLink": "Open the retirement terms"
+      "glossaryLink": "Open the retirement terms",
+      "setup": "The guided setup asks for the facts the forecast uses, one step at a time, and ends on the plan status.",
+      "setupLink": "Set up your plan"
     }
   },
   "firstRunHelp": {
@@ -5036,7 +5071,9 @@
     "openHelp": "Open Help & Getting Started",
     "dismiss": "Got it, don't show again",
     "showGuide": "Show guide",
-    "hideGuide": "Hide guide"
+    "hideGuide": "Hide guide",
+    "setup": "Set up your plan",
+    "setupIntro": "A few questions about the facts the retirement forecast uses. Every step can be skipped."
   },
   "sinceLastVisit": {
     "title": "Since you were last here",
@@ -6343,7 +6380,11 @@
     "gapsLoading": "Checking the data…",
     "noGaps": "No missing or out-of-date data found.",
     "gaps": {
-      "notSaved": "No forecast settings are saved, so this uses the page defaults.",
+      "noAccounts": "No accounts are recorded for {{name}}.",
+      "noDob": "{{name}}'s date of birth is not recorded, and the forecast cannot run without it.",
+      "noRetirementAge": "No planned retirement age is saved for {{name}}, so the forecast uses their State Pension age.",
+      "noBudget": "No budget is saved, so the forecast assumes spending of {{amount}} a month.",
+      "noStatePension": "No State Pension forecast is saved for {{name}}, so the forecast assumes the full new State Pension of {{amount}} a year.",
       "unreadRecords": "{{name}} has pension records the forecast does not read.",
       "account": "{{account}}: {{flags}}. Holdings updated {{updated}}, latest transaction {{transaction}}, last reconciled {{reconciled}}.",
       "contributionsBelow": "{{name}}'s recorded pension contributions this tax year ({{recorded}}) are below the plan to date ({{planned}}).",
@@ -6358,8 +6399,134 @@
       "readiness": "Run readiness",
       "accounts": "See accounts",
       "charges": "See fund charges",
+      "setup": "Open setup",
       "timeline": "See key dates"
     },
     "infoOnly": "Information only: the forecast's own result on the saved settings, not advice."
+  },
+  "planSetup": {
+    "title": "Set up your plan",
+    "intro": "These steps ask for the facts the retirement forecast uses, show what is already recorded, and end on the plan status. Every step can be skipped, and nothing is saved until you choose Save and continue.",
+    "infoOnly": "Information only: the setup records facts and gives no advice.",
+    "loading": "Loading what is recorded…",
+    "loadFailed": "What is recorded could not be loaded: {{error}}",
+    "readOnly": "This data is read-only, so nothing can be saved here.",
+    "saveFailed": "Not saved: {{error}}",
+    "saving": "Saving…",
+    "saveAndContinue": "Save and continue",
+    "continue": "Continue",
+    "skip": "Skip this step",
+    "back": "Back",
+    "stepOf": "Step {{number}} of {{total}}",
+    "recordedHeading": "Recorded now",
+    "progressLabel": "Setup steps",
+    "outcome": {
+      "done": "Done",
+      "skipped": "Skipped",
+      "notVisited": "Not visited"
+    },
+    "links": {
+      "accounts": "Open Accounts",
+      "forecast": "Open Pension Forecast"
+    },
+    "steps": {
+      "you": {
+        "title": "Who you are",
+        "intro": "Choose who you are among the household users. Pages that show one person's figures then open on you in this browser."
+      },
+      "accounts": {
+        "title": "Accounts",
+        "intro": "The forecast starts from the values of the accounts recorded for you."
+      },
+      "ages": {
+        "title": "Date of birth and retirement age",
+        "intro": "The forecast works out your age, your State Pension age and the years to retirement from these."
+      },
+      "budget": {
+        "title": "Household budget",
+        "intro": "What the household spends now and in retirement. The forecast compares income with this spending."
+      },
+      "pensions": {
+        "title": "Pensions",
+        "intro": "Pension pots, defined benefit schemes and the State Pension each add to retirement income in the forecast."
+      },
+      "partner": {
+        "title": "Partner",
+        "intro": "Plan alone, or together with another adult in the household so that the forecast combines both."
+      }
+    },
+    "you": {
+      "noUsers": "No household users are recorded yet.",
+      "users": "Household users: {{names}}.",
+      "current": "Now set up for: {{name}}.",
+      "question": "Who are you?",
+      "choose": "Choose who you are.",
+      "addUsers": "Household users are added and removed on the Accounts page.",
+      "needsUser": "Each step records facts about a household user, so the steps start once one is added."
+    },
+    "accounts": {
+      "none": "No accounts are recorded for {{name}}.",
+      "count_one": "{{count}} account is recorded for {{name}}:",
+      "count_other": "{{count}} accounts are recorded for {{name}}:",
+      "how": "Accounts are added on the Accounts page, where each account's transactions can be entered by hand or imported from a CSV file."
+    },
+    "ages": {
+      "dob": "Date of birth: {{date}}.",
+      "noDob": "No date of birth is recorded. The forecast cannot run without one.",
+      "statePensionAge": "State Pension age: {{age}}.",
+      "retirementAge": "Planned retirement age: {{age}}.",
+      "noRetirementAge": "No planned retirement age is saved, so the forecast uses the State Pension age.",
+      "dobLabel": "Date of birth",
+      "retirementAgeLabel": "Planned retirement age",
+      "retirementAgeHelp": "Left blank, the forecast uses the State Pension age.",
+      "badDob": "Enter a date of birth between 1 January 1900 and today.",
+      "badAge": "Enter a whole-number age from {{min}} to {{max}}."
+    },
+    "budget": {
+      "noSpending": "No current spending is recorded.",
+      "spending": "Spending now: {{amount}} a month.",
+      "spendingLines_one": "Spending now: {{amount}} a month, from {{count}} budget line.",
+      "spendingLines_other": "Spending now: {{amount}} a month, from {{count}} budget lines.",
+      "shared": "The budget is shared with {{name}} and saved for both.",
+      "retirement": "Spending in retirement: {{amount}} a month.",
+      "noRetirement": "No retirement spending is saved, so the forecast uses {{amount}} a month.",
+      "retirementFromLines": "With budget lines, spending in retirement follows the lines.",
+      "retirementLabel": "Spending in retirement (£/month)",
+      "retirementHelp": "Left blank, the forecast uses current spending, or {{amount}} a month when none is recorded.",
+      "badAmount": "Enter an amount of 0 or more."
+    },
+    "pensions": {
+      "contributions": "Pension contributions: {{own}} a month from you and {{employer}} a month from an employer.",
+      "contributionsDefault": "No pension contributions are saved, so the forecast uses {{own}} a month from you and {{employer}} a month from an employer.",
+      "contributionsNeedSalary": "Pension contributions are set as a share of salary, and no salary is entered.",
+      "schemes": "Defined benefit schemes: {{list}}.",
+      "noSchemes": "No defined benefit schemes are recorded.",
+      "noStatePension": "No State Pension forecast is saved, so the forecast assumes the full new State Pension of {{amount}} a year.",
+      "statePension": "State Pension: {{amount}} a year, with no forecast date recorded.",
+      "statePensionAsOf": "State Pension: {{amount}} a year, from a forecast dated {{date}}.",
+      "pots": "Pension pots are the pension accounts on the Accounts page; contributions are set on Pension Forecast.",
+      "statePensionHeading": "State Pension forecast",
+      "amountLabel": "State Pension (£/year)",
+      "dateLabel": "Date of the forecast",
+      "statePensionHelp": "The yearly amount and date from a State Pension forecast at gov.uk/check-state-pension. Left blank, the forecast assumes the full new State Pension of {{amount}} a year.",
+      "badAmount": "Enter an amount of 0 or more.",
+      "badDate": "The forecast date cannot be in the future.",
+      "dateNeedsAmount": "Enter the amount from that forecast, or clear its date."
+    },
+    "partner": {
+      "alone": "Plan alone",
+      "planningAlone": "Planning alone.",
+      "together": "Planning together with {{name}}.",
+      "question": "Plan alone or together with:",
+      "noOthers": "No other adult is recorded in this household, so the plan is for one person.",
+      "theirInputs": "A partner's own date of birth, retirement age and pensions are recorded by running this setup for them."
+    },
+    "finish": {
+      "title": "Your plan status",
+      "short": "Plan status",
+      "intro": "This is the saved plan's status, with anything still missing listed. Any step can be opened again.",
+      "stillMissing": "Still missing",
+      "openStep": "Open {{step}}"
+    }
   }
 }

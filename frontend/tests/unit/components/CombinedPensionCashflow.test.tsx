@@ -11,6 +11,7 @@ import CombinedPensionCashflow, {
   YearAgeTick,
 } from '@/components/CombinedPensionCashflow';
 import { DEFAULT_DRAWDOWN, type Drawdown } from '@/utils/drawdown';
+import { TAX_RULES, TAX_RULES_TAX_YEAR } from '@/utils/taxRules.generated';
 import type { Budget } from '@/utils/expenses';
 import { buildCashflowCsv } from '@/lib/pensionCashflowCsv';
 import { buildCashflow, type CashflowPerson } from '@/utils/pensionCashflow';
@@ -181,9 +182,20 @@ describe('CombinedPensionCashflow', () => {
     // Exact counts, so a line cannot be dropped unnoticed.
     const groups = [
       ['moneyValues', 'Money values', 'at 2% a year inflation', 7],
-      ['tax', 'Tax', 'From 2029 only £2000.00 a year of salary sacrifice', 7],
+      ['tax', 'Tax', `${TAX_RULES_TAX_YEAR} rates for England`, 7],
+      [
+        'tax',
+        'Tax',
+        `From ${TAX_RULES.sacrificeNiCapFromYear.value} only £${TAX_RULES.sacrificeNiCapGbp.value.toFixed(2)} a year of salary sacrifice`,
+        7,
+      ],
       ['withdrawalOrder', 'Withdrawal order', 'Order: savings pay', 2],
-      ['planEnds', 'When one plan ends', 'ended before age 75', 3],
+      [
+        'planEnds',
+        'When one plan ends',
+        `ended before age ${TAX_RULES.inheritedTaxedFromAge.value}`,
+        3,
+      ],
       ['notModelled', 'Not modelled', 'Inheritance tax.', 3],
     ] as const;
     for (const [id, heading, line, count] of groups) {
@@ -764,8 +776,7 @@ describe('CombinedPensionCashflow chart legend (#12014)', () => {
     ['Alex', 'Beth'],
     ['Beth', 'Alex'],
   ])('lists %s then %s, as their ages are listed', async (first, second) => {
-    const people =
-      first === 'Alex' ? [alex(), beth()] : [beth(), alex()];
+    const people = first === 'Alex' ? [alex(), beth()] : [beth(), alex()];
     const { container } = renderWithI18n(
       <CombinedPensionCashflow
         people={people}

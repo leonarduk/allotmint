@@ -98,6 +98,7 @@ import {
 } from "../utils/ukPensionFigures";
 import { AccountLink } from "../components/AccountLink";
 import { joinNodes, withNode } from "../utils/accountSentences";
+import { isModeEnabled } from "../routes/registry";
 
 export default function PensionForecast() {
   const [owners, setOwners] = useState<OwnerSummary[]>([]);
@@ -281,7 +282,7 @@ export default function PensionForecast() {
     setStatusBase(null);
   }, [peopleKey]);
   const { t } = useTranslation();
-  const { relativeViewEnabled } = useConfig();
+  const { relativeViewEnabled, tabs, disabledTabs } = useConfig();
 
   const currencyFormatter = useMemo(
     () =>
@@ -810,6 +811,17 @@ export default function PensionForecast() {
           where="forecast"
           stale={stale}
         />
+      )}
+      {/* The summary page lives under Reports, so it follows that tab (#12100). */}
+      {owner && isModeEnabled("reports", tabs, disabledTabs) && (
+        <p>
+          <Link
+            to={`/reports/plan-summary?${new URLSearchParams({ owner })}`}
+            className="text-sm font-semibold underline"
+          >
+            {t("planSummary.printLink")}
+          </Link>
+        </p>
       )}
       <section
         aria-labelledby="pension-snapshot-heading"

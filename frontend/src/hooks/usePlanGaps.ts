@@ -1,24 +1,34 @@
 import { useEffect, useState } from 'react';
 import {
   getAllowances,
+  getPensionProfile,
   getPortfolio,
   getRetirementReadinessLatest,
   type PensionForecastResponse,
   type PensionForecastSettings,
+  type PensionProfileResponse,
   type RetirementReadinessReport,
 } from '../api';
 import { computeFundCharges } from '../lib/fundCharges';
 import { staleInputs } from '../components/retirementReadinessSummary';
+import { setupGaps, type SetupGap } from '../utils/setupGaps';
 
 /** A person whose data the plan uses. */
-export type PlanPerson = { owner: string; name: string };
+export type PlanPerson = {
+  owner: string;
+  name: string;
+  /** How many accounts are recorded for them; undefined when unknown. */
+  accounts?: number;
+};
 
 /**
  * Data the plan rests on that the app knows is missing or out of date
- * (#12071). Facts only: each says what is missing, never what to do.
+ * (#12071). Facts only: each says what is missing, never what to do. The
+ * inputs the guided setup asks for come first, from the check the setup
+ * itself uses (#12078), so the two always list the same ones.
  */
 export type PlanGap =
-  | { kind: 'notSaved' }
+  | SetupGap
   | { kind: 'unreadRecords'; owner: string; name: string }
   | {
       kind: 'contributionsBelow';
@@ -41,33 +51,48 @@ const CONTRIBUTION_GAP_MIN_GBP = 1;
 export type PlanGapInputs = {
   owner: string;
   settings: PensionForecastSettings;
+  /** The partner's own saved settings, when planning together. */
+  partnerSettings?: PensionForecastSettings;
+  /** The plan owner first, then any partner. */
   people: PlanPerson[];
-  /** Each person's forecast response, in `people` order. */
+  /** Each person's forecast response, in `people` order; none if it failed. */
   forecasts: Pick<PensionForecastResponse, 'unread_pension_records'>[];
+  /** Each person's age facts: null when no date of birth is recorded. */
+  profiles: (PensionProfileResponse | null | undefined)[];
   allowances: (Allowances | null)[];
   portfolios: (Portfolio | null)[];
   /** The latest readiness run; null when none is stored, undefined if unknown. */
   readiness: RetirementReadinessReport | null | undefined;
 };
 
+/** Each person with what is recorded for them, as the setup check reads it. */
+const setupPeople = (inputs: PlanGapInputs) =>
+  inputs.people.map((person, index) => {
+    const profile = inputs.profiles[index];
+    return {
+      ...person,
+      settings: (index === 0 ? inputs.settings : inputs.partnerSettings) ?? {},
+      dob: profile === undefined ? undefined : (profile?.dob ?? null),
+    };
+  });
+
 /** The gaps those inputs show, most basic first. */
 export function planGaps(inputs: PlanGapInputs): PlanGap[] {
-  const gaps: PlanGap[] = [];
-  if (Object.keys(inputs.settings).length === 0)
-    gaps.push({ kind: 'notSaved' });
-  inputs.people.forEach((person, index) => {
+  const gaps: PlanGap[] = setupGaps(setupPeople(inputs));
+  inputs.people.forEach(({ owner, name }, index) => {
     if (inputs.forecasts[index]?.unread_pension_records?.length) {
-      gaps.push({ kind: 'unreadRecords', ...person });
+      gaps.push({ kind: 'unreadRecords', owner, name });
     }
   });
-  inputs.people.forEach((person, index) => {
+  inputs.people.forEach(({ owner, name }, index) => {
     const planned = inputs.allowances[index]?.planned_pension;
     if (!planned || planned.unreadable || planned.recorded_gbp == null) return;
     const gap = planned.planned_to_date_gbp - planned.recorded_gbp;
     if (gap >= CONTRIBUTION_GAP_MIN_GBP) {
       gaps.push({
         kind: 'contributionsBelow',
-        ...person,
+        owner,
+        name,
         planned: planned.planned_to_date_gbp,
         recorded: planned.recorded_gbp,
       });
@@ -100,6 +125,18 @@ const orNull = <T>(promise: Promise<T>) =>
     return null;
   });
 
+/** Age facts; null when no date of birth is recorded, undefined if unknown. */
+async function profileOf(owner: string) {
+  try {
+    return await getPensionProfile(owner);
+  } catch (ex) {
+    // The backend answers 400 when the owner has no usable date of birth.
+    if ((ex as { status?: unknown } | null)?.status === 400) return null;
+    console.warn('Plan status: age facts could not load', ex);
+    return undefined;
+  }
+}
+
 async function latestReadiness(owner: string) {
   try {
     return await getRetirementReadinessLatest(owner);
@@ -116,7 +153,10 @@ async function latestReadiness(owner: string) {
  * `key` changes whenever the plan does, so stale gaps are never shown.
  */
 export function usePlanGaps(
-  base: Omit<PlanGapInputs, 'allowances' | 'portfolios' | 'readiness'> | null
+  base: Omit<
+    PlanGapInputs,
+    'allowances' | 'portfolios' | 'readiness' | 'profiles'
+  > | null
 ): PlanGap[] | null {
   const [result, setResult] = useState<{
     base: typeof base;
@@ -129,11 +169,18 @@ export function usePlanGaps(
       Promise.all(base.people.map((p) => orNull(getAllowances(p.owner)))),
       Promise.all(base.people.map((p) => orNull(getPortfolio(p.owner)))),
       latestReadiness(base.owner),
-    ]).then(([allowances, portfolios, readiness]) => {
+      Promise.all(base.people.map((p) => profileOf(p.owner))),
+    ]).then(([allowances, portfolios, readiness, profiles]) => {
       if (current) {
         setResult({
           base,
-          gaps: planGaps({ ...base, allowances, portfolios, readiness }),
+          gaps: planGaps({
+            ...base,
+            allowances,
+            portfolios,
+            readiness,
+            profiles,
+          }),
         });
       }
     });

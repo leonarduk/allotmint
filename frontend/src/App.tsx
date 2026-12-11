@@ -77,6 +77,8 @@ const VirtualPortfolio = lazyWithDelay(
 const TradingCompliance = lazy(() => import('./pages/TradingCompliance'));
 // Also the lazy /cash-drag route in the registry.
 const TaxAndCash = lazy(() => import('./pages/TaxAndCash'));
+// The guided setup of the forecast's inputs, at /pension/setup (#12078).
+const PlanSetup = lazy(() => import('./pages/PlanSetup'));
 
 interface AppProps {
   onLogout?: () => void;
@@ -155,6 +157,8 @@ export default function App({ onLogout }: AppProps) {
   const isReportCreationRoute =
     location.pathname === '/reports/new' ||
     location.pathname.startsWith('/reports/new/');
+  // Guided setup sub-screen of Pension Forecast (#12078).
+  const isPlanSetupRoute = location.pathname === '/pension/setup';
   const [mode, setMode] = useState(() =>
     deriveModeFromLocation(location.pathname, location.search)
   );
@@ -684,7 +688,14 @@ export default function App({ onLogout }: AppProps) {
             <InstrumentResearch ticker={researchTicker} />
           </Suspense>
         )}
-        {mode === 'pension' && <PensionForecast />}
+        {mode === 'pension' &&
+          (isPlanSetupRoute ? (
+            <Suspense fallback={<div>{t('app.loading')}</div>}>
+              <PlanSetup />
+            </Suspense>
+          ) : (
+            <PensionForecast />
+          ))}
       </>
     );
   };

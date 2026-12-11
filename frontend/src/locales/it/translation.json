@@ -2380,7 +2380,7 @@
   },
   "reports": {
     "csv": "Scarica CSV",
-    "noOwners": "No account holders available—check backend connection",
+    "noOwners": "Nessun titolare disponibile: controlla la connessione al backend",
     "pdf": "Scarica PDF",
     "title": "Segnalazioni",
     "templatesTitle": "Modelli di report",
@@ -2985,7 +2985,7 @@
       "description": "Select which user email should be assumed when authentication is disabled.",
       "label": "Active user",
       "none": "No override configured",
-      "noOwners": "No account holders available to assume.",
+      "noOwners": "Nessun titolare disponibile da assumere.",
       "confirmTitle": "Conferma la modifica dell'accesso locale",
       "confirmSwitch": "Passare all'utente {{name}}?",
       "confirmClear": "Disattivare la sostituzione dell'accesso locale?",

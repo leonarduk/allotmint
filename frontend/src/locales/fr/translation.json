@@ -2985,7 +2985,7 @@
       "description": "Select which user email should be assumed when authentication is disabled.",
       "label": "Active user",
       "none": "No override configured",
-      "noOwners": "No account holders available to assume.",
+      "noOwners": "Aucun titulaire disponible pour la connexion locale.",
       "confirmTitle": "Confirmer le changement de connexion locale",
       "confirmSwitch": "Changer l'utilisateur connecté pour {{name}} ?",
       "confirmClear": "Désactiver le remplacement de la connexion locale ?",

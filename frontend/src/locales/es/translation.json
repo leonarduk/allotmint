@@ -2380,7 +2380,7 @@
   },
   "reports": {
     "csv": "Descargar CSV",
-    "noOwners": "No account holders available—check backend connection",
+    "noOwners": "No hay titulares disponibles: revisa la conexión con el backend",
     "pdf": "Descargar PDF",
     "title": "Informes",
     "templatesTitle": "Plantillas de informe",
@@ -2985,7 +2985,7 @@
       "description": "Select which user email should be assumed when authentication is disabled.",
       "label": "Active user",
       "none": "No override configured",
-      "noOwners": "No account holders available to assume.",
+      "noOwners": "No hay titulares a los que asumir.",
       "confirmTitle": "Confirmar el cambio de inicio de sesión local",
       "confirmSwitch": "¿Cambiar el usuario conectado a {{name}}?",
       "confirmClear": "¿Desactivar la sustitución del inicio de sesión local?",

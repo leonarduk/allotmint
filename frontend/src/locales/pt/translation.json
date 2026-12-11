@@ -4954,6 +4954,35 @@
   "demo": {
     "readOnlyBanner": "Demonstração só de leitura — inicie sessão para utilizar o AllotMint"
   },
+  "officialServices": {
+    "title": "Confirme noutro lado",
+    "intro": "Serviços oficiais e não comerciais do Reino Unido (em inglês) para confirmar o que a AllotMint lhe mostra. Nenhum faz parte da AllotMint.",
+    "statePensionForecast": {
+      "name": "Previsão da pensão do Estado (GOV.UK)",
+      "question": "Quanta pensão do Estado poderei receber, e a partir de quando? Não está disponível se já a recebe ou se adiou o pedido."
+    },
+    "niRecord": {
+      "name": "Registo de National Insurance (GOV.UK)",
+      "question": "Que anos contam para a minha pensão do Estado, e há falhas?"
+    },
+    "pensionWise": {
+      "name": "Marcação Pension Wise",
+      "question": "Que opções tenho numa pensão de contribuição definida? Uma sessão de orientação gratuita, a partir dos 50 anos.",
+      "source": "Quem pode marcar (GOV.UK)"
+    },
+    "moneyHelper": {
+      "name": "MoneyHelper",
+      "question": "Onde posso obter orientação gratuita e imparcial sobre pensões e dinheiro?"
+    },
+    "fcaRegister": {
+      "name": "Registo da FCA",
+      "question": "Um consultor ou uma empresa financeira está autorizado a fazer o que oferece?"
+    },
+    "lifeExpectancy": {
+      "name": "Calculadora de esperança de vida do ONS",
+      "question": "Quanto tempo vivem em média as pessoas da minha idade e sexo? Não tem em conta a sua saúde nem o seu estilo de vida."
+    }
+  },
   "help": {
     "title": "Ajuda e primeiros passos",
     "intro": "Um guia rápido sobre para que serve cada página do AllotMint, incluindo como consultar termos desconhecidos e como comunicar um problema.",

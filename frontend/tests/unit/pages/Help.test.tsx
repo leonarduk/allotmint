@@ -58,6 +58,14 @@ describe("Help page", () => {
     ).toHaveAttribute("href", "/metrics-explained#retirement-terms");
   });
 
+  it("shows where to check things with official services (#12133)", () => {
+    render(<Help />, { wrapper: MemoryRouter });
+
+    expect(
+      screen.getByRole("heading", { name: /Check this elsewhere/ }),
+    ).toBeInTheDocument();
+  });
+
   it("describes Trading Rules as trading rules, not profile/display settings (#7788)", () => {
     render(<Help />, { wrapper: MemoryRouter });
 

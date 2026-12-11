@@ -4954,6 +4954,35 @@
   "demo": {
     "readOnlyBanner": "Schreibgeschützte Demo – melden Sie sich an, um AllotMint zu nutzen"
   },
+  "officialServices": {
+    "title": "Anderswo nachprüfen",
+    "intro": "Offizielle, nicht kommerzielle britische Dienste (auf Englisch), mit denen Sie prüfen können, was AllotMint Ihnen anzeigt. Keiner davon gehört zu AllotMint.",
+    "statePensionForecast": {
+      "name": "Prognose zur staatlichen Rente (GOV.UK)",
+      "question": "Wie viel staatliche Rente könnte ich bekommen, und ab wann? Nicht verfügbar, wenn Sie sie bereits beziehen oder den Bezug aufgeschoben haben."
+    },
+    "niRecord": {
+      "name": "Sozialversicherungsverlauf (National Insurance, GOV.UK)",
+      "question": "Welche Jahre zählen für meine staatliche Rente, und gibt es Lücken?"
+    },
+    "pensionWise": {
+      "name": "Pension-Wise-Termin",
+      "question": "Welche Möglichkeiten habe ich bei einer beitragsorientierten Rente? Ein kostenloser Beratungstermin zur Orientierung, ab 50 Jahren.",
+      "source": "Wer einen Termin buchen kann (GOV.UK)"
+    },
+    "moneyHelper": {
+      "name": "MoneyHelper",
+      "question": "Wo bekomme ich kostenlose, unabhängige Orientierung zu Renten und Geld?"
+    },
+    "fcaRegister": {
+      "name": "FCA-Register",
+      "question": "Ist ein Finanzberater oder eine Firma für das Angebotene zugelassen?"
+    },
+    "lifeExpectancy": {
+      "name": "Lebenserwartungsrechner des ONS",
+      "question": "Wie lange leben Menschen meines Alters und Geschlechts im Durchschnitt? Gesundheit und Lebensweise werden nicht berücksichtigt."
+    }
+  },
   "help": {
     "title": "Hilfe & erste Schritte",
     "intro": "Eine Kurzübersicht, wofür jede Seite in AllotMint da ist, wie Sie unbekannte Begriffe nachschlagen und wie Sie ein Problem melden.",

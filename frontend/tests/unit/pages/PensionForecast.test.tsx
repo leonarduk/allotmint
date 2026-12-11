@@ -130,6 +130,16 @@ describe("PensionForecast page", () => {
     vi.useRealTimers();
   });
 
+  it("shows where to check things with official services (#12133)", async () => {
+    mockGetOwners.mockResolvedValue([]);
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+
+    expect(
+      await screen.findByRole("heading", { name: /Check this elsewhere/ }),
+    ).toBeInTheDocument();
+  });
+
   it("restores the owner's saved settings", async () => {
     mockGetOwners.mockResolvedValue([
       { owner: "alex", full_name: "Alex Example", accounts: [] },

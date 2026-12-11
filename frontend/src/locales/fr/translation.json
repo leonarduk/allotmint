@@ -4954,6 +4954,35 @@
   "demo": {
     "readOnlyBanner": "Démo en lecture seule – connectez-vous pour utiliser AllotMint"
   },
+  "officialServices": {
+    "title": "Vérifiez ailleurs",
+    "intro": "Des services britanniques officiels et non commerciaux (en anglais) pour vérifier ce qu'AllotMint vous indique. Aucun ne fait partie d'AllotMint.",
+    "statePensionForecast": {
+      "name": "Estimation de la pension d'État (GOV.UK)",
+      "question": "Quelle pension d'État pourrais-je toucher, et à partir de quand ? Indisponible si vous la percevez déjà ou avez reporté sa demande."
+    },
+    "niRecord": {
+      "name": "Relevé National Insurance (GOV.UK)",
+      "question": "Quelles années comptent pour ma pension d'État, et y a-t-il des manques ?"
+    },
+    "pensionWise": {
+      "name": "Rendez-vous Pension Wise",
+      "question": "Quels sont mes choix pour une retraite à cotisations définies ? Un rendez-vous d'orientation gratuit, à partir de 50 ans.",
+      "source": "Qui peut réserver (GOV.UK)"
+    },
+    "moneyHelper": {
+      "name": "MoneyHelper",
+      "question": "Où obtenir une information gratuite et impartiale sur les retraites et l'argent ?"
+    },
+    "fcaRegister": {
+      "name": "Registre de la FCA",
+      "question": "Un conseiller ou une société financière est-il autorisé à faire ce qu'il propose ?"
+    },
+    "lifeExpectancy": {
+      "name": "Calculateur d'espérance de vie de l'ONS",
+      "question": "Combien de temps vivent en moyenne les personnes de mon âge et de mon sexe ? Il ne tient compte ni de votre santé ni de votre mode de vie."
+    }
+  },
   "help": {
     "title": "Aide et prise en main",
     "intro": "Un guide rapide sur le rôle de chaque page d'AllotMint, avec comment rechercher des termes inconnus et signaler un problème.",

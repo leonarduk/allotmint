@@ -4947,6 +4947,35 @@
   "demo": {
     "readOnlyBanner": "Read-only demo — sign in to use AllotMint"
   },
+  "officialServices": {
+    "title": "Check this elsewhere",
+    "intro": "Official, non-commercial UK services for checking what AllotMint tells you. None of them is part of AllotMint.",
+    "statePensionForecast": {
+      "name": "State Pension forecast (GOV.UK)",
+      "question": "How much State Pension could I get, and from when? Not available if you are already receiving it or have deferred claiming it."
+    },
+    "niRecord": {
+      "name": "National Insurance record (GOV.UK)",
+      "question": "Which years count towards my State Pension, and are there gaps?"
+    },
+    "pensionWise": {
+      "name": "Pension Wise appointment",
+      "question": "What are my choices for a defined contribution pension? A free guidance appointment, from age 50.",
+      "source": "Who can book (GOV.UK)"
+    },
+    "moneyHelper": {
+      "name": "MoneyHelper",
+      "question": "Where can I get free, impartial guidance about pensions and money?"
+    },
+    "fcaRegister": {
+      "name": "FCA register",
+      "question": "Is a financial adviser or firm authorised to do what they offer?"
+    },
+    "lifeExpectancy": {
+      "name": "ONS life expectancy calculator",
+      "question": "How long do people of my age and sex live on average? It does not take your health or lifestyle into account."
+    }
+  },
   "help": {
     "title": "Help & Getting Started",
     "intro": "A quick guide to what each page in AllotMint is for, plus how to look up unfamiliar terms and how to report a problem.",

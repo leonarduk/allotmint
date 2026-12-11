@@ -99,6 +99,7 @@ import {
 import { AccountLink } from "../components/AccountLink";
 import { joinNodes, withNode } from "../utils/accountSentences";
 import { isModeEnabled } from "../routes/registry";
+import OfficialServicesCard from "../components/OfficialServicesCard";
 
 export default function PensionForecast() {
   const [owners, setOwners] = useState<OwnerSummary[]>([]);
@@ -1694,6 +1695,7 @@ export default function PensionForecast() {
         />
       )}
       {owner && <RetirementReadinessCard owner={owner} />}
+      <OfficialServicesCard />
     </form>
   );
 }

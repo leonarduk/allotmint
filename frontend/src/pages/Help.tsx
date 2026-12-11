@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { GlossaryLink } from "../components/GlossaryModal";
 import { useTranslation } from "react-i18next";
 import SectionCard from "../components/SectionCard";
+import OfficialServicesCard from "../components/OfficialServicesCard";
 import { useConfig } from "../ConfigContext";
 import type { Mode } from "../modes";
 import { HELP_PAGES, visibleHelpPages } from "../lib/helpPages";
@@ -145,6 +146,8 @@ export default function Help() {
           </GlossaryLink>
         </SectionCard>
       )}
+
+      <OfficialServicesCard />
 
       <SectionCard title={t("help.reportTitle", "Report a problem")} defaultOpen>
         <p className="text-sm text-[var(--surface-muted-color)]">

@@ -92,6 +92,8 @@ afterEach(() => clearFetchCache());
 // The watchlist store pins each tab's chosen list in sessionStorage; clear it
 // so one test's choice doesn't override the next test's stored lists.
 afterEach(() => sessionStorage.clear());
+// The owner picked in one test must not become the next test's default (#12048).
+afterEach(() => localStorage.removeItem('allotmint.lastOwner'));
 
 // Polyfill matchMedia
 if (!('matchMedia' in window)) {

@@ -337,3 +337,28 @@ def test_a_partner_the_caller_cannot_access_is_not_linked(client, tmp_path, monk
 
     assert _get(client) == {"partner": "bob"}
     assert not (tmp_path / "bob" / "settings.json").exists()
+
+
+def test_undoing_a_link_that_displaced_a_third_party_restores_all_three_sides(client, no_coalescing):
+    # bob and carol start linked; alice then takes bob, which unlinks carol.
+    _put(client, {"partner": "carol"}, owner="bob")
+    assert (_get(client), _get(client, "bob"), _get(client, "carol")) == (
+        {},
+        {"partner": "carol"},
+        {"partner": "bob"},
+    )
+    _put(client, {"partner": "bob"})
+    assert (_get(client), _get(client, "bob"), _get(client, "carol")) == (
+        {"partner": "bob"},
+        {"partner": "alice"},
+        {},
+    )
+
+    assert _undo(client).status_code == 200
+
+    # Each side is back as it was before alice linked bob, with no one-way link.
+    assert (_get(client), _get(client, "bob"), _get(client, "carol")) == (
+        {},
+        {"partner": "carol"},
+        {"partner": "bob"},
+    )

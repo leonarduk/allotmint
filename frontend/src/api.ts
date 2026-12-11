@@ -1,6 +1,8 @@
 /* src/lib/api.ts ----------------------------------------------------- */
 
 import type { CashDragAccess, CashDragReport } from "./lib/cashDrag";
+import type { AccountInput } from "./utils/accountInputs";
+import type { AllowanceMap } from "./utils/allowanceTotals";
 import type {
   IsaKind,
   Provider,
@@ -3578,7 +3580,8 @@ export const getAllowances = (owner?: string) => {
         }
       | { unreadable: true }
       | null;
-    allowances: Record<string, { used: number; limit: number; remaining: number }>;
+    /** Each with the ledger rows it counted, when the engine lists them (#12098). */
+    allowances: AllowanceMap;
   }>(`${API_BASE}/tax/allowances${suffix}`);
 };
 
@@ -3722,6 +3725,8 @@ export interface PensionForecastResponse {
   price_basis?: 'today' | 'nominal';
   investment_growth_pct?: number;
   pension_pot_gbp: number;
+  /** The accounts added into `pension_pot_gbp` (#12098). Absent from older responses. */
+  pension_pot_accounts?: AccountInput[];
   current_age: number;
   retirement_age: number;
   dob: string;

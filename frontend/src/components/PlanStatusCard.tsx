@@ -11,6 +11,8 @@ import {
   type PlanInput,
 } from '../utils/savedPlan';
 import type { PensionForecastSettings } from '../api';
+import HowWorkedOut from './HowWorkedOut';
+import PlanVerdictWorking from './PlanVerdictWorking';
 import { RETIREMENT_TIMELINE_ID } from './RetirementTimeline';
 
 /**
@@ -147,7 +149,11 @@ function GapItem({ gap, where }: { gap: PlanGap; where: Where }) {
 
 function Verdict({ plan }: { plan: PlanInput }) {
   const { t } = useTranslation();
-  const verdict = useMemo(() => planVerdict(plan), [plan]);
+  // Kept with the rows, so the working names the day they were worked out.
+  const { verdict, today } = useMemo(() => {
+    const now = new Date();
+    return { verdict: planVerdict(plan, now), today: now };
+  }, [plan]);
   const text = savingsVerdictText(
     t,
     verdict.rows,
@@ -179,6 +185,16 @@ function Verdict({ plan }: { plan: PlanInput }) {
             {t('planStatus.lumpSumsNotRelied')}
           </p>
         )
+      )}
+      {text !== null && (
+        <HowWorkedOut
+          figure={t('planStatus.heading')}
+          testId="plan-status-working"
+        >
+          {() => (
+            <PlanVerdictWorking plan={plan} verdict={verdict} today={today} />
+          )}
+        </HowWorkedOut>
       )}
     </>
   );

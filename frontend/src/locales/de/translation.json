@@ -1853,6 +1853,13 @@
       "spending": "Ausgaben",
       "net": "Saldo",
       "balance": "Sparguthaben",
+      "income": "Einkommen nach Steuern",
+      "showAllColumns": "Alle Spalten anzeigen",
+      "showFewerColumns": "Weniger Spalten anzeigen",
+      "ageOnly": "Alter {{age}}",
+      "showYears": "{{from}} bis {{to}} anzeigen",
+      "hideYears": "{{from}} bis {{to}} ausblenden",
+      "shortIn": "Fehlbetrag {{year}}",
       "method": "{{name}}: Abzug des Rentenbeitrags",
       "methods": {
         "net_pay": "Net Pay (vor Einkommensteuer)",

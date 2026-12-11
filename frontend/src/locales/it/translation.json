@@ -1853,6 +1853,13 @@
       "spending": "Spese",
       "net": "Netto",
       "balance": "Saldo risparmi",
+      "income": "Reddito dopo le imposte",
+      "showAllColumns": "Mostra tutte le colonne",
+      "showFewerColumns": "Mostra meno colonne",
+      "ageOnly": "{{age}} anni",
+      "showYears": "Mostra dal {{from}} al {{to}}",
+      "hideYears": "Nascondi dal {{from}} al {{to}}",
+      "shortIn": "Ammanco nel {{year}}",
       "method": "{{name}}: come viene trattenuto il contributo",
       "methods": {
         "net_pay": "Net pay (prima dell'imposta sul reddito)",

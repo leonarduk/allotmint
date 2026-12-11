@@ -1847,6 +1847,13 @@
       "spending": "Spending",
       "net": "Net",
       "balance": "Savings balance",
+      "income": "Income after tax",
+      "showAllColumns": "Show all columns",
+      "showFewerColumns": "Show fewer columns",
+      "ageOnly": "Age {{age}}",
+      "showYears": "Show {{from}} to {{to}}",
+      "hideYears": "Hide {{from}} to {{to}}",
+      "shortIn": "Short in {{year}}",
       "method": "{{name}}: how the pension contribution is taken",
       "methods": {
         "net_pay": "Net pay (before income tax)",

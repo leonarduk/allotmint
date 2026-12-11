@@ -1853,6 +1853,13 @@
       "spending": "Dépenses",
       "net": "Solde annuel",
       "balance": "Épargne cumulée",
+      "income": "Revenu après impôt",
+      "showAllColumns": "Afficher toutes les colonnes",
+      "showFewerColumns": "Afficher moins de colonnes",
+      "ageOnly": "{{age}} ans",
+      "showYears": "Afficher de {{from}} à {{to}}",
+      "hideYears": "Masquer de {{from}} à {{to}}",
+      "shortIn": "Déficit en {{year}}",
       "method": "{{name}} : mode de prélèvement de la cotisation",
       "methods": {
         "net_pay": "Net pay (avant impôt sur le revenu)",

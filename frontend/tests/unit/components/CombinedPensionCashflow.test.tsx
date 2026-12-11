@@ -357,12 +357,12 @@ describe('CombinedPensionCashflow', () => {
         formatMoney={(value) => `£${value.toFixed(2)}`}
       />
     );
-    const cell = getByRole('rowheader', { name: String(base[2].year) })
+    const cell = getByRole('rowheader', { name: new RegExp(`^${base[2].year}`) })
       .closest('tr')!
       .querySelector('td.font-semibold')!;
     expect(cell.textContent).toBe('£0.00');
     expect(cell.className).not.toContain('text-red-600');
-    const short = getByRole('rowheader', { name: String(base[3].year) })
+    const short = getByRole('rowheader', { name: new RegExp(`^${base[3].year}`) })
       .closest('tr')!
       .querySelector('td.font-semibold')!;
     expect(short.textContent).toContain('£-');

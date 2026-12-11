@@ -1853,6 +1853,13 @@
       "spending": "Gasto",
       "net": "Neto",
       "balance": "Saldo ahorrado",
+      "income": "Ingresos después de impuestos",
+      "showAllColumns": "Mostrar todas las columnas",
+      "showFewerColumns": "Mostrar menos columnas",
+      "ageOnly": "{{age}} años",
+      "showYears": "Mostrar de {{from}} a {{to}}",
+      "hideYears": "Ocultar de {{from}} a {{to}}",
+      "shortIn": "Déficit en {{year}}",
       "method": "{{name}}: cómo se descuenta la aportación",
       "methods": {
         "net_pay": "Net pay (antes del impuesto sobre la renta)",

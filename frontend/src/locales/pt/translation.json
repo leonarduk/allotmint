@@ -1853,6 +1853,13 @@
       "spending": "Despesa",
       "net": "Líquido",
       "balance": "Saldo poupado",
+      "income": "Rendimento após impostos",
+      "showAllColumns": "Mostrar todas as colunas",
+      "showFewerColumns": "Mostrar menos colunas",
+      "ageOnly": "{{age}} anos",
+      "showYears": "Mostrar de {{from}} a {{to}}",
+      "hideYears": "Ocultar de {{from}} a {{to}}",
+      "shortIn": "Défice em {{year}}",
       "method": "{{name}}: como é descontada a contribuição",
       "methods": {
         "net_pay": "Net pay (antes do imposto sobre o rendimento)",

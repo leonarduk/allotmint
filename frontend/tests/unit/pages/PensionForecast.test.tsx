@@ -906,6 +906,9 @@ describe("PensionForecast page", () => {
     await userEvent.click(button);
 
     const table = await screen.findByRole("table", { name: /^cashflow$/i });
+    await userEvent.click(
+      screen.getByRole("button", { name: /show all columns/i }),
+    );
     const rows = within(table).getAllByRole("row");
     // 2026: £29,919.60 - £24,000, for the rest of this year only (#11568).
     // 2027 adds the £50,000 lump sum to a whole year.
@@ -2556,6 +2559,9 @@ describe("PensionForecast page", () => {
       person.year === "2026" ? 0 : 1,
     );
     // The same year as the table's first retired row.
+    await userEvent.click(
+      screen.getByRole("button", { name: /show all columns/i }),
+    );
     const firstRetired = within(table)
       .getAllByRole("row")
       .find((row) => /retired/i.test(row.textContent ?? ""));

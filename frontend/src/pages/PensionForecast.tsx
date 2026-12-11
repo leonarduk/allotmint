@@ -58,11 +58,13 @@ import { usePortfolioAccounts } from "../hooks/usePortfolioAccounts";
 import { personSnapshot } from "../utils/householdSnapshot";
 import CombinedPensionCashflow from "../components/CombinedPensionCashflow";
 import RetirementAgeComparison from "../components/RetirementAgeComparison";
+import PlanHeadroom from "../components/PlanHeadroom";
 import RetirementTimeline, {
   RETIREMENT_TIMELINE_ID,
 } from "../components/RetirementTimeline";
 import {
   retirementDate,
+  savingsOutlook,
   type CashflowPerson,
 } from "../utils/pensionCashflow";
 import { netRetirementIncome } from "../utils/pensionPots";
@@ -72,6 +74,7 @@ import {
   ownForecastRequest,
   partnerForecastRequest,
   planHasCashflow,
+  planRows,
 } from "../utils/savedPlan";
 import { DEFAULT_DEATH_AGE } from "../utils/pensionDefaults";
 import {
@@ -769,6 +772,19 @@ export default function PensionForecast() {
     }
   }
 
+  // The household cashflow solves its own earliest age beside its verdict
+  // (#12120), so the pot-only one is left out wherever that verdict is shown.
+  const cashflowAnswers =
+    combined !== null &&
+    savingsOutlook(
+      planRows({
+        ...combined,
+        drawdown,
+        savingsGrowthPct: settings.savings_growth_pct,
+      }).rows,
+    ) !== null;
+  const bannerAge = cashflowAnswers ? null : earliestRetirementAge;
+
   let banner:
     | { variant: "success" | "warning" | "info"; message: string }
     | null = null;
@@ -777,11 +793,11 @@ export default function PensionForecast() {
       banner = {
         variant: "success",
         message:
-          earliestRetirementAge != null
+          bannerAge != null
             ? t("pensionForecast.prediction.onTrackWithAge", {
                 total: currencyFormatter.format(netIncomeTotal),
                 desired: currencyFormatter.format(desiredIncomeUsed),
-                age: earliestRetirementAge,
+                age: bannerAge,
               })
             : t("pensionForecast.prediction.onTrack", {
                 total: currencyFormatter.format(netIncomeTotal),
@@ -793,12 +809,12 @@ export default function PensionForecast() {
       banner = {
         variant: "warning",
         message:
-          earliestRetirementAge != null
+          bannerAge != null
             ? t("pensionForecast.prediction.shortfallWithAge", {
                 desired: currencyFormatter.format(desiredIncomeUsed),
                 shortfallAnnual: currencyFormatter.format(shortfallAnnual),
                 shortfallMonthly: currencyFormatter.format(shortfallAnnual / 12),
-                age: earliestRetirementAge,
+                age: bannerAge,
               })
             : t("pensionForecast.prediction.shortfall", {
                 desired: currencyFormatter.format(desiredIncomeUsed),
@@ -807,11 +823,11 @@ export default function PensionForecast() {
               }),
       };
     }
-  } else if (earliestRetirementAge != null) {
+  } else if (bannerAge != null) {
     banner = {
       variant: "info",
       message: t("pensionForecast.prediction.earliest", {
-        age: earliestRetirementAge,
+        age: bannerAge,
       }),
     };
   }
@@ -1603,6 +1619,26 @@ export default function PensionForecast() {
                 drawdown={drawdown}
                 savingsGrowthPct={settings.savings_growth_pct}
                 formatMoney={(value) => currencyFormatter.format(value)}
+                besideVerdict={
+                  !stale && (
+                    <PlanHeadroom
+                      key={forecastKey}
+                      people={combined.people}
+                      targetAnnual={combined.targetAnnual}
+                      budget={combined.budget}
+                      isas={combined.isas}
+                      drawdown={drawdown}
+                      savingsGrowthPct={settings.savings_growth_pct}
+                      currentAge={combined.people[0].forecast.current_age}
+                      deathAge={deathAge}
+                      forecastAt={requestOwnForecast}
+                      personFrom={(forecast) =>
+                        cashflowPerson(owner, forecast, settings)
+                      }
+                      formatMoney={(value) => currencyFormatter.format(value)}
+                    />
+                  )
+                }
               />
             )}
             {combined && !stale && (

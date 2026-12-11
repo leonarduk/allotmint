@@ -2104,6 +2104,24 @@
       "kicker": "Ihr zukünftiges Ich",
       "outOfDate": "Die Eingaben haben sich seit dieser Prognose geändert. Drücken Sie „Prognose“, um die Ergebnisse zu aktualisieren."
     },
+    "headroom": {
+      "heading": "Spielraum im Plan",
+      "working": "Wird berechnet…",
+      "spendingMore": "Ausgaben: Die Ersparnisse reichen noch, wenn alle Ausgaben {{amount}} im Monat über dem Plan liegen ({{percent}} %). Mit {{step}} im Monat mehr sind sie aufgebraucht.",
+      "spendingLess": "Ausgaben: Die Ersparnisse reichen nur, wenn alle Ausgaben {{amount}} im Monat unter dem Plan liegen ({{percent}} %). Mit {{step}} im Monat mehr sind sie aufgebraucht.",
+      "spendingNone": "Ausgaben: Die Ersparnisse reichen bei den Ausgaben des Plans und sind mit {{step}} im Monat mehr aufgebraucht.",
+      "spendingBeyond": "Ausgaben: Die Ersparnisse reichen noch, wenn alle Ausgaben {{amount}} im Monat über dem Plan liegen ({{percent}} %); mehr wurde nicht geprüft.",
+      "spendingNever": "Ausgaben: Die Ersparnisse sind selbst ohne jegliche Ausgaben aufgebraucht.",
+      "basisYear": "Die Beträge gelten je Monat im Jahr {{year}}, dem ersten vollen Ruhestandsjahr, in dem der Plan {{monthly}} im Monat ausgibt. Die Ausgaben jedes Jahres ändern sich um denselben Anteil.",
+      "basisTarget": "Die Beträge beziehen sich auf die Ruhestandsausgaben des Plans von {{monthly}} im Monat. Die Ausgaben jedes Jahres ändern sich um denselben Anteil.",
+      "heldFixed": "Beim Ausgabenwert bleiben Rentenalter, Einkommen, Pensionen, Wachstumsraten, Einmalzahlungen und Entnahmereihenfolge unverändert. Beim Alterswert bleiben statt des Rentenalters die Ausgaben unverändert. Nichts hier ändert Ihre gespeicherten Einstellungen.",
+      "onlyOne": "Nur das Rentenalter von {{name}} ändert sich; das Rentenalter von {{others}} bleibt gleich.",
+      "ageEarliest": "Rentenalter: {{age}} ist das früheste Alter, bei dem die Ersparnisse reichen. Bei Ruhestand mit {{below}} sind sie aufgebraucht.",
+      "ageYoungest": "Rentenalter: Die Ersparnisse reichen sogar bei Ruhestand mit {{age}}, dem jüngsten geprüften Alter.",
+      "ageNone": "Rentenalter: Die Ersparnisse sind bei jedem geprüften Alter bis {{age}} aufgebraucht.",
+      "ageUnknown": "Rentenalter: Der Stand der Ersparnisse ist bei einem anderen Alter nicht bekannt, daher wird kein Wert angezeigt.",
+      "ageFailed": "Rentenalter: Ein anderes Alter konnte nicht berechnet werden."
+    },
     "monthlySavingsLabel": "Ihr monatlicher Rentenbeitrag",
     "monthlySpendingLabel": "Monatliche Ausgaben im Ruhestand",
     "now": {

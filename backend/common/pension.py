@@ -799,12 +799,34 @@ def dc_pension_pot_gbp(accounts: List[Dict[str, Any]]) -> float:
     Shared by ``backend.routes.pension`` and the scheduled pension report Lambda
     so the pot-value derivation only lives in one place (#11572).
     """
-    total = 0.0
+    return sum((entry["value_gbp"] for entry in dc_pension_pot_accounts(accounts)), 0.0)
+
+
+def dc_pension_pot_accounts(accounts: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """The accounts :func:`dc_pension_pot_gbp` adds up, each with its value and data dates.
+
+    Lets the forecast show how the pot was worked out (#12098). ``price_date`` is
+    the oldest price date among the account's priced holdings (``None`` when none
+    has one); ``unpriced_count`` counts holdings with units but no GBP value,
+    which add nothing to the pot.
+    """
+    entries = []
     for account in accounts:
         if not is_defined_contribution_account(str(account.get("account_type", ""))):
             continue
-        total += float(account.get("value_estimate_gbp") or 0.0)
-    return total
+        holdings = account.get("holdings") or []
+        price_dates = [str(h["last_price_date"]) for h in holdings if h.get("last_price_date")]
+        entries.append(
+            {
+                "account_type": str(account.get("account_type", "")),
+                "display_name": account.get("display_name"),
+                "value_gbp": float(account.get("value_estimate_gbp") or 0.0),
+                "last_updated": account.get("last_updated"),
+                "price_date": min(price_dates, default=None),
+                "unpriced_count": sum(1 for h in holdings if h.get("market_value_gbp") is None and h.get("units")),
+            }
+        )
+    return entries
 
 
 def pension_ytd_return(

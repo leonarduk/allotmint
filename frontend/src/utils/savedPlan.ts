@@ -155,6 +155,8 @@ export type PlanInput = {
   budget?: Budget;
   isas: IsaSavings;
   drawdown: Drawdown;
+  /** Yearly growth of savings; omitted, they are held flat in today's money. */
+  savingsGrowthPct?: number;
 };
 
 /**
@@ -199,7 +201,12 @@ export function planRows(
       today.getFullYear(),
       plan.budget,
       start,
-      { today, drawdown: plan.drawdown, spendingFactor }
+      {
+        today,
+        drawdown: plan.drawdown,
+        savingsGrowthPct: plan.savingsGrowthPct,
+        spendingFactor,
+      }
     );
   return {
     rows: run(plan.people),
@@ -329,7 +336,14 @@ export async function loadSavedPlan(
       partner,
       settings,
       plan: planHasCashflow(settings, budget, isas, people)
-        ? { people, budget, isas, targetAnnual: monthlySpending * 12, drawdown }
+        ? {
+            people,
+            budget,
+            isas,
+            targetAnnual: monthlySpending * 12,
+            drawdown,
+            savingsGrowthPct: settings.savings_growth_pct,
+          }
         : null,
       forecasts: people.map((person) => person.forecast),
       requests: partnerRequest ? [ownRequest, partnerRequest] : [ownRequest],

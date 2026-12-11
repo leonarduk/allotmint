@@ -5,6 +5,7 @@ import pytest
 from backend.common.pension import (
     DEFAULT_ANNUITY_MULTIPLE,
     _age_from_dob,
+    dc_pension_pot_accounts,
     dc_pension_pot_gbp,
     estimate_db_pension_value,
     forecast_pension,
@@ -672,3 +673,35 @@ def test_unread_pension_records_names_the_metadata_files(tmp_path) -> None:
 
     assert unread_pension_records(tmp_path) == ["pension-forecast.json"]
     assert unread_pension_records(None) == []
+
+
+def test_dc_pension_pot_accounts_are_the_ones_summed_into_the_pot() -> None:
+    accounts = [
+        {
+            "account_type": "sipp",
+            "value_estimate_gbp": 5000.0,
+            "last_updated": "2026-03-01",
+            "holdings": [
+                {"units": 10, "market_value_gbp": 3000.0, "last_price_date": "2026-03-02"},
+                {"units": 5, "market_value_gbp": 2000.0, "last_price_date": "2026-02-27"},
+                {"units": 1, "market_value_gbp": None},
+                {"units": 0, "market_value_gbp": None},
+            ],
+        },
+        {"account_type": "isa", "value_estimate_gbp": 999.0},
+        {"account_type": "workplace_pension", "value_estimate_gbp": 2500.0, "holdings": []},
+    ]
+
+    entries = dc_pension_pot_accounts(accounts)
+
+    assert sum(entry["value_gbp"] for entry in entries) == pytest.approx(dc_pension_pot_gbp(accounts))
+    assert [entry["account_type"] for entry in entries] == ["sipp", "workplace_pension"]
+    assert entries[0] == {
+        "account_type": "sipp",
+        "display_name": None,
+        "value_gbp": 5000.0,
+        "last_updated": "2026-03-01",
+        "price_date": "2026-02-27",
+        "unpriced_count": 1,
+    }
+    assert entries[1]["price_date"] is None

@@ -32,8 +32,10 @@
     color: #000 !important;
   }
 
-  /* Links to other pages mean nothing on paper. */
-  .plan-summary-sheet a {
+  /* Links to other pages mean nothing on paper, nor does the verdict's
+     "how is this worked out" button, open or shut. */
+  .plan-summary-sheet a,
+  .plan-summary-sheet div:has(> button[aria-expanded]) {
     display: none !important;
   }
 }

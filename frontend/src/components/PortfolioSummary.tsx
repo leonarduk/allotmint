@@ -7,10 +7,14 @@ import { dayChangeShift } from "../lib/dayChange";
 import { FX_RATE_SOURCE_MISSING } from "../lib/fxRateSource";
 import type { GainFigure, GainPeriod } from "../lib/gainPeriod";
 import { GainLossCard } from "./GainLossCard";
+import HowWorkedOut from "./HowWorkedOut";
+import PortfolioTotalWorking from "./PortfolioTotalWorking";
 import { SummaryCard } from "./SummaryCard";
 import { LineChart, PiggyBank, Wallet } from "lucide-react";
 
 export type PortfolioTotals = {
+  /** The accounts these totals were added up from, shown as the working (#12098). */
+  accounts: Account[];
   totalValue: number;
   totalStockValue: number;
   totalCash: number;
@@ -62,6 +66,7 @@ export function computePortfolioTotals(accounts: Account[]): PortfolioTotals {
     dayChangeBase !== 0 ? (totalDayChange / dayChangeBase) * 100 : 0;
 
   return {
+    accounts,
     totalValue,
     totalStockValue,
     totalCash,
@@ -134,6 +139,16 @@ export function PortfolioSummary({ totals, gain }: Props) {
       />
       <GainLossCard figures={gain} formatMoney={reporting.format} />
       <ReportingCurrencyNote reporting={reporting} />
+      <div style={{ flexBasis: "100%" }}>
+        <HowWorkedOut
+          figure={t("portfolioSummary.totalValue")}
+          testId="total-value-working"
+        >
+          {() => (
+            <PortfolioTotalWorking totals={totals} reporting={reporting} />
+          )}
+        </HowWorkedOut>
+      </div>
     </div>
   );
 }

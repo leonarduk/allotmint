@@ -23,7 +23,7 @@ type Props = WhatIfPlan &
  */
 export default function RetirementAgeComparison(props: Props) {
   const { people, targetAnnual, budget, isas, drawdown } = props;
-  const { lowerGrowth, formatMoney } = props;
+  const { lowerGrowth, formatMoney, savingsGrowthPct } = props;
   const { t } = useTranslation();
   const [fetched, setFetched] = useState<FetchedWhatIfs | null>(null);
   const [busy, setBusy] = useState(false);
@@ -35,11 +35,12 @@ export default function RetirementAgeComparison(props: Props) {
     setBusy(false);
   };
 
-  // Worked out as it is shown, so a changed drawdown choice carries through.
+  // Worked out as it is shown, so a changed drawdown or savings rate carries
+  // through.
   const lines = (done: FetchedWhatIfs) =>
     whatIfLines(
       t,
-      { people, targetAnnual, budget, isas, drawdown },
+      { people, targetAnnual, budget, isas, drawdown, savingsGrowthPct },
       done,
       lowerGrowth,
       formatMoney

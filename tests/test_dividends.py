@@ -62,7 +62,7 @@ def _store(tmp_path, monkeypatch) -> LocalAccountsStore:
     # Rebuilding holdings from transactions is exercised by existing
     # portfolio_loader tests; stub it out here so this module's tests stay
     # focused on dividend fetch/dedup/write behaviour.
-    monkeypatch.setattr(store, "rebuild_portfolio", lambda owner, account: None)
+    monkeypatch.setattr(store, "rebuild_portfolio", lambda owner, account, **kwargs: None)
     monkeypatch.setattr(dividends, "_resolve_store", lambda: store)
     return store
 
@@ -541,3 +541,22 @@ def test_refresh_dividends_leaves_estimates_after_the_latest_sweep_as_income(tmp
     )
     assert new["estimated"] is True
     assert "attribution_only" not in new
+
+
+def test_refresh_dividends_keeps_the_holdings_last_updated_date(tmp_path, monkeypatch):
+    """#12075: an estimate is not the owner updating the account."""
+    from backend.common import accounts_store
+
+    _make_holding("alice", "isa", "AAA.L", 100, tmp_path)
+    holdings_file = tmp_path / "alice" / "isa.json"
+    holdings_file.write_text(json.dumps({**json.loads(holdings_file.read_text()), "last_updated": "2025-01-31"}))
+    monkeypatch.setattr(accounts_store.portfolio_mod, "build_owner_portfolio", lambda *args: {})
+    monkeypatch.setattr(dividends, "_resolve_store", lambda: LocalAccountsStore(root=tmp_path))
+    monkeypatch.setattr(
+        dividends.yf, "Ticker", lambda ticker: SimpleNamespace(dividends=_dividends_series({RECENT_EX_DATE: 0.5}))
+    )
+    monkeypatch.setattr(dividends, "get_instrument_meta", lambda ticker: {"currency": "GBP"})
+
+    assert dividends.refresh_dividends()["dividends_created"] == 1
+
+    assert json.loads(holdings_file.read_text())["last_updated"] == "2025-01-31"

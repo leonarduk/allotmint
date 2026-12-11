@@ -293,7 +293,11 @@ def _budget(owner: Person, partner: Optional[Person]) -> dict[str, Any]:
 
 
 def _household_view(
-    people: list[calc.CashflowPerson], budget: Mapping[str, Any], isas: Mapping[str, Any], target_annual: float
+    people: list[calc.CashflowPerson],
+    budget: Mapping[str, Any],
+    isas: Mapping[str, Any],
+    target_annual: float,
+    savings_growth_pct: Optional[float],
 ) -> dict[str, Any]:
     current_monthly = budget["current_monthly_gbp"]
     items = budget["expense_items"]
@@ -306,6 +310,7 @@ def _household_view(
         isas.get("total_gbp", 0.0),
         today=today,
         current_items=None if items is None else [calc.ExpenseItem(**item) for item in items],
+        savings_growth_pct=savings_growth_pct,
     )
     first = people[0]
     has_cash = (
@@ -320,6 +325,8 @@ def _household_view(
         "combined_projected_pot_gbp": sum(p.forecast["projected_pot_gbp"] for p in people),
         "budget": dict(budget),
         "isa_savings": dict(isas),
+        #: ``None`` means savings are held flat in today's money.
+        "savings_growth_pct": savings_growth_pct,
         "income_milestones": calc.income_milestones(rows),
         "cashflow": rows,
         "shown_on_page": len(people) > 1 or has_cash,
@@ -395,5 +402,7 @@ def household_plan(
         _budget(selected, other),
         _isa_savings([person.owner for person in cash], accounts_root),
         household["desired_income_annual"],
+        # A household choice, saved by the selected owner like the growth rate.
+        selected.settings.savings_growth_pct,
     )
     return {"owner": own_plan, "partner": partner_plan, "household": view, "notes": notes}

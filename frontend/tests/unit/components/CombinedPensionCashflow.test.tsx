@@ -12,6 +12,7 @@ import CombinedPensionCashflow, {
 } from '@/components/CombinedPensionCashflow';
 import { DEFAULT_DRAWDOWN, type Drawdown } from '@/utils/drawdown';
 import type { Budget } from '@/utils/expenses';
+import { buildCashflowCsv } from '@/lib/pensionCashflowCsv';
 import { buildCashflow, type CashflowPerson } from '@/utils/pensionCashflow';
 import { chartPoints } from '@/utils/pensionCashflowChart';
 
@@ -778,5 +779,64 @@ describe('CombinedPensionCashflow wording (#12013, #12018)', () => {
     expect(text).toContain('Whole years are counted');
     expect(text).toContain('except this year');
     expect(text).not.toContain('whole calendar years');
+  });
+});
+
+describe('savings growth (#12057)', () => {
+  // Retired on £1,000 a year of spending against £10,000 of savings, no pot.
+  const saver = () => [person({ pot: 0, drawdown: 0, lastAge: 62 })];
+  const rowsAt = (savingsGrowthPct?: number, startingSavings = 10000) =>
+    buildCashflow(saver(), 1000, 2026, undefined, startingSavings, {
+      savingsGrowthPct,
+    });
+
+  it('keeps savings flat unless a rate is chosen', () => {
+    expect(rowsAt()[0].balance).toBe(9000);
+    expect(rowsAt()[0].savingsGrowth).toBeUndefined();
+  });
+
+  it('grows what is left, above inflation, at the chosen rate', () => {
+    const [first] = rowsAt(5);
+    expect(first.balance).toBeCloseTo((9000 * 1.05) / 1.02);
+    expect(first.savingsGrowth).toBeCloseTo((9000 * 1.05) / 1.02 - 9000);
+  });
+
+  it('grows a part year by only the share still to come', () => {
+    const today = new Date(2026, 6, 2);
+    const [first] = buildCashflow(saver(), 1000, 2026, undefined, 10000, {
+      today,
+      savingsGrowthPct: 5,
+    });
+    // 2 July to 31 December is 183 of 2026's 365 days.
+    const left = first.balance! - first.savingsGrowth!;
+    expect(first.balance).toBeCloseTo(left * (1.05 / 1.02) ** (183 / 365));
+  });
+
+  it('does not grow a balance below zero', () => {
+    const rows = rowsAt(5, 500);
+    expect(rows[0].balance).toBe(-500);
+    expect(rows[0].savingsGrowth).toBeUndefined();
+  });
+
+  it('adds a growth column to the download only when there is growth', () => {
+    expect(buildCashflowCsv(rowsAt(), saver())).not.toContain('savings_growth');
+    expect(buildCashflowCsv(rowsAt(5), saver())).toContain('savings_growth');
+  });
+
+  it.each([
+    [undefined, 'held flat in today', 'keeps its value'],
+    [5, 'grow at 5% a year before inflation', 'grows at 5% a year'],
+  ])('states the %s rate by the verdict and in the notes', (rate, by, note) => {
+    const { getByTestId, container } = renderWithI18n(
+      <CombinedPensionCashflow
+        people={saver()}
+        targetAnnual={1000}
+        isas={{ total: 10000 }}
+        savingsGrowthPct={rate}
+        formatMoney={(value) => `£${value.toFixed(2)}`}
+      />
+    );
+    expect(getByTestId('verdict-savings-growth')).toHaveTextContent(by);
+    expect(container).toHaveTextContent(note);
   });
 });

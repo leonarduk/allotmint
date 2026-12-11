@@ -422,6 +422,13 @@ test('issue 6675: dashboard, instrument and trading wide tables stay inside thei
   await page.route('**/quotes*', (route) =>
     route.fulfill({ status: 200, contentType: 'application/json', body: '[]' })
   );
+  // The Dashboard's Data as of table waits for these two requests (#12075).
+  await page.route('**/transactions*', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: '[]' })
+  );
+  await page.route('**/bots/statement-reconciliation/runs*', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: '[]' })
+  );
 
   const viewports = [
     { name: 'mobile', width: 375, height: 812 },
@@ -436,7 +443,8 @@ test('issue 6675: dashboard, instrument and trading wide tables stay inside thei
 
       // Wait until the route's real table(s) render (and the loading
       // skeleton, whose parent is not a scroll wrapper, is gone).
-      const expectedTables = path === '/' ? 2 : 1;
+      // The Dashboard has the owner summary, holdings and Data as of tables.
+      const expectedTables = path === '/' ? 3 : 1;
       await expect(page.getByRole('table')).toHaveCount(expectedTables);
 
       await assertNoPageOverflow(page);

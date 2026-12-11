@@ -28,6 +28,11 @@ function BaseCurrencyProbe() {
 }
 
 
+function StaleDaysProbe() {
+  const { dataStaleAfterDays } = useConfig();
+  return <div data-testid="stale-days-probe">{dataStaleAfterDays}</div>;
+}
+
 function UnwrappedProbe() {
   const { configLoaded } = useConfig();
   return <div data-testid="unwrapped-config-loaded">{String(configLoaded)}</div>;
@@ -167,6 +172,19 @@ describe("ConfigProvider Family MVP gating", () => {
       expect(disabledTabs.has("reports")).toBe(false);
       expect(disabledTabs.has("scenario")).toBe(false);
     });
+  });
+
+  it("passes the data staleness threshold on from /config (#12075)", async () => {
+    const { getConfig } = await import("@/api");
+    vi.mocked(getConfig).mockResolvedValue({ data_stale_after_days: 30, tabs: {} });
+
+    render(
+      <ConfigProvider>
+        <StaleDaysProbe />
+      </ConfigProvider>,
+    );
+
+    await waitFor(() => expect(screen.getByTestId("stale-days-probe")).toHaveTextContent("30"));
   });
 
   it("reports in the configured base currency and ignores a stale stored one (#9753, #9768)", async () => {

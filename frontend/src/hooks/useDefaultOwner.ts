@@ -4,8 +4,8 @@ import { pickDefaultOwner } from '../utils/owners';
 
 /**
  * The owner an owner-scoped page should open on: `preferred` (route or
- * `?owner=`) when valid, else the signed-in user's owner, else the first adult.
- * See pickDefaultOwner (#10753).
+ * `?owner=`) when valid, else the signed-in user's owner, else the one last
+ * picked in this browser, else the first adult. See pickDefaultOwner (#10753).
  */
 export function useDefaultOwner(
   owners: OwnerSummary[],

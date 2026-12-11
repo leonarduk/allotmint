@@ -33,6 +33,7 @@ import {
   createOwnerDisplayLookup,
   getOwnerDisplayName,
   sanitizeOwners,
+  rememberOwner,
 } from '../utils/owners';
 import { useRoute } from '../RouteContext';
 import { useDefaultOwner } from '../hooks/useDefaultOwner';
@@ -90,6 +91,7 @@ function useOwnerSelection() {
   }, [preferred]);
 
   const selectOwner = (owner: string) => {
+    rememberOwner(owners, owner);
     setSelectedOwner(owner);
     route.setSelectedOwner(owner);
     setParams(

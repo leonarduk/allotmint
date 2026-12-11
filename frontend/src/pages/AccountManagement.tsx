@@ -28,6 +28,7 @@ import { ProviderLink } from "../components/ProviderLink";
 import { PropertyCard } from "../components/PropertyCard";
 import { ProvidersCard } from "../components/ProvidersCard";
 import { useAccountSelection, useOwnerSelection, type UnknownSelection } from "../hooks/useAccountSelection";
+import { rememberOwner } from "../utils/owners";
 import { useDemoReadOnly } from "../hooks/useDemoReadOnly";
 import { useReportingCurrency } from "../hooks/useReportingCurrency";
 import type { Account, Holding, OwnerSummary, Portfolio, Transaction } from "../types";
@@ -1052,6 +1053,7 @@ export function AccountManagement() {
         owner={data.owner}
         onSelect={(next) => {
           closeEditors();
+          rememberOwner(data.owners, next);
           data.selectOwner(next);
         }}
         adding={panel === "new-user"}

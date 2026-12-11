@@ -195,7 +195,7 @@ describe('plan summary (#12100)', () => {
     renderWithI18n(<PensionForecast />);
     const verdict = (await screen.findByTestId('plan-status-verdict'))
       .textContent;
-    expect(verdict).toMatch(/^On these assumptions the savings/);
+    expect(verdict).toMatch(/^On these assumptions the money/);
     const restsOn = screen.getByTestId('plan-status-rests-on').textContent;
     const deathAge = screen.getByLabelText<HTMLInputElement>('Plan until age');
     const planUntil = deathAge.value;

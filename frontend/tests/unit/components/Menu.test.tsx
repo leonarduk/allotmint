@@ -1089,7 +1089,7 @@ describe('Menu: simple and advanced (#12077)', () => {
     expect(item('group')).not.toBeNull();
     expect(item('portfolioperformance')).toHaveAttribute('href', '/performance');
     expect(item('assetMix')).toHaveAttribute('href', '/allocation');
-    expect(item('markets')).toBeNull();
+    expect(item('markets')).toHaveAttribute('href', '/market');
     expect(item('reports')).toBeNull();
 
     open('goals');
@@ -1153,11 +1153,11 @@ describe('Menu: simple and advanced (#12077)', () => {
 
   it('opens an advanced page without switching or listing it', () => {
     saveMenuView('simple');
-    renderMenu('/market');
+    renderMenu('/reports');
 
     expect(advancedSwitch()).toHaveAttribute('aria-checked', 'false');
     open('dashboard');
-    expect(item('markets')).toBeNull();
+    expect(item('reports')).toBeNull();
     expect(item('group')).not.toBeNull();
   });
 

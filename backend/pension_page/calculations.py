@@ -648,9 +648,10 @@ def _savings_growth_factor(people: Sequence[CashflowPerson], pct: Optional[float
     With no rate it keeps its value in the forecast's price basis; a chosen rate
     is before inflation, like the pension growth rate (#12057).
     """
-    if pct is None or not people:
+    if pct is None:
         return 1.0
-    return (1 + pct / 100) / (1 + (people[0].forecast.get("inflation_pct") or 0.0) / 100)
+    inflation = people[0].forecast.get("inflation_pct") if people else None
+    return (1 + pct / 100) / (1 + (inflation or 0.0) / 100)
 
 
 def build_cashflow(

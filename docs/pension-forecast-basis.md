@@ -19,4 +19,4 @@ pension report and the retirement readiness projection is stated on one basis.
 | State Pension, defined benefit pensions | today's money, assumed to rise with inflation |
 | Salary, spending, lump sums | today's money; real pay rises not modelled |
 | Mortgage balance | recorded nominal balance, deflated to today's money |
-| ISA/savings balance | today's money, zero real return by default. A chosen `savings_growth_pct` is a rate before inflation (deflated like pot growth), applied after each year's money in and out; a balance below zero does not grow. Like the investment growth rate, the selected owner's saved choice applies to a combined plan |
+| ISA/savings balance | today's money, zero real return by default. A chosen `savings_growth_pct` is a rate before inflation (deflated like pot growth), applied after each year's money in and out; a balance below zero does not grow. Like the investment growth rate, the selected owner's saved choice applies to a combined plan and the partner's own is ignored |

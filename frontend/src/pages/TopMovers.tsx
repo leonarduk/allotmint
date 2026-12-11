@@ -6,9 +6,9 @@ export default function TopMovers() {
 
   return (
     <div className="container mx-auto p-4">
-      <h1 className="mb-4 text-2xl">
+      <h2 className="mb-4 text-xl md:text-2xl">
         {t("app.modes.movers", { defaultValue: "Top Movers" })}
-      </h1>
+      </h2>
       <TopMoversPage />
     </div>
   );

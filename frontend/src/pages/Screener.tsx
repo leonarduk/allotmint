@@ -343,7 +343,7 @@ export function Screener() {
 
   return (
     <div className="container mx-auto p-4">
-      <h1 className="mb-1 text-2xl">{t("screener.title")}</h1>
+      <h2 className="mb-4 text-xl md:text-2xl">{t("screener.title")}</h2>
       <p className="mb-4">{t("screener.description")}</p>
 
       <p

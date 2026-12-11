@@ -6,6 +6,7 @@ import {
   type PerformanceScope,
 } from '../components/PerformanceScopeSelector';
 import PortfolioDashboardSkeleton from '../components/skeletons/PortfolioDashboardSkeleton';
+import TabbedPageHeading from '../components/TabbedPageHeading';
 import { useConfig } from '../ConfigContext';
 import {
   PERFORMANCE_TABS,
@@ -215,14 +216,15 @@ export default function PortfolioPerformance({
   owners,
   groups,
 }: Props) {
-  const { t } = useTranslation();
   const navigate = useNavigate();
   const { search } = useLocation();
   const days = parsePeriodDays(new URLSearchParams(search).get('days'));
 
   return (
     <div className="container mx-auto px-4 pt-4">
-      <h1 className="mb-3 text-2xl">{t('app.modes.portfolioperformance')}</h1>
+      <TabbedPageHeading
+        mode={PERFORMANCE_TABS.find((item) => item.id === tab)!.mode}
+      />
       <TabLinks tab={tab} scope={scope} days={days} />
       <div>
         <PerformanceScopeSelector

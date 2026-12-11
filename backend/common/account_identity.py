@@ -207,7 +207,9 @@ def read_account_field(owner_dir: Optional[Path], stems: Iterable[str], field: s
         try:
             document = json.loads(path.read_text(encoding="utf-8-sig"))
         except (OSError, ValueError) as exc:
-            logger.warning("No %s from %s: %s", sanitise_log_value(field), sanitise_log_value(path), sanitise_log_value(exc))
+            logger.warning(
+                "No %s from %s: %s", sanitise_log_value(field), sanitise_log_value(path), sanitise_log_value(exc)
+            )
             continue
         if isinstance(document, dict) and field in (found := account_metadata(document)):
             values[stem] = found[field]

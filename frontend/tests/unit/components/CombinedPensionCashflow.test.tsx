@@ -432,12 +432,16 @@ describe('CombinedPensionCashflow', () => {
         formatMoney={(value) => `£${value.toFixed(2)}`}
       />
     );
-    const cell = getByRole('rowheader', { name: String(base[2].year) })
+    const cell = getByRole('rowheader', {
+      name: new RegExp(`^${base[2].year}`),
+    })
       .closest('tr')!
       .querySelector('td.font-semibold')!;
     expect(cell.textContent).toBe('£0.00');
     expect(cell.className).not.toContain('text-red-600');
-    const short = getByRole('rowheader', { name: String(base[3].year) })
+    const short = getByRole('rowheader', {
+      name: new RegExp(`^${base[3].year}`),
+    })
       .closest('tr')!
       .querySelector('td.font-semibold')!;
     expect(short.textContent).toContain('£-');
@@ -785,8 +789,9 @@ describe('CombinedPensionCashflow single-person household', () => {
         expect(text).toMatch(/Pension pots still hold £[\d.]+ at the end of/);
       });
 
-      const tableOf = (who: CashflowPerson[]) =>
-        renderWithI18n(
+      // The full column set, which the compact default (#12125) leaves out.
+      const tableOf = (who: CashflowPerson[]) => {
+        const { container, getByRole } = renderWithI18n(
           <CombinedPensionCashflow
             people={who}
             targetAnnual={options.targetAnnual}
@@ -794,7 +799,10 @@ describe('CombinedPensionCashflow single-person household', () => {
             isas={{ total: options.startingSavings }}
             formatMoney={(value) => `£${value.toFixed(2)}`}
           />
-        ).container;
+        );
+        fireEvent.click(getByRole('button', { name: 'Show all columns' }));
+        return container;
+      };
 
       it("shows one person's pot left once in the cashflow table", () => {
         const rows = planRows(pensioner(), options);
@@ -820,7 +828,9 @@ describe('CombinedPensionCashflow single-person household', () => {
           options.startingSavings,
           { today: new Date(), drawdown: DEFAULT_DRAWDOWN }
         );
-        const cells = [...container.querySelectorAll('tbody tr:first-child td')];
+        const cells = [
+          ...container.querySelectorAll('tbody tr:first-child td'),
+        ];
         expect(
           cells[headings.indexOf('Pension pot left') - 1]?.textContent
         ).toBe(`£${first.pensionPot.toFixed(2)}`);

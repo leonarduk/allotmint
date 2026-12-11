@@ -18,6 +18,9 @@ type Props = {
   | { table: ChartTable; tableHref?: never }
 );
 
+/** Sent to the linked table, so one that hides figures can show them. */
+export const SHOW_TABLE_EVENT = 'chart-show-table';
+
 /**
  * Moves to the table without following the link: the page's `<base href="/">`
  * turns a bare `#id` into a visit to the home page.
@@ -25,6 +28,7 @@ type Props = {
 function showTable(event: MouseEvent, href: string) {
   event.preventDefault();
   const table = document.getElementById(href.slice(1));
+  table?.dispatchEvent(new CustomEvent(SHOW_TABLE_EVENT));
   table?.scrollIntoView?.({ block: 'start' });
   table?.focus({ preventScroll: true });
 }

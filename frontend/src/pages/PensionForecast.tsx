@@ -1253,7 +1253,10 @@ export default function PensionForecast() {
           />
         )}
       </section>
-      <div className="grid gap-6 md:grid-cols-2">
+      {/* Once there are results the cashflow table needs the room (#12125). */}
+      <div
+        className={`grid gap-6 ${combined ? "md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]" : "md:grid-cols-2"}`}
+      >
         <section
           className="touch-targets flex h-full flex-col max-md:min-w-0 gap-6 rounded-3xl border border-[var(--surface-card-border)] bg-[var(--surface-card-bg)] p-6 shadow-sm"
           aria-labelledby="pension-now-heading"

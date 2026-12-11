@@ -19,20 +19,16 @@ import {
   savingsCovered,
   settledAmount,
   lumpSumDependency,
-  type CashflowEntry,
   type CashflowPerson,
   type CashflowRow,
   type CashflowStatus,
 } from '../utils/pensionCashflow';
 import { chartPoints, type ChartPoint } from '../utils/pensionCashflowChart';
-import {
-  downloadCashflowCsv,
-  downloadYearCsv,
-  priceBasisLabel,
-} from '../lib/pensionCashflowCsv';
+import { downloadCashflowCsv } from '../lib/pensionCashflowCsv';
 import { savingsVerdictText } from '../lib/savingsVerdictText';
 import { planRows } from '../utils/savedPlan';
 import AnnuitySummary from './AnnuitySummary';
+import CashflowTable, { TABLE_ID } from './CashflowTable';
 import GlossaryTerm from './GlossaryTerm';
 import ChartText from './ChartText';
 import {
@@ -48,7 +44,6 @@ import {
 import PensionIncomeBreakdownTable from './PensionIncomeBreakdownTable';
 import SurvivorWhatIf from './SurvivorWhatIf';
 import EstateNote from './EstateNote';
-import { estateEstimate } from '../utils/inheritanceTax';
 import SeverityNote, { type NoteLevel } from './SeverityNote';
 import type { IsaSavings } from '../utils/isaSavings';
 import { DEFAULT_DRAWDOWN, type Drawdown } from '../utils/drawdown';
@@ -62,8 +57,6 @@ import {
 } from '../utils/expenses';
 
 const PERSON_COLOURS = ['#2563eb', '#10b981'];
-const CELL = 'whitespace-nowrap px-3 py-2 text-right';
-const TABLE_ID = 'pension-cashflow-table';
 
 type FormatMoney = (value: number) => string;
 
@@ -1043,191 +1036,4 @@ function MortgageLineWarnings({
       )}
     </SeverityNote>
   ));
-}
-
-function CashflowTable({
-  rows,
-  people,
-  formatMoney,
-}: {
-  rows: CashflowRow[];
-  people: CashflowPerson[];
-  formatMoney: FormatMoney;
-}) {
-  const { t } = useTranslation();
-  // Hidden until a pot is drawn, so a plan with no pension shows no empty columns.
-  const showWithdrawals = rows.some(
-    (row) => row.taxFreeDrawn + row.taxableDrawn > 0
-  );
-  const showAnnuity = rows.some((row) => row.annuityIncome);
-  // Whose pots the pots chart stacks, so the table holds its figures too.
-  const potOwners = people.filter((person) =>
-    rows.some((row) => potLeft(row, person.owner) >= 0.5)
-  );
-  // One person's pot column is already the total; two or more need it adding.
-  const showPot = potOwners.length > 1;
-  const columns = [
-    ...people.map((person) => ({ key: person.owner, label: person.name })),
-    { key: 'lumpSum', label: t('pensionForecast.cash.lumpColumn') },
-    ...(showWithdrawals
-      ? [
-          { key: 'taxFree', label: t('pensionForecast.cash.pensionTaxFree') },
-          { key: 'taxable', label: t('pensionForecast.cash.pensionTaxable') },
-        ]
-      : []),
-    ...(showAnnuity
-      ? [{ key: 'annuity', label: t('pensionForecast.annuity.income') }]
-      : []),
-    { key: 'savingsUsed', label: t('pensionForecast.cash.savingsUsed') },
-    { key: 'spending', label: t('pensionForecast.cash.spending') },
-    { key: 'net', label: t('pensionForecast.cash.net') },
-    { key: 'balance', label: t('pensionForecast.cash.balance') },
-    ...potOwners.map((person) => ({
-      key: `pot_${person.owner}`,
-      label: t('pensionForecast.wealth.pensionFor', { name: person.name }),
-    })),
-    ...(showPot
-      ? [{ key: 'pensionPot', label: t('pensionForecast.cash.pensionPotLeft') }]
-      : []),
-    { key: 'estate', label: t('pensionForecast.estate.column') },
-    { key: 'inheritanceTax', label: t('pensionForecast.estate.taxColumn') },
-  ];
-  // Estimates only, from published allowances (#12097).
-  const estates = rows.map((row) => estateEstimate(row, people.length));
-  const optional = (value: number | null) =>
-    value === null ? '—' : formatMoney(value);
-  const amount = (value: number) => (value >= 0.5 ? formatMoney(value) : '—');
-  return (
-    <div
-      id={TABLE_ID}
-      tabIndex={-1}
-      className="max-h-96 scroll-mt-4 overflow-auto rounded-2xl bg-[var(--surface-card-bg)] p-4 shadow-sm"
-    >
-      <table className="min-w-full text-sm text-[var(--surface-card-color)]">
-        <caption className="mb-2 text-left text-lg font-semibold">
-          {t(
-            `pensionForecast.combine.cashflowHeading${people.length === 1 ? 'Solo' : ''}`
-          )}
-        </caption>
-        <thead>
-          <tr>
-            <th className="px-3 py-2 text-left">
-              {t('pensionForecast.combine.year')}
-            </th>
-            {columns.map((column) => (
-              <th key={column.key} className={CELL}>
-                {column.label}
-              </th>
-            ))}
-            <th className={CELL}>
-              {t('pensionForecast.cash.downloadYearCsv')}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row, i) => (
-            <tr key={row.year} className="even:bg-[var(--surface-muted-bg)]">
-              <th scope="row" className="px-3 py-2 text-left font-normal">
-                {row.year}
-              </th>
-              {row.people.map((entry, i) => (
-                <PersonCell
-                  key={people[i].owner}
-                  entry={entry}
-                  formatMoney={formatMoney}
-                />
-              ))}
-              <td className={CELL}>
-                {row.lumpSum ? formatMoney(row.lumpSum) : '—'}
-              </td>
-              {showWithdrawals && (
-                <>
-                  <td className={CELL}>{amount(row.taxFreeDrawn)}</td>
-                  <td className={CELL}>{amount(row.taxableDrawn)}</td>
-                </>
-              )}
-              {showAnnuity && (
-                <td className={CELL}>{amount(row.annuityIncome ?? 0)}</td>
-              )}
-              <td className={CELL}>{amount(row.savingsUsed)}</td>
-              <td className={CELL}>{optional(row.spending)}</td>
-              <td className={CELL}>{optional(settledAmount(row.net))}</td>
-              <td
-                className={`${CELL} font-semibold ${isShortfall(row.balance) ? 'text-red-600' : ''}`}
-              >
-                {optional(settledAmount(row.balance))}
-              </td>
-              {potOwners.map((person) => (
-                <td key={person.owner} className={CELL}>
-                  {amount(potLeft(row, person.owner))}
-                </td>
-              ))}
-              {showPot && (
-                <td className={CELL}>{formatMoney(row.pensionPot)}</td>
-              )}
-              <td className={CELL}>{optional(estates[i]?.estate ?? null)}</td>
-              <td className={CELL}>{optional(estates[i]?.tax ?? null)}</td>
-              <td className="whitespace-nowrap px-3 py-2 text-right">
-                <button
-                  type="button"
-                  onClick={() => downloadYearCsv(row, priceBasisLabel(people))}
-                  aria-label={t('pensionForecast.cash.downloadYearCsvLabel', {
-                    year: row.year,
-                  })}
-                  className="rounded-full border border-[var(--surface-card-border)] px-2 py-1 text-xs font-medium text-[var(--surface-card-color)]"
-                >
-                  {t('pensionForecast.cash.downloadYearCsv')}
-                </button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-function potLeft(row: CashflowRow, owner: string) {
-  return row.pensionPots.find((pot) => pot.owner === owner)?.balance ?? 0;
-}
-
-function PersonCell({
-  entry,
-  formatMoney,
-}: {
-  entry: CashflowEntry;
-  formatMoney: FormatMoney;
-}) {
-  const { t } = useTranslation();
-  const note = 'block text-xs text-[var(--surface-muted-color)]';
-  const survivor = (entry.survivorDb ?? 0) + (entry.survivorAnnuity ?? 0);
-  return (
-    <td className={CELL}>
-      {entry.status === 'ended' ? '—' : formatMoney(entry.income)}
-      <span className={note}>
-        {t(`pensionForecast.combine.status.${entry.status}`, {
-          age: entry.age,
-        })}
-      </span>
-      {entry.tax >= 0.5 && (
-        <span className={note}>
-          {t('pensionForecast.combine.afterTax', {
-            tax: formatMoney(entry.tax),
-          })}
-        </span>
-      )}
-      {survivor >= 0.5 && (
-        <span className={note}>
-          {t('pensionForecast.combine.survivorPensionCell', {
-            amount: formatMoney(survivor),
-          })}
-        </span>
-      )}
-      {entry.potEmpty && (
-        <span className={note}>
-          {t('pensionForecast.combine.potEmptyCell')}
-        </span>
-      )}
-    </td>
-  );
 }

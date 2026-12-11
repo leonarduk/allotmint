@@ -19,7 +19,8 @@ A backup is a zip file named `allotmint-backup-<date>.zip`:
   only. A restore ignores them.
 
 The JSON documents in the archive are what get restored. The backup holds no secrets.
-A person with nothing saved is left out of the backup, and the download says so.
+An account holder with nothing a backup holds (an empty folder, or only the files listed
+under "Not included") is left out of the backup, and the download says so.
 
 ## Who can do what
 

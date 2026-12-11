@@ -149,7 +149,7 @@ def test_an_owner_with_nothing_saved_is_left_out_so_the_file_restores(local_back
     result = export_backup(stores, [ALICE, "nobody"])
 
     assert result.owners == [ALICE]
-    assert "nobody: nothing is saved for them, so they are not in this backup" in result.problems
+    assert "nobody: they have nothing a backup holds, so they are not in this one" in result.problems
     assert [owner.owner for owner in preview_restore(stores, result.archive, caller).owners] == [ALICE]
 
 

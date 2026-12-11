@@ -143,7 +143,7 @@ def export_backup(stores: BackupStores, owners: list[str], *, created_at: Option
         documents, unreadable = read_owner_documents(stores, owner)
         if not documents and not unreadable:
             # Listing them would make the file unusable: a restore refuses an owner it holds nothing for.
-            problems.append(f"{owner}: nothing is saved for them, so they are not in this backup")
+            problems.append(f"{owner}: they have nothing a backup holds, so they are not in this one")
             continue
         included.append(owner)
         problems.extend(f"{owner}/{path}: could not be read, so it is not in this backup" for path in unreadable)

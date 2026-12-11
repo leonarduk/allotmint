@@ -1861,7 +1861,8 @@
       },
       "takeHome": "Netto: {{takeHome}} pro Jahr ({{monthly}} pro Monat), nach {{pension}} Rentenbeitrag, {{tax}} Einkommensteuer und {{ni}} National Insurance.",
       "pensionTaxFree": "Rente steuerfrei entnommen",
-      "pensionTaxable": "Rente steuerpflichtig entnommen"
+      "pensionTaxable": "Rente steuerpflichtig entnommen",
+      "pensionPotLeft": "Verbleibender Rententopf"
     },
     "combine": {
       "label": "Gemeinsam planen mit (optional)",
@@ -1913,8 +1914,8 @@
       "verdictRetirementAge": "Diese Einschätzung geht vom Ruhestand mit {{age}} Jahren aus.",
       "verdictRetirementAges": "Diese Einschätzung geht von folgenden Rentenaltern aus: {{ages}}.",
       "wholeRetiredYear": "Es wird in ganzen Jahren gerechnet: Ab dem 1. Januar des Jahres, in dem jemand das Ruhestandsalter erreicht, endet das Gehalt und die Pensionstöpfe können (bei ausreichendem Alter) genutzt werden, auch wenn der Geburtstag später liegt.",
-      "savingsLast": "Unter diesen Annahmen reichen die Ersparnisse bis {{year}} ({{ages}}), dem Ende des Plans. Der niedrigste Stand beträgt {{lowest}} am Ende von {{lowestYear}}.",
-      "savingsThin": "Unter diesen Annahmen reichen die Ersparnisse bis {{year}} ({{ages}}), dem Ende des Plans, mit wenig oder keinem Spielraum. Der niedrigste Kontostand liegt bei etwa {{lowest}} Ende {{lowestYear}}.",
+      "savingsLast": "Unter diesen Annahmen reicht das Geld bis {{year}} ({{ages}}), dem Ende des Plans.",
+      "savingsThin": "Unter diesen Annahmen reicht das Geld bis {{year}} ({{ages}}), dem Ende des Plans, mit wenig oder keinem Spielraum.",
       "savingsRunOut": "Unter diesen Annahmen sind die Ersparnisse {{year}} aufgebraucht ({{ages}}); danach übersteigen die Ausgaben das Einkommen.",
       "withoutLumpSums": "Ohne die erwarteten Einmalzahlungen:",
       "lumpSumRelianceRunOut_one": "Dieser Plan stützt sich auf {{count}} erwartete Einmalzahlung; ohne sie sind die Ersparnisse {{year}} aufgebraucht.",
@@ -1925,7 +1926,13 @@
       "periodsSummary_one": "Einkommen und Ausgaben je Jahr ({{count}} Zeitraum)",
       "periodsSummary_other": "Einkommen und Ausgaben je Jahr ({{count}} Zeiträume)",
       "breakdownNote": "Dies sind Beträge vor Steuern; die Zeile {{year}} der Cashflow-Tabelle unten zeigt das Einkommen jeder Person nach geschätzter Einkommensteuer. Die Haushaltsausgaben in diesem Jahr betragen {{spending}}, davon werden {{savings}} aus Ersparnissen gedeckt.",
-      "missingBudget": "Kein Budget gespeichert, daher sind die Ausgaben unbekannt: In den Erwerbsjahren stehen sie als „—“ und das Guthaben bewegt sich nicht. Erfassen Sie das Haushaltsbudget, um zu sehen, ob der Plan trägt."
+      "missingBudget": "Kein Budget gespeichert, daher sind die Ausgaben unbekannt: In den Erwerbsjahren stehen sie als „—“ und das Guthaben bewegt sich nicht. Erfassen Sie das Haushaltsbudget, um zu sehen, ob der Plan trägt.",
+      "savingsUsedUp": "Unter diesen Annahmen reicht das Geld bis {{year}} ({{ages}}), dem Ende des Plans. Die Ersparnisse sind Ende {{usedUpYear}} aufgebraucht, den Rest zahlen die Renten.",
+      "moneyLowest": "Am niedrigsten Punkt, Ende {{year}}, können {{total}} entnommen werden: {{pots}} aus Rententöpfen (vor Steuern) und {{savings}} aus Ersparnissen.",
+      "moneyAtEnd": "Ende {{year}} bleiben {{total}} übrig: {{pots}} in Rententöpfen (vor Steuern) und {{savings}} an Ersparnissen.",
+      "moneyLowestAtEnd": "Der niedrigste Punkt ist das Ende des Plans, {{year}}, mit {{total}}: {{pots}} in Rententöpfen (vor Steuern) und {{savings}} an Ersparnissen.",
+      "moneyLocked": "Am niedrigsten Punkt liegen weitere {{locked}} in Rententöpfen, auf die noch nicht zugegriffen werden kann.",
+      "potsAfterRunOut": "Die Rententöpfe enthalten Ende {{year}} noch {{pots}}."
     },
     "settings": {
       "autoSaved": "Ihre Einstellungen werden automatisch gespeichert.",
@@ -2080,9 +2087,9 @@
       "button": "Varianten vergleichen",
       "atChosen": "Rente mit {{age}} (Ihr Plan):",
       "atAge": "Rente mit {{age}}:",
-      "thin": "die Ersparnisse reichen bis zum Ende des Plans mit wenig oder keinem Spielraum; der niedrigste Kontostand liegt bei etwa {{lowest}}.",
+      "thin": "das Geld reicht bis zum Ende des Plans, mit wenig oder keinem Spielraum; aus Renten und Ersparnissen können am niedrigsten Punkt etwa {{lowest}} entnommen werden, und am Ende bleiben {{left}}.",
       "runOut": "die Ersparnisse sind {{year}} aufgebraucht ({{ages}}); der niedrigste Stand beträgt {{lowest}}.",
-      "lasts": "die Ersparnisse reichen bis zum Ende des Plans; der niedrigste Stand beträgt {{lowest}}.",
+      "lasts": "das Geld reicht bis zum Ende des Plans; aus Renten und Ersparnissen können mindestens {{lowest}} entnommen werden, und am Ende bleiben {{left}}.",
       "unknown": "der Stand der Ersparnisse ist unbekannt, daher wird kein Vergleich angezeigt.",
       "failed": "für diese Änderung konnte keine Prognose erstellt werden.",
       "atChosenNamed": "{{name}}: Rente mit {{age}} (Ihr Plan):",
@@ -2094,7 +2101,8 @@
       "noLumpSumsEntered": "im Planzeitraum liegen keine erwarteten Einmalzahlungen, es gibt also nichts wegzulassen.",
       "growth": "Anlagewachstum der Rente {{to}} % pro Jahr statt {{from}} %:",
       "growthLowestLabel": "Niedrigeres Anlagewachstum der Rente:",
-      "growthLowest": "Ihr Plan verwendet bereits die niedrigste Wachstumsannahme, eine Stufe darunter gibt es nicht."
+      "growthLowest": "Ihr Plan verwendet bereits die niedrigste Wachstumsannahme, eine Stufe darunter gibt es nicht.",
+      "usedUp": "das Geld reicht bis zum Ende des Plans; die Ersparnisse sind Ende {{year}} aufgebraucht, den Rest zahlen die Renten. Mindestens {{lowest}} können entnommen werden, und am Ende bleiben {{left}}."
     },
     "jumpToResult": "Zum Ergebnis springen",
     "forecastButton": "Prognose",
@@ -3591,7 +3599,7 @@
       "stepYear": "In jedem Kalenderjahr werden das Einkommen nach Steuern (Gehalt während der Arbeit, Renten und Rentenentnahmen) und Einmalzahlungen addiert und die Ausgaben abgezogen. Der Rest verändert die Ersparnisse.",
       "stepPartYear": "{{year}} zählt nur der Teil des Jahres ab dem {{date}}.",
       "stepRunOut": "Die Ersparnisse sind im ersten Jahr aufgebraucht, in dem der Stand am Jahresende unter null liegt.",
-      "stepThin": "Werden sie nie aufgebraucht, nennt das Ergebnis den niedrigsten Stand am Jahresende und bezeichnet den Puffer als knapp, wenn er unter {{pct}} % der Ausgaben dieses Jahres liegt.",
+      "stepThin": "Wenn sie nie ausgehen, nennt das Ergebnis, was in Rententöpfen und Ersparnissen bleibt, und nennt den Spielraum knapp, wenn Ersparnisse plus verfügbare Rententöpfe unter {{pct}} % der Ausgaben des Jahres fallen.",
       "stepLumpSums": "Dieselben Jahre werden noch einmal ohne erwartete Einmalzahlungen berechnet, um zu sehen, wie sehr das Ergebnis davon abhängt.",
       "stepTodaysMoney": "Alle Beträge sind in heutigem Geld, bereinigt um {{pct}} % Inflation pro Jahr.",
       "household": "Haushalt",

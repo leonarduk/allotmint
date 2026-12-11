@@ -1861,7 +1861,8 @@
       },
       "takeHome": "Líquido: {{takeHome}} por ano ({{monthly}} por mês), após {{pension}} de pensão, {{tax}} de imposto sobre o rendimento e {{ni}} de National Insurance.",
       "pensionTaxFree": "Reforma levantada sem impostos",
-      "pensionTaxable": "Reforma levantada tributável"
+      "pensionTaxable": "Reforma levantada tributável",
+      "pensionPotLeft": "Fundo de pensões restante"
     },
     "combine": {
       "label": "Planear em conjunto com (opcional)",
@@ -1913,8 +1914,8 @@
       "verdictRetirementAge": "Esta avaliação pressupõe a reforma aos {{age}} anos.",
       "verdictRetirementAges": "Esta avaliação pressupõe as seguintes idades de reforma: {{ages}}.",
       "wholeRetiredYear": "Contam-se anos completos: a partir de 1 de janeiro do ano em que alguém atinge a idade de reforma, o salário termina e os fundos de pensões podem ser usados (se a idade o permitir), mesmo que o aniversário seja mais tarde.",
-      "savingsLast": "Com estes pressupostos, as poupanças duram até {{year}} ({{ages}}), o fim do plano. O saldo mais baixo é {{lowest}}, no fim de {{lowestYear}}.",
-      "savingsThin": "Com estes pressupostos, as poupanças chegam até {{year}} ({{ages}}), o fim do plano, com pouca ou nenhuma margem. O saldo mais baixo é de cerca de {{lowest}}, no final de {{lowestYear}}.",
+      "savingsLast": "Com estes pressupostos, o dinheiro dura até {{year}} ({{ages}}), o fim do plano.",
+      "savingsThin": "Com estes pressupostos, o dinheiro chega até {{year}} ({{ages}}), o fim do plano, com pouca ou nenhuma margem.",
       "savingsRunOut": "Com estes pressupostos, as poupanças esgotam-se em {{year}} ({{ages}}); depois disso, a despesa excede o rendimento.",
       "withoutLumpSums": "Sem as somas pontuais previstas:",
       "lumpSumRelianceRunOut_one": "Este plano depende de {{count}} pagamento único esperado; sem ele, as poupanças esgotam-se em {{year}}.",
@@ -1925,7 +1926,13 @@
       "periodsSummary_one": "Rendimento e despesa ano a ano ({{count}} período)",
       "periodsSummary_other": "Rendimento e despesa ano a ano ({{count}} períodos)",
       "breakdownNote": "Estes são valores antes de impostos; a linha de {{year}} da tabela de fluxo de caixa abaixo mostra o rendimento de cada pessoa após o imposto sobre o rendimento estimado. A despesa do agregado nesse ano é {{spending}}, dos quais {{savings}} são cobertos por poupanças.",
-      "missingBudget": "Sem orçamento guardado, a despesa é desconhecida: nos anos de trabalho aparece «—» e o saldo de poupança não se altera. Indique o orçamento do agregado para ver se o plano se sustenta."
+      "missingBudget": "Sem orçamento guardado, a despesa é desconhecida: nos anos de trabalho aparece «—» e o saldo de poupança não se altera. Indique o orçamento do agregado para ver se o plano se sustenta.",
+      "savingsUsedUp": "Com estes pressupostos, o dinheiro dura até {{year}} ({{ages}}), o fim do plano. As poupanças esgotam-se no fim de {{usedUpYear}} e as pensões pagam o resto.",
+      "moneyLowest": "No ponto mais baixo, no fim de {{year}}, podem ser levantados {{total}}: {{pots}} dos fundos de pensões (antes de impostos) e {{savings}} de poupanças.",
+      "moneyAtEnd": "No fim de {{year}} restam {{total}}: {{pots}} em fundos de pensões (antes de impostos) e {{savings}} em poupanças.",
+      "moneyLowestAtEnd": "O ponto mais baixo é o fim do plano, {{year}}, quando restam {{total}}: {{pots}} em fundos de pensões (antes de impostos) e {{savings}} em poupanças.",
+      "moneyLocked": "No ponto mais baixo há ainda {{locked}} em fundos de pensões que não podem ser levantados.",
+      "potsAfterRunOut": "Os fundos de pensões ainda têm {{pots}} no fim de {{year}}."
     },
     "settings": {
       "autoSaved": "As suas definições são guardadas automaticamente.",
@@ -2080,9 +2087,9 @@
       "button": "Comparar cenários",
       "atChosen": "Reforma aos {{age}} anos (o seu plano):",
       "atAge": "Reforma aos {{age}} anos:",
-      "thin": "as poupanças chegam ao fim do plano com pouca ou nenhuma margem; o saldo mais baixo é de cerca de {{lowest}}.",
+      "thin": "o dinheiro chega ao fim do plano com pouca ou nenhuma margem; o mínimo que pode ser levantado de pensões e poupanças é de cerca de {{lowest}}, e no fim restam {{left}}.",
       "runOut": "as poupanças esgotam-se em {{year}} ({{ages}}); o saldo mais baixo é de {{lowest}}.",
-      "lasts": "as poupanças duram até ao fim do plano; o saldo mais baixo é {{lowest}}.",
+      "lasts": "o dinheiro dura até ao fim do plano; o mínimo que pode ser levantado de pensões e poupanças é {{lowest}}, e no fim restam {{left}}.",
       "unknown": "o saldo das poupanças é desconhecido, por isso não é mostrada comparação.",
       "failed": "não foi possível prever esta alteração.",
       "atChosenNamed": "{{name}}: reforma aos {{age}} anos (o seu plano):",
@@ -2094,7 +2101,8 @@
       "noLumpSumsEntered": "não há somas pontuais previstas dentro do plano, por isso não há nada a retirar.",
       "growth": "Crescimento do investimento da pensão de {{to}}% ao ano em vez de {{from}}%:",
       "growthLowestLabel": "Menor crescimento do investimento da pensão:",
-      "growthLowest": "o seu plano já usa a opção de crescimento mais baixa, por isso não há um nível inferior."
+      "growthLowest": "o seu plano já usa a opção de crescimento mais baixa, por isso não há um nível inferior.",
+      "usedUp": "o dinheiro dura até ao fim do plano; as poupanças esgotam-se no fim de {{year}} e as pensões pagam o resto. O mínimo que pode ser levantado é {{lowest}}, e no fim restam {{left}}."
     },
     "jumpToResult": "Ir para o resultado",
     "forecastButton": "Prever",
@@ -3591,7 +3599,7 @@
       "stepYear": "Em cada ano civil somam-se o rendimento após impostos (salário enquanto trabalha, pensões e levantamentos da pensão) e qualquer montante único, e subtraem-se as despesas. O que sobra altera as poupanças.",
       "stepPartYear": "{{year}} conta apenas a parte do ano a partir de {{date}}.",
       "stepRunOut": "As poupanças esgotam-se no primeiro ano em que o saldo no fim do ano fica abaixo de zero.",
-      "stepThin": "Se nunca se esgotarem, o resultado indica o saldo mais baixo no fim do ano e considera a margem reduzida quando é inferior a {{pct}}% das despesas desse ano.",
+      "stepThin": "Se nunca se esgotarem, o resultado indica o que resta em fundos de pensões e poupanças, e considera a margem curta quando as poupanças mais os fundos que podem ser levantados ficam abaixo de {{pct}}% da despesa desse ano.",
       "stepLumpSums": "Os mesmos anos são calculados novamente sem os montantes únicos esperados, para ver quanto o resultado depende deles.",
       "stepTodaysMoney": "Todos os montantes estão em dinheiro de hoje, descontando {{pct}}% de inflação por ano.",
       "household": "Agregado familiar",

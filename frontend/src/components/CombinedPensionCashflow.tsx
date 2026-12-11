@@ -1003,6 +1003,7 @@ function CashflowTable({
     (row) => row.taxFreeDrawn + row.taxableDrawn > 0
   );
   const showAnnuity = rows.some((row) => row.annuityIncome);
+  const showPot = showWithdrawals || rows.some((row) => row.pensionPot > 0);
   const columns = [
     ...people.map((person) => ({ key: person.owner, label: person.name })),
     { key: 'lumpSum', label: t('pensionForecast.cash.lumpColumn') },
@@ -1019,6 +1020,9 @@ function CashflowTable({
     { key: 'spending', label: t('pensionForecast.cash.spending') },
     { key: 'net', label: t('pensionForecast.cash.net') },
     { key: 'balance', label: t('pensionForecast.cash.balance') },
+    ...(showPot
+      ? [{ key: 'pensionPot', label: t('pensionForecast.cash.pensionPotLeft') }]
+      : []),
   ];
   const optional = (value: number | null) =>
     value === null ? '—' : formatMoney(value);
@@ -1079,6 +1083,9 @@ function CashflowTable({
               >
                 {optional(settledAmount(row.balance))}
               </td>
+              {showPot && (
+                <td className={CELL}>{formatMoney(row.pensionPot)}</td>
+              )}
               <td className="whitespace-nowrap px-3 py-2 text-right">
                 <button
                   type="button"

@@ -1497,9 +1497,11 @@ describe("PensionForecast page", () => {
     const futureWithin = within(futurePanel);
     expect(futureWithin.getByText(/^pension pot$/i)).toBeInTheDocument();
     expect(futureWithin.getByText("£123.00")).toBeInTheDocument();
-    expect(futureWithin.getByText(/projected pot at 65/i)).toBeInTheDocument();
-    // projected_pot_gbp already includes the current pot (#10764).
-    expect(futureWithin.getByText("£40,000.00")).toBeInTheDocument();
+    // projected_pot_gbp already includes the current pot (#10764). The cashflow
+    // table repeats the figure as the pot left, so read it beside its label.
+    expect(
+      futureWithin.getByText(/projected pot at 65/i).parentElement,
+    ).toHaveTextContent("£40,000.00");
     expect(futureWithin.queryByText("£40,123.00")).not.toBeInTheDocument();
     await screen.findByText("Retirement income breakdown");
     expect(
@@ -1555,8 +1557,8 @@ describe("PensionForecast page", () => {
       name: /see what retirement could look like/i,
     });
     const futureWithin = within(futurePanel);
-    await futureWithin.findByText(/projected pot at 67/i);
-    expect(futureWithin.getByText("£1,807,532.00")).toBeInTheDocument();
+    const label = await futureWithin.findByText(/projected pot at 67/i);
+    expect(label.parentElement).toHaveTextContent("£1,807,532.00");
     expect(futureWithin.queryByText("£2,580,960.88")).not.toBeInTheDocument();
   });
 
@@ -2999,7 +3001,7 @@ describe("PensionForecast what-if comparison (#11871, #12076)", () => {
     const line = (label: string) =>
       screen.getByText(label).closest("li")?.textContent;
     expect(line("Retiring at 60 (your plan):")).toContain(
-      "the savings reach the end of the plan",
+      "the money lasts to the end of the plan",
     );
     expect(line("Pension investment growth 3% a year instead of 5%:")).toContain(
       "the savings run out",

@@ -1861,7 +1861,8 @@
       },
       "takeHome": "Neto: {{takeHome}} al año ({{monthly}} al mes), tras {{pension}} de pensión, {{tax}} de impuesto sobre la renta y {{ni}} de National Insurance.",
       "pensionTaxFree": "Pensión retirada sin impuestos",
-      "pensionTaxable": "Pensión retirada sujeta a impuestos"
+      "pensionTaxable": "Pensión retirada sujeta a impuestos",
+      "pensionPotLeft": "Fondo de pensiones restante"
     },
     "combine": {
       "label": "Planificar junto con (opcional)",
@@ -1913,8 +1914,8 @@
       "verdictRetirementAge": "Esta valoración supone la jubilación a los {{age}} años.",
       "verdictRetirementAges": "Esta valoración supone estas edades de jubilación: {{ages}}.",
       "wholeRetiredYear": "Se cuentan años completos: desde el 1 de enero del año en que alguien alcanza su edad de jubilación, deja de cobrar sueldo y puede disponer de sus fondos de pensiones (si tiene la edad suficiente), aunque el cumpleaños sea más tarde.",
-      "savingsLast": "Con estos supuestos, los ahorros duran hasta {{year}} ({{ages}}), el final del plan. El saldo más bajo es {{lowest}}, a finales de {{lowestYear}}.",
-      "savingsThin": "Con estos supuestos, los ahorros llegan hasta {{year}} ({{ages}}), el final del plan, con poco o ningún margen. El saldo más bajo es de unos {{lowest}}, a finales de {{lowestYear}}.",
+      "savingsLast": "Con estos supuestos, el dinero dura hasta {{year}} ({{ages}}), el final del plan.",
+      "savingsThin": "Con estos supuestos, el dinero llega hasta {{year}} ({{ages}}), el final del plan, con poco o ningún margen.",
       "savingsRunOut": "Con estos supuestos, los ahorros se agotan en {{year}} ({{ages}}); después, el gasto supera los ingresos.",
       "withoutLumpSums": "Sin las sumas puntuales previstas:",
       "lumpSumRelianceRunOut_one": "Este plan depende de {{count}} pago único esperado; sin él, los ahorros se agotan en {{year}}.",
@@ -1925,7 +1926,13 @@
       "periodsSummary_one": "Ingresos y gasto año a año ({{count}} periodo)",
       "periodsSummary_other": "Ingresos y gasto año a año ({{count}} periodos)",
       "breakdownNote": "Estos importes son antes de impuestos; la fila {{year}} de la tabla de flujo de caja de abajo muestra los ingresos de cada persona tras el impuesto sobre la renta estimado. El gasto del hogar ese año es {{spending}}, de los cuales {{savings}} se cubren con ahorros.",
-      "missingBudget": "No hay presupuesto guardado, así que el gasto es desconocido: los años de trabajo muestran «—» y el saldo de ahorros no se mueve. Indique el presupuesto del hogar para ver si el plan se sostiene."
+      "missingBudget": "No hay presupuesto guardado, así que el gasto es desconocido: los años de trabajo muestran «—» y el saldo de ahorros no se mueve. Indique el presupuesto del hogar para ver si el plan se sostiene.",
+      "savingsUsedUp": "Con estos supuestos, el dinero dura hasta {{year}} ({{ages}}), el final del plan. Los ahorros se agotan a finales de {{usedUpYear}} y las pensiones pagan el resto.",
+      "moneyLowest": "En el punto más bajo, a finales de {{year}}, se pueden retirar {{total}}: {{pots}} de los fondos de pensiones (antes de impuestos) y {{savings}} de ahorros.",
+      "moneyAtEnd": "A finales de {{year}} quedan {{total}}: {{pots}} en fondos de pensiones (antes de impuestos) y {{savings}} en ahorros.",
+      "moneyLowestAtEnd": "El punto más bajo es el final del plan, {{year}}, cuando quedan {{total}}: {{pots}} en fondos de pensiones (antes de impuestos) y {{savings}} en ahorros.",
+      "moneyLocked": "En el punto más bajo hay además {{locked}} en fondos de pensiones que todavía no se pueden retirar.",
+      "potsAfterRunOut": "Los fondos de pensiones aún tienen {{pots}} a finales de {{year}}."
     },
     "settings": {
       "autoSaved": "Tus ajustes se guardan automáticamente.",
@@ -2080,9 +2087,9 @@
       "button": "Comparar escenarios",
       "atChosen": "Jubilación a los {{age}} (su plan):",
       "atAge": "Jubilación a los {{age}}:",
-      "thin": "los ahorros llegan al final del plan con poco o ningún margen; el saldo más bajo es de unos {{lowest}}.",
+      "thin": "el dinero llega al final del plan con poco o ningún margen; lo mínimo que se puede retirar de pensiones y ahorros es de unos {{lowest}}, y al final quedan {{left}}.",
       "runOut": "los ahorros se agotan en {{year}} ({{ages}}); el saldo más bajo es {{lowest}}.",
-      "lasts": "los ahorros duran hasta el final del plan; el saldo más bajo es {{lowest}}.",
+      "lasts": "el dinero dura hasta el final del plan; lo mínimo que se puede retirar de pensiones y ahorros es {{lowest}}, y al final quedan {{left}}.",
       "unknown": "no se conoce el saldo de los ahorros, así que no se muestra comparación.",
       "failed": "no se pudo calcular la previsión para este cambio.",
       "atChosenNamed": "{{name}}: jubilación a los {{age}} (su plan):",
@@ -2094,7 +2101,8 @@
       "noLumpSumsEntered": "no hay sumas puntuales previstas dentro del plan, así que no hay nada que quitar.",
       "growth": "Crecimiento de la inversión de la pensión del {{to}} % anual en lugar del {{from}} %:",
       "growthLowestLabel": "Menor crecimiento de la inversión de la pensión:",
-      "growthLowest": "su plan ya usa la opción de crecimiento más baja, así que no hay un nivel inferior."
+      "growthLowest": "su plan ya usa la opción de crecimiento más baja, así que no hay un nivel inferior.",
+      "usedUp": "el dinero dura hasta el final del plan; los ahorros se agotan a finales de {{year}} y las pensiones pagan el resto. Lo mínimo que se puede retirar es {{lowest}}, y al final quedan {{left}}."
     },
     "jumpToResult": "Ir al resultado",
     "forecastButton": "Pronosticar",
@@ -3591,7 +3599,7 @@
       "stepYear": "Cada año natural se suman los ingresos después de impuestos (sueldo mientras se trabaja, pensiones y retiradas de la pensión) y cualquier cantidad única, y se restan los gastos. Lo que queda cambia los ahorros.",
       "stepPartYear": "{{year}} cuenta solo la parte del año desde el {{date}}.",
       "stepRunOut": "Los ahorros se agotan el primer año en que el saldo al final del año es inferior a cero.",
-      "stepThin": "Si nunca se agotan, el resultado indica el saldo de fin de año más bajo y califica el margen de ajustado cuando es inferior al {{pct}} % del gasto de ese año.",
+      "stepThin": "Si nunca se agotan, el resultado indica lo que queda en fondos de pensiones y ahorros, y considera escaso el margen cuando los ahorros más los fondos que se pueden retirar bajan del {{pct}} % del gasto de ese año.",
       "stepLumpSums": "Los mismos años se calculan de nuevo sin las cantidades únicas previstas, para ver cuánto depende el resultado de ellas.",
       "stepTodaysMoney": "Todos los importes están en dinero de hoy, descontando un {{pct}} % de inflación al año.",
       "household": "Hogar",

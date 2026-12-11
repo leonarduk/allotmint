@@ -4,13 +4,15 @@ import {
   savingsOutlook,
   type CashflowPerson,
   type CashflowRow,
+  type MoneyLeft,
+  type SavingsOutlook,
 } from '../utils/pensionCashflow';
 
 /**
- * The one-line savings verdict for a household cashflow (#11869): whether the
- * savings last, and how low they get. Pension Forecast and the plan status
- * (#12071) both word it here, so the two cannot disagree. Null when no row has
- * a known balance.
+ * The savings verdict for a household cashflow (#11869): whether the money
+ * lasts, and what is left in pension pots and savings at the lowest point and
+ * at the end (#12119). Pension Forecast and the plan status (#12071) both word
+ * it here, so the two cannot disagree. Null when no row has a known balance.
  */
 export function savingsVerdictText(
   t: TFunction,
@@ -20,24 +22,64 @@ export function savingsVerdictText(
 ): string | null {
   const outlook = savingsOutlook(rows);
   if (!outlook) return null;
+  const { runOutYear, usedUpYear, thin, end } = outlook;
   const last = rows[rows.length - 1].year;
-  if (outlook.runOutYear !== null) {
-    return t('pensionForecast.combine.savingsRunOut', {
-      year: outlook.runOutYear,
-      ages: agesIn(people, outlook.runOutYear),
+  if (runOutYear !== null) {
+    const text = t('pensionForecast.combine.savingsRunOut', {
+      year: runOutYear,
+      ages: agesIn(people, runOutYear),
     });
+    const pots = end.pots + end.locked;
+    if (pots < 0.5) return text;
+    const left = t('pensionForecast.combine.potsAfterRunOut', {
+      pots: formatMoney(pots),
+      year: end.year,
+    });
+    return `${text} ${left}`;
   }
-  return t(
-    outlook.thin
-      ? 'pensionForecast.combine.savingsThin'
-      : 'pensionForecast.combine.savingsLast',
-    {
-      year: last,
-      ages: agesIn(people, last),
-      lowest: formatMoney(Math.max(0, outlook.lowest.balance)),
-      lowestYear: outlook.lowest.year,
-    }
-  );
+  let headline = 'savingsLast';
+  if (usedUpYear !== null) headline = 'savingsUsedUp';
+  if (thin) headline = 'savingsThin';
+  const text = t(`pensionForecast.combine.${headline}`, {
+    year: last,
+    ages: agesIn(people, last),
+    usedUpYear,
+  });
+  return [text, ...moneyLeftText(t, outlook, formatMoney)].join(' ');
+}
+
+/** The sentences giving the lowest point and the end of the plan. */
+function moneyLeftText(
+  t: TFunction,
+  { lowestMoney, end }: SavingsOutlook,
+  formatMoney: (value: number) => string
+): string[] {
+  const sentence = (key: string, money: MoneyLeft, pots: number) =>
+    t(`pensionForecast.combine.${key}`, {
+      year: money.year,
+      total: formatMoney(money.savings + pots),
+      pots: formatMoney(pots),
+      savings: formatMoney(money.savings),
+    });
+  const locked = (money: MoneyLeft) =>
+    money.locked < 0.5
+      ? []
+      : [
+          t('pensionForecast.combine.moneyLocked', {
+            locked: formatMoney(money.locked),
+          }),
+        ];
+  if (lowestMoney.year === end.year) {
+    return [
+      sentence('moneyLowestAtEnd', end, end.pots),
+      ...locked(lowestMoney),
+    ];
+  }
+  return [
+    sentence('moneyLowest', lowestMoney, lowestMoney.pots),
+    ...locked(lowestMoney),
+    sentence('moneyAtEnd', end, end.pots + end.locked),
+  ];
 }
 
 /** The forecast's money format: pounds and pence, as the page shows them. */

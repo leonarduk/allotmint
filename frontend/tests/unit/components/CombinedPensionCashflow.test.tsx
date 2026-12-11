@@ -563,8 +563,8 @@ describe('CombinedPensionCashflow single-person household', () => {
         startingSavings: 500000,
         targetAnnual: 6000,
       });
-      expect(text).toContain('the savings last to');
-      expect(text).toContain('The lowest balance is');
+      expect(text).toContain('the money lasts to');
+      expect(text).toContain('The lowest point is the end of the plan');
       expect(text).not.toContain('Without the expected lump sums');
     });
 
@@ -647,20 +647,76 @@ describe('CombinedPensionCashflow single-person household', () => {
     it('says little or no margin, not simply "last", when the lowest balance is a sliver', () => {
       const text = run(36500);
       expect(text).toContain('with little or no margin');
-      expect(text).not.toContain('the savings last to');
+      expect(text).not.toContain('the money lasts to');
     });
 
     it('shows a lowest balance just below zero as £0.00, never negative', () => {
       const text = run(35999.96);
       expect(text).toContain('with little or no margin');
-      expect(text).toMatch(/lowest balance is about £0\.00/);
-      expect(text).not.toMatch(/lowest balance is (about )?(-£|£-|-)/);
+      expect(text).toContain('£0.00 in savings');
+      expect(text).not.toMatch(/(-£|£-)[\d.]+ in savings/);
     });
 
-    it('still says the savings last when there is a comfortable margin', () => {
+    it('still says the money lasts when there is a comfortable margin', () => {
       const text = run(90000);
-      expect(text).toContain('the savings last to');
+      expect(text).toContain('the money lasts to');
       expect(text).not.toContain('little or no margin');
+    });
+
+    // #12119: savings reach zero in year one, and the pot pays from then on.
+    describe('savings used up with pension pots remaining (#12119)', () => {
+      const pensioner = () => person({ pot: 500000, drawdown: 0, lastAge: 62 });
+      const options = {
+        currentMonthly: 1000,
+        startingSavings: 6000,
+        targetAnnual: 12000,
+      };
+
+      const planRows = (
+        who: CashflowPerson,
+        { targetAnnual, currentMonthly, startingSavings }: typeof options
+      ) =>
+        buildCashflow(
+          [who],
+          targetAnnual,
+          2026,
+          currentMonthly,
+          startingSavings,
+          { today: new Date(), drawdown: DEFAULT_DRAWDOWN }
+        );
+
+      it('names what is left and does not claim there is no margin', () => {
+        const rows = planRows(pensioner(), options);
+        const last = rows[rows.length - 1];
+        expect(last.balance).toBeCloseTo(0, 0);
+        expect(last.pensionPot).toBeGreaterThan(100000);
+
+        const text = cashflowText([pensioner()], options);
+        expect(text).not.toContain('little or no margin');
+        expect(text).toContain(
+          'Savings are used up at the end of 2026 and pensions pay the rest.'
+        );
+        expect(text).toContain(
+          `£${last.pensionPot.toFixed(2)} in pension pots (before any tax)`
+        );
+      });
+
+      it('shows the pot left in the cashflow table', () => {
+        const rows = planRows(pensioner(), options);
+        const { container } = renderWithI18n(
+          <CombinedPensionCashflow
+            people={[pensioner()]}
+            targetAnnual={options.targetAnnual}
+            budget={{ current_expenses_monthly: options.currentMonthly }}
+            isas={{ total: options.startingSavings }}
+            formatMoney={(value) => `£${value.toFixed(2)}`}
+          />
+        );
+        expect(container.textContent).toContain('Pension pot left');
+        expect(container.querySelector('tbody tr')?.textContent).toContain(
+          `£${rows[0].pensionPot.toFixed(2)}`
+        );
+      });
     });
   });
 

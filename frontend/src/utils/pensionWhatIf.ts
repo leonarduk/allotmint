@@ -27,7 +27,15 @@ export type WhatIfPlan = {
 export type WhatIfOutcome = {
   /** Null when savings never run out; undefined when the balance is unknown. */
   runOutYear: number | null | undefined;
+  /**
+   * Run out: the lowest savings balance. Otherwise the least in savings and
+   * drawable pension pots together (#12119).
+   */
   lowest: number | null;
+  /** Savings and pension pots left at the end of the plan. */
+  left: number | null;
+  /** First year savings are drawn down to nothing; null when never. */
+  usedUpYear: number | null;
   thin: boolean;
   /** Everyone's ages in the run-out year. */
   ages: string;
@@ -51,10 +59,26 @@ export function whatIfOutcome(
   rows: CashflowRow[]
 ): WhatIfOutcome {
   const outlook = savingsOutlook(rows);
+  if (!outlook) {
+    return {
+      runOutYear: undefined,
+      lowest: null,
+      left: null,
+      usedUpYear: null,
+      thin: false,
+      ages: '',
+    };
+  }
+  const { runOutYear, lowestMoney, end } = outlook;
   return {
-    runOutYear: outlook ? outlook.runOutYear : undefined,
-    lowest: outlook ? outlook.lowest.balance : null,
-    thin: outlook?.thin ?? false,
-    ages: outlook?.runOutYear ? agesIn(people, outlook.runOutYear) : '',
+    runOutYear,
+    lowest:
+      runOutYear === null
+        ? lowestMoney.savings + lowestMoney.pots
+        : outlook.lowest.balance,
+    left: end.savings + end.pots + end.locked,
+    usedUpYear: outlook.usedUpYear,
+    thin: outlook.thin,
+    ages: runOutYear === null ? '' : agesIn(people, runOutYear),
   };
 }

@@ -99,6 +99,8 @@ export type CashflowRow = {
   taxableDrawn: number;
   /** Total defined contribution pot balance left after this year's draw. */
   pensionPot: number;
+  /** The part of `pensionPot` that can be drawn this year (past access age). */
+  drawablePot: number;
   /** Each owner's own pot balance left, so the chart can stack them separately. */
   pensionPots: Array<{ owner: string; balance: number }>;
   /**
@@ -862,6 +864,14 @@ function cashflowYear(
   const shown = (pot: Pot) =>
     Math.max(workingBalance(pot, people, statuses, year) ?? pot.balance, 0);
   const pensionPot = pots.reduce((sum, pot) => sum + shown(pot), 0);
+  const drawable = (pot: Pot) =>
+    pot.passedAtAge !== null ||
+    bases.some(
+      (base) => base.person.owner === pot.holder && canDrawOwnPot(base)
+    );
+  const drawablePot = pots
+    .filter(drawable)
+    .reduce((sum, pot) => sum + shown(pot), 0);
   const pensionPots = people.map((person) => ({
     owner: person.owner,
     balance: pots
@@ -881,6 +891,7 @@ function cashflowYear(
     lumpSum,
     spending,
     pensionPot,
+    drawablePot,
     pensionPots,
     survivor,
     emptied: draws.flatMap((draw) => draw.emptied),
@@ -1081,41 +1092,81 @@ export function settledAmount(amount: number | null): number | null {
   return 0;
 }
 
-/** Whether the savings balance lasts, and how low it gets. */
+/** What is left at the end of one year: savings and pension pots. */
+export type MoneyLeft = {
+  year: number;
+  /** Savings at year end, never below zero. */
+  savings: number;
+  /** Pension pots that can be drawn that year, before any tax. */
+  pots: number;
+  /** Pension pots still locked before the access age or retirement. */
+  locked: number;
+};
+
+/** Whether the money lasts, and how low savings and pensions get. */
 export type SavingsOutlook = {
   /** First year the balance is below zero (past rounding); null when never. */
   runOutYear: number | null;
-  /** The year-end balance at its lowest. */
+  /** The year-end savings balance at its lowest. */
   lowest: { year: number; balance: number };
+  /** The year with least savings and drawable pension pots together. */
+  lowestMoney: MoneyLeft;
+  /** The final year with a known balance. */
+  end: MoneyLeft;
+  /** First year savings are drawn down to nothing; null when never. */
+  usedUpYear: number | null;
   /**
-   * True when the balance never runs out but its lowest point is under a
-   * tenth of that year's spending (or at or below zero), so there is no
-   * real margin (#11886).
+   * True when the money never runs out but savings plus drawable pots fall
+   * under a tenth of that year's spending (or to nothing), so there is no
+   * real margin (#11886, #12119).
    */
   thin: boolean;
 };
 
-/** A lowest balance under this share of a year's spending counts as no margin. */
+/** Money left under this share of a year's spending counts as no margin. */
 export const THIN_MARGIN_SHARE = 0.1;
 
+type KnownRow = CashflowRow & { balance: number };
+
+const moneyLeft = (row: KnownRow): MoneyLeft => ({
+  year: row.year,
+  savings: Math.max(row.balance, 0),
+  pots: row.drawablePot,
+  locked: Math.max(row.pensionPot - row.drawablePot, 0),
+});
+
+const reachable = (money: MoneyLeft) => money.savings + money.pots;
+
 /**
- * Plain facts about the savings balance across the cashflow rows (#11869).
- * Null when no row has a known balance, so nothing is claimed about it.
+ * Plain facts about what is left across the cashflow rows (#11869). Savings
+ * reaching zero is not running out while pensions still cover spending: that
+ * shows as a balance below zero only once they no longer can. Null when no row
+ * has a known balance, so nothing is claimed about it.
  */
 export function savingsOutlook(rows: CashflowRow[]): SavingsOutlook | null {
-  const known = rows.filter(
-    (row): row is CashflowRow & { balance: number } => row.balance !== null
-  );
+  const known = rows.filter((row): row is KnownRow => row.balance !== null);
   if (known.length === 0) return null;
   const lowest = known.reduce((low, row) =>
     row.balance < low.balance ? row : low
   );
+  const tightest = known.reduce((low, row) =>
+    reachable(moneyLeft(row)) < reachable(moneyLeft(low)) ? row : low
+  );
   const runOut = known.find((row) => isShortfall(row.balance));
-  const margin = Math.max(0.5, (lowest.spending ?? 0) * THIN_MARGIN_SHARE);
+  const usedUp = known.find(
+    (row) => row.savingsUsed > NIL_ROUNDING && row.balance <= NIL_ROUNDING
+  );
+  const margin = Math.max(
+    NIL_ROUNDING,
+    (tightest.spending ?? 0) * THIN_MARGIN_SHARE
+  );
   return {
     runOutYear: runOut ? runOut.year : null,
     lowest: { year: lowest.year, balance: lowest.balance },
-    thin: !runOut && lowest.balance < margin,
+    lowestMoney: moneyLeft(tightest),
+    end: moneyLeft(known[known.length - 1]),
+    usedUpYear: usedUp ? usedUp.year : null,
+    thin: !runOut && reachable(moneyLeft(tightest)) < margin,
   };
 }
 

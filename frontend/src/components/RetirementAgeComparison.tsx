@@ -67,7 +67,7 @@ function outcomeText(
   outcome: WhatIfOutcome,
   formatMoney: Props['formatMoney']
 ): string {
-  const { runOutYear, lowest, thin, ages } = outcome;
+  const { runOutYear, lowest, left, usedUpYear, thin, ages } = outcome;
   if (runOutYear === undefined) return t('pensionForecast.compare.unknown');
   if (runOutYear !== null) {
     return t('pensionForecast.compare.runOut', {
@@ -76,10 +76,13 @@ function outcomeText(
       lowest: formatMoney(lowest ?? 0),
     });
   }
-  return t(
-    thin ? 'pensionForecast.compare.thin' : 'pensionForecast.compare.lasts',
-    { lowest: formatMoney(Math.max(0, lowest ?? 0)) }
-  );
+  let key = usedUpYear === null ? 'lasts' : 'usedUp';
+  if (thin) key = 'thin';
+  return t(`pensionForecast.compare.${key}`, {
+    year: usedUpYear,
+    lowest: formatMoney(lowest ?? 0),
+    left: formatMoney(left ?? 0),
+  });
 }
 
 /** The plan's own verdict, then one line for each other retirement age. */

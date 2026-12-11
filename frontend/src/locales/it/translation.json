@@ -1861,7 +1861,8 @@
       },
       "takeHome": "Netto: {{takeHome}} l'anno ({{monthly}} al mese), dopo {{pension}} di pensione, {{tax}} di imposta sul reddito e {{ni}} di National Insurance.",
       "pensionTaxFree": "Pensione prelevata esentasse",
-      "pensionTaxable": "Pensione prelevata tassabile"
+      "pensionTaxable": "Pensione prelevata tassabile",
+      "pensionPotLeft": "Montante pensionistico residuo"
     },
     "combine": {
       "label": "Pianifica insieme a (facoltativo)",
@@ -1913,8 +1914,8 @@
       "verdictRetirementAge": "Questa valutazione presuppone il pensionamento a {{age}} anni.",
       "verdictRetirementAges": "Questa valutazione presuppone le seguenti età di pensionamento: {{ages}}.",
       "wholeRetiredYear": "Si contano anni interi: dal 1° gennaio dell'anno in cui una persona raggiunge l'età di pensionamento, lo stipendio cessa e i fondi pensione sono utilizzabili (se l'età lo consente), anche se il compleanno è più avanti.",
-      "savingsLast": "Con queste ipotesi i risparmi durano fino al {{year}} ({{ages}}), la fine del piano. Il saldo più basso è {{lowest}}, a fine {{lowestYear}}.",
-      "savingsThin": "Con queste ipotesi i risparmi arrivano fino al {{year}} ({{ages}}), la fine del piano, con poco o nessun margine. Il saldo più basso è di circa {{lowest}}, a fine {{lowestYear}}.",
+      "savingsLast": "Con queste ipotesi il denaro dura fino al {{year}} ({{ages}}), la fine del piano.",
+      "savingsThin": "Con queste ipotesi il denaro arriva fino al {{year}} ({{ages}}), la fine del piano, con poco o nessun margine.",
       "savingsRunOut": "Con queste ipotesi i risparmi si esauriscono nel {{year}} ({{ages}}); dopo, la spesa supera il reddito.",
       "withoutLumpSums": "Senza le somme una tantum previste:",
       "lumpSumRelianceRunOut_one": "Questo piano dipende da {{count}} somma una tantum prevista; senza di essa i risparmi si esauriscono nel {{year}}.",
@@ -1925,7 +1926,13 @@
       "periodsSummary_one": "Reddito e spesa anno per anno ({{count}} periodo)",
       "periodsSummary_other": "Reddito e spesa anno per anno ({{count}} periodi)",
       "breakdownNote": "Sono importi al lordo delle imposte; la riga {{year}} della tabella dei flussi di cassa qui sotto mostra il reddito di ogni persona dopo l'imposta sul reddito stimata. La spesa familiare di quell'anno è {{spending}}, di cui {{savings}} coperti dai risparmi.",
-      "missingBudget": "Nessun bilancio salvato, quindi la spesa è sconosciuta: negli anni lavorativi è «—» e il saldo risparmi non si muove. Indica il bilancio familiare per vedere se il piano regge."
+      "missingBudget": "Nessun bilancio salvato, quindi la spesa è sconosciuta: negli anni lavorativi è «—» e il saldo risparmi non si muove. Indica il bilancio familiare per vedere se il piano regge.",
+      "savingsUsedUp": "Con queste ipotesi il denaro dura fino al {{year}} ({{ages}}), la fine del piano. I risparmi si esauriscono a fine {{usedUpYear}} e le pensioni pagano il resto.",
+      "moneyLowest": "Nel punto più basso, a fine {{year}}, si possono prelevare {{total}}: {{pots}} dai montanti pensionistici (al lordo delle imposte) e {{savings}} dai risparmi.",
+      "moneyAtEnd": "A fine {{year}} restano {{total}}: {{pots}} nei montanti pensionistici (al lordo delle imposte) e {{savings}} di risparmi.",
+      "moneyLowestAtEnd": "Il punto più basso è la fine del piano, {{year}}, quando restano {{total}}: {{pots}} nei montanti pensionistici (al lordo delle imposte) e {{savings}} di risparmi.",
+      "moneyLocked": "Nel punto più basso, altri {{locked}} sono in montanti pensionistici non ancora prelevabili.",
+      "potsAfterRunOut": "I montanti pensionistici contengono ancora {{pots}} a fine {{year}}."
     },
     "settings": {
       "autoSaved": "Le impostazioni vengono salvate automaticamente.",
@@ -2080,9 +2087,9 @@
       "button": "Confronta gli scenari",
       "atChosen": "Pensione a {{age}} anni (il tuo piano):",
       "atAge": "Pensione a {{age}} anni:",
-      "thin": "i risparmi arrivano alla fine del piano con poco o nessun margine; il saldo più basso è di circa {{lowest}}.",
+      "thin": "il denaro arriva alla fine del piano con poco o nessun margine; il minimo prelevabile da pensioni e risparmi è di circa {{lowest}}, e alla fine restano {{left}}.",
       "runOut": "i risparmi si esauriscono nel {{year}} ({{ages}}); il saldo più basso è {{lowest}}.",
-      "lasts": "i risparmi durano fino alla fine del piano; il saldo più basso è {{lowest}}.",
+      "lasts": "il denaro dura fino alla fine del piano; il minimo prelevabile da pensioni e risparmi è {{lowest}}, e alla fine restano {{left}}.",
       "unknown": "il saldo dei risparmi non è noto, quindi non viene mostrato alcun confronto.",
       "failed": "non è stato possibile prevedere questa modifica.",
       "atChosenNamed": "{{name}}: pensione a {{age}} anni (il tuo piano):",
@@ -2094,7 +2101,8 @@
       "noLumpSumsEntered": "nessuna somma una tantum prevista rientra nel piano, quindi non c’è nulla da togliere.",
       "growth": "Crescita degli investimenti della pensione del {{to}}% l'anno invece del {{from}}%:",
       "growthLowestLabel": "Crescita più bassa degli investimenti della pensione:",
-      "growthLowest": "il tuo piano usa già la scelta di crescita più bassa, quindi non c’è un livello inferiore."
+      "growthLowest": "il tuo piano usa già la scelta di crescita più bassa, quindi non c’è un livello inferiore.",
+      "usedUp": "il denaro dura fino alla fine del piano; i risparmi si esauriscono a fine {{year}} e le pensioni pagano il resto. Il minimo prelevabile è {{lowest}}, e alla fine restano {{left}}."
     },
     "jumpToResult": "Vai al risultato",
     "forecastButton": "Prevedi",
@@ -3591,7 +3599,7 @@
       "stepYear": "Ogni anno solare si sommano il reddito al netto delle imposte (stipendio mentre si lavora, pensioni e prelievi dalla pensione) e le somme una tantum, poi si tolgono le spese. Ciò che resta modifica i risparmi.",
       "stepPartYear": "Il {{year}} conta solo la parte dell'anno dal {{date}}.",
       "stepRunOut": "I risparmi finiscono nel primo anno in cui il saldo di fine anno è sotto zero.",
-      "stepThin": "Se non finiscono mai, l'esito indica il saldo di fine anno più basso e definisce il margine ridotto quando è sotto il {{pct}}% delle spese di quell'anno.",
+      "stepThin": "Se non si esauriscono mai, il risultato indica quanto resta nei montanti pensionistici e nei risparmi, e considera il margine ridotto quando i risparmi più i montanti prelevabili scendono sotto il {{pct}}% della spesa di quell'anno.",
       "stepLumpSums": "Gli stessi anni vengono ricalcolati senza le somme una tantum previste, per vedere quanto l'esito ne dipende.",
       "stepTodaysMoney": "Tutti gli importi sono in valore di oggi, al netto di un'inflazione del {{pct}}% annuo.",
       "household": "Nucleo familiare",

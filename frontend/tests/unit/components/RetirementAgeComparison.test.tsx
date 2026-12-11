@@ -82,14 +82,19 @@ const cashflow = (
 
 /** The words a line should use for a cashflow, spelled out independently. */
 function verdictOf(rows: CashflowRow[], people: CashflowPerson[]) {
-  const { runOutYear, lowest, thin } = savingsOutlook(rows)!;
+  const outlook = savingsOutlook(rows)!;
+  const { runOutYear, lowest, lowestMoney, end, usedUpYear, thin } = outlook;
   if (runOutYear !== null) {
     return `the savings run out in ${runOutYear} (${agesIn(people, runOutYear)}); the lowest balance is ${money(lowest.balance)}.`;
   }
-  const shown = money(Math.max(0, lowest.balance));
-  return thin
-    ? `the savings reach the end of the plan with little or no margin; the lowest balance is about ${shown}.`
-    : `the savings last to the end of the plan; the lowest balance is ${shown}.`;
+  const least = money(lowestMoney.savings + lowestMoney.pots);
+  const left = money(end.savings + end.pots + end.locked);
+  if (thin) {
+    return `the money reaches the end of the plan with little or no margin; the least that can be drawn from pensions and savings is about ${least}, and ${left} is left at the end.`;
+  }
+  return usedUpYear === null
+    ? `the money lasts to the end of the plan; the least that can be drawn from pensions and savings is ${least}, and ${left} is left at the end.`
+    : `the money lasts to the end of the plan; savings are used up at the end of ${usedUpYear} and pensions pay the rest. The least that can be drawn is ${least}, and ${left} is left at the end.`;
 }
 
 type Props = ComponentProps<typeof RetirementAgeComparison>;
@@ -157,12 +162,12 @@ describe('RetirementAgeComparison verdict line (#11947)', () => {
   it('says little or no margin when the lowest balance is a sliver', async () => {
     const text = await planLine(36500);
     expect(text).toContain('with little or no margin');
-    expect(text).not.toContain('the savings last to');
+    expect(text).not.toContain('the money lasts to');
   });
 
-  it('says the savings last when there is a comfortable margin', async () => {
+  it('says the money lasts when there is a comfortable margin', async () => {
     const text = await planLine(90000);
-    expect(text).toContain('the savings last to the end of the plan');
+    expect(text).toContain('the money lasts to the end of the plan');
     expect(text).not.toContain('little or no margin');
   });
 
@@ -176,7 +181,7 @@ describe('RetirementAgeComparison verdict line (#11947)', () => {
     };
     const text = await planLine(90000, [worker]);
     expect(text).toContain('the savings balance is not known');
-    expect(text).not.toContain('the savings last to');
+    expect(text).not.toContain('the money lasts to');
     expect(text).not.toContain('£0');
   });
 });

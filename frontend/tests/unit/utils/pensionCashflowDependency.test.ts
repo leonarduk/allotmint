@@ -13,6 +13,9 @@ function rows(balances: number[]): CashflowRow[] {
     year: year0 + i,
     balance,
     spending: 10000,
+    savingsUsed: 0,
+    pensionPot: 0,
+    drawablePot: 0,
   })) as unknown as CashflowRow[];
 }
 

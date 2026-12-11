@@ -1861,7 +1861,8 @@
       },
       "takeHome": "Net : {{takeHome}} par an ({{monthly}} par mois), après {{pension}} de retraite, {{tax}} d'impôt sur le revenu et {{ni}} de National Insurance.",
       "pensionTaxFree": "Retraite retirée sans impôt",
-      "pensionTaxable": "Retraite retirée imposable"
+      "pensionTaxable": "Retraite retirée imposable",
+      "pensionPotLeft": "Cagnotte de retraite restante"
     },
     "combine": {
       "label": "Planifier avec (facultatif)",
@@ -1913,8 +1914,8 @@
       "verdictRetirementAge": "Ce constat suppose un départ à la retraite à {{age}} ans.",
       "verdictRetirementAges": "Ce constat suppose les âges de départ à la retraite suivants : {{ages}}.",
       "wholeRetiredYear": "Le calcul se fait par années entières : à partir du 1er janvier de l'année où une personne atteint son âge de retraite, le salaire cesse et les fonds de pension peuvent être utilisés (si l'âge requis est atteint), même si l'anniversaire tombe plus tard.",
-      "savingsLast": "Selon ces hypothèses, l'épargne dure jusqu'en {{year}} ({{ages}}), la fin du plan. Le solde le plus bas est de {{lowest}}, à la fin de {{lowestYear}}.",
-      "savingsThin": "Avec ces hypothèses, l'épargne va jusqu'en {{year}} ({{ages}}), la fin du plan, avec peu ou pas de marge. Le solde le plus bas est d'environ {{lowest}}, fin {{lowestYear}}.",
+      "savingsLast": "Selon ces hypothèses, l'argent dure jusqu'en {{year}} ({{ages}}), la fin du plan.",
+      "savingsThin": "Avec ces hypothèses, l'argent va jusqu'en {{year}} ({{ages}}), la fin du plan, avec peu ou pas de marge.",
       "savingsRunOut": "Selon ces hypothèses, l'épargne est épuisée en {{year}} ({{ages}}) ; ensuite, les dépenses dépassent les revenus.",
       "withoutLumpSums": "Sans les sommes ponctuelles prévues :",
       "lumpSumRelianceRunOut_one": "Ce plan repose sur {{count}} versement unique attendu ; sans lui, l'épargne est épuisée en {{year}}.",
@@ -1925,7 +1926,13 @@
       "periodsSummary_one": "Revenus et dépenses année par année ({{count}} période)",
       "periodsSummary_other": "Revenus et dépenses année par année ({{count}} périodes)",
       "breakdownNote": "Il s'agit de montants avant impôt ; la ligne {{year}} du tableau des flux ci-dessous indique le revenu de chaque personne après impôt sur le revenu estimé. Les dépenses du foyer cette année-là sont de {{spending}}, dont {{savings}} couverts par l'épargne.",
-      "missingBudget": "Aucun budget enregistré : les dépenses sont inconnues, les années travaillées affichent « — » et le solde d'épargne ne bouge pas. Saisissez le budget du foyer pour voir si le plan tient."
+      "missingBudget": "Aucun budget enregistré : les dépenses sont inconnues, les années travaillées affichent « — » et le solde d'épargne ne bouge pas. Saisissez le budget du foyer pour voir si le plan tient.",
+      "savingsUsedUp": "Selon ces hypothèses, l'argent dure jusqu'en {{year}} ({{ages}}), la fin du plan. L'épargne est épuisée à la fin de {{usedUpYear}} et les retraites paient le reste.",
+      "moneyLowest": "Au point le plus bas, à la fin de {{year}}, {{total}} peuvent être retirés : {{pots}} des cagnottes de retraite (avant impôt) et {{savings}} d'épargne.",
+      "moneyAtEnd": "À la fin de {{year}}, il reste {{total}} : {{pots}} dans les cagnottes de retraite (avant impôt) et {{savings}} d'épargne.",
+      "moneyLowestAtEnd": "Le point le plus bas est la fin du plan, {{year}}, avec {{total}} restants : {{pots}} dans les cagnottes de retraite (avant impôt) et {{savings}} d'épargne.",
+      "moneyLocked": "Au point le plus bas, {{locked}} de plus sont dans des cagnottes de retraite qui ne peuvent pas encore être retirées.",
+      "potsAfterRunOut": "Les cagnottes de retraite contiennent encore {{pots}} à la fin de {{year}}."
     },
     "settings": {
       "autoSaved": "Vos paramètres sont enregistrés automatiquement.",
@@ -2080,9 +2087,9 @@
       "button": "Comparer les scénarios",
       "atChosen": "Départ à {{age}} ans (votre plan) :",
       "atAge": "Départ à {{age}} ans :",
-      "thin": "l'épargne va jusqu'à la fin du plan avec peu ou pas de marge ; le solde le plus bas est d'environ {{lowest}}.",
+      "thin": "l'argent va jusqu'à la fin du plan avec peu ou pas de marge ; le minimum retirable des retraites et de l'épargne est d'environ {{lowest}}, et il reste {{left}} à la fin.",
       "runOut": "l'épargne est épuisée en {{year}} ({{ages}}) ; le solde le plus bas est de {{lowest}}.",
-      "lasts": "l'épargne dure jusqu'à la fin du plan ; le solde le plus bas est de {{lowest}}.",
+      "lasts": "l'argent dure jusqu'à la fin du plan ; le minimum retirable des retraites et de l'épargne est de {{lowest}}, et il reste {{left}} à la fin.",
       "unknown": "le solde de l'épargne est inconnu, aucune comparaison n'est donc affichée.",
       "failed": "ce changement n'a pas pu être simulé.",
       "atChosenNamed": "{{name}} : départ à {{age}} ans (votre plan) :",
@@ -2094,7 +2101,8 @@
       "noLumpSumsEntered": "aucune somme ponctuelle prévue ne tombe dans la durée du plan, il n'y a donc rien à retirer.",
       "growth": "Croissance des placements de la retraite de {{to}} % par an au lieu de {{from}} % :",
       "growthLowestLabel": "Croissance plus faible des placements de la retraite :",
-      "growthLowest": "votre plan utilise déjà le choix de croissance le plus bas, il n'y a pas de niveau inférieur."
+      "growthLowest": "votre plan utilise déjà le choix de croissance le plus bas, il n'y a pas de niveau inférieur.",
+      "usedUp": "l'argent dure jusqu'à la fin du plan ; l'épargne est épuisée à la fin de {{year}} et les retraites paient le reste. Le minimum retirable est de {{lowest}}, et il reste {{left}} à la fin."
     },
     "jumpToResult": "Aller au résultat",
     "forecastButton": "Prévoir",
@@ -3591,7 +3599,7 @@
       "stepYear": "Chaque année civile, on ajoute le revenu après impôt (salaire pendant l'activité, pensions et retraits de la retraite) et tout versement exceptionnel, puis on retire les dépenses. Le reste modifie l'épargne.",
       "stepPartYear": "{{year}} ne compte que la partie de l'année à partir du {{date}}.",
       "stepRunOut": "L'épargne est épuisée la première année où le solde de fin d'année est inférieur à zéro.",
-      "stepThin": "Si elle ne s'épuise jamais, le verdict donne le solde de fin d'année le plus bas et juge la marge faible s'il est inférieur à {{pct}} % des dépenses de cette année-là.",
+      "stepThin": "Si elles ne s'épuisent jamais, le résultat indique ce qui reste dans les cagnottes de retraite et l'épargne, et juge la marge faible quand l'épargne plus les cagnottes retirables passent sous {{pct}} % des dépenses de l'année.",
       "stepLumpSums": "Les mêmes années sont recalculées sans les versements exceptionnels attendus, pour voir à quel point le résultat en dépend.",
       "stepTodaysMoney": "Tous les montants sont en valeur d'aujourd'hui, après déduction de {{pct}} % d'inflation par an.",
       "household": "Foyer",

@@ -200,6 +200,37 @@ describe('Backup page', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('lists what a failed restore could not put back', async () => {
+    mockRestoreBackup.mockRejectedValue(
+      Object.assign(
+        new Error('The restore failed and some changes could not be undone'),
+        {
+          status: 500,
+          body: { problems: ['alice/account/isa.json: could not be put back'] },
+        }
+      )
+    );
+    render(<Backup />);
+    await choose(backupFile());
+    await screen.findByRole('checkbox', { name: 'Restore alice' });
+    fireEvent.click(
+      screen.getByRole('checkbox', { name: /current data will be replaced/ })
+    );
+    fireEvent.click(
+      screen.getByRole('button', { name: /Restore the ticked people/ })
+    );
+
+    const alert = await screen.findByRole('alert');
+    expect(
+      within(alert).getByText(
+        'The restore failed and some changes could not be undone'
+      )
+    ).toBeInTheDocument();
+    expect(
+      within(alert).getByText('alice/account/isa.json: could not be put back')
+    ).toBeInTheDocument();
+  });
+
   it('offers no restore on a read-only demo', async () => {
     demo.readOnly = true;
     render(<Backup />);

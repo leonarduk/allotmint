@@ -252,9 +252,10 @@ def _ignore_path(_: Any) -> None:
 
 
 def _validate_settings(owner: str, document: Any) -> Optional[str]:
-    del owner
     if not isinstance(document, dict):
         return NOT_AN_OBJECT
+    if problem := owner_mismatch(owner, document.get("owner")):
+        return problem  # the app writes none, but one naming someone else is not this owner's
     policy = document.get(POLICY_KEY)
     if policy is not None and not isinstance(policy, dict):
         return f"{POLICY_KEY} must be an object"
@@ -332,7 +333,7 @@ def _validate_dated_list(key: str, date_key: str) -> Validator:
         for number, item in enumerate(items, start=1):
             if not isinstance(item, dict) or not isinstance(item.get("ticker"), str):
                 return f"{key} entry {number} needs a ticker"
-            if not _is_iso_date(item.get(date_key, item.get("date"))):
+            if not _is_iso_date(item.get(date_key) or item.get("date")):  # as the loader reads it
                 return f"{key} entry {number} needs {date_key} as a date"
         return None
 

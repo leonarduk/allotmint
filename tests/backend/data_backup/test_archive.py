@@ -243,6 +243,7 @@ def test_an_archive_past_the_entry_limits_is_refused(monkeypatch, limit, value, 
         ("retirement_readiness.json", {"runs": "x"}, "runs must be a list of objects"),
         ("decision_journal.json", [], "expected a JSON object"),
         ("account/settings.json", [], "expected a JSON object"),
+        ("account/settings.json", {"owner": "bob"}, "owner is 'bob'"),
         ("account/settings.json", {"allocation_policy": "x"}, "allocation_policy must be an object"),
         ("account/settings.json", {"allocation_policy": {"targets": "x"}}, "allocation_policy: is not a valid"),
         ("account/settings.json", {"hold_days_min": -1}, "is not a valid settings document"),
@@ -286,3 +287,9 @@ def test_a_local_shared_document_is_read_as_utf8(tmp_path):
     path.write_bytes(json.dumps({"alice": {"note": "café"}}, ensure_ascii=False).encode("utf-8"))
 
     assert kinds_mod._load_existing(FileJSONStorage(path)) == {"alice": {"note": "café"}}
+
+
+def test_an_approval_dated_under_date_reads_as_the_loader_reads_it():
+    document = {"approvals": [{"ticker": "VWRL.L", "approved_on": None, "date": "2026-01-01"}]}
+
+    assert validate_document("alice", "account/approvals.json", document) is None

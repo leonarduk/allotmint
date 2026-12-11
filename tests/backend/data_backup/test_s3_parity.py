@@ -7,10 +7,17 @@ from pathlib import Path
 
 import pytest
 
+import backend.data_backup.service as backup_service
 from backend.common.accounts_store import LocalAccountsStore, S3AccountsStore
 from backend.config import config
 from backend.data_backup.kinds import BackupStores
-from backend.data_backup.service import Caller, export_backup, preview_restore, restore_backup
+from backend.data_backup.service import (
+    Caller,
+    RestoreFailed,
+    export_backup,
+    preview_restore,
+    restore_backup,
+)
 from tests.backend.fake_s3 import FakeS3
 from tests.test_data_backup import ALICE, ALICE_EMAIL, _documents, _seed_owner, _write
 
@@ -103,3 +110,29 @@ def test_a_read_only_person_file_is_kept_not_shadowed_by_a_writable_copy(local_b
     assert "account/person.json" not in results[0].written
     assert (BUCKET, f"writable-accounts/{ALICE}/person.json") not in fake.objects
     assert _documents(export_backup(stores, [ALICE]).archive)[f"owners/{ALICE}/account/person.json"] == shared
+
+
+def test_a_failed_restore_leaves_both_person_files_as_they_were(local_backup, s3_stores, tmp_path, monkeypatch):
+    """A rollback puts back only what a restore may write: the shared person.json wins, so it is untouched."""
+    stores, fake = s3_stores
+    shared = {"owner": ALICE, "dob": "1975-06-01", "email": ALICE_EMAIL, "viewers": []}
+    writable = {"owner": ALICE, "dob": "1975-06-01", "email": ALICE_EMAIL, "viewers": ["old@example.com"]}
+    fake.objects[(BUCKET, f"accounts/{ALICE}/person.json")] = json.dumps(shared).encode("utf-8")
+    fake.objects[(BUCKET, f"writable-accounts/{ALICE}/person.json")] = json.dumps(writable).encode("utf-8")
+    before = dict(fake.objects)
+    real_write = backup_service.write_document
+
+    def fail_isa(stores, owner, rel, document):
+        if rel == "account/isa.json":
+            raise OSError("disk full")
+        real_write(stores, owner, rel, document)
+
+    monkeypatch.setattr(backup_service, "write_document", fail_isa)
+    caller = Caller(identity=None, is_admin=True, accounts_root=tmp_path)
+    preview = preview_restore(stores, local_backup, caller)
+
+    with pytest.raises(RestoreFailed) as failed:
+        restore_backup(stores, local_backup, caller, [ALICE], preview.archive_sha256)
+
+    assert failed.value.rollback_problems == []
+    assert fake.objects == before

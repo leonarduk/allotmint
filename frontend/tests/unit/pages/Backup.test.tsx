@@ -93,7 +93,7 @@ beforeEach(() => {
 });
 
 describe('Backup page', () => {
-  it('lists the people a backup holds and what it leaves out', async () => {
+  it('lists the account holders a backup holds and what it leaves out', async () => {
     render(<Backup />);
 
     expect(
@@ -149,7 +149,7 @@ describe('Backup page', () => {
       screen.getByText('1 changed, 1 removed, 1 kept (not in this backup)')
     ).toBeInTheDocument();
     const restore = screen.getByRole('button', {
-      name: /Restore the ticked people/,
+      name: /Restore the ticked account holders/,
     });
     expect(restore).toBeDisabled();
     expect(mockRestoreBackup).not.toHaveBeenCalled();
@@ -196,7 +196,9 @@ describe('Backup page', () => {
       )
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole('button', { name: /Restore the ticked people/ })
+      screen.queryByRole('button', {
+        name: /Restore the ticked account holders/,
+      })
     ).not.toBeInTheDocument();
   });
 
@@ -217,7 +219,7 @@ describe('Backup page', () => {
       screen.getByRole('checkbox', { name: /current data will be replaced/ })
     );
     fireEvent.click(
-      screen.getByRole('button', { name: /Restore the ticked people/ })
+      screen.getByRole('button', { name: /Restore the ticked account holders/ })
     );
 
     const alert = await screen.findByRole('alert');

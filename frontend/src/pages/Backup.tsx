@@ -160,7 +160,7 @@ function DownloadSection({ summary }: { summary: BackupSummary }) {
       <p className="text-sm">
         {t(
           'backup.download.intro',
-          'One zip file with every saved document of the people you can see, a spreadsheet copy of each ledger and holdings list, and a manifest with a checksum for each file.'
+          'One zip file with every saved document of the account holders you can see, a spreadsheet copy of each ledger and holdings list, and a manifest with a checksum for each file.'
         )}
       </p>
       <OwnerList owners={owners} />
@@ -189,13 +189,13 @@ function ownerStatus(t: TFunction, owner: BackupOwnerPreview): string {
   if (owner.blocked === 'needs_admin') {
     return t(
       'backup.restore.needsAdmin',
-      'Changes who can see this person, so only an admin can restore it.'
+      "Changes who can see this account holder's data, so only an admin can restore it."
     );
   }
   if (owner.blocked) {
     return t(
       'backup.restore.notAllowed',
-      "You can't restore this person: it is not one you can see, or restoring it would add a household user, which needs an admin."
+      "You can't restore this account holder: you can't see them, or restoring them would add a household user, which needs an admin."
     );
   }
   const counts = COUNTED_CHANGES.map((change) => ({
@@ -208,7 +208,7 @@ function ownerStatus(t: TFunction, owner: BackupOwnerPreview): string {
     ({ change, count }) => `${count} ${changeLabel(t, change)}`
   );
   const prefix = owner.new_owner
-    ? `${t('backup.restore.newOwner', 'New person')}: `
+    ? `${t('backup.restore.newOwner', 'New account holder')}: `
     : '';
   return prefix + parts.join(', ');
 }
@@ -228,7 +228,9 @@ function PreviewTable({
       <thead>
         <tr>
           <th scope="col">{t('backup.restore.restoreColumn', 'Restore')}</th>
-          <th scope="col">{t('backup.restore.ownerColumn', 'Person')}</th>
+          <th scope="col">
+            {t('backup.restore.ownerColumn', 'Account holder')}
+          </th>
           <th scope="col">
             {t('backup.restore.changesColumn', 'What would change')}
           </th>
@@ -408,7 +410,7 @@ function ConfirmRestore({
         />
         {t(
           'backup.restore.confirm',
-          "I understand the ticked people's current data will be replaced by the backup's."
+          "I understand the ticked account holders' current data will be replaced by the backup's."
         )}
       </label>
       <button
@@ -417,9 +419,13 @@ function ConfirmRestore({
         disabled={blocked}
         onClick={() => void flow.restore()}
       >
-        {t('backup.restore.button', 'Restore the ticked people ({{count}})', {
-          count: flow.selected.size,
-        })}
+        {t(
+          'backup.restore.button',
+          'Restore the ticked account holders ({{count}})',
+          {
+            count: flow.selected.size,
+          }
+        )}
       </button>
     </div>
   );
@@ -442,7 +448,7 @@ function RestoreSection({ canRestore }: { canRestore: boolean }) {
       <p className="text-sm">
         {t(
           'backup.restore.intro',
-          'Choose a backup file. It is checked in full and nothing changes until you confirm. Each person you tick is replaced with exactly what the backup holds; everyone else is left alone.'
+          'Choose a backup file. It is checked in full and nothing changes until you confirm. Each account holder you tick is replaced with exactly what the backup holds; everyone else is left alone.'
         )}
       </p>
       {!canRestore && (

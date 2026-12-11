@@ -1069,7 +1069,8 @@ describe('a fall in the pots at retirement (#12121)', () => {
   });
 
   it('takes the share from every pot, once', () => {
-    // b is still working in 2036, so b's pot is not drawn or grown that year.
+    // One market, so b's pot falls too, though b works until 2045. It is not
+    // drawn or grown while b works, which leaves it at exactly the lower value.
     const bPot = (year: number) =>
       at(fallen, year).pensionPots.find((pot) => pot.owner === 'b')!.balance;
     expect(bPot(2036)).toBeCloseTo(160000 * 0.7);

@@ -23,6 +23,9 @@ type Session = {
 // Module-wide so a load after navigating away and back waits for the last save.
 let saveQueue: Promise<unknown> = Promise.resolve();
 
+/** Resolves once every save started so far has finished, even a failed one. */
+export const pensionSettingsSaved = (): Promise<unknown> => saveQueue;
+
 const newSession = (owner: string): Session => ({
   owner,
   settings: {},

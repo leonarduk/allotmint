@@ -39,6 +39,18 @@ vi.mock('@/api', async () => ({
   ...api,
 }));
 
+// Resolved unless a test holds it, as if a save were still in flight.
+const settingsSave = vi.hoisted(() => ({
+  pensionSettingsSaved: vi.fn(async (): Promise<unknown> => undefined),
+}));
+
+vi.mock('@/hooks/usePensionSettings', async () => ({
+  ...(await vi.importActual<typeof import('@/hooks/usePensionSettings')>(
+    '@/hooks/usePensionSettings'
+  )),
+  ...settingsSave,
+}));
+
 const route = vi.hoisted(() => ({
   selectedOwner: 'alex',
   setSelectedOwner: () => {},
@@ -300,6 +312,67 @@ describe('plan summary (#12100)', () => {
       await screen.findByText(en.planStatus.needsSalary)
     ).toBeInTheDocument();
     expect(screen.queryByTestId('plan-summary-sheet')).not.toBeInTheDocument();
+  });
+
+  it('prints a plan with no cashflow, without what-ifs', async () => {
+    api.getPensionSettings.mockResolvedValue({
+      retirement_age: 57,
+      db_pensions: [
+        {
+          name: 'Old scheme',
+          annual_income_gbp: 3000,
+          normal_retirement_age: 65,
+        },
+      ],
+    });
+    api.getPortfolio.mockResolvedValue({ accounts: [] });
+    api.getPensionForecast.mockImplementation(async (query: Query) => ({
+      ...forecast(query),
+      projected_pot_gbp: 0,
+    }));
+    await renderSummary();
+    const sheet = within(await completeSummary());
+    expect(sheet.getByTestId('plan-status-verdict')).toHaveTextContent(
+      en.planStatus.noVerdict
+    );
+    expect(
+      sheet.queryByTestId('plan-summary-what-ifs')
+    ).not.toBeInTheDocument();
+    expect(sheet.getByTestId('plan-summary-today')).toHaveTextContent(
+      'Alex Example: DB pension Old scheme: £3,000.00 a year'
+    );
+  });
+
+  it('cannot be printed until the data checks are in', async () => {
+    let finish = () => {};
+    api.getRetirementReadinessLatest.mockReturnValueOnce(
+      new Promise((_, reject) => {
+        finish = () => reject(new Error('no readiness run'));
+      })
+    );
+    await renderSummary();
+    await screen.findByTestId('plan-summary-sheet');
+    const print = screen.getByRole('button', { name: 'Print or save as PDF' });
+    expect(print).toBeDisabled();
+    finish();
+    await waitFor(() => expect(print).toBeEnabled());
+  });
+
+  it('waits for a save still in flight before reading the plan', async () => {
+    let finishSave = () => {};
+    settingsSave.pensionSettingsSaved.mockReturnValueOnce(
+      new Promise<void>((resolve) => {
+        finishSave = resolve;
+      })
+    );
+    await renderSummary();
+    await waitFor(() =>
+      expect(settingsSave.pensionSettingsSaved).toHaveBeenCalled()
+    );
+    expect(api.getPensionSettings).not.toHaveBeenCalled();
+    finishSave();
+    await completeSummary();
+    expect(api.getPensionSettings).toHaveBeenCalled();
   });
 
   it('covers only owners the user may see', async () => {

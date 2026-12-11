@@ -41,6 +41,18 @@ def _validate_trading_limits(updates: dict[str, object]) -> None:
         raise InvalidUserConfigError(f"{PEAK_DROP_FIELD} must be a number from 0 (off) to {MAX_PEAK_DROP_PCT:g}")
 
 
+def validate_stored_user_config(data: dict[str, object]) -> None:
+    """Raise :class:`InvalidUserConfigError` when ``settings.json``'s trading-rule keys are unusable.
+
+    The checks a save applies, for a restore that writes the file whole (#12101).
+    """
+    _validate_trading_limits(data)
+    for field in ("approval_exempt_types", "approval_exempt_tickers"):
+        value = data.get(field)
+        if value is not None and _parse_str_list(value) is None:
+            raise InvalidUserConfigError(f"{field} must be a list or a comma-separated string")
+
+
 def _parse_str_list(val: object) -> Optional[List[str]]:
     if isinstance(val, list):
         items = [str(v).strip() for v in val if v is not None and str(v).strip()]

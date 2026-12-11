@@ -24,6 +24,7 @@ from backend.routes.chat_history import router as chat_history_router
 from backend.routes.compliance import router as compliance_router
 from backend.routes.config import router as config_router
 from backend.routes.config import write_router as config_write_router
+from backend.routes.data_backup import router as data_backup_router
 from backend.routes.data_explorer import router as data_explorer_router
 from backend.routes.data_quality import router as data_quality_router
 from backend.routes.data_quality_admin import router as data_quality_admin_router
@@ -117,6 +118,7 @@ def register_routers(app: FastAPI, cfg: Config) -> None:
     app.include_router(transactions_router)
     app.include_router(transactions_csv_router)
     app.include_router(account_providers_router, dependencies=protected)
+    app.include_router(data_backup_router, dependencies=protected)
     app.include_router(property_router, dependencies=protected)
     app.include_router(alert_settings_router, dependencies=protected)
     app.include_router(alerts_router, dependencies=protected)

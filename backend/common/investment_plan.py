@@ -280,6 +280,8 @@ def plans_dir(data_root: Optional[Path] = None) -> Path:
 
 
 _PLANS = OwnerDocumentStore(uri_env=PLANS_URI_ENV, local_dir=plans_dir)
+#: The plan documents as stored, for backup and restore (#12101).
+PLAN_DOCUMENTS = _PLANS
 
 
 def _check_owner(owner: str) -> str:

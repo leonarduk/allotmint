@@ -117,6 +117,8 @@ def schedules_dir(data_root: Optional[Path]) -> Path:
 
 
 _SCHEDULES = OwnerDocumentStore(uri_env=SCHEDULES_URI_ENV, local_dir=schedules_dir)
+#: The schedule documents as stored, for backup and restore (#12101).
+SCHEDULE_DOCUMENTS = _SCHEDULES
 
 
 def _check_owner(owner: str) -> str:

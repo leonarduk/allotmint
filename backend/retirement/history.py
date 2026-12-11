@@ -62,6 +62,11 @@ def _storage(owner: str) -> JSONStorage:
     return FileJSONStorage(path=_local_dir(base) / f"{owner}.json")
 
 
+def owner_storage(owner: str) -> JSONStorage:
+    """Where ``owner``'s runs document is stored, for backup and restore (#12101)."""
+    return _storage(owner)
+
+
 def _local_dir(base: str) -> Path:
     """A plain directory, or a ``file://`` URI (``file:///C:/x`` is the Windows path ``C:/x``)."""
     if not base.startswith("file://"):

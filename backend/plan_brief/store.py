@@ -39,6 +39,11 @@ def _storage(owner: str, data_root: Path) -> JSONStorage:
     return FileJSONStorage(safe_join(base, f"{owner}.json"))
 
 
+def owner_storage(owner: str, data_root: Path) -> JSONStorage:
+    """Where ``owner``'s briefs document is stored, for backup and restore (#12101)."""
+    return _storage(owner, data_root)
+
+
 def list_briefs(owner: str, data_root: Path) -> list[dict[str, Any]]:
     """Every saved brief for ``owner``, newest first."""
     briefs = _storage(owner, data_root).load().get("briefs") or []

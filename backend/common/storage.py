@@ -59,6 +59,20 @@ class FileJSONStorage:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.path.write_text(json.dumps(data))
 
+    def load_existing(self) -> Optional[Dict[str, Any]]:
+        """The stored object, ``None`` when the file does not exist; an unreadable file raises.
+
+        Unlike :meth:`load`, a corrupt file is never an empty document, so a
+        backup cannot silently leave it out (#12101).
+        """
+        if not self.path.exists():
+            return None
+        return json.loads(self.path.read_text())
+
+    def delete(self) -> None:
+        """Remove the file; nothing to do when it does not exist."""
+        self.path.unlink(missing_ok=True)
+
 
 @dataclass
 class S3JSONStorage:
@@ -109,6 +123,10 @@ class S3JSONStorage:
     def save(self, data: Dict[str, Any]) -> None:
         body = json.dumps(data).encode("utf-8")
         self._client().put_object(Bucket=self.bucket, Key=self.key, Body=body)
+
+    def delete(self) -> None:
+        """Remove the object; S3 treats deleting a missing key as success."""
+        self._client().delete_object(Bucket=self.bucket, Key=self.key)
 
     def save_if_match(self, data: Dict[str, Any], etag: Optional[str]) -> None:
         """Write ``data`` only if the object's ETag is still ``etag`` (``None``: it must not exist).
@@ -189,6 +207,14 @@ class ParameterStoreJSONStorage:
             Type=self.type,
             Overwrite=True,
         )
+
+    def delete(self) -> None:
+        """Remove the parameter; nothing to do when it does not exist."""
+        try:
+            self._client().delete_parameter(Name=self.name)
+        except ClientError as exc:
+            if exc.response.get("Error", {}).get("Code") != "ParameterNotFound":
+                raise
 
 
 def get_storage(uri: str, *, param_type: str = "SecureString") -> JSONStorage:

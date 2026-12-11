@@ -140,31 +140,44 @@ describe('plan status (#12071)', () => {
     vi.useRealTimers();
   });
 
-  it('shows the same verdict as Pension Forecast for the same saved plan', async () => {
-    const { default: PensionForecast } =
-      await import('@/pages/PensionForecast');
-    renderWithI18n(<PensionForecast />);
-    const verdict = await screen.findByTestId('savings-verdict');
-    const forecastText = within(verdict).getByRole('status').textContent;
-    expect(forecastText).toMatch(/^On these assumptions the savings/);
-    // The page's own status card, above the settings form, agrees with it.
-    expect(screen.getByTestId('plan-status-verdict').textContent).toBe(
-      forecastText
-    );
-    const forecastCalls = api.getPensionForecast.mock.calls.map(([q]) => q);
-    cleanup();
-    api.getPensionForecast.mockClear();
+  it.each([
+    ['held flat', undefined, 'held flat'],
+    ['grown at 5%', 5, 'grow at 5% a year'],
+  ])(
+    'shows the same verdict as Pension Forecast, savings %s',
+    async (_name, rate, rule) => {
+      api.getPensionSettings.mockResolvedValue({
+        ...SETTINGS,
+        savings_growth_pct: rate,
+      });
+      const { default: PensionForecast } =
+        await import('@/pages/PensionForecast');
+      renderWithI18n(<PensionForecast />);
+      const verdict = await screen.findByTestId('savings-verdict');
+      const forecastText = within(verdict).getByRole('status').textContent;
+      expect(forecastText).toMatch(/^On these assumptions the savings/);
+      // The page's own status card, above the settings form, agrees with it.
+      expect(screen.getByTestId('plan-status-verdict').textContent).toBe(
+        forecastText
+      );
+      const forecastCalls = api.getPensionForecast.mock.calls.map(([q]) => q);
+      cleanup();
+      api.getPensionForecast.mockClear();
 
-    const { default: DashboardPlanStatus } =
-      await import('@/components/DashboardPlanStatus');
-    renderWithI18n(<DashboardPlanStatus />);
-    const card = await screen.findByTestId('plan-status-verdict');
-    expect(card.textContent).toBe(forecastText);
-    // Built from the same request the page sends.
-    expect(api.getPensionForecast.mock.calls.map(([q]) => q)).toEqual(
-      forecastCalls
-    );
-  });
+      const { default: DashboardPlanStatus } =
+        await import('@/components/DashboardPlanStatus');
+      renderWithI18n(<DashboardPlanStatus />);
+      const card = await screen.findByTestId('plan-status-verdict');
+      expect(card.textContent).toBe(forecastText);
+      expect(screen.getByTestId('plan-status-rests-on')).toHaveTextContent(
+        rule
+      );
+      // Built from the same request the page sends.
+      expect(api.getPensionForecast.mock.calls.map(([q]) => q)).toEqual(
+        forecastCalls
+      );
+    }
+  );
 
   it('lists what the plan rests on and the data it is missing', async () => {
     const { default: DashboardPlanStatus } =

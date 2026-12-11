@@ -1762,6 +1762,15 @@
     "viewing": "Viewing: {{name}}"
   },
   "pensionForecast": {
+    "savingsGrowth": {
+      "label": "Crescita di ISA e altri risparmi",
+      "flatOption": "Costante in valuta di oggi",
+      "rateOption": "{{rate}}% l'anno",
+      "flat": "ISA e altri risparmi restano costanti in valuta di oggi: non ricevono la crescita degli investimenti della pensione.",
+      "rate": "ISA e altri risparmi crescono del {{rate}}% l'anno prima dell'inflazione, sull'intero saldo, compresa la liquidità.",
+      "ruleFlat": "Il saldo risparmi parte dal valore odierno degli ISA e mantiene tale valore in valuta di oggi",
+      "ruleRate": "Il saldo risparmi parte dal valore odierno degli ISA e cresce del {{rate}}% l'anno prima dell'inflazione su quanto resta dopo le entrate e le uscite di ogni anno; un saldo negativo non cresce"
+    },
     "contributionGap": {
       "short": "{{name}}: i contributi pensionistici registrati in questo anno fiscale sono {{recorded}}, molto al di sotto dei {{planned}} previsti a oggi. La proiezione usa il contributo impostato in questa pagina, non l’importo registrato. Questa pagina non può stabilire se i contributi non sono stati versati o non sono stati registrati.",
       "unknown": "{{name}}: non è stato possibile confrontare i contributi registrati con il piano.",
@@ -1825,7 +1834,7 @@
       "total": "Complessivo",
       "spendingByLines": "La spesa di ogni anno, al lavoro o in pensione, è data dalle voci del budget familiare pagate in quell'anno, quindi cambia quando le voci iniziano o finiscono. Il budget di oggi, contando tutte le voci, è di {{target}} l'anno; un anno di pensione può essere diverso.",
       "spendingByTarget": "Finché qualcuno lavora valgono le spese attuali, poi una spesa in pensione di {{target}} l'anno.",
-      "assumptions": "Tutte le cifre sono in valuta di oggi: i montanti sono convertiti con un'inflazione del {{inflation}}% l'anno, e la crescita degli investimenti scelta sopra si intende prima dell'inflazione e al netto dei costi. Lo stipendio è mostrato al netto di contributo pensionistico, imposta sul reddito e National Insurance, e il reddito da pensione al netto dell'imposta sul reddito (senza National Insurance), con le aliquote 2026/27 per Inghilterra, Galles e Irlanda del Nord, supponendo che scaglioni e franchigie seguano l'inflazione. {{taxFreeRule}} Il contante esente già prelevato non è contato. Dal 2029 solo 2.000 £ l'anno di sacrificio salariale sono esenti dalla National Insurance. {{orderRule}} I prelievi avvengono a inizio anno; ogni montante per il resto resta investito e i pagamenti cessano quando è esaurito. Quando un piano termina, il montante residuo passa all'altra persona, che ne preleva quanto serve, esente se il piano è terminato prima dei 75 anni e tassato altrimenti; la pensione statale e quella a benefici definiti di quel piano cessano, e la spesa familiare scende a due terzi. Imposta di successione, pensioni ai superstiti e aumenti non sono considerati. {{spendingNote}} Il saldo risparmi parte dal valore odierno degli ISA e mantiene tale valore in valuta di oggi; le somme una tantum sono in valuta di oggi. Si usano anni solari, tranne quello in corso, di cui conta solo la parte che resta da oggi. Con il relief at source si presume che l'agevolazione alle aliquote superiori sia richiesta all'HMRC.",
+      "assumptions": "Tutte le cifre sono in valuta di oggi: i montanti sono convertiti con un'inflazione del {{inflation}}% l'anno, e la crescita degli investimenti scelta sopra si intende prima dell'inflazione e al netto dei costi. Lo stipendio è mostrato al netto di contributo pensionistico, imposta sul reddito e National Insurance, e il reddito da pensione al netto dell'imposta sul reddito (senza National Insurance), con le aliquote 2026/27 per Inghilterra, Galles e Irlanda del Nord, supponendo che scaglioni e franchigie seguano l'inflazione. {{taxFreeRule}} Il contante esente già prelevato non è contato. Dal 2029 solo 2.000 £ l'anno di sacrificio salariale sono esenti dalla National Insurance. {{orderRule}} I prelievi avvengono a inizio anno; ogni montante per il resto resta investito e i pagamenti cessano quando è esaurito. Quando un piano termina, il montante residuo passa all'altra persona, che ne preleva quanto serve, esente se il piano è terminato prima dei 75 anni e tassato altrimenti; la pensione statale e quella a benefici definiti di quel piano cessano, e la spesa familiare scende a due terzi. Imposta di successione, pensioni ai superstiti e aumenti non sono considerati. {{spendingNote}} {{savingsRule}}; le somme una tantum sono in valuta di oggi. Si usano anni solari, tranne quello in corso, di cui conta solo la parte che resta da oggi. Con il relief at source si presume che l'agevolazione alle aliquote superiori sia richiesta all'HMRC.",
       "status": {
         "working": "{{age}} anni, al lavoro",
         "retired": "{{age}} anni, in pensione",

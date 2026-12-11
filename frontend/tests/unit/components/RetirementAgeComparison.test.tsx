@@ -365,3 +365,23 @@ describe('RetirementAgeComparison what-ifs (#12076)', () => {
     expect(await line(PLAN)).not.toBe(before);
   });
 });
+
+describe('what-ifs with a savings growth rate (#12057)', () => {
+  const grown = (rate: number) =>
+    verdictOf(
+      buildCashflow([saver], 12000, 2026, BUDGET, SAVINGS, {
+        today: new Date(),
+        drawdown: DEFAULT_DRAWDOWN,
+        savingsGrowthPct: rate,
+      }),
+      [saver]
+    );
+
+  it('grows savings at the chosen rate, and follows a change of rate', async () => {
+    const { rerender } = renderComparison({ savingsGrowthPct: 20 });
+    expect(await line(PLAN)).toBe(grown(20));
+    rerender({ savingsGrowthPct: 3 });
+    expect(await line(PLAN)).toBe(grown(3));
+    expect(grown(20)).not.toBe(grown(3));
+  });
+});

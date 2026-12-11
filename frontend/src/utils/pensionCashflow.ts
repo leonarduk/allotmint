@@ -89,6 +89,8 @@ export type CashflowRow = {
   net: number | null;
   /** Savings at the start plus each `net`; null from the first year without one. */
   balance: number | null;
+  /** Growth added to `balance` this year; absent when savings are held flat. */
+  savingsGrowth?: number;
   /** Savings drawn this year to cover spending; not counted as income. */
   savingsUsed: number;
   /** Pension pot withdrawals this year, household total, free of income tax. */
@@ -910,6 +912,17 @@ function lumpSumLines(people: CashflowPerson[], year: number): CashflowLine[] {
 }
 
 /**
+ * What a pound of savings is worth a year later, in the forecast's price basis.
+ * With no rate chosen it keeps its value; a chosen rate is before inflation,
+ * like the pension growth rate (#12057).
+ */
+function savingsGrowthFactor(people: CashflowPerson[], pct?: number): number {
+  if (pct === undefined) return 1;
+  const inflation = people[0]?.forecast.inflation_pct ?? 0;
+  return (1 + pct / 100) / (1 + inflation / 100);
+}
+
+/**
  * Household cashflow by calendar year, from the current year until the last
  * person's plan ends, in the price basis of the forecasts passed in. A year's
  * age is the age the person turns in it, so the retirement row is the year of
@@ -924,6 +937,10 @@ function lumpSumLines(people: CashflowPerson[], year: number): CashflowLine[] {
  * a December run does not add a whole year's income and spending to the
  * savings balance (#11568). Without it every row is a whole calendar year.
  *
+ * `options.savingsGrowthPct` grows the savings left after each year's money in
+ * and out; omitted, they keep their value in today's money. A balance below
+ * zero does not grow.
+ *
  * `options.spendingFactor` scales the household's spending in every year,
  * working and retired, for a read-only what-if (#12076).
  */
@@ -936,6 +953,7 @@ export function buildCashflow(
   options: {
     today?: Date;
     drawdown?: Drawdown;
+    savingsGrowthPct?: number;
     spendingFactor?: number;
   } = {}
 ): CashflowRow[] {
@@ -956,11 +974,21 @@ export function buildCashflow(
     annuities: new Map(),
   };
   const rows: CashflowRow[] = [];
+  const factor = savingsGrowthFactor(people, options.savingsGrowthPct);
   let balance: number | null = startingSavings;
   for (let year = currentYear; year <= last; year += 1) {
     const row = cashflowYear(household, year, Math.max(balance ?? 0, 0));
     balance = balance === null || row.net === null ? null : balance + row.net;
-    rows.push({ ...row, balance });
+    const growth =
+      balance === null || balance <= 0
+        ? 0
+        : balance * (factor ** yearWindow(year, options.today).share - 1);
+    if (balance !== null) balance += growth;
+    rows.push({
+      ...row,
+      balance,
+      ...(growth ? { savingsGrowth: growth } : {}),
+    });
   }
   return rows;
 }

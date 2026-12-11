@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router-dom';
 import type { PlanGap, PlanPerson } from '../hooks/usePlanGaps';
 import { formatPlanMoney, savingsVerdictText } from '../lib/savingsVerdictText';
 import { monthlyExpenses } from '../utils/expenses';
+import { savingsGrowthText } from '../utils/savingsGrowth';
 import {
   CAREER_PATH_GROWTH_PCT,
   careerPathId,
@@ -222,6 +223,7 @@ function RestsOn({
               amount: formatPlanMoney(plan.targetAnnual / 12),
             })}
       </li>
+      <li>{savingsGrowthText(t, plan.savingsGrowthPct)}</li>
     </ul>
   );
 }

@@ -6064,5 +6064,41 @@
       "harvest": "Realizzo perdite fiscali",
       "cashDrag": "Costo della liquidità"
     }
+  },
+  "planStatus": {
+    "heading": "Stato del piano",
+    "headingFor": "Stato del piano: {{names}}",
+    "loading": "Calcolo dello stato del piano salvato…",
+    "notRun": "Premi Previsione per vedere lo stato di questo piano.",
+    "needsSalary": "Il piano salvato imposta un contributo pensionistico come quota dello stipendio, ma non è inserito alcuno stipendio, quindi la previsione non può ancora essere calcolata.",
+    "error": "Non è stato possibile calcolare lo stato del piano: {{error}}",
+    "stale": "I dati sono cambiati da questo risultato. Premi Previsione per aggiornarlo.",
+    "noVerdict": "Questo piano non ha risparmi né fondo pensione da consumare, quindi non c'è un esito sui risparmi. La previsione mostra il suo reddito.",
+    "noBalance": "La previsione non può ancora dire se i risparmi bastano: senza la spesa attuale o lo stipendio degli anni di lavoro, il saldo dei risparmi è sconosciuto.",
+    "lumpSumsNotRelied": "L'esito dei risparmi non peggiora senza le somme una tantum previste.",
+    "restsOnHeading": "Su cosa si basa",
+    "growth": "Crescita degli investimenti: {{label}} ({{pct}}% all'anno).",
+    "spendingLines": "Spesa dalle voci di bilancio: {{amount}} al mese ora.",
+    "spendingTarget": "Spesa in pensione: {{amount}} al mese.",
+    "gapsHeading": "Cosa manca o non è aggiornato",
+    "gapsLoading": "Verifica dei dati…",
+    "noGaps": "Nessun dato mancante o non aggiornato trovato.",
+    "gaps": {
+      "notSaved": "Non ci sono impostazioni di previsione salvate, quindi si usano i valori predefiniti della pagina.",
+      "unreadRecords": "{{name}} ha documenti pensionistici che la previsione non legge.",
+      "contributionsBelow": "I contributi pensionistici registrati di {{name}} in questo anno fiscale ({{recorded}}) sono inferiori al piano fino a oggi ({{planned}}).",
+      "unknownCharges_one": "{{count}} posizione su {{total}} non ha commissioni del fondo registrate.",
+      "unknownCharges_other": "{{count}} posizioni su {{total}} non hanno commissioni del fondo registrate.",
+      "readinessMissing": "Il test di preparazione alla pensione non è stato eseguito.",
+      "readinessStale": "Il test di preparazione alla pensione (eseguito il {{date}}) ha usato dati diversi dal piano salvato."
+    },
+    "links": {
+      "forecast": "Apri previsione",
+      "allowances": "Controlla le soglie",
+      "readiness": "Esegui il test di preparazione",
+      "accounts": "Vedi conti",
+      "charges": "Vedi commissioni dei fondi"
+    },
+    "infoOnly": "Solo a scopo informativo: il risultato della previsione con le impostazioni salvate, non una consulenza."
   }
 }

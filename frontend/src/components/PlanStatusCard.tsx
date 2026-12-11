@@ -1,0 +1,320 @@
+import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
+import type { PlanGap, PlanPerson } from '../hooks/usePlanGaps';
+import { formatPlanMoney, savingsVerdictText } from '../lib/savingsVerdictText';
+import { monthlyExpenses } from '../utils/expenses';
+import {
+  CAREER_PATH_GROWTH_PCT,
+  careerPathId,
+  planVerdict,
+  type PlanInput,
+} from '../utils/savedPlan';
+import type { PensionForecastSettings } from '../api';
+
+/**
+ * Plan status (#12071): the saved plan's verdict, what it rests on and the
+ * data it is missing, in one place. Information only: it states the forecast's
+ * own result and the gaps, and recommends nothing.
+ */
+
+export type PlanStatusState =
+  | { kind: 'loading' }
+  /** On Pension Forecast: nothing run yet for the people now chosen. */
+  | { kind: 'notRun' }
+  | { kind: 'needsSalary' }
+  | { kind: 'error'; message: string }
+  | {
+      kind: 'ready';
+      settings: PensionForecastSettings;
+      /** Null when the plan has no household cashflow, so no verdict. */
+      plan: PlanInput | null;
+      people: PlanPerson[];
+    };
+
+type Where = 'dashboard' | 'forecast';
+
+const linkClass = 'font-semibold underline';
+
+function GapLink({
+  to,
+  where,
+  children,
+}: {
+  to: string;
+  where: Where;
+  children: string;
+}) {
+  // On Pension Forecast the readiness card is on the same page.
+  if (to.startsWith('#')) {
+    return (
+      <a href={to} className={linkClass}>
+        {children}
+      </a>
+    );
+  }
+  return (
+    <Link to={to} className={linkClass} data-where={where}>
+      {children}
+    </Link>
+  );
+}
+
+function GapItem({ gap, where }: { gap: PlanGap; where: Where }) {
+  const { t, i18n } = useTranslation();
+  const readinessHref =
+    where === 'forecast'
+      ? '#retirement-readiness-heading'
+      : '/pension/forecast';
+  switch (gap.kind) {
+    case 'notSaved':
+      return (
+        <>
+          {t('planStatus.gaps.notSaved')}{' '}
+          <GapLink to="/pension/forecast" where={where}>
+            {t('planStatus.links.forecast')}
+          </GapLink>
+        </>
+      );
+    case 'unreadRecords':
+      return (
+        <>
+          {t('planStatus.gaps.unreadRecords', { name: gap.name })}{' '}
+          <GapLink
+            to={`/accounts?${new URLSearchParams({ owner: gap.owner })}`}
+            where={where}
+          >
+            {t('planStatus.links.accounts')}
+          </GapLink>
+        </>
+      );
+    case 'contributionsBelow':
+      return (
+        <>
+          {t('planStatus.gaps.contributionsBelow', {
+            name: gap.name,
+            recorded: formatPlanMoney(gap.recorded),
+            planned: formatPlanMoney(gap.planned),
+          })}{' '}
+          <GapLink to="/tax-tools" where={where}>
+            {t('planStatus.links.allowances')}
+          </GapLink>
+        </>
+      );
+    case 'unknownCharges':
+      return (
+        <>
+          {t('planStatus.gaps.unknownCharges', {
+            count: gap.unknown,
+            total: gap.total,
+          })}{' '}
+          {where === 'forecast' && (
+            <GapLink to="/" where={where}>
+              {t('planStatus.links.charges')}
+            </GapLink>
+          )}
+        </>
+      );
+    case 'readinessMissing':
+      return (
+        <>
+          {t('planStatus.gaps.readinessMissing')}{' '}
+          <GapLink to={readinessHref} where={where}>
+            {t('planStatus.links.readiness')}
+          </GapLink>
+        </>
+      );
+    case 'readinessStale':
+      return (
+        <>
+          {t('planStatus.gaps.readinessStale', {
+            date: new Date(gap.runDate).toLocaleDateString(i18n.language, {
+              day: 'numeric',
+              month: 'long',
+              year: 'numeric',
+            }),
+          })}{' '}
+          <GapLink to={readinessHref} where={where}>
+            {t('planStatus.links.readiness')}
+          </GapLink>
+        </>
+      );
+  }
+}
+
+function Verdict({ plan }: { plan: PlanInput }) {
+  const { t } = useTranslation();
+  const verdict = useMemo(() => planVerdict(plan), [plan]);
+  const text = savingsVerdictText(
+    t,
+    verdict.rows,
+    plan.people,
+    formatPlanMoney
+  );
+  const lumpSums = plan.people.some((person) => person.lumpSums?.length);
+  return (
+    <>
+      <p
+        role="status"
+        data-testid="plan-status-verdict"
+        className="font-medium"
+      >
+        {text ?? t('planStatus.noBalance')}
+      </p>
+      {verdict.reliance ? (
+        <p data-testid="plan-status-lump-sums">
+          {t(
+            verdict.reliance.without === 'runOut'
+              ? 'pensionForecast.combine.lumpSumRelianceRunOut'
+              : 'pensionForecast.combine.lumpSumRelianceThin',
+            { count: verdict.reliance.count, year: verdict.reliance.runOutYear }
+          )}
+        </p>
+      ) : (
+        lumpSums && (
+          <p data-testid="plan-status-lump-sums">
+            {t('planStatus.lumpSumsNotRelied')}
+          </p>
+        )
+      )}
+    </>
+  );
+}
+
+function RestsOn({
+  plan,
+  settings,
+}: {
+  plan: PlanInput;
+  settings: PensionForecastSettings;
+}) {
+  const { t } = useTranslation();
+  const path = careerPathId(settings.career_path);
+  const lines = plan.budget?.expense_items?.length
+    ? monthlyExpenses(plan.budget)
+    : undefined;
+  return (
+    <ul className="list-disc space-y-1 pl-5" data-testid="plan-status-rests-on">
+      <li>
+        {plan.people.length === 1
+          ? t('pensionForecast.combine.verdictRetirementAge', {
+              age: plan.people[0].forecast.retirement_age,
+            })
+          : t('pensionForecast.combine.verdictRetirementAges', {
+              ages: plan.people
+                .map((p) => `${p.name} ${p.forecast.retirement_age}`)
+                .join(', '),
+            })}
+      </li>
+      <li>
+        {t('planStatus.growth', {
+          label: t(`pensionForecast.careerPath.${path}.label`),
+          pct: CAREER_PATH_GROWTH_PCT[path],
+        })}
+      </li>
+      <li>
+        {lines !== undefined
+          ? t('planStatus.spendingLines', { amount: formatPlanMoney(lines) })
+          : t('planStatus.spendingTarget', {
+              amount: formatPlanMoney(plan.targetAnnual / 12),
+            })}
+      </li>
+    </ul>
+  );
+}
+
+/** The card itself, for whatever state the plan is in. */
+export function PlanStatusView({
+  state,
+  gaps,
+  where,
+  stale = false,
+}: {
+  state: PlanStatusState;
+  gaps: PlanGap[] | null;
+  where: Where;
+  /** On Pension Forecast: the inputs changed since the results shown. */
+  stale?: boolean;
+}) {
+  const { t } = useTranslation();
+  const names =
+    state.kind === 'ready' ? state.people.map((p) => p.name).join(' + ') : '';
+  return (
+    <section
+      aria-labelledby={`plan-status-heading-${where}`}
+      data-testid="plan-status"
+      className="space-y-3 rounded-2xl border border-blue-300 bg-blue-50 px-4 py-3 text-sm text-blue-900"
+    >
+      <h2
+        id={`plan-status-heading-${where}`}
+        className="text-base font-semibold"
+      >
+        {names
+          ? t('planStatus.headingFor', { names })
+          : t('planStatus.heading')}
+      </h2>
+      {state.kind === 'loading' && (
+        // Not a live region: the card loads behind the page (#7229).
+        <p data-testid="plan-status-loading">{t('planStatus.loading')}</p>
+      )}
+      {state.kind === 'notRun' && <p>{t('planStatus.notRun')}</p>}
+      {state.kind === 'needsSalary' && <p>{t('planStatus.needsSalary')}</p>}
+      {state.kind === 'error' && (
+        <p role="alert">{t('planStatus.error', { error: state.message })}</p>
+      )}
+      {state.kind === 'ready' && (
+        <div className={`space-y-2 ${stale ? 'opacity-60' : ''}`}>
+          {stale && <p role="status">{t('planStatus.stale')}</p>}
+          {state.plan ? (
+            <>
+              <Verdict plan={state.plan} />
+              <p className="font-semibold">{t('planStatus.restsOnHeading')}</p>
+              <RestsOn plan={state.plan} settings={state.settings} />
+            </>
+          ) : (
+            <p data-testid="plan-status-verdict">{t('planStatus.noVerdict')}</p>
+          )}
+        </div>
+      )}
+      {state.kind === 'ready' && (
+        <div className="space-y-1" data-testid="plan-status-gaps">
+          <p className="font-semibold">{t('planStatus.gapsHeading')}</p>
+          {gaps === null ? (
+            <p>{t('planStatus.gapsLoading')}</p>
+          ) : gaps.length === 0 ? (
+            <p>{t('planStatus.noGaps')}</p>
+          ) : (
+            <ul className="list-disc space-y-1 pl-5">
+              {gaps.map((gap, index) => (
+                <li key={`${gap.kind}-${index}`} data-gap={gap.kind}>
+                  <GapItem gap={gap} where={where} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+      <p className="flex flex-wrap gap-x-4 gap-y-1">
+        {where === 'dashboard' && (
+          <Link to="/pension/forecast" className={linkClass}>
+            {t('planStatus.links.forecast')}
+          </Link>
+        )}
+        <Link to="/tax-tools" className={linkClass}>
+          {t('planStatus.links.allowances')}
+        </Link>
+        <GapLink
+          to={
+            where === 'forecast'
+              ? '#retirement-readiness-heading'
+              : '/pension/forecast'
+          }
+          where={where}
+        >
+          {t('planStatus.links.readiness')}
+        </GapLink>
+      </p>
+      <p className="text-xs">{t('planStatus.infoOnly')}</p>
+    </section>
+  );
+}

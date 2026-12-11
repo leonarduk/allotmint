@@ -6064,5 +6064,41 @@
       "harvest": "Realização de perdas fiscais",
       "cashDrag": "Custo do dinheiro parado"
     }
+  },
+  "planStatus": {
+    "heading": "Estado do plano",
+    "headingFor": "Estado do plano: {{names}}",
+    "loading": "A calcular o estado do plano guardado…",
+    "notRun": "Prima Previsão para ver o estado deste plano.",
+    "needsSalary": "O plano guardado define uma contribuição para a pensão como percentagem do salário, mas não há salário introduzido, por isso a previsão ainda não pode ser calculada.",
+    "error": "Não foi possível calcular o estado do plano: {{error}}",
+    "stale": "Os dados mudaram desde este resultado. Prima Previsão para o atualizar.",
+    "noVerdict": "Este plano não tem poupanças nem fundo de pensão para consumir, por isso não há veredicto sobre as poupanças. A previsão mostra o seu rendimento.",
+    "noBalance": "A previsão ainda não consegue dizer se as poupanças chegam: sem a despesa atual ou o salário dos anos de trabalho, o saldo das poupanças é desconhecido.",
+    "lumpSumsNotRelied": "O resultado das poupanças não piora sem os montantes únicos previstos.",
+    "restsOnHeading": "Em que se baseia",
+    "growth": "Crescimento do investimento: {{label}} ({{pct}}% ao ano).",
+    "spendingLines": "Despesa pelas linhas do orçamento: {{amount}} por mês atualmente.",
+    "spendingTarget": "Despesa na reforma: {{amount}} por mês.",
+    "gapsHeading": "O que falta ou está desatualizado",
+    "gapsLoading": "A verificar os dados…",
+    "noGaps": "Não foram encontrados dados em falta ou desatualizados.",
+    "gaps": {
+      "notSaved": "Não há definições de previsão guardadas, por isso usam-se os valores predefinidos da página.",
+      "unreadRecords": "{{name}} tem registos de pensão que a previsão não lê.",
+      "contributionsBelow": "As contribuições para a pensão registadas de {{name}} neste ano fiscal ({{recorded}}) estão abaixo do plano até à data ({{planned}}).",
+      "unknownCharges_one": "{{count}} de {{total}} posições não tem comissão do fundo registada.",
+      "unknownCharges_other": "{{count}} de {{total}} posições não têm comissão do fundo registada.",
+      "readinessMissing": "O teste de preparação para a reforma não foi executado.",
+      "readinessStale": "O teste de preparação para a reforma (executado em {{date}}) usou dados diferentes do plano guardado."
+    },
+    "links": {
+      "forecast": "Abrir previsão",
+      "allowances": "Ver limites",
+      "readiness": "Executar teste de preparação",
+      "accounts": "Ver contas",
+      "charges": "Ver comissões dos fundos"
+    },
+    "infoOnly": "Apenas informativo: o próprio resultado da previsão com as definições guardadas, não aconselhamento."
   }
 }

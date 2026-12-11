@@ -6064,5 +6064,41 @@
       "harvest": "Réalisation de moins-values fiscales",
       "cashDrag": "Coût de l'argent inactif"
     }
+  },
+  "planStatus": {
+    "heading": "État du plan",
+    "headingFor": "État du plan : {{names}}",
+    "loading": "Calcul de l'état du plan enregistré…",
+    "notRun": "Appuyez sur Prévision pour voir l'état de ce plan.",
+    "needsSalary": "Le plan enregistré fixe une cotisation retraite en pourcentage du salaire, mais aucun salaire n'est saisi ; la prévision ne peut donc pas encore être calculée.",
+    "error": "L'état du plan n'a pas pu être calculé : {{error}}",
+    "stale": "Les données ont changé depuis ce résultat. Appuyez sur Prévision pour le mettre à jour.",
+    "noVerdict": "Ce plan n'a ni épargne ni capital retraite à consommer, il n'y a donc pas de verdict sur l'épargne. La prévision indique ses revenus.",
+    "noBalance": "La prévision ne peut pas encore dire si l'épargne suffit : sans les dépenses actuelles ou le salaire des années de travail, le solde d'épargne est inconnu.",
+    "lumpSumsNotRelied": "Le résultat de l'épargne n'est pas moins bon sans les sommes forfaitaires attendues.",
+    "restsOnHeading": "Sur quoi il repose",
+    "growth": "Croissance des placements : {{label}} ({{pct}} % par an).",
+    "spendingLines": "Dépenses selon les lignes du budget : {{amount}} par mois actuellement.",
+    "spendingTarget": "Dépenses à la retraite : {{amount}} par mois.",
+    "gapsHeading": "Ce qui manque ou n'est plus à jour",
+    "gapsLoading": "Vérification des données…",
+    "noGaps": "Aucune donnée manquante ou périmée trouvée.",
+    "gaps": {
+      "notSaved": "Aucun réglage de prévision n'est enregistré ; les valeurs par défaut de la page sont utilisées.",
+      "unreadRecords": "{{name}} a des documents de retraite que la prévision ne lit pas.",
+      "contributionsBelow": "Les cotisations retraite enregistrées de {{name}} pour cet exercice fiscal ({{recorded}}) sont inférieures au plan à ce jour ({{planned}}).",
+      "unknownCharges_one": "{{count}} position sur {{total}} n'a pas de frais de fonds enregistrés.",
+      "unknownCharges_other": "{{count}} positions sur {{total}} n'ont pas de frais de fonds enregistrés.",
+      "readinessMissing": "Le test de préparation à la retraite n'a pas été lancé.",
+      "readinessStale": "Le test de préparation à la retraite (lancé le {{date}}) a utilisé d'autres données que le plan enregistré."
+    },
+    "links": {
+      "forecast": "Ouvrir la prévision",
+      "allowances": "Voir les plafonds",
+      "readiness": "Lancer le test de préparation",
+      "accounts": "Voir les comptes",
+      "charges": "Voir les frais de fonds"
+    },
+    "infoOnly": "À titre d'information uniquement : le résultat de la prévision avec les réglages enregistrés, pas un conseil."
   }
 }

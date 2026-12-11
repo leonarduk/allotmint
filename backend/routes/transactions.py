@@ -2765,15 +2765,10 @@ def update_account(
 
 def _reject_close_before_last_transaction(store: "AccountsStore", owner: str, account: str, closed_date: date) -> None:
     """400 when the ledger has a row dated after ``closed_date``: the account was in use then (#12161)."""
-    latest = max(
-        (
-            str(row.get("date") or "")[:10]
-            for row in _ledger_transactions(store, owner, account)
-            if isinstance(row, Mapping)
-        ),
-        default="",
-    )
-    if latest > closed_date.isoformat():
+    rows = _ledger_transactions(store, owner, account)
+    dates = (_parse_date(str(row.get("date") or "")[:10]) for row in rows if isinstance(row, Mapping))
+    latest = max((d for d in dates if d is not None), default=None)
+    if latest is not None and latest > closed_date:
         raise HTTPException(status_code=400, detail=f"The account has a transaction on {latest}, after that date")
 
 

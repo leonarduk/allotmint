@@ -648,7 +648,7 @@ export const getGroups = async () => {
 /** Get the aggregated portfolio for a group of owners. */
 export const getGroupPortfolio = async (
   slug: string,
-  opts: { asOf?: string | null } = {},
+  opts: { asOf?: string | null; includeClosed?: boolean } = {},
 ) => {
   const params = new URLSearchParams();
   if (opts.asOf) params.set("as_of", opts.asOf);
@@ -658,7 +658,7 @@ export const getGroupPortfolio = async (
       `${API_BASE}/portfolio-group/${slug}${qs ? `?${qs}` : ""}`,
     ),
   );
-  return withoutClosedAccounts(group, opts.asOf);
+  return opts.includeClosed ? group : withoutClosedAccounts(group, opts.asOf);
 };
 
 // Only a backend that cannot refresh in the background (Lambda) answers

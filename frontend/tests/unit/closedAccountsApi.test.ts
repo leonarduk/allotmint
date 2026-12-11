@@ -51,6 +51,10 @@ describe("closed accounts are left out of current views (#12161)", () => {
 
   it("drops them from a group portfolio", async () => {
     respond({ ...totals, slug: "all", name: "All", members: ["alice"], members_summary: [], subtotals_by_account_type: {} });
-    expect((await getGroupPortfolio("all")).accounts.map((a) => a.account_type)).toEqual(["sipp"]);
+    const types = async (opts?: { asOf?: string; includeClosed?: boolean }) =>
+      (await getGroupPortfolio("all", opts)).accounts.map((a) => a.account_type);
+    expect(await types()).toEqual(["sipp"]);
+    expect(await types({ asOf: "2025-06-01" })).toEqual(["isa", "sipp"]);
+    expect(await types({ includeClosed: true })).toEqual(["isa", "sipp"]);
   });
 });

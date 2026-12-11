@@ -9,7 +9,7 @@ import { RouteContext } from '../contexts/route';
 import { useDefaultOwner } from '../hooks/useDefaultOwner';
 import { useSavedPlan } from '../hooks/useSavedPlan';
 import { useSavedPlanWhatIfs } from '../hooks/useSavedPlanWhatIfs';
-import { formatPlanMoney } from '../lib/savingsVerdictText';
+import { formatProjectedMoney } from '../lib/savingsVerdictText';
 import '../styles/planSummaryPrint.css';
 import type { OwnerSummary } from '../types';
 import { rememberOwner, sanitizeOwners } from '../utils/owners';
@@ -71,7 +71,7 @@ function SavedPlanSummary({
   }
   const whatIfs =
     saved.plan && source && fetched
-      ? whatIfLines(t, saved.plan, fetched, source.lowerGrowth, formatPlanMoney)
+      ? whatIfLines(t, saved.plan, fetched, source.lowerGrowth, formatProjectedMoney)
       : null;
   // Print once everything on the page has arrived.
   const complete = gaps !== null && (!saved.plan || whatIfs !== null);

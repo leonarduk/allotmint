@@ -21,7 +21,7 @@ export interface HelpCopy {
 export const HELP_COPY: HelpCopy[] = [
   {
     mode: 'group',
-    // Not app.modes.group ("Group") -- this page is titled "Dashboard" in
+    // Not app.modes.group ("Overview") -- this page is titled "Dashboard" in
     // its own right, so it needs a dedicated key rather than one that
     // already resolves to different text.
     titleKey: 'help.pages.dashboardTitle',

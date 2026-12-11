@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { getPortfolio } from '../api';
 import type { Account } from '../types';
+import type { PortfolioLoader } from '../utils/portfolioLoader';
 
 type Loaded = { owner: string; accounts: Account[] | null };
 
@@ -9,7 +10,10 @@ type Loaded = { owner: string; accounts: Account[] | null };
  * load sets `failed` so callers never treat missing figures as zero. A result
  * for a previous owner is never returned. `reload` reads the portfolio again.
  */
-export function usePortfolioAccounts(owner: string): {
+export function usePortfolioAccounts(
+  owner: string,
+  load: PortfolioLoader = getPortfolio
+): {
   accounts: Account[] | null;
   failed: boolean;
   reload: () => void;
@@ -21,7 +25,7 @@ export function usePortfolioAccounts(owner: string): {
     setLoaded(null);
     if (!owner) return;
     let cancelled = false;
-    getPortfolio(owner)
+    load(owner)
       .then((portfolio) => {
         if (!cancelled) setLoaded({ owner, accounts: portfolio.accounts });
       })
@@ -32,7 +36,7 @@ export function usePortfolioAccounts(owner: string): {
     return () => {
       cancelled = true;
     };
-  }, [owner, attempt]);
+  }, [owner, load, attempt]);
   const current = loaded?.owner === owner ? loaded : null;
   return {
     accounts: current?.accounts ?? null,

@@ -241,27 +241,38 @@ def _parts(change: Any) -> Optional[dict[str, float]]:
     return {key: float(value) for key, value in values.items()}
 
 
+def _day(snapshot: Mapping[str, Any]) -> Optional[dt.date]:
+    """The UTC day a snapshot was recorded, from its stored instant (not its ``as_of`` text)."""
+    instant = _instant(snapshot.get("recorded_at"))
+    return instant.astimezone(dt.timezone.utc).date() if instant else None
+
+
 def change_since(snapshots: list[dict[str, Any]], since: dt.date) -> Optional[dict[str, Any]]:
     """How the verdict moved from the snapshot at or before ``since`` to the latest one.
 
-    The start is the latest snapshot dated on or before ``since`` (the last
-    visit that day, when there were several). Each later snapshot was split
-    against the one just before it, so walking them in order explains every
-    step. The parts are the stored per-visit parts added up, so they are the same
-    figures the digest showed. A step whose snapshot has no parts for its
-    predecessor (the split failed, a snapshot in between was lost, or its
-    stored parts are incomplete) goes into ``unexplained_gbp`` instead, so the parts and it still add up to the
+    The start is the latest snapshot recorded on or before ``since`` (the last
+    visit that day, when there were several), dated by its recorded instant.
+    Each later snapshot was split against the one just before it, so walking
+    them in order explains every step. The parts are the stored per-visit parts
+    added up, so they are the same figures the digest showed. A step whose
+    snapshot has no parts for its predecessor (the split failed, a snapshot in
+    between was lost, or its stored parts are incomplete) goes into
+    ``unexplained_gbp`` instead, so the parts and it still add up to the
     change. The starting snapshot is the earliest one when none is that old.
     None when no snapshot was recorded after the starting one.
     """
-    usable = [s for s in snapshots if _lowest(s) is not None]
+    usable: list[tuple[dict[str, Any], dt.date]] = []
+    for snapshot in snapshots:
+        day = _day(snapshot)
+        if day is not None and _lowest(snapshot) is not None:
+            usable.append((snapshot, day))
     if len(usable) < 2:
         return None
-    start = max((i for i, s in enumerate(usable) if str(s.get("as_of", "")) <= since.isoformat()), default=0)
+    start = max((i for i, (_, day) in enumerate(usable) if day <= since), default=0)
     if start == len(usable) - 1:
         return None
     parts = dict.fromkeys(PART_KEYS, 0.0)
-    for previous, current in zip(usable[start:], usable[start + 1 :]):
+    for (previous, _), (current, _) in zip(usable[start:], usable[start + 1 :]):
         change = current.get("change")
         step = _parts(change)
         # Parts worked out against another snapshot don't explain this step.
@@ -272,12 +283,12 @@ def change_since(snapshots: list[dict[str, Any]], since: dt.date) -> Optional[di
         ):
             for key in PART_KEYS:
                 parts[key] += step[key]
-    first, last = usable[start], usable[-1]
+    (first, first_day), (last, last_day) = usable[start], usable[-1]
     total = round(_lowest(last) - _lowest(first), 2)  # type: ignore[operator]
     rounded = {key: round(value, 2) for key, value in parts.items()}
     return {
-        "since": first.get("as_of"),
-        "as_of": last.get("as_of"),
+        "since": first_day.isoformat(),
+        "as_of": last_day.isoformat(),
         "previous": first.get("verdict"),
         "current": last.get("verdict"),
         "change_gbp": total,

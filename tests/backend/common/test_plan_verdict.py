@@ -293,6 +293,28 @@ def test_change_since_starts_at_the_first_snapshot_when_none_is_that_old():
     assert change["change_gbp"] == 200.0
 
 
+@pytest.mark.parametrize("as_of", [None, ""])
+def test_change_since_dates_snapshots_by_when_they_were_recorded(as_of):
+    # A snapshot whose as_of text is missing is not taken for one before the
+    # start date: the window still starts at the visit before it.
+    parts = {"time": 0, "ledger": 0, "markets": 50, "spending": 0, "assumptions": 0}
+    later = _snap(
+        "2026-10-20T09:00:00+00:00",
+        1_050.0,
+        {"previous_recorded_at": "2026-10-01T09:00:00+00:00", "change_gbp": 50.0, "parts_gbp": parts},
+    )
+    if as_of is None:
+        del later["as_of"]
+    else:
+        later["as_of"] = as_of
+    snaps = [_snap("2026-10-01T09:00:00+00:00", 1_000.0), later, _snap("2026-11-05T09:00:00+00:00", 1_050.0)]
+    change = plan_verdict.change_since(snaps, dt.date(2026, 10, 9))
+    assert change["since"] == "2026-10-01"
+    assert change["previous"] == snaps[0]["verdict"]
+    assert change["parts_gbp"]["markets"] == 50.0
+    assert change["unexplained_gbp"] == 0.0
+
+
 def test_change_since_needs_a_snapshot_after_the_start():
     assert plan_verdict.change_since([], dt.date(2026, 10, 9)) is None
     one = [_snap("2026-10-01T09:00:00+00:00", 1_000.0)]

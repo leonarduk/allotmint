@@ -136,6 +136,7 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     routeSegment: 'market',
     section: 'user',
     menuCategory: 'dashboard',
+    simpleMenu: true,
     priority: 5,
     defaultPath: () => '/market',
   },

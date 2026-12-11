@@ -1894,7 +1894,7 @@
       "total": "Combined",
       "spendingByLines": "Spending in each year, working or retired, is the household budget lines being paid that year, so it changes as lines start and end. Today's budget, with every line counted, comes to {{target}} a year; a retired year can differ.",
       "spendingByTarget": "Current expenses apply while anyone is working, then retirement spending of {{target}} a year.",
-      "assumptions": "All figures are in today's money: pots are converted at {{inflation}}% a year inflation, and the investment growth chosen above is taken as before inflation and after fees. Salary is shown after your pension contribution, income tax and National Insurance, and pension income after income tax (no National Insurance), at 2026/27 rates for England, Wales and Northern Ireland, with bands and allowances assumed to rise with inflation. {{taxFreeRule}} Tax-free cash already taken is not counted. From 2029 only £2,000 a year of salary sacrifice avoids National Insurance. {{orderRule}} Money is taken at the start of the year; each pot otherwise stays invested, and payments stop when it is empty. When one plan ends, the remaining pot passes to the other person, who draws from it as needed, tax-free if the plan ended before age 75 and taxed as income otherwise; the State and defined benefit pensions of that plan stop, and household spending drops to two thirds. Pension contributions are taken as today's money and rise with inflation, so they keep their buying power. Inheritance tax, survivor pensions and real pay rises are not modelled. {{spendingNote}} {{savingsRule}}; lump sums are taken as today's money. Years are calendar years, except this year, which counts only the part still to come, from today. Relief at source assumes any higher-rate relief is claimed from HMRC.",
+      "assumptions": "All figures are in today's money: pots are converted at {{inflation}}% a year inflation, and the investment growth chosen above is taken as before inflation and after fees. Salary is shown after your pension contribution, income tax and National Insurance, and pension income after income tax (no National Insurance), at {{taxYear}} rates for England, Wales and Northern Ireland, with bands and allowances assumed to rise with inflation. {{taxFreeRule}} Tax-free cash already taken is not counted. From 2029 only £2,000 a year of salary sacrifice avoids National Insurance. {{orderRule}} Money is taken at the start of the year; each pot otherwise stays invested, and payments stop when it is empty. When one plan ends, the remaining pot passes to the other person, who draws from it as needed, tax-free if the plan ended before age 75 and taxed as income otherwise; the State and defined benefit pensions of that plan stop, and household spending drops to two thirds. Pension contributions are taken as today's money and rise with inflation, so they keep their buying power. Inheritance tax, survivor pensions and real pay rises are not modelled. {{spendingNote}} {{savingsRule}}; lump sums are taken as today's money. Years are calendar years, except this year, which counts only the part still to come, from today. Relief at source assumes any higher-rate relief is claimed from HMRC.",
       "status": {
         "working": "Age {{age}}, working",
         "retired": "Age {{age}}, retired",
@@ -4980,7 +4980,14 @@
   "demo": {
     "readOnlyBanner": "Read-only demo — sign in to use AllotMint"
   },
+  "taxRules": {
+    "outOfDate": "These figures use the {{rulesYear}} tax and pension rules. Today is in the {{currentYear}} tax year, so rates and allowances may have changed."
+  },
   "help": {
+    "taxRules": {
+      "title": "Tax and pension rules",
+      "body": "Calculations use the rules for the {{rulesYear}} tax year ({{from}} to {{to}}) for England, Wales and Northern Ireland, checked against official sources on {{checkedOn}}."
+    },
     "title": "Help & Getting Started",
     "intro": "A quick guide to what each page in AllotMint is for, plus how to look up unfamiliar terms and how to report a problem.",
     "pagesTitle": "What each page does",

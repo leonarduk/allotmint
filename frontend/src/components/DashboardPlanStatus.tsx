@@ -2,20 +2,105 @@ import { useContext, useEffect, useMemo, useState } from 'react';
 import { getOwners } from '../api';
 import { RouteContext } from '../RouteContext';
 import { useDefaultOwner } from '../hooks/useDefaultOwner';
-import { usePlanGaps } from '../hooks/usePlanGaps';
+import { usePlanGaps, type PlanPerson } from '../hooks/usePlanGaps';
 import type { Account, OwnerSummary } from '../types';
+import {
+  readLastPlan,
+  writeLastPlan,
+  type LastPlan,
+} from '../utils/lastPlanStore';
 import { sanitizeOwners } from '../utils/owners';
-import { loadSavedPlan, type SavedPlan } from '../utils/savedPlan';
+import { createPortfolioLoader } from '../utils/portfolioLoader';
+import {
+  loadSavedPlan,
+  type SavedInputs,
+  type SavedPlan,
+} from '../utils/savedPlan';
 import { PlanStatusView, type PlanStatusState } from './PlanStatusCard';
 
-const planPeople = (
-  plan: SavedPlan & { kind: 'ready' },
-  owners: OwnerSummary[]
-) =>
-  [plan.owner, plan.partner].filter(Boolean).map((owner) => ({
+const planPeople = (ids: string[], owners: OwnerSummary[]): PlanPerson[] =>
+  ids.filter(Boolean).map((owner) => ({
     owner,
     name: owners.find((o) => o.owner === owner)?.full_name?.trim() || owner,
   }));
+
+/** What is known while the forecasts run: who for, and their last status. */
+type Pending = SavedInputs & { owner: string; last: LastPlan | null };
+
+/** The saved plan, run in the background, with what can be shown meanwhile. */
+function useSavedPlan(owner: string, owners: OwnerSummary[] | null) {
+  const [saved, setSaved] = useState<SavedPlan | null>(null);
+  const [pending, setPending] = useState<Pending | null>(null);
+  // One portfolio request per person for this owner's view (#12122).
+  const view = useMemo(
+    () => ({ owner, load: createPortfolioLoader() }),
+    [owner]
+  );
+  useEffect(() => {
+    if (!view.owner || !owners) return;
+    let current = true;
+    setSaved(null);
+    setPending(null);
+    loadSavedPlan(view.owner, owners, {
+      loadPortfolio: view.load,
+      onInputs: (inputs) => {
+        if (!current) return;
+        const last = readLastPlan(view.owner, inputs.inputs);
+        setPending({ owner: view.owner, ...inputs, last });
+      },
+    }).then((result) => {
+      if (!current) return;
+      setSaved(result);
+      if (result.kind !== 'ready') return;
+      writeLastPlan(result.owner, result.inputs, {
+        settings: result.settings,
+        plan: result.plan,
+        people: planPeople([result.owner, result.partner], owners),
+        computedAt: Date.now(),
+      });
+    });
+    return () => {
+      current = false;
+    };
+  }, [view, owners]);
+  return {
+    saved: saved?.owner === owner ? saved : null,
+    pending: pending?.owner === owner ? pending : null,
+    loadPortfolio: view.load,
+  };
+}
+
+/** The card's state: the fresh result, else the stored one, else what is awaited. */
+function planState(
+  saved: SavedPlan | null,
+  pending: Pending | null,
+  owners: OwnerSummary[] | null
+): PlanStatusState {
+  const last = pending?.last;
+  const asOf = last && {
+    at: last.computedAt,
+    refreshing: !saved,
+    error: saved?.kind === 'error' ? saved.message : undefined,
+  };
+  if (last && asOf && saved?.kind !== 'ready') {
+    const { settings, plan, people } = last;
+    return { kind: 'ready', settings, plan, people, asOf };
+  }
+  if (!saved) {
+    const names = pending
+      ? planPeople([pending.owner, pending.partner], owners ?? [])
+      : undefined;
+    return { kind: 'loading', waitingFor: names?.map((p) => p.name) };
+  }
+  if (saved.kind === 'ready') {
+    const { settings, plan, owner, partner } = saved;
+    const people = planPeople([owner, partner], owners ?? []);
+    return { kind: 'ready', settings, plan, people };
+  }
+  return saved.kind === 'needsSalary'
+    ? { kind: 'needsSalary' }
+    : { kind: 'error', message: saved.message };
+}
 
 /** Goes up each time `value` is replaced, but not when it first arrives. */
 function useReplacementCount(value: unknown): number {
@@ -40,7 +125,6 @@ export default function DashboardPlanStatus({ portfolioAccounts }: Props) {
   // Read directly, so the card also renders where no route provider is set.
   const selectedOwner = useContext(RouteContext)?.selectedOwner;
   const [owners, setOwners] = useState<OwnerSummary[] | null>(null);
-  const [saved, setSaved] = useState<SavedPlan | null>(null);
   useEffect(() => {
     let current = true;
     getOwners()
@@ -51,20 +135,11 @@ export default function DashboardPlanStatus({ portfolioAccounts }: Props) {
     };
   }, []);
   const owner = useDefaultOwner(owners ?? [], selectedOwner);
-  useEffect(() => {
-    if (!owner || !owners) return;
-    let current = true;
-    setSaved(null);
-    loadSavedPlan(owner, owners).then((result) => {
-      if (current) setSaved(result);
-    });
-    return () => {
-      current = false;
-    };
-  }, [owner, owners]);
-  const ready = saved?.kind === 'ready' && saved.owner === owner ? saved : null;
+  const { saved, pending, loadPortfolio } = useSavedPlan(owner, owners);
+  const ready = saved?.kind === 'ready' ? saved : null;
   const people = useMemo(
-    () => (ready && owners ? planPeople(ready, owners) : []),
+    () =>
+      ready && owners ? planPeople([ready.owner, ready.partner], owners) : [],
     [ready, owners]
   );
   const gapBase = useMemo(
@@ -79,15 +154,12 @@ export default function DashboardPlanStatus({ portfolioAccounts }: Props) {
         : null,
     [ready, people]
   );
-  const gaps = usePlanGaps(gapBase, useReplacementCount(portfolioAccounts));
+  const gaps = usePlanGaps(
+    gapBase,
+    useReplacementCount(portfolioAccounts),
+    loadPortfolio
+  );
   if (owners !== null && owners.length === 0) return null;
-  const state: PlanStatusState =
-    !saved || saved.owner !== owner
-      ? { kind: 'loading' }
-      : saved.kind === 'ready'
-        ? { kind: 'ready', settings: saved.settings, plan: saved.plan, people }
-        : saved.kind === 'needsSalary'
-          ? { kind: 'needsSalary' }
-          : { kind: 'error', message: saved.message };
+  const state = planState(saved, pending, owners);
   return <PlanStatusView state={state} gaps={gaps} where="dashboard" />;
 }

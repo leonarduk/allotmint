@@ -46,7 +46,11 @@ from backend.common.child_allowances import is_child_today
 from backend.common.constants import PRICE_CHANGE_WINDOWS
 from backend.common.core_optional import require_core
 from backend.common.errors import log_owner_not_found
-from backend.common.portfolio_cache import cached_group_portfolio, invalidate_group_portfolios
+from backend.common.portfolio_cache import (
+    cached_group_portfolio,
+    cached_owner_portfolio,
+    invalidate_group_portfolios,
+)
 from backend.config import config, demo_identity
 from backend.logging_setup import sanitise_exception_traceback, sanitise_log_value
 from backend.routes._accounts import resolve_accounts_root, resolve_owner_directory
@@ -587,8 +591,14 @@ def portfolio(
     ensure_owner_access(identity, owner, accounts_root)
     pricing_date = _resolve_pricing_date(as_of)
 
-    try:
+    def build() -> dict:
         return portfolio_mod.build_owner_portfolio(owner, accounts_root, pricing_date=pricing_date)
+
+    try:
+        if pricing_date is not None:
+            return build()
+        # Built afresh, and kept for the forecast the same page asks for (#12122).
+        return cached_owner_portfolio(owner, accounts_root, build, reuse_cached=False)
     except FileNotFoundError:
         log_owner_not_found(owner)
         raise HTTPException(status_code=404, detail="Owner not found")

@@ -6273,6 +6273,12 @@
     }
   },
   "planStatus": {
+    "waitingFor": "Waiting for the forecast for {{names}} and the value of ISAs and other savings.",
+    "asOf": {
+      "time": "As of {{time}}.",
+      "updating": "Updating now…",
+      "failed": "The update failed: {{error}}"
+    },
     "heading": "Plan status",
     "headingFor": "Plan status: {{names}}",
     "loading": "Working out the saved plan's status…",

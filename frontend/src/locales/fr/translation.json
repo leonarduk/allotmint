@@ -6280,6 +6280,12 @@
     }
   },
   "planStatus": {
+    "waitingFor": "En attente de la projection pour {{names}} et de la valeur des ISA et autres économies.",
+    "asOf": {
+      "time": "Au {{time}}.",
+      "updating": "Mise à jour en cours…",
+      "failed": "La mise à jour a échoué : {{error}}"
+    },
     "heading": "État du plan",
     "headingFor": "État du plan : {{names}}",
     "loading": "Calcul de l'état du plan enregistré…",

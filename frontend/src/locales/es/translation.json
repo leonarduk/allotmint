@@ -6280,6 +6280,12 @@
     }
   },
   "planStatus": {
+    "waitingFor": "Esperando la previsión de {{names}} y el valor de las ISA y otros ahorros.",
+    "asOf": {
+      "time": "A fecha de {{time}}.",
+      "updating": "Actualizando ahora…",
+      "failed": "La actualización ha fallado: {{error}}"
+    },
     "heading": "Estado del plan",
     "headingFor": "Estado del plan: {{names}}",
     "loading": "Calculando el estado del plan guardado…",

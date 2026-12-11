@@ -15,6 +15,8 @@ import {
   type Budget,
 } from './expenses';
 import { isaSavings, type IsaSavings } from './isaSavings';
+import { planInputsHash } from './lastPlanStore';
+import type { PortfolioLoader } from './portfolioLoader';
 import {
   buildCashflow,
   lumpSumDependency,
@@ -247,6 +249,8 @@ export type SavedPlan =
       plan: PlanInput | null;
       /** The owner's own forecast response. */
       forecasts: PensionForecastResponse[];
+      /** {@link planInputsHash} of the settings it was run with. */
+      inputs: string;
     }
   /** A contribution set as a share of a salary that is not entered. */
   | { kind: 'needsSalary'; owner: string; settings: PensionForecastSettings }
@@ -258,13 +262,24 @@ const message = (ex: unknown) =>
 const ownerName = (owners: OwnerSummary[], id: string) =>
   owners.find((o) => o.owner === id)?.full_name?.trim() || id;
 
+/** Whose saved inputs were read, before their forecasts are run. */
+export type SavedInputs = { partner: string; inputs: string };
+
 /**
  * Load `owner`'s saved settings (and their saved partner's) and run the
  * forecast with them, as Pension Forecast does when it opens. Never throws.
+ * `onInputs` is told what is about to be forecast (#12122).
  */
 export async function loadSavedPlan(
   owner: string,
-  owners: OwnerSummary[]
+  owners: OwnerSummary[],
+  {
+    loadPortfolio,
+    onInputs,
+  }: {
+    loadPortfolio?: PortfolioLoader;
+    onInputs?: (saved: SavedInputs) => void;
+  } = {}
 ): Promise<SavedPlan> {
   let settings: PensionForecastSettings = {};
   try {
@@ -289,6 +304,11 @@ export async function loadSavedPlan(
     ) {
       return { kind: 'needsSalary', owner, settings };
     }
+    const inputs = planInputsHash(
+      settings,
+      partnerSettings && { owner: partner, settings: partnerSettings }
+    );
+    onInputs?.({ partner, inputs });
     const { budget, monthlySpending, drawdown } = planBasis(
       settings,
       partnerSettings
@@ -313,7 +333,7 @@ export async function loadSavedPlan(
             throw new Error(`${ownerName(owners, partner)}: ${message(ex)}`);
           })
         : null,
-      isaSavings(partner ? [owner, partner] : [owner]),
+      isaSavings(partner ? [owner, partner] : [owner], loadPortfolio),
     ]);
     const people = [
       cashflowPerson(owner, ownerName(owners, owner), own, settings),
@@ -344,6 +364,7 @@ export async function loadSavedPlan(
           }
         : null,
       forecasts: people.map((person) => person.forecast),
+      inputs,
     };
   } catch (ex) {
     // Worded as the page words a failed forecast.

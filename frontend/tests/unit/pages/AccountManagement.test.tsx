@@ -25,6 +25,8 @@ vi.mock("@/api", () => ({
   exportTransactionsCsv: vi.fn(),
   importTransactionsCsv: vi.fn(),
   getProviders: vi.fn(),
+  closeAccount: vi.fn(),
+  reopenAccount: vi.fn(),
   getProperty: vi.fn(() => Promise.resolve({ properties: [], writable: true })),
 }));
 vi.mock("@/utils/downloadCsvText", () => ({ downloadCsvText: vi.fn() }));
@@ -752,5 +754,58 @@ describe("Account management deep links (#11661)", () => {
     await waitFor(() => expect(params()).toEqual({ owner: "bob", account: "isa" }));
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     vi.mocked(window.confirm).mockRestore();
+  });
+});
+
+describe("Closed accounts (#12161)", () => {
+  const [open, other] = portfolio.accounts;
+  const closed = { ...other, closed_date: "2025-06-02", holdings: [] };
+
+  beforeEach(() => {
+    vi.mocked(api.getOwners).mockResolvedValue(owners as never);
+    vi.mocked(api.getProviders).mockResolvedValue({ providers: [] });
+    vi.mocked(api.getTransactions).mockResolvedValue([] as never);
+    vi.mocked(api.getPortfolio).mockResolvedValue({ ...portfolio, accounts: [closed, open] } as never);
+    vi.mocked(api.closeAccount).mockReset();
+    vi.mocked(api.reopenAccount).mockReset();
+  });
+
+  it("hides a closed account until asked, and does not select it by default", async () => {
+    renderPage();
+    await screen.findByRole("link", { name: /Rainy day/ });
+    expect(screen.queryByRole("link", { name: /Main ISA/ })).not.toBeInTheDocument();
+    expect(api.getPortfolio).toHaveBeenCalledWith("alice", { includeClosed: true });
+    await userEvent.click(screen.getByRole("checkbox", { name: "Show closed accounts" }));
+    expect(screen.getByRole("link", { name: /Main ISA/ })).toBeInTheDocument();
+    expect(screen.getByText("Closed 2025-06-02")).toBeInTheDocument();
+  });
+
+  it("shows a closed account that is linked to, and reopens it", async () => {
+    vi.mocked(api.reopenAccount).mockResolvedValue({} as never);
+    renderPage("/accounts?owner=alice&account=isa-2");
+    await userEvent.click(await screen.findByRole("button", { name: "Reopen account" }));
+    expect(api.reopenAccount).toHaveBeenCalledWith("alice", "isa-2");
+  });
+
+  it("closes the selected account on the chosen date", async () => {
+    vi.mocked(api.closeAccount).mockResolvedValue({} as never);
+    renderPage("/accounts?owner=alice&account=isa");
+    await screen.findByRole("link", { name: /Rainy day/ });
+    await userEvent.click(screen.getByRole("button", { name: "Close account" }));
+    const date = screen.getByLabelText("Date closed");
+    await userEvent.clear(date);
+    await userEvent.type(date, "2025-03-04");
+    await userEvent.click(within(date.closest("form")!).getByRole("button", { name: "Close account" }));
+    expect(api.closeAccount).toHaveBeenCalledWith("alice", "isa", "2025-03-04");
+  });
+
+  it("says why an account could not be closed", async () => {
+    vi.mocked(api.closeAccount).mockRejectedValue(new Error("This account still holds cash"));
+    renderPage("/accounts?owner=alice&account=isa");
+    await screen.findByRole("link", { name: /Rainy day/ });
+    await userEvent.click(screen.getByRole("button", { name: "Close account" }));
+    const form = screen.getByLabelText("Date closed").closest("form")!;
+    await userEvent.click(within(form).getByRole("button", { name: "Close account" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("This account still holds cash");
   });
 });

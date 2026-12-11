@@ -19,7 +19,17 @@
     "wealthSummaryPotsOnly": "As poupanças não são conhecidas, pelo que contam só os fundos de pensões: de {{start}} em {{from}} para {{end}} em {{to}}, com um máximo de {{peak}} em {{peakYear}}.",
     "trendSummary": "Em {{runs}} testes de {{from}} a {{to}}, o máximo rendimento real anual passou de {{start}} para {{end}}."
   },
+  "closeAccountForm": {
+    "explain": "Fechar {{account}}? Fica oculta das listas e seletores. As transações e o histórico são mantidos e pode reabri-la.",
+    "date": "Data de fecho",
+    "confirm": "Fechar conta",
+    "failed": "Não foi fechada: {{error}}"
+  },
   "accountManagement": {
+    "closeAccount": "Fechar conta",
+    "reopenAccount": "Reabrir conta",
+    "showClosed": "Mostrar contas fechadas",
+    "closedOn": "Fechada em {{date}}",
     "unknownUser": "Não existe o utilizador \"{{value}}\", por isso é mostrado outro.",
     "unknownAccount": "Este utilizador não tem a conta \"{{value}}\", por isso é mostrada outra.",
     "csv": {
@@ -1883,6 +1893,13 @@
       "spending": "Despesa",
       "net": "Líquido",
       "balance": "Saldo poupado",
+      "income": "Rendimento após impostos",
+      "showAllColumns": "Mostrar todas as colunas",
+      "showFewerColumns": "Mostrar menos colunas",
+      "ageOnly": "{{age}} anos",
+      "showYears": "Mostrar de {{from}} a {{to}}",
+      "hideYears": "Ocultar de {{from}} a {{to}}",
+      "shortIn": "Défice em {{year}}",
       "method": "{{name}}: como é descontada a contribuição",
       "methods": {
         "net_pay": "Net pay (antes do imposto sobre o rendimento)",
@@ -1970,7 +1987,10 @@
     "settings": {
       "autoSaved": "As suas definições são guardadas automaticamente.",
       "loadFailed": "Não foi possível carregar as definições guardadas, pelo que as alterações não serão guardadas: {{error}}",
-      "saveFailed": "Não foi possível guardar as definições: {{error}}"
+      "saveFailed": "Não foi possível guardar as definições: {{error}}",
+      "historyFailed": "Não foi possível carregar o registo de alterações: {{error}}",
+      "lockFailed": "Não foi possível alterar o bloqueio do plano: {{error}}",
+      "undoFailed": "Não foi possível anular a alteração: {{error}}"
     },
     "sections": {
       "you": "Você",
@@ -2430,6 +2450,87 @@
       "years_one": "{{count}} ano",
       "years_other": "{{count}} anos",
       "partialLabel": "{{label}} (parcial)"
+    },
+    "history": {
+      "lock": "Bloquear o plano",
+      "lockFor": "Bloquear o plano: {{name}}",
+      "lockedNotice": "Este plano está bloqueado. Desative o bloqueio para fazer alterações.",
+      "saved": "Guardado",
+      "undo": "Anular",
+      "title": "Registo de alterações",
+      "undone": "anulado",
+      "notSet": "não definido",
+      "fields": {
+        "death_age": "Idade final do plano",
+        "retirement_age": "Idade de reforma",
+        "state_pension_annual": "Pensão do Estado por ano",
+        "monthly_savings": "A sua contribuição mensal",
+        "employer_contribution_monthly": "Contribuição mensal da entidade patronal",
+        "savings_basis": "A sua contribuição indicada como",
+        "employer_basis": "Contribuição patronal indicada como",
+        "savings_percent": "A sua contribuição (% do salário)",
+        "employer_percent": "Contribuição patronal (% do salário)",
+        "contribution_start_date": "Início das contribuições",
+        "monthly_spending": "Despesa mensal na reforma",
+        "household": "Agregado familiar",
+        "partner": "Planeamento conjunto com",
+        "career_path": "Percurso profissional",
+        "savings_growth_pct": "Crescimento das poupanças (% por ano)",
+        "current_salary_annual": "Salário anual",
+        "pension_method": "Método de contribuição",
+        "current_expenses_monthly": "Despesas mensais atuais",
+        "expense_items": "Rubricas do orçamento",
+        "db_pensions": "Pensões de benefício definido",
+        "lump_sums": "Montantes únicos",
+        "drawdown": "Estratégia de levantamento",
+        "annuity": "Renda vitalícia",
+        "label": "designação",
+        "name": "nome",
+        "amount": "montante",
+        "frequency": "frequência",
+        "start_year": "desde o ano",
+        "end_year": "até ao ano",
+        "year": "ano",
+        "annual_income_gbp": "rendimento anual",
+        "normal_retirement_age": "a partir da idade",
+        "tax_free_cash": "montante isento de impostos",
+        "tax_free_years": "prestações isentas",
+        "order": "ordem de utilização",
+        "basic_rate_limit": "limite da taxa básica",
+        "band_surplus": "excedente do escalão",
+        "personal_allowance": "dedução pessoal",
+        "lump_sum_allowance": "limite do montante único",
+        "price_gbp": "preço",
+        "start_age": "idade de início",
+        "increase": "aumento anual",
+        "increase_pct": "aumento %",
+        "tax_free_cash_gbp": "montante isento levantado",
+        "state_pension_as_of": "Data da previsão da Pensão do Estado"
+      },
+      "values": {
+        "amount": "montante",
+        "percent": "percentagem",
+        "single": "uma pessoa",
+        "couple": "um casal",
+        "steady": "estável",
+        "balanced": "equilibrado",
+        "accelerated": "acelerado",
+        "salary_sacrifice": "sacrifício salarial",
+        "net_pay": "salário líquido",
+        "relief_at_source": "benefício na origem",
+        "with_withdrawals": "em cada levantamento",
+        "staged": "por fases",
+        "savings_first": "poupanças primeiro",
+        "allowance_first": "dedução primeiro",
+        "basic_rate_first": "escalão básico primeiro",
+        "needed": "apenas o necessário",
+        "save": "poupar o excedente",
+        "none": "nenhum",
+        "fixed": "fixo",
+        "inflation": "com a inflação",
+        "monthly": "mensal",
+        "yearly": "anual"
+      }
     }
   },
   "portfolio": "Portfólio",
@@ -4151,6 +4252,7 @@
     "saving": "A guardar..."
   },
   "transactionsFilters": {
+    "closedAccount": "{{account}} (fechada)",
     "all": "Todos",
     "account": "Conta",
     "side": "Tipo",
@@ -5208,6 +5310,22 @@
     "noDividends": "Nenhum dividendo pago.",
     "dividendsUnavailable": "Os dividendos não estão disponíveis agora.",
     "dismiss": "Dispensar"
+  },
+  "planVerdict": {
+    "lastsTo": "as poupanças duram até {{year}}",
+    "runsOut": "as poupanças esgotam-se em {{year}}",
+    "unchanged": "Plano de reforma inalterado desde {{date}}: {{outcome}}, com um saldo mais baixo de {{lowest}}.",
+    "changed": "Plano de reforma: {{outcome}}, com um saldo mais baixo de {{lowest}} (em {{date}}: {{previousOutcome}}, {{previousLowest}}).",
+    "causes": "O saldo mais baixo variou {{change}}: {{parts}}.",
+    "noCauses": "O saldo mais baixo variou {{change}}; não foi possível separar as causas.",
+    "part": {
+      "time": "passagem do tempo e novo cálculo {{amount}}",
+      "ledger": "contribuições e levantamentos {{amount}}",
+      "markets": "mercados {{amount}}",
+      "spending": "alterações à despesa {{amount}}",
+      "assumptions": "pressupostos alterados {{amount}}",
+      "unexplained": "não repartido {{amount}}"
+    }
   },
   "reportingCurrency": {
     "converted": "Montantes em {{currency}}, convertidos de GBP à taxa de hoje (1 {{currency}} = £{{rate}}).",

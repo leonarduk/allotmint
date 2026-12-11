@@ -4,6 +4,7 @@ import type { CashDragAccess, CashDragReport } from "./lib/cashDrag";
 import type { AccountInput } from "./utils/accountInputs";
 import type { AllowanceMap } from "./utils/allowanceTotals";
 import type {
+  Account,
   IsaKind,
   Provider,
   GroupPortfolio,
@@ -556,11 +557,29 @@ export const fetchText = defaultClient.fetchText;
 type OwnersParseResult = ReturnType<typeof ownersContractSchema.parse>;
 let inFlightOwnersFetch: Promise<OwnersParseResult> | null = null;
 
-/** List all owners and their available accounts. */
+// Closed accounts are left out of every current view here, in one place, so no
+// list or picker has to remember to (#12161). Only empty accounts can be
+// closed, so totals do not change.
+const withoutClosedAccountIds = <T extends OwnerSummary>(summary: T): T => {
+  const closed = new Set(Object.keys(summary.closed_accounts ?? {}).map((id) => id.toLowerCase()));
+  if (closed.size === 0) return summary;
+  return { ...summary, accounts: summary.accounts.filter((id) => !closed.has(id.toLowerCase())) };
+};
+
+// For a past date an account still counts if it was open then, so closing one
+// never rewrites an earlier figure.
+const withoutClosedAccounts = <T extends { accounts: Account[] }>(portfolio: T, asOf?: string | null): T => ({
+  ...portfolio,
+  accounts: portfolio.accounts.filter(
+    (account) => !account.closed_date || (asOf != null && asOf !== "" && account.closed_date > asOf),
+  ),
+});
+
+/** List all owners and their open accounts; `closed_accounts` names the rest. */
 export const getOwners = async () => {
   if (!inFlightOwnersFetch) {
     inFlightOwnersFetch = fetchJson<OwnerSummary[]>(`${API_BASE}/owners`)
-      .then((raw) => ownersContractSchema.parse(raw))
+      .then((raw) => ownersContractSchema.parse(raw).map(withoutClosedAccountIds))
       .finally(() => {
         inFlightOwnersFetch = null;
       });
@@ -568,17 +587,18 @@ export const getOwners = async () => {
   return inFlightOwnersFetch;
 };
 
-/** Fetch the portfolio tree for a single owner. */
+/** Fetch the portfolio tree for a single owner, open accounts only unless `includeClosed`. */
 export const getPortfolio = async (
   owner: string,
-  opts: { asOf?: string | null } = {},
+  opts: { asOf?: string | null; includeClosed?: boolean } = {},
 ) => {
   const params = new URLSearchParams();
   if (opts.asOf) params.set("as_of", opts.asOf);
   const qs = params.toString();
-  return portfolioContractSchema.parse(
+  const portfolio = portfolioContractSchema.parse(
     await fetchJson<Portfolio>(`${API_BASE}/portfolio/${owner}${qs ? `?${qs}` : ""}`),
   );
+  return opts.includeClosed ? portfolio : withoutClosedAccounts(portfolio, opts.asOf);
 };
 
 /** Retrieve return contribution aggregated by sector for an owner portfolio. */
@@ -628,16 +648,17 @@ export const getGroups = async () => {
 /** Get the aggregated portfolio for a group of owners. */
 export const getGroupPortfolio = async (
   slug: string,
-  opts: { asOf?: string | null } = {},
+  opts: { asOf?: string | null; includeClosed?: boolean } = {},
 ) => {
   const params = new URLSearchParams();
   if (opts.asOf) params.set("as_of", opts.asOf);
   const qs = params.toString();
-  return groupPortfolioContractSchema.parse(
+  const group = groupPortfolioContractSchema.parse(
     await fetchJson<GroupPortfolio>(
       `${API_BASE}/portfolio-group/${slug}${qs ? `?${qs}` : ""}`,
     ),
   );
+  return opts.includeClosed ? group : withoutClosedAccounts(group, opts.asOf);
 };
 
 // Only a backend that cannot refresh in the background (Lambda) answers
@@ -3935,6 +3956,48 @@ export const putPensionSettings = (
     keepalive: true,
   });
 
+/** One saved change to the forecast inputs; `null` means the page default. */
+export interface PensionPlanChange {
+  field: string;
+  old: unknown;
+  new: unknown;
+}
+
+export interface PensionPlanHistory {
+  locked: boolean;
+  /** Newest first. */
+  entries: {
+    id: string;
+    at: string;
+    changes: PensionPlanChange[];
+    undone: boolean;
+  }[];
+}
+
+const pensionHistoryUrl = (path: "history" | "lock" | "undo", owner: string) =>
+  `${API_BASE}/pension/settings/${path}?${new URLSearchParams({ owner }).toString()}`;
+
+export const getPensionPlanHistory = (owner: string) =>
+  fetchJson<PensionPlanHistory>(pensionHistoryUrl("history", owner));
+
+export const putPensionPlanLock = (owner: string, locked: boolean) =>
+  fetchJson<PensionPlanHistory>(pensionHistoryUrl("lock", owner), {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ locked }),
+  });
+
+/** Put back the values the latest change, `id`, replaced. */
+export const undoPensionPlanChange = (owner: string, id: string) =>
+  fetchJson<{
+    settings: PensionForecastSettings;
+    history: PensionPlanHistory;
+  }>(pensionHistoryUrl("undo", owner), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id }),
+  });
+
 export const getPensionForecast = ({
   owner,
   deathAge,
@@ -3945,6 +4008,7 @@ export const getPensionForecast = ({
   desiredIncomeAnnual,
   investmentGrowthPct,
   dbPensions,
+  pensionPotGbp,
 }: {
   owner: string;
   deathAge: number;
@@ -3955,6 +4019,8 @@ export const getPensionForecast = ({
   desiredIncomeAnnual?: number;
   investmentGrowthPct?: number;
   dbPensions?: PensionDbScheme[];
+  /** Project this pot instead of today's holdings (#12079 re-runs a stored plan). */
+  pensionPotGbp?: number;
 }) => {
   const params = new URLSearchParams({
     owner,
@@ -3984,10 +4050,80 @@ export const getPensionForecast = ({
       `${scheme.annual_income_gbp}:${scheme.normal_retirement_age}`,
     );
   }
+  if (pensionPotGbp !== undefined) {
+    params.set("pension_pot_gbp", String(pensionPotGbp));
+  }
   return fetchJson<PensionForecastResponse>(
     `${API_BASE}/pension/forecast?${params.toString()}`,
   );
 };
+
+// ───────────── Stored retirement-plan verdicts (#12079) ─────────────
+
+/** The figures behind a saved plan's verdict, as `savingsOutlook` works them out. */
+export interface PlanVerdictFigures {
+  /** First year the savings are below zero; null when they last. */
+  run_out_year: number | null;
+  /** The plan's last year (the year they last to). */
+  end_year: number;
+  lowest_balance_gbp: number;
+  lowest_year: number;
+  starting_savings_gbp: number;
+  pension_pots_gbp: number;
+}
+
+/** The causes the change in the lowest balance is split into, in swap order. */
+export type PlanVerdictPart = "time" | "ledger" | "markets" | "spending" | "assumptions";
+
+export interface PlanVerdictChangeRecord {
+  previous_recorded_at: string;
+  change_gbp: number;
+  /** Null when the change could not be split. */
+  parts_gbp: Record<PlanVerdictPart, number> | null;
+}
+
+export interface PlanVerdictSnapshot {
+  recorded_at: string;
+  as_of: string;
+  verdict: PlanVerdictFigures;
+  /** What the verdict was worked out from; read back by the next visit only. */
+  inputs: unknown;
+  change: PlanVerdictChangeRecord | null;
+}
+
+/** Money paid into (positive) or out of a person's pots since the baseline. */
+export interface PlanVerdictFlows {
+  pension_gbp: number;
+  savings_gbp: number;
+  skipped: number;
+}
+
+export interface PlanVerdictBaseline {
+  baseline: PlanVerdictSnapshot | null;
+  /** Per person in the baseline; null when theirs could not be read. */
+  flows: Record<string, PlanVerdictFlows | null>;
+}
+
+const planVerdictUrl = (owner: string) =>
+  `${API_BASE}/plan-verdict/${encodeURIComponent(owner)}`;
+
+/** The snapshot this visit is compared with, and the ledger since it. */
+export const getPlanVerdictBaseline = (owner: string) =>
+  fetchJson<PlanVerdictBaseline>(`${planVerdictUrl(owner)}/baseline`);
+
+/** Record this visit's verdict; a reload within the hour replaces it. */
+export const recordPlanVerdict = (
+  owner: string,
+  snapshot: {
+    verdict: PlanVerdictFigures;
+    inputs: unknown;
+    change: PlanVerdictChangeRecord | null;
+  },
+) =>
+  fetchJson<{ stored: boolean; recorded_at: string | null }>(
+    planVerdictUrl(owner),
+    jsonInit("POST", snapshot),
+  );
 
 // ───────────── Retirement readiness (#10484) ─────────────
 export interface RetirementWindow {
@@ -4423,6 +4559,30 @@ export const generateAccountInterest = (
       body: JSON.stringify(payload),
     },
   );
+
+export interface AccountClosureResponse {
+  status: "closed" | "reopened";
+  owner: string;
+  account: string;
+  closed_date?: string;
+}
+
+const accountClosureUrl = (owner: string, account: string, action: "close" | "reopen") =>
+  `${API_BASE}/accounts/${encodeURIComponent(owner)}/${encodeURIComponent(account)}/${action}`;
+
+/**
+ * Mark an account closed, keeping its history (#12161). The API refuses with
+ * 409 while the account still holds cash or investments.
+ */
+export const closeAccount = (owner: string, account: string, closedDate: string) =>
+  fetchJson<AccountClosureResponse>(accountClosureUrl(owner, account, "close"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ closed_date: closedDate }),
+  });
+
+export const reopenAccount = (owner: string, account: string) =>
+  fetchJson<AccountClosureResponse>(accountClosureUrl(owner, account, "reopen"), { method: "POST" });
 
 export interface DeleteAccountResponse {
   status: string;

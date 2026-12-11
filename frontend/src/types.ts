@@ -3,6 +3,8 @@ export type OwnerSummary = {
   accounts: string[];
   /** `{account: display_name}` for the accounts that have one (#11551). */
   account_labels?: Record<string, string> | null;
+  /** `{account: closed_date}` for closed accounts, which `getOwners` leaves out of `accounts` (#12161). */
+  closed_accounts?: Record<string, string> | null;
   full_name?: string | null;
   email?: string | null;
   has_transactions_artifact?: boolean;
@@ -131,6 +133,8 @@ export type Account = {
   interest_day?: string | null;
   /** Id of an entry in `GET /account-providers` (#11643). */
   provider_id?: string | null;
+  /** ISO date the account was closed; absent while it is open (#12161). */
+  closed_date?: string | null;
   currency: string;
   last_updated?: string | null;
   value_estimate_gbp: number;
@@ -2309,10 +2313,28 @@ export interface PlanBrief {
     sales_gbp: number;
     big_movers: { ticker: string; change_pct: number }[];
   };
+  /**
+   * How the saved retirement plan's verdict moved since `since` (#12079),
+   * from the verdicts the Dashboard stored; null (or absent on older briefs)
+   * when none was stored in the window.
+   */
+  retirement_verdict?: PlanBriefVerdictChange | null;
   triggers: PlanBriefTrigger[];
   prose: string;
   prose_source: 'agent' | 'deterministic';
   disclaimer: string;
+}
+
+/** The retirement verdict's move over a brief's window (#12079). */
+export interface PlanBriefVerdictChange {
+  since: string;
+  as_of: string;
+  previous: { run_out_year: number | null; end_year: number; lowest_balance_gbp: number };
+  current: { run_out_year: number | null; end_year: number; lowest_balance_gbp: number };
+  change_gbp: number;
+  parts_gbp: Record<'time' | 'ledger' | 'markets' | 'spending' | 'assumptions', number>;
+  /** What the stored parts don't explain, so the parts and this add up to the change. */
+  unexplained_gbp: number;
 }
 
 export interface PlanBriefSummary {

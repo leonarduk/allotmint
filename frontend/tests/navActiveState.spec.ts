@@ -113,12 +113,6 @@ test.describe('nav active state contrast (#5754)', () => {
     }) => {
       await applyAuth(page);
       await mockIdentityCatalogue(page, theme);
-      // A fresh browser starts on the simple menu, which has no Markets item to
-      // mark the category active (#12077).
-      await page.addInitScript(() =>
-        window.localStorage.setItem('allotmint.menuView', 'advanced')
-      );
-
       await page.goto(marketPath);
 
       const marker = getActiveRouteMarker(page);

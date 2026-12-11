@@ -129,6 +129,22 @@
                 }
               ]
             },
+            "closed_accounts": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
             "email": {
               "type": [
                 "string",
@@ -257,6 +273,12 @@
                   ]
                 },
                 "provider_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "closed_date": {
                   "type": [
                     "string",
                     "null"
@@ -742,6 +764,12 @@
                   ]
                 },
                 "provider_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "closed_date": {
                   "type": [
                     "string",
                     "null"

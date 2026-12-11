@@ -49,6 +49,7 @@ export const ownerSummaryContractSchema = z
     email: nullableString,
     has_transactions_artifact: z.boolean().optional().default(false),
     account_labels: z.record(z.string(), z.string()).nullable().optional(),
+    closed_accounts: z.record(z.string(), z.string()).nullable().optional(),
   })
   .strict();
 
@@ -131,6 +132,7 @@ export const accountContractSchema = z
     interest_rate: nullableString.optional(),
     interest_day: nullableString.optional(),
     provider_id: nullableString,
+    closed_date: nullableString.optional(),
   })
   .strict();
 

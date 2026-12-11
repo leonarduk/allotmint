@@ -96,6 +96,7 @@ import { OwnerPortfolioActions } from "./OwnerPortfolioActions";
 import { FirstRunHelpBanner } from "./FirstRunHelpBanner";
 import { SinceLastVisitDigest } from "./SinceLastVisitDigest";
 import { PricingAsOf } from "./PricingAsOf";
+import { PriceTimestamps } from "./PriceTimestamps";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { GlossaryLink } from "./GlossaryModal";
 import { accountPagePath, isModeEnabled, readRouteScopeQuery } from "../routes/registry";
@@ -1637,6 +1638,7 @@ export function GroupPortfolioView({ slug, owners, onTradeInfo }: Props) {
       {!portfolioLoading && ownerRows.length > 0 && (
         <IndexRowsToggle checked={showIndexRows} onChange={setShowIndexRows} />
       )}
+      {!portfolioLoading && <PriceTimestamps accounts={filteredAccounts} />}
       {!portfolioLoading && !relativeViewEnabled && livePriceEffect !== 0 && (
         <p
           data-testid="live-price-effect"

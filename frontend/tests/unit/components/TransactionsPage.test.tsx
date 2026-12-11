@@ -101,8 +101,8 @@ describe('generated interest in the ledger (#11617)', () => {
 describe('TransactionsPage', () => {
   // The Account + Holdings Input form only renders when inputOnly is true
   // (#5089), so outside that mode these labels only match the filters.
-  const getFilterOwner = () => screen.getAllByLabelText(/owner/i)[0];
-  const getFilterAccount = () => screen.getAllByLabelText(/account/i)[0];
+  const getFilterOwner = () => screen.getAllByLabelText(/account holder/i)[0];
+  const getFilterAccount = () => screen.getAllByLabelText(/account(?! holder)/i)[0];
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -191,7 +191,7 @@ describe('TransactionsPage', () => {
         <TransactionsPage owners={[{ owner: 'sam', full_name: 'Sam Example', accounts: ['sipp'] }]} />
       </MemoryRouter>
     );
-    expect(await screen.findByRole('option', { name: 'SIPP (all owners)' })).toHaveValue('sipp');
+    expect(await screen.findByRole('option', { name: 'SIPP (all account holders)' })).toHaveValue('sipp');
     expect(getFilterAccount()).toHaveValue('sipp');
   });
 
@@ -644,7 +644,7 @@ describe('TransactionsPage', () => {
     );
     const link = await screen.findByRole('link', { name: 'ISA' });
     expect(link).toHaveAttribute('href', '/accounts?owner=alex&account=isa');
-    fireEvent.change(screen.getByLabelText('Owner'), { target: { value: 'sam' } });
+    fireEvent.change(screen.getByLabelText('Account holder'), { target: { value: 'sam' } });
     expect(link).toHaveAttribute('href', '/accounts?owner=alex&account=isa');
   });
 
@@ -667,7 +667,7 @@ describe('TransactionsPage', () => {
       />
     );
     await waitFor(() => expect(getManualHoldingsMock).toHaveBeenCalledWith('alex'));
-    fireEvent.change(screen.getByLabelText('Owner'), { target: { value: 'sam' } });
+    fireEvent.change(screen.getByLabelText('Account holder'), { target: { value: 'sam' } });
     await screen.findByRole('link', { name: 'SIPP' });
     await act(async () => finishAlex(holdings('alex', 'isa')));
     expect(screen.getByRole('link', { name: 'SIPP' })).toHaveAttribute(
@@ -703,7 +703,7 @@ describe('TransactionsPage', () => {
     );
 
     await screen.findByText('Account + Holdings Input');
-    const manualOwnerInput = screen.getByLabelText('Owner') as HTMLInputElement;
+    const manualOwnerInput = screen.getByLabelText('Account holder') as HTMLInputElement;
     await waitFor(() => expect(manualOwnerInput.value).toBe('sam'));
   });
 
@@ -729,7 +729,7 @@ describe('TransactionsPage', () => {
     );
 
     await screen.findByText('Account + Holdings Input');
-    const manualOwnerInput = screen.getByLabelText('Owner') as HTMLInputElement;
+    const manualOwnerInput = screen.getByLabelText('Account holder') as HTMLInputElement;
     await waitFor(() => expect(manualOwnerInput.value).toBe('alex'));
   });
 

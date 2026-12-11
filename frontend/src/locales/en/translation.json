@@ -138,7 +138,7 @@
   },
   "alertSettings": {
     "appliesTo": "They apply to: {{owners}}.",
-    "appliesToNone": "This sign-in doesn't match a portfolio owner, so these settings don't change any alerts.",
+    "appliesToNone": "This sign-in doesn't match an account holder, so these settings don't change any alerts.",
     "costBasis": {
       "title": "Holding moves from cost",
       "help": "Flag a holding when its value is at least this far above or below what was paid for it. 0 turns this off; the default is 10%."
@@ -222,9 +222,9 @@
       "transactions": "Transactions"
     },
     "explain": {
-      "current": "Current: what is held now, for a whole group or one owner. It groups holdings differently from Target, so the two sets of figures need not match.",
-      "target": "Target: drift and trades by asset class for one owner at a time, with its own account filter. Current can show a whole group, so its figures need not match these.",
-      "transactions": "Transactions: the buys, sells, income and cash movements behind the holdings. Filter by owner and account; to change them, use the Accounts page."
+      "current": "Current: what is held now, for a whole group or one account holder. It groups holdings differently from Target, so the two sets of figures need not match.",
+      "target": "Target: drift and trades by asset class for one account holder at a time, with its own account filter. Current can show a whole group, so its figures need not match these.",
+      "transactions": "Transactions: the buys, sells, income and cash movements behind the holdings. Filter by account holder and account; to change them, use the Accounts page."
     }
   },
   "allocation": {
@@ -251,7 +251,7 @@
     "viewContribution": "View gain contribution",
     "chartsUnavailable": "Charts are unavailable in this environment.",
     "sleeve": "Sleeves",
-    "sleeveNote": "Value in each sleeve (core and e.g. speculative), from each owner's sleeve tags; set them up on the Target tab of Asset Mix."
+    "sleeveNote": "Value in each sleeve (core and e.g. speculative), from each account holder's sleeve tags; set them up on the Target tab of Asset Mix."
   },
   "app": {
     "close": "Close",
@@ -613,7 +613,7 @@
   "dashboard": {
     "performanceScopeLabel": "View",
     "performanceScopeGroups": "Household",
-    "performanceScopeAll": "All owners",
+    "performanceScopeAll": "All account holders",
     "performanceScopeOwners": "Individuals",
     "alphaVsBenchmark": "Alpha vs Benchmark",
     "cumulativeReturn": "Cumulative Return",
@@ -801,8 +801,8 @@
       "totalReturnPct_3y": "3Y Total Return %",
       "totalReturnInfoLabel": "What does the total return column mean?",
       "totalReturnPerformanceNote": "On the Performance page the same measure is the Time-Weighted Return; XIRR there is annualised and does depend on the timing of deposits and withdrawals, so it will differ.",
-      "totalReturnHelp_1y": "Return over the trailing 365 days including dividends and interest, from the owner's transaction history: price moves plus income, with deposits and withdrawals excluded. The % is time-weighted (the Performance page's 1Y figure). An account row covers that account's own transaction history; — means no transaction ledger.",
-      "totalReturnHelp_3y": "Return over the trailing 3 years (1095 days) including dividends and interest, from the owner's transaction history: price moves plus income, with deposits and withdrawals excluded. The % is time-weighted and cumulative, not annualised; if the history is shorter than 3 years it covers the whole history. An account row covers that account's own transaction history; — means no transaction ledger."
+      "totalReturnHelp_1y": "Return over the trailing 365 days including dividends and interest, from the account holder's transaction history: price moves plus income, with deposits and withdrawals excluded. The % is time-weighted (the Performance page's 1Y figure). An account row covers that account's own transaction history; — means no transaction ledger.",
+      "totalReturnHelp_3y": "Return over the trailing 3 years (1095 days) including dividends and interest, from the account holder's transaction history: price moves plus income, with deposits and withdrawals excluded. The % is time-weighted and cumulative, not annualised; if the history is shorter than 3 years it covers the whole history. An account row covers that account's own transaction history; — means no transaction ledger."
     },
     "property": {
       "heading": "Property in total worth",
@@ -1816,9 +1816,9 @@
     "signalsTableNote": "Each signal is measured over its own lookback window (named in the Why column), which may differ from the {{period}} price change shown above."
   },
   "owner": {
-    "all": "All owners",
-    "label": "Owner",
-    "select": "Select an owner.",
+    "all": "All account holders",
+    "label": "Account holder",
+    "select": "Select an account holder.",
     "viewing": "Viewing: {{name}}"
   },
   "pensionForecast": {
@@ -2012,7 +2012,7 @@
       "ageNowHelper": "From the date of birth on file ({{dob}}).",
       "ageNowLabel": "Age now",
       "ageNowLoadFailed": "Couldn't load age details: {{error}}",
-      "ageNowUnknown": "Add a date of birth to this owner's profile to see it.",
+      "ageNowUnknown": "Add a date of birth to this account holder's profile to see it.",
       "retirementAgeHelper": "When you stop work and start drawing your pension. Defaults to your State Pension age ({{spa}}), which is when the State Pension starts whatever you choose. Private pensions can usually be accessed from 55 (57 from April 2028).",
       "retirementAgeHelperNoSpa": "When you stop work and start drawing your pension. Leave blank to use your State Pension age.",
       "retirementAgeAccessHelper": "Private pensions can normally be drawn from 55, rising to 57 from 6 April 2028; here the earliest age is {{age}}. You can still retire earlier — you would live on savings until then, so no pension income is shown before {{age}}.",
@@ -2046,8 +2046,8 @@
       "includedAccountsHeading": "Used in this forecast",
       "includedAccountsHelper": "Only defined contribution pensions (a SIPP, or a workplace or personal pension) count toward the figures on this page. A defined benefit scheme pays an income instead, so it is listed below; other accounts are shown for context and don't affect them.",
       "kicker": "Your pension snapshot",
-      "noLinkedPots": "No accounts found for this owner yet.",
-      "noPensionAccounts": "No pension accounts linked for this owner yet.",
+      "noLinkedPots": "No accounts found for this account holder yet.",
+      "noPensionAccounts": "No pension accounts linked for this account holder yet.",
       "notAvailable": "Shown after you run a forecast",
       "otherAccountsHeading": "Other accounts (not in the pension pot; counted as non-pension savings)",
       "nonPensionSavings": "Non-pension savings",
@@ -2232,7 +2232,7 @@
     },
     "wealth": {
       "heading": "Pension pots and savings left",
-      "helper": "The stacked bars show each owner's pension pot and the savings left at the end of each year, in today's money.",
+      "helper": "The stacked bars show each account holder's pension pot and the savings left at the end of each year, in today's money.",
       "pensionPot": "Pension pot left",
       "pensionFor": "{{name}}'s pension pot",
       "savings": "Savings left",
@@ -2345,7 +2345,7 @@
     "columns": {
       "instrumentType": "Instrument type",
       "name": "Name",
-      "owner": "Owner",
+      "owner": "Account holder",
       "returnBasis": "Return basis",
       "startValueGbp": "Value at start (£)",
       "ticker": "Ticker",
@@ -2356,7 +2356,7 @@
     "exportCsv": "Export CSV",
     "exportXlsx": "Export XLSX",
     "gainNote": "Gain is on the position held at the end date: units held at the start count from the start-date price, units bought during the range from their average cost.",
-    "intro": "Market value or gain for your own holdings over a date range, by owner and ticker, plus value at risk and security info per ticker. Save, share or export the results.",
+    "intro": "Market value or gain for your own holdings over a date range, by account holder and ticker, plus value at risk and security info per ticker. Save, share or export the results.",
     "metricGainGbp": "Gain (£)",
     "metricMarketValueGbp": "Market value (£)",
     "metricMeta": "Security info",
@@ -2364,7 +2364,7 @@
     "metrics": "Metrics",
     "noResults": "No results.",
     "noTickers": "No tickers found in your holdings.",
-    "owners": "Owners",
+    "owners": "Account holders",
     "run": "Run",
     "running": "Running…",
     "save": "Save",
@@ -2373,17 +2373,17 @@
     "saved": "Saved \"{{name}}\".",
     "savedQueriesLoading": "Loading saved queries…",
     "savedQueriesTitle": "Saved Queries",
-    "selectionRequired": "Select at least one owner and one metric to run the query.",
+    "selectionRequired": "Select at least one account holder and one metric to run the query.",
     "start": "Start",
     "tickerNotHeld": "not currently held",
     "tickers": "Tickers",
-    "tickersEmpty": "No holdings found for the selected owner(s).",
+    "tickersEmpty": "No holdings found for the selected account holder(s).",
     "tickersLoading": "Loading tickers…",
     "tickersPartialError": "Could not load holdings for: {{owners}}"
   },
   "reports": {
     "csv": "Download CSV",
-    "noOwners": "No owners available—check backend connection",
+    "noOwners": "No account holders available—check backend connection",
     "pdf": "Download PDF",
     "title": "Reports",
     "templatesTitle": "Report templates",
@@ -2418,7 +2418,7 @@
     },
     "downloadsTitle": "Download reports",
     "downloadsDescription": "Generate CSV or PDF exports with the selected template and dates.",
-    "downloadsDisabled": "Select an owner and template to enable downloads.",
+    "downloadsDisabled": "Select an account holder and template to enable downloads.",
     "builder": {
       "headingCreate": "Create report template",
       "headingEdit": "Edit report template",
@@ -2764,11 +2764,11 @@
         "google_auth_enabled": "Require Google sign-in",
         "google_client_id": "Google client ID",
         "allowed_emails": "Allowed email addresses",
-        "enforce_owner_access": "Enforce per-owner access",
-        "demo_identity": "Demo owner",
-        "smoke_identity": "Smoke-test owner",
+        "enforce_owner_access": "Enforce access per account holder",
+        "demo_identity": "Demo account holder",
+        "smoke_identity": "Smoke-test account holder",
         "demo_link_enabled": "Allow demo links",
-        "demo_link_owner": "Owner a demo link shows",
+        "demo_link_owner": "Account holder a demo link shows",
         "demo_link_ttl_hours": "Demo link lifetime",
         "demo_link_mint_rate_limit": "Demo link creation limit",
         "enable_family_mvp": "Family view",
@@ -2908,11 +2908,11 @@
         "offline_mode": "Use cached data only and make no calls to external price or data providers.",
         "google_auth_enabled": "Require Google sign-in to use the app.",
         "disable_auth": "Turn off authentication entirely (local use only).",
-        "enforce_owner_access": "Check each owner's email and viewers even when authentication is turned off (for deployments behind a sign-in gateway).",
-        "demo_identity": "Owner shown when the app runs in local or demo mode without sign-in.",
-        "smoke_identity": "Owner the automated smoke tests run as.",
+        "enforce_owner_access": "Check each account holder's email and viewers even when authentication is turned off (for deployments behind a sign-in gateway).",
+        "demo_identity": "Account holder shown when the app runs in local or demo mode without sign-in.",
+        "smoke_identity": "Account holder the automated smoke tests run as.",
         "demo_link_enabled": "Allow shareable read-only demo links to be created (master switch).",
-        "demo_link_owner": "The single owner a demo link can show.",
+        "demo_link_owner": "The single account holder a demo link can show.",
         "demo_link_ttl_hours": "How many hours a demo link stays valid.",
         "demo_link_mint_rate_limit": "Rate limit for creating demo links, e.g. \"5/minute\".",
         "google_client_id": "Google OAuth client ID used for Google sign-in.",
@@ -2920,7 +2920,7 @@
         "local_login_email": "Email assumed as the signed-in user when authentication is disabled.",
         "relative_view_enabled": "Show portfolio holdings as percentages instead of values.",
         "data_stale_after_days": "Days without a holding update or transaction before the Dashboard flags an account. Blank uses 45.",
-        "enable_family_mvp": "Open on the per-owner portfolio page instead of the group dashboard.",
+        "enable_family_mvp": "Open on the account holder's portfolio page instead of the group dashboard.",
         "enable_compliance_workflows": "Show compliance workflows when the family view is enabled.",
         "enable_advanced_analytics": "Show advanced analytics on the portfolio views.",
         "enable_reporting_extended": "Show extended reports when the family view is enabled.",
@@ -2944,7 +2944,7 @@
         "hold_days_min": "Default minimum holding period, in days, given to newly created accounts.",
         "repo_root": "Root folder of the AllotMint code checkout.",
         "data_root": "Root folder of the AllotMint data.",
-        "accounts_root": "Folder containing the account files for each owner.",
+        "accounts_root": "Folder containing the account files for each account holder.",
         "prices_json": "File the latest price snapshot is saved to.",
         "audit_dir": "Folder where data-quality fix audit logs are written.",
         "risk_free_rate": "Annual risk-free rate used for Sharpe ratios, as a decimal (e.g. 0.04 for 4%).",
@@ -2988,7 +2988,7 @@
       "description": "Select which user email should be assumed when authentication is disabled.",
       "label": "Active user",
       "none": "No override configured",
-      "noOwners": "No owners available to assume.",
+      "noOwners": "No account holders available to assume.",
       "confirmTitle": "Confirm the local login change",
       "confirmSwitch": "Switch the signed-in user to {{name}}?",
       "confirmClear": "Turn off the local login override?",
@@ -3102,7 +3102,7 @@
     "blockedTitle": "Signals blocked by compliance",
     "blockedDescription": "These instruments crossed the active thresholds, but the proposed trade would raise a new compliance warning, so no signal is shown for them.",
     "blockedBaselineFailed": "Compliance baseline unavailable — signals blocked until it can be checked",
-    "blockedScope": "Sell checks cover only owners who hold the instrument; buy checks cover every owner, since any of them could buy it.",
+    "blockedScope": "Sell checks cover only account holders who hold the instrument; buy checks cover every account holder, since any of them could buy it.",
     "blockedReason": {
       "approval": "selling {{ticker}} would need approval",
       "holdPeriod": "{{ticker}} would be sold after {{days}} days (minimum {{min}})",
@@ -3173,7 +3173,7 @@
     "xpLabel": "XP: {{xp}}"
   },
   "userConfig": {
-    "loadingOwners": "Loading owners...",
+    "loadingOwners": "Loading account holders...",
     "noOwners": "No accounts are available for your account. Contact an administrator if you believe this is an error.",
     "holdDays": "Min Hold Days (days)",
     "holdDaysHelp": "The number of days a newly bought position must be held before it is marked sell-eligible.",
@@ -3271,7 +3271,7 @@
     "pctLabel": "Change in the GBP value of 1 {{currency}} (%)",
     "signConvention": "A negative change means {{currency}} weakens against GBP: holdings quoted in {{currency}}, including {{currency}} cash, lose that share of their GBP value. GBP and GBX holdings never move.",
     "run": "Run currency shock",
-    "owner": "Owner",
+    "owner": "Account holder",
     "exposed": "{{currency}} exposure",
     "baseline": "Baseline",
     "shocked": "Shocked",
@@ -3305,7 +3305,7 @@
       "units": "Units",
       "marketValue": "Market value (£)",
       "source": "Source",
-      "owners": "Owners",
+      "owners": "Account holders",
       "actions": "Actions"
     },
     "pricePlaceholder": "Price",
@@ -3343,7 +3343,7 @@
       "title": "This draft stays separate",
       "body": "Draft accounts and holdings cannot currently be transferred automatically. To keep them in your account, open your saved portfolio and use Add account, Add position, or Import CSV.",
       "openPortfolio": "Open saved portfolio",
-      "selectOwner": "Select a portfolio owner before committing this draft.",
+      "selectOwner": "Select an account holder before committing this draft.",
       "commit": "Commit to portfolio"
     },
     "confirm": {
@@ -3772,7 +3772,7 @@
     "colAction": "Action",
     "stillRecovering": "Still recovering",
     "inspectHoldings": "Inspect holdings",
-    "noHistory": "We don't have performance history for this owner yet.",
+    "noHistory": "We don't have performance history for this account holder yet.",
     "dataQualityReport": "Data quality report",
     "ignoredDates_one": "We ignored one date where the reconstructed portfolio value temporarily collapsed to nearly zero. Please review pricing for:",
     "ignoredDates_other": "We ignored {{count}} dates where the reconstructed portfolio value temporarily collapsed to nearly zero. Please review pricing for:",
@@ -3895,7 +3895,7 @@
     "splitFailed": "Failed to split transaction.",
     "splitRange": "Enter units greater than 0 and less than {{total}}.",
     "date": "Date",
-    "owner": "Owner",
+    "owner": "Account holder",
     "account": "Account",
     "type": "Type",
     "units": "Units",
@@ -3913,7 +3913,7 @@
     "buy": "Buy",
     "sell": "Sell",
     "title": "Record trade in {{ticker}}",
-    "account": "Owner / account",
+    "account": "Account holder / account",
     "accountHeld": "{{owner}} / {{account}} (holds {{units}})",
     "pricePence": "Price per unit (pence)",
     "pricePounds": "Price per unit (£)",
@@ -3929,7 +3929,7 @@
     "saved": "{{side}} of {{ticker}} recorded.",
     "saveFailed": "Failed to record trade.",
     "ownersFailed": "Failed to load accounts.",
-    "noAccount": "Choose an owner and account."
+    "noAccount": "Choose an account holder and account."
   },
   "varBreakdown": {
     "title": "VaR Breakdown",
@@ -4032,7 +4032,7 @@
     "pageOf": "Page {{current}} of {{total}}",
     "next": "Next",
     "date": "Date",
-    "owner": "Owner",
+    "owner": "Account holder",
     "account": "Account",
     "instrument": "Instrument",
     "instrumentName": "Instrument name",
@@ -4063,14 +4063,14 @@
     "side": "Type",
     "buy": "Buy",
     "sell": "Sell",
-    "everyOwner": "{{account}} (all owners)"
+    "everyOwner": "{{account}} (all account holders)"
   },
   "tradingCosts": {
-    "noOwners": "No known owners are in this selection.",
+    "noOwners": "No known account holders are in this selection.",
     "title": "Trading costs",
     "description": "What the trades in your ledger cost, and the same trades priced under published platform tariffs. Information and arithmetic only, not advice.",
     "scope": "Scope: {{scope}}; all recorded dates to {{today}}. Fees = trade fees (including stamp duty and FX) plus account charges.",
-    "householdNoPlatforms": "The platform tariff comparison is per owner: choose an owner to see it. Percentages of trade value are shown per owner only.",
+    "householdNoPlatforms": "The platform tariff comparison is per account holder: choose an account holder to see it. Percentages of trade value are shown per account holder only.",
     "last12": "Fees paid in the last 12 months (trade fees plus account charges): {{total}} ({{trades}} trades, {{unknown}} with no fee recorded, excluded).",
     "loading": "Loading trading costs…",
     "error": "Trading costs could not be loaded: {{message}}",
@@ -4130,7 +4130,7 @@
     },
     "trades": {
       "title": "Trades",
-      "none": "No trades are recorded for this owner.",
+      "none": "No trades are recorded for this account holder.",
       "ownTariff": "tariff {{expected}}, recorded minus tariff {{difference}}"
     },
     "reasons": {
@@ -4173,7 +4173,7 @@
     "warnings": "Warnings",
     "requested": "Requested",
     "requestApproval": "Request Approval",
-    "chooseOwner": "Choose an owner above to see their trades and compliance warnings."
+    "chooseOwner": "Choose an account holder above to see their trades and compliance warnings."
   },
   "tradingCompliance": {
     "tabsLabel": "Trading compliance views",
@@ -4186,7 +4186,7 @@
   },
   "trade": {
     "valid": "Trade valid",
-    "owner": "Owner",
+    "owner": "Account holder",
     "account": "Account",
     "ticker": "Ticker",
     "type": "Type",
@@ -4203,10 +4203,10 @@
     "daysRemaining_other": "{{ticker}}: {{count}} days remaining",
     "tradesThisMonth": "Trades this month: {{used}} / {{max}} ({{remaining}} remaining)",
     "dismiss": "Dismiss",
-    "summary_one": "{{count}} warning (owners affected: {{owners}})",
-    "summary_other": "{{count}} warnings (owners affected: {{owners}})",
-    "summaryRecordKeeping_one": "{{count}} record-keeping flag on past trades, none about your holdings (owners affected: {{owners}})",
-    "summaryRecordKeeping_other": "{{count}} record-keeping flags on past trades, none about your holdings (owners affected: {{owners}})",
+    "summary_one": "{{count}} warning (account holders affected: {{owners}})",
+    "summary_other": "{{count}} warnings (account holders affected: {{owners}})",
+    "summaryRecordKeeping_one": "{{count}} record-keeping flag on past trades, none about your holdings (account holders affected: {{owners}})",
+    "summaryRecordKeeping_other": "{{count}} record-keeping flags on past trades, none about your holdings (account holders affected: {{owners}})",
     "showDetails": "Show details",
     "hideDetails": "Hide details",
     "approvalExplainer": "“Without approval” means a sale of a stock that needs prior sign-off under your trading rules was recorded with no valid approval on file. It is a record-keeping flag on past trades, not a problem with your holdings.",
@@ -4264,18 +4264,18 @@
   },
   "taxTools": {
     "subtitle": "Run quick harvest scenarios and keep tabs on your annual allowances in one place.",
-    "portfolioOwner": "Portfolio owner",
-    "selectOwner": "Select an owner",
-    "loadingOwners": "Loading owners...",
-    "noOwners": "No owners available.",
-    "loadOwnersFailed": "Failed to load owners",
+    "portfolioOwner": "Account holder",
+    "selectOwner": "Select an account holder",
+    "loadingOwners": "Loading account holders...",
+    "noOwners": "No account holders available.",
+    "loadOwnersFailed": "Failed to load account holders",
     "loadPortfolioFailed": "Failed to load portfolio",
     "loadAllowancesFailed": "Failed to load allowances",
     "selectPositionError": "Select a position or enter one manually to model a harvest",
     "harvest": {
       "title": "Tax Harvest",
       "description": "Model potential loss harvesting opportunities from your positions.",
-      "chooseOwner": "Choose a portfolio owner to see harvest candidates.",
+      "chooseOwner": "Choose an account holder to see harvest candidates.",
       "minLossThreshold": "Minimum loss threshold: {{threshold}}%",
       "loadingCandidates": "Loading candidates...",
       "col": {
@@ -4302,7 +4302,7 @@
     "allowances": {
       "title": "Tax Allowances",
       "description": "Track how much of each allowance you have used and what remains.",
-      "chooseOwner": "Choose a portfolio owner to see their allowance usage.",
+      "chooseOwner": "Choose an account holder to see their allowance usage.",
       "noData": "No data",
       "taxYear": "Tax year {{year}}",
       "usedOfTotal": "Used {{used}} of {{limit}} total",
@@ -4394,7 +4394,7 @@
   "dividendHistory": {
     "trendAria": "Dividend trend",
     "date": "Date",
-    "owner": "Owner",
+    "owner": "Account holder",
     "ticker": "Ticker",
     "amount": "Amount",
     "totals": "Totals",
@@ -4402,7 +4402,7 @@
   },
   "transactionsPage": {
     "account": "Account",
-    "owner": "Owner",
+    "owner": "Account holder",
     "ticker": "Ticker",
     "valueGbp": "Value (GBP)",
     "units": "Units",
@@ -4414,7 +4414,7 @@
     "saving": "Saving...",
     "saveHolding": "Save holding",
     "savedAccounts": "Saved accounts",
-    "noSavedAccounts": "No saved accounts yet for this owner.",
+    "noSavedAccounts": "No saved accounts yet for this account holder.",
     "accountSummary": "{{account}} ({{holdingCount}} holdings)",
     "realisedGainLoss": "Realised gain/loss:",
     "excludesUnknownSales_one": "(excludes {{count}} sale with unknown cost)",
@@ -4427,13 +4427,13 @@
     "incomeExcludesEstimates_other": "excludes {{count}} estimated dividends already counted in your broker's income transfers",
     "incomeHint": "Dividends and interest received (all types, not just dividends).",
     "fees": "Fees paid:",
-    "allOwners": "all owners",
+    "allOwners": "all account holders",
     "feesAllDates": "all dates",
     "feesRange": "{{from}} to {{to}}",
     "feesExcludesUnknown_one": "excludes {{count}} trade with no fee recorded",
     "feesExcludesUnknown_other": "excludes {{count}} trades with no fee recorded",
     "loadManualFailed": "Failed to load manual holdings.",
-    "requiredFields": "Owner, account, and ticker are required.",
+    "requiredFields": "Account holder, account, and ticker are required.",
     "valuePositive": "Value (GBP) must be a positive number.",
     "unitsAndPrice": "Provide both Units and Price (GBP).",
     "unitsPositive": "Units must be a positive number.",
@@ -5045,24 +5045,24 @@
     "pages": {
       "plot": "An optional gamified view of your portfolio as a plot of crops, with chores to keep it tidy.",
       "accounts": "Household users, their accounts and each account’s transactions in one place; create new accounts here.",
-      "tradeCompliance": "Checks recorded trades against the per-owner trading rules and flags any breaches; the rules and approvals are on its Rules tab.",
+      "tradeCompliance": "Checks recorded trades against each account holder's trading rules and flags any breaches; the rules and approvals are on its Rules tab.",
       "scenario": "Test how your portfolio would have fared under historical or hypothetical market shocks.",
       "bots": "Every scheduled job and AI agent: when it last ran, its history, and (for admins) Run now and settings.",
       "help": "This page: what each page does, the metrics glossary and how to report a problem.",
       "dashboardTitle": "Dashboard",
       "signalsTitle": "Ideas: Signals",
       "screenTitle": "Ideas: Screen",
-      "group": "The main overview: combined holdings, values and allocation across the owners in the selected group.",
+      "group": "The main overview: combined holdings, values and allocation across the account holders in the selected group.",
       "marketsOverviewTitle": "Markets: Overview",
       "marketsMoversTitle": "Markets: Your movers",
       "market": "Market-wide indices, sectors and headlines. Its Your movers tab shows price moves among your holdings and watchlists.",
       "movers": "The instruments in your portfolios that moved the most, up or down.",
       "instrument": "Every holding grouped by sector, with totals and returns over several periods.",
-      "performance": "How an owner or the household has done: returns over time against a benchmark, return against volatility, performance by sector, dividend income and trading costs, on five tabs.",
+      "performance": "How an account holder or the household has done: returns over time against a benchmark, return against volatility, performance by sector, dividend income and trading costs, on five tabs.",
       "transactions": "Record buys, sells and other transactions, or import them from a CSV.",
       "dividends": "Dividend income received, by tax year, year or month and by holding, with a trailing-12-month total.",
       "cashdrag": "Idle cash in each account, the rate recorded for it, cited and dated rates its wrapper allows, and the yearly difference. Information and arithmetic only.",
-      "riskreturn": "Each account, owner and the whole portfolio plotted by return against volatility, alongside market indices you can add or remove.",
+      "riskreturn": "Each account, account holder and the whole portfolio plotted by return against volatility, alongside market indices you can add or remove.",
       "tradingcosts": "What each recorded trade cost, and the same trades priced under other platforms’ published tariffs.",
       "trading": "Buy and sell candidates among the instruments you hold, from fixed momentum and risk rules set on the server. Informational, not trade instructions. Its Screen and Watchlist tabs filter lists by fundamentals and track instruments you don’t hold.",
       "screener": "Filter any watchlist or list of tickers by fundamentals such as P/E, margins, leverage or dividend yield.",
@@ -5073,10 +5073,10 @@
       "allocation": "How your holdings are split by asset class, sector and region. Its Target tab compares them with a target allocation and shows drift and rebalancing trades.",
       "rebalance": "Pick a target allocation from built-in or your own strategies, then see drift and the rebalancing trades to bring your portfolio back toward it.",
       "reports": "Generate and download portfolio reports.",
-      "query": "Market value or gain for your own holdings over a date range, by owner and ticker, with save, share and export.",
+      "query": "Market value or gain for your own holdings over a date range, by account holder and ticker, with save, share and export.",
       "pension": "Plan retirement for you and a partner: contributions, State and other pensions, a household budget, savings, the order pots are drawn, staged tax-free cash and an optional annuity quote, shown in today's money.",
       "taxtools": "Check ISA and pension allowance use, and compare planned and recorded pension payments. Its Tax Harvest tab models loss harvesting, and its Cash Drag tab shows what idle cash could earn.",
-      "settings": "Per-owner trading rules: minimum holding period, monthly trade limit and instruments exempt from approval.",
+      "settings": "Trading rules for each account holder: minimum holding period, monthly trade limit and instruments exempt from approval.",
       "alertsettings": "Configure the thresholds that trigger portfolio alerts."
     },
     "startHere": {
@@ -5300,7 +5300,7 @@
     "title": "Classify holdings",
     "intro": "These holdings have no asset class, so the Target tab of Asset Mix cannot count them towards your targets. Pick a class for each; it is saved to the instrument's metadata.",
     "back": "Back to Strategy",
-    "noOwner": "Choose an owner on the Target tab of Asset Mix first.",
+    "noOwner": "Choose an account holder on the Target tab of Asset Mix first.",
     "empty": "Every holding has an asset class — nothing to classify.",
     "loadError": "Could not load holdings for {{owner}}: {{error}}",
     "saveError": "Could not save: {{error}}",
@@ -5319,8 +5319,8 @@
   "strategy": {
     "title": "Strategy",
     "intro": "Choose a target allocation — a built-in strategy, one of your own, or custom targets — then compare your holdings against it and see which rebalancing trades, or which contribution, would bring it back within your tolerance band.",
-    "owner": "Portfolio owner",
-    "noOwners": "No owners",
+    "owner": "Account holder",
+    "noOwners": "No account holders",
     "accounts": {
       "label": "Accounts",
       "all": "All accounts",
@@ -5690,7 +5690,7 @@
     "excludesUnknown": "Excludes {{unknown}} of {{total}} holdings with no fee data",
     "unknownReason": "Ongoing charges come from each fund's own record (KIID or factsheet) and none is stored for these holdings, so they are left out rather than assumed to be 0%. Approve a proposal under Fund data proposals or enter the charge on the instrument page to include them.",
     "allInCost": "All-in annual cost",
-    "allOwners": "all owners",
+    "allOwners": "all account holders",
     "allInScope": "Scope: {{scope}}; fees paid {{period}}. Fees = trade fees (including stamp duty and FX) plus account charges.",
     "allInPeriod": "{{from}} to {{to}}",
     "allInPeriodDefault": "over the last 12 months",
@@ -5726,7 +5726,7 @@
     }
   },
   "riskReturn": {
-    "description": "Each account, each owner and the whole portfolio plotted by return against volatility, with market indices for comparison. Tick or untick a series to show or hide it, and add any index or ticker.",
+    "description": "Each account, each account holder and the whole portfolio plotted by return against volatility, with market indices for comparison. Tick or untick a series to show or hide it, and add any index or ticker.",
     "entirePortfolio": "Entire portfolio",
     "ownerTotal": "{{owner}} (all accounts)",
     "return": "Return",
@@ -5766,7 +5766,7 @@
     "description": "Idle cash in each account, the rate recorded for it, cited and dated rates its wrapper allows, and the yearly difference. Information and arithmetic only.",
     "disclaimer": "Information and arithmetic only, not advice. Differences are gross, over one year, before tax and charges, and assume the rates stay as listed.",
     "limits": "The rate list is maintained by hand: there is no feed of the best available rates, it is not exhaustive and it goes stale.",
-    "owner": "Owner",
+    "owner": "Account holder",
     "access": "Access",
     "accessType": {
       "instant": "Instant access",
@@ -5774,7 +5774,7 @@
       "notice": "Notice account",
       "fixed": "Fixed term"
     },
-    "noOwners": "No owners found.",
+    "noOwners": "No account holders found.",
     "loadError": "Could not load the report: {{message}}",
     "totalCash": "Cash",
     "comparable": "Amount to compare",
@@ -5860,7 +5860,7 @@
     "platformRates": "Published by {{provider}} for this balance",
     "platformNote": "These pages list rates by balance band; check how your provider applies them.",
     "platformDisagrees": "The recorded rate matches none of these.",
-    "unwrappedTax": "Tax on this interest depends on the owner's circumstances and is not calculated.",
+    "unwrappedTax": "Tax on this interest depends on the account holder's circumstances and is not calculated.",
     "rules": "Rules for this account",
     "upcoming": "From {{date}}",
     "history": {
@@ -6017,8 +6017,8 @@
     "title": "Bots",
     "intro": "Every automated job and AI agent the app runs: when it last ran, what happened, and its settings.",
     "loadError": "Could not load bots.",
-    "digestOwnersError": "Could not load owners for the digest.",
-    "digestNoOwners": "There is no owner to show a digest for.",
+    "digestOwnersError": "Could not load account holders for the digest.",
+    "digestNoOwners": "There is no account holder to show a digest for.",
     "disabled": "disabled",
     "columns": {
       "bot": "Bot",
@@ -6048,7 +6048,7 @@
     },
     "scope": {
       "system": "whole system",
-      "owner": "per owner"
+      "owner": "per account holder"
     },
     "scheduleLine": "Schedule: {{schedule}} · Scope: {{scope}}",
     "onEvent": "runs on an event",
@@ -6212,7 +6212,7 @@
     "mute": "Mute (long-term holding)",
     "new": "new",
     "context": "{{value}} ({{share}} of the portfolio); book cost {{cost}}, gain {{gain}}.",
-    "ownersError": "Could not load owners.",
+    "ownersError": "Could not load account holders.",
     "loadError": "Could not load the trend-watch report.",
     "runError": "The trend-watch run failed.",
     "muteError": "Could not update the mute list.",

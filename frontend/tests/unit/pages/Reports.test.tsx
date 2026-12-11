@@ -213,7 +213,7 @@ describe("Reports page", () => {
 
     const csvLink = await screen.findByRole("link", { name: /Download CSV/i });
     expect(csvLink.getAttribute("href")).toContain("/reports/steve/");
-    expect(screen.getByLabelText(/Owner/i)).toHaveValue("steve");
+    expect(screen.getByLabelText(/Account holder/i)).toHaveValue("steve");
   });
 
   it("opens on the primary adult and says whose figures are shown (#11735)", async () => {
@@ -231,7 +231,7 @@ describe("Reports page", () => {
 
     const cue = await screen.findByTestId("viewing-owner");
     await waitFor(() => expect(cue).toHaveTextContent("Steve L"));
-    expect(screen.getByLabelText(/Owner/i)).toHaveValue("steve");
+    expect(screen.getByLabelText(/Account holder/i)).toHaveValue("steve");
   });
 
   it("lets the app-selected route owner win over the signed-in user (#10753)", async () => {
@@ -299,7 +299,7 @@ describe("Reports page", () => {
       </RouteContext.Provider>,
     );
 
-    const ownerSelect = await screen.findByLabelText(/Owner/i);
+    const ownerSelect = await screen.findByLabelText(/Account holder/i);
     await screen.findByRole("option", { name: "steve" });
     fireEvent.change(ownerSelect, { target: { value: "steve" } });
     expect(setSelectedOwner).toHaveBeenCalledWith("steve");
@@ -336,7 +336,7 @@ describe("Reports page", () => {
   it("includes the chosen template ID in download links", async () => {
     await renderReports();
 
-    const ownerSelect = await screen.findByLabelText(/Owner/i);
+    const ownerSelect = await screen.findByLabelText(/Account holder/i);
     fireEvent.change(ownerSelect, { target: { value: "alex" } });
 
     const customRadio = await screen.findByRole("radio", {
@@ -360,7 +360,7 @@ describe("Reports page", () => {
   it("completes the 'run a report' chore when a live download link is clicked", async () => {
     await renderReports();
 
-    const ownerSelect = await screen.findByLabelText(/Owner/i);
+    const ownerSelect = await screen.findByLabelText(/Account holder/i);
     fireEvent.change(ownerSelect, { target: { value: "alex" } });
 
     const csvLink = await screen.findByRole("link", { name: /Download CSV/i });

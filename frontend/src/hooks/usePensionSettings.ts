@@ -49,6 +49,7 @@ const toError = (
  * and saves it shortly afterwards; a key set to `undefined` reverts to the
  * page default. `loading` is true until the owner's saved copy has been read
  * (or has failed to), while `settings` may still be missing saved values.
+ * `reload` reads the saved copy again after a failed load.
  */
 export function usePensionSettings(owner: string) {
   const { demoReadOnly } = useAuth();
@@ -63,6 +64,8 @@ export function usePensionSettings(owner: string) {
   const [settledOwner, setSettledOwner] = useState('');
   // Counts confirmed saves, for figures the server derives from the inputs.
   const [savedVersion, setSavedVersion] = useState(0);
+  const [attempt, setAttempt] = useState(0);
+  const reload = useCallback(() => setAttempt((n) => n + 1), []);
 
   const flush = useCallback((session: Session) => {
     clearTimeout(session.timer);
@@ -120,7 +123,7 @@ export function usePensionSettings(owner: string) {
       flushNow();
       sessionRef.current = newSession('');
     };
-  }, [owner, flush]);
+  }, [owner, flush, attempt]);
 
   const update = useCallback(
     (patch: PensionForecastSettings) => {
@@ -150,5 +153,6 @@ export function usePensionSettings(owner: string) {
     loading,
     readOnly: demoReadOnly,
     savedVersion,
+    reload,
   };
 }

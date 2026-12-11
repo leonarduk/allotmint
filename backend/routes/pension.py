@@ -24,6 +24,7 @@ from backend.common.pension import (
 )
 from backend.common.pension_settings import PensionForecastSettings, load_pension_settings, save_pension_settings
 from backend.common.portfolio import build_owner_portfolio
+from backend.common.portfolio_cache import cached_owner_portfolio
 from backend.common.settings_file import SettingsUnreadableError
 from backend.logging_setup import sanitise_log_value
 from backend.routes._accounts import resolve_accounts_root, resolve_owner_directory
@@ -308,6 +309,7 @@ def pension_forecast(
         db_pension=db_pension,
         inflation_pct=DEFAULT_INFLATION_PCT,
         pension_pot_gbp=pension_pot_gbp,
+        reuse_recent_portfolio=True,
     )
 
 
@@ -342,6 +344,7 @@ def forecast_for_owner(
     db_pension: list[str] | None = None,
     inflation_pct: float = 0.0,
     pension_pot_gbp: float | None = None,
+    reuse_recent_portfolio: bool = False,
 ) -> dict:
     """The ``/pension/forecast`` result for ``owner``, without the route's owner-access check.
 
@@ -354,6 +357,11 @@ def forecast_for_owner(
     ``pension_pot_gbp`` replaces the pot read from the owner's holdings, so a
     caller can project an earlier or hypothetical pot with the same arithmetic
     (#12079 re-runs a stored plan with the pot it had then).
+
+    ``reuse_recent_portfolio`` takes the pot from a build another request for
+    this caller made in the last minute (#12122). System jobs leave it off:
+    they compare runs, so each must read the holdings as they are. A given
+    ``pension_pot_gbp`` reads no holdings, so it makes no difference then.
     """
     dob, current_age = _load_dob(owner, accounts_root)
 
@@ -410,7 +418,13 @@ def forecast_for_owner(
         pot_accounts: list[dict[str, Any]] | None = None
     else:
         try:
-            portfolio = build_owner_portfolio(owner, *portfolio_args, **portfolio_kwargs)
+            # The page's route reuses the build its portfolio request just made.
+            portfolio = cached_owner_portfolio(
+                owner,
+                accounts_root,
+                lambda: build_owner_portfolio(owner, *portfolio_args, **portfolio_kwargs),
+                reuse_cached=reuse_recent_portfolio,
+            )
         except FileNotFoundError as exc:
             raise HTTPException(status_code=404, detail=str(exc)) from exc
         pension_pot = dc_pension_pot_gbp(portfolio.get("accounts", []))

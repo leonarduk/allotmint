@@ -14,6 +14,8 @@ Given an owner portfolio (as built by ``build_owner_portfolio``) and an
 * suggests trades that only bring *out-of-band* classes back to target, and
   never move money between accounts: each account's buys are funded only by
   its own sells and its own deployable cash,
+* names a holding for a buy only if it is a true example of that class
+  (:func:`~backend.common.sub_asset_class.fits_class_for_buy`, #12056),
 * never buys in an account that can only hold cash (a cash ISA or a bank
   savings account): its cash counts in drift but funds nothing (#12010),
 * optionally allocates a new cash contribution to one account, buys only,
@@ -47,6 +49,7 @@ from backend.common.sub_asset_class import (
     SUB_ASSET_CLASS_LABELS,
     SUB_ASSET_CLASS_PARENT,
     SUB_ASSET_CLASSES,
+    fits_class_for_buy,
 )
 from backend.common.ticker_utils import split_ticker
 
@@ -72,6 +75,8 @@ class AccountBucket:
     # asset class -> {ticker: value}, used for ticker hints on trades
     class_tickers: dict[str, dict[str, float]] = field(default_factory=dict)
     literal_cash_tickers: set[str] = field(default_factory=set)
+    # (asset class, ticker) pairs counted in the class but never suggested as a buy of it (#12056)
+    not_buyable: set[tuple[str, str]] = field(default_factory=set)
     # ticker -> display name, shown alongside ticker hints on trades
     ticker_names: dict[str, str] = field(default_factory=dict)
     # asset class -> tickers held with no GBP value, listed under their class
@@ -99,9 +104,13 @@ class AccountBucket:
         """Literal cash that can be spent on buys: none in a cash-only account."""
         return 0.0 if self.cash_only else self.cash
 
-    def ticker_hint(self, asset_class: str) -> str | None:
+    def ticker_hint(self, asset_class: str, action: str) -> str | None:
+        """The largest holding to name for a trade; a buy skips :attr:`not_buyable` ones."""
+        excluded = {t for c, t in self.not_buyable if c == asset_class} if action == "buy" else set()
         tickers = {
-            t: v for t, v in self.class_tickers.get(asset_class, {}).items() if t not in self.literal_cash_tickers
+            t: v
+            for t, v in self.class_tickers.get(asset_class, {}).items()
+            if t not in self.literal_cash_tickers and t not in excluded
         }
         if not tickers:
             return None
@@ -235,6 +244,8 @@ def bucket_holdings(
                 excluded_negative += value
                 continue
             bucket.add(asset_class, ticker, value, name)
+            if not fits_class_for_buy(holding, asset_class):
+                bucket.not_buyable.add((asset_class, ticker))
             if is_cash_instrument(ticker, holding.get("instrument_type")):
                 bucket.cash += value
                 bucket.literal_cash_tickers.add(ticker)
@@ -562,7 +573,7 @@ def _class_deltas(holdings: Holdings, policy: AllocationPolicy) -> dict[str, flo
 
 
 def _trade(account: AccountBucket, asset_class: str, action: str, amount: float) -> dict[str, Any]:
-    ticker = account.ticker_hint(asset_class)
+    ticker = account.ticker_hint(asset_class, action)
     return {
         "account_id": account.id,
         "account": account.label,
@@ -866,7 +877,13 @@ def build_plan(portfolio: Mapping[str, Any], policy: AllocationPolicy) -> dict[s
         "unclassified_holdings": unclassified_holdings(holdings),
         "unpriced_tickers": holdings.unpriced,
         "accounts": [
-            {"id": a.id, "label": a.label, "value": round(sum(a.class_values.values()), 2), "cash": round(a.cash, 2)}
+            {
+                "id": a.id,
+                "label": a.label,
+                "value": round(sum(a.class_values.values()), 2),
+                "cash": round(a.cash, 2),
+                "cash_only": a.cash_only,
+            }
             for a in holdings.accounts
         ],
         "trades": trades["trades"],

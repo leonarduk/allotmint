@@ -5107,7 +5107,8 @@
       "intoAccount": "Sul conto",
       "plan": "Pianifica contributo",
       "keepAsCash": "Mantieni {{amount}} in liquidità.",
-      "forSleeve": "Per il comparto"
+      "forSleeve": "Per il comparto",
+      "noAccounts": "Nessun conto può detenere investimenti, quindi non è possibile investire nuova liquidità."
     }
   },
   "strategyLibrary": {

@@ -5107,7 +5107,8 @@
       "intoAccount": "En la cuenta",
       "plan": "Planificar aportación",
       "keepAsCash": "Mantenga {{amount}} en efectivo.",
-      "forSleeve": "Para el bloque"
+      "forSleeve": "Para el bloque",
+      "noAccounts": "Ninguna cuenta puede contener inversiones, así que no hay dónde invertir el efectivo nuevo."
     }
   },
   "strategyLibrary": {

@@ -1264,6 +1264,60 @@ describe('Strategy page', () => {
     );
   });
 
+  it('offers only accounts that can hold investments for new cash (#12056)', async () => {
+    const plan = makePlan();
+    mockGetRebalancePlan.mockResolvedValue({
+      ...plan,
+      accounts: [
+        {
+          id: 'isa-2',
+          label: 'Cash ISA',
+          value: 50,
+          cash: 50,
+          cash_only: true,
+        },
+        ...plan.accounts,
+      ],
+    });
+    await renderPage();
+    const form = await screen.findByRole('form', { name: 'Invest new cash' });
+    const select = within(form).getByLabelText(
+      'Into account'
+    ) as HTMLSelectElement;
+
+    expect(
+      within(select)
+        .getAllByRole('option')
+        .map((o) => o.textContent)
+    ).toEqual(['ISA', 'SIPP']);
+    expect(select.value).toBe('isa');
+  });
+
+  it('says why when no account can take new cash (#12056)', async () => {
+    mockGetRebalancePlan.mockResolvedValue({
+      ...makePlan(),
+      accounts: [
+        {
+          id: 'savings',
+          label: 'Savings',
+          value: 50,
+          cash: 50,
+          cash_only: true,
+        },
+      ],
+    });
+    await renderPage();
+    const form = await screen.findByRole('form', { name: 'Invest new cash' });
+    fireEvent.change(within(form).getByLabelText('Amount (£)'), {
+      target: { value: '100' },
+    });
+
+    expect(form).toHaveTextContent('No account can hold investments');
+    expect(
+      within(form).getByRole('button', { name: 'Plan contribution' })
+    ).toBeDisabled();
+  });
+
   it('adds a sleeve from a strategy (#9813)', async () => {
     mockCreateSleeve.mockResolvedValue({});
     await renderPage();

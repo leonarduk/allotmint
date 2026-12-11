@@ -5100,7 +5100,8 @@
       "intoAccount": "Into account",
       "plan": "Plan contribution",
       "keepAsCash": "Keep {{amount}} as cash.",
-      "forSleeve": "For sleeve"
+      "forSleeve": "For sleeve",
+      "noAccounts": "No account can hold investments, so there is nowhere to put new cash."
     }
   },
   "strategyLibrary": {

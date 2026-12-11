@@ -127,6 +127,10 @@ _VALUE_RE = re.compile(r"\bvalue\b", re.IGNORECASE)
 # "Value" is also in company names (B&M European Value Retail), so it needs a fund marker.
 _FUND_RE = re.compile(r"\b(?:etf|ucits|factor|fund|trust|investors|ishares|vanguard)\b", re.IGNORECASE)
 
+# Names that say a holding is not what its bucket calls it (see fits_class_for_buy).
+_PRODUCER_RE = re.compile(r"\b(?:producers?|miners?|mining)\b", re.IGNORECASE)
+_LENDING_RE = re.compile(r"\b(?:credit|debt|loans?|lending)\b", re.IGNORECASE)
+
 
 def _fact(meta: Mapping[str, Any], key: str) -> Any:
     """Value of ``fund_facts[key]``, unwrapping ``{"value": ...}`` entries."""
@@ -227,6 +231,29 @@ def derive_equity_sub_class(meta: Mapping[str, Any]) -> str:
         if matched
     ]
     return styles[0] if len(styles) == 1 else BROAD_EQUITY
+
+
+def fits_class_for_buy(holding: Mapping[str, Any], key: str) -> bool:
+    """Whether ``holding`` can be suggested as a buy for the bucket ``key`` (#12056).
+
+    A bucket's value may rightly include things that are not an example of it:
+    producers' shares counted as Commodity, a credit fund an override files
+    under Equity income, a value fund folded into Broad equity. ``key`` is an
+    asset class or sub-class; this only narrows which holding is named.
+    """
+    parent = SUB_ASSET_CLASS_PARENT.get(key, key)
+    name = str(holding.get("name") or "")
+    if parent == COMMODITY or key == BROAD_EQUITY:
+        if holding.get("commodity_equity") is True or _PRODUCER_RE.search(name):
+            return False
+    if parent == EQUITY and _LENDING_RE.search(name):
+        return False
+    if key == BROAD_EQUITY:
+        return str(holding.get("sub_asset_class") or "").strip().lower() in ("", BROAD_EQUITY)
+    if key == EQUITY_INCOME:
+        # A bare "Income" fund is usually credit, so the name must say dividends.
+        return bool(_DIVIDEND_RE.search(name))
+    return True
 
 
 def legacy_target_key(key: str, keys: frozenset[str]) -> str:

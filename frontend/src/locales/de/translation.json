@@ -5107,7 +5107,8 @@
       "intoAccount": "Auf Konto",
       "plan": "Beitrag planen",
       "keepAsCash": "{{amount}} als Cash behalten.",
-      "forSleeve": "Für Segment"
+      "forSleeve": "Für Segment",
+      "noAccounts": "Kein Konto kann Anlagen halten, daher kann neues Geld nirgends investiert werden."
     }
   },
   "strategyLibrary": {

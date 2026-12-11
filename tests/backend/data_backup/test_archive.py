@@ -5,6 +5,8 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import struct
+import tracemalloc
 import warnings
 import zipfile
 
@@ -293,3 +295,47 @@ def test_an_approval_dated_under_date_reads_as_the_loader_reads_it():
     document = {"approvals": [{"ticker": "VWRL.L", "approved_on": None, "date": "2026-01-01"}]}
 
     assert validate_document("alice", "account/approvals.json", document) is None
+
+
+def _understate_size(blob: bytes, name: str, size: int) -> bytes:
+    """``blob`` with ``name``'s uncompressed size in its local and central headers set to ``size``."""
+    raw = bytearray(blob)
+    encoded = name.encode()
+    # (signature, offset of the name-length field, offset of the name, offset of the uncompressed size)
+    for signature, length_at, name_at, size_at in ((b"PK\x03\x04", 26, 30, 22), (b"PK\x01\x02", 28, 46, 24)):
+        start = raw.find(signature)
+        while start != -1:
+            length = struct.unpack_from("<H", raw, start + length_at)[0]
+            if raw[start + name_at : start + name_at + length] == encoded:
+                struct.pack_into("<I", raw, start + size_at, size)
+            start = raw.find(signature, start + 4)
+    return bytes(raw)
+
+
+def test_an_entry_hiding_a_large_expansion_is_refused_without_inflating_it():
+    """A small entry whose header claims 2 bytes but inflates to 64 MB is never inflated in full."""
+    briefs = "owners/alice/plan_briefs.json"
+    files = {"owners/alice/account/person.json": document_bytes(PERSON), briefs: b"{}"}
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("owners/alice/account/person.json", files["owners/alice/account/person.json"])
+        with archive.open(briefs, "w") as stream:
+            stream.write(b"{")
+            for _ in range(64):
+                stream.write(b" " * (1024 * 1024))
+            stream.write(b"}")
+    patched = io.BytesIO(_understate_size(buffer.getvalue(), briefs, 2))
+    with zipfile.ZipFile(patched, "a") as archive:
+        archive.writestr("manifest.json", _manifest(files))
+    blob = patched.getvalue()
+
+    tracemalloc.start()
+    try:
+        problems = _problems(blob)
+        peak = tracemalloc.get_traced_memory()[1]
+    finally:
+        tracemalloc.stop()
+
+    assert len(blob) < 1024 * 1024
+    assert problems == [f"{briefs}: damaged; the file cannot be read"]
+    assert peak < 8 * 1024 * 1024, f"inflated {peak // (1024 * 1024)} MB"

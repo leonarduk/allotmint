@@ -20,6 +20,7 @@ import io
 import json
 import re
 import zipfile
+import zlib
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Final, Literal, Optional
@@ -233,11 +234,35 @@ def _checked_infos(archive: zipfile.ZipFile) -> dict[str, zipfile.ZipInfo]:
     return by_name
 
 
+# What zipfile raises for a damaged, encrypted or unsupported entry.
+_DAMAGED_ENTRY = (zipfile.BadZipFile, zlib.error, EOFError, NotImplementedError, RuntimeError)
+
+
+def _read_entry(archive: zipfile.ZipFile, info: zipfile.ZipInfo) -> Optional[bytes]:
+    """The entry's bytes, or ``None`` when it is damaged or not the size its header says.
+
+    ``ZipFile.read`` inflates a whole entry in one step before cutting it to
+    the declared size, so a small entry whose header understates its size
+    could expand to gigabytes in memory. Reading at most ``file_size + 1``
+    bytes bounds every step by the size :func:`_checked_infos` allowed; a
+    longer entry then fails its CRC check here.
+    """
+    try:
+        with archive.open(info) as stream:
+            data = stream.read(info.file_size + 1)
+    except _DAMAGED_ENTRY:
+        return None
+    return data if len(data) == info.file_size else None
+
+
 def _read_manifest(archive: zipfile.ZipFile, infos: dict[str, zipfile.ZipInfo]) -> Manifest:
     if MANIFEST_NAME not in infos:
         raise ArchiveError(["manifest.json is missing: this is not an AllotMint backup"])
+    data = _read_entry(archive, infos[MANIFEST_NAME])
+    if data is None:
+        raise ArchiveError(["manifest.json is damaged"])
     try:
-        raw = json.loads(archive.read(infos[MANIFEST_NAME]).decode("utf-8"))
+        raw = json.loads(data.decode("utf-8"))
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise ArchiveError(["manifest.json is not valid JSON"]) from exc
     if isinstance(raw, dict) and raw.get("format") == FORMAT:
@@ -264,7 +289,10 @@ def _read_listed_files(
         if info is None:
             problems.append(f"{entry.path}: listed in the manifest but missing")
             continue
-        data = archive.read(info)
+        data = _read_entry(archive, info)
+        if data is None:
+            problems.append(f"{entry.path}: damaged; the file cannot be read")
+            continue
         if len(data) != entry.bytes or hashlib.sha256(data).hexdigest() != entry.sha256:
             problems.append(f"{entry.path}: checksum does not match; the file was changed or damaged")
             continue

@@ -4,6 +4,21 @@
     "delayed": "Ritardato {{time}}",
     "close": "Chiusura {{date}}"
   },
+  "charts": {
+    "viewAsTable": "Mostra come tabella",
+    "age": "Età",
+    "runDate": "Data del test",
+    "incomeLabel": "Reddito annuo da pensione per età",
+    "cashflowLabel": "Entrate e spese del nucleo familiare per anno",
+    "trendLabel": "Reddito reale massimo sostenibile per test",
+    "incomeSummary": "Dai {{from}} ai {{to}} anni, la pensione statale e quella a prestazione definita arrivano fino a {{state}} all'anno e il reddito dal fondo fino a {{pot}} all'anno.",
+    "cashflowSummary": "Dal {{from}} al {{to}}, il denaro in entrata ogni anno, compresi i versamenti una tantum e i risparmi usati, va da {{low}} a {{high}}, a fronte di spese fino a {{spending}} all'anno.",
+    "cashflowSummaryNoSpend": "Dal {{from}} al {{to}}, il denaro in entrata ogni anno, compresi i versamenti una tantum e i risparmi usati, va da {{low}} a {{high}}.",
+    "withdrawalSummary": "Dal {{from}} al {{to}} si prelevano in tutto {{total}} da pensioni e risparmi; il massimo, {{peak}}, nel {{peakYear}}.",
+    "wealthSummary": "Fondi pensione e risparmi insieme passano da {{start}} nel {{from}} a {{end}} nel {{to}}, con un massimo di {{peak}} nel {{peakYear}}.",
+    "wealthSummaryPotsOnly": "I risparmi non sono noti, quindi si contano solo i fondi pensione: da {{start}} nel {{from}} a {{end}} nel {{to}}, con un massimo di {{peak}} nel {{peakYear}}.",
+    "trendSummary": "In {{runs}} test dal {{from}} al {{to}}, il reddito reale annuo massimo è passato da {{start}} a {{end}}."
+  },
   "accountManagement": {
     "unknownUser": "Non esiste l'utente \"{{value}}\", quindi ne viene mostrato un altro.",
     "unknownAccount": "Questo utente non ha il conto \"{{value}}\", quindi ne viene mostrato un altro.",

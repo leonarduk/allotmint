@@ -300,6 +300,8 @@ def normalise_threshold(value: object) -> Optional[float]:
 def owner_threshold(owner: str, email: Optional[str]) -> float:
     """The cost-basis alert threshold (a fraction; 0 is off) that applies to ``owner``."""
     _load_settings()
+    # Not get_user_threshold: identities match case-insensitively here, and an
+    # unset identity must fall through to the next one rather than to the default.
     saved = {str(key).strip().lower(): value for key, value in _USER_THRESHOLDS.items()}
     for identity in owner_identities(owner, email):
         value = normalise_threshold(saved.get(identity))

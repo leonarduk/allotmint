@@ -100,8 +100,11 @@ def test_set_threshold_error(monkeypatch):
     assert resp.status_code == 500
 
 
-@pytest.mark.parametrize("payload", [{"threshold": -0.1}, {"threshold": 1.5}, {"drawdown_threshold": 0.95}])
-def test_set_threshold_rejects_out_of_range_values(monkeypatch, payload):
+@pytest.mark.parametrize(
+    "payload",
+    [{"threshold": -0.1}, {"threshold": 1.5}, {"drawdown_threshold": 0.95}, {"threshold": None}, {}],
+)
+def test_set_threshold_rejects_out_of_range_or_empty_values(monkeypatch, payload):
     saved = []
     monkeypatch.setattr(alerts, "set_user_threshold", lambda u, t: saved.append(t))
     resp = _client_for("erin").post("/alert-thresholds/erin", json=payload)

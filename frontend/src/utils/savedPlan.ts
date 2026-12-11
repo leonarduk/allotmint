@@ -261,7 +261,10 @@ export type SavedPlan =
       forecasts: PensionForecastResponse[];
       /** {@link planInputsHash} of the settings it was run with. */
       inputs: string;
-      /** What each of those was asked for, so a what-if can change one input. */
+      /**
+       * The forecast request sent for each person, in the same order: a
+       * what-if changes one input, and a later visit re-runs them (#12079).
+       */
       requests: ForecastRequest[];
       /** What the dated timeline is drawn from, cashflow or not. */
       timeline: { people: CashflowPerson[]; budget?: Budget };
@@ -340,7 +343,8 @@ async function runSavedPlan(
   const people = [
     cashflowPerson(owner, ownerName(owners, owner), own, settings),
   ];
-  if (partnerForecast && partnerSettings) {
+  const requests = [ownRequest];
+  if (partnerForecast && partnerSettings && partnerRequest) {
     people.push(
       cashflowPerson(
         partner,
@@ -349,6 +353,7 @@ async function runSavedPlan(
         partnerSettings
       )
     );
+    requests.push(partnerRequest);
   }
   return {
     kind: 'ready',
@@ -365,7 +370,8 @@ async function runSavedPlan(
       : null,
     forecasts: people.map((person) => person.forecast),
     inputs,
-    requests: partnerRequest ? [ownRequest, partnerRequest] : [ownRequest],
+    // Built beside `people`, so each request lines up with its person.
+    requests,
     timeline: { people, budget },
   };
 }

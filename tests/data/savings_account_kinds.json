@@ -1,0 +1,25 @@
+{
+  "_comment": "Which account types count as savings, not a pension or a child's Junior ISA. Asserted by tests/backend/common/test_plan_verdict.py (the ledger's savings flows) and frontend/tests/unit/utils/isaSavings.test.ts (the forecast's savings total), so the verdict split cannot count a payment into savings as a market move (#12079).",
+  "counts_as_savings": {
+    "isa": true,
+    "ISA": true,
+    "stocks-isa": true,
+    "cash isa": true,
+    "lisa": true,
+    "gia": true,
+    "Savings": true,
+    "visa": true,
+    "jisa": false,
+    " JISA ": false,
+    "kz:jisa": false,
+    "sipp": false,
+    "kz:sipp": false,
+    "ssas": false,
+    "workplace pension": false,
+    "personal-pension": false,
+    "db": false,
+    "db-pension": false,
+    "defined benefit": false,
+    "final-salary": false
+  }
+}

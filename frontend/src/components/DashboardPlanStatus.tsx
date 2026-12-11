@@ -3,8 +3,10 @@ import { getOwners } from '../api';
 import { RouteContext } from '../RouteContext';
 import { useDefaultOwner } from '../hooks/useDefaultOwner';
 import { useSavedPlanStatus } from '../hooks/useSavedPlanStatus';
+import { publishPlanVerdictChange } from '../lib/planVerdictFeed';
 import type { Account, OwnerSummary } from '../types';
 import { sanitizeOwners } from '../utils/owners';
+import { trackPlanVerdict } from '../utils/planVerdictHistory';
 import { PlanStatusView } from './PlanStatusCard';
 
 /** Goes up each time `value` is replaced, but not when it first arrives. */
@@ -25,6 +27,8 @@ type Props = {
 /**
  * The plan status on the Dashboard: the owner Pension Forecast opens on, with
  * their saved partner, run in the background so the Dashboard never waits.
+ * Each run is also stored and compared with the last visit's, for the
+ * since-last-visit digest (#12079).
  */
 export default function DashboardPlanStatus({ portfolioAccounts }: Props) {
   // Read directly, so the card also renders where no route provider is set.
@@ -40,11 +44,24 @@ export default function DashboardPlanStatus({ portfolioAccounts }: Props) {
     };
   }, []);
   const owner = useDefaultOwner(owners ?? [], selectedOwner);
-  const { state, gaps } = useSavedPlanStatus(
+  const { state, gaps, saved } = useSavedPlanStatus(
     owner,
     owners,
     useReplacementCount(portfolioAccounts)
   );
+  useEffect(() => {
+    publishPlanVerdictChange(null);
+    if (!saved) return;
+    let current = true;
+    // trackPlanVerdict never rejects; it stores this verdict even if the
+    // card is gone by the time it finishes.
+    void trackPlanVerdict(saved).then((change) => {
+      if (current) publishPlanVerdictChange(change);
+    });
+    return () => {
+      current = false;
+    };
+  }, [saved]);
   if (owners !== null && owners.length === 0) return null;
   return <PlanStatusView state={state} gaps={gaps} where="dashboard" />;
 }

@@ -20,6 +20,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from backend.common.account_identity import is_closed
+
 DEFAULT_ANNUITY_MULTIPLE = 20  # crude capitalisation proxy
 #: Inflation the pension forecast page uses to state the pot in today's money
 #: (the retirement readiness default is the same).
@@ -817,7 +819,7 @@ def dc_pension_pot_accounts(accounts: List[Dict[str, Any]]) -> List[Dict[str, An
     """
     entries = []
     for account in accounts:
-        if not is_defined_contribution_account(str(account.get("account_type", ""))):
+        if is_closed(account) or not is_defined_contribution_account(str(account.get("account_type", ""))):
             continue
         holdings = account.get("holdings") or []
         price_dates = [str(h["last_price_date"]) for h in holdings if h.get("last_price_date")]

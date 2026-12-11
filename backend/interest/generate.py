@@ -8,6 +8,7 @@ the period or the guards.
 The guards, in the order they are applied:
 
 * the account must exist and have a rate (or be given one for this booking);
+* nothing is booked on a closed account (#12161);
 * one generation per account *and period* -- an existing generated row for the
   period means the work is already done, whoever asks again;
 * real interest wins -- if the owner's statement already booked ``INTEREST``
@@ -30,6 +31,7 @@ from datetime import date
 from typing import Any, Dict, List, Mapping, Optional, Tuple
 
 from backend.common.account_currency import account_currency, is_sterling_account
+from backend.common.account_identity import CLOSED_DATE_FIELD, account_metadata
 from backend.common.account_models import is_account_file_stem
 from backend.common.holdings_rebuild import CASH_TICKER, Replay, drop_future_dated, replay_transactions
 from backend.interest.accrual import (
@@ -61,6 +63,7 @@ SKIP_CASH_NOT_IN_LEDGER = "cash_not_in_ledger"
 SKIP_NON_STERLING = "non_sterling_account"
 SKIP_ROUNDS_TO_ZERO = "rounds_to_zero"
 SKIP_REAL_INTEREST = "interest_already_recorded"
+SKIP_CLOSED = "account_closed"
 
 
 class InterestError(Exception):
@@ -162,6 +165,8 @@ def generate_interest(
     settings = interest_settings(document)
     rate = _resolve_rate(rate_pct, settings)
     period = interest_period(as_of or date.today(), settings.day)
+    if CLOSED_DATE_FIELD in account_metadata(document):
+        return _result(owner, account, SKIPPED, period, rate, 0, skip_reason=SKIP_CLOSED)
     if not is_sterling_account(document):
         return _result(owner, account, SKIPPED, period, rate, 0, skip_reason=SKIP_NON_STERLING)
     currency = account_currency(document)

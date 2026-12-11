@@ -341,6 +341,7 @@ describe('page manifest', () => {
       simple.filter((entry) => !entry.menuMergedInto).map((entry) => entry.mode)
     ).toEqual([
       'group',
+      'market',
       'performance',
       'allocation',
       'help',
@@ -353,6 +354,7 @@ describe('page manifest', () => {
       simple.filter((entry) => entry.menuMergedInto).map((entry) => entry.mode)
     ).toEqual([
       'instrument',
+      'movers',
       'transactions',
       'dividends',
       'riskreturn',

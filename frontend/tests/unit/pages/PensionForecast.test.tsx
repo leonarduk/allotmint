@@ -42,6 +42,9 @@ const mockGetPortfolio = vi.hoisted(() => vi.fn());
 const mockGetPensionProfile = vi.hoisted(() => vi.fn());
 const mockGetPensionSettings = vi.hoisted(() => vi.fn());
 const mockPutPensionSettings = vi.hoisted(() => vi.fn());
+const mockGetPensionPlanHistory = vi.hoisted(() =>
+  vi.fn(async () => ({ locked: false, entries: [] })),
+);
 // No saved plan to compare with, so no contribution-gap note (#12049).
 const mockGetAllowances = vi.hoisted(() =>
   vi.fn(async () => ({ planned_pension: null })),
@@ -57,6 +60,7 @@ vi.mock("@/api", async () => {
     getPensionProfile: mockGetPensionProfile,
     getPensionSettings: mockGetPensionSettings,
     putPensionSettings: mockPutPensionSettings,
+    getPensionPlanHistory: mockGetPensionPlanHistory,
     getAllowances: mockGetAllowances,
   };
 });
@@ -985,6 +989,9 @@ describe("PensionForecast page", () => {
     await userEvent.click(button);
 
     const table = await screen.findByRole("table", { name: /^cashflow$/i });
+    await userEvent.click(
+      screen.getByRole("button", { name: /show all columns/i }),
+    );
     const rows = within(table).getAllByRole("row");
     // 2026: £29,919.60 - £24,000, for the rest of this year only (#11568).
     // 2027 adds the £50,000 lump sum to a whole year.
@@ -2668,6 +2675,9 @@ describe("PensionForecast page", () => {
       person.year === "2026" ? 0 : 1,
     );
     // The same year as the table's first retired row.
+    await userEvent.click(
+      screen.getByRole("button", { name: /show all columns/i }),
+    );
     const firstRetired = within(table)
       .getAllByRole("row")
       .find((row) => /retired/i.test(row.textContent ?? ""));

@@ -37,6 +37,7 @@ from backend.common.account_holdings import (
     normalise_account_file_name,
     read_store_holdings,
 )
+from backend.common.account_identity import is_closed
 from backend.common.accounts_store import WRITABLE_ACCOUNTS_PREFIX, S3AccountsStore
 from backend.common.data_providers import PLOTS_PREFIX
 from backend.common.dividend_attribution import is_attribution_only
@@ -1187,7 +1188,7 @@ def _build_portfolio_overview_section(context: ReportContext, section: ReportSec
             {
                 "total_value_gbp": _round_if_number(portfolio.get("total_value_estimate_gbp"), 2),
                 "holdings_count": _extract_holdings_count(portfolio),
-                "accounts_count": len(portfolio.get("accounts", [])),
+                "accounts_count": sum(1 for a in portfolio.get("accounts", []) if not is_closed(a)),
             }
         ]
 
@@ -1198,6 +1199,7 @@ def _build_portfolio_overview_section(context: ReportContext, section: ReportSec
     rows: List[Dict[str, Any]] = []
     accounts_raw = portfolio.get("accounts", [])
     account_list = accounts_raw if isinstance(accounts_raw, list) else []
+    account_list = [a for a in account_list if not (isinstance(a, dict) and is_closed(a))]
     account_count = len(account_list)
     holdings_count = 0
     asset_class_totals: Dict[str, float] = {}

@@ -125,13 +125,19 @@ function useSavedPlanRun(owner: string, owners: OwnerSummary[] | null) {
  * (#12071), with its data gaps. The Dashboard and the end of the guided setup
  * (#12078) both show it from here. Until the run ends, the last result for the
  * same saved inputs is shown with its time. `gapReloads` goes up to check the
- * same plan's gaps again, as when the Dashboard's accounts refetch.
+ * same plan's gaps again, as when the Dashboard's accounts refetch. `saved` is
+ * this visit's own run, null until it ends (never the stored last result); the
+ * Dashboard stores its verdict (#12079).
  */
 export function useSavedPlanStatus(
   owner: string,
   owners: OwnerSummary[] | null,
   gapReloads = 0
-): { state: PlanStatusState; gaps: PlanGap[] | null } {
+): {
+  state: PlanStatusState;
+  gaps: PlanGap[] | null;
+  saved: SavedPlan | null;
+} {
   const { saved, pending, loadPortfolio } = useSavedPlanRun(owner, owners);
   const party = saved ? partyOf(saved) : undefined;
   const people = useMemo(
@@ -153,5 +159,5 @@ export function useSavedPlanStatus(
     [party, people, saved]
   );
   const gaps = usePlanGaps(gapBase, gapReloads, loadPortfolio);
-  return { state: statusOf(saved, people, pending, owners), gaps };
+  return { state: statusOf(saved, people, pending, owners), gaps, saved };
 }

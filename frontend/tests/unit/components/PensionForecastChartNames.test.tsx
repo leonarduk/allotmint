@@ -63,10 +63,11 @@ describe('Pension Forecast charts (#12128)', () => {
     const links = screen.getAllByRole('link', { name: 'View as table' });
     expect(links).toHaveLength(3);
     const table = document.querySelector(links[0].getAttribute('href')!);
-    expect(table).toHaveTextContent("Alex's pension pot");
     // Following the link would leave the page, so it moves focus instead.
     expect(fireEvent.click(links[0])).toBe(false);
     expect(table).toHaveFocus();
+    // The compact table hides the chart figures until asked for them (#12125).
+    expect(table).toHaveTextContent("Alex's pension pot");
   });
 
   it('names the income chart and gives its rows as a table', () => {

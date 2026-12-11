@@ -19,7 +19,17 @@
     "wealthSummaryPotsOnly": "L'épargne n'est pas connue, seul le capital retraite est donc compté : de {{start}} en {{from}} à {{end}} en {{to}}, avec un maximum de {{peak}} en {{peakYear}}.",
     "trendSummary": "Sur {{runs}} tests du {{from}} au {{to}}, le revenu réel annuel maximal est passé de {{start}} à {{end}}."
   },
+  "closeAccountForm": {
+    "explain": "Clôturer {{account}} ? Il est masqué dans les listes et les sélecteurs. Ses transactions et son historique sont conservés, et vous pouvez le rouvrir.",
+    "date": "Date de clôture",
+    "confirm": "Clôturer le compte",
+    "failed": "Non clôturé : {{error}}"
+  },
   "accountManagement": {
+    "closeAccount": "Clôturer le compte",
+    "reopenAccount": "Rouvrir le compte",
+    "showClosed": "Afficher les comptes clôturés",
+    "closedOn": "Clôturé le {{date}}",
     "unknownUser": "Aucun utilisateur du foyer « {{value}} » : un autre est affiché.",
     "unknownAccount": "Cet utilisateur n'a pas de compte « {{value}} » : un autre est affiché.",
     "csv": {
@@ -1883,6 +1893,13 @@
       "spending": "Dépenses",
       "net": "Solde annuel",
       "balance": "Épargne cumulée",
+      "income": "Revenu après impôt",
+      "showAllColumns": "Afficher toutes les colonnes",
+      "showFewerColumns": "Afficher moins de colonnes",
+      "ageOnly": "{{age}} ans",
+      "showYears": "Afficher de {{from}} à {{to}}",
+      "hideYears": "Masquer de {{from}} à {{to}}",
+      "shortIn": "Déficit en {{year}}",
       "method": "{{name}} : mode de prélèvement de la cotisation",
       "methods": {
         "net_pay": "Net pay (avant impôt sur le revenu)",
@@ -1994,7 +2011,10 @@
     "settings": {
       "autoSaved": "Vos paramètres sont enregistrés automatiquement.",
       "loadFailed": "Impossible de charger vos paramètres enregistrés ; les modifications ne seront pas enregistrées : {{error}}",
-      "saveFailed": "Impossible d'enregistrer vos paramètres : {{error}}"
+      "saveFailed": "Impossible d'enregistrer vos paramètres : {{error}}",
+      "historyFailed": "Impossible de charger le journal des modifications : {{error}}",
+      "lockFailed": "Impossible de modifier le verrou du plan : {{error}}",
+      "undoFailed": "Impossible d'annuler la modification : {{error}}"
     },
     "sections": {
       "you": "Vous",
@@ -2413,6 +2433,87 @@
       "years_one": "{{count}} an",
       "years_other": "{{count}} ans",
       "partialLabel": "{{label}} (partiel)"
+    },
+    "history": {
+      "lock": "Verrouiller le plan",
+      "lockFor": "Verrouiller le plan : {{name}}",
+      "lockedNotice": "Ce plan est verrouillé. Désactivez le verrou pour le modifier.",
+      "saved": "Enregistré",
+      "undo": "Annuler",
+      "title": "Journal des modifications",
+      "undone": "annulé",
+      "notSet": "non défini",
+      "fields": {
+        "death_age": "Âge de fin du plan",
+        "retirement_age": "Âge de la retraite",
+        "state_pension_annual": "Pension d'État par an",
+        "monthly_savings": "Votre cotisation mensuelle",
+        "employer_contribution_monthly": "Cotisation mensuelle de l'employeur",
+        "savings_basis": "Votre cotisation saisie en",
+        "employer_basis": "Cotisation de l'employeur saisie en",
+        "savings_percent": "Votre cotisation (% du salaire)",
+        "employer_percent": "Cotisation de l'employeur (% du salaire)",
+        "contribution_start_date": "Début des cotisations",
+        "monthly_spending": "Dépenses mensuelles à la retraite",
+        "household": "Foyer",
+        "partner": "Planification avec",
+        "career_path": "Parcours professionnel",
+        "savings_growth_pct": "Croissance de l'épargne (% par an)",
+        "current_salary_annual": "Salaire annuel",
+        "pension_method": "Mode de cotisation",
+        "current_expenses_monthly": "Dépenses mensuelles actuelles",
+        "expense_items": "Lignes du budget",
+        "db_pensions": "Pensions à prestations définies",
+        "lump_sums": "Capitaux ponctuels",
+        "drawdown": "Stratégie de retrait",
+        "annuity": "Rente viagère",
+        "label": "libellé",
+        "name": "nom",
+        "amount": "montant",
+        "frequency": "fréquence",
+        "start_year": "à partir de",
+        "end_year": "jusqu'en",
+        "year": "année",
+        "annual_income_gbp": "revenu annuel",
+        "normal_retirement_age": "à partir de l'âge",
+        "tax_free_cash": "capital non imposable",
+        "tax_free_years": "versements non imposables",
+        "order": "ordre des retraits",
+        "basic_rate_limit": "plafond du taux de base",
+        "band_surplus": "excédent de la tranche",
+        "personal_allowance": "abattement personnel",
+        "lump_sum_allowance": "plafond du capital",
+        "price_gbp": "prix",
+        "start_age": "âge de départ",
+        "increase": "revalorisation",
+        "increase_pct": "revalorisation %",
+        "tax_free_cash_gbp": "capital non imposable pris",
+        "state_pension_as_of": "Date de l'estimation de la pension d'État"
+      },
+      "values": {
+        "amount": "montant",
+        "percent": "pourcentage",
+        "single": "une personne",
+        "couple": "un couple",
+        "steady": "stable",
+        "balanced": "équilibré",
+        "accelerated": "accéléré",
+        "salary_sacrifice": "sacrifice salarial",
+        "net_pay": "prélèvement avant impôt",
+        "relief_at_source": "allègement à la source",
+        "with_withdrawals": "à chaque retrait",
+        "staged": "par étapes",
+        "savings_first": "l'épargne d'abord",
+        "allowance_first": "l'abattement d'abord",
+        "basic_rate_first": "la tranche de base d'abord",
+        "needed": "seulement le nécessaire",
+        "save": "épargner l'excédent",
+        "none": "aucune",
+        "fixed": "fixe",
+        "inflation": "avec l'inflation",
+        "monthly": "mensuel",
+        "yearly": "annuel"
+      }
     }
   },
   "portfolio": "Portefeuille",
@@ -4134,6 +4235,7 @@
     "saving": "Enregistrement..."
   },
   "transactionsFilters": {
+    "closedAccount": "{{account}} (clôturé)",
     "all": "Tous",
     "account": "Compte",
     "side": "Type",
@@ -5191,6 +5293,22 @@
     "noDividends": "Aucun dividende versé.",
     "dividendsUnavailable": "Les dividendes sont indisponibles pour le moment.",
     "dismiss": "Masquer"
+  },
+  "planVerdict": {
+    "lastsTo": "l'épargne dure jusqu'en {{year}}",
+    "runsOut": "l'épargne est épuisée en {{year}}",
+    "unchanged": "Plan de retraite inchangé depuis le {{date}} : {{outcome}}, avec un solde le plus bas de {{lowest}}.",
+    "changed": "Plan de retraite : {{outcome}}, avec un solde le plus bas de {{lowest}} (le {{date}} : {{previousOutcome}}, {{previousLowest}}).",
+    "causes": "Le solde le plus bas a varié de {{change}} : {{parts}}.",
+    "noCauses": "Le solde le plus bas a varié de {{change}} ; les causes n'ont pas pu être séparées.",
+    "part": {
+      "time": "temps écoulé et nouveau calcul {{amount}}",
+      "ledger": "versements et retraits {{amount}}",
+      "markets": "marchés {{amount}}",
+      "spending": "dépenses modifiées {{amount}}",
+      "assumptions": "hypothèses modifiées {{amount}}",
+      "unexplained": "non réparti {{amount}}"
+    }
   },
   "reportingCurrency": {
     "converted": "Montants en {{currency}}, convertis depuis la GBP au taux du jour (1 {{currency}} = £{{rate}}).",

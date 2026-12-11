@@ -19,7 +19,17 @@
     "wealthSummaryPotsOnly": "Savings are not known, so counting pension pots only: from {{start}} in {{from}} to {{end}} in {{to}}, with a high of {{peak}} in {{peakYear}}.",
     "trendSummary": "Across {{runs}} test runs from {{from}} to {{to}}, the highest real income a year went from {{start}} to {{end}}."
   },
+  "closeAccountForm": {
+    "explain": "Close {{account}}? It is hidden from lists and pickers. Its transactions and history are kept, and you can reopen it.",
+    "date": "Date closed",
+    "confirm": "Close account",
+    "failed": "Not closed: {{error}}"
+  },
   "accountManagement": {
+    "closeAccount": "Close account",
+    "reopenAccount": "Reopen account",
+    "showClosed": "Show closed accounts",
+    "closedOn": "Closed {{date}}",
     "unknownUser": "There is no household user \"{{value}}\", so another is shown.",
     "unknownAccount": "This user has no account \"{{value}}\", so another is shown.",
     "csv": {
@@ -1877,6 +1887,13 @@
       "spending": "Spending",
       "net": "Net",
       "balance": "Savings balance",
+      "income": "Income after tax",
+      "showAllColumns": "Show all columns",
+      "showFewerColumns": "Show fewer columns",
+      "ageOnly": "Age {{age}}",
+      "showYears": "Show {{from}} to {{to}}",
+      "hideYears": "Hide {{from}} to {{to}}",
+      "shortIn": "Short in {{year}}",
       "method": "{{name}}: how the pension contribution is taken",
       "methods": {
         "net_pay": "Net pay (before income tax)",
@@ -1988,7 +2005,10 @@
     "settings": {
       "autoSaved": "Your settings are saved automatically.",
       "loadFailed": "Couldn't load your saved settings, so changes won't be saved: {{error}}",
-      "saveFailed": "Couldn't save your settings: {{error}}"
+      "saveFailed": "Couldn't save your settings: {{error}}",
+      "historyFailed": "Couldn't load the change log: {{error}}",
+      "lockFailed": "Couldn't change the plan lock: {{error}}",
+      "undoFailed": "Couldn't undo the change: {{error}}"
     },
     "sections": {
       "you": "You",
@@ -2407,6 +2427,87 @@
       "years_one": "{{count}} year",
       "years_other": "{{count}} years",
       "partialLabel": "{{label}} (partial)"
+    },
+    "history": {
+      "lock": "Lock plan",
+      "lockFor": "Lock plan: {{name}}",
+      "lockedNotice": "This plan is locked. Switch the lock off to make changes.",
+      "saved": "Saved",
+      "undo": "Undo",
+      "title": "Change log",
+      "undone": "undone",
+      "notSet": "not set",
+      "fields": {
+        "death_age": "Plan to age",
+        "retirement_age": "Retirement age",
+        "state_pension_annual": "State Pension a year",
+        "monthly_savings": "Your monthly contribution",
+        "employer_contribution_monthly": "Employer's monthly contribution",
+        "savings_basis": "Your contribution entered as",
+        "employer_basis": "Employer's contribution entered as",
+        "savings_percent": "Your contribution (% of salary)",
+        "employer_percent": "Employer's contribution (% of salary)",
+        "contribution_start_date": "Contribution start date",
+        "monthly_spending": "Monthly spending in retirement",
+        "household": "Household",
+        "partner": "Planning together with",
+        "career_path": "Career path",
+        "savings_growth_pct": "Savings growth (% a year)",
+        "current_salary_annual": "Salary a year",
+        "pension_method": "Pension contribution method",
+        "current_expenses_monthly": "Current monthly expenses",
+        "expense_items": "Budget lines",
+        "db_pensions": "Defined benefit pensions",
+        "lump_sums": "Lump sums",
+        "drawdown": "Drawdown strategy",
+        "annuity": "Annuity",
+        "label": "name",
+        "name": "name",
+        "amount": "amount",
+        "frequency": "frequency",
+        "start_year": "from year",
+        "end_year": "until year",
+        "year": "year",
+        "annual_income_gbp": "income a year",
+        "normal_retirement_age": "from age",
+        "tax_free_cash": "tax-free cash",
+        "tax_free_years": "tax-free instalments",
+        "order": "spending order",
+        "basic_rate_limit": "basic-rate limit",
+        "band_surplus": "surplus in the band",
+        "personal_allowance": "personal allowance",
+        "lump_sum_allowance": "lump sum allowance",
+        "price_gbp": "price",
+        "start_age": "start age",
+        "increase": "yearly increase",
+        "increase_pct": "increase %",
+        "tax_free_cash_gbp": "tax-free cash taken",
+        "state_pension_as_of": "State Pension forecast date"
+      },
+      "values": {
+        "amount": "an amount",
+        "percent": "a percentage",
+        "single": "one person",
+        "couple": "a couple",
+        "steady": "steady",
+        "balanced": "balanced",
+        "accelerated": "accelerated",
+        "salary_sacrifice": "salary sacrifice",
+        "net_pay": "net pay",
+        "relief_at_source": "relief at source",
+        "with_withdrawals": "with each withdrawal",
+        "staged": "in stages",
+        "savings_first": "savings first",
+        "allowance_first": "allowance first",
+        "basic_rate_first": "basic-rate band first",
+        "needed": "only what is needed",
+        "save": "save the surplus",
+        "none": "none",
+        "fixed": "fixed",
+        "inflation": "with inflation",
+        "monthly": "monthly",
+        "yearly": "yearly"
+      }
     }
   },
   "portfolio": "Portfolio",
@@ -4127,6 +4228,7 @@
     "saving": "Saving..."
   },
   "transactionsFilters": {
+    "closedAccount": "{{account}} (closed)",
     "all": "All",
     "account": "Account",
     "side": "Type",
@@ -5184,6 +5286,22 @@
     "noDividends": "No dividends paid.",
     "dividendsUnavailable": "Dividends are unavailable right now.",
     "dismiss": "Dismiss"
+  },
+  "planVerdict": {
+    "lastsTo": "the savings last to {{year}}",
+    "runsOut": "the savings run out in {{year}}",
+    "unchanged": "Retirement plan unchanged since {{date}}: {{outcome}}, with a lowest balance of {{lowest}}.",
+    "changed": "Retirement plan: {{outcome}}, with a lowest balance of {{lowest}} (on {{date}}: {{previousOutcome}}, {{previousLowest}}).",
+    "causes": "The lowest balance changed by {{change}}: {{parts}}.",
+    "noCauses": "The lowest balance changed by {{change}}; the causes could not be split.",
+    "part": {
+      "time": "time passing and recalculation {{amount}}",
+      "ledger": "contributions and withdrawals {{amount}}",
+      "markets": "markets {{amount}}",
+      "spending": "spending changes {{amount}}",
+      "assumptions": "changed assumptions {{amount}}",
+      "unexplained": "not split {{amount}}"
+    }
   },
   "reportingCurrency": {
     "converted": "Amounts in {{currency}}, translated from GBP at today's rate (1 {{currency}} = £{{rate}}).",

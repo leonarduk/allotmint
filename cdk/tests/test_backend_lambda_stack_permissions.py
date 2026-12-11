@@ -59,6 +59,9 @@ BACKEND_LIST_PREFIXES = (
     # Per-owner digest settings (#10502): missing-vs-denied for
     # backend/bots/digest_settings.py:save_settings (load_existing).
     "bots",
+    # Stored retirement verdicts (#12079): missing-vs-denied for
+    # backend/common/plan_verdict.py:save_snapshot (load_existing).
+    "plan_verdicts",
     # Writable per-owner account documents (manual holdings / transactions);
     # separate from the read-only accounts/ demo prefix (issue #4275).
     WRITABLE_ACCOUNTS_PREFIX,
@@ -1286,6 +1289,9 @@ def test_metadata_prefix_matches_backend_instruments_s3_location() -> None:
 # PLAN_BRIEFS_PREFIX reaches the backend only via PLAN_BRIEFS_URI (#10475); its
 # name matches backend.plan_brief.store.PLAN_BRIEFS_DIRNAME, checked by
 # test_plan_brief_prefix_matches_backend_and_env.
+# PLAN_VERDICTS_PREFIX likewise reaches the backend only via PLAN_VERDICTS_URI
+# (#12079); its name matches backend.common.plan_verdict.PLAN_VERDICTS_DIRNAME,
+# checked by test_plan_verdicts_prefix_matches_backend_and_env.
 # RETIREMENT_READINESS_PREFIX matches backend.retirement.history.STORE_DIRNAME,
 # checked by test_retirement_readiness_store_points_at_its_prefix (#10509).
 # BOTS_PREFIX is not duplicated either: the backend's only fallback is a local
@@ -1312,6 +1318,7 @@ _COVERED_STACK_PREFIX_CONSTANTS = frozenset(
         "METADATA_PREFIX",
         "CHAT_HISTORY_PREFIX",
         "PLAN_BRIEFS_PREFIX",
+        "PLAN_VERDICTS_PREFIX",
         "RETIREMENT_READINESS_PREFIX",
         "BOTS_PREFIX",
         "DATA_STEWARD_REPORTS_PREFIX",
@@ -1618,7 +1625,7 @@ def test_plan_brief_lambda_writes_only_under_plan_briefs() -> None:
 
     assert _s3_actions_for_role(template, role) == {"s3:GetObject", "s3:PutObject", "s3:ListBucket"}
     assert _conditions_for_s3_action(template, role, "s3:ListBucket") == [
-        _expected_prefix_condition(("accounts", WRITABLE_ACCOUNTS_PREFIX, "plans"))
+        _expected_prefix_condition(("accounts", WRITABLE_ACCOUNTS_PREFIX, "plans", "plan_verdicts"))
     ]
 
 
@@ -1660,6 +1667,49 @@ def test_plan_brief_prefix_matches_backend_and_env() -> None:
     assert len(uris) == 2 and all(uris), uris
     for uri in uris:
         assert f"/{PLAN_BRIEFS_PREFIX}" in str(uri)
+
+
+def test_plan_verdicts_prefix_matches_backend_and_env() -> None:
+    """The API writes and the brief Lambda reads verdicts under one prefix (#12079)."""
+    from stacks.backend_lambda_stack import PLAN_VERDICTS_PREFIX
+
+    # Parsed, not imported: the CDK test env has no backend runtime deps.
+    store_path = _backend_common_dir() / "plan_verdict.py"
+    assert PLAN_VERDICTS_PREFIX == _fallback_string_literal(store_path, "PLAN_VERDICTS_DIRNAME")
+    template = _stack_template()
+    uris = [
+        resource["Properties"]["Environment"]["Variables"].get("PLAN_VERDICTS_URI")
+        for logical_id, resource in template["Resources"].items()
+        if resource.get("Type") == "AWS::Lambda::Function"
+        and ("PlanBriefLambda" in logical_id or logical_id.startswith("BackendLambda"))
+    ]
+    assert len(uris) == 2 and all(uris), uris
+    for uri in uris:
+        assert f"/{PLAN_VERDICTS_PREFIX}" in str(uri)
+
+
+def test_plan_verdicts_grants_cover_the_store() -> None:
+    """The API can write verdicts and the brief Lambda can read them (#12079).
+
+    Both need ListBucket on the prefix: without it a missing <owner>.json is a
+    403, which the store reads as unavailable, so no first verdict is saved.
+    """
+    from stacks.backend_lambda_stack import PLAN_VERDICTS_PREFIX
+
+    def covers(resource: str) -> bool:
+        # The data bucket's objects: all of them (…/*) or those under the prefix.
+        return "PortfolioDataBucket" in resource and (
+            resource.endswith("'/*']]}") or f"{PLAN_VERDICTS_PREFIX}/*" in resource
+        )
+
+    template = _stack_template()
+    backend = _role_logical_id_for_lambda(template, "BackendLambda")
+    brief = _role_logical_id_for_lambda(template, "PlanBriefLambda")
+    assert any(covers(r) for r in _resources_for_s3_action(template, backend, "s3:PutObject"))
+    for role in (backend, brief):
+        assert any(covers(r) for r in _resources_for_s3_action(template, role, "s3:GetObject"))
+        listed = str(_conditions_for_s3_action(template, role, "s3:ListBucket"))
+        assert f"'{PLAN_VERDICTS_PREFIX}/*'" in listed, listed
 
 
 def test_retirement_readiness_store_points_at_its_prefix() -> None:

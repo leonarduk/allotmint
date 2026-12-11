@@ -62,7 +62,8 @@ export function useAccountSelection(
 ): string {
   const { owner, query, unknownOwner, wantedAccount, select } = selection;
   const match = findId(accounts?.map((entry) => entry.account_type) ?? [], wantedAccount);
-  const accountName = match ?? accounts?.[0]?.account_type ?? "";
+  // A closed account is shown when linked to, but never picked by default.
+  const accountName = match ?? accounts?.find((entry) => !entry.closed_date)?.account_type ?? "";
   // What has been on screen: a user or account that was there and has since been
   // removed is not a bad link, so it is replaced without a message.
   const seen = useRef(new Set<string>());

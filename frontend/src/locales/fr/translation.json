@@ -321,8 +321,6 @@
       "portfolioperformance": "Performance du portefeuille",
       "taxAndCash": "Fiscalité et liquidités"
     },
-    "operationsLink": "Administration",
-    "opensInSeparateTab": "(s’ouvre dans un onglet séparé)",
     "versionUi": "UI",
     "versionApi": "API",
     "refreshing": "Rafraîchissement…",
@@ -338,7 +336,6 @@
     "relativeView": "Vue relative",
     "research": "Recherche",
     "supportLink": "Support",
-    "userLink": "Application",
     "logs": {
       "empty": "Aucun journal disponible.",
       "error": "Impossible de charger les journaux.",

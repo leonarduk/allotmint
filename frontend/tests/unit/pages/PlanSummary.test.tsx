@@ -101,6 +101,8 @@ function forecast(query: Query) {
     earliest_retirement_age: null,
     investment_growth_pct: query.investmentGrowthPct ?? 5,
     inflation_pct: 2,
+    pension_access_date: query.owner === 'alex' ? '2032-06-15' : '2034-03-02',
+    state_pension_date: query.owner === 'alex' ? '2042-06-15' : '2044-03-02',
     forecast: Array.from({ length: query.deathAge - age }, (_, i) => ({
       age: age + i,
       income: age + i >= 67 ? 11500 : 0,
@@ -194,6 +196,15 @@ describe('plan summary (#12100)', () => {
     const gaps = within(screen.getByTestId('plan-status-gaps'))
       .getAllByRole('listitem')
       .map((item) => item.getAttribute('data-gap'));
+    const keyDates = Array.from(
+      document.querySelectorAll('#retirement-timeline li'),
+      (item) => ({
+        date: item.querySelector('time')?.getAttribute('datetime'),
+        title: item.querySelector('h3')?.textContent ?? '',
+        fact: item.querySelector('h3 + p')?.textContent ?? '',
+      })
+    );
+    expect(keyDates.length).toBeGreaterThan(0);
     cleanup();
     api.getPensionForecast.mockClear();
 
@@ -211,6 +222,16 @@ describe('plan summary (#12100)', () => {
         .getAllByRole('listitem')
         .map((item) => item.textContent)
     ).toEqual(whatIfs);
+    const summaryDates = within(
+      summary.getByTestId('plan-summary-timeline')
+    ).getAllByRole('listitem');
+    expect(summaryDates).toHaveLength(keyDates.length);
+    keyDates.forEach(({ date, title, fact }, index) => {
+      const item = summaryDates[index];
+      expect(item.querySelector('time')).toHaveAttribute('datetime', date);
+      expect(item).toHaveTextContent(title);
+      expect(item).toHaveTextContent(fact);
+    });
     expect(
       Array.from(sheet.querySelectorAll('[data-gap]'), (item) =>
         item.getAttribute('data-gap')

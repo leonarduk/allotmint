@@ -249,6 +249,8 @@ export type SavedPlan =
       forecasts: PensionForecastResponse[];
       /** What each of those was asked for, so a what-if can change one input. */
       requests: ForecastRequest[];
+      /** What the dated timeline is drawn from, cashflow or not. */
+      timeline: { people: CashflowPerson[]; budget?: Budget };
     }
   /** A contribution set as a share of a salary that is not entered. */
   | { kind: 'needsSalary'; owner: string; settings: PensionForecastSettings }
@@ -347,6 +349,7 @@ export async function loadSavedPlan(
         : null,
       forecasts: people.map((person) => person.forecast),
       requests: partnerRequest ? [ownRequest, partnerRequest] : [ownRequest],
+      timeline: { people, budget },
     };
   } catch (ex) {
     // Worded as the page words a failed forecast.

@@ -14,6 +14,7 @@ import {
 import { UK_PENSION_FIGURES_TAX_YEAR } from '../utils/ukPensionFigures';
 import type { WhatIfLine } from '../utils/whatIfLines';
 import { GapItem, RestsOn, Verdict } from './PlanStatusCard';
+import { TimelineList } from './RetirementTimeline';
 
 /**
  * The one-page summary of a saved plan (#12100): what is printed or saved as
@@ -311,8 +312,11 @@ export default function PlanSummarySheet({
           lines={whatIfs}
         />
       )}
-      {/* The key-dates timeline (#12081) and the historical range (#12072)
-          are not in the summary yet; each becomes a Section here. */}
+      <Section title={t('pensionForecast.timeline.heading')}>
+        <TimelineList {...saved.timeline} formatMoney={formatPlanMoney} />
+      </Section>
+      {/* The historical range (#12072) is not on main yet; it becomes a
+          Section here. */}
       <GapsSection gaps={gaps} />
       <footer className="border-t border-[var(--surface-card-border)] pt-1 text-xs">
         {t('planSummary.footer', { date })}

@@ -576,9 +576,12 @@ def test_documents_that_would_not_restore_are_reported_before_a_download(source)
     assert any(p.startswith(f"{ALICE}/account/settings.json: ") for p in manifest_problems)
 
 
-def test_a_ledger_that_cannot_be_copied_to_csv_is_still_backed_up(source, monkeypatch):
+@pytest.mark.parametrize("error", [ValueError("bad row"), KeyError("date"), RecursionError()])
+def test_a_ledger_that_cannot_be_copied_to_csv_is_still_backed_up(source, monkeypatch, error):
+    """The CSV copies are only a reading aid, so no failure making one can stop a download."""
+
     def broken(rows):
-        raise ValueError("bad row")
+        raise error
 
     monkeypatch.setattr(backup_service, "export_csv", broken)
 

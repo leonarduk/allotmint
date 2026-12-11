@@ -182,7 +182,7 @@ def _csv_copies(owner: str, documents: dict[str, Any]) -> tuple[list[ArchiveEntr
             continue
         try:
             text = export_csv(rows) if stem.endswith("_transactions") else _holdings_csv(rows)
-        except (TypeError, ValueError, AttributeError) as exc:
+        except Exception as exc:  # a copy is only a reading aid: reported, never a failed download
             _log_failure("make a CSV copy of", owner, rel, exc)
             problems.append(f"{owner}/{rel}: no CSV copy could be made")
             continue

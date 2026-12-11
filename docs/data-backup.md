@@ -46,7 +46,9 @@ under "Not included") is left out of the backup, and the download says so.
    it is, never removed. An archive that lists an owner with nothing for them is
    refused, since restoring it would remove all their data.
 3. If a write fails, every owner restored so far is put back as it was before the
-   restore.
+   restore. That needs the server to keep running: if it stops part-way (a crash, or a
+   Lambda timeout), some owners may be left half-restored. Restoring the same file again
+   finishes the job, since each ticked owner ends up exactly as the backup holds them.
 
 All writes go through the same stores the app uses, so local files and S3 behave the
 same way.

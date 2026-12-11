@@ -1871,6 +1871,46 @@
       "saveFailed": "Ihre Einstellungen konnten nicht gespeichert werden: {{error}}"
     },
     "relativeViewNotice": "Die Rentenprognose basiert auf Pfundbeträgen und ist daher in der relativen Ansicht ausgeblendet. Deaktivieren Sie die relative Ansicht, um sie zu sehen.",
+    "timeline": {
+      "heading": "Wichtige Termine in diesem Plan",
+      "intro": "Aus dem gespeicherten Plan und den hinterlegten Geburtsdaten, nach Datum geordnet. Nur zur Information.",
+      "outOfDate": "Die Eingaben haben sich seit der Berechnung dieser Termine geändert. Die Schaltfläche „Prognose“ aktualisiert sie.",
+      "jump": "Wichtige Termine in diesem Plan",
+      "passed": "Datum liegt zurück",
+      "age": "Alter {{age}}",
+      "ageMonths_one": "Alter {{age}} und {{count}} Monat",
+      "ageMonths_other": "Alter {{age}} und {{count}} Monate",
+      "turns": "Wird in diesem Jahr {{age}}",
+      "named": "{{name}} · {{age}}",
+      "setting": "Einstellung im Plan",
+      "guidance": "Hinweise auf GOV.UK",
+      "titles": {
+        "accessAge": "Mindestalter für den Rentenbezug",
+        "retirement": "Geplanter Ruhestand",
+        "dbStart": "Leistungsorientierte Rente beginnt",
+        "statePension": "Alter für die gesetzliche Rente",
+        "lumpSum": "Einmalzahlung erwartet",
+        "lineStart": "Budgetposten beginnt",
+        "lineEnd": "Budgetposten endet"
+      },
+      "facts": {
+        "accessAge": "Eine beitragsorientierte Rente kann normalerweise ab diesem Datum bezogen werden; der steuerfreie Betrag auf einmal oder in Raten.",
+        "retirement": "Gehalt und Rentenbeiträge enden im Plan ab diesem Datum.",
+        "retirementBeforeAccess": "Gehalt und Rentenbeiträge enden im Plan ab diesem Datum. Die Rente kann normalerweise erst ab dem {{date}} bezogen werden.",
+        "dbStart": "Der Plan rechnet ab diesem Datum mit {{amount}} pro Jahr aus {{scheme}}.",
+        "statePension": "Die gesetzliche Rente kann ab diesem Datum beantragt werden. Sie wird nicht automatisch gezahlt.",
+        "lumpSum": "{{amount}} werden im Jahr {{year}} erwartet: {{label}}.",
+        "lumpSumUnlabelled": "{{amount}} werden im Jahr {{year}} erwartet.",
+        "lineStart": {
+          "monthly": "{{label}} ({{amount}} pro Monat) zählt ab {{year}}.",
+          "yearly": "{{label}} ({{amount}} pro Jahr) zählt ab {{year}}."
+        },
+        "lineEnd": {
+          "monthly": "{{label}} ({{amount}} pro Monat) zählt bis Ende {{year}}.",
+          "yearly": "{{label}} ({{amount}} pro Jahr) zählt bis Ende {{year}}."
+        }
+      }
+    },
     "ages": {
       "ageNowHelper": "Aus dem hinterlegten Geburtsdatum ({{dob}}).",
       "ageNowLabel": "Aktuelles Alter",

@@ -1871,6 +1871,46 @@
       "saveFailed": "Impossibile salvare le impostazioni: {{error}}"
     },
     "relativeViewNotice": "La previsione pensionistica si basa su importi in sterline, quindi è nascosta con la vista relativa attiva. Disattiva la vista relativa per vederla.",
+    "timeline": {
+      "heading": "Date chiave di questo piano",
+      "intro": "Dal piano salvato e dalle date di nascita registrate, in ordine di data. Solo a scopo informativo.",
+      "outOfDate": "I dati sono cambiati da quando queste date sono state calcolate. Il pulsante «Prevedi» le aggiorna.",
+      "jump": "Date chiave di questo piano",
+      "passed": "Data passata",
+      "age": "{{age}} anni",
+      "ageMonths_one": "{{age}} anni e {{count}} mese",
+      "ageMonths_other": "{{age}} anni e {{count}} mesi",
+      "turns": "Compie {{age}} anni quell'anno",
+      "named": "{{name}} · {{age}}",
+      "setting": "Impostazione del piano",
+      "guidance": "Informazioni su GOV.UK",
+      "titles": {
+        "accessAge": "Età di accesso alla pensione",
+        "retirement": "Pensionamento previsto",
+        "dbStart": "Inizia la pensione a prestazione definita",
+        "statePension": "Età per la pensione statale",
+        "lumpSum": "Somma una tantum prevista",
+        "lineStart": "Inizia una voce di bilancio",
+        "lineEnd": "Termina una voce di bilancio"
+      },
+      "facts": {
+        "accessAge": "Una pensione a contribuzione definita normalmente si può riscuotere da questa data, con la quota esentasse in un'unica soluzione o a rate.",
+        "retirement": "Nel piano, stipendio e contributi pensionistici cessano da questa data.",
+        "retirementBeforeAccess": "Nel piano, stipendio e contributi pensionistici cessano da questa data. Normalmente la pensione non si può riscuotere prima del {{date}}.",
+        "dbStart": "Il piano conta {{amount}} l'anno da {{scheme}} a partire da questa data.",
+        "statePension": "La pensione statale si può richiedere da questa data. Non viene pagata automaticamente.",
+        "lumpSum": "{{amount}} sono previsti nel {{year}}: {{label}}.",
+        "lumpSumUnlabelled": "{{amount}} sono previsti nel {{year}}.",
+        "lineStart": {
+          "monthly": "{{label}} ({{amount}} al mese) conta dal {{year}}.",
+          "yearly": "{{label}} ({{amount}} l'anno) conta dal {{year}}."
+        },
+        "lineEnd": {
+          "monthly": "{{label}} ({{amount}} al mese) conta fino alla fine del {{year}}.",
+          "yearly": "{{label}} ({{amount}} l'anno) conta fino alla fine del {{year}}."
+        }
+      }
+    },
     "ages": {
       "ageNowHelper": "Dalla data di nascita registrata ({{dob}}).",
       "ageNowLabel": "Età attuale",

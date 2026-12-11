@@ -66,7 +66,9 @@ The page and `manifest.json` list what a backup leaves out, and why. In short:
   under Lambda's 6 MB request limit. Downloads over that size also fail on AWS. A
   household's JSON compresses far below this.
 - On AWS, `settings.json` and approvals are kept only in Lambda's temporary storage
-  today, so a backup taken there may not contain them.
+  today, so a backup taken there may not contain them. Restoring such a backup where an
+  account holder does have them removes them, as a restore removes anything the backup
+  lacks; the preview lists each of them as "removed" before you confirm.
 - On AWS the app reads a `person.json` in the read-only `accounts/` prefix before any
   writable copy, so a restore keeps it as it is and shows it as "kept". Documents that
   exist only in the read-only prefix are kept too, never changed or removed.

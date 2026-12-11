@@ -218,6 +218,11 @@ describe('plan status (#12071)', () => {
     expect(gaps.querySelector('[data-gap="unknownCharges"]')).toHaveTextContent(
       '1 of 1 holdings has no fund charge recorded'
     );
+    // A setup input not recorded links to the setup step that asks for it.
+    expect(gaps.querySelector('[data-gap="noStatePension"] a')).toHaveAttribute(
+      'href',
+      '/pension/setup?owner=alex&step=pensions'
+    );
     for (const link of within(screen.getByTestId('plan-status')).getAllByRole(
       'link',
       { name: 'Check allowances' }

@@ -3779,6 +3779,17 @@ export const getPensionProfile = (owner: string) =>
     `${API_BASE}/pension/profile?${new URLSearchParams({ owner }).toString()}`,
   );
 
+/** Record an owner's date of birth (ISO date); returns the age facts it gives (#12078). */
+export const putPensionProfile = (owner: string, dob: string) =>
+  fetchJson<PensionProfileResponse>(
+    `${API_BASE}/pension/profile?${new URLSearchParams({ owner }).toString()}`,
+    {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ dob }),
+    },
+  );
+
 /** A defined benefit pension, as its latest statement gives it. */
 export interface PensionDbScheme {
   name: string;
@@ -3836,6 +3847,8 @@ export interface PensionForecastSettings {
   death_age?: number;
   retirement_age?: number;
   state_pension_annual?: number;
+  /** ISO date of the State Pension forecast the figure came from (#12078). */
+  state_pension_as_of?: string;
   monthly_savings?: number;
   employer_contribution_monthly?: number;
   /** ISO date the saved contribution started; only used for planned-to-date. */

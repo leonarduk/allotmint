@@ -97,6 +97,27 @@ describe('FirstRunHelpBanner', () => {
     expect(screen.queryByRole('region', { name: title() })).toBeNull();
   });
 
+  it('offers the guided setup, and only where Pension Forecast is on (#12078)', () => {
+    const { unmount } = renderBanner();
+    expect(
+      screen.getByRole('link', {
+        name: i18n.t('firstRunHelp.setup', 'Set up your plan'),
+      })
+    ).toHaveAttribute('href', '/pension/setup');
+    unmount();
+
+    renderBanner({
+      tabs: {} as ConfigContextValue['tabs'],
+      disabledTabs: ['pension'],
+    });
+    expect(screen.getByRole('region', { name: title() })).toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', {
+        name: i18n.t('firstRunHelp.setup', 'Set up your plan'),
+      })
+    ).toBeNull();
+  });
+
   it('is hidden when the Help page is disabled', () => {
     renderBanner({
       tabs: {} as ConfigContextValue['tabs'],

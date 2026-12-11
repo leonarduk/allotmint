@@ -1045,3 +1045,51 @@ describe('retirementYearIncome (#11868)', () => {
     expect(retirementYearIncome([], 0)).toBeNull();
   });
 });
+
+describe('a fall in the pots at retirement (#12121)', () => {
+  const run = (retirementPotFactor?: number) =>
+    buildCashflow(
+      [person('a', 1976, 60, 90, 5000), person('b', 1980, 65, 95, 8000)],
+      30000,
+      2026,
+      undefined,
+      0,
+      { retirementPotFactor }
+    );
+  const planned = run();
+  const fallen = run(0.7);
+  // a is the first to retire, in 2036.
+  const at = (rows: typeof planned, year: number) =>
+    rows.find((row) => row.year === year)!;
+
+  it('changes nothing before the first retired year', () => {
+    const before = (rows: typeof planned) =>
+      rows.filter((row) => row.year < 2036);
+    expect(before(fallen)).toEqual(before(planned));
+  });
+
+  it('takes the share from every pot, once', () => {
+    // One market, so b's pot falls too, though b works until 2045. It is not
+    // drawn or grown while b works, which leaves it at exactly the lower value.
+    const bPot = (year: number) =>
+      at(fallen, year).pensionPots.find((pot) => pot.owner === 'b')!.balance;
+    expect(bPot(2036)).toBeCloseTo(160000 * 0.7);
+    expect(bPot(2037)).toBeCloseTo(160000 * 0.7);
+    expect(at(fallen, 2036).pensionPot).toBeLessThan(
+      at(planned, 2036).pensionPot
+    );
+  });
+
+  it('is applied in the current year to someone already retired', () => {
+    const retired = person('a', 1960, 60, 90, 5000);
+    const lower = person('a', 1960, 60, 90, 5000);
+    lower.forecast.projected_pot_gbp *= 0.7;
+    expect(
+      buildCashflow([retired], 30000, 2026, undefined, 0, {
+        retirementPotFactor: 0.7,
+      }).map((row) => row.pensionPot)
+    ).toEqual(
+      buildCashflow([lower], 30000, 2026).map((row) => row.pensionPot)
+    );
+  });
+});

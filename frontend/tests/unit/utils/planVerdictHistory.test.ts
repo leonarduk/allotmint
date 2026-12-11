@@ -286,6 +286,21 @@ describe('splitting the verdict change by cause (#12079)', () => {
     expect(
       (await trackPlanVerdict(ready(NEW_PLAN, NEW_REQUEST), failing))!.parts_gbp
     ).toBeNull();
+
+    // So does a ledger the backend could not read: payments in it would
+    // otherwise be counted as price moves.
+    api.getPlanVerdictBaseline.mockResolvedValue({
+      baseline: BASELINE,
+      flows: { alex: null },
+    });
+    const unread = await trackPlanVerdict(ready(NEW_PLAN, NEW_REQUEST), deps());
+    expect(unread!.parts_gbp).toBeNull();
+    expect(unread!.change_gbp).toBe(
+      Math.round(
+        verdictFigures(NEW_PLAN, TODAY)!.lowest_balance_gbp -
+          BASELINE.verdict.lowest_balance_gbp
+      )
+    );
   });
 
   it('re-runs someone who left the plan with their own pot today, leaving the leaving to the last part', async () => {
@@ -322,7 +337,10 @@ describe('splitting the verdict change by cause (#12079)', () => {
         lowest: lowestOf(before),
         inputs: roundTrip(storedInputs(before, [OLD_REQUEST, samRequest])),
       },
-      {},
+      {
+        alex: { pension_gbp: 0, savings_gbp: 0, skipped: 0 },
+        sam: { pension_gbp: 0, savings_gbp: 0, skipped: 0 },
+      },
       { plan: alone, lowest: lowestOf(alone) },
       { ...deps(), forecast, savingsFor }
     );

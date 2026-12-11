@@ -33,7 +33,11 @@ import {
  * 4. spending: today's budget and spending;
  * 5. assumptions: today's saved settings, which is today's verdict.
  *
- * Steps 1-4 keep last time's settings, its savings growth rate included.
+ * Steps 1-4 keep last time's settings, its savings growth rate included,
+ * and last time's household: someone who has since left the plan is still
+ * run, so their pot's price moves count under markets and their leaving
+ * under assumptions. A person whose ledger could not be read leaves the
+ * change unsplit, as their payments could not be told from price moves.
  *
  * Every step runs the same forecast and cashflow as Pension Forecast
  * (`planVerdict`), so the verdict stored and shown is the page's own.
@@ -202,6 +206,12 @@ export async function splitVerdictChange(
   deps: SplitDeps
 ): Promise<Record<PlanVerdictPart, number>> {
   const old = previous.inputs;
+  const unread = old.people.filter((person) => flows[person.owner] == null);
+  if (unread.length > 0) {
+    throw new Error(
+      `No ledger for ${unread.map((person) => person.owner).join(', ')}`
+    );
+  }
   const lowestOf = rerunner(old, deps);
   const before: Spending = {
     targetAnnual: old.targetAnnual,

@@ -53,6 +53,26 @@ def test_baseline_is_the_latest_snapshot_older_than_the_gap(data_root):
     assert plan_verdict.baseline("alex", data_root, much_later)["verdict"]["lowest_balance_gbp"] == 2.0
 
 
+def test_a_reload_keeps_the_visits_split_against_the_earlier_visit(data_root):
+    # The snapshot a reload replaces is never the baseline (it is under the
+    # gap old), so the replacement is split against the same earlier visit
+    # and the brief can still use its parts.
+    parts = {"time": 0, "ledger": 0, "markets": 30, "spending": 0, "assumptions": 0}
+    plan_verdict.save_snapshot("alex", data_root, {"verdict": _verdict(1_000.0)}, T0)
+    for minutes, lowest in ((0, 1_020.0), (20, 1_030.0)):
+        now = T0 + dt.timedelta(days=5, minutes=minutes)
+        earlier = plan_verdict.baseline("alex", data_root, now)
+        change = {"previous_recorded_at": earlier["recorded_at"], "change_gbp": 30.0, "parts_gbp": parts}
+        plan_verdict.save_snapshot("alex", data_root, {"verdict": _verdict(lowest), "change": change}, now)
+
+    stored = plan_verdict.load_snapshots("alex", data_root)
+    assert len(stored) == 2
+    change = plan_verdict.change_since(stored, T0.date())
+    assert change["change_gbp"] == 30.0
+    assert change["parts_gbp"]["markets"] == 30.0
+    assert change["unexplained_gbp"] == 0.0
+
+
 def test_snapshots_are_capped(data_root):
     for day in range(plan_verdict.MAX_SNAPSHOTS + 5):
         plan_verdict.save_snapshot("alex", data_root, {"verdict": _verdict(float(day))}, T0 + dt.timedelta(days=day))

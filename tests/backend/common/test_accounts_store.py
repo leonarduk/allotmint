@@ -797,3 +797,18 @@ def test_local_store_refuses_to_delete_without_a_writable_root(tmp_path, root_ki
     assert store.delete_document("alice", "person.json") is False
     assert store.delete_owner("alice") is False
     assert (tmp_path / "alice" / "person.json").exists()
+
+
+@pytest.mark.parametrize("previous", ["2025-01-31", None])
+def test_s3_store_rebuild_portfolio_can_keep_last_updated(s3_store, previous) -> None:
+    """#12075: a rebuild the owner did not ask for leaves the date alone."""
+    store, fake = s3_store
+    tx_data = {"transactions": [{"type": "BUY", "ticker": "ABC", "units": 3, "date": "2024-01-10"}]}
+    fake.objects[f"{WRITABLE_ACCOUNTS_PREFIX}/alex/isa_transactions.json"] = json.dumps(tx_data).encode("utf-8")
+    existing = {"holdings": [], **({"last_updated": previous} if previous else {})}
+    key = f"{WRITABLE_ACCOUNTS_PREFIX}/alex/isa.json"
+    fake.objects[key] = json.dumps(existing).encode("utf-8")
+
+    store.rebuild_portfolio("alex", "isa", keep_last_updated=True)
+
+    assert json.loads(fake.objects[key].decode("utf-8")).get("last_updated") == previous

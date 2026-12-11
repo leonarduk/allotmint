@@ -48,6 +48,13 @@ def test_portfolio_request_always_reads_afresh(builds):
     assert builds == ["alice", "alice"]
 
 
+def test_a_dated_valuation_is_not_kept_for_the_forecast(builds):
+    with TestClient(create_app()) as client:
+        assert client.get("/portfolio/alice", params={"as_of": "2026-01-02"}).status_code == 200
+        _forecast(client, "alice")
+    assert builds == ["alice", "alice"]
+
+
 def test_each_owner_has_their_own_build(builds):
     with TestClient(create_app()) as client:
         client.get("/portfolio/alice")

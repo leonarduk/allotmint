@@ -288,7 +288,7 @@
       "dataquality": "Qualidade dos dados",
       "datasources": "Fontes de dados",
       "dividends": "Dividendos",
-      "group": "Grupo",
+      "group": "Visão geral",
       "help": "Ajuda",
       "ideas": "Ideias",
       "markets": "Mercados",
@@ -321,8 +321,6 @@
       "portfolioperformance": "Desempenho da carteira",
       "taxAndCash": "Impostos e dinheiro"
     },
-    "operationsLink": "Administração",
-    "opensInSeparateTab": "(abre em uma aba separada)",
     "versionUi": "UI",
     "versionApi": "API",
     "refreshing": "Atualizando…",
@@ -338,7 +336,6 @@
     "relativeView": "Visão relativa",
     "research": "Pesquisa",
     "supportLink": "Suporte",
-    "userLink": "App",
     "logs": {
       "empty": "Nenhum registro disponível.",
       "error": "Não foi possível carregar os registros.",
@@ -370,7 +367,8 @@
     "close": "Fechar",
     "retry": "Tentar novamente",
     "learnMore": "Saber mais",
-    "all": "Todos"
+    "all": "Todos",
+    "termHelp": "O que significa {{term}}?"
   },
   "awsCostsAdmin": {
     "title": "Custos da AWS",
@@ -1797,6 +1795,22 @@
         "runway": {
           "title": "Autonomia",
           "detail": "Os saldos de hoje divididos pela despesa mensal atual do orçamento familiar (as rubricas pagas agora), expressos em meses (com os anos entre parênteses), com ou sem os fundos de pensões. Não considera crescimento, impostos nem rendimentos, pelo que é um mínimo prudente e não uma projeção de quanto tempo o seu dinheiro vai durar. Para essa avaliação, consulte o veredicto da Previsão de pensão."
+        },
+        "definedContribution": {
+          "title": "Pensão de contribuição definida",
+          "detail": "Uma pensão em que o dinheiro entregue é investido em seu nome, como uma SIPP ou a maioria das pensões de empresa. O que recebe depende do que foi entregue, do desempenho dos investimentos e das comissões. Uma pensão de benefício definido paga antes um rendimento fixado com base no salário e nos anos de serviço."
+        },
+        "reliefAtSource": {
+          "title": "Relief at source",
+          "detail": "Uma forma de obter o benefício fiscal: a sua contribuição sai do salário depois do imposto sobre o rendimento, e o gestor da pensão pede à HMRC o benefício à taxa básica e junta-o ao seu fundo. O benefício às taxas superiores tem de ser pedido à HMRC."
+        },
+        "netPay": {
+          "title": "Regime net pay",
+          "detail": "Uma forma de obter o benefício fiscal: a entidade patronal retira a contribuição do salário antes de calcular o imposto sobre o rendimento, pelo que o benefício à sua taxa é feito no processamento salarial. Sobre esse salário continua a pagar-se National Insurance."
+        },
+        "salarySacrifice": {
+          "title": "Sacrifício salarial",
+          "detail": "Aceita um salário mais baixo e a entidade patronal coloca a diferença na sua pensão, sem imposto sobre o rendimento nem National Insurance. A partir de abril de 2029, só as primeiras £2.000 por ano ficam isentas de National Insurance. Um salário mais baixo pode afetar empréstimos e alguns apoios."
         }
       }
     },
@@ -1823,11 +1837,12 @@
   },
   "owner": {
     "all": "Todos os titulares",
-    "label": "Proprietário",
-    "select": "Selecione um proprietário.",
+    "label": "Titular",
+    "select": "Selecione um titular.",
     "viewing": "Viewing: {{name}}"
   },
   "pensionForecast": {
+    "figuresRounded": "Os valores projetados são arredondados à libra mais próxima, pelo que as somas podem não bater certo.",
     "savingsGrowth": {
       "label": "Crescimento das ISA e outras poupanças",
       "flatOption": "Constante em dinheiro de hoje",
@@ -1876,7 +1891,8 @@
       },
       "takeHome": "Líquido: {{takeHome}} por ano ({{monthly}} por mês), após {{pension}} de pensão, {{tax}} de imposto sobre o rendimento e {{ni}} de National Insurance.",
       "pensionTaxFree": "Reforma levantada sem impostos",
-      "pensionTaxable": "Reforma levantada tributável"
+      "pensionTaxable": "Reforma levantada tributável",
+      "pensionPotLeft": "Fundo de pensões restante"
     },
     "combine": {
       "label": "Planear em conjunto com (opcional)",
@@ -1892,6 +1908,7 @@
       "personSummary": "{{name}} reforma-se aos {{age}} ({{date}}) com um fundo previsto de {{pot}} em dinheiro de hoje",
       "statePensionSummary": "Pensão estatal de {{amount}} por ano a partir dos {{age}} anos",
       "dbPension": "Pensão de empresa {{scheme}}: {{amount}} por ano a partir dos {{age}} anos",
+      "dbPensionSurvivor": "Pensão de empresa {{scheme}}: {{amount}} por ano a partir dos {{age}} anos, depois {{pct}}% para o parceiro sobrevivo",
       "combinedPot": "Fundos previstos combinados: {{pot}}",
       "surplus": "A partir de {{year}}, com ambos reformados, o rendimento combinado após impostos é de {{total}} por ano, {{gap}} acima do objetivo de {{spending}}.",
       "shortfall": "A partir de {{year}}, com ambos reformados, o rendimento combinado após impostos é de {{total}} por ano, {{gap}} abaixo do objetivo de {{spending}}.",
@@ -1900,7 +1917,7 @@
       "total": "Combinado",
       "spendingByLines": "A despesa de cada ano, a trabalhar ou na reforma, são as rubricas do orçamento familiar pagas nesse ano, por isso muda quando há rubricas que começam ou terminam. O orçamento de hoje, contando todas as rubricas, é de {{target}} por ano; um ano de reforma pode ser diferente.",
       "spendingByTarget": "Enquanto alguém trabalhar aplicam-se as despesas atuais; depois, uma despesa na reforma de {{target}} por ano.",
-      "assumptions": "Todos os valores estão em dinheiro de hoje: os fundos são convertidos com uma inflação de {{inflation}}% ao ano, e o crescimento do investimento escolhido acima é considerado antes da inflação e depois de comissões. O salário é apresentado após a contribuição para a pensão, o imposto sobre o rendimento e a National Insurance, e o rendimento de pensão após o imposto sobre o rendimento (sem National Insurance), às taxas de {{taxYear}} para Inglaterra, País de Gales e Irlanda do Norte, presumindo que escalões e isenções acompanham a inflação. {{taxFreeRule}} O dinheiro isento já levantado não é contado. A partir de 2029 só 2000 £ por ano de sacrifício salarial ficam isentas de National Insurance. {{orderRule}} Os levantamentos são feitos no início do ano; cada fundo permanece de resto investido e os pagamentos cessam quando se esgota. Quando um plano termina, o fundo restante passa para a outra pessoa, que levanta dele conforme necessário, isento se o plano terminou antes dos 75 anos e tributado caso contrário; a pensão do Estado e a de benefício definido desse plano cessam, e a despesa do agregado desce para dois terços. Imposto sucessório, pensões de sobrevivência e aumentos não são modelados. {{spendingNote}} {{savingsRule}}; os montantes únicos são em dinheiro de hoje. Contam anos civis, exceto o ano em curso, do qual só conta o que falta a partir de hoje. No relief at source presume-se que o benefício às taxas superiores é pedido à HMRC.",
+      "assumptions": "Todos os valores estão em dinheiro de hoje: os fundos são convertidos com uma inflação de {{inflation}}% ao ano, e o crescimento do investimento escolhido acima é considerado antes da inflação e depois de comissões. O salário é apresentado após a contribuição para a pensão, o imposto sobre o rendimento e a National Insurance, e o rendimento de pensão após o imposto sobre o rendimento (sem National Insurance), às taxas de {{taxYear}} para Inglaterra, País de Gales e Irlanda do Norte, presumindo que escalões e isenções acompanham a inflação. {{taxFreeRule}} O dinheiro isento já levantado não é contado. A partir de 2029 só 2000 £ por ano de sacrifício salarial ficam isentas de National Insurance. {{orderRule}} Os levantamentos são feitos no início do ano; cada fundo permanece de resto investido e os pagamentos cessam quando se esgota. Quando um plano termina, o fundo restante passa para a outra pessoa, que levanta dele conforme necessário, isento se o plano terminou antes dos 75 anos e tributado caso contrário; a pensão do Estado e a de benefício definido desse plano cessam, exceto a parte de sobrevivência indicada para uma pensão de benefício definido ou uma renda conjunta, que a outra pessoa recebe e sobre a qual é tributada, e a despesa do agregado desce para dois terços. Aumentos reais de salário não são modelados. {{spendingNote}} {{savingsRule}}; os montantes únicos são em dinheiro de hoje. Contam anos civis, exceto o ano em curso, do qual só conta o que falta a partir de hoje. No relief at source presume-se que o benefício às taxas superiores é pedido à HMRC.",
       "status": {
         "working": "{{age}} anos, a trabalhar",
         "retired": "{{age}} anos, reformado",
@@ -1925,12 +1942,13 @@
       "balanceNegative": "O saldo poupado fica abaixo de zero em {{year}}: a despesa excede o que o rendimento e as poupanças cobrem.",
       "balanceUnknown": "O saldo poupado não é apresentado a partir de {{year}}: indique o salário ou as despesas atuais em falta.",
       "afterTax": "após {{tax}} de imposto",
+      "survivorPensionCell": "incl. {{amount}} de pensão de sobrevivência",
       "breakdownHeading": "{{name}}: rendimento em {{year}}, o primeiro ano de reforma (antes de impostos)",
       "verdictRetirementAge": "Esta avaliação pressupõe a reforma aos {{age}} anos.",
       "verdictRetirementAges": "Esta avaliação pressupõe as seguintes idades de reforma: {{ages}}.",
       "wholeRetiredYear": "Contam-se anos completos: a partir de 1 de janeiro do ano em que alguém atinge a idade de reforma, o salário termina e os fundos de pensões podem ser usados (se a idade o permitir), mesmo que o aniversário seja mais tarde.",
-      "savingsLast": "Com estes pressupostos, as poupanças duram até {{year}} ({{ages}}), o fim do plano. O saldo mais baixo é {{lowest}}, no fim de {{lowestYear}}.",
-      "savingsThin": "Com estes pressupostos, as poupanças chegam até {{year}} ({{ages}}), o fim do plano, com pouca ou nenhuma margem. O saldo mais baixo é de cerca de {{lowest}}, no final de {{lowestYear}}.",
+      "savingsLast": "Com estes pressupostos, o dinheiro dura até {{year}} ({{ages}}), o fim do plano.",
+      "savingsThin": "Com estes pressupostos, o dinheiro chega até {{year}} ({{ages}}), o fim do plano, com pouca ou nenhuma margem.",
       "savingsRunOut": "Com estes pressupostos, as poupanças esgotam-se em {{year}} ({{ages}}); depois disso, a despesa excede o rendimento.",
       "withoutLumpSums": "Sem as somas pontuais previstas:",
       "lumpSumRelianceRunOut_one": "Este plano depende de {{count}} pagamento único esperado; sem ele, as poupanças esgotam-se em {{year}}.",
@@ -1941,12 +1959,35 @@
       "periodsSummary_one": "Rendimento e despesa ano a ano ({{count}} período)",
       "periodsSummary_other": "Rendimento e despesa ano a ano ({{count}} períodos)",
       "breakdownNote": "Estes são valores antes de impostos; a linha de {{year}} da tabela de fluxo de caixa abaixo mostra o rendimento de cada pessoa após o imposto sobre o rendimento estimado. A despesa do agregado nesse ano é {{spending}}, dos quais {{savings}} são cobertos por poupanças.",
-      "missingBudget": "Sem orçamento guardado, a despesa é desconhecida: nos anos de trabalho aparece «—» e o saldo de poupança não se altera. Indique o orçamento do agregado para ver se o plano se sustenta."
+      "missingBudget": "Sem orçamento guardado, a despesa é desconhecida: nos anos de trabalho aparece «—» e o saldo de poupança não se altera. Indique o orçamento do agregado para ver se o plano se sustenta.",
+      "savingsUsedUp": "Com estes pressupostos, o dinheiro dura até {{year}} ({{ages}}), o fim do plano. As poupanças esgotam-se no fim de {{usedUpYear}} e as pensões pagam o resto.",
+      "moneyLowest": "No ponto mais baixo, no fim de {{year}}, podem ser levantados {{total}}: {{pots}} dos fundos de pensões (antes de impostos) e {{savings}} de poupanças.",
+      "moneyAtEnd": "No fim de {{year}} restam {{total}}: {{pots}} em fundos de pensões (antes de impostos) e {{savings}} em poupanças.",
+      "moneyLowestAtEnd": "O ponto mais baixo é o fim do plano, {{year}}, quando restam {{total}}: {{pots}} em fundos de pensões (antes de impostos) e {{savings}} em poupanças.",
+      "moneyLocked": "No ponto mais baixo há ainda {{locked}} em fundos de pensões que não podem ser levantados.",
+      "potsAfterRunOut": "Os fundos de pensões ainda têm {{pots}} no fim de {{year}}."
     },
     "settings": {
       "autoSaved": "As suas definições são guardadas automaticamente.",
       "loadFailed": "Não foi possível carregar as definições guardadas, pelo que as alterações não serão guardadas: {{error}}",
       "saveFailed": "Não foi possível guardar as definições: {{error}}"
+    },
+    "sections": {
+      "you": "Você",
+      "partner": "Parceiro: {{name}}",
+      "pensions": "Pensões e montantes únicos",
+      "retiresAt": "Reforma aos {{age}}",
+      "intoPension": "{{amount}} por mês para a pensão",
+      "spending": "{{amount}} de despesas por mês na reforma",
+      "salary": "Salário {{amount}}",
+      "salaryNeeded": "É necessário o salário",
+      "noSalary": "Nenhum salário indicado",
+      "dbPensions": "Pensões de benefício definido: {{total}}",
+      "annuity": "Renda vitalícia prevista",
+      "lumpSums": "Montantes únicos: {{total}}",
+      "spendingNow": "{{amount}} por mês atualmente",
+      "noBudget": "Ainda sem dados",
+      "budgetLines": "Linhas do orçamento: {{total}}"
     },
     "relativeViewNotice": "A previsão de pensão baseia-se em valores em libras, por isso fica oculta com a vista relativa ativa. Desative a vista relativa para a ver.",
     "timeline": {
@@ -2105,9 +2146,9 @@
       "button": "Comparar cenários",
       "atChosen": "Reforma aos {{age}} anos (o seu plano):",
       "atAge": "Reforma aos {{age}} anos:",
-      "thin": "as poupanças chegam ao fim do plano com pouca ou nenhuma margem; o saldo mais baixo é de cerca de {{lowest}}.",
+      "thin": "o dinheiro chega ao fim do plano com pouca ou nenhuma margem; o mínimo que pode ser levantado de pensões e poupanças é de cerca de {{lowest}}, e no fim restam {{left}}.",
       "runOut": "as poupanças esgotam-se em {{year}} ({{ages}}); o saldo mais baixo é de {{lowest}}.",
-      "lasts": "as poupanças duram até ao fim do plano; o saldo mais baixo é {{lowest}}.",
+      "lasts": "o dinheiro dura até ao fim do plano; o mínimo que pode ser levantado de pensões e poupanças é {{lowest}}, e no fim restam {{left}}.",
       "unknown": "o saldo das poupanças é desconhecido, por isso não é mostrada comparação.",
       "failed": "não foi possível prever esta alteração.",
       "atChosenNamed": "{{name}}: reforma aos {{age}} anos (o seu plano):",
@@ -2120,9 +2161,35 @@
       "growth": "Crescimento do investimento da pensão de {{to}}% ao ano em vez de {{from}}%:",
       "growthLowestLabel": "Menor crescimento do investimento da pensão:",
       "growthLowest": "o seu plano já usa a opção de crescimento mais baixa, por isso não há um nível inferior.",
+      "usedUp": "o dinheiro dura até ao fim do plano; as poupanças esgotam-se no fim de {{year}} e as pensões pagam o resto. O mínimo que pode ser levantado é {{lowest}}, e no fim restam {{left}}.",
       "longerPlan": "O plano vai até aos {{age}}:",
       "longerPlanBoth": "Cada plano vai pelo menos até aos {{age}}:",
       "potFall": "Os fundos de pensão caem {{percent}}% no primeiro ano de reforma e depois crescem como planeado (uma ilustração, não uma previsão):"
+    },
+    "survivor": {
+      "heading": "Se um dos dois morrer primeiro",
+      "helper": "Uma simulação só de leitura: o mesmo fluxo de caixa com o plano de uma pessoa a terminar na idade escolhida, para comparar o rendimento de quem fica com a despesa do agregado. O fundo dessa pessoa passa para quem fica, as pensões de sobrevivência indicadas acima são pagas e a despesa desce para dois terços. Nada aqui altera as suas definições guardadas.",
+      "who": "Plano que termina primeiro",
+      "age": "{{name}}: morre aos",
+      "range": "Indique uma idade inteira de {{min}} a {{max}}, antes da idade final do plano de {{name}} ({{until}}).",
+      "noRange": "O plano de {{name}} é demasiado curto para terminar mais cedo.",
+      "noSurvivor": "Quando o plano de {{name}} termina, o outro plano também já terminou: não fica ninguém.",
+      "firstYearShortfall": "A partir de {{year}} fica só {{survivor}} ({{age}} anos): rendimento após impostos de {{income}} por ano face a uma despesa do agregado de {{spending}}; faltam {{gap}}.",
+      "firstYearSurplus": "A partir de {{year}} fica só {{survivor}} ({{age}} anos): rendimento após impostos de {{income}} por ano face a uma despesa do agregado de {{spending}}; sobram {{gap}}.",
+      "firstYearUnknown": "A partir de {{year}} fica só {{survivor}} ({{age}} anos), com rendimento após impostos de {{income}} por ano; a despesa do agregado não é conhecida, por isso não há comparação.",
+      "pensionPaid": "Inclui {{amount}} por ano antes de impostos em pensões de sobrevivência dos planos e da renda de {{name}}.",
+      "pensionNone": "Não há pensão de sobrevivência indicada para os planos de benefício definido nem para a renda de {{name}}, por isso cessam.",
+      "savings": "Se o plano de {{name}} terminar aos {{age}}:"
+    },
+    "estate": {
+      "heading": "Herança e imposto sucessório (estimativa)",
+      "column": "Herança (estimativa)",
+      "taxColumn": "Imposto sucessório (estimativa)",
+      "atEnd": "No fim de {{year}}, o último ano do plano, a herança estimada é de {{estate}} ({{pensions}} em fundos de pensões e {{savings}} em poupanças), e o imposto sucessório estimado é de {{tax}}, acima de isenções de {{allowance}}.",
+      "atEndNoTax": "No fim de {{year}}, o último ano do plano, a herança estimada é de {{estate}} ({{pensions}} em fundos de pensões e {{savings}} em poupanças), dentro de isenções de {{allowance}}, por isso não se estima imposto sucessório.",
+      "unknown": "O saldo poupado não é conhecido no fim do plano, por isso não se estima a herança.",
+      "note": "A herança de cada ano é o que ficaria se a última pessoa do plano morresse no fim desse ano: o saldo poupado e, a partir de {{pensionsFrom}}, quando os fundos de pensões não usados passam a contar para a herança, os fundos de pensões. A casa e tudo o que não está neste plano ficam de fora, por isso não se aplica a isenção pela residência (até {{residence}} por pessoa por uma casa deixada a filhos ou netos, reduzida acima de {{taper}}). O imposto é estimado a {{rate}}% acima de uma isenção de {{band}} por pessoa, com os valores de {{taxYear}}, mantidos em dinheiro de hoje como as outras isenções; na realidade estão congelados em libras, por isso mais tarde valeriam menos e o imposto seria maior. Doações, dívidas, benefícios e custos não são contados. Uma estimativa a partir dos valores publicados, não uma avaliação do imposto realmente devido por alguém.",
+      "couple": "Consideram-se casados ou em parceria civil: quem morre primeiro deixa tudo ao outro, sem imposto, e a sua isenção não usada passa para o outro."
     },
     "jumpToResult": "Ir para o resultado",
     "forecastButton": "Prever",
@@ -2225,7 +2292,7 @@
       "addLabel": "{{name}}: adicionar renda",
       "removeLabel": "{{name}}: remover renda",
       "entry": "Renda vitalícia: {{price}} compra {{amount}} por ano a partir dos {{age}} anos. Aumento: {{increase}}. Taxa implícita (valor ÷ preço): {{rate}}%.",
-      "helper": "Desligada até ser adicionada. Use a sua própria cotação: não se presumem taxas. Os valores são considerados em dinheiro de hoje na data da compra. Do fundo de pensões desta pessoa sai primeiro o valor isento de impostos e depois o preço. Deixe em branco para receber os 25% que acompanham o preço (ou as suas prestações); um valor indicado é limitado a 25% do fundo e ao limite de capital isento. Comprada no mais tardio entre a idade escolhida, a reforma e a idade de acesso. Paga até à idade final do plano; depois nada para o parceiro ou herança.",
+      "helper": "Desligada até ser adicionada. Use a sua própria cotação: não se presumem taxas. Os valores são considerados em dinheiro de hoje na data da compra. Do fundo de pensões desta pessoa sai primeiro o valor isento de impostos e depois o preço. Deixe em branco para receber os 25% que acompanham o preço (ou as suas prestações); um valor indicado é limitado a 25% do fundo e ao limite de capital isento. Comprada no mais tardio entre a idade escolhida, a reforma e a idade de acesso. Paga até à idade final do plano. Numa renda conjunta, indique a parte que continua: o parceiro no plano recebe-a então, tributada como rendimento próprio. Nada vai para a herança.",
       "bought": "Comprada em {{year}} (idade {{age}}) por {{price}}, pagando {{amount}} num primeiro ano completo.",
       "taxFree": "Ao mesmo tempo são pagos {{amount}} isentos de impostos a partir do fundo.",
       "capped": "O fundo não cobria {{requested}} após o valor isento, por isso preço e valor são reduzidos na mesma proporção.",
@@ -2233,7 +2300,9 @@
       "income": "Rendimento da renda (antes de impostos)",
       "summaryExcludes": "O resumo abaixo baseia-se apenas no fundo de pensões e não inclui a renda. Veja o fluxo de caixa acima.",
       "taxFreeInput": "{{name}}: valor isento de impostos na compra (£, opcional)",
+      "jointLife": "{{name}}: parte para o parceiro sobrevivo (%, opcional)",
       "taxFreeAsked": "Valor isento de impostos pedido na compra: {{amount}}.",
+      "jointLifeEntry": "Conjunta: {{pct}}% continua para o parceiro sobrevivo.",
       "taxFreeCapped": "Só foi possível receber {{amount}} do valor isento pedido."
     },
     "dbPension": {
@@ -2241,10 +2310,12 @@
       "schemeName": "{{name}}: nome do plano",
       "income": "{{name}}: pensão do plano (£/ano)",
       "startAge": "{{name}}: plano pago a partir da idade",
+      "survivorPct": "{{name}}: pensão de sobrevivência (% dela, opcional)",
       "addLabel": "{{name}}: adicionar plano",
       "removeLabel": "{{name}}: remover {{scheme}}",
       "entry": "{{scheme}}: {{amount}} por ano a partir dos {{age}} anos",
-      "helper": "Introduza a pensão anual de cada plano segundo o último extrato e a idade a partir da qual é paga. É usada tal como está, em dinheiro de hoje, como se acompanhasse a inflação, sem ajustes por antecipação ou adiamento. Adicione qualquer capital isento de imposto nas quantias esperadas."
+      "entrySurvivor": "{{scheme}}: {{amount}} por ano a partir dos {{age}} anos, {{pct}}% para o parceiro sobrevivo",
+      "helper": "Introduza a pensão anual de cada plano segundo o último extrato e a idade a partir da qual é paga. É usada tal como está, em dinheiro de hoje, como se acompanhasse a inflação, sem ajustes por antecipação ou adiamento. Adicione qualquer capital isento de imposto nas quantias esperadas. Se o plano pagar uma pensão de sobrevivência, indique-a como percentagem desta pensão: o parceiro no plano recebe-a, tributada como rendimento próprio, a partir do ano em que este plano termina."
     },
     "taper": {
       "reduced": "{{name}}: o limite anual de pensões é reduzido para {{allowance}} por ano ({{monthly}} por mês), com base num «threshold income» de {{threshold}} e num «adjusted income» de {{adjusted}}.",
@@ -2344,7 +2415,7 @@
     "metrics": "Métricas",
     "noResults": "Sem resultados.",
     "noTickers": "Nenhum ticker encontrado nas suas posições.",
-    "owners": "Proprietários",
+    "owners": "Titulares",
     "run": "Executar",
     "running": "Executando…",
     "save": "Salvar",
@@ -2357,13 +2428,13 @@
     "start": "Início",
     "tickerNotHeld": "não detido atualmente",
     "tickers": "Tickers",
-    "tickersEmpty": "Nenhuma posição encontrada para os proprietários selecionados.",
+    "tickersEmpty": "Nenhuma posição encontrada para os titulares selecionados.",
     "tickersLoading": "Carregando tickers…",
     "tickersPartialError": "Não foi possível carregar as posições de: {{owners}}"
   },
   "reports": {
     "csv": "Baixar CSV",
-    "noOwners": "No owners available—check backend connection",
+    "noOwners": "Nenhum titular disponível: verifique a ligação ao backend",
     "pdf": "Baixar PDF",
     "title": "Relatórios",
     "templatesTitle": "Modelos de relatório",
@@ -2398,7 +2469,7 @@
     },
     "downloadsTitle": "Baixar relatórios",
     "downloadsDescription": "Gere exports CSV ou PDF com o modelo e as datas selecionadas.",
-    "downloadsDisabled": "Selecione um proprietário e um modelo para habilitar os downloads.",
+    "downloadsDisabled": "Selecione um titular e um modelo para habilitar os downloads.",
     "builder": {
       "headingCreate": "Criar modelo de relatório",
       "headingEdit": "Editar modelo de relatório",
@@ -2968,7 +3039,7 @@
       "description": "Select which user email should be assumed when authentication is disabled.",
       "label": "Active user",
       "none": "No override configured",
-      "noOwners": "No owners available to assume.",
+      "noOwners": "Nenhum titular disponível para assumir.",
       "confirmTitle": "Confirmar a alteração do início de sessão local",
       "confirmSwitch": "Mudar o utilizador com sessão iniciada para {{name}}?",
       "confirmClear": "Desativar a substituição do início de sessão local?",
@@ -3643,7 +3714,7 @@
       "stepYear": "Em cada ano civil somam-se o rendimento após impostos (salário enquanto trabalha, pensões e levantamentos da pensão) e qualquer montante único, e subtraem-se as despesas. O que sobra altera as poupanças.",
       "stepPartYear": "{{year}} conta apenas a parte do ano a partir de {{date}}.",
       "stepRunOut": "As poupanças esgotam-se no primeiro ano em que o saldo no fim do ano fica abaixo de zero.",
-      "stepThin": "Se nunca se esgotarem, o resultado indica o saldo mais baixo no fim do ano e considera a margem reduzida quando é inferior a {{pct}}% das despesas desse ano.",
+      "stepThin": "Se nunca se esgotarem, o resultado indica o que resta em fundos de pensões e poupanças, e considera a margem curta quando as poupanças mais os fundos que podem ser levantados ficam abaixo de {{pct}}% da despesa desse ano.",
       "stepLumpSums": "Os mesmos anos são calculados novamente sem os montantes únicos esperados, para ver quanto o resultado depende deles.",
       "stepTodaysMoney": "Todos os montantes estão em dinheiro de hoje, descontando {{pct}}% de inflação por ano.",
       "household": "Agregado familiar",
@@ -4154,7 +4225,7 @@
     "warnings": "Avisos",
     "requested": "Solicitado",
     "requestApproval": "Pedir aprovação",
-    "chooseOwner": "Escolha um proprietário acima para ver as suas operações e avisos de conformidade."
+    "chooseOwner": "Escolha um titular acima para ver as suas operações e avisos de conformidade."
   },
   "tradingCompliance": {
     "tabsLabel": "Vistas da conformidade de negociações",
@@ -6369,6 +6440,12 @@
     "footer": "Apenas informativo, não é aconselhamento. São os resultados da própria previsão com as definições guardadas em {{date}}."
   },
   "planStatus": {
+    "waitingFor": "A aguardar a previsão de {{names}} e o valor das ISA e de outras poupanças.",
+    "asOf": {
+      "time": "Em {{time}}.",
+      "updating": "A atualizar agora…",
+      "failed": "A atualização falhou: {{error}}"
+    },
     "heading": "Estado do plano",
     "headingFor": "Estado do plano: {{names}}",
     "loading": "A calcular o estado do plano guardado…",

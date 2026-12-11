@@ -36,9 +36,15 @@ export type CashflowPerson = {
   contributionAnnual: number;
   pensionMethod: PensionMethod;
   lumpSums?: PensionLumpSum[];
-  /** The saved DB schemes, so the results can list each one and its start age. */
+  /**
+   * The saved DB schemes, so the results can list each one and its start age,
+   * and pay any survivor's share to the partner once this plan ends.
+   */
   dbPensions?: PensionDbScheme[];
-  /** Bought from this person's own pot; paid until their plan ends. */
+  /**
+   * Bought from this person's own pot; paid until their plan ends, then any
+   * joint-life share to the partner.
+   */
   annuity?: PensionAnnuity;
 };
 
@@ -64,6 +70,16 @@ export type CashflowEntry = {
   statePension?: number;
   /** Defined benefit income received this year, before tax. */
   definedBenefit?: number;
+  /**
+   * A partner's defined benefit survivor's pension received this year, before
+   * tax; absent when there is none. Not part of `definedBenefit`.
+   */
+  survivorDb?: number;
+  /**
+   * A partner's joint-life annuity share received this year, before tax;
+   * absent when there is none. Already part of `annuityIncome`.
+   */
+  survivorAnnuity?: number;
 };
 
 /** One item of a year's money in or out. */
@@ -99,6 +115,8 @@ export type CashflowRow = {
   taxableDrawn: number;
   /** Total defined contribution pot balance left after this year's draw. */
   pensionPot: number;
+  /** The part of `pensionPot` that can be drawn this year (past access age). */
+  drawablePot: number;
   /** Each owner's own pot balance left, so the chart can stack them separately. */
   pensionPots: Array<{ owner: string; balance: number }>;
   /**
@@ -217,6 +235,10 @@ type PensionIn = {
   defined: number;
   /** Added once the year's purchases are made; part of `total`. */
   annuity?: number;
+  /** A partner's schemes' survivor's pensions; part of `total`. */
+  survivorDb?: number;
+  /** A partner's joint-life annuity share; part of `total` and `annuity`. */
+  survivorAnnuity?: number;
 };
 
 function pensionIn(
@@ -256,6 +278,8 @@ type YearBase = {
   pension: PensionIn;
   whole: number;
   share: number;
+  /** One line per survivor's pension received, for the year download. */
+  survivorLines?: CashflowLine[];
 };
 
 /**
@@ -349,6 +373,10 @@ function personEntry(
     ...(pension.annuity ? { annuityIncome: pension.annuity } : {}),
     statePension: pension.state,
     definedBenefit: pension.defined,
+    ...(pension.survivorDb ? { survivorDb: pension.survivorDb } : {}),
+    ...(pension.survivorAnnuity
+      ? { survivorAnnuity: pension.survivorAnnuity }
+      : {}),
     emptied: draw.emptied,
     lines: personLines(base, draw, tax),
   };
@@ -404,7 +432,8 @@ function personLines(base: YearBase, draw: Draw, tax: number): CashflowLine[] {
     schemes.length ? 'DB pension (other)' : 'DB pension',
     pension.defined - named
   );
-  add('Annuity', pension.annuity ?? 0);
+  add('Annuity', (pension.annuity ?? 0) - (pension.survivorAnnuity ?? 0));
+  lines.push(...(base.survivorLines ?? []));
   add('DC pot draw - tax-free', draw.paid - draw.taxable);
   add('DC pot draw - taxable', draw.taxable);
   add('Income tax on pensions', -tax);
@@ -683,7 +712,8 @@ function drawBeforeSavings(fill: BandFill, drawdown: Drawdown): void {
  * Buy the person's annuity in the first year they are the chosen age and can
  * draw their own pot, then add the year's payment to their taxable pension
  * income, so it uses the allowance and basic-rate band before any draw. It
- * stops, with nothing for a survivor, when their plan ends.
+ * stops when their plan ends; any joint-life share then goes to the survivor
+ * (`paySurvivorPensions`).
  */
 function applyAnnuity(
   household: Household,
@@ -717,6 +747,109 @@ function applyAnnuity(
     annuity: paid,
   };
   return bought;
+}
+
+/**
+ * A year of what `person`'s defined benefit schemes pay a surviving partner:
+ * each scheme's `survivor_pct` of its yearly pension, in today's money, from
+ * the year the person's plan ends, whatever the scheme's normal retirement
+ * age: the share is used as entered. A scheme without one pays nothing on
+ * (#12097).
+ */
+export function survivorDbIncome(person: CashflowPerson): number {
+  return (person.dbPensions ?? []).reduce(
+    (sum, scheme) =>
+      sum + (scheme.annual_income_gbp * (scheme.survivor_pct ?? 0)) / 100,
+    0
+  );
+}
+
+/**
+ * This year's joint-life share of `person`'s annuity, before the part-year
+ * share: nothing unless it was bought before their plan ended (#12097). An
+ * annuity not yet bought does not exist, so its whole pot passes to the
+ * survivor instead (`passOnPots`), and the annuity panel reads "Not bought".
+ */
+function jointLifeIncome(
+  household: Household,
+  person: CashflowPerson,
+  year: number
+): number {
+  const { annuity, owner, forecast } = person;
+  const held = household.annuities.get(owner);
+  if (!annuity?.joint_life_pct || !held) return 0;
+  const factor = annuityFactor(
+    annuity,
+    forecast.inflation_pct ?? 0,
+    year - held.year
+  );
+  return (held.annualAmount * factor * annuity.joint_life_pct) / 100;
+}
+
+/** What one ended plan pays its survivor this year, as download lines. */
+function survivorLinesFor(
+  household: Household,
+  ended: CashflowPerson,
+  survivor: CashflowPerson,
+  year: number,
+  share: number
+): CashflowLine[] {
+  const line = (item: string, amount: number): CashflowLine => ({
+    direction: 'income',
+    person: survivor.name,
+    item,
+    amount,
+  });
+  return [
+    ...(ended.dbPensions ?? []).map((scheme) =>
+      line(
+        `Survivor's pension - ${scheme.name?.trim() || 'DB pension'} (from ${ended.name})`,
+        ((scheme.annual_income_gbp * (scheme.survivor_pct ?? 0)) / 100) * share
+      )
+    ),
+    line(
+      `Joint-life annuity (from ${ended.name})`,
+      jointLifeIncome(household, ended, year) * share
+    ),
+  ].filter((item) => item.amount >= 0.005);
+}
+
+/**
+ * Once a plan ends, its defined benefit schemes' survivor's shares and any
+ * joint-life annuity share are paid to the survivor and taxed as their pension
+ * income (#12097). As with the pots, the first person whose plan has not ended
+ * is the survivor, whether still working or retired: a scheme pays from the
+ * member's death, and a working survivor's share is taxed on top of their pay.
+ */
+function paySurvivorPensions(
+  household: Household,
+  bases: YearBase[],
+  year: number,
+  share: number
+): void {
+  const survivor = bases.find((base) => base.status !== 'ended');
+  if (!survivor) return;
+  const ended = bases.filter((base) => base.status === 'ended');
+  const db =
+    ended.reduce((sum, base) => sum + survivorDbIncome(base.person), 0) * share;
+  const annuity =
+    ended.reduce(
+      (sum, base) => sum + jointLifeIncome(household, base.person, year),
+      0
+    ) * share;
+  if (db <= 0 && annuity <= 0) return;
+  const { pension } = survivor;
+  survivor.pension = {
+    ...pension,
+    total: pension.total + db + annuity,
+    ...(db > 0 ? { survivorDb: db } : {}),
+    ...(annuity > 0
+      ? { survivorAnnuity: annuity, annuity: (pension.annuity ?? 0) + annuity }
+      : {}),
+  };
+  survivor.survivorLines = ended.flatMap((base) =>
+    survivorLinesFor(household, base.person, survivor.person, year, share)
+  );
 }
 
 function cashflowYear(
@@ -781,6 +914,8 @@ function cashflowYear(
       paid: bought.taxFreeCash,
     });
   });
+  // After the year's purchases, so a joint-life annuity bought earlier is held.
+  paySurvivorPensions(household, bases, year, window.share);
   if (spending === null) {
     // No spending figure: keep the old illustrative annuity draw.
     bases.forEach((base, i) => {
@@ -868,6 +1003,14 @@ function cashflowYear(
   const shown = (pot: Pot) =>
     Math.max(workingBalance(pot, people, statuses, year) ?? pot.balance, 0);
   const pensionPot = pots.reduce((sum, pot) => sum + shown(pot), 0);
+  const drawable = (pot: Pot) =>
+    pot.passedAtAge !== null ||
+    bases.some(
+      (base) => base.person.owner === pot.holder && canDrawOwnPot(base)
+    );
+  const drawablePot = pots
+    .filter(drawable)
+    .reduce((sum, pot) => sum + shown(pot), 0);
   const pensionPots = people.map((person) => ({
     owner: person.owner,
     balance: pots
@@ -887,6 +1030,7 @@ function cashflowYear(
     lumpSum,
     spending,
     pensionPot,
+    drawablePot,
     pensionPots,
     survivor,
     emptied: draws.flatMap((draw) => draw.emptied),
@@ -1080,7 +1224,9 @@ export function retirementYearIncome(
   if (!row || !entry) return null;
   const breakdown = {
     state_pension_annual: entry.statePension ?? 0,
-    defined_benefit_annual: entry.definedBenefit ?? 0,
+    // A partner's survivor's pension is defined benefit income too.
+    defined_benefit_annual:
+      (entry.definedBenefit ?? 0) + (entry.survivorDb ?? 0),
     defined_contribution_annual:
       entry.taxFreeDrawn + entry.taxableDrawn + (entry.annuityIncome ?? 0),
   };
@@ -1110,41 +1256,95 @@ export function settledAmount(amount: number | null): number | null {
   return 0;
 }
 
-/** Whether the savings balance lasts, and how low it gets. */
+/** What is left at the end of one year: savings and pension pots. */
+export type MoneyLeft = {
+  year: number;
+  /** Savings at year end, never below zero. */
+  savings: number;
+  /** Pension pots that can be drawn that year, before any tax. */
+  pots: number;
+  /** Pension pots still locked before the access age or retirement. */
+  locked: number;
+};
+
+/** Whether the money lasts, and how low savings and pensions get. */
 export type SavingsOutlook = {
   /** First year the balance is below zero (past rounding); null when never. */
   runOutYear: number | null;
-  /** The year-end balance at its lowest. */
+  /** The year-end savings balance at its lowest. */
   lowest: { year: number; balance: number };
+  /** The year with least savings and drawable pension pots together. */
+  lowestMoney: MoneyLeft;
+  /** The final year with a known balance. */
+  end: MoneyLeft;
   /**
-   * True when the balance never runs out but its lowest point is under a
-   * tenth of that year's spending (or at or below zero), so there is no
-   * real margin (#11886).
+   * The year savings are drawn down to nothing and stay there to the end of the
+   * plan; null when they never do.
+   */
+  usedUpYear: number | null;
+  /**
+   * True when the money never runs out but savings plus drawable pots fall
+   * under a tenth of that year's spending (or to nothing), so there is no
+   * real margin (#11886, #12119).
    */
   thin: boolean;
 };
 
-/** A lowest balance under this share of a year's spending counts as no margin. */
+/** Money left under this share of a year's spending counts as no margin. */
 export const THIN_MARGIN_SHARE = 0.1;
 
+type KnownRow = CashflowRow & { balance: number };
+
+const moneyLeft = (row: KnownRow): MoneyLeft => ({
+  year: row.year,
+  savings: Math.max(row.balance, 0),
+  pots: row.drawablePot,
+  locked: Math.max(row.pensionPot - row.drawablePot, 0),
+});
+
+const reachable = (money: MoneyLeft) => money.savings + money.pots;
+
 /**
- * Plain facts about the savings balance across the cashflow rows (#11869).
- * Null when no row has a known balance, so nothing is claimed about it.
+ * Plain facts about what is left across the cashflow rows (#11869). Savings
+ * reaching zero is not running out while pensions still cover spending: that
+ * shows as a balance below zero only once they no longer can. Null when no row
+ * has a known balance, so nothing is claimed about it.
  */
 export function savingsOutlook(rows: CashflowRow[]): SavingsOutlook | null {
-  const known = rows.filter(
-    (row): row is CashflowRow & { balance: number } => row.balance !== null
-  );
+  const known = rows.filter((row): row is KnownRow => row.balance !== null);
   if (known.length === 0) return null;
   const lowest = known.reduce((low, row) =>
     row.balance < low.balance ? row : low
   );
+  const tightest = known.reduce((low, row) =>
+    reachable(moneyLeft(row)) < reachable(moneyLeft(low)) ? row : low
+  );
   const runOut = known.find((row) => isShortfall(row.balance));
-  const margin = Math.max(0.5, (lowest.spending ?? 0) * THIN_MARGIN_SHARE);
+  // Only the stretch at nil that lasts to the end counts: savings emptied and
+  // later refilled (a lump sum, say) are not used up. A year draws no more
+  // than the savings it starts with, so only the first year of that stretch can
+  // draw any: the year they ran out. None does if there were never savings.
+  let lastWithSavings = known.length - 1;
+  while (
+    lastWithSavings >= 0 &&
+    known[lastWithSavings].balance <= NIL_ROUNDING
+  ) {
+    lastWithSavings -= 1;
+  }
+  const usedUp = known
+    .slice(lastWithSavings + 1)
+    .find((row) => row.savingsUsed > NIL_ROUNDING);
+  const margin = Math.max(
+    NIL_ROUNDING,
+    (tightest.spending ?? 0) * THIN_MARGIN_SHARE
+  );
   return {
     runOutYear: runOut ? runOut.year : null,
     lowest: { year: lowest.year, balance: lowest.balance },
-    thin: !runOut && lowest.balance < margin,
+    lowestMoney: moneyLeft(tightest),
+    end: moneyLeft(known[known.length - 1]),
+    usedUpYear: usedUp ? usedUp.year : null,
+    thin: !runOut && reachable(moneyLeft(tightest)) < margin,
   };
 }
 

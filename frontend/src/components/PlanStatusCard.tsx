@@ -3,7 +3,11 @@ import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router-dom';
 import { useAccountLinks } from '../hooks/useAccountLinks';
 import type { PlanGap, PlanPerson } from '../hooks/usePlanGaps';
-import { formatPlanMoney, savingsVerdictText } from '../lib/savingsVerdictText';
+import {
+  formatPlanMoney,
+  formatProjectedMoney,
+  savingsVerdictText,
+} from '../lib/savingsVerdictText';
 import { monthlyExpenses } from '../utils/expenses';
 import { savingsGrowthText } from '../utils/savingsGrowth';
 import {
@@ -14,6 +18,7 @@ import {
 } from '../utils/savedPlan';
 import { isSetupGap } from '../utils/setupGaps';
 import type { PensionForecastSettings } from '../api';
+import GlossaryTerm from './GlossaryTerm';
 import HowWorkedOut from './HowWorkedOut';
 import PlanVerdictWorking from './PlanVerdictWorking';
 import { RETIREMENT_TIMELINE_ID } from './RetirementTimeline';
@@ -26,7 +31,8 @@ import { SetupGapItem } from './SetupGapItem';
  */
 
 export type PlanStatusState =
-  | { kind: 'loading' }
+  /** `waitingFor` names who is being forecast, once their inputs are read. */
+  | { kind: 'loading'; waitingFor?: string[] }
   /** On Pension Forecast: nothing run yet for the people now chosen. */
   | { kind: 'notRun' }
   | { kind: 'needsSalary' }
@@ -37,6 +43,8 @@ export type PlanStatusState =
       /** Null when the plan has no household cashflow, so no verdict. */
       plan: PlanInput | null;
       people: PlanPerson[];
+      /** Set when this is a stored result, not one just worked out (#12122). */
+      asOf?: { at: number; refreshing: boolean; error?: string };
     };
 
 /** Where the card is shown: the Dashboard, Pension Forecast or the end of setup. */
@@ -198,18 +206,18 @@ export function GapItem({ gap, where }: { gap: PlanGap; where: Where }) {
 }
 
 /** The savings verdict; the plan summary (#12100) shows this same one. */
-export function Verdict({ plan }: { plan: PlanInput }) {
+export function Verdict({ plan, at }: { plan: PlanInput; at?: number }) {
   const { t } = useTranslation();
   // Kept with the rows, so the working names the day they were worked out.
   const { verdict, today } = useMemo(() => {
-    const now = new Date();
+    const now = at === undefined ? new Date() : new Date(at);
     return { verdict: planVerdict(plan, now), today: now };
-  }, [plan]);
+  }, [plan, at]);
   const text = savingsVerdictText(
     t,
     verdict.rows,
     plan.people,
-    formatPlanMoney
+    formatProjectedMoney
   );
   const lumpSums = plan.people.some((person) => person.lumpSums?.length);
   return (
@@ -221,6 +229,9 @@ export function Verdict({ plan }: { plan: PlanInput }) {
       >
         {text ?? t('planStatus.noBalance')}
       </p>
+      {text !== null && (
+        <p className="text-xs">{t('pensionForecast.figuresRounded')}</p>
+      )}
       {verdict.reliance ? (
         <p data-testid="plan-status-lump-sums">
           {t(
@@ -290,8 +301,43 @@ export function RestsOn({
               amount: formatPlanMoney(plan.targetAnnual / 12),
             })}
       </li>
-      <li>{savingsGrowthText(t, plan.savingsGrowthPct)}</li>
+      <li>
+        {savingsGrowthText(t, plan.savingsGrowthPct)}
+        {/* Undefined means held flat: the wording with "today's money". */}
+        {plan.savingsGrowthPct === undefined && (
+          <GlossaryTerm id="todays-money" />
+        )}
+      </li>
     </ul>
+  );
+}
+
+/** Says that the verdict below is a stored one, and from when. */
+function AsOf({
+  at,
+  refreshing,
+  error,
+}: {
+  at: number;
+  refreshing: boolean;
+  error?: string;
+}) {
+  const { t, i18n } = useTranslation();
+  const time = new Date(at).toLocaleString(i18n.language, {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+  return (
+    <p data-testid="plan-status-as-of" className="font-semibold">
+      {t('planStatus.asOf.time', { time })}{' '}
+      {refreshing && t('planStatus.asOf.updating')}
+      {error && (
+        <span role="alert">{t('planStatus.asOf.failed', { error })}</span>
+      )}
+    </p>
   );
 }
 
@@ -312,6 +358,9 @@ function GapList({
   const { t } = useTranslation();
   const failed = state.kind === 'error' || state.kind === 'needsSalary';
   if (state.kind !== 'ready' && !(failed && gaps?.length)) return null;
+  // A stored result has no data checks until a fresh run brings them (#12122).
+  const stored = state.kind === 'ready' && state.asOf;
+  if (stored && !stored.refreshing && gaps === null) return null;
   return (
     <div className="space-y-1" data-testid="plan-status-gaps">
       <p className="font-semibold">{t('planStatus.gapsHeading')}</p>
@@ -364,7 +413,13 @@ export function PlanStatusView({
       </h2>
       {state.kind === 'loading' && (
         // Not a live region: the card loads behind the page (#7229).
-        <p data-testid="plan-status-loading">{t('planStatus.loading')}</p>
+        <p data-testid="plan-status-loading">
+          {state.waitingFor
+            ? t('planStatus.waitingFor', {
+                names: state.waitingFor.join(' + '),
+              })
+            : t('planStatus.loading')}
+        </p>
       )}
       {state.kind === 'notRun' && <p>{t('planStatus.notRun')}</p>}
       {state.kind === 'needsSalary' && <p>{t('planStatus.needsSalary')}</p>}
@@ -374,9 +429,10 @@ export function PlanStatusView({
       {state.kind === 'ready' && (
         <div className={`space-y-2 ${stale ? 'opacity-60' : ''}`}>
           {stale && <p role="status">{t('planStatus.stale')}</p>}
+          {state.asOf && <AsOf {...state.asOf} />}
           {state.plan ? (
             <>
-              <Verdict plan={state.plan} />
+              <Verdict plan={state.plan} at={state.asOf?.at} />
               <p className="font-semibold">{t('planStatus.restsOnHeading')}</p>
               <RestsOn plan={state.plan} settings={state.settings} />
             </>

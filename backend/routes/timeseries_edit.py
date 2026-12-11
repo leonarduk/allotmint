@@ -24,6 +24,7 @@ from backend.data_quality.audit import append_audit
 from backend.logging_setup import sanitise_log_value
 from backend.routes import get_active_user
 from backend.routes._accounts import resolve_accounts_root
+from backend.routes._admin import require_deployment_admin
 from backend.routes.transactions import resolve_writable_store
 from backend.timeseries.cache import (
     EXPECTED_COLS,
@@ -267,7 +268,7 @@ class _TimeseriesJSONResponse(JSONResponse):
         ).encode("utf-8")
 
 
-@router.get("/edit")
+@router.get("/edit", dependencies=[Depends(require_deployment_admin)])
 def get_timeseries_edit(ticker: str = Query(...), exchange: str | None = Query(None)) -> JSONResponse:
     ticker, exchange = _resolve_ticker_exchange(ticker, exchange)
     df = _load_timeseries(ticker, exchange)
@@ -281,7 +282,7 @@ def get_timeseries_edit(ticker: str = Query(...), exchange: str | None = Query(N
     return _TimeseriesJSONResponse(df.to_dict(orient="records"))
 
 
-@router.post("/edit")
+@router.post("/edit", dependencies=[Depends(require_deployment_admin)])
 async def post_timeseries_edit(
     request: Request, ticker: str = Query(...), exchange: str | None = Query(None)
 ) -> JSONResponse:
@@ -322,7 +323,7 @@ async def post_timeseries_edit(
     return JSONResponse({"status": "ok", "rows": len(df)})
 
 
-@router.post("/edit/move")
+@router.post("/edit/move", dependencies=[Depends(require_deployment_admin)])
 def move_timeseries_edit(
     ticker: str = Query(...),
     source_exchange: str = Query(...),

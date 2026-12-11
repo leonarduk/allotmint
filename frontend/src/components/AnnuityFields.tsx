@@ -6,6 +6,7 @@ import { useAnnuityText } from '../hooks/useAnnuityText';
 const MIN_AGE = 55;
 const MAX_AGE = 100;
 const MAX_INCREASE_PCT = 20;
+const MAX_JOINT_LIFE_PCT = 100;
 const INPUT_CLASS =
   'w-full rounded-md border border-[var(--surface-card-border)] px-3 py-2 text-sm shadow-sm focus:border-[var(--surface-muted-color)] focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring-color)]';
 const LABEL_CLASS = 'block text-xs text-[var(--surface-muted-color)]';
@@ -27,6 +28,8 @@ type Draft = {
   increase: PensionAnnuity['increase'];
   pct: string;
   taxFree: string;
+  /** Blank is a single-life annuity (#12097). */
+  jointLife: string;
 };
 
 const EMPTY: Draft = {
@@ -36,6 +39,7 @@ const EMPTY: Draft = {
   increase: 'none',
   pct: '',
   taxFree: '',
+  jointLife: '',
 };
 
 /** The annuity the draft describes, or null while it is incomplete. */
@@ -46,8 +50,11 @@ function fromDraft(draft: Draft): PensionAnnuity | null {
   const pct = Number(draft.pct);
   const fixed = draft.increase === 'fixed';
   const taxFree = Number(draft.taxFree);
+  const jointLife = Number(draft.jointLife);
   const valid =
     taxFree >= 0 &&
+    jointLife >= 0 &&
+    jointLife <= MAX_JOINT_LIFE_PCT &&
     price > 0 &&
     amount > 0 &&
     Number.isInteger(age) &&
@@ -62,6 +69,7 @@ function fromDraft(draft: Draft): PensionAnnuity | null {
     increase: draft.increase,
     ...(fixed ? { increase_pct: pct } : {}),
     ...(draft.taxFree === '' ? {} : { tax_free_cash_gbp: taxFree }),
+    ...(draft.jointLife === '' ? {} : { joint_life_pct: jointLife }),
   };
 }
 
@@ -83,7 +91,9 @@ function NewAnnuity({
     event.preventDefault();
     add();
   };
-  const number = (key: 'price' | 'amount' | 'startAge' | 'pct' | 'taxFree') => (
+  const number = (
+    key: 'price' | 'amount' | 'startAge' | 'pct' | 'taxFree' | 'jointLife'
+  ) => (
     <div className="space-y-1">
       <label className={LABEL_CLASS} htmlFor={`${owner}-annuity-${key}`}>
         {t(
@@ -133,6 +143,7 @@ function NewAnnuity({
       </div>
       {draft.increase === 'fixed' && number('pct')}
       {number('taxFree')}
+      {number('jointLife')}
       <button
         type="button"
         onClick={add}

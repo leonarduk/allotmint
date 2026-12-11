@@ -2752,6 +2752,10 @@ export const deleteVirtualPortfolio = (id: number | string) =>
 // callers only read config fields — but that is an invariant a future
 // caller needs to keep, not something enforced here.
 type ConfigParseResult = ReturnType<typeof configContractSchema.parse>;
+/** GET /config/access: whether the caller is the deployment admin. */
+export const getAccess = () =>
+  fetchJson<{ is_admin: boolean }>(`${API_BASE}/config/access`);
+
 let inFlightConfigFetch: Promise<ConfigParseResult> | null = null;
 
 /** Retrieve backend configuration. */
@@ -3797,6 +3801,11 @@ export interface PensionDbScheme {
   name: string;
   annual_income_gbp: number;
   normal_retirement_age: number;
+  /**
+   * Share (%) of the yearly pension paid to a surviving partner once this
+   * person's plan ends; absent pays nothing on (#12097).
+   */
+  survivor_pct?: number;
 }
 
 /** One line of the current budget. */
@@ -3829,6 +3838,11 @@ export interface PensionAnnuity {
   increase_pct?: number;
   /** Tax-free cash to take at purchase; absent takes what the price brings. */
   tax_free_cash_gbp?: number;
+  /**
+   * Share (%) of each payment that goes on to a surviving partner (a
+   * joint-life annuity); absent is a single-life annuity that stops (#12097).
+   */
+  joint_life_pct?: number;
 }
 
 /** Forecast form inputs the owner has changed; absent keys use the page defaults. */

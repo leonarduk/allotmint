@@ -21,7 +21,7 @@ describe("Help page", () => {
     ).toBeInTheDocument();
 
     // A page description with a link back to that page (#7226). Its own
-    // dedicated title ("Dashboard"), not app.modes.group ("Group") -- that
+    // dedicated title ("Dashboard"), not app.modes.group ("Overview") -- that
     // key already resolves to different text elsewhere in the app.
     const dashboardLink = screen.getByRole("link", {
       name: i18n.t("help.pages.dashboardTitle", "Dashboard"),

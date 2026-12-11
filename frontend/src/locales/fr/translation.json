@@ -288,7 +288,7 @@
       "dataquality": "Qualité des données",
       "datasources": "Sources de données",
       "dividends": "Dividendes",
-      "group": "Groupe",
+      "group": "Vue d'ensemble",
       "help": "Aide",
       "ideas": "Idées",
       "markets": "Marchés",
@@ -321,8 +321,6 @@
       "portfolioperformance": "Performance du portefeuille",
       "taxAndCash": "Fiscalité et liquidités"
     },
-    "operationsLink": "Administration",
-    "opensInSeparateTab": "(s’ouvre dans un onglet séparé)",
     "versionUi": "UI",
     "versionApi": "API",
     "refreshing": "Rafraîchissement…",
@@ -338,7 +336,6 @@
     "relativeView": "Vue relative",
     "research": "Recherche",
     "supportLink": "Support",
-    "userLink": "Application",
     "logs": {
       "empty": "Aucun journal disponible.",
       "error": "Impossible de charger les journaux.",
@@ -370,7 +367,8 @@
     "close": "Fermer",
     "retry": "Réessayer",
     "learnMore": "En savoir plus",
-    "all": "Tous"
+    "all": "Tous",
+    "termHelp": "Que signifie {{term}} ?"
   },
   "awsCostsAdmin": {
     "title": "Coûts AWS",
@@ -1797,6 +1795,22 @@
         "runway": {
           "title": "Autonomie",
           "detail": "Les soldes d'aujourd'hui divisés par les dépenses mensuelles actuelles du budget du foyer (les lignes payées en ce moment), exprimés en mois (années entre parenthèses), avec ou sans le capital retraite. Ni croissance, ni impôt, ni revenu ne sont pris en compte : c'est donc un plancher prudent et non une projection de la durée de votre argent. Pour ce jugement, voyez le verdict de la Prévision de retraite."
+        },
+        "definedContribution": {
+          "title": "Pension à cotisations définies",
+          "detail": "Une pension dont les cotisations sont placées à votre nom, comme une SIPP ou la plupart des pensions d'entreprise. Ce que vous recevez dépend des sommes versées, des résultats des placements et des frais. Une pension à prestations définies verse au contraire un revenu fixé selon le salaire et l'ancienneté."
+        },
+        "reliefAtSource": {
+          "title": "Relief at source",
+          "detail": "Une façon d'obtenir l'allègement fiscal : votre cotisation est prélevée sur le salaire après impôt sur le revenu, et le gestionnaire de la pension réclame à HMRC l'allègement au taux de base pour l'ajouter à votre capital. L'allègement aux taux supérieurs doit être réclamé à HMRC."
+        },
+        "netPay": {
+          "title": "Régime net pay",
+          "detail": "Une façon d'obtenir l'allègement fiscal : votre employeur prélève la cotisation sur le salaire avant de calculer l'impôt sur le revenu, l'allègement à votre taux passant donc par la paie. La National Insurance reste due sur ce salaire."
+        },
+        "salarySacrifice": {
+          "title": "Sacrifice salarial",
+          "detail": "Vous acceptez un salaire plus bas et votre employeur verse la différence sur votre pension, sans impôt sur le revenu ni National Insurance. À partir d'avril 2029, seules les premières £2 000 par an échappent à la National Insurance. Un salaire plus bas peut peser sur un emprunt et certaines prestations."
         }
       }
     },
@@ -1823,11 +1837,12 @@
   },
   "owner": {
     "all": "Tous les titulaires",
-    "label": "Propriétaire",
-    "select": "Sélectionnez un propriétaire.",
+    "label": "Titulaire",
+    "select": "Sélectionnez un titulaire.",
     "viewing": "Viewing: {{name}}"
   },
   "pensionForecast": {
+    "figuresRounded": "Les montants projetés sont arrondis à la livre la plus proche ; les totaux peuvent donc différer légèrement.",
     "savingsGrowth": {
       "label": "Croissance des ISA et autres épargnes",
       "flatOption": "Stable en argent d'aujourd'hui",
@@ -1876,7 +1891,8 @@
       },
       "takeHome": "Net : {{takeHome}} par an ({{monthly}} par mois), après {{pension}} de retraite, {{tax}} d'impôt sur le revenu et {{ni}} de National Insurance.",
       "pensionTaxFree": "Retraite retirée sans impôt",
-      "pensionTaxable": "Retraite retirée imposable"
+      "pensionTaxable": "Retraite retirée imposable",
+      "pensionPotLeft": "Cagnotte de retraite restante"
     },
     "combine": {
       "label": "Planifier avec (facultatif)",
@@ -1892,6 +1908,7 @@
       "personSummary": "{{name}} part à la retraite à {{age}} ans ({{date}}) avec un capital prévu de {{pot}} en argent d'aujourd'hui",
       "statePensionSummary": "Pension de l’État de {{amount}} par an à partir de {{age}} ans",
       "dbPension": "Retraite professionnelle {{scheme}} : {{amount}} par an à partir de {{age}} ans",
+      "dbPensionSurvivor": "Retraite professionnelle {{scheme}} : {{amount}} par an à partir de {{age}} ans, puis {{pct}} % en réversion au partenaire survivant",
       "combinedPot": "Capitaux prévus cumulés : {{pot}}",
       "surplus": "À partir de {{year}}, une fois les deux à la retraite, le revenu combiné après impôt est de {{total}} par an, soit {{gap}} au-dessus de l'objectif de {{spending}}.",
       "shortfall": "À partir de {{year}}, une fois les deux à la retraite, le revenu combiné après impôt est de {{total}} par an, soit {{gap}} en dessous de l'objectif de {{spending}}.",
@@ -1900,7 +1917,7 @@
       "total": "Combiné",
       "spendingByLines": "Les dépenses de chaque année, en activité ou à la retraite, sont les lignes du budget du foyer payées cette année-là ; elles changent donc quand des lignes commencent ou se terminent. Le budget d'aujourd'hui, toutes lignes comprises, est de {{target}} par an ; une année de retraite peut différer.",
       "spendingByTarget": "Les dépenses actuelles s'appliquent tant que quelqu'un travaille, puis des dépenses de retraite de {{target}} par an.",
-      "assumptions": "Tous les montants sont en argent d'aujourd'hui : les capitaux sont convertis avec une inflation de {{inflation}} % par an, et la croissance des placements choisie ci-dessus s'entend avant inflation et après frais. Le salaire est affiché après cotisation retraite, impôt sur le revenu et National Insurance, et les pensions après impôt sur le revenu (sans National Insurance), aux taux {{taxYear}} pour l'Angleterre, le pays de Galles et l'Irlande du Nord, les tranches et abattements étant supposés suivre l'inflation. {{taxFreeRule}} Le capital non imposable déjà retiré n'est pas compté. À partir de 2029, seules 2 000 £ de sacrifice salarial par an échappent à la National Insurance. {{orderRule}} Les retraits ont lieu en début d'année ; chaque capital reste sinon investi et les versements cessent quand il est épuisé. Quand un plan se termine, le capital restant revient à l'autre personne, qui y puise selon ses besoins, non imposable si le plan s'est terminé avant 75 ans et imposé sinon ; la pension d'État et la pension à prestations définies de ce plan cessent, et les dépenses du foyer tombent aux deux tiers. Les droits de succession, les pensions de réversion et les augmentations ne sont pas modélisés. {{spendingNote}} {{savingsRule}} ; les sommes ponctuelles sont en argent d'aujourd'hui. Les années sont des années civiles, sauf l'année en cours, dont seul le reste à partir d'aujourd'hui est compté. Avec le relief at source, l'avantage aux taux supérieurs est supposé réclamé auprès du HMRC.",
+      "assumptions": "Tous les montants sont en argent d'aujourd'hui : les capitaux sont convertis avec une inflation de {{inflation}} % par an, et la croissance des placements choisie ci-dessus s'entend avant inflation et après frais. Le salaire est affiché après cotisation retraite, impôt sur le revenu et National Insurance, et les pensions après impôt sur le revenu (sans National Insurance), aux taux {{taxYear}} pour l'Angleterre, le pays de Galles et l'Irlande du Nord, les tranches et abattements étant supposés suivre l'inflation. {{taxFreeRule}} Le capital non imposable déjà retiré n'est pas compté. À partir de 2029, seules 2 000 £ de sacrifice salarial par an échappent à la National Insurance. {{orderRule}} Les retraits ont lieu en début d'année ; chaque capital reste sinon investi et les versements cessent quand il est épuisé. Quand un plan se termine, le capital restant revient à l'autre personne, qui y puise selon ses besoins, non imposable si le plan s'est terminé avant 75 ans et imposé sinon ; la pension d'État et la pension à prestations définies de ce plan cessent, sauf la part de réversion saisie pour une pension à prestations définies ou une rente réversible, que l'autre personne reçoit et sur laquelle elle est imposée, et les dépenses du foyer tombent aux deux tiers. Les augmentations réelles de salaire ne sont pas modélisées. {{spendingNote}} {{savingsRule}} ; les sommes ponctuelles sont en argent d'aujourd'hui. Les années sont des années civiles, sauf l'année en cours, dont seul le reste à partir d'aujourd'hui est compté. Avec le relief at source, l'avantage aux taux supérieurs est supposé réclamé auprès du HMRC.",
       "status": {
         "working": "{{age}} ans, en activité",
         "retired": "{{age}} ans, à la retraite",
@@ -1925,12 +1942,13 @@
       "balanceNegative": "L'épargne cumulée passe sous zéro en {{year}} : les dépenses dépassent ce que couvrent revenus et épargne.",
       "balanceUnknown": "L'épargne cumulée n'est pas affichée à partir de {{year}} : saisissez le salaire ou les dépenses actuelles manquants.",
       "afterTax": "après {{tax}} d'impôt",
+      "survivorPensionCell": "dont {{amount}} de réversion",
       "breakdownHeading": "{{name}} : revenu en {{year}}, première année de retraite (avant impôt)",
       "verdictRetirementAge": "Ce constat suppose un départ à la retraite à {{age}} ans.",
       "verdictRetirementAges": "Ce constat suppose les âges de départ à la retraite suivants : {{ages}}.",
       "wholeRetiredYear": "Le calcul se fait par années entières : à partir du 1er janvier de l'année où une personne atteint son âge de retraite, le salaire cesse et les fonds de pension peuvent être utilisés (si l'âge requis est atteint), même si l'anniversaire tombe plus tard.",
-      "savingsLast": "Selon ces hypothèses, l'épargne dure jusqu'en {{year}} ({{ages}}), la fin du plan. Le solde le plus bas est de {{lowest}}, à la fin de {{lowestYear}}.",
-      "savingsThin": "Avec ces hypothèses, l'épargne va jusqu'en {{year}} ({{ages}}), la fin du plan, avec peu ou pas de marge. Le solde le plus bas est d'environ {{lowest}}, fin {{lowestYear}}.",
+      "savingsLast": "Selon ces hypothèses, l'argent dure jusqu'en {{year}} ({{ages}}), la fin du plan.",
+      "savingsThin": "Avec ces hypothèses, l'argent va jusqu'en {{year}} ({{ages}}), la fin du plan, avec peu ou pas de marge.",
       "savingsRunOut": "Selon ces hypothèses, l'épargne est épuisée en {{year}} ({{ages}}) ; ensuite, les dépenses dépassent les revenus.",
       "withoutLumpSums": "Sans les sommes ponctuelles prévues :",
       "lumpSumRelianceRunOut_one": "Ce plan repose sur {{count}} versement unique attendu ; sans lui, l'épargne est épuisée en {{year}}.",
@@ -1941,12 +1959,35 @@
       "periodsSummary_one": "Revenus et dépenses année par année ({{count}} période)",
       "periodsSummary_other": "Revenus et dépenses année par année ({{count}} périodes)",
       "breakdownNote": "Il s'agit de montants avant impôt ; la ligne {{year}} du tableau des flux ci-dessous indique le revenu de chaque personne après impôt sur le revenu estimé. Les dépenses du foyer cette année-là sont de {{spending}}, dont {{savings}} couverts par l'épargne.",
-      "missingBudget": "Aucun budget enregistré : les dépenses sont inconnues, les années travaillées affichent « — » et le solde d'épargne ne bouge pas. Saisissez le budget du foyer pour voir si le plan tient."
+      "missingBudget": "Aucun budget enregistré : les dépenses sont inconnues, les années travaillées affichent « — » et le solde d'épargne ne bouge pas. Saisissez le budget du foyer pour voir si le plan tient.",
+      "savingsUsedUp": "Selon ces hypothèses, l'argent dure jusqu'en {{year}} ({{ages}}), la fin du plan. L'épargne est épuisée à la fin de {{usedUpYear}} et les retraites paient le reste.",
+      "moneyLowest": "Au point le plus bas, à la fin de {{year}}, {{total}} peuvent être retirés : {{pots}} des cagnottes de retraite (avant impôt) et {{savings}} d'épargne.",
+      "moneyAtEnd": "À la fin de {{year}}, il reste {{total}} : {{pots}} dans les cagnottes de retraite (avant impôt) et {{savings}} d'épargne.",
+      "moneyLowestAtEnd": "Le point le plus bas est la fin du plan, {{year}}, avec {{total}} restants : {{pots}} dans les cagnottes de retraite (avant impôt) et {{savings}} d'épargne.",
+      "moneyLocked": "Au point le plus bas, {{locked}} de plus sont dans des cagnottes de retraite qui ne peuvent pas encore être retirées.",
+      "potsAfterRunOut": "Les cagnottes de retraite contiennent encore {{pots}} à la fin de {{year}}."
     },
     "settings": {
       "autoSaved": "Vos paramètres sont enregistrés automatiquement.",
       "loadFailed": "Impossible de charger vos paramètres enregistrés ; les modifications ne seront pas enregistrées : {{error}}",
       "saveFailed": "Impossible d'enregistrer vos paramètres : {{error}}"
+    },
+    "sections": {
+      "you": "Vous",
+      "partner": "Partenaire : {{name}}",
+      "pensions": "Pensions et sommes ponctuelles",
+      "retiresAt": "Retraite à {{age}} ans",
+      "intoPension": "{{amount}} par mois vers la retraite",
+      "spending": "{{amount}} de dépenses par mois à la retraite",
+      "salary": "Salaire {{amount}}",
+      "salaryNeeded": "Salaire nécessaire",
+      "noSalary": "Aucun salaire saisi",
+      "dbPensions": "Pensions à prestations définies : {{total}}",
+      "annuity": "Rente viagère prévue",
+      "lumpSums": "Sommes ponctuelles : {{total}}",
+      "spendingNow": "{{amount}} par mois actuellement",
+      "noBudget": "Rien de saisi pour le moment",
+      "budgetLines": "Lignes du budget : {{total}}"
     },
     "relativeViewNotice": "La prévision de retraite repose sur des montants en livres ; elle est donc masquée en vue relative. Désactivez la vue relative pour la voir.",
     "timeline": {
@@ -2105,9 +2146,9 @@
       "button": "Comparer les scénarios",
       "atChosen": "Départ à {{age}} ans (votre plan) :",
       "atAge": "Départ à {{age}} ans :",
-      "thin": "l'épargne va jusqu'à la fin du plan avec peu ou pas de marge ; le solde le plus bas est d'environ {{lowest}}.",
+      "thin": "l'argent va jusqu'à la fin du plan avec peu ou pas de marge ; le minimum retirable des retraites et de l'épargne est d'environ {{lowest}}, et il reste {{left}} à la fin.",
       "runOut": "l'épargne est épuisée en {{year}} ({{ages}}) ; le solde le plus bas est de {{lowest}}.",
-      "lasts": "l'épargne dure jusqu'à la fin du plan ; le solde le plus bas est de {{lowest}}.",
+      "lasts": "l'argent dure jusqu'à la fin du plan ; le minimum retirable des retraites et de l'épargne est de {{lowest}}, et il reste {{left}} à la fin.",
       "unknown": "le solde de l'épargne est inconnu, aucune comparaison n'est donc affichée.",
       "failed": "ce changement n'a pas pu être simulé.",
       "atChosenNamed": "{{name}} : départ à {{age}} ans (votre plan) :",
@@ -2120,9 +2161,35 @@
       "growth": "Croissance des placements de la retraite de {{to}} % par an au lieu de {{from}} % :",
       "growthLowestLabel": "Croissance plus faible des placements de la retraite :",
       "growthLowest": "votre plan utilise déjà le choix de croissance le plus bas, il n'y a pas de niveau inférieur.",
+      "usedUp": "l'argent dure jusqu'à la fin du plan ; l'épargne est épuisée à la fin de {{year}} et les retraites paient le reste. Le minimum retirable est de {{lowest}}, et il reste {{left}} à la fin.",
       "longerPlan": "Le plan va jusqu'à {{age}} ans :",
       "longerPlanBoth": "Chaque plan va au moins jusqu'à {{age}} ans :",
       "potFall": "Les fonds de pension baissent de {{percent}} % la première année de retraite, puis croissent comme prévu (une illustration, pas une prévision) :"
+    },
+    "survivor": {
+      "heading": "Si l'un des deux décède en premier",
+      "helper": "Une simulation en lecture seule : le même flux de trésorerie, le plan d'une personne se terminant à l'âge choisi, pour comparer les revenus du survivant aux dépenses du foyer. Son capital revient au survivant, les pensions de réversion saisies plus haut sont versées et les dépenses tombent aux deux tiers. Rien ici ne modifie vos réglages enregistrés.",
+      "who": "Plan qui se termine en premier",
+      "age": "{{name}} : décès à l'âge de",
+      "range": "Saisissez un âge entier de {{min}} à {{max}}, avant l'âge de fin du plan de {{name}} ({{until}}).",
+      "noRange": "Le plan de {{name}} est trop court pour se terminer plus tôt.",
+      "noSurvivor": "Quand le plan de {{name}} se termine, l'autre plan est déjà terminé : il ne reste personne.",
+      "firstYearShortfall": "À partir de {{year}}, il ne reste que {{survivor}} ({{age}} ans) : revenus après impôt de {{income}} par an pour des dépenses du foyer de {{spending}}, soit {{gap}} de moins.",
+      "firstYearSurplus": "À partir de {{year}}, il ne reste que {{survivor}} ({{age}} ans) : revenus après impôt de {{income}} par an pour des dépenses du foyer de {{spending}}, soit {{gap}} de plus.",
+      "firstYearUnknown": "À partir de {{year}}, il ne reste que {{survivor}} ({{age}} ans), avec des revenus après impôt de {{income}} par an ; les dépenses du foyer ne sont pas connues, donc aucune comparaison.",
+      "pensionPaid": "Cela comprend {{amount}} par an avant impôt de pensions de réversion issues des régimes et de la rente de {{name}}.",
+      "pensionNone": "Aucune réversion n'est saisie pour les régimes à prestations définies ni la rente de {{name}} : elles cessent.",
+      "savings": "Si le plan de {{name}} se termine à {{age}} ans :"
+    },
+    "estate": {
+      "heading": "Succession et droits de succession (estimation)",
+      "column": "Succession (estimation)",
+      "taxColumn": "Droits de succession (estimation)",
+      "atEnd": "Fin {{year}}, dernière année du plan, la succession estimée est de {{estate}} ({{pensions}} en capitaux de retraite et {{savings}} d'épargne), et les droits de succession estimés sont de {{tax}}, au-delà d'abattements de {{allowance}}.",
+      "atEndNoTax": "Fin {{year}}, dernière année du plan, la succession estimée est de {{estate}} ({{pensions}} en capitaux de retraite et {{savings}} d'épargne), dans la limite d'abattements de {{allowance}} : aucun droit de succession n'est estimé.",
+      "unknown": "Le solde d'épargne n'est pas connu à la fin du plan, donc aucune succession n'est estimée.",
+      "note": "La succession de chaque année est ce qui resterait si la dernière personne du plan décédait à la fin de cette année : le solde d'épargne et, à partir de {{pensionsFrom}}, quand les capitaux de retraite non utilisés entrent dans la succession, les capitaux de retraite. Le logement et tout ce qui ne figure pas dans ce plan sont exclus, donc l'abattement pour résidence principale (jusqu'à {{residence}} par personne pour un logement laissé aux enfants ou petits-enfants, réduit au-delà de {{taper}}) n'est pas appliqué. Les droits sont estimés à {{rate}} % au-delà d'un abattement de {{band}} par personne, aux montants {{taxYear}}, maintenus en argent d'aujourd'hui comme les autres abattements ; en réalité ils sont gelés en livres, donc plus tard ils vaudraient moins et les droits seraient plus élevés. Les donations, dettes, allègements et frais ne sont pas comptés. Une estimation à partir des montants publiés, pas une évaluation des droits réellement dus par quiconque.",
+      "couple": "Vous êtes considérés comme mariés ou partenaires civils : le premier à décéder laisse tout à l'autre, en franchise de droits, et son abattement non utilisé lui est transféré."
     },
     "jumpToResult": "Aller au résultat",
     "forecastButton": "Prévoir",
@@ -2225,7 +2292,7 @@
       "addLabel": "{{name}} : ajouter la rente",
       "removeLabel": "{{name}} : supprimer la rente",
       "entry": "Rente : {{price}} achète {{amount}} par an à partir de {{age}} ans. Revalorisation : {{increase}}. Taux implicite (montant ÷ prix) : {{rate}} %.",
-      "helper": "Inactive tant qu'elle n'est pas ajoutée. Utilisez votre propre devis : aucun taux n'est supposé. Les montants sont pris en monnaie d'aujourd'hui à la date d'achat. La part non imposable est d'abord prélevée sur le fonds de retraite de cette personne, puis le prix. Laissez vide pour prendre les 25 % liés au prix (ou vos versements échelonnés) ; un montant saisi est limité à 25 % du fonds et au plafond de capital non imposable. Achetée au plus tardif de l'âge choisi, de la retraite et de l'âge d'accès. Versée jusqu'à l'âge de fin du plan, puis rien pour le partenaire ou la succession.",
+      "helper": "Inactive tant qu'elle n'est pas ajoutée. Utilisez votre propre devis : aucun taux n'est supposé. Les montants sont pris en monnaie d'aujourd'hui à la date d'achat. La part non imposable est d'abord prélevée sur le fonds de retraite de cette personne, puis le prix. Laissez vide pour prendre les 25 % liés au prix (ou vos versements échelonnés) ; un montant saisi est limité à 25 % du fonds et au plafond de capital non imposable. Achetée au plus tardif de l'âge choisi, de la retraite et de l'âge d'accès. Versée jusqu'à l'âge de fin du plan. Pour une rente réversible, saisissez la part qui continue : le partenaire du plan la reçoit alors, imposée comme son propre revenu. Rien ne va à la succession.",
       "bought": "Achetée en {{year}} ({{age}} ans) pour {{price}}, soit {{amount}} sur une première année complète.",
       "taxFree": "{{amount}} non imposables sont versés du fonds en même temps.",
       "capped": "Le fonds ne couvrait pas {{requested}} après la part non imposable : le prix et le montant sont réduits en proportion.",
@@ -2233,7 +2300,9 @@
       "income": "Revenu de rente (avant impôt)",
       "summaryExcludes": "Le résumé ci-dessous repose sur le seul fonds de retraite et n'inclut pas la rente. Voir les flux de trésorerie ci-dessus.",
       "taxFreeInput": "{{name}} : capital non imposable à l'achat (£, facultatif)",
+      "jointLife": "{{name}} : part pour le partenaire survivant (%, facultatif)",
       "taxFreeAsked": "Capital non imposable demandé à l'achat : {{amount}}.",
+      "jointLifeEntry": "Réversible : {{pct}} % continuent au partenaire survivant.",
       "taxFreeCapped": "Seuls {{amount}} du capital non imposable demandé ont pu être pris."
     },
     "dbPension": {
@@ -2241,10 +2310,12 @@
       "schemeName": "{{name}} : nom du régime",
       "income": "{{name}} : pension du régime (£/an)",
       "startAge": "{{name}} : régime versé à partir de l'âge",
+      "survivorPct": "{{name}} : pension de réversion (% de celle-ci, facultatif)",
       "addLabel": "{{name}} : ajouter un régime",
       "removeLabel": "{{name}} : retirer {{scheme}}",
       "entry": "{{scheme}} : {{amount}} par an à partir de {{age}} ans",
-      "helper": "Saisissez la pension annuelle de chaque régime d'après son dernier relevé et l'âge de versement. Elle est utilisée telle quelle, en argent d'aujourd'hui, comme si elle suivait l'inflation, sans ajustement pour liquidation anticipée ou différée. Ajoutez tout capital non imposable aux sommes attendues."
+      "entrySurvivor": "{{scheme}} : {{amount}} par an à partir de {{age}} ans, dont {{pct}} % en réversion au partenaire survivant",
+      "helper": "Saisissez la pension annuelle de chaque régime d'après son dernier relevé et l'âge de versement. Elle est utilisée telle quelle, en argent d'aujourd'hui, comme si elle suivait l'inflation, sans ajustement pour liquidation anticipée ou différée. Ajoutez tout capital non imposable aux sommes attendues. Si le régime verse une pension de réversion, saisissez-la en pourcentage de cette pension : le partenaire du plan la reçoit, imposée comme son propre revenu, à partir de l'année où ce plan se termine."
     },
     "taper": {
       "reduced": "{{name}} : l'abattement annuel de retraite est réduit à {{allowance}} par an ({{monthly}} par mois), sur la base d'un « threshold income » de {{threshold}} et d'un « adjusted income » de {{adjusted}}.",
@@ -2325,7 +2396,7 @@
     "columns": {
       "instrumentType": "Type d'instrument",
       "name": "Nom",
-      "owner": "Propriétaire",
+      "owner": "Titulaire",
       "returnBasis": "Base de rendement",
       "startValueGbp": "Valeur de départ (£)",
       "ticker": "Ticker",
@@ -2344,7 +2415,7 @@
     "metrics": "Métriques",
     "noResults": "Aucun résultat.",
     "noTickers": "Aucun titre trouvé dans vos positions.",
-    "owners": "Propriétaires",
+    "owners": "Titulaires",
     "run": "Exécuter",
     "running": "Exécution…",
     "save": "Enregistrer",
@@ -2353,17 +2424,17 @@
     "saved": "« {{name}} » enregistrée.",
     "savedQueriesLoading": "Chargement des requêtes enregistrées…",
     "savedQueriesTitle": "Requêtes enregistrées",
-    "selectionRequired": "Sélectionnez au moins un propriétaire et une métrique pour exécuter la requête.",
+    "selectionRequired": "Sélectionnez au moins un titulaire et une métrique pour exécuter la requête.",
     "start": "Début",
     "tickerNotHeld": "non détenu actuellement",
     "tickers": "Tickers",
-    "tickersEmpty": "Aucune position trouvée pour les propriétaires sélectionnés.",
+    "tickersEmpty": "Aucune position trouvée pour les titulaires sélectionnés.",
     "tickersLoading": "Chargement des tickers…",
     "tickersPartialError": "Impossible de charger les positions pour : {{owners}}"
   },
   "reports": {
     "csv": "Télécharger CSV",
-    "noOwners": "Aucun propriétaire disponible — vérifiez la connexion au backend",
+    "noOwners": "Aucun titulaire disponible — vérifiez la connexion au backend",
     "pdf": "Télécharger PDF",
     "title": "Rapports",
     "templatesTitle": "Modèles de rapport",
@@ -2398,7 +2469,7 @@
     },
     "downloadsTitle": "Télécharger les rapports",
     "downloadsDescription": "Générez des exports CSV ou PDF avec le modèle et les dates sélectionnés.",
-    "downloadsDisabled": "Sélectionnez un propriétaire et un modèle pour activer les téléchargements.",
+    "downloadsDisabled": "Sélectionnez un titulaire et un modèle pour activer les téléchargements.",
     "builder": {
       "headingCreate": "Créer un modèle de rapport",
       "headingEdit": "Modifier le modèle de rapport",
@@ -2968,7 +3039,7 @@
       "description": "Select which user email should be assumed when authentication is disabled.",
       "label": "Active user",
       "none": "No override configured",
-      "noOwners": "No owners available to assume.",
+      "noOwners": "Aucun titulaire disponible pour la connexion locale.",
       "confirmTitle": "Confirmer le changement de connexion locale",
       "confirmSwitch": "Changer l'utilisateur connecté pour {{name}} ?",
       "confirmClear": "Désactiver le remplacement de la connexion locale ?",
@@ -3643,7 +3714,7 @@
       "stepYear": "Chaque année civile, on ajoute le revenu après impôt (salaire pendant l'activité, pensions et retraits de la retraite) et tout versement exceptionnel, puis on retire les dépenses. Le reste modifie l'épargne.",
       "stepPartYear": "{{year}} ne compte que la partie de l'année à partir du {{date}}.",
       "stepRunOut": "L'épargne est épuisée la première année où le solde de fin d'année est inférieur à zéro.",
-      "stepThin": "Si elle ne s'épuise jamais, le verdict donne le solde de fin d'année le plus bas et juge la marge faible s'il est inférieur à {{pct}} % des dépenses de cette année-là.",
+      "stepThin": "Si elles ne s'épuisent jamais, le résultat indique ce qui reste dans les cagnottes de retraite et l'épargne, et juge la marge faible quand l'épargne plus les cagnottes retirables passent sous {{pct}} % des dépenses de l'année.",
       "stepLumpSums": "Les mêmes années sont recalculées sans les versements exceptionnels attendus, pour voir à quel point le résultat en dépend.",
       "stepTodaysMoney": "Tous les montants sont en valeur d'aujourd'hui, après déduction de {{pct}} % d'inflation par an.",
       "household": "Foyer",
@@ -4154,7 +4225,7 @@
     "warnings": "Avertissements",
     "requested": "Demandé",
     "requestApproval": "Demander l’approbation",
-    "chooseOwner": "Choisissez un propriétaire ci-dessus pour voir ses opérations et alertes de conformité."
+    "chooseOwner": "Choisissez un titulaire ci-dessus pour voir ses opérations et alertes de conformité."
   },
   "tradingCompliance": {
     "tabsLabel": "Vues de la conformité des transactions",
@@ -5033,7 +5104,7 @@
       "dashboardTitle": "Tableau de bord",
       "signalsTitle": "Idées : Signaux",
       "screenTitle": "Idées : Filtre",
-      "group": "La vue d'ensemble principale : positions, valeurs et répartition combinées pour les propriétaires du groupe sélectionné.",
+      "group": "La vue d'ensemble principale : positions, valeurs et répartition combinées pour les titulaires du groupe sélectionné.",
       "marketsOverviewTitle": "Marchés : Aperçu",
       "marketsMoversTitle": "Marchés : Vos mouvements",
       "market": "Indices, secteurs et actualités de l’ensemble du marché. L’onglet Vos mouvements montre les variations de cours de vos positions et listes de suivi.",
@@ -5043,7 +5114,7 @@
       "transactions": "Enregistrez achats, ventes et autres transactions, ou importez-les depuis un fichier CSV.",
       "dividends": "Dividendes perçus, par année fiscale, année ou mois et par position, avec un total sur 12 mois glissants.",
       "cashdrag": "L'argent non investi de chaque compte, son taux enregistré, des taux sourcés et datés autorisés par l'enveloppe et l'écart annuel. Information et calcul uniquement.",
-      "riskreturn": "Chaque compte, chaque propriétaire et l'ensemble du portefeuille représentés selon le rendement et la volatilité, aux côtés d'indices de marché que vous pouvez ajouter ou retirer.",
+      "riskreturn": "Chaque compte, chaque titulaire et l'ensemble du portefeuille représentés selon le rendement et la volatilité, aux côtés d'indices de marché que vous pouvez ajouter ou retirer.",
       "tradingcosts": "Ce que chaque transaction enregistrée a coûté, et les mêmes transactions aux tarifs publiés d'autres plateformes.",
       "trading": "Candidats à l'achat et à la vente parmi les instruments que vous détenez, selon des règles fixes de momentum et de risque définies sur le serveur. À titre informatif, pas des instructions d'opération.",
       "screener": "Filtrez n'importe quelle liste de suivi ou liste de tickers selon des fondamentaux comme le PER, les marges, l'endettement ou le rendement du dividende.",
@@ -5054,10 +5125,10 @@
       "allocation": "La répartition de vos positions par classe d'actifs, secteur et région. Son onglet Cible les compare à une allocation cible et montre les écarts et les ordres de rééquilibrage.",
       "rebalance": "Choisissez une allocation cible parmi les stratégies intégrées ou les vôtres, puis consultez l'écart et les opérations de rééquilibrage pour ramener votre portefeuille vers elle.",
       "reports": "Générez et téléchargez des rapports de portefeuille.",
-      "query": "Valeur de marché ou plus-value de vos propres positions sur une période, par propriétaire et par ticker, avec enregistrement, partage et export.",
+      "query": "Valeur de marché ou plus-value de vos propres positions sur une période, par titulaire et par ticker, avec enregistrement, partage et export.",
       "pension": "Projetez dans le temps les cotisations et la valeur de votre pension.",
       "taxtools": "Vérifiez l'utilisation des plafonds ISA et retraite et comparez les cotisations retraite prévues et enregistrées. L'onglet des moins-values modélise les pertes fiscales et l'onglet du coût de l'argent inactif montre ce qu'il pourrait rapporter.",
-      "settings": "Règles d'opération par propriétaire : durée minimale de détention, limite mensuelle d'opérations et instruments exemptés d'approbation.",
+      "settings": "Règles d'opération par titulaire : durée minimale de détention, limite mensuelle d'opérations et instruments exemptés d'approbation.",
       "alertsettings": "Configurez les seuils qui déclenchent les alertes de portefeuille."
     },
     "startHere": {
@@ -6369,6 +6440,12 @@
     "footer": "À titre d'information uniquement, pas un conseil. Ce sont les résultats de la prévision avec les réglages enregistrés au {{date}}."
   },
   "planStatus": {
+    "waitingFor": "En attente de la projection pour {{names}} et de la valeur des ISA et autres économies.",
+    "asOf": {
+      "time": "Au {{time}}.",
+      "updating": "Mise à jour en cours…",
+      "failed": "La mise à jour a échoué : {{error}}"
+    },
     "heading": "État du plan",
     "headingFor": "État du plan : {{names}}",
     "loading": "Calcul de l'état du plan enregistré…",

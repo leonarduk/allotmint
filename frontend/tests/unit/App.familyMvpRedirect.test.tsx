@@ -224,7 +224,7 @@ describe("App family MVP redirects", () => {
   });
 
   it("does not bounce the default group view to the entry path in Family MVP mode (#5075)", async () => {
-    // Reported bug: clicking the "Group" menu link (which resolves to the
+    // Reported bug: clicking the "Overview" menu link (which resolves to the
     // default "all" group) landed on the transactions/input page instead of
     // the group view. `/?group=all` used to get normalised straight back to a
     // bare '/', which the entry-path redirect above then intercepted.

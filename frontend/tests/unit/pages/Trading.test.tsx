@@ -260,7 +260,7 @@ describe('Trading page', () => {
     expect(item).toHaveTextContent('sam: would raise: Some new rule');
     expect(item).not.toHaveTextContent(/Sold BBB/);
     expect(
-      screen.getByText(/Sell checks cover only owners who hold the instrument/)
+      screen.getByText(/Sell checks cover only account holders who hold the instrument/)
     ).toBeInTheDocument();
   });
 

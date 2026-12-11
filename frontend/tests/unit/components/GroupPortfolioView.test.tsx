@@ -533,7 +533,7 @@ describe("GroupPortfolioView", () => {
 
     const ownerTable = screen
       .getAllByRole("table")
-      .find((table) => within(table).queryByText("Owner"));
+      .find((table) => within(table).queryByText("Account holder"));
     expect(ownerTable).toBeTruthy();
     expect(within(ownerTable!).getByText("Alice Example")).toBeInTheDocument();
     expect(within(ownerTable!).getByText("Bob Example")).toBeInTheDocument();
@@ -651,7 +651,7 @@ describe("GroupPortfolioView", () => {
 
     const ownerTable = screen
       .getAllByRole("table")
-      .find((table) => within(table).queryByText("Owner"));
+      .find((table) => within(table).queryByText("Account holder"));
     expect(ownerTable).toBeTruthy();
     expect(within(ownerTable!).getByText("1W Price Change")).toBeInTheDocument();
     expect(within(ownerTable!).getByText("3Y Price Change")).toBeInTheDocument();
@@ -705,7 +705,7 @@ describe("GroupPortfolioView", () => {
     const ownerTable = await waitFor(() => {
       const table = screen
         .getAllByRole("table")
-        .find((candidate) => within(candidate).queryByText("Owner"));
+        .find((candidate) => within(candidate).queryByText("Account holder"));
       expect(table).toBeTruthy();
       return table!;
     });
@@ -738,7 +738,7 @@ describe("GroupPortfolioView", () => {
     const ownerTable = await waitFor(() => {
       const table = screen
         .getAllByRole("table")
-        .find((candidate) => within(candidate).queryByText("Owner"));
+        .find((candidate) => within(candidate).queryByText("Account holder"));
       expect(table).toBeTruthy();
       return table!;
     });
@@ -939,7 +939,7 @@ describe("GroupPortfolioView", () => {
 
     const ownerTable = screen
       .getAllByRole("table")
-      .find((table) => within(table).queryByText("Owner"));
+      .find((table) => within(table).queryByText("Account holder"));
     expect(ownerTable).toBeTruthy();
 
     const ownerRow = within(ownerTable!)

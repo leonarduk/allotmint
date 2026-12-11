@@ -33,6 +33,7 @@ import {
 import { savingsVerdictText } from '../lib/savingsVerdictText';
 import { planRows } from '../utils/savedPlan';
 import AnnuitySummary from './AnnuitySummary';
+import GlossaryTerm from './GlossaryTerm';
 import ChartText from './ChartText';
 import {
   cashflowSummary,
@@ -45,6 +46,9 @@ import {
   moneyAxisProps,
 } from '../lib/chartTheme';
 import PensionIncomeBreakdownTable from './PensionIncomeBreakdownTable';
+import SurvivorWhatIf from './SurvivorWhatIf';
+import EstateNote from './EstateNote';
+import { estateEstimate } from '../utils/inheritanceTax';
 import SeverityNote, { type NoteLevel } from './SeverityNote';
 import type { IsaSavings } from '../utils/isaSavings';
 import { DEFAULT_DRAWDOWN, type Drawdown } from '../utils/drawdown';
@@ -103,7 +107,10 @@ type Props = {
   drawdown?: Drawdown;
   /** Yearly growth of savings; omitted, they are held flat in today's money. */
   savingsGrowthPct?: number;
+  /** For the projected figures. */
   formatMoney: FormatMoney;
+  /** For today's balances and spending, when projections are rounded. */
+  formatExact?: FormatMoney;
   /** Shown straight after the savings verdict. */
   besideVerdict?: ReactNode;
 };
@@ -116,6 +123,7 @@ export default function CombinedPensionCashflow({
   drawdown = DEFAULT_DRAWDOWN,
   savingsGrowthPct,
   formatMoney,
+  formatExact = formatMoney,
   besideVerdict,
 }: Props) {
   const { t } = useTranslation();
@@ -161,6 +169,17 @@ export default function CombinedPensionCashflow({
           ))}
         </div>
       </details>
+      {people.length > 1 && (
+        <SurvivorWhatIf
+          people={people}
+          targetAnnual={targetAnnual}
+          budget={budget}
+          isas={isas}
+          drawdown={drawdown}
+          savingsGrowthPct={savingsGrowthPct}
+          formatMoney={formatMoney}
+        />
+      )}
       {people.length > 1 &&
         people.map((person, index) => {
           const income = retirementYearIncome(rows, index);
@@ -208,7 +227,7 @@ export default function CombinedPensionCashflow({
       {'total' in isas ? (
         <p className="text-sm text-[var(--surface-card-color)]">
           {t('pensionForecast.combine.isaStart', {
-            amount: formatMoney(isas.total),
+            amount: formatExact(isas.total),
           })}
         </p>
       ) : (
@@ -232,6 +251,7 @@ export default function CombinedPensionCashflow({
         inflationPct={people[0].forecast.inflation_pct ?? 0}
       />
       <CashflowTable rows={rows} people={people} formatMoney={formatMoney} />
+      <EstateNote rows={rows} people={people} formatMoney={formatMoney} />
       <p className="text-xs text-[var(--surface-muted-color)]">
         {t('pensionForecast.combine.assumptions', {
           // Budget lines start and end, so no single figure is where
@@ -240,11 +260,11 @@ export default function CombinedPensionCashflow({
             budget?.expense_items?.length
               ? 'pensionForecast.combine.spendingByLines'
               : 'pensionForecast.combine.spendingByTarget',
-            { target: formatMoney(notesAnnual(budget, targetAnnual)) }
+            { target: formatExact(notesAnnual(budget, targetAnnual)) }
           ),
           inflation: people[0].forecast.inflation_pct ?? 0,
           taxYear: TAX_RULES_TAX_YEAR,
-          ...drawdownRules(t, drawdown, formatMoney),
+          ...drawdownRules(t, drawdown, formatExact),
           savingsRule: t(
             savingsGrowthPct === undefined
               ? 'pensionForecast.savingsGrowth.ruleFlat'
@@ -298,6 +318,7 @@ function PeopleSummary({
             }),
             pot: formatMoney(forecast.projected_pot_gbp),
           })}
+          {owner === people[0].owner && <GlossaryTerm id="todays-money" />}
           {forecast.state_pension_annual != null &&
             forecast.state_pension_age != null && (
               <span className="block text-xs text-[var(--surface-muted-color)]">
@@ -312,11 +333,17 @@ function PeopleSummary({
               key={`${scheme.name}-${index}`}
               className="block text-xs text-[var(--surface-muted-color)]"
             >
-              {t('pensionForecast.combine.dbPension', {
-                scheme: scheme.name,
-                amount: formatMoney(scheme.annual_income_gbp),
-                age: scheme.normal_retirement_age,
-              })}
+              {t(
+                scheme.survivor_pct
+                  ? 'pensionForecast.combine.dbPensionSurvivor'
+                  : 'pensionForecast.combine.dbPension',
+                {
+                  scheme: scheme.name,
+                  amount: formatMoney(scheme.annual_income_gbp),
+                  age: scheme.normal_retirement_age,
+                  pct: scheme.survivor_pct,
+                }
+              )}
             </span>
           ))}
           {annuity && (
@@ -1037,6 +1064,8 @@ function CashflowTable({
   const potOwners = people.filter((person) =>
     rows.some((row) => potLeft(row, person.owner) >= 0.5)
   );
+  // One person's pot column is already the total; two or more need it adding.
+  const showPot = potOwners.length > 1;
   const columns = [
     ...people.map((person) => ({ key: person.owner, label: person.name })),
     { key: 'lumpSum', label: t('pensionForecast.cash.lumpColumn') },
@@ -1057,7 +1086,14 @@ function CashflowTable({
       key: `pot_${person.owner}`,
       label: t('pensionForecast.wealth.pensionFor', { name: person.name }),
     })),
+    ...(showPot
+      ? [{ key: 'pensionPot', label: t('pensionForecast.cash.pensionPotLeft') }]
+      : []),
+    { key: 'estate', label: t('pensionForecast.estate.column') },
+    { key: 'inheritanceTax', label: t('pensionForecast.estate.taxColumn') },
   ];
+  // Estimates only, from published allowances (#12097).
+  const estates = rows.map((row) => estateEstimate(row, people.length));
   const optional = (value: number | null) =>
     value === null ? '—' : formatMoney(value);
   const amount = (value: number) => (value >= 0.5 ? formatMoney(value) : '—');
@@ -1089,7 +1125,7 @@ function CashflowTable({
           </tr>
         </thead>
         <tbody>
-          {rows.map((row) => (
+          {rows.map((row, i) => (
             <tr key={row.year} className="even:bg-[var(--surface-muted-bg)]">
               <th scope="row" className="px-3 py-2 text-left font-normal">
                 {row.year}
@@ -1126,6 +1162,11 @@ function CashflowTable({
                   {amount(potLeft(row, person.owner))}
                 </td>
               ))}
+              {showPot && (
+                <td className={CELL}>{formatMoney(row.pensionPot)}</td>
+              )}
+              <td className={CELL}>{optional(estates[i]?.estate ?? null)}</td>
+              <td className={CELL}>{optional(estates[i]?.tax ?? null)}</td>
               <td className="whitespace-nowrap px-3 py-2 text-right">
                 <button
                   type="button"
@@ -1159,6 +1200,7 @@ function PersonCell({
 }) {
   const { t } = useTranslation();
   const note = 'block text-xs text-[var(--surface-muted-color)]';
+  const survivor = (entry.survivorDb ?? 0) + (entry.survivorAnnuity ?? 0);
   return (
     <td className={CELL}>
       {entry.status === 'ended' ? '—' : formatMoney(entry.income)}
@@ -1171,6 +1213,13 @@ function PersonCell({
         <span className={note}>
           {t('pensionForecast.combine.afterTax', {
             tax: formatMoney(entry.tax),
+          })}
+        </span>
+      )}
+      {survivor >= 0.5 && (
+        <span className={note}>
+          {t('pensionForecast.combine.survivorPensionCell', {
+            amount: formatMoney(survivor),
           })}
         </span>
       )}

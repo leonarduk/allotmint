@@ -7,13 +7,9 @@ import { configContext, type ConfigContextValue } from '@/ConfigContext';
 import { AuthContext } from '@/contexts/auth';
 import { MENU_VIEW_STORAGE_KEY, saveMenuView } from '@/lib/menuView';
 
-// The Operations/App cross-links carry a screen-reader-only "(opens in a
-// separate tab)" hint, which is part of their accessible names.
-const separateTabHint = () =>
-  i18n.t('app.opensInSeparateTab', '(opens in a separate tab)');
-const operationsGatewayName = () =>
-  `${i18n.t('app.operationsLink', 'Operations')} ${separateTabHint()}`;
-const backToAppName = () => `${i18n.t('app.userLink')} ${separateTabHint()}`;
+// Whether the server says this caller is the deployment admin.
+const access = vi.hoisted(() => ({ isAdmin: true }));
+vi.mock('@/hooks/useIsAdmin', () => ({ useIsAdmin: () => access.isAdmin }));
 
 const configWithTransactions: ConfigContextValue = {
   relativeViewEnabled: false,
@@ -126,38 +122,19 @@ describe('Menu', () => {
     expect(settingsToggle).toHaveAttribute('aria-expanded', 'false');
   });
 
-  it('keeps only Family MVP tabs on support route', async () => {
-    render(
-      <MemoryRouter initialEntries={['/support']}>
-        <Menu />
-      </MemoryRouter>
-    );
-    expect(
-      screen.queryByRole('button', {
-        name: i18n.t('app.menuCategories.dashboard'),
-      })
-    ).toBeNull();
-    expect(
-      screen.queryByRole('menuitem', { name: i18n.t('app.modes.support') })
-    ).not.toBeInTheDocument();
-  });
-
-  it('never surfaces the operations console link in the end-user preferences menu (#7226)', () => {
-    // The Support/operations-console entry must never appear in the
-    // end-user Settings menu, even when its tab is enabled — it now lives
-    // in the operations category instead (see the tests below).
-    const onLogout = vi.fn();
+  it('never lists admin pages in the Settings dropdown (#7226)', () => {
     render(
       <configContext.Provider value={configWithTransactions}>
         <MemoryRouter>
-          <Menu onLogout={onLogout} />
+          <Menu onLogout={vi.fn()} />
         </MemoryRouter>
       </configContext.Provider>
     );
-    const preferencesToggle = screen.getByRole('button', {
-      name: i18n.t('app.menuCategories.preferences'),
-    });
-    fireEvent.click(preferencesToggle);
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: i18n.t('app.menuCategories.preferences'),
+      })
+    );
     expect(
       screen.queryByRole('menuitem', { name: i18n.t('app.modes.support') })
     ).not.toBeInTheDocument();
@@ -186,341 +163,6 @@ describe('Menu', () => {
 
     const glossaryLink = await screen.findByRole('menuitem', { name: 'Glossary' });
     expect(glossaryLink).toHaveAttribute('href', '/metrics-explained');
-  });
-
-  it('shows the operations console alongside Data Admin/Timeseries once already in the operations menu (#7226)', () => {
-    // Once the user is already on a support-section page, the operations
-    // category lists Support next to the other operations routes — it
-    // just never acts as the *entry point* into that area any more.
-    render(
-      <configContext.Provider value={configWithTransactions}>
-        <MemoryRouter initialEntries={['/support']}>
-          <Menu />
-        </MemoryRouter>
-      </configContext.Provider>
-    );
-    const operationsToggle = screen.getByRole('button', {
-      name: i18n.t('app.menuCategories.operations'),
-    });
-    fireEvent.click(operationsToggle);
-    expect(
-      screen.getByRole('menuitem', { name: i18n.t('app.modes.support') })
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('menuitem', { name: i18n.t('app.modes.dataadmin') })
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('menuitem', { name: i18n.t('app.modes.timeseries') })
-    ).toBeInTheDocument();
-  });
-
-  it('hides the operations console link from the operations menu when its tab is disabled (#7226)', () => {
-    // Same config-driven gate the other operations routes already use
-    // (tabs[mode] === true && !disabledTabs.includes(mode)) — no bespoke
-    // gate reintroduced for Support.
-    const config: ConfigContextValue = {
-      ...configWithTransactions,
-      disabledTabs: ['support'],
-      tabs: { ...configWithTransactions.tabs, support: false },
-    };
-    render(
-      <configContext.Provider value={config}>
-        <MemoryRouter initialEntries={['/support']}>
-          <Menu />
-        </MemoryRouter>
-      </configContext.Provider>
-    );
-    const operationsToggle = screen.getByRole('button', {
-      name: i18n.t('app.menuCategories.operations'),
-    });
-    fireEvent.click(operationsToggle);
-    expect(
-      screen.queryByRole('menuitem', { name: i18n.t('app.modes.support') })
-    ).not.toBeInTheDocument();
-    // Peer operations routes stay unaffected.
-    expect(
-      screen.getByRole('menuitem', { name: i18n.t('app.modes.dataadmin') })
-    ).toBeInTheDocument();
-  });
-
-  it('offers a reachable gateway into the operations menu from a cold start (#7226)', () => {
-    // Regression coverage for the CHANGES REQUESTED finding that deleting
-    // the old bespoke "Support" link left the entire operations section
-    // (Data Admin/Data Quality/Timeseries/Support/...) unreachable from the
-    // menu: this mounts at '/' (a genuine cold start, not already inside
-    // support mode) and must find a way in.
-    render(
-      <configContext.Provider value={configWithTransactions}>
-        <MemoryRouter initialEntries={['/']}>
-          <Menu />
-        </MemoryRouter>
-      </configContext.Provider>
-    );
-    const preferencesToggle = screen.getByRole('button', {
-      name: i18n.t('app.menuCategories.preferences'),
-    });
-    fireEvent.click(preferencesToggle);
-    const gateway = screen.getByRole('menuitem', {
-      name: operationsGatewayName(),
-    });
-    // Targets the first *enabled* operations entry by priority (Timeseries,
-    // priority 70) rather than always /support -- see the "renders when
-    // Support itself is disabled" test below for why that matters.
-    expect(gateway).toHaveAttribute('href', '/timeseries');
-    // Opens in (or switches to) the named operations tab alongside the app.
-    // No rel="noopener": named-tab lookup needs the opener link.
-    expect(gateway).toHaveAttribute('target', 'allotmint-operations');
-    expect(gateway).not.toHaveAttribute('rel');
-  });
-
-  it('closes the open menus when the operations gateway is clicked (#9575)', () => {
-    // The gateway opens a new tab, so the source tab never changes route and
-    // the close-on-navigate effect never fires -- the click must close the
-    // dropdown and the mobile menu itself.
-    render(
-      <configContext.Provider value={configWithTransactions}>
-        <MemoryRouter initialEntries={['/']}>
-          <Menu />
-        </MemoryRouter>
-      </configContext.Provider>
-    );
-    const mobileToggle = screen.getByRole('button', { name: i18n.t('app.menu') });
-    fireEvent.click(mobileToggle);
-    const preferencesToggle = screen.getByRole('button', {
-      name: i18n.t('app.menuCategories.preferences'),
-    });
-    fireEvent.click(preferencesToggle);
-    expect(preferencesToggle).toHaveAttribute('aria-expanded', 'true');
-
-    fireEvent.click(
-      screen.getByRole('menuitem', { name: operationsGatewayName() })
-    );
-
-    expect(preferencesToggle).toHaveAttribute('aria-expanded', 'false');
-    expect(
-      screen.getByRole('button', { name: i18n.t('app.menu') })
-    ).toHaveAttribute('aria-expanded', 'false');
-  });
-
-  it('targets the first enabled operations entry, not always /support (#7226)', () => {
-    // If Support specifically is disabled but a sibling like Data Admin
-    // isn't, the gateway must not still point at /support -- that would
-    // land on <DisabledFeature /> instead of the operations menu the user
-    // was trying to reach.
-    const config: ConfigContextValue = {
-      ...configWithTransactions,
-      disabledTabs: ['support'],
-      tabs: {
-        ...configWithTransactions.tabs,
-        timeseries: false,
-        support: false,
-      },
-    };
-    render(
-      <configContext.Provider value={config}>
-        <MemoryRouter initialEntries={['/']}>
-          <Menu />
-        </MemoryRouter>
-      </configContext.Provider>
-    );
-    const preferencesToggle = screen.getByRole('button', {
-      name: i18n.t('app.menuCategories.preferences'),
-    });
-    fireEvent.click(preferencesToggle);
-    const gateway = screen.getByRole('menuitem', {
-      name: operationsGatewayName(),
-    });
-    expect(gateway).toHaveAttribute('href', '/instrumentadmin');
-  });
-
-  it('hides the operations gateway link in Family MVP mode, matching the old Support link (#7226)', () => {
-    // The link this gateway replaces was gated on `!familyMvpEnabled`
-    // ("Family MVP keeps that surface out of the simplified experience").
-    // The gateway restores that same parity rather than silently loosening
-    // it: a Family MVP deployment must not gain a new menu-reachable
-    // entry point into the operations console.
-    const config: ConfigContextValue = {
-      ...configWithTransactions,
-      familyMvpEnabled: true,
-    };
-    render(
-      <configContext.Provider value={config}>
-        <MemoryRouter initialEntries={['/']}>
-          <Menu />
-        </MemoryRouter>
-      </configContext.Provider>
-    );
-    const preferencesToggle = screen.getByRole('button', {
-      name: i18n.t('app.menuCategories.preferences'),
-    });
-    fireEvent.click(preferencesToggle);
-    expect(
-      screen.queryByRole('menuitem', {
-        name: operationsGatewayName(),
-      })
-    ).not.toBeInTheDocument();
-  });
-
-  it('still offers a way back to the main app from an operations page in Family MVP mode (#7226)', () => {
-    // The forward gateway is intentionally hidden in Family MVP mode (see
-    // above), but the reciprocal "back to the app" link is an unconditional
-    // safety net: a maintainer can still reach an operations page by typing
-    // its URL directly regardless of Family MVP, and must not be stranded
-    // there without navigation once they do.
-    const config: ConfigContextValue = {
-      ...configWithTransactions,
-      familyMvpEnabled: true,
-    };
-    render(
-      <configContext.Provider value={config}>
-        <MemoryRouter initialEntries={['/dataadmin']}>
-          <Menu />
-        </MemoryRouter>
-      </configContext.Provider>
-    );
-    expect(
-      screen.getByRole('link', { name: backToAppName() })
-    ).toBeInTheDocument();
-  });
-
-  it('hides the operations gateway link when no operations tab is enabled (#7226)', () => {
-    const config: ConfigContextValue = {
-      ...configWithTransactions,
-      tabs: {
-        ...configWithTransactions.tabs,
-        timeseries: false,
-        instrumentadmin: false,
-        dataadmin: false,
-        support: false,
-      },
-    };
-    render(
-      <configContext.Provider value={config}>
-        <MemoryRouter initialEntries={['/']}>
-          <Menu />
-        </MemoryRouter>
-      </configContext.Provider>
-    );
-    const preferencesToggle = screen.getByRole('button', {
-      name: i18n.t('app.menuCategories.preferences'),
-    });
-    fireEvent.click(preferencesToggle);
-    expect(
-      screen.queryByRole('menuitem', {
-        name: operationsGatewayName(),
-      })
-    ).not.toBeInTheDocument();
-  });
-
-  it('offers a way back to the main app from an operations page (#7226)', () => {
-    // The reciprocal half of the same finding: once on a support-section
-    // page (not just literally /support -- any of them, here /dataadmin),
-    // the dashboard/insights/goals categories are replaced by
-    // operations/preferences, so without an explicit link back the user is
-    // stranded except for logout/the avatar.
-    render(
-      <configContext.Provider value={configWithTransactions}>
-        <MemoryRouter initialEntries={['/dataadmin']}>
-          <Menu />
-        </MemoryRouter>
-      </configContext.Provider>
-    );
-    // A top-level item, not tucked inside a dropdown.
-    const backLink = screen.getByRole('link', {
-      name: backToAppName(),
-    });
-    expect(backLink).toHaveAttribute('href', '/?group=all');
-    // Switches to the named app tab, opening it only if it isn't open.
-    expect(backLink).toHaveAttribute('target', 'allotmint-app');
-    // The forward gateway link doesn't also show up while already inside
-    // the operations menu -- that would be a redundant self-link.
-    expect(
-      screen.queryByRole('menuitem', {
-        name: operationsGatewayName(),
-      })
-    ).not.toBeInTheDocument();
-  });
-
-  it('closes the open menu when the back-to-app link is clicked (#9575)', () => {
-    render(
-      <configContext.Provider value={configWithTransactions}>
-        <MemoryRouter initialEntries={['/dataadmin']}>
-          <Menu />
-        </MemoryRouter>
-      </configContext.Provider>
-    );
-    const adminToggle = screen.getByRole('button', {
-      name: i18n.t('app.menuCategories.operations'),
-    });
-    fireEvent.click(adminToggle);
-    expect(adminToggle).toHaveAttribute('aria-expanded', 'true');
-    fireEvent.click(screen.getByRole('link', { name: backToAppName() }));
-    expect(adminToggle).toHaveAttribute('aria-expanded', 'false');
-  });
-
-  it('shows only the Admin dropdown plus top-level App and Logout in the admin menu', () => {
-    const onLogout = vi.fn();
-    render(
-      <configContext.Provider value={configWithTransactions}>
-        <MemoryRouter initialEntries={['/dataadmin']}>
-          <Menu onLogout={onLogout} />
-        </MemoryRouter>
-      </configContext.Provider>
-    );
-    expect(screen.getByRole('button', { name: 'Admin' })).toBeInTheDocument();
-    // No "Settings" dropdown: nothing in the admin view is a setting.
-    expect(
-      screen.queryByRole('button', {
-        name: i18n.t('app.menuCategories.preferences'),
-      })
-    ).not.toBeInTheDocument();
-    // Top-level items sit outside any role="menu" container, so they are
-    // plain links/buttons rather than menuitems.
-    expect(
-      screen.queryByRole('menuitem', { name: backToAppName() })
-    ).not.toBeInTheDocument();
-    const logout = screen.getByRole('button', { name: i18n.t('app.logout') });
-    fireEvent.click(logout);
-    expect(onLogout).toHaveBeenCalled();
-
-    fireEvent.click(
-      screen.getByRole('button', {
-        name: i18n.t('app.menuCategories.operations'),
-      })
-    );
-    expect(
-      screen.getByRole('menuitem', { name: 'Timeseries Editor' })
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('menuitem', { name: 'Configuration' })
-    ).toBeInTheDocument();
-    // The Glossary is an end-user page; it only belongs in the app view.
-    expect(
-      screen.queryByRole('menuitem', { name: 'Glossary' })
-    ).not.toBeInTheDocument();
-  });
-
-  it('names the browser tab after the surface it shows (#9575)', () => {
-    // The Operations/App links target these names, so each tab must carry
-    // the name of the surface it currently shows.
-    const { unmount } = render(
-      <configContext.Provider value={configWithTransactions}>
-        <MemoryRouter initialEntries={['/dataadmin']}>
-          <Menu />
-        </MemoryRouter>
-      </configContext.Provider>
-    );
-    expect(window.name).toBe('allotmint-operations');
-    unmount();
-
-    render(
-      <configContext.Provider value={configWithTransactions}>
-        <MemoryRouter initialEntries={['/']}>
-          <Menu />
-        </MemoryRouter>
-      </configContext.Provider>
-    );
-    expect(window.name).toBe('allotmint-app');
   });
 
   it('renders logout button when callback provided', async () => {
@@ -1074,8 +716,7 @@ describe('Menu: simple and advanced (#12077)', () => {
     screen.queryByRole('menuitem', { name: i18n.t(`app.modes.${key}`) });
   const advancedSwitch = () =>
     screen.queryByRole('switch', { name: i18n.t('app.advancedMenu') });
-  const gateway = () =>
-    screen.queryByRole('menuitem', { name: operationsGatewayName() });
+  const adminCategory = () => category('operations');
 
   it('lists only the planner pages, with the switch off', () => {
     saveMenuView('simple');
@@ -1089,7 +730,7 @@ describe('Menu: simple and advanced (#12077)', () => {
     expect(item('group')).not.toBeNull();
     expect(item('portfolioperformance')).toHaveAttribute('href', '/performance');
     expect(item('assetMix')).toHaveAttribute('href', '/allocation');
-    expect(item('markets')).toBeNull();
+    expect(item('markets')).toHaveAttribute('href', '/market');
     expect(item('reports')).toBeNull();
 
     open('goals');
@@ -1100,7 +741,7 @@ describe('Menu: simple and advanced (#12077)', () => {
     expect(item('accounts')).not.toBeNull();
     expect(item('help')).not.toBeNull();
     expect(item('alertsettings')).toBeNull();
-    expect(gateway()).toBeNull();
+    expect(adminCategory()).toBeNull();
   });
 
   it('restores the full menu when switched on, and remembers it', () => {
@@ -1113,8 +754,7 @@ describe('Menu: simple and advanced (#12077)', () => {
     expect(localStorage.getItem(MENU_VIEW_STORAGE_KEY)).toBe('advanced');
     open('insights');
     expect(item('ideas')).toHaveAttribute('href', '/trading');
-    open('preferences');
-    expect(gateway()).not.toBeNull();
+    expect(adminCategory()).not.toBeNull();
 
     unmount();
     renderMenu();
@@ -1153,20 +793,99 @@ describe('Menu: simple and advanced (#12077)', () => {
 
   it('opens an advanced page without switching or listing it', () => {
     saveMenuView('simple');
-    renderMenu('/market');
+    renderMenu('/reports');
 
     expect(advancedSwitch()).toHaveAttribute('aria-checked', 'false');
     open('dashboard');
-    expect(item('markets')).toBeNull();
+    expect(item('reports')).toBeNull();
     expect(item('group')).not.toBeNull();
   });
 
-  it('leaves the admin menu whole and without the switch', () => {
-    saveMenuView('simple');
+  it('keeps the main menu and its switch on an admin page', () => {
     renderMenu('/dataadmin');
 
-    expect(advancedSwitch()).toBeNull();
-    open('operations');
-    expect(item('timeseries')).not.toBeNull();
+    expect(advancedSwitch()).not.toBeNull();
+    expect(category('dashboard')).not.toBeNull();
+    expect(adminCategory()).not.toBeNull();
+  });
+});
+
+describe('Menu admin items', () => {
+  afterEach(() => {
+    access.isAdmin = true;
+    localStorage.clear();
+  });
+
+  const renderMenu = (
+    path = '/',
+    config: Partial<ConfigContextValue> = {}
+  ) =>
+    render(
+      <configContext.Provider value={{ ...configWithTransactions, ...config }}>
+        <MemoryRouter initialEntries={[path]}>
+          <Menu />
+        </MemoryRouter>
+      </configContext.Provider>
+    );
+  const adminToggle = () =>
+    screen.queryByRole('button', {
+      name: i18n.t('app.menuCategories.operations'),
+    });
+  const item = (key: string) =>
+    screen.queryByRole('menuitem', { name: i18n.t(`app.modes.${key}`) });
+
+  it('lists the admin pages in the main menu for an admin', () => {
+    renderMenu();
+
+    fireEvent.click(adminToggle()!);
+
+    expect(item('timeseries')).toHaveAttribute('href', '/timeseries');
+    expect(item('dataadmin')).toHaveAttribute('href', '/dataadmin');
+    expect(item('support')).toHaveAttribute('href', '/support');
+    // They open in this tab, beside the ordinary categories.
+    expect(item('dataadmin')).not.toHaveAttribute('target');
+    expect(
+      screen.getByRole('button', {
+        name: i18n.t('app.menuCategories.dashboard'),
+      })
+    ).toBeInTheDocument();
+  });
+
+  it.each(['/', '/dataadmin'])(
+    'lists no admin page for anyone else (%s)',
+    (path) => {
+      access.isAdmin = false;
+      renderMenu(path);
+
+      expect(adminToggle()).toBeNull();
+      expect(item('dataadmin')).toBeNull();
+      expect(item('support')).toBeNull();
+    }
+  );
+
+  it('lists the admin pages in the mobile menu', () => {
+    renderMenu();
+
+    const toggle = screen.getByRole('button', { name: i18n.t('app.menu') });
+    fireEvent.click(toggle);
+    fireEvent.click(adminToggle()!);
+
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(item('dataadmin')).toBeVisible();
+  });
+
+  it('leaves a disabled admin page out', () => {
+    renderMenu('/', { disabledTabs: ['support'] });
+
+    fireEvent.click(adminToggle()!);
+
+    expect(item('support')).toBeNull();
+    expect(item('dataadmin')).not.toBeNull();
+  });
+
+  it('lists no admin page in Family MVP mode (#7226)', () => {
+    renderMenu('/', { familyMvpEnabled: true });
+
+    expect(adminToggle()).toBeNull();
   });
 });

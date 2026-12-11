@@ -42,6 +42,13 @@ describe("closed accounts are left out of current views (#12161)", () => {
     expect((await getPortfolio("alice", { includeClosed: true })).accounts).toHaveLength(2);
   });
 
+  it("keeps an account that was still open on the past date asked for", async () => {
+    respond({ ...totals, owner: "alice", trades_this_month: 0, trades_remaining: 0 });
+    const types = async (asOf: string) => (await getPortfolio("alice", { asOf })).accounts.map((a) => a.account_type);
+    expect(await types("2025-06-01")).toEqual(["isa", "sipp"]);
+    expect(await types("2025-06-02")).toEqual(["sipp"]);
+  });
+
   it("drops them from a group portfolio", async () => {
     respond({ ...totals, slug: "all", name: "All", members: ["alice"], members_summary: [], subtotals_by_account_type: {} });
     expect((await getGroupPortfolio("all")).accounts.map((a) => a.account_type)).toEqual(["sipp"]);

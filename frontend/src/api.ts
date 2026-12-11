@@ -566,9 +566,13 @@ const withoutClosedAccountIds = <T extends OwnerSummary>(summary: T): T => {
   return { ...summary, accounts: summary.accounts.filter((id) => !closed.has(id.toLowerCase())) };
 };
 
-const withoutClosedAccounts = <T extends { accounts: Account[] }>(portfolio: T): T => ({
+// For a past date an account still counts if it was open then, so closing one
+// never rewrites an earlier figure.
+const withoutClosedAccounts = <T extends { accounts: Account[] }>(portfolio: T, asOf?: string | null): T => ({
   ...portfolio,
-  accounts: portfolio.accounts.filter((account) => !account.closed_date),
+  accounts: portfolio.accounts.filter(
+    (account) => !account.closed_date || (asOf != null && asOf !== "" && account.closed_date > asOf),
+  ),
 });
 
 /** List all owners and their open accounts; `closed_accounts` names the rest. */
@@ -594,7 +598,7 @@ export const getPortfolio = async (
   const portfolio = portfolioContractSchema.parse(
     await fetchJson<Portfolio>(`${API_BASE}/portfolio/${owner}${qs ? `?${qs}` : ""}`),
   );
-  return opts.includeClosed ? portfolio : withoutClosedAccounts(portfolio);
+  return opts.includeClosed ? portfolio : withoutClosedAccounts(portfolio, opts.asOf);
 };
 
 /** Retrieve return contribution aggregated by sector for an owner portfolio. */
@@ -654,7 +658,7 @@ export const getGroupPortfolio = async (
       `${API_BASE}/portfolio-group/${slug}${qs ? `?${qs}` : ""}`,
     ),
   );
-  return withoutClosedAccounts(group);
+  return withoutClosedAccounts(group, opts.asOf);
 };
 
 // Only a backend that cannot refresh in the background (Lambda) answers

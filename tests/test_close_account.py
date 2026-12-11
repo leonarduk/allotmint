@@ -132,6 +132,8 @@ def test_no_interest_is_generated_on_a_closed_account(client, owner_dir):
         ([{"ticker": "CASH.GBP", "units": -12.5}], True),
         ([{"ticker": "VWRL.L", "units": "3"}], True),
         ([{"ticker": "VWRL.L"}], True),
+        ([{"ticker": "VWRL.L", "units": [3]}], True),
+        ([{"ticker": "VWRL.L", "units": {"n": 3}}], True),
     ],
 )
 def test_holds_anything(holdings, held):

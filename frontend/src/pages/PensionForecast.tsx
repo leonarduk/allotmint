@@ -40,7 +40,7 @@ import PensionIncomeBreakdownTable from "../components/PensionIncomeBreakdownTab
 import PensionContributionGapNote from "../components/PensionContributionGapNote";
 import ContributionStartField from "../components/ContributionStartField";
 import { monthlyContributions } from "../utils/pensionContributions";
-import { forecastInputsKey } from "../utils/pensionForecastInputs";
+import { forecastInputsKey, planInputsHash } from "../utils/pensionForecastInputs";
 import {
   householdBudget,
   monthlyExpenses,
@@ -51,11 +51,7 @@ import HouseholdBudget from "../components/HouseholdBudget";
 import DrawdownStrategy from "../components/DrawdownStrategy";
 import { resolveDrawdown } from "../utils/drawdown";
 import { isaSavings, type IsaSavings } from "../utils/isaSavings";
-import {
-  planInputsHash,
-  readLastPlan,
-  writeLastPlan,
-} from "../utils/lastPlanStore";
+import { readLastPlan, writeLastPlan } from "../utils/lastPlanStore";
 import { createPortfolioLoader } from "../utils/portfolioLoader";
 import HouseholdSavingsSnapshot from "../components/HouseholdSavingsSnapshot";
 import { usePortfolioAccounts } from "../hooks/usePortfolioAccounts";
@@ -104,6 +100,7 @@ import {
 } from "../utils/ukPensionFigures";
 import { AccountLink } from "../components/AccountLink";
 import { joinNodes, withNode } from "../utils/accountSentences";
+import { isModeEnabled } from "../routes/registry";
 
 export default function PensionForecast() {
   const [owners, setOwners] = useState<OwnerSummary[]>([]);
@@ -305,7 +302,7 @@ export default function PensionForecast() {
     setStatusBase(null);
   }, [peopleKey]);
   const { t } = useTranslation();
-  const { relativeViewEnabled } = useConfig();
+  const { relativeViewEnabled, tabs, disabledTabs } = useConfig();
 
   const currencyFormatter = useMemo(
     () =>
@@ -872,6 +869,17 @@ export default function PensionForecast() {
           where="forecast"
           stale={stale}
         />
+      )}
+      {/* The summary page lives under Reports, so it follows that tab (#12100). */}
+      {owner && isModeEnabled("reports", tabs, disabledTabs) && (
+        <p>
+          <Link
+            to={`/reports/plan-summary?${new URLSearchParams({ owner })}`}
+            className="text-sm font-semibold underline"
+          >
+            {t("planSummary.printLink")}
+          </Link>
+        </p>
       )}
       <section
         aria-labelledby="pension-snapshot-heading"

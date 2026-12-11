@@ -2,6 +2,7 @@ import { useContext, useEffect, useMemo, useState } from 'react';
 import { getOwners } from '../api';
 import { RouteContext } from '../RouteContext';
 import { useDefaultOwner } from '../hooks/useDefaultOwner';
+import { pensionSettingsSaved } from '../hooks/usePensionSettings';
 import { usePlanGaps, type PlanPerson } from '../hooks/usePlanGaps';
 import type { Account, OwnerSummary } from '../types';
 import {
@@ -41,24 +42,29 @@ function useSavedPlan(owner: string, owners: OwnerSummary[] | null) {
     let current = true;
     setSaved(null);
     setPending(null);
-    loadSavedPlan(view.owner, owners, {
-      loadPortfolio: view.load,
-      onInputs: (inputs) => {
-        if (!current) return;
-        const last = readLastPlan(view.owner, inputs.inputs);
-        setPending({ owner: view.owner, ...inputs, last });
-      },
-    }).then((result) => {
-      if (!current) return;
-      setSaved(result);
-      if (result.kind !== 'ready') return;
-      writeLastPlan(result.owner, result.inputs, {
-        settings: result.settings,
-        plan: result.plan,
-        people: planPeople([result.owner, result.partner], owners),
-        computedAt: Date.now(),
+    const run = () =>
+      loadSavedPlan(view.owner, owners, {
+        loadPortfolio: view.load,
+        onInputs: (inputs) => {
+          if (!current) return;
+          const last = readLastPlan(view.owner, inputs.inputs);
+          setPending({ owner: view.owner, ...inputs, last });
+        },
       });
-    });
+    // A change made on Pension Forecast just before leaving it must be in.
+    void pensionSettingsSaved()
+      .then(run)
+      .then((result) => {
+        if (!current) return;
+        setSaved(result);
+        if (result.kind !== 'ready') return;
+        writeLastPlan(result.owner, result.inputs, {
+          settings: result.settings,
+          plan: result.plan,
+          people: planPeople([result.owner, result.partner], owners),
+          computedAt: Date.now(),
+        });
+      });
     return () => {
       current = false;
     };

@@ -5,10 +5,7 @@ import {
   retirementMonthlySpending,
 } from './expenses';
 import { monthlyContributions } from './pensionContributions';
-import {
-  DEFAULT_DEATH_AGE,
-  DEFAULT_PENSION_METHOD,
-} from './pensionDefaults';
+import { DEFAULT_DEATH_AGE, DEFAULT_PENSION_METHOD } from './pensionDefaults';
 import { FULL_NEW_STATE_PENSION_ANNUAL_GBP } from './ukPensionFigures';
 
 export type ForecastPerson = {
@@ -52,4 +49,31 @@ export function forecastInputsKey(
     settings.career_path ?? 'balanced',
     monthlyExpenses(budget) ?? null,
   ]);
+}
+
+/** JSON with object keys in a fixed order, so equal inputs give equal text. */
+const canonical = (value: unknown): string =>
+  JSON.stringify(value, (_key, item: unknown) =>
+    item && typeof item === 'object' && !Array.isArray(item)
+      ? Object.fromEntries(
+          Object.entries(item).sort(([a], [b]) => a.localeCompare(b))
+        )
+      : item
+  );
+
+/** FNV-1a: enough to tell saved inputs apart, without keeping a copy. */
+function hash(text: string): string {
+  let value = 0x811c9dc5;
+  for (let index = 0; index < text.length; index += 1) {
+    value = Math.imul(value ^ text.charCodeAt(index), 0x01000193);
+  }
+  return (value >>> 0).toString(36);
+}
+
+/** Identifies the saved inputs of the owner and, when planning together, partner. */
+export function planInputsHash(
+  settings: PensionForecastSettings,
+  partner?: { owner: string; settings: PensionForecastSettings }
+): string {
+  return hash(canonical([settings, partner?.owner, partner?.settings]));
 }

@@ -15,7 +15,7 @@ import {
   type Budget,
 } from './expenses';
 import { isaSavings, type IsaSavings } from './isaSavings';
-import { planInputsHash } from './lastPlanStore';
+import { planInputsHash } from './pensionForecastInputs';
 import type { PortfolioLoader } from './portfolioLoader';
 import {
   buildCashflow,
@@ -53,7 +53,7 @@ export function careerPathId(saved?: string): CareerPathId {
     : 'balanced';
 }
 
-type ForecastRequest = Parameters<typeof getPensionForecast>[0];
+export type ForecastRequest = Parameters<typeof getPensionForecast>[0];
 
 /**
  * The plan owner's forecast request. `overrides` carry what the page's inputs
@@ -251,6 +251,10 @@ export type SavedPlan =
       forecasts: PensionForecastResponse[];
       /** {@link planInputsHash} of the settings it was run with. */
       inputs: string;
+      /** What each of those was asked for, so a what-if can change one input. */
+      requests: ForecastRequest[];
+      /** What the dated timeline is drawn from, cashflow or not. */
+      timeline: { people: CashflowPerson[]; budget?: Budget };
     }
   /** A contribution set as a share of a salary that is not entered. */
   | { kind: 'needsSalary'; owner: string; settings: PensionForecastSettings }
@@ -314,22 +318,22 @@ export async function loadSavedPlan(
       partnerSettings
     );
     const growth = CAREER_PATH_GROWTH_PCT[careerPathId(settings.career_path)];
-    const [own, partnerForecast, isas] = await Promise.all([
-      getPensionForecast(
-        ownForecastRequest(owner, settings, monthlySpending, {
-          retirementAge:
-            settings.retirement_age ?? ownProfile?.state_pension_age,
-        })
-      ),
+    const ownRequest = ownForecastRequest(owner, settings, monthlySpending, {
+      retirementAge: settings.retirement_age ?? ownProfile?.state_pension_age,
+    });
+    const partnerRequest =
       partner && partnerSettings
-        ? getPensionForecast(
-            partnerForecastRequest(
-              partner,
-              partnerSettings,
-              partnerProfile?.state_pension_age,
-              growth
-            )
-          ).catch((ex: unknown) => {
+        ? partnerForecastRequest(
+            partner,
+            partnerSettings,
+            partnerProfile?.state_pension_age,
+            growth
+          )
+        : null;
+    const [own, partnerForecast, isas] = await Promise.all([
+      getPensionForecast(ownRequest),
+      partnerRequest
+        ? getPensionForecast(partnerRequest).catch((ex: unknown) => {
             throw new Error(`${ownerName(owners, partner)}: ${message(ex)}`);
           })
         : null,
@@ -365,6 +369,8 @@ export async function loadSavedPlan(
         : null,
       forecasts: people.map((person) => person.forecast),
       inputs,
+      requests: partnerRequest ? [ownRequest, partnerRequest] : [ownRequest],
+      timeline: { people, budget },
     };
   } catch (ex) {
     // Worded as the page words a failed forecast.

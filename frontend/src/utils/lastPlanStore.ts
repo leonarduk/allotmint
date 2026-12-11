@@ -27,33 +27,6 @@ export type LastPlan = {
 
 type Entry = LastPlan & { version: number; inputs: string };
 
-/** JSON with object keys in a fixed order, so equal inputs give equal text. */
-const canonical = (value: unknown): string =>
-  JSON.stringify(value, (_key, item: unknown) =>
-    item && typeof item === 'object' && !Array.isArray(item)
-      ? Object.fromEntries(
-          Object.entries(item).sort(([a], [b]) => a.localeCompare(b))
-        )
-      : item
-  );
-
-/** FNV-1a: enough to tell saved inputs apart, without keeping a copy. */
-function hash(text: string): string {
-  let value = 0x811c9dc5;
-  for (let index = 0; index < text.length; index += 1) {
-    value = Math.imul(value ^ text.charCodeAt(index), 0x01000193);
-  }
-  return (value >>> 0).toString(36);
-}
-
-/** Identifies the saved inputs of the owner and, when planning together, partner. */
-export function planInputsHash(
-  settings: PensionForecastSettings,
-  partner?: { owner: string; settings: PensionForecastSettings }
-): string {
-  return hash(canonical([settings, partner?.owner, partner?.settings]));
-}
-
 /**
  * The stored plan for `owner` made with these inputs, or null. An entry that can
  * no longer be worked out into a verdict counts as none.

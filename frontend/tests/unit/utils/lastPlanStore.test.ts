@@ -1,11 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { emitAuthChange } from '@/authEvents';
-import {
-  planInputsHash,
-  readLastPlan,
-  writeLastPlan,
-} from '@/utils/lastPlanStore';
+import { readLastPlan, writeLastPlan } from '@/utils/lastPlanStore';
+import { planInputsHash } from '@/utils/pensionForecastInputs';
 import type { PlanInput } from '@/utils/savedPlan';
 import { resolveDrawdown } from '@/utils/drawdown';
 

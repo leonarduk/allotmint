@@ -38,6 +38,7 @@ describe('GlossaryTerm (#12132)', () => {
     const button = screen.getByRole('button', {
       name: 'What does Net pay arrangement mean?',
     });
+    expect(screen.getByText('Net pay arrangement')).toBeInTheDocument();
     await user.tab();
     expect(button).toHaveFocus();
     await user.keyboard('{Enter}');

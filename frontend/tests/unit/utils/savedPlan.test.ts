@@ -81,11 +81,17 @@ describe('saved plan requests (#12071)', () => {
   });
 });
 
+// Every setup input recorded, so only the check under test can add a gap.
 const base: PlanGapInputs = {
   owner: 'alex',
-  settings: { retirement_age: 57 },
+  settings: {
+    retirement_age: 57,
+    monthly_spending: 2000,
+    state_pension_annual: 11000,
+  },
   people: [{ owner: 'alex', name: 'Alex' }],
   forecasts: [{}],
+  profiles: [undefined],
   allowances: [null],
   portfolios: [null],
   readiness: undefined,
@@ -107,8 +113,22 @@ describe('plan data gaps (#12071)', () => {
     expect(planGaps(base)).toEqual([]);
   });
 
-  it('notes settings that were never saved', () => {
-    expect(planGaps({ ...base, settings: {} })).toEqual([{ kind: 'notSaved' }]);
+  it('names each setup input never saved, rather than one catch-all', () => {
+    const who = { owner: 'alex', name: 'Alex' };
+    expect(
+      planGaps({
+        ...base,
+        settings: {},
+        people: [{ ...who, accounts: 0 }],
+        profiles: [null],
+      })
+    ).toEqual([
+      { kind: 'noAccounts', ...who },
+      { kind: 'noDob', ...who },
+      { kind: 'noRetirementAge', ...who },
+      { kind: 'noBudget', owner: 'alex' },
+      { kind: 'noStatePension', ...who },
+    ]);
   });
 
   it('notes pension records the forecast does not read', () => {

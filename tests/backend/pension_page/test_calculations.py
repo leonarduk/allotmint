@@ -73,6 +73,7 @@ def test_cashflow_matches_page(case):
         case["current_monthly"],
         case["starting_savings"],
         today=dt.date.fromisoformat(case["today"]) if case.get("today") else None,
+        savings_growth_pct=case.get("savings_growth_pct"),
     )
     assert len(rows) == len(case["expected_rows"])
     for row, expected in zip(rows, case["expected_rows"]):
@@ -127,3 +128,22 @@ def test_cashflow_keeps_budget_lines_in_retirement():
     assert rows[0]["spending"] == pytest.approx((900 + 400) * 12)
     # The mortgage ends after 2028, so 2029 spends only the groceries.
     assert rows[3]["spending"] == pytest.approx(400 * 12)
+
+
+def test_savings_growth_applies_above_zero_only():
+    person = calc.CashflowPerson(
+        owner="alex",
+        forecast={
+            "dob": "1966-06-15",
+            "current_age": 60.0,
+            "retirement_age": 60,
+            "inflation_pct": 2.0,
+            "projected_pot_gbp": 0.0,
+            "retirement_income_breakdown": {},
+            "forecast": [{"age": 60 + i, "income": 0} for i in range(3)],
+        },
+    )
+    rows = calc.build_cashflow([person], 1000, 2026, None, 1500.0, savings_growth_pct=5)
+
+    assert rows[0]["balance"] == pytest.approx(500 * 1.05 / 1.02)
+    assert rows[2]["balance"] == pytest.approx(rows[1]["balance"] - 1000)

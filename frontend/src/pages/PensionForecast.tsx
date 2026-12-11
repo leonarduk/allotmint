@@ -32,6 +32,7 @@ import { usePensionSettings } from "../hooks/usePensionSettings";
 import { usePensionNumberFields } from "../hooks/usePensionNumberFields";
 import { usePartnerProfile } from "../hooks/usePartnerProfile";
 import { SliderControl } from "../components/SliderControl";
+import SavingsGrowthControl from "../components/SavingsGrowthControl";
 import PartnerPensionFields from "../components/PartnerPensionFields";
 import PersonCashFields from "../components/PersonCashFields";
 import ContributionControl, { TaperWarning } from "../components/ContributionControl";
@@ -666,7 +667,13 @@ export default function PensionForecast() {
         : {
             kind: "ready",
             settings: statusBase.settings,
-            plan: combined ? { ...combined, drawdown } : null,
+            plan: combined
+              ? {
+                  ...combined,
+                  drawdown,
+                  savingsGrowthPct: settings.savings_growth_pct,
+                }
+              : null,
             people: statusBase.people,
           };
 
@@ -1118,6 +1125,11 @@ export default function PensionForecast() {
                 "This rate is applied to the whole pension pot, including any part of it held as cash. Cash inside a pension is not given a lower rate of its own.",
               )}
             </p>
+            <SavingsGrowthControl
+              value={settings.savings_growth_pct}
+              onChange={(value) => update({ savings_growth_pct: value })}
+              disabled={ownSettingsLoading}
+            />
             <ContributionControl
               side="own"
               owner={owner}
@@ -1528,6 +1540,7 @@ export default function PensionForecast() {
               <CombinedPensionCashflow
                 {...combined}
                 drawdown={drawdown}
+                savingsGrowthPct={settings.savings_growth_pct}
                 formatMoney={(value) => currencyFormatter.format(value)}
               />
             )}
@@ -1539,6 +1552,7 @@ export default function PensionForecast() {
                 budget={combined.budget}
                 isas={combined.isas}
                 drawdown={drawdown}
+                savingsGrowthPct={settings.savings_growth_pct}
                 currentAge={combined.people[0].forecast.current_age}
                 deathAge={deathAge}
                 forecastAt={requestOwnForecast}

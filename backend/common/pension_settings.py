@@ -125,6 +125,8 @@ class PensionForecastSettings(BaseModel):
     #: Another owner whose forecast is combined with this one; absent means plan alone.
     partner: Optional[str] = Field(None, min_length=1, max_length=100)
     career_path: Optional[Literal["steady", "balanced", "accelerated"]] = None
+    #: Yearly growth of ISAs and other savings, before inflation; absent holds them flat in today's money.
+    savings_growth_pct: Optional[float] = Field(None, ge=0, le=20, allow_inf_nan=False)
 
     #: Gross pay before tax, received until retirement.
     current_salary_annual: Optional[float] = Field(None, ge=0, allow_inf_nan=False)

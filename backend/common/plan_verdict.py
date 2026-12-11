@@ -95,8 +95,12 @@ def _read_document(owner: str, data_root: Path) -> Optional[dict[str, Any]]:
         if isinstance(storage, S3JSONStorage):
             document = storage.load_existing()
         else:
-            path = storage.path
-            document = json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+            # Read, then tell missing from unreadable: no window between a check and the read.
+            try:
+                text: Optional[str] = storage.path.read_text(encoding="utf-8")
+            except FileNotFoundError:
+                text = None
+            document = json.loads(text) if text is not None else None
     except (OSError, ValueError, ClientError, BotoCoreError) as exc:
         raise VerdictStoreUnavailable(str(exc)) from exc
     if document is not None and not isinstance(document, dict):

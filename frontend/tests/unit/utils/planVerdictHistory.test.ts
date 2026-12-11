@@ -345,7 +345,9 @@ describe('splitting the verdict change by cause (#12079)', () => {
       { ...deps(), forecast, savingsFor }
     );
 
-    // Sam's pot is not dropped or guessed: the backend reads it from holdings.
+    // Sam's pot is not dropped or guessed: no pot is sent, so the backend
+    // reads it from holdings. The fake forecast stands in for that read;
+    // tests/test_pension_route.py covers the backend side.
     expect(forecast).toHaveBeenCalledWith(
       expect.objectContaining({ owner: 'sam' }),
       undefined

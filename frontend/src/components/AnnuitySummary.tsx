@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import type { PensionAnnuity } from '../api';
 import { useAnnuityText } from '../hooks/useAnnuityText';
 import type { CashflowRow } from '../utils/pensionCashflow';
+import SeverityNote from './SeverityNote';
 
 type FormatMoney = (value: number) => string;
 
@@ -45,23 +46,23 @@ export default function AnnuitySummary({
             })}
         </span>
       ) : (
-        <span role="alert" className="block text-red-600">
+        <SeverityNote level="check" inline>
           {t('pensionForecast.annuity.notBought')}
-        </span>
+        </SeverityNote>
       )}
       {lessCash && (
-        <span role="alert" className="block text-red-600">
+        <SeverityNote level="check" inline>
           {t('pensionForecast.annuity.taxFreeCapped', {
             amount: formatMoney(bought.taxFreeCash),
           })}
-        </span>
+        </SeverityNote>
       )}
       {capped && (
-        <span role="alert" className="block text-red-600">
+        <SeverityNote level="check" inline>
           {t('pensionForecast.annuity.capped', {
             requested: formatMoney(annuity.price_gbp),
           })}
-        </span>
+        </SeverityNote>
       )}
     </span>
   );

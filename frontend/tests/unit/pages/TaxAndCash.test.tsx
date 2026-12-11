@@ -63,6 +63,22 @@ describe('Tax & Cash page (#12035)', () => {
     }
   });
 
+  it.each(['/tax-tools', '/tax-tools?tab=harvest', '/cash-drag'])(
+    'warns on %s once the tax rules year is over (#12099)',
+    (path) => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date(2027, 3, 6));
+      try {
+        renderAt(path);
+        expect(screen.getByTestId('tax-rules-warning')).toHaveTextContent(
+          '2027/28'
+        );
+      } finally {
+        vi.useRealTimers();
+      }
+    }
+  );
+
   it('hides the Cash Drag tab when that page is off', () => {
     renderAt('/tax-tools', { cashdrag: false });
     expect(

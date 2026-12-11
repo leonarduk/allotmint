@@ -9,6 +9,7 @@ import {
 import {
   fetchWhatIfs,
   type FetchedWhatIfs,
+  type LongerPlan,
   type LowerGrowth,
   type WhatIfSource,
 } from '../utils/whatIfLines';
@@ -38,6 +39,25 @@ function lowerGrowth(saved: ReadyPlan): LowerGrowth | undefined {
   };
 }
 
+/** Each person planned to at least a later age, as Pension Forecast asks it. */
+function longerPlan(saved: ReadyPlan): LongerPlan | undefined {
+  const { plan, requests } = saved;
+  if (!plan) return undefined;
+  return {
+    until: Math.min(...requests.map((request) => request.deathAge)),
+    load: (age) =>
+      Promise.all(
+        plan.people.map(async (person, index) => ({
+          ...person,
+          forecast: await getPensionForecast({
+            ...requests[index],
+            deathAge: Math.max(requests[index].deathAge, age),
+          }),
+        }))
+      ),
+  };
+}
+
 /**
  * The saved plan's what-ifs, asked as Pension Forecast asks them: the plan's
  * own forecast requests with one input changed. Nothing is written.
@@ -54,6 +74,7 @@ function whatIfSource(saved: ReadyPlan): WhatIfSource | null {
       getPensionForecast({ ...requests[0], retirementAge: age }),
     personFrom: (forecast) => ({ ...own, forecast }),
     lowerGrowth: lowerGrowth(saved),
+    longerPlan: longerPlan(saved),
   };
 }
 

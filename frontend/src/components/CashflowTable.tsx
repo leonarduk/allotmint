@@ -406,7 +406,7 @@ function PersonDetail({
         </span>
       )}
       {entry.potEmpty && (
-        <span className="block text-xs text-red-600">
+        <span className={note}>
           {t('pensionForecast.combine.potEmptyCell')}
         </span>
       )}

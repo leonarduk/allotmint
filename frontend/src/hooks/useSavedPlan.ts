@@ -1,0 +1,60 @@
+import { useEffect, useMemo, useState } from 'react';
+import type { OwnerSummary } from '../types';
+import { loadSavedPlan, type SavedPlan } from '../utils/savedPlan';
+import { pensionSettingsSaved } from './usePensionSettings';
+import { usePlanGaps, type PlanGap, type PlanPerson } from './usePlanGaps';
+
+/**
+ * `owner`'s saved plan, run as Pension Forecast runs it, with the people in it
+ * and its data gaps. `saved` is null until this owner's result arrives, so one
+ * owner's figures are never shown under another's name.
+ */
+export function useSavedPlan(
+  owner: string,
+  owners: OwnerSummary[]
+): {
+  saved: SavedPlan | null;
+  people: PlanPerson[];
+  gaps: PlanGap[] | null;
+} {
+  const [result, setResult] = useState<SavedPlan | null>(null);
+  useEffect(() => {
+    if (!owner) return;
+    let current = true;
+    setResult(null);
+    // A change made on Pension Forecast just before leaving it must be in.
+    void pensionSettingsSaved()
+      .then(() => loadSavedPlan(owner, owners))
+      .then((next) => {
+        if (current) setResult(next);
+      });
+    return () => {
+      current = false;
+    };
+  }, [owner, owners]);
+  const saved = result?.owner === owner ? result : null;
+  const ready = saved?.kind === 'ready' ? saved : null;
+  const people = useMemo(
+    () =>
+      ready
+        ? [ready.owner, ready.partner].filter(Boolean).map((id) => ({
+            owner: id,
+            name: owners.find((o) => o.owner === id)?.full_name?.trim() || id,
+          }))
+        : [],
+    [ready, owners]
+  );
+  const gapBase = useMemo(
+    () =>
+      ready
+        ? {
+            owner: ready.owner,
+            settings: ready.settings,
+            people,
+            forecasts: ready.forecasts,
+          }
+        : null,
+    [ready, people]
+  );
+  return { saved, people, gaps: usePlanGaps(gapBase) };
+}

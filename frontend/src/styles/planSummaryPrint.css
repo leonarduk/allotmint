@@ -1,0 +1,39 @@
+/* Print only the plan summary sheet (#12100). Everything that is neither the
+   sheet, inside it, nor around it is left off the page. Every rule is limited
+   to a document showing the sheet, so printing other pages is unchanged. */
+@media print {
+  body:has(.plan-summary-sheet)
+    :not(
+      :has(.plan-summary-sheet),
+      .plan-summary-sheet,
+      .plan-summary-sheet *
+    ) {
+    display: none !important;
+  }
+
+  html:has(.plan-summary-sheet),
+  body:has(.plan-summary-sheet),
+  body:has(.plan-summary-sheet) :has(.plan-summary-sheet) {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-width: none !important;
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  /* Black on white on paper, whichever theme is on screen. */
+  .plan-summary-sheet,
+  .plan-summary-sheet * {
+    background: transparent !important;
+    border-color: #ccc !important;
+    color: #000 !important;
+  }
+
+  /* Links to other pages mean nothing on paper. */
+  .plan-summary-sheet a {
+    display: none !important;
+  }
+}

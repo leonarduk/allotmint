@@ -6105,6 +6105,32 @@
       "cashDrag": "Zinsverlust auf Bargeld"
     }
   },
+  "planSummary": {
+    "title": "Planübersicht",
+    "heading": "Übersicht zum Ruhestandsplan: {{names}}",
+    "prepared": "Erstellt am {{date}} mit den britischen Rentenwerten für {{year}}.",
+    "intro": "Der in der Rentenprognose gespeicherte Plan auf einer Seite, zum Teilen in der Partnerschaft oder für ein Beratungsgespräch.",
+    "preparing": "Übersicht wird erstellt…",
+    "print": "Drucken oder als PDF speichern",
+    "printHint": "Im Druckfenster „Als PDF speichern“ wählen, um eine Kopie zu behalten.",
+    "printLink": "Übersicht drucken",
+    "open": "Planübersicht öffnen",
+    "reportsDescription": "Der gespeicherte Ruhestandsplan auf einer Seite: Ergebnis, Annahmen und fehlende Daten, zum Drucken oder Speichern als PDF.",
+    "lowestBalance": "Der niedrigste Stand der Ersparnisse ist {{amount}} am Ende von {{year}}.",
+    "assumptions": "Wichtigste Annahmen",
+    "inflation": "Alle Beträge in heutigem Geld, bei {{pct}}% Inflation pro Jahr.",
+    "person": "{{name}}: Planung bis Alter {{until}}; staatliche Rente {{statePension}} pro Jahr; Rentenbeiträge {{contributions}} pro Monat, einschließlich eines Arbeitgeberanteils.",
+    "personFromAge": "{{name}}: Planung bis Alter {{until}}; staatliche Rente {{statePension}} pro Jahr ab Alter {{spa}}; Rentenbeiträge {{contributions}} pro Monat, einschließlich eines Arbeitgeberanteils.",
+    "lumpSum": "{{name}}: erwartete Einmalzahlung von {{amount}} im Jahr {{year}}.",
+    "lumpSumNamed": "{{name}}: erwartete Einmalzahlung von {{amount}} im Jahr {{year}} ({{label}}).",
+    "noLumpSums": "Es sind keine erwarteten Einmalzahlungen eingetragen.",
+    "annuity": "{{name}}: Eine für {{price}} gekaufte Leibrente zahlt ab Alter {{age}} {{amount}} pro Jahr.",
+    "forPerson": "{{name}}: {{detail}}",
+    "today": "Renten und Ersparnisse heute",
+    "pensionPot": "{{name}}: Rentenguthaben {{amount}}.",
+    "whatIfsLoading": "Was-wäre-wenn-Fälle werden berechnet…",
+    "footer": "Nur zur Information, keine Beratung. Dies sind die eigenen Ergebnisse der Prognose mit den am {{date}} gespeicherten Einstellungen."
+  },
   "planStatus": {
     "heading": "Planstatus",
     "headingFor": "Planstatus: {{names}}",

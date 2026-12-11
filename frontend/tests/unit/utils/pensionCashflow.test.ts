@@ -398,6 +398,16 @@ describe('survivor', () => {
     expect(year.people[1].tax).toBeCloseTo(1857.5, 1);
   });
 
+  it('applies a what-if spending factor to survivor spending too (#12076)', () => {
+    const rows = buildCashflow(couple(70), 30000, 2026, undefined, 0, {
+      spendingFactor: 0.9,
+    });
+    const after = rows.find((r) => r.year === 2036)!;
+    expect(after.survivor).toBe(true);
+    // Two thirds of £30,000, then 10% less.
+    expect(after.spending).toBeCloseTo(18000, 6);
+  });
+
   it('keeps a single person at full spending', () => {
     const rows = buildCashflow([couple(70)[0]], 30000, 2026);
     expect(rows.every((r) => !r.survivor && r.spending === 30000)).toBe(true);

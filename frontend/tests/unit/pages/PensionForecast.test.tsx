@@ -2875,8 +2875,23 @@ describe("PensionForecast on load (#11869)", () => {
 });
 
 describe("PensionForecast what-if comparison (#11871, #12076)", () => {
+  const forecast = {
+    forecast: [{ age: 70, income: 10000 }],
+    projected_pot_gbp: 100000,
+    pension_pot_gbp: 0,
+    current_age: 50,
+    retirement_age: 60,
+    dob: "1976-03-01",
+    earliest_retirement_age: null,
+    retirement_income_breakdown: null,
+  };
+
   /** Opens the page on a saved plan and presses the comparison button. */
-  async function compare(saved: Record<string, unknown>) {
+  async function compare(
+    saved: Record<string, unknown>,
+    respond: (args: { investmentGrowthPct?: number }) => unknown = () =>
+      forecast,
+  ) {
     mockGetOwners.mockResolvedValue([
       { owner: "alex", full_name: "Alex Example", accounts: [] },
       { owner: "sam", full_name: "Sam Example", accounts: [] },
@@ -2884,16 +2899,7 @@ describe("PensionForecast what-if comparison (#11871, #12076)", () => {
     mockGetPensionSettings.mockImplementation(async (who: string) =>
       who === "alex" ? saved : {},
     );
-    mockGetPensionForecast.mockResolvedValue({
-      forecast: [{ age: 70, income: 10000 }],
-      projected_pot_gbp: 100000,
-      pension_pot_gbp: 0,
-      current_age: 50,
-      retirement_age: 60,
-      dob: "1976-03-01",
-      earliest_retirement_age: null,
-      retirement_income_breakdown: null,
-    });
+    mockGetPensionForecast.mockImplementation(async (args) => respond(args));
     const { default: PensionForecast } = await import("@/pages/PensionForecast");
     renderWithI18n(<PensionForecast />);
     const button = await screen.findByRole("button", {
@@ -2931,6 +2937,35 @@ describe("PensionForecast what-if comparison (#11871, #12076)", () => {
     await pastSaveDelay();
     expect(mockPutPensionSettings).not.toHaveBeenCalled();
     expect(screen.getByLabelText(/investment growth/i)).toHaveValue("1");
+  });
+
+  it("works out the lower-growth line from the lower-rate forecast", async () => {
+    // Only the plan's rate leaves a pot large enough to see retirement through.
+    const series = Array.from({ length: 40 }, (_, i) => ({
+      age: 50 + i,
+      income: 0,
+    }));
+    await compare(
+      {
+        current_salary_annual: 60000,
+        current_expenses_monthly: 1000,
+        monthly_spending: 3000,
+      },
+      ({ investmentGrowthPct }) => ({
+        ...forecast,
+        forecast: series,
+        projected_pot_gbp: investmentGrowthPct === 3 ? 0 : 3000000,
+      }),
+    );
+
+    const line = (label: string) =>
+      screen.getByText(label).closest("li")?.textContent;
+    expect(line("Retiring at 60 (your plan):")).toContain(
+      "the savings reach the end of the plan",
+    );
+    expect(line("Pension investment growth 3% a year instead of 5%:")).toContain(
+      "the savings run out",
+    );
   });
 
   it("lowers the growth of both people's pots in a couple", async () => {

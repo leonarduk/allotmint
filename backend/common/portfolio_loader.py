@@ -125,6 +125,8 @@ def rebuild_account_holdings(
     owner: str,
     account: str,
     accounts_root: Path | None = None,
+    *,
+    keep_last_updated: bool = False,
 ) -> dict[str, object]:
     """Recreate ``<account>.json`` from its ``*_transactions.json`` file.
 
@@ -144,6 +146,9 @@ def rebuild_account_holdings(
     accounts_root:
         Optional override for the accounts directory; defaults to the
         configured ``config.accounts_root``.
+    keep_last_updated:
+        Leave the document's ``last_updated`` as it was, for a rebuild the
+        owner did not ask for (:func:`holdings_rebuild.keep_last_updated`).
 
     Returns
     -------
@@ -193,7 +198,10 @@ def rebuild_account_holdings(
     except ValueError:
         logger.error("Invalid account name: path traversal blocked")
         return compute_holdings_from_transactions(tx_data, owner, account)
-    out = compute_holdings_from_transactions(tx_data, owner, account, _read_existing_holdings(acct_path))
+    existing = _read_existing_holdings(acct_path)
+    out = compute_holdings_from_transactions(tx_data, owner, account, existing)
+    if keep_last_updated:
+        holdings_rebuild.keep_last_updated(out, existing)
     try:
         acct_path.write_text(json.dumps(out, indent=2))
     except OSError as exc:

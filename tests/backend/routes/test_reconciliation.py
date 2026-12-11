@@ -352,6 +352,7 @@ def test_successful_upload_records_one_run_with_counts_only(client):
     assert record.trigger == "event"
     assert record.status == "ok"
     assert record.owner == "alice"
+    assert record.report["account"] == "isa"
     assert record.summary == "1 matched, 3 differences, 0 warnings"
     assert record.report["by_kind"] == {"fee_mismatch": 1, "missing_from_ledger": 1, "cash_mismatch": 1}
     assert record.report["llm_provider"] == "ollama" and record.report["sent_to_cloud"] is False

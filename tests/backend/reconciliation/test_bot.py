@@ -40,6 +40,10 @@ def _result(rows: int = 2, diffs: int = 1) -> ReconciliationResult:
     )
 
 
+def _reconciled(**kwargs):
+    return bot.reconciled_payload(_result(**kwargs), "isa")
+
+
 def _context(payload) -> BotRunContext:
     return BotRunContext(
         run_id="r1",
@@ -64,11 +68,12 @@ def test_registered_as_owner_scoped_event_driven_ai_bot():
     assert bot.BOT_ID in {b.id for b in registry.list_bots()}
 
 
-def test_reconciled_payload_holds_counts_only():
-    payload = bot.reconciled_payload(_result())
+def test_reconciled_payload_holds_counts_and_account_only():
+    payload = _reconciled()
 
     assert payload == {
         "outcome": "reconciled",
+        "account": "isa",
         "rows": 2,
         "matched": 1,
         "differences": 1,
@@ -82,7 +87,7 @@ def test_reconciled_payload_holds_counts_only():
 
 
 def test_reconciled_run_is_ok_with_count_summary():
-    result = _run(bot.reconciled_payload(_result()))
+    result = _run(_reconciled())
 
     assert result.status == "ok"
     assert result.summary == "1 matched, 1 differences, 1 warnings"
@@ -91,7 +96,7 @@ def test_reconciled_run_is_ok_with_count_summary():
 
 
 def test_statement_with_no_rows_is_partial_not_ok():
-    result = _run(bot.reconciled_payload(_result(rows=0, diffs=0)))
+    result = _run(_reconciled(rows=0, diffs=0))
 
     assert result.status == "partial"
     assert result.summary == "No rows were read from the statement"
@@ -121,7 +126,7 @@ def test_manual_run_without_payload_is_skipped():
 
 
 def test_payload_with_extra_fields_is_refused_not_stored():
-    payload = {**bot.reconciled_payload(_result()), "message": "Debit card 3990"}
+    payload = {**_reconciled(), "message": "Debit card 3990"}
 
     result = _run(payload)
 
@@ -147,7 +152,7 @@ def test_unexpected_error_inside_run_is_recorded_as_type_only(monkeypatch):
 
 
 def test_execute_records_one_event_run_per_call():
-    payload = bot.reconciled_payload(_result())
+    payload = _reconciled()
 
     first, _ = runner.execute(bot.BOT_ID, "event", owner="alice", actor="alice", payload=payload)
     second, _ = runner.execute(bot.BOT_ID, "event", owner="alice", actor="alice", payload=payload)

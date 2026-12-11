@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   getAllowances,
   getPortfolio,
@@ -7,8 +7,18 @@ import {
   type PensionForecastSettings,
   type RetirementReadinessReport,
 } from '../api';
+import { useConfig } from '../ConfigContext';
+import {
+  buildAccountFreshness,
+  DEFAULT_STALE_AFTER_DAYS,
+  type AccountFreshness,
+} from '../lib/dataFreshness';
+import { localDateISO } from '../lib/date';
+import { loadFreshnessSources } from '../lib/freshnessSources';
 import { computeFundCharges } from '../lib/fundCharges';
 import { staleInputs } from '../components/retirementReadinessSummary';
+import { accountLabel } from '../utils/accountTypes';
+import { useDismissedAccounts } from './useDismissedAccounts';
 
 /** A person whose data the plan uses. */
 export type PlanPerson = { owner: string; name: string };
@@ -20,6 +30,10 @@ export type PlanPerson = { owner: string; name: string };
 export type PlanGap =
   | { kind: 'notSaved' }
   | { kind: 'unreadRecords'; owner: string; name: string }
+  /** An out-of-date or never reconciled account (#12075). */
+  | { kind: 'staleAccount'; name: string; row: AccountFreshness }
+  /** Some account dates could not be loaded, so none can be ruled out. */
+  | { kind: 'datesUnchecked' }
   | {
       kind: 'contributionsBelow';
       owner: string;
@@ -48,7 +62,26 @@ export type PlanGapInputs = {
   portfolios: (Portfolio | null)[];
   /** The latest readiness run; null when none is stored, undefined if unknown. */
   readiness: RetirementReadinessReport | null | undefined;
+  /** The plan's accounts, without those the user said not to flag. */
+  accounts?: AccountFreshness[];
+  /** A portfolio, ledger or the run history failed to load. */
+  datesUnchecked?: boolean;
 };
+
+function accountGaps({
+  accounts = [],
+  people,
+  datesUnchecked,
+}: PlanGapInputs): PlanGap[] {
+  const flagged: PlanGap[] = accounts
+    .filter((row) => row.stale || row.neverReconciled)
+    .map((row) => {
+      const person = people.find((p) => p.owner === row.owner);
+      const name = `${person?.name ?? row.owner} · ${accountLabel(row.account)}`;
+      return { kind: 'staleAccount', name, row };
+    });
+  return datesUnchecked ? [...flagged, { kind: 'datesUnchecked' }] : flagged;
+}
 
 /** The gaps those inputs show, most basic first. */
 export function planGaps(inputs: PlanGapInputs): PlanGap[] {
@@ -60,6 +93,7 @@ export function planGaps(inputs: PlanGapInputs): PlanGap[] {
       gaps.push({ kind: 'unreadRecords', ...person });
     }
   });
+  gaps.push(...accountGaps(inputs));
   inputs.people.forEach((person, index) => {
     const planned = inputs.allowances[index]?.planned_pension;
     if (!planned || planned.unreadable || planned.recorded_gbp == null) return;
@@ -111,35 +145,69 @@ async function latestReadiness(owner: string) {
   }
 }
 
+type GapBase = Omit<
+  PlanGapInputs,
+  'allowances' | 'portfolios' | 'readiness' | 'accounts' | 'datesUnchecked'
+>;
+
+async function loadGapData(base: GapBase) {
+  const [allowances, portfolios, readiness, sources] = await Promise.all([
+    Promise.all(base.people.map((p) => orNull(getAllowances(p.owner)))),
+    Promise.all(base.people.map((p) => orNull(getPortfolio(p.owner)))),
+    latestReadiness(base.owner),
+    loadFreshnessSources(base.people.map((p) => p.owner)),
+  ]);
+  return { allowances, portfolios, readiness, sources };
+}
+
+/** Each loaded portfolio's accounts, marked with whose they are. */
+const planAccounts = (people: PlanPerson[], portfolios: (Portfolio | null)[]) =>
+  portfolios.flatMap((portfolio, index) =>
+    (portfolio?.accounts ?? []).map((account) => ({
+      ...account,
+      owner: people[index].owner,
+    }))
+  );
+
 /**
  * The plan's data gaps, loaded in the background; null until they arrive.
  * `key` changes whenever the plan does, so stale gaps are never shown.
+ * `reloads` goes up when the same plan's account data has changed.
  */
 export function usePlanGaps(
-  base: Omit<PlanGapInputs, 'allowances' | 'portfolios' | 'readiness'> | null
+  base: GapBase | null,
+  reloads = 0
 ): PlanGap[] | null {
   const [result, setResult] = useState<{
-    base: typeof base;
-    gaps: PlanGap[];
+    base: GapBase;
+    data: Awaited<ReturnType<typeof loadGapData>>;
   } | null>(null);
+  const { dataStaleAfterDays = DEFAULT_STALE_AFTER_DAYS } = useConfig();
+  const [dismissed] = useDismissedAccounts();
   useEffect(() => {
     if (!base) return;
     let current = true;
-    Promise.all([
-      Promise.all(base.people.map((p) => orNull(getAllowances(p.owner)))),
-      Promise.all(base.people.map((p) => orNull(getPortfolio(p.owner)))),
-      latestReadiness(base.owner),
-    ]).then(([allowances, portfolios, readiness]) => {
-      if (current) {
-        setResult({
-          base,
-          gaps: planGaps({ ...base, allowances, portfolios, readiness }),
-        });
-      }
+    loadGapData(base).then((data) => {
+      if (current) setResult({ base, data });
     });
     return () => {
       current = false;
     };
-  }, [base]);
-  return result && result.base === base ? result.gaps : null;
+  }, [base, reloads]);
+  // Worked out here so a changed threshold or dismissal needs no reload.
+  return useMemo(() => {
+    if (!result || result.base !== base) return null;
+    const { sources, ...data } = result.data;
+    const accounts = buildAccountFreshness({
+      accounts: planAccounts(base.people, data.portfolios),
+      ...sources,
+      staleAfterDays: dataStaleAfterDays,
+      today: localDateISO(),
+    }).filter((row) => !dismissed.has(row.key));
+    const datesUnchecked =
+      data.portfolios.includes(null) ||
+      sources.runs === null ||
+      base.people.some((p) => !sources.transactions.has(p.owner.toLowerCase()));
+    return planGaps({ ...base, ...data, accounts, datesUnchecked });
+  }, [result, base, dataStaleAfterDays, dismissed]);
 }

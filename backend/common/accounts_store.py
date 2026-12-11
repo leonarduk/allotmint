@@ -33,8 +33,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, Iterator, List, Optional, Tuple
 
+from backend.common import holdings_rebuild, portfolio_loader
 from backend.common import portfolio as portfolio_mod
-from backend.common import portfolio_loader
 from backend.common.data_providers import DATA_BUCKET_ENV, WRITABLE_ACCOUNTS_PREFIX
 from backend.common.path_utils import safe_join
 from backend.common.portfolio_cache import invalidate_group_portfolios
@@ -287,7 +287,7 @@ class LocalAccountsStore:
             data.setdefault("holdings", [])
             data.setdefault("viewers", [])
 
-    def rebuild_portfolio(self, owner: str, account: str) -> None:
+    def rebuild_portfolio(self, owner: str, account: str, *, keep_last_updated: bool = False) -> None:
         """Rebuild holdings from transactions for the local on-disk store."""
         if self.root is None:
             logger.warning("Portfolio rebuild skipped: no local root")
@@ -295,7 +295,7 @@ class LocalAccountsStore:
         try:
             # Local file I/O only, so it runs in offline mode too: skipping it
             # left holdings stale after every transaction write.
-            portfolio_loader.rebuild_account_holdings(owner, account, self.root)
+            portfolio_loader.rebuild_account_holdings(owner, account, self.root, keep_last_updated=keep_last_updated)
             portfolio_mod.build_owner_portfolio(owner, self.root)
         except FileNotFoundError as exc:
             logger.warning("Portfolio rebuild failed: %s", sanitise_log_value(exc))
@@ -489,7 +489,7 @@ class S3AccountsStore:
             data.setdefault("holdings", [])
             data.setdefault("viewers", [])
 
-    def rebuild_portfolio(self, owner: str, account: str) -> None:
+    def rebuild_portfolio(self, owner: str, account: str, *, keep_last_updated: bool = False) -> None:
         """Rebuild holdings from transactions for the S3-backed store.
 
         ``account`` is the transactions file's own spelling; older callers
@@ -508,6 +508,8 @@ class S3AccountsStore:
         holdings_filename = f"{account.lower()}.json"
         existing = self.read_document(owner, holdings_filename)
         holdings_data = portfolio_loader.compute_holdings_from_transactions(tx_data, owner, account, existing)
+        if keep_last_updated:
+            holdings_rebuild.keep_last_updated(holdings_data, existing)
         self._put_document(owner, holdings_filename, holdings_data)
 
     def _iter_keys(self, prefix: str, *, limit: Optional[int] = None) -> Iterator[str]:

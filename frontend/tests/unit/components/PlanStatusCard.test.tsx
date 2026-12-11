@@ -1,7 +1,9 @@
 import '@/setupTests';
 import {
   cleanup,
+  fireEvent,
   render,
+  renderHook,
   screen,
   waitFor,
   within,
@@ -25,6 +27,8 @@ const api = vi.hoisted(() => ({
   getRetirementReadinessLatest: vi.fn(),
   getRetirementReadinessHistory: vi.fn(),
   getMortgageProjection: vi.fn(),
+  getTransactions: vi.fn(),
+  getBotRuns: vi.fn(),
 }));
 
 vi.mock('@/api', async () => ({
@@ -132,6 +136,9 @@ describe('plan status (#12071)', () => {
     api.getRetirementReadinessLatest.mockImplementation(notFound);
     api.getRetirementReadinessHistory.mockImplementation(notFound);
     api.getMortgageProjection.mockImplementation(notFound);
+    api.getTransactions.mockResolvedValue([]);
+    api.getBotRuns.mockResolvedValue([]);
+    window.localStorage.clear();
   });
 
   afterEach(() => {
@@ -209,6 +216,214 @@ describe('plan status (#12071)', () => {
     expect(screen.getByTestId('plan-status').textContent).not.toMatch(
       /\byou should\b|\bwe recommend\b/i
     );
+  });
+
+  const accountGap = () =>
+    screen
+      .getByTestId('plan-status')
+      .querySelector('[data-gap="staleAccount"]');
+
+  const renderDashboardCard = async () => {
+    const { default: DashboardPlanStatus } =
+      await import('@/components/DashboardPlanStatus');
+    renderWithI18n(<DashboardPlanStatus />);
+    // Every check has landed once the readiness one is listed.
+    await waitFor(() =>
+      expect(
+        screen
+          .getByTestId('plan-status')
+          .querySelector('[data-gap="readinessMissing"]')
+      ).not.toBeNull()
+    );
+  };
+
+  it('lists an account that is out of date and never reconciled (#12075)', async () => {
+    await renderDashboardCard();
+
+    expect(accountGap()).toHaveTextContent(
+      'Alex Example · ISA: Out of date; No reconciliation on record. ' +
+        'Holdings updated —, latest transaction —, last reconciled —.'
+    );
+    const links = within(accountGap() as HTMLElement);
+    expect(
+      links.getByRole('link', {
+        name: 'Reconcile a statement for Alex Example · ISA',
+      })
+    ).toHaveAttribute('href', '/?owner=alex&reconcile=isa');
+    expect(
+      links.getByRole('link', { name: 'Update Alex Example · ISA' })
+    ).toHaveAttribute('href', expect.stringContaining('/accounts'));
+  });
+
+  it('leaves out an account that is recent and reconciled', async () => {
+    api.getTransactions.mockResolvedValue([
+      { owner: 'alex', account: 'isa', date: '2026-10-01' },
+    ]);
+    api.getBotRuns.mockResolvedValue([
+      {
+        owner: 'alex',
+        status: 'ok',
+        started_at: '2026-10-02T12:00:00Z',
+        report: { account: 'isa', differences: 0 },
+      },
+    ]);
+
+    await renderDashboardCard();
+
+    expect(accountGap()).toBeNull();
+  });
+
+  it('drops an account once it is set not to be flagged', async () => {
+    const { default: DataFreshness } =
+      await import('@/components/DataFreshness');
+    await renderDashboardCard();
+    expect(accountGap()).not.toBeNull();
+    renderWithI18n(
+      <DataFreshness
+        accounts={[
+          {
+            owner: 'alex',
+            account_type: 'isa',
+            currency: 'GBP',
+            value_estimate_gbp: 1,
+            holdings: [{ ticker: 'FUND.L', name: 'Fund', units: 1 }],
+          },
+        ]}
+        ownerName={() => 'Alex Example'}
+      />
+    );
+
+    fireEvent.click(
+      await screen.findByRole('button', {
+        name: "Don't flag Alex Example · ISA",
+      })
+    );
+
+    expect(accountGap()).toBeNull();
+  });
+
+  const holding = [{ ticker: 'FUND.L', name: 'Fund', units: 1 }];
+  const planAccounts = ['isa', 'sipp'].map((account_type) => ({
+    owner: 'alex',
+    account_type,
+    currency: 'GBP',
+    value_estimate_gbp: 1,
+    holdings: holding,
+  }));
+  const cardAccounts = () =>
+    [...document.querySelectorAll('[data-gap="staleAccount"]')].map(
+      (li) => li.textContent?.split(':')[0]
+    );
+
+  it('flags the same accounts as the Dashboard list (#12075)', async () => {
+    api.getPortfolio.mockResolvedValue({ accounts: planAccounts });
+    // The SIPP is recent and reconciled; nothing confirms the ISA.
+    api.getTransactions.mockResolvedValue([
+      { owner: 'alex', account: 'sipp', date: '2026-10-01' },
+    ]);
+    api.getBotRuns.mockResolvedValue([
+      {
+        owner: 'alex',
+        status: 'ok',
+        started_at: '2026-10-02T12:00:00Z',
+        report: { account: 'sipp', differences: 0 },
+      },
+    ]);
+    const { default: DataFreshness } =
+      await import('@/components/DataFreshness');
+    await renderDashboardCard();
+    renderWithI18n(
+      <DataFreshness accounts={planAccounts} ownerName={() => 'Alex Example'} />
+    );
+    await screen.findByTestId('freshness-alex:isa');
+
+    const listed = screen
+      .getAllByTestId(/^freshness-alex:/)
+      .filter((row) =>
+        /Out of date|No reconciliation/.test(row.textContent ?? '')
+      )
+      .map((row) => row.querySelector('a')?.textContent);
+
+    expect(listed).toEqual(['Alex Example · ISA']);
+    expect(cardAccounts()).toEqual(listed);
+  });
+
+  it('checks the dates again when the Dashboard refetches the portfolio', async () => {
+    const { default: DashboardPlanStatus } =
+      await import('@/components/DashboardPlanStatus');
+    const i18n = createInstance();
+    i18n.use(initReactI18next).init({
+      lng: 'en',
+      resources: { en: { translation: en } },
+      interpolation: { escapeValue: false },
+    });
+    const tree = (accounts: typeof planAccounts) => (
+      <MemoryRouter>
+        <I18nextProvider i18n={i18n}>
+          <DashboardPlanStatus portfolioAccounts={accounts} />
+        </I18nextProvider>
+      </MemoryRouter>
+    );
+    const { rerender } = render(tree(planAccounts));
+    await waitFor(() => expect(accountGap()).not.toBeNull());
+
+    // An import adds a recent transaction, and the portfolio is fetched again.
+    api.getTransactions.mockResolvedValue([
+      { owner: 'alex', account: 'isa', date: '2026-10-05' },
+    ]);
+    rerender(tree([...planAccounts]));
+
+    await waitFor(() =>
+      expect(accountGap()?.textContent).not.toContain('Out of date')
+    );
+  });
+
+  it('still judges the loaded ledger when the other one fails', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    api.getTransactions.mockImplementation(({ owner }: { owner: string }) =>
+      owner === 'sam'
+        ? Promise.reject(new Error('offline'))
+        : Promise.resolve([])
+    );
+    const { usePlanGaps } = await import('@/hooks/usePlanGaps');
+    const base = {
+      owner: 'alex',
+      settings: SETTINGS,
+      people: [
+        { owner: 'alex', name: 'Alex Example' },
+        { owner: 'sam', name: 'Sam Example' },
+      ],
+      forecasts: [{}, {}],
+    };
+
+    const { result } = renderHook(() => usePlanGaps(base));
+    await waitFor(() => expect(result.current).not.toBeNull());
+
+    const flagged = (result.current ?? []).flatMap((gap) =>
+      gap.kind === 'staleAccount' ? [[gap.name, gap.row.stale]] : []
+    );
+    // Sam's account is never called out of date on a ledger that did not load.
+    expect(flagged).toEqual([
+      ['Alex Example · ISA', true],
+      ['Sam Example · ISA', false],
+    ]);
+    expect(result.current).toContainEqual({ kind: 'datesUnchecked' });
+    warn.mockRestore();
+  });
+
+  it('says so, rather than claiming no gaps, when dates cannot be loaded', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    api.getTransactions.mockRejectedValue(new Error('offline'));
+
+    await renderDashboardCard();
+
+    expect(
+      screen
+        .getByTestId('plan-status')
+        .querySelector('[data-gap="datesUnchecked"]')
+    ).toHaveTextContent('Some dates could not be loaded');
+    expect(screen.queryByText(en.planStatus.noGaps)).toBeNull();
+    warn.mockRestore();
   });
 
   it('links to the timeline of key dates once there is a result (#12081)', async () => {

@@ -3,7 +3,7 @@ import { getOwners } from '../api';
 import { RouteContext } from '../RouteContext';
 import { useDefaultOwner } from '../hooks/useDefaultOwner';
 import { usePlanGaps } from '../hooks/usePlanGaps';
-import type { OwnerSummary } from '../types';
+import type { Account, OwnerSummary } from '../types';
 import { sanitizeOwners } from '../utils/owners';
 import { loadSavedPlan, type SavedPlan } from '../utils/savedPlan';
 import { PlanStatusView, type PlanStatusState } from './PlanStatusCard';
@@ -17,11 +17,26 @@ const planPeople = (
     name: owners.find((o) => o.owner === owner)?.full_name?.trim() || owner,
   }));
 
+/** Goes up each time `value` is replaced, but not when it first arrives. */
+function useReplacementCount(value: unknown): number {
+  const [seen, setSeen] = useState({ value, count: 0 });
+  if (value !== undefined && value !== seen.value) {
+    const count = seen.value === undefined ? seen.count : seen.count + 1;
+    setSeen({ value, count });
+  }
+  return seen.count;
+}
+
+type Props = {
+  /** The Dashboard's accounts: the data checks run again when it refetches. */
+  portfolioAccounts?: Account[];
+};
+
 /**
  * The plan status on the Dashboard: the owner Pension Forecast opens on, with
  * their saved partner, run in the background so the Dashboard never waits.
  */
-export default function DashboardPlanStatus() {
+export default function DashboardPlanStatus({ portfolioAccounts }: Props) {
   // Read directly, so the card also renders where no route provider is set.
   const selectedOwner = useContext(RouteContext)?.selectedOwner;
   const [owners, setOwners] = useState<OwnerSummary[] | null>(null);
@@ -64,7 +79,7 @@ export default function DashboardPlanStatus() {
         : null,
     [ready, people]
   );
-  const gaps = usePlanGaps(gapBase);
+  const gaps = usePlanGaps(gapBase, useReplacementCount(portfolioAccounts));
   if (owners !== null && owners.length === 0) return null;
   const state: PlanStatusState =
     !saved || saved.owner !== owner

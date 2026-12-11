@@ -171,7 +171,8 @@ async def reconcile_statement(
     """Extract a broker statement and report how it differs from the ledger. Never writes the ledger.
 
     Each upload past the access checks records one ``statement-reconciliation``
-    run (counts only) on the Bots page, whether it succeeds or fails. A
+    run (counts, and on success the account) on the Bots page, whether it
+    succeeds or fails. A
     successful one also schedules an allowance guardian run.
     """
     owner = _validate_component(owner, "owner")
@@ -188,7 +189,7 @@ async def reconcile_statement(
         await asyncio.to_thread(_record_run, owner, identity, payload)
         raise
 
-    await asyncio.to_thread(_record_run, owner, identity, bot.reconciled_payload(result))
+    await asyncio.to_thread(_record_run, owner, identity, bot.reconciled_payload(result, account))
     _schedule_guardian_run(background_tasks, identity)
     logger.info(
         "Statement reconciliation: %s matched, %s differences, %s warnings",

@@ -371,6 +371,8 @@ export default function PensionForecast() {
   );
   const careerPathIndex = savedCareerPathIndex < 0 ? 1 : savedCareerPathIndex;
   const selectedCareerPath = careerPathOptions[careerPathIndex];
+  // The options run from the lowest growth rate to the highest, so the one
+  // before is one step lower (the "lower growth" what-if relies on this).
   const lowerCareerPath =
     careerPathIndex > 0 ? careerPathOptions[careerPathIndex - 1] : undefined;
 

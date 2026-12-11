@@ -328,6 +328,28 @@ describe('RetirementAgeComparison what-ifs (#12076)', () => {
     expect(await line(PLAN)).toBe(verdictOf(cashflow([saver]), [saver]));
   });
 
+  it('claims no outcome on a what-if line when the balance is unknown', async () => {
+    // Still working with no salary entered, so no year has a known balance.
+    const worker = {
+      ...withForecast(saver, { retirement_age: 62 }),
+      salaryGross: undefined,
+    };
+    renderComparison({ people: [worker] });
+    expect(await line(LOWER)).toBe(
+      'the savings balance is not known, so no comparison is shown.'
+    );
+  });
+
+  it('keeps the other lines when another age cannot be forecast', async () => {
+    // The default `forecastAt` here always rejects.
+    renderComparison();
+    expect(await line('Retiring at 62:')).toBe(
+      'this change could not be forecast.'
+    );
+    expect(await line(PLAN)).toBe(verdictOf(cashflow([saver]), [saver]));
+    expect(await line(LOWER)).toContain('the savings');
+  });
+
   it('follows a changed drawdown choice without comparing again', async () => {
     const owner = withForecast(saver, { projected_pot_gbp: 40000 });
     const view = renderComparison({ people: [owner] });

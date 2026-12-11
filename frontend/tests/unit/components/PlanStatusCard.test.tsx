@@ -3,6 +3,7 @@ import {
   cleanup,
   fireEvent,
   render,
+  renderHook,
   screen,
   waitFor,
   within,
@@ -362,6 +363,39 @@ describe('plan status (#12071)', () => {
     await waitFor(() =>
       expect(accountGap()?.textContent).not.toContain('Out of date')
     );
+  });
+
+  it('still judges the loaded ledger when the other one fails', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    api.getTransactions.mockImplementation(({ owner }: { owner: string }) =>
+      owner === 'sam'
+        ? Promise.reject(new Error('offline'))
+        : Promise.resolve([])
+    );
+    const { usePlanGaps } = await import('@/hooks/usePlanGaps');
+    const base = {
+      owner: 'alex',
+      settings: SETTINGS,
+      people: [
+        { owner: 'alex', name: 'Alex Example' },
+        { owner: 'sam', name: 'Sam Example' },
+      ],
+      forecasts: [{}, {}],
+    };
+
+    const { result } = renderHook(() => usePlanGaps(base));
+    await waitFor(() => expect(result.current).not.toBeNull());
+
+    const flagged = (result.current ?? []).flatMap((gap) =>
+      gap.kind === 'staleAccount' ? [[gap.name, gap.row.stale]] : []
+    );
+    // Sam's account is never called out of date on a ledger that did not load.
+    expect(flagged).toEqual([
+      ['Alex Example · ISA', true],
+      ['Sam Example · ISA', false],
+    ]);
+    expect(result.current).toContainEqual({ kind: 'datesUnchecked' });
+    warn.mockRestore();
   });
 
   it('says so, rather than claiming no gaps, when dates cannot be loaded', async () => {

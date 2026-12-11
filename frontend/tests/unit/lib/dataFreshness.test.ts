@@ -180,6 +180,15 @@ describe('reconciliationDates', () => {
     ]);
   });
 
+  it('skips a run that names no owner', () => {
+    const found = reconciliationDates(
+      [run('2026-06-05', undefined, { owner: null })],
+      TODAY
+    );
+
+    expect(found.size).toBe(0);
+  });
+
   it('ignores a future-dated run', () => {
     const row = build(account('2026-01-01'), [], [run('2026-07-15')]);
 

@@ -54,6 +54,12 @@ function formatTime(value?: string | null): string {
   return value ? new Date(value).toLocaleString() : '—';
 }
 
+/** A run dated from stored output has no real time of day, so show the date. */
+function formatLastRun(run?: BotRun | null): string {
+  if (!run?.from_stored_output) return formatTime(run?.started_at);
+  return new Date(run.started_at).toLocaleDateString();
+}
+
 export function StatusBadge({ status }: { status?: BotRunStatus | null }) {
   const { t } = useTranslation();
   const key = status ?? 'never';
@@ -158,9 +164,7 @@ function BotList({
                 <StatusBadge
                   status={bot.running ? 'running' : bot.last_run?.status}
                 />{' '}
-                <span className="text-sm">
-                  {formatTime(bot.last_run?.started_at)}
-                </span>
+                <span className="text-sm">{formatLastRun(bot.last_run)}</span>
               </td>
               <td className={tableStyles.cell}>
                 {bot.last_run?.summary ?? '—'}

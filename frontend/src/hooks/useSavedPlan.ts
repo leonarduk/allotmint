@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { OwnerSummary } from '../types';
+import { createPortfolioLoader } from '../utils/portfolioLoader';
 import { loadSavedPlan, type SavedPlan } from '../utils/savedPlan';
 import { pensionSettingsSaved } from './usePensionSettings';
 import { usePlanGaps, type PlanGap, type PlanPerson } from './usePlanGaps';
@@ -20,20 +21,27 @@ export function useSavedPlan(
   gaps: PlanGap[] | null;
 } {
   const [result, setResult] = useState<SavedPlan | null>(null);
+  // One portfolio request per person for this owner's view (#12122).
+  const view = useMemo(
+    () => ({ owner, load: createPortfolioLoader() }),
+    [owner]
+  );
   useEffect(() => {
-    if (!owner) return;
+    if (!view.owner) return;
     let current = true;
     setResult(null);
     // A change made on Pension Forecast just before leaving it must be in.
     void pensionSettingsSaved()
-      .then(() => loadSavedPlan(owner, owners))
+      .then(() =>
+        loadSavedPlan(view.owner, owners, { loadPortfolio: view.load })
+      )
       .then((next) => {
         if (current) setResult(next);
       });
     return () => {
       current = false;
     };
-  }, [owner, owners]);
+  }, [view, owners]);
   const saved = result?.owner === owner ? result : null;
   const ready = saved?.kind === 'ready' ? saved : null;
   // As the plan status builds them, so both check the same inputs (#12078).
@@ -54,5 +62,5 @@ export function useSavedPlan(
         : null,
     [ready, people]
   );
-  return { saved, people, gaps: usePlanGaps(gapBase) };
+  return { saved, people, gaps: usePlanGaps(gapBase, 0, view.load) };
 }

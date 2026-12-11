@@ -73,6 +73,9 @@ from backend.common.ttl_cache import CacheKey, TTLCache
 # minute. Matches the TTL #7575 chose for /opportunities.
 GROUP_PORTFOLIO_TTL_SECONDS = 60.0
 PERFORMANCE_INPUTS_TTL_SECONDS = 60.0
+# One page view asks for an owner's portfolio and then their pension forecast,
+# which only needs the pot out of the same build (#12122).
+OWNER_PORTFOLIO_TTL_SECONDS = 60.0
 
 _T = TypeVar("_T")
 
@@ -86,6 +89,11 @@ _GROUP_PORTFOLIO_CACHE: TTLCache[Dict[str, Any]] = TTLCache(
 _PERFORMANCE_INPUTS_CACHE: TTLCache[Any] = TTLCache(
     PERFORMANCE_INPUTS_TTL_SECONDS,
     name="performance_inputs",
+)
+
+_OWNER_PORTFOLIO_CACHE: TTLCache[Dict[str, Any]] = TTLCache(
+    OWNER_PORTFOLIO_TTL_SECONDS,
+    name="owner_portfolio",
 )
 
 _SHARING_PERFORMANCE_INPUTS: ContextVar[bool] = ContextVar("sharing_performance_inputs", default=False)
@@ -152,8 +160,36 @@ def cached_group_portfolio(
     return _GROUP_PORTFOLIO_CACHE.get_or_build(group_portfolio_cache_key(slug, pricing_date), build)
 
 
+def cached_owner_portfolio(
+    owner: str,
+    accounts_root: Hashable,
+    build: Callable[[], Dict[str, Any]],
+    *,
+    reuse_cached: bool = True,
+) -> Dict[str, Any]:
+    """Return ``owner``'s portfolio, shared with other requests for the caller's scope (#12122).
+
+    For today's stored-price valuation only: a caller asking for another
+    pricing date must not use this. ``reuse_cached=False`` is for the request
+    that serves the portfolio itself, which must read the account files afresh
+    (another process may have written them); it still shares an in-progress
+    build, and leaves its result for callers that only need a figure from it.
+    """
+
+    from backend.timeseries.cache import is_cache_only
+
+    key = (owner, str(accounts_root), access_scope(), is_cache_only())
+    return _OWNER_PORTFOLIO_CACHE.get_or_build(key, build, reuse_cached=reuse_cached)
+
+
+def invalidate_owner_portfolios() -> None:
+    """Drop every cached owner portfolio."""
+
+    _OWNER_PORTFOLIO_CACHE.clear()
+
+
 def invalidate_group_portfolios() -> None:
-    """Drop every cached group portfolio, and the shared performance inputs.
+    """Drop every cached group and owner portfolio, and the shared performance inputs.
 
     Deliberately coarse: a write to one owner changes the ``all`` group, every
     group that owner belongs to, and every ``as_of`` variant of each. Working
@@ -163,6 +199,7 @@ def invalidate_group_portfolios() -> None:
     """
 
     _GROUP_PORTFOLIO_CACHE.clear()
+    invalidate_owner_portfolios()
     invalidate_performance_inputs()
 
 
@@ -210,6 +247,9 @@ def invalidate_performance_inputs() -> None:
 __all__ = [
     "GROUP_PORTFOLIO_TTL_SECONDS",
     "access_scope",
+    "cached_owner_portfolio",
+    "invalidate_owner_portfolios",
+    "OWNER_PORTFOLIO_TTL_SECONDS",
     "PERFORMANCE_INPUTS_TTL_SECONDS",
     "cached_group_portfolio",
     "group_portfolio_cache_key",

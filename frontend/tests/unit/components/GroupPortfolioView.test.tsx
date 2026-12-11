@@ -10,6 +10,10 @@ import { MemoryRouter, useLocation, useNavigate } from "react-router-dom";
 import { WorkspaceTabsContext } from "@/contexts/workspaceTabs";
 import type { OwnerSummary } from "@/types";
 import { buildPortfolioCsv } from "@/lib/portfolioExport";
+// The card loads its own data and has its own tests; here only its place matters.
+vi.mock("@/components/DashboardPlanStatus", () => ({
+  default: () => <div data-testid="plan-status" />,
+}));
 vi.mock("@/components/TopMoversSummary", () => ({
   TopMoversSummary: () => <div data-testid="top-movers-summary" />,
 }));
@@ -877,6 +881,14 @@ describe("GroupPortfolioView", () => {
       await waitFor(() =>
         expect(sentence).toHaveTextContent("and up 15.4% over the past year."),
       );
+      // #12126: the plan status comes first, and the day's move has context.
+      const status = await screen.findByTestId("plan-status");
+      expect(status.compareDocumentPosition(screen.getByTestId("portfolio-sentence"))).toBe(
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      );
+      expect(screen.getByTestId("portfolio-day-context")).toHaveTextContent(
+        "not on one day's change",
+      );
     });
 
     it("leaves out clauses whose data is missing instead of printing zero", async () => {
@@ -892,6 +904,7 @@ describe("GroupPortfolioView", () => {
       );
       expect(sentence).toHaveTextContent(/^Your portfolio is worth £1,000\.00\.$/);
       expect(sentence).not.toHaveTextContent("0.00%");
+      expect(screen.queryByTestId("portfolio-day-context")).not.toBeInTheDocument();
     });
   });
 

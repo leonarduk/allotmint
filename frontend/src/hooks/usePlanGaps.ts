@@ -20,6 +20,7 @@ import { loadFreshnessSources } from '../lib/freshnessSources';
 import { computeFundCharges } from '../lib/fundCharges';
 import { staleInputs } from '../components/retirementReadinessSummary';
 import { accountLabel } from '../utils/accountTypes';
+import type { PortfolioLoader } from '../utils/portfolioLoader';
 import { setupGaps, type SetupGap } from '../utils/setupGaps';
 import { useDismissedAccounts } from './useDismissedAccounts';
 
@@ -192,12 +193,12 @@ type GapBase = Omit<
   | 'datesUnchecked'
 >;
 
-async function loadGapData(base: GapBase) {
+async function loadGapData(base: GapBase, load: PortfolioLoader) {
   const owners = base.people.map((p) => p.owner);
   const [allowances, portfolios, readiness, profiles, sources] =
     await Promise.all([
       Promise.all(owners.map((owner) => orNull(getAllowances(owner)))),
-      Promise.all(owners.map((owner) => orNull(getPortfolio(owner)))),
+      Promise.all(owners.map((owner) => orNull(load(owner)))),
       latestReadiness(base.owner),
       Promise.all(owners.map(profileOf)),
       loadFreshnessSources(owners),
@@ -218,10 +219,12 @@ const planAccounts = (people: PlanPerson[], portfolios: (Portfolio | null)[]) =>
  * The plan's data gaps, loaded in the background; null until they arrive.
  * `key` changes whenever the plan does, so stale gaps are never shown.
  * `reloads` goes up when the same plan's account data has changed.
+ * `loadPortfolio` shares the view's portfolio requests (#12122).
  */
 export function usePlanGaps(
   base: GapBase | null,
-  reloads = 0
+  reloads = 0,
+  loadPortfolio: PortfolioLoader = getPortfolio
 ): PlanGap[] | null {
   const [result, setResult] = useState<{
     base: GapBase;
@@ -232,13 +235,14 @@ export function usePlanGaps(
   useEffect(() => {
     if (!base) return;
     let current = true;
-    loadGapData(base).then((data) => {
+    // Changed account data is read again, not taken from the view's copy.
+    loadGapData(base, reloads ? getPortfolio : loadPortfolio).then((data) => {
       if (current) setResult({ base, data });
     });
     return () => {
       current = false;
     };
-  }, [base, reloads]);
+  }, [base, reloads, loadPortfolio]);
   // Worked out here so a changed threshold or dismissal needs no reload.
   return useMemo(() => {
     if (!result || result.base !== base) return null;

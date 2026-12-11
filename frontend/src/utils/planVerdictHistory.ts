@@ -37,7 +37,9 @@ import {
  * and last time's household: someone who has since left the plan is still
  * run, so their pot's price moves count under markets and their leaving
  * under assumptions. A person whose ledger could not be read leaves the
- * change unsplit, as their payments could not be told from price moves.
+ * change unsplit, as their payments could not be told from price moves;
+ * so do savings that could not be read, then or now, which would otherwise
+ * show as a price move.
  *
  * Every step runs the same forecast and cashflow as Pension Forecast
  * (`planVerdict`), so the verdict stored and shown is the page's own.
@@ -55,14 +57,23 @@ export type StoredPlanInputs = {
   people: StoredPerson[];
   targetAnnual: number;
   budget?: Budget;
-  savingsGbp: number;
+  /** Null when the savings could not be read; such inputs are never re-run. */
+  savingsGbp: number | null;
   drawdown: Drawdown;
   /** The savings growth rate (#12066); absent before it existed, when savings were flat. */
   savingsGrowthPct?: number;
 };
 
+/** Stored inputs that can be re-run: the savings were read. */
+export type RunnableInputs = StoredPlanInputs & { savingsGbp: number };
+
+/** The savings the verdict counts: none when they could not be read, as on the page. */
 const savingsOf = (plan: PlanInput) =>
   'total' in plan.isas ? plan.isas.total : 0;
+
+/** The savings as read, or null when they could not be. */
+const readSavings = (plan: PlanInput) =>
+  'total' in plan.isas ? plan.isas.total : null;
 
 /** The verdict's figures, from the same outlook Pension Forecast shows. */
 export function verdictFigures(
@@ -98,14 +109,14 @@ export function storedInputs(
     })),
     targetAnnual: plan.targetAnnual,
     budget: plan.budget,
-    savingsGbp: savingsOf(plan),
+    savingsGbp: readSavings(plan),
     drawdown: plan.drawdown,
     savingsGrowthPct: plan.savingsGrowthPct,
   };
 }
 
-/** Stored inputs this version can re-run, or null (none, or another shape). */
-export function readStoredInputs(value: unknown): StoredPlanInputs | null {
+/** Stored inputs this version can re-run, or null (none, another shape, or unread savings). */
+export function readStoredInputs(value: unknown): RunnableInputs | null {
   const inputs = value as Partial<StoredPlanInputs> | null;
   if (
     !inputs ||
@@ -130,7 +141,7 @@ export function readStoredInputs(value: unknown): StoredPlanInputs | null {
       person.request &&
       typeof person.request.deathAge === 'number'
   );
-  return valid ? (inputs as StoredPlanInputs) : null;
+  return valid ? (inputs as RunnableInputs) : null;
 }
 
 export type ForecastRun = (
@@ -163,7 +174,7 @@ type Rerun = (
 ) => Promise<number>;
 
 /** Last time's plan, run today with the given pots, savings and spending. */
-function rerunner(old: StoredPlanInputs, deps: SplitDeps): Rerun {
+function rerunner(old: RunnableInputs, deps: SplitDeps): Rerun {
   return async (potOf, savingsGbp, spending) => {
     const forecasts = await Promise.all(
       old.people.map((person) =>
@@ -200,7 +211,7 @@ const spendingDiffers = (a: Spending, b: Spending) =>
  * up to the whole change exactly (before rounding).
  */
 export async function splitVerdictChange(
-  previous: { lowest: number; inputs: StoredPlanInputs },
+  previous: { lowest: number; inputs: RunnableInputs },
   flows: Record<string, PlanVerdictFlows | null>,
   current: { plan: PlanInput; lowest: number },
   deps: SplitDeps
@@ -250,8 +261,9 @@ export async function splitVerdictChange(
     owners,
     current.plan.people.map((p) => p.owner)
   )
-    ? savingsOf(current.plan)
+    ? readSavings(current.plan)
     : await deps.savingsFor(owners);
+  if (savingsNow === null) throw new Error("Today's savings were not read");
   const markets = await lowestOf(potNow, savingsNow, before);
   const spending = spendingDiffers(before, now)
     ? await lowestOf(potNow, savingsNow, now)

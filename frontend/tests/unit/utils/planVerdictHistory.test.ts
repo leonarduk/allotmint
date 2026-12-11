@@ -19,6 +19,7 @@ import {
 import { DEFAULT_DRAWDOWN } from '@/utils/drawdown';
 import type { Budget } from '@/utils/expenses';
 import {
+  readStoredInputs,
   splitVerdictChange,
   storedInputs,
   trackPlanVerdict,
@@ -171,7 +172,10 @@ describe('splitting the verdict change by cause (#12079)', () => {
     const before = verdictFigures(OLD_PLAN, TODAY)!;
     const after = verdictFigures(NEW_PLAN, TODAY)!;
     const raw = await splitVerdictChange(
-      { lowest: before.lowest_balance_gbp, inputs: BASELINE.inputs },
+      {
+        lowest: before.lowest_balance_gbp,
+        inputs: readStoredInputs(BASELINE.inputs)!,
+      },
       FLOWS,
       { plan: NEW_PLAN, lowest: after.lowest_balance_gbp },
       deps()
@@ -197,7 +201,9 @@ describe('splitting the verdict change by cause (#12079)', () => {
     const faster = { ...OLD_PLAN, savingsGrowthPct: 7 };
     const before = verdictFigures(growing, TODAY)!;
     const after = verdictFigures(faster, TODAY)!;
-    const inputs = roundTrip(storedInputs(growing, [OLD_REQUEST]));
+    const inputs = readStoredInputs(
+      roundTrip(storedInputs(growing, [OLD_REQUEST]))
+    )!;
     expect(inputs.savingsGrowthPct).toBe(3);
 
     const raw = await splitVerdictChange(
@@ -302,6 +308,31 @@ describe('splitting the verdict change by cause (#12079)', () => {
           BASELINE.verdict.lowest_balance_gbp
       )
     );
+  });
+
+  it('does not count savings it could not read as a price move', async () => {
+    api.getPlanVerdictBaseline.mockResolvedValue({
+      baseline: BASELINE,
+      flows: FLOWS,
+    });
+    const noSavings: PlanInput = {
+      ...NEW_PLAN,
+      isas: { error: 'Portfolio unavailable' },
+    };
+    const change = await trackPlanVerdict(
+      ready(noSavings, NEW_REQUEST),
+      deps()
+    );
+    expect(change!.parts_gbp).toBeNull();
+
+    const stored = api.recordPlanVerdict.mock.calls[0][1];
+    // The verdict counts them as none, as Pension Forecast does...
+    expect(stored.verdict.starting_savings_gbp).toBe(0);
+    // ...but they are stored as unread, so the next visit does not split
+    // against them either.
+    expect(stored.inputs.savingsGbp).toBeNull();
+    expect(readStoredInputs(roundTrip(stored.inputs))).toBeNull();
+    expect(readStoredInputs(BASELINE.inputs)).not.toBeNull();
   });
 
   it('re-runs someone who left the plan with their own pot today, leaving the leaving to the last part', async () => {

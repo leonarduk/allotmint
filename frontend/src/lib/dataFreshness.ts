@@ -72,10 +72,12 @@ export function latestTransactionDates(
 
 /**
  * Successful reconciliations per account from the bot's run history. A run
- * that read no rows ("partial") or failed reconciled nothing.
+ * that read no rows ("partial") or failed reconciled nothing. A future-dated
+ * run (a wrong clock) is ignored, so it cannot make old data look fresh.
  */
 export function reconciliationDates(
-  runs: BotRun[]
+  runs: BotRun[],
+  today: string
 ): Map<string, Reconciliation> {
   const found = new Map<string, Reconciliation>();
   for (const run of runs) {
@@ -84,6 +86,7 @@ export function reconciliationDates(
       continue;
     }
     const day = localDateISO(new Date(run.finished_at ?? run.started_at));
+    if (day > today) continue;
     const key = accountKey(run.owner, account);
     const known = found.get(key);
     found.set(key, {
@@ -139,7 +142,7 @@ export function buildAccountFreshness({
     Array.from(transactions.values()).flat(),
     today
   );
-  const reconciliations = reconciliationDates(runs ?? []);
+  const reconciliations = reconciliationDates(runs ?? [], today);
   const cutoff = daysBefore(today, staleAfterDays);
 
   return accounts.map((account) => {

@@ -163,17 +163,39 @@ describe('latestTransactionDates', () => {
 
 describe('reconciliationDates', () => {
   it('takes successful runs only and matches accounts ignoring case', () => {
-    const found = reconciliationDates([
-      run('2026-06-05', { account: 'ISA', differences: 3 }),
-      run('2026-04-01'),
-      run('2026-06-20', { account: 'isa' }, { status: 'failed' }),
-      run('2026-06-21', { account: 'isa' }, { status: 'partial' }),
-      // Recorded before runs named the account.
-      run('2026-06-22', { differences: 0 }),
-    ]);
+    const found = reconciliationDates(
+      [
+        run('2026-06-05', { account: 'ISA', differences: 3 }),
+        run('2026-04-01'),
+        run('2026-06-20', { account: 'isa' }, { status: 'failed' }),
+        run('2026-06-21', { account: 'isa' }, { status: 'partial' }),
+        // Recorded before runs named the account.
+        run('2026-06-22', { differences: 0 }),
+      ],
+      TODAY
+    );
 
     expect(Array.from(found)).toEqual([
       ['alice:isa', { latest: '2026-06-05', latestClean: '2026-04-01' }],
     ]);
+  });
+
+  it('ignores a future-dated run', () => {
+    const row = build(account('2026-01-01'), [], [run('2026-07-15')]);
+
+    expect(row).toMatchObject({
+      lastReconciliation: null,
+      stale: true,
+      neverReconciled: true,
+    });
+  });
+
+  it('dates a run with no finish time from when it started', () => {
+    const found = reconciliationDates(
+      [run('2026-06-05', undefined, { finished_at: null })],
+      TODAY
+    );
+
+    expect(found.get('alice:isa')?.latest).toBe('2026-06-05');
   });
 });

@@ -1905,7 +1905,8 @@
       "basis": "Les revenus des comparaisons année par année et du tableau des flux s'entendent après impôt sur le revenu estimé, avec 25 % de chaque retrait de votre propre capital exonérés. Les revenus ventilés par source s'entendent avant impôt. Tous les montants sont en valeur actuelle avec une inflation de {{inflation}} %.",
       "basisStaged": "Les revenus des comparaisons année par année et du tableau des flux s'entendent après impôt sur le revenu estimé, avec la part non imposable prélevée en versements annuels. Les revenus ventilés par source s'entendent avant impôt. Tous les montants sont en valeur actuelle avec une inflation de {{inflation}} %.",
       "potEmpty": "Le capital retraite de {{name}} est épuisé en {{year}} ; il ne verse plus rien ensuite.",
-      "potEmptyCell": "Capital épuisé",
+      "potDrawn": "Le capital retraite de {{name}} est entièrement retiré en {{year}}, comme le prévoit l'ordre des retraits ; il ne verse plus rien ensuite.",
+      "potEmptyCell": "Capital entièrement retiré",
       "balanceNegative": "L'épargne cumulée passe sous zéro en {{year}} : les dépenses dépassent ce que couvrent revenus et épargne.",
       "balanceUnknown": "L'épargne cumulée n'est pas affichée à partir de {{year}} : saisissez le salaire ou les dépenses actuelles manquants.",
       "afterTax": "après {{tax}} d'impôt",
@@ -3523,7 +3524,13 @@
     "estimatedCount_one": "{{count}} position utilise un coût estimé : le cours du jour où il a été fixé, pas un prix d'achat.",
     "estimatedCount_other": "{{count}} positions utilisent un coût estimé : le cours du jour où il a été fixé, pas un prix d'achat."
   },
+  "severity": {
+    "info": "Information :",
+    "check": "À vérifier :",
+    "problem": "Problème :"
+  },
   "portfolioSentence": {
+    "dayContext": "Votre plan de retraite s'apprécie sur toute sa durée, et non sur la variation d'une seule journée.",
     "valueOnly": "Votre portefeuille vaut {{value}}.",
     "withDay": "Votre portefeuille vaut {{value}} — {{day}} aujourd'hui.",
     "withYear": "Votre portefeuille vaut {{value}} — {{year}} sur l'année écoulée.",

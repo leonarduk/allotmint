@@ -34,6 +34,7 @@ import { savingsVerdictText } from '../lib/savingsVerdictText';
 import { planRows } from '../utils/savedPlan';
 import AnnuitySummary from './AnnuitySummary';
 import PensionIncomeBreakdownTable from './PensionIncomeBreakdownTable';
+import SeverityNote, { type NoteLevel } from './SeverityNote';
 import type { IsaSavings } from '../utils/isaSavings';
 import { DEFAULT_DRAWDOWN, type Drawdown } from '../utils/drawdown';
 import { savingsGrowthText } from '../utils/savingsGrowth';
@@ -182,12 +183,9 @@ export default function CombinedPensionCashflow({
         )}
       </p>
       {missingBudget && (
-        <p
-          role="alert"
-          className="rounded-2xl border border-yellow-300 bg-yellow-50 px-4 py-3 text-sm text-yellow-900"
-        >
+        <SeverityNote level="check">
           {t('pensionForecast.combine.missingBudget')}
-        </p>
+        </SeverityNote>
       )}
       <Warnings rows={rows} people={people} />
       {'total' in isas ? (
@@ -197,9 +195,9 @@ export default function CombinedPensionCashflow({
           })}
         </p>
       ) : (
-        <p role="alert" className="text-sm text-red-600">
+        <SeverityNote level="check">
           {t('pensionForecast.combine.isaFailed', { error: isas.error })}
-        </p>
+        </SeverityNote>
       )}
       <CashflowChart
         rows={rows}
@@ -458,7 +456,11 @@ function Verdict({
   );
 }
 
-/** Years in which a pot or the savings can no longer be relied on. */
+/**
+ * Pots drawn to nothing, and years where spending is not covered or cannot be
+ * worked out. Only uncovered spending is a problem (#12126): while the plan
+ * lasts, an emptied pot is the withdrawals doing what they were set to do.
+ */
 function Warnings({
   rows,
   people,
@@ -471,28 +473,36 @@ function Warnings({
     people.find((person) => person.owner === owner)?.name ?? owner;
   const negative = rows.find((row) => isShortfall(row.balance));
   const unknown = rows.find((row) => row.balance === null);
+  // An unknown balance cannot show that the plan lasts.
+  const lasts = !negative && !unknown;
+  const note = (level: NoteLevel, text: string) => ({ level, text });
   const warnings = [
     ...rows.flatMap((row) =>
       row.emptied.map((owner) =>
-        t('pensionForecast.combine.potEmpty', {
-          name: nameOf(owner),
-          year: row.year,
-        })
+        note(
+          lasts ? 'info' : 'check',
+          t(`pensionForecast.combine.${lasts ? 'potDrawn' : 'potEmpty'}`, {
+            name: nameOf(owner),
+            year: row.year,
+          })
+        )
       )
     ),
     negative &&
-      t('pensionForecast.combine.balanceNegative', { year: negative.year }),
+      note(
+        'problem',
+        t('pensionForecast.combine.balanceNegative', { year: negative.year })
+      ),
     unknown &&
-      t('pensionForecast.combine.balanceUnknown', { year: unknown.year }),
-  ].filter((warning): warning is string => !!warning);
-  return warnings.map((warning) => (
-    <p
-      key={warning}
-      role="alert"
-      className="rounded-2xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900"
-    >
-      {warning}
-    </p>
+      note(
+        'check',
+        t('pensionForecast.combine.balanceUnknown', { year: unknown.year })
+      ),
+  ].filter((warning) => !!warning);
+  return warnings.map(({ level, text }) => (
+    <SeverityNote key={text} level={level}>
+      {text}
+    </SeverityNote>
   ));
 }
 
@@ -944,18 +954,14 @@ function MortgageLineWarnings({
 }) {
   const { t } = useTranslation();
   return mortgageLinesAfter(budget?.expense_items, clearYear).map((item, i) => (
-    <p
-      key={`${item.label}-${i}`}
-      role="alert"
-      className="rounded-2xl border border-yellow-300 bg-yellow-50 px-4 py-3 text-sm text-yellow-900"
-    >
+    <SeverityNote key={`${item.label}-${i}`} level="check">
       {t(
         item.end_year == null
           ? 'pensionForecast.wealth.mortgageLineNoEnd'
           : 'pensionForecast.wealth.mortgageLineEndsLate',
         { item: item.label, endYear: item.end_year, clearYear }
       )}
-    </p>
+    </SeverityNote>
   ));
 }
 
@@ -1095,7 +1101,7 @@ function PersonCell({
         </span>
       )}
       {entry.potEmpty && (
-        <span className="block text-xs text-red-600">
+        <span className={note}>
           {t('pensionForecast.combine.potEmptyCell')}
         </span>
       )}

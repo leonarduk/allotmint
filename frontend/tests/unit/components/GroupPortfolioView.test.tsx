@@ -877,6 +877,14 @@ describe("GroupPortfolioView", () => {
       await waitFor(() =>
         expect(sentence).toHaveTextContent("and up 15.4% over the past year."),
       );
+      // #12126: the plan status comes first, and the day's move has context.
+      const status = await screen.findByTestId("plan-status");
+      expect(status.compareDocumentPosition(screen.getByTestId("portfolio-sentence"))).toBe(
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      );
+      expect(screen.getByTestId("portfolio-day-context")).toHaveTextContent(
+        "not on one day's change",
+      );
     });
 
     it("leaves out clauses whose data is missing instead of printing zero", async () => {
@@ -892,6 +900,7 @@ describe("GroupPortfolioView", () => {
       );
       expect(sentence).toHaveTextContent(/^Your portfolio is worth £1,000\.00\.$/);
       expect(sentence).not.toHaveTextContent("0.00%");
+      expect(screen.queryByTestId("portfolio-day-context")).not.toBeInTheDocument();
     });
   });
 

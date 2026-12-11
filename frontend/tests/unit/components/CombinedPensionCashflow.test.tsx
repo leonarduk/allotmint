@@ -318,9 +318,49 @@ describe('CombinedPensionCashflow', () => {
     expect(text).toContain('Enter the missing salary or current expenses');
   });
 
-  it('warns when a pot runs out', () => {
-    const text = cashflowText([person({ pot: 20000, drawdown: 50000 })]);
-    expect(text).toContain('The pension pot of Alex runs out in');
+  describe('severity of the notes (#12126)', () => {
+    const notes = (level: string) =>
+      Array.from(
+        document.querySelectorAll(`[data-level="${level}"]`),
+        (node) => node.textContent ?? ''
+      );
+    const emptied = () => [person({ pot: 20000, drawdown: 50000 })];
+
+    it('shows a pot emptied while the plan lasts as information', () => {
+      // The withdrawal order uses up a small pot while the partner's pot and
+      // income cover the spending.
+      renderWithI18n(
+        <CombinedPensionCashflow
+          people={[
+            ...emptied(),
+            person({ owner: 'beth', name: 'Beth', pot: 2000000 }),
+          ]}
+          targetAnnual={20000}
+          isas={{ total: 0 }}
+          drawdown={{ ...DEFAULT_DRAWDOWN, order: 'allowance_first' }}
+          formatMoney={(value) => `£${value.toFixed(2)}`}
+        />
+      );
+      expect(notes('info')).toEqual([
+        expect.stringMatching(
+          /^Information: The pension pot of Alex is fully drawn in \d{4}, as the withdrawal order plans/
+        ),
+      ]);
+      expect(notes('problem')).toEqual([]);
+      expect(document.querySelector('[role="alert"]')).toBeNull();
+    });
+
+    it('keeps uncovered spending as the only alert', () => {
+      cashflowText(emptied());
+      const alerts = document.querySelectorAll('[role="alert"]');
+      expect(alerts).toHaveLength(1);
+      expect(alerts[0].getAttribute('data-level')).toBe('problem');
+      expect(alerts[0].textContent).toContain('Problem:');
+      expect(notes('check')).toEqual([
+        expect.stringContaining('The pension pot of Alex runs out in'),
+      ]);
+      expect(notes('info')).toEqual([]);
+    });
   });
 
   // #11569: with no budget the working years had no spending to compare with,
@@ -727,8 +767,7 @@ describe('CombinedPensionCashflow chart legend (#12014)', () => {
     ['Alex', 'Beth'],
     ['Beth', 'Alex'],
   ])('lists %s then %s, as their ages are listed', async (first, second) => {
-    const people =
-      first === 'Alex' ? [alex(), beth()] : [beth(), alex()];
+    const people = first === 'Alex' ? [alex(), beth()] : [beth(), alex()];
     const { container } = renderWithI18n(
       <CombinedPensionCashflow
         people={people}

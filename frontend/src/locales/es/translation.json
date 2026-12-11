@@ -1905,7 +1905,8 @@
       "basis": "Los ingresos de las comparaciones año a año y de la tabla de flujo de caja son netos del impuesto sobre la renta estimado, con el 25 % de cada retirada de su propio fondo libre de impuestos. Los ingresos desglosados por fuente son antes de impuestos. Todas las cifras están en dinero de hoy con una inflación del {{inflation}} %.",
       "basisStaged": "Los ingresos de las comparaciones año a año y de la tabla de flujo de caja son netos del impuesto sobre la renta estimado, con el efectivo libre de impuestos retirado en plazos anuales. Los ingresos desglosados por fuente son antes de impuestos. Todas las cifras están en dinero de hoy con una inflación del {{inflation}} %.",
       "potEmpty": "El fondo de pensión de {{name}} se agota en {{year}}; a partir de entonces no paga nada.",
-      "potEmptyCell": "Fondo agotado",
+      "potDrawn": "El fondo de pensión de {{name}} se retira por completo en {{year}}, como prevé el orden de retiradas; a partir de entonces no paga nada.",
+      "potEmptyCell": "Fondo retirado por completo",
       "balanceNegative": "El saldo ahorrado cae por debajo de cero en {{year}}: el gasto supera lo que cubren ingresos y ahorros.",
       "balanceUnknown": "El saldo ahorrado no se muestra desde {{year}}: indica el sueldo o los gastos actuales que faltan.",
       "afterTax": "tras {{tax}} de impuestos",
@@ -3523,7 +3524,13 @@
     "estimatedCount_one": "{{count}} posición usa un coste estimado: el precio de mercado del día en que se fijó, no un precio de compra.",
     "estimatedCount_other": "{{count}} posiciones usan un coste estimado: el precio de mercado del día en que se fijó, no un precio de compra."
   },
+  "severity": {
+    "info": "Información:",
+    "check": "Revise esto:",
+    "problem": "Problema:"
+  },
   "portfolioSentence": {
+    "dayContext": "Su plan de jubilación se evalúa en toda su duración, no por el cambio de un solo día.",
     "valueOnly": "Su cartera vale {{value}}.",
     "withDay": "Su cartera vale {{value}}: {{day}} hoy.",
     "withYear": "Su cartera vale {{value}}: {{year}} en el último año.",

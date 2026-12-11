@@ -1905,7 +1905,8 @@
       "basis": "Il reddito nei confronti anno per anno e nella tabella dei flussi di cassa è al netto dell'imposta sul reddito stimata, con il 25% di ogni prelievo dal proprio fondo esente. Il reddito suddiviso per fonte è al lordo delle imposte. Tutte le cifre sono in valore odierno con inflazione al {{inflation}}%.",
       "basisStaged": "Il reddito nei confronti anno per anno e nella tabella dei flussi di cassa è al netto dell'imposta sul reddito stimata, con la quota esente prelevata in rate annuali. Il reddito suddiviso per fonte è al lordo delle imposte. Tutte le cifre sono in valore odierno con inflazione al {{inflation}}%.",
       "potEmpty": "Il montante pensionistico di {{name}} si esaurisce nel {{year}}; dopo non paga più nulla.",
-      "potEmptyCell": "Montante esaurito",
+      "potDrawn": "Il montante pensionistico di {{name}} viene prelevato interamente nel {{year}}, come previsto dall'ordine dei prelievi; dopo non paga più nulla.",
+      "potEmptyCell": "Montante interamente prelevato",
       "balanceNegative": "Il saldo risparmi scende sotto zero nel {{year}}: la spesa supera quanto coprono reddito e risparmi.",
       "balanceUnknown": "Il saldo risparmi non è mostrato dal {{year}}: inserisci lo stipendio o le spese attuali mancanti.",
       "afterTax": "dopo {{tax}} di imposte",
@@ -3523,7 +3524,13 @@
     "estimatedCount_one": "{{count}} posizione usa un costo stimato: il prezzo di mercato del giorno in cui è stato fissato, non un prezzo di acquisto.",
     "estimatedCount_other": "{{count}} posizioni usano un costo stimato: il prezzo di mercato del giorno in cui è stato fissato, non un prezzo di acquisto."
   },
+  "severity": {
+    "info": "Informazione:",
+    "check": "Da controllare:",
+    "problem": "Problema:"
+  },
   "portfolioSentence": {
+    "dayContext": "Il piano pensionistico si valuta sull'intera durata, non sulla variazione di un solo giorno.",
     "valueOnly": "Il tuo portafoglio vale {{value}}.",
     "withDay": "Il tuo portafoglio vale {{value}} — {{day}} oggi.",
     "withYear": "Il tuo portafoglio vale {{value}} — {{year}} nell'ultimo anno.",

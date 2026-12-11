@@ -1905,7 +1905,8 @@
       "basis": "Das Einkommen in den Jahresvergleichen und in der Cashflow-Tabelle versteht sich nach geschätzter Einkommensteuer, wobei 25 % jeder Entnahme aus dem eigenen Topf steuerfrei sind. Das nach Quellen aufgeschlüsselte Einkommen versteht sich vor Steuern. Alle Beträge in heutigem Geld bei {{inflation}} % Inflation.",
       "basisStaged": "Das Einkommen in den Jahresvergleichen und in der Cashflow-Tabelle versteht sich nach geschätzter Einkommensteuer, wobei der steuerfreie Betrag in jährlichen Raten entnommen wird. Das nach Quellen aufgeschlüsselte Einkommen versteht sich vor Steuern. Alle Beträge in heutigem Geld bei {{inflation}} % Inflation.",
       "potEmpty": "Der Rententopf von {{name}} ist {{year}} aufgebraucht; danach zahlt er nichts mehr.",
-      "potEmptyCell": "Topf leer",
+      "potDrawn": "Der Rententopf von {{name}} wird {{year}} vollständig entnommen, wie in der Entnahmereihenfolge vorgesehen; danach zahlt er nichts mehr.",
+      "potEmptyCell": "Topf vollständig entnommen",
       "balanceNegative": "Das Sparguthaben fällt {{year}} unter null: Die Ausgaben übersteigen, was Einkommen und Ersparnisse decken.",
       "balanceUnknown": "Das Sparguthaben wird ab {{year}} nicht angezeigt: Fehlendes Gehalt oder aktuelle Ausgaben eintragen.",
       "afterTax": "nach {{tax}} Steuer",
@@ -3523,7 +3524,13 @@
     "estimatedCount_one": "{{count}} Position verwendet geschätzte Kosten: den Marktpreis am Tag der Festlegung, keinen Kaufpreis.",
     "estimatedCount_other": "{{count}} Positionen verwenden geschätzte Kosten: den Marktpreis am Tag der Festlegung, keinen Kaufpreis."
   },
+  "severity": {
+    "info": "Information:",
+    "check": "Bitte prüfen:",
+    "problem": "Problem:"
+  },
   "portfolioSentence": {
+    "dayContext": "Ihr Ruhestandsplan wird über seine gesamte Laufzeit beurteilt, nicht anhand der Veränderung eines Tages.",
     "valueOnly": "Ihr Portfolio ist {{value}} wert.",
     "withDay": "Ihr Portfolio ist {{value}} wert — heute {{day}}.",
     "withYear": "Ihr Portfolio ist {{value}} wert — im vergangenen Jahr {{year}}.",

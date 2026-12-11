@@ -1905,7 +1905,8 @@
       "basis": "O rendimento nas comparações ano a ano e na tabela de fluxo de caixa é após o imposto sobre o rendimento estimado, com 25% de cada levantamento do seu próprio fundo isento de imposto. O rendimento discriminado por fonte é antes de impostos. Todos os valores estão em dinheiro de hoje com uma inflação de {{inflation}}%.",
       "basisStaged": "O rendimento nas comparações ano a ano e na tabela de fluxo de caixa é após o imposto sobre o rendimento estimado, com o montante isento levantado em prestações anuais. O rendimento discriminado por fonte é antes de impostos. Todos os valores estão em dinheiro de hoje com uma inflação de {{inflation}}%.",
       "potEmpty": "O fundo de pensão de {{name}} esgota-se em {{year}}; depois disso não paga nada.",
-      "potEmptyCell": "Fundo esgotado",
+      "potDrawn": "O fundo de pensão de {{name}} é totalmente levantado em {{year}}, como previsto na ordem de levantamentos; depois disso não paga nada.",
+      "potEmptyCell": "Fundo totalmente levantado",
       "balanceNegative": "O saldo poupado fica abaixo de zero em {{year}}: a despesa excede o que o rendimento e as poupanças cobrem.",
       "balanceUnknown": "O saldo poupado não é apresentado a partir de {{year}}: indique o salário ou as despesas atuais em falta.",
       "afterTax": "após {{tax}} de imposto",
@@ -3523,7 +3524,13 @@
     "estimatedCount_one": "{{count}} posição usa um custo estimado: o preço de mercado do dia em que foi definido, não um preço de compra.",
     "estimatedCount_other": "{{count}} posições usam um custo estimado: o preço de mercado do dia em que foi definido, não um preço de compra."
   },
+  "severity": {
+    "info": "Informação:",
+    "check": "Verifique isto:",
+    "problem": "Problema:"
+  },
   "portfolioSentence": {
+    "dayContext": "O seu plano de reforma é avaliado em toda a sua duração, não pela variação de um só dia.",
     "valueOnly": "A sua carteira vale {{value}}.",
     "withDay": "A sua carteira vale {{value}} — {{day}} hoje.",
     "withYear": "A sua carteira vale {{value}} — {{year}} no último ano.",

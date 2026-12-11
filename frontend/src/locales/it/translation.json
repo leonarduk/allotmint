@@ -3635,6 +3635,10 @@
       "lumpSumColumn": "Una tantum",
       "spending": "Spese",
       "leftOver": "Residuo",
+      "savingsGrowth": "Crescita annua dei risparmi",
+      "savingsGrowthFlat": "Nessuna: invariati in denaro di oggi",
+      "growthColumn": "Crescita dei risparmi",
+      "stepGrowth": "Ciò che resta nei risparmi dopo ogni anno cresce poi del {{pct}}% l'anno al lordo dell'inflazione, per la parte dell'anno conteggiata. Un saldo pari a zero o negativo non cresce.",
       "savingsEnd": "Risparmi a fine anno",
       "savingsWithoutLumpSums": "Risparmi senza una tantum",
       "editForecast": "Previsione pensione: età, contributi, stipendio, spese, una tantum e prelievi"

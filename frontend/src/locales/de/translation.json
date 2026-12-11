@@ -3635,6 +3635,10 @@
       "lumpSumColumn": "Einmalzahlungen",
       "spending": "Ausgaben",
       "leftOver": "Übrig",
+      "savingsGrowth": "Wachstum der Ersparnisse pro Jahr",
+      "savingsGrowthFlat": "Keines: in heutigem Geldwert unverändert",
+      "growthColumn": "Wachstum der Ersparnisse",
+      "stepGrowth": "Was nach jedem Jahr an Ersparnissen übrig ist, wächst dann mit {{pct}} % pro Jahr vor Inflation, für den gezählten Teil des Jahres. Ein Guthaben von null oder weniger wächst nicht.",
       "savingsEnd": "Ersparnisse am Jahresende",
       "savingsWithoutLumpSums": "Ersparnisse ohne Einmalzahlungen",
       "editForecast": "Rentenprognose: Alter, Beiträge, Gehalt, Ausgaben, Einmalzahlungen und Entnahme"

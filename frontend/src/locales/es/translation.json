@@ -3635,6 +3635,10 @@
       "lumpSumColumn": "Cantidades únicas",
       "spending": "Gastos",
       "leftOver": "Sobrante",
+      "savingsGrowth": "Crecimiento anual de los ahorros",
+      "savingsGrowthFlat": "Ninguno: constantes en dinero de hoy",
+      "growthColumn": "Crecimiento de los ahorros",
+      "stepGrowth": "Lo que queda en ahorros tras cada año crece después un {{pct}} % anual antes de la inflación, por la parte del año contada. Un saldo de cero o menos no crece.",
       "savingsEnd": "Ahorros al final del año",
       "savingsWithoutLumpSums": "Ahorros sin cantidades únicas",
       "editForecast": "Previsión de pensión: edades, aportaciones, sueldo, gastos, cantidades únicas y retiradas"

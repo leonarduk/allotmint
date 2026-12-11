@@ -3814,6 +3814,8 @@ export interface PensionForecastSettings {
   state_pension_annual?: number;
   monthly_savings?: number;
   employer_contribution_monthly?: number;
+  /** ISO date the saved contribution started; only used for planned-to-date. */
+  contribution_start_date?: string;
   monthly_spending?: number;
   household?: "single" | "couple";
   career_path?: "steady" | "balanced" | "accelerated";
@@ -5193,6 +5195,8 @@ export interface BotRun {
   tokens_in?: number | null;
   tokens_out?: number | null;
   cost_usd?: number | null;
+  /** Not a recorded run: dated from stored output, so only the date is real. */
+  from_stored_output?: boolean;
 }
 
 export interface BotSummary {

@@ -1763,6 +1763,15 @@
       "ruleFlat": "The savings balance starts from today's ISA value and keeps its value in today's money",
       "ruleRate": "The savings balance starts from today's ISA value and grows at {{rate}}% a year before inflation on what is left after each year's money in and out; a balance below zero does not grow"
     },
+    "contributionGap": {
+      "short": "{{name}}: recorded pension contributions this tax year are {{recorded}}, well below the {{planned}} planned to date. The projection uses the contribution set on this page, not the recorded amount. This page cannot tell whether the contributions were not made or were not recorded.",
+      "unknown": "{{name}}: recorded pension contributions could not be compared with the plan.",
+      "link": "See Tax & Cash"
+    },
+    "contributionStart": {
+      "label": "Contributions started on (optional)",
+      "helper": "Used only to work out what is planned to date this tax year, not the projection. A saved contribution schedule uses its own start dates."
+    },
     "cash": {
       "salary": "{{name}}: gross salary (£/yr, before tax)",
       "helper": "Salary before tax, paid until retirement. Your own pension contribution counts including tax relief.",

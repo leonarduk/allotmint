@@ -41,6 +41,10 @@ const mockGetPortfolio = vi.hoisted(() => vi.fn());
 const mockGetPensionProfile = vi.hoisted(() => vi.fn());
 const mockGetPensionSettings = vi.hoisted(() => vi.fn());
 const mockPutPensionSettings = vi.hoisted(() => vi.fn());
+// No saved plan to compare with, so no contribution-gap note (#12049).
+const mockGetAllowances = vi.hoisted(() =>
+  vi.fn(async () => ({ planned_pension: null })),
+);
 
 vi.mock("@/api", async () => {
   const actual = await vi.importActual<typeof import("@/api")>("@/api");
@@ -52,6 +56,7 @@ vi.mock("@/api", async () => {
     getPensionProfile: mockGetPensionProfile,
     getPensionSettings: mockGetPensionSettings,
     putPensionSettings: mockPutPensionSettings,
+    getAllowances: mockGetAllowances,
   };
 });
 
@@ -219,6 +224,28 @@ describe("PensionForecast page", () => {
       expect(mockPutPensionSettings).toHaveBeenCalledWith("alex", {
         death_age: 95,
         monthly_savings: 500,
+      }),
+    );
+  });
+
+  it("saves the date contributions started (#12049)", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+    ]);
+    mockGetPensionSettings.mockResolvedValue({ death_age: 95 });
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+
+    await screen.findByDisplayValue("95");
+    fireEvent.change(screen.getByLabelText(/contributions started on/i), {
+      target: { value: "2026-09-01" },
+    });
+
+    await waitFor(() =>
+      expect(mockPutPensionSettings).toHaveBeenCalledWith("alex", {
+        death_age: 95,
+        contribution_start_date: "2026-09-01",
       }),
     );
   });

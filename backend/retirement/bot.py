@@ -26,14 +26,15 @@ from __future__ import annotations
 
 import logging
 from datetime import datetime
-from typing import Any, Dict, List, Mapping, Optional
+from typing import Any, Callable, Dict, List, Mapping, Optional
 
 from backend.bots import runner
 from backend.bots.digest_models import Severity
 from backend.bots.registry import BotKind, BotRunContext, BotScope, BotSettings, RunResult, RunStatus, Schedule
 from backend.bots.run_records import DIGEST_ITEMS_KEY, digest_item
+from backend.bots.stored_output import StoredOutput, parse_day
 from backend.logging_setup import sanitise_log_value
-from backend.retirement import readiness
+from backend.retirement import history, readiness
 
 logger = logging.getLogger(__name__)
 
@@ -45,8 +46,10 @@ QUARTERLY = Schedule(hour=9, day=1, months=(1, 4, 7, 10))
 
 
 def _owners(context: BotRunContext) -> List[str]:
-    if context.owner:
-        return [context.owner]
+    return [context.owner] if context.owner else _plan_owners()
+
+
+def _plan_owners() -> List[str]:
     from backend.common.investment_plan import plan_owners
 
     # The same data root readiness.run reads each plan from.
@@ -175,6 +178,17 @@ class RetirementReadinessBot:
 
     def default_settings(self) -> Dict[str, Any]:
         return {"enabled": True, "cadence": "monthly"}
+
+    def latest_stored_output(self, can_view: Callable[[str], bool]) -> Optional[StoredOutput]:
+        """The newest stored readiness report among the owners ``can_view`` accepts."""
+
+        newest: Optional[StoredOutput] = None
+        for owner in filter(can_view, _plan_owners()):
+            report = history.latest_run(owner)
+            day = parse_day(report.get("run_date")) if report else None
+            if day and (newest is None or day > newest.day):
+                newest = StoredOutput(day, owner, "Stored readiness report")
+        return newest
 
     def run(self, context: BotRunContext, settings: BotSettings) -> RunResult:
         ran = 0

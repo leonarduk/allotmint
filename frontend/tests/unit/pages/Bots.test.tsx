@@ -272,6 +272,21 @@ describe('Bots page', () => {
     expect(screen.getByText('(disabled)')).toBeInTheDocument();
   });
 
+  it('shows only the date for a run dated from stored output (#12050)', async () => {
+    const stored: BotRun = {
+      ...lastRun,
+      from_stored_output: true,
+      started_at: '2026-10-09T12:00:00Z',
+    };
+    api.getBots.mockResolvedValue([{ ...bots[0], last_run: stored }]);
+    render(<Bots />, { wrapper: MemoryRouter });
+
+    const date = new Date(stored.started_at).toLocaleDateString(undefined, {
+      timeZone: 'UTC',
+    });
+    expect(await screen.findByText(date)).toBeInTheDocument();
+  });
+
   it('says when a bot is not scheduled on this server and flags overdue ones (#10925)', async () => {
     api.getBots.mockResolvedValue([
       { ...bots[0], scheduled_here: true, overdue: true },

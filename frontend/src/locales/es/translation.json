@@ -1769,6 +1769,15 @@
       "ruleFlat": "El saldo ahorrado parte del valor actual de las ISA y conserva ese valor en dinero de hoy",
       "ruleRate": "El saldo ahorrado parte del valor actual de las ISA y crece un {{rate}} % anual antes de inflación sobre lo que queda tras las entradas y salidas de cada año; un saldo negativo no crece"
     },
+    "contributionGap": {
+      "short": "{{name}}: las aportaciones a la pensión registradas este año fiscal son {{recorded}}, muy por debajo de los {{planned}} previstos hasta la fecha. La proyección usa la aportación fijada en esta página, no el importe registrado. Esta página no puede saber si las aportaciones no se hicieron o no se registraron.",
+      "unknown": "{{name}}: no se pudieron comparar las aportaciones registradas con el plan.",
+      "link": "Ver Impuestos y efectivo"
+    },
+    "contributionStart": {
+      "label": "Fecha de inicio de las aportaciones (opcional)",
+      "helper": "Solo se usa para calcular lo previsto hasta la fecha en este año fiscal, no la proyección. Un calendario de aportaciones guardado usa sus propias fechas de inicio."
+    },
     "cash": {
       "salary": "{{name}}: salario bruto (£/año, antes de impuestos)",
       "helper": "Salario antes de impuestos, cobrado hasta la jubilación. Tu aportación a la pensión cuenta con la desgravación incluida.",

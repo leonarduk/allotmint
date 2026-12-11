@@ -9,6 +9,7 @@ changed are stored, so untouched ones keep following the page's defaults
 from __future__ import annotations
 
 import json
+from datetime import date
 from pathlib import Path
 from typing import Any, Literal, Optional
 
@@ -113,6 +114,9 @@ class PensionForecastSettings(BaseModel):
     employer_basis: Optional[Literal["amount", "percent"]] = None
     savings_percent: Optional[float] = Field(None, ge=0, le=100)
     employer_percent: Optional[float] = Field(None, ge=0, le=100)
+    #: When the saved contribution started. Only used to work out what is planned
+    #: to date this tax year; the projection does not read it.
+    contribution_start_date: Optional[date] = None
     monthly_spending: Optional[float] = Field(None, ge=0, allow_inf_nan=False)
     household: Optional[Literal["single", "couple"]] = None
     #: Another owner whose forecast is combined with this one; absent means plan alone.

@@ -1769,6 +1769,15 @@
       "ruleFlat": "Il saldo risparmi parte dal valore odierno degli ISA e mantiene tale valore in valuta di oggi",
       "ruleRate": "Il saldo risparmi parte dal valore odierno degli ISA e cresce del {{rate}}% l'anno prima dell'inflazione su quanto resta dopo le entrate e le uscite di ogni anno; un saldo negativo non cresce"
     },
+    "contributionGap": {
+      "short": "{{name}}: i contributi pensionistici registrati in questo anno fiscale sono {{recorded}}, molto al di sotto dei {{planned}} previsti a oggi. La proiezione usa il contributo impostato in questa pagina, non l’importo registrato. Questa pagina non può stabilire se i contributi non sono stati versati o non sono stati registrati.",
+      "unknown": "{{name}}: non è stato possibile confrontare i contributi registrati con il piano.",
+      "link": "Vedi Tasse e liquidità"
+    },
+    "contributionStart": {
+      "label": "Data di inizio dei contributi (facoltativa)",
+      "helper": "Serve solo a calcolare quanto previsto a oggi in questo anno fiscale, non la proiezione. Un calendario dei contributi salvato usa le proprie date di inizio."
+    },
     "cash": {
       "salary": "{{name}}: stipendio lordo (£/anno, prima delle imposte)",
       "helper": "Stipendio prima delle imposte, percepito fino alla pensione. Il tuo contributo pensionistico si intende con l'agevolazione fiscale inclusa.",

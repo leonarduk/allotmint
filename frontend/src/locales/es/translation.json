@@ -6130,7 +6130,8 @@
       "allowances": "Ver desgravaciones",
       "readiness": "Ejecutar preparación",
       "accounts": "Ver cuentas",
-      "charges": "Ver comisiones de fondos"
+      "charges": "Ver comisiones de fondos",
+      "timeline": "Ver fechas clave"
     },
     "infoOnly": "Solo informativo: el propio resultado de la previsión con los ajustes guardados, no asesoramiento."
   }

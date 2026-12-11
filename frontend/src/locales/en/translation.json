@@ -6123,7 +6123,8 @@
       "allowances": "Check allowances",
       "readiness": "Run readiness",
       "accounts": "See accounts",
-      "charges": "See fund charges"
+      "charges": "See fund charges",
+      "timeline": "See key dates"
     },
     "infoOnly": "Information only: the forecast's own result on the saved settings, not advice."
   }

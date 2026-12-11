@@ -6130,7 +6130,8 @@
       "allowances": "Voir les plafonds",
       "readiness": "Lancer le test de préparation",
       "accounts": "Voir les comptes",
-      "charges": "Voir les frais de fonds"
+      "charges": "Voir les frais de fonds",
+      "timeline": "Voir les dates clés"
     },
     "infoOnly": "À titre d'information uniquement : le résultat de la prévision avec les réglages enregistrés, pas un conseil."
   }

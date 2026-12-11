@@ -6130,7 +6130,8 @@
       "allowances": "Freibeträge prüfen",
       "readiness": "Bereitschaftstest ausführen",
       "accounts": "Konten ansehen",
-      "charges": "Fondsgebühren ansehen"
+      "charges": "Fondsgebühren ansehen",
+      "timeline": "Wichtige Termine ansehen"
     },
     "infoOnly": "Nur zur Information: das eigene Ergebnis der Prognose mit den gespeicherten Einstellungen, keine Beratung."
   }

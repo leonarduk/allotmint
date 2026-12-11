@@ -6130,7 +6130,8 @@
       "allowances": "Controlla le soglie",
       "readiness": "Esegui il test di preparazione",
       "accounts": "Vedi conti",
-      "charges": "Vedi commissioni dei fondi"
+      "charges": "Vedi commissioni dei fondi",
+      "timeline": "Vedi le date chiave"
     },
     "infoOnly": "Solo a scopo informativo: il risultato della previsione con le impostazioni salvate, non una consulenza."
   }

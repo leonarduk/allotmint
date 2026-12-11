@@ -6130,7 +6130,8 @@
       "allowances": "Ver limites",
       "readiness": "Executar teste de preparação",
       "accounts": "Ver contas",
-      "charges": "Ver comissões dos fundos"
+      "charges": "Ver comissões dos fundos",
+      "timeline": "Ver datas-chave"
     },
     "infoOnly": "Apenas informativo: o próprio resultado da previsão com as definições guardadas, não aconselhamento."
   }

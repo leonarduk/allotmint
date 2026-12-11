@@ -175,3 +175,41 @@ def test_get_storage_preserves_hierarchical_parameter_name() -> None:
 def test_get_storage_ssm_explicit_string_type() -> None:
     storage = get_storage("ssm://parameter/name", param_type="String")
     assert storage.type == "String"
+
+
+def test_file_storage_delete_removes_the_file_and_tolerates_a_missing_one(tmp_path: Path) -> None:
+    storage = FileJSONStorage(tmp_path / "doc.json")
+    storage.save({"a": 1})
+
+    storage.delete()
+    storage.delete()  # nothing left to delete is the outcome wanted
+
+    assert not storage.path.exists()
+
+
+def test_s3_storage_delete_removes_the_object() -> None:
+    client = Mock()
+
+    S3JSONStorage(bucket="bucket", key="path/file.json", client=client).delete()
+
+    client.delete_object.assert_called_once_with(Bucket="bucket", Key="path/file.json")
+
+
+def test_parameter_store_delete_ignores_a_missing_parameter() -> None:
+    client = Mock()
+    client.delete_parameter.side_effect = ClientError(
+        error_response={"Error": {"Code": "ParameterNotFound", "Message": "gone"}},
+        operation_name="DeleteParameter",
+    )
+
+    ParameterStoreJSONStorage(name="/param/name", client=client).delete()
+
+    client.delete_parameter.assert_called_once_with(Name="/param/name")
+
+
+def test_parameter_store_delete_raises_any_other_error() -> None:
+    client = Mock()
+    client.delete_parameter.side_effect = make_client_error("DeleteParameter")
+
+    with pytest.raises(ClientError):
+        ParameterStoreJSONStorage(name="/param/name", client=client).delete()

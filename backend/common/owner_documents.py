@@ -83,6 +83,14 @@ class OwnerDocumentStore:
             raise
         return path
 
+    def delete(self, owner: str, data_root: Optional[Path]) -> None:
+        """Remove ``owner``'s document; nothing to do when none is stored (#12101)."""
+        storage = self._s3(owner)
+        if storage is not None:
+            storage.delete()
+            return
+        self.local_path(owner, data_root).unlink(missing_ok=True)
+
     def owners(self, data_root: Optional[Path] = None) -> set[str]:
         """Owners with a stored document. Listing errors raise."""
         base = self._s3_base()

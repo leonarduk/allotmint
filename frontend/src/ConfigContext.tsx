@@ -154,6 +154,8 @@ const freeDefaultTabs: TabsConfig = {
   // Same as help: an index-signature key, enabled by default, so config
   // fixtures without it keep working. The Bots page (#10477).
   bots: true,
+  // Likewise the Backup & restore page (#12101).
+  backup: true,
 };
 
 // Build-time frontend plugins (#6836) add defaults for their own tabs; the

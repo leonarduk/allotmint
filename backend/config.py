@@ -97,6 +97,8 @@ class TabsConfig:
     # Account management page: household users, accounts and their transactions
     # at /accounts (#11615).
     accounts: bool = True
+    # Backup & restore: download all data and restore it at /backup (#12101).
+    backup: bool = True
 
 
 @dataclass

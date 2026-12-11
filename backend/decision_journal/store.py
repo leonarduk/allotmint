@@ -169,6 +169,8 @@ def journal_dir(data_root: Optional[Path] = None) -> Path:
 
 
 _JOURNALS = OwnerDocumentStore(uri_env=DECISION_JOURNAL_URI_ENV, local_dir=journal_dir)
+#: The journal documents as stored, for backup and restore (#12101).
+JOURNAL_DOCUMENTS = _JOURNALS
 
 
 def _check_owner(owner: str) -> str:

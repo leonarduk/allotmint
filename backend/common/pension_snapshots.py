@@ -37,6 +37,11 @@ def _get_storage() -> JSONStorage:
         return get_storage(_DEFAULT_SNAPSHOTS_URI)
 
 
+def snapshots_storage() -> JSONStorage:
+    """The shared snapshots document (keyed by owner), for backup and restore (#12101)."""
+    return _get_storage()
+
+
 def _load_raw() -> Dict[str, Dict[str, Any]]:
     data = _get_storage().load()
     if not isinstance(data, dict):
@@ -89,4 +94,5 @@ __all__ = [
     "ytd_baseline_pot_gbp",
     "previous_period_pot_gbp",
     "record_snapshot",
+    "snapshots_storage",
 ]

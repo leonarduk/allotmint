@@ -288,6 +288,7 @@
       "virtual": "Virtuelles Portfolio",
       "accounts": "Konten",
       "alertsettings": "Alarm-Einstellungen",
+      "backup": "Sicherung & Wiederherstellung",
       "assetMix": "Anlagemix",
       "allocation": "Allokation",
       "awscosts": "AWS-Kosten",
@@ -5255,7 +5256,8 @@
       "pension": "Rentenbeiträge und -wert in die Zukunft projizieren.",
       "taxtools": "Nutzung der ISA- und Rentenfreibeträge prüfen und geplante mit erfassten Rentenbeiträgen vergleichen. Der Reiter zur Verlustverrechnung modelliert steuerliche Verluste, der Reiter „Zinsverlust auf Bargeld“ zeigt, was ungenutztes Bargeld einbringen könnte.",
       "settings": "Handelsregeln pro Kontoinhaber: Mindesthaltedauer, monatliches Handelslimit und von der Genehmigung ausgenommene Instrumente.",
-      "alertsettings": "Legen Sie die Schwellenwerte fest, die Portfolio-Warnungen auslösen."
+      "alertsettings": "Legen Sie die Schwellenwerte fest, die Portfolio-Warnungen auslösen.",
+      "backup": "Laden Sie alle Ihre Daten als eine Datei herunter und stellen Sie sie daraus wieder her, nachdem Sie geprüft haben, was sich ändern würde."
     },
     "startHere": {
       "title": "Planning for retirement: start here",
@@ -6629,6 +6631,49 @@
       "timeline": "Wichtige Termine ansehen"
     },
     "infoOnly": "Nur zur Information: das eigene Ergebnis der Prognose mit den gespeicherten Einstellungen, keine Beratung."
+  },
+  "backup": {
+    "intro": "Bewahren Sie eine eigene Kopie von allem auf, was Sie eingegeben haben, und spielen Sie sie nach einer fehlerhaften Änderung oder beim Umzug auf eine andere Installation zurück.",
+    "loading": "Wird geladen…",
+    "notIncluded": "Was eine Sicherung nicht enthält",
+    "download": {
+      "title": "Meine Daten herunterladen",
+      "intro": "Eine ZIP-Datei mit jedem gespeicherten Dokument der Kontoinhaber, die Sie sehen können, einer Tabellenkopie jedes Kontobuchs und jeder Bestandsliste sowie einem Manifest mit einer Prüfsumme für jede Datei.",
+      "none": "Es gibt keine Daten zu sichern.",
+      "ownerLine": "{{owner}}: {{count}} gespeicherte Dokumente",
+      "problems": "Diese Dokumente konnten nicht gelesen werden oder würden eine Prüfung bei der Wiederherstellung nicht bestehen. Beheben Sie dies, bevor Sie sich auf diese Sicherung verlassen:",
+      "busy": "Wird vorbereitet…",
+      "button": "Sicherung herunterladen"
+    },
+    "restore": {
+      "title": "Aus einer Sicherung wiederherstellen",
+      "intro": "Wählen Sie eine Sicherungsdatei. Sie wird vollständig geprüft, und nichts ändert sich, bevor Sie bestätigen. Jeder angekreuzte Kontoinhaber wird genau durch den Inhalt der Sicherung ersetzt; alle anderen bleiben unverändert.",
+      "readOnly": "Die Daten dieser Installation sind schreibgeschützt und können hier nicht wiederhergestellt werden.",
+      "file": "Sicherungsdatei",
+      "checking": "Wird bearbeitet…",
+      "made": "Sicherung erstellt am {{date}}.",
+      "confirm": "Mir ist klar, dass die aktuellen Daten der angekreuzten Kontoinhaber durch die der Sicherung ersetzt werden.",
+      "button": "Angekreuzte Kontoinhaber wiederherstellen ({{count}})",
+      "needsAdmin": "Ändert, wer die Daten dieses Kontoinhabers sehen kann; nur ein Administrator kann sie wiederherstellen.",
+      "notAllowed": "Sie können diesen Kontoinhaber nicht wiederherstellen: Sie können ihn nicht sehen, oder die Wiederherstellung würde eine Person zum Haushalt hinzufügen, wofür ein Administrator nötig ist.",
+      "noChanges": "Es würde sich nichts ändern.",
+      "newOwner": "Neuer Kontoinhaber",
+      "restoreColumn": "Wiederherstellen",
+      "ownerColumn": "Kontoinhaber",
+      "changesColumn": "Was sich ändern würde",
+      "choose": "{{owner}} wiederherstellen",
+      "details": "Details",
+      "done": "Wiederherstellung abgeschlossen.",
+      "doneLine": "{{owner}}: {{written}} geschrieben, {{removed}} entfernt"
+    },
+    "change": {
+      "added": "hinzugefügt",
+      "changed": "geändert",
+      "removed": "entfernt",
+      "unchanged": "unverändert",
+      "keptReadOnly": "behalten (schreibgeschützt)",
+      "keptNotInBackup": "behalten (nicht in dieser Sicherung)"
+    }
   },
   "planSetup": {
     "title": "Plan einrichten",

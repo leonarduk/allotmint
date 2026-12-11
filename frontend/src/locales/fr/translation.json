@@ -288,6 +288,7 @@
       "virtual": "Portefeuille virtuel",
       "accounts": "Comptes",
       "alertsettings": "Paramètres d'alerte",
+      "backup": "Sauvegarde et restauration",
       "assetMix": "Répartition d’actifs",
       "allocation": "Allocation",
       "awscosts": "Coûts AWS",
@@ -5255,7 +5256,8 @@
       "pension": "Projetez dans le temps les cotisations et la valeur de votre pension.",
       "taxtools": "Vérifiez l'utilisation des plafonds ISA et retraite et comparez les cotisations retraite prévues et enregistrées. L'onglet des moins-values modélise les pertes fiscales et l'onglet du coût de l'argent inactif montre ce qu'il pourrait rapporter.",
       "settings": "Règles d'opération par titulaire : durée minimale de détention, limite mensuelle d'opérations et instruments exemptés d'approbation.",
-      "alertsettings": "Configurez les seuils qui déclenchent les alertes de portefeuille."
+      "alertsettings": "Configurez les seuils qui déclenchent les alertes de portefeuille.",
+      "backup": "Téléchargez toutes vos données dans un seul fichier, et restaurez-les à partir de ce fichier après avoir vérifié ce qui changerait."
     },
     "startHere": {
       "title": "Planning for retirement: start here",
@@ -6629,6 +6631,49 @@
       "timeline": "Voir les dates clés"
     },
     "infoOnly": "À titre d'information uniquement : le résultat de la prévision avec les réglages enregistrés, pas un conseil."
+  },
+  "backup": {
+    "intro": "Gardez votre propre copie de tout ce que vous avez saisi, et remettez-la en place après une mauvaise modification ou lors d'un passage à une autre installation.",
+    "loading": "Chargement…",
+    "notIncluded": "Ce qu'une sauvegarde ne contient pas",
+    "download": {
+      "title": "Télécharger mes données",
+      "intro": "Un fichier zip contenant chaque document enregistré des titulaires que vous pouvez voir, une copie tableur de chaque registre et liste de positions, et un manifeste avec une somme de contrôle pour chaque fichier.",
+      "none": "Il n'y a aucune donnée à sauvegarder.",
+      "ownerLine": "{{owner}} : {{count}} documents enregistrés",
+      "problems": "Ces documents n'ont pas pu être lus ou ne passeraient pas une vérification de restauration. Corrigez-les avant de vous fier à cette sauvegarde :",
+      "busy": "Préparation…",
+      "button": "Télécharger la sauvegarde"
+    },
+    "restore": {
+      "title": "Restaurer depuis une sauvegarde",
+      "intro": "Choisissez un fichier de sauvegarde. Il est entièrement vérifié et rien ne change avant votre confirmation. Chaque titulaire coché est remplacé exactement par le contenu de la sauvegarde ; les autres ne sont pas modifiés.",
+      "readOnly": "Les données de cette installation sont en lecture seule et ne peuvent donc pas être restaurées ici.",
+      "file": "Fichier de sauvegarde",
+      "checking": "Traitement…",
+      "made": "Sauvegarde créée le {{date}}.",
+      "confirm": "Je comprends que les données actuelles des titulaires cochés seront remplacées par celles de la sauvegarde.",
+      "button": "Restaurer les titulaires cochés ({{count}})",
+      "needsAdmin": "Modifie qui peut voir les données de ce titulaire ; seul un administrateur peut le restaurer.",
+      "notAllowed": "Vous ne pouvez pas restaurer ce titulaire : vous ne pouvez pas le voir, ou le restaurer ajouterait un membre du foyer, ce qui nécessite un administrateur.",
+      "noChanges": "Rien ne changerait.",
+      "newOwner": "Nouveau titulaire",
+      "restoreColumn": "Restaurer",
+      "ownerColumn": "Titulaire",
+      "changesColumn": "Ce qui changerait",
+      "choose": "Restaurer {{owner}}",
+      "details": "Détails",
+      "done": "Restauration terminée.",
+      "doneLine": "{{owner}} : {{written}} écrits, {{removed}} supprimés"
+    },
+    "change": {
+      "added": "ajouté",
+      "changed": "modifié",
+      "removed": "supprimé",
+      "unchanged": "inchangé",
+      "keptReadOnly": "conservé (lecture seule)",
+      "keptNotInBackup": "conservé (absent de cette sauvegarde)"
+    }
   },
   "planSetup": {
     "title": "Configurer votre plan",

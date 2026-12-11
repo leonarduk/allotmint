@@ -56,6 +56,11 @@ class FakeS3:
             raise ClientError({"Error": {"Code": "PreconditionFailed", "Message": "x"}}, "PutObject")
         self.objects[(Bucket, Key)] = Body
 
+    def delete_object(self, Bucket, Key):  # noqa: N803
+        """Remove ``Key``; as on S3, deleting a missing key succeeds."""
+        self.objects.pop((Bucket, Key), None)
+        return {}
+
     def list_objects_v2(self, Bucket, Prefix, ContinuationToken=None, **_):  # noqa: N803
         assert self.page_size is not None, "list_objects_v2 paging needs page_size"
         self.list_calls.append({"Prefix": Prefix, "ContinuationToken": ContinuationToken})

@@ -342,6 +342,9 @@ def test_planned_pension_forecast_os_error_is_unreadable(monkeypatch, tmp_path):
         ("2025-01-01", 40000.0, 60000.0),  # before this tax year: counts from 6 April
         ("2027-01-06", 0.0, 15000.0),  # not started yet
         ("2027-05-01", 0.0, 0.0),  # starts next tax year
+        # Whole months only: the 5th ends on 15 March, so the year's plan is what
+        # planned-to-date reaches on 5 April.
+        ("2026-10-15", 5000.0, 25000.0),
     ],
 )
 def test_planned_pension_forecast_counts_from_contribution_start(monkeypatch, tmp_path, started, to_date, for_year):

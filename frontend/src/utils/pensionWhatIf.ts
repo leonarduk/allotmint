@@ -19,6 +19,8 @@ export type WhatIfPlan = {
   budget?: Budget;
   isas: IsaSavings;
   drawdown?: Drawdown;
+  /** Yearly growth of savings; omitted, they are held flat in today's money. */
+  savingsGrowthPct?: number;
 };
 
 /** The savings verdict of one cashflow, as the comparison words it. */

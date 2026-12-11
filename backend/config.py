@@ -245,6 +245,9 @@ class Config:
     # Max age (days) of an investment trust NAV before its premium/discount is
     # marked stale; None uses allotmint-pro's default (31).
     nav_max_age_days: Optional[int] = None
+    # Days after which the Dashboard flags an account's data as stale; None
+    # means the frontend's default (#12075).
+    data_stale_after_days: Optional[int] = None
     # Daily refresh of held investment trusts' NAVs from their managers'
     # published NAVs (#9232; backend/tasks/nav_refresh.py). Off by default:
     # it fetches from each trust manager's website. ``nav_refresh_time`` is
@@ -911,6 +914,9 @@ def build_config(data: Dict[str, Any], *, check_google_auth: bool = True) -> Con
         alpha_vantage_key=data.get("alpha_vantage_key"),
         fundamentals_cache_ttl_seconds=data.get("fundamentals_cache_ttl_seconds"),
         nav_max_age_days=_parse_optional_positive_int(data.get("nav_max_age_days"), key="nav_max_age_days"),
+        data_stale_after_days=_parse_optional_positive_int(
+            data.get("data_stale_after_days"), key="data_stale_after_days"
+        ),
         nav_refresh_enabled=_coerce_bool_with_default(
             data.get("nav_refresh_enabled"),
             key="nav_refresh_enabled",

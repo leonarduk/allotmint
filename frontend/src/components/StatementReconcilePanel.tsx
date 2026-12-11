@@ -23,6 +23,8 @@ type Props = {
   accountTypes: string[];
   /** Display names, keyed by account, for those that have one. */
   accountNames?: Record<string, string>;
+  /** The account selected when the panel opens; otherwise the first. */
+  defaultAccount?: string;
   /** Called after an accepted suggestion has been written to the ledger. */
   onApplied?: () => void;
 };
@@ -333,12 +335,17 @@ export function StatementReconcilePanel({
   owner,
   accountTypes,
   accountNames,
+  defaultAccount,
   onApplied,
 }: Props) {
   const { t } = useTranslation();
   const { demoReadOnly } = useDemoReadOnly();
   const formId = useId();
-  const [account, setAccount] = useState(accountTypes[0] ?? '');
+  const [account, setAccount] = useState(
+    defaultAccount && accountTypes.includes(defaultAccount)
+      ? defaultAccount
+      : (accountTypes[0] ?? '')
+  );
   const [file, setFile] = useState<File | null>(null);
   const [explain, setExplain] = useState(false);
   const [provider, setProvider] = useState<ReconciliationProvider | null>(null);

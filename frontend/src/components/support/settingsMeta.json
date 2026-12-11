@@ -60,6 +60,7 @@
     "telegram_chat_id": {"group": "notifications", "subgroup": "telegram", "type": "text"},
     "theme": {"group": "appearance", "subgroup": "display", "type": "theme"},
     "relative_view_enabled": {"group": "appearance", "subgroup": "display", "type": "boolean"},
+    "data_stale_after_days": {"group": "appearance", "subgroup": "display", "type": "number", "unit": "days"},
     "app_env": {"group": "advanced", "subgroup": "server", "type": "select", "options": ["local", "production", "aws"], "applies": "restart", "risk": "dangerous"},
     "uvicorn_port": {"group": "advanced", "subgroup": "server", "type": "number", "applies": "restart"},
     "reload": {"group": "advanced", "subgroup": "server", "type": "boolean", "applies": "restart"},

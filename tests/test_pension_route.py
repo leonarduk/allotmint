@@ -76,6 +76,8 @@ def test_pension_route_projects_a_given_pot_instead_of_the_holdings(monkeypatch)
     assert resp.status_code == 200
     assert called["initial_pot"] == 1234.5
     assert resp.json()["pension_pot_gbp"] == 1234.5
+    # No accounts were read, so none is listed as making up the pot (#12098).
+    assert "pension_pot_accounts" not in resp.json()
     # The app answers a failed query validation with 400.
     assert negative.status_code == 400
 

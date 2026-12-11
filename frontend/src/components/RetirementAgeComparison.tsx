@@ -172,7 +172,7 @@ function growthLine(
 export default function RetirementAgeComparison(props: Props) {
   const { people, targetAnnual, budget, isas, drawdown } = props;
   const { currentAge, deathAge, forecastAt, personFrom } = props;
-  const { lowerGrowth, formatMoney } = props;
+  const { lowerGrowth, formatMoney, savingsGrowthPct } = props;
   const { t } = useTranslation();
   const [fetched, setFetched] = useState<Fetched | null>(null);
   const [busy, setBusy] = useState(false);
@@ -199,9 +199,17 @@ export default function RetirementAgeComparison(props: Props) {
     setBusy(false);
   };
 
-  // Worked out as it is shown, so a changed drawdown choice carries through.
+  // Worked out as it is shown, so a changed drawdown or savings rate carries
+  // through.
   const lines = (done: Fetched): Line[] => {
-    const plan = { people, targetAnnual, budget, isas, drawdown };
+    const plan = {
+      people,
+      targetAnnual,
+      budget,
+      isas,
+      drawdown,
+      savingsGrowthPct,
+    };
     const today = new Date();
     const describe: Describe = (changed, spendingFactor) => {
       if (changed === 'failed') return t('pensionForecast.compare.failed');

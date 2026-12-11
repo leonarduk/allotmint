@@ -2,7 +2,7 @@ import inspect
 import logging
 import math
 from pathlib import Path
-from typing import Annotated, Optional
+from typing import Annotated, Any, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 
@@ -12,6 +12,7 @@ from backend.common.data_loader import load_person_metadata
 from backend.common.pension import (
     DEFAULT_INFLATION_PCT,
     _age_from_dob,
+    dc_pension_pot_accounts,
     dc_pension_pot_gbp,
     forecast_pension,
     pension_access_age,
@@ -320,13 +321,16 @@ def forecast_for_owner(
         portfolio_args = (accounts_root,)
 
     if pension_pot_gbp is not None:
+        # A given pot reads no accounts, so the response lists none.
         pension_pot = float(pension_pot_gbp)
+        pot_accounts: list[dict[str, Any]] | None = None
     else:
         try:
             portfolio = build_owner_portfolio(owner, *portfolio_args, **portfolio_kwargs)
         except FileNotFoundError as exc:
             raise HTTPException(status_code=404, detail=str(exc)) from exc
         pension_pot = dc_pension_pot_gbp(portfolio.get("accounts", []))
+        pot_accounts = dc_pension_pot_accounts(portfolio.get("accounts", []))
 
     db_pensions = _parse_db_pensions(db_pension or [])
     if db_income_annual is not None and db_normal_retirement_age is not None:
@@ -370,4 +374,6 @@ def forecast_for_owner(
             "unread_pension_records": unread_pension_records(resolve_owner_directory(accounts_root, owner)),
         }
     )
+    if pot_accounts is not None:
+        result["pension_pot_accounts"] = pot_accounts
     return result

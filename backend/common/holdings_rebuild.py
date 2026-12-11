@@ -563,6 +563,20 @@ def _rebuilt_currency(tx_data: Mapping[str, Any], existing: Mapping[str, Any]) -
     return str(tx_data.get("currency") or existing.get("currency") or "GBP")
 
 
+def keep_last_updated(document: dict[str, Any], existing: Mapping[str, Any] | None) -> None:
+    """Give rebuilt ``document`` the ``last_updated`` that ``existing`` already had.
+
+    For rebuilds the owner did not ask for, such as after a dividend refresh:
+    ``last_updated`` says when the account was last updated, and the Dashboard
+    flags accounts by it (#12075).
+    """
+    previous = (existing or {}).get("last_updated")
+    if previous:
+        document["last_updated"] = previous
+    else:
+        document.pop("last_updated", None)
+
+
 def rebuild_holdings_document(
     tx_data: Mapping[str, Any],
     owner: str,

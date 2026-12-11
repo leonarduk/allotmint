@@ -280,6 +280,7 @@ FIELD_RULES: Dict[str, Rule] = {
     "fx_history_start": _optional(_iso_date),
     "demo_link_ttl_hours": _existing_parser(_parse_positive_int, "a positive whole number", default=72),
     "nav_max_age_days": _existing_parser(_parse_optional_positive_int, "a positive whole number"),
+    "data_stale_after_days": _existing_parser(_parse_optional_positive_int, "a positive whole number"),
     "nav_refresh_time": _existing_parser(_parse_hh_mm, "a 24-hour HH:MM time", default="18:30"),
     "nav_refresh_request_interval_seconds": _existing_parser(
         _parse_non_negative, "a number of at least 0", default=2.0

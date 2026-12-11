@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import { MemoryRouter, useLocation } from "react-router-dom";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { OwnerPortfolioActions } from "@/components/OwnerPortfolioActions";
 import { AuthContext } from "@/AuthContext";
@@ -9,6 +10,7 @@ vi.mock("@/api", () => ({
   getValueAtRisk: vi.fn(),
   recomputeValueAtRisk: vi.fn(),
   getVarBreakdown: vi.fn(),
+  getReconciliationProvider: vi.fn().mockResolvedValue({ llm_provider: "ollama", sent_to_cloud: false }),
 }));
 
 const accounts = [
@@ -23,6 +25,8 @@ const baseProps = {
   onDateChange: vi.fn(),
   onMutated: vi.fn(),
 };
+
+const LocationSearch = () => <output data-testid="search">{useLocation().search}</output>;
 
 describe("OwnerPortfolioActions", () => {
   beforeEach(() => {
@@ -47,6 +51,7 @@ describe("OwnerPortfolioActions", () => {
       >
         <OwnerPortfolioActions {...baseProps} />
       </AuthContext.Provider>,
+      { wrapper: MemoryRouter },
     );
 
     const addPosition = screen.getByRole("button", { name: /add position/i });
@@ -59,16 +64,34 @@ describe("OwnerPortfolioActions", () => {
   });
 
   it("leaves the action buttons enabled for an ordinary signed-in session", () => {
-    render(<OwnerPortfolioActions {...baseProps} />);
+    render(<OwnerPortfolioActions {...baseProps} />, { wrapper: MemoryRouter });
 
     expect(screen.getByRole("button", { name: /add position/i })).toBeEnabled();
     expect(screen.getByRole("button", { name: /import csv/i })).toBeEnabled();
   });
 
   it("no longer offers account creation on the group page (#11615)", () => {
-    render(<OwnerPortfolioActions {...baseProps} />);
+    render(<OwnerPortfolioActions {...baseProps} />, { wrapper: MemoryRouter });
 
     expect(screen.queryByRole("button", { name: /add account/i })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: /edit account/i })).toBeInTheDocument();
+  });
+
+  // #12075: the Dashboard's "Data as of" list links here to reconcile one account.
+  it("opens statement reconciliation on the account named in the URL", () => {
+    const twoAccounts = [
+      ...accounts,
+      { account_type: "sipp", currency: "GBP", holdings: [] },
+    ] as unknown as import("@/types").Account[];
+    render(
+      <MemoryRouter initialEntries={["/?owner=alice&reconcile=sipp"]}>
+        <OwnerPortfolioActions {...baseProps} accounts={twoAccounts} />
+        <LocationSearch />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByRole("combobox", { name: /account/i })).toHaveValue("sipp");
+    // The request is spent, so a reload or Back does not reopen the panel.
+    expect(screen.getByTestId("search")).toHaveTextContent(/^\?owner=alice$/);
   });
 });

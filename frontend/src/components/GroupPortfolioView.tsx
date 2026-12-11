@@ -58,6 +58,9 @@ import { PropertyEquitySummary } from "./PropertyEquitySummary";
 import { buildPortfolioSentence } from "../lib/portfolioSentence";
 import { dayGainFigure, selectYearGain, toGroupYear, toOwnerYear } from "../lib/gainPeriod";
 import FundChargesSummary from "./FundChargesSummary";
+
+// Split out so the forecast code is not part of the Dashboard's first load.
+const DashboardPlanStatus = lazy(() => import("./DashboardPlanStatus"));
 import { computeFundCharges, selectAllInCost } from "../lib/fundCharges";
 import { CostBasisChecklist } from "./CostBasisChecklist";
 import { translateInstrumentType } from "../lib/instrumentType";
@@ -401,6 +404,7 @@ export function GroupPortfolioView({ slug, owners, onTradeInfo }: Props) {
     disabledTabs,
   } = useConfig();
   const accountsPageEnabled = isModeEnabled("accounts", tabs, disabledTabs);
+  const pensionPageEnabled = isModeEnabled("pension", tabs, disabledTabs);
   const reporting = useReportingCurrency();
   const [asOfOverride, setAsOfOverride] = useState<string | null>(null);
   const [instrumentRefreshVersion, setInstrumentRefreshVersion] = useState(0);
@@ -1385,6 +1389,16 @@ export function GroupPortfolioView({ slug, owners, onTradeInfo }: Props) {
           )}
           <CostBasisChecklist accounts={filteredAccounts} onImported={refetchPortfolio} />
         </>
+      )}
+
+      {/* Loads on its own, after the page, so the Dashboard never waits on the
+          forecast (#12071). Every figure in it is £, so not in relative view. */}
+      {!relativeViewEnabled && !activeAccountType && pensionPageEnabled && (
+        <Suspense fallback={null}>
+          <div style={{ margin: "1rem 0" }}>
+            <DashboardPlanStatus />
+          </div>
+        </Suspense>
       )}
 
       {!portfolioLoading && !relativeViewEnabled && hasFilteredAccounts && (

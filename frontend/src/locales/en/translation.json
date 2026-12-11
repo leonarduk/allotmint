@@ -6081,5 +6081,41 @@
       "harvest": "Tax Harvest",
       "cashDrag": "Cash Drag"
     }
+  },
+  "planStatus": {
+    "heading": "Plan status",
+    "headingFor": "Plan status: {{names}}",
+    "loading": "Working out the saved plan's status…",
+    "notRun": "Press Forecast to see this plan's status.",
+    "needsSalary": "The saved plan sets a pension contribution as a share of salary, but no salary is entered, so the forecast cannot run yet.",
+    "error": "The plan status could not be worked out: {{error}}",
+    "stale": "The inputs have changed since this result. Press Forecast to update it.",
+    "noVerdict": "This plan has no savings or pension pot to run down, so there is no savings verdict. The forecast shows its income.",
+    "noBalance": "The forecast cannot say yet whether the savings last: without current spending or salary for the working years, the savings balance is unknown.",
+    "lumpSumsNotRelied": "The savings outcome is no worse without the expected lump sums.",
+    "restsOnHeading": "What it rests on",
+    "growth": "Investment growth: {{label}} ({{pct}}% a year).",
+    "spendingLines": "Spending from the budget lines: {{amount}} a month now.",
+    "spendingTarget": "Spending in retirement: {{amount}} a month.",
+    "gapsHeading": "What is missing or out of date",
+    "gapsLoading": "Checking the data…",
+    "noGaps": "No missing or out-of-date data found.",
+    "gaps": {
+      "notSaved": "No forecast settings are saved, so this uses the page defaults.",
+      "unreadRecords": "{{name}} has pension records the forecast does not read.",
+      "contributionsBelow": "{{name}}'s recorded pension contributions this tax year ({{recorded}}) are below the plan to date ({{planned}}).",
+      "unknownCharges_one": "{{count}} of {{total}} holdings has no fund charge recorded.",
+      "unknownCharges_other": "{{count}} of {{total}} holdings have no fund charge recorded.",
+      "readinessMissing": "The retirement readiness test has not been run.",
+      "readinessStale": "The retirement readiness test (run {{date}}) used different inputs from the saved plan."
+    },
+    "links": {
+      "forecast": "Open forecast",
+      "allowances": "Check allowances",
+      "readiness": "Run readiness",
+      "accounts": "See accounts",
+      "charges": "See fund charges"
+    },
+    "infoOnly": "Information only: the forecast's own result on the saved settings, not advice."
   }
 }

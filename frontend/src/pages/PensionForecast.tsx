@@ -61,9 +61,13 @@ import {
 } from "../utils/pensionCashflow";
 import { netRetirementIncome } from "../utils/pensionPots";
 import {
-  DEFAULT_DEATH_AGE,
-  DEFAULT_PENSION_METHOD,
-} from "../utils/pensionDefaults";
+  CAREER_PATH_GROWTH_PCT,
+  cashflowPerson as savedCashflowPerson,
+  ownForecastRequest,
+  partnerForecastRequest,
+  planHasCashflow,
+} from "../utils/savedPlan";
+import { DEFAULT_DEATH_AGE } from "../utils/pensionDefaults";
 import {
   accountTypeLabel,
   findDisplayName,
@@ -71,6 +75,11 @@ import {
 } from "../utils/accountTypes";
 import { humanizeForecastError } from "../utils/forecastErrors";
 import RetirementReadinessCard from "../components/RetirementReadinessCard";
+import {
+  PlanStatusView,
+  type PlanStatusState,
+} from "../components/PlanStatusCard";
+import { usePlanGaps } from "../hooks/usePlanGaps";
 import { ageInWholeYears } from "../utils/age";
 import {
   FULL_NEW_STATE_PENSION_ANNUAL_GBP,
@@ -224,6 +233,14 @@ export default function PensionForecast() {
     null,
   );
   const [err, setErr] = useState<string | null>(null);
+  // What the plan status's data checks look at: the run on show (#12071).
+  const [statusBase, setStatusBase] =
+    useState<Parameters<typeof usePlanGaps>[0]>(null);
+  const planGaps = usePlanGaps(statusBase);
+  // A run in progress, and whether any has started: the page only runs by
+  // itself once, so after an owner change the status waits for Forecast.
+  const [submitting, setSubmitting] = useState(false);
+  const [hasRun, setHasRun] = useState(false);
   // The inputs behind the results on show, to mark them once something changes.
   const [forecastKey, setForecastKey] = useState<string | null>(null);
   const inputsKey = forecastInputsKey(
@@ -251,6 +268,7 @@ export default function PensionForecast() {
     setUnreadPensionRecords([]);
     setDesiredIncomeUsed(null);
     setErr(null);
+    setStatusBase(null);
   }, [peopleKey]);
   const { t } = useTranslation();
   const { relativeViewEnabled } = useConfig();
@@ -347,13 +365,13 @@ export default function PensionForecast() {
       id: "steady",
       label: t("pensionForecast.careerPath.steady.label", "Cautious"),
       helper: t("pensionForecast.careerPath.steady.helper", "Lower assumed annual growth"),
-      investmentGrowthPct: 3,
+      investmentGrowthPct: CAREER_PATH_GROWTH_PCT.steady,
     },
     {
       id: "balanced",
       label: t("pensionForecast.careerPath.balanced.label", "Balanced"),
       helper: t("pensionForecast.careerPath.balanced.helper", "Moderate assumed annual growth"),
-      investmentGrowthPct: 5,
+      investmentGrowthPct: CAREER_PATH_GROWTH_PCT.balanced,
     },
     {
       id: "accelerated",
@@ -362,7 +380,7 @@ export default function PensionForecast() {
         "pensionForecast.careerPath.accelerated.helper",
         "Higher assumed annual growth, with more risk",
       ),
-      investmentGrowthPct: 7,
+      investmentGrowthPct: CAREER_PATH_GROWTH_PCT.accelerated,
     },
   ] as const;
 
@@ -472,63 +490,47 @@ export default function PensionForecast() {
   // the pension starts at this age rather than forbidding it (#11608).
   const pensionAccessAge = profile?.pension_access_age ?? null;
   const retirementAgeFloor = displayedWholeAge ?? 40;
-  const fetchPartnerForecast = () => {
-    const saved = partnerPlan.settings;
-    const paid = monthlyContributions(saved);
-    return getPensionForecast({
-      owner: partner,
-      deathAge: saved.death_age ?? DEFAULT_DEATH_AGE,
-      // The default the partner's field shows, as for the owner's own.
-      retirementAge:
-        saved.retirement_age ?? partnerProfile?.state_pension_age,
-      statePensionAnnual:
-        saved.state_pension_annual ?? FULL_NEW_STATE_PENSION_ANNUAL_GBP,
-      contributionMonthly: paid.own + paid.employer,
-      dbPensions: saved.db_pensions,
-      investmentGrowthPct: selectedCareerPath.investmentGrowthPct,
-    }).catch((ex: unknown) => {
+  // Built by the same helpers as the plan status, so the two agree (#12071).
+  const fetchPartnerForecast = () =>
+    getPensionForecast(
+      partnerForecastRequest(
+        partner,
+        partnerPlan.settings,
+        // The default the partner's field shows, as for the owner's own.
+        partnerProfile?.state_pension_age,
+        selectedCareerPath.investmentGrowthPct,
+      ),
+    ).catch((ex: unknown) => {
       // Say whose forecast failed; the two share one error line.
       const message = ex instanceof Error ? ex.message : String(ex);
       throw new Error(`${ownerName(partner)}: ${message}`);
     });
-  };
 
   const cashflowPerson = (
     id: string,
     forecast: PensionForecastResponse,
     saved: PensionForecastSettings,
-  ): CashflowPerson => ({
-    owner: id,
-    name: ownerName(id),
-    forecast,
-    salaryGross: saved.current_salary_annual,
-    contributionAnnual: monthlyContributions(saved).own * 12,
-    pensionMethod: saved.pension_method ?? DEFAULT_PENSION_METHOD,
-    lumpSums: saved.lump_sums,
-    dbPensions: saved.db_pensions,
-    annuity: saved.annuity,
-  });
+  ): CashflowPerson => savedCashflowPerson(id, ownerName(id), forecast, saved);
 
   // The owner's forecast for the inputs on screen. A given age only changes
   // what is asked for: the comparison never saves it (#11871).
   const requestOwnForecast = (age?: number) =>
     getPensionForecast({
-      owner,
-      deathAge,
-      retirementAge:
-        age ?? (plannedRetirementAge ? Number(plannedRetirementAge) : undefined),
+      ...ownForecastRequest(owner, settings, monthlySpending, {
+        deathAge,
+        retirementAge:
+          age ??
+          (plannedRetirementAge ? Number(plannedRetirementAge) : undefined),
+      }),
+      // What the field shows, so an emptied field is left to the backend.
       statePensionAnnual: statePension ? parseFloat(statePension) : undefined,
-      // Employer money goes into the same pot, so it has to be part of the
-      // projection -- previously only the employee slider was sent.
-      contributionMonthly: totalMonthlyContribution,
-      dbPensions: settings.db_pensions,
-      desiredIncomeAnnual: monthlySpending * 12,
-      investmentGrowthPct: selectedCareerPath.investmentGrowthPct,
     });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (forecastBlocked) return;
+    setHasRun(true);
+    setSubmitting(true);
     try {
       const own = requestOwnForecast();
       const [res, partnerRes, isas] = await Promise.all([
@@ -544,21 +546,8 @@ export default function PensionForecast() {
           cashflowPerson(partner, partnerRes, partnerPlan.settings),
         );
       }
-      const currentMonthly = monthlyExpenses(budget);
-      // Alone, the cashflow adds something once there is cash or a pension
-      // pot whose drawdown and remaining balance need showing.
-      const hasCashflow =
-        settings.current_salary_annual !== undefined ||
-        currentMonthly !== undefined ||
-        !("total" in isas) ||
-        isas.total > 0 ||
-        settings.lump_sums !== undefined ||
-        settings.annuity !== undefined ||
-        forecasts.some(
-          (person) => person.forecast.projected_pot_gbp > 0,
-        );
       setCombined(
-        partnerRes || hasCashflow
+        planHasCashflow(settings, budget, isas, forecasts)
           ? {
               people: forecasts,
               budget,
@@ -584,6 +573,12 @@ export default function PensionForecast() {
           : null,
       );
       setForecastKey(inputsKey);
+      setStatusBase({
+        owner,
+        settings,
+        people: forecasts.map(({ owner: id, name }) => ({ owner: id, name })),
+        forecasts: forecasts.map((person) => person.forecast),
+      });
       setErr(null);
     } catch (ex: any) {
       if (peopleRef.current !== peopleKey) return;
@@ -606,8 +601,25 @@ export default function PensionForecast() {
       setRetirementIncomeTotal(null);
       setUnreadPensionRecords([]);
       setDesiredIncomeUsed(null);
+      setStatusBase(null);
+    } finally {
+      setSubmitting(false);
     }
   };
+
+  // The plan status at the top shows the run below it, so the two agree.
+  const planStatus: PlanStatusState = err
+    ? { kind: "error", message: err }
+    : needsSalary
+      ? { kind: "needsSalary" }
+      : forecastKey === null || !statusBase
+        ? { kind: hasRun && !submitting ? "notRun" : "loading" }
+        : {
+            kind: "ready",
+            settings: statusBase.settings,
+            plan: combined ? { ...combined, drawdown } : null,
+            people: statusBase.people,
+          };
 
   const totalAnnualIncomeFormatted =
     retirementIncomeTotal != null
@@ -743,6 +755,14 @@ export default function PensionForecast() {
         >
           {t("pensionForecast.jumpToResult")}
         </button>
+      )}
+      {owner && (
+        <PlanStatusView
+          state={planStatus}
+          gaps={planGaps}
+          where="forecast"
+          stale={stale}
+        />
       )}
       <section
         aria-labelledby="pension-snapshot-heading"

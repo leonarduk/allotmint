@@ -6088,5 +6088,41 @@
       "harvest": "Steuerliche Verlustverrechnung",
       "cashDrag": "Zinsverlust auf Bargeld"
     }
+  },
+  "planStatus": {
+    "heading": "Planstatus",
+    "headingFor": "Planstatus: {{names}}",
+    "loading": "Status des gespeicherten Plans wird ermittelt…",
+    "notRun": "Mit „Prognose“ wird der Status dieses Plans angezeigt.",
+    "needsSalary": "Der gespeicherte Plan legt einen Rentenbeitrag als Anteil des Gehalts fest, aber es ist kein Gehalt eingetragen; die Prognose kann daher noch nicht laufen.",
+    "error": "Der Planstatus konnte nicht ermittelt werden: {{error}}",
+    "stale": "Die Eingaben haben sich seit diesem Ergebnis geändert. Mit „Prognose“ wird es aktualisiert.",
+    "noVerdict": "Dieser Plan hat keine Ersparnisse und keinen Rentenfonds zum Aufbrauchen, daher gibt es keine Aussage zu den Ersparnissen. Die Prognose zeigt sein Einkommen.",
+    "noBalance": "Die Prognose kann noch nicht sagen, ob die Ersparnisse reichen: Ohne aktuelle Ausgaben oder Gehalt für die Arbeitsjahre ist der Sparsaldo unbekannt.",
+    "lumpSumsNotRelied": "Ohne die erwarteten Einmalbeträge ist das Ergebnis für die Ersparnisse nicht schlechter.",
+    "restsOnHeading": "Worauf es beruht",
+    "growth": "Anlagewachstum: {{label}} ({{pct}} % pro Jahr).",
+    "spendingLines": "Ausgaben laut Budgetposten: derzeit {{amount}} pro Monat.",
+    "spendingTarget": "Ausgaben im Ruhestand: {{amount}} pro Monat.",
+    "gapsHeading": "Was fehlt oder veraltet ist",
+    "gapsLoading": "Daten werden geprüft…",
+    "noGaps": "Keine fehlenden oder veralteten Daten gefunden.",
+    "gaps": {
+      "notSaved": "Es sind keine Prognoseeinstellungen gespeichert; verwendet werden die Standardwerte der Seite.",
+      "unreadRecords": "{{name}} hat Rentenunterlagen, die die Prognose nicht liest.",
+      "contributionsBelow": "Die erfassten Rentenbeiträge von {{name}} in diesem Steuerjahr ({{recorded}}) liegen unter dem bisherigen Plan ({{planned}}).",
+      "unknownCharges_one": "Für {{count}} von {{total}} Positionen ist keine Fondsgebühr erfasst.",
+      "unknownCharges_other": "Für {{count}} von {{total}} Positionen ist keine Fondsgebühr erfasst.",
+      "readinessMissing": "Der Ruhestands-Bereitschaftstest wurde noch nicht ausgeführt.",
+      "readinessStale": "Der Ruhestands-Bereitschaftstest (ausgeführt am {{date}}) verwendete andere Eingaben als der gespeicherte Plan."
+    },
+    "links": {
+      "forecast": "Prognose öffnen",
+      "allowances": "Freibeträge prüfen",
+      "readiness": "Bereitschaftstest ausführen",
+      "accounts": "Konten ansehen",
+      "charges": "Fondsgebühren ansehen"
+    },
+    "infoOnly": "Nur zur Information: das eigene Ergebnis der Prognose mit den gespeicherten Einstellungen, keine Beratung."
   }
 }

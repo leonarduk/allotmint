@@ -1754,3 +1754,65 @@ def test_cash_only_note_needs_targets():
 )
 def test_holds_only_cash(account, expected):
     assert holds_only_cash(account) is expected
+
+
+# ----------------------------------------------------------------- suggested instruments (#12056)
+
+
+def _listed(ticker, value, asset_class, sub_class=None, name=None, **extra):
+    return {**_h(ticker, value, asset_class), "sub_asset_class": sub_class, "name": name, **extra}
+
+
+def _buy_hints(holdings, **targets):
+    """Ticker named for each class bought, from one account holding ``holdings`` and spare cash."""
+    portfolio = _portfolio(("ISA", [_h("CASH.GBP", 10_000, "cash"), *holdings]))
+    plan = build_plan(portfolio, AllocationPolicy(targets=targets, tolerance_pct=1))
+    return {t["asset_class"]: t["ticker"] for t in plan["trades"] if t["action"] == "buy"}
+
+
+PRODUCERS = _listed("MINE.L", 100, "commodity", "gold", "Example Gold Producers UCITS ETF", commodity_equity=True)
+BULLION = _listed("BAR.L", 10, "commodity", "gold", "Example Physical Gold ETC")
+
+
+def test_gold_buy_never_names_a_producers_fund():
+    assert _buy_hints([PRODUCERS], gold=100) == {"gold": None}
+    # A smaller true match beats a larger holding that is not one.
+    assert _buy_hints([PRODUCERS, BULLION], gold=100) == {"gold": "BAR.L"}
+
+
+def test_unmarked_miners_are_not_a_commodity_buy():
+    miners = _listed("MINE.L", 100, "commodity", name="Example Gold Miners UCITS ETF")
+    assert _buy_hints([miners], commodity=100) == {"commodity": None}
+
+
+@pytest.mark.parametrize("name", ["Example Credit Investments plc", "Example Income Fund"])
+def test_equity_income_buy_never_names_a_credit_fund(name):
+    fund = _listed("LEND.L", 100, "equity", "equity_income", name)
+    assert _buy_hints([fund], equity_income=100) == {"equity_income": None}
+
+
+def test_equity_income_buy_names_a_dividend_fund():
+    fund = _listed("DIVI.L", 100, "equity", "equity_income", "Example Global Dividend UCITS ETF")
+    assert _buy_hints([fund], equity_income=100) == {"equity_income": "DIVI.L"}
+
+
+def test_broad_equity_buy_skips_a_folded_value_fund():
+    value = _listed("VALU.L", 100, "equity", "equity_value", "Example Europe Value Factor UCITS ETF")
+    world = _listed("WRLD.L", 10, "equity", "broad_equity", "Example World UCITS ETF")
+    assert _buy_hints([value], broad_equity=100) == {"broad_equity": None}
+    assert _buy_hints([value, world], broad_equity=100) == {"broad_equity": "WRLD.L"}
+
+
+def test_sell_still_names_the_holding_that_makes_the_class_overweight():
+    portfolio = _portfolio(("ISA", [PRODUCERS, _h("GILT.L", 10, "bond")]))
+    plan = build_plan(portfolio, _policy(1, gold=10, bond=90))
+    assert {(t["action"], t["asset_class"], t["ticker"]) for t in plan["trades"]} == {
+        ("sell", "gold", "MINE.L"),
+        ("buy", "bond", "GILT.L"),
+    }
+
+
+def test_plan_accounts_say_which_hold_only_cash():
+    plan = build_plan(_cash_only_portfolio(), _policy(equity=100))
+    flags = {a["id"]: a["cash_only"] for a in plan["accounts"]}
+    assert True in flags.values() and False in flags.values()

@@ -5130,7 +5130,8 @@
       "intoAccount": "Para a conta",
       "plan": "Planear contribuição",
       "keepAsCash": "Mantenha {{amount}} em numerário.",
-      "forSleeve": "Para o bloco"
+      "forSleeve": "Para o bloco",
+      "noAccounts": "Nenhuma conta pode deter investimentos, pelo que não há onde investir novo dinheiro."
     }
   },
   "strategyLibrary": {

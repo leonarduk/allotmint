@@ -483,7 +483,12 @@ function NewCashPlanner({
 }) {
   const { t } = useTranslation();
   const [amount, setAmount] = useState('');
-  const [accountId, setAccountId] = useState(accounts[0]?.id ?? '');
+  // Nothing can be bought in a cash ISA or savings account (#12056).
+  const investable = useMemo(
+    () => accounts.filter((a) => !a.cash_only),
+    [accounts]
+  );
+  const [accountId, setAccountId] = useState(investable[0]?.id ?? '');
   const [sleeveId, setSleeveId] = useState('core');
   const [result, setResult] = useState<NewCashPlan | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -492,10 +497,10 @@ function NewCashPlanner({
   // selection. If the selected account is gone, fall back to the first one
   // rather than keep an id the select no longer shows and the API rejects.
   useEffect(() => {
-    if (!accounts.some((a) => a.id === accountId)) {
-      setAccountId(accounts[0]?.id ?? '');
+    if (!investable.some((a) => a.id === accountId)) {
+      setAccountId(investable[0]?.id ?? '');
     }
-  }, [accounts, accountId]);
+  }, [investable, accountId]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -553,7 +558,7 @@ function NewCashPlanner({
           value={accountId}
           onChange={(e) => setAccountId(e.target.value)}
         >
-          {accounts.map((a) => (
+          {investable.map((a) => (
             <option key={a.id} value={a.id}>
               {a.label}
             </option>
@@ -586,6 +591,9 @@ function NewCashPlanner({
           {t('strategy.newCash.plan')}
         </button>
       </div>
+      {investable.length === 0 && (
+        <p className="mt-2 text-sm">{t('strategy.newCash.noAccounts')}</p>
+      )}
       {error && (
         <p className="mt-2 break-words text-sm text-red-600">{error}</p>
       )}

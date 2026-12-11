@@ -5130,7 +5130,8 @@
       "intoAccount": "Sur le compte",
       "plan": "Planifier le versement",
       "keepAsCash": "Conservez {{amount}} en liquidités.",
-      "forSleeve": "Pour la poche"
+      "forSleeve": "Pour la poche",
+      "noAccounts": "Aucun compte ne peut détenir de placements ; il n'y a donc nulle part où investir de nouvelles liquidités."
     }
   },
   "strategyLibrary": {

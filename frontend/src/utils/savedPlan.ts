@@ -236,31 +236,128 @@ export function planVerdict(plan: PlanInput, today?: Date): PlanVerdict {
   };
 }
 
+/** Whose saved plan it is, and the inputs saved for it. */
+export type PlanParty = {
+  owner: string;
+  /** The saved partner planned with; '' when planning alone. */
+  partner: string;
+  settings: PensionForecastSettings;
+  /** The partner's own saved inputs, when planning together. */
+  partnerSettings?: PensionForecastSettings;
+};
+
 /** The saved plan, loaded and run as the page runs it on arrival. */
 export type SavedPlan =
-  | {
+  | (PlanParty & {
       kind: 'ready';
-      owner: string;
-      partner: string;
-      settings: PensionForecastSettings;
       /** Null when the page would show no household cashflow for it. */
       plan: PlanInput | null;
-      /** The owner's own forecast response. */
+      /** Each person's own forecast response, the owner first. */
       forecasts: PensionForecastResponse[];
       /** What each of those was asked for, so a what-if can change one input. */
       requests: ForecastRequest[];
       /** What the dated timeline is drawn from, cashflow or not. */
       timeline: { people: CashflowPerson[]; budget?: Budget };
-    }
+    })
   /** A contribution set as a share of a salary that is not entered. */
-  | { kind: 'needsSalary'; owner: string; settings: PensionForecastSettings }
-  | { kind: 'error'; owner: string; message: string };
+  | (PlanParty & { kind: 'needsSalary' })
+  | {
+      kind: 'error';
+      owner: string;
+      message: string;
+      /** The inputs, when they loaded before the forecast failed (#12078). */
+      party?: PlanParty;
+    };
 
 const message = (ex: unknown) =>
   ex instanceof Error ? ex.message : String(ex);
 
 const ownerName = (owners: OwnerSummary[], id: string) =>
   owners.find((o) => o.owner === id)?.full_name?.trim() || id;
+
+type Profile = Awaited<ReturnType<typeof getPensionProfile>> | null;
+
+/** Run the forecast for a loaded party, as the page runs it. */
+/** The forecast requests for the plan's people: the owner's, then any partner's. */
+function planRequests(
+  party: PlanParty,
+  monthlySpending: number,
+  ownProfile: Profile,
+  partnerProfile: Profile
+) {
+  const { owner, partner, settings, partnerSettings } = party;
+  const ownRequest = ownForecastRequest(owner, settings, monthlySpending, {
+    retirementAge: settings.retirement_age ?? ownProfile?.state_pension_age,
+  });
+  const partnerRequest =
+    partner && partnerSettings
+      ? partnerForecastRequest(
+          partner,
+          partnerSettings,
+          partnerProfile?.state_pension_age,
+          CAREER_PATH_GROWTH_PCT[careerPathId(settings.career_path)]
+        )
+      : null;
+  return { ownRequest, partnerRequest };
+}
+
+async function runSavedPlan(
+  party: PlanParty,
+  owners: OwnerSummary[],
+  ownProfile: Profile,
+  partnerProfile: Profile
+): Promise<SavedPlan> {
+  const { owner, partner, settings, partnerSettings } = party;
+  const { budget, monthlySpending, drawdown } = planBasis(
+    settings,
+    partnerSettings
+  );
+  const { ownRequest, partnerRequest } = planRequests(
+    party,
+    monthlySpending,
+    ownProfile,
+    partnerProfile
+  );
+  const [own, partnerForecast, isas] = await Promise.all([
+    getPensionForecast(ownRequest),
+    partnerRequest
+      ? getPensionForecast(partnerRequest).catch((ex: unknown) => {
+          throw new Error(`${ownerName(owners, partner)}: ${message(ex)}`);
+        })
+      : null,
+    isaSavings(partner ? [owner, partner] : [owner]),
+  ]);
+  const people = [
+    cashflowPerson(owner, ownerName(owners, owner), own, settings),
+  ];
+  if (partnerForecast && partnerSettings) {
+    people.push(
+      cashflowPerson(
+        partner,
+        ownerName(owners, partner),
+        partnerForecast,
+        partnerSettings
+      )
+    );
+  }
+  return {
+    kind: 'ready',
+    ...party,
+    plan: planHasCashflow(settings, budget, isas, people)
+      ? {
+          people,
+          budget,
+          isas,
+          targetAnnual: monthlySpending * 12,
+          drawdown,
+          savingsGrowthPct: settings.savings_growth_pct,
+        }
+      : null,
+    forecasts: people.map((person) => person.forecast),
+    requests: partnerRequest ? [ownRequest, partnerRequest] : [ownRequest],
+    timeline: { people, budget },
+  };
+}
 
 /**
  * Load `owner`'s saved settings (and their saved partner's) and run the
@@ -271,6 +368,7 @@ export async function loadSavedPlan(
   owners: OwnerSummary[]
 ): Promise<SavedPlan> {
   let settings: PensionForecastSettings = {};
+  let party: PlanParty | undefined;
   try {
     settings = await getPensionSettings(owner);
     // Planning together needs a saved partner who still exists.
@@ -287,76 +385,21 @@ export async function loadSavedPlan(
       partner ? getPensionSettings(partner) : undefined,
       partner ? getPensionProfile(partner).catch(() => null) : null,
     ]);
+    party = { owner, partner, settings, partnerSettings };
     if (
       monthlyContributions(settings).needsSalary ||
       (partnerSettings && monthlyContributions(partnerSettings).needsSalary)
     ) {
-      return { kind: 'needsSalary', owner, settings };
+      return { kind: 'needsSalary', ...party };
     }
-    const { budget, monthlySpending, drawdown } = planBasis(
-      settings,
-      partnerSettings
-    );
-    const growth = CAREER_PATH_GROWTH_PCT[careerPathId(settings.career_path)];
-    const ownRequest = ownForecastRequest(owner, settings, monthlySpending, {
-      retirementAge: settings.retirement_age ?? ownProfile?.state_pension_age,
-    });
-    const partnerRequest =
-      partner && partnerSettings
-        ? partnerForecastRequest(
-            partner,
-            partnerSettings,
-            partnerProfile?.state_pension_age,
-            growth
-          )
-        : null;
-    const [own, partnerForecast, isas] = await Promise.all([
-      getPensionForecast(ownRequest),
-      partnerRequest
-        ? getPensionForecast(partnerRequest).catch((ex: unknown) => {
-            throw new Error(`${ownerName(owners, partner)}: ${message(ex)}`);
-          })
-        : null,
-      isaSavings(partner ? [owner, partner] : [owner]),
-    ]);
-    const people = [
-      cashflowPerson(owner, ownerName(owners, owner), own, settings),
-    ];
-    if (partnerForecast && partnerSettings) {
-      people.push(
-        cashflowPerson(
-          partner,
-          ownerName(owners, partner),
-          partnerForecast,
-          partnerSettings
-        )
-      );
-    }
-    return {
-      kind: 'ready',
-      owner,
-      partner,
-      settings,
-      plan: planHasCashflow(settings, budget, isas, people)
-        ? {
-            people,
-            budget,
-            isas,
-            targetAnnual: monthlySpending * 12,
-            drawdown,
-            savingsGrowthPct: settings.savings_growth_pct,
-          }
-        : null,
-      forecasts: people.map((person) => person.forecast),
-      requests: partnerRequest ? [ownRequest, partnerRequest] : [ownRequest],
-      timeline: { people, budget },
-    };
+    return await runSavedPlan(party, owners, ownProfile, partnerProfile);
   } catch (ex) {
     // Worded as the page words a failed forecast.
     const status = (ex as { status?: unknown } | null)?.status;
     return {
       kind: 'error',
       owner,
+      party,
       message: humanizeForecastError(message(ex), {
         deathAge: settings.death_age ?? DEFAULT_DEATH_AGE,
         retirementAge: settings.retirement_age ?? null,

@@ -1,12 +1,13 @@
 import '@/setupTests';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { I18nextProvider, initReactI18next } from 'react-i18next';
 import { createInstance } from 'i18next';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import en from '@/locales/en/translation.json';
-import CashflowTable from '@/components/CashflowTable';
+import CashflowTable, { TABLE_ID } from '@/components/CashflowTable';
+import { SHOW_TABLE_EVENT } from '@/components/ChartText';
 import type { CashflowPerson, CashflowRow } from '@/utils/pensionCashflow';
 
 const people = [
@@ -126,6 +127,18 @@ describe('CashflowTable (#12125)', () => {
     for (const cell of within(table).getAllByRole('rowheader')) {
       expect(cell).toHaveClass('sticky', 'left-0');
     }
+  });
+
+  it('shows every column and year when a chart asks for the table', () => {
+    narrowScreen();
+    const table = renderTable(rowsFrom(35));
+    act(() => {
+      document
+        .getElementById(TABLE_ID)!
+        .dispatchEvent(new CustomEvent(SHOW_TABLE_EVENT));
+    });
+    expect(headings(table)).toContain('Net');
+    expect(years(table)).toHaveLength(35);
   });
 
   it('shows every year on a wide screen', () => {

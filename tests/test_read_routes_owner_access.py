@@ -87,6 +87,11 @@ _ROUTES = {
         {"json": {"owner": o, "ticker": "AAA.L", "type": "BUY", "date": "2024-01-02"}},
     ),
     "pension_profile": lambda o: ("GET", "/pension/profile", {"params": {"owner": o}}),
+    "pension_profile_save": lambda o: (
+        "PUT",
+        "/pension/profile",
+        {"params": {"owner": o}, "json": {"dob": "1980-01-01"}},
+    ),
     "pension_forecast": lambda o: ("GET", "/pension/forecast", {"params": {"owner": o, "death_age": 95}}),
     "pension_settings": lambda o: ("GET", "/pension/settings", {"params": {"owner": o}}),
     "pension_settings_save": lambda o: ("PUT", "/pension/settings", {"params": {"owner": o}, "json": {}}),

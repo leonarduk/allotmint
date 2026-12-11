@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import {
@@ -9,6 +9,7 @@ import {
   type CashflowRow,
 } from '../utils/pensionCashflow';
 import { downloadYearCsv, priceBasisLabel } from '../lib/pensionCashflowCsv';
+import { SHOW_TABLE_EVENT } from './ChartText';
 
 type FormatMoney = (value: number) => string;
 
@@ -26,6 +27,8 @@ type Column = {
 /** Years shown or expanded together on a narrow screen. */
 type Band = { shown: CashflowRow; hidden: CashflowRow[] };
 
+/** The charts' "view as table" links point here. */
+export const TABLE_ID = 'pension-cashflow-table';
 const NARROW_QUERY = '(max-width: 767px)';
 const MAX_BANDS = 10;
 const BAND_YEARS = 5;
@@ -79,6 +82,10 @@ function columnsFor(
     (row) => row.taxFreeDrawn + row.taxableDrawn > 0
   );
   const showAnnuity = rows.some((row) => row.annuityIncome);
+  // Whose pots the pots chart stacks, so the table holds its figures too.
+  const potOwners = people.filter((person) =>
+    rows.some((row) => potLeft(row, person.owner) >= 0.5)
+  );
   const label = (key: string) => t(`pensionForecast.cash.${key}`);
   return [
     {
@@ -147,7 +154,35 @@ function columnsFor(
       tone: (row) =>
         `font-semibold ${isShortfall(row.balance) ? 'text-red-600' : ''}`,
     },
+    ...potOwners.map((person) => ({
+      key: `pot_${person.owner}`,
+      label: t('pensionForecast.wealth.pensionFor', { name: person.name }),
+      cell: (row: CashflowRow) => amount(potLeft(row, person.owner)),
+    })),
   ];
+}
+
+function potLeft(row: CashflowRow, owner: string) {
+  return row.pensionPots.find((pot) => pot.owner === owner)?.balance ?? 0;
+}
+
+/**
+ * A chart's "view as table" link asks for every figure, so it opens all
+ * columns and years.
+ */
+function useShowEverything(show: () => void) {
+  const ref = useRef<HTMLDivElement>(null);
+  const latest = useRef(show);
+  useEffect(() => {
+    latest.current = show;
+  });
+  useEffect(() => {
+    const element = ref.current;
+    const listener = () => latest.current();
+    element?.addEventListener(SHOW_TABLE_EVENT, listener);
+    return () => element?.removeEventListener(SHOW_TABLE_EVENT, listener);
+  }, []);
+  return ref;
 }
 
 export default function CashflowTable({
@@ -176,8 +211,17 @@ export default function CashflowTable({
       return next;
     });
   const rowProps = { people, columns, showAges: !showAll };
+  const ref = useShowEverything(() => {
+    setShowAll(true);
+    setOpen(new Set(bandsOf(rows).map((band) => band.shown.year)));
+  });
   return (
-    <div className="rounded-2xl bg-[var(--surface-card-bg)] p-2 shadow-sm md:p-3">
+    <div
+      id={TABLE_ID}
+      ref={ref}
+      tabIndex={-1}
+      className="scroll-mt-4 rounded-2xl bg-[var(--surface-card-bg)] p-2 shadow-sm md:p-3"
+    >
       <button
         type="button"
         aria-expanded={showAll}

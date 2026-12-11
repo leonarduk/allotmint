@@ -104,3 +104,24 @@ def test_load_existing_returns_none_only_for_a_missing_key():
     assert storage.load_existing() == {"a": 1}
     with pytest.raises(ClientError):
         S3JSONStorage(bucket="b", key="k.json", client=FakeS3(fail_with="SlowDown")).load_existing()
+
+
+def test_local_delete_removes_the_document_and_tolerates_none(monkeypatch, tmp_path):
+    monkeypatch.delenv(ENV, raising=False)
+    store = _store()
+    store.write("alex", {"owner": "alex"}, tmp_path)
+
+    store.delete("alex", tmp_path)
+    store.delete("alex", tmp_path)  # nothing left to delete is the outcome wanted
+
+    assert store.read("alex", tmp_path) is None
+
+
+def test_s3_delete_removes_the_object_and_nothing_locally(s3, tmp_path):
+    store = _store()
+    store.write("alex", {"owner": "alex"}, tmp_path)
+
+    store.delete("alex", tmp_path)
+
+    assert ("data-bucket", "docs/alex.json") not in s3.objects
+    assert store.read("alex", tmp_path) is None

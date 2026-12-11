@@ -101,3 +101,23 @@ def test_save_user_config_accepts_zero_and_none_limits(tmp_path, monkeypatch):
     data = json.loads(path.read_text())
     assert data["hold_days_min"] == 0
     assert data["max_trades_per_month"] == 4
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        {"hold_days_min": -1},
+        {"approval_exempt_types": 5},
+        {"approval_exempt_tickers": {"VWRL.L": True}},
+    ],
+)
+def test_validate_stored_user_config_rejects_what_a_save_would(data):
+    # #12101: a restore writes settings.json whole, so it applies the save checks first.
+    with pytest.raises(uc.InvalidUserConfigError):
+        uc.validate_stored_user_config(data)
+
+
+def test_validate_stored_user_config_accepts_lists_and_comma_strings():
+    uc.validate_stored_user_config(
+        {"hold_days_min": 30, "approval_exempt_types": ["ETF"], "approval_exempt_tickers": "VWRL.L, VUSA.L"}
+    )

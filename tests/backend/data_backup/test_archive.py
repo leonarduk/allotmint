@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import warnings
 import zipfile
 
 import pytest
@@ -146,6 +147,79 @@ def test_an_archive_over_the_size_limit_is_refused(monkeypatch):
     assert "larger than" in _problems(_good())[0]
 
 
+def _entry(path: str, data: bytes, owner: str = "alice", kind: str = "document") -> dict:
+    return {"path": path, "owner": owner, "kind": kind, "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)}
+
+
+def _with(entries: list[dict], files: dict[str, bytes]) -> bytes:
+    """A valid backup of alice's person.json, plus extra manifest ``entries`` and zip ``files``."""
+    good = {"owners/alice/account/person.json": document_bytes(PERSON)}
+    manifest = json.loads(_manifest(good))
+    manifest["files"].extend(entries)
+    return _zip({"manifest.json": json.dumps(manifest).encode(), **good, **files})
+
+
+BRIEFS = "owners/alice/plan_briefs.json"
+
+
+@pytest.mark.parametrize(
+    ("entries", "files", "problem"),
+    [
+        ([_entry(BRIEFS, b"{}")], {}, f"{BRIEFS}: listed in the manifest but missing"),
+        (
+            [_entry("owners/bob/plan_briefs.json", b"{}", owner="bob")],
+            {"owners/bob/plan_briefs.json": b"{}"},
+            "owners/bob/plan_briefs.json: owner 'bob' is not listed in the manifest",
+        ),
+        (
+            [_entry("owners/alice/csv/isa.csv", b"a")],
+            {"owners/alice/csv/isa.csv": b"a"},
+            "owners/alice/csv/isa.csv: kind 'document' does not match its folder",
+        ),
+        (
+            [_entry("owners/alice/notes.txt", b"{}")],
+            {"owners/alice/notes.txt": b"{}"},
+            "owners/alice/notes.txt: documents must be .json files",
+        ),
+        ([_entry(BRIEFS, b"{bad")], {BRIEFS: b"{bad"}, f"{BRIEFS}: not valid JSON"),
+    ],
+)
+def test_each_listed_file_is_checked(entries, files, problem):
+    assert _problems(_with(entries, files)) == [problem]
+
+
+def test_a_manifest_missing_a_field_is_refused():
+    manifest = {"format": "allotmint-backup", "schema_version": 1, "created_at": "2026-12-01T10:00:00Z", "files": []}
+
+    assert _problems(_zip({"manifest.json": json.dumps(manifest).encode()})) == [
+        "manifest.json: owners is missing or not valid"
+    ]
+
+
+def test_a_file_named_twice_in_the_zip_is_refused():
+    buffer = io.BytesIO()
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")  # zipfile warns about the duplicate it is asked to write
+        with zipfile.ZipFile(buffer, "w") as archive:
+            archive.writestr("owners/alice/account/person.json", b"{}")
+            archive.writestr("owners/alice/account/person.json", b"{}")
+
+    assert _problems(buffer.getvalue()) == ["owners/alice/account/person.json: appears twice"]
+
+
+@pytest.mark.parametrize(
+    ("limit", "value", "problem"),
+    [
+        ("MAX_ENTRIES", 1, "The archive holds more than 1 files"),
+        ("MAX_TOTAL_BYTES", 1, "The archive expands to more than the size a backup can be"),
+    ],
+)
+def test_an_archive_past_the_entry_limits_is_refused(monkeypatch, limit, value, problem):
+    monkeypatch.setattr(archive_mod, limit, value)
+
+    assert _problems(_good()) == [problem]
+
+
 @pytest.mark.parametrize(
     ("rel", "document", "reason"),
     [
@@ -163,6 +237,22 @@ def test_an_archive_over_the_size_limit_is_refused(monkeypatch):
         ("account/approvals.json", {"owner": "bob", "approvals": []}, "owner is 'bob'"),
         ("investment_plan.json", {"owner": "alice"}, "is not a valid investment plan"),
         ("secrets.json", {}, "not something a backup holds"),
+        ("retirement_readiness.json", [], "expected a JSON object"),
+        ("retirement_readiness.json", {"runs": "x"}, "runs must be a list of objects"),
+        ("decision_journal.json", [], "expected a JSON object"),
+        ("account/settings.json", [], "expected a JSON object"),
+        ("account/settings.json", {"allocation_policy": "x"}, "allocation_policy must be an object"),
+        ("account/settings.json", {"allocation_policy": {"targets": "x"}}, "allocation_policy: is not a valid"),
+        ("account/settings.json", {"hold_days_min": -1}, "is not a valid settings document"),
+        ("account/person.json", [], "expected a JSON object"),
+        ("account/isa_transactions.json", [], "expected a JSON object"),
+        ("account/isa_transactions.json", {"transactions": "x"}, "transactions must be a list"),
+        ("account/isa_transactions.json", {"transactions": ["x"]}, "transaction 1 is not an object"),
+        ("account/approvals.json", {"approvals": "x"}, "expected a list of approvals"),
+        ("account/approvals.json", {"approvals": [{"ticker": "VWRL.L"}]}, "approvals entry 1 needs approved_on"),
+        ("account/notes.json", [], "expected a JSON object"),
+        ("account/isa.json", [], "expected a JSON object"),
+        ("account/../isa.json", {}, "not a file name an owner folder uses"),
     ],
 )
 def test_documents_that_would_not_load_are_refused(rel, document, reason):

@@ -16,8 +16,10 @@ import pytest
 from fastapi.testclient import TestClient
 
 import backend.data_backup.service as backup_service
+import backend.routes.data_backup as backup_routes
 from backend.app import create_app
 from backend.auth import get_current_user, get_owner_check_identity
+from backend.common.data_providers import ProviderUnavailable
 from backend.config import config
 from tests.backend.plan_brief.conftest import PLAN_DATA
 
@@ -480,3 +482,114 @@ def test_adding_an_owner_or_a_viewer_needs_an_admin(source, deployment):
 
     assert owners[ALICE]["blocked"] == "needs_admin"
     assert owners[BOB]["blocked"] == "not_allowed", "a new owner reads the same as one the user cannot see"
+
+
+# --- edge cases ----------------------------------------------------------------------------
+
+
+def test_documents_that_would_not_restore_are_reported_before_a_download(source):
+    _write(source.root / "accounts" / ALICE / "settings.json", {"hold_days_min": -1})
+    client = source.client()
+
+    summary_problems = client.get("/data-backup/summary").json()["problems"]
+    manifest_problems = _manifest(_export(client))["problems"]
+
+    assert any(p.startswith(f"{ALICE}/account/settings.json: ") for p in summary_problems)
+    assert any(p.startswith(f"{ALICE}/account/settings.json: ") for p in manifest_problems)
+
+
+def test_a_ledger_that_cannot_be_copied_to_csv_is_still_backed_up(source, monkeypatch):
+    def broken(rows):
+        raise ValueError("bad row")
+
+    monkeypatch.setattr(backup_service, "export_csv", broken)
+
+    blob = _export(source.client())
+
+    assert f"{ALICE}/account/isa_transactions.json: no CSV copy could be made" in _manifest(blob)["problems"]
+    assert f"owners/{ALICE}/account/isa_transactions.json" in _documents(blob)
+
+
+def test_holdings_csv_writes_blanks_and_nested_values_safely():
+    text = backup_service._holdings_csv([{"ticker": "=X", "units": None, "meta": {"note": "a"}}])
+
+    assert text.splitlines() == ["ticker,units,meta", '\'=X,,"{""note"": ""a""}"']
+
+
+def test_a_document_the_backup_does_not_hold_is_removed(source, deployment):
+    (source.root / "retirement_readiness" / f"{ALICE}.json").unlink()
+    blob = _export(source.client())
+    target = deployment("target")
+    _seed_owner(target.root, ALICE, ALICE_EMAIL, 500)
+    client = target.client()
+    sha256 = _preview(client, blob).json()["archive_sha256"]
+
+    response = _restore(client, blob, [ALICE], sha256)
+
+    assert response.status_code == 200
+    assert "retirement_readiness.json" in response.json()["owners"][0]["removed"]
+    assert not (target.root / "retirement_readiness" / f"{ALICE}.json").exists()
+
+
+def test_a_rollback_that_cannot_put_a_document_back_says_so(source, deployment, monkeypatch):
+    blob = _export(source.client())
+    target = deployment("target")
+    _seed_owner(target.root, ALICE, ALICE_EMAIL, 500)
+    real_write = backup_service.write_document
+
+    def always_fail_isa(stores, owner, rel, document):
+        if rel == "account/isa.json":
+            raise OSError("disk full")
+        real_write(stores, owner, rel, document)
+
+    monkeypatch.setattr(backup_service, "write_document", always_fail_isa)
+    client = target.client()
+    sha256 = _preview(client, blob).json()["archive_sha256"]
+
+    response = _restore(client, blob, [ALICE], sha256)
+
+    assert response.status_code == 500
+    assert response.json() == {
+        "detail": "The restore failed and some changes could not be undone",
+        "problems": [f"{ALICE}/account/isa.json: could not be put back"],
+    }
+
+
+def test_a_corrupt_account_file_is_reported_as_unreadable(source):
+    (source.root / "accounts" / ALICE / "isa.json").write_text("{not json", encoding="utf-8")
+
+    problems = source.client().get("/data-backup/summary").json()["problems"]
+
+    assert f"{ALICE}/account/isa.json: could not be read" in problems
+
+
+def test_restoring_an_owner_the_backup_does_not_list_is_refused(source):
+    client = source.client()
+    blob = _export(client)
+    sha256 = _preview(client, blob).json()["archive_sha256"]
+
+    response = _restore(client, blob, ["carol"], sha256)
+
+    assert response.status_code == 422
+    assert response.json()["problems"] == ["carol: not in this backup"]
+
+
+def test_uploads_that_are_empty_or_too_large_are_refused(source, monkeypatch):
+    client = source.client()
+
+    assert _preview(client, b"").status_code == 400
+    monkeypatch.setattr(backup_routes, "MAX_ARCHIVE_BYTES", 10)
+    assert _preview(client, b"x" * 11).status_code == 413
+
+
+def test_export_with_no_owners_is_not_found(deployment):
+    assert deployment("empty").client().get("/data-backup/export").status_code == 404
+
+
+def test_an_unavailable_data_provider_is_reported(source, monkeypatch):
+    def unavailable(*args, **kwargs):
+        raise ProviderUnavailable("down")
+
+    monkeypatch.setattr(backup_routes.data_loader, "list_plots", unavailable)
+
+    assert source.client().get("/data-backup/summary").status_code == 503

@@ -89,7 +89,7 @@ def test_read_only_data_is_refused(client, tmp_path, monkeypatch):
     assert (tmp_path / "alice" / "person.json").read_text() == before
 
 
-def test_a_date_that_does_not_read_back_is_reported(client, monkeypatch):
+def test_a_date_that_does_not_read_back_is_reported_and_undone(client, tmp_path, monkeypatch):
     """Where a read-only copy of the details wins over the writable one."""
     from backend.common.account_models import PersonMetadata
 
@@ -97,8 +97,26 @@ def test_a_date_that_does_not_read_back_is_reported(client, monkeypatch):
         "backend.routes.pension.load_person_metadata",
         lambda owner, root=None: PersonMetadata(dob="1960-01-01"),
     )
+    path = tmp_path / "alice" / "person.json"
+    before = json.loads(path.read_text())
 
     assert _put(client, "1975-06-30").status_code == 409
+    # The refused save leaves the writable copy as it was.
+    assert json.loads(path.read_text()) == before
+
+
+def test_an_undone_save_removes_a_date_that_was_not_there(client, tmp_path, monkeypatch):
+    from backend.common.account_models import PersonMetadata
+
+    path = tmp_path / "alice" / "person.json"
+    path.write_text(json.dumps({"owner": "alice", "full_name": "Alice Example"}))
+    monkeypatch.setattr(
+        "backend.routes.pension.load_person_metadata",
+        lambda owner, root=None: PersonMetadata(dob="1960-01-01"),
+    )
+
+    assert _put(client, "1975-06-30").status_code == 409
+    assert json.loads(path.read_text()) == {"owner": "alice", "full_name": "Alice Example"}
 
 
 def test_the_caller_must_be_allowed_the_owner(client, tmp_path, monkeypatch):

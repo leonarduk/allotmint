@@ -17,6 +17,7 @@ import {
   SetupStepFrame,
   type StepNav,
 } from './SetupStepFrame';
+import { isAmountText } from './validation';
 
 function StatePensionRecorded({
   settings,
@@ -118,12 +119,11 @@ export function PensionsStep({
   );
   const [asOf, setAsOf] = useState(record.settings.state_pension_as_of ?? '');
   const amount = amountText === '' ? undefined : Number(amountText);
-  const invalid =
-    amount !== undefined && !(amount >= 0)
-      ? t('planSetup.pensions.badAmount')
-      : asOf > todayIso()
-        ? t('planSetup.pensions.badDate')
-        : null;
+  const invalid = !isAmountText(amountText)
+    ? t('planSetup.pensions.badAmount')
+    : asOf > todayIso()
+      ? t('planSetup.pensions.badDate')
+      : null;
   const confirm = () =>
     saveSettingsPatch(record.owner, {
       db_pensions: draft.db_pensions,

@@ -19,6 +19,7 @@ import {
   SetupStepFrame,
   type StepNav,
 } from './SetupStepFrame';
+import { isAmountText } from './validation';
 
 function Recorded({
   record,
@@ -67,8 +68,7 @@ function Recorded({
 const spendingProblem = (
   t: ReturnType<typeof useTranslation>['t'],
   text: string
-) =>
-  text !== '' && !(Number(text) >= 0) ? t('planSetup.budget.badAmount') : null;
+) => (isAmountText(text) ? null : t('planSetup.budget.badAmount'));
 
 /**
  * Step 4: what the household spends now and in retirement. The budget is the

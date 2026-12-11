@@ -80,11 +80,13 @@ class PensionProfileUpdate(BaseModel):
 _EARLIEST_DOB = date(1900, 1, 1)
 
 
-def _write_dob(request: Request, owner: str, dob: str) -> None:
+def _write_dob(request: Request, owner: str, dob: Optional[str]) -> Optional[str]:
     """Set ``dob`` in ``owner``'s writable ``person.json``, keeping every other key.
 
-    400 where the store is the read-only demo data; 409 when the writable store
-    holds no readable ``person.json`` for the owner, which is never replaced.
+    ``None`` removes the key. Returns the value it replaced, ``None`` if there
+    was none. 400 where the store is the read-only demo data; 409 when the
+    writable store holds no readable ``person.json`` for the owner, which is
+    never replaced.
     """
     # A route module, imported here as backend/retirement/readiness.py does.
     from backend.routes.transactions import resolve_writable_store
@@ -95,8 +97,13 @@ def _write_dob(request: Request, owner: str, dob: str) -> None:
     existing = store.read_document(owner, "person.json")
     if existing is None:
         raise HTTPException(status_code=409, detail="The owner's details cannot be updated here")
+    previous = existing.get("dob")
     with store.edit_document(owner, "person.json", default=existing) as document:
-        document["dob"] = dob
+        if dob is None:
+            document.pop("dob", None)
+        else:
+            document["dob"] = dob
+    return previous
 
 
 def _resolve_settings_owner(request: Request, owner: str, identity: Optional[str]) -> tuple[str, Path]:
@@ -126,9 +133,11 @@ def put_pension_profile(
     name, accounts_root = _resolve_settings_owner(request, owner, identity)
     if not _EARLIEST_DOB <= body.dob <= date.today():
         raise HTTPException(status_code=400, detail="dob must be a past date")
-    _write_dob(request, name, body.dob.isoformat())
+    previous = _write_dob(request, name, body.dob.isoformat())
     dob, current_age = _load_dob(name, accounts_root)
     if dob != body.dob.isoformat():
+        # Put the old value back, so a refused save leaves nothing behind.
+        _write_dob(request, name, previous)
         raise HTTPException(status_code=409, detail="The owner's details cannot be updated here")
     return {
         "dob": dob,

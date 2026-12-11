@@ -3886,6 +3886,48 @@ export const putPensionSettings = (
     keepalive: true,
   });
 
+/** One saved change to the forecast inputs; `null` means the page default. */
+export interface PensionPlanChange {
+  field: string;
+  old: unknown;
+  new: unknown;
+}
+
+export interface PensionPlanHistory {
+  locked: boolean;
+  /** Newest first. */
+  entries: {
+    id: string;
+    at: string;
+    changes: PensionPlanChange[];
+    undone: boolean;
+  }[];
+}
+
+const pensionHistoryUrl = (path: "history" | "lock" | "undo", owner: string) =>
+  `${API_BASE}/pension/settings/${path}?${new URLSearchParams({ owner }).toString()}`;
+
+export const getPensionPlanHistory = (owner: string) =>
+  fetchJson<PensionPlanHistory>(pensionHistoryUrl("history", owner));
+
+export const putPensionPlanLock = (owner: string, locked: boolean) =>
+  fetchJson<PensionPlanHistory>(pensionHistoryUrl("lock", owner), {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ locked }),
+  });
+
+/** Put back the values the latest change, `id`, replaced. */
+export const undoPensionPlanChange = (owner: string, id: string) =>
+  fetchJson<{
+    settings: PensionForecastSettings;
+    history: PensionPlanHistory;
+  }>(pensionHistoryUrl("undo", owner), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id }),
+  });
+
 export const getPensionForecast = ({
   owner,
   deathAge,

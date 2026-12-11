@@ -18,6 +18,7 @@ ACCOUNT_METADATA_STEMS: frozenset[str] = frozenset(
         "approval_requests",
         "pension-forecast",
         "pension_forecast",
+        "pension_history",
     }
 )
 

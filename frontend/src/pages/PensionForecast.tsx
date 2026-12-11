@@ -371,6 +371,8 @@ export default function PensionForecast() {
   );
   const careerPathIndex = savedCareerPathIndex < 0 ? 1 : savedCareerPathIndex;
   const selectedCareerPath = careerPathOptions[careerPathIndex];
+  const lowerCareerPath =
+    careerPathIndex > 0 ? careerPathOptions[careerPathIndex - 1] : undefined;
 
   const handleSelectOwner = (value: string) => {
     rememberOwner(owners, value);
@@ -472,7 +474,9 @@ export default function PensionForecast() {
   // the pension starts at this age rather than forbidding it (#11608).
   const pensionAccessAge = profile?.pension_access_age ?? null;
   const retirementAgeFloor = displayedWholeAge ?? 40;
-  const fetchPartnerForecast = () => {
+  const fetchPartnerForecast = (
+    investmentGrowthPct: number = selectedCareerPath.investmentGrowthPct,
+  ) => {
     const saved = partnerPlan.settings;
     const paid = monthlyContributions(saved);
     return getPensionForecast({
@@ -485,7 +489,7 @@ export default function PensionForecast() {
         saved.state_pension_annual ?? FULL_NEW_STATE_PENSION_ANNUAL_GBP,
       contributionMonthly: paid.own + paid.employer,
       dbPensions: saved.db_pensions,
-      investmentGrowthPct: selectedCareerPath.investmentGrowthPct,
+      investmentGrowthPct,
     }).catch((ex: unknown) => {
       // Say whose forecast failed; the two share one error line.
       const message = ex instanceof Error ? ex.message : String(ex);
@@ -509,9 +513,12 @@ export default function PensionForecast() {
     annuity: saved.annuity,
   });
 
-  // The owner's forecast for the inputs on screen. A given age only changes
-  // what is asked for: the comparison never saves it (#11871).
-  const requestOwnForecast = (age?: number) =>
+  // The owner's forecast for the inputs on screen. A given age or growth rate
+  // only changes what is asked for: the comparison never saves it (#11871).
+  const requestOwnForecast = (
+    age?: number,
+    investmentGrowthPct: number = selectedCareerPath.investmentGrowthPct,
+  ) =>
     getPensionForecast({
       owner,
       deathAge,
@@ -523,8 +530,22 @@ export default function PensionForecast() {
       contributionMonthly: totalMonthlyContribution,
       dbPensions: settings.db_pensions,
       desiredIncomeAnnual: monthlySpending * 12,
-      investmentGrowthPct: selectedCareerPath.investmentGrowthPct,
+      investmentGrowthPct,
     });
+
+  // Everyone's forecast at another growth rate, for a what-if. The growth
+  // choice is the household's, so a partner's pot moves with it.
+  const peopleAtGrowth = async (pct: number) => {
+    const [own, other] = await Promise.all([
+      requestOwnForecast(undefined, pct),
+      partner ? fetchPartnerForecast(pct) : null,
+    ]);
+    const household = [cashflowPerson(owner, own, settings)];
+    if (other) {
+      household.push(cashflowPerson(partner, other, partnerPlan.settings));
+    }
+    return household;
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -1460,6 +1481,14 @@ export default function PensionForecast() {
                 deathAge={deathAge}
                 forecastAt={requestOwnForecast}
                 personFrom={(forecast) => cashflowPerson(owner, forecast, settings)}
+                lowerGrowth={
+                  lowerCareerPath && {
+                    from: selectedCareerPath.investmentGrowthPct,
+                    to: lowerCareerPath.investmentGrowthPct,
+                    load: () =>
+                      peopleAtGrowth(lowerCareerPath.investmentGrowthPct),
+                  }
+                }
                 formatMoney={(value) => currencyFormatter.format(value)}
               />
             )}

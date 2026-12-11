@@ -9,6 +9,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
 
+import { PENSION_SETTINGS_SAVE_DELAY_MS } from "@/hooks/usePensionSettings";
 import { humanizeForecastError } from "@/utils/forecastErrors";
 import { configContext, type ConfigContextValue } from "@/ConfigContext";
 
@@ -2873,12 +2874,16 @@ describe("PensionForecast on load (#11869)", () => {
   });
 });
 
-describe("PensionForecast retirement age comparison (#11871)", () => {
-  it("forecasts nearby ages without saving anything", async () => {
+describe("PensionForecast what-if comparison (#11871, #12076)", () => {
+  /** Opens the page on a saved plan and presses the comparison button. */
+  async function compare(saved: Record<string, unknown>) {
     mockGetOwners.mockResolvedValue([
       { owner: "alex", full_name: "Alex Example", accounts: [] },
+      { owner: "sam", full_name: "Sam Example", accounts: [] },
     ]);
-    mockGetPensionSettings.mockResolvedValue({ monthly_savings: 400 });
+    mockGetPensionSettings.mockImplementation(async (who: string) =>
+      who === "alex" ? saved : {},
+    );
     mockGetPensionForecast.mockResolvedValue({
       forecast: [{ age: 70, income: 10000 }],
       projected_pot_gbp: 100000,
@@ -2892,19 +2897,48 @@ describe("PensionForecast retirement age comparison (#11871)", () => {
     const { default: PensionForecast } = await import("@/pages/PensionForecast");
     renderWithI18n(<PensionForecast />);
     const button = await screen.findByRole("button", {
-      name: /compare retirement ages/i,
+      name: /compare what-ifs/i,
     });
     mockGetPensionForecast.mockClear();
     mockPutPensionSettings.mockClear();
 
     await userEvent.click(button);
 
-    await screen.findByText(/Retiring at 58:/);
-    expect(screen.getByText(/Retiring at 62:/)).toBeInTheDocument();
-    const asked = mockGetPensionForecast.mock.calls.map(
-      ([args]) => args.retirementAge,
+    await screen.findByText(/Retiring at 62:|retiring at 62:/);
+    return mockGetPensionForecast.mock.calls.map(([args]) => args);
+  }
+
+  /** Long enough for a changed setting to have been saved, had there been one. */
+  const pastSaveDelay = () =>
+    new Promise((resolve) =>
+      setTimeout(resolve, PENSION_SETTINGS_SAVE_DELAY_MS + 100),
     );
-    expect(asked.sort()).toEqual([58, 62]);
+
+  it("forecasts each change without saving anything", async () => {
+    const asked = await compare({ monthly_savings: 400 });
+
+    expect(screen.getByText(/Retiring at 58:/)).toBeInTheDocument();
+    expect(
+      screen.getByText("Pension investment growth 3% a year instead of 5%:"),
+    ).toBeInTheDocument();
+    const ages = asked.filter((args) => args.investmentGrowthPct === 5);
+    expect(ages.map((args) => args.retirementAge).sort()).toEqual([58, 62]);
+    // Lower growth keeps the retirement age on screen.
+    const growth = asked.filter((args) => args.investmentGrowthPct === 3);
+    expect(growth.map((args) => args.retirementAge)).toEqual([undefined]);
+    expect(asked).toHaveLength(3);
+
+    await pastSaveDelay();
+    expect(mockPutPensionSettings).not.toHaveBeenCalled();
+    expect(screen.getByLabelText(/investment growth/i)).toHaveValue("1");
+  });
+
+  it("lowers the growth of both people's pots in a couple", async () => {
+    const asked = await compare({ partner: "sam", career_path: "accelerated" });
+
+    const slower = asked.filter((args) => args.investmentGrowthPct === 5);
+    expect(slower.map((args) => args.owner).sort()).toEqual(["alex", "sam"]);
+    await pastSaveDelay();
     expect(mockPutPensionSettings).not.toHaveBeenCalled();
   });
 });

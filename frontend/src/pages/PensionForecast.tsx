@@ -97,6 +97,10 @@ import { joinNodes, withNode } from "../utils/accountSentences";
 import TaxRulesWarning from "../components/TaxRulesWarning";
 import { isModeEnabled } from "../routes/registry";
 
+// Linked rather than quoted: the app states no chance of living to any age.
+const ONS_LIFE_EXPECTANCY_URL =
+  "https://www.ons.gov.uk/peoplepopulationandcommunity/healthandsocialcare/healthandlifeexpectancies/articles/lifeexpectancycalculator/2019-06-07";
+
 export default function PensionForecast() {
   const [owners, setOwners] = useState<OwnerSummary[]>([]);
   const [ownersLoaded, setOwnersLoaded] = useState(false);
@@ -521,20 +525,25 @@ export default function PensionForecast() {
   // Built by the same helpers as the plan status, so the two agree (#12071).
   const fetchPartnerForecast = (
     investmentGrowthPct: number = selectedCareerPath.investmentGrowthPct,
-  ) =>
-    getPensionForecast(
-      partnerForecastRequest(
-        partner,
-        partnerPlan.settings,
-        // The default the partner's field shows, as for the owner's own.
-        partnerProfile?.state_pension_age,
-        investmentGrowthPct,
-      ),
-    ).catch((ex: unknown) => {
+    // A what-if can ask for a longer plan, never a shorter one.
+    planAtLeast = 0,
+  ) => {
+    const request = partnerForecastRequest(
+      partner,
+      partnerPlan.settings,
+      // The default the partner's field shows, as for the owner's own.
+      partnerProfile?.state_pension_age,
+      investmentGrowthPct,
+    );
+    return getPensionForecast({
+      ...request,
+      deathAge: Math.max(request.deathAge, planAtLeast),
+    }).catch((ex: unknown) => {
       // Say whose forecast failed; the two share one error line.
       const message = ex instanceof Error ? ex.message : String(ex);
       throw new Error(`${ownerName(partner)}: ${message}`);
     });
+  };
 
   const cashflowPerson = (
     id: string,
@@ -542,15 +551,17 @@ export default function PensionForecast() {
     saved: PensionForecastSettings,
   ): CashflowPerson => savedCashflowPerson(id, ownerName(id), forecast, saved);
 
-  // The owner's forecast for the inputs on screen. A given age or growth rate
-  // only changes what is asked for: the comparison never saves it (#11871).
+  // The owner's forecast for the inputs on screen. A given age, growth rate or
+  // longer plan only changes what is asked for: the comparison never saves it
+  // (#11871, #12121).
   const requestOwnForecast = (
     age?: number,
     investmentGrowthPct: number = selectedCareerPath.investmentGrowthPct,
+    planAtLeast = 0,
   ) =>
     getPensionForecast({
       ...ownForecastRequest(owner, settings, monthlySpending, {
-        deathAge,
+        deathAge: Math.max(deathAge, planAtLeast),
         retirementAge:
           age ??
           (plannedRetirementAge ? Number(plannedRetirementAge) : undefined),
@@ -561,12 +572,12 @@ export default function PensionForecast() {
       investmentGrowthPct,
     });
 
-  // Everyone's forecast at another growth rate, for a what-if. The growth
-  // choice is the household's, so a partner's pot moves with it.
-  const peopleAtGrowth = async (pct: number) => {
+  // Everyone's forecast at another growth rate or with a longer plan, for a
+  // what-if. The change is the household's, so a partner's moves too.
+  const peopleWith = async (pct: number, planAtLeast = 0) => {
     const [own, other] = await Promise.all([
-      requestOwnForecast(undefined, pct),
-      partner ? fetchPartnerForecast(pct) : null,
+      requestOwnForecast(undefined, pct, planAtLeast),
+      partner ? fetchPartnerForecast(pct, planAtLeast) : null,
     ]);
     const household = [cashflowPerson(owner, own, settings)];
     if (other) {
@@ -1387,7 +1398,16 @@ export default function PensionForecast() {
                   aria-describedby="death-age-description"
                 />
                 <p id="death-age-description" className="text-xs text-[var(--surface-muted-color)]">
-                  {t("pensionForecast.header.deathAgeHelper")}
+                  {t("pensionForecast.header.deathAgeHelper")}{" "}
+                  {t("pensionForecast.header.deathAgeChoice")}{" "}
+                  <a
+                    href={ONS_LIFE_EXPECTANCY_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline"
+                  >
+                    {t("pensionForecast.header.lifeExpectancyLink")}
+                  </a>
                 </p>
               </div>
               <div className="space-y-2">
@@ -1604,9 +1624,19 @@ export default function PensionForecast() {
                     from: selectedCareerPath.investmentGrowthPct,
                     to: lowerCareerPath.investmentGrowthPct,
                     load: () =>
-                      peopleAtGrowth(lowerCareerPath.investmentGrowthPct),
+                      peopleWith(lowerCareerPath.investmentGrowthPct),
                   }
                 }
+                longerPlan={{
+                  until: partner
+                    ? Math.min(
+                        deathAge,
+                        partnerPlan.settings.death_age ?? DEFAULT_DEATH_AGE,
+                      )
+                    : deathAge,
+                  load: (age) =>
+                    peopleWith(selectedCareerPath.investmentGrowthPct, age),
+                }}
                 formatMoney={(value) => currencyFormatter.format(value)}
               />
             )}

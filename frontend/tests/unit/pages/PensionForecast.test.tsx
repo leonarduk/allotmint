@@ -2107,6 +2107,18 @@ describe("PensionForecast page", () => {
     expect(
       within(form).getByText(/how far into retirement to plan for/i),
     ).toBeInTheDocument();
+    // The end of the plan is the user's choice, not a prediction (#12121).
+    expect(within(form).getByText(/because you chose it/i)).toBeInTheDocument();
+    expect(
+      within(form).getByRole("link", {
+        name: "ONS life expectancy calculator",
+      }),
+    ).toHaveAttribute(
+      "href",
+      expect.stringMatching(
+        /^https:\/\/www\.ons\.gov\.uk\/.*lifeexpectancycalculator/,
+      ),
+    );
   });
 
   it("gives the state pension input a default value and guidance, and gives the contribution sliders an explicit defaults note", async () => {
@@ -2995,12 +3007,22 @@ describe("PensionForecast what-if comparison (#11871, #12076)", () => {
     expect(
       screen.getByText("Pension investment growth 3% a year instead of 5%:"),
     ).toBeInTheDocument();
-    const ages = asked.filter((args) => args.investmentGrowthPct === 5);
+    const ages = asked.filter(
+      (args) => args.investmentGrowthPct === 5 && args.deathAge === 90,
+    );
     expect(ages.map((args) => args.retirementAge).sort()).toEqual([58, 62]);
+    // The longer plans change only how far the forecast runs (#12121).
+    const longer = asked.filter((args) => args.deathAge !== 90);
+    expect(longer.map((args) => args.deathAge).sort()).toEqual([100, 95]
+      .sort());
+    expect(longer.map((args) => args.retirementAge)).toEqual([
+      undefined,
+      undefined,
+    ]);
     // Lower growth keeps the retirement age on screen.
     const growth = asked.filter((args) => args.investmentGrowthPct === 3);
     expect(growth.map((args) => args.retirementAge)).toEqual([undefined]);
-    expect(asked).toHaveLength(3);
+    expect(asked).toHaveLength(5);
 
     await pastSaveDelay();
     expect(mockPutPensionSettings).not.toHaveBeenCalled();
@@ -3034,6 +3056,24 @@ describe("PensionForecast what-if comparison (#11871, #12076)", () => {
     expect(line("Pension investment growth 3% a year instead of 5%:")).toContain(
       "the savings run out",
     );
+  });
+
+  it("plans each person to at least the later age, saving nothing", async () => {
+    const asked = await compare({ partner: "sam", death_age: 97 });
+
+    const planned = (owner: string) =>
+      asked
+        .filter((args) => args.owner === owner)
+        .map((args) => args.deathAge);
+    // Sam plans to 90, so both later ages are offered; Alex never plans less.
+    expect(planned("sam")).toEqual(expect.arrayContaining([95, 100]));
+    expect(planned("alex")).toContain(100);
+    expect(planned("alex")).not.toContain(95);
+    expect(
+      screen.getByText("Each plan runs to at least 95:"),
+    ).toBeInTheDocument();
+    await pastSaveDelay();
+    expect(mockPutPensionSettings).not.toHaveBeenCalled();
   });
 
   it("lowers the growth of both people's pots in a couple", async () => {

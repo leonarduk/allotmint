@@ -2011,6 +2011,8 @@
       "contributionDefaultHelper": "Beispielhafter Startwert -- passen Sie den Regler an den tatsächlichen Beitrag an.",
       "deathAgeHelper": "Wie weit in den Ruhestand geplant werden soll. Standard: 90.",
       "deathAgeLabel": "Planen bis Alter",
+      "deathAgeChoice": "Der Plan endet in diesem Alter, weil Sie es so gewählt haben, nicht weil jemand weiß, wie lange Sie leben werden.",
+      "lifeExpectancyLink": "Lebenserwartungsrechner des ONS (auf Englisch)",
       "employeeContribution": "Ihr monatlicher Rentenbeitrag",
       "employerContribution": "Arbeitgeberbeitrag",
       "heading": "Behalten Sie Ihre Beiträge im Blick",
@@ -2109,7 +2111,10 @@
       "noLumpSumsEntered": "im Planzeitraum liegen keine erwarteten Einmalzahlungen, es gibt also nichts wegzulassen.",
       "growth": "Anlagewachstum der Rente {{to}} % pro Jahr statt {{from}} %:",
       "growthLowestLabel": "Niedrigeres Anlagewachstum der Rente:",
-      "growthLowest": "Ihr Plan verwendet bereits die niedrigste Wachstumsannahme, eine Stufe darunter gibt es nicht."
+      "growthLowest": "Ihr Plan verwendet bereits die niedrigste Wachstumsannahme, eine Stufe darunter gibt es nicht.",
+      "longerPlan": "Der Plan läuft bis {{age}}:",
+      "longerPlanBoth": "Jeder Plan läuft mindestens bis {{age}}:",
+      "potFall": "Die Rentenguthaben fallen im ersten Ruhestandsjahr um {{percent}} % und wachsen dann wie geplant (ein Beispiel, keine Prognose):"
     },
     "jumpToResult": "Zum Ergebnis springen",
     "forecastButton": "Prognose",

@@ -1689,7 +1689,7 @@
       },
       "retirement": {
         "title": "Retirement terms",
-        "intro": "Plain-English meanings of the terms used on Pension Forecast and Tax Tools. Information only, not advice: check your own situation with GOV.UK or a regulated adviser.",
+        "intro": "Plain-English meanings of the terms used on Pension Forecast and Tax & Cash. Information only, not advice: check your own situation with GOV.UK or a regulated adviser.",
         "todaysMoney": {
           "title": "Today's money (real vs nominal)",
           "detail": "Figures in today's money (also called real terms) have inflation taken out, so they show what the amount would buy at today's prices. Nominal figures are the plain future numbers, which will look bigger but buy less. The forecast uses today's money so a number in 2040 can be compared with what you spend now."
@@ -1724,7 +1724,7 @@
         },
         "runway": {
           "title": "Autonomia",
-          "detail": "I saldi di oggi divisi per l'attuale bilancio mensile familiare, espressi in anni, con o senza i montanti pensionistici. Non considera crescita, imposte o entrate: è quindi una soglia minima prudente e non una proiezione di quanto dureranno i tuoi soldi. Per questa valutazione, vedi il verdetto della Previsione pensionistica."
+          "detail": "I saldi di oggi divisi per la spesa mensile attuale del bilancio familiare (le voci pagate ora), espressi in mesi (con gli anni tra parentesi), con o senza i montanti pensionistici. Non considera crescita, imposte o entrate: è quindi una soglia minima prudente e non una proiezione di quanto dureranno i tuoi soldi. Per questa valutazione, vedi il verdetto della Previsione pensionistica."
         }
       }
     },

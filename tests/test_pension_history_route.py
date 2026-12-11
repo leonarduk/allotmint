@@ -268,3 +268,72 @@ def test_a_failed_history_write_keeps_the_previous_file(client, tmp_path, monkey
 
 def test_the_history_file_is_not_an_account():
     assert not is_account_file_stem("pension_history")
+
+
+def _history_file(tmp_path, owner="alice"):
+    return tmp_path / owner / pension_history.HISTORY_FILE
+
+
+def test_recording_nothing_adds_nothing():
+    history = pension_history.PlanHistory()
+
+    history.record([])
+
+    assert history.entries == []
+
+
+def test_links_to_one_person_are_kept_as_where_they_started_and_ended():
+    history = pension_history.PlanHistory()
+    change = [pension_history.FieldChange(field="partner", old=None, new="bob")]
+    history.record(change, [pension_history.LinkChange(owner="bob", old="carol", new="alice")])
+    again = [pension_history.FieldChange(field="partner", old="bob", new="dave")]
+
+    history.record(again, [pension_history.LinkChange(owner="bob", old="alice", new="dave")])
+
+    (entry,) = history.entries
+    assert [(link.owner, link.old, link.new) for link in entry.links] == [("bob", "carol", "dave")]
+
+
+def test_a_history_file_that_does_not_fit_the_schema_is_unreadable(client, tmp_path):
+    _history_file(tmp_path).write_text(json.dumps({"locked": "maybe"}))
+
+    assert _put(client, {"retirement_age": 57}).status_code == 409
+    assert client.get("/pension/settings/history", params={"owner": "alice"}).status_code == 409
+    assert _lock(client).status_code == 409
+    assert client.post("/pension/settings/undo", params={"owner": "alice"}, json={"id": "x"}).status_code == 409
+
+
+def test_undo_is_refused_when_the_earlier_value_is_no_longer_valid(client, tmp_path):
+    _put(client, {"retirement_age": 57})
+    path = _history_file(tmp_path)
+    data = json.loads(path.read_text())
+    data["entries"][0]["changes"][0]["old"] = 500
+    path.write_text(json.dumps(data))
+
+    response = _undo(client)
+
+    assert response.status_code == 409
+    assert _get(client) == {"retirement_age": 57}
+
+
+def test_a_partner_who_locks_before_the_link_is_written_is_left_alone(client, tmp_path):
+    _lock(client, owner="bob")
+    settings = pension_routes.load_pension_settings("bob", tmp_path)
+
+    pension_routes._write_partner_link("alice", "bob", "alice", tmp_path, None)
+
+    assert pension_routes.load_pension_settings("bob", tmp_path) == settings
+    assert _get(client, "bob") == {}
+
+
+def test_a_partner_the_caller_cannot_access_is_not_linked(client, tmp_path, monkeypatch):
+    def deny_bob(identity, owner, accounts_root=None):
+        if owner == "bob":
+            raise HTTPException(status_code=403, detail="Access denied")
+
+    monkeypatch.setattr(pension_routes, "ensure_owner_access", deny_bob)
+
+    assert _put(client, {"partner": "bob"}).status_code == 200
+
+    assert _get(client) == {"partner": "bob"}
+    assert not (tmp_path / "bob" / "settings.json").exists()

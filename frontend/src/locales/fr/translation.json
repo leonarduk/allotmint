@@ -1900,7 +1900,7 @@
       "total": "Combiné",
       "spendingByLines": "Les dépenses de chaque année, en activité ou à la retraite, sont les lignes du budget du foyer payées cette année-là ; elles changent donc quand des lignes commencent ou se terminent. Le budget d'aujourd'hui, toutes lignes comprises, est de {{target}} par an ; une année de retraite peut différer.",
       "spendingByTarget": "Les dépenses actuelles s'appliquent tant que quelqu'un travaille, puis des dépenses de retraite de {{target}} par an.",
-      "assumptions": "Tous les montants sont en argent d'aujourd'hui : les capitaux sont convertis avec une inflation de {{inflation}} % par an, et la croissance des placements choisie ci-dessus s'entend avant inflation et après frais. Le salaire est affiché après cotisation retraite, impôt sur le revenu et National Insurance, et les pensions après impôt sur le revenu (sans National Insurance), aux taux 2026/27 pour l'Angleterre, le pays de Galles et l'Irlande du Nord, les tranches et abattements étant supposés suivre l'inflation. {{taxFreeRule}} Le capital non imposable déjà retiré n'est pas compté. À partir de 2029, seules 2 000 £ de sacrifice salarial par an échappent à la National Insurance. {{orderRule}} Les retraits ont lieu en début d'année ; chaque capital reste sinon investi et les versements cessent quand il est épuisé. Quand un plan se termine, le capital restant revient à l'autre personne, qui y puise selon ses besoins, non imposable si le plan s'est terminé avant 75 ans et imposé sinon ; la pension d'État et la pension à prestations définies de ce plan cessent, et les dépenses du foyer tombent aux deux tiers. Les droits de succession, les pensions de réversion et les augmentations ne sont pas modélisés. {{spendingNote}} {{savingsRule}} ; les sommes ponctuelles sont en argent d'aujourd'hui. Les années sont des années civiles, sauf l'année en cours, dont seul le reste à partir d'aujourd'hui est compté. Avec le relief at source, l'avantage aux taux supérieurs est supposé réclamé auprès du HMRC.",
+      "assumptions": "Tous les montants sont en argent d'aujourd'hui : les capitaux sont convertis avec une inflation de {{inflation}} % par an, et la croissance des placements choisie ci-dessus s'entend avant inflation et après frais. Le salaire est affiché après cotisation retraite, impôt sur le revenu et National Insurance, et les pensions après impôt sur le revenu (sans National Insurance), aux taux {{taxYear}} pour l'Angleterre, le pays de Galles et l'Irlande du Nord, les tranches et abattements étant supposés suivre l'inflation. {{taxFreeRule}} Le capital non imposable déjà retiré n'est pas compté. À partir de 2029, seules 2 000 £ de sacrifice salarial par an échappent à la National Insurance. {{orderRule}} Les retraits ont lieu en début d'année ; chaque capital reste sinon investi et les versements cessent quand il est épuisé. Quand un plan se termine, le capital restant revient à l'autre personne, qui y puise selon ses besoins, non imposable si le plan s'est terminé avant 75 ans et imposé sinon ; la pension d'État et la pension à prestations définies de ce plan cessent, et les dépenses du foyer tombent aux deux tiers. Les droits de succession, les pensions de réversion et les augmentations ne sont pas modélisés. {{spendingNote}} {{savingsRule}} ; les sommes ponctuelles sont en argent d'aujourd'hui. Les années sont des années civiles, sauf l'année en cours, dont seul le reste à partir d'aujourd'hui est compté. Avec le relief at source, l'avantage aux taux supérieurs est supposé réclamé auprès du HMRC.",
       "status": {
         "working": "{{age}} ans, en activité",
         "retired": "{{age}} ans, à la retraite",
@@ -5028,7 +5028,14 @@
   "demo": {
     "readOnlyBanner": "Démo en lecture seule – connectez-vous pour utiliser AllotMint"
   },
+  "taxRules": {
+    "outOfDate": "Ces chiffres utilisent les règles fiscales et de retraite de {{rulesYear}}. Nous sommes dans l'année fiscale {{currentYear}} : les taux et les abattements ont pu changer."
+  },
   "help": {
+    "taxRules": {
+      "title": "Règles fiscales et de retraite",
+      "body": "Les calculs utilisent les règles de l'année fiscale {{rulesYear}} (du {{from}} au {{to}}) pour l'Angleterre, le pays de Galles et l'Irlande du Nord, vérifiées auprès des sources officielles le {{checkedOn}}."
+    },
     "title": "Aide et prise en main",
     "intro": "Un guide rapide sur le rôle de chaque page d'AllotMint, avec comment rechercher des termes inconnus et signaler un problème.",
     "pagesTitle": "À quoi sert chaque page",

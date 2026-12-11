@@ -10,11 +10,8 @@ from dataclasses import dataclass
 from typing import Callable, Optional, Sequence
 
 from backend.common.pension_settings import OtherIncome
+from backend.common.tax_rules import CURRENT_RULES as _RULES
 
-#: Most that can be paid into pensions in a year, and once taxable money has
-#: been drawn from one (ukPensionFigures.ts).
-PENSION_ANNUAL_ALLOWANCE_GBP = 60_000.0
-MONEY_PURCHASE_ANNUAL_ALLOWANCE_GBP = 10_000.0
 #: Contributions stop attracting tax relief from this age.
 CONTRIBUTION_AGE_LIMIT = 75
 
@@ -61,7 +58,8 @@ def other_income_in(
     taxable money has been drawn from a pension, which lowers the allowance.
     """
     gross = taxable = insurance = contribution = employer = 0.0
-    room = MONEY_PURCHASE_ANNUAL_ALLOWANCE_GBP if accessed else PENSION_ANNUAL_ALLOWANCE_GBP
+    allowance = _RULES.money_purchase_annual_allowance_gbp if accessed else _RULES.pension_annual_allowance_gbp
+    room = float(allowance.value)
     may_pay = retired and age < CONTRIBUTION_AGE_LIMIT
     for item in items:
         if not _is_active(item, year):

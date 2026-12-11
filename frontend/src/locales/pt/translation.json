@@ -1900,7 +1900,7 @@
       "total": "Combinado",
       "spendingByLines": "A despesa de cada ano, a trabalhar ou na reforma, são as rubricas do orçamento familiar pagas nesse ano, por isso muda quando há rubricas que começam ou terminam. O orçamento de hoje, contando todas as rubricas, é de {{target}} por ano; um ano de reforma pode ser diferente.",
       "spendingByTarget": "Enquanto alguém trabalhar aplicam-se as despesas atuais; depois, uma despesa na reforma de {{target}} por ano.",
-      "assumptions": "Todos os valores estão em dinheiro de hoje: os fundos são convertidos com uma inflação de {{inflation}}% ao ano, e o crescimento do investimento escolhido acima é considerado antes da inflação e depois de comissões. O salário é apresentado após a contribuição para a pensão, o imposto sobre o rendimento e a National Insurance, e o rendimento de pensão após o imposto sobre o rendimento (sem National Insurance), às taxas de 2026/27 para Inglaterra, País de Gales e Irlanda do Norte, presumindo que escalões e isenções acompanham a inflação. {{taxFreeRule}} O dinheiro isento já levantado não é contado. A partir de 2029 só 2000 £ por ano de sacrifício salarial ficam isentas de National Insurance. {{orderRule}} Os levantamentos são feitos no início do ano; cada fundo permanece de resto investido e os pagamentos cessam quando se esgota. Quando um plano termina, o fundo restante passa para a outra pessoa, que levanta dele conforme necessário, isento se o plano terminou antes dos 75 anos e tributado caso contrário; a pensão do Estado e a de benefício definido desse plano cessam, e a despesa do agregado desce para dois terços. Imposto sucessório, pensões de sobrevivência e aumentos não são modelados. {{spendingNote}} {{savingsRule}}; os montantes únicos são em dinheiro de hoje. Contam anos civis, exceto o ano em curso, do qual só conta o que falta a partir de hoje. No relief at source presume-se que o benefício às taxas superiores é pedido à HMRC.",
+      "assumptions": "Todos os valores estão em dinheiro de hoje: os fundos são convertidos com uma inflação de {{inflation}}% ao ano, e o crescimento do investimento escolhido acima é considerado antes da inflação e depois de comissões. O salário é apresentado após a contribuição para a pensão, o imposto sobre o rendimento e a National Insurance, e o rendimento de pensão após o imposto sobre o rendimento (sem National Insurance), às taxas de {{taxYear}} para Inglaterra, País de Gales e Irlanda do Norte, presumindo que escalões e isenções acompanham a inflação. {{taxFreeRule}} O dinheiro isento já levantado não é contado. A partir de 2029 só 2000 £ por ano de sacrifício salarial ficam isentas de National Insurance. {{orderRule}} Os levantamentos são feitos no início do ano; cada fundo permanece de resto investido e os pagamentos cessam quando se esgota. Quando um plano termina, o fundo restante passa para a outra pessoa, que levanta dele conforme necessário, isento se o plano terminou antes dos 75 anos e tributado caso contrário; a pensão do Estado e a de benefício definido desse plano cessam, e a despesa do agregado desce para dois terços. Imposto sucessório, pensões de sobrevivência e aumentos não são modelados. {{spendingNote}} {{savingsRule}}; os montantes únicos são em dinheiro de hoje. Contam anos civis, exceto o ano em curso, do qual só conta o que falta a partir de hoje. No relief at source presume-se que o benefício às taxas superiores é pedido à HMRC.",
       "status": {
         "working": "{{age}} anos, a trabalhar",
         "retired": "{{age}} anos, reformado",
@@ -5028,7 +5028,14 @@
   "demo": {
     "readOnlyBanner": "Demonstração só de leitura — inicie sessão para utilizar o AllotMint"
   },
+  "taxRules": {
+    "outOfDate": "Estes valores usam as regras fiscais e de pensões de {{rulesYear}}. Hoje já é o ano fiscal {{currentYear}}, pelo que as taxas e os limites podem ter mudado."
+  },
   "help": {
+    "taxRules": {
+      "title": "Regras fiscais e de pensões",
+      "body": "Os cálculos usam as regras do ano fiscal {{rulesYear}} ({{from}} a {{to}}) para Inglaterra, País de Gales e Irlanda do Norte, verificadas em fontes oficiais em {{checkedOn}}."
+    },
     "title": "Ajuda e primeiros passos",
     "intro": "Um guia rápido sobre para que serve cada página do AllotMint, incluindo como consultar termos desconhecidos e como comunicar um problema.",
     "pagesTitle": "Para que serve cada página",

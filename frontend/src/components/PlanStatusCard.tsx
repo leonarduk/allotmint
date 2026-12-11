@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
+import { useAccountLinks } from '../hooks/useAccountLinks';
 import type { PlanGap, PlanPerson } from '../hooks/usePlanGaps';
 import { formatPlanMoney, savingsVerdictText } from '../lib/savingsVerdictText';
 import { monthlyExpenses } from '../utils/expenses';
@@ -60,6 +61,54 @@ function GapLink({
   );
 }
 
+/** One flagged account: its dates and where to put it right (#12075). */
+function AccountGap({
+  gap,
+  where,
+}: {
+  gap: PlanGap & { kind: 'staleAccount' };
+  where: Where;
+}) {
+  const { t } = useTranslation();
+  const location = useLocation();
+  const linksFor = useAccountLinks(
+    where === 'dashboard' ? location : { pathname: '/', search: '' }
+  );
+  const { row, name } = gap;
+  const links = linksFor(row.owner, row.account.account_type);
+  const flags = [
+    row.stale && t('dataFreshness.stale'),
+    row.neverReconciled && t('dataFreshness.neverReconciled'),
+  ].filter(Boolean);
+  return (
+    <>
+      {t('planStatus.gaps.account', {
+        account: name,
+        flags: flags.join('; '),
+        updated: row.holdingsUpdated ?? '—',
+        transaction: row.latestTransaction ?? '—',
+        reconciled: row.lastReconciliation ?? '—',
+      })}{' '}
+      {row.stale && (
+        <Link
+          to={links.update}
+          className={`${linkClass} mr-2`}
+          aria-label={t('dataFreshness.updateAria', { account: name })}
+        >
+          {t('dataFreshness.update')}
+        </Link>
+      )}
+      <Link
+        to={links.reconcile}
+        className={linkClass}
+        aria-label={t('dataFreshness.reconcileAria', { account: name })}
+      >
+        {t('dataFreshness.reconcile')}
+      </Link>
+    </>
+  );
+}
+
 function GapItem({ gap, where }: { gap: PlanGap; where: Where }) {
   const { t, i18n } = useTranslation();
   const readinessHref =
@@ -88,6 +137,8 @@ function GapItem({ gap, where }: { gap: PlanGap; where: Where }) {
           </GapLink>
         </>
       );
+    case 'staleAccount':
+      return <AccountGap gap={gap} where={where} />;
     case 'contributionsBelow':
       return (
         <>

@@ -6110,6 +6110,7 @@
     "gaps": {
       "notSaved": "Aucun réglage de prévision n'est enregistré ; les valeurs par défaut de la page sont utilisées.",
       "unreadRecords": "{{name}} a des documents de retraite que la prévision ne lit pas.",
+      "account": "{{account}} : {{flags}}. Positions mises à jour : {{updated}}, dernière transaction : {{transaction}}, dernier rapprochement : {{reconciled}}.",
       "contributionsBelow": "Les cotisations retraite enregistrées de {{name}} pour cet exercice fiscal ({{recorded}}) sont inférieures au plan à ce jour ({{planned}}).",
       "unknownCharges_one": "{{count}} position sur {{total}} n'a pas de frais de fonds enregistrés.",
       "unknownCharges_other": "{{count}} positions sur {{total}} n'ont pas de frais de fonds enregistrés.",

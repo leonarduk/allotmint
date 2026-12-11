@@ -1,6 +1,7 @@
 import '@/setupTests';
 import {
   cleanup,
+  fireEvent,
   render,
   screen,
   waitFor,
@@ -25,6 +26,8 @@ const api = vi.hoisted(() => ({
   getRetirementReadinessLatest: vi.fn(),
   getRetirementReadinessHistory: vi.fn(),
   getMortgageProjection: vi.fn(),
+  getTransactions: vi.fn(),
+  getBotRuns: vi.fn(),
 }));
 
 vi.mock('@/api', async () => ({
@@ -132,6 +135,9 @@ describe('plan status (#12071)', () => {
     api.getRetirementReadinessLatest.mockImplementation(notFound);
     api.getRetirementReadinessHistory.mockImplementation(notFound);
     api.getMortgageProjection.mockImplementation(notFound);
+    api.getTransactions.mockResolvedValue([]);
+    api.getBotRuns.mockResolvedValue([]);
+    window.localStorage.clear();
   });
 
   afterEach(() => {
@@ -196,6 +202,90 @@ describe('plan status (#12071)', () => {
     expect(screen.getByTestId('plan-status').textContent).not.toMatch(
       /\byou should\b|\bwe recommend\b/i
     );
+  });
+
+  const accountGap = () =>
+    screen
+      .getByTestId('plan-status')
+      .querySelector('[data-gap="staleAccount"]');
+
+  const renderDashboardCard = async () => {
+    const { default: DashboardPlanStatus } =
+      await import('@/components/DashboardPlanStatus');
+    renderWithI18n(<DashboardPlanStatus />);
+    // Every check has landed once the readiness one is listed.
+    await waitFor(() =>
+      expect(
+        screen
+          .getByTestId('plan-status')
+          .querySelector('[data-gap="readinessMissing"]')
+      ).not.toBeNull()
+    );
+  };
+
+  it('lists an account that is out of date and never reconciled (#12075)', async () => {
+    await renderDashboardCard();
+
+    expect(accountGap()).toHaveTextContent(
+      'Alex Example · ISA: Out of date; No reconciliation on record. ' +
+        'Holdings updated —, latest transaction —, last reconciled —.'
+    );
+    const links = within(accountGap() as HTMLElement);
+    expect(
+      links.getByRole('link', {
+        name: 'Reconcile a statement for Alex Example · ISA',
+      })
+    ).toHaveAttribute('href', '/?owner=alex&reconcile=isa');
+    expect(
+      links.getByRole('link', { name: 'Update Alex Example · ISA' })
+    ).toHaveAttribute('href', expect.stringContaining('/accounts'));
+  });
+
+  it('leaves out an account that is recent and reconciled', async () => {
+    api.getTransactions.mockResolvedValue([
+      { owner: 'alex', account: 'isa', date: '2026-10-01' },
+    ]);
+    api.getBotRuns.mockResolvedValue([
+      {
+        owner: 'alex',
+        status: 'ok',
+        started_at: '2026-10-02T12:00:00Z',
+        report: { account: 'isa', differences: 0 },
+      },
+    ]);
+
+    await renderDashboardCard();
+
+    expect(accountGap()).toBeNull();
+  });
+
+  it('drops an account once it is set not to be flagged', async () => {
+    const { default: DataFreshness } =
+      await import('@/components/DataFreshness');
+    await renderDashboardCard();
+    expect(accountGap()).not.toBeNull();
+    renderWithI18n(
+      <DataFreshness
+        accounts={[
+          {
+            owner: 'alex',
+            account_type: 'isa',
+            currency: 'GBP',
+            value_estimate_gbp: 1,
+            holdings: [{ ticker: 'FUND.L', name: 'Fund', units: 1 }],
+          },
+        ]}
+        ownerName={() => 'Alex Example'}
+      />
+    );
+
+    fireEvent.click(
+      await screen.findByRole('button', {
+        name: "Don't flag Alex Example · ISA",
+      })
+    );
+
+    expect(accountGap()).toBeNull();
   });
 
   it('renders at once and fills in once the forecast arrives', async () => {

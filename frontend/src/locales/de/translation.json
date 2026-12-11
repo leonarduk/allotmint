@@ -6110,6 +6110,7 @@
     "gaps": {
       "notSaved": "Es sind keine Prognoseeinstellungen gespeichert; verwendet werden die Standardwerte der Seite.",
       "unreadRecords": "{{name}} hat Rentenunterlagen, die die Prognose nicht liest.",
+      "account": "{{account}}: {{flags}}. Bestände aktualisiert: {{updated}}, letzte Transaktion: {{transaction}}, letzter Abgleich: {{reconciled}}.",
       "contributionsBelow": "Die erfassten Rentenbeiträge von {{name}} in diesem Steuerjahr ({{recorded}}) liegen unter dem bisherigen Plan ({{planned}}).",
       "unknownCharges_one": "Für {{count}} von {{total}} Positionen ist keine Fondsgebühr erfasst.",
       "unknownCharges_other": "Für {{count}} von {{total}} Positionen ist keine Fondsgebühr erfasst.",

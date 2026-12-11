@@ -6103,6 +6103,7 @@
     "gaps": {
       "notSaved": "No forecast settings are saved, so this uses the page defaults.",
       "unreadRecords": "{{name}} has pension records the forecast does not read.",
+      "account": "{{account}}: {{flags}}. Holdings updated {{updated}}, latest transaction {{transaction}}, last reconciled {{reconciled}}.",
       "contributionsBelow": "{{name}}'s recorded pension contributions this tax year ({{recorded}}) are below the plan to date ({{planned}}).",
       "unknownCharges_one": "{{count}} of {{total}} holdings has no fund charge recorded.",
       "unknownCharges_other": "{{count}} of {{total}} holdings have no fund charge recorded.",

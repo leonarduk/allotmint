@@ -6110,6 +6110,7 @@
     "gaps": {
       "notSaved": "Non ci sono impostazioni di previsione salvate, quindi si usano i valori predefiniti della pagina.",
       "unreadRecords": "{{name}} ha documenti pensionistici che la previsione non legge.",
+      "account": "{{account}}: {{flags}}. Posizioni aggiornate: {{updated}}, ultima transazione: {{transaction}}, ultima riconciliazione: {{reconciled}}.",
       "contributionsBelow": "I contributi pensionistici registrati di {{name}} in questo anno fiscale ({{recorded}}) sono inferiori al piano fino a oggi ({{planned}}).",
       "unknownCharges_one": "{{count}} posizione su {{total}} non ha commissioni del fondo registrate.",
       "unknownCharges_other": "{{count}} posizioni su {{total}} non hanno commissioni del fondo registrate.",

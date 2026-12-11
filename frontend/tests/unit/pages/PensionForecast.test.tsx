@@ -228,6 +228,28 @@ describe("PensionForecast page", () => {
     );
   });
 
+  it("saves the date contributions started (#12049)", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+    ]);
+    mockGetPensionSettings.mockResolvedValue({ death_age: 95 });
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+
+    await screen.findByDisplayValue("95");
+    fireEvent.change(screen.getByLabelText(/contributions started on/i), {
+      target: { value: "2026-09-01" },
+    });
+
+    await waitFor(() =>
+      expect(mockPutPensionSettings).toHaveBeenCalledWith("alex", {
+        death_age: 95,
+        contribution_start_date: "2026-09-01",
+      }),
+    );
+  });
+
   it("saves a pending change when the page is left straight away", async () => {
     mockGetOwners.mockResolvedValue([
       { owner: "alex", full_name: "Alex Example", accounts: [] },

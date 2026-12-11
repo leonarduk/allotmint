@@ -294,6 +294,22 @@ export default function Reports() {
           <ViewingOwner owners={owners} owner={owner} />
         </>
       )}
+      <section className="my-6 space-y-2 rounded-lg border border-[var(--surface-card-border)] bg-[var(--surface-card-bg)] p-4 text-[var(--surface-card-color)]">
+        <h2 className="text-xl font-semibold">{t("planSummary.title")}</h2>
+        <p className="text-sm text-[var(--surface-muted-color)]">
+          {t("planSummary.reportsDescription")}
+        </p>
+        <Link
+          to={
+            owner
+              ? `/reports/plan-summary?${new URLSearchParams({ owner })}`
+              : "/reports/plan-summary"
+          }
+          className="inline-flex items-center rounded border border-indigo-500 px-4 py-2 text-sm font-semibold text-indigo-500 transition hover:bg-indigo-500/10"
+        >
+          {t("planSummary.open")}
+        </Link>
+      </section>
       <div className="my-6 flex flex-col gap-3 md:flex-row md:items-center">
         <label className="mr-2 text-sm font-medium">
           {t("query.start")}: {" "}

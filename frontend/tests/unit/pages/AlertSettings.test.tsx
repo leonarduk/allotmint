@@ -5,6 +5,11 @@ import i18n from "@/i18n";
 import Menu from "@/components/Menu";
 import AlertSettings from "@/pages/AlertSettings";
 import en from "@/locales/en/translation.json";
+import {
+  parseDrawdownPct,
+  parseThresholdPct,
+  percentText,
+} from "@/hooks/useAlertSettingsForm";
 
 const mockGetOwners = vi.hoisted(() => vi.fn());
 const mockGetAlertThreshold = vi.hoisted(() => vi.fn());
@@ -37,10 +42,16 @@ const DISABLE_AUTH_DEMO_CONFIG = {
   demo_identity: "demo",
 };
 
+// What GET /alert-thresholds/{identity} returns (#12080): fractions, and the
+// owners the settings apply to.
+const SAVED = { threshold: 0.05, drawdown_threshold: null, owners: ["demo"] };
+
 beforeEach(() => {
   mockGetOwners.mockReset().mockResolvedValue([]);
-  mockGetAlertThreshold.mockReset().mockResolvedValue({ threshold: 5 });
-  mockSetAlertThreshold.mockReset().mockResolvedValue({ threshold: 5 });
+  mockGetAlertThreshold.mockReset().mockResolvedValue(SAVED);
+  mockSetAlertThreshold
+    .mockReset()
+    .mockImplementation(async (_identity: string, update: object) => ({ ...SAVED, ...update }));
   mockGetConfig.mockReset().mockResolvedValue(DISABLE_AUTH_DEMO_CONFIG);
   mockUseUser
     .mockReset()
@@ -234,23 +245,149 @@ describe("AlertSettings authorisation errors", () => {
   });
 });
 
-describe("AlertSettings unwired threshold (#11697)", () => {
-  it("shows the threshold as a read-only preview with no Save control", async () => {
+describe("AlertSettings wired triggers (#12080)", () => {
+  function renderPage() {
     render(
       <MemoryRouter initialEntries={["/alert-settings"]}>
         <AlertSettings />
       </MemoryRouter>,
     );
-    await waitFor(() => expect(mockGetAlertThreshold).toHaveBeenCalledWith("demo"));
+  }
+
+  async function loadedThreshold() {
     const input = screen.getByLabelText(new RegExp(en.alertSettings.threshold));
     await waitFor(() => expect(input).toHaveValue(5));
-    expect(input).toBeDisabled();
-    expect(screen.getByTestId("alert-threshold-preview-badge")).toHaveTextContent(
-      en.alertSettings.preview,
+    return input;
+  }
+
+  it("shows the saved settings as percentages, editable, with a Save and no 'not wired' notice", async () => {
+    renderPage();
+    const threshold = await loadedThreshold();
+    expect(threshold).toBeEnabled();
+    expect(screen.getByLabelText(en.alertSettings.drawdown.label)).toHaveValue(null);
+    expect(screen.getByRole("button", { name: en.alertSettings.save })).toBeEnabled();
+    expect(screen.queryByTestId("alert-threshold-preview-badge")).not.toBeInTheDocument();
+    expect(screen.queryByText(/isn't wired/)).not.toBeInTheDocument();
+  });
+
+  it("saves both thresholds as fractions for the signed-in identity", async () => {
+    renderPage();
+    const threshold = await loadedThreshold();
+    fireEvent.change(threshold, { target: { value: "7.5" } });
+    fireEvent.change(screen.getByLabelText(en.alertSettings.drawdown.label), {
+      target: { value: "15" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: en.alertSettings.save }));
+
+    await waitFor(() =>
+      expect(mockSetAlertThreshold).toHaveBeenCalledWith("demo", {
+        threshold: 0.075,
+        drawdown_threshold: 0.15,
+      }),
     );
+    expect(await screen.findByText(en.alertSettings.status.saved)).toBeInTheDocument();
+  });
+
+  it("sends a blank fall-from-high as off", async () => {
+    mockGetAlertThreshold.mockResolvedValue({ ...SAVED, drawdown_threshold: 0.2 });
+    renderPage();
+    const drawdown = screen.getByLabelText(en.alertSettings.drawdown.label);
+    await waitFor(() => expect(drawdown).toHaveValue(20));
+    fireEvent.change(drawdown, { target: { value: "" } });
+    fireEvent.click(screen.getByRole("button", { name: en.alertSettings.save }));
+    await waitFor(() =>
+      expect(mockSetAlertThreshold).toHaveBeenCalledWith("demo", {
+        threshold: 0.05,
+        drawdown_threshold: null,
+      }),
+    );
+  });
+
+  it("blocks Save and says why when a value is out of range", async () => {
+    renderPage();
+    const threshold = await loadedThreshold();
+    fireEvent.change(threshold, { target: { value: "150" } });
+    expect(screen.getByText(en.alertSettings.thresholdInvalid)).toBeInTheDocument();
+    fireEvent.change(threshold, { target: { value: "10" } });
+    fireEvent.change(screen.getByLabelText(en.alertSettings.drawdown.label), {
+      target: { value: "95" },
+    });
+    expect(screen.getByText(en.alertSettings.drawdown.invalid)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: en.alertSettings.save })).toBeDisabled();
+  });
+
+  it("names the owners the settings apply to, by display name", async () => {
+    mockUseUser.mockReturnValue({ profile: { email: "alice@example.com" }, setProfile: vi.fn() });
+    mockGetOwners.mockResolvedValue([
+      { owner: "alice", full_name: "Alice Example", email: "alice@example.com", accounts: [] },
+    ]);
+    mockGetAlertThreshold.mockResolvedValue({ ...SAVED, owners: ["alice"] });
+    renderPage();
     expect(
-      screen.queryByRole("button", { name: en.alertSettings.save }),
-    ).not.toBeInTheDocument();
-    expect(mockSetAlertThreshold).not.toHaveBeenCalled();
+      await screen.findByText(i18n.t("alertSettings.appliesTo", { owners: "Alice Example" })),
+    ).toBeInTheDocument();
+  });
+
+  it("says the settings change no alerts when the identity owns no portfolio", async () => {
+    mockGetAlertThreshold.mockResolvedValue({ ...SAVED, owners: [] });
+    renderPage();
+    expect(await screen.findByText(en.alertSettings.appliesToNone)).toBeInTheDocument();
+  });
+
+  it("badges the plan-verdict trigger as not yet available and points to where the others are reported", async () => {
+    renderPage();
+    await loadedThreshold();
+    const verdict = screen.getByTestId("alert-verdict-not-yet");
+    expect(verdict).toHaveTextContent(en.alertSettings.elsewhere.verdict);
+    expect(verdict).toHaveTextContent(en.alertSettings.elsewhere.notYet);
+    const botLinks = screen.getAllByRole("link", { name: en.app.modes.bots });
+    expect(botLinks).toHaveLength(2);
+    botLinks.forEach((link) => expect(link).toHaveAttribute("href", "/bots"));
+    expect(screen.getByRole("link", { name: en.app.modes.settings })).toHaveAttribute(
+      "href",
+      "/trading-rules",
+    );
+  });
+
+  it("shows the forbidden notice when Save is rejected for this identity", async () => {
+    mockSetAlertThreshold.mockRejectedValue(Object.assign(new Error("Owner mismatch"), { status: 403 }));
+    renderPage();
+    await loadedThreshold();
+    fireEvent.click(screen.getByRole("button", { name: en.alertSettings.save }));
+    expect(
+      await screen.findByText(i18n.t("alertSettings.forbiddenNotice", { owner: "demo" })),
+    ).toBeInTheDocument();
+  });
+
+  it("reports a failed Save instead of failing silently", async () => {
+    mockSetAlertThreshold.mockRejectedValue(new Error("server down"));
+    renderPage();
+    await loadedThreshold();
+    fireEvent.click(screen.getByRole("button", { name: en.alertSettings.save }));
+    expect(await screen.findByText(en.alertSettings.status.error)).toBeInTheDocument();
+  });
+
+  it("reports settings that could not be loaded, and keeps Save off", async () => {
+    mockGetAlertThreshold.mockRejectedValue(new Error("server down"));
+    renderPage();
+    expect(await screen.findByText(en.alertSettings.loadError)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: en.alertSettings.save })).toBeDisabled();
+  });
+});
+
+describe("Alert Settings percentage parsing", () => {
+  it("reads percentages as fractions and rejects out-of-range values", () => {
+    expect(percentText(0.075)).toBe("7.5");
+    expect(percentText(0.1)).toBe("10");
+    expect(percentText(null)).toBe("");
+    expect(parseThresholdPct("10")).toBe(0.1);
+    expect(parseThresholdPct("0")).toBe(0);
+    expect(parseThresholdPct("")).toBeUndefined();
+    expect(parseThresholdPct("101")).toBeUndefined();
+    expect(parseDrawdownPct("")).toBeNull();
+    expect(parseDrawdownPct("0")).toBeNull();
+    expect(parseDrawdownPct("12.5")).toBe(0.125);
+    expect(parseDrawdownPct("91")).toBeUndefined();
+    expect(parseDrawdownPct("-1")).toBeUndefined();
   });
 });

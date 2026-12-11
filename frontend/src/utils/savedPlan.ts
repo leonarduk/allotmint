@@ -247,8 +247,13 @@ export type SavedPlan =
       plan: PlanInput | null;
       /** The owner's own forecast response. */
       forecasts: PensionForecastResponse[];
-      /** The forecast request sent for each person, in the same order. */
+      /**
+       * The forecast request sent for each person, in the same order: a
+       * what-if changes one input, and a later visit re-runs them (#12079).
+       */
       requests: ForecastRequest[];
+      /** What the dated timeline is drawn from, cashflow or not. */
+      timeline: { people: CashflowPerson[]; budget?: Budget };
     }
   /** A contribution set as a share of a salary that is not entered. */
   | { kind: 'needsSalary'; owner: string; settings: PensionForecastSettings }
@@ -348,7 +353,9 @@ export async function loadSavedPlan(
           }
         : null,
       forecasts: people.map((person) => person.forecast),
+      // Built beside `people`, so each request lines up with its person.
       requests,
+      timeline: { people, budget },
     };
   } catch (ex) {
     // Worded as the page words a failed forecast.

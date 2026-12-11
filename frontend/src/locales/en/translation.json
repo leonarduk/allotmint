@@ -122,10 +122,30 @@
     }
   },
   "alertSettings": {
-    "description": "This threshold isn't wired into alert generation yet in this deployment. Today's alerts come from a fixed, account-wide check that runs during the daily price refresh: any holding more than 10% away from its cost basis is flagged, across every portfolio.",
+    "appliesTo": "They apply to: {{owners}}.",
+    "appliesToNone": "This sign-in doesn't match a portfolio owner, so these settings don't change any alerts.",
+    "costBasis": {
+      "title": "Holding moves from cost",
+      "help": "Flag a holding when its value is at least this far above or below what was paid for it. 0 turns this off; the default is 10%."
+    },
+    "description": "These settings decide which alerts appear on the Alerts page for your own portfolios. They are checked each time prices refresh, and each alert is raised once, when its condition starts, not every day it lasts.",
+    "drawdown": {
+      "title": "Portfolio fall from its high",
+      "label": "Fall %:",
+      "help": "Report when the portfolio's value is at least this far below its highest point in the last 12 months. Today's holdings are valued at each day's closing prices, so money paid in or taken out is not counted as a fall. Leave blank to turn this off.",
+      "invalid": "Enter a number up to 90, or leave it blank to turn this off."
+    },
+    "elsewhere": {
+      "title": "Other alerts",
+      "holdingPeak": "A holding falling from its highest price since it was bought is set on:",
+      "isaDeadline": "The ISA allowance deadline is reported by the Allowance Guardian bot, not as an alert here:",
+      "idleCash": "Cash left uninvested is reported by the Cash-drag bot, not as an alert here:",
+      "verdict": "A change in the retirement plan's result (lasting to the end of the plan, or the year it runs out).",
+      "notYet": "Not yet available"
+    },
     "forbiddenNotice": "Alerts are scoped to a single signed-in identity and can't be changed for {{owner}} from here.",
+    "loadError": "Couldn't load your alert settings.",
     "managingFor": "Managing this setting for {{owner}}.",
-    "preview": "Preview — not yet applied to alerts",
     "push": {
       "denied": "Push permission denied.",
       "disable": "Disable Push Alerts",
@@ -139,9 +159,11 @@
     "signInNotice": "Sign in to configure alerts",
     "status": {
       "error": "Error",
-      "saved": "Saved"
+      "saved": "Saved",
+      "saving": "Saving…"
     },
     "threshold": "Threshold %:",
+    "thresholdInvalid": "Enter a number from 0 (off) to 100.",
     "title": "Alert Settings",
     "triggers": {
       "above": "Rises to or above",
@@ -3606,6 +3628,10 @@
       "lumpSumColumn": "Lump sums",
       "spending": "Spending",
       "leftOver": "Left over",
+      "savingsGrowth": "Savings growth a year",
+      "savingsGrowthFlat": "None: held flat in today's money",
+      "growthColumn": "Savings growth",
+      "stepGrowth": "What is left in savings after each year then grows at {{pct}}% a year before inflation, for the part of the year counted. A balance of zero or less does not grow.",
       "savingsEnd": "Savings at year end",
       "savingsWithoutLumpSums": "Savings without lump sums",
       "editForecast": "Pension Forecast: ages, contributions, salary, spending, lump sums and drawdown"
@@ -6261,6 +6287,32 @@
       "harvest": "Tax Harvest",
       "cashDrag": "Cash Drag"
     }
+  },
+  "planSummary": {
+    "title": "Plan summary",
+    "heading": "Retirement plan summary: {{names}}",
+    "prepared": "Prepared {{date}}, using UK pension figures for {{year}}.",
+    "intro": "The plan saved on Pension Forecast, on one page to share with a partner or take to an adviser.",
+    "preparing": "Preparing the summary…",
+    "print": "Print or save as PDF",
+    "printHint": "In the print window, choose “Save as PDF” to keep a copy.",
+    "printLink": "Print summary",
+    "open": "Open plan summary",
+    "reportsDescription": "The saved retirement plan on one page: the verdict, what it rests on and what is missing, to print or save as PDF.",
+    "lowestBalance": "The lowest savings balance is {{amount}}, at the end of {{year}}.",
+    "assumptions": "Key assumptions",
+    "inflation": "Figures are in today's money, with inflation at {{pct}}% a year.",
+    "person": "{{name}}: plan until age {{until}}; State Pension {{statePension}} a year; pension contributions {{contributions}} a month, including any employer share.",
+    "personFromAge": "{{name}}: plan until age {{until}}; State Pension {{statePension}} a year from age {{spa}}; pension contributions {{contributions}} a month, including any employer share.",
+    "lumpSum": "{{name}}: expected lump sum of {{amount}} in {{year}}.",
+    "lumpSumNamed": "{{name}}: expected lump sum of {{amount}} in {{year}} ({{label}}).",
+    "noLumpSums": "No expected lump sums are entered.",
+    "annuity": "{{name}}: an annuity bought for {{price}} pays {{amount}} a year from age {{age}}.",
+    "forPerson": "{{name}}: {{detail}}",
+    "today": "Pensions and savings today",
+    "pensionPot": "{{name}}: pension pot {{amount}}.",
+    "whatIfsLoading": "Working out the what-ifs…",
+    "footer": "Information only, not advice. These are the forecast's own results on the settings saved on {{date}}."
   },
   "planStatus": {
     "heading": "Plan status",

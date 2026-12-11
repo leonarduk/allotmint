@@ -107,6 +107,7 @@ from backend.common.holding_utils import gbp_close_from_frame, load_live_prices
 from backend.common.holding_utils import load_latest_closes as _load_latest_closes
 from backend.common.numeric_utils import is_nan
 from backend.common.peak_drop_alerts import check_peak_drop_alerts
+from backend.common.portfolio_drawdown_alerts import check_portfolio_drawdown_alerts
 from backend.common.portfolio_loader import list_portfolios
 from backend.common.portfolio_utils import (
     DATA_BUCKET_ENV,
@@ -658,6 +659,26 @@ def _with_saved_prices(on_disk: Dict, shared: Optional[Dict]) -> Dict:
     return portfolio_utils._merge_snapshot_keep_newer(base, shared or {})
 
 
+def _run_alert_checks(snapshot: Dict) -> None:
+    """Run the alert checks after a refresh; prices are already saved, so none of them may fail it."""
+    try:
+        check_price_alerts()
+    except Exception as exc:  # per-owner cost-basis alerts (#12080)
+        logger.warning("Cost-basis alert check failed: %s", sanitise_log_value(exc))
+    try:
+        price_triggers.evaluate({t: (info or {}).get("last_price") for t, info in snapshot.items()})
+    except Exception as exc:
+        logger.error("Price trigger evaluation failed: %s", sanitise_log_value(exc))
+    try:
+        check_peak_drop_alerts()
+    except Exception as exc:  # the optional fall-from-peak check (#11471)
+        logger.warning("Fall-from-peak alert check failed: %s", sanitise_log_value(exc))
+    try:
+        check_portfolio_drawdown_alerts()
+    except Exception as exc:  # the optional portfolio fall-from-high check (#12080)
+        logger.warning("Portfolio fall-from-high alert check failed: %s", sanitise_log_value(exc))
+
+
 def _snapshot_and_persist(tickers: List[str], partial: bool = False) -> Dict:
     """Body of :func:`run_price_refresh`: fetch, persist and publish the snapshot."""
     with _reporting_progress():
@@ -733,15 +754,7 @@ def _snapshot_and_persist(tickers: List[str], partial: bool = False) -> Dict:
         for tkr, info in merged.items():
             _price_cache[tkr.upper()] = info["last_price"]
         refresh_snapshot_in_memory(merged)
-    check_price_alerts()
-    try:
-        price_triggers.evaluate({t: (info or {}).get("last_price") for t, info in snapshot.items()})
-    except Exception as exc:  # trigger problems must not fail the price refresh
-        logger.error("Price trigger evaluation failed: %s", sanitise_log_value(exc))
-    try:
-        check_peak_drop_alerts()
-    except Exception as exc:  # nor may the optional fall-from-peak check (#11471); prices are already saved
-        logger.warning("Fall-from-peak alert check failed: %s", sanitise_log_value(exc))
+    _run_alert_checks(snapshot)
 
     logger.debug("Snapshot written to %s", sanitise_log_value(path))
     ts = datetime.now(UTC).isoformat().replace("+00:00", "Z")

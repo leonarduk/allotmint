@@ -4,6 +4,21 @@
     "delayed": "Différé {{time}}",
     "close": "Clôture {{date}}"
   },
+  "charts": {
+    "viewAsTable": "Afficher sous forme de tableau",
+    "age": "Âge",
+    "runDate": "Date du test",
+    "incomeLabel": "Revenu annuel de retraite par âge",
+    "cashflowLabel": "Rentrées d'argent et dépenses du foyer par année",
+    "trendLabel": "Revenu réel soutenable maximal par test",
+    "incomeSummary": "De {{from}} à {{to}} ans, la pension d'État et la pension à prestations définies atteignent jusqu'à {{state}} par an et le revenu tiré du capital jusqu'à {{pot}} par an.",
+    "cashflowSummary": "De {{from}} à {{to}}, les rentrées annuelles, versements uniques et épargne utilisée compris, vont de {{low}} à {{high}}, pour des dépenses allant jusqu'à {{spending}} par an.",
+    "cashflowSummaryNoSpend": "De {{from}} à {{to}}, les rentrées annuelles, versements uniques et épargne utilisée compris, vont de {{low}} à {{high}}.",
+    "withdrawalSummary": "De {{from}} à {{to}}, {{total}} au total sont prélevés sur les retraites et l'épargne, le maximum, {{peak}}, en {{peakYear}}.",
+    "wealthSummary": "Le capital retraite et l'épargne réunis passent de {{start}} en {{from}} à {{end}} en {{to}}, avec un maximum de {{peak}} en {{peakYear}}.",
+    "wealthSummaryPotsOnly": "L'épargne n'est pas connue, seul le capital retraite est donc compté : de {{start}} en {{from}} à {{end}} en {{to}}, avec un maximum de {{peak}} en {{peakYear}}.",
+    "trendSummary": "Sur {{runs}} tests du {{from}} au {{to}}, le revenu réel annuel maximal est passé de {{start}} à {{end}}."
+  },
   "accountManagement": {
     "unknownUser": "Aucun utilisateur du foyer « {{value}} » : un autre est affiché.",
     "unknownAccount": "Cet utilisateur n'a pas de compte « {{value}} » : un autre est affiché.",
@@ -2130,6 +2145,24 @@
       "heading": "À quoi pourrait ressembler votre retraite",
       "kicker": "Vous dans le futur",
       "outOfDate": "Les données ont changé depuis cette prévision. Appuyez sur « Prévoir » pour actualiser les résultats."
+    },
+    "headroom": {
+      "heading": "Marge du plan",
+      "working": "Calcul en cours…",
+      "spendingMore": "Dépenses : l’épargne suffit encore avec toutes les dépenses supérieures de {{amount}} par mois au plan ({{percent}} %). Avec {{step}} de plus par mois, elle s’épuise.",
+      "spendingLess": "Dépenses : l’épargne ne suffit qu’avec toutes les dépenses inférieures de {{amount}} par mois au plan ({{percent}} %). Avec {{step}} de plus par mois, elle s’épuise.",
+      "spendingNone": "Dépenses : l’épargne suffit avec les dépenses du plan et s’épuise avec {{step}} de plus par mois.",
+      "spendingBeyond": "Dépenses : l’épargne suffit encore avec toutes les dépenses supérieures de {{amount}} par mois au plan ({{percent}} %), le maximum essayé.",
+      "spendingNever": "Dépenses : l’épargne s’épuise même sans aucune dépense.",
+      "basisYear": "Les montants sont mensuels pour {{year}}, la première année complète de retraite, où le plan dépense {{monthly}} par mois. Les dépenses de chaque année changent dans la même proportion.",
+      "basisTarget": "Les montants se comparent aux dépenses de retraite du plan, {{monthly}} par mois. Les dépenses de chaque année changent dans la même proportion.",
+      "heldFixed": "Le chiffre des dépenses garde fixes les âges de départ, les revenus, les pensions, les taux de croissance, les sommes ponctuelles et l’ordre des retraits. Le chiffre de l’âge garde les dépenses fixes à la place des âges de départ. Rien ici ne modifie vos réglages enregistrés.",
+      "onlyOne": "Seul l’âge de départ de {{name}} change ; celui de {{others}} reste le même.",
+      "ageEarliest": "Âge de départ : {{age}} ans est le plus tôt pour que l’épargne suffise. Avec un départ à {{below}} ans, elle s’épuise.",
+      "ageYoungest": "Âge de départ : l’épargne suffit même avec un départ à {{age}} ans, l’âge le plus jeune essayé.",
+      "ageNone": "Âge de départ : l’épargne s’épuise à tous les âges essayés, jusqu’à {{age}} ans.",
+      "ageUnknown": "Âge de départ : le solde de l’épargne n’est pas connu à un autre âge, aucun chiffre n’est donc affiché.",
+      "ageFailed": "Âge de départ : un autre âge n’a pas pu être calculé."
     },
     "monthlySavingsLabel": "Votre cotisation retraite mensuelle",
     "monthlySpendingLabel": "Dépenses mensuelles à la retraite",
@@ -5047,7 +5080,9 @@
       "cashdrag": "Cash Drag: see how much idle cash you hold and what it earns compared with the rates its account allows.",
       "rebalance": "Strategy: compare your current mix of investments with a target allocation.",
       "glossary": "Unfamiliar words such as today’s money, tax-free cash or runway are explained in the retirement terms section of the glossary.",
-      "glossaryLink": "Open the retirement terms"
+      "glossaryLink": "Open the retirement terms",
+      "setup": "La configuration guidée demande, étape par étape, les données qu'utilise la prévision, et se termine sur l'état du plan.",
+      "setupLink": "Configurer votre plan"
     }
   },
   "firstRunHelp": {
@@ -5055,7 +5090,9 @@
     "openHelp": "Ouvrir l'aide et la prise en main",
     "dismiss": "Compris, ne plus afficher",
     "showGuide": "Afficher le guide",
-    "hideGuide": "Masquer le guide"
+    "hideGuide": "Masquer le guide",
+    "setup": "Configurer votre plan",
+    "setupIntro": "Quelques questions sur les données qu'utilise la prévision de retraite. Chaque étape peut être ignorée."
   },
   "sinceLastVisit": {
     "title": "Depuis votre dernière visite",
@@ -6362,7 +6399,11 @@
     "gapsLoading": "Vérification des données…",
     "noGaps": "Aucune donnée manquante ou périmée trouvée.",
     "gaps": {
-      "notSaved": "Aucun réglage de prévision n'est enregistré ; les valeurs par défaut de la page sont utilisées.",
+      "noAccounts": "Aucun compte n'est enregistré pour {{name}}.",
+      "noDob": "La date de naissance de {{name}} n'est pas enregistrée, et la prévision ne peut pas être calculée sans elle.",
+      "noRetirementAge": "Aucun âge de départ à la retraite prévu n'est enregistré pour {{name}} ; la prévision utilise donc son âge de la pension d'État.",
+      "noBudget": "Aucun budget n'est enregistré ; la prévision suppose donc des dépenses de {{amount}} par mois.",
+      "noStatePension": "Aucune prévision de pension d'État n'est enregistrée pour {{name}} ; la prévision suppose donc la nouvelle pension d'État complète de {{amount}} par an.",
       "unreadRecords": "{{name}} a des documents de retraite que la prévision ne lit pas.",
       "account": "{{account}} : {{flags}}. Positions mises à jour : {{updated}}, dernière transaction : {{transaction}}, dernier rapprochement : {{reconciled}}.",
       "contributionsBelow": "Les cotisations retraite enregistrées de {{name}} pour cet exercice fiscal ({{recorded}}) sont inférieures au plan à ce jour ({{planned}}).",
@@ -6377,8 +6418,134 @@
       "readiness": "Lancer le test de préparation",
       "accounts": "Voir les comptes",
       "charges": "Voir les frais de fonds",
+      "setup": "Ouvrir la configuration",
       "timeline": "Voir les dates clés"
     },
     "infoOnly": "À titre d'information uniquement : le résultat de la prévision avec les réglages enregistrés, pas un conseil."
+  },
+  "planSetup": {
+    "title": "Configurer votre plan",
+    "intro": "Ces étapes demandent les données qu'utilise la prévision de retraite, montrent ce qui est déjà enregistré et se terminent sur l'état du plan. Chaque étape peut être ignorée, et rien n'est enregistré avant que vous choisissiez « Enregistrer et continuer ».",
+    "infoOnly": "Information uniquement : la configuration enregistre des données et ne donne aucun conseil.",
+    "loading": "Chargement des données enregistrées…",
+    "loadFailed": "Les données enregistrées n'ont pas pu être chargées : {{error}}",
+    "readOnly": "Ces données sont en lecture seule ; rien ne peut être enregistré ici.",
+    "saveFailed": "Non enregistré : {{error}}",
+    "saving": "Enregistrement…",
+    "saveAndContinue": "Enregistrer et continuer",
+    "continue": "Continuer",
+    "skip": "Ignorer cette étape",
+    "back": "Retour",
+    "stepOf": "Étape {{number}} sur {{total}}",
+    "recordedHeading": "Enregistré actuellement",
+    "progressLabel": "Étapes de la configuration",
+    "outcome": {
+      "done": "Fait",
+      "skipped": "Ignorée",
+      "notVisited": "Non visitée"
+    },
+    "links": {
+      "accounts": "Ouvrir Comptes",
+      "forecast": "Ouvrir la prévision de retraite"
+    },
+    "steps": {
+      "you": {
+        "title": "Qui vous êtes",
+        "intro": "Choisissez qui vous êtes parmi les membres du foyer. Les pages qui montrent les chiffres d'une personne s'ouvriront alors sur vous dans ce navigateur."
+      },
+      "accounts": {
+        "title": "Comptes",
+        "intro": "La prévision part des valeurs des comptes enregistrés à votre nom."
+      },
+      "ages": {
+        "title": "Date de naissance et âge de départ à la retraite",
+        "intro": "La prévision en déduit votre âge, votre âge de la pension d'État et les années jusqu'à la retraite."
+      },
+      "budget": {
+        "title": "Budget du foyer",
+        "intro": "Ce que le foyer dépense maintenant et à la retraite. La prévision compare les revenus à ces dépenses."
+      },
+      "pensions": {
+        "title": "Pensions",
+        "intro": "Les épargnes retraite, les pensions à prestations définies et la pension d'État s'ajoutent chacune aux revenus de retraite dans la prévision."
+      },
+      "partner": {
+        "title": "Partenaire",
+        "intro": "Planifier seul ou avec un autre adulte du foyer, pour que la prévision combine les deux."
+      }
+    },
+    "you": {
+      "noUsers": "Aucun membre du foyer n'est encore enregistré.",
+      "users": "Membres du foyer : {{names}}.",
+      "current": "Configuration pour : {{name}}.",
+      "question": "Qui êtes-vous ?",
+      "choose": "Choisissez qui vous êtes.",
+      "addUsers": "Les membres du foyer sont ajoutés et retirés sur la page Comptes.",
+      "needsUser": "Chaque étape enregistre des informations sur un membre du foyer : les étapes commencent dès qu'il y en a un."
+    },
+    "accounts": {
+      "none": "Aucun compte n'est enregistré pour {{name}}.",
+      "count_one": "{{count}} compte est enregistré pour {{name}} :",
+      "count_other": "{{count}} comptes sont enregistrés pour {{name}} :",
+      "how": "Les comptes sont ajoutés sur la page Comptes, où les transactions de chaque compte peuvent être saisies à la main ou importées depuis un fichier CSV."
+    },
+    "ages": {
+      "dob": "Date de naissance : {{date}}.",
+      "noDob": "Aucune date de naissance n'est enregistrée. La prévision ne peut pas être calculée sans elle.",
+      "statePensionAge": "Âge de la pension d'État : {{age}}.",
+      "retirementAge": "Âge de départ à la retraite prévu : {{age}}.",
+      "noRetirementAge": "Aucun âge de départ à la retraite prévu n'est enregistré ; la prévision utilise donc l'âge de la pension d'État.",
+      "dobLabel": "Date de naissance",
+      "retirementAgeLabel": "Âge de départ à la retraite prévu",
+      "retirementAgeHelp": "Laissé vide, la prévision utilise l'âge de la pension d'État.",
+      "badDob": "Saisissez une date de naissance entre le 1er janvier 1900 et aujourd'hui.",
+      "badAge": "Saisissez un âge en nombre entier de {{min}} à {{max}}."
+    },
+    "budget": {
+      "noSpending": "Aucune dépense actuelle n'est enregistrée.",
+      "spending": "Dépenses actuelles : {{amount}} par mois.",
+      "spendingLines_one": "Dépenses actuelles : {{amount}} par mois, d'après {{count}} ligne de budget.",
+      "spendingLines_other": "Dépenses actuelles : {{amount}} par mois, d'après {{count}} lignes de budget.",
+      "shared": "Le budget est partagé avec {{name}} et enregistré pour les deux.",
+      "retirement": "Dépenses à la retraite : {{amount}} par mois.",
+      "noRetirement": "Aucune dépense de retraite n'est enregistrée ; la prévision utilise donc {{amount}} par mois.",
+      "retirementFromLines": "Avec des lignes de budget, les dépenses à la retraite suivent les lignes.",
+      "retirementLabel": "Dépenses à la retraite (£/mois)",
+      "retirementHelp": "Laissé vide, la prévision utilise les dépenses actuelles, ou {{amount}} par mois si aucune n'est enregistrée.",
+      "badAmount": "Saisissez un montant de 0 ou plus."
+    },
+    "pensions": {
+      "contributions": "Cotisations retraite : {{own}} par mois de votre part et {{employer}} par mois d'un employeur.",
+      "contributionsDefault": "Aucune cotisation retraite n'est enregistrée ; la prévision utilise donc {{own}} par mois de votre part et {{employer}} par mois d'un employeur.",
+      "contributionsNeedSalary": "Les cotisations retraite sont fixées en part du salaire, et aucun salaire n'est saisi.",
+      "schemes": "Pensions à prestations définies : {{list}}.",
+      "noSchemes": "Aucune pension à prestations définies n'est enregistrée.",
+      "noStatePension": "Aucune prévision de pension d'État n'est enregistrée ; la prévision suppose donc la nouvelle pension d'État complète de {{amount}} par an.",
+      "statePension": "Pension d'État : {{amount}} par an, sans date de prévision enregistrée.",
+      "statePensionAsOf": "Pension d'État : {{amount}} par an, d'après une prévision du {{date}}.",
+      "pots": "Les épargnes retraite sont les comptes de retraite de la page Comptes ; les cotisations sont fixées dans la prévision de retraite.",
+      "statePensionHeading": "Prévision de la pension d'État",
+      "amountLabel": "Pension d'État (£/an)",
+      "dateLabel": "Date de la prévision",
+      "statePensionHelp": "Le montant annuel et la date d'une prévision de pension d'État sur gov.uk/check-state-pension. Laissé vide, la prévision suppose la nouvelle pension d'État complète de {{amount}} par an.",
+      "badAmount": "Saisissez un montant de 0 ou plus.",
+      "badDate": "La date de la prévision ne peut pas être dans le futur.",
+      "dateNeedsAmount": "Saisissez le montant de cette prévision ou effacez sa date."
+    },
+    "partner": {
+      "alone": "Planifier seul",
+      "planningAlone": "Planification seul.",
+      "together": "Planification avec {{name}}.",
+      "question": "Planifier seul ou avec :",
+      "noOthers": "Aucun autre adulte n'est enregistré dans ce foyer ; le plan concerne donc une personne.",
+      "theirInputs": "La date de naissance, l'âge de départ et les pensions d'un partenaire sont enregistrés en suivant cette configuration pour lui."
+    },
+    "finish": {
+      "title": "L'état de votre plan",
+      "short": "État du plan",
+      "intro": "Voici l'état du plan enregistré, avec ce qui manque encore. Chaque étape peut être rouverte.",
+      "stillMissing": "Manque encore",
+      "openStep": "Ouvrir {{step}}"
+    }
   }
 }

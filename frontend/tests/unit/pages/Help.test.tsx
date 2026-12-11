@@ -76,6 +76,35 @@ describe("Help page", () => {
     ).toHaveAttribute("href", "/metrics-explained#retirement-terms");
   });
 
+  it("links the guided setup from the retirement start-here (#12078)", () => {
+    const { unmount } = render(<Help />, { wrapper: MemoryRouter });
+    expect(
+      screen.getByRole("link", {
+        name: i18n.t("help.startHere.setupLink", "Set up your plan"),
+      }),
+    ).toHaveAttribute("href", "/pension/setup");
+    unmount();
+
+    render(
+      <configContext.Provider
+        value={
+          {
+            tabs: {} as ConfigContextValue["tabs"],
+            disabledTabs: ["pension"],
+          } as ConfigContextValue
+        }
+      >
+        <Help />
+      </configContext.Provider>,
+      { wrapper: MemoryRouter },
+    );
+    expect(
+      screen.queryByRole("link", {
+        name: i18n.t("help.startHere.setupLink", "Set up your plan"),
+      }),
+    ).toBeNull();
+  });
+
   it("describes Trading Rules as trading rules, not profile/display settings (#7788)", () => {
     render(<Help />, { wrapper: MemoryRouter });
 

@@ -217,7 +217,7 @@ export default function MarketOverview() {
   if (loading) {
     return (
       <div className="container mx-auto p-4">
-        <h1 className="mb-4 text-2xl">{pageHeading}</h1>
+        <h2 className="mb-4 text-xl md:text-2xl">{pageHeading}</h2>
         <LoadingStatus label={t('common.loading')}>
           <ChartSkeleton height={320} />
         </LoadingStatus>
@@ -227,7 +227,7 @@ export default function MarketOverview() {
   if (error) {
     return (
       <div className="container mx-auto p-4">
-        <h1 className="mb-4 text-2xl">{pageHeading}</h1>
+        <h2 className="mb-4 text-xl md:text-2xl">{pageHeading}</h2>
         <p className="text-red-500">{error}</p>
       </div>
     );
@@ -235,14 +235,14 @@ export default function MarketOverview() {
   if (!data) {
     return (
       <div className="container mx-auto p-4">
-        <h1 className="mb-4 text-2xl">{pageHeading}</h1>
+        <h2 className="mb-4 text-xl md:text-2xl">{pageHeading}</h2>
       </div>
     );
   }
 
   return (
     <div className="container mx-auto p-4">
-      <h1 className="mb-4 text-2xl">{pageHeading}</h1>
+      <h2 className="mb-4 text-xl md:text-2xl">{pageHeading}</h2>
 
       <PeriodToggle value={period} onChange={selectPeriod} />
       {/* Sector ETFs/baskets reinvest dividends; Yahoo's index tickers are

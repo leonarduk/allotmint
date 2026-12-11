@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import TabbedPageHeading from "../components/TabbedPageHeading";
 import { useConfig } from "../ConfigContext";
 import { isModeEnabled } from "../pageManifest";
 import type { Mode } from "../modes";
@@ -28,14 +29,18 @@ export default function Markets({ tab }: { tab: MarketsTab }) {
   const { t } = useTranslation();
   const { tabs, disabledTabs } = useConfig();
   const TabContent = TAB_CONTENT[tab];
+  const mode = MARKETS_TABS.find((item) => item.id === tab)!.mode;
   const visibleTabs = MARKETS_TABS.filter(
     (item) => item.id === tab || isModeEnabled(item.mode, tabs, disabledTabs),
   );
 
   return (
     <div>
+      <div className="container mx-auto px-4 pt-4">
+        <TabbedPageHeading mode={mode} />
+      </div>
       {visibleTabs.length > 1 && (
-        <div className="container mx-auto px-4 pt-4">
+        <div className="container mx-auto px-4">
           <nav
             aria-label={t("markets.tabsLabel")}
             className="mb-2 flex flex-wrap gap-2"

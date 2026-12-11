@@ -679,7 +679,7 @@ export default function Strategy() {
 
   return (
     <div className="container mx-auto p-4">
-      <h1 className="mb-4 text-2xl md:text-4xl">{t('strategy.title')}</h1>
+      <h2 className="mb-4 text-xl md:text-2xl">{t('strategy.title')}</h2>
       <p className="mb-4 text-sm text-[var(--surface-muted-color)]">
         {t('strategy.intro')}
       </p>

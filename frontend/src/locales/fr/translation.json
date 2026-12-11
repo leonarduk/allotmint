@@ -2022,7 +2022,8 @@
     "incomeSources": {
       "definedBenefit": "Prestations définies",
       "definedContribution": "Cotisations définies",
-      "state": "Pension publique"
+      "state": "Pension publique",
+      "otherIncome": "Autres revenus"
     },
     "incomeTable": {
       "annual": "Annuel (£)",
@@ -2199,6 +2200,46 @@
       "removeLabel": "{{name}} : retirer {{scheme}}",
       "entry": "{{scheme}} : {{amount}} par an à partir de {{age}} ans",
       "helper": "Saisissez la pension annuelle de chaque régime d'après son dernier relevé et l'âge de versement. Elle est utilisée telle quelle, en argent d'aujourd'hui, comme si elle suivait l'inflation, sans ajustement pour liquidation anticipée ou différée. Ajoutez tout capital non imposable aux sommes attendues."
+    },
+    "otherIncome": {
+      "heading": "{{name}} : autres revenus (facultatif)",
+      "helper": "Salaire à temps partiel, loyers ou autres revenus hors pensions et salaire, en argent d'aujourd'hui. Sans année, la ligne compte dès maintenant ou jusqu'à la fin du plan.",
+      "label": "{{name}} : description des autres revenus",
+      "amount": "{{name}} : autres revenus par an (£, avant impôt)",
+      "type": "{{name}} : nature des autres revenus",
+      "start": "{{name}} : autres revenus à partir de l'année",
+      "end": "{{name}} : autres revenus jusqu'à l'année",
+      "own": "{{name}} : votre cotisation retraite par an (£, facultatif)",
+      "employer": "{{name}} : cotisation de l'employeur par an (£, facultatif)",
+      "contributionHelper": "Versé sur l'épargne retraite de cette personne seulement les années après son départ en retraite et avant 75 ans, sur ce salaire. Au total au plus £60 000 par an, ou £10 000 dès qu'une somme imposable a été retirée d'une pension.",
+      "types": {
+        "earnings": "Revenus du travail (impôt sur le revenu, et National Insurance avant l'âge de la pension d'État)",
+        "taxable": "Loyers ou autres revenus imposables (impôt sur le revenu seulement)",
+        "tax_free": "Revenus non imposables"
+      },
+      "when": {
+        "always": "chaque année du plan",
+        "from": "à partir de {{start}}",
+        "until": "jusqu'en {{end}}",
+        "between": "de {{start}} à {{end}}"
+      },
+      "entry": "{{label}} : {{amount}} par an, {{when}}. {{type}}.",
+      "paidIn": "{{amount}} par an versés à la retraite après le départ.",
+      "addLabel": "{{name}} : ajouter un autre revenu",
+      "removeLabel": "{{name}} : retirer le revenu {{label}}",
+      "column": "Autres revenus",
+      "summaryExcludes": "Le résumé ci-dessous n'inclut pas vos autres revenus. Voir le flux de trésorerie ci-dessus."
+    },
+    "partTime": {
+      "heading": "Et si vous travailliez à temps partiel après la retraite ?",
+      "helper": "Comparaison en lecture seule : revenus dès l'année du départ, imposés, avec National Insurance avant l'âge de la pension d'État, sans cotisation retraite. Vos réglages enregistrés ne changent pas.",
+      "who": "Qui travaille",
+      "amount": "Revenu à temps partiel par an (£, avant impôt)",
+      "years": "Pendant combien d'années",
+      "asPlanned": "Selon le plan :",
+      "withWork_one": "{{name}} gagnant {{amount}} par an pendant {{count}} an :",
+      "withWork_other": "{{name}} gagnant {{amount}} par an pendant {{count}} ans :",
+      "lineLabel": "Travail à temps partiel"
     },
     "taper": {
       "reduced": "{{name}} : l'abattement annuel de retraite est réduit à {{allowance}} par an ({{monthly}} par mois), sur la base d'un « threshold income » de {{threshold}} et d'un « adjusted income » de {{adjusted}}.",

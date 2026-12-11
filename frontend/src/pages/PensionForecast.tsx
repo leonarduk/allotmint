@@ -37,6 +37,7 @@ import PartnerPensionFields from "../components/PartnerPensionFields";
 import PersonCashFields from "../components/PersonCashFields";
 import ContributionControl, { TaperWarning } from "../components/ContributionControl";
 import PensionIncomeBreakdownTable from "../components/PensionIncomeBreakdownTable";
+import PartTimeWhatIf from "../components/PartTimeWhatIf";
 import PensionContributionGapNote from "../components/PensionContributionGapNote";
 import ContributionStartField from "../components/ContributionStartField";
 import { monthlyContributions } from "../utils/pensionContributions";
@@ -1571,6 +1572,18 @@ export default function PensionForecast() {
                 formatMoney={(value) => currencyFormatter.format(value)}
               />
             )}
+            {combined && !stale && (
+              <PartTimeWhatIf
+                key={`part-time-${forecastKey}`}
+                people={combined.people}
+                targetAnnual={combined.targetAnnual}
+                budget={combined.budget}
+                isas={combined.isas}
+                drawdown={drawdown}
+                savingsGrowthPct={settings.savings_growth_pct}
+                formatMoney={(value) => currencyFormatter.format(value)}
+              />
+            )}
             {/* One person's results would mislead against household spending. */}
             {(!combined || !partner) && (
               <>
@@ -1578,6 +1591,11 @@ export default function PensionForecast() {
             {combined?.people[0]?.annuity && (
               <p role="note" className="text-sm text-[var(--surface-card-color)]">
                 {t("pensionForecast.annuity.summaryExcludes")}
+              </p>
+            )}
+            {combined?.people[0]?.otherIncome && (
+              <p role="note" className="text-sm text-[var(--surface-card-color)]">
+                {t("pensionForecast.otherIncome.summaryExcludes")}
               </p>
             )}
             {banner && !combined?.people[0]?.annuity && (

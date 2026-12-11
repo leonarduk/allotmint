@@ -471,14 +471,17 @@ function Warnings({
     people.find((person) => person.owner === owner)?.name ?? owner;
   const negative = rows.find((row) => isShortfall(row.balance));
   const unknown = rows.find((row) => row.balance === null);
+  // Contributions from later earnings can refill a pot that then empties
+  // again; only the first year is worth a warning.
+  const emptied = new Map<string, number>();
+  for (const row of rows) {
+    for (const owner of row.emptied) {
+      if (!emptied.has(owner)) emptied.set(owner, row.year);
+    }
+  }
   const warnings = [
-    ...rows.flatMap((row) =>
-      row.emptied.map((owner) =>
-        t('pensionForecast.combine.potEmpty', {
-          name: nameOf(owner),
-          year: row.year,
-        })
-      )
+    ...[...emptied].map(([owner, year]) =>
+      t('pensionForecast.combine.potEmpty', { name: nameOf(owner), year })
     ),
     negative &&
       t('pensionForecast.combine.balanceNegative', { year: negative.year }),
@@ -590,6 +593,12 @@ export function CashflowTooltip({
             'taxableDrawn',
             t('pensionForecast.cash.pensionTaxable'),
             point.taxableDrawn
+          )}
+        {point.otherIncome !== undefined &&
+          line(
+            'otherIncome',
+            t('pensionForecast.otherIncome.column'),
+            point.otherIncome
           )}
         {point.annuityIncome !== undefined &&
           line(
@@ -974,6 +983,7 @@ function CashflowTable({
     (row) => row.taxFreeDrawn + row.taxableDrawn > 0
   );
   const showAnnuity = rows.some((row) => row.annuityIncome);
+  const showOther = rows.some((row) => row.otherIncome);
   const columns = [
     ...people.map((person) => ({ key: person.owner, label: person.name })),
     { key: 'lumpSum', label: t('pensionForecast.cash.lumpColumn') },
@@ -982,6 +992,9 @@ function CashflowTable({
           { key: 'taxFree', label: t('pensionForecast.cash.pensionTaxFree') },
           { key: 'taxable', label: t('pensionForecast.cash.pensionTaxable') },
         ]
+      : []),
+    ...(showOther
+      ? [{ key: 'other', label: t('pensionForecast.otherIncome.column') }]
       : []),
     ...(showAnnuity
       ? [{ key: 'annuity', label: t('pensionForecast.annuity.income') }]
@@ -1038,6 +1051,9 @@ function CashflowTable({
                   <td className={CELL}>{amount(row.taxFreeDrawn)}</td>
                   <td className={CELL}>{amount(row.taxableDrawn)}</td>
                 </>
+              )}
+              {showOther && (
+                <td className={CELL}>{amount(row.otherIncome ?? 0)}</td>
               )}
               {showAnnuity && (
                 <td className={CELL}>{amount(row.annuityIncome ?? 0)}</td>

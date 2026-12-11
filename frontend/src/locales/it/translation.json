@@ -2022,7 +2022,8 @@
     "incomeSources": {
       "definedBenefit": "Prestazione definita",
       "definedContribution": "Contribuzione definita",
-      "state": "Pensione statale"
+      "state": "Pensione statale",
+      "otherIncome": "Altri redditi"
     },
     "incomeTable": {
       "annual": "Annuale (£)",
@@ -2199,6 +2200,46 @@
       "removeLabel": "{{name}}: rimuovi {{scheme}}",
       "entry": "{{scheme}}: {{amount}} l'anno dall'età di {{age}} anni",
       "helper": "Inserisci la pensione annua di ogni piano dall'ultimo estratto e l'età da cui è pagata. È usata così com'è, in valuta di oggi, come se seguisse l'inflazione, senza adeguamenti per anticipo o rinvio. Aggiungi l'eventuale capitale esentasse tra le somme attese."
+    },
+    "otherIncome": {
+      "heading": "{{name}}: altri redditi (facoltativo)",
+      "helper": "Stipendio part-time, affitti o altri redditi oltre a pensioni e stipendio, in denaro di oggi. Lasciando vuoto un anno, la voce vale da ora o fino alla fine del piano.",
+      "label": "{{name}}: descrizione degli altri redditi",
+      "amount": "{{name}}: altri redditi all'anno (£, lordi)",
+      "type": "{{name}}: tipo di altro reddito",
+      "start": "{{name}}: altri redditi dall'anno",
+      "end": "{{name}}: altri redditi fino all'anno",
+      "own": "{{name}}: tuo contributo pensionistico annuo (£, facoltativo)",
+      "employer": "{{name}}: contributo annuo del datore di lavoro (£, facoltativo)",
+      "contributionHelper": "Versato nel fondo di questa persona solo negli anni dopo il pensionamento e prima dei 75 anni, da questo guadagno. Insieme al massimo £60.000 l'anno, o £10.000 dopo aver prelevato somme imponibili da una pensione.",
+      "types": {
+        "earnings": "Redditi da lavoro (imposta sul reddito e National Insurance prima dell'età della pensione statale)",
+        "taxable": "Affitti o altri redditi imponibili (solo imposta sul reddito)",
+        "tax_free": "Redditi esenti"
+      },
+      "when": {
+        "always": "ogni anno del piano",
+        "from": "dal {{start}}",
+        "until": "fino al {{end}}",
+        "between": "dal {{start}} al {{end}}"
+      },
+      "entry": "{{label}}: {{amount}} l'anno, {{when}}. {{type}}.",
+      "paidIn": "{{amount}} l'anno versati nella pensione dopo il pensionamento.",
+      "addLabel": "{{name}}: aggiungi altro reddito",
+      "removeLabel": "{{name}}: rimuovi altro reddito {{label}}",
+      "column": "Altri redditi",
+      "summaryExcludes": "Il riepilogo seguente non include gli altri redditi. Vedi il flusso di cassa sopra."
+    },
+    "partTime": {
+      "heading": "E se lavorassi part-time dopo la pensione?",
+      "helper": "Confronto in sola lettura: guadagni dall'anno del pensionamento, tassati, con National Insurance prima dell'età della pensione statale e senza contributi pensionistici. Le impostazioni salvate non cambiano.",
+      "who": "Chi lavora",
+      "amount": "Guadagno part-time all'anno (£, lordo)",
+      "years": "Per quanti anni",
+      "asPlanned": "Come da piano:",
+      "withWork_one": "{{name}} guadagna {{amount}} l'anno per {{count}} anno:",
+      "withWork_other": "{{name}} guadagna {{amount}} l'anno per {{count}} anni:",
+      "lineLabel": "Lavoro part-time"
     },
     "taper": {
       "reduced": "{{name}}: l'annual allowance pensionistica è ridotta a {{allowance}} all'anno ({{monthly}} al mese), in base a un threshold income di {{threshold}} e a un adjusted income di {{adjusted}}.",

@@ -3,6 +3,7 @@ import type {
   PensionDbScheme,
   PensionForecastResponse,
   PensionLumpSum,
+  PensionOtherIncome,
 } from '../api';
 import {
   pensionIncomeTax,
@@ -25,6 +26,7 @@ import {
 } from './pensionAnnuity';
 import { DEFAULT_DRAWDOWN, type Drawdown } from './drawdown';
 import { expenseItemAnnual, monthlyExpenses, type Budget } from './expenses';
+import { otherIncomeIn, type OtherIncomeYear } from './pensionOtherIncome';
 
 export type CashflowPerson = {
   owner: string;
@@ -36,6 +38,7 @@ export type CashflowPerson = {
   contributionAnnual: number;
   pensionMethod: PensionMethod;
   lumpSums?: PensionLumpSum[];
+  otherIncome?: PensionOtherIncome[];
   /** The saved DB schemes, so the results can list each one and its start age. */
   dbPensions?: PensionDbScheme[];
   /** Bought from this person's own pot; paid until their plan ends. */
@@ -47,7 +50,7 @@ export type CashflowStatus = 'working' | 'retired' | 'ended';
 
 export type CashflowEntry = {
   age: number;
-  /** Take-home salary plus pension income after income tax. */
+  /** Take-home salary, pension income and other income, after tax. */
   income: number;
   /** Income tax estimated on this year's pension income. */
   tax: number;
@@ -64,6 +67,8 @@ export type CashflowEntry = {
   statePension?: number;
   /** Defined benefit income received this year, before tax. */
   definedBenefit?: number;
+  /** Other income received this year, before tax; absent when there is none. */
+  otherIncome?: number;
 };
 
 /** One item of a year's money in or out. */
@@ -117,6 +122,10 @@ export type CashflowRow = {
   annuityIncome?: number;
   /** Annuities bought this year; absent when there are none. */
   annuityPurchases?: AnnuityPurchase[];
+  /** Household other income before tax; absent when there is none. */
+  otherIncome?: number;
+  /** Paid into pots from earnings after retirement; absent when nothing is. */
+  potContributions?: number;
 };
 
 /** Share of household spending that continues after the first plan ends. */
@@ -254,6 +263,7 @@ type YearBase = {
   status: CashflowStatus;
   pay: ReturnType<typeof payIn>;
   pension: PensionIn;
+  other: OtherIncomeYear;
   whole: number;
   share: number;
 };
@@ -295,13 +305,22 @@ function yearBase(
   person: CashflowPerson,
   at: Timeline,
   year: number,
-  window: YearWindow
+  window: YearWindow,
+  accessed: boolean
 ): YearBase {
+  const pay = payIn(person, at, year);
   return {
     person,
     age: at.age,
     status: at.status,
-    pay: payIn(person, at, year),
+    pay,
+    other: otherIncomeIn(person.otherIncome, {
+      year,
+      age: at.age,
+      retired: at.status === 'retired',
+      paysNationalInsurance: pay.input.paysNationalInsurance,
+      accessed,
+    }),
     pension: pensionIn(person, at, window),
     // Tax the part of a year at the whole year's rate, so its row stays in
     // proportion to the year it belongs to (#11568).
@@ -316,7 +335,7 @@ function personEntry(
   pots: Pot[],
   personalAllowance: number
 ): CashflowEntry & { emptied: string[]; lines: CashflowLine[] } {
-  const { person, age, status, pay, pension, whole, share } = base;
+  const { person, age, status, pay, pension, other, whole, share } = base;
   if (status === 'ended') {
     return {
       age,
@@ -333,13 +352,19 @@ function personEntry(
   const tax =
     pensionIncomeTax(
       { ...pay.input, personalAllowance },
-      (pension.total + draw.taxable) * whole
+      (pension.total + draw.taxable) * whole + other.taxable
     ) * share;
+  const otherNet =
+    (other.gross - other.nationalInsurance - other.contribution) * share;
   return {
     age,
     status,
     income:
-      (pay.takeHome?.takeHome ?? 0) * share + pension.total + draw.paid - tax,
+      (pay.takeHome?.takeHome ?? 0) * share +
+      otherNet +
+      pension.total +
+      draw.paid -
+      tax,
     tax,
     taxFreeDrawn: draw.paid - draw.taxable,
     taxableDrawn: draw.taxable,
@@ -349,6 +374,7 @@ function personEntry(
     ...(pension.annuity ? { annuityIncome: pension.annuity } : {}),
     statePension: pension.state,
     definedBenefit: pension.defined,
+    ...(other.gross ? { otherIncome: other.gross * share } : {}),
     emptied: draw.emptied,
     lines: personLines(base, draw, tax),
   };
@@ -407,7 +433,13 @@ function personLines(base: YearBase, draw: Draw, tax: number): CashflowLine[] {
   add('Annuity', pension.annuity ?? 0);
   add('DC pot draw - tax-free', draw.paid - draw.taxable);
   add('DC pot draw - taxable', draw.taxable);
-  add('Income tax on pensions', -tax);
+  base.other.lines.forEach((line) => add(line.item, line.amount * share));
+  add(
+    base.other.taxable
+      ? 'Income tax on pensions and other income'
+      : 'Income tax on pensions',
+    -tax
+  );
   return lines;
 }
 
@@ -442,6 +474,8 @@ type Household = {
   drawdown: Drawdown;
   /** Annuities already bought, with the year of purchase. */
   annuities: Map<string, AnnuityPurchase & { year: number }>;
+  /** Who has drawn taxable money from a pension in an earlier year. */
+  accessed: Set<string>;
 };
 
 /** What the household spends a year now, leaving out lines that have ended. */
@@ -570,7 +604,11 @@ const drawablePots = (pots: Pot[], base: YearBase): Pot[] =>
 function taxableIncome(base: YearBase, draw: Draw): number {
   const { gross, contribution, method } = base.pay.input;
   const pay = gross - (method === 'relief_at_source' ? 0 : contribution);
-  return Math.max(pay, 0) + (base.pension.total + draw.taxable) * base.whole;
+  return (
+    Math.max(pay, 0) +
+    (base.pension.total + draw.taxable) * base.whole +
+    base.other.taxable
+  );
 }
 
 /**
@@ -737,7 +775,9 @@ function cashflowYear(
     spending,
     lines: spendingLines,
   } = spendingIn(household, statuses, window, year);
-  const bases = people.map((p, i) => yearBase(p, timelines[i], year, window));
+  const bases = people.map((p, i) =>
+    yearBase(p, timelines[i], year, window, household.accessed.has(p.owner))
+  );
   const draws = bases.map(() => emptyDraw());
   const salariesKnown = statuses.every(
     (status, i) => status !== 'working' || people[i].salaryGross !== undefined
@@ -857,6 +897,10 @@ function cashflowYear(
     pots.filter((pot) => pot.passedAtAge !== null || retired.has(pot.holder)),
     window.share
   );
+  const potContributions = payIntoPots(pots, bases, window.share);
+  bases.forEach((base, i) => {
+    if (draws[i].taxable > 0) household.accessed.add(base.person.owner);
+  });
   const total = entries.reduce((sum, entry) => sum + entry.income, 0);
   const stopped = statuses.some((status) => status !== 'working');
   const shown = (pot: Pot) =>
@@ -872,7 +916,13 @@ function cashflowYear(
     (sum, entry) => sum + (entry.annuityIncome ?? 0),
     0
   );
+  const otherIncome = entries.reduce(
+    (sum, entry) => sum + (entry.otherIncome ?? 0),
+    0
+  );
   return {
+    ...(otherIncome ? { otherIncome } : {}),
+    ...(potContributions ? { potContributions } : {}),
     ...(annuityIncome ? { annuityIncome } : {}),
     ...(purchases.length ? { annuityPurchases: purchases } : {}),
     year,
@@ -895,6 +945,26 @@ function cashflowYear(
       ...spendingLines,
     ],
   };
+}
+
+/**
+ * Pay this year's contributions from earnings into each person's own pot, after
+ * its draws and growth. A pot that had run out can be drawn again.
+ */
+function payIntoPots(pots: Pot[], bases: YearBase[], share: number): number {
+  let paid = 0;
+  for (const { person, other } of bases) {
+    const amount = (other.contribution + other.employer) * share;
+    const pot = pots.find(
+      (candidate) =>
+        candidate.owner === person.owner && candidate.passedAtAge === null
+    );
+    if (!pot || amount <= 0) continue;
+    pot.balance = Math.max(pot.balance, 0) + amount;
+    pot.empty = false;
+    paid += amount;
+  }
+  return paid;
 }
 
 /** One line per labelled lump sum received this year. */
@@ -972,6 +1042,7 @@ export function buildCashflow(
     drawdown: options.drawdown ?? DEFAULT_DRAWDOWN,
     pots: startingPots(people, options.drawdown ?? DEFAULT_DRAWDOWN),
     annuities: new Map(),
+    accessed: new Set(),
   };
   const rows: CashflowRow[] = [];
   const factor = savingsGrowthFactor(people, options.savingsGrowthPct);
@@ -1029,6 +1100,8 @@ export type RetirementYearIncome = {
     state_pension_annual: number;
     defined_benefit_annual: number;
     defined_contribution_annual: number;
+    /** Absent when there is none. */
+    other_income_annual?: number;
   };
   total: number;
   /** What the whole household spends that year; null when unknown. */
@@ -1054,6 +1127,7 @@ export function retirementYearIncome(
     defined_benefit_annual: entry.definedBenefit ?? 0,
     defined_contribution_annual:
       entry.taxFreeDrawn + entry.taxableDrawn + (entry.annuityIncome ?? 0),
+    ...(entry.otherIncome ? { other_income_annual: entry.otherIncome } : {}),
   };
   return {
     year: row.year,

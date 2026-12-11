@@ -2022,7 +2022,8 @@
     "incomeSources": {
       "definedBenefit": "Prestación definida",
       "definedContribution": "Aportación definida",
-      "state": "Pensión pública"
+      "state": "Pensión pública",
+      "otherIncome": "Otros ingresos"
     },
     "incomeTable": {
       "annual": "Anual (£)",
@@ -2199,6 +2200,46 @@
       "removeLabel": "{{name}}: quitar {{scheme}}",
       "entry": "{{scheme}}: {{amount}} al año desde los {{age}} años",
       "helper": "Indica la pensión anual de cada plan según su último extracto y la edad desde la que se paga. Se usa tal cual, en dinero de hoy, como si subiera con la inflación, sin ajustes por cobro anticipado o aplazado. Añade cualquier capital libre de impuestos en las sumas esperadas."
+    },
+    "otherIncome": {
+      "heading": "{{name}}: otros ingresos (opcional)",
+      "helper": "Sueldo a tiempo parcial, alquiler u otros ingresos además de pensiones y salario, en dinero de hoy. Si deja un año en blanco, cuenta desde ahora o hasta el final del plan.",
+      "label": "{{name}}: descripción de otros ingresos",
+      "amount": "{{name}}: otros ingresos al año (£, antes de impuestos)",
+      "type": "{{name}}: tipo de otros ingresos",
+      "start": "{{name}}: otros ingresos desde el año",
+      "end": "{{name}}: otros ingresos hasta el año",
+      "own": "{{name}}: su aportación anual a la pensión (£, opcional)",
+      "employer": "{{name}}: aportación anual del empleador (£, opcional)",
+      "contributionHelper": "Se ingresa en el fondo de esta persona solo en los años posteriores a su jubilación y antes de los 75, a partir de este sueldo. En total, como máximo £60.000 al año, o £10.000 una vez retirado dinero imponible de una pensión.",
+      "types": {
+        "earnings": "Rendimientos del trabajo (impuesto sobre la renta y National Insurance antes de la edad de pensión estatal)",
+        "taxable": "Alquiler u otros ingresos imponibles (solo impuesto sobre la renta)",
+        "tax_free": "Ingresos exentos"
+      },
+      "when": {
+        "always": "todos los años del plan",
+        "from": "desde {{start}}",
+        "until": "hasta {{end}}",
+        "between": "de {{start}} a {{end}}"
+      },
+      "entry": "{{label}}: {{amount}} al año, {{when}}. {{type}}.",
+      "paidIn": "{{amount}} al año aportados a la pensión tras jubilarse.",
+      "addLabel": "{{name}}: añadir otros ingresos",
+      "removeLabel": "{{name}}: quitar otros ingresos {{label}}",
+      "column": "Otros ingresos",
+      "summaryExcludes": "El resumen siguiente no incluye sus otros ingresos. Vea el flujo de caja de arriba."
+    },
+    "partTime": {
+      "heading": "¿Y si trabajara a tiempo parcial después de jubilarse?",
+      "helper": "Comparación de solo lectura: ingresos desde el año de la jubilación, con impuestos y National Insurance antes de la edad de pensión estatal, sin aportaciones a la pensión. No cambia sus ajustes guardados.",
+      "who": "Quién trabaja",
+      "amount": "Ingresos a tiempo parcial al año (£, antes de impuestos)",
+      "years": "Durante cuántos años",
+      "asPlanned": "Según el plan:",
+      "withWork_one": "{{name}} ganando {{amount}} al año durante {{count}} año:",
+      "withWork_other": "{{name}} ganando {{amount}} al año durante {{count}} años:",
+      "lineLabel": "Trabajo a tiempo parcial"
     },
     "taper": {
       "reduced": "{{name}}: el límite anual de aportaciones se reduce a {{allowance}} al año ({{monthly}} al mes), con un «threshold income» de {{threshold}} y un «adjusted income» de {{adjusted}}.",

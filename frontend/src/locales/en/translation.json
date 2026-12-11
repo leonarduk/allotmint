@@ -2016,7 +2016,8 @@
     "incomeSources": {
       "definedBenefit": "Defined benefit",
       "definedContribution": "Defined contribution",
-      "state": "State pension"
+      "state": "State pension",
+      "otherIncome": "Other income"
     },
     "incomeTable": {
       "annual": "Annual (£)",
@@ -2213,6 +2214,46 @@
       "removeLabel": "{{name}}: remove {{scheme}}",
       "entry": "{{scheme}}: {{amount}} a year from age {{age}}",
       "helper": "Enter each scheme's yearly pension from its latest statement and the age it is paid from. It is used as given, in today's money, as if it rises with inflation, with no early or late payment adjustments. Add any tax-free lump sum under expected lump sums."
+    },
+    "otherIncome": {
+      "heading": "{{name}}: other income (optional)",
+      "helper": "Part-time pay, rent or other income besides pensions and salary, in today's money. Leave a year blank to count it from now, or to the end of the plan.",
+      "label": "{{name}}: other income description",
+      "amount": "{{name}}: other income a year (£, before tax)",
+      "type": "{{name}}: kind of other income",
+      "start": "{{name}}: other income from year",
+      "end": "{{name}}: other income until year",
+      "own": "{{name}}: you pay into your pension a year (£, optional)",
+      "employer": "{{name}}: employer pays into your pension a year (£, optional)",
+      "contributionHelper": "Paid into this person's pot only in years after they retire and below age 75, out of these earnings. Together at most £60,000 a year, or £10,000 once taxable money has been drawn from a pension.",
+      "types": {
+        "earnings": "Earnings (income tax, and National Insurance below State Pension age)",
+        "taxable": "Rent or other taxable income (income tax only)",
+        "tax_free": "Tax-free income"
+      },
+      "when": {
+        "always": "every year of the plan",
+        "from": "from {{start}}",
+        "until": "until {{end}}",
+        "between": "{{start}} to {{end}}"
+      },
+      "entry": "{{label}}: {{amount}} a year, {{when}}. {{type}}.",
+      "paidIn": "{{amount}} a year paid into the pension after retiring.",
+      "addLabel": "{{name}}: add other income",
+      "removeLabel": "{{name}}: remove other income {{label}}",
+      "column": "Other income",
+      "summaryExcludes": "The summary below does not include your other income. See the cashflow above."
+    },
+    "partTime": {
+      "heading": "What if you worked part-time after retiring?",
+      "helper": "A read-only comparison: earnings from the year of retiring, taxed with National Insurance below State Pension age, with nothing paid into a pension. Nothing here changes your saved settings.",
+      "who": "Who works",
+      "amount": "Part-time earnings a year (£, before tax)",
+      "years": "For how many years",
+      "asPlanned": "As planned:",
+      "withWork_one": "{{name}} earning {{amount}} a year for {{count}} year:",
+      "withWork_other": "{{name}} earning {{amount}} a year for {{count}} years:",
+      "lineLabel": "Part-time work"
     },
     "taper": {
       "reduced": "{{name}}: the pension annual allowance is tapered to {{allowance}} a year ({{monthly}} a month), based on threshold income of {{threshold}} and adjusted income of {{adjusted}}.",

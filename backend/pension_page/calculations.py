@@ -11,10 +11,11 @@ from __future__ import annotations
 import datetime as dt
 import math
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Iterable, Mapping, Optional, Sequence
 
-from backend.common.pension_settings import ExpenseItem, LumpSum, PensionForecastSettings
+from backend.common.pension_settings import ExpenseItem, LumpSum, OtherIncome, PensionForecastSettings
+from backend.pension_page.other_income import other_income_in
 
 # Starting values for inputs the owner has not changed (pensionDefaults.ts).
 DEFAULT_DEATH_AGE = 90
@@ -220,6 +221,7 @@ class CashflowPerson:
     salary_gross: Optional[float] = None
     pension_method: str = DEFAULT_PENSION_METHOD
     lump_sums: Sequence[LumpSum] = ()
+    other_income: Sequence[OtherIncome] = ()
 
 
 def retirement_date(dob: str, retirement_age: int) -> dt.date:
@@ -454,9 +456,20 @@ def _pension_in(person: CashflowPerson, at: Mapping[str, Any], window: Mapping[s
     return defined_income * window["share"] + state_income
 
 
-def _year_base(person: CashflowPerson, at: Mapping[str, Any], year: int, window: Mapping[str, Any]) -> dict[str, Any]:
+def _year_base(
+    person: CashflowPerson, at: Mapping[str, Any], year: int, window: Mapping[str, Any], accessed: bool
+) -> dict[str, Any]:
     pay, take_home = _pay_in(person, at, year)
+    other = other_income_in(
+        person.other_income,
+        year,
+        at["age"],
+        retired=at["status"] == "retired",
+        insurance_on=_national_insurance if pay.pays_national_insurance else None,
+        accessed=accessed,
+    )
     return {
+        "other": other,
         "person": person,
         "age": at["age"],
         "status": at["status"],
@@ -494,23 +507,25 @@ def _person_entry(base: Mapping[str, Any], draw: Mapping[str, Any], pots: list[P
             "status": status,
             "pot_empty": False,
         }
-    pay = base["pay"]
+    pay, other = base["pay"], base["other"]
+    other_net = (other.gross - other.national_insurance - other.contribution) * base["share"]
     tax = (
         pension_income_tax(
             gross=pay.gross,
             contribution=pay.contribution,
             method=pay.method,
-            pension=(base["pension"] + draw["taxable"]) * base["whole"],
+            pension=(base["pension"] + draw["taxable"]) * base["whole"] + other.taxable,
         )
         * base["share"]
     )
     return {
         "owner": person.owner,
         "age": age,
-        "income": base["take_home"] * base["share"] + base["pension"] + draw["paid"] - tax,
+        "income": base["take_home"] * base["share"] + other_net + base["pension"] + draw["paid"] - tax,
         "tax": tax,
         "status": status,
         "pot_empty": draw["pot_empty"] or any(pot.holder == person.owner and pot.empty for pot in pots),
+        **({"other_income": other.gross * base["share"]} if other.gross else {}),
     }
 
 
@@ -556,7 +571,10 @@ def _cashflow_year(household: "_Household", year: int, savings_available: float)
         household.current_items,
         year,
     )
-    bases = [_year_base(person, timeline, year, window) for person, timeline in zip(people, timelines)]
+    bases = [
+        _year_base(person, timeline, year, window, person.owner in household.accessed)
+        for person, timeline in zip(people, timelines)
+    ]
     draws = [_empty_draw() for _ in bases]
     salaries_known = all(base["status"] != "working" or base["person"].salary_gross is not None for base in bases)
     known = spending is not None and salaries_known
@@ -614,7 +632,10 @@ def _cashflow_year(household: "_Household", year: int, savings_available: float)
             [pot for pot in pots if pot.passed_at_age is not None or pot.holder in retired],
             window["share"],
         )
+    pot_contributions = _pay_into_pots(pots, bases, window["share"])
+    household.accessed.update(base["person"].owner for base, draw in zip(bases, draws) if draw["taxable"] > 0)
     total = sum(entry["income"] for entry in entries)
+    other_income = sum(entry.get("other_income", 0.0) for entry in entries)
     stopped = any(status != "working" for status in statuses)
     return {
         "year": year,
@@ -627,7 +648,28 @@ def _cashflow_year(household: "_Household", year: int, savings_available: float)
         "savings_used": savings_used,
         "net": total + lump_sum - spending if known else None,
         "gap": total - spending if stopped and known else None,
+        # Absent when there is none, so a plan without other income is unchanged.
+        **({"other_income": other_income} if other_income else {}),
+        **({"pot_contributions": pot_contributions} if pot_contributions else {}),
     }
+
+
+def _pay_into_pots(pots: list[Pot], bases: Sequence[Mapping[str, Any]], share: float) -> float:
+    """Pay contributions from earnings into each person's own pot, after its draws and growth.
+
+    A pot that had run out can be drawn again (``payIntoPots``).
+    """
+    paid = 0.0
+    for base in bases:
+        amount = (base["other"].contribution + base["other"].employer) * share
+        owner = base["person"].owner
+        pot = next((p for p in pots if p.owner == owner and p.passed_at_age is None), None)
+        if pot is None or amount <= 0:
+            continue
+        pot.balance = max(pot.balance, 0.0) + amount
+        pot.empty = False
+        paid += amount
+    return paid
 
 
 @dataclass
@@ -640,6 +682,8 @@ class _Household:
     today: Optional[dt.date] = None
     #: The budget's lines, which set spending in every year when there are any.
     current_items: Optional[Sequence[ExpenseItem]] = None
+    #: Who has drawn taxable money from a pension in an earlier year.
+    accessed: set[str] = field(default_factory=set)
 
 
 def _savings_growth_factor(people: Sequence[CashflowPerson], pct: Optional[float]) -> float:

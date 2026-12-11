@@ -3,6 +3,7 @@ import type { Budget } from './expenses';
 import type { IsaSavings } from './isaSavings';
 import {
   agesIn,
+  retirementDate,
   savingsOutlook,
   type CashflowPerson,
   type CashflowRow,
@@ -57,4 +58,33 @@ export function whatIfOutcome(
     thin: outlook?.thin ?? false,
     ages: outlook?.runOutYear ? agesIn(people, outlook.runOutYear) : '',
   };
+}
+
+/**
+ * The same people, with one of them also earning `amount` a year for `years`
+ * years from the year they retire, or from this year if they already have
+ * (#12127). Taxed like any earnings line; nothing is paid into the pot.
+ */
+export function withPartTimeWork(
+  people: CashflowPerson[],
+  index: number,
+  work: { label: string; amount: number; years: number },
+  today: Date
+): CashflowPerson[] {
+  return people.map((person, i) => {
+    if (i !== index) return person;
+    const { dob, retirement_age } = person.forecast;
+    const start = Math.max(
+      today.getFullYear(),
+      retirementDate(dob, retirement_age).getFullYear()
+    );
+    const line = {
+      label: work.label,
+      amount: work.amount,
+      type: 'earnings' as const,
+      start_year: start,
+      end_year: start + work.years - 1,
+    };
+    return { ...person, otherIncome: [...(person.otherIncome ?? []), line] };
+  });
 }

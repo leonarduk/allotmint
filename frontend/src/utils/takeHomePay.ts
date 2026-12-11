@@ -68,7 +68,8 @@ function incomeTax(
   );
 }
 
-const nationalInsurance = (pay: number) =>
+/** A year's employee National Insurance on `pay` from one job. */
+export const nationalInsurance = (pay: number) =>
   NI_MAIN_RATE *
     Math.max(0, Math.min(pay, NI_UPPER_LIMIT) - NI_PRIMARY_THRESHOLD) +
   NI_UPPER_RATE * Math.max(0, pay - NI_UPPER_LIMIT);

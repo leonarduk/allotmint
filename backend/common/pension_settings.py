@@ -13,7 +13,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any, Literal, Optional
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from backend.common.settings_file import SettingsUnreadableError, read_settings, settings_path
 
@@ -21,6 +21,7 @@ SETTINGS_KEY = "pension_forecast"
 
 #: UK annual allowance (GBP 60,000) as a monthly figure; matches the page's sliders.
 _MAX_MONTHLY_CONTRIBUTION = 5000
+_MAX_ANNUAL_CONTRIBUTION = _MAX_MONTHLY_CONTRIBUTION * 12
 
 
 class LumpSum(BaseModel):
@@ -48,6 +49,34 @@ class ExpenseItem(BaseModel):
     frequency: Literal["monthly", "yearly"]
     start_year: Optional[int] = Field(None, ge=1900, le=2200)
     end_year: Optional[int] = Field(None, ge=1900, le=2200)
+
+
+class OtherIncome(BaseModel):
+    """Income other than pensions and salary, such as part-time pay or rent (#12127).
+
+    ``earnings`` pay National Insurance below State Pension age, ``taxable``
+    income pays income tax only and ``tax_free`` pays neither. Like a budget
+    line, an absent ``start_year`` or ``end_year`` leaves that end open.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    label: str = Field(min_length=1, max_length=100)
+    #: Pounds a year before tax, in today's money.
+    amount: float = Field(ge=0, allow_inf_nan=False)
+    type: Literal["earnings", "taxable", "tax_free"]
+    start_year: Optional[int] = Field(None, ge=1900, le=2200)
+    end_year: Optional[int] = Field(None, ge=1900, le=2200)
+    #: Earnings only: paid into the pot each year after retirement.
+    contribution_annual: Optional[float] = Field(None, ge=0, le=_MAX_ANNUAL_CONTRIBUTION, allow_inf_nan=False)
+    employer_contribution_annual: Optional[float] = Field(None, ge=0, le=_MAX_ANNUAL_CONTRIBUTION, allow_inf_nan=False)
+
+    @model_validator(mode="after")
+    def _contributions_need_earnings(self) -> OtherIncome:
+        paid = self.contribution_annual or self.employer_contribution_annual
+        if self.type != "earnings" and paid:
+            raise ValueError("pension contributions can only come from earnings")
+        return self
 
 
 class DbPension(BaseModel):
@@ -134,6 +163,7 @@ class PensionForecastSettings(BaseModel):
     expense_items: Optional[list[ExpenseItem]] = Field(None, max_length=50)
     db_pensions: Optional[list[DbPension]] = Field(None, max_length=20)
     lump_sums: Optional[list[LumpSum]] = Field(None, max_length=50)
+    other_income: Optional[list[OtherIncome]] = Field(None, max_length=20)
     drawdown: Optional[DrawdownSettings] = None
     #: Absent means no annuity.
     annuity: Optional[Annuity] = None

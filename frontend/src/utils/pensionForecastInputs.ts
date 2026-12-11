@@ -31,6 +31,7 @@ function personInputs({ owner, settings }: ForecastPerson) {
     settings.db_pensions ?? [],
     settings.lump_sums ?? null,
     settings.annuity ?? null,
+    settings.other_income ?? null,
   ];
 }
 

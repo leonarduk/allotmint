@@ -18,6 +18,8 @@ export type ChartPoint = {
   taxFreeDrawn: number;
   /** Pension withdrawn this year and taxed as income. */
   taxableDrawn: number;
+  /** Other income before tax, already part of each person's income. */
+  otherIncome?: number;
   /** Annuity income before tax, already part of each person's income. */
   annuityIncome?: number;
   spending: number | null;
@@ -48,6 +50,7 @@ export function chartPoints(
       spending: row.spending,
       net: row.net,
       balance: row.balance,
+      ...(row.otherIncome ? { otherIncome: row.otherIncome } : {}),
       ...(row.annuityIncome ? { annuityIncome: row.annuityIncome } : {}),
     };
     row.people.forEach((entry, i) => {

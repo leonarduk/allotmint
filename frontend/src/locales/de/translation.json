@@ -2022,7 +2022,8 @@
     "incomeSources": {
       "definedBenefit": "Leistungsorientiert",
       "definedContribution": "Beitragsorientiert",
-      "state": "Gesetzliche Rente"
+      "state": "Gesetzliche Rente",
+      "otherIncome": "Sonstige Einkünfte"
     },
     "incomeTable": {
       "annual": "Jährlich (£)",
@@ -2199,6 +2200,46 @@
       "removeLabel": "{{name}}: {{scheme}} entfernen",
       "entry": "{{scheme}}: {{amount}} pro Jahr ab Alter {{age}}",
       "helper": "Geben Sie je Plan die Jahresrente laut letzter Mitteilung und das Zahlungsalter ein. Sie wird unverändert verwendet, in heutigem Geld, als stiege sie mit der Inflation, ohne Zu- und Abschläge. Eine steuerfreie Einmalzahlung erfassen Sie unter den erwarteten Einmalzahlungen."
+    },
+    "otherIncome": {
+      "heading": "{{name}}: sonstige Einkünfte (optional)",
+      "helper": "Teilzeitlohn, Miete oder andere Einkünfte neben Renten und Gehalt, in heutigem Geld. Ohne Jahr zählt die Zeile ab jetzt bzw. bis zum Ende des Plans.",
+      "label": "{{name}}: Bezeichnung der sonstigen Einkünfte",
+      "amount": "{{name}}: sonstige Einkünfte pro Jahr (£, vor Steuern)",
+      "type": "{{name}}: Art der sonstigen Einkünfte",
+      "start": "{{name}}: sonstige Einkünfte ab Jahr",
+      "end": "{{name}}: sonstige Einkünfte bis Jahr",
+      "own": "{{name}}: eigener Rentenbeitrag pro Jahr (£, optional)",
+      "employer": "{{name}}: Arbeitgeberbeitrag pro Jahr (£, optional)",
+      "contributionHelper": "Wird nur in Jahren nach dem Ruhestand und unter 75 Jahren aus diesem Verdienst in den Rententopf dieser Person eingezahlt. Zusammen höchstens £60.000 pro Jahr bzw. £10.000, sobald steuerpflichtiges Geld aus einer Rente entnommen wurde.",
+      "types": {
+        "earnings": "Arbeitsverdienst (Einkommensteuer und unter dem staatlichen Rentenalter National Insurance)",
+        "taxable": "Miete oder andere steuerpflichtige Einkünfte (nur Einkommensteuer)",
+        "tax_free": "Steuerfreie Einkünfte"
+      },
+      "when": {
+        "always": "in jedem Jahr des Plans",
+        "from": "ab {{start}}",
+        "until": "bis {{end}}",
+        "between": "{{start}} bis {{end}}"
+      },
+      "entry": "{{label}}: {{amount}} pro Jahr, {{when}}. {{type}}.",
+      "paidIn": "{{amount}} pro Jahr nach Rentenbeginn in die Rente eingezahlt.",
+      "addLabel": "{{name}}: sonstige Einkünfte hinzufügen",
+      "removeLabel": "{{name}}: sonstige Einkünfte {{label}} entfernen",
+      "column": "Sonstige Einkünfte",
+      "summaryExcludes": "Die Übersicht unten enthält Ihre sonstigen Einkünfte nicht. Siehe den Cashflow oben."
+    },
+    "partTime": {
+      "heading": "Was wäre, wenn Sie im Ruhestand in Teilzeit arbeiten?",
+      "helper": "Ein reiner Vergleich: Verdienst ab dem Jahr des Ruhestands, versteuert, mit National Insurance unter dem staatlichen Rentenalter und ohne Rentenbeiträge. Ihre gespeicherten Einstellungen bleiben unverändert.",
+      "who": "Wer arbeitet",
+      "amount": "Teilzeitverdienst pro Jahr (£, vor Steuern)",
+      "years": "Wie viele Jahre",
+      "asPlanned": "Wie geplant:",
+      "withWork_one": "{{name}} verdient {{amount}} pro Jahr für {{count}} Jahr:",
+      "withWork_other": "{{name}} verdient {{amount}} pro Jahr für {{count}} Jahre:",
+      "lineLabel": "Teilzeitarbeit"
     },
     "taper": {
       "reduced": "{{name}}: Der jährliche Rentenfreibetrag ist auf {{allowance}} pro Jahr ({{monthly}} pro Monat) abgeschmolzen, ausgehend von einem Threshold Income von {{threshold}} und einem Adjusted Income von {{adjusted}}.",

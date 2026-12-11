@@ -1767,6 +1767,457 @@
         2037
       ],
       "savings_growth_pct": 5
+    },
+    {
+      "people": [
+        {
+          "owner": "alex",
+          "forecast": {
+            "dob": "1966-06-15",
+            "current_age": 60.5,
+            "retirement_age": 60,
+            "state_pension_age": 67,
+            "projected_pot_gbp": 90000,
+            "retirement_income_breakdown": {
+              "defined_contribution_annual": 4500
+            },
+            "forecast": [
+              {
+                "age": 60,
+                "income": 0
+              },
+              {
+                "age": 61,
+                "income": 0
+              },
+              {
+                "age": 62,
+                "income": 0
+              },
+              {
+                "age": 63,
+                "income": 0
+              },
+              {
+                "age": 64,
+                "income": 0
+              },
+              {
+                "age": 65,
+                "income": 0
+              },
+              {
+                "age": 66,
+                "income": 0
+              },
+              {
+                "age": 67,
+                "income": 12000
+              },
+              {
+                "age": 68,
+                "income": 12000
+              },
+              {
+                "age": 69,
+                "income": 12000
+              },
+              {
+                "age": 70,
+                "income": 12000
+              },
+              {
+                "age": 71,
+                "income": 12000
+              },
+              {
+                "age": 72,
+                "income": 12000
+              },
+              {
+                "age": 73,
+                "income": 12000
+              },
+              {
+                "age": 74,
+                "income": 12000
+              },
+              {
+                "age": 75,
+                "income": 12000
+              }
+            ]
+          },
+          "contribution_annual": 0,
+          "salary_gross": null,
+          "pension_method": "net_pay",
+          "lump_sums": [],
+          "other_income": [
+            {
+              "label": "Part-time work",
+              "amount": 18000,
+              "type": "earnings",
+              "end_year": 2033,
+              "contribution_annual": 6000,
+              "employer_contribution_annual": 6000
+            },
+            {
+              "label": "Rent",
+              "amount": 6000,
+              "type": "taxable",
+              "start_year": 2027
+            },
+            {
+              "label": "Grant",
+              "amount": 1000,
+              "type": "tax_free",
+              "end_year": 2027
+            }
+          ]
+        }
+      ],
+      "retirement_spending": 36000,
+      "current_year": 2026,
+      "current_monthly": null,
+      "starting_savings": 5000,
+      "expected_milestone_years": [
+        2026,
+        2027,
+        2032,
+        2033,
+        2034,
+        2035
+      ],
+      "expected_rows": [
+        {
+          "year": 2026,
+          "ages": [
+            60
+          ],
+          "incomes": [
+            30999.995470244594
+          ],
+          "statuses": [
+            "retired"
+          ],
+          "total": 30999.995470244594,
+          "lump_sum": 0,
+          "spending": 36000.0,
+          "savings_used": 5000,
+          "net": -5000.004529755406,
+          "balance": -0.00452975540611078,
+          "gap": -5000.004529755406,
+          "other_income": 19000.0,
+          "pot_contributions": 12000.0
+        },
+        {
+          "year": 2027,
+          "ages": [
+            61
+          ],
+          "incomes": [
+            35999.995253424044
+          ],
+          "statuses": [
+            "retired"
+          ],
+          "total": 35999.995253424044,
+          "lump_sum": 0,
+          "spending": 36000.0,
+          "savings_used": 0.0,
+          "net": -0.004746575956232846,
+          "balance": -0.009276331362343626,
+          "gap": -0.004746575956232846,
+          "other_income": 25000.0,
+          "pot_contributions": 10000.0
+        },
+        {
+          "year": 2028,
+          "ages": [
+            62
+          ],
+          "incomes": [
+            35999.999249570246
+          ],
+          "statuses": [
+            "retired"
+          ],
+          "total": 35999.999249570246,
+          "lump_sum": 0,
+          "spending": 36000.0,
+          "savings_used": 0.0,
+          "net": -0.0007504297536797822,
+          "balance": -0.010026761116023408,
+          "gap": -0.0007504297536797822,
+          "other_income": 24000.0,
+          "pot_contributions": 10000.0
+        },
+        {
+          "year": 2029,
+          "ages": [
+            63
+          ],
+          "incomes": [
+            35999.999249570246
+          ],
+          "statuses": [
+            "retired"
+          ],
+          "total": 35999.999249570246,
+          "lump_sum": 0,
+          "spending": 36000.0,
+          "savings_used": 0.0,
+          "net": -0.0007504297536797822,
+          "balance": -0.01077719086970319,
+          "gap": -0.0007504297536797822,
+          "other_income": 24000.0,
+          "pot_contributions": 10000.0
+        },
+        {
+          "year": 2030,
+          "ages": [
+            64
+          ],
+          "incomes": [
+            35999.999249570246
+          ],
+          "statuses": [
+            "retired"
+          ],
+          "total": 35999.999249570246,
+          "lump_sum": 0,
+          "spending": 36000.0,
+          "savings_used": 0.0,
+          "net": -0.0007504297536797822,
+          "balance": -0.011527620623382973,
+          "gap": -0.0007504297536797822,
+          "other_income": 24000.0,
+          "pot_contributions": 10000.0
+        },
+        {
+          "year": 2031,
+          "ages": [
+            65
+          ],
+          "incomes": [
+            35999.999249570246
+          ],
+          "statuses": [
+            "retired"
+          ],
+          "total": 35999.999249570246,
+          "lump_sum": 0,
+          "spending": 36000.0,
+          "savings_used": 0.0,
+          "net": -0.0007504297536797822,
+          "balance": -0.012278050377062755,
+          "gap": -0.0007504297536797822,
+          "other_income": 24000.0,
+          "pot_contributions": 10000.0
+        },
+        {
+          "year": 2032,
+          "ages": [
+            66
+          ],
+          "incomes": [
+            30757.21227805037
+          ],
+          "statuses": [
+            "retired"
+          ],
+          "total": 30757.21227805037,
+          "lump_sum": 0,
+          "spending": 36000.0,
+          "savings_used": 0.0,
+          "net": -5242.7877219496295,
+          "balance": -5242.800000000007,
+          "gap": -5242.7877219496295,
+          "other_income": 24000.0,
+          "pot_contributions": 10000.0
+        },
+        {
+          "year": 2033,
+          "ages": [
+            67
+          ],
+          "incomes": [
+            35014.0
+          ],
+          "statuses": [
+            "retired"
+          ],
+          "total": 35014.0,
+          "lump_sum": 0,
+          "spending": 36000.0,
+          "savings_used": 0.0,
+          "net": -986.0,
+          "balance": -6228.800000000007,
+          "gap": -986.0,
+          "other_income": 24000.0,
+          "pot_contributions": 10000.0
+        },
+        {
+          "year": 2034,
+          "ages": [
+            68
+          ],
+          "incomes": [
+            25414.0
+          ],
+          "statuses": [
+            "retired"
+          ],
+          "total": 25414.0,
+          "lump_sum": 0,
+          "spending": 36000.0,
+          "savings_used": 0.0,
+          "net": -10586.0,
+          "balance": -16814.800000000007,
+          "gap": -10586.0,
+          "other_income": 6000.0
+        },
+        {
+          "year": 2035,
+          "ages": [
+            69
+          ],
+          "incomes": [
+            16914.0
+          ],
+          "statuses": [
+            "retired"
+          ],
+          "total": 16914.0,
+          "lump_sum": 0,
+          "spending": 36000.0,
+          "savings_used": 0.0,
+          "net": -19086.0,
+          "balance": -35900.8,
+          "gap": -19086.0,
+          "other_income": 6000.0
+        },
+        {
+          "year": 2036,
+          "ages": [
+            70
+          ],
+          "incomes": [
+            16914.0
+          ],
+          "statuses": [
+            "retired"
+          ],
+          "total": 16914.0,
+          "lump_sum": 0,
+          "spending": 36000.0,
+          "savings_used": 0.0,
+          "net": -19086.0,
+          "balance": -54986.8,
+          "gap": -19086.0,
+          "other_income": 6000.0
+        },
+        {
+          "year": 2037,
+          "ages": [
+            71
+          ],
+          "incomes": [
+            16914.0
+          ],
+          "statuses": [
+            "retired"
+          ],
+          "total": 16914.0,
+          "lump_sum": 0,
+          "spending": 36000.0,
+          "savings_used": 0.0,
+          "net": -19086.0,
+          "balance": -74072.8,
+          "gap": -19086.0,
+          "other_income": 6000.0
+        },
+        {
+          "year": 2038,
+          "ages": [
+            72
+          ],
+          "incomes": [
+            16914.0
+          ],
+          "statuses": [
+            "retired"
+          ],
+          "total": 16914.0,
+          "lump_sum": 0,
+          "spending": 36000.0,
+          "savings_used": 0.0,
+          "net": -19086.0,
+          "balance": -93158.8,
+          "gap": -19086.0,
+          "other_income": 6000.0
+        },
+        {
+          "year": 2039,
+          "ages": [
+            73
+          ],
+          "incomes": [
+            16914.0
+          ],
+          "statuses": [
+            "retired"
+          ],
+          "total": 16914.0,
+          "lump_sum": 0,
+          "spending": 36000.0,
+          "savings_used": 0.0,
+          "net": -19086.0,
+          "balance": -112244.8,
+          "gap": -19086.0,
+          "other_income": 6000.0
+        },
+        {
+          "year": 2040,
+          "ages": [
+            74
+          ],
+          "incomes": [
+            16914.0
+          ],
+          "statuses": [
+            "retired"
+          ],
+          "total": 16914.0,
+          "lump_sum": 0,
+          "spending": 36000.0,
+          "savings_used": 0.0,
+          "net": -19086.0,
+          "balance": -131330.8,
+          "gap": -19086.0,
+          "other_income": 6000.0
+        },
+        {
+          "year": 2041,
+          "ages": [
+            75
+          ],
+          "incomes": [
+            16914.0
+          ],
+          "statuses": [
+            "retired"
+          ],
+          "total": 16914.0,
+          "lump_sum": 0,
+          "spending": 36000.0,
+          "savings_used": 0.0,
+          "net": -19086.0,
+          "balance": -150416.8,
+          "gap": -19086.0,
+          "other_income": 6000.0
+        }
+      ]
     }
   ],
   "page_queries": [

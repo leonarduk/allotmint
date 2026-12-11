@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from backend.common.pension_settings import LumpSum, PensionForecastSettings
+from backend.common.pension_settings import LumpSum, OtherIncome, PensionForecastSettings
 from backend.pension_page import calculations as calc
 
 PARITY = json.loads((Path(__file__).parents[2] / "data" / "pension_page_parity.json").read_text(encoding="utf-8"))
@@ -63,7 +63,13 @@ def test_retirement_date_matches_page(case):
 @pytest.mark.parametrize("case", PARITY["cashflows"])
 def test_cashflow_matches_page(case):
     people = [
-        calc.CashflowPerson(**{**p, "lump_sums": tuple(LumpSum.model_validate(lump) for lump in p["lump_sums"])})
+        calc.CashflowPerson(
+            **{
+                **p,
+                "lump_sums": tuple(LumpSum.model_validate(lump) for lump in p["lump_sums"]),
+                "other_income": tuple(OtherIncome.model_validate(item) for item in p.get("other_income", [])),
+            }
+        )
         for p in case["people"]
     ]
     rows = calc.build_cashflow(
@@ -82,6 +88,9 @@ def test_cashflow_matches_page(case):
         assert [e["income"] for e in row["people"]] == pytest.approx(expected["incomes"])
         for key in ("year", "total", "lump_sum", "spending", "savings_used", "net", "balance", "gap"):
             assert row[key] == (None if expected[key] is None else pytest.approx(expected[key])), key
+        # Both are absent from a row without other income.
+        for key in ("other_income", "pot_contributions"):
+            assert row.get(key) == (pytest.approx(expected[key]) if key in expected else None), key
     assert [row["year"] for row in calc.income_milestones(rows)] == case["expected_milestone_years"]
 
 
@@ -147,3 +156,66 @@ def test_savings_growth_applies_above_zero_only():
 
     assert rows[0]["balance"] == pytest.approx(500 * 1.05 / 1.02)
     assert rows[2]["balance"] == pytest.approx(rows[1]["balance"] - 1000)
+
+
+def _earner(**kwargs):
+    return calc.CashflowPerson(
+        owner="alex",
+        forecast={
+            "dob": "1966-06-15",
+            "current_age": 60.0,
+            "retirement_age": 60,
+            "state_pension_age": 67,
+            "projected_pot_gbp": 0.0,
+            "retirement_income_breakdown": {},
+            "forecast": [{"age": 60 + i, "income": 0} for i in range(20)],
+        },
+        **kwargs,
+    )
+
+
+def _first_row(*items):
+    return calc.build_cashflow([_earner(other_income=items)], 20000, 2026)[0]
+
+
+def test_other_income_is_taxed_by_type():
+    earnings = OtherIncome(label="Job", amount=20000, type="earnings")
+    rent = OtherIncome(label="Rent", amount=20000, type="taxable")
+    gift = OtherIncome(label="Grant", amount=20000, type="tax_free")
+    income_tax = 0.2 * (20000 - 12570)
+
+    assert _first_row(rent)["total"] == pytest.approx(20000 - income_tax)
+    assert _first_row(earnings)["total"] == pytest.approx(20000 - income_tax - 0.08 * (20000 - 12570))
+    assert _first_row(gift)["total"] == pytest.approx(20000)
+
+
+def test_other_income_counts_only_between_its_years():
+    item = OtherIncome(label="Job", amount=1000, type="tax_free", start_year=2027, end_year=2028)
+    rows = calc.build_cashflow([_earner(other_income=(item,))], 20000, 2026)
+
+    assert [row.get("other_income", 0) for row in rows[:4]] == [0, 1000, 1000, 0]
+
+
+def test_contributions_from_earnings_start_at_retirement_and_stop_at_75():
+    item = OtherIncome(label="Job", amount=10000, type="earnings", contribution_annual=12000)
+    rows = calc.build_cashflow([_earner(other_income=(item,))], 0, 2026)
+
+    # Limited to what was earned.
+    assert rows[0]["pot_contributions"] == pytest.approx(10000)
+    assert "pot_contributions" not in rows[15]  # age 75
+    working = calc.CashflowPerson(
+        owner="alex", forecast={**_earner().forecast, "retirement_age": 65}, other_income=(item,)
+    )
+    assert "pot_contributions" not in calc.build_cashflow([working], 0, 2026)[0]
+
+
+@pytest.mark.parametrize("kind", ["taxable", "tax_free"])
+def test_only_earnings_can_pay_into_a_pension(kind):
+    with pytest.raises(ValueError, match="only come from earnings"):
+        OtherIncome(label="Rent", amount=1, type=kind, contribution_annual=1)
+
+
+def test_other_income_round_trips_through_saved_settings():
+    saved = {"other_income": [{"label": "Rent", "amount": 5000.0, "type": "taxable", "end_year": 2035}]}
+
+    assert _settings(saved).to_dict() == saved

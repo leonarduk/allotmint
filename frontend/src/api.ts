@@ -3797,6 +3797,25 @@ export interface PensionExpenseItem {
   end_year?: number | null;
 }
 
+/**
+ * Income other than pensions and salary. `earnings` pay National Insurance
+ * below State Pension age, `taxable` income (such as rent) pays income tax
+ * only and `tax_free` pays neither.
+ */
+export interface PensionOtherIncome {
+  label: string;
+  /** Pounds a year before tax, in today's money. */
+  amount: number;
+  type: "earnings" | "taxable" | "tax_free";
+  /** The line only counts from this year; absent means from now. */
+  start_year?: number | null;
+  /** The line stops once this year has passed; absent means the plan's end. */
+  end_year?: number | null;
+  /** Earnings only: paid into the pot each year after retirement. */
+  contribution_annual?: number | null;
+  employer_contribution_annual?: number | null;
+}
+
 /** Money expected in a given year, such as an inheritance. */
 export interface PensionLumpSum {
   year: number;
@@ -3863,6 +3882,7 @@ export interface PensionForecastSettings {
   expense_items?: PensionExpenseItem[];
   db_pensions?: PensionDbScheme[];
   lump_sums?: PensionLumpSum[];
+  other_income?: PensionOtherIncome[];
   drawdown?: PensionDrawdownSettings;
   /** Absent means no annuity. */
   annuity?: PensionAnnuity;

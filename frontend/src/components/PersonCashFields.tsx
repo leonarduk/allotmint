@@ -10,6 +10,7 @@ import { monthlyContributions } from '../utils/pensionContributions';
 import { DEFAULT_PENSION_METHOD } from '../utils/pensionDefaults';
 import DbPensions from './DbPensions';
 import AnnuityFields from './AnnuityFields';
+import OtherIncomeFields from './OtherIncomeFields';
 import {
   PENSION_METHODS,
   takeHomePay,
@@ -67,6 +68,7 @@ export default function PersonCashFields(props: Props) {
       {/* Keyed so a half-typed scheme never carries over to another owner. */}
       <DbPensions key={`db-${owner}`} {...props} />
       <AnnuityFields key={`annuity-${owner}`} {...props} />
+      <OtherIncomeFields key={`other-${owner}`} {...props} />
       {/* Keyed so a half-typed entry never carries over to another owner. */}
       <LumpSums key={owner} {...props} />
     </div>

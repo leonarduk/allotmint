@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router-dom';
+import { useAccountLinks } from '../hooks/useAccountLinks';
 import type { PlanGap, PlanPerson } from '../hooks/usePlanGaps';
 import { formatPlanMoney, savingsVerdictText } from '../lib/savingsVerdictText';
 import { monthlyExpenses } from '../utils/expenses';
@@ -13,6 +14,8 @@ import {
 } from '../utils/savedPlan';
 import { isSetupGap } from '../utils/setupGaps';
 import type { PensionForecastSettings } from '../api';
+import HowWorkedOut from './HowWorkedOut';
+import PlanVerdictWorking from './PlanVerdictWorking';
 import { RETIREMENT_TIMELINE_ID } from './RetirementTimeline';
 import { SetupGapItem } from './SetupGapItem';
 
@@ -67,6 +70,54 @@ function GapLink({
   );
 }
 
+/** One flagged account: its dates and where to put it right (#12075). */
+function AccountGap({
+  gap,
+  where,
+}: {
+  gap: PlanGap & { kind: 'staleAccount' };
+  where: Where;
+}) {
+  const { t } = useTranslation();
+  const location = useLocation();
+  const linksFor = useAccountLinks(
+    where === 'dashboard' ? location : { pathname: '/', search: '' }
+  );
+  const { row, name } = gap;
+  const links = linksFor(row.owner, row.account.account_type);
+  const flags = [
+    row.stale && t('dataFreshness.stale'),
+    row.neverReconciled && t('dataFreshness.neverReconciled'),
+  ].filter(Boolean);
+  return (
+    <>
+      {t('planStatus.gaps.account', {
+        account: name,
+        flags: flags.join('; '),
+        updated: row.holdingsUpdated ?? '—',
+        transaction: row.latestTransaction ?? '—',
+        reconciled: row.lastReconciliation ?? '—',
+      })}{' '}
+      {row.stale && (
+        <Link
+          to={links.update}
+          className={`${linkClass} mr-2`}
+          aria-label={t('dataFreshness.updateAria', { account: name })}
+        >
+          {t('dataFreshness.update')}
+        </Link>
+      )}
+      <Link
+        to={links.reconcile}
+        className={linkClass}
+        aria-label={t('dataFreshness.reconcileAria', { account: name })}
+      >
+        {t('dataFreshness.reconcile')}
+      </Link>
+    </>
+  );
+}
+
 function GapItem({ gap, where }: { gap: PlanGap; where: Where }) {
   const { t, i18n } = useTranslation();
   const readinessHref =
@@ -87,6 +138,10 @@ function GapItem({ gap, where }: { gap: PlanGap; where: Where }) {
           </GapLink>
         </>
       );
+    case 'staleAccount':
+      return <AccountGap gap={gap} where={where} />;
+    case 'datesUnchecked':
+      return <>{t('dataFreshness.loadFailed')}</>;
     case 'contributionsBelow':
       return (
         <>
@@ -143,7 +198,11 @@ function GapItem({ gap, where }: { gap: PlanGap; where: Where }) {
 
 function Verdict({ plan }: { plan: PlanInput }) {
   const { t } = useTranslation();
-  const verdict = useMemo(() => planVerdict(plan), [plan]);
+  // Kept with the rows, so the working names the day they were worked out.
+  const { verdict, today } = useMemo(() => {
+    const now = new Date();
+    return { verdict: planVerdict(plan, now), today: now };
+  }, [plan]);
   const text = savingsVerdictText(
     t,
     verdict.rows,
@@ -175,6 +234,16 @@ function Verdict({ plan }: { plan: PlanInput }) {
             {t('planStatus.lumpSumsNotRelied')}
           </p>
         )
+      )}
+      {text !== null && (
+        <HowWorkedOut
+          figure={t('planStatus.heading')}
+          testId="plan-status-working"
+        >
+          {() => (
+            <PlanVerdictWorking plan={plan} verdict={verdict} today={today} />
+          )}
+        </HowWorkedOut>
       )}
     </>
   );

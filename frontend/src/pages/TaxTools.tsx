@@ -19,6 +19,9 @@ import { isTaxShelteredAccount } from "../utils/accountTypes";
 import LoadingStatus from "../components/skeletons/LoadingStatus";
 import TableSkeleton from "../components/skeletons/TableSkeleton";
 import { AccountLink } from "../components/AccountLink";
+import AllowanceWorking from "../components/AllowanceWorking";
+import HowWorkedOut from "../components/HowWorkedOut";
+import { allowanceTotals, type AllowanceMap } from "../utils/allowanceTotals";
 
 type Trade = {
   ticker: string;
@@ -45,16 +48,6 @@ type HarvestCandidate = {
   lossValue: number;
   lossPct: number;
 };
-
-type AllowanceInfo = {
-  used: number;
-  limit: number;
-  remaining: number;
-  child_limit?: boolean;
-  limit_source?: string;
-};
-
-type AllowanceMap = Record<string, AllowanceInfo>;
 
 type AllowanceResponse = {
   owner: string;
@@ -644,16 +637,7 @@ function TaxAllowancesSection() {
   if (!data) return <EmptyState message={t("taxTools.allowances.noData")} />;
 
   const entries = Object.entries(data.allowances);
-  const totals = entries.reduce(
-    (acc, [, info]) => {
-      return {
-        used: acc.used + info.used,
-        limit: acc.limit + info.limit,
-        remaining: acc.remaining + Math.max(info.remaining, 0),
-      };
-    },
-    { used: 0, limit: 0, remaining: 0 },
-  );
+  const totals = allowanceTotals(data.allowances);
 
   const outstandingAllowances = entries
     .filter(([, info]) => info.remaining > 0)
@@ -743,6 +727,19 @@ function TaxAllowancesSection() {
           )}
           <p>{t("taxTools.allowances.carryForward")}</p>
           <p>{t("taxTools.allowances.cashIsaChange")}</p>
+          <HowWorkedOut
+            figure={t("howWorkedOut.allowance.figure")}
+            testId="allowance-working"
+          >
+            {() => (
+              <AllowanceWorking
+                owner={data.owner}
+                taxYear={data.tax_year}
+                allowances={data.allowances}
+                totals={totals}
+              />
+            )}
+          </HowWorkedOut>
         </div>
       </div>
       <div className="relative overflow-x-auto">

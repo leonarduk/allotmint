@@ -46,12 +46,13 @@ function statusOf(
 /**
  * `owner`'s saved plan, run in the background as the plan status shows it
  * (#12071), with its data gaps. The Dashboard and the end of the guided setup
- * (#12078) both show it from here. A new `reloadKey` runs it again.
+ * (#12078) both show it from here. `gapReloads` goes up to check the same
+ * plan's gaps again, as when the Dashboard's accounts refetch.
  */
 export function useSavedPlanStatus(
   owner: string,
   owners: OwnerSummary[] | null,
-  reloadKey: unknown = 0
+  gapReloads = 0
 ): { state: PlanStatusState; gaps: PlanGap[] | null } {
   const [saved, setSaved] = useState<SavedPlan | null>(null);
   useEffect(() => {
@@ -64,7 +65,7 @@ export function useSavedPlanStatus(
     return () => {
       current = false;
     };
-  }, [owner, owners, reloadKey]);
+  }, [owner, owners]);
   // Never another owner's result while the next one loads.
   const mine = saved?.owner === owner ? saved : null;
   const party = mine ? partyOf(mine) : undefined;
@@ -86,6 +87,6 @@ export function useSavedPlanStatus(
         : null,
     [party, people, mine]
   );
-  const gaps = usePlanGaps(gapBase);
+  const gaps = usePlanGaps(gapBase, gapReloads);
   return { state: statusOf(mine, people), gaps };
 }

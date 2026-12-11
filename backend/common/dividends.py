@@ -274,6 +274,7 @@ def refresh_dividends() -> Dict[str, Any]:
             # count twice (#11086); this also picks up booked rows added by hand.
             summary["attribution_only_changed"] += mark_attribution_only(transactions)
 
-        store.rebuild_portfolio(owner, account)
+        # Estimates are not the owner updating the account (#12075).
+        store.rebuild_portfolio(owner, account, keep_last_updated=True)
 
     return summary

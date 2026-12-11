@@ -22,11 +22,17 @@ describe("isaSavings", () => {
     ];
     vi.mocked(api.getPortfolio).mockResolvedValue({ accounts } as never);
     const result = await isaSavings(["alex"]);
-    expect(result).toEqual({ total: 12500 });
-    expect(result).toEqual({
+    expect(result).toMatchObject({ total: 12500 });
+    expect(result).toMatchObject({
       total:
         nonPensionSavings(accounts as never).total -
         accounts[3].value_estimate_gbp,
     });
+    // The accounts reported are exactly the ones added into the total (#12098).
+    if ("error" in result) throw new Error(result.error);
+    expect(result.accounts?.map((a) => [a.owner, a.account_type, a.value_gbp])).toEqual([
+      ["alex", "ISA", 10000],
+      ["alex", "Savings", 2500],
+    ]);
   });
 });

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { useRequestedReconcile } from "../hooks/useRequestedReconcile";
 import { useTranslation } from "react-i18next";
 import type { Account } from "../types";
 import { complianceForOwner } from "../api";
@@ -14,6 +15,7 @@ import { ValueAtRisk } from "./ValueAtRisk";
 import { useDemoReadOnly } from "../hooks/useDemoReadOnly";
 
 const FORM_ID = "group-add-position-form";
+const scrollIntoPanel = (node: HTMLDivElement | null) => node?.scrollIntoView?.({ behavior: "smooth", block: "start" });
 type Props = { owner: string; asOf: string; accounts: Account[]; activeAccountType: string | null; onDateChange: (date: string | null) => void; onMutated: () => void; portfolioValue?: number | null };
 
 export function OwnerPortfolioActions({ owner, asOf, accounts, activeAccountType, onDateChange, onMutated, portfolioValue }: Props) {
@@ -26,6 +28,7 @@ export function OwnerPortfolioActions({ owner, asOf, accounts, activeAccountType
   const [showEdit, setShowEdit] = useState(false);
   const [showImport, setShowImport] = useState(false);
   const [showReconcile, setShowReconcile] = useState(false);
+  const [reconcileAccount, setReconcileAccount] = useState<string | null>(null);
   const [showPosition, setShowPosition] = useState(false);
   const positionRef = useRef<HTMLDivElement>(null);
   const portfolio = { owner, as_of: asOf, accounts };
@@ -53,6 +56,11 @@ export function OwnerPortfolioActions({ owner, asOf, accounts, activeAccountType
     return () => { cancelled = true; };
   }, [owner, complianceEnabled]);
 
+  useRequestedReconcile(useCallback((account: string) => {
+    setReconcileAccount(account);
+    setShowReconcile(true);
+  }, []));
+
   const finishMutation = () => { setShowEdit(false); setShowImport(false); collapsePosition(); onMutated(); };
   const openPosition = () => { setShowPosition(true); positionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); };
   const buttonClass = "rounded btn-outline px-3 py-1.5 text-sm disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent";
@@ -70,7 +78,8 @@ export function OwnerPortfolioActions({ owner, asOf, accounts, activeAccountType
     </div>}
     <div ref={positionRef}>{showPosition && <AddPositionForm owner={owner} accounts={accountTypes} accountNames={accountNames} defaultAccount={activeAccountType && accountTypes.includes(activeAccountType) ? activeAccountType : undefined} onAdded={finishMutation} onCollapse={collapsePosition} controlsId={FORM_ID} />}</div>
     {showImport && accounts.length > 0 && <div className="mb-6"><CsvImportForm owner={owner} accountTypes={accountTypes} accountNames={accountNames} onImported={finishMutation} /><button type="button" onClick={() => setShowImport(false)} className="mt-2 text-xs text-gray-400 underline">{t("ownerPortfolioActions.cancelImport")}</button></div>}
-    {showReconcile && accounts.length > 0 && <div className="mb-6"><StatementReconcilePanel owner={owner} accountTypes={accountTypes} accountNames={accountNames} onApplied={onMutated} /><button type="button" onClick={() => setShowReconcile(false)} className="mt-2 text-xs text-gray-400 underline">{t("ownerPortfolioActions.closeReconcile")}</button></div>}
+    {/* Keyed by account so a "Reconcile" link for another account resets an open panel. */}
+    {showReconcile && accounts.length > 0 && <div key={`${owner}:${reconcileAccount ?? ""}`} ref={reconcileAccount ? scrollIntoPanel : undefined} className="mb-6"><StatementReconcilePanel owner={owner} accountTypes={accountTypes} accountNames={accountNames} defaultAccount={reconcileAccount ?? undefined} onApplied={onMutated} /><button type="button" onClick={() => { setShowReconcile(false); setReconcileAccount(null); }} className="mt-2 text-xs text-gray-400 underline">{t("ownerPortfolioActions.closeReconcile")}</button></div>}
     {showEdit && accounts.length > 0 && <div className="mb-6"><EditAccountForm key={`${owner}:${activeAccountType}`} owner={owner} accounts={accounts} defaultAccount={activeAccountType} onSaved={finishMutation} onCancel={() => setShowEdit(false)} /></div>}
     {hasWarnings && <div className="mb-4"><Link to={`/trade-compliance/${owner}`} className="text-blue-400 hover:text-blue-300">{t("ownerPortfolioActions.viewCompliance")}</Link></div>}
     {complianceError && <p role="alert" className="mb-4 text-sm text-red-400">{t("ownerPortfolioActions.complianceError")}</p>}

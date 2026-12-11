@@ -83,6 +83,7 @@ ui:
   enable_data_quality_admin: true
   relative_view_enabled: false
   theme: system
+  data_stale_after_days: 45
   tabs:
     movers: true
     group: true

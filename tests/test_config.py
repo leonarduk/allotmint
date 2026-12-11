@@ -838,3 +838,13 @@ def test_aws_ui_auth_disabled_when_env_absent(monkeypatch):
     monkeypatch.delenv("UI_AUTH_CLIENT_ID", raising=False)
     cfg = reload_config()
     assert cfg.aws_ui_auth.enabled is False
+
+
+def test_data_stale_after_days_is_read_from_ui():
+    data: dict = {}
+    _flatten_dict({"ui": {"data_stale_after_days": 30}}, data)
+
+    assert build_config(data, check_google_auth=False).data_stale_after_days == 30
+    assert build_config({}, check_google_auth=False).data_stale_after_days is None
+    with pytest.raises(ConfigValidationError, match="data_stale_after_days"):
+        build_config({"data_stale_after_days": 0}, check_google_auth=False)

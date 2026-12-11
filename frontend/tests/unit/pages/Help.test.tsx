@@ -43,6 +43,24 @@ describe("Help page", () => {
     expect(reportLink).toHaveAttribute("href", DEFAULT_ISSUES_URL);
   });
 
+  it("states the tax rules year and when it was checked (#12099)", () => {
+    render(<Help />, { wrapper: MemoryRouter });
+
+    expect(
+      screen.getByRole("heading", { name: i18n.t("help.taxRules.title") }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        i18n.t("help.taxRules.body", {
+          rulesYear: "2026/27",
+          from: "6 April 2026",
+          to: "5 April 2027",
+          checkedOn: "11 December 2026",
+        }),
+      ),
+    ).toBeInTheDocument();
+  });
+
   it("opens with a retirement start-here and describes the forecast fully (#11890)", () => {
     render(<Help />, { wrapper: MemoryRouter });
 

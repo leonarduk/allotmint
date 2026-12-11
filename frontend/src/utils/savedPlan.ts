@@ -186,12 +186,14 @@ export function planHasCashflow(
 /**
  * The household cashflow rows, and the same rows without expected lump sums
  * when any are entered. The single place the page's table, the plan status and
- * the what-ifs build them from. `spendingFactor` is for a what-if only.
+ * the what-ifs build them from. `spendingFactor` and `retirementPotFactor` are
+ * for a what-if only.
  */
 export function planRows(
   plan: PlanInput,
   today: Date = new Date(),
-  spendingFactor?: number
+  spendingFactor?: number,
+  retirementPotFactor?: number
 ): { rows: CashflowRow[]; without: CashflowRow[] | null } {
   const start = 'total' in plan.isas ? plan.isas.total : 0;
   const run = (people: CashflowPerson[]) =>
@@ -206,6 +208,7 @@ export function planRows(
         drawdown: plan.drawdown,
         savingsGrowthPct: plan.savingsGrowthPct,
         spendingFactor,
+        retirementPotFactor,
       }
     );
   return {

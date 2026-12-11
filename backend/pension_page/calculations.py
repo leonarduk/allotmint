@@ -15,6 +15,7 @@ from dataclasses import dataclass
 from typing import Any, Iterable, Mapping, Optional, Sequence
 
 from backend.common.pension_settings import ExpenseItem, LumpSum, PensionForecastSettings
+from backend.common.tax_rules import CURRENT_RULES as _RULES
 
 # Starting values for inputs the owner has not changed (pensionDefaults.ts).
 DEFAULT_DEATH_AGE = 90
@@ -25,38 +26,38 @@ DEFAULT_EMPLOYER_PERCENT = 3.0
 DEFAULT_MONTHLY_SPENDING = 2000.0
 DEFAULT_PENSION_METHOD = "net_pay"
 
-# UK figures that change every April (ukPensionFigures.ts).
-UK_PENSION_FIGURES_TAX_YEAR = "2026/27"
-PENSION_MONTHLY_ALLOWANCE_GBP = 60_000 / 12
-FULL_NEW_STATE_PENSION_ANNUAL_GBP = 12_548.0
+# UK figures that change every April (ukPensionFigures.ts), from the rules table.
+UK_PENSION_FIGURES_TAX_YEAR = _RULES.tax_year
+PENSION_MONTHLY_ALLOWANCE_GBP = _RULES.pension_annual_allowance_gbp.value / 12
+FULL_NEW_STATE_PENSION_ANNUAL_GBP = float(_RULES.full_new_state_pension_annual_gbp.value)
 
 #: The page's "Investment growth" slider (PensionForecast.tsx).
 CAREER_PATH_GROWTH_PCT = {"steady": 3.0, "balanced": 5.0, "accelerated": 7.0}
 DEFAULT_CAREER_PATH = "balanced"
 
-# Income tax and employee National Insurance, 2026/27, England, Wales and NI (takeHomePay.ts).
-_PERSONAL_ALLOWANCE = 12_570
-_ALLOWANCE_TAPER_FROM = 100_000
-_BASIC_RATE_BAND = 37_700
-_ADDITIONAL_RATE_FROM = 125_140
-_BASIC_RATE = 0.2
-_HIGHER_RATE = 0.4
-_ADDITIONAL_RATE = 0.45
-_NI_PRIMARY_THRESHOLD = 12_570
-_NI_UPPER_LIMIT = 50_270
-_NI_MAIN_RATE = 0.08
-_NI_UPPER_RATE = 0.02
-_SACRIFICE_NI_CAP_FROM_YEAR = 2029
-_SACRIFICE_NI_CAP = 2_000
+# Income tax and employee National Insurance, England, Wales and NI (takeHomePay.ts).
+_PERSONAL_ALLOWANCE = _RULES.personal_allowance_gbp.value
+_ALLOWANCE_TAPER_FROM = _RULES.allowance_taper_from_gbp.value
+_BASIC_RATE_BAND = _RULES.basic_rate_band_gbp.value
+_ADDITIONAL_RATE_FROM = _RULES.additional_rate_from_gbp.value
+_BASIC_RATE = _RULES.basic_rate.value
+_HIGHER_RATE = _RULES.higher_rate.value
+_ADDITIONAL_RATE = _RULES.additional_rate.value
+_NI_PRIMARY_THRESHOLD = _RULES.ni_primary_threshold_gbp.value
+_NI_UPPER_LIMIT = _RULES.ni_upper_limit_gbp.value
+_NI_MAIN_RATE = _RULES.ni_main_rate.value
+_NI_UPPER_RATE = _RULES.ni_upper_rate.value
+_SACRIFICE_NI_CAP_FROM_YEAR = _RULES.sacrifice_ni_cap_from_year.value
+_SACRIFICE_NI_CAP = _RULES.sacrifice_ni_cap_gbp.value
 
 _ISA_TOKENS = frozenset({"isa", "lisa"})
 
 #: Share of each draw from a person's own pot that is free of income tax, and the
-#: most anyone can usually take tax-free in total (gov.uk, 2026/27) (pensionPots.ts).
-TAX_FREE_SHARE = 0.25
-LUMP_SUM_ALLOWANCE = 268_275.0
+#: most anyone can usually take tax-free in total (pensionPots.ts).
+TAX_FREE_SHARE = _RULES.tax_free_share.value
+LUMP_SUM_ALLOWANCE = float(_RULES.lump_sum_allowance_gbp.value)
 #: From this age at death, whoever inherits a pot pays income tax on it.
-INHERITED_TAXED_FROM_AGE = 75
+INHERITED_TAXED_FROM_AGE = _RULES.inherited_taxed_from_age.value
 
 
 def _pennies(value: float) -> float:

@@ -126,7 +126,9 @@ export function PensionsStep({
     ? t('planSetup.pensions.badAmount')
     : asOf > localDateISO()
       ? t('planSetup.pensions.badDate')
-      : null;
+      : asOf && amount === undefined
+        ? t('planSetup.pensions.dateNeedsAmount') // a date dates a figure
+        : null;
   const confirm = () =>
     saveSettingsPatch(record.owner, {
       db_pensions: draft.db_pensions,

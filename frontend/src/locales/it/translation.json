@@ -6406,7 +6406,8 @@
       "dateLabel": "Data della previsione",
       "statePensionHelp": "L'importo annuo e la data di una previsione della pensione statale su gov.uk/check-state-pension. Se lasciata vuota, la previsione presume la nuova pensione statale piena di {{amount}} all'anno.",
       "badAmount": "Inserisci un importo di 0 o più.",
-      "badDate": "La data della previsione non può essere nel futuro."
+      "badDate": "La data della previsione non può essere nel futuro.",
+      "dateNeedsAmount": "Inserisci l'importo di quella previsione o cancellane la data."
     },
     "partner": {
       "alone": "Pianifica da solo",

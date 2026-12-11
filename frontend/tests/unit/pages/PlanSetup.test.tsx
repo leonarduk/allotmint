@@ -317,6 +317,30 @@ describe('guided plan setup (#12078)', () => {
     expect(api.putPensionSettings).not.toHaveBeenCalled();
   });
 
+  it('refuses a State Pension forecast date with no amount', async () => {
+    await open('/pension/setup?owner=alex&step=pensions');
+    fireEvent.change(await screen.findByLabelText('State Pension (£/year)'), {
+      target: { value: '' },
+    });
+    expect(
+      screen.getByText(
+        'Enter the amount from that forecast, or clear its date.'
+      )
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Save and continue' })
+    ).toBeDisabled();
+    // Clearing the date too leaves nothing to date: the step saves again.
+    fireEvent.change(screen.getByLabelText('Date of the forecast'), {
+      target: { value: '' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save and continue' }));
+    await heading('Partner');
+    const sent = JSON.parse(JSON.stringify(saved.alex));
+    expect(sent).not.toHaveProperty('state_pension_annual');
+    expect(sent).not.toHaveProperty('state_pension_as_of');
+  });
+
   it('saves nothing on read-only data, but each step can still be read', async () => {
     await open('/pension/setup?owner=alex&step=ages', { readOnly: true });
     await screen.findByLabelText('Date of birth');

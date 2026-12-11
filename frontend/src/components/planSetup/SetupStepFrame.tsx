@@ -62,6 +62,7 @@ function useStepSubmit(
     } catch (ex) {
       setError(ex instanceof Error ? ex.message : String(ex));
     } finally {
+      // After a save the step has usually closed; React ignores this then.
       setSaving(false);
     }
   };

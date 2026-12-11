@@ -6406,7 +6406,8 @@
       "dateLabel": "Data da previsão",
       "statePensionHelp": "O montante anual e a data de uma previsão da pensão do Estado em gov.uk/check-state-pension. Se ficar em branco, a previsão assume a nova pensão do Estado completa de {{amount}} por ano.",
       "badAmount": "Introduza um montante de 0 ou mais.",
-      "badDate": "A data da previsão não pode ser no futuro."
+      "badDate": "A data da previsão não pode ser no futuro.",
+      "dateNeedsAmount": "Introduza o montante dessa previsão ou apague a respetiva data."
     },
     "partner": {
       "alone": "Planear sozinho",

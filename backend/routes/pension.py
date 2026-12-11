@@ -98,8 +98,9 @@ def _write_dob(request: Request, owner: str, dob: Optional[str]) -> Optional[str
     existing = store.read_document(owner, "person.json")
     if existing is None:
         raise HTTPException(status_code=409, detail="The owner's details cannot be updated here")
-    previous = existing.get("dob")
     with store.edit_document(owner, "person.json", default=existing) as document:
+        # Read inside the edit, so an undo restores what this write replaced.
+        previous = document.get("dob")
         if dob is None:
             document.pop("dob", None)
         else:

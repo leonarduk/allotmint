@@ -6406,7 +6406,8 @@
       "dateLabel": "Fecha de la previsión",
       "statePensionHelp": "El importe anual y la fecha de una previsión de la pensión estatal en gov.uk/check-state-pension. Si se deja en blanco, la previsión supone la nueva pensión estatal completa de {{amount}} al año.",
       "badAmount": "Introduce un importe de 0 o más.",
-      "badDate": "La fecha de la previsión no puede ser futura."
+      "badDate": "La fecha de la previsión no puede ser futura.",
+      "dateNeedsAmount": "Introduce el importe de esa previsión o borra su fecha."
     },
     "partner": {
       "alone": "Planificar solo",

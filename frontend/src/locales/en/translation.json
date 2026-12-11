@@ -6399,7 +6399,8 @@
       "dateLabel": "Date of the forecast",
       "statePensionHelp": "The yearly amount and date from a State Pension forecast at gov.uk/check-state-pension. Left blank, the forecast assumes the full new State Pension of {{amount}} a year.",
       "badAmount": "Enter an amount of 0 or more.",
-      "badDate": "The forecast date cannot be in the future."
+      "badDate": "The forecast date cannot be in the future.",
+      "dateNeedsAmount": "Enter the amount from that forecast, or clear its date."
     },
     "partner": {
       "alone": "Plan alone",

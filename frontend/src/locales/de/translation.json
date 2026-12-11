@@ -6406,7 +6406,8 @@
       "dateLabel": "Datum der Prognose",
       "statePensionHelp": "Der Jahresbetrag und das Datum aus einer Prognose der staatlichen Rente unter gov.uk/check-state-pension. Bleibt es leer, geht die Prognose von der vollen neuen staatlichen Rente von {{amount}} pro Jahr aus.",
       "badAmount": "Geben Sie einen Betrag von 0 oder mehr ein.",
-      "badDate": "Das Datum der Prognose darf nicht in der Zukunft liegen."
+      "badDate": "Das Datum der Prognose darf nicht in der Zukunft liegen.",
+      "dateNeedsAmount": "Geben Sie den Betrag aus dieser Prognose ein oder löschen Sie ihr Datum."
     },
     "partner": {
       "alone": "Allein planen",

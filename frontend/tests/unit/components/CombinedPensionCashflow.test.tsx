@@ -196,7 +196,7 @@ describe('CombinedPensionCashflow', () => {
         `ended before age ${TAX_RULES.inheritedTaxedFromAge.value}`,
         3,
       ],
-      ['notModelled', 'Not modelled', 'Real pay rises.', 1],
+      ['notModelled', 'Not modelled', 'Real pay rises are not modelled.', 1],
     ] as const;
     for (const [id, heading, line, count] of groups) {
       const group = getByTestId(`assumptions-${id}`);

@@ -1940,7 +1940,7 @@
         "potPasses": "Der restliche Topf geht an die andere Person, die ihn nach Bedarf entnimmt, steuerfrei, wenn der Plan vor {{age}} endete, sonst steuerpflichtig.",
         "pensionsStop": "Die staatliche und leistungsorientierte Rente dieses Plans entfallen, außer einem eingegebenen Hinterbliebenenanteil einer leistungsorientierten Rente oder einer Rente auf verbundene Leben, den die andere Person erhält und versteuert.",
         "survivorSpending": "Die Haushaltsausgaben sinken auf zwei Drittel.",
-        "noRealPayRises": "Reale Gehaltserhöhungen."
+        "noRealPayRises": "Reale Gehaltserhöhungen werden nicht berücksichtigt."
       },
       "status": {
         "working": "Alter {{age}}, berufstätig",

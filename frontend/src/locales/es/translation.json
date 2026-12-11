@@ -1940,7 +1940,7 @@
         "potPasses": "El fondo restante pasa a la otra persona, que retira de él según lo necesite, libre de impuestos si el plan terminó antes de los {{age}} y gravada en caso contrario.",
         "pensionsStop": "La pensión estatal y de prestación definida de ese plan cesan, salvo la parte de supervivencia indicada para una pensión de prestación definida o una renta conjunta, que recibe la otra persona y tributa como su ingreso.",
         "survivorSpending": "El gasto del hogar baja a dos tercios.",
-        "noRealPayRises": "Las subidas reales de sueldo."
+        "noRealPayRises": "No se modelan las subidas reales de sueldo."
       },
       "status": {
         "working": "{{age}} años, trabajando",

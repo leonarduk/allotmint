@@ -1940,7 +1940,7 @@
         "potPasses": "Il montante residuo passa all'altra persona, che ne preleva quanto serve, esente se il piano è terminato prima dei {{age}} anni e tassato altrimenti.",
         "pensionsStop": "La pensione statale e quella a benefici definiti di quel piano cessano, salvo la quota al superstite inserita per una pensione a benefici definiti o una rendita reversibile, che l'altra persona riceve ed è tassata come suo reddito.",
         "survivorSpending": "La spesa familiare scende a due terzi.",
-        "noRealPayRises": "Gli aumenti reali di stipendio."
+        "noRealPayRises": "Gli aumenti reali di stipendio non sono considerati."
       },
       "status": {
         "working": "{{age}} anni, al lavoro",

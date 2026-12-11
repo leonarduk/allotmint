@@ -1940,7 +1940,7 @@
         "potPasses": "Le capital restant revient à l'autre personne, qui y puise selon ses besoins, non imposable si le plan s'est terminé avant {{age}} ans et imposé sinon.",
         "pensionsStop": "La pension d'État et la pension à prestations définies de ce plan cessent, sauf la part de réversion saisie pour une pension à prestations définies ou une rente réversible, que l'autre personne reçoit et sur laquelle elle est imposée.",
         "survivorSpending": "Les dépenses du foyer tombent aux deux tiers.",
-        "noRealPayRises": "Les augmentations réelles de salaire."
+        "noRealPayRises": "Les augmentations réelles de salaire ne sont pas modélisées."
       },
       "status": {
         "working": "{{age}} ans, en activité",

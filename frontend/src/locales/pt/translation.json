@@ -1940,7 +1940,7 @@
         "potPasses": "O fundo restante passa para a outra pessoa, que levanta dele conforme necessário, isento se o plano terminou antes dos {{age}} anos e tributado caso contrário.",
         "pensionsStop": "A pensão do Estado e a de benefício definido desse plano cessam, exceto a parte de sobrevivência indicada para uma pensão de benefício definido ou uma renda conjunta, que a outra pessoa recebe e sobre a qual é tributada.",
         "survivorSpending": "A despesa do agregado desce para dois terços.",
-        "noRealPayRises": "Aumentos salariais reais."
+        "noRealPayRises": "Aumentos reais de salário não são modelados."
       },
       "status": {
         "working": "{{age}} anos, a trabalhar",

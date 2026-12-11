@@ -1934,7 +1934,7 @@
         "potPasses": "The remaining pot passes to the other person, who draws from it as needed, tax-free if the plan ended before age {{age}} and taxed as income otherwise.",
         "pensionsStop": "The State and defined benefit pensions of that plan stop, apart from any survivor's share entered for a defined benefit pension or a joint-life annuity, which the other person receives and is taxed on.",
         "survivorSpending": "Household spending drops to two thirds.",
-        "noRealPayRises": "Real pay rises."
+        "noRealPayRises": "Real pay rises are not modelled."
       },
       "status": {
         "working": "Age {{age}}, working",

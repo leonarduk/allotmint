@@ -16,6 +16,23 @@ const person = {
   },
 };
 const money = (v: number) => `£${Math.round(v)}`;
+const accounts = [
+  {
+    account_type: 'isa',
+    currency: 'GBP',
+    value_estimate_gbp: 12000,
+    holdings: [
+      {
+        ticker: 'AAA.L',
+        name: 'AAA',
+        units: 1,
+        acquired_date: '',
+        market_value_gbp: 12000,
+        last_price_date: '2026-09-16',
+      },
+    ],
+  },
+];
 
 // Invented budget: a mortgage line ends before retirement.
 const budget = {
@@ -38,6 +55,7 @@ describe('HouseholdSavingsSnapshot runway basis', () => {
     render(
       <HouseholdSavingsSnapshot
         people={[person as never]}
+        accounts={[]}
         monthlyBudget={monthlyBudget}
         retirementSpending={{ monthly: later, year: 2035 }}
         formatMoney={money}
@@ -52,6 +70,7 @@ describe('HouseholdSavingsSnapshot runway basis', () => {
     render(
       <HouseholdSavingsSnapshot
         people={[person as never]}
+        accounts={[]}
         monthlyBudget={600}
         retirementSpending={{ monthly: 900, year: 2035 }}
         formatMoney={money}
@@ -67,6 +86,7 @@ describe('HouseholdSavingsSnapshot runway basis', () => {
     render(
       <HouseholdSavingsSnapshot
         people={[person as never]}
+        accounts={[]}
         monthlyBudget={1000}
         retirementSpending={{ monthly: 1000, year: 2035 }}
         formatMoney={money}
@@ -77,16 +97,25 @@ describe('HouseholdSavingsSnapshot runway basis', () => {
 });
 
 describe('HouseholdSavingsSnapshot price basis', () => {
-  it('says which prices the grand total uses (#11963)', () => {
+  it('dates the stored prices once, with no note about other pages (#12074)', () => {
     render(
       <HouseholdSavingsSnapshot
         people={[person as never]}
+        accounts={accounts}
         monthlyBudget={1000}
         formatMoney={money}
       />
     );
-    expect(
-      screen.getByText(/latest stored closing prices/)
-    ).toBeInTheDocument();
+    const date = new Date('2026-09-16T00:00:00Z').toLocaleDateString(
+      undefined,
+      {
+        dateStyle: 'medium',
+        timeZone: 'UTC',
+      }
+    );
+    expect(screen.getByTestId('price-timestamps').textContent).toBe(
+      `Prices: stored closing prices, latest dated ${date}.`
+    );
+    expect(screen.queryByText(/Dashboard/)).toBeNull();
   });
 });

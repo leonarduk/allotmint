@@ -713,10 +713,10 @@
     },
     "ownerTable": {
       "negativeValueNote": "Ces totaux incluent {{amount}} de valeurs négatives, comme des liquidités à découvert. La Stratégie les exclut de son total.",
-      "priceTimeQuote": "Dernier prix : coté le {{time}}.",
-      "priceTimeClose": "Dernier prix : cours de clôture enregistré du {{date}}.",
-      "priceTimeQuoteAndClose": "Dernier prix coté : {{time}}. Les positions sans cotation utilisent les cours de clôture enregistrés, le plus récent datant du {{date}}.",
-      "livePriceEffect": "Les cours en direct modifient ces totaux de {{amount}} par rapport aux derniers cours de clôture enregistrés, utilisés par la Prévision de retraite et la Stratégie.",
+      "priceTimeQuote": "Prix : enregistrés, cotés le {{time}}.",
+      "priceTimeClose": "Prix : cours de clôture enregistrés, le plus récent datant du {{date}}.",
+      "priceTimeQuoteAndClose": "Prix : enregistrés, cotation la plus récente le {{time}} ; les autres sont des cours de clôture, le plus récent datant du {{date}}.",
+      "priceTimeLive": "La variation du jour utilise les cotations en direct du {{time}} ; les totaux ne l'incluent pas.",
       "portfolioPct": "% du portefeuille",
       "totalValue": "Valeur totale",
       "stockPct": "% en actions",
@@ -2144,7 +2144,6 @@
       "chartHeading": "Retraits de retraite et épargne utilisée"
     },
     "snapshot": {
-      "priceBasis": "Valorisé aux derniers cours de clôture enregistrés. Le tableau de bord utilise les cours en direct lorsqu'il les a, ses totaux peuvent donc différer.",
       "pensionPot": "Capital retraite",
       "grandTotal": "Total général (retraites et épargne)",
       "noValue": "Pas de valeur en livres",
@@ -5013,7 +5012,6 @@
     }
   },
   "strategy": {
-    "priceBasis": "Valorisé aux derniers cours de clôture enregistrés. Le tableau de bord utilise les cours en direct lorsqu'il les a, ses totaux peuvent donc différer.",
     "title": "Stratégie",
     "intro": "Choisissez une allocation cible (une stratégie intégrée, une des vôtres ou des cibles personnalisées), puis comparez vos positions avec elle et voyez quelles opérations de rééquilibrage, ou quel versement, la ramèneraient dans votre bande de tolérance.",
     "owner": "Titulaire du portefeuille",

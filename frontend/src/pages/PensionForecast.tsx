@@ -454,6 +454,10 @@ export default function PensionForecast() {
     0,
   );
   const names = people.map((person) => person.name).join(" + ");
+  const priceAccounts = [
+    ...(ownerPortfolio.accounts ?? []),
+    ...(partner ? (partnerPortfolio.accounts ?? []) : []),
+  ];
   // An account with no pound value leaves every total short, so say so.
   const partial = people.some((person) => person.snapshot?.unvalued.length);
   const markPartial = (label: string) =>
@@ -968,6 +972,7 @@ export default function PensionForecast() {
         {people.length > 0 && (
           <HouseholdSavingsSnapshot
             people={people}
+            accounts={priceAccounts}
             monthlyBudget={monthlyExpenses(budget, new Date().getFullYear())}
             retirementSpending={retirementSpendingNote}
             formatMoney={(value) => currencyFormatter.format(value)}

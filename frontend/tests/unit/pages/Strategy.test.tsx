@@ -248,6 +248,27 @@ describe('Strategy page', () => {
     mockGetSleeves.mockResolvedValue(CORE_ONLY);
   });
 
+  it('dates the stored prices once, with no note about other pages (#12074)', async () => {
+    mockGetRebalancePlan.mockResolvedValue(
+      makePlan({
+        price_times: { quote_time: null, close_date: '2026-09-16' },
+      })
+    );
+    await renderPage();
+
+    const date = new Date('2026-09-16T00:00:00Z').toLocaleDateString(
+      undefined,
+      {
+        dateStyle: 'medium',
+        timeZone: 'UTC',
+      }
+    );
+    expect((await screen.findByTestId('price-timestamps')).textContent).toBe(
+      `Prices: stored closing prices, latest dated ${date}.`
+    );
+    expect(screen.queryByText(/Dashboard uses/)).toBeNull();
+  });
+
   it('does not show the investment plan panel', async () => {
     await renderPage();
     await screen.findByRole('region', { name: 'Strategies' });

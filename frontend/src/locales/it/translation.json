@@ -713,10 +713,10 @@
     },
     "ownerTable": {
       "negativeValueNote": "Questi totali includono {{amount}} di valori negativi, come la liquidità scoperta. La Strategia li esclude dal proprio totale.",
-      "priceTimeQuote": "Ultimo prezzo: quotato il {{time}}.",
-      "priceTimeClose": "Ultimo prezzo: prezzo di chiusura salvato del {{date}}.",
-      "priceTimeQuoteAndClose": "Ultimo prezzo quotato: {{time}}. Le posizioni senza quotazione usano i prezzi di chiusura salvati, il più recente del {{date}}.",
-      "livePriceEffect": "I prezzi in tempo reale modificano questi totali di {{amount}} rispetto agli ultimi prezzi di chiusura salvati, usati da Previsione pensionistica e Strategia.",
+      "priceTimeQuote": "Prezzi: salvati, quotati il {{time}}.",
+      "priceTimeClose": "Prezzi: prezzi di chiusura salvati, il più recente del {{date}}.",
+      "priceTimeQuoteAndClose": "Prezzi: salvati, ultima quotazione il {{time}}; gli altri sono prezzi di chiusura, il più recente del {{date}}.",
+      "priceTimeLive": "La variazione di oggi usa quotazioni in tempo reale del {{time}}; i totali non la includono.",
       "portfolioPct": "% del portafoglio",
       "totalValue": "Valore totale",
       "stockPct": "% azioni",
@@ -2144,7 +2144,6 @@
       "chartHeading": "Prelievi di pensione e risparmi usati"
     },
     "snapshot": {
-      "priceBasis": "Valutato agli ultimi prezzi di chiusura salvati. La Dashboard usa i prezzi in tempo reale quando disponibili, quindi i suoi totali possono differire.",
       "pensionPot": "Montante pensionistico",
       "grandTotal": "Totale complessivo (pensioni e risparmi)",
       "noValue": "Nessun valore in sterline",
@@ -5013,7 +5012,6 @@
     }
   },
   "strategy": {
-    "priceBasis": "Valutato agli ultimi prezzi di chiusura salvati. La Dashboard usa i prezzi in tempo reale quando disponibili, quindi i suoi totali possono differire.",
     "title": "Strategia",
     "intro": "Scegli un'allocazione obiettivo (una strategia integrata, una tua o obiettivi personalizzati), poi confronta le tue posizioni e scopri quali operazioni di ribilanciamento, o quale contributo, la riporterebbero entro la tua banda di tolleranza.",
     "owner": "Titolare del portafoglio",

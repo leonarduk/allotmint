@@ -199,6 +199,25 @@ describe('CombinedPensionCashflow', () => {
     );
   });
 
+  it('keeps pence on recorded figures when projections are rounded (#12129)', () => {
+    const { container } = renderWithI18n(
+      <CombinedPensionCashflow
+        people={[person()]}
+        targetAnnual={24000.75}
+        isas={{ total: 12345.67 }}
+        formatMoney={(value) => `£${value.toFixed(0)}`}
+        formatExact={(value) => `£${value.toFixed(2)}`}
+      />
+    );
+
+    expect(container.textContent).toContain(
+      'Savings balance starts from £12345.67'
+    );
+    expect(container.textContent).toContain(
+      'then retirement spending of £24000.75 a year.'
+    );
+  });
+
   it('states the retirement spending figure when there are no budget lines', () => {
     const text = cashflowText([person()], {
       targetAnnual: 24000,

@@ -3,7 +3,10 @@ import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import type { PensionForecastResponse } from '../api';
 import type { PlanGap, PlanPerson } from '../hooks/usePlanGaps';
-import { formatPlanMoney } from '../lib/savingsVerdictText';
+import {
+  formatPlanMoney,
+  formatProjectedMoney,
+} from '../lib/savingsVerdictText';
 import { drawdownRules } from '../utils/drawdownRules';
 import {
   planVerdict,
@@ -45,7 +48,7 @@ function LowestAfterRunOut({ plan }: { plan: PlanInput }) {
   return (
     <p>
       {t('planSummary.lowestBalance', {
-        amount: formatPlanMoney(outlook.lowest.balance),
+        amount: formatProjectedMoney(outlook.lowest.balance),
         year: outlook.lowest.year,
       })}
     </p>

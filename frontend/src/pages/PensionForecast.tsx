@@ -18,6 +18,7 @@ import { useRoute } from "../RouteContext";
 import { useConfig } from "../ConfigContext";
 import { rememberOwner, sanitizeOwners } from "../utils/owners";
 import { useDefaultOwner } from "../hooks/useDefaultOwner";
+import { formatProjectedMoney } from "../lib/savingsVerdictText";
 import { ViewingOwner } from "../components/ViewingOwner";
 import { usePensionSettings } from "../hooks/usePensionSettings";
 import { usePensionNumberFields } from "../hooks/usePensionNumberFields";
@@ -34,13 +35,14 @@ import {
 import SavingsGrowthControl from "../components/SavingsGrowthControl";
 import PartnerPensionFields from "../components/PartnerPensionFields";
 import PersonCashFields from "../components/PersonCashFields";
+import GlossaryTerm from "../components/GlossaryTerm";
 import ContributionControl, { TaperWarning } from "../components/ContributionControl";
 import PensionIncomeBreakdownTable from "../components/PensionIncomeBreakdownTable";
 import PensionContributionGapNote from "../components/PensionContributionGapNote";
 import PensionLoadError from "../components/PensionLoadError";
 import ContributionStartField from "../components/ContributionStartField";
 import { monthlyContributions } from "../utils/pensionContributions";
-import { forecastInputsKey } from "../utils/pensionForecastInputs";
+import { forecastInputsKey, planInputsHash } from "../utils/pensionForecastInputs";
 import {
   householdBudget,
   monthlyExpenses,
@@ -51,6 +53,8 @@ import HouseholdBudget from "../components/HouseholdBudget";
 import DrawdownStrategy from "../components/DrawdownStrategy";
 import { resolveDrawdown } from "../utils/drawdown";
 import { isaSavings, type IsaSavings } from "../utils/isaSavings";
+import { readLastPlan, writeLastPlan } from "../utils/lastPlanStore";
+import { createPortfolioLoader } from "../utils/portfolioLoader";
 import HouseholdSavingsSnapshot from "../components/HouseholdSavingsSnapshot";
 import { usePortfolioAccounts } from "../hooks/usePortfolioAccounts";
 import { personSnapshot } from "../utils/householdSnapshot";
@@ -230,8 +234,11 @@ export default function PensionForecast() {
   const [pensionPot, setPensionPot] = useState<number | null>(null);
   // Portfolio figures show in the snapshot before any forecast runs (#7211);
   // information only, they never feed the forecast.
-  const ownerPortfolio = usePortfolioAccounts(owner);
-  const partnerPortfolio = usePortfolioAccounts(partner);
+  // One portfolio request per owner for this view, shared with the savings
+  // total and the data checks (#12122).
+  const [loadPortfolio] = useState(createPortfolioLoader);
+  const ownerPortfolio = usePortfolioAccounts(owner, loadPortfolio);
+  const partnerPortfolio = usePortfolioAccounts(partner, loadPortfolio);
   const [currentAge, setCurrentAge] = useState<number | null>(null);
   const [retirementAge, setRetirementAge] = useState<number | null>(null);
   const [dob, setDob] = useState<string | null>(null);
@@ -268,7 +275,7 @@ export default function PensionForecast() {
   // What the plan status's data checks look at: the run on show (#12071).
   const [statusBase, setStatusBase] =
     useState<Parameters<typeof usePlanGaps>[0]>(null);
-  const planGaps = usePlanGaps(statusBase);
+  const planGaps = usePlanGaps(statusBase, 0, loadPortfolio);
   // A run in progress, and whether any has started: the page only runs by
   // itself once, so after an owner change the status waits for Forecast.
   const [submitting, setSubmitting] = useState(false);
@@ -280,6 +287,21 @@ export default function PensionForecast() {
     partner ? { owner: partner, settings: partnerPlan.settings } : undefined,
   );
   const stale = forecastKey !== null && forecastKey !== inputsKey;
+  // The last result for these saved inputs, shown with its time until the
+  // fresh one arrives (#12122). None until the inputs have been read.
+  const savedInputs =
+    owner && !forecastBlocked && settingsError?.kind !== "load"
+      ? planInputsHash(
+          settings,
+          partner
+            ? { owner: partner, settings: partnerPlan.settings }
+            : undefined,
+        )
+      : null;
+  const lastPlan = useMemo(
+    () => (savedInputs ? readLastPlan(owner, savedInputs) : null),
+    [owner, savedInputs],
+  );
   const peopleKey = `${owner}+${partner}`;
   const peopleRef = useRef(peopleKey);
   peopleRef.current = peopleKey;
@@ -640,7 +662,7 @@ export default function PensionForecast() {
       const [res, partnerRes, isas] = await Promise.all([
         own,
         partner ? fetchPartnerForecast() : null,
-        isaSavings(partner ? [owner, partner] : [owner]),
+        isaSavings(partner ? [owner, partner] : [owner], loadPortfolio),
       ]);
       // The owner or partner changed while waiting; these are someone else's.
       if (peopleRef.current !== peopleKey) return;
@@ -650,16 +672,15 @@ export default function PensionForecast() {
           cashflowPerson(partner, partnerRes, partnerPlan.settings),
         );
       }
-      setCombined(
-        planHasCashflow(settings, budget, isas, forecasts)
-          ? {
-              people: forecasts,
-              budget,
-              isas,
-              targetAnnual: monthlySpending * 12,
-            }
-          : null,
-      );
+      const result = planHasCashflow(settings, budget, isas, forecasts)
+        ? {
+            people: forecasts,
+            budget,
+            isas,
+            targetAnnual: monthlySpending * 12,
+          }
+        : null;
+      setCombined(result);
       setTimelinePlan({ people: forecasts, budget });
       setData(res.forecast);
       setProjectedPot(res.projected_pot_gbp);
@@ -678,7 +699,20 @@ export default function PensionForecast() {
           : null,
       );
       setForecastKey(inputsKey);
-      setStatusBase(statusBaseFor(forecasts.map((person) => person.forecast)));
+      const base = statusBaseFor(forecasts.map((person) => person.forecast));
+      setStatusBase(base);
+      if (savedInputs) {
+        writeLastPlan(owner, savedInputs, {
+          settings,
+          people: base.people,
+          plan: result && {
+            ...result,
+            drawdown,
+            savingsGrowthPct: settings.savings_growth_pct,
+          },
+          computedAt: Date.now(),
+        });
+      }
       setErr(null);
     } catch (ex: any) {
       if (peopleRef.current !== peopleKey) return;
@@ -715,33 +749,56 @@ export default function PensionForecast() {
     }
   };
 
-  // The plan status at the top shows the run below it, so the two agree.
-  const planStatus: PlanStatusState = err
-    ? { kind: "error", message: err }
-    : needsSalary
-      ? { kind: "needsSalary" }
-      : forecastKey === null || !statusBase
-        ? { kind: hasRun && !submitting ? "notRun" : "loading" }
-        : {
-            kind: "ready",
-            settings: statusBase.settings,
-            plan: combined
-              ? {
-                  ...combined,
-                  drawdown,
-                  savingsGrowthPct: settings.savings_growth_pct,
+  // The plan status at the top shows the run below it, so the two agree. Until
+  // there is a run, it shows the stored one, or says what it is waiting for.
+  const awaitingRun = forecastKey === null || !statusBase;
+  const planStatus: PlanStatusState =
+    lastPlan && !needsSalary && (err || awaitingRun)
+      ? {
+          kind: "ready",
+          settings: lastPlan.settings,
+          plan: lastPlan.plan,
+          people: lastPlan.people,
+          asOf: {
+            at: lastPlan.computedAt,
+            refreshing: !err && (submitting || !hasRun),
+            error: err ?? undefined,
+          },
+        }
+      : err
+        ? { kind: "error", message: err }
+        : needsSalary
+          ? { kind: "needsSalary" }
+          : awaitingRun
+            ? hasRun && !submitting
+              ? { kind: "notRun" }
+              : {
+                  kind: "loading",
+                  waitingFor:
+                    owner && !ownSettingsLoading
+                      ? [owner, partner].filter(Boolean).map(ownerName)
+                      : undefined,
                 }
-              : null,
-            people: statusBase.people,
-          };
+            : {
+                kind: "ready",
+                settings: statusBase.settings,
+                plan: combined
+                  ? {
+                      ...combined,
+                      drawdown,
+                      savingsGrowthPct: settings.savings_growth_pct,
+                    }
+                  : null,
+                people: statusBase.people,
+              };
 
   const totalAnnualIncomeFormatted =
     retirementIncomeTotal != null
-      ? currencyFormatter.format(retirementIncomeTotal)
+      ? formatProjectedMoney(retirementIncomeTotal)
       : null;
   const totalMonthlyIncomeFormatted =
     retirementIncomeTotal != null
-      ? currencyFormatter.format(retirementIncomeTotal / 12)
+      ? formatProjectedMoney(retirementIncomeTotal / 12)
       : null;
 
   // Spending is after tax, so income is compared after tax too (#11564).
@@ -800,13 +857,13 @@ export default function PensionForecast() {
         message:
           bannerAge != null
             ? t("pensionForecast.prediction.onTrackWithAge", {
-                total: currencyFormatter.format(netIncomeTotal),
-                desired: currencyFormatter.format(desiredIncomeUsed),
+                total: formatProjectedMoney(netIncomeTotal),
+                desired: formatProjectedMoney(desiredIncomeUsed),
                 age: bannerAge,
               })
             : t("pensionForecast.prediction.onTrack", {
-                total: currencyFormatter.format(netIncomeTotal),
-                desired: currencyFormatter.format(desiredIncomeUsed),
+                total: formatProjectedMoney(netIncomeTotal),
+                desired: formatProjectedMoney(desiredIncomeUsed),
               }),
       };
     } else {
@@ -816,15 +873,15 @@ export default function PensionForecast() {
         message:
           bannerAge != null
             ? t("pensionForecast.prediction.shortfallWithAge", {
-                desired: currencyFormatter.format(desiredIncomeUsed),
-                shortfallAnnual: currencyFormatter.format(shortfallAnnual),
-                shortfallMonthly: currencyFormatter.format(shortfallAnnual / 12),
+                desired: formatProjectedMoney(desiredIncomeUsed),
+                shortfallAnnual: formatProjectedMoney(shortfallAnnual),
+                shortfallMonthly: formatProjectedMoney(shortfallAnnual / 12),
                 age: bannerAge,
               })
             : t("pensionForecast.prediction.shortfall", {
-                desired: currencyFormatter.format(desiredIncomeUsed),
-                shortfallAnnual: currencyFormatter.format(shortfallAnnual),
-                shortfallMonthly: currencyFormatter.format(shortfallAnnual / 12),
+                desired: formatProjectedMoney(desiredIncomeUsed),
+                shortfallAnnual: formatProjectedMoney(shortfallAnnual),
+                shortfallMonthly: formatProjectedMoney(shortfallAnnual / 12),
               }),
       };
     }
@@ -1007,6 +1064,7 @@ export default function PensionForecast() {
                 </p>
                 <p className="mt-1 text-xs text-blue-100">
                   {t("pensionForecast.header.includedAccountsHelper")}
+                  <GlossaryTerm id="defined-contribution" />
                 </p>
                 {includedAccounts.length > 0 ? (
                   <ul className="mt-3 flex flex-wrap gap-2">
@@ -1560,6 +1618,7 @@ export default function PensionForecast() {
               )}
             >
             <PersonCashFields
+              showTerms
               owner={owner}
               name={ownerName(owner)}
               settings={settings}
@@ -1721,6 +1780,14 @@ export default function PensionForecast() {
             data-testid="pension-results"
             data-stale={stale}
           >
+            {(combined || retirementIncomeTotal != null) && (
+              <p
+                data-testid="figures-rounded-note"
+                className="text-xs text-[var(--surface-muted-color)]"
+              >
+                {t("pensionForecast.figuresRounded")}
+              </p>
+            )}
             {planEnd && (
               <p
                 data-testid="plan-end-note"
@@ -1741,7 +1808,8 @@ export default function PensionForecast() {
                 {...combined}
                 drawdown={drawdown}
                 savingsGrowthPct={settings.savings_growth_pct}
-                formatMoney={(value) => currencyFormatter.format(value)}
+                formatMoney={formatProjectedMoney}
+                formatExact={(value) => currencyFormatter.format(value)}
                 besideVerdict={
                   !stale && (
                     <PlanHeadroom
@@ -1758,7 +1826,7 @@ export default function PensionForecast() {
                       personFrom={(forecast) =>
                         cashflowPerson(owner, forecast, settings)
                       }
-                      formatMoney={(value) => currencyFormatter.format(value)}
+                      formatMoney={formatProjectedMoney}
                     />
                   )
                 }
@@ -1795,7 +1863,7 @@ export default function PensionForecast() {
                   load: (age) =>
                     peopleWith(selectedCareerPath.investmentGrowthPct, age),
                 }}
-                formatMoney={(value) => currencyFormatter.format(value)}
+                formatMoney={formatProjectedMoney}
               />
             )}
             {/* One person's results would mislead against household spending. */}
@@ -1846,7 +1914,7 @@ export default function PensionForecast() {
                   label={t("pensionForecast.projectedPot", "Projected pot at {{age}}", {
                     age: retirementAge,
                   })}
-                  value={currencyFormatter.format(projectedPot)}
+                  value={formatProjectedMoney(projectedPot)}
                 />
               )}
             </div>
@@ -1857,7 +1925,7 @@ export default function PensionForecast() {
                 total={retirementIncomeTotal}
                 retirementAge={retirementAge}
                 statePensionAge={forecastStatePensionAge}
-                formatMoney={(value) => currencyFormatter.format(value)}
+                formatMoney={formatProjectedMoney}
               />
             )}
             {!retirementIncomeBreakdown && retirementIncomeTotal != null && (
@@ -1878,7 +1946,7 @@ export default function PensionForecast() {
             {data.length > 0 && (
               <ForecastIncomeChart
                 data={data}
-                formatMoney={(value) => currencyFormatter.format(value)}
+                formatMoney={formatProjectedMoney}
               />
             )}
               </>

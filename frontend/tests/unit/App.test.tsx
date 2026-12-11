@@ -1280,7 +1280,7 @@ describe("App", () => {
     const ownerSelectorContainer = await screen.findByTestId(
       "portfolio-owner-selector",
     );
-    const portfolioSelector = within(ownerSelectorContainer).getByLabelText(/owner/i);
+    const portfolioSelector = within(ownerSelectorContainer).getByLabelText(/account holder/i);
     await waitFor(() => {
       expect((portfolioSelector as HTMLSelectElement).options.length).toBeGreaterThan(1);
     });
@@ -2411,7 +2411,7 @@ describe("App", () => {
       </MemoryRouter>,
     );
 
-    const groupLink = await screen.findByText("Group");
+    const groupLink = await screen.findByText("Overview");
     // The link always carries an explicit `group=all` query param (even for
     // the default group) so it never collides with the Family MVP bare-root
     // redirect, which treats '/' with no query as "go to the entry page" (#5075).

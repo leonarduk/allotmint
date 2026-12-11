@@ -182,7 +182,7 @@ describe("Trading compliance Checks tab", () => {
 
     mockGetTransactionsWithCompliance.mockRejectedValueOnce(new Error("boom"));
 
-    fireEvent.change(screen.getByLabelText(/owner/i), { target: { value: "bob" } });
+    fireEvent.change(screen.getByLabelText(/account holder/i), { target: { value: "bob" } });
 
     expect(await screen.findByText("boom")).toBeInTheDocument();
     expect(screen.queryByText("AAA")).not.toBeInTheDocument();

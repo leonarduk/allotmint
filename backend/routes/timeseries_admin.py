@@ -16,6 +16,7 @@ from backend.common.file_signature import FileSignature, file_signature
 from backend.common.instruments import METADATA_BUCKET_ENV, get_instrument_meta, instrument_meta_path
 from backend.config import config
 from backend.logging_setup import sanitise_log_value
+from backend.routes._admin import require_deployment_admin
 from backend.timeseries.cache import (
     _ensure_schema,
     clear_meta_timeseries_caches,
@@ -78,7 +79,7 @@ def _summarize(df: pd.DataFrame, ticker: str, exchange: str) -> dict[str, Any]:
     }
 
 
-@router.get("/admin")
+@router.get("/admin", dependencies=[Depends(require_deployment_admin)])
 def get_timeseries_admin(
     response: Response,
     partial: bool = Query(False, description="While the startup warm-up runs, return only cached summaries"),
@@ -224,7 +225,7 @@ def refetch_timeseries(ticker: str, exchange: str) -> dict[str, Any]:
     return {"status": "ok", "rows": len(df)}
 
 
-@router.post("/admin/{ticker}/{exchange}/rebuild_cache")
+@router.post("/admin/{ticker}/{exchange}/rebuild_cache", dependencies=[Depends(require_deployment_admin)])
 def rebuild_cache(ticker: str, exchange: str) -> dict[str, Any]:
     """Delete and rebuild the timeseries cache for a ticker/exchange pair."""
     t = ticker.upper()

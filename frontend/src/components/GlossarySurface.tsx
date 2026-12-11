@@ -18,6 +18,7 @@ import {
   RETIREMENT_GLOSSARY,
   RETIREMENT_GLOSSARY_ANCHOR,
 } from "../lib/retirementGlossary";
+import { useMenuView } from "../lib/menuView";
 import { PLOT_GLOSSARY, PLOT_GUIDE_ANCHOR } from "../lib/plotGlossary";
 import {
   DEFAULT_BENCHMARK,
@@ -81,6 +82,8 @@ export function GlossarySurface({
 }: GlossarySurfaceProps) {
   const { t } = useTranslation();
   const rootRef = useRef<HTMLDivElement>(null);
+  // The planner menu's reader came for these, not the ratios (#12132).
+  const retirementFirst = useMenuView() === "simple";
 
   // InfoTip "Learn more" links and the modal both name an entry (e.g.
   // #golden-death-cross). The lookup is scoped to this surface so the modal
@@ -178,6 +181,32 @@ export function GlossarySurface({
   const activeReturns = trackingData?.active_returns ?? [];
   const drawdownSeries = drawdownData?.series ?? [];
 
+  const retirementTerms = (
+    <section className="space-y-4" id={RETIREMENT_GLOSSARY_ANCHOR}>
+      <h2 className="text-2xl font-semibold">
+        {t("metricsExplanation.sections.retirement.title", "Retirement terms")}
+      </h2>
+      <p>
+        {t(
+          "metricsExplanation.sections.retirement.intro",
+          "Plain-English meanings of the terms used on Pension Forecast and Tax & Cash. Information only, not advice: check your own situation with GOV.UK or a regulated adviser."
+        )}
+      </p>
+      <div className="space-y-4">
+        {RETIREMENT_GLOSSARY.map((entry) => (
+          <div id={entry.id} key={entry.id}>
+            <h3 className="text-lg font-semibold">
+              {t(`metricsExplanation.sections.retirement.${entry.key}.title`, entry.title)}
+            </h3>
+            <p className="text-sm text-gray-300">
+              {t(`metricsExplanation.sections.retirement.${entry.key}.detail`, entry.detail)}
+            </p>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+
   return (
     <div ref={rootRef} className={className}>
       <header className="space-y-2">
@@ -210,6 +239,8 @@ export function GlossarySurface({
       {loading && (
         <p className="text-sm text-gray-400">{t("metricsExplanation.loading")}</p>
       )}
+
+      {retirementFirst && retirementTerms}
 
         <section className="space-y-4" id="alpha-vs-benchmark">
         <h2 className="text-2xl font-semibold">
@@ -868,29 +899,7 @@ export function GlossarySurface({
         </div>
       </section>
 
-      <section className="space-y-4" id={RETIREMENT_GLOSSARY_ANCHOR}>
-        <h2 className="text-2xl font-semibold">
-          {t("metricsExplanation.sections.retirement.title", "Retirement terms")}
-        </h2>
-        <p>
-          {t(
-            "metricsExplanation.sections.retirement.intro",
-            "Plain-English meanings of the terms used on Pension Forecast and Tax & Cash. Information only, not advice: check your own situation with GOV.UK or a regulated adviser."
-          )}
-        </p>
-        <div className="space-y-4">
-          {RETIREMENT_GLOSSARY.map((entry) => (
-            <div id={entry.id} key={entry.id}>
-              <h3 className="text-lg font-semibold">
-                {t(`metricsExplanation.sections.retirement.${entry.key}.title`, entry.title)}
-              </h3>
-              <p className="text-sm text-gray-300">
-                {t(`metricsExplanation.sections.retirement.${entry.key}.detail`, entry.detail)}
-              </p>
-            </div>
-          ))}
-        </div>
-      </section>
+      {!retirementFirst && retirementTerms}
 
       <section className="space-y-2">
         <h2 className="text-2xl font-semibold">

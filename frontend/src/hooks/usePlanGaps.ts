@@ -32,6 +32,8 @@ export type PlanGap =
   | { kind: 'unreadRecords'; owner: string; name: string }
   /** An out-of-date or never reconciled account (#12075). */
   | { kind: 'staleAccount'; name: string; row: AccountFreshness }
+  /** Some account dates could not be loaded, so none can be ruled out. */
+  | { kind: 'datesUnchecked' }
   | {
       kind: 'contributionsBelow';
       owner: string;
@@ -62,16 +64,23 @@ export type PlanGapInputs = {
   readiness: RetirementReadinessReport | null | undefined;
   /** The plan's accounts, without those the user said not to flag. */
   accounts?: AccountFreshness[];
+  /** A portfolio, ledger or the run history failed to load. */
+  datesUnchecked?: boolean;
 };
 
-function accountGaps({ accounts = [], people }: PlanGapInputs): PlanGap[] {
-  return accounts
+function accountGaps({
+  accounts = [],
+  people,
+  datesUnchecked,
+}: PlanGapInputs): PlanGap[] {
+  const flagged: PlanGap[] = accounts
     .filter((row) => row.stale || row.neverReconciled)
     .map((row) => {
       const person = people.find((p) => p.owner === row.owner);
       const name = `${person?.name ?? row.owner} · ${accountLabel(row.account)}`;
       return { kind: 'staleAccount', name, row };
     });
+  return datesUnchecked ? [...flagged, { kind: 'datesUnchecked' }] : flagged;
 }
 
 /** The gaps those inputs show, most basic first. */
@@ -138,7 +147,7 @@ async function latestReadiness(owner: string) {
 
 type GapBase = Omit<
   PlanGapInputs,
-  'allowances' | 'portfolios' | 'readiness' | 'accounts'
+  'allowances' | 'portfolios' | 'readiness' | 'accounts' | 'datesUnchecked'
 >;
 
 async function loadGapData(base: GapBase) {
@@ -163,8 +172,12 @@ const planAccounts = (people: PlanPerson[], portfolios: (Portfolio | null)[]) =>
 /**
  * The plan's data gaps, loaded in the background; null until they arrive.
  * `key` changes whenever the plan does, so stale gaps are never shown.
+ * `reloads` goes up when the same plan's account data has changed.
  */
-export function usePlanGaps(base: GapBase | null): PlanGap[] | null {
+export function usePlanGaps(
+  base: GapBase | null,
+  reloads = 0
+): PlanGap[] | null {
   const [result, setResult] = useState<{
     base: GapBase;
     data: Awaited<ReturnType<typeof loadGapData>>;
@@ -180,7 +193,7 @@ export function usePlanGaps(base: GapBase | null): PlanGap[] | null {
     return () => {
       current = false;
     };
-  }, [base]);
+  }, [base, reloads]);
   // Worked out here so a changed threshold or dismissal needs no reload.
   return useMemo(() => {
     if (!result || result.base !== base) return null;
@@ -191,6 +204,10 @@ export function usePlanGaps(base: GapBase | null): PlanGap[] | null {
       staleAfterDays: dataStaleAfterDays,
       today: localDateISO(),
     }).filter((row) => !dismissed.has(row.key));
-    return planGaps({ ...base, ...data, accounts });
+    const datesUnchecked =
+      data.portfolios.includes(null) ||
+      sources.runs === null ||
+      base.people.some((p) => !sources.transactions.has(p.owner.toLowerCase()));
+    return planGaps({ ...base, ...data, accounts, datesUnchecked });
   }, [result, base, dataStaleAfterDays, dismissed]);
 }

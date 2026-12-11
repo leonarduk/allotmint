@@ -139,6 +139,8 @@ function GapItem({ gap, where }: { gap: PlanGap; where: Where }) {
       );
     case 'staleAccount':
       return <AccountGap gap={gap} where={where} />;
+    case 'datesUnchecked':
+      return <>{t('dataFreshness.loadFailed')}</>;
     case 'contributionsBelow':
       return (
         <>

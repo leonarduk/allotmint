@@ -1396,7 +1396,7 @@ export function GroupPortfolioView({ slug, owners, onTradeInfo }: Props) {
       {!relativeViewEnabled && !activeAccountType && pensionPageEnabled && (
         <Suspense fallback={null}>
           <div style={{ margin: "1rem 0" }}>
-            <DashboardPlanStatus />
+            <DashboardPlanStatus portfolioAccounts={portfolio?.accounts} />
           </div>
         </Suspense>
       )}

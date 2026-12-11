@@ -288,6 +288,97 @@ describe('plan status (#12071)', () => {
     expect(accountGap()).toBeNull();
   });
 
+  const holding = [{ ticker: 'FUND.L', name: 'Fund', units: 1 }];
+  const planAccounts = ['isa', 'sipp'].map((account_type) => ({
+    owner: 'alex',
+    account_type,
+    currency: 'GBP',
+    value_estimate_gbp: 1,
+    holdings: holding,
+  }));
+  const cardAccounts = () =>
+    [...document.querySelectorAll('[data-gap="staleAccount"]')].map(
+      (li) => li.textContent?.split(':')[0]
+    );
+
+  it('flags the same accounts as the Dashboard list (#12075)', async () => {
+    api.getPortfolio.mockResolvedValue({ accounts: planAccounts });
+    // The SIPP is recent and reconciled; nothing confirms the ISA.
+    api.getTransactions.mockResolvedValue([
+      { owner: 'alex', account: 'sipp', date: '2026-10-01' },
+    ]);
+    api.getBotRuns.mockResolvedValue([
+      {
+        owner: 'alex',
+        status: 'ok',
+        started_at: '2026-10-02T12:00:00Z',
+        report: { account: 'sipp', differences: 0 },
+      },
+    ]);
+    const { default: DataFreshness } =
+      await import('@/components/DataFreshness');
+    await renderDashboardCard();
+    renderWithI18n(
+      <DataFreshness accounts={planAccounts} ownerName={() => 'Alex Example'} />
+    );
+    await screen.findByTestId('freshness-alex:isa');
+
+    const listed = screen
+      .getAllByTestId(/^freshness-alex:/)
+      .filter((row) =>
+        /Out of date|No reconciliation/.test(row.textContent ?? '')
+      )
+      .map((row) => row.querySelector('a')?.textContent);
+
+    expect(listed).toEqual(['Alex Example · ISA']);
+    expect(cardAccounts()).toEqual(listed);
+  });
+
+  it('checks the dates again when the Dashboard refetches the portfolio', async () => {
+    const { default: DashboardPlanStatus } =
+      await import('@/components/DashboardPlanStatus');
+    const i18n = createInstance();
+    i18n.use(initReactI18next).init({
+      lng: 'en',
+      resources: { en: { translation: en } },
+      interpolation: { escapeValue: false },
+    });
+    const tree = (accounts: typeof planAccounts) => (
+      <MemoryRouter>
+        <I18nextProvider i18n={i18n}>
+          <DashboardPlanStatus portfolioAccounts={accounts} />
+        </I18nextProvider>
+      </MemoryRouter>
+    );
+    const { rerender } = render(tree(planAccounts));
+    await waitFor(() => expect(accountGap()).not.toBeNull());
+
+    // An import adds a recent transaction, and the portfolio is fetched again.
+    api.getTransactions.mockResolvedValue([
+      { owner: 'alex', account: 'isa', date: '2026-10-05' },
+    ]);
+    rerender(tree([...planAccounts]));
+
+    await waitFor(() =>
+      expect(accountGap()?.textContent).not.toContain('Out of date')
+    );
+  });
+
+  it('says so, rather than claiming no gaps, when dates cannot be loaded', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    api.getTransactions.mockRejectedValue(new Error('offline'));
+
+    await renderDashboardCard();
+
+    expect(
+      screen
+        .getByTestId('plan-status')
+        .querySelector('[data-gap="datesUnchecked"]')
+    ).toHaveTextContent('Some dates could not be loaded');
+    expect(screen.queryByText(en.planStatus.noGaps)).toBeNull();
+    warn.mockRestore();
+  });
+
   it('renders at once and fills in once the forecast arrives', async () => {
     let resolve: (value: unknown) => void = () => {};
     api.getPensionForecast.mockReturnValue(

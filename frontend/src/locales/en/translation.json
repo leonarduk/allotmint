@@ -83,7 +83,9 @@
       "DIVIDEND": "Dividend"
     },
     "amountRequired": "Enter an amount greater than zero.",
-    "reasonRequired": "Add a reason for this transaction."
+    "reasonRequired": "Add a reason for this transaction.",
+    "fees": "Fees (£)",
+    "feesInvalid": "Enter a valid fee or leave it blank."
   },
   "addPosition": {
     "title": "Add position",
@@ -185,7 +187,7 @@
     "explain": {
       "current": "Current: what is held now, for a whole group or one owner. It groups holdings differently from Target, so the two sets of figures need not match.",
       "target": "Target: drift and trades by asset class for one owner at a time, with its own account filter. Current can show a whole group, so its figures need not match these.",
-      "transactions": "Transactions: the buys, sells, income and cash movements behind the holdings. Filter by owner and account to add, amend or delete them."
+      "transactions": "Transactions: the buys, sells, income and cash movements behind the holdings. Filter by owner and account; to change them, use the Accounts page."
     }
   },
   "allocation": {
@@ -543,6 +545,7 @@
   "dashboard": {
     "performanceScopeLabel": "View",
     "performanceScopeGroups": "Household",
+    "performanceScopeAll": "All owners",
     "performanceScopeOwners": "Individuals",
     "alphaVsBenchmark": "Alpha vs Benchmark",
     "cumulativeReturn": "Cumulative Return",
@@ -704,6 +707,9 @@
     },
     "ownerTable": {
       "negativeValueNote": "These totals include {{amount}} of negative values, such as overdrawn cash. Strategy leaves them out of its total.",
+      "priceTimeQuote": "Latest price: quoted {{time}}.",
+      "priceTimeClose": "Latest price: stored closing price dated {{date}}.",
+      "priceTimeQuoteAndClose": "Latest quoted price: {{time}}. Holdings without a quote use stored closing prices, the latest dated {{date}}.",
       "livePriceEffect": "Live prices move these totals by {{amount}} compared with the latest stored closing prices, which Pension Forecast and Strategy use.",
       "portfolioPct": "Portfolio %",
       "totalValue": "Total Value",
@@ -1174,7 +1180,7 @@
       "cost": "Cost {{symbol}}",
       "delta30d": "30d %",
       "delta90d": "90d %",
-      "delta1y": "1y %",
+      "delta1y": "1y price %",
       "delta7d": "7d %",
       "gain": "Gain {{symbol}}",
       "gainPct": "Gain %",
@@ -1189,6 +1195,7 @@
       "units": "Units",
       "groupActions": "Group"
     },
+    "priceChangeHint": "Price change only: excludes dividends and money paid in or out.",
     "exchangesLabel": "Exchanges:",
     "groupTotals": {
       "delta30d": "30d %",
@@ -1680,7 +1687,7 @@
       },
       "retirement": {
         "title": "Retirement terms",
-        "intro": "Plain-English meanings of the terms used on Pension Forecast and Tax Tools. Information only, not advice: check your own situation with GOV.UK or a regulated adviser.",
+        "intro": "Plain-English meanings of the terms used on Pension Forecast and Tax & Cash. Information only, not advice: check your own situation with GOV.UK or a regulated adviser.",
         "todaysMoney": {
           "title": "Today's money (real vs nominal)",
           "detail": "Figures in today's money (also called real terms) have inflation taken out, so they show what the amount would buy at today's prices. Nominal figures are the plain future numbers, which will look bigger but buy less. The forecast uses today's money so a number in 2040 can be compared with what you spend now."
@@ -1715,7 +1722,7 @@
         },
         "runway": {
           "title": "Runway",
-          "detail": "Today's balances divided by today's monthly household budget, shown as a number of years, with or without pension pots. It assumes no growth, tax or income, so it is a cautious floor and not a projection of how long your money will last. For that judgement, see the verdict on the Pension Forecast."
+          "detail": "Today's balances divided by the household budget's current monthly spending (the budget lines being paid now), shown in months (with years in brackets), with or without pension pots. It assumes no growth, tax or income, so it is a cautious floor and not a projection of how long your money will last. For that judgement, see the verdict on the Pension Forecast."
         }
       }
     },
@@ -3712,11 +3719,9 @@
   },
   "transactionsTable": {
     "rowsPerPage": "Rows per page:",
-    "deleteSelected": "Delete selected",
     "previous": "Previous",
     "pageOf": "Page {{current}} of {{total}}",
     "next": "Next",
-    "selectAll": "Select all transactions on this page",
     "date": "Date",
     "owner": "Owner",
     "account": "Account",
@@ -3728,41 +3733,28 @@
     "gainLoss": "Gain/Loss",
     "actions": "Actions",
     "empty": "No transactions found.",
-    "selectTransaction": "Select transaction {{id}}",
-    "edit": "Edit",
-    "delete": "Delete",
     "generated": "Generated",
     "generatedTitle": "Interest generated by AllotMint at {{rate}}% for {{period}}"
   },
   "transactionEditor": {
-    "appliesTo": "Applies to",
-    "selectOwnerAccount": "Select an owner and account in filters above.",
     "type": "Type",
     "buy": "Buy",
     "sell": "Sell",
     "untyped": "Untyped",
-    "unchangedType": "{{type}} (unchanged)",
     "date": "Date",
-    "ticker": "Ticker",
-    "tickerPlaceholder": "e.g. VUSA",
-    "price": "Price (GBP)",
     "units": "Units",
-    "fees": "Fees (GBP)",
     "reason": "Reason",
     "comments": "Comments",
     "optional": "Optional",
-    "updating": "Updating...",
-    "saving": "Saving...",
-    "update": "Update transaction",
-    "add": "Add transaction",
-    "applyToSelected": "Apply to selected"
+    "saving": "Saving..."
   },
   "transactionsFilters": {
     "all": "All",
     "account": "Account",
     "side": "Type",
     "buy": "Buy",
-    "sell": "Sell"
+    "sell": "Sell",
+    "everyOwner": "{{account}} (all owners)"
   },
   "tradingCosts": {
     "noOwners": "No known owners are in this selection.",
@@ -3865,7 +3857,9 @@
   },
   "tradeCompliance": {
     "date": "Date",
-    "ticker": "Ticker",
+    "instrument": "Instrument",
+    "showAll": "Show all ledger rows",
+    "noTrades": "No trades or flagged rows.",
     "type": "Type",
     "warnings": "Warnings",
     "requested": "Requested",
@@ -4113,7 +4107,6 @@
     "savedAccounts": "Saved accounts",
     "noSavedAccounts": "No saved accounts yet for this owner.",
     "accountSummary": "{{account}} ({{holdingCount}} holdings)",
-    "editingNotice": "Editing existing transaction. Owner and account filters are locked until you save or cancel.",
     "realisedGainLoss": "Realised gain/loss:",
     "excludesUnknownSales_one": "(excludes {{count}} sale with unknown cost)",
     "excludesUnknownSales_other": "(excludes {{count}} sales with unknown cost)",
@@ -4139,25 +4132,9 @@
     "valueOrUnitsPrice": "Provide either Value (GBP) or both Units + Price (GBP).",
     "holdingSaved": "Holding saved.",
     "saveHoldingFailed": "Failed to save holding.",
-    "confirmDelete": "Delete this transaction?",
-    "deleted": "Transaction deleted successfully.",
-    "deleteFailed": "Failed to delete transaction.",
-    "selectOwnerAccount": "Select an owner and account in the filters before saving.",
-    "confirmBulkDelete_one": "Delete {{count}} selected transaction?",
-    "confirmBulkDelete_other": "Delete {{count}} selected transactions?",
-    "bulkDeleted_one": "Deleted {{count}} transaction successfully.",
-    "bulkDeleted_other": "Deleted {{count}} transactions successfully.",
-    "bulkDeleteFailed": "Failed to delete selected transactions.",
-    "confirmBulkUpdate_one": "Update {{count}} selected transaction?",
-    "confirmBulkUpdate_other": "Update {{count}} selected transactions?",
-    "bulkUpdated_one": "Updated {{count}} transaction successfully.",
-    "bulkUpdated_other": "Updated {{count}} transactions successfully.",
-    "bulkUpdateFailed": "Failed to update selected transactions.",
-    "updated": "Transaction updated successfully.",
-    "created": "Transaction created successfully.",
-    "updateFailed": "Failed to update transaction.",
-    "createFailed": "Failed to create transaction.",
-    "inputLink": "Set up accounts or enter holdings directly →"
+    "inputLink": "Set up accounts or enter holdings directly →",
+    "readOnly": "This list is view-only. Transactions are added, edited, imported and deleted on the Accounts page.",
+    "editInAccounts": "Edit in Accounts"
   },
   "alerts": {
     "title": "Alerts",

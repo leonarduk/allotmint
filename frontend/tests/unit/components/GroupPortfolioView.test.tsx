@@ -439,6 +439,19 @@ describe("GroupPortfolioView", () => {
       expect(note).toHaveTextContent("stored closing prices");
     });
 
+    it("dates the figures by the live quote used, not the page load (#12046)", async () => {
+      mockAllFetches({ accounts }, { liveQuotes: quote(9) });
+      renderWithConfig(<GroupPortfolioView slug="all" owners={ownerFixtures} />);
+
+      const expected = new Date("2024-01-01T12:00:00Z").toLocaleString(undefined, {
+        dateStyle: "medium",
+        timeStyle: "short",
+      });
+      await waitFor(() =>
+        expect(screen.getByTestId("price-timestamps")).toHaveTextContent(`quoted ${expected}`),
+      );
+    });
+
     it("says the totals include overdrawn cash that Strategy leaves out", async () => {
       mockAllFetches({
         accounts: [

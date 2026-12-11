@@ -7,6 +7,7 @@ import {
   createOwnerDisplayLookup,
   getOwnerDisplayName,
   sanitizeOwners,
+  rememberOwner,
 } from "../utils/owners";
 import errorToast from "../utils/errorToast";
 import { loadJSON, saveJSON } from "../utils/storage";
@@ -618,7 +619,10 @@ export default function ScenarioTester() {
             <span>{t("scenarioTester.stressOwner")}</span>
             <select
               value={effectiveStressOwner}
-              onChange={(e) => setStressOwner(e.target.value)}
+              onChange={(e) => {
+                rememberOwner(owners, e.target.value);
+                setStressOwner(e.target.value);
+              }}
               className="rounded border border-[var(--surface-card-border)] px-2 py-1"
             >
               {owners.map((o) => (

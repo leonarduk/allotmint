@@ -83,7 +83,9 @@
       "DIVIDEND": "Dividende"
     },
     "amountRequired": "Saisissez un montant supérieur à zéro.",
-    "reasonRequired": "Ajoutez un motif pour cette opération."
+    "reasonRequired": "Ajoutez un motif pour cette opération.",
+    "fees": "Frais (£)",
+    "feesInvalid": "Saisissez des frais valides ou laissez le champ vide."
   },
   "addPosition": {
     "title": "Ajouter une position",
@@ -185,7 +187,7 @@
     "explain": {
       "current": "Actuelle : ce qui est détenu aujourd’hui, pour un groupe entier ou un titulaire. Les positions y sont regroupées autrement que dans Cible ; les chiffres peuvent donc différer.",
       "target": "Cible : écart et ordres par classe d’actifs pour un titulaire à la fois, avec son propre filtre de comptes. Actuelle peut montrer un groupe entier ; les chiffres peuvent donc différer.",
-      "transactions": "Transactions : les achats, ventes, revenus et mouvements de trésorerie à l’origine des positions. Filtrez par titulaire et par compte pour les ajouter, les modifier ou les supprimer."
+      "transactions": "Transactions : les achats, ventes, revenus et mouvements d'espèces derrière les positions. Filtrez par titulaire et compte ; pour les modifier, utilisez la page Comptes."
     }
   },
   "allocation": {
@@ -549,6 +551,7 @@
   "dashboard": {
     "performanceScopeLabel": "Vue",
     "performanceScopeGroups": "Foyer",
+    "performanceScopeAll": "Tous les titulaires",
     "performanceScopeOwners": "Individus",
     "alphaVsBenchmark": "Alpha vs Indice",
     "cumulativeReturn": "Rendement cumulatif",
@@ -710,6 +713,9 @@
     },
     "ownerTable": {
       "negativeValueNote": "Ces totaux incluent {{amount}} de valeurs négatives, comme des liquidités à découvert. La Stratégie les exclut de son total.",
+      "priceTimeQuote": "Dernier prix : coté le {{time}}.",
+      "priceTimeClose": "Dernier prix : cours de clôture enregistré du {{date}}.",
+      "priceTimeQuoteAndClose": "Dernier prix coté : {{time}}. Les positions sans cotation utilisent les cours de clôture enregistrés, le plus récent datant du {{date}}.",
       "livePriceEffect": "Les cours en direct modifient ces totaux de {{amount}} par rapport aux derniers cours de clôture enregistrés, utilisés par la Prévision de retraite et la Stratégie.",
       "portfolioPct": "% du portefeuille",
       "totalValue": "Valeur totale",
@@ -1180,7 +1186,7 @@
       "cost": "Coût {{symbol}}",
       "delta30d": "30j %",
       "delta90d": "90j %",
-      "delta1y": "1a %",
+      "delta1y": "1a cours %",
       "delta7d": "7j %",
       "gain": "Gain {{symbol}}",
       "gainPct": "Gain %",
@@ -1195,6 +1201,7 @@
       "units": "Unités",
       "groupActions": "Groupe"
     },
+    "priceChangeHint": "Variation du cours uniquement : hors dividendes, versements et retraits.",
     "exchangesLabel": "Bourses :",
     "groupTotals": {
       "delta30d": "30j %",
@@ -1686,7 +1693,7 @@
       },
       "retirement": {
         "title": "Retirement terms",
-        "intro": "Plain-English meanings of the terms used on Pension Forecast and Tax Tools. Information only, not advice: check your own situation with GOV.UK or a regulated adviser.",
+        "intro": "Plain-English meanings of the terms used on Pension Forecast and Tax & Cash. Information only, not advice: check your own situation with GOV.UK or a regulated adviser.",
         "todaysMoney": {
           "title": "Today's money (real vs nominal)",
           "detail": "Figures in today's money (also called real terms) have inflation taken out, so they show what the amount would buy at today's prices. Nominal figures are the plain future numbers, which will look bigger but buy less. The forecast uses today's money so a number in 2040 can be compared with what you spend now."
@@ -1721,7 +1728,7 @@
         },
         "runway": {
           "title": "Autonomie",
-          "detail": "Les soldes d'aujourd'hui divisés par le budget mensuel actuel du foyer, exprimés en années, avec ou sans le capital retraite. Ni croissance, ni impôt, ni revenu ne sont pris en compte : c'est donc un plancher prudent et non une projection de la durée de votre argent. Pour ce jugement, voyez le verdict de la Prévision de retraite."
+          "detail": "Les soldes d'aujourd'hui divisés par les dépenses mensuelles actuelles du budget du foyer (les lignes payées en ce moment), exprimés en mois (années entre parenthèses), avec ou sans le capital retraite. Ni croissance, ni impôt, ni revenu ne sont pris en compte : c'est donc un plancher prudent et non une projection de la durée de votre argent. Pour ce jugement, voyez le verdict de la Prévision de retraite."
         }
       }
     },
@@ -3719,11 +3726,9 @@
   },
   "transactionsTable": {
     "rowsPerPage": "Lignes par page :",
-    "deleteSelected": "Supprimer la sélection",
     "previous": "Précédent",
     "pageOf": "Page {{current}} sur {{total}}",
     "next": "Suivant",
-    "selectAll": "Sélectionner toutes les transactions de cette page",
     "date": "Date",
     "owner": "Titulaire",
     "account": "Compte",
@@ -3735,41 +3740,28 @@
     "gainLoss": "Gain/Perte",
     "actions": "Actions",
     "empty": "Aucune transaction trouvée.",
-    "selectTransaction": "Sélectionner la transaction {{id}}",
-    "edit": "Modifier",
-    "delete": "Supprimer",
     "generated": "Généré",
     "generatedTitle": "Intérêts générés par AllotMint à {{rate}} % pour {{period}}"
   },
   "transactionEditor": {
-    "appliesTo": "S’applique à",
-    "selectOwnerAccount": "Sélectionnez un titulaire et un compte dans les filtres ci-dessus.",
     "type": "Type",
     "buy": "Achat",
     "sell": "Vente",
     "untyped": "Sans type",
-    "unchangedType": "{{type}} (inchangé)",
     "date": "Date",
-    "ticker": "Ticker",
-    "tickerPlaceholder": "p. ex. VUSA",
-    "price": "Prix (GBP)",
     "units": "Parts",
-    "fees": "Frais (GBP)",
     "reason": "Motif",
     "comments": "Commentaires",
     "optional": "Facultatif",
-    "updating": "Mise à jour...",
-    "saving": "Enregistrement...",
-    "update": "Mettre à jour la transaction",
-    "add": "Ajouter une transaction",
-    "applyToSelected": "Appliquer à la sélection"
+    "saving": "Enregistrement..."
   },
   "transactionsFilters": {
     "all": "Tous",
     "account": "Compte",
     "side": "Type",
     "buy": "Achat",
-    "sell": "Vente"
+    "sell": "Vente",
+    "everyOwner": "{{account}} (tous les titulaires)"
   },
   "tradingCosts": {
     "noOwners": "Cette sélection ne comprend aucun titulaire connu.",
@@ -3872,7 +3864,9 @@
   },
   "tradeCompliance": {
     "date": "Date",
-    "ticker": "Ticker",
+    "instrument": "Instrument",
+    "showAll": "Afficher toutes les lignes du registre",
+    "noTrades": "Aucune opération ni ligne signalée.",
     "type": "Type",
     "warnings": "Avertissements",
     "requested": "Demandé",
@@ -4120,7 +4114,6 @@
     "savedAccounts": "Comptes enregistrés",
     "noSavedAccounts": "Aucun compte enregistré pour ce titulaire.",
     "accountSummary": "{{account}} ({{holdingCount}} positions)",
-    "editingNotice": "Modification d'une transaction existante. Les filtres titulaire et compte sont verrouillés jusqu'à l'enregistrement ou l'annulation.",
     "realisedGainLoss": "Plus-/moins-value réalisée :",
     "excludesUnknownSales_one": "(exclut {{count}} vente au coût inconnu)",
     "excludesUnknownSales_other": "(exclut {{count}} ventes au coût inconnu)",
@@ -4141,30 +4134,14 @@
     "valueOrUnitsPrice": "Indiquez soit la valeur (GBP), soit les parts + le prix (GBP).",
     "holdingSaved": "Position enregistrée.",
     "saveHoldingFailed": "Échec de l'enregistrement de la position.",
-    "confirmDelete": "Supprimer cette transaction ?",
-    "deleted": "Transaction supprimée avec succès.",
-    "deleteFailed": "Échec de la suppression de la transaction.",
-    "selectOwnerAccount": "Sélectionnez un titulaire et un compte dans les filtres avant d'enregistrer.",
-    "confirmBulkDelete_one": "Supprimer {{count}} transaction sélectionnée ?",
-    "confirmBulkDelete_other": "Supprimer {{count}} transactions sélectionnées ?",
-    "bulkDeleted_one": "{{count}} transaction supprimée avec succès.",
-    "bulkDeleted_other": "{{count}} transactions supprimées avec succès.",
-    "bulkDeleteFailed": "Échec de la suppression des transactions sélectionnées.",
-    "confirmBulkUpdate_one": "Mettre à jour {{count}} transaction sélectionnée ?",
-    "confirmBulkUpdate_other": "Mettre à jour {{count}} transactions sélectionnées ?",
-    "bulkUpdated_one": "{{count}} transaction mise à jour avec succès.",
-    "bulkUpdated_other": "{{count}} transactions mises à jour avec succès.",
-    "bulkUpdateFailed": "Échec de la mise à jour des transactions sélectionnées.",
-    "updated": "Transaction mise à jour avec succès.",
-    "created": "Transaction créée avec succès.",
-    "updateFailed": "Échec de la mise à jour de la transaction.",
-    "createFailed": "Échec de la création de la transaction.",
     "inputLink": "Créer des comptes ou saisir directement les positions →",
     "allOwners": "tous les titulaires",
     "feesAllDates": "toutes les dates",
     "feesRange": "{{from}} à {{to}}",
     "feesExcludesUnknown_one": "exclut {{count}} transaction sans frais enregistrés",
-    "feesExcludesUnknown_other": "exclut {{count}} transactions sans frais enregistrés"
+    "feesExcludesUnknown_other": "exclut {{count}} transactions sans frais enregistrés",
+    "readOnly": "Cette liste est en lecture seule. Les transactions s'ajoutent, se modifient, s'importent et se suppriment sur la page Comptes.",
+    "editInAccounts": "Modifier dans Comptes"
   },
   "alerts": {
     "title": "Alertes",

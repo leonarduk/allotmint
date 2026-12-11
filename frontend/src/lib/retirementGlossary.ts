@@ -1,6 +1,6 @@
 /**
  * Plain-English definitions of the retirement and pension terms used on the
- * Pension Forecast and Tax Tools pages (#11890). Rendered on
+ * Pension Forecast and Tax & Cash pages (#11890). Rendered on
  * /metrics-explained under `RETIREMENT_GLOSSARY_ANCHOR`, each entry at its own
  * `id`. Information only: nothing here is advice.
  */
@@ -77,6 +77,6 @@ export const RETIREMENT_GLOSSARY: readonly RetirementGlossaryEntry[] = [
     key: 'runway',
     title: 'Runway',
     detail:
-      "Today's balances divided by today's monthly household budget, shown as a number of years, with or without pension pots. It assumes no growth, tax or income, so it is a cautious floor and not a projection of how long your money will last. For that judgement, see the verdict on the Pension Forecast.",
+      "Today's balances divided by the household budget's current monthly spending (the budget lines being paid now), shown in months (with years in brackets), with or without pension pots. It assumes no growth, tax or income, so it is a cautious floor and not a projection of how long your money will last. For that judgement, see the verdict on the Pension Forecast.",
   },
 ];

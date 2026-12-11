@@ -1,4 +1,5 @@
 import type { OwnerSummary } from "../types";
+import { rememberOwner } from "../utils/owners";
 import { Selector } from "./Selector";
 import { useTranslation } from "react-i18next";
 import { useCallback, memo } from "react";
@@ -20,8 +21,11 @@ export const OwnerSelector = memo(function OwnerSelector({
 }: Props) {
   const { t } = useTranslation();
   const handleChange = useCallback<ChangeEventHandler<HTMLSelectElement>>(
-    (e) => onSelect(e.target.value),
-    [onSelect],
+    (e) => {
+      rememberOwner(owners, e.target.value);
+      onSelect(e.target.value);
+    },
+    [owners, onSelect],
   );
 
   return (

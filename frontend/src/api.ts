@@ -4596,6 +4596,8 @@ export interface CashTransactionUpdatePayload {
   date?: string;
   reason?: string;
   comments?: string;
+  /** Omitting this or ``comments`` clears the stored value. */
+  fees?: number;
 }
 
 /** Record a cash movement (no instrument) against any account (#11615). */

@@ -10,7 +10,9 @@ import zipfile
 
 import pytest
 
+from backend.common.storage import FileJSONStorage
 from backend.data_backup import archive as archive_mod
+from backend.data_backup import kinds as kinds_mod
 from backend.data_backup.archive import (
     ArchiveEntry,
     ArchiveError,
@@ -250,6 +252,12 @@ def test_an_archive_past_the_entry_limits_is_refused(monkeypatch, limit, value, 
         ("account/isa_transactions.json", {"transactions": ["x"]}, "transaction 1 is not an object"),
         ("account/approvals.json", {"approvals": "x"}, "expected a list of approvals"),
         ("account/approvals.json", {"approvals": [{"ticker": "VWRL.L"}]}, "approvals entry 1 needs approved_on"),
+        ("account/approvals.json", [{"ticker": "VWRL.L", "approved_on": "2026-01-01"}], "expected a JSON object"),
+        (
+            "account/approval_requests.json",
+            {"requests": [{"ticker": "VWRL.L", "requested_on": ""}]},
+            "requests entry 1 needs requested_on as a date",
+        ),
         ("account/notes.json", [], "expected a JSON object"),
         ("account/isa.json", [], "expected a JSON object"),
         ("account/../isa.json", {}, "not a file name an owner folder uses"),
@@ -271,3 +279,10 @@ def test_problem_texts_never_carry_exception_detail():
 
 def test_an_owner_named_in_a_different_case_is_the_same_owner():
     assert validate_document("alice", "account/isa.json", {"owner": "Alice", "holdings": []}) is None
+
+
+def test_a_local_shared_document_is_read_as_utf8(tmp_path):
+    path = tmp_path / "snapshots.json"
+    path.write_bytes(json.dumps({"alice": {"note": "café"}}, ensure_ascii=False).encode("utf-8"))
+
+    assert kinds_mod._load_existing(FileJSONStorage(path)) == {"alice": {"note": "café"}}

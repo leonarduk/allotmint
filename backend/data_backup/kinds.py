@@ -22,6 +22,7 @@ import json
 import logging
 import re
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable, Mapping, Optional
 
@@ -145,7 +146,7 @@ def _load_existing(storage: JSONStorage) -> Optional[dict[str, Any]]:
     that method by name and would change behaviour.
     """
     if isinstance(storage, FileJSONStorage):
-        return json.loads(storage.path.read_text()) if storage.path.exists() else None
+        return json.loads(storage.path.read_text(encoding="utf-8")) if storage.path.exists() else None
     loader = getattr(storage, "load_existing", None)
     if loader is not None:
         return loader()
@@ -302,18 +303,37 @@ def _validate_ledger(owner: str, account: str, document: Any) -> Optional[str]:
     return None
 
 
+def _is_iso_date(value: Any) -> bool:
+    """Whether ``value`` is a date the approvals loader reads (``datetime.fromisoformat``)."""
+    if not isinstance(value, str):
+        return False
+    try:
+        datetime.fromisoformat(value)
+    except ValueError:
+        return False
+    return True
+
+
 def _validate_dated_list(key: str, date_key: str) -> Validator:
+    """An object holding a list under ``key``: the only shape the accounts store reads and writes.
+
+    The app's loaders also take a bare list, but the store reads such a file as
+    unreadable, so no export holds one and a restore could not write one.
+    """
+
     def validate(owner: str, document: Any) -> Optional[str]:
-        if isinstance(document, dict) and (problem := owner_mismatch(owner, document.get("owner"))):
+        if not isinstance(document, dict):
+            return NOT_AN_OBJECT
+        if problem := owner_mismatch(owner, document.get("owner")):
             return problem
-        items = document.get(key) if isinstance(document, dict) else document
+        items = document.get(key)
         if not isinstance(items, list):
             return f"expected a list of {key}"
         for number, item in enumerate(items, start=1):
             if not isinstance(item, dict) or not isinstance(item.get("ticker"), str):
                 return f"{key} entry {number} needs a ticker"
-            if not isinstance(item.get(date_key, item.get("date")), str):
-                return f"{key} entry {number} needs {date_key}"
+            if not _is_iso_date(item.get(date_key, item.get("date"))):
+                return f"{key} entry {number} needs {date_key} as a date"
         return None
 
     return validate

@@ -484,6 +484,30 @@ def test_adding_an_owner_or_a_viewer_needs_an_admin(source, deployment):
     assert owners[BOB]["blocked"] == "not_allowed", "a new owner reads the same as one the user cannot see"
 
 
+def test_a_backup_without_person_json_cannot_remove_it_without_an_admin(source, deployment):
+    """Restoring a backup that lacks person.json would remove who may see the owner: an admin's call."""
+    person = f"owners/{ALICE}/account/person.json"
+
+    def drop_person(files: dict[str, bytes]) -> None:
+        del files[person]
+        manifest = json.loads(files["manifest.json"])
+        manifest["files"] = [entry for entry in manifest["files"] if entry["path"] != person]
+        files["manifest.json"] = json.dumps(manifest).encode()
+
+    blob = _rebuild(_export(source.client()), drop_person)
+    target = deployment("target")
+    _seed_owner(target.root, ALICE, ALICE_EMAIL, 500)
+    before = target.files()
+    client = target.client(identity=ALICE_EMAIL)
+
+    preview = _preview(client, blob).json()
+    owners = {entry["owner"]: entry for entry in preview["owners"]}
+
+    assert owners[ALICE]["blocked"] == "needs_admin"
+    assert _restore(client, blob, [ALICE], preview["archive_sha256"]).status_code == 403
+    assert target.files() == before
+
+
 # --- edge cases ----------------------------------------------------------------------------
 
 

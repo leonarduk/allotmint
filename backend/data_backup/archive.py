@@ -182,8 +182,8 @@ def read_archive(blob: bytes) -> ParsedArchive:
     with archive:
         infos = _checked_infos(archive)
         manifest = _read_manifest(archive, infos)
+        contents = _read_listed_files(archive, infos, manifest)  # paths first, so owner checks see real ones
         _check_owners(manifest)
-        contents = _read_listed_files(archive, infos, manifest)
     unreadable: dict[str, set[str]] = {owner: set() for owner in manifest.owners}
     for item in manifest.unreadable:
         unreadable[item.owner].add(item.path)
@@ -279,7 +279,7 @@ def _path_problems(entry: ManifestFile, owners: set[str]) -> list[str]:
     if not match or match["owner"] != entry.owner or ".." in entry.path:
         return [f"{entry.path}: not a path a backup uses"]
     problems = []
-    if entry.owner not in owners:  # a listed owner's id was checked by _check_owners
+    if entry.owner not in owners:  # each listed owner's id is checked by _check_owners
         problems.append(f"{entry.path}: owner {entry.owner!r} is not listed in the manifest")
     is_csv = match["rel"].startswith("csv/")
     if is_csv != (entry.kind == "csv_copy"):

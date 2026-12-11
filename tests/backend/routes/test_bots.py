@@ -387,3 +387,10 @@ def test_unreadable_stored_output_does_not_break_the_list(monkeypatch, stored_ou
     by_id = {b["id"]: b for b in _client(monkeypatch).get("/bots").json()}
     assert by_id["retirement-readiness"]["last_run"] is None
     assert "Could not read stored output of retirement-readiness" in caplog.text
+
+
+def test_undated_stored_output_is_ignored(monkeypatch, stored_outputs):
+    from backend.retirement import history
+
+    monkeypatch.setattr(history, "latest_run", lambda owner: {"run_date": None})
+    assert _client(monkeypatch).get("/bots/retirement-readiness").json()["last_run"] is None

@@ -281,7 +281,9 @@ describe('Bots page', () => {
     api.getBots.mockResolvedValue([{ ...bots[0], last_run: stored }]);
     render(<Bots />, { wrapper: MemoryRouter });
 
-    const date = new Date(stored.started_at).toLocaleDateString();
+    const date = new Date(stored.started_at).toLocaleDateString(undefined, {
+      timeZone: 'UTC',
+    });
     expect(await screen.findByText(date)).toBeInTheDocument();
   });
 

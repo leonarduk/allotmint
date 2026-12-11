@@ -57,7 +57,10 @@ function formatTime(value?: string | null): string {
 /** A run dated from stored output has no real time of day, so show the date. */
 function formatLastRun(run?: BotRun | null): string {
   if (!run?.from_stored_output) return formatTime(run?.started_at);
-  return new Date(run.started_at).toLocaleDateString();
+  // UTC, as stored: a browser 12 hours or more ahead would show the next day.
+  return new Date(run.started_at).toLocaleDateString(undefined, {
+    timeZone: 'UTC',
+  });
 }
 
 export function StatusBadge({ status }: { status?: BotRunStatus | null }) {

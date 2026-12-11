@@ -103,6 +103,21 @@ describe('savingsOutlook with pension pots (#12119)', () => {
     expect(o.lowestMoney.locked).toBe(400000);
   });
 
+  it('does not call savings used up when they are refilled later', () => {
+    const o = savingsOutlook([row(2040, 0, 400000), row(2041, 50000, 400000)])!;
+    expect(o.usedUpYear).toBeNull();
+  });
+
+  it('dates savings used up from the stretch that lasts to the end', () => {
+    const o = savingsOutlook([
+      row(2040, 0, 400000),
+      row(2041, 50000, 400000),
+      row(2042, 0, 400000),
+      row(2043, 0, 400000),
+    ])!;
+    expect(o.usedUpYear).toBe(2042);
+  });
+
   it('is thin when savings and pots together are a sliver', () => {
     expect(savingsOutlook([row(2040, 0, 1000)])!.thin).toBe(true);
   });

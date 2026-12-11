@@ -1113,7 +1113,10 @@ export type SavingsOutlook = {
   lowestMoney: MoneyLeft;
   /** The final year with a known balance. */
   end: MoneyLeft;
-  /** First year savings are drawn down to nothing; null when never. */
+  /**
+   * The year savings are drawn down to nothing and stay there to the end of the
+   * plan; null when they never do.
+   */
   usedUpYear: number | null;
   /**
    * True when the money never runs out but savings plus drawable pots fall
@@ -1153,9 +1156,18 @@ export function savingsOutlook(rows: CashflowRow[]): SavingsOutlook | null {
     reachable(moneyLeft(row)) < reachable(moneyLeft(low)) ? row : low
   );
   const runOut = known.find((row) => isShortfall(row.balance));
-  const usedUp = known.find(
-    (row) => row.savingsUsed > NIL_ROUNDING && row.balance <= NIL_ROUNDING
-  );
+  // Only the stretch at nil that lasts to the end counts: savings emptied and
+  // later refilled (a lump sum, say) are not used up.
+  let lastWithSavings = known.length - 1;
+  while (
+    lastWithSavings >= 0 &&
+    known[lastWithSavings].balance <= NIL_ROUNDING
+  ) {
+    lastWithSavings -= 1;
+  }
+  const usedUp = known
+    .slice(lastWithSavings + 1)
+    .find((row) => row.savingsUsed > NIL_ROUNDING);
   const margin = Math.max(
     NIL_ROUNDING,
     (tightest.spending ?? 0) * THIN_MARGIN_SHARE

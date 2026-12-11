@@ -6287,6 +6287,32 @@
       "cashDrag": "Coste del efectivo"
     }
   },
+  "planSummary": {
+    "title": "Resumen del plan",
+    "heading": "Resumen del plan de jubilación: {{names}}",
+    "prepared": "Preparado el {{date}}, con las cifras de pensiones del Reino Unido para {{year}}.",
+    "intro": "El plan guardado en la previsión de pensión, en una página para compartir con la pareja o llevar a un asesor.",
+    "preparing": "Preparando el resumen…",
+    "print": "Imprimir o guardar como PDF",
+    "printHint": "En la ventana de impresión, elija «Guardar como PDF» para conservar una copia.",
+    "printLink": "Imprimir resumen",
+    "open": "Abrir resumen del plan",
+    "reportsDescription": "El plan de jubilación guardado en una página: el resultado, en qué se basa y qué falta, para imprimir o guardar como PDF.",
+    "lowestBalance": "El saldo de ahorro más bajo es {{amount}}, al final de {{year}}.",
+    "assumptions": "Supuestos principales",
+    "inflation": "Cifras en dinero de hoy, con una inflación del {{pct}}% anual.",
+    "person": "{{name}}: plan hasta los {{until}} años; pensión estatal de {{statePension}} al año; aportaciones a la pensión de {{contributions}} al mes, incluida la parte de la empresa.",
+    "personFromAge": "{{name}}: plan hasta los {{until}} años; pensión estatal de {{statePension}} al año desde los {{spa}} años; aportaciones a la pensión de {{contributions}} al mes, incluida la parte de la empresa.",
+    "lumpSum": "{{name}}: pago único previsto de {{amount}} en {{year}}.",
+    "lumpSumNamed": "{{name}}: pago único previsto de {{amount}} en {{year}} ({{label}}).",
+    "noLumpSums": "No hay pagos únicos previstos.",
+    "annuity": "{{name}}: una renta vitalicia comprada por {{price}} paga {{amount}} al año desde los {{age}} años.",
+    "forPerson": "{{name}}: {{detail}}",
+    "today": "Pensiones y ahorros hoy",
+    "pensionPot": "{{name}}: fondo de pensión de {{amount}}.",
+    "whatIfsLoading": "Calculando los escenarios alternativos…",
+    "footer": "Solo informativo, no es asesoramiento. Son los propios resultados de la previsión con los ajustes guardados a {{date}}."
+  },
   "planStatus": {
     "heading": "Estado del plan",
     "headingFor": "Estado del plan: {{names}}",

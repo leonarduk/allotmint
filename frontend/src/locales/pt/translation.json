@@ -6287,6 +6287,32 @@
       "cashDrag": "Custo do dinheiro parado"
     }
   },
+  "planSummary": {
+    "title": "Resumo do plano",
+    "heading": "Resumo do plano de reforma: {{names}}",
+    "prepared": "Preparado em {{date}}, com os valores de pensões do Reino Unido para {{year}}.",
+    "intro": "O plano guardado na previsão de pensão, numa página para partilhar em casal ou levar a um consultor.",
+    "preparing": "A preparar o resumo…",
+    "print": "Imprimir ou guardar como PDF",
+    "printHint": "Na janela de impressão, escolha «Guardar como PDF» para ficar com uma cópia.",
+    "printLink": "Imprimir resumo",
+    "open": "Abrir resumo do plano",
+    "reportsDescription": "O plano de reforma guardado numa página: o resultado, em que se baseia e o que falta, para imprimir ou guardar como PDF.",
+    "lowestBalance": "O saldo de poupança mais baixo é {{amount}}, no final de {{year}}.",
+    "assumptions": "Pressupostos principais",
+    "inflation": "Valores em dinheiro de hoje, com uma inflação de {{pct}}% ao ano.",
+    "person": "{{name}}: plano até aos {{until}} anos; pensão do Estado de {{statePension}} por ano; contribuições para a pensão de {{contributions}} por mês, incluindo a parte da entidade patronal.",
+    "personFromAge": "{{name}}: plano até aos {{until}} anos; pensão do Estado de {{statePension}} por ano a partir dos {{spa}} anos; contribuições para a pensão de {{contributions}} por mês, incluindo a parte da entidade patronal.",
+    "lumpSum": "{{name}}: montante único esperado de {{amount}} em {{year}}.",
+    "lumpSumNamed": "{{name}}: montante único esperado de {{amount}} em {{year}} ({{label}}).",
+    "noLumpSums": "Não há montantes únicos esperados.",
+    "annuity": "{{name}}: uma renda vitalícia comprada por {{price}} paga {{amount}} por ano a partir dos {{age}} anos.",
+    "forPerson": "{{name}}: {{detail}}",
+    "today": "Pensões e poupanças hoje",
+    "pensionPot": "{{name}}: fundo de pensão de {{amount}}.",
+    "whatIfsLoading": "A calcular os cenários alternativos…",
+    "footer": "Apenas informativo, não é aconselhamento. São os resultados da própria previsão com as definições guardadas em {{date}}."
+  },
   "planStatus": {
     "heading": "Estado do plano",
     "headingFor": "Estado do plano: {{names}}",

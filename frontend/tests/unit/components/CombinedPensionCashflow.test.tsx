@@ -701,6 +701,15 @@ describe('CombinedPensionCashflow single-person household', () => {
         );
       });
 
+      it('names the pots still held when the savings run out', () => {
+        // Retired at 60, but the pot is locked until 65, so the savings go first.
+        const early = person({ pot: 500000, drawdown: 0, lastAge: 70 });
+        early.forecast.pension_access_age = 65;
+        const text = cashflowText([early], options);
+        expect(text).toContain('the savings run out in');
+        expect(text).toMatch(/Pension pots still hold £[\d.]+ at the end of/);
+      });
+
       it('shows the pot left in the cashflow table', () => {
         const rows = planRows(pensioner(), options);
         const { container } = renderWithI18n(

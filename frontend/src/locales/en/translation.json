@@ -6280,6 +6280,32 @@
       "cashDrag": "Cash Drag"
     }
   },
+  "planSummary": {
+    "title": "Plan summary",
+    "heading": "Retirement plan summary: {{names}}",
+    "prepared": "Prepared {{date}}, using UK pension figures for {{year}}.",
+    "intro": "The plan saved on Pension Forecast, on one page to share with a partner or take to an adviser.",
+    "preparing": "Preparing the summary…",
+    "print": "Print or save as PDF",
+    "printHint": "In the print window, choose “Save as PDF” to keep a copy.",
+    "printLink": "Print summary",
+    "open": "Open plan summary",
+    "reportsDescription": "The saved retirement plan on one page: the verdict, what it rests on and what is missing, to print or save as PDF.",
+    "lowestBalance": "The lowest savings balance is {{amount}}, at the end of {{year}}.",
+    "assumptions": "Key assumptions",
+    "inflation": "Figures are in today's money, with inflation at {{pct}}% a year.",
+    "person": "{{name}}: plan until age {{until}}; State Pension {{statePension}} a year; pension contributions {{contributions}} a month, including any employer share.",
+    "personFromAge": "{{name}}: plan until age {{until}}; State Pension {{statePension}} a year from age {{spa}}; pension contributions {{contributions}} a month, including any employer share.",
+    "lumpSum": "{{name}}: expected lump sum of {{amount}} in {{year}}.",
+    "lumpSumNamed": "{{name}}: expected lump sum of {{amount}} in {{year}} ({{label}}).",
+    "noLumpSums": "No expected lump sums are entered.",
+    "annuity": "{{name}}: an annuity bought for {{price}} pays {{amount}} a year from age {{age}}.",
+    "forPerson": "{{name}}: {{detail}}",
+    "today": "Pensions and savings today",
+    "pensionPot": "{{name}}: pension pot {{amount}}.",
+    "whatIfsLoading": "Working out the what-ifs…",
+    "footer": "Information only, not advice. These are the forecast's own results on the settings saved on {{date}}."
+  },
   "planStatus": {
     "heading": "Plan status",
     "headingFor": "Plan status: {{names}}",

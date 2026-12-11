@@ -2104,6 +2104,24 @@
       "kicker": "Il te del futuro",
       "outOfDate": "I dati sono cambiati dopo questa previsione. Premi «Prevedi» per aggiornare i risultati."
     },
+    "headroom": {
+      "heading": "Margine del piano",
+      "working": "Calcolo in corso…",
+      "spendingMore": "Spese: i risparmi bastano ancora con tutte le spese superiori al piano di {{amount}} al mese ({{percent}}%). Con {{step}} in più al mese si esauriscono.",
+      "spendingLess": "Spese: i risparmi bastano solo con tutte le spese inferiori al piano di {{amount}} al mese ({{percent}}%). Con {{step}} in più al mese si esauriscono.",
+      "spendingNone": "Spese: i risparmi bastano con le spese del piano e si esauriscono con {{step}} in più al mese.",
+      "spendingBeyond": "Spese: i risparmi bastano ancora con tutte le spese superiori al piano di {{amount}} al mese ({{percent}}%), il massimo provato.",
+      "spendingNever": "Spese: i risparmi si esauriscono anche senza alcuna spesa.",
+      "basisYear": "Gli importi sono mensili nel {{year}}, il primo anno intero di pensione, quando il piano spende {{monthly}} al mese. Le spese di ogni anno cambiano nella stessa proporzione.",
+      "basisTarget": "Gli importi sono rispetto alle spese in pensione del piano, {{monthly}} al mese. Le spese di ogni anno cambiano nella stessa proporzione.",
+      "heldFixed": "La cifra sulle spese tiene fissi età di pensionamento, redditi, pensioni, tassi di crescita, somme una tantum e ordine dei prelievi. La cifra sull’età tiene fisse le spese al posto delle età di pensionamento. Nulla qui modifica le impostazioni salvate.",
+      "onlyOne": "Cambia solo l’età di pensionamento di {{name}}; quella di {{others}} resta invariata.",
+      "ageEarliest": "Età di pensionamento: {{age}} è la prima con cui i risparmi bastano. Andando in pensione a {{below}} anni si esauriscono.",
+      "ageYoungest": "Età di pensionamento: i risparmi bastano anche andando in pensione a {{age}} anni, l’età più bassa provata.",
+      "ageNone": "Età di pensionamento: i risparmi si esauriscono a tutte le età provate, fino a {{age}} anni.",
+      "ageUnknown": "Età di pensionamento: il saldo dei risparmi non è noto a un’altra età, quindi non viene mostrata alcuna cifra.",
+      "ageFailed": "Età di pensionamento: non è stato possibile calcolare un’altra età."
+    },
     "monthlySavingsLabel": "Il tuo contributo pensionistico mensile",
     "monthlySpendingLabel": "Spesa mensile in pensione",
     "now": {

@@ -2104,6 +2104,24 @@
       "kicker": "Tu yo del futuro",
       "outOfDate": "Los datos han cambiado desde esta previsión. Pulsa «Pronosticar» para actualizar los resultados."
     },
+    "headroom": {
+      "heading": "Margen del plan",
+      "working": "Calculando…",
+      "spendingMore": "Gasto: los ahorros siguen alcanzando con todo el gasto {{amount}} al mes por encima del plan ({{percent}} %). Con {{step}} más al mes, se agotan.",
+      "spendingLess": "Gasto: los ahorros solo alcanzan con todo el gasto {{amount}} al mes por debajo del plan ({{percent}} %). Con {{step}} más al mes, se agotan.",
+      "spendingNone": "Gasto: los ahorros alcanzan con el gasto del plan y se agotan con {{step}} más al mes.",
+      "spendingBeyond": "Gasto: los ahorros siguen alcanzando con todo el gasto {{amount}} al mes por encima del plan ({{percent}} %), el máximo probado.",
+      "spendingNever": "Gasto: los ahorros se agotan incluso sin ningún gasto.",
+      "basisYear": "Los importes son al mes en {{year}}, el primer año completo de jubilación, cuando el plan gasta {{monthly}} al mes. El gasto de cada año cambia en la misma proporción.",
+      "basisTarget": "Los importes se comparan con el gasto de jubilación del plan, {{monthly}} al mes. El gasto de cada año cambia en la misma proporción.",
+      "heldFixed": "La cifra de gasto mantiene fijas las edades de jubilación, los ingresos, las pensiones, las tasas de crecimiento, los pagos únicos y el orden de retiro. La cifra de edad mantiene fijo el gasto en lugar de las edades de jubilación. Nada de esto cambia sus ajustes guardados.",
+      "onlyOne": "Solo cambia la edad de jubilación de {{name}}; la de {{others}} no cambia.",
+      "ageEarliest": "Edad de jubilación: {{age}} es la más temprana con la que los ahorros alcanzan. Jubilándose a los {{below}}, se agotan.",
+      "ageYoungest": "Edad de jubilación: los ahorros alcanzan incluso jubilándose a los {{age}}, la edad más joven probada.",
+      "ageNone": "Edad de jubilación: los ahorros se agotan con todas las edades probadas, hasta los {{age}}.",
+      "ageUnknown": "Edad de jubilación: no se conoce el saldo de ahorros con otra edad, así que no se muestra ninguna cifra.",
+      "ageFailed": "Edad de jubilación: no se pudo calcular otra edad."
+    },
     "monthlySavingsLabel": "Tu aportación mensual a la pensión",
     "monthlySpendingLabel": "Gasto mensual en la jubilación",
     "now": {

@@ -1,0 +1,174 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+import { planGaps, type PlanGapInputs } from '@/hooks/usePlanGaps';
+import type { CashflowPerson } from '@/utils/pensionCashflow';
+import {
+  CAREER_PATH_GROWTH_PCT,
+  careerPathId,
+  ownForecastRequest,
+  partnerForecastRequest,
+  planBasis,
+  planHasCashflow,
+} from '@/utils/savedPlan';
+
+// The same fixture the backend and the page's own parity test assert (#11563).
+const parity = JSON.parse(
+  readFileSync(
+    resolve(process.cwd(), '../tests/data/pension_page_parity.json'),
+    'utf-8'
+  )
+);
+
+describe('saved plan requests (#12071)', () => {
+  it.each(parity.page_queries as any[])(
+    'asks for the same forecast as the page: $name',
+    (item) => {
+      const { monthlySpending } = planBasis(item.settings);
+      const sent = ownForecastRequest('alex', item.settings, monthlySpending, {
+        retirementAge: item.settings.retirement_age ?? item.state_pension_age,
+      });
+      const query = item.query;
+      expect(sent).toMatchObject({
+        owner: 'alex',
+        deathAge: query.death_age,
+        retirementAge: query.retirement_age,
+        statePensionAnnual: query.state_pension_annual,
+        contributionMonthly: query.contribution_monthly,
+        investmentGrowthPct: query.investment_growth_pct,
+        desiredIncomeAnnual: query.desired_income_annual,
+      });
+      expect(
+        (sent.dbPensions ?? []).map(({ name: _name, ...scheme }) => scheme)
+      ).toEqual(query.db_pensions);
+    }
+  );
+
+  it('gives the partner their own inputs at the plan growth rate', () => {
+    expect(
+      partnerForecastRequest(
+        'sam',
+        { retirement_age: 60, monthly_savings: 100 },
+        67,
+        CAREER_PATH_GROWTH_PCT.accelerated
+      )
+    ).toMatchObject({
+      owner: 'sam',
+      retirementAge: 60,
+      investmentGrowthPct: 7,
+    });
+    expect(partnerForecastRequest('sam', {}, 66, 5).retirementAge).toBe(66);
+  });
+
+  it('defaults an unknown growth setting to balanced', () => {
+    expect(careerPathId(undefined)).toBe('balanced');
+    expect(careerPathId('steady')).toBe('steady');
+    expect(careerPathId('toString')).toBe('balanced');
+  });
+
+  it('only builds a cashflow when there is something to run down', () => {
+    const person = (pot: number) =>
+      ({ forecast: { projected_pot_gbp: pot } }) as unknown as CashflowPerson;
+    const budget = planBasis({}).budget;
+    expect(planHasCashflow({}, budget, { total: 0 }, [person(0)])).toBe(false);
+    expect(planHasCashflow({}, budget, { total: 1 }, [person(0)])).toBe(true);
+    expect(planHasCashflow({}, budget, { total: 0 }, [person(5)])).toBe(true);
+    expect(
+      planHasCashflow({}, budget, { total: 0 }, [person(0), person(0)])
+    ).toBe(true);
+    expect(planHasCashflow({}, budget, { error: 'x' }, [person(0)])).toBe(true);
+  });
+});
+
+const base: PlanGapInputs = {
+  owner: 'alex',
+  settings: { retirement_age: 57 },
+  people: [{ owner: 'alex', name: 'Alex' }],
+  forecasts: [{}],
+  allowances: [null],
+  portfolios: [null],
+  readiness: undefined,
+};
+
+const allowances = (planned: number, recorded: number | null) =>
+  ({
+    planned_pension: {
+      source: 'forecast',
+      planned_to_date_gbp: planned,
+      planned_tax_year_gbp: planned * 2,
+      recorded_gbp: recorded,
+      carry_forward: 'not_checked',
+    },
+  }) as unknown as PlanGapInputs['allowances'][number];
+
+describe('plan data gaps (#12071)', () => {
+  it('claims nothing when every check failed to load', () => {
+    expect(planGaps(base)).toEqual([]);
+  });
+
+  it('notes settings that were never saved', () => {
+    expect(planGaps({ ...base, settings: {} })).toEqual([{ kind: 'notSaved' }]);
+  });
+
+  it('notes pension records the forecast does not read', () => {
+    expect(
+      planGaps({ ...base, forecasts: [{ unread_pension_records: ['x.json'] }] })
+    ).toEqual([{ kind: 'unreadRecords', owner: 'alex', name: 'Alex' }]);
+  });
+
+  it('notes recorded contributions below the plan, not rounding or above', () => {
+    expect(planGaps({ ...base, allowances: [allowances(3000, 1000)] })).toEqual(
+      [
+        {
+          kind: 'contributionsBelow',
+          owner: 'alex',
+          name: 'Alex',
+          planned: 3000,
+          recorded: 1000,
+        },
+      ]
+    );
+    expect(
+      planGaps({ ...base, allowances: [allowances(3000, 2999.5)] })
+    ).toEqual([]);
+    expect(planGaps({ ...base, allowances: [allowances(3000, 4000)] })).toEqual(
+      []
+    );
+    expect(planGaps({ ...base, allowances: [allowances(3000, null)] })).toEqual(
+      []
+    );
+  });
+
+  it('counts holdings with no fund charge', () => {
+    const holding = (charge: number | null) => ({
+      ticker: 'FUND.L',
+      instrument_type: 'fund',
+      market_value_gbp: 1000,
+      ongoing_charge_pct: charge,
+    });
+    const portfolio = {
+      accounts: [
+        { account_type: 'isa', holdings: [holding(null), holding(0.2)] },
+      ],
+    } as unknown as PlanGapInputs['portfolios'][number];
+    expect(planGaps({ ...base, portfolios: [portfolio] })).toEqual([
+      { kind: 'unknownCharges', unknown: 1, total: 2 },
+    ]);
+  });
+
+  it('notes a readiness test not run, or run on other inputs', () => {
+    expect(planGaps({ ...base, readiness: null })).toEqual([
+      { kind: 'readinessMissing' },
+    ]);
+    const report = (retirementAge: number) =>
+      ({
+        run_date: '2026-09-01',
+        inputs: { retirement_age: retirementAge },
+      }) as unknown as PlanGapInputs['readiness'];
+    expect(planGaps({ ...base, readiness: report(60) })).toEqual([
+      { kind: 'readinessStale', runDate: '2026-09-01' },
+    ]);
+    expect(planGaps({ ...base, readiness: report(57) })).toEqual([]);
+  });
+});

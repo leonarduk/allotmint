@@ -13,16 +13,12 @@ import {
 } from 'recharts';
 import { getMortgageProjection, type MortgageProjection } from '../api';
 import {
-  agesIn,
-  buildCashflow,
   incomeMilestones,
   isShortfall,
   retirementDate,
   retirementYearIncome,
   savingsCovered,
-  savingsOutlook,
   settledAmount,
-  withoutLumpSums,
   lumpSumDependency,
   type CashflowEntry,
   type CashflowPerson,
@@ -35,6 +31,8 @@ import {
   downloadYearCsv,
   priceBasisLabel,
 } from '../lib/pensionCashflowCsv';
+import { savingsVerdictText } from '../lib/savingsVerdictText';
+import { planRows } from '../utils/savedPlan';
 import AnnuitySummary from './AnnuitySummary';
 import PensionIncomeBreakdownTable from './PensionIncomeBreakdownTable';
 import type { IsaSavings } from '../utils/isaSavings';
@@ -101,13 +99,10 @@ export default function CombinedPensionCashflow({
 }: Props) {
   const { t } = useTranslation();
   const today = new Date();
-  const rows = buildCashflow(
-    people,
-    targetAnnual,
-    today.getFullYear(),
-    budget,
-    'total' in isas ? isas.total : 0,
-    { today, drawdown }
+  // The same rows the plan status reads its verdict from (#12071).
+  const { rows, without } = planRows(
+    { people, targetAnnual, budget, isas, drawdown },
+    today
   );
   // Without a budget the working years have no spending to compare with, which
   // used to look like a complete plan with a flat savings balance (#11569).
@@ -123,18 +118,7 @@ export default function CombinedPensionCashflow({
       <SavingsVerdict
         rows={rows}
         people={people}
-        without={
-          people.some((person) => person.lumpSums?.length)
-            ? buildCashflow(
-                withoutLumpSums(people),
-                targetAnnual,
-                today.getFullYear(),
-                budget,
-                'total' in isas ? isas.total : 0,
-                { today, drawdown }
-              )
-            : null
-        }
+        without={without}
         formatMoney={formatMoney}
       />
       <details className="space-y-2">
@@ -357,34 +341,6 @@ function PeopleSummary({
   );
 }
 
-function outlookText(
-  t: TFunction,
-  rows: CashflowRow[],
-  people: CashflowPerson[],
-  formatMoney: FormatMoney
-): string | null {
-  const outlook = savingsOutlook(rows);
-  if (!outlook) return null;
-  const last = rows[rows.length - 1].year;
-  if (outlook.runOutYear !== null) {
-    return t('pensionForecast.combine.savingsRunOut', {
-      year: outlook.runOutYear,
-      ages: agesIn(people, outlook.runOutYear),
-    });
-  }
-  return t(
-    outlook.thin
-      ? 'pensionForecast.combine.savingsThin'
-      : 'pensionForecast.combine.savingsLast',
-    {
-      year: last,
-      ages: agesIn(people, last),
-      lowest: formatMoney(Math.max(0, outlook.lowest.balance)),
-      lowestYear: outlook.lowest.year,
-    }
-  );
-}
-
 /**
  * One plain statement of whether the savings last, with the same statement
  * leaving out the expected lump sums. Information only (#11869).
@@ -401,9 +357,11 @@ function SavingsVerdict({
   formatMoney: FormatMoney;
 }) {
   const { t } = useTranslation();
-  const main = outlookText(t, rows, people, formatMoney);
+  const main = savingsVerdictText(t, rows, people, formatMoney);
   if (!main) return null;
-  const alone = without ? outlookText(t, without, people, formatMoney) : null;
+  const alone = without
+    ? savingsVerdictText(t, without, people, formatMoney)
+    : null;
   const reliance = without ? lumpSumDependency(people, rows, without) : null;
   return (
     <div

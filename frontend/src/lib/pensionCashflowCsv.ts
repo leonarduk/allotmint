@@ -1,4 +1,9 @@
-import type { CashflowLine, CashflowPerson, CashflowRow } from '../utils/pensionCashflow';
+import {
+  settledAmount,
+  type CashflowLine,
+  type CashflowPerson,
+  type CashflowRow,
+} from '../utils/pensionCashflow';
 
 const escapeCell = (value: string | number | null | undefined): string => {
   const text = value == null ? '' : String(value);
@@ -91,8 +96,8 @@ export function buildCashflowCsv(
         : []),
       escapeCell(money(row.total)),
       escapeCell(money(row.spending)),
-      escapeCell(money(row.net)),
-      escapeCell(money(row.balance)),
+      escapeCell(money(settledAmount(row.net))),
+      escapeCell(money(settledAmount(row.balance))),
       escapeCell(money(row.pensionPot)),
       escapeCell(basis),
     ];
@@ -202,7 +207,7 @@ export function buildYearCsv(row: CashflowRow, basis?: string): string {
       'Total outgoings',
       row.spending === null ? '' : money(sum(outgoing)),
     ],
-    [row.year, 'summary', '', 'Net', money(row.net)],
+    [row.year, 'summary', '', 'Net', money(settledAmount(row.net))],
     [row.year, 'summary', '', 'Savings used', money(row.savingsUsed)],
     [
       row.year,
@@ -229,7 +234,13 @@ export function buildYearCsv(row: CashflowRow, basis?: string): string {
           ],
         ]
       : []),
-    [row.year, 'summary', '', 'Savings balance', money(row.balance)],
+    [
+      row.year,
+      'summary',
+      '',
+      'Savings balance',
+      money(settledAmount(row.balance)),
+    ],
     [row.year, 'summary', '', 'Pension pot remaining', money(row.pensionPot)],
     ...(basis ? [[row.year, 'summary', '', 'Price basis', basis]] : []),
   ];

@@ -1,0 +1,156 @@
+"""Stored retirement-plan verdicts (#12079): one per visit, baseline, ledger flows, brief totals."""
+
+from __future__ import annotations
+
+import datetime as dt
+
+import pytest
+
+from backend.common import plan_verdict
+
+T0 = dt.datetime(2026, 11, 1, 9, 0, tzinfo=dt.timezone.utc)
+
+
+def _verdict(lowest: float, end_year: int = 2060, run_out_year=None) -> dict:
+    return {
+        "run_out_year": run_out_year,
+        "end_year": end_year,
+        "lowest_balance_gbp": lowest,
+        "lowest_year": 2050,
+        "starting_savings_gbp": 10_000.0,
+        "pension_pots_gbp": 20_000.0,
+    }
+
+
+@pytest.fixture()
+def data_root(monkeypatch, tmp_path):
+    monkeypatch.delenv(plan_verdict.PLAN_VERDICTS_URI_ENV, raising=False)
+    return tmp_path
+
+
+def test_a_reload_within_the_gap_replaces_the_visits_snapshot(data_root):
+    plan_verdict.save_snapshot("alex", data_root, {"verdict": _verdict(1.0)}, T0)
+    plan_verdict.save_snapshot("alex", data_root, {"verdict": _verdict(2.0)}, T0 + dt.timedelta(minutes=20))
+    plan_verdict.save_snapshot("alex", data_root, {"verdict": _verdict(3.0)}, T0 + dt.timedelta(hours=3))
+
+    stored = plan_verdict.load_snapshots("alex", data_root)
+    assert [s["verdict"]["lowest_balance_gbp"] for s in stored] == [2.0, 3.0]
+    assert stored[0]["recorded_at"] == "2026-11-01T09:20:00+00:00"
+    assert stored[0]["as_of"] == "2026-11-01"
+    assert (data_root / "plan_verdicts" / "alex.json").exists()
+
+
+def test_baseline_is_the_latest_snapshot_older_than_the_gap(data_root):
+    assert plan_verdict.baseline("alex", data_root, T0) is None
+    plan_verdict.save_snapshot("alex", data_root, {"verdict": _verdict(1.0)}, T0)
+    plan_verdict.save_snapshot("alex", data_root, {"verdict": _verdict(2.0)}, T0 + dt.timedelta(days=2))
+
+    # Minutes after the second visit, the first is still the one to compare with.
+    later = T0 + dt.timedelta(days=2, minutes=5)
+    assert plan_verdict.baseline("alex", data_root, later)["verdict"]["lowest_balance_gbp"] == 1.0
+    much_later = T0 + dt.timedelta(days=9)
+    assert plan_verdict.baseline("alex", data_root, much_later)["verdict"]["lowest_balance_gbp"] == 2.0
+
+
+def test_snapshots_are_capped(data_root):
+    for day in range(plan_verdict.MAX_SNAPSHOTS + 5):
+        plan_verdict.save_snapshot("alex", data_root, {"verdict": _verdict(float(day))}, T0 + dt.timedelta(days=day))
+    stored = plan_verdict.load_snapshots("alex", data_root)
+    assert len(stored) == plan_verdict.MAX_SNAPSHOTS
+    assert stored[0]["verdict"]["lowest_balance_gbp"] == 5.0
+
+
+def test_invalid_owner_is_rejected(data_root):
+    with pytest.raises(ValueError):
+        plan_verdict.load_snapshots("../x", data_root)
+
+
+def test_flows_split_pension_and_savings_and_skip_the_rest():
+    rows = [
+        {"account": "SIPP", "type": "DEPOSIT", "date": "2026-11-05", "amount_minor": 50_000},
+        {"account": "sipp", "type": "WITHDRAWAL", "date": "2026-11-06", "amount_minor": 10_000},
+        {"account": "ISA", "type": "DEPOSIT", "date": "2026-11-07", "amount_minor": 20_000},
+        # Holdings transferred in count at their GBP value.
+        {"account": "gia", "type": "TRANSFER_IN", "date": "2026-11-08", "ticker": "X", "units": 10, "price_gbp": 3},
+        # Trades, a Junior ISA, a defined benefit scheme and rows outside the window are not flows.
+        {"account": "ISA", "type": "BUY", "date": "2026-11-07", "amount_minor": 20_000},
+        {"account": "jisa", "type": "DEPOSIT", "date": "2026-11-07", "amount_minor": 5_000},
+        {"account": "db-pension", "type": "DEPOSIT", "date": "2026-11-07", "amount_minor": 5_000},
+        {"account": "ISA", "type": "DEPOSIT", "date": "2026-11-01", "amount_minor": 99_999},
+        {"account": "ISA", "type": "DEPOSIT", "date": "2026-12-12", "amount_minor": 99_999},
+        {"account": "ISA", "type": "DEPOSIT", "date": None, "amount_minor": 1},
+        {"account": "ISA", "type": "DEPOSIT", "date": "2026-11-09", "currency": "USD", "amount_minor": 1},
+    ]
+    flows = plan_verdict.account_flows_between(rows, dt.date(2026, 11, 1), dt.date(2026, 12, 11))
+    assert flows == {"pension_gbp": 400.0, "savings_gbp": 230.0, "skipped": 2}
+
+
+def _snap(recorded_at: str, lowest: float, change=None) -> dict:
+    return {
+        "recorded_at": recorded_at,
+        "as_of": recorded_at[:10],
+        "verdict": _verdict(lowest),
+        **({"change": change} if change else {}),
+    }
+
+
+def test_change_since_adds_up_the_stored_parts():
+    snaps = [
+        _snap("2026-10-01T09:00:00+00:00", 1_000.0),
+        _snap(
+            "2026-10-20T09:00:00+00:00",
+            1_500.0,
+            {
+                "previous_recorded_at": "2026-10-01T09:00:00+00:00",
+                "change_gbp": 500.0,
+                "parts_gbp": {"time": 0, "ledger": 200, "markets": 400, "spending": -100, "assumptions": 0},
+            },
+        ),
+        _snap(
+            "2026-11-05T09:00:00+00:00",
+            1_300.0,
+            {
+                "previous_recorded_at": "2026-10-20T09:00:00+00:00",
+                "change_gbp": -200.0,
+                "parts_gbp": {"time": 10, "ledger": 0, "markets": -210, "spending": 0, "assumptions": 0},
+            },
+        ),
+    ]
+    change = plan_verdict.change_since(snaps, dt.date(2026, 10, 9))
+    assert change["since"] == "2026-10-01"
+    assert change["as_of"] == "2026-11-05"
+    assert change["change_gbp"] == 300.0
+    assert change["parts_gbp"] == {
+        "time": 10.0,
+        "ledger": 200.0,
+        "markets": 190.0,
+        "spending": -100.0,
+        "assumptions": 0.0,
+    }
+    assert change["unexplained_gbp"] == 0.0
+    assert sum(change["parts_gbp"].values()) + change["unexplained_gbp"] == change["change_gbp"]
+
+
+def test_a_step_split_against_another_snapshot_is_left_unexplained():
+    snaps = [
+        _snap("2026-10-01T09:00:00+00:00", 1_000.0),
+        # Split against a snapshot that is no longer stored: its parts don't explain this step.
+        _snap(
+            "2026-10-20T09:00:00+00:00",
+            1_500.0,
+            {"previous_recorded_at": "2026-09-01T09:00:00+00:00", "change_gbp": 1.0, "parts_gbp": {"markets": 1.0}},
+        ),
+        _snap("2026-11-05T09:00:00+00:00", 1_300.0),
+    ]
+    change = plan_verdict.change_since(snaps, dt.date(2026, 10, 9))
+    assert change["parts_gbp"] == dict.fromkeys(plan_verdict.PART_KEYS, 0.0)
+    assert change["unexplained_gbp"] == 300.0
+
+
+def test_change_since_needs_a_snapshot_after_the_start():
+    assert plan_verdict.change_since([], dt.date(2026, 10, 9)) is None
+    one = [_snap("2026-10-01T09:00:00+00:00", 1_000.0)]
+    assert plan_verdict.change_since(one, dt.date(2026, 10, 9)) is None
+    # Nothing recorded since the last brief: nothing to report.
+    two = one + [_snap("2026-10-05T09:00:00+00:00", 1_200.0)]
+    assert plan_verdict.change_since(two, dt.date(2026, 10, 9)) is None

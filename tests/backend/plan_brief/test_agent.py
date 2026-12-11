@@ -362,3 +362,27 @@ def test_fallback_prose_counts_idle_days_in_singular_and_plural(facts, days, wor
     cash = {"account": "ISA", "cash_gbp": 500.0, "uninvested_since": "2026-10-01", "days_uninvested": days}
 
     assert wording in agent.fallback_prose({**facts, "cash": [cash]})
+
+
+VERDICT_CHANGE = {
+    "since": "2026-09-09",
+    "as_of": "2026-10-05",
+    "previous": {"run_out_year": 2051, "end_year": 2070, "lowest_balance_gbp": -2_400.0},
+    "current": {"run_out_year": None, "end_year": 2070, "lowest_balance_gbp": 1_100.0},
+    "change_gbp": 3_500.0,
+    "parts_gbp": {"time": 0.0, "ledger": 1_000.0, "markets": 3_000.0, "spending": -500.0, "assumptions": 0.0},
+    "unexplained_gbp": 0.0,
+}
+
+
+def test_fallback_prose_states_how_the_retirement_verdict_moved(facts):
+    """#12079: the stored verdict change is in the brief even without the agent, and no advice."""
+    prose = agent.fallback_prose({**facts, "retirement_verdict": VERDICT_CHANGE})
+    assert (
+        "Retirement plan: the savings last to 2070, lowest balance £1,100 "
+        "(on 2026-09-09: the savings run out in 2051, -£2,400). The lowest balance changed by +£3,500: "
+        "contributions and withdrawals +£1,000, markets +£3,000, spending changes -£500."
+    ) in prose
+    assert advice_violations(prose) == []
+    assert agent.verdict_sentence(None) is None
+    assert "retirement_verdict" in SYSTEM_PROMPT

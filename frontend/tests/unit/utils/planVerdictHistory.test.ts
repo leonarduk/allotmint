@@ -1,0 +1,356 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import i18n from '@/i18n';
+import type { PensionForecastResponse } from '@/api';
+
+const api = vi.hoisted(() => ({
+  getPensionForecast: vi.fn(),
+  getPlanVerdictBaseline: vi.fn(),
+  recordPlanVerdict: vi.fn(),
+  getPortfolio: vi.fn(),
+}));
+vi.mock('@/api', () => api);
+
+import {
+  VERDICT_PARTS,
+  verdictChangeText,
+  verdictUnchanged,
+  wholePoundParts,
+} from '@/lib/planVerdictChange';
+import { DEFAULT_DRAWDOWN } from '@/utils/drawdown';
+import type { Budget } from '@/utils/expenses';
+import {
+  splitVerdictChange,
+  storedInputs,
+  trackPlanVerdict,
+  verdictFigures,
+  type SplitDeps,
+} from '@/utils/planVerdictHistory';
+import {
+  planVerdict,
+  type ForecastRequest,
+  type PlanInput,
+  type SavedPlan,
+} from '@/utils/savedPlan';
+
+/**
+ * #12079: the change in the saved plan's lowest balance, split by re-running
+ * last time's inputs with one group swapped at a time. A made-up household
+ * (no real figures): one person, born 1975, whose savings run down.
+ */
+const TODAY = new Date(2026, 11, 11);
+const CURRENT_AGE = 51;
+
+/** The backend forecast, simplified: the pot grows yearly to retirement. */
+function forecastFor(
+  request: ForecastRequest,
+  pot: number
+): PensionForecastResponse {
+  const retire = request.retirementAge ?? 67;
+  const growth = (request.investmentGrowthPct ?? 5) / 100;
+  const paidIn = (request.contributionMonthly ?? 0) * 12;
+  const pot_path: Array<{ year: number; pot_gbp: number }> = [];
+  let value = pot;
+  for (let i = 0; i < retire - CURRENT_AGE; i += 1) {
+    value = value * (1 + growth) + paidIn;
+    pot_path.push({ year: 2026 + i, pot_gbp: value });
+  }
+  return {
+    dob: '1975-06-15',
+    current_age: CURRENT_AGE,
+    retirement_age: retire,
+    forecast: Array.from(
+      { length: request.deathAge - CURRENT_AGE },
+      (_, i) => ({
+        age: CURRENT_AGE + i,
+        income: CURRENT_AGE + i >= 67 ? (request.statePensionAnnual ?? 0) : 0,
+      })
+    ),
+    projected_pot_gbp: value,
+    pot_path,
+    pension_pot_gbp: pot,
+    investment_growth_pct: request.investmentGrowthPct,
+    state_pension_age: 67,
+    pension_access_age: 57,
+    earliest_retirement_age: null,
+    retirement_income_breakdown: { defined_contribution_annual: value / 20 },
+  } as PensionForecastResponse;
+}
+
+const request = (over: Partial<ForecastRequest> = {}): ForecastRequest => ({
+  owner: 'alex',
+  deathAge: 90,
+  retirementAge: 58,
+  statePensionAnnual: 11_000,
+  contributionMonthly: 400,
+  desiredIncomeAnnual: 42_000,
+  investmentGrowthPct: 5,
+  ...over,
+});
+
+function plan(
+  req: ForecastRequest,
+  pot: number,
+  savings: number,
+  budget: Budget
+): PlanInput {
+  return {
+    people: [
+      {
+        owner: 'alex',
+        name: 'Alex',
+        forecast: forecastFor(req, pot),
+        salaryGross: 50_000,
+        contributionAnnual: 4_800,
+        pensionMethod: 'net_pay',
+      },
+    ],
+    targetAnnual: req.desiredIncomeAnnual ?? 0,
+    budget,
+    isas: { total: savings },
+    drawdown: DEFAULT_DRAWDOWN,
+  };
+}
+
+/** Today's holdings, which the backend reads when no pot is given. */
+let holdings = 0;
+const deps = (): SplitDeps => ({
+  forecast: async (req, pot) => forecastFor(req, pot ?? holdings),
+  savingsFor: async () => {
+    throw new Error('the same owners: not needed');
+  },
+  today: TODAY,
+});
+
+const OLD_REQUEST = request();
+const OLD_PLAN = plan(OLD_REQUEST, 100_000, 40_000, {
+  current_expenses_monthly: 3_500,
+});
+// Since then: £5,000 paid into the pension and £2,000 into savings, prices
+// moved both on, the budget rose and retirement moved a year later.
+const NEW_REQUEST = request({ retirementAge: 59, desiredIncomeAnnual: 45_000 });
+const NEW_PLAN = plan(NEW_REQUEST, 112_000, 45_000, {
+  current_expenses_monthly: 3_750,
+});
+const FLOWS = { alex: { pension_gbp: 5_000, savings_gbp: 2_000, skipped: 0 } };
+const sum = (values: Record<string, number>) =>
+  Object.values(values).reduce((total, value) => total + value, 0);
+// As the server stores and returns them.
+const roundTrip = <T>(value: T): T => JSON.parse(JSON.stringify(value));
+
+const BASELINE = {
+  recorded_at: '2026-11-01T09:00:00+00:00',
+  as_of: '2026-11-01',
+  verdict: verdictFigures(OLD_PLAN, TODAY)!,
+  inputs: roundTrip(storedInputs(OLD_PLAN, [OLD_REQUEST])),
+  change: null,
+};
+
+const ready = (input: PlanInput, req: ForecastRequest): SavedPlan => ({
+  kind: 'ready',
+  owner: 'alex',
+  partner: '',
+  settings: {},
+  plan: input,
+  forecasts: input.people.map((person) => person.forecast),
+  requests: [req],
+});
+
+beforeEach(() => {
+  holdings = 112_000;
+  api.recordPlanVerdict.mockResolvedValue({ stored: true, recorded_at: 'now' });
+  vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+});
+
+afterEach(() => {
+  vi.clearAllMocks();
+  vi.restoreAllMocks();
+});
+
+describe('splitting the verdict change by cause (#12079)', () => {
+  it('splits a changed plan into causes that add up to the whole change', async () => {
+    const before = verdictFigures(OLD_PLAN, TODAY)!;
+    const after = verdictFigures(NEW_PLAN, TODAY)!;
+    const raw = await splitVerdictChange(
+      { lowest: before.lowest_balance_gbp, inputs: BASELINE.inputs },
+      FLOWS,
+      { plan: NEW_PLAN, lowest: after.lowest_balance_gbp },
+      deps()
+    );
+    const change = after.lowest_balance_gbp - before.lowest_balance_gbp;
+    expect(Math.abs(change)).toBeGreaterThan(1_000);
+    expect(sum(raw)).toBeCloseTo(change, 6);
+    // Re-running last time's inputs on the same day gives last time's verdict.
+    expect(raw.time).toBeCloseTo(0, 6);
+    expect(raw.ledger).toBeGreaterThan(0);
+    expect(raw.markets).toBeGreaterThan(0);
+    expect(raw.spending).toBeLessThan(0);
+    expect(raw.assumptions).not.toBeCloseTo(0, 0);
+
+    const { total, parts } = wholePoundParts(raw);
+    expect(total).toBe(Math.round(change));
+    expect(sum(parts)).toBe(total);
+  });
+
+  it('stores the verdict Pension Forecast shows, with the change and its parts', async () => {
+    api.getPlanVerdictBaseline.mockResolvedValue({
+      baseline: BASELINE,
+      flows: FLOWS,
+    });
+    const change = await trackPlanVerdict(ready(NEW_PLAN, NEW_REQUEST), deps());
+
+    const { outlook } = planVerdict(NEW_PLAN, TODAY);
+    const [owner, stored] = api.recordPlanVerdict.mock.calls[0];
+    expect(owner).toBe('alex');
+    expect(stored.verdict).toMatchObject({
+      run_out_year: outlook!.runOutYear,
+      lowest_balance_gbp: outlook!.lowest.balance,
+      lowest_year: outlook!.lowest.year,
+      starting_savings_gbp: 45_000,
+      pension_pots_gbp: 112_000,
+    });
+    expect(stored.inputs).toEqual(storedInputs(NEW_PLAN, [NEW_REQUEST]));
+    expect(stored.inputs.people[0]).not.toHaveProperty('name');
+    expect(stored.change).toEqual({
+      previous_recorded_at: BASELINE.recorded_at,
+      change_gbp: change!.change_gbp,
+      parts_gbp: change!.parts_gbp,
+    });
+    expect(sum(change!.parts_gbp!)).toBe(change!.change_gbp);
+    expect(verdictUnchanged(change!)).toBe(false);
+  });
+
+  it('says the verdict is unchanged when nothing changed', async () => {
+    holdings = 100_000;
+    api.getPlanVerdictBaseline.mockResolvedValue({
+      baseline: BASELINE,
+      flows: { alex: { pension_gbp: 0, savings_gbp: 0, skipped: 0 } },
+    });
+    const change = await trackPlanVerdict(ready(OLD_PLAN, OLD_REQUEST), deps());
+    expect(change!.change_gbp).toBe(0);
+    expect(
+      Object.values(change!.parts_gbp!).every((value) => value === 0)
+    ).toBe(true);
+    expect(verdictUnchanged(change!)).toBe(true);
+    const [line] = verdictChangeText(i18n.t, change!, 'en-GB');
+    expect(line).toMatch(/^Retirement plan unchanged since /);
+  });
+
+  it('still shows and stores the change when it cannot be split', async () => {
+    api.getPlanVerdictBaseline.mockResolvedValue({
+      baseline: { ...BASELINE, inputs: { version: 0 } },
+      flows: {},
+    });
+    const change = await trackPlanVerdict(ready(NEW_PLAN, NEW_REQUEST), deps());
+    expect(change!.parts_gbp).toBeNull();
+    expect(change!.change_gbp).toBe(
+      Math.round(
+        verdictFigures(NEW_PLAN, TODAY)!.lowest_balance_gbp -
+          BASELINE.verdict.lowest_balance_gbp
+      )
+    );
+    expect(api.recordPlanVerdict.mock.calls[0][1].change.parts_gbp).toBeNull();
+
+    // A re-run the backend refuses leaves the change unsplit too.
+    api.getPlanVerdictBaseline.mockResolvedValue({
+      baseline: BASELINE,
+      flows: FLOWS,
+    });
+    const failing = {
+      ...deps(),
+      forecast: () => Promise.reject(new Error('400')),
+    };
+    expect(
+      (await trackPlanVerdict(ready(NEW_PLAN, NEW_REQUEST), failing))!.parts_gbp
+    ).toBeNull();
+  });
+
+  it('stores the first verdict with no change, and survives the store being down', async () => {
+    api.getPlanVerdictBaseline.mockRejectedValue(new Error('offline'));
+    api.recordPlanVerdict.mockRejectedValue(new Error('offline'));
+    await expect(
+      trackPlanVerdict(ready(NEW_PLAN, NEW_REQUEST), deps())
+    ).resolves.toBeNull();
+    expect(api.recordPlanVerdict.mock.calls[0][1].change).toBeNull();
+  });
+
+  it('does nothing without a plan to run', async () => {
+    const saved: SavedPlan = { kind: 'error', owner: 'alex', message: 'x' };
+    await expect(trackPlanVerdict(saved, deps())).resolves.toBeNull();
+    await expect(
+      trackPlanVerdict({ ...ready(NEW_PLAN, NEW_REQUEST), plan: null }, deps())
+    ).resolves.toBeNull();
+    expect(api.getPlanVerdictBaseline).not.toHaveBeenCalled();
+    expect(api.recordPlanVerdict).not.toHaveBeenCalled();
+  });
+});
+
+describe('verdict change wording (#12079)', () => {
+  const change = {
+    since: '2026-11-01',
+    previous: {
+      run_out_year: 2061,
+      end_year: 2065,
+      lowest_balance_gbp: -2_400,
+    },
+    current: {
+      run_out_year: null,
+      end_year: 2065,
+      lowest_balance_gbp: 1_100.4,
+    },
+    change_gbp: 3_500,
+    parts_gbp: {
+      time: 0,
+      ledger: 1_000,
+      markets: 3_000,
+      spending: -500,
+      assumptions: 0,
+    },
+  };
+
+  it('states the old and new verdict and the change by cause, in that order', () => {
+    expect(verdictChangeText(i18n.t, change, 'en-GB')).toEqual([
+      'Retirement plan: the savings last to 2065, with a lowest balance of £1,100 (on 1 Nov 2026: the savings run out in 2061, -£2,400).',
+      'The lowest balance changed by +£3,500: contributions and withdrawals +£1,000, markets +£3,000, spending changes -£500.',
+    ]);
+  });
+
+  it('spells the month out, so a bare language code reads unambiguously', () => {
+    // i18next reports `en`, which Intl treats as US English: a numeric date
+    // would read 1 November as "11/1".
+    expect(verdictChangeText(i18n.t, change, 'en')[0]).toContain(
+      '(on Nov 1, 2026:'
+    );
+  });
+
+  it('says when the causes could not be split', () => {
+    expect(
+      verdictChangeText(i18n.t, { ...change, parts_gbp: null }, 'en-GB')[1]
+    ).toBe(
+      'The lowest balance changed by +£3,500; the causes could not be split.'
+    );
+  });
+
+  it('rounds parts to pounds that still add up to the total', () => {
+    const { total, parts } = wholePoundParts({
+      time: 0.4,
+      ledger: 0.4,
+      markets: 0.4,
+      spending: 0,
+      assumptions: -0.2,
+    });
+    expect(total).toBe(1);
+    expect(VERDICT_PARTS.reduce((s, key) => s + parts[key], 0)).toBe(1);
+    expect(
+      wholePoundParts({
+        time: -0.2,
+        ledger: 0,
+        markets: 0,
+        spending: 0,
+        assumptions: 0,
+      })
+    ).toEqual({
+      total: 0,
+      parts: { time: 0, ledger: 0, markets: 0, spending: 0, assumptions: 0 },
+    });
+  });
+});

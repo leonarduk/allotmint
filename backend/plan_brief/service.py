@@ -13,6 +13,7 @@ import uuid
 from pathlib import Path
 from typing import Any, Optional
 
+from backend.common import plan_verdict
 from backend.common import portfolio as portfolio_mod
 from backend.common.allocation_policy import load_allocation_policy
 from backend.common.investment_plan import load_plan
@@ -48,6 +49,11 @@ async def run_brief(
     # second run on the same day doesn't report an empty window.
     previous = next((b for b in store.list_briefs(owner, data_root) if str(b.get("as_of")) < today.isoformat()), None)
     facts = build_facts(plan, portfolio, policy, transactions, today, previous)
+    # How the retirement plan's verdict moved over the same window, from the
+    # verdicts the Dashboard stored (#12079); null when none was stored since.
+    facts["retirement_verdict"] = plan_verdict.change_since(
+        plan_verdict.load_snapshots(owner, data_root), dt.date.fromisoformat(facts["changes"]["since"])
+    )
 
     narrative = await run_agent(
         plan, facts, today=today.isoformat(), cfg=cfg, mcp_server_url=mcp_server_url, chat_turn=chat_turn

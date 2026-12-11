@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '@/i18n';
@@ -16,6 +16,7 @@ vi.mock('@/api', () => mocks);
 
 import { SinceLastVisitDigest } from '@/components/SinceLastVisitDigest';
 import { LAST_VISIT_KEY_PREFIX } from '@/lib/lastVisitStore';
+import { publishPlanVerdictChange } from '@/lib/planVerdictFeed';
 
 const DAY = 24 * 60 * 60 * 1000;
 const KEY = `${LAST_VISIT_KEY_PREFIX}family`;
@@ -58,6 +59,7 @@ describe('SinceLastVisitDigest', () => {
 
   afterEach(() => {
     vi.clearAllMocks();
+    publishPlanVerdictChange(null);
   });
 
   describe('without a signed-in user (localStorage)', () => {
@@ -121,6 +123,31 @@ describe('SinceLastVisitDigest', () => {
       const card = await screen.findByRole('region', { name: title() });
       expect(card).not.toHaveTextContent('VOD.L crossed your threshold');
       expect(card).toHaveTextContent(i18n.t('sinceLastVisit.nothingChanged', { days: 7 }));
+    });
+
+    it('adds how the retirement plan verdict moved, once the plan status has it (#12079)', async () => {
+      storeLocalVisit(Date.now() - 3 * DAY);
+      render(<SinceLastVisitDigest slug="family" accounts={accounts} />);
+      const card = await screen.findByRole('region', { name: title() });
+      // The plan runs in the background, so the card shows without it first.
+      expect(screen.queryByTestId('since-last-visit-plan')).not.toBeInTheDocument();
+
+      act(() =>
+        publishPlanVerdictChange({
+          since: '2026-11-01',
+          previous: { run_out_year: 2061, end_year: 2065, lowest_balance_gbp: -2_400 },
+          current: { run_out_year: null, end_year: 2065, lowest_balance_gbp: 1_100 },
+          change_gbp: 3_500,
+          parts_gbp: { time: 0, ledger: 1_000, markets: 3_000, spending: -500, assumptions: 0 },
+        })
+      );
+      const line = await screen.findByTestId('since-last-visit-plan');
+      expect(card).toContainElement(line);
+      expect(line).toHaveTextContent('the savings last to 2065');
+      expect(line).toHaveTextContent('the savings run out in 2061');
+      expect(line).toHaveTextContent(
+        'changed by +£3,500: contributions and withdrawals +£1,000, markets +£3,000, spending changes -£500.'
+      );
     });
 
     it('explains an empty digest instead of rendering blank', async () => {

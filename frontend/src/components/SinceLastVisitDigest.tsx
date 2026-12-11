@@ -11,6 +11,8 @@ import {
   type SinceLastVisitDigest as Digest,
 } from '../lib/sinceLastVisit';
 import { recordDismissal, recordVisit, type VisitSource } from '../lib/lastVisitStore';
+import { verdictChangeText } from '../lib/planVerdictChange';
+import { usePlanVerdictChange } from '../lib/planVerdictFeed';
 
 const MOVERS_FETCH_LIMIT = 10;
 
@@ -28,9 +30,12 @@ type Props = {
 /**
  * Dismissible "since you were last here" card (#7835). It fetches only once
  * the portfolio has loaded, so it never delays the dashboard's first paint.
+ * The retirement plan line (#12079) arrives later still, from the Dashboard's
+ * plan status, which runs the saved plan in the background.
  */
 export function SinceLastVisitDigest({ slug, accounts }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const planChange = usePlanVerdictChange();
   const [since, setSince] = useState<number | null>(null);
   const [source, setSource] = useState<VisitSource>('local');
   const [digest, setDigest] = useState<Digest | null>(null);
@@ -175,6 +180,11 @@ export function SinceLastVisitDigest({ slug, accounts }: Props) {
                       })}
               </li>
             </ul>
+          )}
+          {planChange && (
+            <p data-testid="since-last-visit-plan">
+              {verdictChangeText(t, planChange, i18n.language).join(' ')}
+            </p>
           )}
         </div>
         <button type="button" onClick={dismiss} className="shrink-0">

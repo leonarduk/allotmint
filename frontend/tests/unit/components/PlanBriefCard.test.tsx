@@ -174,6 +174,54 @@ describe('PlanBriefCard', () => {
     expect(screen.getByText(DISCLAIMER)).toBeInTheDocument();
   });
 
+  it('states how the retirement verdict moved over the brief (#12079)', async () => {
+    mockGetLatest.mockResolvedValue(
+      makeBrief({
+        retirement_verdict: {
+          since: '2026-09-09',
+          as_of: '2026-10-05',
+          previous: {
+            run_out_year: null,
+            end_year: 2070,
+            lowest_balance_gbp: 1_000,
+          },
+          current: {
+            run_out_year: null,
+            end_year: 2070,
+            lowest_balance_gbp: 1_250.4,
+          },
+          change_gbp: 250.4,
+          parts_gbp: {
+            time: 0,
+            ledger: 100,
+            markets: 150,
+            spending: 0,
+            assumptions: 0,
+          },
+          unexplained_gbp: 0.4,
+        },
+      })
+    );
+    render(<PlanBriefCard owner="alex" />, { wrapper: MemoryRouter });
+    const line = await screen.findByTestId('plan-brief-retirement');
+    // Built with Intl, as the card is: short month names vary by ICU version.
+    const since = new Intl.DateTimeFormat('en-GB', {
+      dateStyle: 'medium',
+    }).format(new Date(2026, 8, 9));
+    expect(line).toHaveTextContent(
+      `Retirement plan: the savings last to 2070, with a lowest balance of £1,250 (on ${since}: the savings last to 2070, £1,000). The lowest balance changed by +£250: contributions and withdrawals +£100, markets +£150.`
+    );
+  });
+
+  it('has no retirement line on a brief without one', async () => {
+    mockGetLatest.mockResolvedValue(makeBrief());
+    render(<PlanBriefCard owner="alex" />, { wrapper: MemoryRouter });
+    await screen.findByText(/6\.0pp above its 60% target/);
+    expect(
+      screen.queryByTestId('plan-brief-retirement')
+    ).not.toBeInTheDocument();
+  });
+
   it('shows an empty state on 404 and runs a brief on demand', async () => {
     mockGetLatest.mockRejectedValue(
       Object.assign(new Error('not found'), { status: 404 })

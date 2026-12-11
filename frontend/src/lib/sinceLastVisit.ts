@@ -12,7 +12,9 @@ import { normalizeDisplayCurrency } from './money';
 /**
  * A visit ends after this long without the dashboard being opened, so a
  * reload (or React StrictMode's double effect) keeps comparing against the
- * same previous visit instead of "two seconds ago".
+ * same previous visit instead of "two seconds ago". The stored retirement
+ * verdicts use the same gap (``SESSION_GAP`` in backend/common/plan_verdict.py,
+ * #12079), so the plan line compares with the visit before too.
  */
 export const VISIT_SESSION_GAP_MS = 60 * 60 * 1000;
 

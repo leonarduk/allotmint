@@ -94,7 +94,56 @@ def fallback_prose(facts: Mapping[str, Any]) -> str:
         parts.append(f"The plan review was due on {review['next_review']}.")
     if facts["stale_evidence"]:
         parts.append(f"{len(facts['stale_evidence'])} evidence item(s) are more than six months old.")
+    verdict = verdict_sentence(facts.get("retirement_verdict"))
+    if verdict:
+        parts.append(verdict)
     return " ".join(parts)
+
+
+_VERDICT_PART_LABELS = {
+    "time": "time passing and recalculation",
+    "ledger": "contributions and withdrawals",
+    "markets": "markets",
+    "spending": "spending changes",
+    "assumptions": "changed assumptions",
+    "unexplained": "not split",
+}
+
+
+def _fmt_balance(value: float) -> str:
+    """Whole pounds with the sign before the £ (a balance below zero is a shortfall)."""
+    return f"{'-' if round(value) < 0 else ''}£{abs(value):,.0f}"
+
+
+def _fmt_signed_gbp(value: float) -> str:
+    return f"{'+' if round(value) > 0 else ''}{_fmt_balance(value)}"
+
+
+def _verdict_outcome(verdict: Mapping[str, Any]) -> str:
+    if verdict.get("run_out_year") is not None:
+        return f"the savings run out in {verdict['run_out_year']}"
+    return f"the savings last to {verdict['end_year']}"
+
+
+def verdict_sentence(change: Optional[Mapping[str, Any]]) -> Optional[str]:
+    """The retirement verdict's move since the last brief (#12079), or None without one."""
+    if not change:
+        return None
+    previous, current = change["previous"], change["current"]
+    sentence = (
+        f"Retirement plan: {_verdict_outcome(current)}, lowest balance "
+        f"{_fmt_balance(current['lowest_balance_gbp'])} (on {change['since']}: {_verdict_outcome(previous)}, "
+        f"{_fmt_balance(previous['lowest_balance_gbp'])})."
+    )
+    parts = {**change["parts_gbp"], "unexplained": change.get("unexplained_gbp", 0.0)}
+    named = [
+        f"{label} {_fmt_signed_gbp(parts[key])}"
+        for key, label in _VERDICT_PART_LABELS.items()
+        if round(parts.get(key, 0.0)) != 0
+    ]
+    if named:
+        sentence += f" The lowest balance changed by {_fmt_signed_gbp(change['change_gbp'])}: {', '.join(named)}."
+    return sentence
 
 
 def _extract_json(reply: str) -> Optional[dict]:

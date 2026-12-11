@@ -4812,6 +4812,22 @@
     "dividendsUnavailable": "Los dividendos no están disponibles ahora.",
     "dismiss": "Descartar"
   },
+  "planVerdict": {
+    "lastsTo": "los ahorros duran hasta {{year}}",
+    "runsOut": "los ahorros se agotan en {{year}}",
+    "unchanged": "Plan de jubilación sin cambios desde el {{date}}: {{outcome}}, con un saldo más bajo de {{lowest}}.",
+    "changed": "Plan de jubilación: {{outcome}}, con un saldo más bajo de {{lowest}} (el {{date}}: {{previousOutcome}}, {{previousLowest}}).",
+    "causes": "El saldo más bajo cambió en {{change}}: {{parts}}.",
+    "noCauses": "El saldo más bajo cambió en {{change}}; no se pudieron separar las causas.",
+    "part": {
+      "time": "paso del tiempo y nuevo cálculo {{amount}}",
+      "ledger": "aportaciones y retiradas {{amount}}",
+      "markets": "mercados {{amount}}",
+      "spending": "cambios en el gasto {{amount}}",
+      "assumptions": "supuestos cambiados {{amount}}",
+      "unexplained": "sin desglosar {{amount}}"
+    }
+  },
   "reportingCurrency": {
     "converted": "Importes en {{currency}}, convertidos desde GBP al tipo de hoy (1 {{currency}} = £{{rate}}).",
     "unavailable": "No hay ningún tipo GBP guardado para {{currency}}, así que los importes se muestran en GBP."

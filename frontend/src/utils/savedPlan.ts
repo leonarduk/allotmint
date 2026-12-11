@@ -51,7 +51,7 @@ export function careerPathId(saved?: string): CareerPathId {
     : 'balanced';
 }
 
-type ForecastRequest = Parameters<typeof getPensionForecast>[0];
+export type ForecastRequest = Parameters<typeof getPensionForecast>[0];
 
 /**
  * The plan owner's forecast request. `overrides` carry what the page's inputs
@@ -239,6 +239,8 @@ export type SavedPlan =
       plan: PlanInput | null;
       /** The owner's own forecast response. */
       forecasts: PensionForecastResponse[];
+      /** The forecast request sent for each person, in the same order. */
+      requests: ForecastRequest[];
     }
   /** A contribution set as a share of a salary that is not entered. */
   | { kind: 'needsSalary'; owner: string; settings: PensionForecastSettings }
@@ -286,22 +288,22 @@ export async function loadSavedPlan(
       partnerSettings
     );
     const growth = CAREER_PATH_GROWTH_PCT[careerPathId(settings.career_path)];
-    const [own, partnerForecast, isas] = await Promise.all([
-      getPensionForecast(
-        ownForecastRequest(owner, settings, monthlySpending, {
-          retirementAge:
-            settings.retirement_age ?? ownProfile?.state_pension_age,
-        })
-      ),
+    const ownRequest = ownForecastRequest(owner, settings, monthlySpending, {
+      retirementAge: settings.retirement_age ?? ownProfile?.state_pension_age,
+    });
+    const partnerRequest =
       partner && partnerSettings
-        ? getPensionForecast(
-            partnerForecastRequest(
-              partner,
-              partnerSettings,
-              partnerProfile?.state_pension_age,
-              growth
-            )
-          ).catch((ex: unknown) => {
+        ? partnerForecastRequest(
+            partner,
+            partnerSettings,
+            partnerProfile?.state_pension_age,
+            growth
+          )
+        : null;
+    const [own, partnerForecast, isas] = await Promise.all([
+      getPensionForecast(ownRequest),
+      partnerRequest
+        ? getPensionForecast(partnerRequest).catch((ex: unknown) => {
             throw new Error(`${ownerName(owners, partner)}: ${message(ex)}`);
           })
         : null,
@@ -310,7 +312,8 @@ export async function loadSavedPlan(
     const people = [
       cashflowPerson(owner, ownerName(owners, owner), own, settings),
     ];
-    if (partnerForecast && partnerSettings) {
+    const requests = [ownRequest];
+    if (partnerForecast && partnerSettings && partnerRequest) {
       people.push(
         cashflowPerson(
           partner,
@@ -319,6 +322,7 @@ export async function loadSavedPlan(
           partnerSettings
         )
       );
+      requests.push(partnerRequest);
     }
     return {
       kind: 'ready',
@@ -329,6 +333,7 @@ export async function loadSavedPlan(
         ? { people, budget, isas, targetAnnual: monthlySpending * 12, drawdown }
         : null,
       forecasts: people.map((person) => person.forecast),
+      requests,
     };
   } catch (ex) {
     // Worded as the page words a failed forecast.

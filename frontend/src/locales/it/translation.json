@@ -4812,6 +4812,22 @@
     "dividendsUnavailable": "I dividendi non sono al momento disponibili.",
     "dismiss": "Chiudi"
   },
+  "planVerdict": {
+    "lastsTo": "i risparmi durano fino al {{year}}",
+    "runsOut": "i risparmi si esauriscono nel {{year}}",
+    "unchanged": "Piano pensionistico invariato dal {{date}}: {{outcome}}, con un saldo più basso di {{lowest}}.",
+    "changed": "Piano pensionistico: {{outcome}}, con un saldo più basso di {{lowest}} (il {{date}}: {{previousOutcome}}, {{previousLowest}}).",
+    "causes": "Il saldo più basso è variato di {{change}}: {{parts}}.",
+    "noCauses": "Il saldo più basso è variato di {{change}}; non è stato possibile separare le cause.",
+    "part": {
+      "time": "tempo trascorso e nuovo calcolo {{amount}}",
+      "ledger": "versamenti e prelievi {{amount}}",
+      "markets": "mercati {{amount}}",
+      "spending": "spese modificate {{amount}}",
+      "assumptions": "ipotesi modificate {{amount}}",
+      "unexplained": "non ripartito {{amount}}"
+    }
+  },
   "reportingCurrency": {
     "converted": "Importi in {{currency}}, convertiti da GBP al tasso odierno (1 {{currency}} = £{{rate}}).",
     "unavailable": "Nessun tasso GBP memorizzato per {{currency}}, quindi gli importi sono mostrati in GBP."

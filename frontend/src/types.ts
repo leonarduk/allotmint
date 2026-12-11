@@ -2307,10 +2307,28 @@ export interface PlanBrief {
     sales_gbp: number;
     big_movers: { ticker: string; change_pct: number }[];
   };
+  /**
+   * How the saved retirement plan's verdict moved since `since` (#12079),
+   * from the verdicts the Dashboard stored; null (or absent on older briefs)
+   * when none was stored in the window.
+   */
+  retirement_verdict?: PlanBriefVerdictChange | null;
   triggers: PlanBriefTrigger[];
   prose: string;
   prose_source: 'agent' | 'deterministic';
   disclaimer: string;
+}
+
+/** The retirement verdict's move over a brief's window (#12079). */
+export interface PlanBriefVerdictChange {
+  since: string;
+  as_of: string;
+  previous: { run_out_year: number | null; end_year: number; lowest_balance_gbp: number };
+  current: { run_out_year: number | null; end_year: number; lowest_balance_gbp: number };
+  change_gbp: number;
+  parts_gbp: Record<'time' | 'ledger' | 'markets' | 'spending' | 'assumptions', number>;
+  /** What the stored parts don't explain, so the parts and this add up to the change. */
+  unexplained_gbp: number;
 }
 
 export interface PlanBriefSummary {

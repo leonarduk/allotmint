@@ -1,0 +1,229 @@
+"""Stored retirement-plan verdicts, for "since last visit" and the plan brief (#12079).
+
+Each time the Dashboard works out the saved plan's verdict (the plan status,
+#12071) the browser records it here: the figures (the year the savings last to
+or run out, the lowest balance), the inputs they were worked out from, and,
+when there was an earlier verdict, the change in the lowest balance split by
+cause. The browser does the arithmetic, so the verdict is the same calculation
+as Pension Forecast (``frontend/src/utils/savedPlan.ts``); this module only
+stores snapshots, reports the money paid in and out since one was taken, and
+adds stored changes up for the monthly brief.
+
+Snapshots live in one JSON document per owner, ``<base>/<owner>.json`` as
+``{"owner": ..., "snapshots": [...]}``, oldest first, capped at
+:data:`MAX_SNAPSHOTS`. ``<base>`` is ``PLAN_VERDICTS_URI`` when set
+(``s3://<bucket>/plan_verdicts`` in AWS) and otherwise
+``<data_root>/plan_verdicts`` beside ``plan_briefs/``.
+
+One snapshot per visit: a snapshot recorded within :data:`SESSION_GAP` of the
+latest replaces it, so a reload compares with the visit before rather than
+with itself a minute ago. The same gap picks the baseline: the latest snapshot
+older than it, which is exactly the one the next snapshot follows.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import math
+import os
+import re
+from pathlib import Path
+from typing import Any, Iterable, Mapping, Optional
+from urllib.parse import urlparse
+
+from backend.common.path_utils import safe_join
+from backend.common.pension import is_defined_benefit_account, is_defined_contribution_account
+from backend.common.storage import FileJSONStorage, JSONStorage, S3JSONStorage
+
+PLAN_VERDICTS_DIRNAME = "plan_verdicts"
+PLAN_VERDICTS_URI_ENV = "PLAN_VERDICTS_URI"
+#: Roughly a year of weekly visits; the brief only needs the last month.
+MAX_SNAPSHOTS = 60
+#: Must match ``VISIT_SESSION_GAP_MS`` in ``frontend/src/lib/sinceLastVisit.ts``.
+SESSION_GAP = dt.timedelta(hours=1)
+#: The causes, in the order the browser swaps them (time first, assumptions last).
+PART_KEYS = ("time", "ledger", "markets", "spending", "assumptions")
+
+# Same owner-id shape as backend/plan_brief/store.py.
+_OWNER_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._ -]{0,63}$")
+_FLOW_SIGNS = {"DEPOSIT": 1.0, "TRANSFER_IN": 1.0, "WITHDRAWAL": -1.0, "TRANSFER_OUT": -1.0}
+
+
+def _storage(owner: str, data_root: Path) -> JSONStorage:
+    if not _OWNER_RE.match(owner or ""):
+        raise ValueError(f"Invalid owner id {owner!r}")
+    uri = os.getenv(PLAN_VERDICTS_URI_ENV, "").strip()
+    if uri.startswith("s3://"):
+        parsed = urlparse(uri)
+        prefix = parsed.path.strip("/")
+        return S3JSONStorage(bucket=parsed.netloc, key=f"{prefix}/{owner}.json" if prefix else f"{owner}.json")
+    base = Path(uri) if uri else Path(data_root) / PLAN_VERDICTS_DIRNAME
+    return FileJSONStorage(safe_join(base, f"{owner}.json"))
+
+
+def _instant(value: Any) -> Optional[dt.datetime]:
+    """An aware UTC datetime from a stored ISO instant, or None."""
+    try:
+        parsed = dt.datetime.fromisoformat(str(value))
+    except ValueError:
+        return None
+    return parsed if parsed.tzinfo else parsed.replace(tzinfo=dt.timezone.utc)
+
+
+def load_snapshots(owner: str, data_root: Path) -> list[dict[str, Any]]:
+    """Every stored snapshot for ``owner`` with a readable ``recorded_at``, oldest first."""
+    stored = _storage(owner, data_root).load().get("snapshots") or []
+    snapshots = [s for s in stored if isinstance(s, dict) and _instant(s.get("recorded_at"))]
+    return sorted(snapshots, key=lambda s: _instant(s["recorded_at"]))  # type: ignore[arg-type,return-value]
+
+
+def baseline(owner: str, data_root: Path, now: dt.datetime) -> Optional[dict[str, Any]]:
+    """The latest snapshot older than :data:`SESSION_GAP`: what this visit is compared with."""
+    cutoff = now - SESSION_GAP
+    earlier = [s for s in load_snapshots(owner, data_root) if _instant(s["recorded_at"]) <= cutoff]  # type: ignore[operator]
+    return earlier[-1] if earlier else None
+
+
+def save_snapshot(owner: str, data_root: Path, snapshot: Mapping[str, Any], now: dt.datetime) -> dict[str, Any]:
+    """Store ``snapshot`` stamped with ``now``; returns what was stored.
+
+    Replaces the latest snapshot when that one is less than :data:`SESSION_GAP`
+    old. Not locked (read-modify-write), like the plan brief store: two tabs
+    saving at the same moment can drop one snapshot, and the next visit
+    records a new one.
+    """
+    stamped = {**dict(snapshot), "recorded_at": now.isoformat(timespec="seconds"), "as_of": now.date().isoformat()}
+    snapshots = load_snapshots(owner, data_root)
+    if snapshots and now - _instant(snapshots[-1]["recorded_at"]) < SESSION_GAP:  # type: ignore[operator]
+        snapshots.pop()
+    snapshots.append(stamped)
+    _storage(owner, data_root).save({"owner": owner, "snapshots": snapshots[-MAX_SNAPSHOTS:]})
+    return stamped
+
+
+# --------------------------------------------------------------------------- ledger
+
+
+def _is_savings_account(account: str) -> bool:
+    """The accounts the forecast counts as savings (``frontend/src/utils/isaSavings.ts``).
+
+    Neither a pension pot nor a defined benefit scheme, and not a Junior ISA
+    (the child's money).
+    """
+    if is_defined_contribution_account(account) or is_defined_benefit_account(account):
+        return False
+    return "jisa" not in re.split(r"[^a-z0-9]+", account.strip().lower())
+
+
+def _row_date(tx: Mapping[str, Any]) -> Optional[dt.date]:
+    try:
+        return dt.date.fromisoformat(str(tx.get("date"))[:10])
+    except ValueError:
+        return None
+
+
+def _gbp(tx: Mapping[str, Any]) -> Optional[float]:
+    """The row's GBP amount: ``amount_minor`` pence on a GBP row, else units at the GBP price."""
+
+    def finite(value: Any) -> Optional[float]:
+        try:
+            number = float(value)
+        except (TypeError, ValueError):
+            return None
+        return number if math.isfinite(number) else None
+
+    if str(tx.get("currency") or "GBP").upper() == "GBP":
+        minor = finite(tx.get("amount_minor"))
+        if minor is not None:
+            return abs(minor) / 100.0
+    units, price = finite(tx.get("units")), finite(tx.get("price_gbp"))
+    return abs(units * price) if units is not None and price is not None else None
+
+
+def account_flows_between(transactions: Iterable[Mapping[str, Any]], after: dt.date, until: dt.date) -> dict[str, Any]:
+    """Net money paid into pension pots and into savings in ``(after, until]``.
+
+    ``transactions`` are one owner's rows tagged with ``account``
+    (:func:`backend.plan_brief.drift.load_owner_transactions`). Deposits and
+    transfers in count as paid in; withdrawals and transfers out as taken out.
+    A transfer of holdings counts at its GBP value. Rows with no date or no
+    GBP amount are counted in ``skipped`` and left out.
+    """
+    totals = {"pension_gbp": 0.0, "savings_gbp": 0.0}
+    skipped = 0
+    for tx in transactions:
+        sign = _FLOW_SIGNS.get(str(tx.get("type") or tx.get("kind") or "").strip().upper())
+        if sign is None:
+            continue
+        account = str(tx.get("account") or "")
+        key = (
+            "pension_gbp"
+            if is_defined_contribution_account(account)
+            else "savings_gbp" if _is_savings_account(account) else None
+        )
+        if key is None:
+            continue
+        day, amount = _row_date(tx), _gbp(tx)
+        if day is None or amount is None:
+            skipped += 1
+        elif after < day <= until:
+            totals[key] += sign * amount
+    return {**{key: round(value, 2) for key, value in totals.items()}, "skipped": skipped}
+
+
+# --------------------------------------------------------------------------- brief
+
+
+def _lowest(snapshot: Mapping[str, Any]) -> Optional[float]:
+    value = (snapshot.get("verdict") or {}).get("lowest_balance_gbp")
+    return float(value) if isinstance(value, (int, float)) and math.isfinite(value) else None
+
+
+def _parts(change: Any) -> Optional[dict[str, float]]:
+    parts = change.get("parts_gbp") if isinstance(change, Mapping) else None
+    if not isinstance(parts, Mapping):
+        return None
+    values = {key: parts.get(key, 0) for key in PART_KEYS}
+    if not all(isinstance(v, (int, float)) and math.isfinite(v) for v in values.values()):
+        return None
+    return {key: float(value) for key, value in values.items()}
+
+
+def change_since(snapshots: list[dict[str, Any]], since: dt.date) -> Optional[dict[str, Any]]:
+    """How the verdict moved from the snapshot at or before ``since`` to the latest one.
+
+    The parts are the stored per-visit parts added up, so they are the same
+    figures the digest showed. A step whose snapshot has no parts for its
+    predecessor (the split failed, or a snapshot in between was lost) goes
+    into ``unexplained_gbp`` instead, so the parts and it still add up to the
+    change. The starting snapshot is the earliest one when none is that old.
+    None when no snapshot was recorded after the starting one.
+    """
+    usable = [s for s in snapshots if _lowest(s) is not None]
+    if len(usable) < 2:
+        return None
+    start = max((i for i, s in enumerate(usable) if str(s.get("as_of", "")) <= since.isoformat()), default=0)
+    if start == len(usable) - 1:
+        return None
+    parts = dict.fromkeys(PART_KEYS, 0.0)
+    for previous, current in zip(usable[start:], usable[start + 1 :]):
+        change = current.get("change")
+        step = _parts(change)
+        # Parts worked out against another snapshot don't explain this step.
+        if step is not None and change.get("previous_recorded_at") == previous.get("recorded_at"):
+            for key in PART_KEYS:
+                parts[key] += step[key]
+    first, last = usable[start], usable[-1]
+    total = round(_lowest(last) - _lowest(first), 2)  # type: ignore[operator]
+    rounded = {key: round(value, 2) for key, value in parts.items()}
+    return {
+        "since": first.get("as_of"),
+        "as_of": last.get("as_of"),
+        "previous": first.get("verdict"),
+        "current": last.get("verdict"),
+        "change_gbp": total,
+        "parts_gbp": rounded,
+        # Whatever the stored parts don't explain (steps with no split, and
+        # rounding), so the parts and this always add up to the change.
+        "unexplained_gbp": round(total - sum(rounded.values()), 2),
+    }

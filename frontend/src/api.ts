@@ -3867,6 +3867,7 @@ export const getPensionForecast = ({
   desiredIncomeAnnual,
   investmentGrowthPct,
   dbPensions,
+  pensionPotGbp,
 }: {
   owner: string;
   deathAge: number;
@@ -3877,6 +3878,8 @@ export const getPensionForecast = ({
   desiredIncomeAnnual?: number;
   investmentGrowthPct?: number;
   dbPensions?: PensionDbScheme[];
+  /** Project this pot instead of today's holdings (#12079 re-runs a stored plan). */
+  pensionPotGbp?: number;
 }) => {
   const params = new URLSearchParams({
     owner,
@@ -3906,10 +3909,80 @@ export const getPensionForecast = ({
       `${scheme.annual_income_gbp}:${scheme.normal_retirement_age}`,
     );
   }
+  if (pensionPotGbp !== undefined) {
+    params.set("pension_pot_gbp", String(pensionPotGbp));
+  }
   return fetchJson<PensionForecastResponse>(
     `${API_BASE}/pension/forecast?${params.toString()}`,
   );
 };
+
+// ───────────── Stored retirement-plan verdicts (#12079) ─────────────
+
+/** The figures behind a saved plan's verdict, as `savingsOutlook` works them out. */
+export interface PlanVerdictFigures {
+  /** First year the savings are below zero; null when they last. */
+  run_out_year: number | null;
+  /** The plan's last year (the year they last to). */
+  end_year: number;
+  lowest_balance_gbp: number;
+  lowest_year: number;
+  starting_savings_gbp: number;
+  pension_pots_gbp: number;
+}
+
+/** The causes the change in the lowest balance is split into, in swap order. */
+export type PlanVerdictPart = "time" | "ledger" | "markets" | "spending" | "assumptions";
+
+export interface PlanVerdictChangeRecord {
+  previous_recorded_at: string;
+  change_gbp: number;
+  /** Null when the change could not be split. */
+  parts_gbp: Record<PlanVerdictPart, number> | null;
+}
+
+export interface PlanVerdictSnapshot {
+  recorded_at: string;
+  as_of: string;
+  verdict: PlanVerdictFigures;
+  /** What the verdict was worked out from; read back by the next visit only. */
+  inputs: unknown;
+  change: PlanVerdictChangeRecord | null;
+}
+
+/** Money paid into (positive) or out of a person's pots since the baseline. */
+export interface PlanVerdictFlows {
+  pension_gbp: number;
+  savings_gbp: number;
+  skipped: number;
+}
+
+export interface PlanVerdictBaseline {
+  baseline: PlanVerdictSnapshot | null;
+  /** Per person in the baseline; null when theirs could not be read. */
+  flows: Record<string, PlanVerdictFlows | null>;
+}
+
+const planVerdictUrl = (owner: string) =>
+  `${API_BASE}/plan-verdict/${encodeURIComponent(owner)}`;
+
+/** The snapshot this visit is compared with, and the ledger since it. */
+export const getPlanVerdictBaseline = (owner: string) =>
+  fetchJson<PlanVerdictBaseline>(`${planVerdictUrl(owner)}/baseline`);
+
+/** Record this visit's verdict; a reload within the hour replaces it. */
+export const recordPlanVerdict = (
+  owner: string,
+  snapshot: {
+    verdict: PlanVerdictFigures;
+    inputs: unknown;
+    change: PlanVerdictChangeRecord | null;
+  },
+) =>
+  fetchJson<{ stored: boolean; recorded_at: string | null }>(
+    planVerdictUrl(owner),
+    jsonInit("POST", snapshot),
+  );
 
 // ───────────── Retirement readiness (#10484) ─────────────
 export interface RetirementWindow {

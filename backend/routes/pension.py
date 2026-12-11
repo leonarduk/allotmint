@@ -192,6 +192,14 @@ def pension_forecast(
         list[str] | None,
         Query(max_length=20, description="A defined benefit pension as 'annual_income:age'; repeatable"),
     ] = None,
+    pension_pot_gbp: Annotated[
+        float | None,
+        Query(
+            ge=0,
+            allow_inf_nan=False,
+            description="Start from this pot instead of today's holdings (what-if runs such as #12079's split)",
+        ),
+    ] = None,
     identity: Optional[str] = Depends(get_active_user),
 ):
     """Forecast ``owner``'s retirement income; the caller must be authorised for ``owner`` (#11346).
@@ -214,6 +222,7 @@ def pension_forecast(
         retirement_age=retirement_age,
         db_pension=db_pension,
         inflation_pct=DEFAULT_INFLATION_PCT,
+        pension_pot_gbp=pension_pot_gbp,
     )
 
 
@@ -247,6 +256,7 @@ def forecast_for_owner(
     retirement_age: int | None = None,
     db_pension: list[str] | None = None,
     inflation_pct: float = 0.0,
+    pension_pot_gbp: float | None = None,
 ) -> dict:
     """The ``/pension/forecast`` result for ``owner``, without the route's owner-access check.
 
@@ -255,6 +265,10 @@ def forecast_for_owner(
     #10510). Pot figures are nominal unless ``inflation_pct`` is given (the
     readiness run deflates them itself). Raises ``HTTPException`` for bad
     input, as the route does.
+
+    ``pension_pot_gbp`` replaces the pot read from the owner's holdings, so a
+    caller can project an earlier or hypothetical pot with the same arithmetic
+    (#12079 re-runs a stored plan with the pot it had then).
     """
     dob, current_age = _load_dob(owner, accounts_root)
 
@@ -305,11 +319,14 @@ def forecast_for_owner(
     elif accounts_root is not None:
         portfolio_args = (accounts_root,)
 
-    try:
-        portfolio = build_owner_portfolio(owner, *portfolio_args, **portfolio_kwargs)
-    except FileNotFoundError as exc:
-        raise HTTPException(status_code=404, detail=str(exc)) from exc
-    pension_pot = dc_pension_pot_gbp(portfolio.get("accounts", []))
+    if pension_pot_gbp is not None:
+        pension_pot = float(pension_pot_gbp)
+    else:
+        try:
+            portfolio = build_owner_portfolio(owner, *portfolio_args, **portfolio_kwargs)
+        except FileNotFoundError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+        pension_pot = dc_pension_pot_gbp(portfolio.get("accounts", []))
 
     db_pensions = _parse_db_pensions(db_pension or [])
     if db_income_annual is not None and db_normal_retirement_age is not None:

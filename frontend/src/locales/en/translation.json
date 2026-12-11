@@ -4805,6 +4805,22 @@
     "dividendsUnavailable": "Dividends are unavailable right now.",
     "dismiss": "Dismiss"
   },
+  "planVerdict": {
+    "lastsTo": "the savings last to {{year}}",
+    "runsOut": "the savings run out in {{year}}",
+    "unchanged": "Retirement plan unchanged since {{date}}: {{outcome}}, with a lowest balance of {{lowest}}.",
+    "changed": "Retirement plan: {{outcome}}, with a lowest balance of {{lowest}} (on {{date}}: {{previousOutcome}}, {{previousLowest}}).",
+    "causes": "The lowest balance changed by {{change}}: {{parts}}.",
+    "noCauses": "The lowest balance changed by {{change}}; the causes could not be split.",
+    "part": {
+      "time": "time passing and recalculation {{amount}}",
+      "ledger": "contributions and withdrawals {{amount}}",
+      "markets": "markets {{amount}}",
+      "spending": "spending changes {{amount}}",
+      "assumptions": "changed assumptions {{amount}}",
+      "unexplained": "not split {{amount}}"
+    }
+  },
   "reportingCurrency": {
     "converted": "Amounts in {{currency}}, translated from GBP at today's rate (1 {{currency}} = £{{rate}}).",
     "unavailable": "No GBP rate for {{currency}} is stored, so amounts are shown in GBP."

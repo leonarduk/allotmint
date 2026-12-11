@@ -53,6 +53,33 @@ def test_pension_route_uses_owner_metadata(monkeypatch):
     assert called["initial_pot"] == 150
 
 
+def test_pension_route_projects_a_given_pot_instead_of_the_holdings(monkeypatch):
+    """#12079 re-runs a stored plan with the pot it had then, with the same arithmetic."""
+    called = {}
+
+    def fake_forecast(**kwargs):
+        called.update(kwargs)
+        return {"forecast": [], "projected_pot_gbp": 0.0}
+
+    def no_portfolio(*args, **kwargs):  # pragma: no cover - must not be called
+        raise AssertionError("the holdings are not read when a pot is given")
+
+    monkeypatch.setattr(
+        "backend.routes.pension.load_person_metadata", lambda owner, root=None: PersonMetadata(dob="1980-01-01")
+    )
+    monkeypatch.setattr("backend.routes.pension.forecast_pension", fake_forecast)
+    monkeypatch.setattr("backend.routes.pension.build_owner_portfolio", no_portfolio)
+    app = create_app()
+    with TestClient(app) as client:
+        resp = client.get("/pension/forecast", params={"owner": "alice", "death_age": 90, "pension_pot_gbp": 1234.5})
+        negative = client.get("/pension/forecast", params={"owner": "alice", "death_age": 90, "pension_pot_gbp": -1})
+    assert resp.status_code == 200
+    assert called["initial_pot"] == 1234.5
+    assert resp.json()["pension_pot_gbp"] == 1234.5
+    # The app answers a failed query validation with 400.
+    assert negative.status_code == 400
+
+
 def test_pension_route_accepts_custom_retirement_age(monkeypatch):
     called = {}
 

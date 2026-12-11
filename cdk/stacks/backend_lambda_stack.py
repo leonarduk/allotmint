@@ -120,6 +120,12 @@ def _bedrock_invoke_resources(
 CHAT_HISTORY_PREFIX = "chat"
 # Saved plan-drift briefs (#10475): the plan brief Lambda's only write prefix.
 PLAN_BRIEFS_PREFIX = "plan_briefs"
+# Stored retirement-plan verdicts, one <owner>.json each (#12079,
+# backend/common/plan_verdict.py). The backend Lambda writes them on Dashboard
+# loads (bucket-wide Get/PutObject); the plan brief Lambda only reads them
+# (bucket-wide read grant). Without PLAN_VERDICTS_URI they would go to the
+# per-container /tmp/data and be lost on the next cold start.
+PLAN_VERDICTS_PREFIX = "plan_verdicts"
 # Stored retirement readiness runs (#10484, backend/retirement/history.py),
 # one JSON document per owner. Covered by the backend Lambda's bucket-wide
 # Get/PutObject grant and the quarterly RetirementReadinessLambda's put_prefix
@@ -1325,6 +1331,10 @@ class BackendLambdaStack(Stack):
             # GET/POST /plan-brief/* read and save briefs where the monthly
             # PlanBriefLambda writes them (#10475).
             "PLAN_BRIEFS_URI": f"s3://{bucket_name}/{PLAN_BRIEFS_PREFIX}",
+            # GET/POST /plan-verdict/{owner}[/baseline] (#12079):
+            # plan_verdict.py:load_snapshots/save_snapshot → S3JSONStorage
+            # get_object/put_object, covered by the bucket-wide grants below.
+            "PLAN_VERDICTS_URI": f"s3://{bucket_name}/{PLAN_VERDICTS_PREFIX}",
             "RETIREMENT_READINESS_URI": f"s3://{bucket_name}/{RETIREMENT_READINESS_PREFIX}",
             # Plans and decision journals (#11159): load_plan/save_plan and
             # load_journal/save_journal read and write <prefix>/<owner>.json
@@ -2357,6 +2367,9 @@ class BackendLambdaStack(Stack):
             "DATA_BRANCH": data_branch,
             "TIMESERIES_CACHE_BASE": f"s3://{bucket_name}/timeseries",
             "PLAN_BRIEFS_URI": f"s3://{bucket_name}/{PLAN_BRIEFS_PREFIX}",
+            # The brief reports how the stored retirement verdict moved
+            # (#12079); GetObject comes from the bucket-wide read grant below.
+            "PLAN_VERDICTS_URI": f"s3://{bucket_name}/{PLAN_VERDICTS_PREFIX}",
             "PLAN_BRIEF_SEND_EMAIL": plan_brief_send_email,
             # Plans live in S3 on AWS (#11159); without this load_plan reads the
             # empty /tmp/data/plans and every owner is "no plan" (#10525).

@@ -14,6 +14,10 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import en from '@/locales/en/translation.json';
+// Imported here, not inside a test: loading the pages is slow enough on a busy
+// machine to use up a test's time limit.
+import PensionForecast from '@/pages/PensionForecast';
+import PlanSummary from '@/pages/PlanSummary';
 
 const api = vi.hoisted(() => ({
   getOwners: vi.fn(),
@@ -118,10 +122,8 @@ function renderWithI18n(ui: ReactElement, url = '/') {
   );
 }
 
-const renderSummary = async (url = '/reports/plan-summary') => {
-  const { default: PlanSummary } = await import('@/pages/PlanSummary');
-  return renderWithI18n(<PlanSummary />, url);
-};
+const renderSummary = async (url = '/reports/plan-summary') =>
+  renderWithI18n(<PlanSummary />, url);
 
 /** The summary once its what-ifs and data checks are in. */
 async function completeSummary() {
@@ -171,8 +173,6 @@ describe('plan summary (#12100)', () => {
   });
 
   it('shows the verdict and assumptions Pension Forecast shows', async () => {
-    const { default: PensionForecast } =
-      await import('@/pages/PensionForecast');
     renderWithI18n(<PensionForecast />);
     const verdict = (await screen.findByTestId('plan-status-verdict'))
       .textContent;

@@ -95,7 +95,7 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     mode: 'group',
     simpleMenu: true,
     chatPurpose:
-      'Dashboard for a group of owners: total value, holdings, owners and accounts.',
+      'Dashboard for a group of account holders: total value, holdings, account holders and accounts.',
     chatParams: ['group'],
     routeSegment: null,
     section: 'user',
@@ -239,7 +239,7 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     // benchmark indices. A tab of the Portfolio performance page (#12003).
     mode: 'riskreturn',
     chatPurpose:
-      'Return versus volatility scatter of the group, owners, accounts and benchmarks.',
+      'Return versus volatility scatter of the group, account holders, accounts and benchmarks.',
     chatParams: ['owner', 'group'],
     routeSegment: 'returns-volatility',
     section: 'user',
@@ -422,7 +422,7 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     // Custom portfolio query, formerly the bottom half of /screener (#9853).
     mode: 'query',
     chatPurpose:
-      'Custom query over owners, tickers, dates and metrics, with shareable links.',
+      'Custom query over account holders, tickers, dates and metrics, with shareable links.',
     routeSegment: 'query',
     section: 'user',
     menuCategory: 'dashboard',
@@ -526,7 +526,7 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
   {
     mode: 'trade-compliance',
     chatPurpose:
-      'Trading compliance: holding-period and trade-limit warnings and checked trades for an owner.',
+      'Trading compliance: holding-period and trade-limit warnings and checked trades for an account holder.',
     chatParams: ['owner'],
     routeSegment: 'trade-compliance',
     section: 'user',
@@ -540,10 +540,10 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     // Internal operations console (login override, data explorer, logs,
     // config, Telegram messaging, ...). It is `section: 'support'` like the
     // other operations routes (timeseries, instrumentadmin, dataadmin,
-    // dataquality, dataexplorer) and shares their 'operations' menuCategory
-    // so it only ever surfaces alongside them once already in the
-    // operations menu, never in the end-user Settings/preferences menu
-    // (#7226). It stays deep-linkable at /support for maintainers.
+    // dataquality, dataexplorer) and shares their 'operations' menuCategory,
+    // so it is listed with them in the Admin dropdown (admins only), never in
+    // the Settings/preferences menu (#7226). It stays deep-linkable at
+    // /support.
     mode: 'support',
     chatPurpose:
       'Admin configuration console: login override, logs, config and messaging.',
@@ -667,8 +667,7 @@ export const pageManifestBySegment = new Map(
 export const MENU_CATEGORY_ORDER: Record<MenuSection, readonly MenuCategory[]> =
   {
     user: ['dashboard', 'insights', 'goals', 'preferences'],
-    // App and Logout render as top-level items in the support menu, so it
-    // has no preferences dropdown.
+    // Listed after the user categories, for the deployment admin only.
     support: ['operations'],
   };
 

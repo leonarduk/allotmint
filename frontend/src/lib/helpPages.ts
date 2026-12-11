@@ -21,14 +21,14 @@ export interface HelpCopy {
 export const HELP_COPY: HelpCopy[] = [
   {
     mode: 'group',
-    // Not app.modes.group ("Group") -- this page is titled "Dashboard" in
+    // Not app.modes.group ("Overview") -- this page is titled "Dashboard" in
     // its own right, so it needs a dedicated key rather than one that
     // already resolves to different text.
     titleKey: 'help.pages.dashboardTitle',
     titleDefault: 'Dashboard',
     descriptionKey: 'help.pages.group',
     descriptionDefault:
-      'The main overview: combined holdings, values and allocation across the owners in the selected group.',
+      'The main overview: combined holdings, values and allocation across the account holders in the selected group.',
   },
   {
     mode: 'market',
@@ -59,7 +59,7 @@ export const HELP_COPY: HelpCopy[] = [
     titleDefault: 'Portfolio performance',
     descriptionKey: 'help.pages.performance',
     descriptionDefault:
-      'How an owner or the household has done: returns over time against a benchmark, return against volatility, performance by sector, dividend income and trading costs, on five tabs.',
+      'How an account holder or the household has done: returns over time against a benchmark, return against volatility, performance by sector, dividend income and trading costs, on five tabs.',
   },
   {
     mode: 'transactions',
@@ -83,7 +83,7 @@ export const HELP_COPY: HelpCopy[] = [
     titleDefault: 'Returns vs Volatility',
     descriptionKey: 'help.pages.riskreturn',
     descriptionDefault:
-      'Each account, owner and the whole portfolio plotted by return against volatility, alongside market indices you can add or remove.',
+      'Each account, account holder and the whole portfolio plotted by return against volatility, alongside market indices you can add or remove.',
   },
   {
     mode: 'tradingcosts',
@@ -153,7 +153,7 @@ export const HELP_COPY: HelpCopy[] = [
     titleDefault: 'Custom Query',
     descriptionKey: 'help.pages.query',
     descriptionDefault:
-      'Market value or gain for your own holdings over a date range, by owner and ticker, with save, share and export.',
+      'Market value or gain for your own holdings over a date range, by account holder and ticker, with save, share and export.',
   },
   {
     mode: 'pension',
@@ -177,7 +177,7 @@ export const HELP_COPY: HelpCopy[] = [
     titleDefault: 'Trading Rules',
     descriptionKey: 'help.pages.settings',
     descriptionDefault:
-      'Per-owner trading rules: minimum holding period, monthly trade limit and instruments exempt from approval.',
+      'Trading rules for each account holder: minimum holding period, monthly trade limit and instruments exempt from approval.',
   },
   {
     mode: 'alertsettings',
@@ -209,7 +209,7 @@ export const HELP_COPY: HelpCopy[] = [
     titleDefault: 'Trading Compliance',
     descriptionKey: 'help.pages.tradeCompliance',
     descriptionDefault:
-      'Checks recorded trades against the per-owner trading rules and flags any breaches; the rules and approvals are on its Rules tab.',
+      "Checks recorded trades against each account holder's trading rules and flags any breaches; the rules and approvals are on its Rules tab.",
   },
   {
     mode: 'scenario',

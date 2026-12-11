@@ -87,7 +87,7 @@ describe("TaxTools", () => {
   it("loads the owner portfolio when an owner is selected", async () => {
     render(<TaxTools section="harvest" />, { wrapper: MemoryRouter });
 
-    await screen.findByLabelText(/portfolio owner/i);
+    await screen.findByLabelText(/account holder/i);
     await screen.findByRole("checkbox", { name: /abc/i });
 
     expect(portfolioMock).toHaveBeenCalledWith("alice");
@@ -309,7 +309,7 @@ describe("TaxTools", () => {
     render(<TaxTools section="allowances" />, { wrapper: MemoryRouter });
 
     expect(
-      await screen.findByText(/choose a portfolio owner to see their allowance usage/i),
+      await screen.findByText(/choose an account holder to see their allowance usage/i),
     ).toBeInTheDocument();
     expect(allowancesMock).not.toHaveBeenCalled();
   });
@@ -346,18 +346,18 @@ describe("TaxTools", () => {
 
     await waitFor(() => expect(setSelectedOwner).toHaveBeenCalledWith("steve"));
     expect(setSelectedOwner).not.toHaveBeenCalledWith("alex");
-    const select = screen.getByLabelText(/portfolio owner/i);
+    const select = screen.getByLabelText(/account holder/i);
     expect(
       within(select)
         .getAllByRole("option")
         .map((o) => o.textContent),
-    ).toEqual(["Select an owner", "Alex Leonard", "Steve Leonard"]);
+    ).toEqual(["Select an account holder", "Alex Leonard", "Steve Leonard"]);
   });
 
   it("drops the empty placeholder once an owner is selected", async () => {
     render(<TaxTools section="allowances" />, { wrapper: MemoryRouter });
 
-    const select = await screen.findByLabelText(/portfolio owner/i);
+    const select = await screen.findByLabelText(/account holder/i);
     await screen.findByRole("option", { name: "bob" });
     expect(
       within(select)

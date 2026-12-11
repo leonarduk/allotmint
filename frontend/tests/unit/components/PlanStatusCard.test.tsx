@@ -179,6 +179,10 @@ describe('plan status (#12071)', () => {
       expect(screen.getByTestId('plan-status-rests-on')).toHaveTextContent(
         rule
       );
+      // Only the flat line says "today's money", so only it is explained.
+      expect(
+        screen.queryAllByRole('button', { name: /today's money/i })
+      ).toHaveLength(rate === undefined ? 1 : 0);
       // Built from the same request the page sends.
       expect(api.getPensionForecast.mock.calls.map(([q]) => q)).toEqual(
         forecastCalls

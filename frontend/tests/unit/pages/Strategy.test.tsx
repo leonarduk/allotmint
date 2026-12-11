@@ -283,7 +283,7 @@ describe('Strategy page', () => {
       { owner: 'joe', accounts: [] },
     ]);
     await renderPage();
-    const select = await screen.findByLabelText('Portfolio owner');
+    const select = await screen.findByLabelText('Account holder');
     await waitFor(() =>
       expect(
         within(select)
@@ -329,7 +329,7 @@ describe('Strategy page', () => {
       expect(mockGetRebalancePlan).not.toHaveBeenCalledWith(
         expected === 'steve' ? 'alex' : 'steve'
       );
-      expect(await screen.findByLabelText('Portfolio owner')).toHaveValue(
+      expect(await screen.findByLabelText('Account holder')).toHaveValue(
         expected
       );
     }
@@ -347,7 +347,7 @@ describe('Strategy page', () => {
         <Strategy />
       </MemoryRouter>
     );
-    const select = await screen.findByLabelText('Portfolio owner');
+    const select = await screen.findByLabelText('Account holder');
     await waitFor(() => expect(select).toHaveValue('joe'));
   });
 
@@ -367,7 +367,7 @@ describe('Strategy page', () => {
         <Search />
       </MemoryRouter>
     );
-    const select = await screen.findByLabelText('Portfolio owner');
+    const select = await screen.findByLabelText('Account holder');
     await waitFor(() => expect(select).toHaveValue('alex'));
     fireEvent.change(select, { target: { value: 'joe' } });
     expect(screen.getByTestId('search').textContent).toBe(
@@ -382,7 +382,7 @@ describe('Strategy page', () => {
     ]);
     await renderPage();
     await screen.findByRole('region', { name: 'Stress test' });
-    const select = screen.getByLabelText('Portfolio owner');
+    const select = screen.getByLabelText('Account holder');
     for (const owner of ['joe', 'alex', 'joe']) {
       fireEvent.change(select, { target: { value: owner } });
       await waitFor(() =>

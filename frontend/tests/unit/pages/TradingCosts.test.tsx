@@ -193,7 +193,7 @@ describe('TradingCosts', () => {
     render(<TradingCosts owners={pair} />, { wrapper: MemoryRouter });
 
     expect(await screen.findByTestId('trading-costs-scope')).toHaveTextContent(
-      'All owners'
+      'All account holders'
     );
     expect(getTradingCosts).toHaveBeenCalledWith('alex');
     expect(getTradingCosts).toHaveBeenCalledWith('kid');
@@ -284,7 +284,7 @@ describe('TradingCosts', () => {
     render(<TradingCosts owners={pair} members={['gone']} />, { wrapper: MemoryRouter });
 
     expect(
-      screen.getByText('No known owners are in this selection.')
+      screen.getByText('No known account holders are in this selection.')
     ).toBeInTheDocument();
     expect(getTradingCosts).not.toHaveBeenCalled();
   });
@@ -293,7 +293,7 @@ describe('TradingCosts', () => {
     render(<TradingCosts owners={pair} members={[]} />, { wrapper: MemoryRouter });
 
     expect(
-      screen.getByText('No known owners are in this selection.')
+      screen.getByText('No known account holders are in this selection.')
     ).toBeInTheDocument();
     expect(getTradingCosts).not.toHaveBeenCalled();
   });

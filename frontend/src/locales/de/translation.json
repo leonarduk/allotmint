@@ -138,7 +138,7 @@
   },
   "alertSettings": {
     "appliesTo": "Sie gelten für: {{owners}}.",
-    "appliesToNone": "Diese Anmeldung gehört zu keinem Portfolio-Inhaber, daher ändern diese Einstellungen keine Alarme.",
+    "appliesToNone": "Diese Anmeldung gehört zu keinem Kontoinhaber, daher ändern diese Einstellungen keine Alarme.",
     "costBasis": {
       "title": "Abweichung einer Position vom Einstandspreis",
       "help": "Eine Position markieren, wenn ihr Wert mindestens so weit über oder unter dem gezahlten Preis liegt. 0 schaltet dies aus; Standard sind 10 %."
@@ -222,9 +222,9 @@
       "transactions": "Transaktionen"
     },
     "explain": {
-      "current": "Aktuell: was derzeit gehalten wird, für eine ganze Gruppe oder einen Eigentümer. Die Positionen sind anders gruppiert als unter Ziel, daher müssen die Zahlen nicht übereinstimmen.",
-      "target": "Ziel: Abweichung und Trades nach Anlageklasse für jeweils einen Eigentümer, mit eigenem Kontofilter. Aktuell kann eine ganze Gruppe zeigen, daher müssen die Zahlen nicht übereinstimmen.",
-      "transactions": "Transaktionen: die Käufe, Verkäufe, Erträge und Geldbewegungen hinter den Beständen. Nach Inhaber und Konto filtern; Änderungen erfolgen auf der Seite Konten."
+      "current": "Aktuell: was derzeit gehalten wird, für eine ganze Gruppe oder einen Kontoinhaber. Die Positionen sind anders gruppiert als unter Ziel, daher müssen die Zahlen nicht übereinstimmen.",
+      "target": "Ziel: Abweichung und Trades nach Anlageklasse für jeweils einen Kontoinhaber, mit eigenem Kontofilter. Aktuell kann eine ganze Gruppe zeigen, daher müssen die Zahlen nicht übereinstimmen.",
+      "transactions": "Transaktionen: die Käufe, Verkäufe, Erträge und Geldbewegungen hinter den Beständen. Nach Kontoinhaber und Konto filtern; Änderungen erfolgen auf der Seite Konten."
     }
   },
   "allocation": {
@@ -251,7 +251,7 @@
     "viewContribution": "Gewinnbeitrag anzeigen",
     "chartsUnavailable": "Diagramme sind in dieser Umgebung nicht verfügbar.",
     "sleeve": "Segmente",
-    "sleeveNote": "Wert je Segment (Kern und z. B. spekulativ) anhand der Segment-Zuordnungen jedes Eigentümers; einrichten auf dem Tab „Ziel“ unter Anlagemix."
+    "sleeveNote": "Wert je Segment (Kern und z. B. spekulativ) anhand der Segment-Zuordnungen jedes Kontoinhabers; einrichten auf dem Tab „Ziel“ unter Anlagemix."
   },
   "app": {
     "skipToContent": "Zum Hauptinhalt springen",
@@ -288,7 +288,7 @@
       "dataquality": "Datenqualität",
       "datasources": "Datenquellen",
       "dividends": "Dividenden",
-      "group": "Gruppe",
+      "group": "Überblick",
       "help": "Hilfe",
       "ideas": "Ideen",
       "markets": "Märkte",
@@ -321,8 +321,6 @@
       "portfolioperformance": "Portfolio-Wertentwicklung",
       "taxAndCash": "Steuern & Bargeld"
     },
-    "operationsLink": "Verwaltung",
-    "opensInSeparateTab": "(öffnet in einem separaten Tab)",
     "versionUi": "UI",
     "versionApi": "API",
     "refreshing": "Aktualisierung…",
@@ -338,7 +336,6 @@
     "relativeView": "Relative Ansicht",
     "research": "Recherche",
     "supportLink": "Support",
-    "userLink": "App",
     "glossaryLink": "Glossar",
     "logs": {
       "empty": "Keine Protokolle verfügbar.",
@@ -370,7 +367,8 @@
     "close": "Schließen",
     "retry": "Wiederholen",
     "learnMore": "Mehr erfahren",
-    "all": "Alle"
+    "all": "Alle",
+    "termHelp": "Was bedeutet {{term}}?"
   },
   "awsCostsAdmin": {
     "title": "AWS-Kosten",
@@ -619,7 +617,7 @@
   "dashboard": {
     "performanceScopeLabel": "Ansicht",
     "performanceScopeGroups": "Haushalt",
-    "performanceScopeAll": "Alle Inhaber",
+    "performanceScopeAll": "Alle Kontoinhaber",
     "performanceScopeOwners": "Einzelpersonen",
     "alphaVsBenchmark": "Alpha vs Benchmark",
     "cumulativeReturn": "Kumulierte Rendite",
@@ -1797,6 +1795,22 @@
         "runway": {
           "title": "Reichweite",
           "detail": "Die heutigen Guthaben geteilt durch die aktuellen monatlichen Ausgaben des Haushaltsbudgets (die derzeit gezahlten Posten), angegeben in Monaten (Jahre in Klammern), mit oder ohne Rentenguthaben. Wachstum, Steuern und Einkommen bleiben unberücksichtigt; es ist also eine vorsichtige Untergrenze und keine Prognose, wie lange Ihr Geld reicht. Dafür siehe die Einschätzung in der Rentenprognose."
+        },
+        "definedContribution": {
+          "title": "Beitragsorientierte Rente",
+          "detail": "Eine Rente, bei der die eingezahlten Beiträge in Ihrem Namen angelegt werden, etwa eine SIPP oder die meisten Betriebsrenten. Was Sie erhalten, hängt von den Einzahlungen, der Wertentwicklung und den Kosten ab. Eine leistungsorientierte Rente zahlt dagegen ein festes Einkommen nach Gehalt und Dienstjahren."
+        },
+        "reliefAtSource": {
+          "title": "Relief at Source",
+          "detail": "Eine Art der Steuerentlastung: Ihr Beitrag wird vom Gehalt nach Einkommensteuer gezahlt, und der Rentenanbieter holt die Entlastung zum Basissteuersatz bei HMRC ab und schreibt sie Ihrem Guthaben gut. Eine höhere Entlastung müssen Sie selbst bei HMRC beantragen."
+        },
+        "netPay": {
+          "title": "Net-Pay-Verfahren",
+          "detail": "Eine Art der Steuerentlastung: Ihr Arbeitgeber zieht den Beitrag vom Gehalt ab, bevor die Einkommensteuer berechnet wird, sodass die Entlastung zu Ihrem Steuersatz über die Gehaltsabrechnung erfolgt. Sozialversicherung (National Insurance) fällt auf diesen Lohn weiterhin an."
+        },
+        "salarySacrifice": {
+          "title": "Gehaltsumwandlung",
+          "detail": "Sie vereinbaren ein niedrigeres Gehalt, und Ihr Arbeitgeber zahlt die Differenz in Ihre Rente ein, sodass darauf weder Einkommensteuer noch National Insurance anfällt. Ab April 2029 sind nur noch die ersten £2.000 pro Jahr von National Insurance befreit. Ein niedrigeres Gehalt kann Kredite und manche Leistungen beeinflussen."
         }
       }
     },
@@ -1822,12 +1836,13 @@
     "signalsTableNote": "Jedes Signal wird über sein eigenes Zeitfenster gemessen (in der Spalte „Warum“ genannt), das von der oben angezeigten {{period}}-Kursänderung abweichen kann."
   },
   "owner": {
-    "all": "Alle Eigentümer",
-    "label": "Besitzer",
-    "select": "Wählen Sie einen Besitzer.",
+    "all": "Alle Kontoinhaber",
+    "label": "Kontoinhaber",
+    "select": "Wählen Sie einen Kontoinhaber.",
     "viewing": "Viewing: {{name}}"
   },
   "pensionForecast": {
+    "figuresRounded": "Prognostizierte Beträge sind auf ganze Pfund gerundet und ergeben daher möglicherweise nicht exakt die Summe.",
     "savingsGrowth": {
       "label": "Wachstum von ISAs und anderen Ersparnissen",
       "flatOption": "Gleichbleibend in heutigem Geld",
@@ -2391,7 +2406,7 @@
     "columns": {
       "instrumentType": "Instrumenttyp",
       "name": "Name",
-      "owner": "Eigentümer",
+      "owner": "Kontoinhaber",
       "returnBasis": "Renditebasis",
       "startValueGbp": "Wert zu Beginn (£)",
       "ticker": "Ticker",
@@ -2402,7 +2417,7 @@
     "exportCsv": "CSV exportieren",
     "exportXlsx": "XLSX exportieren",
     "gainNote": "Der Gewinn bezieht sich auf die zum Enddatum gehaltene Position: zu Beginn gehaltene Anteile ab dem Kurs am Startdatum, im Zeitraum gekaufte Anteile ab ihren durchschnittlichen Kosten.",
-    "intro": "Marktwert oder Gewinn Ihrer Bestände über einen Zeitraum, nach Eigentümer und Ticker, dazu Value at Risk und Wertpapierinfo pro Ticker. Ergebnisse speichern, teilen oder exportieren.",
+    "intro": "Marktwert oder Gewinn Ihrer Bestände über einen Zeitraum, nach Kontoinhaber und Ticker, dazu Value at Risk und Wertpapierinfo pro Ticker. Ergebnisse speichern, teilen oder exportieren.",
     "metricGainGbp": "Gewinn (£)",
     "metricMarketValueGbp": "Marktwert (£)",
     "metricMeta": "Wertpapierinfo",
@@ -2410,7 +2425,7 @@
     "metrics": "Metriken",
     "noResults": "Keine Ergebnisse.",
     "noTickers": "Keine Ticker in Ihrem Bestand gefunden.",
-    "owners": "Eigentümer",
+    "owners": "Kontoinhaber",
     "run": "Ausführen",
     "running": "Wird ausgeführt…",
     "save": "Speichern",
@@ -2419,17 +2434,17 @@
     "saved": "\"{{name}}\" gespeichert.",
     "savedQueriesLoading": "Gespeicherte Abfragen werden geladen…",
     "savedQueriesTitle": "Gespeicherte Abfragen",
-    "selectionRequired": "Wählen Sie mindestens einen Eigentümer und eine Kennzahl aus, um die Abfrage auszuführen.",
+    "selectionRequired": "Wählen Sie mindestens einen Kontoinhaber und eine Kennzahl aus, um die Abfrage auszuführen.",
     "start": "Start",
     "tickerNotHeld": "derzeit nicht gehalten",
     "tickers": "Ticker",
-    "tickersEmpty": "Keine Bestände für die ausgewählten Eigentümer gefunden.",
+    "tickersEmpty": "Keine Bestände für die ausgewählten Kontoinhaber gefunden.",
     "tickersLoading": "Ticker werden geladen…",
     "tickersPartialError": "Bestände konnten nicht geladen werden für: {{owners}}"
   },
   "reports": {
     "csv": "CSV herunterladen",
-    "noOwners": "No owners available—check backend connection",
+    "noOwners": "Keine Kontoinhaber verfügbar – Backend-Verbindung prüfen",
     "pdf": "PDF herunterladen",
     "title": "Berichte",
     "templatesTitle": "Berichtsvorlagen",
@@ -2464,7 +2479,7 @@
     },
     "downloadsTitle": "Berichte herunterladen",
     "downloadsDescription": "Erstellen Sie CSV- oder PDF-Exporte mit der ausgewählten Vorlage und dem Datumsbereich.",
-    "downloadsDisabled": "Wählen Sie einen Eigentümer und eine Vorlage, um Downloads zu aktivieren.",
+    "downloadsDisabled": "Wählen Sie einen Kontoinhaber und eine Vorlage, um Downloads zu aktivieren.",
     "builder": {
       "headingCreate": "Berichtsvorlage erstellen",
       "headingEdit": "Berichtsvorlage bearbeiten",
@@ -2810,11 +2825,11 @@
         "google_auth_enabled": "Google-Anmeldung verlangen",
         "google_client_id": "Google-Client-ID",
         "allowed_emails": "Zugelassene E-Mail-Adressen",
-        "enforce_owner_access": "Zugriff je Inhaber erzwingen",
-        "demo_identity": "Demo-Inhaber",
-        "smoke_identity": "Inhaber für Smoke-Tests",
+        "enforce_owner_access": "Zugriff je Kontoinhaber erzwingen",
+        "demo_identity": "Demo-Kontoinhaber",
+        "smoke_identity": "Kontoinhaber für Smoke-Tests",
         "demo_link_enabled": "Demo-Links erlauben",
-        "demo_link_owner": "Im Demo-Link gezeigter Inhaber",
+        "demo_link_owner": "Im Demo-Link gezeigter Kontoinhaber",
         "demo_link_ttl_hours": "Gültigkeit des Demo-Links",
         "demo_link_mint_rate_limit": "Limit für neue Demo-Links",
         "enable_family_mvp": "Familienansicht",
@@ -2954,11 +2969,11 @@
         "offline_mode": "Nur zwischengespeicherte Daten verwenden und keine Aufrufe an externe Kurs- oder Datenanbieter senden.",
         "google_auth_enabled": "Google-Anmeldung zur Nutzung der App verlangen.",
         "disable_auth": "Authentifizierung vollständig deaktivieren (nur lokale Nutzung).",
-        "enforce_owner_access": "E-Mail und Betrachter jedes Eigentümers auch bei deaktivierter Authentifizierung prüfen (für Bereitstellungen hinter einem Anmelde-Gateway).",
-        "demo_identity": "Inhaber, der angezeigt wird, wenn die App ohne Anmeldung im lokalen oder Demo-Modus läuft.",
-        "smoke_identity": "Inhaber, als der die automatisierten Smoke-Tests laufen.",
+        "enforce_owner_access": "E-Mail und Betrachter jedes Kontoinhabers auch bei deaktivierter Authentifizierung prüfen (für Bereitstellungen hinter einem Anmelde-Gateway).",
+        "demo_identity": "Kontoinhaber, der angezeigt wird, wenn die App ohne Anmeldung im lokalen oder Demo-Modus läuft.",
+        "smoke_identity": "Kontoinhaber, als der die automatisierten Smoke-Tests laufen.",
         "demo_link_enabled": "Erstellen teilbarer schreibgeschützter Demo-Links erlauben (Hauptschalter).",
-        "demo_link_owner": "Der einzelne Inhaber, den ein Demo-Link anzeigen darf.",
+        "demo_link_owner": "Der einzelne Kontoinhaber, den ein Demo-Link anzeigen darf.",
         "demo_link_ttl_hours": "Wie viele Stunden ein Demo-Link gültig bleibt.",
         "demo_link_mint_rate_limit": "Ratenbegrenzung für das Erstellen von Demo-Links, z. B. \"5/minute\".",
         "google_client_id": "Google-OAuth-Client-ID für die Google-Anmeldung.",
@@ -2966,7 +2981,7 @@
         "local_login_email": "E-Mail-Adresse, die als angemeldeter Benutzer angenommen wird, wenn die Authentifizierung deaktiviert ist.",
         "relative_view_enabled": "Portfoliobestände als Prozentwerte statt als Werte anzeigen.",
         "data_stale_after_days": "Tage ohne Bestandsaktualisierung oder Transaktion, nach denen das Dashboard ein Konto markiert. Leer verwendet 45.",
-        "enable_family_mvp": "Mit der Portfolioseite pro Inhaber statt dem Gruppen-Dashboard öffnen.",
+        "enable_family_mvp": "Mit der Portfolioseite pro Kontoinhaber statt dem Gruppen-Dashboard öffnen.",
         "enable_compliance_workflows": "Compliance-Workflows anzeigen, wenn die Familienansicht aktiviert ist.",
         "enable_advanced_analytics": "Erweiterte Analysen in den Portfolioansichten anzeigen.",
         "enable_reporting_extended": "Erweiterte Berichte anzeigen, wenn die Familienansicht aktiviert ist.",
@@ -2990,7 +3005,7 @@
         "hold_days_min": "Standardmäßige Mindesthaltedauer in Tagen für neu angelegte Konten.",
         "repo_root": "Stammordner des AllotMint-Code-Checkouts.",
         "data_root": "Stammordner der AllotMint-Daten.",
-        "accounts_root": "Ordner mit den Kontodateien jedes Inhabers.",
+        "accounts_root": "Ordner mit den Kontodateien jedes Kontoinhabers.",
         "prices_json": "Datei, in der der neueste Kurs-Snapshot gespeichert wird.",
         "audit_dir": "Ordner, in den Prüfprotokolle der Datenqualitätskorrekturen geschrieben werden.",
         "risk_free_rate": "Jährlicher risikofreier Zins für Sharpe-Ratios, als Dezimalzahl (z. B. 0.04 für 4 %).",
@@ -3034,7 +3049,7 @@
       "description": "Select which user email should be assumed when authentication is disabled.",
       "label": "Active user",
       "none": "No override configured",
-      "noOwners": "No owners available to assume.",
+      "noOwners": "Keine Kontoinhaber zum Übernehmen verfügbar.",
       "confirmTitle": "Änderung der lokalen Anmeldung bestätigen",
       "confirmSwitch": "Angemeldeten Benutzer zu {{name}} wechseln?",
       "confirmClear": "Die lokale Anmeldeüberschreibung ausschalten?",
@@ -3148,7 +3163,7 @@
     "blockedTitle": "Durch Compliance blockierte Signale",
     "blockedDescription": "Diese Instrumente haben die aktiven Schwellenwerte überschritten, aber der vorgeschlagene Handel würde eine neue Compliance-Warnung auslösen, daher wird für sie kein Signal angezeigt.",
     "blockedBaselineFailed": "Compliance-Basis nicht verfügbar — Signale bleiben blockiert, bis sie geprüft werden kann",
-    "blockedScope": "Verkaufsprüfungen berücksichtigen nur Inhaber, die das Instrument halten; Kaufprüfungen alle Inhaber, da jeder es kaufen könnte.",
+    "blockedScope": "Verkaufsprüfungen berücksichtigen nur Kontoinhaber, die das Instrument halten; Kaufprüfungen alle Kontoinhaber, da jeder es kaufen könnte.",
     "blockedReason": {
       "approval": "der Verkauf von {{ticker}} wäre genehmigungspflichtig",
       "holdPeriod": "{{ticker}} würde nach {{days}} Tagen verkauft (Minimum {{min}})",
@@ -3318,7 +3333,7 @@
     "pctLabel": "Änderung des GBP-Werts von 1 {{currency}} (%)",
     "signConvention": "Eine negative Änderung bedeutet, dass {{currency}} gegenüber GBP schwächer wird: In {{currency}} notierte Positionen, einschließlich {{currency}}-Bargeld, verlieren diesen Anteil ihres GBP-Werts. GBP- und GBX-Positionen bleiben unverändert.",
     "run": "Währungsschock ausführen",
-    "owner": "Eigentümer",
+    "owner": "Kontoinhaber",
     "exposed": "{{currency}}-Engagement",
     "baseline": "Ausgangswert",
     "shocked": "Nach Schock",
@@ -3352,7 +3367,7 @@
       "units": "Anteile",
       "marketValue": "Marktwert (£)",
       "source": "Quelle",
-      "owners": "Inhaber",
+      "owners": "Kontoinhaber",
       "actions": "Aktionen"
     },
     "pricePlaceholder": "Preis",
@@ -3390,7 +3405,7 @@
       "title": "Dieser Entwurf bleibt getrennt",
       "body": "Entwurfskonten und -bestände können derzeit nicht automatisch übertragen werden. Um sie in Ihrem Konto zu behalten, öffnen Sie Ihr gespeichertes Portfolio und nutzen Sie „Konto hinzufügen“, „Position hinzufügen“ oder „CSV importieren“.",
       "openPortfolio": "Gespeichertes Portfolio öffnen",
-      "selectOwner": "Wählen Sie einen Portfolio-Inhaber aus, bevor Sie diesen Entwurf übernehmen.",
+      "selectOwner": "Wählen Sie einen Kontoinhaber aus, bevor Sie diesen Entwurf übernehmen.",
       "commit": "In Portfolio übernehmen"
     },
     "confirm": {
@@ -3819,7 +3834,7 @@
     "colAction": "Aktion",
     "stillRecovering": "Noch in Erholung",
     "inspectHoldings": "Positionen ansehen",
-    "noHistory": "Für diesen Eigentümer liegt noch kein Performance-Verlauf vor.",
+    "noHistory": "Für diesen Kontoinhaber liegt noch kein Performance-Verlauf vor.",
     "dataQualityReport": "Datenqualitätsbericht",
     "ignoredDates_one": "Wir haben ein Datum ignoriert, an dem der rekonstruierte Portfoliowert vorübergehend auf nahezu null fiel. Bitte prüfen Sie die Kurse für:",
     "ignoredDates_other": "Wir haben {{count}} Daten ignoriert, an denen der rekonstruierte Portfoliowert vorübergehend auf nahezu null fiel. Bitte prüfen Sie die Kurse für:",
@@ -3942,7 +3957,7 @@
     "splitFailed": "Transaktion konnte nicht aufgeteilt werden.",
     "splitRange": "Geben Sie Anteile größer als 0 und kleiner als {{total}} ein.",
     "date": "Datum",
-    "owner": "Inhaber",
+    "owner": "Kontoinhaber",
     "account": "Konto",
     "type": "Typ",
     "units": "Anteile",
@@ -3960,7 +3975,7 @@
     "buy": "Kaufen",
     "sell": "Verkaufen",
     "title": "Trade in {{ticker}} erfassen",
-    "account": "Inhaber / Konto",
+    "account": "Kontoinhaber / Konto",
     "accountHeld": "{{owner}} / {{account}} (hält {{units}})",
     "pricePence": "Preis je Einheit (Pence)",
     "pricePounds": "Preis je Einheit (£)",
@@ -3976,7 +3991,7 @@
     "saved": "{{side}} von {{ticker}} erfasst.",
     "saveFailed": "Trade konnte nicht erfasst werden.",
     "ownersFailed": "Konten konnten nicht geladen werden.",
-    "noAccount": "Inhaber und Konto wählen."
+    "noAccount": "Kontoinhaber und Konto wählen."
   },
   "varBreakdown": {
     "title": "VaR-Aufschlüsselung",
@@ -4079,7 +4094,7 @@
     "pageOf": "Seite {{current}} von {{total}}",
     "next": "Weiter",
     "date": "Datum",
-    "owner": "Inhaber",
+    "owner": "Kontoinhaber",
     "account": "Konto",
     "instrument": "Instrument",
     "instrumentName": "Instrumentname",
@@ -4110,10 +4125,10 @@
     "side": "Art",
     "buy": "Kauf",
     "sell": "Verkauf",
-    "everyOwner": "{{account}} (alle Inhaber)"
+    "everyOwner": "{{account}} (alle Kontoinhaber)"
   },
   "tradingCosts": {
-    "noOwners": "Diese Auswahl enthält keine bekannten Inhaber.",
+    "noOwners": "Diese Auswahl enthält keine bekannten Kontoinhaber.",
     "title": "Handelskosten",
     "description": "Was die Handel in Ihrem Hauptbuch gekostet haben und dieselben Handel nach veröffentlichten Plattformtarifen. Nur Information und Berechnung, keine Beratung.",
     "loading": "Handelskosten werden geladen…",
@@ -4174,7 +4189,7 @@
     },
     "trades": {
       "title": "Handel",
-      "none": "Für diesen Eigentümer sind keine Handel erfasst.",
+      "none": "Für diesen Kontoinhaber sind keine Handel erfasst.",
       "ownTariff": "Tarif {{expected}}, erfasst minus Tarif {{difference}}"
     },
     "reasons": {
@@ -4208,7 +4223,7 @@
       "frequency_per_account": "Vielhändlerstufen zählen die Aktienhandel des Vormonats in diesem Hauptbuch, je Konto."
     },
     "scope": "Umfang: {{scope}}; alle erfassten Daten bis {{today}}. Gebühren = Handelsgebühren (inkl. Stempelsteuer und Devisen) plus Kontogebühren.",
-    "householdNoPlatforms": "Der Vergleich der Plattformtarife gilt je Inhaber: Wählen Sie einen Inhaber, um ihn zu sehen. Prozentsätze des Handelswerts werden nur je Inhaber angezeigt.",
+    "householdNoPlatforms": "Der Vergleich der Plattformtarife gilt je Kontoinhaber: Wählen Sie einen Kontoinhaber, um ihn zu sehen. Prozentsätze des Handelswerts werden nur je Kontoinhaber angezeigt.",
     "last12": "Gezahlte Gebühren in den letzten 12 Monaten (Handelsgebühren plus Kontogebühren): {{total}} ({{trades}} Trades, {{unknown}} ohne erfasste Gebühr, nicht enthalten)."
   },
   "tradeCompliance": {
@@ -4220,7 +4235,7 @@
     "warnings": "Warnungen",
     "requested": "Angefragt",
     "requestApproval": "Freigabe anfordern",
-    "chooseOwner": "Wählen Sie oben einen Eigentümer, um dessen Trades und Compliance-Warnungen zu sehen."
+    "chooseOwner": "Wählen Sie oben einen Kontoinhaber, um dessen Trades und Compliance-Warnungen zu sehen."
   },
   "tradingCompliance": {
     "tabsLabel": "Ansichten der Handels-Compliance",
@@ -4233,7 +4248,7 @@
   },
   "trade": {
     "valid": "Handel gültig",
-    "owner": "Inhaber",
+    "owner": "Kontoinhaber",
     "account": "Konto",
     "ticker": "Ticker",
     "type": "Typ",
@@ -4250,10 +4265,10 @@
     "daysRemaining_other": "{{ticker}}: noch {{count}} Tage",
     "tradesThisMonth": "Handel in diesem Monat: {{used}} / {{max}} ({{remaining}} verbleibend)",
     "dismiss": "Ausblenden",
-    "summary_one": "{{count}} Warnung (betroffene Inhaber: {{owners}})",
-    "summary_other": "{{count}} Warnungen (betroffene Inhaber: {{owners}})",
-    "summaryRecordKeeping_one": "{{count}} Dokumentationshinweis zu früheren Trades, keiner zu Ihren Beständen (betroffene Inhaber: {{owners}})",
-    "summaryRecordKeeping_other": "{{count}} Dokumentationshinweise zu früheren Trades, keiner zu Ihren Beständen (betroffene Inhaber: {{owners}})",
+    "summary_one": "{{count}} Warnung (betroffene Kontoinhaber: {{owners}})",
+    "summary_other": "{{count}} Warnungen (betroffene Kontoinhaber: {{owners}})",
+    "summaryRecordKeeping_one": "{{count}} Dokumentationshinweis zu früheren Trades, keiner zu Ihren Beständen (betroffene Kontoinhaber: {{owners}})",
+    "summaryRecordKeeping_other": "{{count}} Dokumentationshinweise zu früheren Trades, keiner zu Ihren Beständen (betroffene Kontoinhaber: {{owners}})",
     "showDetails": "Details anzeigen",
     "hideDetails": "Details ausblenden",
     "approvalExplainer": "„Ohne Genehmigung“ bedeutet: Ein Verkauf eines genehmigungspflichtigen Wertpapiers wurde ohne gültige Genehmigung erfasst. Es ist ein Hinweis zur Dokumentation vergangener Trades, kein Problem mit Ihren Beständen.",
@@ -4311,18 +4326,18 @@
   },
   "taxTools": {
     "subtitle": "Spielen Sie schnelle Verlustverrechnungs-Szenarien durch und behalten Sie Ihre jährlichen Freibeträge an einem Ort im Blick.",
-    "portfolioOwner": "Portfolio-Inhaber",
-    "selectOwner": "Inhaber auswählen",
-    "loadingOwners": "Inhaber werden geladen...",
-    "noOwners": "Keine Inhaber verfügbar.",
-    "loadOwnersFailed": "Inhaber konnten nicht geladen werden",
+    "portfolioOwner": "Kontoinhaber",
+    "selectOwner": "Kontoinhaber auswählen",
+    "loadingOwners": "Kontoinhaber werden geladen...",
+    "noOwners": "Keine Kontoinhaber verfügbar.",
+    "loadOwnersFailed": "Kontoinhaber konnten nicht geladen werden",
     "loadPortfolioFailed": "Portfolio konnte nicht geladen werden",
     "loadAllowancesFailed": "Freibeträge konnten nicht geladen werden",
     "selectPositionError": "Wählen Sie eine Position oder geben Sie eine manuell ein, um eine Verlustverrechnung zu modellieren",
     "harvest": {
       "title": "Steuerliche Verlustverrechnung",
       "description": "Modellieren Sie mögliche Verlustverrechnungs-Chancen aus Ihren Positionen.",
-      "chooseOwner": "Wählen Sie einen Portfolio-Inhaber, um Kandidaten zu sehen.",
+      "chooseOwner": "Wählen Sie einen Kontoinhaber, um Kandidaten zu sehen.",
       "minLossThreshold": "Mindestverlustschwelle: {{threshold}}%",
       "loadingCandidates": "Kandidaten werden geladen...",
       "col": {
@@ -4349,7 +4364,7 @@
     "allowances": {
       "title": "Steuerfreibeträge",
       "description": "Verfolgen Sie, wie viel Sie von jedem Freibetrag genutzt haben und was übrig ist.",
-      "chooseOwner": "Wählen Sie einen Portfolio-Inhaber, um dessen Freibetragsnutzung zu sehen.",
+      "chooseOwner": "Wählen Sie einen Kontoinhaber, um dessen Freibetragsnutzung zu sehen.",
       "noData": "Keine Daten",
       "taxYear": "Steuerjahr {{year}}",
       "usedOfTotal": "{{used}} von insgesamt {{limit}} genutzt",
@@ -4441,7 +4456,7 @@
   "dividendHistory": {
     "trendAria": "Dividendentrend",
     "date": "Datum",
-    "owner": "Inhaber",
+    "owner": "Kontoinhaber",
     "ticker": "Ticker",
     "amount": "Betrag",
     "totals": "Summen",
@@ -4449,7 +4464,7 @@
   },
   "transactionsPage": {
     "account": "Konto",
-    "owner": "Inhaber",
+    "owner": "Kontoinhaber",
     "ticker": "Ticker",
     "valueGbp": "Wert (GBP)",
     "units": "Anteile",
@@ -4461,7 +4476,7 @@
     "saving": "Speichern...",
     "saveHolding": "Bestand speichern",
     "savedAccounts": "Gespeicherte Konten",
-    "noSavedAccounts": "Für diesen Inhaber gibt es noch keine gespeicherten Konten.",
+    "noSavedAccounts": "Für diesen Kontoinhaber gibt es noch keine gespeicherten Konten.",
     "accountSummary": "{{account}} ({{holdingCount}} Bestände)",
     "realisedGainLoss": "Realisierter Gewinn/Verlust:",
     "excludesUnknownSales_one": "(ohne {{count}} Verkauf mit unbekannten Kosten)",
@@ -4475,7 +4490,7 @@
     "incomeHint": "Erhaltene Dividenden und Zinsen (alle Arten, nicht nur Dividenden).",
     "fees": "Gebühren:",
     "loadManualFailed": "Manuelle Bestände konnten nicht geladen werden.",
-    "requiredFields": "Inhaber, Konto und Ticker sind erforderlich.",
+    "requiredFields": "Kontoinhaber, Konto und Ticker sind erforderlich.",
     "valuePositive": "Der Wert (GBP) muss eine positive Zahl sein.",
     "unitsAndPrice": "Geben Sie sowohl Anteile als auch Preis (GBP) an.",
     "unitsPositive": "Die Anteile müssen eine positive Zahl sein.",
@@ -4484,7 +4499,7 @@
     "holdingSaved": "Bestand gespeichert.",
     "saveHoldingFailed": "Bestand konnte nicht gespeichert werden.",
     "inputLink": "Konten anlegen oder Bestände direkt erfassen →",
-    "allOwners": "alle Inhaber",
+    "allOwners": "alle Kontoinhaber",
     "feesAllDates": "alle Daten",
     "feesRange": "{{from}} bis {{to}}",
     "feesExcludesUnknown_one": "ohne {{count}} Trade ohne erfasste Gebühr",
@@ -5092,14 +5107,14 @@
     "pages": {
       "plot": "Eine optionale spielerische Ansicht Ihres Portfolios als Beet mit Pflanzen und Aufgaben, um es in Ordnung zu halten.",
       "accounts": "Haushaltsnutzer, ihre Konten und die Transaktionen jedes Kontos an einem Ort; hier legen Sie neue Konten an.",
-      "tradeCompliance": "Prüft erfasste Transaktionen anhand der Handelsregeln jedes Inhabers und markiert Verstöße; Regeln und Genehmigungen stehen auf dem Tab „Regeln“.",
+      "tradeCompliance": "Prüft erfasste Transaktionen anhand der Handelsregeln jedes Kontoinhabers und markiert Verstöße; Regeln und Genehmigungen stehen auf dem Tab „Regeln“.",
       "scenario": "Testen Sie, wie sich Ihr Portfolio bei historischen oder hypothetischen Marktschocks entwickelt hätte.",
       "bots": "Jeder geplante Auftrag und KI-Agent: letzter Lauf, Verlauf und (für Administratoren) „Jetzt ausführen“ und Einstellungen.",
       "help": "Diese Seite: wofür jede Seite da ist, das Kennzahlen-Glossar und wie Sie ein Problem melden.",
       "dashboardTitle": "Übersicht",
       "signalsTitle": "Ideen: Signale",
       "screenTitle": "Ideen: Filter",
-      "group": "Die Hauptübersicht: zusammengefasste Positionen, Werte und Allokation über alle Eigentümer der ausgewählten Gruppe.",
+      "group": "Die Hauptübersicht: zusammengefasste Positionen, Werte und Allokation über alle Kontoinhaber der ausgewählten Gruppe.",
       "marketsOverviewTitle": "Märkte: Überblick",
       "marketsMoversTitle": "Märkte: Ihre Top-Beweger",
       "market": "Indizes, Sektoren und Schlagzeilen zum Gesamtmarkt. Der Tab „Ihre Top-Beweger“ zeigt Kursbewegungen Ihrer Positionen und Watchlists.",
@@ -5109,7 +5124,7 @@
       "transactions": "Käufe, Verkäufe und andere Transaktionen erfassen oder aus einer CSV-Datei importieren.",
       "dividends": "Erhaltene Dividendenerträge nach Steuerjahr, Jahr oder Monat und nach Position, mit einer Summe der letzten 12 Monate.",
       "cashdrag": "Ungenutztes Bargeld je Konto, der erfasste Zinssatz, belegte und datierte Zinssätze, die die Kontoart zulässt, und die jährliche Differenz. Nur Information und Rechnung.",
-      "riskreturn": "Jedes Konto, jeder Eigentümer und das gesamte Portfolio nach Rendite und Volatilität dargestellt, neben Marktindizes, die Sie hinzufügen oder entfernen können.",
+      "riskreturn": "Jedes Konto, jeder Kontoinhaber und das gesamte Portfolio nach Rendite und Volatilität dargestellt, neben Marktindizes, die Sie hinzufügen oder entfernen können.",
       "tradingcosts": "Was jeder erfasste Handel gekostet hat und dieselben Handel nach den veröffentlichten Tarifen anderer Plattformen.",
       "trading": "Kauf- und Verkaufskandidaten unter Ihren gehaltenen Instrumenten, ermittelt nach festen Momentum- und Risikoregeln auf dem Server. Nur zur Information, keine Handelsanweisungen.",
       "screener": "Filtern Sie jede Beobachtungsliste oder Tickerliste nach Fundamentaldaten wie KGV, Margen, Verschuldung oder Dividendenrendite.",
@@ -5120,10 +5135,10 @@
       "allocation": "Wie sich Ihre Positionen auf Anlageklassen, Branchen und Regionen verteilen. Der Tab „Ziel“ vergleicht sie mit einer Zielallokation und zeigt Abweichungen und Umschichtungen.",
       "rebalance": "Wählen Sie eine Zielallokation aus integrierten oder eigenen Strategien und sehen Sie die Abweichung sowie die Rebalancing-Trades, die Ihr Portfolio wieder dorthin bringen.",
       "reports": "Portfolioberichte erstellen und herunterladen.",
-      "query": "Marktwert oder Gewinn Ihrer eigenen Positionen über einen Zeitraum, nach Eigentümer und Ticker, mit Speichern, Teilen und Export.",
+      "query": "Marktwert oder Gewinn Ihrer eigenen Positionen über einen Zeitraum, nach Kontoinhaber und Ticker, mit Speichern, Teilen und Export.",
       "pension": "Rentenbeiträge und -wert in die Zukunft projizieren.",
       "taxtools": "Nutzung der ISA- und Rentenfreibeträge prüfen und geplante mit erfassten Rentenbeiträgen vergleichen. Der Reiter zur Verlustverrechnung modelliert steuerliche Verluste, der Reiter „Zinsverlust auf Bargeld“ zeigt, was ungenutztes Bargeld einbringen könnte.",
-      "settings": "Handelsregeln pro Eigentümer: Mindesthaltedauer, monatliches Handelslimit und von der Genehmigung ausgenommene Instrumente.",
+      "settings": "Handelsregeln pro Kontoinhaber: Mindesthaltedauer, monatliches Handelslimit und von der Genehmigung ausgenommene Instrumente.",
       "alertsettings": "Legen Sie die Schwellenwerte fest, die Portfolio-Warnungen auslösen."
     },
     "startHere": {
@@ -5347,7 +5362,7 @@
     "title": "Positionen klassifizieren",
     "intro": "Diese Positionen haben keine Anlageklasse und zählen daher auf dem Tab „Ziel“ unter Anlagemix nicht zu Ihren Zielen. Wählen Sie für jede eine Klasse; sie wird in den Instrument-Metadaten gespeichert.",
     "back": "Zurück zur Strategie",
-    "noOwner": "Wählen Sie zuerst auf dem Tab „Ziel“ unter Anlagemix einen Inhaber.",
+    "noOwner": "Wählen Sie zuerst auf dem Tab „Ziel“ unter Anlagemix einen Kontoinhaber.",
     "empty": "Jede Position hat eine Anlageklasse – nichts zu klassifizieren.",
     "loadError": "Positionen für {{owner}} konnten nicht geladen werden: {{error}}",
     "saveError": "Speichern fehlgeschlagen: {{error}}",
@@ -5366,8 +5381,8 @@
   "strategy": {
     "title": "Strategie",
     "intro": "Wählen Sie eine Zielallokation – eine integrierte Strategie, eine eigene oder individuelle Ziele – und vergleichen Sie dann Ihre Bestände damit. So sehen Sie, welche Rebalancing-Trades oder welcher Beitrag sie wieder in Ihr Toleranzband bringen würden.",
-    "owner": "Portfolio-Inhaber",
-    "noOwners": "Keine Inhaber",
+    "owner": "Kontoinhaber",
+    "noOwners": "Keine Kontoinhaber",
     "accounts": {
       "label": "Konten",
       "all": "Alle Konten",
@@ -5747,7 +5762,7 @@
     "perAccount": "Pro Konto",
     "partial": "unvollständig",
     "feesPaidOnly": "nur gezahlte Gebühren",
-    "allOwners": "alle Inhaber",
+    "allOwners": "alle Kontoinhaber",
     "allInScope": "Umfang: {{scope}}; gezahlte Gebühren {{period}}. Gebühren = Handelsgebühren (inkl. Stempelsteuer und Devisen) plus Kontogebühren.",
     "allInPeriod": "{{from}} bis {{to}}",
     "allInPeriodDefault": "in den letzten 12 Monaten"
@@ -5773,7 +5788,7 @@
     }
   },
   "riskReturn": {
-    "description": "Jedes Konto, jeder Inhaber und das gesamte Portfolio nach Rendite und Volatilität dargestellt, mit Marktindizes zum Vergleich. Haken Sie eine Reihe an oder ab, um sie ein- oder auszublenden, und fügen Sie beliebige Indizes oder Ticker hinzu.",
+    "description": "Jedes Konto, jeder Kontoinhaber und das gesamte Portfolio nach Rendite und Volatilität dargestellt, mit Marktindizes zum Vergleich. Haken Sie eine Reihe an oder ab, um sie ein- oder auszublenden, und fügen Sie beliebige Indizes oder Ticker hinzu.",
     "entirePortfolio": "Gesamtes Portfolio",
     "ownerTotal": "{{owner}} (alle Konten)",
     "return": "Rendite",
@@ -5813,7 +5828,7 @@
     "description": "Ungenutztes Bargeld je Konto, der erfasste Zinssatz, belegte und datierte Zinssätze, die die Kontoart zulässt, und die jährliche Differenz. Nur Information und Rechnung.",
     "disclaimer": "Nur Information und Rechnung, keine Beratung. Differenzen sind brutto, für ein Jahr, vor Steuern und Gebühren, bei unveränderten Zinssätzen.",
     "limits": "Die Zinsliste wird von Hand gepflegt: Es gibt keinen Datenfeed der besten Zinssätze, sie ist nicht vollständig und veraltet.",
-    "owner": "Inhaber",
+    "owner": "Kontoinhaber",
     "access": "Verfügbarkeit",
     "accessType": {
       "instant": "Täglich verfügbar",
@@ -5821,7 +5836,7 @@
       "notice": "Mit Kündigungsfrist",
       "fixed": "Feste Laufzeit"
     },
-    "noOwners": "Keine Inhaber gefunden.",
+    "noOwners": "Keine Kontoinhaber gefunden.",
     "loadError": "Bericht konnte nicht geladen werden: {{message}}",
     "totalCash": "Bargeld",
     "comparable": "Zu vergleichender Betrag",
@@ -6064,8 +6079,8 @@
     "title": "Bots",
     "intro": "Alle automatischen Jobs und KI-Agenten der App: wann sie zuletzt liefen, was passiert ist und ihre Einstellungen.",
     "loadError": "Bots konnten nicht geladen werden.",
-    "digestOwnersError": "Die Inhaber für die Zusammenfassung konnten nicht geladen werden.",
-    "digestNoOwners": "Es gibt keinen Inhaber, für den eine Zusammenfassung angezeigt werden kann.",
+    "digestOwnersError": "Die Kontoinhaber für die Zusammenfassung konnten nicht geladen werden.",
+    "digestNoOwners": "Es gibt keinen Kontoinhaber, für den eine Zusammenfassung angezeigt werden kann.",
     "disabled": "deaktiviert",
     "columns": {
       "bot": "Bot",
@@ -6095,7 +6110,7 @@
     },
     "scope": {
       "system": "gesamtes System",
-      "owner": "pro Eigentümer"
+      "owner": "pro Kontoinhaber"
     },
     "scheduleLine": "Zeitplan: {{schedule}} · Bereich: {{scope}}",
     "onEvent": "läuft bei einem Ereignis",
@@ -6259,7 +6274,7 @@
     "mute": "Stummschalten (langfristige Position)",
     "new": "neu",
     "context": "{{value}} ({{share}} des Portfolios); Einstandskosten {{cost}}, Gewinn {{gain}}.",
-    "ownersError": "Eigentümer konnten nicht geladen werden.",
+    "ownersError": "Kontoinhaber konnten nicht geladen werden.",
     "loadError": "Der Trendbericht konnte nicht geladen werden.",
     "runError": "Die Trendbeobachtung ist fehlgeschlagen.",
     "muteError": "Die Stummschaltliste konnte nicht aktualisiert werden.",
@@ -6435,6 +6450,12 @@
     "footer": "Nur zur Information, keine Beratung. Dies sind die eigenen Ergebnisse der Prognose mit den am {{date}} gespeicherten Einstellungen."
   },
   "planStatus": {
+    "waitingFor": "Warten auf die Prognose für {{names}} und den Wert der ISAs und sonstigen Ersparnisse.",
+    "asOf": {
+      "time": "Stand: {{time}}.",
+      "updating": "Wird jetzt aktualisiert…",
+      "failed": "Die Aktualisierung ist fehlgeschlagen: {{error}}"
+    },
     "heading": "Planstatus",
     "headingFor": "Planstatus: {{names}}",
     "loading": "Status des gespeicherten Plans wird ermittelt…",

@@ -67,3 +67,15 @@ async def require_deployment_admin(request: Request, token: Optional[str] = Depe
         return
     if not is_deployment_admin(await get_active_user(request, token)):
         raise HTTPException(status_code=403, detail=_FORBIDDEN_DETAIL)
+
+
+async def request_is_deployment_admin(request: Request, token: Optional[str] = Depends(oauth2_scheme)) -> bool:
+    """:func:`require_deployment_admin` as a yes/no, for the SPA's menu."""
+
+    try:
+        await require_deployment_admin(request, token)
+    except HTTPException as exc:
+        if exc.status_code != 403:
+            raise
+        return False
+    return True

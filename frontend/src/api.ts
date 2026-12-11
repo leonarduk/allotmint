@@ -2752,6 +2752,10 @@ export const deleteVirtualPortfolio = (id: number | string) =>
 // callers only read config fields — but that is an invariant a future
 // caller needs to keep, not something enforced here.
 type ConfigParseResult = ReturnType<typeof configContractSchema.parse>;
+/** GET /config/access: whether the caller is the deployment admin. */
+export const getAccess = () =>
+  fetchJson<{ is_admin: boolean }>(`${API_BASE}/config/access`);
+
 let inFlightConfigFetch: Promise<ConfigParseResult> | null = null;
 
 /** Retrieve backend configuration. */

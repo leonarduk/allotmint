@@ -288,7 +288,7 @@
       "dataquality": "Calidad de datos",
       "datasources": "Fuentes de datos",
       "dividends": "Dividendos",
-      "group": "Grupo",
+      "group": "Resumen",
       "help": "Ayuda",
       "ideas": "Ideas",
       "markets": "Mercados",
@@ -321,8 +321,6 @@
       "portfolioperformance": "Rendimiento de la cartera",
       "taxAndCash": "Impuestos y efectivo"
     },
-    "operationsLink": "Administración",
-    "opensInSeparateTab": "(se abre en una pestaña aparte)",
     "versionUi": "UI",
     "versionApi": "API",
     "refreshing": "Actualizando…",
@@ -338,7 +336,6 @@
     "relativeView": "Vista relativa",
     "research": "Investigación",
     "supportLink": "Soporte",
-    "userLink": "App",
     "logs": {
       "empty": "No hay registros disponibles.",
       "error": "No se pudieron cargar los registros.",
@@ -370,7 +367,8 @@
     "close": "Cerrar",
     "retry": "Reintentar",
     "learnMore": "Más información",
-    "all": "Todos"
+    "all": "Todos",
+    "termHelp": "¿Qué significa {{term}}?"
   },
   "awsCostsAdmin": {
     "title": "Costes de AWS",
@@ -1797,6 +1795,22 @@
         "runway": {
           "title": "Autonomía",
           "detail": "Los saldos de hoy divididos por el gasto mensual actual del presupuesto del hogar (las partidas que se pagan ahora), expresados en meses (con los años entre paréntesis), con o sin los fondos de pensiones. No tiene en cuenta crecimiento, impuestos ni ingresos, así que es un mínimo prudente y no una proyección de cuánto durará su dinero. Para esa valoración, consulte el veredicto de la Previsión de pensión."
+        },
+        "definedContribution": {
+          "title": "Pensión de aportación definida",
+          "detail": "Una pensión en la que el dinero aportado se invierte a su nombre, como una SIPP o la mayoría de las pensiones de empresa. Lo que reciba depende de cuánto se aportó, de cómo fueron las inversiones y de las comisiones. Una pensión de prestación definida paga en cambio una renta fija según el salario y los años de servicio."
+        },
+        "reliefAtSource": {
+          "title": "Relief at source",
+          "detail": "Una forma de obtener la desgravación fiscal: su aportación sale del sueldo después del impuesto sobre la renta, y el proveedor de la pensión reclama a HMRC la desgravación al tipo básico y la añade a su fondo. La desgravación a tipos superiores debe reclamarla usted a HMRC."
+        },
+        "netPay": {
+          "title": "Sistema net pay",
+          "detail": "Una forma de obtener la desgravación fiscal: su empresa descuenta la aportación del sueldo antes de calcular el impuesto sobre la renta, de modo que la desgravación a su tipo se aplica en la nómina. Sobre ese sueldo se sigue pagando National Insurance."
+        },
+        "salarySacrifice": {
+          "title": "Sacrificio salarial",
+          "detail": "Usted acepta un salario menor y su empresa ingresa la diferencia en su pensión, por lo que no paga impuesto sobre la renta ni National Insurance. Desde abril de 2029 solo las primeras £2.000 al año quedan exentas de National Insurance. Un salario menor puede afectar a préstamos y a algunas prestaciones."
         }
       }
     },
@@ -1823,11 +1837,12 @@
   },
   "owner": {
     "all": "Todos los titulares",
-    "label": "Propietario",
-    "select": "Seleccione un propietario.",
+    "label": "Titular",
+    "select": "Seleccione un titular.",
     "viewing": "Viewing: {{name}}"
   },
   "pensionForecast": {
+    "figuresRounded": "Las cifras previstas se redondean a la libra más cercana, por lo que las sumas pueden no cuadrar exactamente.",
     "savingsGrowth": {
       "label": "Crecimiento de las ISA y otros ahorros",
       "flatOption": "Constante en dinero de hoy",
@@ -2410,7 +2425,7 @@
     "metrics": "Métricas",
     "noResults": "Sin resultados.",
     "noTickers": "No se encontraron tickers en tus posiciones.",
-    "owners": "Propietarios",
+    "owners": "Titulares",
     "run": "Ejecutar",
     "running": "Ejecutando…",
     "save": "Guardar",
@@ -2423,13 +2438,13 @@
     "start": "Inicio",
     "tickerNotHeld": "no en cartera actualmente",
     "tickers": "Tickers",
-    "tickersEmpty": "No se encontraron posiciones para los propietarios seleccionados.",
+    "tickersEmpty": "No se encontraron posiciones para los titulares seleccionados.",
     "tickersLoading": "Cargando tickers…",
     "tickersPartialError": "No se pudieron cargar las posiciones de: {{owners}}"
   },
   "reports": {
     "csv": "Descargar CSV",
-    "noOwners": "No owners available—check backend connection",
+    "noOwners": "No hay titulares disponibles: revisa la conexión con el backend",
     "pdf": "Descargar PDF",
     "title": "Informes",
     "templatesTitle": "Plantillas de informe",
@@ -2464,7 +2479,7 @@
     },
     "downloadsTitle": "Descargar informes",
     "downloadsDescription": "Genera exportaciones CSV o PDF con la plantilla y fechas seleccionadas.",
-    "downloadsDisabled": "Selecciona un propietario y una plantilla para habilitar las descargas.",
+    "downloadsDisabled": "Selecciona un titular y una plantilla para habilitar las descargas.",
     "builder": {
       "headingCreate": "Crear plantilla de informe",
       "headingEdit": "Editar plantilla de informe",
@@ -3034,7 +3049,7 @@
       "description": "Select which user email should be assumed when authentication is disabled.",
       "label": "Active user",
       "none": "No override configured",
-      "noOwners": "No owners available to assume.",
+      "noOwners": "No hay titulares a los que asumir.",
       "confirmTitle": "Confirmar el cambio de inicio de sesión local",
       "confirmSwitch": "¿Cambiar el usuario conectado a {{name}}?",
       "confirmClear": "¿Desactivar la sustitución del inicio de sesión local?",
@@ -4220,7 +4235,7 @@
     "warnings": "Avisos",
     "requested": "Solicitado",
     "requestApproval": "Solicitar aprobación",
-    "chooseOwner": "Elige un propietario arriba para ver sus operaciones y advertencias de cumplimiento."
+    "chooseOwner": "Elige un titular arriba para ver sus operaciones y advertencias de cumplimiento."
   },
   "tradingCompliance": {
     "tabsLabel": "Vistas de cumplimiento de operaciones",
@@ -6435,6 +6450,12 @@
     "footer": "Solo informativo, no es asesoramiento. Son los propios resultados de la previsión con los ajustes guardados a {{date}}."
   },
   "planStatus": {
+    "waitingFor": "Esperando la previsión de {{names}} y el valor de las ISA y otros ahorros.",
+    "asOf": {
+      "time": "A fecha de {{time}}.",
+      "updating": "Actualizando ahora…",
+      "failed": "La actualización ha fallado: {{error}}"
+    },
     "heading": "Estado del plan",
     "headingFor": "Estado del plan: {{names}}",
     "loading": "Calculando el estado del plan guardado…",

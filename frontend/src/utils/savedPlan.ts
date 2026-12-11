@@ -15,6 +15,8 @@ import {
   type Budget,
 } from './expenses';
 import { isaSavings, type IsaSavings } from './isaSavings';
+import { planInputsHash } from './pensionForecastInputs';
+import type { PortfolioLoader } from './portfolioLoader';
 import {
   buildCashflow,
   lumpSumDependency,
@@ -260,6 +262,8 @@ export type SavedPlan =
       plan: PlanInput | null;
       /** Each person's own forecast response, the owner first. */
       forecasts: PensionForecastResponse[];
+      /** {@link planInputsHash} of the settings it was run with. */
+      inputs: string;
       /** What each of those was asked for, so a what-if can change one input. */
       requests: ForecastRequest[];
       /** What the dated timeline is drawn from, cashflow or not. */
@@ -281,9 +285,10 @@ const message = (ex: unknown) =>
 const ownerName = (owners: OwnerSummary[], id: string) =>
   owners.find((o) => o.owner === id)?.full_name?.trim() || id;
 
+/** Whose saved inputs were read, before their forecasts are run. */
+export type SavedInputs = { partner: string; inputs: string };
 type Profile = Awaited<ReturnType<typeof getPensionProfile>> | null;
 
-/** Run the forecast for a loaded party, as the page runs it. */
 /** The forecast requests for the plan's people: the owner's, then any partner's. */
 function planRequests(
   party: PlanParty,
@@ -307,11 +312,13 @@ function planRequests(
   return { ownRequest, partnerRequest };
 }
 
+/** Run the forecast for a loaded party, as the page runs it. */
 async function runSavedPlan(
   party: PlanParty,
   owners: OwnerSummary[],
   ownProfile: Profile,
-  partnerProfile: Profile
+  partnerProfile: Profile,
+  { inputs, loadPortfolio }: { inputs: string; loadPortfolio?: PortfolioLoader }
 ): Promise<SavedPlan> {
   const { owner, partner, settings, partnerSettings } = party;
   const { budget, monthlySpending, drawdown } = planBasis(
@@ -331,7 +338,7 @@ async function runSavedPlan(
           throw new Error(`${ownerName(owners, partner)}: ${message(ex)}`);
         })
       : null,
-    isaSavings(partner ? [owner, partner] : [owner]),
+    isaSavings(partner ? [owner, partner] : [owner], loadPortfolio),
   ]);
   const people = [
     cashflowPerson(owner, ownerName(owners, owner), own, settings),
@@ -360,6 +367,7 @@ async function runSavedPlan(
         }
       : null,
     forecasts: people.map((person) => person.forecast),
+    inputs,
     requests: partnerRequest ? [ownRequest, partnerRequest] : [ownRequest],
     timeline: { people, budget },
   };
@@ -368,10 +376,18 @@ async function runSavedPlan(
 /**
  * Load `owner`'s saved settings (and their saved partner's) and run the
  * forecast with them, as Pension Forecast does when it opens. Never throws.
+ * `onInputs` is told what is about to be forecast (#12122).
  */
 export async function loadSavedPlan(
   owner: string,
-  owners: OwnerSummary[]
+  owners: OwnerSummary[],
+  {
+    loadPortfolio,
+    onInputs,
+  }: {
+    loadPortfolio?: PortfolioLoader;
+    onInputs?: (saved: SavedInputs) => void;
+  } = {}
 ): Promise<SavedPlan> {
   let settings: PensionForecastSettings = {};
   let party: PlanParty | undefined;
@@ -398,7 +414,15 @@ export async function loadSavedPlan(
     ) {
       return { kind: 'needsSalary', ...party };
     }
-    return await runSavedPlan(party, owners, ownProfile, partnerProfile);
+    const inputs = planInputsHash(
+      settings,
+      partnerSettings && { owner: partner, settings: partnerSettings }
+    );
+    onInputs?.({ partner, inputs });
+    return await runSavedPlan(party, owners, ownProfile, partnerProfile, {
+      inputs,
+      loadPortfolio,
+    });
   } catch (ex) {
     // Worded as the page words a failed forecast.
     const status = (ex as { status?: unknown } | null)?.status;

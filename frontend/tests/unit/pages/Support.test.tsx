@@ -104,14 +104,6 @@ afterEach(() => {
 });
 
 describe("Support page", () => {
-  it("renders app link", async () => {
-    renderSupport();
-    const link = await screen.findByRole("link", { name: en.app.userLink });
-    expect(link).toHaveAttribute("href", "/");
-    // Switches to the named app tab rather than replacing this one (#9575).
-    expect(link).toHaveAttribute("target", "allotmint-app");
-  });
-
   it("opens the local login override for its direct link", async () => {
     window.history.replaceState(null, "", "#local-login-override");
     renderSupport();

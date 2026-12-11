@@ -1914,7 +1914,8 @@
       "basis": "Income in the year-by-year comparisons and the cashflow table is after estimated income tax, with 25% of each draw from your own pot tax-free. Income broken down by source is before tax. All figures are in today's money at {{inflation}}% inflation.",
       "basisStaged": "Income in the year-by-year comparisons and the cashflow table is after estimated income tax, with tax-free cash taken in yearly instalments. Income broken down by source is before tax. All figures are in today's money at {{inflation}}% inflation.",
       "potEmpty": "The pension pot of {{name}} runs out in {{year}}; after that it pays nothing.",
-      "potEmptyCell": "Pot empty",
+      "potDrawn": "The pension pot of {{name}} is fully drawn in {{year}}, as the withdrawal order plans; after that it pays nothing.",
+      "potEmptyCell": "Pot fully drawn",
       "balanceNegative": "The savings balance falls below zero in {{year}}: spending is more than income and savings can cover.",
       "balanceUnknown": "The savings balance is not shown from {{year}}: enter the missing salary or current expenses.",
       "missingBudget": "No budget saved, so spending is unknown: working years show spending as “—” and the savings balance does not move. Enter the household budget to see whether the plan holds.",
@@ -2001,10 +2002,19 @@
     "currentAge": "Current age: {{age}}",
     "employerContributionLabel": "Employer contribution",
     "growthAssumption": "Growth assumption (%):",
+    "loadError": {
+      "heading": "Your pension plan couldn't be loaded",
+      "body": "No figures are shown because we couldn't read your saved details. Nothing has been changed.",
+      "details": "Details",
+      "planAlone": "Plan without a partner"
+    },
     "header": {
+      "defaultFigure": "Default figure, not saved yet",
       "contributionDefaultHelper": "Starting example value -- adjust the slider to the real contribution.",
       "deathAgeHelper": "How far into retirement to plan for. Defaults to 90.",
       "deathAgeLabel": "Plan until age",
+      "deathAgeChoice": "The plan ends at this age because you chose it, not because anyone knows how long you will live.",
+      "lifeExpectancyLink": "ONS life expectancy calculator",
       "employeeContribution": "Your monthly pension contribution",
       "employerContribution": "Employer contribution",
       "heading": "Track your contributions at a glance",
@@ -2104,7 +2114,10 @@
       "noLumpSumsEntered": "no expected lump sums fall within the plan, so there is nothing to leave out.",
       "growth": "Pension investment growth {{to}}% a year instead of {{from}}%:",
       "growthLowestLabel": "Lower pension investment growth:",
-      "growthLowest": "your plan already uses the lowest growth choice, so there is no lower step."
+      "growthLowest": "your plan already uses the lowest growth choice, so there is no lower step.",
+      "longerPlan": "The plan runs to {{age}}:",
+      "longerPlanBoth": "Each plan runs to at least {{age}}:",
+      "potFall": "Pension pots fall {{percent}}% in the first retired year, then grow as planned (an illustration, not a forecast):"
     },
     "jumpToResult": "Jump to result",
     "forecastButton": "Forecast",
@@ -3590,7 +3603,13 @@
     "estimatedCount_one": "{{count}} holding uses an estimated cost: the market price on the day it was set, not a purchase price.",
     "estimatedCount_other": "{{count}} holdings use an estimated cost: the market price on the day it was set, not a purchase price."
   },
+  "severity": {
+    "info": "Information:",
+    "check": "Check this:",
+    "problem": "Problem:"
+  },
   "portfolioSentence": {
+    "dayContext": "Your retirement plan is judged over its whole length, not on one day's change.",
     "valueOnly": "Your portfolio is worth {{value}}.",
     "withDay": "Your portfolio is worth {{value}} — {{day}} today.",
     "withYear": "Your portfolio is worth {{value}} — {{year}} over the past year.",

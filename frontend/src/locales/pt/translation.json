@@ -1920,7 +1920,8 @@
       "basis": "O rendimento nas comparações ano a ano e na tabela de fluxo de caixa é após o imposto sobre o rendimento estimado, com 25% de cada levantamento do seu próprio fundo isento de imposto. O rendimento discriminado por fonte é antes de impostos. Todos os valores estão em dinheiro de hoje com uma inflação de {{inflation}}%.",
       "basisStaged": "O rendimento nas comparações ano a ano e na tabela de fluxo de caixa é após o imposto sobre o rendimento estimado, com o montante isento levantado em prestações anuais. O rendimento discriminado por fonte é antes de impostos. Todos os valores estão em dinheiro de hoje com uma inflação de {{inflation}}%.",
       "potEmpty": "O fundo de pensão de {{name}} esgota-se em {{year}}; depois disso não paga nada.",
-      "potEmptyCell": "Fundo esgotado",
+      "potDrawn": "O fundo de pensão de {{name}} é totalmente levantado em {{year}}, como previsto na ordem de levantamentos; depois disso não paga nada.",
+      "potEmptyCell": "Fundo totalmente levantado",
       "balanceNegative": "O saldo poupado fica abaixo de zero em {{year}}: a despesa excede o que o rendimento e as poupanças cobrem.",
       "balanceUnknown": "O saldo poupado não é apresentado a partir de {{year}}: indique o salário ou as despesas atuais em falta.",
       "afterTax": "após {{tax}} de imposto",
@@ -2007,10 +2008,19 @@
     "currentAge": "Idade atual: {{age}}",
     "employerContributionLabel": "Contribuição do empregador",
     "growthAssumption": "Suposição de crescimento (%):",
+    "loadError": {
+      "heading": "Não foi possível carregar o seu plano de pensões",
+      "body": "Não são apresentados valores porque não conseguimos ler os dados guardados. Nada foi alterado.",
+      "details": "Detalhes",
+      "planAlone": "Planear sem parceiro"
+    },
     "header": {
+      "defaultFigure": "Valor predefinido, ainda não guardado",
       "contributionDefaultHelper": "Valor inicial de exemplo -- ajuste o controlo deslizante para a contribuição real.",
       "deathAgeHelper": "Até que idade planear a reforma. Padrão: 90.",
       "deathAgeLabel": "Planear até à idade de",
+      "deathAgeChoice": "O plano termina nesta idade porque a escolheu, não porque alguém saiba quanto tempo vai viver.",
+      "lifeExpectancyLink": "Calculadora de esperança de vida do ONS (em inglês)",
       "employeeContribution": "A sua contribuição mensal para a pensão",
       "employerContribution": "Contribuição do empregador",
       "heading": "Acompanhe suas contribuições de relance",
@@ -2110,7 +2120,10 @@
       "noLumpSumsEntered": "não há somas pontuais previstas dentro do plano, por isso não há nada a retirar.",
       "growth": "Crescimento do investimento da pensão de {{to}}% ao ano em vez de {{from}}%:",
       "growthLowestLabel": "Menor crescimento do investimento da pensão:",
-      "growthLowest": "o seu plano já usa a opção de crescimento mais baixa, por isso não há um nível inferior."
+      "growthLowest": "o seu plano já usa a opção de crescimento mais baixa, por isso não há um nível inferior.",
+      "longerPlan": "O plano vai até aos {{age}}:",
+      "longerPlanBoth": "Cada plano vai pelo menos até aos {{age}}:",
+      "potFall": "Os fundos de pensão caem {{percent}}% no primeiro ano de reforma e depois crescem como planeado (uma ilustração, não uma previsão):"
     },
     "jumpToResult": "Ir para o resultado",
     "forecastButton": "Prever",
@@ -3597,7 +3610,13 @@
     "estimatedCount_one": "{{count}} posição usa um custo estimado: o preço de mercado do dia em que foi definido, não um preço de compra.",
     "estimatedCount_other": "{{count}} posições usam um custo estimado: o preço de mercado do dia em que foi definido, não um preço de compra."
   },
+  "severity": {
+    "info": "Informação:",
+    "check": "Verifique isto:",
+    "problem": "Problema:"
+  },
   "portfolioSentence": {
+    "dayContext": "O seu plano de reforma é avaliado em toda a sua duração, não pela variação de um só dia.",
     "valueOnly": "A sua carteira vale {{value}}.",
     "withDay": "A sua carteira vale {{value}} — {{day}} hoje.",
     "withYear": "A sua carteira vale {{value}} — {{year}} no último ano.",

@@ -1920,7 +1920,8 @@
       "basis": "Das Einkommen in den Jahresvergleichen und in der Cashflow-Tabelle versteht sich nach geschätzter Einkommensteuer, wobei 25 % jeder Entnahme aus dem eigenen Topf steuerfrei sind. Das nach Quellen aufgeschlüsselte Einkommen versteht sich vor Steuern. Alle Beträge in heutigem Geld bei {{inflation}} % Inflation.",
       "basisStaged": "Das Einkommen in den Jahresvergleichen und in der Cashflow-Tabelle versteht sich nach geschätzter Einkommensteuer, wobei der steuerfreie Betrag in jährlichen Raten entnommen wird. Das nach Quellen aufgeschlüsselte Einkommen versteht sich vor Steuern. Alle Beträge in heutigem Geld bei {{inflation}} % Inflation.",
       "potEmpty": "Der Rententopf von {{name}} ist {{year}} aufgebraucht; danach zahlt er nichts mehr.",
-      "potEmptyCell": "Topf leer",
+      "potDrawn": "Der Rententopf von {{name}} wird {{year}} vollständig entnommen, wie in der Entnahmereihenfolge vorgesehen; danach zahlt er nichts mehr.",
+      "potEmptyCell": "Topf vollständig entnommen",
       "balanceNegative": "Das Sparguthaben fällt {{year}} unter null: Die Ausgaben übersteigen, was Einkommen und Ersparnisse decken.",
       "balanceUnknown": "Das Sparguthaben wird ab {{year}} nicht angezeigt: Fehlendes Gehalt oder aktuelle Ausgaben eintragen.",
       "afterTax": "nach {{tax}} Steuer",
@@ -2007,10 +2008,19 @@
     "currentAge": "Aktuelles Alter: {{age}}",
     "employerContributionLabel": "Arbeitgeberbeitrag",
     "growthAssumption": "Wachstumsannahme (%):",
+    "loadError": {
+      "heading": "Ihr Rentenplan konnte nicht geladen werden",
+      "body": "Es werden keine Zahlen angezeigt, weil Ihre gespeicherten Angaben nicht gelesen werden konnten. Es wurde nichts geändert.",
+      "details": "Details",
+      "planAlone": "Ohne Partner planen"
+    },
     "header": {
+      "defaultFigure": "Standardwert, noch nicht gespeichert",
       "contributionDefaultHelper": "Beispielhafter Startwert -- passen Sie den Regler an den tatsächlichen Beitrag an.",
       "deathAgeHelper": "Wie weit in den Ruhestand geplant werden soll. Standard: 90.",
       "deathAgeLabel": "Planen bis Alter",
+      "deathAgeChoice": "Der Plan endet in diesem Alter, weil Sie es so gewählt haben, nicht weil jemand weiß, wie lange Sie leben werden.",
+      "lifeExpectancyLink": "Lebenserwartungsrechner des ONS (auf Englisch)",
       "employeeContribution": "Ihr monatlicher Rentenbeitrag",
       "employerContribution": "Arbeitgeberbeitrag",
       "heading": "Behalten Sie Ihre Beiträge im Blick",
@@ -2110,7 +2120,10 @@
       "noLumpSumsEntered": "im Planzeitraum liegen keine erwarteten Einmalzahlungen, es gibt also nichts wegzulassen.",
       "growth": "Anlagewachstum der Rente {{to}} % pro Jahr statt {{from}} %:",
       "growthLowestLabel": "Niedrigeres Anlagewachstum der Rente:",
-      "growthLowest": "Ihr Plan verwendet bereits die niedrigste Wachstumsannahme, eine Stufe darunter gibt es nicht."
+      "growthLowest": "Ihr Plan verwendet bereits die niedrigste Wachstumsannahme, eine Stufe darunter gibt es nicht.",
+      "longerPlan": "Der Plan läuft bis {{age}}:",
+      "longerPlanBoth": "Jeder Plan läuft mindestens bis {{age}}:",
+      "potFall": "Die Rentenguthaben fallen im ersten Ruhestandsjahr um {{percent}} % und wachsen dann wie geplant (ein Beispiel, keine Prognose):"
     },
     "jumpToResult": "Zum Ergebnis springen",
     "forecastButton": "Prognose",
@@ -3597,7 +3610,13 @@
     "estimatedCount_one": "{{count}} Position verwendet geschätzte Kosten: den Marktpreis am Tag der Festlegung, keinen Kaufpreis.",
     "estimatedCount_other": "{{count}} Positionen verwenden geschätzte Kosten: den Marktpreis am Tag der Festlegung, keinen Kaufpreis."
   },
+  "severity": {
+    "info": "Information:",
+    "check": "Bitte prüfen:",
+    "problem": "Problem:"
+  },
   "portfolioSentence": {
+    "dayContext": "Ihr Ruhestandsplan wird über seine gesamte Laufzeit beurteilt, nicht anhand der Veränderung eines Tages.",
     "valueOnly": "Ihr Portfolio ist {{value}} wert.",
     "withDay": "Ihr Portfolio ist {{value}} wert — heute {{day}}.",
     "withYear": "Ihr Portfolio ist {{value}} wert — im vergangenen Jahr {{year}}.",

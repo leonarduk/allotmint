@@ -713,10 +713,10 @@
     },
     "ownerTable": {
       "negativeValueNote": "Estos totales incluyen {{amount}} de valores negativos, como efectivo en descubierto. La Estrategia los excluye de su total.",
-      "priceTimeQuote": "Último precio: cotizado el {{time}}.",
-      "priceTimeClose": "Último precio: precio de cierre guardado del {{date}}.",
-      "priceTimeQuoteAndClose": "Último precio cotizado: {{time}}. Las posiciones sin cotización usan precios de cierre guardados, el más reciente del {{date}}.",
-      "livePriceEffect": "Los precios en directo cambian estos totales en {{amount}} respecto a los últimos precios de cierre guardados, que usan la Previsión de pensiones y la Estrategia.",
+      "priceTimeQuote": "Precios: guardados, cotizados el {{time}}.",
+      "priceTimeClose": "Precios: precios de cierre guardados, el más reciente del {{date}}.",
+      "priceTimeQuoteAndClose": "Precios: guardados, la cotización más reciente del {{time}}; el resto son precios de cierre, el más reciente del {{date}}.",
+      "priceTimeLive": "La variación de hoy usa cotizaciones en directo del {{time}}; los totales no la incluyen.",
       "portfolioPct": "% de la cartera",
       "totalValue": "Valor total",
       "stockPct": "% en acciones",
@@ -2144,7 +2144,6 @@
       "chartHeading": "Retiradas de pensión y ahorros usados"
     },
     "snapshot": {
-      "priceBasis": "Valorado a los últimos precios de cierre guardados. El Panel usa precios en directo cuando los tiene, por lo que sus totales pueden diferir.",
       "pensionPot": "Fondo de pensiones",
       "grandTotal": "Total general (pensiones y ahorros)",
       "noValue": "Sin valor en libras",
@@ -5013,7 +5012,6 @@
     }
   },
   "strategy": {
-    "priceBasis": "Valorado a los últimos precios de cierre guardados. El Panel usa precios en directo cuando los tiene, por lo que sus totales pueden diferir.",
     "title": "Estrategia",
     "intro": "Elija una asignación objetivo (una estrategia integrada, una propia u objetivos personalizados), compare sus posiciones con ella y vea qué operaciones de reequilibrio, o qué aportación, la devolverían a su banda de tolerancia.",
     "owner": "Titular de la cartera",

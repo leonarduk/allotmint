@@ -3,6 +3,7 @@ import type { Account } from "../types";
 import { useReportingCurrency } from "../hooks/useReportingCurrency";
 import { ReportingCurrencyNote } from "./ReportingCurrencyNote";
 import { isCashInstrument } from "../lib/instruments";
+import { dayChangeShift } from "../lib/dayChange";
 import { FX_RATE_SOURCE_MISSING } from "../lib/fxRateSource";
 import type { GainFigure, GainPeriod } from "../lib/gainPeriod";
 import { GainLossCard } from "./GainLossCard";
@@ -17,6 +18,8 @@ export type PortfolioTotals = {
   overdrawnCashGbp: number;
   totalDayChange: number;
   totalDayChangePct: number;
+  /** Value the day change is measured from: total less each holding's day shift. */
+  dayChangeBase: number;
   /** Non-cash holdings with no FX rate at all (fx_rate_source "missing",
    * #9664): the backend leaves them unpriced, so they are already absent
    * from totalValue -- this only says why (#9730). */
@@ -30,6 +33,7 @@ export function computePortfolioTotals(accounts: Account[]): PortfolioTotals {
   let totalCash = 0;
   let overdrawnCashGbp = 0;
   let totalDayChange = 0;
+  let totalShift = 0;
   let missingFxHoldingCount = 0;
 
   for (const acct of accounts) {
@@ -49,13 +53,13 @@ export function computePortfolioTotals(accounts: Account[]): PortfolioTotals {
         if (h.fx_rate_source === FX_RATE_SOURCE_MISSING) missingFxHoldingCount += 1;
       }
       totalDayChange += h.day_change_gbp ?? 0;
+      totalShift += dayChangeShift(h);
     }
   }
 
+  const dayChangeBase = totalValue - totalShift;
   const totalDayChangePct =
-    totalValue - totalDayChange !== 0
-      ? (totalDayChange / (totalValue - totalDayChange)) * 100
-      : 0;
+    dayChangeBase !== 0 ? (totalDayChange / dayChangeBase) * 100 : 0;
 
   return {
     totalValue,
@@ -64,6 +68,7 @@ export function computePortfolioTotals(accounts: Account[]): PortfolioTotals {
     overdrawnCashGbp,
     totalDayChange,
     totalDayChangePct,
+    dayChangeBase,
     missingFxHoldingCount,
   };
 }

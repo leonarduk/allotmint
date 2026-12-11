@@ -713,10 +713,10 @@
     },
     "ownerTable": {
       "negativeValueNote": "Estes totais incluem {{amount}} de valores negativos, como saldo a descoberto. A Estratégia exclui-os do seu total.",
-      "priceTimeQuote": "Último preço: cotado em {{time}}.",
-      "priceTimeClose": "Último preço: preço de fecho guardado de {{date}}.",
-      "priceTimeQuoteAndClose": "Último preço cotado: {{time}}. As posições sem cotação usam preços de fecho guardados, o mais recente de {{date}}.",
-      "livePriceEffect": "Os preços em tempo real alteram estes totais em {{amount}} face aos últimos preços de fecho guardados, usados pela Previsão de reforma e pela Estratégia.",
+      "priceTimeQuote": "Preços: guardados, cotados em {{time}}.",
+      "priceTimeClose": "Preços: preços de fecho guardados, o mais recente de {{date}}.",
+      "priceTimeQuoteAndClose": "Preços: guardados, cotação mais recente em {{time}}; os restantes são preços de fecho, o mais recente de {{date}}.",
+      "priceTimeLive": "A variação de hoje usa cotações em direto de {{time}}; os totais não a incluem.",
       "portfolioPct": "% da carteira",
       "totalValue": "Valor total",
       "stockPct": "% em ações",
@@ -2144,7 +2144,6 @@
       "chartHeading": "Levantamentos da reforma e poupanças usadas"
     },
     "snapshot": {
-      "priceBasis": "Avaliado aos últimos preços de fecho guardados. O Painel usa preços em tempo real quando os tem, pelo que os seus totais podem diferir.",
       "pensionPot": "Fundo de pensões",
       "grandTotal": "Total geral (pensões e poupanças)",
       "noValue": "Sem valor em libras",
@@ -5013,7 +5012,6 @@
     }
   },
   "strategy": {
-    "priceBasis": "Avaliado aos últimos preços de fecho guardados. O Painel usa preços em tempo real quando os tem, pelo que os seus totais podem diferir.",
     "title": "Estratégia",
     "intro": "Escolha uma alocação-alvo (uma estratégia integrada, uma sua ou metas personalizadas), compare as suas posições com ela e veja que operações de reequilíbrio, ou que contribuição, a trariam de volta à sua banda de tolerância.",
     "owner": "Titular da carteira",

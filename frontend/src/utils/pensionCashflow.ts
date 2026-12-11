@@ -1157,7 +1157,9 @@ export function savingsOutlook(rows: CashflowRow[]): SavingsOutlook | null {
   );
   const runOut = known.find((row) => isShortfall(row.balance));
   // Only the stretch at nil that lasts to the end counts: savings emptied and
-  // later refilled (a lump sum, say) are not used up.
+  // later refilled (a lump sum, say) are not used up. A year draws no more
+  // than the savings it starts with, so only the first year of that stretch can
+  // draw any: the year they ran out. None does if there were never savings.
   let lastWithSavings = known.length - 1;
   while (
     lastWithSavings >= 0 &&

@@ -48,7 +48,11 @@ export function savingsVerdictText(
   return [text, ...moneyLeftText(t, outlook, formatMoney)].join(' ');
 }
 
-/** The sentences giving the lowest point and the end of the plan. */
+/**
+ * The sentences giving the lowest point and the end of the plan. The two count
+ * pots differently on purpose: the lowest point is the margin, so it counts what
+ * can be drawn then and names locked pots apart; the end counts all that is left.
+ */
 function moneyLeftText(
   t: TFunction,
   { lowestMoney, end }: SavingsOutlook,

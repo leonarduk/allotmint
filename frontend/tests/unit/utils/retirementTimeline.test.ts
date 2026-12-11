@@ -122,6 +122,31 @@ describe('retirementTimeline', () => {
     expect(lump.ages).toMatchObject([{ years: 54, months: 0 }]);
   });
 
+  it('gives this year the age turned in it, even before the birthday', () => {
+    // Born 1 March 1976: 49 on 15 January 2026 and turning 50 that year,
+    // which is the age the cashflow table's 2026 row uses.
+    const line = { amount: 1, frequency: 'monthly' as const };
+    const entries = retirementTimeline(
+      [person({}, { lumpSums: [{ year: 2026, amount: 100, label: 'gift' }] })],
+      {
+        expense_items: [
+          { ...line, label: 'New', start_year: 2026 },
+          { ...line, label: 'Last', end_year: 2026 },
+          { ...line, label: 'Gone', start_year: 2020, end_year: 2025 },
+        ],
+      },
+      TODAY
+    ).filter((entry) => !entry.date);
+
+    expect(
+      entries.map((e) => [e.kind, e.year, e.ages[0].years, e.passed])
+    ).toEqual([
+      ['lumpSum', 2026, 50, false],
+      ['lineStart', 2026, 50, false],
+      ['lineEnd', 2026, 50, false],
+    ]);
+  });
+
   it('covers both people, with both ages on a household line', () => {
     const beth = person(
       { dob: '1978-07-20', retirement_age: 62 },

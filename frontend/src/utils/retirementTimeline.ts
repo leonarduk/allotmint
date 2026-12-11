@@ -5,7 +5,7 @@
 // timeline cannot disagree with the forecast it sits under.
 
 import type { Budget } from './expenses';
-import { retirementDate, type CashflowPerson } from './pensionCashflow';
+import { ageIn, retirementDate, type CashflowPerson } from './pensionCashflow';
 
 /** A person's age in completed years and months. */
 export type TimelineAge = {
@@ -94,12 +94,14 @@ function yearEntry(
     owner,
     year,
     sortKey: `${year}-${monthDay}`,
+    // With no day to go on, the age is the one turned during the year, even
+    // before this year's birthday: the age on the cashflow table's row.
     ages: people
       .filter((person) => person.forecast.dob)
       .map((person) => ({
         owner: person.owner,
         name: person.name,
-        years: year - Number(person.forecast.dob.slice(0, 4)),
+        years: ageIn(person, year),
         months: 0,
       })),
     passed: false,

@@ -42,6 +42,8 @@ import {
   moneyAxisProps,
 } from '../lib/chartTheme';
 import PensionIncomeBreakdownTable from './PensionIncomeBreakdownTable';
+import SurvivorWhatIf from './SurvivorWhatIf';
+import EstateNote from './EstateNote';
 import SeverityNote, { type NoteLevel } from './SeverityNote';
 import type { IsaSavings } from '../utils/isaSavings';
 import { DEFAULT_DRAWDOWN, type Drawdown } from '../utils/drawdown';
@@ -160,6 +162,17 @@ export default function CombinedPensionCashflow({
           ))}
         </div>
       </details>
+      {people.length > 1 && (
+        <SurvivorWhatIf
+          people={people}
+          targetAnnual={targetAnnual}
+          budget={budget}
+          isas={isas}
+          drawdown={drawdown}
+          savingsGrowthPct={savingsGrowthPct}
+          formatMoney={formatMoney}
+        />
+      )}
       {people.length > 1 &&
         people.map((person, index) => {
           const income = retirementYearIncome(rows, index);
@@ -231,6 +244,7 @@ export default function CombinedPensionCashflow({
         inflationPct={people[0].forecast.inflation_pct ?? 0}
       />
       <CashflowTable rows={rows} people={people} formatMoney={formatMoney} />
+      <EstateNote rows={rows} people={people} formatMoney={formatMoney} />
       <p className="text-xs text-[var(--surface-muted-color)]">
         {t('pensionForecast.combine.assumptions', {
           // Budget lines start and end, so no single figure is where
@@ -312,11 +326,17 @@ function PeopleSummary({
               key={`${scheme.name}-${index}`}
               className="block text-xs text-[var(--surface-muted-color)]"
             >
-              {t('pensionForecast.combine.dbPension', {
-                scheme: scheme.name,
-                amount: formatMoney(scheme.annual_income_gbp),
-                age: scheme.normal_retirement_age,
-              })}
+              {t(
+                scheme.survivor_pct
+                  ? 'pensionForecast.combine.dbPensionSurvivor'
+                  : 'pensionForecast.combine.dbPension',
+                {
+                  scheme: scheme.name,
+                  amount: formatMoney(scheme.annual_income_gbp),
+                  age: scheme.normal_retirement_age,
+                  pct: scheme.survivor_pct,
+                }
+              )}
             </span>
           ))}
           {annuity && (

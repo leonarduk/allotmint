@@ -11,9 +11,9 @@ import {
   SPENDING_CHANGE,
   whatIfCashflow,
   whatIfOutcome,
-  type WhatIfOutcome,
   type WhatIfPlan,
 } from './pensionWhatIf';
+import { whatIfOutcomeText } from '../lib/whatIfOutcomeText';
 
 /**
  * The "what if one thing changed?" lines (#11871, #12076, #12121): which forecasts they
@@ -116,29 +116,6 @@ export async function fetchWhatIfs(
     ),
   ]);
   return { ages, growth, longer };
-}
-
-function outcomeText(
-  t: TFunction,
-  outcome: WhatIfOutcome,
-  formatMoney: FormatMoney
-): string {
-  const { runOutYear, lowest, left, usedUpYear, thin, ages } = outcome;
-  if (runOutYear === undefined) return t('pensionForecast.compare.unknown');
-  if (runOutYear !== null) {
-    return t('pensionForecast.compare.runOut', {
-      year: runOutYear,
-      ages,
-      lowest: formatMoney(lowest ?? 0),
-    });
-  }
-  let key = usedUpYear === null ? 'lasts' : 'usedUp';
-  if (thin) key = 'thin';
-  return t(`pensionForecast.compare.${key}`, {
-    year: usedUpYear,
-    lowest: formatMoney(lowest ?? 0),
-    left: formatMoney(left ?? 0),
-  });
 }
 
 /** The plan's own verdict, then one line for each other retirement age. */
@@ -265,7 +242,7 @@ export function whatIfLines(
       spendingFactor,
       retirementPotFactor
     );
-    return outcomeText(t, whatIfOutcome(changed, rows), formatMoney);
+    return whatIfOutcomeText(t, whatIfOutcome(changed, rows), formatMoney);
   };
   return [
     ...ageLines(t, plan, fetched.ages, describe),

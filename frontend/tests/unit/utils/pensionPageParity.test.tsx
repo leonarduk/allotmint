@@ -22,6 +22,7 @@ import en from '@/locales/en/translation.json';
 import PensionForecast from '@/pages/PensionForecast';
 import { isAdultIsaAccount } from '@/utils/accountTypes';
 import { householdBudget, monthlyExpenses } from '@/utils/expenses';
+import { estateEstimate } from '@/utils/inheritanceTax';
 import {
   buildCashflow,
   incomeMilestones,
@@ -129,6 +130,7 @@ describe('pension page parity with the backend', () => {
         contributionAnnual: p.contribution_annual,
         pensionMethod: p.pension_method,
         lumpSums: p.lump_sums,
+        dbPensions: p.db_pensions,
       }));
       const rows = buildCashflow(
         people,
@@ -161,6 +163,21 @@ describe('pension page parity with the backend', () => {
       expect(incomeMilestones(rows).map((row) => row.year)).toEqual(
         item.expected_milestone_years
       );
+      // A partner's DB survivor's pension, before tax (#12097).
+      if (item.expected_survivor_pensions) {
+        expect(
+          rows.map((row) => row.people.map((e) => e.survivorDb ?? 0))
+        ).toEqual(item.expected_survivor_pensions);
+      }
+      // An estimated estate and inheritance tax at each year end (#12097).
+      if (item.expected_estates) {
+        expect(
+          rows.map((row) => {
+            const estate = estateEstimate(row, people.length);
+            return estate && { estate: estate.estate, tax: estate.tax };
+          })
+        ).toEqual(item.expected_estates);
+      }
     }
   });
 });

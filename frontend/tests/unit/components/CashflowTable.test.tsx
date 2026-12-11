@@ -108,6 +108,8 @@ describe('CashflowTable (#12125)', () => {
       'Spending',
       'Net',
       'Savings balance',
+      'Estate (estimate)',
+      'Inheritance tax (estimate)',
       'CSV',
     ]);
     // The person's own cell gives the age now.

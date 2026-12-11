@@ -10,6 +10,7 @@ import {
 } from '../utils/pensionCashflow';
 import { downloadYearCsv, priceBasisLabel } from '../lib/pensionCashflowCsv';
 import { SHOW_TABLE_EVENT } from './ChartText';
+import { estateEstimate } from '../utils/inheritanceTax';
 
 type FormatMoney = (value: number) => string;
 
@@ -87,6 +88,10 @@ function columnsFor(
     rows.some((row) => potLeft(row, person.owner) >= 0.5)
   );
   const label = (key: string) => t(`pensionForecast.cash.${key}`);
+  // Estimates only, from published allowances (#12097).
+  const estates = new Map(
+    rows.map((row) => [row.year, estateEstimate(row, people.length)])
+  );
   return [
     {
       key: 'income',
@@ -172,6 +177,16 @@ function columnsFor(
       label: t('pensionForecast.wealth.pensionFor', { name: person.name }),
       cell: (row: CashflowRow) => amount(potLeft(row, person.owner)),
     })),
+    {
+      key: 'estate',
+      label: t('pensionForecast.estate.column'),
+      cell: (row) => optional(estates.get(row.year)?.estate ?? null),
+    },
+    {
+      key: 'inheritanceTax',
+      label: t('pensionForecast.estate.taxColumn'),
+      cell: (row) => optional(estates.get(row.year)?.tax ?? null),
+    },
   ];
 }
 
@@ -403,6 +418,7 @@ function PersonDetail({
 }) {
   const { t } = useTranslation();
   const note = 'block text-xs text-[var(--surface-muted-color)]';
+  const survivor = (entry.survivorDb ?? 0) + (entry.survivorAnnuity ?? 0);
   return (
     <>
       {entry.status === 'ended' ? '—' : formatMoney(entry.income)}
@@ -415,6 +431,13 @@ function PersonDetail({
         <span className={note}>
           {t('pensionForecast.combine.afterTax', {
             tax: formatMoney(entry.tax),
+          })}
+        </span>
+      )}
+      {survivor >= 0.5 && (
+        <span className={note}>
+          {t('pensionForecast.combine.survivorPensionCell', {
+            amount: formatMoney(survivor),
           })}
         </span>
       )}

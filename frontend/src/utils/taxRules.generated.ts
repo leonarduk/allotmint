@@ -149,4 +149,32 @@ export const TAX_RULES = {
     taxYear: '2026/27',
     source: 'https://www.legislation.gov.uk/ukpga/2004/12/section/190',
   },
+  ihtNilRateBandGbp: {
+    value: 325000,
+    taxYear: '2026/27',
+    source: 'https://www.gov.uk/inheritance-tax',
+  },
+  ihtResidenceNilRateBandGbp: {
+    value: 175000,
+    taxYear: '2026/27',
+    source:
+      'https://www.gov.uk/guidance/inheritance-tax-residence-nil-rate-band',
+  },
+  ihtResidenceTaperFromGbp: {
+    value: 2000000,
+    taxYear: '2026/27',
+    source:
+      'https://www.gov.uk/guidance/inheritance-tax-residence-nil-rate-band',
+  },
+  ihtRate: {
+    value: 0.4,
+    taxYear: '2026/27',
+    source: 'https://www.gov.uk/inheritance-tax',
+  },
+  ihtPensionsInEstateFromYear: {
+    value: 2027,
+    taxYear: '2026/27',
+    source:
+      'https://www.gov.uk/government/publications/inheritance-tax-unused-pension-funds-and-death-benefits',
+  },
 } satisfies Record<string, TaxRule>;

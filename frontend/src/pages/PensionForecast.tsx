@@ -87,6 +87,7 @@ import {
   type PlanStatusState,
 } from "../components/PlanStatusCard";
 import { usePlanGaps } from "../hooks/usePlanGaps";
+import { planPeople } from "../hooks/useSavedPlanStatus";
 import { ageInWholeYears } from "../utils/age";
 import {
   FULL_NEW_STATE_PENSION_ANNUAL_GBP,
@@ -417,6 +418,18 @@ export default function PensionForecast() {
   const ownerName = (id: string) =>
     owners.find((o) => o.owner === id)?.full_name?.trim() || id;
 
+  // What the plan status's data checks look at for a run (#12071), the
+  // setup inputs included (#12078); a failed run has no forecasts.
+  const statusBaseFor = (
+    forecasts: Pick<PensionForecastResponse, "unread_pension_records">[],
+  ) => ({
+    owner,
+    settings,
+    partnerSettings: partner ? partnerPlan.settings : undefined,
+    people: planPeople([owner, partner], owners),
+    forecasts,
+  });
+
   // Every account of everyone being planned for is listed, split by whether the
   // backend's pot would include it, so the page never claims an account is used
   // when it is not (#7211). A defined benefit scheme is an income promise, not
@@ -617,12 +630,7 @@ export default function PensionForecast() {
           : null,
       );
       setForecastKey(inputsKey);
-      setStatusBase({
-        owner,
-        settings,
-        people: forecasts.map(({ owner: id, name }) => ({ owner: id, name })),
-        forecasts: forecasts.map((person) => person.forecast),
-      });
+      setStatusBase(statusBaseFor(forecasts.map((person) => person.forecast)));
       setErr(null);
     } catch (ex: any) {
       if (peopleRef.current !== peopleKey) return;
@@ -646,7 +654,8 @@ export default function PensionForecast() {
       setRetirementIncomeTotal(null);
       setUnreadPensionRecords([]);
       setDesiredIncomeUsed(null);
-      setStatusBase(null);
+      // Still lists what is missing, such as the date of birth it needs.
+      setStatusBase(statusBaseFor([]));
     } finally {
       setSubmitting(false);
     }

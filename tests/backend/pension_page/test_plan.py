@@ -253,3 +253,11 @@ def test_saved_savings_growth_grows_the_cashflow_balance(accounts):
     assert flat["savings_growth_pct"] is None
     assert grown["savings_growth_pct"] == 5
     assert grown["cashflow"][1]["balance"] > flat["cashflow"][1]["balance"]
+
+
+def test_combined_household_uses_the_selected_owners_savings_growth(accounts):
+    _save(accounts, "alex", {"partner": "beth", "savings_growth_pct": 3})
+    _save(accounts, "beth", {"savings_growth_pct": 7})
+    assert plan.household_plan("alex", accounts, identity=None)["household"]["savings_growth_pct"] == 3
+    _save(accounts, "alex", {"partner": "beth"})
+    assert plan.household_plan("alex", accounts, identity=None)["household"]["savings_growth_pct"] is None

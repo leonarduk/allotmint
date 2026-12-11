@@ -181,6 +181,17 @@ describe('PensionForecast sections', () => {
     expect(summary('You')).toHaveTextContent('Salary needed');
   });
 
+  it('leaves the section closed once the user closes it', async () => {
+    await renderPage({ savings_basis: 'percent', savings_percent: 5 });
+    await waitFor(() =>
+      expect(section('Pensions and lump sums').open).toBe(true)
+    );
+
+    fireEvent.click(summary('Pensions and lump sums'));
+
+    expect(section('Pensions and lump sums').open).toBe(false);
+  });
+
   it("opens the partner's section when their age is rejected", async () => {
     mockGetPensionForecast.mockImplementation(
       async (request: { owner: string }) => {

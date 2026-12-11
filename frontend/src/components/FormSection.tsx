@@ -33,7 +33,8 @@ export default function FormSection({
   className,
   children,
 }: Props) {
-  // The browser can only point at the first invalid field if it is on show.
+  // The browser focuses and reports only the first invalid field, so only its
+  // section opens. A later one opens on the next try, once it is the first.
   const openForInvalidField = (event: FormEvent<HTMLDetailsElement>) => {
     const field = event.target as HTMLInputElement;
     if (field !== field.form?.querySelector(FIELDS)) return;

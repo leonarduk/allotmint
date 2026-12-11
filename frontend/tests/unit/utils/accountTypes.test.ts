@@ -4,31 +4,7 @@ import {
   countsTowardPensionForecast,
   isTaxShelteredAccount,
   pensionAccountKind,
-  sharedAccountNames,
 } from "@/utils/accountTypes";
-
-describe("sharedAccountNames", () => {
-  it("lists each distinct name once, ignoring how the id is cased", () => {
-    const owners = [
-      { accounts: ["sipp"], account_labels: { sipp: "Junior SIPP" } },
-      { accounts: ["SIPP"], account_labels: { SIPP: "Example SIPP" } },
-      { accounts: ["sipp"], account_labels: { sipp: "Example SIPP" } },
-    ];
-    expect(sharedAccountNames(owners, ["sipp"])).toEqual({
-      sipp: "Junior SIPP / Example SIPP",
-    });
-  });
-
-  it("shows the type label for an owner who has not named the account", () => {
-    const owners = [
-      { accounts: ["sipp", "gia"], account_labels: { sipp: "Junior SIPP" } },
-      { accounts: ["sipp", "gia"], account_labels: null },
-    ];
-    expect(sharedAccountNames(owners, ["sipp", "gia"])).toEqual({
-      sipp: "Junior SIPP / SIPP",
-    });
-  });
-});
 
 describe("accountTypeLabel", () => {
   it("renders known account_type slugs as their display label, not the raw slug", () => {

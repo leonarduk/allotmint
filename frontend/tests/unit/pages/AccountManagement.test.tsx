@@ -341,6 +341,54 @@ describe("Account management page", () => {
     confirmSpy.mockRestore();
   });
 
+  describe("rows only this page can now edit (#12054)", () => {
+    const row = { owner: "alice", account: "isa", id: "alice:isa:0", date: "2026-01-02", reason: "why" };
+    const base = { owner: "alice", account: "isa", date: "2026-01-02", reason: "why" };
+
+    async function editOnlyRow(saved: object) {
+      const user = userEvent.setup();
+      vi.mocked(api.getTransactions).mockResolvedValue([{ ...row, ...saved }] as never);
+      vi.mocked(api.updateTransaction).mockResolvedValue({} as never);
+      vi.mocked(api.updateCashTransaction).mockResolvedValue({} as never);
+      renderPage();
+      await user.click(await screen.findByRole("button", { name: "Edit transaction" }));
+      return user;
+    }
+
+    it("resends a trade's comments and edited fees, which the API would drop", async () => {
+      const user = await editOnlyRow({
+        type: "BUY", ticker: "VWRL.L", units: 2, price_gbp: 10, fees: 1.5, comments: "kept",
+      });
+      expect(screen.getByLabelText("Fees (£)")).toHaveValue(1.5);
+      await user.clear(screen.getByLabelText("Fees (£)"));
+      await user.type(screen.getByLabelText("Fees (£)"), "2");
+      await user.click(screen.getByRole("button", { name: "Save" }));
+
+      expect(api.updateTransaction).toHaveBeenCalledWith("alice:isa:0", {
+        ...base, ticker: "VWRL.L", units: 2, price_gbp: 10, type: "BUY", fees: 2, comments: "kept",
+      });
+    });
+
+    it("edits an untyped row as a trade and leaves it untyped", async () => {
+      const user = await editOnlyRow({ ticker: "VWRL.L", shares: 500_000_000, price_gbp: 10 });
+      expect(screen.getByText("5 × VWRL.L @ £10.00")).toBeInTheDocument();
+      expect(screen.getByLabelText("Type")).toHaveValue("");
+      await user.click(screen.getByRole("button", { name: "Save" }));
+
+      expect(api.updateTransaction).toHaveBeenCalledWith("alice:isa:0", {
+        ...base, ticker: "VWRL.L", units: 5, price_gbp: 10,
+      });
+    });
+
+    it("saves a transfer, which has no amount, without asking for one", async () => {
+      const user = await editOnlyRow({ type: "TRANSFER_IN", ticker: "VWRL.L", units: 3 });
+      expect(screen.queryByLabelText("Amount (£)")).toBeNull();
+      await user.click(screen.getByRole("button", { name: "Save" }));
+
+      expect(api.updateCashTransaction).toHaveBeenCalledWith("alice:isa:0", base);
+    });
+  });
+
   it("saves an edit to a cash row without sending its type", async () => {
     const user = userEvent.setup();
     vi.mocked(api.updateCashTransaction).mockResolvedValue({} as never);

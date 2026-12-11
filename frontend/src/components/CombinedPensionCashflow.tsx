@@ -1058,6 +1058,8 @@ function CashflowTable({
   const potOwners = people.filter((person) =>
     rows.some((row) => potLeft(row, person.owner) >= 0.5)
   );
+  // One person's pot column is already the total; two or more need it adding.
+  const showPot = potOwners.length > 1;
   const columns = [
     ...people.map((person) => ({ key: person.owner, label: person.name })),
     { key: 'lumpSum', label: t('pensionForecast.cash.lumpColumn') },
@@ -1078,6 +1080,9 @@ function CashflowTable({
       key: `pot_${person.owner}`,
       label: t('pensionForecast.wealth.pensionFor', { name: person.name }),
     })),
+    ...(showPot
+      ? [{ key: 'pensionPot', label: t('pensionForecast.cash.pensionPotLeft') }]
+      : []),
     { key: 'estate', label: t('pensionForecast.estate.column') },
     { key: 'inheritanceTax', label: t('pensionForecast.estate.taxColumn') },
   ];
@@ -1151,6 +1156,9 @@ function CashflowTable({
                   {amount(potLeft(row, person.owner))}
                 </td>
               ))}
+              {showPot && (
+                <td className={CELL}>{formatMoney(row.pensionPot)}</td>
+              )}
               <td className={CELL}>{optional(estates[i]?.estate ?? null)}</td>
               <td className={CELL}>{optional(estates[i]?.tax ?? null)}</td>
               <td className="whitespace-nowrap px-3 py-2 text-right">

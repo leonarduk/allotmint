@@ -6,13 +6,14 @@ import {
   LUMP_SUM_ALLOWANCE_GBP,
   type Drawdown,
 } from './drawdown';
+import { TAX_RULES } from './taxRules.generated';
 
 /** Share of each draw from a person's own pot that is free of income tax. */
-export const TAX_FREE_SHARE = 0.25;
-/** The most a person can usually take tax-free in total (gov.uk, 2026/27). */
+export const TAX_FREE_SHARE = TAX_RULES.taxFreeShare.value;
+/** The most a person can usually take tax-free in total. */
 export const LUMP_SUM_ALLOWANCE = LUMP_SUM_ALLOWANCE_GBP;
 /** From this age at death, whoever inherits a pot pays income tax on it. */
-const INHERITED_TAXED_FROM_AGE = 75;
+const INHERITED_TAXED_FROM_AGE = TAX_RULES.inheritedTaxedFromAge.value;
 
 export type Pot = {
   /** Whose pension it is. */

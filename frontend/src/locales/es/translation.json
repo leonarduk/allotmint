@@ -1900,7 +1900,7 @@
       "total": "Combinado",
       "spendingByLines": "El gasto de cada año, trabajando o en la jubilación, son las partidas del presupuesto del hogar que se pagan ese año, así que cambia cuando empiezan o terminan partidas. El presupuesto de hoy, contando todas las partidas, es de {{target}} al año; un año de jubilación puede ser distinto.",
       "spendingByTarget": "Mientras alguien trabaje se aplican los gastos actuales; después, un gasto en la jubilación de {{target}} al año.",
-      "assumptions": "Todas las cifras están en dinero de hoy: los fondos se convierten con una inflación del {{inflation}} % anual, y el crecimiento de la inversión elegido arriba se toma antes de inflación y después de comisiones. El salario se muestra tras la aportación a la pensión, el impuesto sobre la renta y la National Insurance, y los ingresos de pensión tras el impuesto sobre la renta (sin National Insurance), con los tipos de 2026/27 para Inglaterra, Gales e Irlanda del Norte, suponiendo que tramos y exenciones suben con la inflación. {{taxFreeRule}} No se cuenta el efectivo libre de impuestos ya retirado. Desde 2029 solo 2.000 £ al año de sacrificio salarial quedan exentas de National Insurance. {{orderRule}} El dinero se retira al inicio del año; cada fondo permanece invertido en lo demás y los pagos cesan cuando se agota. Cuando termina un plan, el fondo restante pasa a la otra persona, que retira de él según lo necesite, libre de impuestos si el plan terminó antes de los 75 y gravada en caso contrario; la pensión estatal y de prestación definida de ese plan cesan, y el gasto del hogar baja a dos tercios. No se modelan el impuesto de sucesiones, las pensiones de supervivencia ni las subidas de sueldo. {{spendingNote}} {{savingsRule}}; las sumas puntuales se toman en dinero de hoy. Se usan años naturales, salvo el año en curso, del que solo cuenta lo que queda a partir de hoy. Con relief at source se supone que la desgravación a tipos superiores se reclama a HMRC.",
+      "assumptions": "Todas las cifras están en dinero de hoy: los fondos se convierten con una inflación del {{inflation}} % anual, y el crecimiento de la inversión elegido arriba se toma antes de inflación y después de comisiones. El salario se muestra tras la aportación a la pensión, el impuesto sobre la renta y la National Insurance, y los ingresos de pensión tras el impuesto sobre la renta (sin National Insurance), con los tipos de {{taxYear}} para Inglaterra, Gales e Irlanda del Norte, suponiendo que tramos y exenciones suben con la inflación. {{taxFreeRule}} No se cuenta el efectivo libre de impuestos ya retirado. Desde 2029 solo 2.000 £ al año de sacrificio salarial quedan exentas de National Insurance. {{orderRule}} El dinero se retira al inicio del año; cada fondo permanece invertido en lo demás y los pagos cesan cuando se agota. Cuando termina un plan, el fondo restante pasa a la otra persona, que retira de él según lo necesite, libre de impuestos si el plan terminó antes de los 75 y gravada en caso contrario; la pensión estatal y de prestación definida de ese plan cesan, y el gasto del hogar baja a dos tercios. No se modelan el impuesto de sucesiones, las pensiones de supervivencia ni las subidas de sueldo. {{spendingNote}} {{savingsRule}}; las sumas puntuales se toman en dinero de hoy. Se usan años naturales, salvo el año en curso, del que solo cuenta lo que queda a partir de hoy. Con relief at source se supone que la desgravación a tipos superiores se reclama a HMRC.",
       "status": {
         "working": "{{age}} años, trabajando",
         "retired": "{{age}} años, jubilado",
@@ -5018,7 +5018,14 @@
       "question": "¿Cuánto vive de media la gente de mi edad y sexo? No tiene en cuenta su salud ni su estilo de vida."
     }
   },
+  "taxRules": {
+    "outOfDate": "Estas cifras usan las normas fiscales y de pensiones de {{rulesYear}}. Hoy corresponde al año fiscal {{currentYear}}, por lo que los tipos y las asignaciones pueden haber cambiado."
+  },
   "help": {
+    "taxRules": {
+      "title": "Normas fiscales y de pensiones",
+      "body": "Los cálculos usan las normas del año fiscal {{rulesYear}} (del {{from}} al {{to}}) para Inglaterra, Gales e Irlanda del Norte, contrastadas con fuentes oficiales el {{checkedOn}}."
+    },
     "title": "Ayuda y primeros pasos",
     "intro": "Una guía rápida de para qué sirve cada página de AllotMint, además de cómo consultar términos desconocidos y cómo informar de un problema.",
     "pagesTitle": "Qué hace cada página",

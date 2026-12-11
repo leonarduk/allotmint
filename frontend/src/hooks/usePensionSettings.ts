@@ -34,6 +34,9 @@ type Session = {
   timer?: ReturnType<typeof setTimeout>;
   changedAt: number;
   history: PensionPlanHistory | null;
+  // The latest change log read. Kept out of the save queue, which loads
+  // elsewhere wait on; only the next write needs it first.
+  historyRead: Promise<void>;
 };
 
 // Module-wide so a load after navigating away and back waits for the last save.
@@ -49,6 +52,7 @@ const newSession = (owner: string): Session => ({
   dirty: false,
   changedAt: 0,
   history: null,
+  historyRead: Promise.resolve(),
 });
 
 const hasKeys = (settings: PensionForecastSettings) =>
@@ -170,6 +174,7 @@ export function usePensionSettings(owner: string) {
     const body = session.settings;
     const { changedAt } = session;
     saveQueue = saveQueue
+      .then(() => session.historyRead)
       .then(() => putPensionSettings(session.owner, body))
       .then(
         () => {
@@ -177,7 +182,7 @@ export function usePensionSettings(owner: string) {
           if (session.settings === body) session.dirty = false;
           report(session, null);
           setSavedVersion((version) => version + 1);
-          return noteSaved(session, changedAt);
+          session.historyRead = noteSaved(session, changedAt);
         },
         async (ex: unknown) => {
           // Locked elsewhere: retrying cannot work, so show what is stored.
@@ -211,7 +216,7 @@ export function usePensionSettings(owner: string) {
         setState({ owner, settings: session.settings });
         setSettledOwner(owner);
         // Read before the first save, so that save can be told apart.
-        saveQueue = saveQueue.then(() => refreshHistory(session));
+        session.historyRead = refreshHistory(session);
         flush(session);
       })
       .catch((ex: unknown) => {
@@ -257,6 +262,7 @@ export function usePensionSettings(owner: string) {
       flush(session);
       setSavedChange(null);
       const done = saveQueue.then(async () => {
+        await session.historyRead;
         try {
           await action(session);
           report(session, null);

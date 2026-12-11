@@ -1824,11 +1824,12 @@
   },
   "owner": {
     "all": "Tous les titulaires",
-    "label": "Propriétaire",
-    "select": "Sélectionnez un propriétaire.",
+    "label": "Titulaire",
+    "select": "Sélectionnez un titulaire.",
     "viewing": "Viewing: {{name}}"
   },
   "pensionForecast": {
+    "figuresRounded": "Les montants projetés sont arrondis à la livre la plus proche ; les totaux peuvent donc différer légèrement.",
     "savingsGrowth": {
       "label": "Croissance des ISA et autres épargnes",
       "flatOption": "Stable en argent d'aujourd'hui",
@@ -2351,7 +2352,7 @@
     "columns": {
       "instrumentType": "Type d'instrument",
       "name": "Nom",
-      "owner": "Propriétaire",
+      "owner": "Titulaire",
       "returnBasis": "Base de rendement",
       "startValueGbp": "Valeur de départ (£)",
       "ticker": "Ticker",
@@ -2370,7 +2371,7 @@
     "metrics": "Métriques",
     "noResults": "Aucun résultat.",
     "noTickers": "Aucun titre trouvé dans vos positions.",
-    "owners": "Propriétaires",
+    "owners": "Titulaires",
     "run": "Exécuter",
     "running": "Exécution…",
     "save": "Enregistrer",
@@ -2379,17 +2380,17 @@
     "saved": "« {{name}} » enregistrée.",
     "savedQueriesLoading": "Chargement des requêtes enregistrées…",
     "savedQueriesTitle": "Requêtes enregistrées",
-    "selectionRequired": "Sélectionnez au moins un propriétaire et une métrique pour exécuter la requête.",
+    "selectionRequired": "Sélectionnez au moins un titulaire et une métrique pour exécuter la requête.",
     "start": "Début",
     "tickerNotHeld": "non détenu actuellement",
     "tickers": "Tickers",
-    "tickersEmpty": "Aucune position trouvée pour les propriétaires sélectionnés.",
+    "tickersEmpty": "Aucune position trouvée pour les titulaires sélectionnés.",
     "tickersLoading": "Chargement des tickers…",
     "tickersPartialError": "Impossible de charger les positions pour : {{owners}}"
   },
   "reports": {
     "csv": "Télécharger CSV",
-    "noOwners": "Aucun propriétaire disponible — vérifiez la connexion au backend",
+    "noOwners": "Aucun titulaire disponible — vérifiez la connexion au backend",
     "pdf": "Télécharger PDF",
     "title": "Rapports",
     "templatesTitle": "Modèles de rapport",
@@ -2424,7 +2425,7 @@
     },
     "downloadsTitle": "Télécharger les rapports",
     "downloadsDescription": "Générez des exports CSV ou PDF avec le modèle et les dates sélectionnés.",
-    "downloadsDisabled": "Sélectionnez un propriétaire et un modèle pour activer les téléchargements.",
+    "downloadsDisabled": "Sélectionnez un titulaire et un modèle pour activer les téléchargements.",
     "builder": {
       "headingCreate": "Créer un modèle de rapport",
       "headingEdit": "Modifier le modèle de rapport",
@@ -2994,7 +2995,7 @@
       "description": "Select which user email should be assumed when authentication is disabled.",
       "label": "Active user",
       "none": "No override configured",
-      "noOwners": "No owners available to assume.",
+      "noOwners": "Aucun titulaire disponible pour la connexion locale.",
       "confirmTitle": "Confirmer le changement de connexion locale",
       "confirmSwitch": "Changer l'utilisateur connecté pour {{name}} ?",
       "confirmClear": "Désactiver le remplacement de la connexion locale ?",
@@ -4180,7 +4181,7 @@
     "warnings": "Avertissements",
     "requested": "Demandé",
     "requestApproval": "Demander l’approbation",
-    "chooseOwner": "Choisissez un propriétaire ci-dessus pour voir ses opérations et alertes de conformité."
+    "chooseOwner": "Choisissez un titulaire ci-dessus pour voir ses opérations et alertes de conformité."
   },
   "tradingCompliance": {
     "tabsLabel": "Vues de la conformité des transactions",
@@ -5059,7 +5060,7 @@
       "dashboardTitle": "Tableau de bord",
       "signalsTitle": "Idées : Signaux",
       "screenTitle": "Idées : Filtre",
-      "group": "La vue d'ensemble principale : positions, valeurs et répartition combinées pour les propriétaires du groupe sélectionné.",
+      "group": "La vue d'ensemble principale : positions, valeurs et répartition combinées pour les titulaires du groupe sélectionné.",
       "marketsOverviewTitle": "Marchés : Aperçu",
       "marketsMoversTitle": "Marchés : Vos mouvements",
       "market": "Indices, secteurs et actualités de l’ensemble du marché. L’onglet Vos mouvements montre les variations de cours de vos positions et listes de suivi.",
@@ -5069,7 +5070,7 @@
       "transactions": "Enregistrez achats, ventes et autres transactions, ou importez-les depuis un fichier CSV.",
       "dividends": "Dividendes perçus, par année fiscale, année ou mois et par position, avec un total sur 12 mois glissants.",
       "cashdrag": "L'argent non investi de chaque compte, son taux enregistré, des taux sourcés et datés autorisés par l'enveloppe et l'écart annuel. Information et calcul uniquement.",
-      "riskreturn": "Chaque compte, chaque propriétaire et l'ensemble du portefeuille représentés selon le rendement et la volatilité, aux côtés d'indices de marché que vous pouvez ajouter ou retirer.",
+      "riskreturn": "Chaque compte, chaque titulaire et l'ensemble du portefeuille représentés selon le rendement et la volatilité, aux côtés d'indices de marché que vous pouvez ajouter ou retirer.",
       "tradingcosts": "Ce que chaque transaction enregistrée a coûté, et les mêmes transactions aux tarifs publiés d'autres plateformes.",
       "trading": "Candidats à l'achat et à la vente parmi les instruments que vous détenez, selon des règles fixes de momentum et de risque définies sur le serveur. À titre informatif, pas des instructions d'opération.",
       "screener": "Filtrez n'importe quelle liste de suivi ou liste de tickers selon des fondamentaux comme le PER, les marges, l'endettement ou le rendement du dividende.",
@@ -5080,10 +5081,10 @@
       "allocation": "La répartition de vos positions par classe d'actifs, secteur et région. Son onglet Cible les compare à une allocation cible et montre les écarts et les ordres de rééquilibrage.",
       "rebalance": "Choisissez une allocation cible parmi les stratégies intégrées ou les vôtres, puis consultez l'écart et les opérations de rééquilibrage pour ramener votre portefeuille vers elle.",
       "reports": "Générez et téléchargez des rapports de portefeuille.",
-      "query": "Valeur de marché ou plus-value de vos propres positions sur une période, par propriétaire et par ticker, avec enregistrement, partage et export.",
+      "query": "Valeur de marché ou plus-value de vos propres positions sur une période, par titulaire et par ticker, avec enregistrement, partage et export.",
       "pension": "Projetez dans le temps les cotisations et la valeur de votre pension.",
       "taxtools": "Vérifiez l'utilisation des plafonds ISA et retraite et comparez les cotisations retraite prévues et enregistrées. L'onglet des moins-values modélise les pertes fiscales et l'onglet du coût de l'argent inactif montre ce qu'il pourrait rapporter.",
-      "settings": "Règles d'opération par propriétaire : durée minimale de détention, limite mensuelle d'opérations et instruments exemptés d'approbation.",
+      "settings": "Règles d'opération par titulaire : durée minimale de détention, limite mensuelle d'opérations et instruments exemptés d'approbation.",
       "alertsettings": "Configurez les seuils qui déclenchent les alertes de portefeuille.",
       "backup": "Téléchargez toutes vos données dans un seul fichier, et restaurez-les à partir de ce fichier après avoir vérifié ce qui changerait."
     },

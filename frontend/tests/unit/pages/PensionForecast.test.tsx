@@ -185,7 +185,7 @@ describe("PensionForecast page", () => {
     const { default: PensionForecast } = await import("@/pages/PensionForecast");
     renderWithI18n(<PensionForecast />);
 
-    const noAccounts = /no accounts found for this owner yet/i;
+    const noAccounts = /no accounts found for this account holder yet/i;
     expect(screen.queryByText(noAccounts)).not.toBeInTheDocument();
     expect(screen.queryByText(/£\d/, { selector: "dd" })).toBeNull();
     expect(screen.getAllByText(/loading accounts/i).length).toBeGreaterThan(0);
@@ -206,7 +206,7 @@ describe("PensionForecast page", () => {
     const { default: PensionForecast } = await import("@/pages/PensionForecast");
     renderWithI18n(<PensionForecast />);
     expect(
-      await screen.findByText(/no accounts found for this owner yet/i),
+      await screen.findByText(/no accounts found for this account holder yet/i),
     ).toBeInTheDocument();
     expect(screen.queryByText(/loading accounts/i)).not.toBeInTheDocument();
   });
@@ -571,7 +571,7 @@ describe("PensionForecast page", () => {
     fireEvent.change(await screen.findByDisplayValue("95"), {
       target: { value: "99" },
     });
-    fireEvent.change(screen.getByRole("combobox", { name: /^owner$/i }), {
+    fireEvent.change(screen.getByRole("combobox", { name: /^account holder$/i }), {
       target: { value: "beth" },
     });
 
@@ -863,10 +863,10 @@ describe("PensionForecast page", () => {
       }),
     );
     expect(screen.getByText(/beth example retires at 62 \(march 2038\)/i)).toBeInTheDocument();
-    expect(screen.getByText(/combined projected pots: £200,000\.00/i)).toBeInTheDocument();
+    expect(screen.getByText(/combined projected pots: £200,000$/i)).toBeInTheDocument();
     // 2046: both aged 70, each with £10,000 + £5,000 less £236 tax, against
     // £24,000 spending.
-    expect(screen.getByText(/combined income after tax is £24,000\.00 a year, £0\.00 above/i)).toBeInTheDocument();
+    expect(screen.getByText(/combined income after tax is £24,000 a year, £0 above/i)).toBeInTheDocument();
   });
 
   it("lists both people's key dates on a timeline (#12081)", async () => {
@@ -992,8 +992,8 @@ describe("PensionForecast page", () => {
       new Intl.NumberFormat(undefined, {
         style: "currency",
         currency: "GBP",
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0,
       }).format(value);
     const today = new Date();
     const yearStart = new Date(2026, 0, 1).getTime();
@@ -1369,9 +1369,9 @@ describe("PensionForecast page", () => {
     renderWithI18n(<PensionForecast />);
 
     const form = document.querySelector("form")!;
-    const ownerSelect = await within(form).findByLabelText(/owner/i);
+    const ownerSelect = await within(form).findByLabelText(/account holder/i);
     expect(ownerSelect).toBeInTheDocument();
-    const selects = await screen.findAllByLabelText(/owner/i, {
+    const selects = await screen.findAllByLabelText(/account holder/i, {
       selector: 'select',
     });
     expect(selects[0]).toBeInTheDocument();
@@ -1515,7 +1515,7 @@ describe("PensionForecast page", () => {
 
     await screen.findAllByText("Beth Example");
     const form = document.querySelector("form")!;
-    const ownerSelect = await within(form).findByLabelText(/owner/i);
+    const ownerSelect = await within(form).findByLabelText(/account holder/i);
     await userEvent.selectOptions(ownerSelect, "beth");
     expect(routeState.setSelectedOwner).toHaveBeenCalledWith("beth");
 
@@ -1588,29 +1588,29 @@ describe("PensionForecast page", () => {
     // read on its own: the cashflow table lists the pot too (#12128).
     expect(
       futureWithin.getByText(/projected pot at 65/i).parentElement,
-    ).toHaveTextContent("£40,000.00");
-    expect(futureWithin.queryByText("£40,123.00")).not.toBeInTheDocument();
+    ).toHaveTextContent("£40,000");
+    expect(futureWithin.queryByText("£40,123")).not.toBeInTheDocument();
     await screen.findByText("Retirement income breakdown");
     // The household cashflow is shown, so the pot-only age is left to its own
     // solved figure (#12120).
     expect(
       screen.getByText(
-        "You're on track: projected annual income after estimated tax of £14,614.00 meets your desired £14,000.00.",
+        "You're on track: projected annual income after estimated tax of £14,614 meets your desired £14,000.",
       ),
     ).toBeInTheDocument();
     expect(screen.getByText("State pension")).toBeInTheDocument();
     expect(screen.getByText("Defined benefit")).toBeInTheDocument();
     expect(screen.getByText("Defined contribution")).toBeInTheDocument();
-    expect(screen.getByText("£9,000.00")).toBeInTheDocument();
-    expect(screen.getByText("£750.00")).toBeInTheDocument();
+    expect(screen.getByText("£9,000")).toBeInTheDocument();
+    expect(screen.getByText("£750")).toBeInTheDocument();
     expect(screen.getByRole("cell", { name: "60%" })).toBeInTheDocument();
     expect(
-      screen.getByText("Total annual income (before tax): £15,000.00", {
+      screen.getByText("Total annual income (before tax): £15,000", {
         exact: true,
       }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText("Total monthly income (before tax): £1,250.00", {
+      screen.getByText("Total monthly income (before tax): £1,250", {
         exact: true,
       }),
     ).toBeInTheDocument();
@@ -1647,8 +1647,13 @@ describe("PensionForecast page", () => {
     });
     const futureWithin = within(futurePanel);
     const label = await futureWithin.findByText(/projected pot at 67/i);
-    expect(label.parentElement).toHaveTextContent("£1,807,532.00");
-    expect(futureWithin.queryByText("£2,580,960.88")).not.toBeInTheDocument();
+    expect(label.parentElement).toHaveTextContent("£1,807,532");
+    expect(futureWithin.queryByText("£2,580,961")).not.toBeInTheDocument();
+    // Projections are whole pounds; the pot recorded today keeps its pence.
+    expect(futureWithin.getByText("£773,428.88")).toBeInTheDocument();
+    expect(screen.getByTestId("figures-rounded-note")).toHaveTextContent(
+      en.pensionForecast.figuresRounded,
+    );
   });
 
   it("uses active route owner when available", async () => {
@@ -1675,7 +1680,7 @@ describe("PensionForecast page", () => {
     renderWithI18n(<PensionForecast />);
 
     const form = document.querySelector("form")!;
-    const ownerSelect = await within(form).findByLabelText(/owner/i);
+    const ownerSelect = await within(form).findByLabelText(/account holder/i);
     await vi.waitFor(() => expect(ownerSelect).toHaveValue("beth"));
     expect(routeState.setSelectedOwner).not.toHaveBeenCalled();
   });
@@ -1705,7 +1710,7 @@ describe("PensionForecast page", () => {
     renderWithI18n(<PensionForecast />);
 
     const form = document.querySelector("form")!;
-    const ownerSelect = await within(form).findByLabelText(/owner/i);
+    const ownerSelect = await within(form).findByLabelText(/account holder/i);
     await vi.waitFor(() =>
       expect(routeState.setSelectedOwner).toHaveBeenCalledWith("carol"),
     );
@@ -1737,7 +1742,7 @@ describe("PensionForecast page", () => {
     );
 
     const form = document.querySelector("form")!;
-    const ownerSelect = await within(form).findByLabelText(/owner/i);
+    const ownerSelect = await within(form).findByLabelText(/account holder/i);
     await vi.waitFor(() =>
       expect(routeState.setSelectedOwner).toHaveBeenCalledWith("steve"),
     );
@@ -1779,7 +1784,7 @@ describe("PensionForecast page", () => {
     await userEvent.click(btn);
 
     await screen.findByText(
-      "Projected income after estimated tax leaves a shortfall of £5,000.00 per year (£416.67 per month) against your desired £12,000.00.",
+      "Projected income after estimated tax leaves a shortfall of £5,000 per year (£417 per month) against your desired £12,000.",
     );
   });
 
@@ -1852,7 +1857,7 @@ describe("PensionForecast page", () => {
     // This branch fires *because* projected income misses the target, so the
     // copy must not also promise the target is reached at that age.
     await screen.findByText(
-      "Projected income after estimated tax leaves a shortfall of £5,000.00 per year (£416.67 per month) against your desired £12,000.00. The pot alone, before tax, could cover it from age 55.",
+      "Projected income after estimated tax leaves a shortfall of £5,000 per year (£417 per month) against your desired £12,000. The pot alone, before tax, could cover it from age 55.",
     );
   });
 
@@ -2282,7 +2287,7 @@ describe("PensionForecast page", () => {
     await userEvent.click(await readyForecastButton());
     await screen.findByRole("table", { name: /retirement income breakdown/i });
 
-    await userEvent.selectOptions(screen.getByLabelText(/^owner$/i), "beth");
+    await userEvent.selectOptions(screen.getByLabelText(/^account holder$/i), "beth");
 
     expect(
       screen.queryByRole("table", { name: /retirement income breakdown/i }),
@@ -2318,7 +2323,7 @@ describe("PensionForecast page", () => {
         name: new RegExp(`^${name}: income in \\d{4}, the first year retired`),
       });
       expect(within(table).getByText("State pension")).toBeInTheDocument();
-      expect(within(table).getByText("£9,000.00")).toBeInTheDocument();
+      expect(within(table).getByText("£9,000")).toBeInTheDocument();
     }
   });
 

@@ -1824,11 +1824,12 @@
   },
   "owner": {
     "all": "Todos os titulares",
-    "label": "Proprietário",
-    "select": "Selecione um proprietário.",
+    "label": "Titular",
+    "select": "Selecione um titular.",
     "viewing": "Viewing: {{name}}"
   },
   "pensionForecast": {
+    "figuresRounded": "Os valores projetados são arredondados à libra mais próxima, pelo que as somas podem não bater certo.",
     "savingsGrowth": {
       "label": "Crescimento das ISA e outras poupanças",
       "flatOption": "Constante em dinheiro de hoje",
@@ -2370,7 +2371,7 @@
     "metrics": "Métricas",
     "noResults": "Sem resultados.",
     "noTickers": "Nenhum ticker encontrado nas suas posições.",
-    "owners": "Proprietários",
+    "owners": "Titulares",
     "run": "Executar",
     "running": "Executando…",
     "save": "Salvar",
@@ -2383,13 +2384,13 @@
     "start": "Início",
     "tickerNotHeld": "não detido atualmente",
     "tickers": "Tickers",
-    "tickersEmpty": "Nenhuma posição encontrada para os proprietários selecionados.",
+    "tickersEmpty": "Nenhuma posição encontrada para os titulares selecionados.",
     "tickersLoading": "Carregando tickers…",
     "tickersPartialError": "Não foi possível carregar as posições de: {{owners}}"
   },
   "reports": {
     "csv": "Baixar CSV",
-    "noOwners": "No owners available—check backend connection",
+    "noOwners": "Nenhum titular disponível: verifique a ligação ao backend",
     "pdf": "Baixar PDF",
     "title": "Relatórios",
     "templatesTitle": "Modelos de relatório",
@@ -2424,7 +2425,7 @@
     },
     "downloadsTitle": "Baixar relatórios",
     "downloadsDescription": "Gere exports CSV ou PDF com o modelo e as datas selecionadas.",
-    "downloadsDisabled": "Selecione um proprietário e um modelo para habilitar os downloads.",
+    "downloadsDisabled": "Selecione um titular e um modelo para habilitar os downloads.",
     "builder": {
       "headingCreate": "Criar modelo de relatório",
       "headingEdit": "Editar modelo de relatório",
@@ -2994,7 +2995,7 @@
       "description": "Select which user email should be assumed when authentication is disabled.",
       "label": "Active user",
       "none": "No override configured",
-      "noOwners": "No owners available to assume.",
+      "noOwners": "Nenhum titular disponível para assumir.",
       "confirmTitle": "Confirmar a alteração do início de sessão local",
       "confirmSwitch": "Mudar o utilizador com sessão iniciada para {{name}}?",
       "confirmClear": "Desativar a substituição do início de sessão local?",
@@ -4180,7 +4181,7 @@
     "warnings": "Avisos",
     "requested": "Solicitado",
     "requestApproval": "Pedir aprovação",
-    "chooseOwner": "Escolha um proprietário acima para ver as suas operações e avisos de conformidade."
+    "chooseOwner": "Escolha um titular acima para ver as suas operações e avisos de conformidade."
   },
   "tradingCompliance": {
     "tabsLabel": "Vistas da conformidade de negociações",

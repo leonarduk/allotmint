@@ -95,7 +95,7 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     mode: 'group',
     simpleMenu: true,
     chatPurpose:
-      'Dashboard for a group of owners: total value, holdings, owners and accounts.',
+      'Dashboard for a group of account holders: total value, holdings, account holders and accounts.',
     chatParams: ['group'],
     routeSegment: null,
     section: 'user',
@@ -239,7 +239,7 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     // benchmark indices. A tab of the Portfolio performance page (#12003).
     mode: 'riskreturn',
     chatPurpose:
-      'Return versus volatility scatter of the group, owners, accounts and benchmarks.',
+      'Return versus volatility scatter of the group, account holders, accounts and benchmarks.',
     chatParams: ['owner', 'group'],
     routeSegment: 'returns-volatility',
     section: 'user',
@@ -422,7 +422,7 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     // Custom portfolio query, formerly the bottom half of /screener (#9853).
     mode: 'query',
     chatPurpose:
-      'Custom query over owners, tickers, dates and metrics, with shareable links.',
+      'Custom query over account holders, tickers, dates and metrics, with shareable links.',
     routeSegment: 'query',
     section: 'user',
     menuCategory: 'dashboard',
@@ -540,7 +540,7 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
   {
     mode: 'trade-compliance',
     chatPurpose:
-      'Trading compliance: holding-period and trade-limit warnings and checked trades for an owner.',
+      'Trading compliance: holding-period and trade-limit warnings and checked trades for an account holder.',
     chatParams: ['owner'],
     routeSegment: 'trade-compliance',
     section: 'user',

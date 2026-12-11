@@ -1824,11 +1824,12 @@
   },
   "owner": {
     "all": "Tutti i titolari",
-    "label": "Proprietario",
-    "select": "Seleziona un proprietario.",
+    "label": "Titolare",
+    "select": "Seleziona un titolare.",
     "viewing": "Viewing: {{name}}"
   },
   "pensionForecast": {
+    "figuresRounded": "Gli importi previsti sono arrotondati alla sterlina più vicina, quindi le somme potrebbero non coincidere esattamente.",
     "savingsGrowth": {
       "label": "Crescita di ISA e altri risparmi",
       "flatOption": "Costante in valuta di oggi",
@@ -2370,7 +2371,7 @@
     "metrics": "Metrica",
     "noResults": "Nessun risultato.",
     "noTickers": "Nessun titolo trovato nelle tue posizioni.",
-    "owners": "Proprietari",
+    "owners": "Titolari",
     "run": "Correre",
     "running": "Corsa…",
     "save": "Salva",
@@ -2383,13 +2384,13 @@
     "start": "Inizio",
     "tickerNotHeld": "non attualmente detenuto",
     "tickers": "Ticker",
-    "tickersEmpty": "Nessuna posizione trovata per i proprietari selezionati.",
+    "tickersEmpty": "Nessuna posizione trovata per i titolari selezionati.",
     "tickersLoading": "Caricamento ticker…",
     "tickersPartialError": "Impossibile caricare le posizioni per: {{owners}}"
   },
   "reports": {
     "csv": "Scarica CSV",
-    "noOwners": "No owners available—check backend connection",
+    "noOwners": "Nessun titolare disponibile: controlla la connessione al backend",
     "pdf": "Scarica PDF",
     "title": "Segnalazioni",
     "templatesTitle": "Modelli di report",
@@ -2424,7 +2425,7 @@
     },
     "downloadsTitle": "Scarica report",
     "downloadsDescription": "Genera esportazioni CSV o PDF con il modello e le date selezionate.",
-    "downloadsDisabled": "Seleziona un proprietario e un modello per abilitare i download.",
+    "downloadsDisabled": "Seleziona un titolare e un modello per abilitare i download.",
     "builder": {
       "headingCreate": "Crea modello di report",
       "headingEdit": "Modifica modello di report",
@@ -2994,7 +2995,7 @@
       "description": "Select which user email should be assumed when authentication is disabled.",
       "label": "Active user",
       "none": "No override configured",
-      "noOwners": "No owners available to assume.",
+      "noOwners": "Nessun titolare disponibile da assumere.",
       "confirmTitle": "Conferma la modifica dell'accesso locale",
       "confirmSwitch": "Passare all'utente {{name}}?",
       "confirmClear": "Disattivare la sostituzione dell'accesso locale?",
@@ -4180,7 +4181,7 @@
     "warnings": "Avvisi",
     "requested": "Richiesto",
     "requestApproval": "Richiedi approvazione",
-    "chooseOwner": "Scegli un proprietario sopra per vedere le sue operazioni e gli avvisi di conformità."
+    "chooseOwner": "Scegli un titolare sopra per vedere le sue operazioni e gli avvisi di conformità."
   },
   "tradingCompliance": {
     "tabsLabel": "Viste della conformità delle operazioni",
@@ -5052,7 +5053,7 @@
     "pages": {
       "plot": "Una vista facoltativa in forma di gioco del portafoglio come un orto, con faccende per tenerlo in ordine.",
       "accounts": "Gli utenti del nucleo familiare, i loro conti e le transazioni di ogni conto in un unico posto; qui si creano nuovi conti.",
-      "tradeCompliance": "Controlla le operazioni registrate rispetto alle regole di negoziazione di ogni intestatario e segnala le violazioni; regole e approvazioni sono nella scheda Regole.",
+      "tradeCompliance": "Controlla le operazioni registrate rispetto alle regole di negoziazione di ogni titolare e segnala le violazioni; regole e approvazioni sono nella scheda Regole.",
       "scenario": "Verifica come si sarebbe comportato il portafoglio con shock di mercato storici o ipotetici.",
       "bots": "Ogni attività pianificata e agente IA: ultima esecuzione, cronologia e (per gli amministratori) esegui ora e impostazioni.",
       "help": "Questa pagina: a cosa serve ogni pagina, il glossario delle metriche e come segnalare un problema.",

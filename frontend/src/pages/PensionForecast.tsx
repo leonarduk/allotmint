@@ -18,6 +18,7 @@ import { useRoute } from "../RouteContext";
 import { useConfig } from "../ConfigContext";
 import { rememberOwner, sanitizeOwners } from "../utils/owners";
 import { useDefaultOwner } from "../hooks/useDefaultOwner";
+import { formatProjectedMoney } from "../lib/savingsVerdictText";
 import { ViewingOwner } from "../components/ViewingOwner";
 import { usePensionSettings } from "../hooks/usePensionSettings";
 import { usePensionNumberFields } from "../hooks/usePensionNumberFields";
@@ -792,11 +793,11 @@ export default function PensionForecast() {
 
   const totalAnnualIncomeFormatted =
     retirementIncomeTotal != null
-      ? currencyFormatter.format(retirementIncomeTotal)
+      ? formatProjectedMoney(retirementIncomeTotal)
       : null;
   const totalMonthlyIncomeFormatted =
     retirementIncomeTotal != null
-      ? currencyFormatter.format(retirementIncomeTotal / 12)
+      ? formatProjectedMoney(retirementIncomeTotal / 12)
       : null;
 
   // Spending is after tax, so income is compared after tax too (#11564).
@@ -855,13 +856,13 @@ export default function PensionForecast() {
         message:
           bannerAge != null
             ? t("pensionForecast.prediction.onTrackWithAge", {
-                total: currencyFormatter.format(netIncomeTotal),
-                desired: currencyFormatter.format(desiredIncomeUsed),
+                total: formatProjectedMoney(netIncomeTotal),
+                desired: formatProjectedMoney(desiredIncomeUsed),
                 age: bannerAge,
               })
             : t("pensionForecast.prediction.onTrack", {
-                total: currencyFormatter.format(netIncomeTotal),
-                desired: currencyFormatter.format(desiredIncomeUsed),
+                total: formatProjectedMoney(netIncomeTotal),
+                desired: formatProjectedMoney(desiredIncomeUsed),
               }),
       };
     } else {
@@ -871,15 +872,15 @@ export default function PensionForecast() {
         message:
           bannerAge != null
             ? t("pensionForecast.prediction.shortfallWithAge", {
-                desired: currencyFormatter.format(desiredIncomeUsed),
-                shortfallAnnual: currencyFormatter.format(shortfallAnnual),
-                shortfallMonthly: currencyFormatter.format(shortfallAnnual / 12),
+                desired: formatProjectedMoney(desiredIncomeUsed),
+                shortfallAnnual: formatProjectedMoney(shortfallAnnual),
+                shortfallMonthly: formatProjectedMoney(shortfallAnnual / 12),
                 age: bannerAge,
               })
             : t("pensionForecast.prediction.shortfall", {
-                desired: currencyFormatter.format(desiredIncomeUsed),
-                shortfallAnnual: currencyFormatter.format(shortfallAnnual),
-                shortfallMonthly: currencyFormatter.format(shortfallAnnual / 12),
+                desired: formatProjectedMoney(desiredIncomeUsed),
+                shortfallAnnual: formatProjectedMoney(shortfallAnnual),
+                shortfallMonthly: formatProjectedMoney(shortfallAnnual / 12),
               }),
       };
     }
@@ -1773,6 +1774,14 @@ export default function PensionForecast() {
             data-testid="pension-results"
             data-stale={stale}
           >
+            {(combined || retirementIncomeTotal != null) && (
+              <p
+                data-testid="figures-rounded-note"
+                className="text-xs text-[var(--surface-muted-color)]"
+              >
+                {t("pensionForecast.figuresRounded")}
+              </p>
+            )}
             {planEnd && (
               <p
                 data-testid="plan-end-note"
@@ -1793,7 +1802,8 @@ export default function PensionForecast() {
                 {...combined}
                 drawdown={drawdown}
                 savingsGrowthPct={settings.savings_growth_pct}
-                formatMoney={(value) => currencyFormatter.format(value)}
+                formatMoney={formatProjectedMoney}
+                formatExact={(value) => currencyFormatter.format(value)}
                 besideVerdict={
                   !stale && (
                     <PlanHeadroom
@@ -1810,7 +1820,7 @@ export default function PensionForecast() {
                       personFrom={(forecast) =>
                         cashflowPerson(owner, forecast, settings)
                       }
-                      formatMoney={(value) => currencyFormatter.format(value)}
+                      formatMoney={formatProjectedMoney}
                     />
                   )
                 }
@@ -1847,7 +1857,7 @@ export default function PensionForecast() {
                   load: (age) =>
                     peopleWith(selectedCareerPath.investmentGrowthPct, age),
                 }}
-                formatMoney={(value) => currencyFormatter.format(value)}
+                formatMoney={formatProjectedMoney}
               />
             )}
             {/* One person's results would mislead against household spending. */}
@@ -1898,7 +1908,7 @@ export default function PensionForecast() {
                   label={t("pensionForecast.projectedPot", "Projected pot at {{age}}", {
                     age: retirementAge,
                   })}
-                  value={currencyFormatter.format(projectedPot)}
+                  value={formatProjectedMoney(projectedPot)}
                 />
               )}
             </div>
@@ -1909,7 +1919,7 @@ export default function PensionForecast() {
                 total={retirementIncomeTotal}
                 retirementAge={retirementAge}
                 statePensionAge={forecastStatePensionAge}
-                formatMoney={(value) => currencyFormatter.format(value)}
+                formatMoney={formatProjectedMoney}
               />
             )}
             {!retirementIncomeBreakdown && retirementIncomeTotal != null && (
@@ -1930,7 +1940,7 @@ export default function PensionForecast() {
             {data.length > 0 && (
               <ForecastIncomeChart
                 data={data}
-                formatMoney={(value) => currencyFormatter.format(value)}
+                formatMoney={formatProjectedMoney}
               />
             )}
               </>

@@ -18,9 +18,10 @@ stores use (:mod:`backend.common.storage`):
 They are separate documents so the daily check never rewrites a setting saved
 meanwhile. Across processes writes are last-writer-wins, as for the other
 alert stores; a lock serialises them within one process. On S3, reads that
-are written back, and reads of the state, fail rather than return an empty
-document when the object cannot be read, so a transient error neither wipes
-saved settings nor repeats every alert (see :func:`_load_strict`).
+are written back, the daily check's read of the settings, and reads of the
+state fail rather than return an empty document when the object cannot be
+read, so a transient error neither wipes saved settings nor repeats every
+alert (see :func:`_load_strict`).
 
 Settings apply to an owner through :func:`owner_identities`: the owner's email,
 then its id, never a viewer's.
@@ -128,9 +129,14 @@ def set_drawdown_threshold(identity: str, value: Optional[float]) -> None:
 
 
 def load_settings() -> Dict[str, Any]:
-    """Every identity's saved trigger settings, ``{}`` when none are saved or they cannot be read."""
+    """Every identity's saved trigger settings, ``{}`` when none are saved.
+
+    Read strictly (:func:`_load_strict`): the daily check forgets every owner's
+    last alert when nobody has a trigger on, so on S3 a failed read must raise
+    rather than look like "nobody".
+    """
     with _lock:
-        return _load(_settings_storage())
+        return _load_strict(_settings_storage())
 
 
 def any_drawdown_threshold(settings: Mapping[str, Any]) -> bool:

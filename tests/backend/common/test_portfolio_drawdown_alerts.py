@@ -56,30 +56,24 @@ def test_nobody_with_it_on_skips_loading_portfolios(published):
     assert pdd.check_portfolio_drawdown_alerts(Untouchable(), _performance({})) == []
 
 
-def test_unreadable_settings_change_nothing_so_a_later_run_does_not_repeat_the_alert(tmp_path, published):
-    """A settings read that fails reads as "nobody has it on": no check runs and the last high is kept."""
-    remembered = {"alice": {"peak_date": "2026-11-02", "threshold": 0.1}}
-    store.save_state(pdd.SECTION, remembered)
-    settings_file = tmp_path / "alerts" / "alert_triggers.json"
-    settings_file.parent.mkdir(parents=True, exist_ok=True)
-    settings_file.write_text("{not json")
+def test_unreadable_s3_settings_fail_the_check_and_keep_the_last_high(monkeypatch, published):
+    """A failed S3 read is not "nobody has it on", which would forget every last high and repeat the alerts.
 
-    performance = _performance({})
-    assert pdd.check_portfolio_drawdown_alerts([_owner("alice")], performance) == []
-    assert performance.calls == []
-    assert published == []
-    assert store.load_state(pdd.SECTION) == remembered
-
-
-def test_a_settings_store_that_raises_fails_the_check_and_keeps_the_last_high(monkeypatch, published):
-    """The error reaches the price refresh, which logs it (prices._run_alert_checks); nothing is rewritten."""
+    The error reaches the price refresh, which logs it (prices._run_alert_checks).
+    """
     remembered = {"alice": {"peak_date": "2026-11-02", "threshold": 0.1}}
     store.save_state(pdd.SECTION, remembered)
 
-    def unavailable():
-        raise RuntimeError("settings store unavailable")
+    class UnreadableS3:
+        """Like S3JSONStorage on a 403 or timeout: load() reads as empty, load_existing() raises."""
 
-    monkeypatch.setattr(store, "load_settings", unavailable)
+        def load(self):
+            return {}
+
+        def load_existing(self):
+            raise RuntimeError("settings store unavailable")
+
+    monkeypatch.setattr(store, "_settings_storage", UnreadableS3)
     with pytest.raises(RuntimeError):
         pdd.check_portfolio_drawdown_alerts([_owner("alice")], _performance({}))
     assert published == []
@@ -131,6 +125,19 @@ def test_turning_it_off_forgets_the_last_high(published):
     store.set_drawdown_threshold("bob", 0.5)  # someone still has it on, so the check runs
     pdd.check_portfolio_drawdown_alerts([_owner("alice"), _owner("bob")], _performance({"bob": _history(10)}))
     assert store.load_state(pdd.SECTION) == {}
+    store.set_drawdown_threshold("alice", 0.1)
+    pdd.check_portfolio_drawdown_alerts([_owner("alice")], performance)
+    assert len(published) == 2
+
+
+def test_turning_it_off_forgets_the_last_high_when_nobody_else_has_it_on(published):
+    store.set_drawdown_threshold("alice", 0.1)
+    performance = _performance({"alice": _history(100, 120, 100)})
+    pdd.check_portfolio_drawdown_alerts([_owner("alice")], performance)
+    store.set_drawdown_threshold("alice", None)
+    assert pdd.check_portfolio_drawdown_alerts([_owner("alice")], performance) == []
+    assert store.load_state(pdd.SECTION) == {}
+    # Back on at the same threshold, with the same high: the fall still under way is reported again.
     store.set_drawdown_threshold("alice", 0.1)
     pdd.check_portfolio_drawdown_alerts([_owner("alice")], performance)
     assert len(published) == 2

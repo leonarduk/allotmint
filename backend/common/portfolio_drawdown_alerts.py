@@ -124,7 +124,11 @@ def check_portfolio_drawdown_alerts(
 
     settings = alert_trigger_store.load_settings()
     if not alert_trigger_store.any_drawdown_threshold(settings):
-        return []  # nobody has it on: skip loading portfolios and prices
+        # Nobody has it on: skip loading portfolios and prices, but forget every
+        # last high, as the loop below does for each owner who turned it off.
+        if alert_trigger_store.load_state(SECTION):
+            alert_trigger_store.save_state(SECTION, {})
+        return []
     if portfolios is None:
         from backend.common.portfolio_loader import list_portfolios
 

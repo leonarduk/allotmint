@@ -1,7 +1,10 @@
 // UK pension reference figures used to seed and bound the Pension Forecast
-// form. They change every April, so keep them together and update them here.
+// form. The tax and State Pension figures come from the rules table; change
+// them in backend/common/tax_rules.py.
 
-export const UK_PENSION_FIGURES_TAX_YEAR = "2026/27";
+import { TAX_RULES, TAX_RULES_TAX_YEAR } from "./taxRules.generated";
+
+export const UK_PENSION_FIGURES_TAX_YEAR = TAX_RULES_TAX_YEAR;
 
 /**
  * Pension annual allowance: the most that can be paid into pensions in a tax
@@ -10,22 +13,26 @@ export const UK_PENSION_FIGURES_TAX_YEAR = "2026/27";
  * and the £10,000 money purchase annual allowance applies once a pension has
  * been flexibly accessed, which the form mentions but doesn't model.
  */
-export const PENSION_ANNUAL_ALLOWANCE_GBP = 60_000;
+export const PENSION_ANNUAL_ALLOWANCE_GBP =
+  TAX_RULES.pensionAnnualAllowanceGbp.value;
 export const PENSION_MONTHLY_ALLOWANCE_GBP = PENSION_ANNUAL_ALLOWANCE_GBP / 12;
 
 /**
  * Tapered annual allowance, unchanged since April 2023. It applies only when
  * threshold income AND adjusted income are both over their limits, and then
  * takes £1 off for every £2 of adjusted income over its limit.
- * https://www.gov.uk/guidance/pension-schemes-work-out-your-tapered-annual-allowance
  */
-export const TAPER_THRESHOLD_INCOME_GBP = 200_000;
-export const TAPER_ADJUSTED_INCOME_GBP = 260_000;
-export const TAPER_MINIMUM_ALLOWANCE_GBP = 10_000;
+export const TAPER_THRESHOLD_INCOME_GBP =
+  TAX_RULES.taperThresholdIncomeGbp.value;
+export const TAPER_ADJUSTED_INCOME_GBP = TAX_RULES.taperAdjustedIncomeGbp.value;
+export const TAPER_MINIMUM_ALLOWANCE_GBP =
+  TAX_RULES.taperMinimumAllowanceGbp.value;
 
-/** Full new State Pension for 2026/27: £241.30 a week (35 qualifying NI years). */
-export const FULL_NEW_STATE_PENSION_WEEKLY_GBP = 241.3;
-export const FULL_NEW_STATE_PENSION_ANNUAL_GBP = 12_548;
+/** Full new State Pension (35 qualifying NI years). */
+export const FULL_NEW_STATE_PENSION_WEEKLY_GBP =
+  TAX_RULES.fullNewStatePensionWeeklyGbp.value;
+export const FULL_NEW_STATE_PENSION_ANNUAL_GBP =
+  TAX_RULES.fullNewStatePensionAnnualGbp.value;
 
 export type Household = "single" | "couple";
 export type LivingStandard = "minimum" | "moderate" | "comfortable";

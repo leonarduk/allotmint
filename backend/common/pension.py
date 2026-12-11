@@ -27,6 +27,7 @@ DEFAULT_INFLATION_PCT = 2.0
 
 #: Earliest age a defined contribution pension can normally be drawn: the
 #: Normal Minimum Pension Age.
+#: https://www.gov.uk/government/publications/increasing-normal-minimum-pension-age/increasing-normal-minimum-pension-age
 MINIMUM_PENSION_AGE = 55
 #: From this date the minimum rises to :data:`MINIMUM_PENSION_AGE_FROM_2028`.
 MINIMUM_PENSION_AGE_RISE_DATE = dt.date(2028, 4, 6)
@@ -64,8 +65,11 @@ class StatePensionBand:
     first_date: Optional[dt.date] = None
 
 
-#: gov.uk state pension age timetable, tables 4 and 5.
+#: gov.uk state pension age timetable, tables 3 (men and women alike), 4 and 5.
+#: https://www.gov.uk/government/publications/state-pension-age-timetable/state-pension-age-timetable
 STATE_PENSION_TRANSITIONS: tuple[StatePensionBand, ...] = (
+    # Born 6 Dec 1953 to 5 Oct 1954: fixed dates, 6 Mar 2019 to 6 Sep 2020.
+    StatePensionBand(dt.date(1953, 12, 6), dt.date(1954, 10, 5), 65 * 12 + 3, 2, dt.date(2019, 3, 6)),
     # Born 6 Apr 1960 to 5 Mar 1961: 66 years 1 month to 66 years 11 months.
     StatePensionBand(dt.date(1960, 4, 6), dt.date(1961, 3, 5), 66 * 12 + 1, 1),
     # Born 6 Apr 1977 to 5 Apr 1978: fixed dates, 6 May 2044 to 6 Mar 2046.
@@ -200,7 +204,8 @@ def state_pension_age_months(dob: str) -> int:
     Historic gender differences are ignored, as before: born before 6 October
     1954 gives 65, before 6 April 1960 gives 66, before 6 April 1977 gives 67
     and everything later gives 68, apart from the bands in
-    :data:`STATE_PENSION_TRANSITIONS`.
+    :data:`STATE_PENSION_TRANSITIONS`. The first of those covers the last of
+    the rise from 65 to 66.
     """
     birth = _parse_dob(dob)
     band = _band_for(birth)

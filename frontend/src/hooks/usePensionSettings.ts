@@ -80,6 +80,7 @@ const toError = (
  *
  * Each save is logged on the server: `savedChange` is the one that can be
  * undone, and a `locked` plan ignores `update`.
+ * `reload` reads the saved copy again after a failed load.
  */
 export function usePensionSettings(owner: string) {
   const { demoReadOnly } = useAuth();
@@ -94,6 +95,7 @@ export function usePensionSettings(owner: string) {
   const [settledOwner, setSettledOwner] = useState('');
   // Counts confirmed saves, for figures the server derives from the inputs.
   const [savedVersion, setSavedVersion] = useState(0);
+  const [attempt, setAttempt] = useState(0);
   const [log, setLog] = useState<{
     owner: string;
     history: PensionPlanHistory;
@@ -231,7 +233,7 @@ export function usePensionSettings(owner: string) {
       flushNow();
       sessionRef.current = newSession('');
     };
-  }, [owner, flush, refreshHistory]);
+  }, [owner, flush, refreshHistory, attempt]);
 
   const update = useCallback(
     (patch: PensionForecastSettings) => {
@@ -297,13 +299,17 @@ export function usePensionSettings(owner: string) {
     [enqueue, showHistory]
   );
 
-  /** Read the stored plan again, after something else changed it. */
+  /** Read the stored plan again: after a failed load, or another change to it. */
   const reload = useCallback(() => {
     const session = sessionRef.current;
-    if (!session.loaded) return;
+    // Never read: start over.
+    if (!session.loaded) return setAttempt((n) => n + 1);
     flush(session);
-    saveQueue = saveQueue.then(() => reread(session));
-  }, [flush, reread]);
+    saveQueue = saveQueue.then(() => {
+      report(session, null);
+      return reread(session);
+    });
+  }, [flush, report, reread]);
 
   const settings: PensionForecastSettings =
     state.owner === owner ? state.settings : {};

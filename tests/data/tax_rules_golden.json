@@ -1,0 +1,199 @@
+{
+  "_comment": "Figures from official pages, not from this code (#12099). Asserted by tests/backend/common/test_tax_rules_golden.py and frontend/tests/unit/utils/taxRulesGolden.test.ts. 'basis' says whether a figure is printed on the page or worked by hand from the rates the page prints.",
+  "take_home": [
+    {
+      "basis": "Worked from the bands: nothing is due up to the allowance and primary threshold",
+      "source": "https://www.gov.uk/income-tax-rates",
+      "gross": 12570,
+      "contribution": 0,
+      "method": "net_pay",
+      "income_tax": 0,
+      "national_insurance": 0
+    },
+    {
+      "basis": "Worked from the bands: 20% tax and 8% NI on 7,430",
+      "source": "https://www.gov.uk/income-tax-rates",
+      "gross": 20000,
+      "contribution": 0,
+      "method": "net_pay",
+      "income_tax": 1486,
+      "national_insurance": 594.4
+    },
+    {
+      "basis": "Official example: 20% tax on 17,000 of wages of 29,570",
+      "source": "https://www.gov.uk/tax-on-dividends",
+      "gross": 29570,
+      "contribution": 0,
+      "method": "net_pay",
+      "income_tax": 3400,
+      "national_insurance": 1360
+    },
+    {
+      "basis": "Worked from the bands: the top of the basic-rate band",
+      "source": "https://www.gov.uk/income-tax-rates",
+      "gross": 50270,
+      "contribution": 0,
+      "method": "net_pay",
+      "income_tax": 7540,
+      "national_insurance": 3016
+    },
+    {
+      "basis": "Worked from the bands: 1,730 over the upper earnings limit",
+      "source": "https://www.gov.uk/income-tax-rates",
+      "gross": 52000,
+      "contribution": 0,
+      "method": "net_pay",
+      "income_tax": 8232,
+      "national_insurance": 3050.6
+    },
+    {
+      "basis": "Official example: pay of 60,270 before any pension contribution",
+      "source": "https://www.gov.uk/tax-on-your-private-pension/pension-tax-relief",
+      "gross": 60270,
+      "contribution": 0,
+      "method": "relief_at_source",
+      "income_tax": 11540,
+      "national_insurance": 3216
+    },
+    {
+      "basis": "Official example: 12,000 relief at source saves a further 20% on 10,000 only (the page's 2024/25 allowance and bands are unchanged)",
+      "source": "https://www.gov.uk/tax-on-your-private-pension/pension-tax-relief",
+      "gross": 60270,
+      "contribution": 12000,
+      "method": "relief_at_source",
+      "income_tax": 9540,
+      "national_insurance": 3216
+    },
+    {
+      "basis": "Worked from the bands: the full allowance at 100,000",
+      "source": "https://www.gov.uk/income-tax-rates",
+      "gross": 100000,
+      "contribution": 0,
+      "method": "net_pay",
+      "income_tax": 27432,
+      "national_insurance": 4010.6
+    },
+    {
+      "basis": "Worked from the bands: half the allowance lost between 100,000 and 125,140",
+      "source": "https://www.gov.uk/income-tax-rates",
+      "gross": 110000,
+      "contribution": 0,
+      "method": "net_pay",
+      "income_tax": 33432,
+      "national_insurance": 4210.6
+    },
+    {
+      "basis": "Official example: adjusted net income of 105,000 from 115,000 less a 10,000 gross contribution; the tax is worked from the bands",
+      "source": "https://www.gov.uk/guidance/adjusted-net-income",
+      "gross": 115000,
+      "contribution": 10000,
+      "method": "relief_at_source",
+      "income_tax": 32432,
+      "national_insurance": 4310.6
+    },
+    {
+      "basis": "Worked from the bands: no allowance left at 125,140",
+      "source": "https://www.gov.uk/income-tax-rates",
+      "gross": 125140,
+      "contribution": 0,
+      "method": "net_pay",
+      "income_tax": 42516,
+      "national_insurance": 4513.4
+    },
+    {
+      "basis": "Worked from the bands: the additional rate",
+      "source": "https://www.gov.uk/income-tax-rates",
+      "gross": 150000,
+      "contribution": 0,
+      "method": "net_pay",
+      "income_tax": 53703,
+      "national_insurance": 5010.6
+    }
+  ],
+  "weekly_national_insurance": {
+    "basis": "Official example: 58.66 on 1,000 in a week. It uses the weekly thresholds, so the annual sum divided by 52 is within a penny",
+    "source": "https://www.gov.uk/national-insurance-rates-letters",
+    "weekly_pay": 1000,
+    "weekly_national_insurance": 58.66
+  },
+  "lump_sum_allowance": [
+    {
+      "basis": "Official example (George): 20,000 tax-free with 25,000 of the allowance already used",
+      "source": "https://www.gov.uk/hmrc-internal-manuals/pensions-tax-manual/ptm174100",
+      "already_used": 25000,
+      "available": 243275,
+      "paid": 80000,
+      "tax_free": 20000,
+      "left_after": 223275
+    },
+    {
+      "basis": "Official example (Eva): 30,000 tax-free with 10,000 already used",
+      "source": "https://www.gov.uk/hmrc-internal-manuals/pensions-tax-manual/ptm174100",
+      "already_used": 10000,
+      "available": 258275,
+      "paid": 120000,
+      "tax_free": 30000,
+      "left_after": 228275
+    },
+    {
+      "basis": "Official example: 2,500 tax-free from a 10,000 lump sum with 50,000 already used",
+      "source": "https://www.gov.uk/hmrc-internal-manuals/pensions-tax-manual/ptm174100",
+      "already_used": 50000,
+      "available": 218275,
+      "paid": 10000,
+      "tax_free": 2500,
+      "left_after": 215775
+    },
+    {
+      "basis": "Worked from the limit: 25% of 1,073,100 is the whole allowance",
+      "source": "https://www.gov.uk/tax-on-your-private-pension/lump-sum-allowance",
+      "already_used": 0,
+      "available": 268275,
+      "paid": 1073100,
+      "tax_free": 268275,
+      "left_after": 0
+    },
+    {
+      "basis": "Worked from the limit: a larger draw gets no more tax-free cash",
+      "source": "https://www.gov.uk/tax-on-your-private-pension/lump-sum-allowance",
+      "already_used": 0,
+      "available": 268275,
+      "paid": 1500000,
+      "tax_free": 268275,
+      "left_after": 0
+    }
+  ],
+  "state_pension": {
+    "source": "https://www.gov.uk/government/publications/state-pension-age-timetable/state-pension-age-timetable",
+    "cases": [
+      { "dob": "1953-12-06", "date": "2019-03-06" },
+      { "dob": "1954-01-05", "date": "2019-03-06" },
+      { "dob": "1954-09-06", "date": "2020-09-06" },
+      { "dob": "1954-10-05", "date": "2020-09-06" },
+      { "dob": "1954-10-06", "date": "2020-10-06" },
+      { "dob": "1960-04-05", "date": "2026-04-05" },
+      { "dob": "1960-04-06", "date": "2026-05-06" },
+      { "dob": "1960-05-05", "date": "2026-06-05" },
+      { "dob": "1960-05-06", "date": "2026-07-06" },
+      { "dob": "1960-07-31", "date": "2026-11-30" },
+      { "dob": "1960-12-31", "date": "2027-09-30" },
+      { "dob": "1961-01-31", "date": "2027-11-30" },
+      { "dob": "1961-03-05", "date": "2028-02-05" },
+      { "dob": "1961-03-06", "date": "2028-03-06" },
+      { "dob": "1977-04-05", "date": "2044-04-05" },
+      { "dob": "1977-04-06", "date": "2044-05-06" },
+      { "dob": "1977-05-05", "date": "2044-05-06" },
+      { "dob": "1977-05-06", "date": "2044-07-06" },
+      { "dob": "1978-03-06", "date": "2046-03-06" },
+      { "dob": "1978-04-05", "date": "2046-03-06" },
+      { "dob": "1978-04-06", "date": "2046-04-06" }
+    ]
+  },
+  "minimum_pension_age": {
+    "source": "https://www.gov.uk/government/publications/increasing-normal-minimum-pension-age/increasing-normal-minimum-pension-age",
+    "cases": [
+      { "dob": "1973-04-05", "age": 55 },
+      { "dob": "1973-04-06", "age": 57 }
+    ]
+  }
+}

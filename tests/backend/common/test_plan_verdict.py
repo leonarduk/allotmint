@@ -147,6 +147,31 @@ def test_a_step_split_against_another_snapshot_is_left_unexplained():
     assert change["unexplained_gbp"] == 300.0
 
 
+def test_change_since_starts_at_the_last_visit_on_the_start_day_and_explains_each_step():
+    # Two visits on the brief's start day: the window starts at the later one,
+    # and each step after it was split against the snapshot just before it,
+    # so nothing falls into unexplained.
+    parts = {"time": 0, "ledger": 0, "markets": 50, "spending": 0, "assumptions": 0}
+    snaps = [
+        _snap("2026-10-09T08:00:00+00:00", 900.0),
+        _snap(
+            "2026-10-09T18:00:00+00:00",
+            1_000.0,
+            {"previous_recorded_at": "2026-10-09T08:00:00+00:00", "change_gbp": 100.0, "parts_gbp": parts},
+        ),
+        _snap(
+            "2026-10-20T09:00:00+00:00",
+            1_050.0,
+            {"previous_recorded_at": "2026-10-09T18:00:00+00:00", "change_gbp": 50.0, "parts_gbp": parts},
+        ),
+    ]
+    change = plan_verdict.change_since(snaps, dt.date(2026, 10, 9))
+    assert change["previous"] == snaps[1]["verdict"]
+    assert change["change_gbp"] == 50.0
+    assert change["parts_gbp"]["markets"] == 50.0
+    assert change["unexplained_gbp"] == 0.0
+
+
 def test_change_since_needs_a_snapshot_after_the_start():
     assert plan_verdict.change_since([], dt.date(2026, 10, 9)) is None
     one = [_snap("2026-10-01T09:00:00+00:00", 1_000.0)]

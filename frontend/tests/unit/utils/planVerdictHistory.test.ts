@@ -264,6 +264,63 @@ describe('splitting the verdict change by cause (#12079)', () => {
     ).toBeNull();
   });
 
+  it('re-runs someone who left the plan with their own pot today, leaving the leaving to the last part', async () => {
+    // Last time a couple planned together; now Alex plans alone, with the
+    // same spending, so only the change of household is left unexplained by
+    // the earlier steps.
+    const samRequest = request({
+      owner: 'sam',
+      desiredIncomeAnnual: undefined,
+    });
+    const budget = { current_expenses_monthly: 3_500 };
+    const couple = (alexPot: number, samPot: number, savings: number) => {
+      const two = plan(OLD_REQUEST, alexPot, savings, budget);
+      two.people.push({
+        owner: 'sam',
+        name: 'Sam',
+        forecast: forecastFor(samRequest, samPot),
+        salaryGross: 30_000,
+        contributionAnnual: 1_800,
+        pensionMethod: 'net_pay',
+      });
+      return two;
+    };
+    const before = couple(100_000, 60_000, 40_000);
+    const alone = plan(OLD_REQUEST, 112_000, 45_000, budget);
+    holdings = 70_000; // Sam's pot today, which the backend reads.
+    const forecast = vi.fn(deps().forecast);
+    const savingsFor = vi.fn(async () => 55_000);
+    const lowestOf = (input: PlanInput) =>
+      verdictFigures(input, TODAY)!.lowest_balance_gbp;
+
+    const raw = await splitVerdictChange(
+      {
+        lowest: lowestOf(before),
+        inputs: roundTrip(storedInputs(before, [OLD_REQUEST, samRequest])),
+      },
+      {},
+      { plan: alone, lowest: lowestOf(alone) },
+      { ...deps(), forecast, savingsFor }
+    );
+
+    // Sam's pot is not dropped or guessed: the backend reads it from holdings.
+    expect(forecast).toHaveBeenCalledWith(
+      expect.objectContaining({ owner: 'sam' }),
+      undefined
+    );
+    // Today's savings are both people's, as last time's plan counted them.
+    expect(savingsFor).toHaveBeenCalledWith(['alex', 'sam']);
+    expect(sum(raw)).toBeCloseTo(lowestOf(alone) - lowestOf(before), 6);
+    expect(raw.spending).toBe(0);
+    // Markets compare the couple then and now; Sam leaving is the last part.
+    const coupleToday = couple(112_000, 70_000, 55_000);
+    expect(raw.assumptions).toBeCloseTo(
+      lowestOf(alone) - lowestOf(coupleToday),
+      6
+    );
+    expect(raw.assumptions).not.toBeCloseTo(0, 0);
+  });
+
   it('stores the first verdict with no change, and survives the store being down', async () => {
     api.getPlanVerdictBaseline.mockRejectedValue(new Error('offline'));
     api.recordPlanVerdict.mockRejectedValue(new Error('offline'));

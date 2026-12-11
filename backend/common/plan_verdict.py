@@ -192,7 +192,10 @@ def _parts(change: Any) -> Optional[dict[str, float]]:
 def change_since(snapshots: list[dict[str, Any]], since: dt.date) -> Optional[dict[str, Any]]:
     """How the verdict moved from the snapshot at or before ``since`` to the latest one.
 
-    The parts are the stored per-visit parts added up, so they are the same
+    The start is the latest snapshot dated on or before ``since`` (the last
+    visit that day, when there were several). Each later snapshot was split
+    against the one just before it, so walking them in order explains every
+    step. The parts are the stored per-visit parts added up, so they are the same
     figures the digest showed. A step whose snapshot has no parts for its
     predecessor (the split failed, or a snapshot in between was lost) goes
     into ``unexplained_gbp`` instead, so the parts and it still add up to the

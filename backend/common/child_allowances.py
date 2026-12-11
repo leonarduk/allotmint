@@ -5,6 +5,7 @@ figures. For an owner who is a child, the adult ISA and pension limits would
 show headroom that does not exist, so ``/tax/allowances`` swaps in the child
 limits below and labels them with their source.
 
+The figures and their source links live in ``backend/common/tax_rules.py``.
 Sources (checked 2026-12):
 - Junior ISA: GOV.UK "Junior Individual Savings Accounts (ISA)" -
   https://www.gov.uk/junior-individual-savings-accounts/overview - £9,000
@@ -24,14 +25,16 @@ import datetime as dt
 import logging
 from typing import Any, Mapping
 
+from backend.common.tax_rules import CURRENT_RULES as _RULES
+
 logger = logging.getLogger(__name__)
 
-JUNIOR_ISA_LIMIT_GBP = 9_000.0
-CHILD_PENSION_LIMIT_GBP = 3_600.0
+JUNIOR_ISA_LIMIT_GBP = float(_RULES.junior_isa_limit_gbp.value)
+CHILD_PENSION_LIMIT_GBP = float(_RULES.child_pension_limit_gbp.value)
 ADULT_AGE = 18
 
-JUNIOR_ISA_SOURCE = "https://www.gov.uk/junior-individual-savings-accounts/overview"
-CHILD_PENSION_SOURCE = "https://www.legislation.gov.uk/ukpga/2004/12/section/190"
+JUNIOR_ISA_SOURCE = _RULES.junior_isa_limit_gbp.source
+CHILD_PENSION_SOURCE = _RULES.child_pension_limit_gbp.source
 
 # allowance key (case-insensitive) -> (child limit, source URL)
 _CHILD_LIMITS: dict[str, tuple[float, str]] = {

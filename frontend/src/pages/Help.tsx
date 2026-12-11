@@ -7,6 +7,12 @@ import type { Mode } from "../modes";
 import { HELP_PAGES, visibleHelpPages } from "../lib/helpPages";
 import { RETIREMENT_GLOSSARY_ANCHOR } from "../lib/retirementGlossary";
 import { isAdvancedAnalyticsEnabled, isModeEnabled } from "../routes/registry";
+import {
+  TAX_RULES_CHECKED_ON,
+  TAX_RULES_FIRST_DAY,
+  TAX_RULES_LAST_DAY,
+  TAX_RULES_TAX_YEAR,
+} from "../utils/taxRules.generated";
 
 // Default issue tracker URL used when VITE_ISSUE_TRACKER_URL is not set.
 // Deployments using a different tracker (Jira, GitLab, self-hosted, ...) can
@@ -29,7 +35,14 @@ const START_HERE_STEPS: ReadonlyArray<readonly [Mode, string, string]> = [
 ];
 
 export default function Help() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  // The rules table's dates are "YYYY-MM-DD"; read them as local calendar days,
+  // written the British way in English.
+  const longDate = (day: string) =>
+    new Date(`${day}T00:00:00`).toLocaleDateString(
+      i18n.language === "en" ? "en-GB" : i18n.language,
+      { day: "numeric", month: "long", year: "numeric" },
+    );
   const { tabs, disabledTabs } = useConfig();
   const visiblePages = visibleHelpPages(tabs, disabledTabs);
   // /metrics-explained is only mounted with the advanced-analytics routes;
@@ -145,6 +158,20 @@ export default function Help() {
           </GlossaryLink>
         </SectionCard>
       )}
+
+      <SectionCard
+        title={t("help.taxRules.title", "Tax and pension rules")}
+        defaultOpen
+      >
+        <p className="text-sm text-[var(--surface-muted-color)]">
+          {t("help.taxRules.body", {
+            rulesYear: TAX_RULES_TAX_YEAR,
+            from: longDate(TAX_RULES_FIRST_DAY),
+            to: longDate(TAX_RULES_LAST_DAY),
+            checkedOn: longDate(TAX_RULES_CHECKED_ON),
+          })}
+        </p>
+      </SectionCard>
 
       <SectionCard title={t("help.reportTitle", "Report a problem")} defaultOpen>
         <p className="text-sm text-[var(--surface-muted-color)]">

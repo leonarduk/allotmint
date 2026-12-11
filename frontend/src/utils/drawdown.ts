@@ -1,11 +1,13 @@
 import type { PensionDrawdownSettings } from '../api';
+import { TAX_RULES } from './taxRules.generated';
 
-/** UK basic personal (tax-free) allowance, 2026/27 (gov.uk). */
-export const PERSONAL_ALLOWANCE_GBP = 12_570;
-/** Top of the basic-rate band: total taxable income, 2026/27 (gov.uk). */
-export const BASIC_RATE_LIMIT_GBP = 50_270;
-/** The most tax-free cash a person can usually take in total (gov.uk, 2026/27). */
-export const LUMP_SUM_ALLOWANCE_GBP = 268_275;
+/** UK basic personal (tax-free) allowance. */
+export const PERSONAL_ALLOWANCE_GBP = TAX_RULES.personalAllowanceGbp.value;
+/** Top of the basic-rate band, as total taxable income. */
+export const BASIC_RATE_LIMIT_GBP =
+  PERSONAL_ALLOWANCE_GBP + TAX_RULES.basicRateBandGbp.value;
+/** The most tax-free cash a person can usually take in total. */
+export const LUMP_SUM_ALLOWANCE_GBP = TAX_RULES.lumpSumAllowanceGbp.value;
 /** The longest run of yearly tax-free cash instalments the page offers. */
 export const MAX_TAX_FREE_YEARS = 30;
 

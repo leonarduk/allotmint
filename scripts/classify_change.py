@@ -112,6 +112,11 @@ AREA_PATH_RULES: tuple[tuple[str, frozenset[str]], ...] = (
     ("deploy/**", frozenset({"shell"})),
     ("jenkinsfile*", frozenset({"shell"})),
     # -- Frontend. ---------------------------------------------------------
+    # The tax rules copy is written from the backend and checked by pytest, and
+    # both suites assert the same golden figures (#12099), so either file needs
+    # both. Both rules must precede the `frontend/**` and `tests/**` rules.
+    ("frontend/src/utils/taxrules.generated.ts", frozenset({"backend", "frontend"})),
+    ("tests/data/tax_rules_golden.json", frozenset({"backend", "frontend"})),
     ("frontend/**", frozenset({"frontend"})),
     # Out-of-tree frontend plugin fixture (#6836): built only by the frontend
     # smoke job's plugin build guard, so it must precede the `tests/**` rule.

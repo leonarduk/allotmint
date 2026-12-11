@@ -1863,7 +1863,7 @@
       "total": "Gemeinsam",
       "spendingByLines": "Die Ausgaben jedes Jahres, im Beruf wie im Ruhestand, sind die Posten des Haushaltsbudgets, die in dem Jahr bezahlt werden; sie ändern sich also, wenn Posten beginnen oder enden. Das heutige Budget mit allen Posten beträgt {{target}} pro Jahr; ein Ruhestandsjahr kann davon abweichen.",
       "spendingByTarget": "Solange jemand arbeitet, gelten die aktuellen Ausgaben, danach Ruhestandsausgaben von {{target}} pro Jahr.",
-      "assumptions": "Alle Beträge in heutigem Geld: Töpfe werden mit {{inflation}} % Inflation pro Jahr umgerechnet; das oben gewählte Anlagewachstum gilt vor Inflation und nach Gebühren. Das Gehalt wird nach Rentenbeitrag, Einkommensteuer und National Insurance angezeigt, Renteneinkommen nach Einkommensteuer (ohne National Insurance), Sätze 2026/27 für England, Wales und Nordirland; Tarifgrenzen und Freibeträge steigen annahmegemäß mit der Inflation. {{taxFreeRule}} Bereits entnommenes steuerfreies Geld zählt nicht mit. Ab 2029 sind nur 2.000 £ Gehaltsumwandlung pro Jahr von der National Insurance befreit. {{orderRule}} Entnommen wird jeweils zu Jahresbeginn; jeder Topf bleibt ansonsten investiert, und die Zahlungen enden, wenn er leer ist. Endet ein Plan, geht der restliche Topf an die andere Person, die ihn nach Bedarf entnimmt, steuerfrei, wenn der Plan vor 75 endete, sonst steuerpflichtig; die staatliche und leistungsorientierte Rente dieses Plans entfallen, und die Haushaltsausgaben sinken auf zwei Drittel. Erbschaftsteuer, Hinterbliebenenrenten und Gehaltserhöhungen werden nicht berücksichtigt. {{spendingNote}} {{savingsRule}}; Einmalzahlungen gelten in heutigem Geld. Es zählen Kalenderjahre, außer im laufenden Jahr, von dem nur der Rest ab heute zählt. Bei Relief at Source wird angenommen, dass eine höhere Steuervergünstigung beim HMRC beantragt wird.",
+      "assumptions": "Alle Beträge in heutigem Geld: Töpfe werden mit {{inflation}} % Inflation pro Jahr umgerechnet; das oben gewählte Anlagewachstum gilt vor Inflation und nach Gebühren. Das Gehalt wird nach Rentenbeitrag, Einkommensteuer und National Insurance angezeigt, Renteneinkommen nach Einkommensteuer (ohne National Insurance), Sätze {{taxYear}} für England, Wales und Nordirland; Tarifgrenzen und Freibeträge steigen annahmegemäß mit der Inflation. {{taxFreeRule}} Bereits entnommenes steuerfreies Geld zählt nicht mit. Ab 2029 sind nur 2.000 £ Gehaltsumwandlung pro Jahr von der National Insurance befreit. {{orderRule}} Entnommen wird jeweils zu Jahresbeginn; jeder Topf bleibt ansonsten investiert, und die Zahlungen enden, wenn er leer ist. Endet ein Plan, geht der restliche Topf an die andere Person, die ihn nach Bedarf entnimmt, steuerfrei, wenn der Plan vor 75 endete, sonst steuerpflichtig; die staatliche und leistungsorientierte Rente dieses Plans entfallen, und die Haushaltsausgaben sinken auf zwei Drittel. Erbschaftsteuer, Hinterbliebenenrenten und Gehaltserhöhungen werden nicht berücksichtigt. {{spendingNote}} {{savingsRule}}; Einmalzahlungen gelten in heutigem Geld. Es zählen Kalenderjahre, außer im laufenden Jahr, von dem nur der Rest ab heute zählt. Bei Relief at Source wird angenommen, dass eine höhere Steuervergünstigung beim HMRC beantragt wird.",
       "status": {
         "working": "Alter {{age}}, berufstätig",
         "retired": "Alter {{age}}, im Ruhestand",
@@ -4928,7 +4928,14 @@
   "demo": {
     "readOnlyBanner": "Schreibgeschützte Demo – melden Sie sich an, um AllotMint zu nutzen"
   },
+  "taxRules": {
+    "outOfDate": "Diese Zahlen verwenden die Steuer- und Rentenregeln von {{rulesYear}}. Heute gilt bereits das Steuerjahr {{currentYear}}, Sätze und Freibeträge können sich also geändert haben."
+  },
   "help": {
+    "taxRules": {
+      "title": "Steuer- und Rentenregeln",
+      "body": "Die Berechnungen verwenden die Regeln für das Steuerjahr {{rulesYear}} ({{from}} bis {{to}}) für England, Wales und Nordirland, zuletzt am {{checkedOn}} mit den amtlichen Quellen abgeglichen."
+    },
     "title": "Hilfe & erste Schritte",
     "intro": "Eine Kurzübersicht, wofür jede Seite in AllotMint da ist, wie Sie unbekannte Begriffe nachschlagen und wie Sie ein Problem melden.",
     "pagesTitle": "Was jede Seite bietet",

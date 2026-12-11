@@ -130,6 +130,22 @@ describe("PensionForecast page", () => {
     vi.useRealTimers();
   });
 
+  it.each([
+    [new Date(2027, 3, 5), false],
+    [new Date(2027, 3, 6), true],
+  ])("on %s warns that the tax rules are old: %s (#12099)", async (today, warns) => {
+    vi.setSystemTime(today);
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+    ]);
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+    await readyForecastButton();
+
+    expect(screen.queryByTestId("tax-rules-warning") !== null).toBe(warns);
+  });
+
   it("restores the owner's saved settings", async () => {
     mockGetOwners.mockResolvedValue([
       { owner: "alex", full_name: "Alex Example", accounts: [] },

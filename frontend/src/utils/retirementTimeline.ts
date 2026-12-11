@@ -104,6 +104,7 @@ function yearEntry(
         years: ageIn(person, year),
         months: 0,
       })),
+    // Years before this one are dropped, and with no day none left is past.
     passed: false,
   };
 }

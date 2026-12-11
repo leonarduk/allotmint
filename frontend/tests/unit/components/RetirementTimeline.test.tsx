@@ -135,6 +135,43 @@ describe('RetirementTimeline', () => {
     field.remove();
   });
 
+  it("takes a partner's entries to the partner's own fields", async () => {
+    const beth = {
+      ...alex,
+      owner: 'beth',
+      name: 'Beth Example',
+      dbPensions: [
+        {
+          name: 'Beth scheme',
+          annual_income_gbp: 1000,
+          normal_retirement_age: 66,
+        },
+      ],
+      lumpSums: [{ year: 2032, amount: 500, label: 'bond' }],
+    };
+    const targets = [
+      [/Beth Example · Age 55Planned retirement/, 'partner-retirement-age'],
+      [/Beth scheme/, 'beth-db-schemeName'],
+      [/bond/, 'beth-lumpYear'],
+    ] as const;
+    const fields = targets.map(([, id]) => {
+      const field = document.createElement('input');
+      field.id = id;
+      document.body.append(field);
+      return field;
+    });
+    show([alex, beth]);
+
+    for (const [index, [text]] of targets.entries()) {
+      const entry = items().find((item) => text.test(item.textContent ?? ''));
+      await userEvent.click(
+        within(entry!).getByRole('button', { name: 'Plan setting' })
+      );
+      expect(fields[index]).toHaveFocus();
+    }
+    fields.forEach((field) => field.remove());
+  });
+
   it('says so when the dates predate a change to the inputs', () => {
     show([alex], true);
     expect(screen.getByText(/inputs have changed/i)).toBeInTheDocument();

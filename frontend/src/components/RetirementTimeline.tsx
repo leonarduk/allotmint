@@ -94,11 +94,15 @@ function agesText(
     .join(', ');
 }
 
-/** The form field behind a plan entry, so the figure can be checked there. */
-function settingId(entry: TimelineEntry, owner: string): string | null {
+/**
+ * The form field behind a plan entry, so the figure can be checked there. The
+ * selected owner and their partner have differently named retirement age
+ * fields; every other per-person field is named after the entry's own owner.
+ */
+function settingId(entry: TimelineEntry, selectedOwner: string): string | null {
   switch (entry.kind) {
     case 'retirement':
-      return entry.owner === owner
+      return entry.owner === selectedOwner
         ? 'retirement-age'
         : 'partner-retirement-age';
     case 'dbStart':
@@ -119,7 +123,13 @@ function goToSetting(id: string) {
   field?.focus({ preventScroll: true });
 }
 
-function EntryLink({ entry, owner }: { entry: TimelineEntry; owner: string }) {
+function EntryLink({
+  entry,
+  selectedOwner,
+}: {
+  entry: TimelineEntry;
+  selectedOwner: string;
+}) {
   const { t } = useTranslation();
   const className = 'text-xs font-medium underline';
   const url =
@@ -135,7 +145,7 @@ function EntryLink({ entry, owner }: { entry: TimelineEntry; owner: string }) {
       </a>
     );
   }
-  const id = settingId(entry, owner);
+  const id = settingId(entry, selectedOwner);
   if (!id) return null;
   return (
     <button type="button" className={className} onClick={() => goToSetting(id)}>
@@ -225,7 +235,7 @@ export default function RetirementTimeline({
                 {factText(entry, t, i18n.language, formatMoney)}
               </p>
               <div className="text-[var(--surface-card-color)]">
-                <EntryLink entry={entry} owner={people[0].owner} />
+                <EntryLink entry={entry} selectedOwner={people[0].owner} />
               </div>
             </div>
           </li>

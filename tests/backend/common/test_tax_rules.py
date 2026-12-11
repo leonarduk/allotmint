@@ -32,6 +32,15 @@ def test_check_mode_flags_a_stale_copy_without_writing(tmp_path, monkeypatch, ca
     assert stale.read_text(encoding="utf-8") == "// old\n"
 
 
+def test_check_mode_accepts_a_windows_checkout(tmp_path, monkeypatch) -> None:
+    """``core.autocrlf`` rewrites line endings; reading as text undoes that."""
+    copy = tmp_path / "taxRules.generated.ts"
+    copy.write_bytes(generator.render(CURRENT_RULES).replace("\n", "\r\n").encode("utf-8"))
+    monkeypatch.setattr(generator, "OUTPUT", copy)
+
+    assert generator.main(["--check"]) == 0
+
+
 @pytest.mark.parametrize("name", _VALUES)
 def test_each_value_carries_its_source_and_tax_year(name: str) -> None:
     rule = _VALUES[name]

@@ -238,6 +238,20 @@ describe('guided plan setup (#12078)', () => {
     });
   });
 
+  it('keeps the saved State Pension forecast when its fields are left alone', async () => {
+    await open('/pension/setup?owner=alex&step=pensions');
+    // The fields start from what is saved, not blank.
+    expect(await screen.findByLabelText('State Pension (£/year)')).toHaveValue(
+      11000
+    );
+    expect(screen.getByLabelText('Date of the forecast')).toHaveValue(
+      '2026-03-01'
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Save and continue' }));
+    await heading('Partner');
+    expect(saved.alex).toEqual(RECORDED);
+  });
+
   it('refuses an entry it cannot save, and saves nothing', async () => {
     await open('/pension/setup?owner=alex&step=ages');
     fireEvent.change(await screen.findByLabelText('Planned retirement age'), {

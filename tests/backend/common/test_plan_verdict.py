@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import json
 
 import pytest
 
@@ -124,6 +125,30 @@ def test_flows_split_pension_and_savings_and_skip_the_rest():
     assert flows == {"pension_gbp": 400.0, "savings_gbp": 230.0, "skipped": 2}
 
 
+def test_a_history_that_is_not_an_object_is_never_overwritten(data_root):
+    path = data_root / "plan_verdicts" / "alex.json"
+    path.parent.mkdir(parents=True)
+    path.write_text("[]", encoding="utf-8")
+
+    assert plan_verdict.load_snapshots("alex", data_root) == []
+    with pytest.raises(plan_verdict.VerdictStoreUnavailable):
+        plan_verdict.save_snapshot("alex", data_root, {"verdict": _verdict(1.0)}, T0)
+    assert path.read_text(encoding="utf-8") == "[]"
+
+
+def test_snapshots_with_no_readable_time_are_left_out(data_root):
+    plan_verdict.save_snapshot("alex", data_root, {"verdict": _verdict(1.0)}, T0)
+    path = data_root / "plan_verdicts" / "alex.json"
+    document = json.loads(path.read_text(encoding="utf-8"))
+    document["snapshots"].append({"recorded_at": "not a time", "verdict": _verdict(2.0)})
+    # A stored time with no zone is read as UTC.
+    document["snapshots"].append({"recorded_at": "2026-11-03T09:00:00", "verdict": _verdict(3.0)})
+    path.write_text(json.dumps(document), encoding="utf-8")
+
+    stored = plan_verdict.load_snapshots("alex", data_root)
+    assert [s["verdict"]["lowest_balance_gbp"] for s in stored] == [1.0, 3.0]
+
+
 def _snap(recorded_at: str, lowest: float, change=None) -> dict:
     return {
         "recorded_at": recorded_at,
@@ -209,6 +234,43 @@ def test_change_since_starts_at_the_last_visit_on_the_start_day_and_explains_eac
     assert change["change_gbp"] == 50.0
     assert change["parts_gbp"]["markets"] == 50.0
     assert change["unexplained_gbp"] == 0.0
+
+
+@pytest.mark.parametrize(
+    "parts_gbp",
+    [
+        # Some causes only: none of them is credited with the step.
+        {"time": 0, "ledger": 0, "markets": 50, "spending": 0},
+        # A cause that is not a number.
+        {"time": 0, "ledger": 0, "markets": "50", "spending": 0, "assumptions": 0},
+        {"time": 0, "ledger": 0, "markets": float("nan"), "spending": 0, "assumptions": 0},
+    ],
+)
+def test_a_step_with_unusable_stored_parts_is_left_unexplained(parts_gbp):
+    snaps = [
+        _snap("2026-10-01T09:00:00+00:00", 1_000.0),
+        _snap(
+            "2026-10-20T09:00:00+00:00",
+            1_050.0,
+            {"previous_recorded_at": "2026-10-01T09:00:00+00:00", "change_gbp": 50.0, "parts_gbp": parts_gbp},
+        ),
+    ]
+    change = plan_verdict.change_since(snaps, dt.date(2026, 10, 9))
+    assert change["parts_gbp"] == dict.fromkeys(plan_verdict.PART_KEYS, 0.0)
+    assert change["unexplained_gbp"] == 50.0
+
+
+def test_change_since_starts_at_the_first_snapshot_when_none_is_that_old():
+    # The store began after the brief's start date: the change runs from the
+    # first snapshot, and says so with that snapshot's own date.
+    snaps = [
+        _snap("2026-10-15T09:00:00+00:00", 1_000.0),
+        _snap("2026-10-20T09:00:00+00:00", 1_200.0),
+    ]
+    change = plan_verdict.change_since(snaps, dt.date(2026, 10, 9))
+    assert change["since"] == "2026-10-15"
+    assert change["previous"] == snaps[0]["verdict"]
+    assert change["change_gbp"] == 200.0
 
 
 def test_change_since_needs_a_snapshot_after_the_start():

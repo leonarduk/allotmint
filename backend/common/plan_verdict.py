@@ -227,10 +227,15 @@ def _lowest(snapshot: Mapping[str, Any]) -> Optional[float]:
 
 
 def _parts(change: Any) -> Optional[dict[str, float]]:
+    """A stored step's parts, or None unless every cause is there as a finite number.
+
+    A step with some causes missing is not filled in with zeros: its change
+    stays unexplained rather than being credited to the causes it names.
+    """
     parts = change.get("parts_gbp") if isinstance(change, Mapping) else None
-    if not isinstance(parts, Mapping):
+    if not isinstance(parts, Mapping) or not set(PART_KEYS) <= set(parts):
         return None
-    values = {key: parts.get(key, 0) for key in PART_KEYS}
+    values = {key: parts[key] for key in PART_KEYS}
     if not all(isinstance(v, (int, float)) and math.isfinite(v) for v in values.values()):
         return None
     return {key: float(value) for key, value in values.items()}
@@ -244,8 +249,8 @@ def change_since(snapshots: list[dict[str, Any]], since: dt.date) -> Optional[di
     against the one just before it, so walking them in order explains every
     step. The parts are the stored per-visit parts added up, so they are the same
     figures the digest showed. A step whose snapshot has no parts for its
-    predecessor (the split failed, or a snapshot in between was lost) goes
-    into ``unexplained_gbp`` instead, so the parts and it still add up to the
+    predecessor (the split failed, a snapshot in between was lost, or its
+    stored parts are incomplete) goes into ``unexplained_gbp`` instead, so the parts and it still add up to the
     change. The starting snapshot is the earliest one when none is that old.
     None when no snapshot was recorded after the starting one.
     """

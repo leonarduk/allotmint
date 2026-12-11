@@ -138,6 +138,31 @@ def test_unknown_owner_is_rejected(client):
         client.get("/plan-verdict/nobody/baseline")
 
 
+def test_flows_leave_out_people_gone_or_not_the_callers_to_read(client, monkeypatch):
+    inputs = {"people": [{"owner": "alex"}, {"owner": "sam"}, {"owner": "gone"}]}
+    client.post("/plan-verdict/alex", json={"verdict": VERDICT, "inputs": inputs})
+    real_check = route.ensure_owner_access
+
+    def sam_is_private(identity, owner, accounts_root):
+        if owner == "sam":
+            raise PermissionDeniedError("not yours")
+        return real_check(identity, owner, accounts_root)
+
+    monkeypatch.setattr(route, "ensure_owner_access", sam_is_private)
+    _Clock.now = dt.datetime(2026, 12, 11, 9, 0, tzinfo=dt.timezone.utc)
+    flows = client.get("/plan-verdict/alex/baseline").json()["flows"]
+    assert flows == {
+        "alex": {"pension_gbp": 1000.0, "savings_gbp": 0.0, "skipped": 0},
+        "sam": None,
+        "gone": None,
+    }
+
+
+def test_snapshots_are_stamped_with_the_time_in_utc():
+    now = route._now()
+    assert now.utcoffset() == dt.timedelta(0)
+
+
 def test_only_the_owner_reads_or_writes(client, monkeypatch):
     from backend.auth import get_current_user
     from backend.common import authz

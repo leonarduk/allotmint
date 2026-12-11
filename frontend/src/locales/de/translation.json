@@ -6394,6 +6394,12 @@
     "footer": "Nur zur Information, keine Beratung. Dies sind die eigenen Ergebnisse der Prognose mit den am {{date}} gespeicherten Einstellungen."
   },
   "planStatus": {
+    "waitingFor": "Warten auf die Prognose für {{names}} und den Wert der ISAs und sonstigen Ersparnisse.",
+    "asOf": {
+      "time": "Stand: {{time}}.",
+      "updating": "Wird jetzt aktualisiert…",
+      "failed": "Die Aktualisierung ist fehlgeschlagen: {{error}}"
+    },
     "heading": "Planstatus",
     "headingFor": "Planstatus: {{names}}",
     "loading": "Status des gespeicherten Plans wird ermittelt…",

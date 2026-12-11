@@ -6394,6 +6394,12 @@
     "footer": "Solo a scopo informativo, non è una consulenza. Sono i risultati della previsione con le impostazioni salvate al {{date}}."
   },
   "planStatus": {
+    "waitingFor": "In attesa della previsione per {{names}} e del valore degli ISA e degli altri risparmi.",
+    "asOf": {
+      "time": "Al {{time}}.",
+      "updating": "Aggiornamento in corso…",
+      "failed": "Aggiornamento non riuscito: {{error}}"
+    },
     "heading": "Stato del piano",
     "headingFor": "Stato del piano: {{names}}",
     "loading": "Calcolo dello stato del piano salvato…",

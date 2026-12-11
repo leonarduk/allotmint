@@ -102,12 +102,15 @@ class TTLCache(Generic[T]):
             self._local.building = building
         return building
 
-    def get_or_build(self, key: CacheKey, build: Callable[[], T]) -> T:
+    def get_or_build(self, key: CacheKey, build: Callable[[], T], *, reuse_cached: bool = True) -> T:
         """Return a fresh cached value for ``key``, else build, store and return one.
 
         ``build`` is called outside the lock, so a slow build for one key never
         blocks callers for another. See the class docstring for how concurrent
         misses, re-entrant calls and :meth:`clear` interact.
+
+        ``reuse_cached=False`` ignores a stored value and builds again (or joins
+        a build already in progress), still storing the result for later callers.
         """
 
         building = self._keys_building_on_this_thread()
@@ -115,7 +118,7 @@ class TTLCache(Generic[T]):
         is_leader = False
         with self._lock:
             cached = self._entries.get(key)
-            fresh = cached is not None and time.monotonic() - cached[0] < self._ttl_seconds
+            fresh = reuse_cached and cached is not None and time.monotonic() - cached[0] < self._ttl_seconds
             if not fresh and key not in building:
                 flight = self._in_flight.get(key)
                 if flight is None:

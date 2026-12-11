@@ -58,6 +58,8 @@ export function usePensionSettings(owner: string) {
   }>({ owner: '', settings: {} });
   const [error, setError] = useState<PensionSettingsError | null>(null);
   const [settledOwner, setSettledOwner] = useState('');
+  // Counts confirmed saves, for figures the server derives from the inputs.
+  const [savedVersion, setSavedVersion] = useState(0);
 
   const flush = useCallback((session: Session) => {
     clearTimeout(session.timer);
@@ -73,6 +75,7 @@ export function usePensionSettings(owner: string) {
           // Dirty until confirmed, so leaving the page retries a failed save.
           if (session.settings === body) session.dirty = false;
           report(null);
+          setSavedVersion((version) => version + 1);
         },
         (ex: unknown) => report(toError('save', ex))
       );
@@ -137,5 +140,12 @@ export function usePensionSettings(owner: string) {
   const settings: PensionForecastSettings =
     state.owner === owner ? state.settings : {};
   const loading = Boolean(owner) && settledOwner !== owner;
-  return { settings, update, error, loading, readOnly: demoReadOnly };
+  return {
+    settings,
+    update,
+    error,
+    loading,
+    readOnly: demoReadOnly,
+    savedVersion,
+  };
 }

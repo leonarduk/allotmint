@@ -3814,6 +3814,8 @@ export interface PensionForecastSettings {
   state_pension_annual?: number;
   monthly_savings?: number;
   employer_contribution_monthly?: number;
+  /** ISO date the saved contribution started; only used for planned-to-date. */
+  contribution_start_date?: string;
   monthly_spending?: number;
   household?: "single" | "couple";
   career_path?: "steady" | "balanced" | "accelerated";

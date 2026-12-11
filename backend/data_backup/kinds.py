@@ -351,9 +351,10 @@ def _is_iso_date(value: Any) -> bool:
     return True
 
 
-def _validate_dated_list(key: str, date_key: str) -> Validator:
+def _validate_dated_list(key: str, date_keys: tuple[str, ...]) -> Validator:
     """An object holding a list under ``key``: the only shape the accounts store reads and writes.
 
+    Each entry's date is the first of ``date_keys`` it has, as the app reads it.
     The app's loaders also take a bare list, but the store reads such a file as
     unreadable, so no export holds one and a restore could not write one.
     """
@@ -369,8 +370,8 @@ def _validate_dated_list(key: str, date_key: str) -> Validator:
         for number, item in enumerate(items, start=1):
             if not isinstance(item, dict) or not isinstance(item.get("ticker"), str):
                 return f"{key} entry {number} needs a ticker"
-            if not _is_iso_date(item.get(date_key) or item.get("date")):  # as the loader reads it
-                return f"{key} entry {number} needs {date_key} as a date"
+            if not _is_iso_date(next((item[k] for k in date_keys if item.get(k)), None)):
+                return f"{key} entry {number} needs {date_keys[0]} as a date"
         return None
 
     return validate
@@ -390,8 +391,9 @@ def _validate_account(owner: str, document: Any) -> Optional[str]:
 _FOLDER_VALIDATORS: dict[str, Validator] = {
     PERSON_FILE: _validate_person,
     "settings.json": _validate_settings,
-    "approvals.json": _validate_dated_list("approvals", "approved_on"),
-    "approval_requests.json": _validate_dated_list("requests", "requested_on"),
+    # approvals.load_approvals reads approved_on, else date; requests are only written with requested_on.
+    "approvals.json": _validate_dated_list("approvals", ("approved_on", "date")),
+    "approval_requests.json": _validate_dated_list("requests", ("requested_on",)),
 }
 
 

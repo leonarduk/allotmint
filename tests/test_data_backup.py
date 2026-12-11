@@ -401,6 +401,21 @@ def test_a_failed_restore_of_a_new_owner_leaves_nothing_behind(source, deploymen
     assert target.files() == before
 
 
+def test_a_rollback_rewrites_person_json_first_and_removes_it_last(monkeypatch):
+    """A rollback failing part-way must never leave an owner's documents without person.json."""
+    calls: list[tuple[str, str]] = []
+    monkeypatch.setattr(backup_service, "write_document", lambda stores, owner, rel, doc: calls.append(("write", rel)))
+    monkeypatch.setattr(backup_service, "delete_document", lambda stores, owner, rel: calls.append(("delete", rel)))
+    plan = backup_service._OwnerPlan(
+        owner=ALICE,
+        before={"account/isa.json": {"holdings": []}},
+        desired={"account/person.json": {}, "account/isa.json": {"holdings": [{}]}, "plan_briefs.json": {}},
+    )
+
+    assert backup_service._put_back(None, plan) == []
+    assert calls == [("write", "account/isa.json"), ("delete", "plan_briefs.json"), ("delete", "account/person.json")]
+
+
 def test_a_deployment_with_no_writable_data_refuses_a_restore(source, deployment):
     blob = _export(source.client())
     target = deployment("target")

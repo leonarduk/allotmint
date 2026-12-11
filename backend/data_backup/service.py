@@ -384,9 +384,16 @@ def _apply(stores: BackupStores, plan: _OwnerPlan) -> OwnerResult:
 
 
 def _put_back(stores: BackupStores, plan: _OwnerPlan) -> list[str]:
-    """Return ``plan.owner``'s objects to how they were; what could not be put back."""
+    """Return ``plan.owner``'s objects to how they were; what could not be put back.
+
+    As in :func:`_apply`, ``person.json`` is written first and removed last, so
+    a rollback that fails part-way never leaves an owner's documents without it.
+    """
+    paths = (set(plan.before) | set(plan.desired)) - plan.untouched
+    rewrites = sorted((p for p in paths if p in plan.before), key=_write_order)
+    removals = sorted((p for p in paths if p not in plan.before), key=_write_order, reverse=True)
     problems = []
-    for path in sorted((set(plan.before) | set(plan.desired)) - plan.untouched, key=_write_order):
+    for path in rewrites + removals:
         try:
             if path in plan.before:
                 write_document(stores, plan.owner, path, plan.before[path])

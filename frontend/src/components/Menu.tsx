@@ -65,8 +65,7 @@ export default function Menu({
   const mergedIntoMode = getPageManifestEntry(mode)?.menuMergedInto;
   const isActiveTab = (tabMode: string) =>
     tabMode === mode || tabMode === mergedIntoMode;
-  // Simple / advanced applies to the user menu; the admin menu is all
-  // operations tools. Config gating below applies in both views.
+  // Simple / advanced (#12077). Config gating below applies in both views.
   const menuView = useMenuView();
 
   const categoryDefinitions = useMemo<MenuCategoryDefinition[]>(() => {
@@ -79,10 +78,7 @@ export default function Menu({
 
   const availableTabs = useMemo(
     () =>
-      getMenuEntries(
-        isSupportMode ? 'support' : 'user',
-        isSupportMode ? 'advanced' : menuView
-      ).filter(
+      getMenuEntries(isSupportMode ? 'support' : 'user', menuView).filter(
         (entry) =>
           // Family MVP no longer restricts which tabs appear (#4641): every
           // tab enabled in config is navigable from the menu. Visibility is

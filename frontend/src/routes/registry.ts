@@ -801,8 +801,9 @@ function isInSimpleMenu(entry: RouteRegistryEntry): boolean {
 }
 
 /**
- * Nav entries for a section, in menu order. `view` defaults to every page, so
- * Help and the chat assistant keep listing the advanced ones.
+ * Nav entries for a section, in menu order. `view` narrows only the user menu
+ * (the admin menu is always whole) and defaults to every page, so Help and the
+ * chat assistant keep listing the advanced ones.
  */
 export function getMenuEntries(
   section: MenuSection,
@@ -813,7 +814,7 @@ export function getMenuEntries(
       entry.section === section &&
       Boolean(entry.menuCategory) &&
       !entry.hideFromMenu &&
-      (view === 'advanced' || isInSimpleMenu(entry))
+      (view === 'advanced' || section === 'support' || isInSimpleMenu(entry))
   ).sort(
     (left, right) => (left.priority ?? 0) - (right.priority ?? 0)
   ) as Array<RouteRegistryEntry & { menuCategory: MenuCategory }>;

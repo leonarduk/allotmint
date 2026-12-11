@@ -362,6 +362,12 @@ describe('page manifest', () => {
     ]);
   });
 
+  it('never narrows the admin menu', () => {
+    expect(getMenuEntries('support', 'simple')).toEqual(
+      getMenuEntries('support')
+    );
+  });
+
   it('lists every menu page, simple ones included, in the advanced menu', () => {
     const advanced = getMenuEntries('user', 'advanced');
 

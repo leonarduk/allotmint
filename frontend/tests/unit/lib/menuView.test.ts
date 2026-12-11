@@ -1,9 +1,11 @@
+import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   MENU_VIEW_STORAGE_KEY,
   initMenuView,
   loadMenuView,
   saveMenuView,
+  useMenuView,
 } from '@/lib/menuView';
 
 describe('menu view preference (#12077)', () => {
@@ -44,6 +46,18 @@ describe('menu view preference (#12077)', () => {
 
   it('lists everything when nothing is stored', () => {
     expect(loadMenuView()).toBe('advanced');
+  });
+
+  it('follows a change made in another browser tab', () => {
+    saveMenuView('simple');
+    const { result } = renderHook(() => useMenuView());
+
+    act(() => {
+      localStorage.setItem(MENU_VIEW_STORAGE_KEY, 'advanced');
+      window.dispatchEvent(new StorageEvent('storage'));
+    });
+
+    expect(result.current).toBe('advanced');
   });
 
   it('keeps the choice for this page when storage refuses the write', () => {

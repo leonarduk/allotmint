@@ -222,6 +222,8 @@
     "last": "Dernier :",
     "loading": "Chargement…",
     "stillLoading": "Chargement en cours — le premier chargement peut prendre jusqu’à une minute.",
+    "advancedMenu": "Avancé",
+    "advancedMenuHint": "Afficher toutes les pages, y compris les outils de trading et d’administration",
     "logout": "Déconnexion",
     "menu": "Menu",
     "menuCategories": {
@@ -742,10 +744,10 @@
     },
     "ownerTable": {
       "negativeValueNote": "Ces totaux incluent {{amount}} de valeurs négatives, comme des liquidités à découvert. La Stratégie les exclut de son total.",
-      "priceTimeQuote": "Dernier prix : coté le {{time}}.",
-      "priceTimeClose": "Dernier prix : cours de clôture enregistré du {{date}}.",
-      "priceTimeQuoteAndClose": "Dernier prix coté : {{time}}. Les positions sans cotation utilisent les cours de clôture enregistrés, le plus récent datant du {{date}}.",
-      "livePriceEffect": "Les cours en direct modifient ces totaux de {{amount}} par rapport aux derniers cours de clôture enregistrés, utilisés par la Prévision de retraite et la Stratégie.",
+      "priceTimeQuote": "Prix : enregistrés, cotés le {{time}}.",
+      "priceTimeClose": "Prix : cours de clôture enregistrés, le plus récent datant du {{date}}.",
+      "priceTimeQuoteAndClose": "Prix : enregistrés, cotation la plus récente le {{time}} ; les autres sont des cours de clôture, le plus récent datant du {{date}}.",
+      "priceTimeLive": "La variation du jour utilise les cotations en direct du {{time}} ; les totaux ne l'incluent pas.",
       "portfolioPct": "% du portefeuille",
       "totalValue": "Valeur totale",
       "stockPct": "% en actions",
@@ -1900,6 +1902,46 @@
       "saveFailed": "Impossible d'enregistrer vos paramètres : {{error}}"
     },
     "relativeViewNotice": "La prévision de retraite repose sur des montants en livres ; elle est donc masquée en vue relative. Désactivez la vue relative pour la voir.",
+    "timeline": {
+      "heading": "Dates clés de ce plan",
+      "intro": "D'après le plan enregistré et les dates de naissance au dossier, par ordre chronologique. À titre d'information uniquement.",
+      "outOfDate": "Les données ont changé depuis le calcul de ces dates. Le bouton « Prévoir » les actualise.",
+      "jump": "Dates clés de ce plan",
+      "passed": "Date passée",
+      "age": "{{age}} ans",
+      "ageMonths_one": "{{age}} ans et {{count}} mois",
+      "ageMonths_other": "{{age}} ans et {{count}} mois",
+      "turns": "{{age}} ans cette année-là",
+      "named": "{{name}} · {{age}}",
+      "setting": "Réglage du plan",
+      "guidance": "Informations sur GOV.UK",
+      "titles": {
+        "accessAge": "Âge d'accès à la pension",
+        "retirement": "Départ à la retraite prévu",
+        "dbStart": "Début de la pension à prestations définies",
+        "statePension": "Âge de la retraite de l'État",
+        "lumpSum": "Somme ponctuelle attendue",
+        "lineStart": "Début d'un poste du budget",
+        "lineEnd": "Fin d'un poste du budget"
+      },
+      "facts": {
+        "accessAge": "Une pension à cotisations définies peut normalement être perçue à partir de cette date, avec la part non imposable en une fois ou par étapes.",
+        "retirement": "Dans le plan, le salaire et les cotisations de retraite cessent à partir de cette date.",
+        "retirementBeforeAccess": "Dans le plan, le salaire et les cotisations de retraite cessent à partir de cette date. La pension ne peut normalement pas être perçue avant le {{date}}.",
+        "dbStart": "Le plan compte {{amount}} par an de {{scheme}} à partir de cette date.",
+        "statePension": "La retraite de l'État peut être demandée à partir de cette date. Elle n'est pas versée automatiquement.",
+        "lumpSum": "{{amount}} sont attendus en {{year}} : {{label}}.",
+        "lumpSumUnlabelled": "{{amount}} sont attendus en {{year}}.",
+        "lineStart": {
+          "monthly": "{{label}} ({{amount}} par mois) compte à partir de {{year}}.",
+          "yearly": "{{label}} ({{amount}} par an) compte à partir de {{year}}."
+        },
+        "lineEnd": {
+          "monthly": "{{label}} ({{amount}} par mois) compte jusqu'à la fin de {{year}}.",
+          "yearly": "{{label}} ({{amount}} par an) compte jusqu'à la fin de {{year}}."
+        }
+      }
+    },
     "ages": {
       "ageNowHelper": "D'après la date de naissance enregistrée ({{dob}}).",
       "ageNowLabel": "Âge actuel",
@@ -2002,19 +2044,26 @@
       }
     },
     "compare": {
-      "heading": "Partir plus tôt ou plus tard",
-      "helper": "Une comparaison en lecture seule avec les mêmes dépenses, budget, épargne et sommes ponctuelles. Rien ici ne modifie vos réglages enregistrés.",
-      "button": "Comparer les âges de départ",
+      "heading": "Et si une seule chose changeait ?",
+      "helper": "Une comparaison en lecture seule avec votre plan. Chaque ligne change une seule chose et garde le reste. Rien ici ne modifie vos réglages enregistrés.",
+      "button": "Comparer les scénarios",
       "atChosen": "Départ à {{age}} ans (votre plan) :",
       "atAge": "Départ à {{age}} ans :",
       "thin": "l'épargne va jusqu'à la fin du plan avec peu ou pas de marge ; le solde le plus bas est d'environ {{lowest}}.",
-      "runOut": "l'épargne est épuisée en {{year}} ({{ages}}).",
+      "runOut": "l'épargne est épuisée en {{year}} ({{ages}}) ; le solde le plus bas est de {{lowest}}.",
       "lasts": "l'épargne dure jusqu'à la fin du plan ; le solde le plus bas est de {{lowest}}.",
       "unknown": "le solde de l'épargne est inconnu, aucune comparaison n'est donc affichée.",
-      "failed": "cet âge n'a pas pu être simulé.",
+      "failed": "ce changement n'a pas pu être simulé.",
       "atChosenNamed": "{{name}} : départ à {{age}} ans (votre plan) :",
       "atAgeNamed": "{{name}} : départ à {{age}} ans :",
-      "onlyOne": "Seul l’âge de départ de {{name}} change ici. L’âge de départ de {{others}} reste inchangé."
+      "onlyOne": "Les lignes sur l’âge de départ ne changent que l’âge de {{name}} ; l’âge de départ de {{others}} reste inchangé. Les autres lignes s’appliquent à tout le plan.",
+      "spendingLower": "Toutes les dépenses inférieures de {{percent}} %, chaque année :",
+      "spendingHigher": "Toutes les dépenses supérieures de {{percent}} %, chaque année :",
+      "noLumpSums": "Sans les sommes ponctuelles prévues :",
+      "noLumpSumsEntered": "aucune somme ponctuelle prévue ne tombe dans la durée du plan, il n'y a donc rien à retirer.",
+      "growth": "Croissance des placements de la retraite de {{to}} % par an au lieu de {{from}} % :",
+      "growthLowestLabel": "Croissance plus faible des placements de la retraite :",
+      "growthLowest": "votre plan utilise déjà le choix de croissance le plus bas, il n'y a pas de niveau inférieur."
     },
     "jumpToResult": "Aller au résultat",
     "forecastButton": "Prévoir",
@@ -2173,7 +2222,6 @@
       "chartHeading": "Retraits de retraite et épargne utilisée"
     },
     "snapshot": {
-      "priceBasis": "Valorisé aux derniers cours de clôture enregistrés. Le tableau de bord utilise les cours en direct lorsqu'il les a, ses totaux peuvent donc différer.",
       "pensionPot": "Capital retraite",
       "grandTotal": "Total général (retraites et épargne)",
       "noValue": "Pas de valeur en livres",
@@ -5044,7 +5092,6 @@
     }
   },
   "strategy": {
-    "priceBasis": "Valorisé aux derniers cours de clôture enregistrés. Le tableau de bord utilise les cours en direct lorsqu'il les a, ses totaux peuvent donc différer.",
     "title": "Stratégie",
     "intro": "Choisissez une allocation cible (une stratégie intégrée, une des vôtres ou des cibles personnalisées), puis comparez vos positions avec elle et voyez quelles opérations de rééquilibrage, ou quel versement, la ramèneraient dans votre bande de tolérance.",
     "owner": "Titulaire du portefeuille",
@@ -6122,7 +6169,8 @@
       "allowances": "Voir les plafonds",
       "readiness": "Lancer le test de préparation",
       "accounts": "Voir les comptes",
-      "charges": "Voir les frais de fonds"
+      "charges": "Voir les frais de fonds",
+      "timeline": "Voir les dates clés"
     },
     "infoOnly": "À titre d'information uniquement : le résultat de la prévision avec les réglages enregistrés, pas un conseil."
   }

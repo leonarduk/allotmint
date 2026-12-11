@@ -69,6 +69,7 @@ import {
   UserCancelledError,
   type AwsUiAuthConfig,
 } from './awsUiAuth';
+import { initMenuView } from './lib/menuView';
 import {
   deriveBootstrapMode,
   deriveModeFromPathname,
@@ -86,6 +87,10 @@ interface BootstrapConfig {
   allowed_emails?: string[] | null;
   awsUiAuth?: AwsUiAuthConfig;
 }
+
+// First, while localStorage still holds only what earlier visits left there:
+// that is how an existing user (full menu) is told from a new one (#12077).
+initMenuView();
 
 const storedToken = getStoredAuthToken();
 if (storedToken) setAuthToken(storedToken);

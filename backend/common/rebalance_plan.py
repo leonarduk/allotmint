@@ -856,6 +856,31 @@ def unclassified_holdings(holdings: Holdings) -> list[dict[str, Any]]:
     return rows
 
 
+def latest_price_times(portfolio: Mapping[str, Any]) -> dict[str, str | None]:
+    """When the newest stored prices behind the holding values are from (#12074).
+
+    A holding priced from a quote carries ``last_price_time``; one priced from a
+    close only carries ``last_price_date``. Cash (a constant 1) and unpriced or
+    empty holdings are ignored. Mirrors ``latestPriceTimes`` in the frontend's
+    ``lib/priceTimestamps.ts``.
+    """
+
+    quote_times: list[str] = []
+    close_dates: list[str] = []
+    for account in portfolio.get("accounts") or []:
+        for holding in account.get("holdings") or []:
+            ticker = str(holding.get("ticker") or "").strip().upper()
+            if not holding.get("units") or _holding_value(holding) is None:
+                continue
+            if is_cash_instrument(ticker, holding.get("instrument_type")):
+                continue
+            if holding.get("last_price_time"):
+                quote_times.append(str(holding["last_price_time"]))
+            elif holding.get("last_price_date"):
+                close_dates.append(str(holding["last_price_date"])[:10])
+    return {"quote_time": max(quote_times, default=None), "close_date": max(close_dates, default=None)}
+
+
 def build_plan(portfolio: Mapping[str, Any], policy: AllocationPolicy) -> dict[str, Any]:
     """Drift table, per-account trades and notes for one owner."""
 

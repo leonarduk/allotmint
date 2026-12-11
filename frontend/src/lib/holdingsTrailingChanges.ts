@@ -2,6 +2,7 @@
 // named apart from change_7d_pct etc, which HoldingsTable also fills from the
 // forward-looking figures of a dated valuation.
 import type { Holding, InstrumentSummary } from '../types';
+import type { DayChangeHolding } from './dayChange';
 import { compareMissingLast } from './compareMissingLast';
 
 export const TRAILING_CHANGE_COLUMNS = [
@@ -89,11 +90,11 @@ export function combinedChangePct<T extends WeighedRow>(
 }
 
 /** One lot's price change since the previous close, from its day change. */
-export function dayChangePct(lot: Holding): number | null {
+export function dayChangePct(lot: DayChangeHolding): number | null {
   const value = lot.market_value_gbp;
   const change = lot.day_change_gbp;
   if (!isNum(value) || !isNum(change)) return null;
-  const previous = value - change;
+  const previous = lot.day_change_base_gbp ?? value - change;
   return Math.abs(previous) < 1e-9 ? null : (change / previous) * 100;
 }
 

@@ -78,7 +78,7 @@ const FORECAST = {
   })),
 };
 
-function renderWithI18n(ui: ReactElement) {
+function renderWithI18n(ui: ReactElement, path = '/') {
   const i18n = createInstance();
   i18n.use(initReactI18next).init({
     lng: 'en',
@@ -86,7 +86,7 @@ function renderWithI18n(ui: ReactElement) {
     interpolation: { escapeValue: false },
   });
   return render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[path]}>
       <I18nextProvider i18n={i18n}>{ui}</I18nextProvider>
     </MemoryRouter>
   );
@@ -377,6 +377,46 @@ describe('plan status (#12071)', () => {
     ).toHaveTextContent('Some dates could not be loaded');
     expect(screen.queryByText(en.planStatus.noGaps)).toBeNull();
     warn.mockRestore();
+  });
+
+  it('links to the timeline of key dates once there is a result (#12081)', async () => {
+    const { default: DashboardPlanStatus } =
+      await import('@/components/DashboardPlanStatus');
+    renderWithI18n(<DashboardPlanStatus />);
+    await screen.findByTestId('plan-status-verdict');
+    expect(screen.getByRole('link', { name: 'See key dates' })).toHaveAttribute(
+      'href',
+      '/pension/forecast#retirement-timeline'
+    );
+    cleanup();
+
+    const { default: PensionForecast } =
+      await import('@/pages/PensionForecast');
+    renderWithI18n(<PensionForecast />, '/pension/forecast');
+    const timeline = await screen.findByRole('region', {
+      name: 'Key dates in this plan',
+    });
+    const card = within(screen.getByTestId('plan-status'));
+    // Each names the page: <base href="/"> sends a bare "#..." to "/".
+    expect(card.getByRole('link', { name: 'See key dates' })).toHaveAttribute(
+      'href',
+      `/pension/forecast#${timeline.id}`
+    );
+    for (const link of card.getAllByRole('link', { name: 'Run readiness' })) {
+      expect(link).toHaveAttribute(
+        'href',
+        '/pension/forecast#retirement-readiness-heading'
+      );
+    }
+    cleanup();
+
+    const { PlanStatusView } = await import('@/components/PlanStatusCard');
+    renderWithI18n(
+      <PlanStatusView state={{ kind: 'notRun' }} gaps={null} where="forecast" />
+    );
+    expect(
+      screen.queryByRole('link', { name: 'See key dates' })
+    ).not.toBeInTheDocument();
   });
 
   it('renders at once and fills in once the forecast arrives', async () => {

@@ -222,6 +222,8 @@
     "last": "Scorso:",
     "loading": "Caricamento…",
     "stillLoading": "Ancora in corso — il primo caricamento può richiedere fino a un minuto.",
+    "advancedMenu": "Avanzate",
+    "advancedMenuHint": "Mostra tutte le pagine, compresi gli strumenti di trading e amministrazione",
     "logout": "Logout",
     "menu": "Menu",
     "menuCategories": {
@@ -742,10 +744,10 @@
     },
     "ownerTable": {
       "negativeValueNote": "Questi totali includono {{amount}} di valori negativi, come la liquidità scoperta. La Strategia li esclude dal proprio totale.",
-      "priceTimeQuote": "Ultimo prezzo: quotato il {{time}}.",
-      "priceTimeClose": "Ultimo prezzo: prezzo di chiusura salvato del {{date}}.",
-      "priceTimeQuoteAndClose": "Ultimo prezzo quotato: {{time}}. Le posizioni senza quotazione usano i prezzi di chiusura salvati, il più recente del {{date}}.",
-      "livePriceEffect": "I prezzi in tempo reale modificano questi totali di {{amount}} rispetto agli ultimi prezzi di chiusura salvati, usati da Previsione pensionistica e Strategia.",
+      "priceTimeQuote": "Prezzi: salvati, quotati il {{time}}.",
+      "priceTimeClose": "Prezzi: prezzi di chiusura salvati, il più recente del {{date}}.",
+      "priceTimeQuoteAndClose": "Prezzi: salvati, ultima quotazione il {{time}}; gli altri sono prezzi di chiusura, il più recente del {{date}}.",
+      "priceTimeLive": "La variazione di oggi usa quotazioni in tempo reale del {{time}}; i totali non la includono.",
       "portfolioPct": "% del portafoglio",
       "totalValue": "Valore totale",
       "stockPct": "% azioni",
@@ -1900,6 +1902,46 @@
       "saveFailed": "Impossibile salvare le impostazioni: {{error}}"
     },
     "relativeViewNotice": "La previsione pensionistica si basa su importi in sterline, quindi è nascosta con la vista relativa attiva. Disattiva la vista relativa per vederla.",
+    "timeline": {
+      "heading": "Date chiave di questo piano",
+      "intro": "Dal piano salvato e dalle date di nascita registrate, in ordine di data. Solo a scopo informativo.",
+      "outOfDate": "I dati sono cambiati da quando queste date sono state calcolate. Il pulsante «Prevedi» le aggiorna.",
+      "jump": "Date chiave di questo piano",
+      "passed": "Data passata",
+      "age": "{{age}} anni",
+      "ageMonths_one": "{{age}} anni e {{count}} mese",
+      "ageMonths_other": "{{age}} anni e {{count}} mesi",
+      "turns": "Compie {{age}} anni quell'anno",
+      "named": "{{name}} · {{age}}",
+      "setting": "Impostazione del piano",
+      "guidance": "Informazioni su GOV.UK",
+      "titles": {
+        "accessAge": "Età di accesso alla pensione",
+        "retirement": "Pensionamento previsto",
+        "dbStart": "Inizia la pensione a prestazione definita",
+        "statePension": "Età per la pensione statale",
+        "lumpSum": "Somma una tantum prevista",
+        "lineStart": "Inizia una voce di bilancio",
+        "lineEnd": "Termina una voce di bilancio"
+      },
+      "facts": {
+        "accessAge": "Una pensione a contribuzione definita normalmente si può riscuotere da questa data, con la quota esentasse in un'unica soluzione o a rate.",
+        "retirement": "Nel piano, stipendio e contributi pensionistici cessano da questa data.",
+        "retirementBeforeAccess": "Nel piano, stipendio e contributi pensionistici cessano da questa data. Normalmente la pensione non si può riscuotere prima del {{date}}.",
+        "dbStart": "Il piano conta {{amount}} l'anno da {{scheme}} a partire da questa data.",
+        "statePension": "La pensione statale si può richiedere da questa data. Non viene pagata automaticamente.",
+        "lumpSum": "{{amount}} sono previsti nel {{year}}: {{label}}.",
+        "lumpSumUnlabelled": "{{amount}} sono previsti nel {{year}}.",
+        "lineStart": {
+          "monthly": "{{label}} ({{amount}} al mese) conta dal {{year}}.",
+          "yearly": "{{label}} ({{amount}} l'anno) conta dal {{year}}."
+        },
+        "lineEnd": {
+          "monthly": "{{label}} ({{amount}} al mese) conta fino alla fine del {{year}}.",
+          "yearly": "{{label}} ({{amount}} l'anno) conta fino alla fine del {{year}}."
+        }
+      }
+    },
     "ages": {
       "ageNowHelper": "Dalla data di nascita registrata ({{dob}}).",
       "ageNowLabel": "Età attuale",
@@ -2002,19 +2044,26 @@
       }
     },
     "compare": {
-      "heading": "Andare in pensione prima o dopo",
-      "helper": "Un confronto di sola lettura con la stessa spesa, lo stesso budget, risparmi e somme una tantum. Nulla qui modifica le impostazioni salvate.",
-      "button": "Confronta le età di pensionamento",
+      "heading": "E se cambiasse una sola cosa?",
+      "helper": "Un confronto di sola lettura con il tuo piano. Ogni riga cambia una cosa e lascia il resto invariato. Nulla qui modifica le impostazioni salvate.",
+      "button": "Confronta gli scenari",
       "atChosen": "Pensione a {{age}} anni (il tuo piano):",
       "atAge": "Pensione a {{age}} anni:",
       "thin": "i risparmi arrivano alla fine del piano con poco o nessun margine; il saldo più basso è di circa {{lowest}}.",
-      "runOut": "i risparmi si esauriscono nel {{year}} ({{ages}}).",
+      "runOut": "i risparmi si esauriscono nel {{year}} ({{ages}}); il saldo più basso è {{lowest}}.",
       "lasts": "i risparmi durano fino alla fine del piano; il saldo più basso è {{lowest}}.",
       "unknown": "il saldo dei risparmi non è noto, quindi non viene mostrato alcun confronto.",
-      "failed": "non è stato possibile prevedere questa età.",
+      "failed": "non è stato possibile prevedere questa modifica.",
       "atChosenNamed": "{{name}}: pensione a {{age}} anni (il tuo piano):",
       "atAgeNamed": "{{name}}: pensione a {{age}} anni:",
-      "onlyOne": "Qui cambia solo l’età di pensionamento di {{name}}. L’età di pensionamento di {{others}} resta invariata."
+      "onlyOne": "Le righe sull’età di pensionamento cambiano solo l’età di {{name}}; l’età di pensionamento di {{others}} resta invariata. Le altre righe valgono per tutto il piano.",
+      "spendingLower": "Tutte le spese più basse del {{percent}}%, ogni anno:",
+      "spendingHigher": "Tutte le spese più alte del {{percent}}%, ogni anno:",
+      "noLumpSums": "Senza le somme una tantum previste:",
+      "noLumpSumsEntered": "nessuna somma una tantum prevista rientra nel piano, quindi non c’è nulla da togliere.",
+      "growth": "Crescita degli investimenti della pensione del {{to}}% l'anno invece del {{from}}%:",
+      "growthLowestLabel": "Crescita più bassa degli investimenti della pensione:",
+      "growthLowest": "il tuo piano usa già la scelta di crescita più bassa, quindi non c’è un livello inferiore."
     },
     "jumpToResult": "Vai al risultato",
     "forecastButton": "Prevedi",
@@ -2173,7 +2222,6 @@
       "chartHeading": "Prelievi di pensione e risparmi usati"
     },
     "snapshot": {
-      "priceBasis": "Valutato agli ultimi prezzi di chiusura salvati. La Dashboard usa i prezzi in tempo reale quando disponibili, quindi i suoi totali possono differire.",
       "pensionPot": "Montante pensionistico",
       "grandTotal": "Totale complessivo (pensioni e risparmi)",
       "noValue": "Nessun valore in sterline",
@@ -5044,7 +5092,6 @@
     }
   },
   "strategy": {
-    "priceBasis": "Valutato agli ultimi prezzi di chiusura salvati. La Dashboard usa i prezzi in tempo reale quando disponibili, quindi i suoi totali possono differire.",
     "title": "Strategia",
     "intro": "Scegli un'allocazione obiettivo (una strategia integrata, una tua o obiettivi personalizzati), poi confronta le tue posizioni e scopri quali operazioni di ribilanciamento, o quale contributo, la riporterebbero entro la tua banda di tolleranza.",
     "owner": "Titolare del portafoglio",
@@ -6122,7 +6169,8 @@
       "allowances": "Controlla le soglie",
       "readiness": "Esegui il test di preparazione",
       "accounts": "Vedi conti",
-      "charges": "Vedi commissioni dei fondi"
+      "charges": "Vedi commissioni dei fondi",
+      "timeline": "Vedi le date chiave"
     },
     "infoOnly": "Solo a scopo informativo: il risultato della previsione con le impostazioni salvate, non una consulenza."
   }

@@ -222,6 +222,8 @@
     "last": "Zuletzt:",
     "loading": "Laden…",
     "stillLoading": "Wird noch geladen — der erste Ladevorgang kann bis zu einer Minute dauern.",
+    "advancedMenu": "Erweitert",
+    "advancedMenuHint": "Alle Seiten anzeigen, einschließlich Handels- und Verwaltungswerkzeugen",
     "logout": "Abmelden",
     "menu": "Menü",
     "menuCategories": {
@@ -742,10 +744,10 @@
     },
     "ownerTable": {
       "negativeValueNote": "Diese Summen enthalten negative Werte von {{amount}}, etwa überzogenes Guthaben. Die Strategie lässt sie in ihrer Summe weg.",
-      "priceTimeQuote": "Letzter Kurs: notiert {{time}}.",
-      "priceTimeClose": "Letzter Kurs: gespeicherter Schlusskurs vom {{date}}.",
-      "priceTimeQuoteAndClose": "Letzter notierter Kurs: {{time}}. Positionen ohne Notierung verwenden gespeicherte Schlusskurse, zuletzt vom {{date}}.",
-      "livePriceEffect": "Live-Kurse verändern diese Summen um {{amount}} gegenüber den zuletzt gespeicherten Schlusskursen, die Rentenprognose und Strategie verwenden.",
+      "priceTimeQuote": "Kurse: gespeichert, notiert {{time}}.",
+      "priceTimeClose": "Kurse: gespeicherte Schlusskurse, zuletzt vom {{date}}.",
+      "priceTimeQuoteAndClose": "Kurse: gespeichert, zuletzt notiert {{time}}; die übrigen sind Schlusskurse, zuletzt vom {{date}}.",
+      "priceTimeLive": "Die heutige Veränderung nutzt Live-Kurse von {{time}}; in den Summen ist sie nicht enthalten.",
       "portfolioPct": "Portfolio %",
       "totalValue": "Gesamtwert",
       "stockPct": "Aktien %",
@@ -1900,6 +1902,46 @@
       "saveFailed": "Ihre Einstellungen konnten nicht gespeichert werden: {{error}}"
     },
     "relativeViewNotice": "Die Rentenprognose basiert auf Pfundbeträgen und ist daher in der relativen Ansicht ausgeblendet. Deaktivieren Sie die relative Ansicht, um sie zu sehen.",
+    "timeline": {
+      "heading": "Wichtige Termine in diesem Plan",
+      "intro": "Aus dem gespeicherten Plan und den hinterlegten Geburtsdaten, nach Datum geordnet. Nur zur Information.",
+      "outOfDate": "Die Eingaben haben sich seit der Berechnung dieser Termine geändert. Die Schaltfläche „Prognose“ aktualisiert sie.",
+      "jump": "Wichtige Termine in diesem Plan",
+      "passed": "Datum liegt zurück",
+      "age": "Alter {{age}}",
+      "ageMonths_one": "Alter {{age}} und {{count}} Monat",
+      "ageMonths_other": "Alter {{age}} und {{count}} Monate",
+      "turns": "Wird in diesem Jahr {{age}}",
+      "named": "{{name}} · {{age}}",
+      "setting": "Einstellung im Plan",
+      "guidance": "Hinweise auf GOV.UK",
+      "titles": {
+        "accessAge": "Mindestalter für den Rentenbezug",
+        "retirement": "Geplanter Ruhestand",
+        "dbStart": "Leistungsorientierte Rente beginnt",
+        "statePension": "Alter für die gesetzliche Rente",
+        "lumpSum": "Einmalzahlung erwartet",
+        "lineStart": "Budgetposten beginnt",
+        "lineEnd": "Budgetposten endet"
+      },
+      "facts": {
+        "accessAge": "Eine beitragsorientierte Rente kann normalerweise ab diesem Datum bezogen werden; der steuerfreie Betrag auf einmal oder in Raten.",
+        "retirement": "Gehalt und Rentenbeiträge enden im Plan ab diesem Datum.",
+        "retirementBeforeAccess": "Gehalt und Rentenbeiträge enden im Plan ab diesem Datum. Die Rente kann normalerweise erst ab dem {{date}} bezogen werden.",
+        "dbStart": "Der Plan rechnet ab diesem Datum mit {{amount}} pro Jahr aus {{scheme}}.",
+        "statePension": "Die gesetzliche Rente kann ab diesem Datum beantragt werden. Sie wird nicht automatisch gezahlt.",
+        "lumpSum": "{{amount}} werden im Jahr {{year}} erwartet: {{label}}.",
+        "lumpSumUnlabelled": "{{amount}} werden im Jahr {{year}} erwartet.",
+        "lineStart": {
+          "monthly": "{{label}} ({{amount}} pro Monat) zählt ab {{year}}.",
+          "yearly": "{{label}} ({{amount}} pro Jahr) zählt ab {{year}}."
+        },
+        "lineEnd": {
+          "monthly": "{{label}} ({{amount}} pro Monat) zählt bis Ende {{year}}.",
+          "yearly": "{{label}} ({{amount}} pro Jahr) zählt bis Ende {{year}}."
+        }
+      }
+    },
     "ages": {
       "ageNowHelper": "Aus dem hinterlegten Geburtsdatum ({{dob}}).",
       "ageNowLabel": "Aktuelles Alter",
@@ -2002,19 +2044,26 @@
       }
     },
     "compare": {
-      "heading": "Früher oder später in Rente",
-      "helper": "Ein reiner Vergleich mit denselben Ausgaben, demselben Budget, denselben Ersparnissen und Einmalzahlungen. Ihre gespeicherten Einstellungen ändern sich dadurch nicht.",
-      "button": "Rentenalter vergleichen",
+      "heading": "Was wäre, wenn sich eine Sache ändert?",
+      "helper": "Ein reiner Vergleich mit Ihrem Plan. Jede Zeile ändert eine Sache und lässt alles andere gleich. Ihre gespeicherten Einstellungen ändern sich dadurch nicht.",
+      "button": "Varianten vergleichen",
       "atChosen": "Rente mit {{age}} (Ihr Plan):",
       "atAge": "Rente mit {{age}}:",
       "thin": "die Ersparnisse reichen bis zum Ende des Plans mit wenig oder keinem Spielraum; der niedrigste Kontostand liegt bei etwa {{lowest}}.",
-      "runOut": "die Ersparnisse sind {{year}} aufgebraucht ({{ages}}).",
+      "runOut": "die Ersparnisse sind {{year}} aufgebraucht ({{ages}}); der niedrigste Stand beträgt {{lowest}}.",
       "lasts": "die Ersparnisse reichen bis zum Ende des Plans; der niedrigste Stand beträgt {{lowest}}.",
       "unknown": "der Stand der Ersparnisse ist unbekannt, daher wird kein Vergleich angezeigt.",
-      "failed": "für dieses Alter konnte keine Prognose erstellt werden.",
+      "failed": "für diese Änderung konnte keine Prognose erstellt werden.",
       "atChosenNamed": "{{name}}: Rente mit {{age}} (Ihr Plan):",
       "atAgeNamed": "{{name}}: Rente mit {{age}}:",
-      "onlyOne": "Hier ändert sich nur das Rentenalter von {{name}}. Das Rentenalter für {{others}} bleibt unverändert."
+      "onlyOne": "Die Zeilen zum Rentenalter ändern nur das Alter von {{name}}; das Rentenalter für {{others}} bleibt unverändert. Die übrigen Zeilen gelten für den gesamten Plan.",
+      "spendingLower": "Alle Ausgaben jedes Jahr {{percent}} % niedriger:",
+      "spendingHigher": "Alle Ausgaben jedes Jahr {{percent}} % höher:",
+      "noLumpSums": "Ohne die erwarteten Einmalzahlungen:",
+      "noLumpSumsEntered": "im Planzeitraum liegen keine erwarteten Einmalzahlungen, es gibt also nichts wegzulassen.",
+      "growth": "Anlagewachstum der Rente {{to}} % pro Jahr statt {{from}} %:",
+      "growthLowestLabel": "Niedrigeres Anlagewachstum der Rente:",
+      "growthLowest": "Ihr Plan verwendet bereits die niedrigste Wachstumsannahme, eine Stufe darunter gibt es nicht."
     },
     "jumpToResult": "Zum Ergebnis springen",
     "forecastButton": "Prognose",
@@ -2173,7 +2222,6 @@
       "chartHeading": "Rentenentnahmen und genutzte Ersparnisse"
     },
     "snapshot": {
-      "priceBasis": "Bewertet zu den zuletzt gespeicherten Schlusskursen. Das Dashboard nutzt Live-Kurse, soweit verfügbar, daher können seine Summen abweichen.",
       "pensionPot": "Rentenguthaben",
       "grandTotal": "Gesamtsumme (Renten und Ersparnisse)",
       "noValue": "Kein Pfundwert",
@@ -5044,7 +5092,6 @@
     }
   },
   "strategy": {
-    "priceBasis": "Bewertet zu den zuletzt gespeicherten Schlusskursen. Das Dashboard nutzt Live-Kurse, soweit verfügbar, daher können seine Summen abweichen.",
     "title": "Strategie",
     "intro": "Wählen Sie eine Zielallokation – eine integrierte Strategie, eine eigene oder individuelle Ziele – und vergleichen Sie dann Ihre Bestände damit. So sehen Sie, welche Rebalancing-Trades oder welcher Beitrag sie wieder in Ihr Toleranzband bringen würden.",
     "owner": "Portfolio-Inhaber",
@@ -6122,7 +6169,8 @@
       "allowances": "Freibeträge prüfen",
       "readiness": "Bereitschaftstest ausführen",
       "accounts": "Konten ansehen",
-      "charges": "Fondsgebühren ansehen"
+      "charges": "Fondsgebühren ansehen",
+      "timeline": "Wichtige Termine ansehen"
     },
     "infoOnly": "Nur zur Information: das eigene Ergebnis der Prognose mit den gespeicherten Einstellungen, keine Beratung."
   }

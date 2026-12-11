@@ -12,6 +12,7 @@ import {
   type PlanInput,
 } from '../utils/savedPlan';
 import type { PensionForecastSettings } from '../api';
+import { RETIREMENT_TIMELINE_ID } from './RetirementTimeline';
 
 /**
  * Plan status (#12071): the saved plan's verdict, what it rests on and the
@@ -46,10 +47,12 @@ function GapLink({
   where: Where;
   children: string;
 }) {
-  // On Pension Forecast the readiness card is on the same page.
+  const { pathname, search } = useLocation();
+  // A section on this page. index.html sets <base href="/">, so a bare "#..."
+  // would open the Dashboard: the link has to name the page it is on.
   if (to.startsWith('#')) {
     return (
-      <a href={to} className={linkClass}>
+      <a href={`${pathname}${search}${to}`} className={linkClass}>
         {children}
       </a>
     );
@@ -366,6 +369,15 @@ export function PlanStatusView({
         >
           {t('planStatus.links.readiness')}
         </GapLink>
+        {/* The timeline (#12081) is there once the forecast has a result. */}
+        {state.kind === 'ready' && (
+          <GapLink
+            to={`${where === 'dashboard' ? '/pension/forecast' : ''}#${RETIREMENT_TIMELINE_ID}`}
+            where={where}
+          >
+            {t('planStatus.links.timeline')}
+          </GapLink>
+        )}
       </p>
       <p className="text-xs">{t('planStatus.infoOnly')}</p>
     </section>

@@ -12,6 +12,8 @@ export type MenuCategory =
   | 'goals'
   | 'preferences'
   | 'operations';
+/** How much the nav menu lists: the planner's short menu, or every page. */
+export type MenuView = 'simple' | 'advanced';
 
 export interface RoutePathContext {
   owner?: string;
@@ -35,6 +37,10 @@ export interface RouteRegistryEntry {
   menuMergedInto?: Mode;
   /** `app.modes.*` key for the menu label, when it differs from the mode. */
   menuLabelKey?: string;
+  /** Listed in the simple (planner) menu (#12077), along with any tab folded
+   *  into it by menuMergedInto. Everything else, new and plugin pages
+   *  included, is listed only in the advanced menu. Routing ignores it. */
+  simpleMenu?: boolean;
   /** One line on what the page shows, sent to the chat assistant so its
    *  list_pages tool can say which page answers a request (#11427). Every
    *  entry offered to the chat (see utils/chatPages.ts) should have one. */
@@ -87,6 +93,7 @@ const routeContext = ({
 const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
   {
     mode: 'group',
+    simpleMenu: true,
     chatPurpose:
       'Dashboard for a group of owners: total value, holdings, owners and accounts.',
     chatParams: ['group'],
@@ -178,6 +185,7 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
   },
   {
     mode: 'performance',
+    simpleMenu: true,
     chatPurpose:
       'Portfolio performance: returns over time against benchmarks, with Risk vs return, Performance by sector, Dividends and Trading costs tabs.',
     chatParams: ['owner', 'group'],
@@ -315,6 +323,7 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     // The Asset Mix page (#12005): Current tab here, Target tab at /strategy,
     // Transactions tab at /transactions.
     mode: 'allocation',
+    simpleMenu: true,
     chatPurpose:
       'Asset mix, Current tab: allocation charts by asset class, sector, region and account.',
     menuLabelKey: 'assetMix',
@@ -479,6 +488,7 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     // Household users, their accounts and each account's transactions in one
     // place; account creation lives here and not in the group view (#11615).
     mode: 'accounts',
+    simpleMenu: true,
     chatPurpose:
       "Household users and accounts; create accounts, and add, edit or delete transactions here.",
     chatParams: ['owner', 'account'],
@@ -491,6 +501,7 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
   },
   {
     mode: 'pension',
+    simpleMenu: true,
     chatPurpose: 'Pension forecast: projected retirement income and pot size.',
     routeSegment: 'pension',
     section: 'user',
@@ -502,6 +513,7 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     // The Tax & Cash page: Allowances and Tax Harvest tabs here, Cash Drag
     // tab at /cash-drag.
     mode: 'taxtools',
+    simpleMenu: true,
     chatPurpose:
       'Tax & Cash: ISA and pension allowances, with Tax Harvest (?tab=harvest) and Cash Drag tabs.',
     menuLabelKey: 'taxAndCash',
@@ -548,6 +560,7 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     // glossary, and how to report a problem. Replaces the operations
     // console as the "Support" entry in the Settings menu (#7226).
     mode: 'help',
+    simpleMenu: true,
     chatPurpose:
       'Help: what each page does, the metrics glossary and how to report a problem.',
     routeSegment: 'help',
@@ -779,14 +792,29 @@ export function isAdvancedAnalyticsEnabled(
   return isModeEnabled('scenario', tabs, disabledTabs);
 }
 
+// A merged tab has its own menu item only while its host page is disabled; it
+// follows the host's place in the simple menu.
+function isInSimpleMenu(entry: RouteRegistryEntry): boolean {
+  if (entry.simpleMenu) return true;
+  if (!entry.menuMergedInto) return false;
+  return Boolean(pageManifestByMode[entry.menuMergedInto]?.simpleMenu);
+}
+
+/**
+ * Nav entries for a section, in menu order. `view` narrows only the user menu
+ * (the admin menu is always whole) and defaults to every page, so Help and the
+ * chat assistant keep listing the advanced ones.
+ */
 export function getMenuEntries(
-  section: MenuSection
+  section: MenuSection,
+  view: MenuView = 'advanced'
 ): Array<RouteRegistryEntry & { menuCategory: MenuCategory }> {
   return ROUTE_REGISTRY.filter(
     (entry) =>
       entry.section === section &&
       Boolean(entry.menuCategory) &&
-      !entry.hideFromMenu
+      !entry.hideFromMenu &&
+      (view === 'advanced' || section === 'support' || isInSimpleMenu(entry))
   ).sort(
     (left, right) => (left.priority ?? 0) - (right.priority ?? 0)
   ) as Array<RouteRegistryEntry & { menuCategory: MenuCategory }>;

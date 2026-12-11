@@ -1887,7 +1887,8 @@
       },
       "takeHome": "Take-home: {{takeHome}} a year ({{monthly}} a month), after {{pension}} pension, {{tax}} income tax and {{ni}} National Insurance.",
       "pensionTaxFree": "Pension withdrawn tax-free",
-      "pensionTaxable": "Pension withdrawn taxable"
+      "pensionTaxable": "Pension withdrawn taxable",
+      "pensionPotLeft": "Pension pot left"
     },
     "combine": {
       "label": "Plan together with (optional)",
@@ -1911,7 +1912,7 @@
       "total": "Combined",
       "spendingByLines": "Spending in each year, working or retired, is the household budget lines being paid that year, so it changes as lines start and end. Today's budget, with every line counted, comes to {{target}} a year; a retired year can differ.",
       "spendingByTarget": "Current expenses apply while anyone is working, then retirement spending of {{target}} a year.",
-      "assumptions": "All figures are in today's money: pots are converted at {{inflation}}% a year inflation, and the investment growth chosen above is taken as before inflation and after fees. Salary is shown after your pension contribution, income tax and National Insurance, and pension income after income tax (no National Insurance), at 2026/27 rates for England, Wales and Northern Ireland, with bands and allowances assumed to rise with inflation. {{taxFreeRule}} Tax-free cash already taken is not counted. From 2029 only £2,000 a year of salary sacrifice avoids National Insurance. {{orderRule}} Money is taken at the start of the year; each pot otherwise stays invested, and payments stop when it is empty. When one plan ends, the remaining pot passes to the other person, who draws from it as needed, tax-free if the plan ended before age 75 and taxed as income otherwise; the State and defined benefit pensions of that plan stop, and household spending drops to two thirds. Pension contributions are taken as today's money and rise with inflation, so they keep their buying power. Inheritance tax, survivor pensions and real pay rises are not modelled. {{spendingNote}} {{savingsRule}}; lump sums are taken as today's money. Years are calendar years, except this year, which counts only the part still to come, from today. Relief at source assumes any higher-rate relief is claimed from HMRC.",
+      "assumptions": "All figures are in today's money: pots are converted at {{inflation}}% a year inflation, and the investment growth chosen above is taken as before inflation and after fees. Salary is shown after your pension contribution, income tax and National Insurance, and pension income after income tax (no National Insurance), at {{taxYear}} rates for England, Wales and Northern Ireland, with bands and allowances assumed to rise with inflation. {{taxFreeRule}} Tax-free cash already taken is not counted. From 2029 only £2,000 a year of salary sacrifice avoids National Insurance. {{orderRule}} Money is taken at the start of the year; each pot otherwise stays invested, and payments stop when it is empty. When one plan ends, the remaining pot passes to the other person, who draws from it as needed, tax-free if the plan ended before age 75 and taxed as income otherwise; the State and defined benefit pensions of that plan stop, and household spending drops to two thirds. Pension contributions are taken as today's money and rise with inflation, so they keep their buying power. Inheritance tax, survivor pensions and real pay rises are not modelled. {{spendingNote}} {{savingsRule}}; lump sums are taken as today's money. Years are calendar years, except this year, which counts only the part still to come, from today. Relief at source assumes any higher-rate relief is claimed from HMRC.",
       "status": {
         "working": "Age {{age}}, working",
         "retired": "Age {{age}}, retired",
@@ -1931,7 +1932,8 @@
       "basis": "Income in the year-by-year comparisons and the cashflow table is after estimated income tax, with 25% of each draw from your own pot tax-free. Income broken down by source is before tax. All figures are in today's money at {{inflation}}% inflation.",
       "basisStaged": "Income in the year-by-year comparisons and the cashflow table is after estimated income tax, with tax-free cash taken in yearly instalments. Income broken down by source is before tax. All figures are in today's money at {{inflation}}% inflation.",
       "potEmpty": "The pension pot of {{name}} runs out in {{year}}; after that it pays nothing.",
-      "potEmptyCell": "Pot empty",
+      "potDrawn": "The pension pot of {{name}} is fully drawn in {{year}}, as the withdrawal order plans; after that it pays nothing.",
+      "potEmptyCell": "Pot fully drawn",
       "balanceNegative": "The savings balance falls below zero in {{year}}: spending is more than income and savings can cover.",
       "balanceUnknown": "The savings balance is not shown from {{year}}: enter the missing salary or current expenses.",
       "missingBudget": "No budget saved, so spending is unknown: working years show spending as “—” and the savings balance does not move. Enter the household budget to see whether the plan holds.",
@@ -1940,8 +1942,8 @@
       "verdictRetirementAge": "This verdict assumes retirement at age {{age}}.",
       "verdictRetirementAges": "This verdict assumes these retirement ages: {{ages}}.",
       "wholeRetiredYear": "Whole years are counted: from 1 January of the year someone reaches their retirement age, pay stops and pension pots can be drawn (if they are old enough), even if the birthday is later.",
-      "savingsLast": "On these assumptions the savings last to {{year}} ({{ages}}), the end of the plan. The lowest balance is {{lowest}}, at the end of {{lowestYear}}.",
-      "savingsThin": "On these assumptions the savings reach {{year}} ({{ages}}), the end of the plan, with little or no margin. The lowest balance is about {{lowest}}, at the end of {{lowestYear}}.",
+      "savingsLast": "On these assumptions the money lasts to {{year}} ({{ages}}), the end of the plan.",
+      "savingsThin": "On these assumptions the money reaches {{year}} ({{ages}}), the end of the plan, with little or no margin.",
       "savingsRunOut": "On these assumptions the savings run out in {{year}} ({{ages}}); after that, spending is more than income.",
       "withoutLumpSums": "Without the expected lump sums:",
       "lumpSumRelianceRunOut_one": "This plan relies on {{count}} expected lump sum; without it the savings run out in {{year}}.",
@@ -1951,12 +1953,35 @@
       "lumpSumRelianceSee": "See the comparison below.",
       "periodsSummary_one": "Year-by-year income against spending ({{count}} period)",
       "periodsSummary_other": "Year-by-year income against spending ({{count}} periods)",
-      "breakdownNote": "These are before-tax amounts; the {{year}} row of the cashflow table below shows each person's income after estimated income tax. Household spending that year is {{spending}}, and {{savings}} of it is covered by savings."
+      "breakdownNote": "These are before-tax amounts; the {{year}} row of the cashflow table below shows each person's income after estimated income tax. Household spending that year is {{spending}}, and {{savings}} of it is covered by savings.",
+      "savingsUsedUp": "On these assumptions the money lasts to {{year}} ({{ages}}), the end of the plan. Savings are used up at the end of {{usedUpYear}} and pensions pay the rest.",
+      "moneyLowest": "At the lowest point, the end of {{year}}, {{total}} can be drawn: {{pots}} in pension pots (before any tax) and {{savings}} in savings.",
+      "moneyAtEnd": "At the end of {{year}}, {{total}} is left: {{pots}} in pension pots (before any tax) and {{savings}} in savings.",
+      "moneyLowestAtEnd": "The lowest point is the end of the plan, {{year}}, with {{total}} left: {{pots}} in pension pots (before any tax) and {{savings}} in savings.",
+      "moneyLocked": "At the lowest point, a further {{locked}} is in pension pots that cannot be drawn yet.",
+      "potsAfterRunOut": "Pension pots still hold {{pots}} at the end of {{year}}."
     },
     "settings": {
       "autoSaved": "Your settings are saved automatically.",
       "loadFailed": "Couldn't load your saved settings, so changes won't be saved: {{error}}",
       "saveFailed": "Couldn't save your settings: {{error}}"
+    },
+    "sections": {
+      "you": "You",
+      "partner": "Partner: {{name}}",
+      "pensions": "Pensions and lump sums",
+      "retiresAt": "Retiring at {{age}}",
+      "intoPension": "{{amount}} a month into pension",
+      "spending": "{{amount}} a month spending in retirement",
+      "salary": "Salary {{amount}}",
+      "salaryNeeded": "Salary needed",
+      "noSalary": "No salary entered",
+      "dbPensions": "Defined benefit pensions: {{total}}",
+      "annuity": "Annuity planned",
+      "lumpSums": "Lump sums: {{total}}",
+      "spendingNow": "{{amount}} a month now",
+      "noBudget": "Nothing entered yet",
+      "budgetLines": "Budget lines: {{total}}"
     },
     "relativeViewNotice": "The pension forecast is built from pound amounts, so it is hidden while relative view is on. Turn off relative view to see it.",
     "timeline": {
@@ -2018,10 +2043,19 @@
     "currentAge": "Current age: {{age}}",
     "employerContributionLabel": "Employer contribution",
     "growthAssumption": "Growth assumption (%):",
+    "loadError": {
+      "heading": "Your pension plan couldn't be loaded",
+      "body": "No figures are shown because we couldn't read your saved details. Nothing has been changed.",
+      "details": "Details",
+      "planAlone": "Plan without a partner"
+    },
     "header": {
+      "defaultFigure": "Default figure, not saved yet",
       "contributionDefaultHelper": "Starting example value -- adjust the slider to the real contribution.",
       "deathAgeHelper": "How far into retirement to plan for. Defaults to 90.",
       "deathAgeLabel": "Plan until age",
+      "deathAgeChoice": "The plan ends at this age because you chose it, not because anyone knows how long you will live.",
+      "lifeExpectancyLink": "ONS life expectancy calculator",
       "employeeContribution": "Your monthly pension contribution",
       "employerContribution": "Employer contribution",
       "heading": "Track your contributions at a glance",
@@ -2106,9 +2140,9 @@
       "button": "Compare what-ifs",
       "atChosen": "Retiring at {{age}} (your plan):",
       "atAge": "Retiring at {{age}}:",
-      "thin": "the savings reach the end of the plan with little or no margin; the lowest balance is about {{lowest}}.",
+      "thin": "the money reaches the end of the plan with little or no margin; the least that can be drawn from pensions and savings is about {{lowest}}, and {{left}} is left at the end.",
       "runOut": "the savings run out in {{year}} ({{ages}}); the lowest balance is {{lowest}}.",
-      "lasts": "the savings last to the end of the plan; the lowest balance is {{lowest}}.",
+      "lasts": "the money lasts to the end of the plan; the least that can be drawn from pensions and savings is {{lowest}}, and {{left}} is left at the end.",
       "unknown": "the savings balance is not known, so no comparison is shown.",
       "failed": "this change could not be forecast.",
       "atChosenNamed": "{{name}} retiring at {{age}} (your plan):",
@@ -2120,7 +2154,11 @@
       "noLumpSumsEntered": "no expected lump sums fall within the plan, so there is nothing to leave out.",
       "growth": "Pension investment growth {{to}}% a year instead of {{from}}%:",
       "growthLowestLabel": "Lower pension investment growth:",
-      "growthLowest": "your plan already uses the lowest growth choice, so there is no lower step."
+      "growthLowest": "your plan already uses the lowest growth choice, so there is no lower step.",
+      "usedUp": "the money lasts to the end of the plan; savings are used up at the end of {{year}} and pensions pay the rest. The least that can be drawn is {{lowest}}, and {{left}} is left at the end.",
+      "longerPlan": "The plan runs to {{age}}:",
+      "longerPlanBoth": "Each plan runs to at least {{age}}:",
+      "potFall": "Pension pots fall {{percent}}% in the first retired year, then grow as planned (an illustration, not a forecast):"
     },
     "jumpToResult": "Jump to result",
     "forecastButton": "Forecast",
@@ -3566,7 +3604,13 @@
     "estimatedCount_one": "{{count}} holding uses an estimated cost: the market price on the day it was set, not a purchase price.",
     "estimatedCount_other": "{{count}} holdings use an estimated cost: the market price on the day it was set, not a purchase price."
   },
+  "severity": {
+    "info": "Information:",
+    "check": "Check this:",
+    "problem": "Problem:"
+  },
   "portfolioSentence": {
+    "dayContext": "Your retirement plan is judged over its whole length, not on one day's change.",
     "valueOnly": "Your portfolio is worth {{value}}.",
     "withDay": "Your portfolio is worth {{value}} — {{day}} today.",
     "withYear": "Your portfolio is worth {{value}} — {{year}} over the past year.",
@@ -3634,7 +3678,7 @@
       "stepYear": "Each calendar year, add income after tax (pay while working, pensions and pension withdrawals) and any lump sum, then take away spending. What is left changes the savings.",
       "stepPartYear": "{{year}} counts only the part of the year from {{date}}.",
       "stepRunOut": "Savings run out in the first year the year-end balance is below zero.",
-      "stepThin": "If they never run out, the verdict gives the lowest year-end balance, and calls the margin thin when it is under {{pct}}% of that year's spending.",
+      "stepThin": "If they never run out, the verdict gives what is left in pension pots and savings, and calls the margin thin when savings plus the pension pots that can be drawn fall under {{pct}}% of that year's spending.",
       "stepLumpSums": "The same years are worked out again without expected lump sums, to see how much the result depends on them.",
       "stepTodaysMoney": "All amounts are in today's money, with {{pct}}% a year inflation taken out.",
       "household": "Household",
@@ -4997,7 +5041,14 @@
   "demo": {
     "readOnlyBanner": "Read-only demo — sign in to use AllotMint"
   },
+  "taxRules": {
+    "outOfDate": "These figures use the {{rulesYear}} tax and pension rules. Today is in the {{currentYear}} tax year, so rates and allowances may have changed."
+  },
   "help": {
+    "taxRules": {
+      "title": "Tax and pension rules",
+      "body": "Calculations use the rules for the {{rulesYear}} tax year ({{from}} to {{to}}) for England, Wales and Northern Ireland, checked against official sources on {{checkedOn}}."
+    },
     "title": "Help & Getting Started",
     "intro": "A quick guide to what each page in AllotMint is for, plus how to look up unfamiliar terms and how to report a problem.",
     "pagesTitle": "What each page does",

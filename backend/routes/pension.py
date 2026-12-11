@@ -258,6 +258,18 @@ def _ensure_unlocked(name: str, history: PlanHistory) -> None:
         raise HTTPException(status_code=423, detail=f"The plan for {name} is locked")
 
 
+def _read_linked(name: str, accounts_root) -> Optional[tuple[PensionForecastSettings, PlanHistory]]:
+    """A linked person's settings and history, or ``None`` if either cannot be read.
+
+    No link is written to such a person, so they do not hold up the owner's save.
+    """
+    try:
+        return load_pension_settings(name, accounts_root), load_history(name, accounts_root)
+    except SettingsUnreadableError as exc:
+        logger.warning("Partner link not saved for %s: %s", sanitise_log_value(name), sanitise_log_value(exc))
+        return None
+
+
 def _ensure_partners_unlocked(
     name: str,
     previous: Optional[str],
@@ -268,21 +280,22 @@ def _ensure_partners_unlocked(
     """Refuse a partner change that would have to rewrite someone's locked plan."""
     if previous == new:
         return
-    affected = []
     for other, only_if_ours in ((previous, True), (new, False)):
         other_name = _accessible_owner(other, accounts_root, identity) if other else None
         if other_name is None or other_name == name:
             continue
-        theirs = load_pension_settings(other_name, accounts_root).partner
+        found = _read_linked(other_name, accounts_root)
+        if found is None:
+            continue
+        theirs = found[0].partner
         if only_if_ours and theirs != name:
             continue
-        affected.append(other_name)
+        _ensure_unlocked(other_name, found[1])
         if not only_if_ours and theirs and theirs != name:
             third = _accessible_owner(theirs, accounts_root, identity)
-            if third and load_pension_settings(third, accounts_root).partner == other_name:
-                affected.append(third)
-    for other_name in affected:
-        _ensure_unlocked(other_name, load_history(other_name, accounts_root))
+            linked = _read_linked(third, accounts_root) if third else None
+            if third and linked and linked[0].partner == other_name:
+                _ensure_unlocked(third, linked[1])
 
 
 def _relink(
@@ -301,16 +314,14 @@ def _relink(
 
 def _link_to_restore(
     link: LinkChange, accounts_root, identity: Optional[str]
-) -> Optional[tuple[str, PensionForecastSettings]]:
+) -> Optional[tuple[str, PensionForecastSettings, PlanHistory]]:
     """Whose partner an undo has to give back for ``link``, if anyone's."""
     name = _accessible_owner(link.owner, accounts_root, identity) if link.old else None
-    if name is None:
-        return None
-    settings = load_pension_settings(name, accounts_root)
+    found = _read_linked(name, accounts_root) if name else None
     # Left alone if they have chosen someone else since.
-    if settings.partner not in (None, link.new) or settings.partner == link.old:
+    if name is None or found is None or found[0].partner not in (None, link.new):
         return None
-    return name, settings
+    return name, *found
 
 
 def _ensure_links_unlocked(links: list[LinkChange], accounts_root, identity: Optional[str]) -> None:
@@ -318,7 +329,7 @@ def _ensure_links_unlocked(links: list[LinkChange], accounts_root, identity: Opt
     for link in links:
         found = _link_to_restore(link, accounts_root, identity)
         if found:
-            _ensure_unlocked(found[0], load_history(found[0], accounts_root))
+            _ensure_unlocked(found[0], found[2])
 
 
 def _restore_links(links: list[LinkChange], accounts_root, identity: Optional[str]) -> None:

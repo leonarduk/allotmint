@@ -240,6 +240,16 @@ def test_unreadable_history_blocks_writes(client, tmp_path):
     assert path.read_text() == "not json"
 
 
+@pytest.mark.parametrize("filename", ["settings.json", pension_history.HISTORY_FILE])
+def test_an_unreadable_partner_does_not_block_the_owners_save(client, tmp_path, filename):
+    (tmp_path / "bob" / filename).write_text("not json")
+
+    assert _put(client, {"partner": "bob"}).status_code == 200
+
+    assert _get(client) == {"partner": "bob"}
+    assert (tmp_path / "bob" / filename).read_text() == "not json"
+
+
 def test_a_failed_history_write_keeps_the_previous_file(client, tmp_path, monkeypatch):
     _put(client, {"retirement_age": 60})
     path = tmp_path / "alice" / pension_history.HISTORY_FILE

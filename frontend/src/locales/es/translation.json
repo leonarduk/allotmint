@@ -710,6 +710,9 @@
     },
     "ownerTable": {
       "negativeValueNote": "Estos totales incluyen {{amount}} de valores negativos, como efectivo en descubierto. La Estrategia los excluye de su total.",
+      "priceTimeQuote": "Último precio: cotizado el {{time}}.",
+      "priceTimeClose": "Último precio: precio de cierre guardado del {{date}}.",
+      "priceTimeQuoteAndClose": "Último precio cotizado: {{time}}. Las posiciones sin cotización usan precios de cierre guardados, el más reciente del {{date}}.",
       "livePriceEffect": "Los precios en directo cambian estos totales en {{amount}} respecto a los últimos precios de cierre guardados, que usan la Previsión de pensiones y la Estrategia.",
       "portfolioPct": "% de la cartera",
       "totalValue": "Valor total",

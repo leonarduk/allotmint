@@ -710,6 +710,9 @@
     },
     "ownerTable": {
       "negativeValueNote": "Questi totali includono {{amount}} di valori negativi, come la liquidità scoperta. La Strategia li esclude dal proprio totale.",
+      "priceTimeQuote": "Ultimo prezzo: quotato il {{time}}.",
+      "priceTimeClose": "Ultimo prezzo: prezzo di chiusura salvato del {{date}}.",
+      "priceTimeQuoteAndClose": "Ultimo prezzo quotato: {{time}}. Le posizioni senza quotazione usano i prezzi di chiusura salvati, il più recente del {{date}}.",
       "livePriceEffect": "I prezzi in tempo reale modificano questi totali di {{amount}} rispetto agli ultimi prezzi di chiusura salvati, usati da Previsione pensionistica e Strategia.",
       "portfolioPct": "% del portafoglio",
       "totalValue": "Valore totale",

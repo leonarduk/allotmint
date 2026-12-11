@@ -710,6 +710,9 @@
     },
     "ownerTable": {
       "negativeValueNote": "Estes totais incluem {{amount}} de valores negativos, como saldo a descoberto. A Estratégia exclui-os do seu total.",
+      "priceTimeQuote": "Último preço: cotado em {{time}}.",
+      "priceTimeClose": "Último preço: preço de fecho guardado de {{date}}.",
+      "priceTimeQuoteAndClose": "Último preço cotado: {{time}}. As posições sem cotação usam preços de fecho guardados, o mais recente de {{date}}.",
       "livePriceEffect": "Os preços em tempo real alteram estes totais em {{amount}} face aos últimos preços de fecho guardados, usados pela Previsão de reforma e pela Estratégia.",
       "portfolioPct": "% da carteira",
       "totalValue": "Valor total",

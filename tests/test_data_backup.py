@@ -13,8 +13,10 @@ from pathlib import Path
 from typing import Any, Callable
 
 import pytest
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
+import backend.auth as auth_module
 import backend.data_backup.service as backup_service
 import backend.routes.data_backup as backup_routes
 from backend.app import create_app
@@ -89,6 +91,22 @@ def _seed_owner(root: Path, owner: str, email: str, pounds: float) -> None:
     _write(root / "plan_briefs" / f"{owner}.json", {"owner": owner, "briefs": [{"id": "b1", "as_of": "2026-11-01"}]})
 
 
+def _sign_in_as(app: FastAPI, identity: str) -> None:
+    """Make every request ``identity``.
+
+    Some tests reload ``backend.auth``. The app's sign-in check then reads the
+    reloaded ``get_current_user`` when the app is built, while routes imported
+    earlier (and this module) still hold the original functions: override both.
+    """
+    for dependency in {
+        get_current_user,
+        get_owner_check_identity,
+        auth_module.get_current_user,
+        auth_module.get_owner_check_identity,
+    }:
+        app.dependency_overrides[dependency] = lambda: identity
+
+
 class Deployment:
     """One app over its own data root; ``client`` is rebuilt per call so config changes apply."""
 
@@ -110,8 +128,7 @@ class Deployment:
         self.monkeypatch.setattr(config, "disable_auth", identity is None)
         app = create_app()
         if identity is not None:
-            app.dependency_overrides[get_current_user] = lambda: identity
-            app.dependency_overrides[get_owner_check_identity] = lambda: identity
+            _sign_in_as(app, identity)
         return TestClient(app)
 
     def files(self) -> dict[str, str]:

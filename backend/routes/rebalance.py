@@ -21,7 +21,7 @@ from backend.common.authz import ensure_owner_access
 from backend.common.errors import raise_owner_not_found
 from backend.common.holding_age import annotate_days_held, load_account_start_dates
 from backend.common.portfolio_loader import ACCOUNT_STEM_KEY
-from backend.common.rebalance_plan import build_plan
+from backend.common.rebalance_plan import build_plan, latest_price_times
 from backend.common.sleeve_plan import build_sleeved_plan, sleeve_new_cash
 from backend.common.sleeves import CORE_ID, load_sleeves
 from backend.common.strategies import active_strategy
@@ -161,6 +161,7 @@ def get_plan(
         core_strategy = active_strategy(owner, accounts_root) if setup.sleeves else None
         plan = build_sleeved_plan(portfolio, policy, setup, core_strategy)
     plan["available_accounts"] = available
+    plan["price_times"] = latest_price_times(portfolio)
     _add_days_held(plan, portfolio, owner, accounts_root)
     return plan
 

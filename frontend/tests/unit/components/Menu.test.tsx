@@ -1,10 +1,11 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { describe, it, expect, vi } from 'vitest';
+import { afterEach, describe, it, expect, vi } from 'vitest';
 import i18n from '@/i18n';
 import Menu from '@/components/Menu';
 import { configContext, type ConfigContextValue } from '@/ConfigContext';
 import { AuthContext } from '@/contexts/auth';
+import { MENU_VIEW_STORAGE_KEY, saveMenuView } from '@/lib/menuView';
 
 // The Operations/App cross-links carry a screen-reader-only "(opens in a
 // separate tab)" hint, which is part of their accessible names.
@@ -1040,5 +1041,132 @@ describe('Menu: Markets page', () => {
     renderOpenMenu('/', { market: false });
     expect(item('movers')).toHaveAttribute('href', '/movers');
     expect(item('markets')).toBeNull();
+  });
+});
+
+describe('Menu: simple and advanced (#12077)', () => {
+  afterEach(() => localStorage.clear());
+
+  const allPagesTabs = {
+    ...configWithTransactions.tabs,
+    taxtools: true,
+    'trade-compliance': true,
+    alertsettings: true,
+    accounts: true,
+    help: true,
+  };
+  const renderMenu = (path = '/', config: Partial<ConfigContextValue> = {}) =>
+    render(
+      <configContext.Provider
+        value={{ ...configWithTransactions, tabs: allPagesTabs, ...config }}
+      >
+        <MemoryRouter initialEntries={[path]}>
+          <Menu />
+        </MemoryRouter>
+      </configContext.Provider>
+    );
+  const category = (key: string) =>
+    screen.queryByRole('button', {
+      name: i18n.t(`app.menuCategories.${key}`),
+    });
+  const open = (key: string) => fireEvent.click(category(key)!);
+  const item = (key: string) =>
+    screen.queryByRole('menuitem', { name: i18n.t(`app.modes.${key}`) });
+  const advancedSwitch = () =>
+    screen.queryByRole('switch', { name: i18n.t('app.advancedMenu') });
+  const gateway = () =>
+    screen.queryByRole('menuitem', { name: operationsGatewayName() });
+
+  it('lists only the planner pages, with the switch off', () => {
+    saveMenuView('simple');
+    renderMenu();
+
+    expect(advancedSwitch()).toHaveAttribute('aria-checked', 'false');
+    // Every Research page is advanced, so the whole category goes.
+    expect(category('insights')).toBeNull();
+
+    open('dashboard');
+    expect(item('group')).not.toBeNull();
+    expect(item('portfolioperformance')).toHaveAttribute('href', '/performance');
+    expect(item('assetMix')).toHaveAttribute('href', '/allocation');
+    expect(item('markets')).toBeNull();
+    expect(item('reports')).toBeNull();
+
+    open('goals');
+    expect(item('pension')).not.toBeNull();
+    expect(item('trade-compliance')).toBeNull();
+
+    open('preferences');
+    expect(item('accounts')).not.toBeNull();
+    expect(item('help')).not.toBeNull();
+    expect(item('alertsettings')).toBeNull();
+    expect(gateway()).toBeNull();
+  });
+
+  it('restores the full menu when switched on, and remembers it', () => {
+    saveMenuView('simple');
+    const { unmount } = renderMenu();
+
+    fireEvent.click(advancedSwitch()!);
+
+    expect(advancedSwitch()).toHaveAttribute('aria-checked', 'true');
+    expect(localStorage.getItem(MENU_VIEW_STORAGE_KEY)).toBe('advanced');
+    open('insights');
+    expect(item('ideas')).toHaveAttribute('href', '/trading');
+    open('preferences');
+    expect(gateway()).not.toBeNull();
+
+    unmount();
+    renderMenu();
+    expect(advancedSwitch()).toHaveAttribute('aria-checked', 'true');
+    expect(category('insights')).not.toBeNull();
+  });
+
+  it('returns to the short menu when switched off', () => {
+    saveMenuView('advanced');
+    renderMenu();
+
+    fireEvent.click(advancedSwitch()!);
+
+    expect(localStorage.getItem(MENU_VIEW_STORAGE_KEY)).toBe('simple');
+    expect(category('insights')).toBeNull();
+  });
+
+  it.each(['simple', 'advanced'] as const)(
+    'never lists a page the deployment has disabled (%s)',
+    (view) => {
+      saveMenuView(view);
+      renderMenu('/', {
+        tabs: { ...allPagesTabs, pension: false },
+        disabledTabs: ['allocation'],
+      });
+
+      open('goals');
+      expect(item('pension')).toBeNull();
+      open('dashboard');
+      expect(item('assetMix')).toBeNull();
+      // The Target tab of a disabled Asset Mix keeps its place in both views.
+      open('insights');
+      expect(item('rebalance')).not.toBeNull();
+    }
+  );
+
+  it('opens an advanced page without switching or listing it', () => {
+    saveMenuView('simple');
+    renderMenu('/market');
+
+    expect(advancedSwitch()).toHaveAttribute('aria-checked', 'false');
+    open('dashboard');
+    expect(item('markets')).toBeNull();
+    expect(item('group')).not.toBeNull();
+  });
+
+  it('leaves the admin menu whole and without the switch', () => {
+    saveMenuView('simple');
+    renderMenu('/dataadmin');
+
+    expect(advancedSwitch()).toBeNull();
+    open('operations');
+    expect(item('timeseries')).not.toBeNull();
   });
 });

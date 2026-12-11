@@ -9,6 +9,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
 
+import { PENSION_SETTINGS_SAVE_DELAY_MS } from "@/hooks/usePensionSettings";
 import { humanizeForecastError } from "@/utils/forecastErrors";
 import { configContext, type ConfigContextValue } from "@/ConfigContext";
 
@@ -787,6 +788,44 @@ describe("PensionForecast page", () => {
     // 2046: both aged 70, each with £10,000 + £5,000 less £236 tax, against
     // £24,000 spending.
     expect(screen.getByText(/combined income after tax is £24,000\.00 a year, £0\.00 above/i)).toBeInTheDocument();
+  });
+
+  it("lists both people's key dates on a timeline (#12081)", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+      { owner: "beth", full_name: "Beth Example", accounts: [] },
+    ]);
+    mockGetPensionSettings.mockImplementation(async (owner: string) =>
+      owner === "alex"
+        ? { retirement_age: 60, partner: "beth" }
+        : { retirement_age: 62 },
+    );
+    mockGetPensionForecast.mockImplementation(
+      async ({ retirementAge }: { retirementAge: number }) => ({
+        forecast: [{ age: 70, income: 10000 }],
+        projected_pot_gbp: 100000,
+        pension_pot_gbp: 0,
+        current_age: 50,
+        retirement_age: retirementAge,
+        dob: "1976-03-01",
+        pension_access_date: "2033-03-01",
+        state_pension_date: "2043-03-01",
+        earliest_retirement_age: null,
+      }),
+    );
+
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+
+    const timeline = await screen.findByRole("region", {
+      name: /key dates in this plan/i,
+    });
+    expect(
+      within(timeline).getByText("Alex Example · Age 60"),
+    ).toBeInTheDocument();
+    expect(
+      within(timeline).getByText("Beth Example · Age 62"),
+    ).toBeInTheDocument();
   });
 
   it("does not forecast until the partner's saved settings have loaded", async () => {
@@ -2873,38 +2912,106 @@ describe("PensionForecast on load (#11869)", () => {
   });
 });
 
-describe("PensionForecast retirement age comparison (#11871)", () => {
-  it("forecasts nearby ages without saving anything", async () => {
+describe("PensionForecast what-if comparison (#11871, #12076)", () => {
+  const forecast = {
+    forecast: [{ age: 70, income: 10000 }],
+    projected_pot_gbp: 100000,
+    pension_pot_gbp: 0,
+    current_age: 50,
+    retirement_age: 60,
+    dob: "1976-03-01",
+    earliest_retirement_age: null,
+    retirement_income_breakdown: null,
+  };
+
+  /** Opens the page on a saved plan and presses the comparison button. */
+  async function compare(
+    saved: Record<string, unknown>,
+    respond: (args: { investmentGrowthPct?: number }) => unknown = () =>
+      forecast,
+  ) {
     mockGetOwners.mockResolvedValue([
       { owner: "alex", full_name: "Alex Example", accounts: [] },
+      { owner: "sam", full_name: "Sam Example", accounts: [] },
     ]);
-    mockGetPensionSettings.mockResolvedValue({ monthly_savings: 400 });
-    mockGetPensionForecast.mockResolvedValue({
-      forecast: [{ age: 70, income: 10000 }],
-      projected_pot_gbp: 100000,
-      pension_pot_gbp: 0,
-      current_age: 50,
-      retirement_age: 60,
-      dob: "1976-03-01",
-      earliest_retirement_age: null,
-      retirement_income_breakdown: null,
-    });
+    mockGetPensionSettings.mockImplementation(async (who: string) =>
+      who === "alex" ? saved : {},
+    );
+    mockGetPensionForecast.mockImplementation(async (args) => respond(args));
     const { default: PensionForecast } = await import("@/pages/PensionForecast");
     renderWithI18n(<PensionForecast />);
     const button = await screen.findByRole("button", {
-      name: /compare retirement ages/i,
+      name: /compare what-ifs/i,
     });
     mockGetPensionForecast.mockClear();
     mockPutPensionSettings.mockClear();
 
     await userEvent.click(button);
 
-    await screen.findByText(/Retiring at 58:/);
-    expect(screen.getByText(/Retiring at 62:/)).toBeInTheDocument();
-    const asked = mockGetPensionForecast.mock.calls.map(
-      ([args]) => args.retirementAge,
+    await screen.findByText(/Retiring at 62:|retiring at 62:/);
+    return mockGetPensionForecast.mock.calls.map(([args]) => args);
+  }
+
+  /** Long enough for a changed setting to have been saved, had there been one. */
+  const pastSaveDelay = () =>
+    new Promise((resolve) =>
+      setTimeout(resolve, PENSION_SETTINGS_SAVE_DELAY_MS + 100),
     );
-    expect(asked.sort()).toEqual([58, 62]);
+
+  it("forecasts each change without saving anything", async () => {
+    const asked = await compare({ monthly_savings: 400 });
+
+    expect(screen.getByText(/Retiring at 58:/)).toBeInTheDocument();
+    expect(
+      screen.getByText("Pension investment growth 3% a year instead of 5%:"),
+    ).toBeInTheDocument();
+    const ages = asked.filter((args) => args.investmentGrowthPct === 5);
+    expect(ages.map((args) => args.retirementAge).sort()).toEqual([58, 62]);
+    // Lower growth keeps the retirement age on screen.
+    const growth = asked.filter((args) => args.investmentGrowthPct === 3);
+    expect(growth.map((args) => args.retirementAge)).toEqual([undefined]);
+    expect(asked).toHaveLength(3);
+
+    await pastSaveDelay();
+    expect(mockPutPensionSettings).not.toHaveBeenCalled();
+    expect(screen.getByLabelText(/investment growth/i)).toHaveValue("1");
+  });
+
+  it("works out the lower-growth line from the lower-rate forecast", async () => {
+    // Only the plan's rate leaves a pot large enough to see retirement through.
+    const series = Array.from({ length: 40 }, (_, i) => ({
+      age: 50 + i,
+      income: 0,
+    }));
+    await compare(
+      {
+        current_salary_annual: 60000,
+        current_expenses_monthly: 1000,
+        monthly_spending: 3000,
+      },
+      ({ investmentGrowthPct }) => ({
+        ...forecast,
+        forecast: series,
+        projected_pot_gbp: investmentGrowthPct === 3 ? 0 : 3000000,
+      }),
+    );
+
+    const line = (label: string) =>
+      screen.getByText(label).closest("li")?.textContent;
+    expect(line("Retiring at 60 (your plan):")).toContain(
+      "the savings reach the end of the plan",
+    );
+    expect(line("Pension investment growth 3% a year instead of 5%:")).toContain(
+      "the savings run out",
+    );
+  });
+
+  it("lowers the growth of both people's pots in a couple", async () => {
+    const asked = await compare({ partner: "sam", career_path: "accelerated" });
+
+    const slower = asked.filter((args) => args.investmentGrowthPct === 5);
+    expect(slower.map((args) => args.owner).sort()).toEqual(["alex", "sam"]);
+    await pastSaveDelay();
     expect(mockPutPensionSettings).not.toHaveBeenCalled();
   });
 });

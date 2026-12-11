@@ -99,6 +99,23 @@ def test_plan_uses_stored_policy(monkeypatch, tmp_path):
     ]
 
 
+def test_plan_says_when_its_stored_prices_are_from(monkeypatch, tmp_path):
+    portfolio = {
+        "accounts": [
+            {
+                "account_type": "ISA",
+                "_account_stem": "isa",
+                "holdings": [
+                    {"ticker": "EQ1", "units": 1, "market_value_gbp": 800.0, "last_price_date": "2026-09-16"},
+                ],
+            }
+        ]
+    }
+    client = _owner_client(monkeypatch, tmp_path, portfolio)
+    plan = client.get("/rebalance/alex/plan").json()
+    assert plan["price_times"] == {"quote_time": None, "close_date": "2026-09-16"}
+
+
 def test_new_cash_route(monkeypatch, tmp_path):
     client = _owner_client(monkeypatch, tmp_path)
     client.put("/rebalance/alex/policy", json={"targets": {"equity": 50, "bond": 50}})

@@ -1,17 +1,28 @@
 import '@/setupTests';
 import { fireEvent, render, screen } from '@testing-library/react';
+import type { ComponentProps } from 'react';
 import { I18nextProvider, initReactI18next } from 'react-i18next';
 import { createInstance } from 'i18next';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import en from '@/locales/en/translation.json';
 import RetirementAgeComparison from '@/components/RetirementAgeComparison';
-import type { CashflowPerson } from '@/utils/pensionCashflow';
+import { DEFAULT_DRAWDOWN, type Drawdown } from '@/utils/drawdown';
+import type { Budget } from '@/utils/expenses';
+import {
+  agesIn,
+  buildCashflow,
+  savingsOutlook,
+  type CashflowPerson,
+  type CashflowRow,
+} from '@/utils/pensionCashflow';
 
-// Aged 60 and retired, with no pot or salary: only the savings pay the bills.
+// Aged 60 and retired, with no pot: only the savings pay the bills. The salary
+// counts only for a what-if that has this person still working.
 const saver = {
   owner: 'alex',
   name: 'Alex',
+  salaryGross: 20000,
   contributionAnnual: 0,
   pensionMethod: 'net_pay',
   forecast: {
@@ -22,67 +33,137 @@ const saver = {
     projected_pot_gbp: 0,
     pension_pot_gbp: 0,
     earliest_retirement_age: null,
-    investment_growth_pct: 3,
+    investment_growth_pct: 5,
     inflation_pct: 2,
     retirement_income_breakdown: { defined_contribution_annual: 0 },
     forecast: [60, 61, 62].map((age) => ({ age, income: 0 })),
   },
 } as unknown as CashflowPerson;
 
-async function compareWith(savings: number, people = [saver]) {
+/** The same person with money expected in the second year of the plan. */
+const heir: CashflowPerson = {
+  ...saver,
+  lumpSums: [{ label: 'Gift', year: 2027, amount: 5000 }],
+};
+
+const withForecast = (
+  person: CashflowPerson,
+  forecast: Partial<CashflowPerson['forecast']>
+): CashflowPerson => ({
+  ...person,
+  forecast: { ...person.forecast, ...forecast },
+});
+
+const money = (value: number) => `£${value.toFixed(2)}`;
+const BUDGET: Budget = { current_expenses_monthly: 1000 };
+const SAVINGS = 31500;
+
+type Inputs = {
+  target?: number;
+  budget?: Budget;
+  savings?: number;
+  drawdown?: Drawdown;
+};
+
+/** The cashflow run directly, to compare a line of the comparison with. */
+const cashflow = (
+  people: CashflowPerson[],
+  {
+    target = 12000,
+    budget = BUDGET,
+    savings = SAVINGS,
+    drawdown = DEFAULT_DRAWDOWN,
+  }: Inputs = {}
+) =>
+  buildCashflow(people, target, 2026, budget, savings, {
+    today: new Date(),
+    drawdown,
+  });
+
+/** The words a line should use for a cashflow, spelled out independently. */
+function verdictOf(rows: CashflowRow[], people: CashflowPerson[]) {
+  const { runOutYear, lowest, thin } = savingsOutlook(rows)!;
+  if (runOutYear !== null) {
+    return `the savings run out in ${runOutYear} (${agesIn(people, runOutYear)}); the lowest balance is ${money(lowest.balance)}.`;
+  }
+  const shown = money(Math.max(0, lowest.balance));
+  return thin
+    ? `the savings reach the end of the plan with little or no margin; the lowest balance is about ${shown}.`
+    : `the savings last to the end of the plan; the lowest balance is ${shown}.`;
+}
+
+type Props = ComponentProps<typeof RetirementAgeComparison>;
+
+function renderComparison(overrides: Partial<Props> = {}) {
   const i18n = createInstance();
   i18n.use(initReactI18next).init({
     lng: 'en',
     resources: { en: { translation: en } },
     interpolation: { escapeValue: false },
   });
-  render(
+  const element = (changes: Partial<Props>) => (
     <I18nextProvider i18n={i18n}>
       <RetirementAgeComparison
-        people={people}
+        people={[saver]}
         targetAnnual={12000}
-        budget={{ current_expenses_monthly: 1000 }}
-        isas={{ total: savings }}
+        budget={BUDGET}
+        isas={{ total: SAVINGS }}
         currentAge={60}
         deathAge={63}
         forecastAt={() => Promise.reject(new Error('not forecast'))}
         personFrom={() => saver}
-        formatMoney={(value) => `£${value.toFixed(2)}`}
+        formatMoney={money}
+        {...changes}
       />
     </I18nextProvider>
   );
-  fireEvent.click(
-    screen.getByRole('button', { name: 'Compare retirement ages' })
-  );
-  const age = people[0].forecast.retirement_age;
-  const chosen = await screen.findByText(
-    people.length > 1
-      ? `Alex retiring at ${age} (your plan):`
-      : `Retiring at ${age} (your plan):`
-  );
-  return chosen.closest('li')?.textContent ?? '';
+  const view = render(element(overrides));
+  fireEvent.click(screen.getByRole('button', { name: 'Compare what-ifs' }));
+  return {
+    rerender: (changes: Partial<Props>) =>
+      view.rerender(element({ ...overrides, ...changes })),
+  };
 }
 
+/** What a line says, without its label. */
+async function line(label: string) {
+  const heading = await screen.findByText(label);
+  const text = heading.closest('li')?.textContent ?? '';
+  return text.slice(label.length).trim();
+}
+
+const PLAN = 'Retiring at 60 (your plan):';
+const LOWER = 'All spending 10% lower, every year:';
+const HIGHER = 'All spending 10% higher, every year:';
+const NO_LUMPS = 'Without the expected lump sums:';
+const LOWEST_GROWTH = 'Lower pension investment growth:';
+
+// A whole first year, so the totals are exact.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-01-01T12:00:00Z'));
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 describe('RetirementAgeComparison verdict line (#11947)', () => {
-  // A whole first year, so the totals are exact.
-  beforeEach(() => {
-    vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(new Date('2026-01-01T12:00:00Z'));
-  });
-  afterEach(() => {
-    vi.useRealTimers();
-  });
+  const planLine = async (savings: number, people = [saver]) => {
+    renderComparison({ people, isas: { total: savings } });
+    const age = people[0].forecast.retirement_age;
+    return line(`Retiring at ${age} (your plan):`);
+  };
 
   it('says little or no margin when the lowest balance is a sliver', async () => {
-    const line = await compareWith(36500);
-    expect(line).toContain('with little or no margin');
-    expect(line).not.toContain('the savings last to');
+    const text = await planLine(36500);
+    expect(text).toContain('with little or no margin');
+    expect(text).not.toContain('the savings last to');
   });
 
   it('says the savings last when there is a comfortable margin', async () => {
-    const line = await compareWith(90000);
-    expect(line).toContain('the savings last to the end of the plan');
-    expect(line).not.toContain('little or no margin');
+    const text = await planLine(90000);
+    expect(text).toContain('the savings last to the end of the plan');
+    expect(text).not.toContain('little or no margin');
   });
 
   // Regression guard, not a red test: the component already returns `unknown`
@@ -90,13 +171,13 @@ describe('RetirementAgeComparison verdict line (#11947)', () => {
   it('claims no outcome when the balance is unknown (#11901)', async () => {
     // Still working with no salary entered, so no year has a known balance.
     const worker = {
-      ...saver,
-      forecast: { ...saver.forecast, retirement_age: 62 },
+      ...withForecast(saver, { retirement_age: 62 }),
+      salaryGross: undefined,
     };
-    const line = await compareWith(90000, [worker]);
-    expect(line).toContain('the savings balance is not known');
-    expect(line).not.toContain('the savings last to');
-    expect(line).not.toContain('£0');
+    const text = await planLine(90000, [worker]);
+    expect(text).toContain('the savings balance is not known');
+    expect(text).not.toContain('the savings last to');
+    expect(text).not.toContain('£0');
   });
 });
 
@@ -104,16 +185,183 @@ describe('RetirementAgeComparison with a partner (#11959)', () => {
   const partner = { ...saver, owner: 'sam', name: 'Sam' };
 
   it('names whose age changes and says the other age is unchanged', async () => {
-    await compareWith(90000, [saver, partner]);
+    renderComparison({ people: [saver, partner] });
+    expect(
+      await screen.findByText('Alex retiring at 60 (your plan):')
+    ).toBeInTheDocument();
     expect(
       screen.getByText(
-        'Only Alex’s retirement age changes here. The retirement age for Sam is unchanged.'
+        'The retirement age lines change only Alex’s age; the retirement age for Sam is unchanged. The other lines apply to the whole plan.'
       )
     ).toBeInTheDocument();
   });
 
   it('keeps the single-person wording without a partner', async () => {
-    await compareWith(90000);
+    renderComparison();
+    await screen.findByText(PLAN);
     expect(screen.queryByText(/is unchanged/)).not.toBeInTheDocument();
+  });
+});
+
+describe('RetirementAgeComparison what-ifs (#12076)', () => {
+  it('shows the plan first, then one line for each single change', async () => {
+    renderComparison();
+    await screen.findByText(PLAN);
+    const labels = screen
+      .getAllByRole('listitem')
+      .map((item) => item.querySelector('span')?.textContent);
+    expect(labels).toEqual([
+      PLAN,
+      // 58 has already passed, so only the later age is offered.
+      'Retiring at 62:',
+      LOWER,
+      HIGHER,
+      NO_LUMPS,
+      LOWEST_GROWTH,
+    ]);
+  });
+
+  it('forecasts another retirement age and changes nothing else', async () => {
+    const forecastAt = vi
+      .fn()
+      .mockResolvedValue({ ...saver.forecast, retirement_age: 62 });
+    renderComparison({
+      forecastAt,
+      personFrom: (forecast) => ({ ...saver, forecast }),
+    });
+    const later = [withForecast(saver, { retirement_age: 62 })];
+    const text = await line('Retiring at 62:');
+    expect(text).toBe(verdictOf(cashflow(later), later));
+    expect(text).not.toBe(await line(PLAN));
+    expect(forecastAt.mock.calls).toEqual([[62]]);
+  });
+
+  it.each([
+    [LOWER, 0.9],
+    [HIGHER, 1.1],
+  ])('matches the cashflow for "%s"', async (label, factor) => {
+    renderComparison({ people: [heir] });
+    const changed = cashflow([heir], {
+      target: 12000 * factor,
+      budget: { current_expenses_monthly: 1000 * factor },
+    });
+    expect(await line(PLAN)).toBe(verdictOf(cashflow([heir]), [heir]));
+    const text = await line(label);
+    expect(text).toBe(verdictOf(changed, [heir]));
+    expect(text).not.toBe(await line(PLAN));
+  });
+
+  it('scales every budget line when spending is itemised', async () => {
+    const items = (monthly: number): Budget => ({
+      expense_items: [
+        { label: 'Bills', amount: monthly, frequency: 'monthly' },
+        {
+          label: 'Loan',
+          amount: monthly / 2,
+          frequency: 'monthly',
+          end_year: 2026,
+        },
+      ],
+    });
+    renderComparison({ people: [heir], budget: items(800) });
+    const changed = cashflow([heir], { budget: items(880) });
+    expect(await line(HIGHER)).toBe(verdictOf(changed, [heir]));
+  });
+
+  it('matches the cashflow with the expected lump sums left out', async () => {
+    renderComparison({ people: [heir] });
+    const bare = [{ ...heir, lumpSums: undefined }];
+    const text = await line(NO_LUMPS);
+    expect(text).toBe(verdictOf(cashflow(bare), bare));
+    expect(text).not.toBe(await line(PLAN));
+  });
+
+  it('says there is nothing to leave out when no lump sum is due', async () => {
+    // Entered, but long after the plan ends.
+    const late = { ...saver, lumpSums: [{ ...heir.lumpSums![0], year: 2090 }] };
+    renderComparison({ people: [late] });
+    expect(await line(NO_LUMPS)).toBe(
+      'no expected lump sums fall within the plan, so there is nothing to leave out.'
+    );
+  });
+
+  it('matches the cashflow with the forecast at lower growth', async () => {
+    // Savings fall 4500 short; only the larger pot can make that up.
+    const owner = withForecast(saver, { projected_pot_gbp: 40000 });
+    const slower = [
+      withForecast(owner, {
+        investment_growth_pct: 3,
+        projected_pot_gbp: 2000,
+      }),
+    ];
+    const load = vi.fn().mockResolvedValue(slower);
+    renderComparison({
+      people: [owner],
+      lowerGrowth: { from: 5, to: 3, load },
+    });
+    const text = await line(
+      'Pension investment growth 3% a year instead of 5%:'
+    );
+    expect(text).toBe(verdictOf(cashflow(slower), slower));
+    expect(text).not.toBe(await line(PLAN));
+    expect(load).toHaveBeenCalledTimes(1);
+  });
+
+  it('offers no lower step when the plan already uses the lowest', async () => {
+    renderComparison();
+    expect(await line(LOWEST_GROWTH)).toBe(
+      'your plan already uses the lowest growth choice, so there is no lower step.'
+    );
+  });
+
+  it('keeps the other lines when one change cannot be forecast', async () => {
+    renderComparison({
+      lowerGrowth: {
+        from: 5,
+        to: 3,
+        load: () => Promise.reject(new Error('down')),
+      },
+    });
+    expect(
+      await line('Pension investment growth 3% a year instead of 5%:')
+    ).toBe('this change could not be forecast.');
+    expect(await line(PLAN)).toBe(verdictOf(cashflow([saver]), [saver]));
+  });
+
+  it('claims no outcome on a what-if line when the balance is unknown', async () => {
+    // Still working with no salary entered, so no year has a known balance.
+    const worker = {
+      ...withForecast(saver, { retirement_age: 62 }),
+      salaryGross: undefined,
+    };
+    renderComparison({ people: [worker] });
+    expect(await line(LOWER)).toBe(
+      'the savings balance is not known, so no comparison is shown.'
+    );
+  });
+
+  it('keeps the other lines when another age cannot be forecast', async () => {
+    // The default `forecastAt` here always rejects.
+    renderComparison();
+    expect(await line('Retiring at 62:')).toBe(
+      'this change could not be forecast.'
+    );
+    expect(await line(PLAN)).toBe(verdictOf(cashflow([saver]), [saver]));
+    expect(await line(LOWER)).toContain('the savings');
+  });
+
+  it('follows a changed drawdown choice without comparing again', async () => {
+    const owner = withForecast(saver, { projected_pot_gbp: 40000 });
+    const view = renderComparison({ people: [owner] });
+    const before = await line(PLAN);
+    const drawdown: Drawdown = {
+      ...DEFAULT_DRAWDOWN,
+      order: 'allowance_first',
+    };
+    view.rerender({ drawdown });
+    expect(await line(PLAN)).toBe(
+      verdictOf(cashflow([owner], { drawdown }), [owner])
+    );
+    expect(await line(PLAN)).not.toBe(before);
   });
 });

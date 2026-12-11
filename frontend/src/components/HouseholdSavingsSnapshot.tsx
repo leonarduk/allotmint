@@ -2,6 +2,8 @@ import { useTranslation } from 'react-i18next';
 import { savingsRunwayMonths } from '../utils/nonPensionSavings';
 import type { PersonSnapshot, SnapshotLine } from '../utils/householdSnapshot';
 import { AccountLink } from './AccountLink';
+import { PriceTimestamps } from './PriceTimestamps';
+import type { Account } from '../types';
 import { joinNodes, withNode } from '../utils/accountSentences';
 import type { ReactNode } from 'react';
 
@@ -17,6 +19,8 @@ export type SnapshotPerson = {
 
 type Props = {
   people: SnapshotPerson[];
+  /** Everyone's accounts, for the date of the prices behind the figures. */
+  accounts: Account[];
   monthlyBudget: number | undefined;
   /** What the budget comes to in the first retired year, as lines start and end. */
   retirementSpending?: { monthly: number; year: number };
@@ -25,6 +29,7 @@ type Props = {
 
 export default function HouseholdSavingsSnapshot({
   people,
+  accounts,
   monthlyBudget,
   retirementSpending,
   formatMoney,
@@ -94,9 +99,10 @@ export default function HouseholdSavingsSnapshot({
               strong
             />
           </dl>
-          <p className="text-xs text-blue-100">
-            {t('pensionForecast.snapshot.priceBasis')}
-          </p>
+          <PriceTimestamps
+            accounts={accounts}
+            className="text-xs text-blue-100"
+          />
           <Runway
             savings={savings}
             pensions={pensions}

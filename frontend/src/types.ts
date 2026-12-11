@@ -1948,6 +1948,8 @@ export interface RebalancePlan {
   total_value: number;
   /** Negative values (overdrawn cash) left out of `total_value`; zero or less (#11963). */
   excluded_negative_value?: number;
+  /** When the stored prices behind the values are from (#12074). */
+  price_times?: { quote_time: string | null; close_date: string | null };
   classes: RebalanceClassRow[];
   /** Whole-class totals, so a sub-class policy still shows the overall mix. */
   class_totals?: RebalanceClassTotal[];

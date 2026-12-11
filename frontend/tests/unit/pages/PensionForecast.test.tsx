@@ -42,6 +42,9 @@ const mockGetPortfolio = vi.hoisted(() => vi.fn());
 const mockGetPensionProfile = vi.hoisted(() => vi.fn());
 const mockGetPensionSettings = vi.hoisted(() => vi.fn());
 const mockPutPensionSettings = vi.hoisted(() => vi.fn());
+const mockGetPensionPlanHistory = vi.hoisted(() =>
+  vi.fn(async () => ({ locked: false, entries: [] })),
+);
 // No saved plan to compare with, so no contribution-gap note (#12049).
 const mockGetAllowances = vi.hoisted(() =>
   vi.fn(async () => ({ planned_pension: null })),
@@ -57,6 +60,7 @@ vi.mock("@/api", async () => {
     getPensionProfile: mockGetPensionProfile,
     getPensionSettings: mockGetPensionSettings,
     putPensionSettings: mockPutPensionSettings,
+    getPensionPlanHistory: mockGetPensionPlanHistory,
     getAllowances: mockGetAllowances,
   };
 });

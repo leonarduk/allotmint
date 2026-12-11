@@ -21,6 +21,11 @@ import { useDefaultOwner } from "../hooks/useDefaultOwner";
 import { formatProjectedMoney } from "../lib/savingsVerdictText";
 import { ViewingOwner } from "../components/ViewingOwner";
 import { usePensionSettings } from "../hooks/usePensionSettings";
+import {
+  PlanChangeLog,
+  PlanLockSwitches,
+  PlanSaveStatus,
+} from "../components/PensionPlanHistory";
 import { usePensionNumberFields } from "../hooks/usePensionNumberFields";
 import { usePartnerProfile } from "../hooks/usePartnerProfile";
 import { SliderControl } from "../components/SliderControl";
@@ -121,6 +126,7 @@ export default function PensionForecast() {
   const [ownersAttempt, setOwnersAttempt] = useState(0);
   const { selectedOwner, setSelectedOwner } = useRoute();
   const [owner, setOwner] = useState("");
+  const ownPlan = usePensionSettings(owner);
   const {
     settings,
     update,
@@ -129,7 +135,7 @@ export default function PensionForecast() {
     readOnly,
     savedVersion,
     reload: reloadSettings,
-  } = usePensionSettings(owner);
+  } = ownPlan;
   // Planning together is optional: it needs a saved partner who still exists.
   const partner =
     settings.partner !== owner &&
@@ -523,6 +529,15 @@ export default function PensionForecast() {
   const otherAccounts = accountDetails.filter(
     (account) => account.kind === "other",
   );
+
+  const plans = [
+    { id: owner, plan: ownPlan },
+    { id: partner, plan: partnerPlan },
+  ]
+    .filter(({ id }) => id)
+    .map(({ id, plan }) => ({ name: ownerName(id), plan }));
+  // A shared budget is written to both people, so either lock holds the form.
+  const planLocked = ownPlan.locked || partnerPlan.locked;
 
   const shownSettingsError =
     settingsError ??
@@ -1257,6 +1272,8 @@ export default function PensionForecast() {
               )}
             </p>
           </header>
+          {!readOnly && <PlanLockSwitches plans={plans} />}
+          <fieldset disabled={planLocked} className="flex min-w-0 flex-col gap-6">
           <div className="space-y-5">
             <div className="space-y-2">
               <label className="block text-sm font-medium text-[var(--surface-muted-color)]" htmlFor="pension-partner">
@@ -1687,6 +1704,7 @@ export default function PensionForecast() {
             />
             </FormSection>
           )}
+          </fieldset>
           <div className="flex flex-wrap items-center justify-between gap-3">
             {shownSettingsError ? (
               <p role="alert" className="text-xs text-red-600">
@@ -1695,9 +1713,7 @@ export default function PensionForecast() {
                 })}
               </p>
             ) : (
-              <p className="text-xs text-[var(--surface-muted-color)]">
-                {!readOnly && t("pensionForecast.settings.autoSaved")}
-              </p>
+              <PlanSaveStatus plans={plans} readOnly={readOnly} />
             )}
             {combined && (
               <button
@@ -1958,6 +1974,7 @@ export default function PensionForecast() {
           formatMoney={(value) => currencyFormatter.format(value)}
         />
       )}
+      <PlanChangeLog plans={plans} owners={owners} />
       {owner && <RetirementReadinessCard owner={owner} />}
     </form>
   );

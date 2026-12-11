@@ -3855,7 +3855,9 @@
   },
   "tradeCompliance": {
     "date": "Date",
-    "ticker": "Ticker",
+    "instrument": "Instrument",
+    "showAll": "Show all ledger rows",
+    "noTrades": "No trades or flagged rows.",
     "type": "Type",
     "warnings": "Warnings",
     "requested": "Requested",

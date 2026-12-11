@@ -3862,7 +3862,9 @@
   },
   "tradeCompliance": {
     "date": "Data",
-    "ticker": "Ticker",
+    "instrument": "Instrumento",
+    "showAll": "Mostrar todas as linhas do registo",
+    "noTrades": "Sem transações nem linhas assinaladas.",
     "type": "Tipo",
     "warnings": "Avisos",
     "requested": "Solicitado",

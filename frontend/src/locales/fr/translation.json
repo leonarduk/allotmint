@@ -3862,7 +3862,9 @@
   },
   "tradeCompliance": {
     "date": "Date",
-    "ticker": "Ticker",
+    "instrument": "Instrument",
+    "showAll": "Afficher toutes les lignes du registre",
+    "noTrades": "Aucune opération ni ligne signalée.",
     "type": "Type",
     "warnings": "Avertissements",
     "requested": "Demandé",

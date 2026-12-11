@@ -236,4 +236,53 @@ describe("Trading compliance Checks tab", () => {
     );
     expect(mockGetTransactionsWithCompliance).not.toHaveBeenCalledWith("alice");
   });
+
+  it("defaults to trades and flagged rows, newest first, with a toggle for all rows (#12052)", async () => {
+    const row = (date: string, ticker: string, type: string, warnings: string[] = []) => ({
+      owner: "alice",
+      account: "isa",
+      date,
+      ticker,
+      type,
+      warnings,
+    });
+    mockGetTransactionsWithCompliance.mockResolvedValue({
+      transactions: [
+        row("2024-01-01", "OLD", "SELL"),
+        row("2024-02-01", "DIV", "DIVIDEND"),
+        row("2024-03-01", "FEE", "FEES", ["Flagged fee"]),
+        row("2024-04-01", "NEW", "buy"),
+      ],
+    });
+    const tickers = () =>
+      screen
+        .getAllByRole("row")
+        .slice(1)
+        .map((tr) => tr.querySelectorAll("td")[1].textContent);
+
+    renderAtOwner("alice");
+
+    await screen.findByRole("table");
+    expect(tickers()).toEqual(["NEW", "FEE", "OLD"]);
+    fireEvent.click(screen.getByRole("checkbox", { name: "Show all ledger rows" }));
+    expect(tickers()).toEqual(["NEW", "FEE", "DIV", "OLD"]);
+  });
+
+  it("names the instrument on a row with no ticker, and says when no row qualifies (#12052)", async () => {
+    mockGetTransactionsWithCompliance.mockResolvedValue({
+      transactions: [
+        { owner: "alice", account: "isa", date: "2024-01-01", kind: "BUY", instrument_name: "Example Fund", warnings: [] },
+      ],
+    });
+    renderAtOwner("alice");
+    expect(await screen.findByRole("cell", { name: "Example Fund" })).toBeInTheDocument();
+
+    cleanup();
+    mockGetTransactionsWithCompliance.mockResolvedValue({
+      transactions: [{ owner: "alice", account: "isa", date: "2024-01-01", type: "INTEREST", warnings: [] }],
+    });
+    renderAtOwner("alice");
+    expect(await screen.findByText("No trades or flagged rows.")).toBeInTheDocument();
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+  });
 });

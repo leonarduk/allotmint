@@ -6,8 +6,9 @@ show headroom that does not exist, so ``/tax/allowances`` swaps in the child
 limits below and labels them with their source.
 
 The figures and their source links are ``junior_isa_limit_gbp`` and
-``child_pension_limit_gbp`` in ``backend/common/tax_rules.py``. The Junior ISA
-limit covers all of a child's Junior ISAs in a tax year. The pension limit is
+``child_pension_limit_gbp`` in ``backend/common/tax_rules.py``, whose
+``checked_on`` says when they were last compared with those sources. The Junior
+ISA limit covers all of a child's Junior ISAs in a tax year. The pension limit is
 the Finance Act 2004 s.190 "basic amount": the most gross contribution that gets
 tax relief for someone with no relevant UK earnings, relief at source included.
 

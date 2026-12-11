@@ -80,6 +80,21 @@ def test_pension_route_projects_a_given_pot_instead_of_the_holdings(monkeypatch)
     assert negative.status_code == 400
 
 
+def test_a_given_pot_does_not_forecast_an_owner_with_no_records(monkeypatch):
+    """Skipping the holdings never skips the owner's own records (#12079)."""
+
+    def no_portfolio(*args, **kwargs):  # pragma: no cover - must not be called
+        raise AssertionError("the holdings are not read when a pot is given")
+
+    monkeypatch.setattr("backend.routes.pension.build_owner_portfolio", no_portfolio)
+    params = {"owner": "nobody-12079", "death_age": 90}
+    with TestClient(create_app()) as client:
+        with_pot = client.get("/pension/forecast", params={**params, "pension_pot_gbp": 1000})
+        without_pot = client.get("/pension/forecast", params=params)
+    assert with_pot.status_code != 200
+    assert with_pot.status_code == without_pot.status_code
+
+
 def test_pension_route_accepts_custom_retirement_age(monkeypatch):
     called = {}
 

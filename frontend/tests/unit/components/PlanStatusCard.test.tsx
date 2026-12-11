@@ -12,6 +12,10 @@ import { I18nextProvider, initReactI18next } from 'react-i18next';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import {
+  publishPlanVerdictChange,
+  usePlanVerdictChange,
+} from '@/lib/planVerdictFeed';
 import en from '@/locales/en/translation.json';
 
 const api = vi.hoisted(() => ({
@@ -25,6 +29,8 @@ const api = vi.hoisted(() => ({
   getRetirementReadinessLatest: vi.fn(),
   getRetirementReadinessHistory: vi.fn(),
   getMortgageProjection: vi.fn(),
+  getPlanVerdictBaseline: vi.fn(),
+  recordPlanVerdict: vi.fn(),
 }));
 
 vi.mock('@/api', async () => ({
@@ -132,10 +138,16 @@ describe('plan status (#12071)', () => {
     api.getRetirementReadinessLatest.mockImplementation(notFound);
     api.getRetirementReadinessHistory.mockImplementation(notFound);
     api.getMortgageProjection.mockImplementation(notFound);
+    api.getPlanVerdictBaseline.mockResolvedValue({ baseline: null, flows: {} });
+    api.recordPlanVerdict.mockResolvedValue({
+      stored: true,
+      recorded_at: 'now',
+    });
   });
 
   afterEach(() => {
     cleanup();
+    publishPlanVerdictChange(null);
     vi.clearAllMocks();
     vi.useRealTimers();
   });
@@ -195,6 +207,55 @@ describe('plan status (#12071)', () => {
     // Information only: nothing tells the reader what to do.
     expect(screen.getByTestId('plan-status').textContent).not.toMatch(
       /\byou should\b|\bwe recommend\b/i
+    );
+  });
+
+  it('records the verdict and hands its change to the digest (#12079)', async () => {
+    const baseline = {
+      recorded_at: '2026-09-01T09:00:00+00:00',
+      as_of: '2026-09-01',
+      verdict: {
+        run_out_year: null,
+        end_year: 2070,
+        lowest_balance_gbp: 1_000,
+        lowest_year: 2060,
+        starting_savings_gbp: 80_000,
+        pension_pots_gbp: 190_000,
+      },
+      // Inputs it cannot re-run: the change is shown without a split.
+      inputs: { version: 0 },
+      change: null,
+    };
+    api.getPlanVerdictBaseline.mockResolvedValue({ baseline, flows: {} });
+    function Digest() {
+      const change = usePlanVerdictChange();
+      return <p data-testid="feed">{change ? change.since : 'none'}</p>;
+    }
+    const { default: DashboardPlanStatus } =
+      await import('@/components/DashboardPlanStatus');
+    renderWithI18n(
+      <>
+        <DashboardPlanStatus />
+        <Digest />
+      </>
+    );
+
+    await waitFor(() =>
+      expect(screen.getByTestId('feed')).toHaveTextContent(baseline.recorded_at)
+    );
+    expect(api.getPlanVerdictBaseline).toHaveBeenCalledWith('alex');
+    expect(api.recordPlanVerdict).toHaveBeenCalledWith(
+      'alex',
+      expect.objectContaining({
+        verdict: expect.objectContaining({
+          lowest_balance_gbp: expect.any(Number),
+        }),
+        inputs: expect.objectContaining({ version: 1 }),
+        change: expect.objectContaining({
+          previous_recorded_at: baseline.recorded_at,
+          parts_gbp: null,
+        }),
+      })
     );
   });
 

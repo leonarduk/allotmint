@@ -60,8 +60,9 @@ class ChangeIn(BaseModel):
     @field_validator("parts_gbp")
     @classmethod
     def _known_parts(cls, value: Optional[Dict[str, float]]) -> Optional[Dict[str, float]]:
-        if value is not None and set(value) - set(plan_verdict.PART_KEYS):
-            raise ValueError(f"parts_gbp keys must be among {plan_verdict.PART_KEYS}")
+        # Every cause, as the browser always sends them, so the stored parts add up.
+        if value is not None and set(value) != set(plan_verdict.PART_KEYS):
+            raise ValueError(f"parts_gbp needs exactly the keys {plan_verdict.PART_KEYS}")
         return value
 
 

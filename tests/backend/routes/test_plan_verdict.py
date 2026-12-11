@@ -102,6 +102,12 @@ def test_stores_the_change_and_its_parts(client):
             "inputs": INPUTS,
             "change": {"previous_recorded_at": "x", "change_gbp": 1, "parts_gbp": {"luck": 1}},
         },
+        # Some causes only: the stored parts would not add up.
+        {
+            "verdict": VERDICT,
+            "inputs": INPUTS,
+            "change": {"previous_recorded_at": "x", "change_gbp": 1, "parts_gbp": {"markets": 1}},
+        },
     ],
 )
 def test_rejects_bad_snapshots(client, body):

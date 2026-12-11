@@ -6354,7 +6354,8 @@
       "changed": "alterado",
       "removed": "removido",
       "unchanged": "sem alterações",
-      "keptReadOnly": "mantido (só de leitura)"
+      "keptReadOnly": "mantido (só de leitura)",
+      "keptNotInBackup": "mantido (não está nesta cópia)"
     }
   }
 }

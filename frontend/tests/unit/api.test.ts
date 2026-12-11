@@ -5,6 +5,7 @@ import {
   createClient,
   fetchJson,
   fetchText,
+  fetchBlob,
   getLogs,
   setAuthToken,
   setApiBase,
@@ -636,6 +637,35 @@ describe("fetchText / getLogs (issue #6111)", () => {
     } finally {
       window.removeEventListener(UNAUTHORIZED_EVENT, handler);
     }
+  });
+});
+
+describe("fetchBlob (backup download, #12101)", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    setAuthToken(null);
+    setApiBase(DEFAULT_API_BASE);
+  });
+
+  it("returns the response body as a blob", async () => {
+    const blob = new Blob(["zip bytes"]);
+    // @ts-expect-error: replacing global fetch with mock
+    global.fetch = vi.fn().mockResolvedValue({ ok: true, blob: () => Promise.resolve(blob) });
+    await expect(fetchBlob("/data-backup/export")).resolves.toBe(blob);
+  });
+
+  it("rejects with the backend detail instead of returning an error body as a file", async () => {
+    const blobBody = vi.fn();
+    // @ts-expect-error: replacing global fetch with mock
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 404,
+      statusText: "Not Found",
+      json: () => Promise.resolve({ detail: "There is no data to back up" }),
+      blob: blobBody,
+    });
+    await expect(fetchBlob("/data-backup/export")).rejects.toThrow("There is no data to back up");
+    expect(blobBody).not.toHaveBeenCalled();
   });
 });
 

@@ -518,7 +518,8 @@ export function createClient(
     return res.text();
   }
 
-  // Same again for a binary download (the backup zip, #12101).
+  // Same again for a binary download (the backup zip, #12101). sendAuthenticated
+  // throws on any non-2xx response, so an error body is never returned as a file.
   async function fetchBlob(url: string, init: RequestInit = {}): Promise<Blob> {
     const res = await sendAuthenticated(url, init);
     return res.blob();
@@ -5369,7 +5370,13 @@ export interface BackupSummary {
   can_restore: boolean;
 }
 
-export type BackupChange = "added" | "changed" | "removed" | "unchanged" | "kept_read_only";
+export type BackupChange =
+  | "added"
+  | "changed"
+  | "removed"
+  | "unchanged"
+  | "kept_read_only"
+  | "kept_not_in_backup";
 
 export interface BackupOwnerPreview {
   owner: string;
@@ -5389,7 +5396,13 @@ export interface BackupPreview {
 
 export interface BackupRestoreResult {
   status: "restored";
-  owners: { owner: string; written: string[]; removed: string[]; kept_read_only: string[] }[];
+  owners: {
+    owner: string;
+    written: string[];
+    removed: string[];
+    kept_read_only: string[];
+    kept_not_in_backup?: string[];
+  }[];
 }
 
 /** What a backup of the owners the user can see would hold. */

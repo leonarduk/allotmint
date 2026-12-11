@@ -10,7 +10,8 @@ for the owners you can see, and restores it from that file later. The code lives
 A backup is a zip file named `allotmint-backup-<date>.zip`:
 
 - `manifest.json`: format `allotmint-backup`, `schema_version` 1, the owners, and every
-  file with its SHA-256 checksum and size. It also lists what the backup leaves out.
+  file with its SHA-256 checksum and size. It also lists what the backup leaves out, and
+  any document the export could not read.
 - `owners/<owner>/<document>.json`: each owner document, as the app stores it.
 - `owners/<owner>/account/<file>.json`: the files in the owner's accounts folder
   (`person.json`, `settings.json`, account files, ledgers and approvals).
@@ -39,7 +40,9 @@ The JSON documents in the archive are what get restored. The backup holds no sec
    ticked, the checksum from the preview, and `confirm=true`. The archive is checked
    again. Each ticked owner's documents are then **replaced** by the backup, and
    documents the backup does not have are removed. Owners you did not tick are left
-   alone.
+   alone. A document the export could not read is not in the backup, so it is kept as
+   it is, never removed. An archive that lists an owner with nothing for them is
+   refused, since restoring it would remove all their data.
 3. If a write fails, every owner restored so far is put back as it was before the
    restore.
 

@@ -41,6 +41,7 @@ const COUNTED_CHANGES: BackupChange[] = [
   'changed',
   'removed',
   'kept_read_only',
+  'kept_not_in_backup',
 ];
 
 function changeLabel(t: TFunction, change: BackupChange): string {
@@ -50,6 +51,10 @@ function changeLabel(t: TFunction, change: BackupChange): string {
     removed: t('backup.change.removed', 'removed'),
     unchanged: t('backup.change.unchanged', 'unchanged'),
     kept_read_only: t('backup.change.keptReadOnly', 'kept (read-only)'),
+    kept_not_in_backup: t(
+      'backup.change.keptNotInBackup',
+      'kept (not in this backup)'
+    ),
   };
   return labels[change];
 }

@@ -10,7 +10,14 @@ import zipfile
 import pytest
 
 from backend.data_backup import archive as archive_mod
-from backend.data_backup.archive import ArchiveEntry, ArchiveError, build_archive, document_bytes, read_archive
+from backend.data_backup.archive import (
+    ArchiveEntry,
+    ArchiveError,
+    ManifestUnreadable,
+    build_archive,
+    document_bytes,
+    read_archive,
+)
 from backend.data_backup.kinds import validate_document
 
 PERSON = {"owner": "alice", "dob": "1975-06-01", "viewers": []}
@@ -62,6 +69,46 @@ def test_a_built_archive_reads_back_with_its_documents():
     assert parsed.manifest.owners == ["alice"]
     assert parsed.documents == {"alice": {"account/person.json": PERSON}}
     assert len(parsed.sha256) == 64
+
+
+def test_an_owner_listed_with_nothing_in_the_backup_is_refused():
+    """Restoring such an owner would remove all their data, so the archive is not usable."""
+    entry = ArchiveEntry(owner="alice", rel="account/person.json", data=document_bytes(PERSON))
+    blob = build_archive([entry], owners=["alice", "bob"], not_included=[], problems=[])
+
+    assert _problems(blob) == ["bob: this backup holds no documents for them"]
+
+
+def test_an_owner_whose_documents_could_not_be_read_is_listed_as_unreadable():
+    blob = build_archive(
+        [],
+        owners=["alice"],
+        not_included=[],
+        problems=[],
+        unreadable=[ManifestUnreadable(owner="alice", path="plan_briefs.json")],
+    )
+
+    assert read_archive(blob).unreadable == {"alice": {"plan_briefs.json"}}
+
+
+def test_an_unreadable_entry_must_name_a_listed_owner_and_a_document():
+    blob = build_archive(
+        [ArchiveEntry(owner="alice", rel="account/person.json", data=document_bytes(PERSON))],
+        owners=["alice"],
+        not_included=[],
+        problems=[],
+        unreadable=[
+            ManifestUnreadable(owner="alice", path="account/person.json"),
+            ManifestUnreadable(owner="alice", path="../escape.json"),
+            ManifestUnreadable(owner="carol", path="plan_briefs.json"),
+        ],
+    )
+
+    assert _problems(blob) == [
+        "alice/account/person.json: listed both as backed up and as unreadable",
+        "unreadable alice/../escape.json: not a document a backup uses",
+        "unreadable carol/plan_briefs.json: not a document a backup uses",
+    ]
 
 
 def test_a_file_that_is_not_a_zip_is_refused():

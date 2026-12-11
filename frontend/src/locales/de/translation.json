@@ -6354,7 +6354,8 @@
       "changed": "geändert",
       "removed": "entfernt",
       "unchanged": "unverändert",
-      "keptReadOnly": "behalten (schreibgeschützt)"
+      "keptReadOnly": "behalten (schreibgeschützt)",
+      "keptNotInBackup": "behalten (nicht in dieser Sicherung)"
     }
   }
 }

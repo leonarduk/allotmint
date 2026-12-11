@@ -6347,7 +6347,8 @@
       "changed": "changed",
       "removed": "removed",
       "unchanged": "unchanged",
-      "keptReadOnly": "kept (read-only)"
+      "keptReadOnly": "kept (read-only)",
+      "keptNotInBackup": "kept (not in this backup)"
     }
   }
 }

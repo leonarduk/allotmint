@@ -46,6 +46,7 @@ FileKind = Literal["document", "csv_copy"]
 # Same owner-id shape as investment plans and the decision journal.
 OWNER_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._ -]{0,63}$")
 _PATH_RE = re.compile(r"^owners/(?P<owner>[^/]+)/(?P<rel>(?:account/|csv/)?[A-Za-z0-9][A-Za-z0-9._ -]{0,127})$")
+_DOCUMENT_REL_RE = re.compile(r"^(?:account/)?[A-Za-z0-9][A-Za-z0-9._ -]{0,127}\.json$")
 
 
 class ArchiveError(ValueError):
@@ -73,6 +74,15 @@ class NotIncluded(BaseModel):
     reason: str
 
 
+class ManifestUnreadable(BaseModel):
+    """A document the export could not read: a restore keeps the owner's current copy of it."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    owner: str
+    path: str
+
+
 class Manifest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -84,6 +94,8 @@ class Manifest(BaseModel):
     not_included: list[NotIncluded] = Field(default_factory=list)
     #: Documents that did not pass the restore checks when exported.
     problems: list[str] = Field(default_factory=list)
+    #: Documents the export could not read, so they are not in the archive.
+    unreadable: list[ManifestUnreadable] = Field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -108,6 +120,8 @@ class ParsedArchive:
     sha256: str
     #: owner -> archive-relative path (``account/person.json``) -> document.
     documents: dict[str, dict[str, Any]] = field(default_factory=dict)
+    #: owner -> archive-relative paths the export could not read.
+    unreadable: dict[str, set[str]] = field(default_factory=dict)
 
 
 def document_bytes(document: Any) -> bytes:
@@ -121,6 +135,7 @@ def build_archive(
     owners: list[str],
     not_included: list[NotIncluded],
     problems: list[str],
+    unreadable: Optional[list[ManifestUnreadable]] = None,
     created_at: Optional[datetime] = None,
 ) -> bytes:
     """Zip ``entries`` with a manifest listing each one's checksum."""
@@ -141,6 +156,7 @@ def build_archive(
         ],
         not_included=not_included,
         problems=problems,
+        unreadable=unreadable or [],
     )
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", compression=zipfile.ZIP_DEFLATED) as archive:
@@ -166,12 +182,37 @@ def read_archive(blob: bytes) -> ParsedArchive:
     with archive:
         infos = _checked_infos(archive)
         manifest = _read_manifest(archive, infos)
+        _check_owners(manifest)
         contents = _read_listed_files(archive, infos, manifest)
+    unreadable: dict[str, set[str]] = {owner: set() for owner in manifest.owners}
+    for item in manifest.unreadable:
+        unreadable[item.owner].add(item.path)
     return ParsedArchive(
         manifest=manifest,
         sha256=hashlib.sha256(blob).hexdigest(),
         documents=_parse_documents(manifest, contents),
+        unreadable=unreadable,
     )
+
+
+def _check_owners(manifest: Manifest) -> None:
+    """Every listed owner is a valid id with something in the backup.
+
+    A restore replaces each chosen owner with what the backup holds, so an owner
+    listed with nothing would have all their data removed: refuse such an archive.
+    """
+    owners = set(manifest.owners)
+    problems = [f"{owner!r} is not a valid owner id" for owner in sorted(owners) if not OWNER_RE.match(owner)]
+    documents = {(entry.owner, entry.path.split("/", 2)[-1]) for entry in manifest.files if entry.kind == "document"}
+    for item in manifest.unreadable:
+        if item.owner not in owners or not _DOCUMENT_REL_RE.match(item.path) or ".." in item.path:
+            problems.append(f"unreadable {item.owner}/{item.path}: not a document a backup uses")
+        elif (item.owner, item.path) in documents:
+            problems.append(f"{item.owner}/{item.path}: listed both as backed up and as unreadable")
+    held = {owner for owner, _ in documents} | {item.owner for item in manifest.unreadable}
+    problems.extend(f"{owner}: this backup holds no documents for them" for owner in sorted(owners - held))
+    if problems:
+        raise ArchiveError(problems)
 
 
 def _checked_infos(archive: zipfile.ZipFile) -> dict[str, zipfile.ZipInfo]:
@@ -276,6 +317,7 @@ __all__ = [
     "ArchiveEntry",
     "ArchiveError",
     "Manifest",
+    "ManifestUnreadable",
     "NotIncluded",
     "ParsedArchive",
     "build_archive",

@@ -31,6 +31,7 @@ from backend.data_backup.archive import (
     ArchiveEntry,
     ArchiveError,
     Manifest,
+    ManifestUnreadable,
     NotIncluded,
     ParsedArchive,
     build_archive,
@@ -56,7 +57,7 @@ logger = logging.getLogger(__name__)
 
 PERSON_PATH = f"{ACCOUNT_DIR}{PERSON_FILE}"
 
-Change = Literal["added", "changed", "removed", "unchanged", "kept_read_only"]
+Change = Literal["added", "changed", "removed", "unchanged", "kept_read_only", "kept_not_in_backup"]
 BlockedReason = Literal["not_allowed", "needs_admin"]
 
 
@@ -104,6 +105,8 @@ class OwnerResult(BaseModel):
     written: list[str]
     removed: list[str]
     kept_read_only: list[str]
+    #: Documents the export could not read, so the backup does not have them: kept as they are.
+    kept_not_in_backup: list[str] = []
 
 
 class RestoreConflict(ValueError):
@@ -134,9 +137,11 @@ def export_backup(stores: BackupStores, owners: list[str], *, created_at: Option
     """An archive of every object ``owners`` have stored. The caller has checked access."""
     entries: list[ArchiveEntry] = []
     problems: list[str] = []
+    skipped: list[ManifestUnreadable] = []
     for owner in sorted(owners):
         documents, unreadable = read_owner_documents(stores, owner)
         problems.extend(f"{owner}/{path}: could not be read, so it is not in this backup" for path in unreadable)
+        skipped.extend(ManifestUnreadable(owner=owner, path=path) for path in unreadable)
         for rel, document in sorted(documents.items()):
             entries.append(ArchiveEntry(owner=owner, rel=rel, data=document_bytes(document)))
             reason = validate_document(owner, rel, document)
@@ -150,6 +155,7 @@ def export_backup(stores: BackupStores, owners: list[str], *, created_at: Option
         owners=owners,
         not_included=list(NOT_INCLUDED),
         problems=problems,
+        unreadable=skipped,
         created_at=created_at or datetime.now(timezone.utc),
     )
     return ExportResult(archive=archive, owners=sorted(owners), problems=problems)
@@ -231,7 +237,13 @@ def _owner_exists(stores: BackupStores, owner: str) -> bool:
     return bool(names) or stores.accounts.owner_exists(owner)
 
 
-def _blocked(caller: Caller, stores: BackupStores, owner: str, archived: dict[str, Any]) -> Optional[BlockedReason]:
+def _blocked(
+    caller: Caller,
+    stores: BackupStores,
+    owner: str,
+    archived: dict[str, Any],
+    not_in_backup: frozenset[str] = frozenset(),
+) -> Optional[BlockedReason]:
     """Why ``caller`` may not restore ``owner``, or ``None``.
 
     A new owner, or a change to who may see one, is an admin's call, as adding
@@ -244,25 +256,28 @@ def _blocked(caller: Caller, stores: BackupStores, owner: str, archived: dict[st
         ensure_owner_access(caller.identity, owner, caller.accounts_root)
     except PermissionDeniedError:
         return "not_allowed"
-    if caller.is_admin or PERSON_PATH in _read_only_paths(stores, owner):
-        return None  # a read-only person.json is kept as it is, so a restore changes no access
+    if caller.is_admin or PERSON_PATH in _read_only_paths(stores, owner) | not_in_backup:
+        return None  # person.json is kept as it is, so a restore changes no access
     current = read_account_file(stores, owner, PERSON_FILE)
     return None if _acl(current) == _acl(archived.get(PERSON_PATH)) else "needs_admin"
 
 
-def _changes(current: dict[str, Any], desired: dict[str, Any], read_only: set[str]) -> list[DocumentChange]:
-    changes = []
-    for path in sorted(set(current) | set(desired)):
-        if path not in current:
-            change: Change = "added"
-        elif path in desired and same_document(current[path], desired[path]):
-            change = "unchanged"
-        elif path in read_only:
-            change = "kept_read_only"  # a restore cannot change or remove it
-        else:
-            change = "changed" if path in desired else "removed"
-        changes.append(DocumentChange(path=path, change=change))
-    return changes
+def _change(plan: _OwnerPlan, path: str) -> Change:
+    current, desired = plan.before, plan.desired
+    if path not in current:
+        return "added"
+    if path in desired and same_document(current[path], desired[path]):
+        return "unchanged"
+    if path in plan.read_only:
+        return "kept_read_only"  # a restore cannot change or remove it
+    if path not in desired and path in plan.not_in_backup:
+        return "kept_not_in_backup"  # the export could not read it, so it is not gone
+    return "changed" if path in desired else "removed"
+
+
+def _changes(plan: _OwnerPlan) -> list[DocumentChange]:
+    paths = sorted(set(plan.before) | set(plan.desired))
+    return [DocumentChange(path=path, change=_change(plan, path)) for path in paths]
 
 
 def _read_only_paths(stores: BackupStores, owner: str) -> set[str]:
@@ -283,17 +298,16 @@ def preview_restore(stores: BackupStores, blob: bytes, caller: Caller) -> Restor
     owners = []
     for owner in parsed.manifest.owners:
         archived = parsed.documents.get(owner, {})
-        blocked = _blocked(caller, stores, owner, archived)
+        blocked = _blocked(caller, stores, owner, archived, frozenset(parsed.unreadable.get(owner, ())))
         if blocked:
             owners.append(OwnerPreview(owner=owner, restorable=False, blocked=blocked))
             continue
-        current = _current(stores, owner)
         owners.append(
             OwnerPreview(
                 owner=owner,
                 restorable=True,
                 new_owner=not _owner_exists(stores, owner),
-                changes=_changes(current, archived, _read_only_paths(stores, owner)),
+                changes=_changes(_plan(stores, parsed, owner)),
             )
         )
     return _preview(parsed.manifest, parsed.sha256, owners)
@@ -318,6 +332,23 @@ class _OwnerPlan:
     before: dict[str, Any]
     desired: dict[str, Any]
     read_only: set[str] = field(default_factory=set)
+    #: Paths the export could not read; the owner's current copies are kept.
+    not_in_backup: set[str] = field(default_factory=set)
+
+    @property
+    def untouched(self) -> set[str]:
+        """Paths a restore never writes or removes."""
+        return self.read_only | (self.not_in_backup - set(self.desired))
+
+
+def _plan(stores: BackupStores, parsed: ParsedArchive, owner: str) -> _OwnerPlan:
+    return _OwnerPlan(
+        owner=owner,
+        before=_current(stores, owner),
+        desired=parsed.documents.get(owner, {}),
+        read_only=_read_only_paths(stores, owner),
+        not_in_backup=set(parsed.unreadable.get(owner, ())),
+    )
 
 
 def _write_order(path: str) -> tuple[int, str]:
@@ -327,25 +358,27 @@ def _write_order(path: str) -> tuple[int, str]:
 
 def _apply(stores: BackupStores, plan: _OwnerPlan) -> OwnerResult:
     written, removed = [], []
-    kept = sorted(
-        path
-        for path in plan.read_only
-        if path not in plan.desired or not same_document(plan.before.get(path), plan.desired[path])
-    )
-    for path in sorted(set(plan.desired) - plan.read_only, key=_write_order):
+    for path in sorted(set(plan.desired) - plan.untouched, key=_write_order):
         if path not in plan.before or not same_document(plan.before[path], plan.desired[path]):
             write_document(stores, plan.owner, path, plan.desired[path])
             written.append(path)
-    for path in sorted(set(plan.before) - set(plan.desired) - plan.read_only, key=_write_order, reverse=True):
+    for path in sorted(set(plan.before) - set(plan.desired) - plan.untouched, key=_write_order, reverse=True):
         delete_document(stores, plan.owner, path)
         removed.append(path)
-    return OwnerResult(owner=plan.owner, written=written, removed=removed, kept_read_only=kept)
+    changes = {change.path: change.change for change in _changes(plan)}
+    return OwnerResult(
+        owner=plan.owner,
+        written=written,
+        removed=removed,
+        kept_read_only=sorted(p for p, c in changes.items() if c == "kept_read_only"),
+        kept_not_in_backup=sorted(p for p, c in changes.items() if c == "kept_not_in_backup"),
+    )
 
 
 def _put_back(stores: BackupStores, plan: _OwnerPlan) -> list[str]:
     """Return ``plan.owner``'s objects to how they were; what could not be put back."""
     problems = []
-    for path in sorted((set(plan.before) | set(plan.desired)) - plan.read_only, key=_write_order):
+    for path in sorted((set(plan.before) | set(plan.desired)) - plan.untouched, key=_write_order):
         try:
             if path in plan.before:
                 write_document(stores, plan.owner, path, plan.before[path])
@@ -380,10 +413,10 @@ def restore_backup(
         raise ArchiveError([f"{owner}: not in this backup" for owner in unknown] or ["Choose at least one owner"])
     plans = []
     for owner in sorted(set(owners)):
-        desired = parsed.documents.get(owner, {})
-        if _blocked(caller, stores, owner, desired):
+        not_in_backup = frozenset(parsed.unreadable.get(owner, ()))
+        if _blocked(caller, stores, owner, parsed.documents.get(owner, {}), not_in_backup):
             raise RestoreForbidden(owner)
-        plans.append(_OwnerPlan(owner, _current(stores, owner), desired, _read_only_paths(stores, owner)))
+        plans.append(_plan(stores, parsed, owner))
     return _apply_all(stores, plans)
 
 

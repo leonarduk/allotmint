@@ -405,6 +405,26 @@ def test_a_corrupt_local_document_is_reported_and_blocks_its_owners_restore(sour
     assert target.files() == before
 
 
+def test_a_document_the_export_could_not_read_is_kept_by_a_restore(source, deployment):
+    """A backup missing a document because it could not be read must not remove the current copy."""
+    (source.root / "plan_briefs" / f"{ALICE}.json").write_text("{not json", encoding="utf-8")
+    blob = _export(source.client())
+    assert _manifest(blob)["unreadable"] == [{"owner": ALICE, "path": "plan_briefs.json"}]
+    target = deployment("target")
+    _seed_owner(target.root, ALICE, ALICE_EMAIL, 500)
+    briefs = (target.root / "plan_briefs" / f"{ALICE}.json").read_text(encoding="utf-8")
+    client = target.client()
+
+    preview = _preview(client, blob).json()
+    changes = {c["path"]: c["change"] for c in preview["owners"][0]["changes"]}
+    restored = _restore(client, blob, [ALICE], preview["archive_sha256"])
+
+    assert changes["plan_briefs.json"] == "kept_not_in_backup"
+    assert restored.status_code == 200
+    assert restored.json()["owners"][0]["kept_not_in_backup"] == ["plan_briefs.json"]
+    assert (target.root / "plan_briefs" / f"{ALICE}.json").read_text(encoding="utf-8") == briefs
+
+
 # --- owner access ----------------------------------------------------------------------
 
 

@@ -53,6 +53,7 @@ const PREVIEW = {
         { path: 'account/isa.json', change: 'changed' },
         { path: 'account/person.json', change: 'unchanged' },
         { path: 'account/old.json', change: 'removed' },
+        { path: 'plan_briefs.json', change: 'kept_not_in_backup' },
       ],
     },
     {
@@ -144,7 +145,9 @@ describe('Backup page', () => {
     expect(
       screen.getByRole('checkbox', { name: 'Restore bob' })
     ).toBeDisabled();
-    expect(screen.getByText('1 changed, 1 removed')).toBeInTheDocument();
+    expect(
+      screen.getByText('1 changed, 1 removed, 1 kept (not in this backup)')
+    ).toBeInTheDocument();
     const restore = screen.getByRole('button', {
       name: /Restore the ticked people/,
     });

@@ -1,15 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import {
-  LineChart,
-  Line,
-  Legend,
-  ResponsiveContainer,
-  XAxis,
-  YAxis,
-  Tooltip,
-} from "recharts";
-import {
   getOwners,
   getPensionForecast,
   getPensionProfile,
@@ -84,11 +75,13 @@ import {
 } from "../utils/accountTypes";
 import { humanizeForecastError } from "../utils/forecastErrors";
 import RetirementReadinessCard from "../components/RetirementReadinessCard";
+import ForecastIncomeChart from "../components/ForecastIncomeChart";
 import {
   PlanStatusView,
   type PlanStatusState,
 } from "../components/PlanStatusCard";
 import { usePlanGaps } from "../hooks/usePlanGaps";
+import { planPeople } from "../hooks/useSavedPlanStatus";
 import { ageInWholeYears } from "../utils/age";
 import {
   FULL_NEW_STATE_PENSION_ANNUAL_GBP,
@@ -437,6 +430,18 @@ export default function PensionForecast() {
   const ownerName = (id: string) =>
     owners.find((o) => o.owner === id)?.full_name?.trim() || id;
 
+  // What the plan status's data checks look at for a run (#12071), the
+  // setup inputs included (#12078); a failed run has no forecasts.
+  const statusBaseFor = (
+    forecasts: Pick<PensionForecastResponse, "unread_pension_records">[],
+  ) => ({
+    owner,
+    settings,
+    partnerSettings: partner ? partnerPlan.settings : undefined,
+    people: planPeople([owner, partner], owners),
+    forecasts,
+  });
+
   // Every account of everyone being planned for is listed, split by whether the
   // backend's pot would include it, so the page never claims an account is used
   // when it is not (#7211). A defined benefit scheme is an income promise, not
@@ -636,20 +641,12 @@ export default function PensionForecast() {
           : null,
       );
       setForecastKey(inputsKey);
-      const planned = forecasts.map(({ owner: id, name }) => ({
-        owner: id,
-        name,
-      }));
-      setStatusBase({
-        owner,
-        settings,
-        people: planned,
-        forecasts: forecasts.map((person) => person.forecast),
-      });
+      const base = statusBaseFor(forecasts.map((person) => person.forecast));
+      setStatusBase(base);
       if (savedInputs) {
         writeLastPlan(owner, savedInputs, {
           settings,
-          people: planned,
+          people: base.people,
           plan: result && {
             ...result,
             drawdown,
@@ -681,7 +678,8 @@ export default function PensionForecast() {
       setRetirementIncomeTotal(null);
       setUnreadPensionRecords([]);
       setDesiredIncomeUsed(null);
-      setStatusBase(null);
+      // Still lists what is missing, such as the date of birth it needs.
+      setStatusBase(statusBaseFor([]));
     } finally {
       setSubmitting(false);
     }
@@ -1743,37 +1741,10 @@ export default function PensionForecast() {
               </div>
             )}
             {data.length > 0 && (
-              <div className="space-y-2">
-                <div className="h-72 rounded-2xl bg-[var(--surface-card-bg)] p-4 shadow-sm">
-                  <ResponsiveContainer width="100%" height="100%" minWidth={1} minHeight={1}>
-                    <LineChart data={data}>
-                      <XAxis dataKey="age" />
-                      <YAxis />
-                      <Tooltip />
-                      <Legend />
-                      {/* The pot is drawn down from retirement; without its own
-                          line the chart looked like the whole income (#11570). */}
-                      <Line
-                        type="monotone"
-                        dataKey="income"
-                        name={t("pensionForecast.chart.stateAndDefinedBenefit")}
-                        stroke="#2563eb"
-                        dot={false}
-                      />
-                      <Line
-                        type="monotone"
-                        dataKey="pot_income"
-                        name={t("pensionForecast.chart.potIncome")}
-                        stroke="#10b981"
-                        dot={false}
-                      />
-                    </LineChart>
-                  </ResponsiveContainer>
-                </div>
-                <p className="text-xs text-[var(--surface-muted-color)]">
-                  {t("pensionForecast.chart.helper")}
-                </p>
-              </div>
+              <ForecastIncomeChart
+                data={data}
+                formatMoney={(value) => currencyFormatter.format(value)}
+              />
             )}
               </>
             )}

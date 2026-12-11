@@ -61,7 +61,11 @@ const canonical = (value: unknown): string =>
       : item
   );
 
-/** FNV-1a: enough to tell saved inputs apart, without keeping a copy. */
+/**
+ * FNV-1a: enough to tell saved inputs apart, without keeping a copy. A 32-bit
+ * collision is unlikely, and would show an older verdict with its time only
+ * until the fresh one arrives.
+ */
 function hash(text: string): string {
   let value = 0x811c9dc5;
   for (let index = 0; index < text.length; index += 1) {

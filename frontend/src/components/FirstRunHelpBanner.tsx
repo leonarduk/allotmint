@@ -22,6 +22,29 @@ const KEY_PAGE_MODES: Mode[] = ['group', 'allocation', 'performance'];
 // the portfolio total off the first phone screen (#11892).
 export const FIRST_RUN_HELP_COMPACT_BELOW_PX = 640;
 
+/** The way into the guided setup (#12078); nobody is sent through it. */
+function SetupPlanLink({ withIntro }: { withIntro: boolean }) {
+  const { t } = useTranslation();
+  return (
+    <p>
+      <Link
+        to="/pension/setup"
+        className="inline-block rounded-full bg-blue-600 px-4 py-2 font-semibold text-white"
+      >
+        {t('firstRunHelp.setup', 'Set up your plan')}
+      </Link>
+      {withIntro && (
+        <span className="ml-2">
+          {t(
+            'firstRunHelp.setupIntro',
+            'A few questions about the facts the retirement forecast uses. Every step can be skipped.'
+          )}
+        </span>
+      )}
+    </p>
+  );
+}
+
 /**
  * Inline, non-blocking orientation banner for the dashboard. Points new users
  * at the Help page and glossary, which otherwise live behind the Settings menu.
@@ -42,6 +65,8 @@ export function FirstRunHelpBanner() {
   // The glossary only exists where the advanced-analytics routes are mounted;
   // don't offer a link that would land on nothing (#7476, #11616).
   const glossaryEnabled = isAdvancedAnalyticsEnabled(tabs, disabledTabs);
+  // The guided setup is part of Pension Forecast (#12078).
+  const setupEnabled = isModeEnabled('pension', tabs, disabledTabs);
 
   const keyPages = visibleHelpPages(tabs, disabledTabs).filter((entry) =>
     KEY_PAGE_MODES.includes(entry.mode)
@@ -77,6 +102,8 @@ export function FirstRunHelpBanner() {
           <h2 className="text-base font-semibold">
             {t('firstRunHelp.title', 'New to AllotMint?')}
           </h2>
+          {/* Shown even when collapsed: it is the first thing to do (#12078). */}
+          {setupEnabled && <SetupPlanLink withIntro={showDetails} />}
           {showDetails && (
             <p>
               {t(

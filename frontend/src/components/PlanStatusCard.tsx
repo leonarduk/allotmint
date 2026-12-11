@@ -12,10 +12,12 @@ import {
   planVerdict,
   type PlanInput,
 } from '../utils/savedPlan';
+import { isSetupGap } from '../utils/setupGaps';
 import type { PensionForecastSettings } from '../api';
 import HowWorkedOut from './HowWorkedOut';
 import PlanVerdictWorking from './PlanVerdictWorking';
 import { RETIREMENT_TIMELINE_ID } from './RetirementTimeline';
+import { SetupGapItem } from './SetupGapItem';
 
 /**
  * Plan status (#12071): the saved plan's verdict, what it rests on and the
@@ -40,7 +42,8 @@ export type PlanStatusState =
       asOf?: { at: number; refreshing: boolean; error?: string };
     };
 
-type Where = 'dashboard' | 'forecast';
+/** Where the card is shown: the Dashboard, Pension Forecast or the end of setup. */
+type Where = 'dashboard' | 'forecast' | 'setup';
 
 const linkClass = 'font-semibold underline';
 
@@ -125,16 +128,8 @@ export function GapItem({ gap, where }: { gap: PlanGap; where: Where }) {
     where === 'forecast'
       ? '#retirement-readiness-heading'
       : '/pension/forecast';
+  if (isSetupGap(gap)) return <SetupGapItem gap={gap} />;
   switch (gap.kind) {
-    case 'notSaved':
-      return (
-        <>
-          {t('planStatus.gaps.notSaved')}{' '}
-          <GapLink to="/pension/forecast" where={where}>
-            {t('planStatus.links.forecast')}
-          </GapLink>
-        </>
-      );
     case 'unreadRecords':
       return (
         <>
@@ -332,6 +327,46 @@ function AsOf({
   );
 }
 
+/**
+ * What is missing or out of date. Shown with a result; when the forecast
+ * could not run, only if there is something missing, such as the date of
+ * birth it needs (#12078).
+ */
+function GapList({
+  state,
+  gaps,
+  where,
+}: {
+  state: PlanStatusState;
+  gaps: PlanGap[] | null;
+  where: Where;
+}) {
+  const { t } = useTranslation();
+  const failed = state.kind === 'error' || state.kind === 'needsSalary';
+  if (state.kind !== 'ready' && !(failed && gaps?.length)) return null;
+  // A stored result has no data checks until a fresh run brings them (#12122).
+  const stored = state.kind === 'ready' && state.asOf;
+  if (stored && !stored.refreshing && gaps === null) return null;
+  return (
+    <div className="space-y-1" data-testid="plan-status-gaps">
+      <p className="font-semibold">{t('planStatus.gapsHeading')}</p>
+      {gaps === null ? (
+        <p>{t('planStatus.gapsLoading')}</p>
+      ) : gaps.length === 0 ? (
+        <p>{t('planStatus.noGaps')}</p>
+      ) : (
+        <ul className="list-disc space-y-1 pl-5">
+          {gaps.map((gap, index) => (
+            <li key={`${gap.kind}-${index}`} data-gap={gap.kind}>
+              <GapItem gap={gap} where={where} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 /** The card itself, for whatever state the plan is in. */
 export function PlanStatusView({
   state,
@@ -392,27 +427,9 @@ export function PlanStatusView({
           )}
         </div>
       )}
-      {/* A stored result has no data checks until a fresh run brings them. */}
-      {state.kind === 'ready' && (!state.asOf || state.asOf.refreshing) && (
-        <div className="space-y-1" data-testid="plan-status-gaps">
-          <p className="font-semibold">{t('planStatus.gapsHeading')}</p>
-          {gaps === null ? (
-            <p>{t('planStatus.gapsLoading')}</p>
-          ) : gaps.length === 0 ? (
-            <p>{t('planStatus.noGaps')}</p>
-          ) : (
-            <ul className="list-disc space-y-1 pl-5">
-              {gaps.map((gap, index) => (
-                <li key={`${gap.kind}-${index}`} data-gap={gap.kind}>
-                  <GapItem gap={gap} where={where} />
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      )}
+      <GapList state={state} gaps={gaps} where={where} />
       <p className="flex flex-wrap gap-x-4 gap-y-1">
-        {where === 'dashboard' && (
+        {where !== 'forecast' && (
           <Link to="/pension/forecast" className={linkClass}>
             {t('planStatus.links.forecast')}
           </Link>
@@ -433,7 +450,7 @@ export function PlanStatusView({
         {/* The timeline (#12081) is there once the forecast has a result. */}
         {state.kind === 'ready' && (
           <GapLink
-            to={`${where === 'dashboard' ? '/pension/forecast' : ''}#${RETIREMENT_TIMELINE_ID}`}
+            to={`${where === 'forecast' ? '' : '/pension/forecast'}#${RETIREMENT_TIMELINE_ID}`}
             where={where}
           >
             {t('planStatus.links.timeline')}

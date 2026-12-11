@@ -7,6 +7,9 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import en from '@/locales/en/translation.json';
+import { resolveDrawdown } from '@/utils/drawdown';
+import { writeLastPlan } from '@/utils/lastPlanStore';
+import { planInputsHash } from '@/utils/pensionForecastInputs';
 
 const api = vi.hoisted(() => ({
   getOwners: vi.fn(),
@@ -209,6 +212,37 @@ describe.each(PAGES)('the verdict on %s (#12122)', (_name, load) => {
 
 describe('the stored verdict (#12122)', () => {
   afterEach(cleanup);
+
+  it('is not shown while a contribution still needs a salary', async () => {
+    window.localStorage.clear();
+    const settings = {
+      savings_basis: 'percent' as const,
+      savings_percent: 10,
+    };
+    api.getOwners.mockResolvedValue([
+      { owner: 'alex', full_name: 'Alex Example', accounts: ['isa'] },
+    ]);
+    api.getPensionSettings.mockResolvedValue(settings);
+    api.getPensionProfile.mockResolvedValue({ state_pension_age: 67 });
+    api.getPortfolio.mockResolvedValue(PORTFOLIO);
+    writeLastPlan('alex', planInputsHash(settings), {
+      settings,
+      people: [],
+      plan: {
+        people: [],
+        targetAnnual: 30000,
+        isas: { total: 1000 },
+        drawdown: resolveDrawdown(undefined),
+      },
+      computedAt: Date.now(),
+    });
+    const { default: Page } = await import('@/pages/PensionForecast');
+    renderWithI18n(<Page />);
+    await waitFor(() =>
+      expect(screen.getByTestId('plan-status')).toHaveTextContent(/salary/i)
+    );
+    expect(screen.queryByTestId('plan-status-as-of')).toBeNull();
+  });
 
   it('made on the Dashboard is shown by Pension Forecast', async () => {
     window.localStorage.clear();

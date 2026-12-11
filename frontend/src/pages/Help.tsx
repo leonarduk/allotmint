@@ -71,6 +71,20 @@ export default function Help() {
               "If retirement is your goal, these pages are worth visiting in this order. Each one shows information and arithmetic from your own records; none of it is advice.",
             )}
           </p>
+          {isModeEnabled("pension", tabs, disabledTabs) && (
+            <p className="mt-2 text-sm">
+              {t(
+                "help.startHere.setup",
+                "The guided setup asks for the facts the forecast uses, one step at a time, and ends on the plan status.",
+              )}{" "}
+              <Link
+                to="/pension/setup"
+                className="font-medium text-blue-600 hover:underline"
+              >
+                {t("help.startHere.setupLink", "Set up your plan")}
+              </Link>
+            </p>
+          )}
           <ol className="mt-2 list-decimal space-y-2 pl-5">
             {startSteps.map(({ entry, key, fallback }) => (
               <li key={entry.path}>

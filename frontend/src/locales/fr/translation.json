@@ -1813,6 +1813,7 @@
     "viewing": "Viewing: {{name}}"
   },
   "pensionForecast": {
+    "figuresRounded": "Les montants projetés sont arrondis à la livre la plus proche ; les totaux peuvent donc différer légèrement.",
     "savingsGrowth": {
       "label": "Croissance des ISA et autres épargnes",
       "flatOption": "Stable en argent d'aujourd'hui",

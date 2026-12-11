@@ -784,10 +784,10 @@ describe("PensionForecast page", () => {
       }),
     );
     expect(screen.getByText(/beth example retires at 62 \(march 2038\)/i)).toBeInTheDocument();
-    expect(screen.getByText(/combined projected pots: £200,000\.00/i)).toBeInTheDocument();
+    expect(screen.getByText(/combined projected pots: £200,000$/i)).toBeInTheDocument();
     // 2046: both aged 70, each with £10,000 + £5,000 less £236 tax, against
     // £24,000 spending.
-    expect(screen.getByText(/combined income after tax is £24,000\.00 a year, £0\.00 above/i)).toBeInTheDocument();
+    expect(screen.getByText(/combined income after tax is £24,000 a year, £0 above/i)).toBeInTheDocument();
   });
 
   it("lists both people's key dates on a timeline (#12081)", async () => {
@@ -913,8 +913,8 @@ describe("PensionForecast page", () => {
       new Intl.NumberFormat(undefined, {
         style: "currency",
         currency: "GBP",
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0,
       }).format(value);
     const today = new Date();
     const yearStart = new Date(2026, 0, 1).getTime();
@@ -1499,27 +1499,27 @@ describe("PensionForecast page", () => {
     expect(futureWithin.getByText("£123.00")).toBeInTheDocument();
     expect(futureWithin.getByText(/projected pot at 65/i)).toBeInTheDocument();
     // projected_pot_gbp already includes the current pot (#10764).
-    expect(futureWithin.getByText("£40,000.00")).toBeInTheDocument();
-    expect(futureWithin.queryByText("£40,123.00")).not.toBeInTheDocument();
+    expect(futureWithin.getByText("£40,000")).toBeInTheDocument();
+    expect(futureWithin.queryByText("£40,123")).not.toBeInTheDocument();
     await screen.findByText("Retirement income breakdown");
     expect(
       screen.getByText(
-        "You're on track: projected income after estimated tax of £14,614.00 meets your desired £14,000.00. The pot alone, before tax, could cover it from age 64.",
+        "You're on track: projected income after estimated tax of £14,614 meets your desired £14,000. The pot alone, before tax, could cover it from age 64.",
       ),
     ).toBeInTheDocument();
     expect(screen.getByText("State pension")).toBeInTheDocument();
     expect(screen.getByText("Defined benefit")).toBeInTheDocument();
     expect(screen.getByText("Defined contribution")).toBeInTheDocument();
-    expect(screen.getByText("£9,000.00")).toBeInTheDocument();
-    expect(screen.getByText("£750.00")).toBeInTheDocument();
+    expect(screen.getByText("£9,000")).toBeInTheDocument();
+    expect(screen.getByText("£750")).toBeInTheDocument();
     expect(screen.getByRole("cell", { name: "60%" })).toBeInTheDocument();
     expect(
-      screen.getByText("Total annual income (before tax): £15,000.00", {
+      screen.getByText("Total annual income (before tax): £15,000", {
         exact: true,
       }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText("Total monthly income (before tax): £1,250.00", {
+      screen.getByText("Total monthly income (before tax): £1,250", {
         exact: true,
       }),
     ).toBeInTheDocument();
@@ -1556,8 +1556,13 @@ describe("PensionForecast page", () => {
     });
     const futureWithin = within(futurePanel);
     await futureWithin.findByText(/projected pot at 67/i);
-    expect(futureWithin.getByText("£1,807,532.00")).toBeInTheDocument();
-    expect(futureWithin.queryByText("£2,580,960.88")).not.toBeInTheDocument();
+    expect(futureWithin.getByText("£1,807,532")).toBeInTheDocument();
+    expect(futureWithin.queryByText("£2,580,961")).not.toBeInTheDocument();
+    // Projections are whole pounds; the pot recorded today keeps its pence.
+    expect(futureWithin.getByText("£773,428.88")).toBeInTheDocument();
+    expect(screen.getByTestId("figures-rounded-note")).toHaveTextContent(
+      en.pensionForecast.figuresRounded,
+    );
   });
 
   it("uses active route owner when available", async () => {
@@ -1688,7 +1693,7 @@ describe("PensionForecast page", () => {
     await userEvent.click(btn);
 
     await screen.findByText(
-      "Projected income after estimated tax leaves a shortfall of £5,000.00 per year (£416.67 per month) against your desired £12,000.00.",
+      "Projected income after estimated tax leaves a shortfall of £5,000 per year (£417 per month) against your desired £12,000.",
     );
   });
 
@@ -1759,7 +1764,7 @@ describe("PensionForecast page", () => {
     // This branch fires *because* projected income misses the target, so the
     // copy must not also promise the target is reached at that age.
     await screen.findByText(
-      "Projected income after estimated tax leaves a shortfall of £5,000.00 per year (£416.67 per month) against your desired £12,000.00. The pot alone, before tax, could cover it from age 55.",
+      "Projected income after estimated tax leaves a shortfall of £5,000 per year (£417 per month) against your desired £12,000. The pot alone, before tax, could cover it from age 55.",
     );
   });
 
@@ -2212,7 +2217,7 @@ describe("PensionForecast page", () => {
         name: new RegExp(`^${name}: income in \\d{4}, the first year retired`),
       });
       expect(within(table).getByText("State pension")).toBeInTheDocument();
-      expect(within(table).getByText("£9,000.00")).toBeInTheDocument();
+      expect(within(table).getByText("£9,000")).toBeInTheDocument();
     }
   });
 

@@ -1807,6 +1807,7 @@
     "viewing": "Viewing: {{name}}"
   },
   "pensionForecast": {
+    "figuresRounded": "Projected figures are rounded to the nearest pound, so they may not add up exactly.",
     "savingsGrowth": {
       "label": "Growth on ISAs and other savings",
       "flatOption": "Flat in today's money",

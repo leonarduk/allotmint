@@ -1813,6 +1813,7 @@
     "viewing": "Viewing: {{name}}"
   },
   "pensionForecast": {
+    "figuresRounded": "Gli importi previsti sono arrotondati alla sterlina più vicina, quindi le somme potrebbero non coincidere esattamente.",
     "savingsGrowth": {
       "label": "Crescita di ISA e altri risparmi",
       "flatOption": "Costante in valuta di oggi",

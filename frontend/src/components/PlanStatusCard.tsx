@@ -3,7 +3,11 @@ import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router-dom';
 import { useAccountLinks } from '../hooks/useAccountLinks';
 import type { PlanGap, PlanPerson } from '../hooks/usePlanGaps';
-import { formatPlanMoney, savingsVerdictText } from '../lib/savingsVerdictText';
+import {
+  formatPlanMoney,
+  formatProjectedMoney,
+  savingsVerdictText,
+} from '../lib/savingsVerdictText';
 import { monthlyExpenses } from '../utils/expenses';
 import { savingsGrowthText } from '../utils/savingsGrowth';
 import {
@@ -214,7 +218,7 @@ export function Verdict({ plan }: { plan: PlanInput }) {
     t,
     verdict.rows,
     plan.people,
-    formatPlanMoney
+    formatProjectedMoney
   );
   const lumpSums = plan.people.some((person) => person.lumpSums?.length);
   return (
@@ -226,6 +230,9 @@ export function Verdict({ plan }: { plan: PlanInput }) {
       >
         {text ?? t('planStatus.noBalance')}
       </p>
+      {text !== null && (
+        <p className="text-xs">{t('pensionForecast.figuresRounded')}</p>
+      )}
       {verdict.reliance ? (
         <p data-testid="plan-status-lump-sums">
           {t(

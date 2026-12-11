@@ -1813,6 +1813,7 @@
     "viewing": "Viewing: {{name}}"
   },
   "pensionForecast": {
+    "figuresRounded": "Prognostizierte Beträge sind auf ganze Pfund gerundet und ergeben daher möglicherweise nicht exakt die Summe.",
     "savingsGrowth": {
       "label": "Wachstum von ISAs und anderen Ersparnissen",
       "flatOption": "Gleichbleibend in heutigem Geld",

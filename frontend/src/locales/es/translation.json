@@ -1813,6 +1813,7 @@
     "viewing": "Viewing: {{name}}"
   },
   "pensionForecast": {
+    "figuresRounded": "Las cifras previstas se redondean a la libra más cercana, por lo que las sumas pueden no cuadrar exactamente.",
     "savingsGrowth": {
       "label": "Crecimiento de las ISA y otros ahorros",
       "flatOption": "Constante en dinero de hoy",

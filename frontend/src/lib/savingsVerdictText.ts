@@ -50,3 +50,19 @@ export const planMoneyFormatter = new Intl.NumberFormat(undefined, {
 
 export const formatPlanMoney = (value: number) =>
   planMoneyFormatter.format(value);
+
+const projectedMoneyFormatter = new Intl.NumberFormat(undefined, {
+  style: 'currency',
+  currency: 'GBP',
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 0,
+});
+
+/**
+ * A projected figure on screen: whole pounds, as pence years ahead claim an
+ * accuracy the forecast does not have (#12129). Display only: calculations,
+ * CSVs, the working and balances recorded today stay exact.
+ */
+export const formatProjectedMoney = (value: number) =>
+  // Anything that rounds to nothing reads "£0", never "-£0".
+  projectedMoneyFormatter.format(Math.abs(value) < 0.5 ? 0 : value);

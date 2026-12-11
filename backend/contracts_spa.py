@@ -125,6 +125,8 @@ class OwnerSummaryContract(SpaContractBase):
     has_transactions_artifact: bool = False
     # ``{account: display_name}`` for the accounts that have one (#11551).
     account_labels: Dict[str, str] | None = None
+    # ``{account: closed_date}`` for the closed accounts (#12161).
+    closed_accounts: Dict[str, str] | None = None
     # Present (true) only for owners under 18, so pages do not open on a child.
     is_child: bool = False
     # Present (true) only for the owner marked ``primary`` in ``person.json``.
@@ -222,6 +224,8 @@ class AccountContract(SpaContractBase):
     interest_day: str | None = None
     # Id of an entry in ``GET /account-providers`` (#11643).
     provider_id: str | None = None
+    # Set once the account is closed (#12161).
+    closed_date: str | None = None
 
 
 class PortfolioContract(SpaContractBase):

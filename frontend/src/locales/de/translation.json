@@ -19,7 +19,17 @@
     "wealthSummaryPotsOnly": "Die Ersparnisse sind nicht bekannt, daher zählen nur die Rententöpfe: von {{start}} ({{from}}) zu {{end}} ({{to}}), mit einem Höchststand von {{peak}} im Jahr {{peakYear}}.",
     "trendSummary": "Über {{runs}} Testläufe von {{from}} bis {{to}} entwickelte sich das höchste reale Jahreseinkommen von {{start}} zu {{end}}."
   },
+  "closeAccountForm": {
+    "explain": "{{account}} schließen? Es wird in Listen und Auswahlfeldern ausgeblendet. Transaktionen und Verlauf bleiben erhalten, und Sie können es wieder öffnen.",
+    "date": "Schließungsdatum",
+    "confirm": "Konto schließen",
+    "failed": "Nicht geschlossen: {{error}}"
+  },
   "accountManagement": {
+    "closeAccount": "Konto schließen",
+    "reopenAccount": "Konto wieder öffnen",
+    "showClosed": "Geschlossene Konten anzeigen",
+    "closedOn": "Geschlossen am {{date}}",
     "unknownUser": "Es gibt keinen Haushaltsnutzer \"{{value}}\", daher wird ein anderer angezeigt.",
     "unknownAccount": "Dieser Nutzer hat kein Konto \"{{value}}\", daher wird ein anderes angezeigt.",
     "csv": {
@@ -4056,6 +4066,7 @@
     "saving": "Wird gespeichert..."
   },
   "transactionsFilters": {
+    "closedAccount": "{{account}} (geschlossen)",
     "all": "Alle",
     "account": "Konto",
     "side": "Art",

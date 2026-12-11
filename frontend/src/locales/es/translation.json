@@ -19,7 +19,17 @@
     "wealthSummaryPotsOnly": "Los ahorros no se conocen, así que solo se cuentan los fondos de pensión: de {{start}} en {{from}} a {{end}} en {{to}}, con un máximo de {{peak}} en {{peakYear}}.",
     "trendSummary": "En {{runs}} pruebas entre {{from}} y {{to}}, el máximo ingreso real anual pasó de {{start}} a {{end}}."
   },
+  "closeAccountForm": {
+    "explain": "¿Cerrar {{account}}? Se oculta de las listas y selectores. Sus transacciones e historial se conservan y puede reabrirla.",
+    "date": "Fecha de cierre",
+    "confirm": "Cerrar cuenta",
+    "failed": "No se cerró: {{error}}"
+  },
   "accountManagement": {
+    "closeAccount": "Cerrar cuenta",
+    "reopenAccount": "Reabrir cuenta",
+    "showClosed": "Mostrar cuentas cerradas",
+    "closedOn": "Cerrada el {{date}}",
     "unknownUser": "No existe el usuario del hogar \"{{value}}\", así que se muestra otro.",
     "unknownAccount": "Este usuario no tiene la cuenta \"{{value}}\", así que se muestra otra.",
     "csv": {
@@ -4056,6 +4066,7 @@
     "saving": "Guardando..."
   },
   "transactionsFilters": {
+    "closedAccount": "{{account}} (cerrada)",
     "all": "Todos",
     "account": "Cuenta",
     "side": "Tipo",

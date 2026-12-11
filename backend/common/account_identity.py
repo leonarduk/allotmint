@@ -12,6 +12,9 @@ which the shared annual allowance relies on, and allotmint-pro's copy of it).
 ``interest_day``. All are optional: files written before they existed simply
 have none, and the interest pair only drives generated interest
 (:mod:`backend.interest.accrual`, #11617).
+
+``closed_date`` (ISO date) marks a closed account (#12161). A closed account
+keeps its file and ledger, so history still counts it; only listings hide it.
 """
 
 from __future__ import annotations
@@ -39,12 +42,23 @@ ISA_ACCOUNT_TYPE = "isa"
 
 DISPLAY_NAME_MAX_LENGTH = 60
 
+# Below half a penny (or unit) a leftover balance is rounding noise.
+_EMPTY_UNITS = 0.005
+
 # Account settings that are published as metadata rather than held in the ledger.
 # ``interest_rate`` is an annual percentage and ``interest_day`` the day of the
 # month interest is booked on, so generated interest can be reproduced (#11617).
 INTEREST_RATE_FIELD = "interest_rate"
 INTEREST_DAY_FIELD = "interest_day"
-METADATA_FIELDS = ("display_name", "isa_kind", "provider_id", INTEREST_RATE_FIELD, INTEREST_DAY_FIELD)
+CLOSED_DATE_FIELD = "closed_date"
+METADATA_FIELDS = (
+    "display_name",
+    "isa_kind",
+    "provider_id",
+    INTEREST_RATE_FIELD,
+    INTEREST_DAY_FIELD,
+    CLOSED_DATE_FIELD,
+)
 
 # Published as text like the rest of the metadata, but stored or hand-written as
 # either a number or a numeric string.
@@ -94,6 +108,23 @@ def _metadata_number(value: Any) -> str:
     else:
         return ""
     return f"{number:g}" if math.isfinite(number) else ""
+
+
+def is_closed(account: Mapping[str, Any]) -> bool:
+    """Whether ``account`` is closed; current listings leave it out, history keeps it (#12161)."""
+    return CLOSED_DATE_FIELD in account_metadata(account)
+
+
+def holds_anything(document: Mapping[str, Any]) -> bool:
+    """Whether any holding still has units, so the account is not yet empty (#12161)."""
+    for holding in document.get("holdings") or []:
+        if not isinstance(holding, Mapping):
+            continue
+        units = holding.get("units", holding.get("quantity"))
+        # Anything unreadable counts as held: closing must not hide money.
+        if units is None or _metadata_number(units) == "" or abs(float(units)) >= _EMPTY_UNITS:
+            return True
+    return False
 
 
 def is_cash_only_account(document: Mapping[str, Any]) -> bool:
@@ -163,12 +194,12 @@ def default_display_name(isa_kind: str, used_names: Collection[str]) -> str:
     return candidate
 
 
-def read_display_names(owner_dir: Optional[Path], stems: Iterable[str]) -> Dict[str, str]:
-    """``{stem: display_name}`` for the accounts in ``owner_dir`` that have one."""
+def read_account_field(owner_dir: Optional[Path], stems: Iterable[str], field: str) -> Dict[str, str]:
+    """``{stem: value}`` of metadata ``field`` for the accounts in ``owner_dir`` that have it."""
     if owner_dir is None or not owner_dir.is_dir():
         return {}
     files = {path.stem.casefold(): path for path in owner_dir.glob("*.json")}
-    names: Dict[str, str] = {}
+    values: Dict[str, str] = {}
     for stem in stems:
         path = files.get(stem.casefold())
         if path is None:
@@ -176,8 +207,13 @@ def read_display_names(owner_dir: Optional[Path], stems: Iterable[str]) -> Dict[
         try:
             document = json.loads(path.read_text(encoding="utf-8-sig"))
         except (OSError, ValueError) as exc:
-            logger.warning("No display name from %s: %s", sanitise_log_value(path), sanitise_log_value(exc))
+            logger.warning("No %s from %s: %s", sanitise_log_value(field), sanitise_log_value(path), sanitise_log_value(exc))
             continue
-        if isinstance(document, dict) and "display_name" in (found := account_metadata(document)):
-            names[stem] = found["display_name"]
-    return names
+        if isinstance(document, dict) and field in (found := account_metadata(document)):
+            values[stem] = found[field]
+    return values
+
+
+def read_display_names(owner_dir: Optional[Path], stems: Iterable[str]) -> Dict[str, str]:
+    """``{stem: display_name}`` for the accounts in ``owner_dir`` that have one."""
+    return read_account_field(owner_dir, stems, "display_name")

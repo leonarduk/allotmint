@@ -35,6 +35,7 @@ from backend.common.account_holdings import (
 )
 from backend.common.account_identity import (
     CASH_ISA_KIND,
+    CLOSED_DATE_FIELD,
     DISPLAY_NAME_MAX_LENGTH,
     INTEREST_DAY_FIELD,
     INTEREST_RATE_FIELD,
@@ -46,7 +47,9 @@ from backend.common.account_identity import (
     account_metadata,
     account_type_group,
     default_display_name,
+    holds_anything,
     is_cash_only_account,
+    is_closed,
     is_instrument_row,
     next_account_id,
 )
@@ -574,6 +577,15 @@ class AccountUpdate(BaseModel):
     currency: str | None = Field(default=None, max_length=3)
     # The cash held in a non-sterling account, in that currency; 0 removes it (#11662).
     cash_balance: float | None = Field(default=None, ge=0, le=CASH_BALANCE_MAX, allow_inf_nan=False)
+
+    model_config = ConfigDict(extra="forbid")
+
+
+class AccountClose(BaseModel):
+    """Body of ``POST /accounts/{owner}/{account}/close`` (#12161)."""
+
+    # The day the account was closed; defaults to today.
+    closed_date: Optional[_Date] = None
 
     model_config = ConfigDict(extra="forbid")
 
@@ -2751,6 +2763,67 @@ def update_account(
     return {"status": "updated", "owner": owner, "account": filename.removesuffix(".json"), **metadata, **changed}
 
 
+def _set_closed_date(
+    request: Request, owner: str, account: str, identity: Optional[str], closed_date: Optional[_Date]
+) -> dict[str, Any]:
+    """Store ``closed_date`` on the account, or remove it when ``None``; nothing else changes."""
+    owner = _validate_component(owner, "owner")
+    _ensure_owners_access(request, identity, [owner])
+    account = _validate_component(account, "account")
+    store = _require_writable_store(request)
+    filename = _account_filename(store, owner, account)
+    unreadable = HTTPException(status_code=409, detail="Account file could not be read")
+    # Checked first: editing an unparseable document would replace its contents.
+    if not store.read_document(owner, filename):
+        raise unreadable
+    with store.edit_document(owner, filename, default={}, trailing_newline=True) as document:
+        if not document:
+            raise unreadable
+        if closed_date is None:
+            document.pop(CLOSED_DATE_FIELD, None)
+        elif holds_anything(document):
+            raise HTTPException(
+                status_code=409,
+                detail="This account still holds cash or investments; record them leaving before closing it",
+            )
+        else:
+            document[CLOSED_DATE_FIELD] = closed_date.isoformat()
+    result: dict[str, Any] = {"owner": owner, "account": filename.removesuffix(".json")}
+    if closed_date is None:
+        return {"status": "reopened", **result}
+    return {"status": "closed", **result, CLOSED_DATE_FIELD: closed_date.isoformat()}
+
+
+@router.post("/accounts/{owner}/{account}/close")
+def close_account(
+    request: Request,
+    owner: str,
+    account: str,
+    payload: AccountClose,
+    identity: str | None = Depends(get_active_user),
+) -> dict[str, Any]:
+    """Mark an account closed, keeping its file, ledger and history (#12161).
+
+    Only an empty account can be closed, so hiding it never changes a current
+    total. Returns 404 for an unknown account, 409 if it still holds anything
+    and 400 for a future date. The caller must be authorised for ``owner``.
+    """
+    closed_date = payload.closed_date or date.today()
+    _reject_future_date(closed_date)
+    return _set_closed_date(request, owner, account, identity, closed_date)
+
+
+@router.post("/accounts/{owner}/{account}/reopen")
+def reopen_account(
+    request: Request,
+    owner: str,
+    account: str,
+    identity: str | None = Depends(get_active_user),
+) -> dict[str, Any]:
+    """Undo :func:`close_account`; reopening an open account changes nothing."""
+    return _set_closed_date(request, owner, account, identity, None)
+
+
 @router.post("/accounts/{owner}/{account}/interest/generate")
 def generate_account_interest(
     request: Request,
@@ -2945,6 +3018,14 @@ def delete_owner(request: Request, owner: str, identity: str | None = Depends(ge
     return {"status": "deleted", "owner": owner}
 
 
+def _put_account_summary(summaries: dict[str, dict[str, Any]], slug: str, document: Mapping[str, Any]) -> None:
+    """Summarise ``document`` under ``slug``, or drop the slug when the account is closed (#12161)."""
+    if is_closed(document):
+        summaries.pop(slug, None)
+    else:
+        summaries[slug] = _account_payload_summary(document)
+
+
 @router.get("/holdings/manual")
 def list_manual_holdings(
     request: Request,
@@ -2969,7 +3050,7 @@ def list_manual_holdings(
                 if _is_non_holdings_file(path.name):
                     continue
                 payload = load_account_holdings_file(path, owner_name, path.stem.lower())
-                summaries[path.stem.lower()] = _account_payload_summary(payload)
+                _put_account_summary(summaries, path.stem.lower(), payload)
 
     for name in store.list_owner_files(owner_name):
         if _is_non_holdings_file(name):
@@ -2982,7 +3063,7 @@ def list_manual_holdings(
         doc.setdefault("account_type", slug)
         if not isinstance(doc.get("holdings"), list):
             doc["holdings"] = []
-        summaries[slug] = _account_payload_summary(doc)
+        _put_account_summary(summaries, slug, doc)
 
     accounts = [summaries[slug] for slug in sorted(summaries)]
     return {"owner": owner_name, "accounts": accounts}

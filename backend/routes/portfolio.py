@@ -39,7 +39,7 @@ from backend.common import (
     refresh_single_flight,
 )
 from backend.common import portfolio as portfolio_mod
-from backend.common.account_identity import read_display_names
+from backend.common.account_identity import CLOSED_DATE_FIELD, read_account_field
 from backend.common.account_models import ACCOUNT_METADATA_STEMS, OwnerSummaryRecord, PersonMetadata
 from backend.common.authz import ensure_owner_access
 from backend.common.child_allowances import is_child_today
@@ -164,6 +164,7 @@ class OwnerSummary(BaseModel):
     email: Optional[str] = None
     has_transactions_artifact: bool = False
     account_labels: Optional[Dict[str, str]] = None
+    closed_accounts: Optional[Dict[str, str]] = None
     is_child: bool = False
     is_primary: bool = False
 
@@ -171,8 +172,9 @@ class OwnerSummary(BaseModel):
     def _omit_absent_fields(self, handler: SerializerFunctionWrapHandler):
         """Leave the optional fields out when they say nothing, as before they existed."""
         data = handler(self)
-        if data.get("account_labels") is None:
-            data.pop("account_labels", None)
+        for mapping in ("account_labels", "closed_accounts"):
+            if data.get(mapping) is None:
+                data.pop(mapping, None)
         for flag in ("is_child", "is_primary"):
             if not data.get(flag):
                 data.pop(flag, None)
@@ -452,9 +454,10 @@ def _normalise_owner_entry(
         "accounts": accounts,
     }
 
-    labels = read_display_names(owner_dir, accounts)
-    if labels:
-        summary["account_labels"] = labels
+    for key, field in (("account_labels", "display_name"), ("closed_accounts", CLOSED_DATE_FIELD)):
+        values = read_account_field(owner_dir, accounts, field)
+        if values:
+            summary[key] = values
 
     artifact_present = _has_transactions_artifact(owner_dir, owner)
     if not meta_provided:

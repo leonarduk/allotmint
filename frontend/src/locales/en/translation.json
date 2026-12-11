@@ -19,7 +19,17 @@
     "wealthSummaryPotsOnly": "Savings are not known, so counting pension pots only: from {{start}} in {{from}} to {{end}} in {{to}}, with a high of {{peak}} in {{peakYear}}.",
     "trendSummary": "Across {{runs}} test runs from {{from}} to {{to}}, the highest real income a year went from {{start}} to {{end}}."
   },
+  "closeAccountForm": {
+    "explain": "Close {{account}}? It is hidden from lists and pickers. Its transactions and history are kept, and you can reopen it.",
+    "date": "Date closed",
+    "confirm": "Close account",
+    "failed": "Not closed: {{error}}"
+  },
   "accountManagement": {
+    "closeAccount": "Close account",
+    "reopenAccount": "Reopen account",
+    "showClosed": "Show closed accounts",
+    "closedOn": "Closed {{date}}",
     "unknownUser": "There is no household user \"{{value}}\", so another is shown.",
     "unknownAccount": "This user has no account \"{{value}}\", so another is shown.",
     "csv": {
@@ -4049,6 +4059,7 @@
     "saving": "Saving..."
   },
   "transactionsFilters": {
+    "closedAccount": "{{account}} (closed)",
     "all": "All",
     "account": "Account",
     "side": "Type",

@@ -173,6 +173,12 @@ transactions. It is the only place the app creates accounts.
 - **Accounts** — add, rename and remove. `DELETE /accounts/{owner}/{account}`
   is refused with 409 while the ledger still has transactions; `force=true`
   deletes those transactions with the account.
+- **Closing an account** — `POST /accounts/{owner}/{account}/close` (optional
+  `closed_date`, default today) and `/reopen`. Closing keeps the file, ledger
+  and history; the account is hidden from lists and pickers, and can be shown
+  again on this page. It still counts in past performance, transactions and the
+  ISA allowance. Only an empty account can be closed (409 otherwise), so closing
+  never changes a total, and no interest is generated on a closed account.
 - **Transactions** — add, edit and delete cash rows on any account; trades can
   be added, edited and deleted on accounts that are not cash ISAs.
 - **Providers** — the bank, platform or pension company holding an account. The

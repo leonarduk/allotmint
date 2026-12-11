@@ -138,8 +138,14 @@ def export_backup(stores: BackupStores, owners: list[str], *, created_at: Option
     entries: list[ArchiveEntry] = []
     problems: list[str] = []
     skipped: list[ManifestUnreadable] = []
+    included: list[str] = []
     for owner in sorted(owners):
         documents, unreadable = read_owner_documents(stores, owner)
+        if not documents and not unreadable:
+            # Listing them would make the file unusable: a restore refuses an owner it holds nothing for.
+            problems.append(f"{owner}: nothing is saved for them, so they are not in this backup")
+            continue
+        included.append(owner)
         problems.extend(f"{owner}/{path}: could not be read, so it is not in this backup" for path in unreadable)
         skipped.extend(ManifestUnreadable(owner=owner, path=path) for path in unreadable)
         for rel, document in sorted(documents.items()):
@@ -152,13 +158,13 @@ def export_backup(stores: BackupStores, owners: list[str], *, created_at: Option
         problems.extend(copy_problems)
     archive = build_archive(
         entries,
-        owners=owners,
+        owners=included,
         not_included=list(NOT_INCLUDED),
         problems=problems,
         unreadable=skipped,
         created_at=created_at or datetime.now(timezone.utc),
     )
-    return ExportResult(archive=archive, owners=sorted(owners), problems=problems)
+    return ExportResult(archive=archive, owners=included, problems=problems)
 
 
 def _csv_copies(owner: str, documents: dict[str, Any]) -> tuple[list[ArchiveEntry], list[str]]:

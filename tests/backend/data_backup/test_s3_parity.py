@@ -9,7 +9,9 @@ import pytest
 
 import backend.data_backup.service as backup_service
 from backend.common.accounts_store import LocalAccountsStore, S3AccountsStore
+from backend.common.storage import S3JSONStorage
 from backend.config import config
+from backend.data_backup import kinds as kinds_mod
 from backend.data_backup.kinds import BackupStores
 from backend.data_backup.service import (
     Caller,
@@ -136,3 +138,65 @@ def test_a_failed_restore_leaves_both_person_files_as_they_were(local_backup, s3
 
     assert failed.value.rollback_problems == []
     assert fake.objects == before
+
+
+def test_an_owner_with_nothing_saved_is_left_out_so_the_file_restores(local_backup, s3_stores, tmp_path):
+    stores, _ = s3_stores
+    caller = Caller(identity=None, is_admin=True, accounts_root=tmp_path)
+    sha256 = preview_restore(stores, local_backup, caller).archive_sha256
+    restore_backup(stores, local_backup, caller, [ALICE], sha256)
+
+    result = export_backup(stores, [ALICE, "nobody"])
+
+    assert result.owners == [ALICE]
+    assert "nobody: nothing is saved for them, so they are not in this backup" in result.problems
+    assert [owner.owner for owner in preview_restore(stores, result.archive, caller).owners] == [ALICE]
+
+
+SNAPSHOTS_KEY = "pension-reports/pension_snapshots.json"
+ENTRY = {"year": 2026, "start_of_year_pot_gbp": 1, "last_pot_gbp": 2, "last_as_of": "2026-11-30"}
+
+
+def _racing_snapshots(fake: FakeS3, races: int):
+    """Snapshot storage where another owner's snapshot lands between each read and the first ``races`` writes."""
+    raced: list[int] = []
+
+    class Racing(S3JSONStorage):
+        def save_if_match(self, data, etag):
+            if len(raced) < races:
+                raced.append(1)
+                current = json.loads(fake.objects.get((BUCKET, SNAPSHOTS_KEY), b"{}"))
+                current[f"other{len(raced)}"] = ENTRY
+                fake.objects[(BUCKET, SNAPSHOTS_KEY)] = json.dumps(current).encode("utf-8")
+            super().save_if_match(data, etag)
+
+    return lambda: Racing(bucket=BUCKET, key=SNAPSHOTS_KEY, client=fake)
+
+
+def test_a_snapshot_recorded_during_a_restore_is_kept(s3_stores, monkeypatch):
+    stores, fake = s3_stores
+    monkeypatch.setattr(kinds_mod, "snapshots_storage", _racing_snapshots(fake, races=1))
+
+    kinds_mod.write_document(stores, ALICE, "pension_snapshot.json", ENTRY)
+
+    assert json.loads(fake.objects[(BUCKET, SNAPSHOTS_KEY)]) == {"other1": ENTRY, ALICE: ENTRY}
+
+
+def test_a_snapshot_document_that_keeps_changing_fails_the_write(s3_stores, monkeypatch):
+    stores, fake = s3_stores
+    monkeypatch.setattr(kinds_mod, "snapshots_storage", _racing_snapshots(fake, races=99))
+
+    with pytest.raises(kinds_mod.SnapshotWriteConflict):
+        kinds_mod.write_document(stores, ALICE, "pension_snapshot.json", ENTRY)
+
+    assert ALICE not in json.loads(fake.objects[(BUCKET, SNAPSHOTS_KEY)])
+
+
+def test_removing_a_snapshot_keeps_one_recorded_meanwhile(s3_stores, monkeypatch):
+    stores, fake = s3_stores
+    fake.objects[(BUCKET, SNAPSHOTS_KEY)] = json.dumps({ALICE: ENTRY}).encode("utf-8")
+    monkeypatch.setattr(kinds_mod, "snapshots_storage", _racing_snapshots(fake, races=1))
+
+    kinds_mod.delete_document(stores, ALICE, "pension_snapshot.json")
+
+    assert json.loads(fake.objects[(BUCKET, SNAPSHOTS_KEY)]) == {"other1": ENTRY}

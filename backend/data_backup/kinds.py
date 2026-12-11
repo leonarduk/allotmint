@@ -33,6 +33,7 @@ from backend.allowance_guardian.schedule import SCHEDULE_DOCUMENTS, parse_schedu
 from backend.common.account_models import ACCOUNT_METADATA_STEMS, AccountRecord, PersonMetadata
 from backend.common.accounts_store import LocalAccountsStore, S3AccountsStore
 from backend.common.allocation_policy import POLICY_KEY, parse_policy
+from backend.common.conditional_store import PreconditionFailed
 from backend.common.investment_plan import PLAN_DOCUMENTS, parse_plan
 from backend.common.pension_settings import SETTINGS_KEY as PENSION_SETTINGS_KEY
 from backend.common.pension_settings import PensionForecastSettings
@@ -175,26 +176,61 @@ def _validate_journal(owner: str, document: Any) -> Optional[str]:
     return model_problem(Journal, document) or owner_mismatch(owner, document.get("owner"))
 
 
+_SNAPSHOT_WRITE_ATTEMPTS = 3
+
+
+class SnapshotWriteConflict(RuntimeError):
+    """The shared snapshots document kept changing while a restore tried to write it."""
+
+
 def _snapshot_entry(stores: BackupStores, owner: str) -> Optional[Any]:
     del stores
     return (_load_existing(snapshots_storage()) or {}).get(owner)
 
 
+def _update_snapshots(change: Callable[[dict[str, Any]], bool]) -> None:
+    """Apply ``change`` to the shared snapshots document, saving it if ``change`` returns ``True``.
+
+    The document holds every owner's entry. On S3 the write lands only if
+    nobody wrote it since the read (``save_if_match``), so another owner's
+    snapshot recorded meanwhile is never lost; a lost race reads again. The
+    file and SSM stores have no conditional write, as for
+    ``pension_snapshots.record_snapshot``.
+    """
+    storage = snapshots_storage()
+    load_versioned = getattr(storage, "load_versioned", None)
+    save_if_match = getattr(storage, "save_if_match", None)
+    if load_versioned is None or save_if_match is None:
+        data = _load_existing(storage) or {}
+        if change(data):
+            storage.save(data)
+        return
+    for _ in range(_SNAPSHOT_WRITE_ATTEMPTS):
+        raw, etag = load_versioned()
+        data = raw or {}
+        if not change(data):
+            return
+        try:
+            save_if_match(data, etag)
+        except PreconditionFailed:
+            continue
+        return
+    raise SnapshotWriteConflict(f"gave up after {_SNAPSHOT_WRITE_ATTEMPTS} attempts")
+
+
 def _write_snapshot_entry(stores: BackupStores, owner: str, entry: dict[str, Any]) -> None:
     del stores
-    storage = snapshots_storage()
-    data = _load_existing(storage) or {}
-    data[owner] = entry
-    storage.save(data)
+
+    def put(data: dict[str, Any]) -> bool:
+        data[owner] = entry
+        return True
+
+    _update_snapshots(put)
 
 
 def _delete_snapshot_entry(stores: BackupStores, owner: str) -> None:
     del stores
-    storage = snapshots_storage()
-    data = _load_existing(storage) or {}
-    if owner in data:
-        del data[owner]
-        storage.save(data)
+    _update_snapshots(lambda data: data.pop(owner, None) is not None)
 
 
 OWNER_DOCUMENT_KINDS: tuple[OwnerDocumentKind, ...] = (

@@ -379,6 +379,28 @@ def test_a_failed_write_puts_every_owner_back(source, deployment, monkeypatch):
     assert all(json.loads(after[path]) == json.loads(before[path]) for path in before)
 
 
+def test_a_failed_restore_of_a_new_owner_leaves_nothing_behind(source, deployment, monkeypatch):
+    blob = _export(source.client())
+    target = deployment("target")
+    before = target.files()
+    real_write = backup_service.write_document
+
+    def fail_isa(stores, owner, rel, document):
+        if rel == "account/isa.json":
+            raise OSError("disk full")
+        real_write(stores, owner, rel, document)
+
+    monkeypatch.setattr(backup_service, "write_document", fail_isa)
+    client = target.client()
+    sha256 = _preview(client, blob).json()["archive_sha256"]
+
+    response = _restore(client, blob, [ALICE], sha256)
+
+    assert response.status_code == 500
+    assert response.json()["problems"] == []
+    assert target.files() == before
+
+
 def test_a_deployment_with_no_writable_data_refuses_a_restore(source, deployment):
     blob = _export(source.client())
     target = deployment("target")

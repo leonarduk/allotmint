@@ -260,8 +260,9 @@ describe('splitting the verdict change by cause (#12079)', () => {
   });
 
   it('still shows and stores the change when it cannot be split', async () => {
+    // Inputs a newer version stored, which this one cannot re-run.
     api.getPlanVerdictBaseline.mockResolvedValue({
-      baseline: { ...BASELINE, inputs: { version: 0 } },
+      baseline: { ...BASELINE, inputs: { ...BASELINE.inputs, version: 2 } },
       flows: {},
     });
     const change = await trackPlanVerdict(ready(NEW_PLAN, NEW_REQUEST), deps());
@@ -421,6 +422,12 @@ describe('verdict change wording (#12079)', () => {
     expect(verdictChangeText(i18n.t, change, 'en')[0]).toContain(
       '(on Nov 1, 2026:'
     );
+  });
+
+  it('shows a date it cannot read as it was stored, rather than a wrong one', () => {
+    expect(
+      verdictChangeText(i18n.t, { ...change, since: 'last visit' }, 'en-GB')[0]
+    ).toContain('(on last visit:');
   });
 
   it('says when the causes could not be split', () => {

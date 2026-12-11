@@ -1,10 +1,12 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import type { ReactNode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getBotRuns, getTransactions } from '@/api';
 import DataFreshness from '@/components/DataFreshness';
+import { configContext, useConfig } from '@/ConfigContext';
 import { localDateISO } from '@/lib/date';
 import type { Account } from '@/types';
 
@@ -37,6 +39,15 @@ const renderList = (list: Account[] = accounts) =>
   );
 
 const row = (key: string) => screen.findByTestId(`freshness-${key}`);
+
+function AccountsPageOff({ children }: { children: ReactNode }) {
+  const config = useConfig();
+  return (
+    <configContext.Provider value={{ ...config, disabledTabs: ['accounts'] }}>
+      {children}
+    </configContext.Provider>
+  );
+}
 
 describe('DataFreshness', () => {
   beforeEach(() => {
@@ -83,6 +94,21 @@ describe('DataFreshness', () => {
         name: 'Reconcile a statement for Alice · SIPP',
       })
     ).toHaveAttribute('href', '/?group=all&owner=alice&reconcile=sipp');
+  });
+
+  it('sends Update to the Dashboard when the accounts page is off', async () => {
+    render(
+      <MemoryRouter initialEntries={['/?group=all&account=isa']}>
+        <AccountsPageOff>
+          <DataFreshness accounts={accounts} ownerName={() => 'Alice'} />
+        </AccountsPageOff>
+      </MemoryRouter>
+    );
+
+    const old = await row('alice:sipp');
+    expect(
+      within(old).getByRole('link', { name: 'Update Alice · SIPP' })
+    ).toHaveAttribute('href', '/?group=all&owner=alice');
   });
 
   it('remembers an account the user does not want flagged', async () => {

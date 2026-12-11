@@ -38,6 +38,11 @@ describe('setup entry checks (#12078)', () => {
       'planSetup.ages.badAge {"min":46,"max":89}'
     );
     expect(agesProblem(t, '1980-05-01', '60.5', 90)).not.toBeNull();
+    // Settings take no retirement age over 100, whatever the death age.
+    expect(agesProblem(t, '1980-05-01', '101', 110)).toBe(
+      'planSetup.ages.badAge {"min":46,"max":100}'
+    );
+    expect(agesProblem(t, '1980-05-01', '100', 110)).toBeNull();
     // A low saved death age lowers the ceiling with it.
     expect(agesProblem(t, '1980-05-01', '50', 50)).toBe(
       'planSetup.ages.badAge {"min":46,"max":49}'

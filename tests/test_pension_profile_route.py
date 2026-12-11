@@ -119,6 +119,29 @@ def test_an_undone_save_removes_a_date_that_was_not_there(client, tmp_path, monk
     assert json.loads(path.read_text()) == {"owner": "alice", "full_name": "Alice Example"}
 
 
+def test_a_failed_undo_is_logged_and_the_save_still_refused(client, monkeypatch, caplog):
+    from fastapi import HTTPException
+
+    from backend.common.account_models import PersonMetadata
+    from backend.routes import pension
+
+    monkeypatch.setattr(pension, "load_person_metadata", lambda owner, root=None: PersonMetadata(dob="1960-01-01"))
+    write = pension._write_dob
+    calls = []
+
+    def write_then_fail(request, owner, dob):
+        calls.append(dob)
+        if len(calls) > 1:
+            raise HTTPException(status_code=400, detail="read-only")
+        return write(request, owner, dob)
+
+    monkeypatch.setattr(pension, "_write_dob", write_then_fail)
+
+    assert _put(client, "1975-06-30").status_code == 409
+    assert calls == ["1975-06-30", ""]
+    assert "Could not undo a refused date-of-birth save" in caplog.text
+
+
 def test_the_caller_must_be_allowed_the_owner(client, tmp_path, monkeypatch):
     from fastapi import HTTPException
 

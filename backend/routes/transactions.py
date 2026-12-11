@@ -2763,6 +2763,20 @@ def update_account(
     return {"status": "updated", "owner": owner, "account": filename.removesuffix(".json"), **metadata, **changed}
 
 
+def _reject_close_before_last_transaction(store: "AccountsStore", owner: str, account: str, closed_date: date) -> None:
+    """400 when the ledger has a row dated after ``closed_date``: the account was in use then (#12161)."""
+    latest = max(
+        (
+            str(row.get("date") or "")[:10]
+            for row in _ledger_transactions(store, owner, account)
+            if isinstance(row, Mapping)
+        ),
+        default="",
+    )
+    if latest > closed_date.isoformat():
+        raise HTTPException(status_code=400, detail=f"The account has a transaction on {latest}, after that date")
+
+
 def _set_closed_date(
     request: Request, owner: str, account: str, identity: Optional[str], closed_date: Optional[_Date]
 ) -> dict[str, Any]:
@@ -2776,6 +2790,8 @@ def _set_closed_date(
     # Checked first: editing an unparseable document would replace its contents.
     if not store.read_document(owner, filename):
         raise unreadable
+    if closed_date is not None:
+        _reject_close_before_last_transaction(store, owner, filename.removesuffix(".json"), closed_date)
     with store.edit_document(owner, filename, default={}, trailing_newline=True) as document:
         if not document:
             raise unreadable

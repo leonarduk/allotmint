@@ -107,6 +107,14 @@ def test_future_date_and_unknown_account_are_refused(client, owner_dir):
     assert client.post(f"/accounts/{OWNER}/person/reopen").status_code == 404
 
 
+def test_cannot_be_closed_before_its_last_transaction(client, owner_dir):
+    resp = _close(client, closed_date="2025-05-31")
+
+    assert resp.status_code == 400
+    assert "2025-06-01" in resp.json()["detail"]
+    assert "closed_date" not in _read(owner_dir / "isa.json")
+
+
 def test_editing_a_closed_account_keeps_it_closed(client, owner_dir):
     _close(client, closed_date="2025-06-02")
 

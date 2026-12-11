@@ -191,6 +191,30 @@ describe('splitting the verdict change by cause (#12079)', () => {
     expect(sum(parts)).toBe(total);
   });
 
+  it('keeps the savings growth rate with the assumptions (#12066)', async () => {
+    holdings = 100_000;
+    const growing = { ...OLD_PLAN, savingsGrowthPct: 3 };
+    const faster = { ...OLD_PLAN, savingsGrowthPct: 7 };
+    const before = verdictFigures(growing, TODAY)!;
+    const after = verdictFigures(faster, TODAY)!;
+    const inputs = roundTrip(storedInputs(growing, [OLD_REQUEST]));
+    expect(inputs.savingsGrowthPct).toBe(3);
+
+    const raw = await splitVerdictChange(
+      { lowest: before.lowest_balance_gbp, inputs },
+      { alex: { pension_gbp: 0, savings_gbp: 0, skipped: 0 } },
+      { plan: faster, lowest: after.lowest_balance_gbp },
+      deps()
+    );
+    const change = after.lowest_balance_gbp - before.lowest_balance_gbp;
+    expect(change).toBeGreaterThan(100);
+    // Last time's plan re-runs with last time's rate, so only the new rate
+    // moves the verdict, and it is an assumption.
+    expect(raw.time).toBeCloseTo(0, 6);
+    expect(raw.markets).toBeCloseTo(0, 6);
+    expect(raw.assumptions).toBeCloseTo(change, 6);
+  });
+
   it('stores the verdict Pension Forecast shows, with the change and its parts', async () => {
     api.getPlanVerdictBaseline.mockResolvedValue({
       baseline: BASELINE,

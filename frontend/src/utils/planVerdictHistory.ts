@@ -33,6 +33,8 @@ import {
  * 4. spending: today's budget and spending;
  * 5. assumptions: today's saved settings, which is today's verdict.
  *
+ * Steps 1-4 keep last time's settings, its savings growth rate included.
+ *
  * Every step runs the same forecast and cashflow as Pension Forecast
  * (`planVerdict`), so the verdict stored and shown is the page's own.
  */
@@ -51,6 +53,8 @@ export type StoredPlanInputs = {
   budget?: Budget;
   savingsGbp: number;
   drawdown: Drawdown;
+  /** The savings growth rate (#12066); absent before it existed, when savings were flat. */
+  savingsGrowthPct?: number;
 };
 
 const savingsOf = (plan: PlanInput) =>
@@ -92,6 +96,7 @@ export function storedInputs(
     budget: plan.budget,
     savingsGbp: savingsOf(plan),
     drawdown: plan.drawdown,
+    savingsGrowthPct: plan.savingsGrowthPct,
   };
 }
 
@@ -105,7 +110,11 @@ export function readStoredInputs(value: unknown): StoredPlanInputs | null {
     inputs.people.length === 0 ||
     typeof inputs.targetAnnual !== 'number' ||
     typeof inputs.savingsGbp !== 'number' ||
-    !inputs.drawdown
+    !inputs.drawdown ||
+    !(
+      inputs.savingsGrowthPct == null ||
+      typeof inputs.savingsGrowthPct === 'number'
+    )
   ) {
     return null;
   }
@@ -169,6 +178,7 @@ function rerunner(old: StoredPlanInputs, deps: SplitDeps): Rerun {
       budget: spending.budget,
       isas: { total: savingsGbp },
       drawdown: old.drawdown,
+      savingsGrowthPct: old.savingsGrowthPct,
     };
     const { outlook } = planVerdict(plan, deps.today);
     if (!outlook) throw new Error('The re-run plan has no savings balance');

@@ -1,9 +1,11 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("../../../src/api", () => ({ getPortfolio: vi.fn() }));
 
 import * as api from "../../../src/api";
-import { isaSavings } from "../../../src/utils/isaSavings";
+import { countsAsSavings, isaSavings } from "../../../src/utils/isaSavings";
 import { nonPensionSavings } from "../../../src/utils/nonPensionSavings";
 
 const account = (account_type: string, value: number) => ({
@@ -34,5 +36,20 @@ describe("isaSavings", () => {
       ["alex", "ISA", 10000],
       ["alex", "Savings", 2500],
     ]);
+  });
+});
+
+describe("countsAsSavings (#12079)", () => {
+  // The same list the backend's verdict ledger is tested against, so payments
+  // into savings are never counted as market moves.
+  const { counts_as_savings: kinds } = JSON.parse(
+    readFileSync(
+      resolve(process.cwd(), "../tests/data/savings_account_kinds.json"),
+      "utf-8"
+    )
+  ) as { counts_as_savings: Record<string, boolean> };
+
+  it.each(Object.entries(kinds))("%j counts as savings: %s", (kind, expected) => {
+    expect(countsAsSavings(kind)).toBe(expected);
   });
 });

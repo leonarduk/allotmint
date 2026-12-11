@@ -9,6 +9,15 @@ const isJuniorIsa = (accountType: string): boolean =>
     .split(/[^a-z0-9]+/)
     .includes('jisa');
 
+/**
+ * Whether an account counts as the holder's savings: neither a pension nor a
+ * Junior ISA (the child's money). The backend's verdict ledger
+ * (`_is_savings_account` in backend/common/plan_verdict.py) follows the same
+ * rule; tests/data/savings_account_kinds.json pins both.
+ */
+export const countsAsSavings = (accountType: string): boolean =>
+  !isJuniorIsa(accountType) && pensionAccountKind(accountType) === 'other';
+
 export type IsaSavings =
   /** `accounts` are the ones added into `total` (#12098). */
   { total: number; accounts?: AccountInput[] } | { error: string };
@@ -18,10 +27,8 @@ async function isaAccounts(owner: string) {
   // Same classifier as the household snapshot, so a non-ISA savings account
   // counted there is not silently dropped from the forecast's starting balance.
   // A Junior ISA belongs to the child, so it is not the holder's own savings.
-  const counted = portfolio.accounts.filter(
-    (account) =>
-      !isJuniorIsa(account.account_type) &&
-      pensionAccountKind(account.account_type) === 'other'
+  const counted = portfolio.accounts.filter((account) =>
+    countsAsSavings(account.account_type)
   );
   return {
     total: nonPensionSavings(counted).total,

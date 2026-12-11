@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+from pathlib import Path
 
 import pytest
 
@@ -123,6 +124,17 @@ def test_an_s3_read_error_is_not_read_as_no_history(monkeypatch, tmp_path):
 def test_invalid_owner_is_rejected(data_root):
     with pytest.raises(ValueError):
         plan_verdict.load_snapshots("../x", data_root)
+
+
+SAVINGS_KINDS = json.loads(
+    (Path(__file__).parents[2] / "data" / "savings_account_kinds.json").read_text(encoding="utf-8")
+)["counts_as_savings"]
+
+
+@pytest.mark.parametrize("kind, expected", sorted(SAVINGS_KINDS.items()))
+def test_savings_flows_count_the_accounts_the_forecast_counts_as_savings(kind, expected):
+    # The same list frontend/tests/unit/utils/isaSavings.test.ts checks.
+    assert plan_verdict._is_savings_account(kind) is expected
 
 
 def test_flows_split_pension_and_savings_and_skip_the_rest():

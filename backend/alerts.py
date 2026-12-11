@@ -9,20 +9,29 @@ object stored in a configurable backend (local file, S3 object or AWS
 Parameter Store).  Local file storage keeps tests and development
 environments lightweight while production deployments can point to managed
 AWS services.
+
+Thresholds are fractions (0.1 is 10%) saved under the signed-in identity
+(Alert Settings). The daily cost-basis check (#12080) applies an owner's
+threshold through :func:`owner_threshold`: the one saved under the owner's
+email, else under the owner id, else :data:`DEFAULT_THRESHOLD_PCT`.
 """
 
 from __future__ import annotations
 
 import json
 import logging
+import math
 import os
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, Iterable, Optional
+from typing import Dict, Iterable, List, Optional
 
+from backend.common.alert_trigger_store import owner_identities
 from backend.common.alerts import publish_alert
 
-DEFAULT_THRESHOLD_PCT = 0.05  # default 5% threshold
+#: Holdings this far from cost are flagged for an owner who has saved no
+#: threshold: the fixed check used before #12080 made it per owner.
+DEFAULT_THRESHOLD_PCT = 0.10
 
 # S3 object keys used to store alert data
 _THRESHOLDS_KEY = "alerts/alert_thresholds.json"
@@ -267,6 +276,45 @@ def set_user_threshold(user: str, threshold: float) -> None:
     _load_settings()
     _USER_THRESHOLDS[user] = float(threshold)
     _save_settings()
+
+
+def normalise_threshold(value: object) -> Optional[float]:
+    """``value`` as a fraction from 0 to 1, or ``None`` when it is not a usable threshold.
+
+    Saves made before #12080 came from a box labelled "%" that posted the
+    typed number, so a stored value above 1 is read as a percentage (10 is 10%).
+    """
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    number = float(value)
+    if not math.isfinite(number) or number < 0:
+        return None
+    if number > 1:
+        number /= 100.0
+    return number if number <= 1 else None
+
+
+def owner_threshold(owner: str, email: Optional[str]) -> float:
+    """The cost-basis alert threshold (a fraction; 0 is off) that applies to ``owner``."""
+    _load_settings()
+    saved = {str(key).strip().lower(): value for key, value in _USER_THRESHOLDS.items()}
+    for identity in owner_identities(owner, email):
+        value = normalise_threshold(saved.get(identity))
+        if value is not None:
+            return value
+    return DEFAULT_THRESHOLD_PCT
+
+
+def owners_for_identity(identity: str) -> List[str]:
+    """Owners whose alerts ``identity``'s saved settings apply to (see :func:`owner_identities`)."""
+    from backend.common.data_loader import list_plots
+
+    wanted = identity.strip().lower()
+    if not wanted:
+        return []
+    return sorted(
+        plot.owner for plot in list_plots(current_user=identity) if wanted in owner_identities(plot.owner, plot.email)
+    )
 
 
 def set_user_push_subscription(user: str, subscription: Dict) -> None:

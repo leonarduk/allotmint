@@ -122,10 +122,30 @@
     }
   },
   "alertSettings": {
-    "description": "Questa soglia non è ancora collegata alla generazione degli avvisi in questo ambiente. Gli avvisi attuali derivano da un controllo fisso, valido per l'intero account, eseguito durante l'aggiornamento giornaliero dei prezzi: qualsiasi posizione che si discosti di oltre il 10% dal proprio prezzo di carico viene segnalata, in tutti i portafogli.",
+    "appliesTo": "Si applicano a: {{owners}}.",
+    "appliesToNone": "Questo accesso non corrisponde a nessun titolare di portafoglio, quindi queste impostazioni non cambiano alcun avviso.",
+    "costBasis": {
+      "title": "Scostamento di una posizione dal costo",
+      "help": "Segnala una posizione quando il suo valore è almeno di questo scostamento sopra o sotto il prezzo pagato. 0 lo disattiva; il valore predefinito è 10%."
+    },
+    "description": "Queste impostazioni decidono quali avvisi compaiono nella pagina degli avvisi per i tuoi portafogli. Vengono controllate a ogni aggiornamento dei prezzi, e ogni avviso viene generato una sola volta, quando inizia la sua condizione, non ogni giorno in cui dura.",
+    "drawdown": {
+      "title": "Calo del portafoglio dal suo massimo",
+      "label": "Calo %:",
+      "help": "Segnala quando il valore del portafoglio è almeno di tanto sotto il suo massimo degli ultimi 12 mesi. Le posizioni attuali sono valutate al prezzo di chiusura di ogni giorno, quindi il denaro versato o prelevato non conta come calo. Lascia vuoto per disattivarlo.",
+      "invalid": "Inserisci un numero fino a 90, o lascia vuoto per disattivarlo."
+    },
+    "elsewhere": {
+      "title": "Altri avvisi",
+      "holdingPeak": "Il calo di una posizione dal suo prezzo più alto dall'acquisto si imposta in:",
+      "isaDeadline": "La scadenza del limite ISA è segnalata dal bot Allowance Guardian, non da un avviso qui:",
+      "idleCash": "La liquidità non investita è segnalata dal bot Cash-drag, non da un avviso qui:",
+      "verdict": "Un cambiamento nel risultato del piano pensionistico (dura fino alla fine del piano, o l'anno in cui si esaurisce).",
+      "notYet": "Non ancora disponibile"
+    },
     "forbiddenNotice": "Gli avvisi sono legati a una singola identità con cui hai effettuato l'accesso e da qui non possono essere modificati per {{owner}}.",
+    "loadError": "Impossibile caricare le impostazioni degli avvisi.",
     "managingFor": "Stai gestendo questa impostazione per {{owner}}.",
-    "preview": "Anteprima — non ancora applicato agli avvisi",
     "push": {
       "denied": "Autorizzazione push negata.",
       "disable": "Disattiva avvisi push",
@@ -139,9 +159,11 @@
     "signInNotice": "Accedi per configurare gli avvisi",
     "status": {
       "error": "Errore",
-      "saved": "Salvato"
+      "saved": "Salvato",
+      "saving": "Salvataggio…"
     },
     "threshold": "Soglia %:",
+    "thresholdInvalid": "Inserisci un numero da 0 (disattivato) a 100.",
     "title": "Impostazioni di avviso",
     "triggers": {
       "above": "Sale fino a o sopra",

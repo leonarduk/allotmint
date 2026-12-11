@@ -118,8 +118,9 @@ def test_publishers_tag_owner_specific_alerts(published):
     for alert in stored:
         by_owner.setdefault(alert.get("owner"), []).append(alert["message"])
     # The same cost-basis message for two owners is stored once per owner.
-    assert "AAA.L change 20.0% vs cost basis" in by_owner["alice"]
-    assert "AAA.L change 20.0% vs cost basis" in by_owner["bob"]
+    moved = "AAA.L is 5% or more above its cost basis (+20.0% on "
+    assert any(m.startswith(moved) for m in by_owner["alice"])
+    assert any(m.startswith(moved) for m in by_owner["bob"])
     assert "Imported 1 trades for carol" in by_owner["carol"]
     assert "Imported 1 trades for bob" in by_owner["bob"]
     assert any("drift" in m for m in by_owner["alice"])

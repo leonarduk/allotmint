@@ -67,9 +67,14 @@ describe("tabbed page headings and titles (#12053)", () => {
     expect(`${i18n.t(page.menuKey)} – ${i18n.t(page.tabKey)}`).toBe(expected);
   });
 
-  it("uses a tab's own menu entry when its host page is turned off", () => {
-    const page = tabbedPage("screener", "", config.tabs, ["trading"])!;
-    expect(i18n.t(page.menuKey)).toBe("Screener");
+  it.each([
+    ["screener", "trading", "Screener"],
+    ["settings", "trade-compliance", "Trading Rules"],
+    ["movers", "market", "Movers"],
+    ["cashdrag", "taxtools", "Cash Drag"],
+  ] as const)("names %s by its own menu entry when %s is off", (mode, host, name) => {
+    const page = tabbedPage(mode, "", config.tabs, [host])!;
+    expect(i18n.t(page.menuKey)).toBe(name);
   });
 
   it("is null for a page without tabs", () => {

@@ -222,6 +222,8 @@
     "last": "Zuletzt:",
     "loading": "Laden…",
     "stillLoading": "Wird noch geladen — der erste Ladevorgang kann bis zu einer Minute dauern.",
+    "advancedMenu": "Erweitert",
+    "advancedMenuHint": "Alle Seiten anzeigen, einschließlich Handels- und Verwaltungswerkzeugen",
     "logout": "Abmelden",
     "menu": "Menü",
     "menuCategories": {

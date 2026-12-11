@@ -222,6 +222,8 @@
     "last": "Dernier :",
     "loading": "Chargement…",
     "stillLoading": "Chargement en cours — le premier chargement peut prendre jusqu’à une minute.",
+    "advancedMenu": "Avancé",
+    "advancedMenuHint": "Afficher toutes les pages, y compris les outils de trading et d’administration",
     "logout": "Déconnexion",
     "menu": "Menu",
     "menuCategories": {

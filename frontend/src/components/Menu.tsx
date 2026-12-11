@@ -21,6 +21,8 @@ import {
 import { APP_TAB_NAME, OPERATIONS_TAB_NAME } from '../tabNames';
 import { GlossaryLink } from './GlossaryModal';
 import AppVersion from './AppVersion';
+import AdvancedMenuSwitch from './AdvancedMenuSwitch';
+import { useMenuView } from '../lib/menuView';
 
 interface MenuProps {
   selectedOwner?: string;
@@ -63,6 +65,8 @@ export default function Menu({
   const mergedIntoMode = getPageManifestEntry(mode)?.menuMergedInto;
   const isActiveTab = (tabMode: string) =>
     tabMode === mode || tabMode === mergedIntoMode;
+  // Simple / advanced (#12077). Config gating below applies in both views.
+  const menuView = useMenuView();
 
   const categoryDefinitions = useMemo<MenuCategoryDefinition[]>(() => {
     const section = isSupportMode ? 'support' : 'user';
@@ -74,7 +78,7 @@ export default function Menu({
 
   const availableTabs = useMemo(
     () =>
-      getMenuEntries(isSupportMode ? 'support' : 'user').filter(
+      getMenuEntries(isSupportMode ? 'support' : 'user', menuView).filter(
         (entry) =>
           // Family MVP no longer restricts which tabs appear (#4641): every
           // tab enabled in config is navigable from the menu. Visibility is
@@ -87,7 +91,7 @@ export default function Menu({
             !disabledTabs?.includes(entry.menuMergedInto)
           )
       ),
-    [disabledTabs, isSupportMode, tabs]
+    [disabledTabs, isSupportMode, menuView, tabs]
   );
 
   // The first enabled operations entry (by priority, e.g. Timeseries before
@@ -110,9 +114,11 @@ export default function Menu({
   // Family MVP keeps the operations surface out of the simplified
   // experience -- the same gate the old bespoke "Support" link used to
   // apply (`!familyMvpEnabled`), preserved here for the gateway that
-  // replaces it (#7226).
+  // replaces it (#7226). The simple menu leaves it out too (#12077).
   const operationsGatewayVisible =
-    !familyMvpEnabled && Boolean(firstOperationsEntry);
+    !familyMvpEnabled &&
+    menuView === 'advanced' &&
+    Boolean(firstOperationsEntry);
 
   const categoriesToRender = useMemo<CategorizedMenu[]>(
     () =>
@@ -291,7 +297,9 @@ export default function Menu({
                     they beat the unlayered global `a` / `a:hover` colours in
                     index.css, which otherwise outrank the utilities layer and
                     left items in the default link blue (#8609). */}
-                <ul className="flex list-none flex-col gap-2">
+                {/* Keyed by view so switching it remounts the items and the
+                    ArrowDown target is the new first one. */}
+                <ul key={menuView} className="flex list-none flex-col gap-2">
                   {category.tabs.map((tab) => (
                     <li key={tab.mode}>
                       <Link
@@ -384,6 +392,11 @@ export default function Menu({
             </li>
           );
         })}
+        {!isSupportMode && (
+          <li key="advanced-switch" className="w-full sm:ml-auto sm:w-auto">
+            <AdvancedMenuSwitch />
+          </li>
+        )}
         {isSupportMode && (
           // The admin menu has a single dropdown, so the way back to the
           // main app and Logout sit beside it as top-level items rather

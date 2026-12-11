@@ -2098,6 +2098,24 @@
       "kicker": "Future you",
       "outOfDate": "Inputs have changed since this forecast. Press Forecast to update these results."
     },
+    "headroom": {
+      "heading": "Room in the plan",
+      "working": "Working this out…",
+      "spendingMore": "Spending: the savings still last with all spending {{amount}} a month higher than the plan ({{percent}}%). With {{step}} a month more than that, they run out.",
+      "spendingLess": "Spending: the savings last only with all spending {{amount}} a month lower than the plan ({{percent}}%). With {{step}} a month more than that, they run out.",
+      "spendingNone": "Spending: the savings last at the plan’s spending, and run out with {{step}} a month more.",
+      "spendingBeyond": "Spending: the savings still last with all spending {{amount}} a month higher than the plan ({{percent}}%), the most tried.",
+      "spendingNever": "Spending: the savings run out even with no spending at all.",
+      "basisYear": "Amounts are a month in {{year}}, the first full retired year, when the plan spends {{monthly}} a month. Every year’s spending changes by the same share.",
+      "basisTarget": "Amounts are against the plan’s retirement spending of {{monthly}} a month. Every year’s spending changes by the same share.",
+      "heldFixed": "The spending figure holds retirement ages, income, pensions, growth rates, lump sums and withdrawal order fixed. The age figure holds spending fixed in place of retirement ages. Nothing here changes your saved settings.",
+      "onlyOne": "Only {{name}}’s retirement age moves; the retirement age for {{others}} is unchanged.",
+      "ageEarliest": "Retirement age: {{age}} is the earliest at which the savings last. Retiring at {{below}}, they run out.",
+      "ageYoungest": "Retirement age: the savings last even when retiring at {{age}}, the youngest age tried.",
+      "ageNone": "Retirement age: the savings run out at every age tried, up to {{age}}.",
+      "ageUnknown": "Retirement age: the savings balance is not known at another age, so no figure is shown.",
+      "ageFailed": "Retirement age: another age could not be forecast."
+    },
     "monthlySavingsLabel": "Your monthly pension contribution",
     "monthlySpendingLabel": "Monthly spending in retirement",
     "now": {

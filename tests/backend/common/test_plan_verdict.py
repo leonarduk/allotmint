@@ -60,6 +60,45 @@ def test_snapshots_are_capped(data_root):
     assert stored[0]["verdict"]["lowest_balance_gbp"] == 5.0
 
 
+def test_an_unreadable_history_is_never_overwritten(data_root):
+    path = data_root / "plan_verdicts" / "alex.json"
+    path.parent.mkdir(parents=True)
+    path.write_text("{not json", encoding="utf-8")
+
+    # Reading for the digest or the brief shows no change...
+    assert plan_verdict.load_snapshots("alex", data_root) == []
+    # ...but a save refuses rather than replace the history with one snapshot.
+    with pytest.raises(plan_verdict.VerdictStoreUnavailable):
+        plan_verdict.save_snapshot("alex", data_root, {"verdict": _verdict(1.0)}, T0)
+    assert path.read_text(encoding="utf-8") == "{not json"
+
+
+def test_an_s3_read_error_is_not_read_as_no_history(monkeypatch, tmp_path):
+    from botocore.exceptions import ClientError
+
+    from backend.common.storage import S3JSONStorage
+
+    monkeypatch.setenv(plan_verdict.PLAN_VERDICTS_URI_ENV, "s3://bucket/plan_verdicts")
+    denied = ClientError({"Error": {"Code": "AccessDenied"}}, "GetObject")
+    writes: list[str] = []
+
+    def refuse(self):
+        raise denied
+
+    monkeypatch.setattr(S3JSONStorage, "load_existing", refuse)
+    monkeypatch.setattr(S3JSONStorage, "save", lambda self, data: writes.append(self.key))
+
+    assert plan_verdict.load_snapshots("alex", tmp_path) == []
+    with pytest.raises(plan_verdict.VerdictStoreUnavailable):
+        plan_verdict.save_snapshot("alex", tmp_path, {"verdict": _verdict(1.0)}, T0)
+    assert writes == []
+
+    # A key that does not exist yet is a first visit, stored under the prefix.
+    monkeypatch.setattr(S3JSONStorage, "load_existing", lambda self: None)
+    plan_verdict.save_snapshot("alex", tmp_path, {"verdict": _verdict(1.0)}, T0)
+    assert writes == ["plan_verdicts/alex.json"]
+
+
 def test_invalid_owner_is_rejected(data_root):
     with pytest.raises(ValueError):
         plan_verdict.load_snapshots("../x", data_root)

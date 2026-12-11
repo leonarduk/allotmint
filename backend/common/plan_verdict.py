@@ -24,6 +24,8 @@ older than it, which is exactly the one the next snapshot follows.
 from __future__ import annotations
 
 import datetime as dt
+import json
+import logging
 import math
 import os
 import re
@@ -31,9 +33,14 @@ from pathlib import Path
 from typing import Any, Iterable, Mapping, Optional
 from urllib.parse import urlparse
 
+from botocore.exceptions import BotoCoreError, ClientError
+
 from backend.common.path_utils import safe_join
 from backend.common.pension import is_defined_benefit_account, is_defined_contribution_account
-from backend.common.storage import FileJSONStorage, JSONStorage, S3JSONStorage
+from backend.common.storage import FileJSONStorage, S3JSONStorage
+from backend.logging_setup import sanitise_log_value
+
+logger = logging.getLogger(__name__)
 
 PLAN_VERDICTS_DIRNAME = "plan_verdicts"
 PLAN_VERDICTS_URI_ENV = "PLAN_VERDICTS_URI"
@@ -49,7 +56,7 @@ _OWNER_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._ -]{0,63}$")
 _FLOW_SIGNS = {"DEPOSIT": 1.0, "TRANSFER_IN": 1.0, "WITHDRAWAL": -1.0, "TRANSFER_OUT": -1.0}
 
 
-def _storage(owner: str, data_root: Path) -> JSONStorage:
+def _storage(owner: str, data_root: Path) -> S3JSONStorage | FileJSONStorage:
     if not _OWNER_RE.match(owner or ""):
         raise ValueError(f"Invalid owner id {owner!r}")
     uri = os.getenv(PLAN_VERDICTS_URI_ENV, "").strip()
@@ -70,11 +77,50 @@ def _instant(value: Any) -> Optional[dt.datetime]:
     return parsed if parsed.tzinfo else parsed.replace(tzinfo=dt.timezone.utc)
 
 
-def load_snapshots(owner: str, data_root: Path) -> list[dict[str, Any]]:
-    """Every stored snapshot for ``owner`` with a readable ``recorded_at``, oldest first."""
-    stored = _storage(owner, data_root).load().get("snapshots") or []
+class VerdictStoreUnavailable(RuntimeError):
+    """The stored verdicts exist but could not be read, so they must not be overwritten."""
+
+
+def _read_document(owner: str, data_root: Path) -> Optional[dict[str, Any]]:
+    """The owner's stored document, or ``None`` when none is stored; any other failure raises.
+
+    Unlike ``JSONStorage.load``, a failed read is never an empty document, so a
+    save after a transient S3 error cannot replace the whole history (the
+    #11159 rule ``OwnerDocumentStore.read`` follows). In S3 a missing key reads
+    as missing only with ``s3:ListBucket`` on the prefix; without it S3
+    answers 403, which raises here.
+    """
+    storage = _storage(owner, data_root)
+    try:
+        if isinstance(storage, S3JSONStorage):
+            document = storage.load_existing()
+        else:
+            path = storage.path
+            document = json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+    except (OSError, ValueError, ClientError, BotoCoreError) as exc:
+        raise VerdictStoreUnavailable(str(exc)) from exc
+    if document is not None and not isinstance(document, dict):
+        raise VerdictStoreUnavailable("stored verdicts are not a JSON object")
+    return document
+
+
+def _snapshots(document: Optional[Mapping[str, Any]]) -> list[dict[str, Any]]:
+    stored = (document or {}).get("snapshots") or []
     snapshots = [s for s in stored if isinstance(s, dict) and _instant(s.get("recorded_at"))]
     return sorted(snapshots, key=lambda s: _instant(s["recorded_at"]))  # type: ignore[arg-type,return-value]
+
+
+def load_snapshots(owner: str, data_root: Path) -> list[dict[str, Any]]:
+    """Every stored snapshot for ``owner`` with a readable ``recorded_at``, oldest first.
+
+    For reading only: a store that cannot be read is logged and gives no
+    snapshots, so the digest and the brief just show no change.
+    """
+    try:
+        return _snapshots(_read_document(owner, data_root))
+    except VerdictStoreUnavailable as exc:
+        logger.warning("Stored retirement verdicts unreadable: %s", sanitise_log_value(exc))
+        return []
 
 
 def baseline(owner: str, data_root: Path, now: dt.datetime) -> Optional[dict[str, Any]]:
@@ -90,10 +136,11 @@ def save_snapshot(owner: str, data_root: Path, snapshot: Mapping[str, Any], now:
     Replaces the latest snapshot when that one is less than :data:`SESSION_GAP`
     old. Not locked (read-modify-write), like the plan brief store: two tabs
     saving at the same moment can drop one snapshot, and the next visit
-    records a new one.
+    records a new one. Raises :class:`VerdictStoreUnavailable`, writing
+    nothing, when the stored snapshots cannot be read.
     """
     stamped = {**dict(snapshot), "recorded_at": now.isoformat(timespec="seconds"), "as_of": now.date().isoformat()}
-    snapshots = load_snapshots(owner, data_root)
+    snapshots = _snapshots(_read_document(owner, data_root))
     if snapshots and now - _instant(snapshots[-1]["recorded_at"]) < SESSION_GAP:  # type: ignore[operator]
         snapshots.pop()
     snapshots.append(stamped)
@@ -213,7 +260,11 @@ def change_since(snapshots: list[dict[str, Any]], since: dt.date) -> Optional[di
         change = current.get("change")
         step = _parts(change)
         # Parts worked out against another snapshot don't explain this step.
-        if step is not None and change.get("previous_recorded_at") == previous.get("recorded_at"):
+        if (
+            step is not None
+            and isinstance(change, Mapping)
+            and change.get("previous_recorded_at") == previous.get("recorded_at")
+        ):
             for key in PART_KEYS:
                 parts[key] += step[key]
     first, last = usable[start], usable[-1]

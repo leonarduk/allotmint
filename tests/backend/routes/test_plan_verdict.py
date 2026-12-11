@@ -108,6 +108,18 @@ def test_rejects_bad_snapshots(client, body):
     assert client.post("/plan-verdict/alex", json=body).status_code == 422
 
 
+def test_an_unreadable_store_refuses_the_write(client, tmp_path):
+    stored = tmp_path / "plan_verdicts" / "alex.json"
+    stored.parent.mkdir()
+    stored.write_text("{not json", encoding="utf-8")
+
+    resp = client.post("/plan-verdict/alex", json={"verdict": VERDICT, "inputs": INPUTS})
+    assert resp.status_code == 503
+    assert stored.read_text(encoding="utf-8") == "{not json"
+    # Reading still answers, with nothing to compare against.
+    assert client.get("/plan-verdict/alex/baseline").json()["baseline"] is None
+
+
 def test_demo_session_never_writes(client, monkeypatch, tmp_path):
     monkeypatch.setattr(route, "is_demo_request", lambda: True)
     resp = client.post("/plan-verdict/alex", json={"verdict": VERDICT, "inputs": INPUTS})

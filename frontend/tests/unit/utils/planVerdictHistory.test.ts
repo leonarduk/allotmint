@@ -410,4 +410,45 @@ describe('verdict change wording (#12079)', () => {
       parts: { time: 0, ledger: 0, markets: 0, spending: 0, assumptions: 0 },
     });
   });
+
+  it('names parts in pence (the brief) as whole pounds that add up to the total', () => {
+    const brief = (
+      parts: Record<(typeof VERDICT_PARTS)[number], number>,
+      unexplained: number
+    ) =>
+      verdictChangeText(
+        i18n.t,
+        {
+          ...change,
+          change_gbp: sum(parts) + unexplained,
+          parts_gbp: parts,
+          unexplained_gbp: unexplained,
+        },
+        'en-GB'
+      )[1];
+    // Pennies spread over every part are not all dropped as "£0".
+    expect(
+      brief(
+        {
+          time: 0.4,
+          ledger: 0.4,
+          markets: 0.4,
+          spending: 0.4,
+          assumptions: 0.4,
+        },
+        0
+      )
+    ).toBe(
+      'The lowest balance changed by +£2: time passing and recalculation +£2.'
+    );
+    // Rounded one by one these read +£101 and +£201 against +£301.
+    expect(
+      brief(
+        { time: 0, ledger: 100.6, markets: 0, spending: 0, assumptions: 0 },
+        200.6
+      )
+    ).toBe(
+      'The lowest balance changed by +£301: contributions and withdrawals +£101, not split +£200.'
+    );
+  });
 });

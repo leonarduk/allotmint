@@ -123,8 +123,9 @@ PLAN_BRIEFS_PREFIX = "plan_briefs"
 # Stored retirement-plan verdicts, one <owner>.json each (#12079,
 # backend/common/plan_verdict.py). The backend Lambda writes them on Dashboard
 # loads (bucket-wide Get/PutObject); the plan brief Lambda only reads them
-# (bucket-wide read grant). Without PLAN_VERDICTS_URI they would go to the
-# per-container /tmp/data and be lost on the next cold start.
+# (bucket-wide read grant). Both have ListBucket on the prefix so a missing
+# <owner>.json reads as missing, not denied. Without PLAN_VERDICTS_URI they
+# would go to the per-container /tmp/data and be lost on the next cold start.
 PLAN_VERDICTS_PREFIX = "plan_verdicts"
 # Stored retirement readiness runs (#10484, backend/retirement/history.py),
 # one JSON document per owner. Covered by the backend Lambda's bucket-wide
@@ -1148,6 +1149,14 @@ class BackendLambdaStack(Stack):
                 # settings until one existed. Get/PutObject come from the
                 # bucket-wide grants below.
                 BOTS_PREFIX,
+                # Stored retirement verdicts (#12079): routes/plan_verdict.py:
+                # record_snapshot → common/plan_verdict.py:save_snapshot →
+                # _read_document → S3JSONStorage.load_existing reads a
+                # not-yet-written plan_verdicts/<owner>.json as NoSuchKey only
+                # with ListBucket here; a 403 raises (so a failed read never
+                # overwrites the history), and no first verdict could be saved.
+                # Get/PutObject come from the bucket-wide grants below.
+                PLAN_VERDICTS_PREFIX,
                 # Writable, per-owner account documents (manual holdings and
                 # transaction writes) live under a dedicated prefix that is
                 # separate from the read-only ``accounts/`` demo dataset so
@@ -1219,7 +1228,11 @@ class BackendLambdaStack(Stack):
             # NoSuchKey (→ PlanNotFoundError, skipped in
             # lambda_api/plan_brief.py:_brief_owner) only with ListBucket here;
             # a 403 would raise instead (#10525).
-            "plan_brief": ("accounts", WRITABLE_ACCOUNTS_PREFIX, PLANS_PREFIX),
+            # plan_verdicts/ (#12079): plan_brief/service.py reads the stored
+            # verdicts via plan_verdict.py:load_snapshots, which reads a
+            # missing <owner>.json as "none yet" only when it is a NoSuchKey
+            # rather than a 403 (logged as unreadable).
+            "plan_brief": ("accounts", WRITABLE_ACCOUNTS_PREFIX, PLANS_PREFIX, PLAN_VERDICTS_PREFIX),
             # bots_digest discovers owners the same way and reads run records,
             # digest settings and saved digests under bots/ (#10501).
             "bots_digest": ("accounts", WRITABLE_ACCOUNTS_PREFIX, BOTS_PREFIX),
@@ -2399,8 +2412,9 @@ class BackendLambdaStack(Stack):
             memory_size=512,
         )
 
-        # PlanBriefLambda: read-only on account data and plans (GetObject, plus
-        # ListBucket on accounts/, writable-accounts/ and plans/ only), and s3:PutObject only under plan_briefs/ -- the
+        # PlanBriefLambda: read-only on account data, plans and stored verdicts
+        # (GetObject, plus ListBucket on accounts/, writable-accounts/, plans/
+        # and plan_verdicts/ only), and s3:PutObject only under plan_briefs/ -- the
         # brief history it saves (backend/plan_brief/store.py), plus the alerts
         # history object. It never writes plans, allocation policy or accounts.
         self._grant_bucket_access(

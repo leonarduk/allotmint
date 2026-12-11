@@ -150,6 +150,27 @@ describe('SinceLastVisitDigest', () => {
       );
     });
 
+    it('says when the retirement plan verdict is unchanged (#12079)', async () => {
+      storeLocalVisit(Date.now() - 3 * DAY);
+      render(<SinceLastVisitDigest slug="family" accounts={accounts} />);
+      await screen.findByRole('region', { name: title() });
+
+      const same = { run_out_year: null, end_year: 2065, lowest_balance_gbp: 1_100 };
+      act(() =>
+        publishPlanVerdictChange({
+          since: '2026-11-01',
+          previous: same,
+          current: same,
+          change_gbp: 0,
+          parts_gbp: { time: 0, ledger: 0, markets: 0, spending: 0, assumptions: 0 },
+        })
+      );
+      const line = await screen.findByTestId('since-last-visit-plan');
+      expect(line).toHaveTextContent(/^Retirement plan unchanged since /);
+      expect(line).toHaveTextContent('the savings last to 2065, with a lowest balance of £1,100.');
+      expect(line).not.toHaveTextContent('changed by');
+    });
+
     it('explains an empty digest instead of rendering blank', async () => {
       storeLocalVisit(Date.now() - 3 * DAY);
       mocks.getGroupMovers.mockResolvedValue({ gainers: [], losers: [] });

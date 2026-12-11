@@ -20,7 +20,7 @@ import json
 from pathlib import Path
 from typing import Annotated, Any, Dict, Optional, Tuple
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field, field_validator
 
 from backend.auth import get_active_user, is_demo_request
@@ -132,5 +132,9 @@ def record_snapshot(
     owner, accounts_root = _resolve_owner(request, owner, identity)
     if is_demo_request():
         return {"stored": False, "recorded_at": None}
-    stored = plan_verdict.save_snapshot(owner, accounts_root.parent, body.model_dump(), _now())
+    try:
+        stored = plan_verdict.save_snapshot(owner, accounts_root.parent, body.model_dump(), _now())
+    except plan_verdict.VerdictStoreUnavailable as exc:
+        # The history is there but unreadable: storing now would replace it.
+        raise HTTPException(status_code=503, detail="Stored verdicts unavailable; nothing was stored") from exc
     return {"stored": True, "recorded_at": stored["recorded_at"]}

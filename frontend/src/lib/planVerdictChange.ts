@@ -35,31 +35,41 @@ export type VerdictChange = {
   unexplained_gbp?: number;
 };
 
+/** The parts a sentence names: the causes, then what the stored parts leave out. */
+type ShownPart = PlanVerdictPart | 'unexplained';
+const SHOWN_PARTS: readonly ShownPart[] = [...VERDICT_PARTS, 'unexplained'];
+
 /**
- * Whole-pound parts that add up exactly to the whole-pound total: each part
- * is rounded and the rounding left over goes to the largest part, so the
- * figures shown always sum to the change shown.
+ * Whole pounds that add up exactly to the whole-pound total: each value is
+ * rounded and the rounding left over goes to the largest, so the figures
+ * shown always sum to the change shown.
  */
-export function wholePoundParts(raw: Record<PlanVerdictPart, number>): {
-  total: number;
-  parts: Record<PlanVerdictPart, number>;
-} {
-  const total = Math.round(
-    VERDICT_PARTS.reduce((sum, key) => sum + raw[key], 0)
-  );
+function roundToTotal<K extends string>(
+  raw: Record<K, number>,
+  keys: readonly K[]
+): { total: number; parts: Record<K, number> } {
+  const total = Math.round(keys.reduce((sum, key) => sum + raw[key], 0));
   const parts = Object.fromEntries(
-    VERDICT_PARTS.map((key) => [key, Math.round(raw[key])])
-  ) as Record<PlanVerdictPart, number>;
-  const left = total - VERDICT_PARTS.reduce((sum, key) => sum + parts[key], 0);
+    keys.map((key) => [key, Math.round(raw[key])])
+  ) as Record<K, number>;
+  const left = total - keys.reduce((sum, key) => sum + parts[key], 0);
   if (left !== 0) {
-    const largest = VERDICT_PARTS.reduce((best, key) =>
+    const largest = keys.reduce((best, key) =>
       Math.abs(raw[key]) > Math.abs(raw[best]) ? key : best
     );
     parts[largest] += left;
   }
   // -0 reads as "−£0"; there is no such amount.
-  for (const key of VERDICT_PARTS) parts[key] = parts[key] || 0;
+  for (const key of keys) parts[key] = parts[key] || 0;
   return { total: total || 0, parts };
+}
+
+/** The causes in whole pounds that add up exactly to the whole-pound change. */
+export function wholePoundParts(raw: Record<PlanVerdictPart, number>): {
+  total: number;
+  parts: Record<PlanVerdictPart, number>;
+} {
+  return roundToTotal(raw, VERDICT_PARTS);
 }
 
 /** Same year the savings last to (or run out) and no change in the lowest balance. */
@@ -142,36 +152,32 @@ export function verdictChangeText(
       }
     ),
   ];
-  const total = signed.format(change.change_gbp);
   if (!change.parts_gbp) {
     lines.push(
       t(
         'planVerdict.noCauses',
         'The lowest balance changed by {{change}}; the causes could not be split.',
-        { change: total }
+        { change: signed.format(change.change_gbp) }
       )
     );
     return lines;
   }
-  const parts: Array<[string, number]> = [
-    ...VERDICT_PARTS.map((key): [string, number] => [
-      key,
-      change.parts_gbp![key],
-    ]),
-    ['unexplained', change.unexplained_gbp ?? 0],
-  ];
-  const named = parts
-    .filter(([, value]) => Math.round(value) !== 0)
-    .map(([key, value]) =>
-      t(`planVerdict.part.${key}`, { amount: signed.format(value) })
-    );
+  // The brief's parts are in pence: rounded together, so pennies spread over
+  // several parts are not all dropped and the named parts sum to the total.
+  const shown = roundToTotal<ShownPart>(
+    { ...change.parts_gbp, unexplained: change.unexplained_gbp ?? 0 },
+    SHOWN_PARTS
+  );
+  const named = SHOWN_PARTS.filter((key) => shown.parts[key] !== 0).map((key) =>
+    t(`planVerdict.part.${key}`, { amount: signed.format(shown.parts[key]) })
+  );
   if (named.length > 0) {
     lines.push(
       t(
         'planVerdict.causes',
         'The lowest balance changed by {{change}}: {{parts}}.',
         {
-          change: total,
+          change: signed.format(shown.total),
           parts: named.join(', '),
         }
       )

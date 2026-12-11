@@ -213,6 +213,44 @@ describe('PlanBriefCard', () => {
     );
   });
 
+  it('says when none of the brief’s verdict change was split by cause (#12079)', async () => {
+    // The brief always has parts; steps stored without a split add up in
+    // unexplained_gbp instead.
+    mockGetLatest.mockResolvedValue(
+      makeBrief({
+        retirement_verdict: {
+          since: '2026-09-09',
+          as_of: '2026-10-05',
+          previous: {
+            run_out_year: 2060,
+            end_year: 2070,
+            lowest_balance_gbp: -500,
+          },
+          current: {
+            run_out_year: null,
+            end_year: 2070,
+            lowest_balance_gbp: 300,
+          },
+          change_gbp: 800,
+          parts_gbp: {
+            time: 0,
+            ledger: 0,
+            markets: 0,
+            spending: 0,
+            assumptions: 0,
+          },
+          unexplained_gbp: 800,
+        },
+      })
+    );
+    render(<PlanBriefCard owner="alex" />, { wrapper: MemoryRouter });
+    const line = await screen.findByTestId('plan-brief-retirement');
+    expect(line).toHaveTextContent('the savings run out in 2060, -£500');
+    expect(line).toHaveTextContent(
+      'The lowest balance changed by +£800: not split +£800.'
+    );
+  });
+
   it('has no retirement line on a brief without one', async () => {
     mockGetLatest.mockResolvedValue(makeBrief());
     render(<PlanBriefCard owner="alex" />, { wrapper: MemoryRouter });

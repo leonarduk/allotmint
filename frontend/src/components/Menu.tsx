@@ -10,7 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { useConfig } from '../ConfigContext';
 import { useAuth } from '../AuthContext';
 import type { TabPluginId } from '../tabPlugins';
-import { SUPPORT_TABS } from '../tabPlugins';
+import { useIsAdmin } from '../hooks/useIsAdmin';
 import {
   buildPathForMode,
   deriveModeFromLocation,
@@ -18,7 +18,6 @@ import {
   getPageManifestEntry,
   MENU_CATEGORY_ORDER,
 } from '../pageManifest';
-import { APP_TAB_NAME, OPERATIONS_TAB_NAME } from '../tabNames';
 import { GlossaryLink } from './GlossaryModal';
 import AppVersion from './AppVersion';
 import AdvancedMenuSwitch from './AdvancedMenuSwitch';
@@ -35,11 +34,6 @@ type MenuCategoryDefinition = {
   id: string;
   titleKey: string;
 };
-
-// Shared box styling for the admin menu's top-level App/Logout items, sized
-// to line up with the category dropdown triggers.
-const TOP_LEVEL_ITEM_CLASS =
-  'flex min-h-11 w-full items-center rounded border-b-2 px-3 py-2 text-sm font-medium transition-colors duration-150 focus:outline-none focus-visible:ring sm:w-auto';
 
 type MenuEntry = ReturnType<typeof getMenuEntries>[number];
 type CategorizedMenu = MenuCategoryDefinition & { tabs: MenuEntry[] };
@@ -59,7 +53,6 @@ export default function Menu({
   // reachable regardless of where Menu is mounted (#4751).
   const effectiveLogout = onLogout ?? contextLogout ?? undefined;
   const mode = deriveModeFromLocation(location.pathname, location.search) as TabPluginId;
-  const isSupportMode = (SUPPORT_TABS as readonly string[]).includes(mode);
   // A page folded into another menu item (e.g. /screener under Ideas) lights
   // up that item instead.
   const mergedIntoMode = getPageManifestEntry(mode)?.menuMergedInto;
@@ -68,17 +61,26 @@ export default function Menu({
   // Simple / advanced (#12077). Config gating below applies in both views.
   const menuView = useMenuView();
 
-  const categoryDefinitions = useMemo<MenuCategoryDefinition[]>(() => {
-    const section = isSupportMode ? 'support' : 'user';
-    return MENU_CATEGORY_ORDER[section].map((category) => ({
-      id: category,
-      titleKey: category,
-    }));
-  }, [isSupportMode]);
+  // The admin pages (the registry's 'support' section) are one more dropdown
+  // for the deployment admin. Family MVP and the simple menu leave them out
+  // (#7226, #12077): none is a planner page.
+  const isAdmin = useIsAdmin();
+  const showAdmin = isAdmin && !familyMvpEnabled && menuView === 'advanced';
+
+  const categoryDefinitions = useMemo<MenuCategoryDefinition[]>(
+    () =>
+      [...MENU_CATEGORY_ORDER.user, ...MENU_CATEGORY_ORDER.support].map(
+        (category) => ({ id: category, titleKey: category })
+      ),
+    []
+  );
 
   const availableTabs = useMemo(
     () =>
-      getMenuEntries(isSupportMode ? 'support' : 'user', menuView).filter(
+      [
+        ...getMenuEntries('user', menuView),
+        ...(showAdmin ? getMenuEntries('support') : []),
+      ].filter(
         (entry) =>
           // Family MVP no longer restricts which tabs appear (#4641): every
           // tab enabled in config is navigable from the menu. Visibility is
@@ -91,34 +93,8 @@ export default function Menu({
             !disabledTabs?.includes(entry.menuMergedInto)
           )
       ),
-    [disabledTabs, isSupportMode, menuView, tabs]
+    [disabledTabs, menuView, showAdmin, tabs]
   );
-
-  // The first enabled operations entry (by priority, e.g. Timeseries before
-  // Data Admin before ... before Support) -- i.e. what the gateway link
-  // below actually targets. Computed independently of `availableTabs`/
-  // `isSupportMode` because the gateway itself is only ever rendered from
-  // the *user*-section menu (#7226). Targeting the first enabled entry
-  // (rather than always /support) means the gateway still lands somewhere
-  // real when Support specifically is disabled but e.g. Data Admin isn't.
-  const firstOperationsEntry = useMemo(
-    () =>
-      getMenuEntries('support').find(
-        (entry) =>
-          entry.menuCategory === 'operations' &&
-          tabs[entry.mode] === true &&
-          !disabledTabs?.includes(entry.mode)
-      ),
-    [disabledTabs, tabs]
-  );
-  // Family MVP keeps the operations surface out of the simplified
-  // experience -- the same gate the old bespoke "Support" link used to
-  // apply (`!familyMvpEnabled`), preserved here for the gateway that
-  // replaces it (#7226). The simple menu leaves it out too (#12077).
-  const operationsGatewayVisible =
-    !familyMvpEnabled &&
-    menuView === 'advanced' &&
-    Boolean(firstOperationsEntry);
 
   const categoriesToRender = useMemo<CategorizedMenu[]>(
     () =>
@@ -154,19 +130,6 @@ export default function Menu({
     setMobileMenuOpen(false);
     setOpenCategory(null);
   }, [location.pathname]);
-
-  // Name this tab after the surface it shows so the cross-links below can
-  // target it (#9575).
-  useEffect(() => {
-    window.name = isSupportMode ? OPERATIONS_TAB_NAME : APP_TAB_NAME;
-  }, [isSupportMode]);
-
-  // The cross-links open in the other named tab, so this tab's route never
-  // changes and the close-on-navigate effect above never fires.
-  const closeMenus = () => {
-    setOpenCategory(null);
-    setMobileMenuOpen(false);
-  };
 
   // Close mobile menu when clicking outside or pressing Escape
   useEffect(() => {
@@ -339,42 +302,7 @@ export default function Menu({
                       </GlossaryLink>
                     </li>
                   )}
-                  {category.id === 'preferences' &&
-                    !isSupportMode &&
-                    operationsGatewayVisible && (
-                      // The only way into the operations menu (Data Admin,
-                      // Data Quality, Timeseries, the Support console, ...)
-                      // from the end-user menu. Deliberately generic --
-                      // unlike the old "Support" link this replaces, it
-                      // doesn't claim to be end-user help (#7226). Targets
-                      // the first *enabled* operations entry rather than
-                      // always /support, so it never lands on a disabled
-                      // route (<DisabledFeature />) when Support itself is
-                      // turned off but a sibling like Data Admin isn't.
-                      // Opens in the named operations tab (reusing it if
-                      // already open) so the console sits alongside the app
-                      // instead of replacing it (#9575).
-                      <li key="operations-gateway">
-                        <Link
-                          ref={assignFirstFocusable}
-                          role="menuitem"
-                          to={buildPathForMode(
-                            firstOperationsEntry?.mode ?? 'support'
-                          )}
-                          target={OPERATIONS_TAB_NAME}
-                          onClick={closeMenus}
-                          className="block min-h-11 w-full rounded px-3 py-2 text-sm text-[var(--menu-text)]! transition-colors duration-150 hover:bg-[var(--menu-hover-bg)] hover:text-[var(--menu-text-active)]! focus:outline-none focus-visible:ring"
-                        >
-                          {t('app.operationsLink', 'Operations')}
-                          <span aria-hidden="true"> ↗</span>{' '}
-                          <span className="sr-only">
-                            {t('app.opensInSeparateTab', '(opens in a separate tab)')}
-                          </span>
-                        </Link>
-                      </li>
-                    )}
                   {category.id === 'preferences' && effectiveLogout && (
-                    // In the admin menu Logout is a top-level item instead.
                     <li key="logout">
                       <button
                         ref={(element) => assignFirstFocusable(element)}
@@ -392,45 +320,9 @@ export default function Menu({
             </li>
           );
         })}
-        {!isSupportMode && (
-          <li key="advanced-switch" className="w-full sm:ml-auto sm:w-auto">
-            <AdvancedMenuSwitch />
-          </li>
-        )}
-        {isSupportMode && (
-          // The admin menu has a single dropdown, so the way back to the
-          // main app and Logout sit beside it as top-level items rather
-          // than in a "Settings" dropdown of things that aren't settings.
-          // Without the App link the admin menu would strand the user with
-          // no nav path home (#7226). It targets the named app tab, so it
-          // switches back to the app if it's open and opens it if not
-          // (#9575).
-          <li key="back-to-app" className="w-full sm:w-auto">
-            <Link
-              to={buildPathForMode('group', { group: selectedGroup })}
-              target={APP_TAB_NAME}
-              onClick={closeMenus}
-              className={`${TOP_LEVEL_ITEM_CLASS} border-transparent text-[var(--menu-text)]! hover:bg-[var(--menu-hover-bg)] hover:text-[var(--menu-text-active)]!`}
-            >
-              {t('app.userLink')}
-              <span aria-hidden="true"> ↗</span>{' '}
-              <span className="sr-only">
-                {t('app.opensInSeparateTab', '(opens in a separate tab)')}
-              </span>
-            </Link>
-          </li>
-        )}
-        {isSupportMode && effectiveLogout && (
-          <li key="logout" className="w-full sm:w-auto">
-            <button
-              type="button"
-              onClick={effectiveLogout}
-              className={`${TOP_LEVEL_ITEM_CLASS} border-transparent bg-red-500 text-white hover:bg-red-600`}
-            >
-              {t('app.logout')}
-            </button>
-          </li>
-        )}
+        <li key="advanced-switch" className="w-full sm:ml-auto sm:w-auto">
+          <AdvancedMenuSwitch />
+        </li>
       </ul>
       <AppVersion />
     </nav>

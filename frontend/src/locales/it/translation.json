@@ -321,8 +321,6 @@
       "portfolioperformance": "Rendimento del portafoglio",
       "taxAndCash": "Fisco e liquidità"
     },
-    "operationsLink": "Amministrazione",
-    "opensInSeparateTab": "(si apre in una scheda separata)",
     "versionUi": "UI",
     "versionApi": "API",
     "refreshing": "Rinfrescante…",
@@ -338,7 +336,6 @@
     "relativeView": "Vista relativa",
     "research": "Ricerca",
     "supportLink": "Supporto",
-    "userLink": "App",
     "logs": {
       "empty": "Nessun log disponibile.",
       "error": "Impossibile caricare i log.",

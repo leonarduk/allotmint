@@ -321,8 +321,6 @@
       "portfolioperformance": "Portfolio-Wertentwicklung",
       "taxAndCash": "Steuern & Bargeld"
     },
-    "operationsLink": "Verwaltung",
-    "opensInSeparateTab": "(öffnet in einem separaten Tab)",
     "versionUi": "UI",
     "versionApi": "API",
     "refreshing": "Aktualisierung…",
@@ -338,7 +336,6 @@
     "relativeView": "Relative Ansicht",
     "research": "Recherche",
     "supportLink": "Support",
-    "userLink": "App",
     "glossaryLink": "Glossar",
     "logs": {
       "empty": "Keine Protokolle verfügbar.",

@@ -321,8 +321,6 @@
       "portfolioperformance": "Portfolio performance",
       "taxAndCash": "Tax & Cash"
     },
-    "operationsLink": "Admin",
-    "opensInSeparateTab": "(opens in a separate tab)",
     "versionUi": "UI",
     "versionApi": "API",
     "refreshing": "Refreshing…",
@@ -338,7 +336,6 @@
     "relativeView": "Relative view",
     "research": "Instrument Research",
     "supportLink": "Support",
-    "userLink": "App",
     "featureDisabled": "This feature isn't enabled for this application.",
     "returnHome": "Return home",
     "glossaryLink": "Glossary",

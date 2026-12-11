@@ -540,10 +540,10 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     // Internal operations console (login override, data explorer, logs,
     // config, Telegram messaging, ...). It is `section: 'support'` like the
     // other operations routes (timeseries, instrumentadmin, dataadmin,
-    // dataquality, dataexplorer) and shares their 'operations' menuCategory
-    // so it only ever surfaces alongside them once already in the
-    // operations menu, never in the end-user Settings/preferences menu
-    // (#7226). It stays deep-linkable at /support for maintainers.
+    // dataquality, dataexplorer) and shares their 'operations' menuCategory,
+    // so it is listed with them in the Admin dropdown (admins only), never in
+    // the Settings/preferences menu (#7226). It stays deep-linkable at
+    // /support.
     mode: 'support',
     chatPurpose:
       'Admin configuration console: login override, logs, config and messaging.',
@@ -667,8 +667,7 @@ export const pageManifestBySegment = new Map(
 export const MENU_CATEGORY_ORDER: Record<MenuSection, readonly MenuCategory[]> =
   {
     user: ['dashboard', 'insights', 'goals', 'preferences'],
-    // App and Logout render as top-level items in the support menu, so it
-    // has no preferences dropdown.
+    // Listed after the user categories, for the deployment admin only.
     support: ['operations'],
   };
 

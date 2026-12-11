@@ -1,5 +1,4 @@
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
 import DiagnosticsView from '../components/support/DiagnosticsView';
 import SettingsView from '../components/support/SettingsView';
 import StatusView from '../components/support/StatusView';
@@ -9,7 +8,6 @@ import {
   type View,
   VIEWS,
 } from '../components/support/useSupportLocation';
-import { APP_TAB_NAME } from '../tabNames';
 
 function ViewTabs({
   view,
@@ -50,14 +48,6 @@ export default function Support() {
   return (
     <div className="container mx-auto max-w-4xl space-y-6 p-4">
       <header>
-        {/* Switches to the named app tab, opening it if it isn't open (#9575). */}
-        <Link
-          to="/"
-          target={APP_TAB_NAME}
-          className="mb-2 inline-block text-blue-500 hover:underline"
-        >
-          {t('app.userLink')}
-        </Link>
         <h1 className="mb-1 text-2xl font-bold md:text-4xl">
           {t('support.title')}
         </h1>

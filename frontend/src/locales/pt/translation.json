@@ -321,8 +321,6 @@
       "portfolioperformance": "Desempenho da carteira",
       "taxAndCash": "Impostos e dinheiro"
     },
-    "operationsLink": "Administração",
-    "opensInSeparateTab": "(abre em uma aba separada)",
     "versionUi": "UI",
     "versionApi": "API",
     "refreshing": "Atualizando…",
@@ -338,7 +336,6 @@
     "relativeView": "Visão relativa",
     "research": "Pesquisa",
     "supportLink": "Suporte",
-    "userLink": "App",
     "logs": {
       "empty": "Nenhum registro disponível.",
       "error": "Não foi possível carregar os registros.",

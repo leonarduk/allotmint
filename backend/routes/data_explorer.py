@@ -19,12 +19,12 @@ from botocore.exceptions import BotoCoreError, ClientError
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
-from backend.auth import get_current_user
 from backend.common.data_providers import DATA_BUCKET_ENV
 from backend.config import config
 from backend.logging_setup import sanitise_log_value
+from backend.routes._admin import require_deployment_admin
 
-router = APIRouter(prefix="/data-explorer", tags=["data-explorer"], dependencies=[Depends(get_current_user)])
+router = APIRouter(prefix="/data-explorer", tags=["data-explorer"], dependencies=[Depends(require_deployment_admin)])
 logger = logging.getLogger(__name__)
 
 # Preview is capped well below typical request/response body limits so a

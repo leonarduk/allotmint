@@ -321,8 +321,6 @@
       "portfolioperformance": "Rendimiento de la cartera",
       "taxAndCash": "Impuestos y efectivo"
     },
-    "operationsLink": "Administración",
-    "opensInSeparateTab": "(se abre en una pestaña aparte)",
     "versionUi": "UI",
     "versionApi": "API",
     "refreshing": "Actualizando…",
@@ -338,7 +336,6 @@
     "relativeView": "Vista relativa",
     "research": "Investigación",
     "supportLink": "Soporte",
-    "userLink": "App",
     "logs": {
       "empty": "No hay registros disponibles.",
       "error": "No se pudieron cargar los registros.",

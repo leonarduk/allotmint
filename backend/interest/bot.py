@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import logging
 from datetime import date, datetime
-from typing import Any, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional
 
 from backend.bots import runner
 from backend.bots.digest_models import Severity
@@ -32,7 +32,8 @@ from backend.bots.registry import (
     Schedule,
 )
 from backend.bots.run_records import DIGEST_ITEMS_KEY, digest_item, plural
-from backend.interest.accrual import interest_settings
+from backend.bots.stored_output import StoredOutput, parse_day
+from backend.interest.accrual import interest_settings, is_generated_interest
 from backend.interest.generate import (
     ALREADY_BOOKED,
     SKIPPED,
@@ -41,6 +42,7 @@ from backend.interest.generate import (
     account_documents,
     generate_interest,
     read_account_document,
+    read_ledger,
 )
 from backend.logging_setup import sanitise_log_value
 
@@ -88,6 +90,23 @@ class InterestGeneratorBot:
 
     def default_settings(self) -> Dict[str, Any]:
         return {"enabled": True, "cadence": "daily"}
+
+    def latest_stored_output(self, can_view: Callable[[str], bool]) -> Optional[StoredOutput]:
+        """The newest generated interest row among the owners ``can_view`` accepts.
+
+        The date is the row's own: the day its interest period closed.
+        """
+        from backend.common.accounts_store import resolve_store_without_request
+
+        store = resolve_store_without_request()
+        newest: Optional[StoredOutput] = None
+        for owner in filter(can_view, self._owners(store, None)):
+            for account in account_documents(store, owner):
+                for row in read_ledger(store, owner, account):
+                    day = parse_day(row.get("date")) if is_generated_interest(row) else None
+                    if day and (newest is None or day > newest.day):
+                        newest = StoredOutput(day, owner, "Generated interest in the ledger")
+        return newest
 
     def run(self, context: BotRunContext, settings: BotSettings) -> RunResult:
         from backend.common.accounts_store import resolve_store_without_request

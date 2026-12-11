@@ -5188,6 +5188,8 @@ export interface BotRun {
   tokens_in?: number | null;
   tokens_out?: number | null;
   cost_usd?: number | null;
+  /** Not a recorded run: dated from stored output, so only the date is real. */
+  from_stored_output?: boolean;
 }
 
 export interface BotSummary {

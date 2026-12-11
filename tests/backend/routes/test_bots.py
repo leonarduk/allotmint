@@ -320,3 +320,77 @@ def test_page_run_does_not_hide_an_overdue_schedule(fake_trading_bot):
     _page_run()
     settings = fake_trading_bot.settings_model(**fake_trading_bot.default_settings())
     assert runner.is_overdue(fake_trading_bot.default_schedule, settings, runs.list_runs("trading-agent"))
+
+
+@pytest.fixture
+def stored_outputs(tmp_path, monkeypatch):
+    """Readiness reports and generated interest rows for two owners, and no run records (#12050)."""
+
+    from backend.common import accounts_store, investment_plan
+    from backend.interest.accrual import GENERATED_FLAG
+    from backend.retirement import history
+
+    monkeypatch.setenv(history.STORE_ENV, str(tmp_path / "readiness"))
+    monkeypatch.setattr(investment_plan, "plan_owners", lambda data_root: ["alex", "sam"])
+    store = accounts_store.LocalAccountsStore(root=tmp_path / "accounts")
+    monkeypatch.setattr(accounts_store, "resolve_store_without_request", lambda: store)
+    for owner, day in (("alex", "2026-01-05"), ("sam", "2026-02-06")):
+        history.save_run(owner, {"run_date": day})
+        store.ensure_owner(owner)
+        with store.edit_document(owner, "isa.json", default={}) as document:
+            document["holdings"] = []
+        with store.edit_document(owner, "isa_transactions.json", default={}) as ledger:
+            ledger["transactions"] = [
+                {"date": day, "type": "INTEREST", GENERATED_FLAG: True},
+                {"date": "2026-03-01", "type": "INTEREST"},  # real interest: not the bot's output
+                {"date": None, "type": "INTEREST", GENERATED_FLAG: True},
+            ]
+
+
+@pytest.mark.parametrize("bot_id", ["retirement-readiness", "interest-generator"])
+def test_last_run_falls_back_to_dated_stored_output(monkeypatch, stored_outputs, bot_id):
+    last_run = _client(monkeypatch).get(f"/bots/{bot_id}").json()["last_run"]
+    assert last_run["from_stored_output"] is True
+    assert last_run["started_at"].startswith("2026-02-06")
+    assert runs.list_runs(bot_id) == []  # nothing is written
+
+
+@pytest.mark.parametrize("bot_id", ["retirement-readiness", "interest-generator"])
+def test_stored_output_fallback_follows_owner_access(monkeypatch, stored_outputs, bot_id):
+    def only_alex(identity, owner, accounts_root=None):
+        if owner != "alex":
+            raise PermissionDeniedError("no")
+
+    monkeypatch.setattr(bots_route, "ensure_owner_access", only_alex)
+    client = _client(monkeypatch, identity=USER, disable_auth=False)
+    last_run = client.get(f"/bots/{bot_id}").json()["last_run"]
+    assert last_run["owner"] == "alex"
+    assert last_run["started_at"].startswith("2026-01-05")
+
+
+def test_recorded_run_wins_over_stored_output(monkeypatch, stored_outputs):
+    now = datetime.now(timezone.utc)
+    runs.save_run(
+        runs.RunRecord(id="real", bot_id="interest-generator", trigger="manual", status="skipped", started_at=now)
+    )
+    last_run = _client(monkeypatch).get("/bots/interest-generator").json()["last_run"]
+    assert (last_run["id"], last_run["from_stored_output"]) == ("real", False)
+
+
+def test_unreadable_stored_output_does_not_break_the_list(monkeypatch, stored_outputs, caplog):
+    from backend.retirement import history
+
+    def broken(owner):
+        raise OSError("unreadable")
+
+    monkeypatch.setattr(history, "latest_run", broken)
+    by_id = {b["id"]: b for b in _client(monkeypatch).get("/bots").json()}
+    assert by_id["retirement-readiness"]["last_run"] is None
+    assert "Could not read stored output of retirement-readiness" in caplog.text
+
+
+def test_undated_stored_output_is_ignored(monkeypatch, stored_outputs):
+    from backend.retirement import history
+
+    monkeypatch.setattr(history, "latest_run", lambda owner: {"run_date": None})
+    assert _client(monkeypatch).get("/bots/retirement-readiness").json()["last_run"] is None

@@ -50,6 +50,9 @@ class RunRecord(BaseModel):
     # A page's own action on one owner (``runner.record_page_run``), not a run
     # of the job: shown as a run, ignored by the overdue check and the digest.
     from_page: bool = False
+    # Never saved: stands in for a run that was not recorded, dated from output
+    # the bot had already stored (``backend.bots.stored_output``, #12050).
+    from_stored_output: bool = False
 
     @field_validator("started_at", "finished_at")
     @classmethod

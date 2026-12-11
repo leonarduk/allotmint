@@ -144,7 +144,8 @@ def load_owner_transactions(accounts_root: Path, owner: str) -> list[dict[str, A
     for path in sorted(owner_dir.glob("*_transactions.json")):
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError) as exc:
+        # ValueError covers both bad JSON and bytes that are not UTF-8.
+        except (OSError, ValueError) as exc:
             logger.warning("Plan brief skipped %s: %s", sanitise_log_value(path.name), sanitise_log_value(exc))
             continue
         if not isinstance(data, dict):

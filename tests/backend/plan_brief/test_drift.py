@@ -162,6 +162,8 @@ def test_load_owner_transactions_is_read_only(tmp_path):
         json.dumps({"account_type": "ISA", "transactions": [{"date": "2026-01-01", "type": "DEPOSIT"}]})
     )
     (owner_dir / "bad_transactions.json").write_text("{not json")
+    # Not UTF-8: skipped too, so the plan verdict's baseline still loads (#12079).
+    (owner_dir / "latin_transactions.json").write_bytes(b'{"transactions": ["\xa3"]}')
     before = sorted(p.name for p in owner_dir.iterdir())
 
     rows = drift.load_owner_transactions(tmp_path, "alex")

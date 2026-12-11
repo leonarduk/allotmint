@@ -1686,7 +1686,7 @@
       },
       "retirement": {
         "title": "Retirement terms",
-        "intro": "Plain-English meanings of the terms used on Pension Forecast and Tax Tools. Information only, not advice: check your own situation with GOV.UK or a regulated adviser.",
+        "intro": "Plain-English meanings of the terms used on Pension Forecast and Tax & Cash. Information only, not advice: check your own situation with GOV.UK or a regulated adviser.",
         "todaysMoney": {
           "title": "Today's money (real vs nominal)",
           "detail": "Figures in today's money (also called real terms) have inflation taken out, so they show what the amount would buy at today's prices. Nominal figures are the plain future numbers, which will look bigger but buy less. The forecast uses today's money so a number in 2040 can be compared with what you spend now."
@@ -1721,7 +1721,7 @@
         },
         "runway": {
           "title": "Autonomie",
-          "detail": "Les soldes d'aujourd'hui divisés par le budget mensuel actuel du foyer, exprimés en années, avec ou sans le capital retraite. Ni croissance, ni impôt, ni revenu ne sont pris en compte : c'est donc un plancher prudent et non une projection de la durée de votre argent. Pour ce jugement, voyez le verdict de la Prévision de retraite."
+          "detail": "Les soldes d'aujourd'hui divisés par les dépenses mensuelles actuelles du budget du foyer (les lignes payées en ce moment), exprimés en mois (années entre parenthèses), avec ou sans le capital retraite. Ni croissance, ni impôt, ni revenu ne sont pris en compte : c'est donc un plancher prudent et non une projection de la durée de votre argent. Pour ce jugement, voyez le verdict de la Prévision de retraite."
         }
       }
     },

@@ -54,6 +54,16 @@ describe('Retirement glossary (#11890)', () => {
     expect(runway?.detail).not.toMatch(/shortfall/i);
   });
 
+  it('states Runway in months of current spending, as the Forecast does (#12051)', () => {
+    const runway = RETIREMENT_GLOSSARY.find((e) => e.id === 'runway');
+    expect(runway?.detail).toContain('current monthly spending');
+    expect(runway?.detail).toContain('shown in months');
+    for (const locale of [en, de, es, fr, itLocale, pt]) {
+      const { intro } = locale.metricsExplanation.sections.retirement;
+      expect(intro).toContain(en.app.modes.taxAndCash);
+    }
+  });
+
   it.each(Object.entries({ de, es, fr, it: itLocale, pt }))(
     'translates Runway under the name the Pension Forecast uses (%s)',
     (_lang, locale) => {

@@ -875,7 +875,7 @@ export function GlossarySurface({
         <p>
           {t(
             "metricsExplanation.sections.retirement.intro",
-            "Plain-English meanings of the terms used on Pension Forecast and Tax Tools. Information only, not advice: check your own situation with GOV.UK or a regulated adviser."
+            "Plain-English meanings of the terms used on Pension Forecast and Tax & Cash. Information only, not advice: check your own situation with GOV.UK or a regulated adviser."
           )}
         </p>
         <div className="space-y-4">

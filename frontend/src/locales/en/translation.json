@@ -1680,7 +1680,7 @@
       },
       "retirement": {
         "title": "Retirement terms",
-        "intro": "Plain-English meanings of the terms used on Pension Forecast and Tax Tools. Information only, not advice: check your own situation with GOV.UK or a regulated adviser.",
+        "intro": "Plain-English meanings of the terms used on Pension Forecast and Tax & Cash. Information only, not advice: check your own situation with GOV.UK or a regulated adviser.",
         "todaysMoney": {
           "title": "Today's money (real vs nominal)",
           "detail": "Figures in today's money (also called real terms) have inflation taken out, so they show what the amount would buy at today's prices. Nominal figures are the plain future numbers, which will look bigger but buy less. The forecast uses today's money so a number in 2040 can be compared with what you spend now."
@@ -1715,7 +1715,7 @@
         },
         "runway": {
           "title": "Runway",
-          "detail": "Today's balances divided by today's monthly household budget, shown as a number of years, with or without pension pots. It assumes no growth, tax or income, so it is a cautious floor and not a projection of how long your money will last. For that judgement, see the verdict on the Pension Forecast."
+          "detail": "Today's balances divided by the household budget's current monthly spending (the budget lines being paid now), shown in months (with years in brackets), with or without pension pots. It assumes no growth, tax or income, so it is a cautious floor and not a projection of how long your money will last. For that judgement, see the verdict on the Pension Forecast."
         }
       }
     },

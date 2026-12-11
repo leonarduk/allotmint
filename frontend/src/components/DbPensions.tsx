@@ -4,6 +4,7 @@ import type { PensionDbScheme, PensionForecastSettings } from '../api';
 
 const MAX_SCHEMES = 20;
 const MAX_START_AGE = 100;
+const MAX_SURVIVOR_PCT = 100;
 const INPUT_CLASS =
   'w-full rounded-md border border-[var(--surface-card-border)] px-3 py-2 text-sm shadow-sm focus:border-[var(--surface-muted-color)] focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring-color)]';
 
@@ -32,14 +33,18 @@ function NewScheme({
   const [scheme, setScheme] = useState('');
   const [income, setIncome] = useState('');
   const [age, setAge] = useState('');
+  // Optional: blank pays nothing to a surviving partner (#12097).
+  const [survivor, setSurvivor] = useState('');
   const startAge = Number(age);
+  const survivorPct = Number(survivor);
   const valid =
     !disabled &&
     scheme.trim() !== '' &&
     Number(income) > 0 &&
     Number.isInteger(startAge) &&
     startAge > 0 &&
-    startAge <= MAX_START_AGE;
+    startAge <= MAX_START_AGE &&
+    (survivor === '' || (survivorPct >= 0 && survivorPct <= MAX_SURVIVOR_PCT));
 
   const add = () => {
     if (!valid) return;
@@ -47,10 +52,12 @@ function NewScheme({
       name: scheme.trim(),
       annual_income_gbp: Number(income),
       normal_retirement_age: startAge,
+      ...(survivor === '' ? {} : { survivor_pct: survivorPct }),
     });
     setScheme('');
     setIncome('');
     setAge('');
+    setSurvivor('');
   };
   // Enter adds the scheme instead of running the surrounding forecast form.
   const onKeyDown = (event: KeyboardEvent) => {
@@ -62,10 +69,11 @@ function NewScheme({
     { key: 'schemeName', type: 'text', value: scheme, set: setScheme },
     { key: 'income', type: 'number', value: income, set: setIncome },
     { key: 'startAge', type: 'number', value: age, set: setAge },
+    { key: 'survivorPct', type: 'number', value: survivor, set: setSurvivor },
   ] as const;
 
   return (
-    <div className="grid gap-2 sm:grid-cols-[2fr_1fr_1fr_auto] sm:items-end">
+    <div className="grid gap-2 sm:grid-cols-[2fr_1fr_1fr_1fr_auto] sm:items-end">
       {inputs.map((input) => (
         <div key={input.key} className="space-y-1">
           <label
@@ -117,11 +125,17 @@ export default function DbPensions(props: Props) {
           className="flex items-center justify-between gap-3 text-sm text-[var(--surface-card-color)]"
         >
           <span>
-            {t('pensionForecast.dbPension.entry', {
-              scheme: scheme.name,
-              amount: formatMoney(scheme.annual_income_gbp),
-              age: scheme.normal_retirement_age,
-            })}
+            {t(
+              scheme.survivor_pct
+                ? 'pensionForecast.dbPension.entrySurvivor'
+                : 'pensionForecast.dbPension.entry',
+              {
+                scheme: scheme.name,
+                amount: formatMoney(scheme.annual_income_gbp),
+                age: scheme.normal_retirement_age,
+                pct: scheme.survivor_pct,
+              }
+            )}
           </span>
           <button
             type="button"

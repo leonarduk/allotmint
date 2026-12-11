@@ -115,6 +115,8 @@ AREA_PATH_RULES: tuple[tuple[str, frozenset[str]], ...] = (
     # The tax rules copy is written from the backend and checked by pytest, and
     # both suites assert the same golden figures (#12099), so either file needs
     # both. Both rules must precede the `frontend/**` and `tests/**` rules.
+    # `areas_for_path` lowercases the path before matching, so the pattern for
+    # `taxRules.generated.ts` is in lower case on purpose.
     ("frontend/src/utils/taxrules.generated.ts", frozenset({"backend", "frontend"})),
     ("tests/data/tax_rules_golden.json", frozenset({"backend", "frontend"})),
     ("frontend/**", frozenset({"frontend"})),

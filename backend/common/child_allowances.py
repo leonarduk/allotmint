@@ -5,18 +5,15 @@ figures. For an owner who is a child, the adult ISA and pension limits would
 show headroom that does not exist, so ``/tax/allowances`` swaps in the child
 limits below and labels them with their source.
 
-The figures and their source links live in ``backend/common/tax_rules.py``.
-Sources (checked 2026-12):
-- Junior ISA: GOV.UK "Junior Individual Savings Accounts (ISA)" -
-  https://www.gov.uk/junior-individual-savings-accounts/overview - £9,000
-  total across all of a child's Junior ISAs per tax year.
-- Child pension: Finance Act 2004 s.190 "basic amount" -
-  https://www.legislation.gov.uk/ukpga/2004/12/section/190 - tax relief on
-  contributions for someone with no relevant UK earnings (including a child)
-  is capped at £3,600 gross a year (£2,880 paid in, £720 relief at source).
+The figures and their source links are ``junior_isa_limit_gbp`` and
+``child_pension_limit_gbp`` in ``backend/common/tax_rules.py``, whose
+``checked_on`` says when they were last compared with those sources. The Junior
+ISA limit covers all of a child's Junior ISAs in a tax year. The pension limit is
+the Finance Act 2004 s.190 "basic amount": the most gross contribution that gets
+tax relief for someone with no relevant UK earnings, relief at source included.
 
-Information only; not advice. Figures are not indexed, so they apply to every
-tax year here; revisit if the government changes them.
+Information only; not advice. The current figures are applied to whichever tax
+year is asked about; revisit if the government changes them.
 """
 
 from __future__ import annotations

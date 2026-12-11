@@ -332,7 +332,9 @@ class TestAreasForPath:
             # Frontend
             ("frontend/src/main.tsx", {"frontend"}),
             ("frontend/package-lock.json", {"frontend"}),
-            # Shared by both sides: the tax rules copy and its golden figures
+            # Shared by both sides: the tax rules copy and its golden figures.
+            # The capital R is deliberate: rules match the lowercased path, and
+            # unmatched this would fall to `frontend/**` and fail here.
             ("frontend/src/utils/taxRules.generated.ts", {"backend", "frontend"}),
             ("tests/data/tax_rules_golden.json", {"backend", "frontend"}),
             # CDK

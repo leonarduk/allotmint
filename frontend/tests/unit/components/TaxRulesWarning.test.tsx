@@ -13,6 +13,8 @@ describe('out-of-date tax rules warning (#12099)', () => {
   });
 
   it.each([
+    // Before the rules year there is nothing to warn about either.
+    [new Date(2025, 0, 1), null],
     [new Date(2026, 3, 6), null],
     [new Date(2027, 3, 5, 23, 59), null],
     [new Date(2027, 3, 6, 0, 1), '2027/28'],

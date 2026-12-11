@@ -8,6 +8,7 @@ and a fake MCP session, so no network is touched.
 from __future__ import annotations
 
 import json
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -386,3 +387,14 @@ def test_fallback_prose_states_how_the_retirement_verdict_moved(facts):
     assert advice_violations(prose) == []
     assert agent.verdict_sentence(None) is None
     assert "retirement_verdict" in SYSTEM_PROMPT
+
+
+def test_the_briefs_verdict_wording_is_the_screens():
+    """The brief words the verdict change as the Dashboard does in English (#12079)."""
+    locale = Path(__file__).resolve().parents[3] / "frontend" / "src" / "locales" / "en" / "translation.json"
+    screen = json.loads(locale.read_text(encoding="utf-8"))["planVerdict"]
+    assert agent._verdict_outcome({"run_out_year": 2051}) == screen["runsOut"].replace("{{year}}", "2051")
+    assert agent._verdict_outcome({"run_out_year": None, "end_year": 2070}) == screen["lastsTo"].replace(
+        "{{year}}", "2070"
+    )
+    assert {key: f"{label} {{{{amount}}}}" for key, label in agent._VERDICT_PART_LABELS.items()} == screen["part"]

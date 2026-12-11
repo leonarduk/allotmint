@@ -108,7 +108,8 @@ function sinceDate(since: string, locale: string): string {
 /**
  * The verdict change as sentences: the new and old outcome, then the change
  * in the lowest balance split by cause. Information only: it states the
- * figures and gives no advice.
+ * figures and gives no advice. The plan brief's email words the same change
+ * in backend/plan_brief/agent.py (`verdict_sentence`), from the same English.
  */
 export function verdictChangeText(
   t: TFunction,

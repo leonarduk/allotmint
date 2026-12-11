@@ -100,6 +100,9 @@ def fallback_prose(facts: Mapping[str, Any]) -> str:
     return " ".join(parts)
 
 
+# The English the Dashboard shows for the same change (planVerdict in the
+# frontend's en locale, worded by frontend/src/lib/planVerdictChange.ts);
+# tests/backend/plan_brief/test_agent.py keeps the two the same.
 _VERDICT_PART_LABELS = {
     "time": "time passing and recalculation",
     "ledger": "contributions and withdrawals",

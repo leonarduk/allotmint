@@ -79,4 +79,32 @@ export const RETIREMENT_GLOSSARY: readonly RetirementGlossaryEntry[] = [
     detail:
       "Today's balances divided by the household budget's current monthly spending (the budget lines being paid now), shown in months (with years in brackets), with or without pension pots. It assumes no growth, tax or income, so it is a cautious floor and not a projection of how long your money will last. For that judgement, see the verdict on the Pension Forecast.",
   },
+  {
+    id: 'defined-contribution',
+    key: 'definedContribution',
+    title: 'Defined contribution pension',
+    detail:
+      'A pension where the money paid in is invested in your name, such as a SIPP or most workplace pensions. What you get depends on how much was paid in, how the investments did and the charges. A defined benefit pension instead pays a set income based on salary and years of service.',
+  },
+  {
+    id: 'relief-at-source',
+    key: 'reliefAtSource',
+    title: 'Relief at source',
+    detail:
+      'A way of getting tax relief: your contribution comes out of pay after income tax, and the pension provider claims basic-rate relief from HMRC and adds it to your pot. Any higher-rate relief due has to be claimed from HMRC.',
+  },
+  {
+    id: 'net-pay',
+    key: 'netPay',
+    title: 'Net pay arrangement',
+    detail:
+      'A way of getting tax relief: your employer takes your contribution from pay before working out income tax, so relief at your own rate happens through payroll. National Insurance is still charged on that pay.',
+  },
+  {
+    id: 'salary-sacrifice',
+    key: 'salarySacrifice',
+    title: 'Salary sacrifice',
+    detail:
+      'You agree to a lower salary and your employer pays the difference into your pension, so it is not charged income tax or National Insurance. From April 2029 only the first £2,000 a year avoids National Insurance. A lower salary can affect borrowing and some benefits.',
+  },
 ];

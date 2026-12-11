@@ -355,7 +355,8 @@
     "close": "Cerrar",
     "retry": "Reintentar",
     "learnMore": "Más información",
-    "all": "Todos"
+    "all": "Todos",
+    "termHelp": "¿Qué significa {{term}}?"
   },
   "awsCostsAdmin": {
     "title": "Costes de AWS",
@@ -1782,6 +1783,22 @@
         "runway": {
           "title": "Autonomía",
           "detail": "Los saldos de hoy divididos por el gasto mensual actual del presupuesto del hogar (las partidas que se pagan ahora), expresados en meses (con los años entre paréntesis), con o sin los fondos de pensiones. No tiene en cuenta crecimiento, impuestos ni ingresos, así que es un mínimo prudente y no una proyección de cuánto durará su dinero. Para esa valoración, consulte el veredicto de la Previsión de pensión."
+        },
+        "definedContribution": {
+          "title": "Pensión de aportación definida",
+          "detail": "Una pensión en la que el dinero aportado se invierte a su nombre, como una SIPP o la mayoría de las pensiones de empresa. Lo que reciba depende de cuánto se aportó, de cómo fueron las inversiones y de las comisiones. Una pensión de prestación definida paga en cambio una renta fija según el salario y los años de servicio."
+        },
+        "reliefAtSource": {
+          "title": "Relief at source",
+          "detail": "Una forma de obtener la desgravación fiscal: su aportación sale del sueldo después del impuesto sobre la renta, y el proveedor de la pensión reclama a HMRC la desgravación al tipo básico y la añade a su fondo. La desgravación a tipos superiores debe reclamarla usted a HMRC."
+        },
+        "netPay": {
+          "title": "Sistema net pay",
+          "detail": "Una forma de obtener la desgravación fiscal: su empresa descuenta la aportación del sueldo antes de calcular el impuesto sobre la renta, de modo que la desgravación a su tipo se aplica en la nómina. Sobre ese sueldo se sigue pagando National Insurance."
+        },
+        "salarySacrifice": {
+          "title": "Sacrificio salarial",
+          "detail": "Usted acepta un salario menor y su empresa ingresa la diferencia en su pensión, por lo que no paga impuesto sobre la renta ni National Insurance. Desde abril de 2029 solo las primeras £2.000 al año quedan exentas de National Insurance. Un salario menor puede afectar a préstamos y a algunas prestaciones."
         }
       }
     },

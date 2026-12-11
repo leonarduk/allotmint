@@ -33,6 +33,7 @@ import {
 import { savingsVerdictText } from '../lib/savingsVerdictText';
 import { planRows } from '../utils/savedPlan';
 import AnnuitySummary from './AnnuitySummary';
+import GlossaryTerm from './GlossaryTerm';
 import PensionIncomeBreakdownTable from './PensionIncomeBreakdownTable';
 import type { IsaSavings } from '../utils/isaSavings';
 import { DEFAULT_DRAWDOWN, type Drawdown } from '../utils/drawdown';
@@ -286,6 +287,7 @@ function PeopleSummary({
             }),
             pot: formatMoney(forecast.projected_pot_gbp),
           })}
+          {owner === people[0].owner && <GlossaryTerm id="todays-money" />}
           {forecast.state_pension_annual != null &&
             forecast.state_pension_age != null && (
               <span className="block text-xs text-[var(--surface-muted-color)]">

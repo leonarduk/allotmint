@@ -355,7 +355,8 @@
     "close": "Schließen",
     "retry": "Wiederholen",
     "learnMore": "Mehr erfahren",
-    "all": "Alle"
+    "all": "Alle",
+    "termHelp": "Was bedeutet {{term}}?"
   },
   "awsCostsAdmin": {
     "title": "AWS-Kosten",
@@ -1782,6 +1783,22 @@
         "runway": {
           "title": "Reichweite",
           "detail": "Die heutigen Guthaben geteilt durch die aktuellen monatlichen Ausgaben des Haushaltsbudgets (die derzeit gezahlten Posten), angegeben in Monaten (Jahre in Klammern), mit oder ohne Rentenguthaben. Wachstum, Steuern und Einkommen bleiben unberücksichtigt; es ist also eine vorsichtige Untergrenze und keine Prognose, wie lange Ihr Geld reicht. Dafür siehe die Einschätzung in der Rentenprognose."
+        },
+        "definedContribution": {
+          "title": "Beitragsorientierte Rente",
+          "detail": "Eine Rente, bei der die eingezahlten Beiträge in Ihrem Namen angelegt werden, etwa eine SIPP oder die meisten Betriebsrenten. Was Sie erhalten, hängt von den Einzahlungen, der Wertentwicklung und den Kosten ab. Eine leistungsorientierte Rente zahlt dagegen ein festes Einkommen nach Gehalt und Dienstjahren."
+        },
+        "reliefAtSource": {
+          "title": "Relief at Source",
+          "detail": "Eine Art der Steuerentlastung: Ihr Beitrag wird vom Gehalt nach Einkommensteuer gezahlt, und der Rentenanbieter holt die Entlastung zum Basissteuersatz bei HMRC ab und schreibt sie Ihrem Guthaben gut. Eine höhere Entlastung müssen Sie selbst bei HMRC beantragen."
+        },
+        "netPay": {
+          "title": "Net-Pay-Verfahren",
+          "detail": "Eine Art der Steuerentlastung: Ihr Arbeitgeber zieht den Beitrag vom Gehalt ab, bevor die Einkommensteuer berechnet wird, sodass die Entlastung zu Ihrem Steuersatz über die Gehaltsabrechnung erfolgt. Sozialversicherung (National Insurance) fällt auf diesen Lohn weiterhin an."
+        },
+        "salarySacrifice": {
+          "title": "Gehaltsumwandlung",
+          "detail": "Sie vereinbaren ein niedrigeres Gehalt, und Ihr Arbeitgeber zahlt die Differenz in Ihre Rente ein, sodass darauf weder Einkommensteuer noch National Insurance anfällt. Ab April 2029 sind nur noch die ersten £2.000 pro Jahr von National Insurance befreit. Ein niedrigeres Gehalt kann Kredite und manche Leistungen beeinflussen."
         }
       }
     },

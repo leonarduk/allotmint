@@ -30,7 +30,7 @@ describe('DrawdownStrategy', () => {
     expect(screen.getByLabelText(/Savings first, then pension/)).toBeChecked();
     expect(screen.queryByLabelText(/Years to take it over/)).toBeNull();
     expect(screen.getByLabelText(/Personal allowance/)).toHaveValue(12570);
-    expect(screen.getByLabelText(/Lump sum allowance/)).toHaveValue(268275);
+    expect(screen.getByLabelText(/^Lump sum allowance/)).toHaveValue(268275);
   });
 
   it('offers the surplus choice and limit only for the basic-rate order', () => {

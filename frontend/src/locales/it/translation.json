@@ -355,7 +355,8 @@
     "close": "Chiudi",
     "retry": "Riprova",
     "learnMore": "Scopri di più",
-    "all": "Tutti"
+    "all": "Tutti",
+    "termHelp": "Cosa significa {{term}}?"
   },
   "awsCostsAdmin": {
     "title": "Costi AWS",
@@ -1782,6 +1783,22 @@
         "runway": {
           "title": "Autonomia",
           "detail": "I saldi di oggi divisi per la spesa mensile attuale del bilancio familiare (le voci pagate ora), espressi in mesi (con gli anni tra parentesi), con o senza i montanti pensionistici. Non considera crescita, imposte o entrate: è quindi una soglia minima prudente e non una proiezione di quanto dureranno i tuoi soldi. Per questa valutazione, vedi il verdetto della Previsione pensionistica."
+        },
+        "definedContribution": {
+          "title": "Pensione a contribuzione definita",
+          "detail": "Una pensione in cui il denaro versato è investito a suo nome, come una SIPP o la maggior parte delle pensioni aziendali. Quanto riceverà dipende da quanto è stato versato, da come sono andati gli investimenti e dai costi. Una pensione a prestazione definita paga invece un reddito stabilito in base a stipendio e anzianità."
+        },
+        "reliefAtSource": {
+          "title": "Relief at source",
+          "detail": "Un modo di ottenere lo sgravio fiscale: il contributo esce dallo stipendio dopo l'imposta sul reddito, e il gestore della pensione richiede a HMRC lo sgravio all'aliquota base e lo aggiunge al suo montante. Lo sgravio alle aliquote più alte va richiesto a HMRC."
+        },
+        "netPay": {
+          "title": "Sistema net pay",
+          "detail": "Un modo di ottenere lo sgravio fiscale: il datore di lavoro trattiene il contributo dallo stipendio prima di calcolare l'imposta sul reddito, quindi lo sgravio alla sua aliquota avviene in busta paga. Su quello stipendio si paga comunque la National Insurance."
+        },
+        "salarySacrifice": {
+          "title": "Sacrificio salariale",
+          "detail": "Si accetta uno stipendio più basso e il datore di lavoro versa la differenza nella pensione, senza imposta sul reddito né National Insurance. Da aprile 2029 solo le prime £2.000 all'anno evitano la National Insurance. Uno stipendio più basso può incidere su prestiti e alcune prestazioni."
         }
       }
     },

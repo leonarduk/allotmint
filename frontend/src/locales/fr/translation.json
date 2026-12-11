@@ -355,7 +355,8 @@
     "close": "Fermer",
     "retry": "Réessayer",
     "learnMore": "En savoir plus",
-    "all": "Tous"
+    "all": "Tous",
+    "termHelp": "Que signifie {{term}} ?"
   },
   "awsCostsAdmin": {
     "title": "Coûts AWS",
@@ -1782,6 +1783,22 @@
         "runway": {
           "title": "Autonomie",
           "detail": "Les soldes d'aujourd'hui divisés par les dépenses mensuelles actuelles du budget du foyer (les lignes payées en ce moment), exprimés en mois (années entre parenthèses), avec ou sans le capital retraite. Ni croissance, ni impôt, ni revenu ne sont pris en compte : c'est donc un plancher prudent et non une projection de la durée de votre argent. Pour ce jugement, voyez le verdict de la Prévision de retraite."
+        },
+        "definedContribution": {
+          "title": "Pension à cotisations définies",
+          "detail": "Une pension dont les cotisations sont placées à votre nom, comme une SIPP ou la plupart des pensions d'entreprise. Ce que vous recevez dépend des sommes versées, des résultats des placements et des frais. Une pension à prestations définies verse au contraire un revenu fixé selon le salaire et l'ancienneté."
+        },
+        "reliefAtSource": {
+          "title": "Relief at source",
+          "detail": "Une façon d'obtenir l'allègement fiscal : votre cotisation est prélevée sur le salaire après impôt sur le revenu, et le gestionnaire de la pension réclame à HMRC l'allègement au taux de base pour l'ajouter à votre capital. L'allègement aux taux supérieurs doit être réclamé à HMRC."
+        },
+        "netPay": {
+          "title": "Régime net pay",
+          "detail": "Une façon d'obtenir l'allègement fiscal : votre employeur prélève la cotisation sur le salaire avant de calculer l'impôt sur le revenu, l'allègement à votre taux passant donc par la paie. La National Insurance reste due sur ce salaire."
+        },
+        "salarySacrifice": {
+          "title": "Sacrifice salarial",
+          "detail": "Vous acceptez un salaire plus bas et votre employeur verse la différence sur votre pension, sans impôt sur le revenu ni National Insurance. À partir d'avril 2029, seules les premières £2 000 par an échappent à la National Insurance. Un salaire plus bas peut peser sur un emprunt et certaines prestations."
         }
       }
     },

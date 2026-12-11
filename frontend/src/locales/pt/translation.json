@@ -355,7 +355,8 @@
     "close": "Fechar",
     "retry": "Tentar novamente",
     "learnMore": "Saber mais",
-    "all": "Todos"
+    "all": "Todos",
+    "termHelp": "O que significa {{term}}?"
   },
   "awsCostsAdmin": {
     "title": "Custos da AWS",
@@ -1782,6 +1783,22 @@
         "runway": {
           "title": "Autonomia",
           "detail": "Os saldos de hoje divididos pela despesa mensal atual do orçamento familiar (as rubricas pagas agora), expressos em meses (com os anos entre parênteses), com ou sem os fundos de pensões. Não considera crescimento, impostos nem rendimentos, pelo que é um mínimo prudente e não uma projeção de quanto tempo o seu dinheiro vai durar. Para essa avaliação, consulte o veredicto da Previsão de pensão."
+        },
+        "definedContribution": {
+          "title": "Pensão de contribuição definida",
+          "detail": "Uma pensão em que o dinheiro entregue é investido em seu nome, como uma SIPP ou a maioria das pensões de empresa. O que recebe depende do que foi entregue, do desempenho dos investimentos e das comissões. Uma pensão de benefício definido paga antes um rendimento fixado com base no salário e nos anos de serviço."
+        },
+        "reliefAtSource": {
+          "title": "Relief at source",
+          "detail": "Uma forma de obter o benefício fiscal: a sua contribuição sai do salário depois do imposto sobre o rendimento, e o gestor da pensão pede à HMRC o benefício à taxa básica e junta-o ao seu fundo. O benefício às taxas superiores tem de ser pedido à HMRC."
+        },
+        "netPay": {
+          "title": "Regime net pay",
+          "detail": "Uma forma de obter o benefício fiscal: a entidade patronal retira a contribuição do salário antes de calcular o imposto sobre o rendimento, pelo que o benefício à sua taxa é feito no processamento salarial. Sobre esse salário continua a pagar-se National Insurance."
+        },
+        "salarySacrifice": {
+          "title": "Sacrifício salarial",
+          "detail": "Aceita um salário mais baixo e a entidade patronal coloca a diferença na sua pensão, sem imposto sobre o rendimento nem National Insurance. A partir de abril de 2029, só as primeiras £2.000 por ano ficam isentas de National Insurance. Um salário mais baixo pode afetar empréstimos e alguns apoios."
         }
       }
     },

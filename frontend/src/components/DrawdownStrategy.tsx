@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { PensionDrawdownSettings } from '../api';
+import GlossaryTerm from './GlossaryTerm';
 import { MAX_TAX_FREE_YEARS, resolveDrawdown } from '../utils/drawdown';
 
 type Props = {
@@ -106,7 +107,10 @@ export default function DrawdownStrategy({ saved, update, loading }: Props) {
         {t('pensionForecast.drawdown.heading')}
       </legend>
       <div className="space-y-2" role="radiogroup">
-        <p className={LABEL}>{t('pensionForecast.drawdown.taxFreeCash')}</p>
+        <p className={LABEL}>
+          {t('pensionForecast.drawdown.taxFreeCash')}
+          <GlossaryTerm id="tax-free-cash" />
+        </p>
         {radio(
           'tax_free_cash',
           'with_withdrawals',
@@ -197,6 +201,7 @@ export default function DrawdownStrategy({ saved, update, loading }: Props) {
       </div>
       <p className="text-xs text-[var(--surface-muted-color)]">
         {t('pensionForecast.drawdown.helper')}
+        <GlossaryTerm id="lump-sum-allowance" />
       </p>
     </fieldset>
   );

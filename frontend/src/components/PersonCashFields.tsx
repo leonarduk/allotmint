@@ -10,6 +10,7 @@ import { monthlyContributions } from '../utils/pensionContributions';
 import { DEFAULT_PENSION_METHOD } from '../utils/pensionDefaults';
 import DbPensions from './DbPensions';
 import AnnuityFields from './AnnuityFields';
+import GlossaryTerm from './GlossaryTerm';
 import {
   PENSION_METHODS,
   takeHomePay,
@@ -32,6 +33,8 @@ type Props = {
   /** True until the saved list has arrived, so it cannot be replaced unseen. */
   loading: boolean;
   formatMoney: (value: number) => string;
+  /** Explain the pension payment methods, once per page (#12132). */
+  showTerms?: boolean;
 };
 
 /** One person's pay before retirement, and expected lump sums. */
@@ -111,6 +114,13 @@ function PayDeductions(props: Props) {
           </option>
         ))}
       </select>
+      {props.showTerms && (
+        <p className="flex flex-wrap gap-x-3 text-xs text-[var(--surface-muted-color)]">
+          {PENSION_METHODS.map((id) => (
+            <GlossaryTerm key={id} id={id.replace(/_/g, '-')} named />
+          ))}
+        </p>
+      )}
       {pay && (
         <p className="text-sm text-[var(--surface-card-color)]">
           {t('pensionForecast.cash.takeHome', {

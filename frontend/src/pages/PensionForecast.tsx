@@ -35,6 +35,7 @@ import { SliderControl } from "../components/SliderControl";
 import SavingsGrowthControl from "../components/SavingsGrowthControl";
 import PartnerPensionFields from "../components/PartnerPensionFields";
 import PersonCashFields from "../components/PersonCashFields";
+import GlossaryTerm from "../components/GlossaryTerm";
 import ContributionControl, { TaperWarning } from "../components/ContributionControl";
 import PensionIncomeBreakdownTable from "../components/PensionIncomeBreakdownTable";
 import PensionContributionGapNote from "../components/PensionContributionGapNote";
@@ -905,6 +906,7 @@ export default function PensionForecast() {
                 </p>
                 <p className="mt-1 text-xs text-blue-100">
                   {t("pensionForecast.header.includedAccountsHelper")}
+                  <GlossaryTerm id="defined-contribution" />
                 </p>
                 {includedAccounts.length > 0 ? (
                   <ul className="mt-3 flex flex-wrap gap-2">
@@ -1414,6 +1416,7 @@ export default function PensionForecast() {
           </div>
           {owner && (
             <PersonCashFields
+              showTerms
               owner={owner}
               name={ownerName(owner)}
               settings={settings}

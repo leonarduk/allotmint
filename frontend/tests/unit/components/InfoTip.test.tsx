@@ -6,7 +6,9 @@ import InfoTip from '@/components/InfoTip';
 
 describe('InfoTip', () => {
   it('renders a labelled trigger button and keeps the popover closed by default', () => {
-    render(<InfoTip label="What does RSI mean?">RSI measures momentum.</InfoTip>);
+    render(
+      <InfoTip label="What does RSI mean?">RSI measures momentum.</InfoTip>
+    );
 
     const button = screen.getByRole('button', { name: 'What does RSI mean?' });
     expect(button).toHaveAttribute('aria-expanded', 'false');
@@ -16,7 +18,9 @@ describe('InfoTip', () => {
   });
 
   it('opens the popover on click and closes it again on a second click', () => {
-    render(<InfoTip label="What does RSI mean?">RSI measures momentum.</InfoTip>);
+    render(
+      <InfoTip label="What does RSI mean?">RSI measures momentum.</InfoTip>
+    );
 
     const button = screen.getByRole('button', { name: 'What does RSI mean?' });
     fireEvent.click(button);
@@ -27,7 +31,9 @@ describe('InfoTip', () => {
   });
 
   it('closes when Escape is pressed', () => {
-    render(<InfoTip label="What does RSI mean?">RSI measures momentum.</InfoTip>);
+    render(
+      <InfoTip label="What does RSI mean?">RSI measures momentum.</InfoTip>
+    );
 
     const button = screen.getByRole('button', { name: 'What does RSI mean?' });
     fireEvent.click(button);
@@ -38,7 +44,9 @@ describe('InfoTip', () => {
   });
 
   it('does not render a "Learn more" link when no `to` is given', () => {
-    render(<InfoTip label="What does RSI mean?">RSI measures momentum.</InfoTip>);
+    render(
+      <InfoTip label="What does RSI mean?">RSI measures momentum.</InfoTip>
+    );
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
 
@@ -73,10 +81,7 @@ describe('InfoTip', () => {
               </InfoTip>
             }
           />
-          <Route
-            path="/metrics-explained"
-            element={<div>glossary page</div>}
-          />
+          <Route path="/metrics-explained" element={<div>glossary page</div>} />
         </Routes>
       </MemoryRouter>
     );
@@ -97,7 +102,9 @@ describe('InfoTip', () => {
     );
 
     expect(() =>
-      fireEvent.click(screen.getByRole('button', { name: 'What does RSI mean?' }))
+      fireEvent.click(
+        screen.getByRole('button', { name: 'What does RSI mean?' })
+      )
     ).not.toThrow();
   });
 
@@ -155,5 +162,27 @@ describe('InfoTip', () => {
     );
     const results = await axe(container);
     expect(results).toHaveNoViolations();
+  });
+
+  it('moves a popover near the right edge back onto the screen', () => {
+    const root = document.documentElement;
+    Object.defineProperty(root, 'clientWidth', {
+      configurable: true,
+      value: 375,
+    });
+    render(
+      <InfoTip label="What does RSI mean?">RSI measures momentum.</InfoTip>
+    );
+    const button = screen.getByRole('button');
+    button.parentElement!.getBoundingClientRect = () =>
+      ({ left: 300, top: 500 }) as DOMRect;
+    const popover = document.getElementById(
+      button.getAttribute('aria-controls')!
+    )!;
+    Object.defineProperty(popover, 'offsetWidth', { value: 262 });
+    fireEvent.click(button);
+    // 300 + 262 + 8 overruns the 375px screen by 195.
+    expect(popover).toHaveStyle({ left: '-195px' });
+    Reflect.deleteProperty(root, 'clientWidth');
   });
 });

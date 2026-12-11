@@ -11,6 +11,7 @@ import CombinedPensionCashflow, {
   YearAgeTick,
 } from '@/components/CombinedPensionCashflow';
 import { DEFAULT_DRAWDOWN, type Drawdown } from '@/utils/drawdown';
+import { TAX_RULES, TAX_RULES_TAX_YEAR } from '@/utils/taxRules.generated';
 import type { Budget } from '@/utils/expenses';
 import { buildCashflowCsv } from '@/lib/pensionCashflowCsv';
 import { buildCashflow, type CashflowPerson } from '@/utils/pensionCashflow';
@@ -163,6 +164,54 @@ describe('CombinedPensionCashflow', () => {
       expect(text).not.toContain('25% of each draw');
       expect(text).not.toContain('replaces');
     });
+  });
+
+  // #12130: one headed group per topic, one line per assumption.
+  it('lists the assumptions under five headings', () => {
+    const { getByTestId, getByRole } = renderWithI18n(
+      <CombinedPensionCashflow
+        people={[person()]}
+        targetAnnual={30000}
+        isas={{ total: 0 }}
+        formatMoney={(value) => `£${value.toFixed(2)}`}
+      />
+    );
+    expect(
+      getByRole('heading', { name: 'What the cashflow assumes' })
+    ).toBeInTheDocument();
+    // Exact counts, so a line cannot be dropped unnoticed.
+    const groups = [
+      ['moneyValues', 'Money values', 'at 2% a year inflation', 7],
+      ['tax', 'Tax', `${TAX_RULES_TAX_YEAR} rates for England`, 7],
+      [
+        'tax',
+        'Tax',
+        `From ${TAX_RULES.sacrificeNiCapFromYear.value} only £${TAX_RULES.sacrificeNiCapGbp.value.toFixed(2)} a year of salary sacrifice`,
+        7,
+      ],
+      ['withdrawalOrder', 'Withdrawal order', 'Order: savings pay', 2],
+      [
+        'planEnds',
+        'When one plan ends',
+        `ended before age ${TAX_RULES.inheritedTaxedFromAge.value}`,
+        3,
+      ],
+      ['notModelled', 'Not modelled', 'Real pay rises are not modelled.', 1],
+    ] as const;
+    for (const [id, heading, line, count] of groups) {
+      const group = getByTestId(`assumptions-${id}`);
+      expect(group.querySelector('h4')).toHaveTextContent(heading);
+      expect(group.querySelectorAll('li')).toHaveLength(count);
+      // 14 px: readable on a phone.
+      expect(group.closest('section')).toHaveClass('text-sm');
+      expect(group).toHaveTextContent(line);
+    }
+    expect(getByTestId('assumptions-moneyValues')).toHaveTextContent(
+      'then retirement spending of £30000.00 a year'
+    );
+    expect(getByTestId('assumptions-withdrawalOrder')).toHaveTextContent(
+      'Change it under “How you take your pension”.'
+    );
   });
 
   it('says which income figures are before and after tax (#11964)', () => {

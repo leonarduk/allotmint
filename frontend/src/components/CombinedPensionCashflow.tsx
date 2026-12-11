@@ -28,6 +28,7 @@ import { downloadCashflowCsv } from '../lib/pensionCashflowCsv';
 import { savingsVerdictText } from '../lib/savingsVerdictText';
 import { planRows } from '../utils/savedPlan';
 import AnnuitySummary from './AnnuitySummary';
+import CashflowAssumptions from './CashflowAssumptions';
 import CashflowTable, { TABLE_ID } from './CashflowTable';
 import GlossaryTerm from './GlossaryTerm';
 import ChartText from './ChartText';
@@ -48,8 +49,6 @@ import SeverityNote, { type NoteLevel } from './SeverityNote';
 import type { IsaSavings } from '../utils/isaSavings';
 import { DEFAULT_DRAWDOWN, type Drawdown } from '../utils/drawdown';
 import { savingsGrowthText } from '../utils/savingsGrowth';
-import { TAX_RULES_TAX_YEAR } from '../utils/taxRules.generated';
-import { drawdownRules } from '../utils/drawdownRules';
 import {
   monthlyExpenses,
   mortgageLinesAfter,
@@ -245,40 +244,16 @@ export default function CombinedPensionCashflow({
       />
       <CashflowTable rows={rows} people={people} formatMoney={formatMoney} />
       <EstateNote rows={rows} people={people} formatMoney={formatMoney} />
-      <p className="text-xs text-[var(--surface-muted-color)]">
-        {t('pensionForecast.combine.assumptions', {
-          // Budget lines start and end, so no single figure is where
-          // retirement spending starts (#11955).
-          spendingNote: t(
-            budget?.expense_items?.length
-              ? 'pensionForecast.combine.spendingByLines'
-              : 'pensionForecast.combine.spendingByTarget',
-            { target: formatExact(notesAnnual(budget, targetAnnual)) }
-          ),
-          inflation: people[0].forecast.inflation_pct ?? 0,
-          taxYear: TAX_RULES_TAX_YEAR,
-          ...drawdownRules(t, drawdown, formatExact),
-          savingsRule: t(
-            savingsGrowthPct === undefined
-              ? 'pensionForecast.savingsGrowth.ruleFlat'
-              : 'pensionForecast.savingsGrowth.ruleRate',
-            { rate: savingsGrowthPct }
-          ),
-        })}
-      </p>
+      <CashflowAssumptions
+        inflationPct={people[0].forecast.inflation_pct ?? 0}
+        targetAnnual={targetAnnual}
+        budget={budget}
+        drawdown={drawdown}
+        savingsGrowthPct={savingsGrowthPct}
+        formatMoney={formatExact}
+      />
     </div>
   );
-}
-
-/**
- * The yearly spending the notes quote: budget lines to the penny, as the
- * runway shows them (#12013), otherwise the retirement target.
- */
-function notesAnnual(budget: Budget | undefined, targetAnnual: number) {
-  const monthly = budget?.expense_items?.length
-    ? monthlyExpenses(budget)
-    : undefined;
-  return monthly === undefined ? targetAnnual : monthly * 12;
 }
 
 function PeopleSummary({

@@ -761,6 +761,17 @@ describe('savings growth (#12057)', () => {
     expect(first.savingsGrowth).toBeCloseTo((9000 * 1.05) / 1.02 - 9000);
   });
 
+  it('grows a part year by only the share still to come', () => {
+    const today = new Date(2026, 6, 2);
+    const [first] = buildCashflow(saver(), 1000, 2026, undefined, 10000, {
+      today,
+      savingsGrowthPct: 5,
+    });
+    // 2 July to 31 December is 183 of 2026's 365 days.
+    const left = first.balance! - first.savingsGrowth!;
+    expect(first.balance).toBeCloseTo(left * (1.05 / 1.02) ** (183 / 365));
+  });
+
   it('does not grow a balance below zero', () => {
     const rows = rowsAt(5, 500);
     expect(rows[0].balance).toBe(-500);

@@ -130,7 +130,7 @@ def test_cashflow_keeps_budget_lines_in_retirement():
     assert rows[3]["spending"] == pytest.approx(400 * 12)
 
 
-def test_savings_growth_never_grows_a_negative_balance():
+def test_savings_growth_applies_above_zero_only():
     person = calc.CashflowPerson(
         owner="alex",
         forecast={

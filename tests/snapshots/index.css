@@ -484,3 +484,22 @@ body {
 select {
     max-width: 100%;
 }
+
+/* A form's controls are at least 44px high on a phone (#12131). */
+@media (max-width: 767px) {
+    .touch-targets
+        :is(button, select, textarea, summary, input:not([type="radio"], [type="checkbox"])) {
+        min-height: 44px;
+    }
+
+    .touch-targets label:has(> input:is([type="radio"], [type="checkbox"])) {
+        min-height: 44px;
+        align-items: center;
+    }
+
+    .touch-targets a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+    }
+}

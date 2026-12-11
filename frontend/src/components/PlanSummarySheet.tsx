@@ -280,7 +280,9 @@ export default function PlanSummarySheet({
   whatIfs: WhatIfLine[] | null;
 }) {
   const { t, i18n } = useTranslation();
-  const date = new Date().toLocaleDateString(i18n.language, {
+  // UK order in English, as the key dates below are written.
+  const locale = i18n.language === 'en' ? 'en-GB' : i18n.language;
+  const date = new Date().toLocaleDateString(locale, {
     day: 'numeric',
     month: 'long',
     year: 'numeric',

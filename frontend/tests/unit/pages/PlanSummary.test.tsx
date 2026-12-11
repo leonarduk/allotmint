@@ -251,7 +251,7 @@ describe('plan summary (#12100)', () => {
       'Retirement plan summary: Alex Example + Sam Example'
     );
     expect(sheet).toHaveTextContent(
-      'Prepared October 6, 2026, using UK pension figures for 2026/27.'
+      'Prepared 6 October 2026, using UK pension figures for 2026/27.'
     );
     const assumptions = within(sheet).getByTestId('plan-summary-assumptions');
     expect(assumptions).toHaveTextContent('inflation at 2% a year');

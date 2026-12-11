@@ -33,6 +33,17 @@ import {
 import { savingsVerdictText } from '../lib/savingsVerdictText';
 import { planRows } from '../utils/savedPlan';
 import AnnuitySummary from './AnnuitySummary';
+import ChartText from './ChartText';
+import {
+  cashflowSummary,
+  wealthSummary,
+  withdrawalSummary,
+} from '../lib/chartSummaries';
+import {
+  chartTickStyle,
+  chartTooltipProps,
+  moneyAxisProps,
+} from '../lib/chartTheme';
 import PensionIncomeBreakdownTable from './PensionIncomeBreakdownTable';
 import type { IsaSavings } from '../utils/isaSavings';
 import { DEFAULT_DRAWDOWN, type Drawdown } from '../utils/drawdown';
@@ -46,6 +57,7 @@ import {
 
 const PERSON_COLOURS = ['#2563eb', '#10b981'];
 const CELL = 'whitespace-nowrap px-3 py-2 text-right';
+const TABLE_ID = 'pension-cashflow-table';
 
 type FormatMoney = (value: number) => string;
 
@@ -522,7 +534,7 @@ export function YearAgeTick({
         y={0}
         dy={10}
         textAnchor="middle"
-        fill="#6b7280"
+        fill="var(--surface-muted-color)"
         fontSize={11}
       >
         {year}
@@ -533,7 +545,7 @@ export function YearAgeTick({
           y={0}
           dy={23}
           textAnchor="middle"
-          fill="#9ca3af"
+          fill="var(--surface-muted-color)"
           fontSize={10}
         >
           {ages}
@@ -668,14 +680,19 @@ function CashflowChart({
           minWidth={1}
           minHeight={1}
         >
-          <ComposedChart data={points}>
+          <ComposedChart
+            data={points}
+            aria-label={t('charts.cashflowLabel')}
+            aria-describedby="pension-cashflow-summary"
+          >
             <XAxis
               dataKey="year"
               height={44}
               tick={<YearAgeTick agesByYear={agesByYear} />}
             />
-            <YAxis />
+            <YAxis {...moneyAxisProps} />
             <Tooltip
+              cursor={chartTooltipProps.cursor}
               content={
                 <CashflowTooltip points={points} formatMoney={formatMoney} />
               }
@@ -713,6 +730,11 @@ function CashflowChart({
           </ComposedChart>
         </ResponsiveContainer>
       </div>
+      <ChartText
+        id="pension-cashflow-summary"
+        summary={cashflowSummary(t, rows, formatMoney)}
+        tableHref={`#${TABLE_ID}`}
+      />
       {drawdown.order === 'savings_first' && (
         <p className="text-xs text-[var(--surface-muted-color)]">
           {t('pensionForecast.cash.savingsFirst')}
@@ -766,10 +788,17 @@ function WithdrawalChart({
           minWidth={1}
           minHeight={1}
         >
-          <ComposedChart data={data}>
-            <XAxis dataKey="year" />
-            <YAxis />
-            <Tooltip formatter={(value) => formatMoney(Number(value))} />
+          <ComposedChart
+            data={data}
+            aria-label={t('pensionForecast.drawdown.chartHeading')}
+            aria-describedby="pension-withdrawal-summary"
+          >
+            <XAxis dataKey="year" tick={chartTickStyle} />
+            <YAxis {...moneyAxisProps} />
+            <Tooltip
+              {...chartTooltipProps}
+              formatter={(value) => formatMoney(Number(value))}
+            />
             <Legend />
             {series.map(([key, name, fill]) => (
               <Bar
@@ -783,6 +812,11 @@ function WithdrawalChart({
           </ComposedChart>
         </ResponsiveContainer>
       </div>
+      <ChartText
+        id="pension-withdrawal-summary"
+        summary={withdrawalSummary(t, rows, formatMoney)}
+        tableHref={`#${TABLE_ID}`}
+      />
     </section>
   );
 }
@@ -861,10 +895,18 @@ function WealthChart({
           minWidth={1}
           minHeight={1}
         >
-          <ComposedChart data={data} stackOffset="sign">
-            <XAxis dataKey="year" />
-            <YAxis />
-            <Tooltip formatter={(value) => formatMoney(Number(value))} />
+          <ComposedChart
+            data={data}
+            stackOffset="sign"
+            aria-label={t('pensionForecast.wealth.heading')}
+            aria-describedby="pension-wealth-summary"
+          >
+            <XAxis dataKey="year" tick={chartTickStyle} />
+            <YAxis {...moneyAxisProps} />
+            <Tooltip
+              {...chartTooltipProps}
+              formatter={(value) => formatMoney(Number(value))}
+            />
             <Legend />
             {people.map((person, i) => (
               <Bar
@@ -898,6 +940,11 @@ function WealthChart({
           </ComposedChart>
         </ResponsiveContainer>
       </div>
+      <ChartText
+        id="pension-wealth-summary"
+        summary={wealthSummary(t, rows, people, formatMoney)}
+        tableHref={`#${TABLE_ID}`}
+      />
       {mortgage && mortgageStart && (
         <p className="text-xs text-[var(--surface-muted-color)]">
           {mortgageClear
@@ -978,6 +1025,10 @@ function CashflowTable({
     (row) => row.taxFreeDrawn + row.taxableDrawn > 0
   );
   const showAnnuity = rows.some((row) => row.annuityIncome);
+  // Whose pots the pots chart stacks, so the table holds its figures too.
+  const potOwners = people.filter((person) =>
+    rows.some((row) => potLeft(row, person.owner) >= 0.5)
+  );
   const columns = [
     ...people.map((person) => ({ key: person.owner, label: person.name })),
     { key: 'lumpSum', label: t('pensionForecast.cash.lumpColumn') },
@@ -994,12 +1045,20 @@ function CashflowTable({
     { key: 'spending', label: t('pensionForecast.cash.spending') },
     { key: 'net', label: t('pensionForecast.cash.net') },
     { key: 'balance', label: t('pensionForecast.cash.balance') },
+    ...potOwners.map((person) => ({
+      key: `pot_${person.owner}`,
+      label: t('pensionForecast.wealth.pensionFor', { name: person.name }),
+    })),
   ];
   const optional = (value: number | null) =>
     value === null ? '—' : formatMoney(value);
   const amount = (value: number) => (value >= 0.5 ? formatMoney(value) : '—');
   return (
-    <div className="max-h-96 overflow-auto rounded-2xl bg-[var(--surface-card-bg)] p-4 shadow-sm">
+    <div
+      id={TABLE_ID}
+      tabIndex={-1}
+      className="max-h-96 scroll-mt-4 overflow-auto rounded-2xl bg-[var(--surface-card-bg)] p-4 shadow-sm"
+    >
       <table className="min-w-full text-sm text-[var(--surface-card-color)]">
         <caption className="mb-2 text-left text-lg font-semibold">
           {t(
@@ -1054,6 +1113,11 @@ function CashflowTable({
               >
                 {optional(settledAmount(row.balance))}
               </td>
+              {potOwners.map((person) => (
+                <td key={person.owner} className={CELL}>
+                  {amount(potLeft(row, person.owner))}
+                </td>
+              ))}
               <td className="whitespace-nowrap px-3 py-2 text-right">
                 <button
                   type="button"
@@ -1072,6 +1136,10 @@ function CashflowTable({
       </table>
     </div>
   );
+}
+
+function potLeft(row: CashflowRow, owner: string) {
+  return row.pensionPots.find((pot) => pot.owner === owner)?.balance ?? 0;
 }
 
 function PersonCell({

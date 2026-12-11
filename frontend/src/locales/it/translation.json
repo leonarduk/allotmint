@@ -4,6 +4,21 @@
     "delayed": "Ritardato {{time}}",
     "close": "Chiusura {{date}}"
   },
+  "charts": {
+    "viewAsTable": "Mostra come tabella",
+    "age": "Età",
+    "runDate": "Data del test",
+    "incomeLabel": "Reddito annuo da pensione per età",
+    "cashflowLabel": "Entrate e spese del nucleo familiare per anno",
+    "trendLabel": "Reddito reale massimo sostenibile per test",
+    "incomeSummary": "Dai {{from}} ai {{to}} anni, la pensione statale e quella a prestazione definita arrivano fino a {{state}} all'anno e il reddito dal fondo fino a {{pot}} all'anno.",
+    "cashflowSummary": "Dal {{from}} al {{to}}, il denaro in entrata ogni anno, compresi i versamenti una tantum e i risparmi usati, va da {{low}} a {{high}}, a fronte di spese fino a {{spending}} all'anno.",
+    "cashflowSummaryNoSpend": "Dal {{from}} al {{to}}, il denaro in entrata ogni anno, compresi i versamenti una tantum e i risparmi usati, va da {{low}} a {{high}}.",
+    "withdrawalSummary": "Dal {{from}} al {{to}} si prelevano in tutto {{total}} da pensioni e risparmi; il massimo, {{peak}}, nel {{peakYear}}.",
+    "wealthSummary": "Fondi pensione e risparmi insieme passano da {{start}} nel {{from}} a {{end}} nel {{to}}, con un massimo di {{peak}} nel {{peakYear}}.",
+    "wealthSummaryPotsOnly": "I risparmi non sono noti, quindi si contano solo i fondi pensione: da {{start}} nel {{from}} a {{end}} nel {{to}}, con un massimo di {{peak}} nel {{peakYear}}.",
+    "trendSummary": "In {{runs}} test dal {{from}} al {{to}}, il reddito reale annuo massimo è passato da {{start}} a {{end}}."
+  },
   "accountManagement": {
     "unknownUser": "Non esiste l'utente \"{{value}}\", quindi ne viene mostrato un altro.",
     "unknownAccount": "Questo utente non ha il conto \"{{value}}\", quindi ne viene mostrato un altro.",
@@ -5058,7 +5073,9 @@
       "cashdrag": "Cash Drag: see how much idle cash you hold and what it earns compared with the rates its account allows.",
       "rebalance": "Strategy: compare your current mix of investments with a target allocation.",
       "glossary": "Unfamiliar words such as today’s money, tax-free cash or runway are explained in the retirement terms section of the glossary.",
-      "glossaryLink": "Open the retirement terms"
+      "glossaryLink": "Open the retirement terms",
+      "setup": "La configurazione guidata chiede, un passo alla volta, i dati che usa la previsione e termina sullo stato del piano.",
+      "setupLink": "Configura il tuo piano"
     }
   },
   "firstRunHelp": {
@@ -5066,7 +5083,9 @@
     "openHelp": "Apri Guida e primi passi",
     "dismiss": "Ho capito, non mostrare più",
     "showGuide": "Mostra guida",
-    "hideGuide": "Nascondi guida"
+    "hideGuide": "Nascondi guida",
+    "setup": "Configura il tuo piano",
+    "setupIntro": "Alcune domande sui dati che usa la previsione di pensionamento. Ogni passo si può saltare."
   },
   "sinceLastVisit": {
     "title": "Dalla tua ultima visita",
@@ -6373,7 +6392,11 @@
     "gapsLoading": "Verifica dei dati…",
     "noGaps": "Nessun dato mancante o non aggiornato trovato.",
     "gaps": {
-      "notSaved": "Non ci sono impostazioni di previsione salvate, quindi si usano i valori predefiniti della pagina.",
+      "noAccounts": "Non ci sono conti registrati per {{name}}.",
+      "noDob": "La data di nascita di {{name}} non è registrata, e senza di essa la previsione non può essere calcolata.",
+      "noRetirementAge": "Non c'è un'età di pensionamento prevista salvata per {{name}}, quindi la previsione usa la sua età della pensione statale.",
+      "noBudget": "Non c'è un bilancio salvato, quindi la previsione presume una spesa di {{amount}} al mese.",
+      "noStatePension": "Non c'è una previsione della pensione statale salvata per {{name}}, quindi la previsione presume la nuova pensione statale piena di {{amount}} all'anno.",
       "unreadRecords": "{{name}} ha documenti pensionistici che la previsione non legge.",
       "account": "{{account}}: {{flags}}. Posizioni aggiornate: {{updated}}, ultima transazione: {{transaction}}, ultima riconciliazione: {{reconciled}}.",
       "contributionsBelow": "I contributi pensionistici registrati di {{name}} in questo anno fiscale ({{recorded}}) sono inferiori al piano fino a oggi ({{planned}}).",
@@ -6388,8 +6411,134 @@
       "readiness": "Esegui il test di preparazione",
       "accounts": "Vedi conti",
       "charges": "Vedi commissioni dei fondi",
+      "setup": "Apri la configurazione",
       "timeline": "Vedi le date chiave"
     },
     "infoOnly": "Solo a scopo informativo: il risultato della previsione con le impostazioni salvate, non una consulenza."
+  },
+  "planSetup": {
+    "title": "Configura il tuo piano",
+    "intro": "Questi passi chiedono i dati che usa la previsione di pensionamento, mostrano ciò che è già registrato e terminano sullo stato del piano. Ogni passo si può saltare, e nulla viene salvato finché non scegli «Salva e continua».",
+    "infoOnly": "Solo informazioni: la configurazione registra dati e non dà consigli.",
+    "loading": "Caricamento dei dati registrati…",
+    "loadFailed": "Non è stato possibile caricare i dati registrati: {{error}}",
+    "readOnly": "Questi dati sono di sola lettura, quindi qui non si può salvare nulla.",
+    "saveFailed": "Non salvato: {{error}}",
+    "saving": "Salvataggio…",
+    "saveAndContinue": "Salva e continua",
+    "continue": "Continua",
+    "skip": "Salta questo passo",
+    "back": "Indietro",
+    "stepOf": "Passo {{number}} di {{total}}",
+    "recordedHeading": "Registrato ora",
+    "progressLabel": "Passi della configurazione",
+    "outcome": {
+      "done": "Fatto",
+      "skipped": "Saltato",
+      "notVisited": "Non visitato"
+    },
+    "links": {
+      "accounts": "Apri Conti",
+      "forecast": "Apri la previsione pensionistica"
+    },
+    "steps": {
+      "you": {
+        "title": "Chi sei",
+        "intro": "Scegli chi sei tra i membri del nucleo familiare. Le pagine con i dati di una persona si apriranno poi su di te in questo browser."
+      },
+      "accounts": {
+        "title": "Conti",
+        "intro": "La previsione parte dai valori dei conti registrati a tuo nome."
+      },
+      "ages": {
+        "title": "Data di nascita ed età di pensionamento",
+        "intro": "Da queste la previsione calcola la tua età, la tua età della pensione statale e gli anni fino al pensionamento."
+      },
+      "budget": {
+        "title": "Bilancio familiare",
+        "intro": "Quanto spende la famiglia ora e in pensione. La previsione confronta il reddito con questa spesa."
+      },
+      "pensions": {
+        "title": "Pensioni",
+        "intro": "I fondi pensione, le pensioni a prestazione definita e la pensione statale si sommano ciascuno al reddito in pensione nella previsione."
+      },
+      "partner": {
+        "title": "Partner",
+        "intro": "Pianifica da solo o insieme a un altro adulto del nucleo familiare, così che la previsione li combini."
+      }
+    },
+    "you": {
+      "noUsers": "Non ci sono ancora membri del nucleo familiare registrati.",
+      "users": "Membri del nucleo familiare: {{names}}.",
+      "current": "Configurazione per: {{name}}.",
+      "question": "Chi sei?",
+      "choose": "Scegli chi sei.",
+      "addUsers": "I membri del nucleo familiare si aggiungono e si rimuovono nella pagina Conti.",
+      "needsUser": "Ogni passaggio registra dati su un membro del nucleo familiare, quindi i passaggi iniziano quando ne viene aggiunto uno."
+    },
+    "accounts": {
+      "none": "Non ci sono conti registrati per {{name}}.",
+      "count_one": "C'è {{count}} conto registrato per {{name}}:",
+      "count_other": "Ci sono {{count}} conti registrati per {{name}}:",
+      "how": "I conti si aggiungono nella pagina Conti, dove le transazioni di ogni conto si possono inserire a mano o importare da un file CSV."
+    },
+    "ages": {
+      "dob": "Data di nascita: {{date}}.",
+      "noDob": "Non c'è una data di nascita registrata. Senza di essa la previsione non può essere calcolata.",
+      "statePensionAge": "Età della pensione statale: {{age}}.",
+      "retirementAge": "Età di pensionamento prevista: {{age}}.",
+      "noRetirementAge": "Non c'è un'età di pensionamento prevista salvata, quindi la previsione usa l'età della pensione statale.",
+      "dobLabel": "Data di nascita",
+      "retirementAgeLabel": "Età di pensionamento prevista",
+      "retirementAgeHelp": "Se lasciata vuota, la previsione usa l'età della pensione statale.",
+      "badDob": "Inserisci una data di nascita tra il 1º gennaio 1900 e oggi.",
+      "badAge": "Inserisci un'età intera da {{min}} a {{max}}."
+    },
+    "budget": {
+      "noSpending": "Non c'è una spesa attuale registrata.",
+      "spending": "Spesa attuale: {{amount}} al mese.",
+      "spendingLines_one": "Spesa attuale: {{amount}} al mese, da {{count}} voce di bilancio.",
+      "spendingLines_other": "Spesa attuale: {{amount}} al mese, da {{count}} voci di bilancio.",
+      "shared": "Il bilancio è condiviso con {{name}} e salvato per entrambi.",
+      "retirement": "Spesa in pensione: {{amount}} al mese.",
+      "noRetirement": "Non c'è una spesa in pensione salvata, quindi la previsione usa {{amount}} al mese.",
+      "retirementFromLines": "Con le voci di bilancio, la spesa in pensione segue le voci.",
+      "retirementLabel": "Spesa in pensione (£/mese)",
+      "retirementHelp": "Se lasciata vuota, la previsione usa la spesa attuale, o {{amount}} al mese se non ne è registrata nessuna.",
+      "badAmount": "Inserisci un importo di 0 o più."
+    },
+    "pensions": {
+      "contributions": "Contributi pensionistici: {{own}} al mese da te e {{employer}} al mese da un datore di lavoro.",
+      "contributionsDefault": "Non ci sono contributi pensionistici salvati, quindi la previsione usa {{own}} al mese da te e {{employer}} al mese da un datore di lavoro.",
+      "contributionsNeedSalary": "I contributi pensionistici sono impostati come quota dello stipendio, e non è inserito alcuno stipendio.",
+      "schemes": "Pensioni a prestazione definita: {{list}}.",
+      "noSchemes": "Non ci sono pensioni a prestazione definita registrate.",
+      "noStatePension": "Non c'è una previsione della pensione statale salvata, quindi la previsione presume la nuova pensione statale piena di {{amount}} all'anno.",
+      "statePension": "Pensione statale: {{amount}} all'anno, senza data della previsione registrata.",
+      "statePensionAsOf": "Pensione statale: {{amount}} all'anno, da una previsione del {{date}}.",
+      "pots": "I fondi pensione sono i conti pensionistici nella pagina Conti; i contributi si impostano nella previsione pensionistica.",
+      "statePensionHeading": "Previsione della pensione statale",
+      "amountLabel": "Pensione statale (£/anno)",
+      "dateLabel": "Data della previsione",
+      "statePensionHelp": "L'importo annuo e la data di una previsione della pensione statale su gov.uk/check-state-pension. Se lasciata vuota, la previsione presume la nuova pensione statale piena di {{amount}} all'anno.",
+      "badAmount": "Inserisci un importo di 0 o più.",
+      "badDate": "La data della previsione non può essere nel futuro.",
+      "dateNeedsAmount": "Inserisci l'importo di quella previsione o cancellane la data."
+    },
+    "partner": {
+      "alone": "Pianifica da solo",
+      "planningAlone": "Si pianifica da soli.",
+      "together": "Si pianifica insieme a {{name}}.",
+      "question": "Pianifica da solo o insieme a:",
+      "noOthers": "In questo nucleo familiare non è registrato un altro adulto, quindi il piano è per una persona.",
+      "theirInputs": "La data di nascita, l'età di pensionamento e le pensioni di un partner si registrano eseguendo questa configurazione per lui."
+    },
+    "finish": {
+      "title": "Lo stato del tuo piano",
+      "short": "Stato del piano",
+      "intro": "Questo è lo stato del piano salvato, con ciò che manca ancora. Ogni passo si può riaprire.",
+      "stillMissing": "Manca ancora",
+      "openStep": "Apri {{step}}"
+    }
   }
 }

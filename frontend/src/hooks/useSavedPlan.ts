@@ -3,6 +3,7 @@ import type { OwnerSummary } from '../types';
 import { loadSavedPlan, type SavedPlan } from '../utils/savedPlan';
 import { pensionSettingsSaved } from './usePensionSettings';
 import { usePlanGaps, type PlanGap, type PlanPerson } from './usePlanGaps';
+import { planPeople } from './useSavedPlanStatus';
 
 /**
  * `owner`'s saved plan, run as Pension Forecast runs it, with the people in it
@@ -35,14 +36,9 @@ export function useSavedPlan(
   }, [owner, owners]);
   const saved = result?.owner === owner ? result : null;
   const ready = saved?.kind === 'ready' ? saved : null;
+  // As the plan status builds them, so both check the same inputs (#12078).
   const people = useMemo(
-    () =>
-      ready
-        ? [ready.owner, ready.partner].filter(Boolean).map((id) => ({
-            owner: id,
-            name: owners.find((o) => o.owner === id)?.full_name?.trim() || id,
-          }))
-        : [],
+    () => (ready ? planPeople([ready.owner, ready.partner], owners) : []),
     [ready, owners]
   );
   const gapBase = useMemo(
@@ -51,6 +47,7 @@ export function useSavedPlan(
         ? {
             owner: ready.owner,
             settings: ready.settings,
+            partnerSettings: ready.partnerSettings,
             people,
             forecasts: ready.forecasts,
           }

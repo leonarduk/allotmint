@@ -117,6 +117,8 @@ describe('RetirementReadinessCard', () => {
     expect(
       screen.getByTestId('retirement-readiness-trend')
     ).toBeInTheDocument();
+    expect(screen.getByText(/^Across \d+ test runs from/)).toBeInTheDocument();
+    expect(screen.getByText('View as table')).toBeInTheDocument();
     expect(
       screen.getByTestId('retirement-readiness-attribution')
     ).toHaveTextContent('2030-01-15');

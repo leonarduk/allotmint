@@ -42,6 +42,26 @@ function choosePlacement(
   return spaceAbove >= popoverHeight + POPOVER_GAP_PX ? 'above' : 'below';
 }
 
+/** Widest the popover gets; mirrors `max-width` in InfoTip.module.css. */
+const POPOVER_MAX_WIDTH_PX = 288;
+
+/**
+ * How far to move the popover (zero or leftwards from the trigger) so a tip
+ * near the right edge of a phone screen stays readable (#12132).
+ */
+function horizontalShift(
+  trigger: HTMLElement,
+  popover: HTMLElement | null
+): number {
+  const viewport = document.documentElement.clientWidth;
+  if (!viewport) return 0;
+  const width =
+    popover?.offsetWidth || Math.min(POPOVER_MAX_WIDTH_PX, viewport * 0.7);
+  const { left } = trigger.getBoundingClientRect();
+  const overflow = left + width + POPOVER_GAP_PX - viewport;
+  return overflow > 0 ? -Math.min(overflow, left) : 0;
+}
+
 /**
  * A small "what does this mean?" affordance for jargon-heavy labels across
  * the app (see #7006 for its original home in the Plot HUD, #7230 for its
@@ -53,6 +73,7 @@ function choosePlacement(
 export default function InfoTip({ label, children, to }: InfoTipProps) {
   const [open, setOpen] = useState(false);
   const [placement, setPlacement] = useState<Placement>('above');
+  const [shift, setShift] = useState(0);
   const popoverId = useId();
   const rootRef = useRef<HTMLSpanElement>(null);
   const popoverRef = useRef<HTMLSpanElement>(null);
@@ -62,10 +83,7 @@ export default function InfoTip({ label, children, to }: InfoTipProps) {
     if (!open) return undefined;
 
     function handlePointerDown(event: globalThis.MouseEvent) {
-      if (
-        rootRef.current &&
-        !rootRef.current.contains(event.target as Node)
-      ) {
+      if (rootRef.current && !rootRef.current.contains(event.target as Node)) {
         setOpen(false);
       }
     }
@@ -86,6 +104,7 @@ export default function InfoTip({ label, children, to }: InfoTipProps) {
   function updatePlacement() {
     if (!rootRef.current) return;
     setPlacement(choosePlacement(rootRef.current, popoverRef.current));
+    setShift(horizontalShift(rootRef.current, popoverRef.current));
   }
 
   return (
@@ -117,6 +136,7 @@ export default function InfoTip({ label, children, to }: InfoTipProps) {
         id={popoverId}
         ref={popoverRef}
         data-placement={placement}
+        style={shift ? { left: shift } : undefined}
         className={`${styles.infoTipPopover} ${
           open ? styles.infoTipPopoverOpen : ''
         }`}

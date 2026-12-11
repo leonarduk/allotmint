@@ -18,6 +18,7 @@ import {
 } from '../utils/savedPlan';
 import { isSetupGap } from '../utils/setupGaps';
 import type { PensionForecastSettings } from '../api';
+import GlossaryTerm from './GlossaryTerm';
 import HowWorkedOut from './HowWorkedOut';
 import PlanVerdictWorking from './PlanVerdictWorking';
 import { RETIREMENT_TIMELINE_ID } from './RetirementTimeline';
@@ -300,7 +301,13 @@ export function RestsOn({
               amount: formatPlanMoney(plan.targetAnnual / 12),
             })}
       </li>
-      <li>{savingsGrowthText(t, plan.savingsGrowthPct)}</li>
+      <li>
+        {savingsGrowthText(t, plan.savingsGrowthPct)}
+        {/* Undefined means held flat: the wording with "today's money". */}
+        {plan.savingsGrowthPct === undefined && (
+          <GlossaryTerm id="todays-money" />
+        )}
+      </li>
     </ul>
   );
 }

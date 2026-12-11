@@ -212,6 +212,7 @@ def _person_plan(
         salary_gross=person.settings.current_salary_annual,
         pension_method=method,
         lump_sums=tuple(person.settings.lump_sums or ()),
+        other_income=tuple(person.settings.other_income or ()),
         db_pensions=tuple(values["db_pensions"]),
     )
     take_home = None
@@ -322,6 +323,7 @@ def _household_view(
         or "error" in isas
         or isas.get("total_gbp", 0.0) > 0
         or bool(first.lump_sums)
+        or bool(first.other_income)
     )
     return {
         "retirement_spending_annual_gbp": target_annual,

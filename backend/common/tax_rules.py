@@ -61,6 +61,8 @@ class TaxRules:
 
     # Pensions.
     pension_annual_allowance_gbp: Rule
+    #: The limit once taxable money has been drawn flexibly from a pension.
+    money_purchase_annual_allowance_gbp: Rule
     taper_threshold_income_gbp: Rule
     taper_adjusted_income_gbp: Rule
     taper_minimum_allowance_gbp: Rule
@@ -100,6 +102,7 @@ _SALARY_SACRIFICE = (
     "salary-sacrifice-reform-for-pension-contributions"
 )
 _ANNUAL_ALLOWANCE = "https://www.gov.uk/tax-on-your-private-pension/annual-allowance"
+_PENSION_RATES = "https://www.gov.uk/government/publications/rates-and-allowances-pension-schemes/pension-schemes-rates"
 _TAPERED_ALLOWANCE = "https://www.gov.uk/guidance/pension-schemes-work-out-your-tapered-annual-allowance"
 _LUMP_SUM = "https://www.gov.uk/tax-on-your-private-pension/lump-sum-allowance"
 _DEATH_BENEFITS = "https://www.gov.uk/tax-on-pension-death-benefits"
@@ -135,6 +138,7 @@ RULES_2026_27 = TaxRules(
     sacrifice_ni_cap_from_year=_in_2026_27(2029, _SALARY_SACRIFICE),
     sacrifice_ni_cap_gbp=_in_2026_27(2_000, _SALARY_SACRIFICE),
     pension_annual_allowance_gbp=_in_2026_27(60_000, _ANNUAL_ALLOWANCE),
+    money_purchase_annual_allowance_gbp=_in_2026_27(10_000, _PENSION_RATES),
     taper_threshold_income_gbp=_in_2026_27(200_000, _TAPERED_ALLOWANCE),
     taper_adjusted_income_gbp=_in_2026_27(260_000, _TAPERED_ALLOWANCE),
     taper_minimum_allowance_gbp=_in_2026_27(10_000, _TAPERED_ALLOWANCE),

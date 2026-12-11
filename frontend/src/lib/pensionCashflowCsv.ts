@@ -30,6 +30,9 @@ export function priceBasisLabel(people: CashflowPerson[]): string {
     : 'nominal (no inflation)';
 }
 
+/** Which of the other-income columns a plan needs. */
+type OtherColumns = { other: boolean; paidIn: boolean };
+
 /**
  * The chart's columns, so the file can be checked against what it plots: each
  * person's take-home income and the tax taken from it, then the household's
@@ -39,7 +42,8 @@ export function priceBasisLabel(people: CashflowPerson[]): string {
 function headerFor(
   people: CashflowPerson[],
   annuities: boolean,
-  growth: boolean
+  growth: boolean,
+  { other, paidIn }: OtherColumns
 ): string[] {
   return [
     'year',
@@ -53,6 +57,8 @@ function headerFor(
     'savings_used',
     'pension_tax_free',
     'pension_taxable',
+    ...(other ? ['other_income'] : []),
+    ...(paidIn ? ['pension_paid_in'] : []),
     ...(annuities ? ['annuity_income', 'annuity_purchase'] : []),
     'total_income',
     'spending',
@@ -81,8 +87,12 @@ export function buildCashflowCsv(
   const annuities = rows.some((row) => row.annuityIncome || purchased(row));
   // Likewise growth, which explains a balance moving by more than `net`.
   const growth = rows.some((row) => row.savingsGrowth);
+  const columns = {
+    other: rows.some((row) => row.otherIncome),
+    paidIn: rows.some((row) => row.potContributions),
+  };
   const lines = [
-    headerFor(people, annuities, growth).map(escapeCell).join(','),
+    headerFor(people, annuities, growth, columns).map(escapeCell).join(','),
   ];
   const basis = priceBasisLabel(people);
   for (const row of rows) {
@@ -99,6 +109,10 @@ export function buildCashflowCsv(
       escapeCell(money(row.savingsUsed)),
       escapeCell(money(row.taxFreeDrawn)),
       escapeCell(money(row.taxableDrawn)),
+      ...(columns.other ? [escapeCell(money(row.otherIncome ?? 0))] : []),
+      ...(columns.paidIn
+        ? [escapeCell(money(row.potContributions ?? 0))]
+        : []),
       ...(annuities
         ? [
             escapeCell(money(row.annuityIncome ?? 0)),
@@ -237,6 +251,17 @@ export function buildYearCsv(row: CashflowRow, basis?: string): string {
       'Pension withdrawn taxable',
       money(row.taxableDrawn),
     ],
+    ...(row.potContributions
+      ? [
+          [
+            row.year,
+            'summary',
+            '',
+            'Paid into pension from earnings',
+            money(row.potContributions),
+          ],
+        ]
+      : []),
     ...(purchased(row)
       ? [
           [

@@ -1,10 +1,14 @@
 import { useTranslation } from 'react-i18next';
 import type { PensionIncomeBreakdown } from '../api';
 
-const SOURCES: Array<[keyof PensionIncomeBreakdown, string]> = [
+type Breakdown = PensionIncomeBreakdown & { other_income_annual?: number };
+
+const SOURCES: Array<[keyof Breakdown, string]> = [
   ['state_pension_annual', 'state'],
   ['defined_benefit_annual', 'definedBenefit'],
   ['defined_contribution_annual', 'definedContribution'],
+  // Shown only for a plan that has some (#12127).
+  ['other_income_annual', 'otherIncome'],
 ];
 
 // Narrow padding on phones, where the Share column gives way to a line under
@@ -22,7 +26,7 @@ const percentFormatter = new Intl.NumberFormat(undefined, {
 
 type Props = {
   heading: string;
-  breakdown: PensionIncomeBreakdown;
+  breakdown: Breakdown;
   total: number | null;
   retirementAge: number | null;
   statePensionAge: number | null;
@@ -69,7 +73,9 @@ export default function PensionIncomeBreakdownTable({
           </tr>
         </thead>
         <tbody>
-          {SOURCES.map(([key, source]) => {
+          {SOURCES.filter(
+            ([key]) => key !== 'other_income_annual' || breakdown[key]
+          ).map(([key, source]) => {
             const annual = Number(breakdown[key] ?? 0);
             const share =
               total && total > 0

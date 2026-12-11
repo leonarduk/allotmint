@@ -490,16 +490,20 @@ function Warnings({
   const lasts = !negative && !unknown;
   const note = (level: NoteLevel, text: string) => ({ level, text });
   const warnings = [
-    ...rows.flatMap((row) =>
-      row.emptied.map((owner) =>
-        note(
-          lasts ? 'info' : 'check',
-          t(`pensionForecast.combine.${lasts ? 'potDrawn' : 'potEmpty'}`, {
-            name: nameOf(owner),
-            year: row.year,
-          })
+    // Contributions from earnings refill a pot that can empty again the next
+    // year, so a run of such years is warned about once, at its start.
+    ...rows.flatMap((row, i) =>
+      row.emptied
+        .filter((owner) => !rows[i - 1]?.emptied.includes(owner))
+        .map((owner) =>
+          note(
+            lasts ? 'info' : 'check',
+            t(`pensionForecast.combine.${lasts ? 'potDrawn' : 'potEmpty'}`, {
+              name: nameOf(owner),
+              year: row.year,
+            })
+          )
         )
-      )
     ),
     negative &&
       note(
@@ -613,6 +617,12 @@ export function CashflowTooltip({
             'taxableDrawn',
             t('pensionForecast.cash.pensionTaxable'),
             point.taxableDrawn
+          )}
+        {point.otherIncome !== undefined &&
+          line(
+            'otherIncome',
+            t('pensionForecast.otherIncome.column'),
+            point.otherIncome
           )}
         {point.annuityIncome !== undefined &&
           line(

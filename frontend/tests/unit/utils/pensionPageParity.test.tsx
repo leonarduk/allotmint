@@ -130,6 +130,7 @@ describe('pension page parity with the backend', () => {
         contributionAnnual: p.contribution_annual,
         pensionMethod: p.pension_method,
         lumpSums: p.lump_sums,
+        otherIncome: p.other_income,
         dbPensions: p.db_pensions,
       }));
       const rows = buildCashflow(
@@ -158,6 +159,10 @@ describe('pension page parity with the backend', () => {
           net: row.net,
           balance: row.balance,
           gap: row.gap,
+          ...(row.otherIncome ? { other_income: row.otherIncome } : {}),
+          ...(row.potContributions
+            ? { pot_contributions: row.potContributions }
+            : {}),
         }))
       ).toEqual(item.expected_rows);
       expect(incomeMilestones(rows).map((row) => row.year)).toEqual(

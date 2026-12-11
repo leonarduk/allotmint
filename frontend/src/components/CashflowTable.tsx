@@ -83,6 +83,7 @@ function columnsFor(
     (row) => row.taxFreeDrawn + row.taxableDrawn > 0
   );
   const showAnnuity = rows.some((row) => row.annuityIncome);
+  const showOther = rows.some((row) => row.otherIncome);
   // Whose pots the pots chart stacks, so the table holds its figures too.
   const potOwners = people.filter((person) =>
     rows.some((row) => potLeft(row, person.owner) >= 0.5)
@@ -123,6 +124,15 @@ function columnsFor(
             key: 'taxable',
             label: label('pensionTaxable'),
             cell: (row: CashflowRow) => amount(row.taxableDrawn),
+          },
+        ]
+      : []),
+    ...(showOther
+      ? [
+          {
+            key: 'other',
+            label: t('pensionForecast.otherIncome.column'),
+            cell: (row: CashflowRow) => amount(row.otherIncome ?? 0),
           },
         ]
       : []),

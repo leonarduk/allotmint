@@ -128,6 +128,7 @@ export function cashflowPerson(
     contributionAnnual: monthlyContributions(saved).own * 12,
     pensionMethod: saved.pension_method ?? DEFAULT_PENSION_METHOD,
     lumpSums: saved.lump_sums,
+    otherIncome: saved.other_income,
     dbPensions: saved.db_pensions,
     annuity: saved.annuity,
   };
@@ -180,6 +181,8 @@ export function planHasCashflow(
     !('total' in isas) ||
     isas.total > 0 ||
     settings.lump_sums !== undefined ||
+    // An empty list is no income, as the backend counts it.
+    Boolean(settings.other_income?.length) ||
     settings.annuity !== undefined ||
     people.some((person) => person.forecast.projected_pot_gbp > 0)
   );

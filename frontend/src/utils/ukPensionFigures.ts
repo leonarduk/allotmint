@@ -10,11 +10,14 @@ export const UK_PENSION_FIGURES_TAX_YEAR = TAX_RULES_TAX_YEAR;
  * Pension annual allowance: the most that can be paid into pensions in a tax
  * year with tax relief -- your contributions (including tax relief) and your
  * employer's combined. It is lower for very high earners (the taper below),
- * and the £10,000 money purchase annual allowance applies once a pension has
- * been flexibly accessed, which the form mentions but doesn't model.
+ * and the money purchase annual allowance below applies once a pension has
+ * been flexibly accessed. The form only mentions that; the cashflow applies it
+ * to contributions from earnings after retirement (#12127).
  */
 export const PENSION_ANNUAL_ALLOWANCE_GBP =
   TAX_RULES.pensionAnnualAllowanceGbp.value;
+export const MONEY_PURCHASE_ANNUAL_ALLOWANCE_GBP =
+  TAX_RULES.moneyPurchaseAnnualAllowanceGbp.value;
 export const PENSION_MONTHLY_ALLOWANCE_GBP = PENSION_ANNUAL_ALLOWANCE_GBP / 12;
 
 /**

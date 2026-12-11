@@ -128,6 +128,17 @@ function PersonInputs({ person }: { person: CashflowPerson }) {
               : none,
           ],
           [
+            t('pensionForecast.otherIncome.column'),
+            list(
+              (person.otherIncome ?? []).map(
+                (item) =>
+                  `${item.label}: ${formatPlanMoney(item.amount)} (${t(
+                    `pensionForecast.otherIncome.types.${item.type}`
+                  )}, ${item.start_year ?? '—'}–${item.end_year ?? '—'})`
+              )
+            ),
+          ],
+          [
             field('lumpSums'),
             list(
               (person.lumpSums ?? []).map(

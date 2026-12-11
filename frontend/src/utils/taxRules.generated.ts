@@ -91,6 +91,12 @@ export const TAX_RULES = {
     taxYear: '2026/27',
     source: 'https://www.gov.uk/tax-on-your-private-pension/annual-allowance',
   },
+  moneyPurchaseAnnualAllowanceGbp: {
+    value: 10000,
+    taxYear: '2026/27',
+    source:
+      'https://www.gov.uk/government/publications/rates-and-allowances-pension-schemes/pension-schemes-rates',
+  },
   taperThresholdIncomeGbp: {
     value: 200000,
     taxYear: '2026/27',

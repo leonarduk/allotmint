@@ -241,6 +241,15 @@ def test_saved_annuity_is_noted_as_not_modelled(accounts):
     _save(accounts, "alex", {"annuity": annuity})
     notes = plan.household_plan("alex", accounts, identity=None)["notes"]
     assert any("annuity that this plan does not model" in note for note in notes)
+    assert not any("joint-life" in note for note in notes)
+
+
+def test_saved_joint_life_share_is_named_in_the_annuity_note(accounts):
+    """The backend has no annuity model, so a joint-life share is named as left out (#12097)."""
+    annuity = {"price_gbp": 1000, "annual_income_gbp": 60, "start_age": 66, "increase": "none", "joint_life_pct": 50}
+    _save(accounts, "alex", {"annuity": annuity})
+    notes = plan.household_plan("alex", accounts, identity=None)["notes"]
+    assert any("the 50% joint-life share it would pay a surviving partner" in note for note in notes)
 
 
 def test_saved_savings_growth_grows_the_cashflow_balance(accounts):

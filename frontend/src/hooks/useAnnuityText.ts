@@ -18,10 +18,19 @@ export function useAnnuityText() {
       rate: impliedRatePct(annuity).toFixed(2),
     });
     const cash = annuity.tax_free_cash_gbp;
-    return cash === undefined
-      ? entry
-      : `${entry} ${t('pensionForecast.annuity.taxFreeAsked', {
-          amount: formatMoney(cash),
-        })}`;
+    const parts = [entry];
+    if (cash !== undefined) {
+      parts.push(
+        t('pensionForecast.annuity.taxFreeAsked', { amount: formatMoney(cash) })
+      );
+    }
+    if (annuity.joint_life_pct) {
+      parts.push(
+        t('pensionForecast.annuity.jointLifeEntry', {
+          pct: annuity.joint_life_pct,
+        })
+      );
+    }
+    return parts.join(' ');
   };
 }

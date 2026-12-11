@@ -51,10 +51,11 @@ describe('buildCashflowCsv', () => {
       [
         '"year","Alex age","Alex status","Alex income","Alex tax","lump_sums",' +
           '"savings_used","pension_tax_free","pension_taxable","total_income",' +
-          '"spending","net","savings_balance","pension_pot","price_basis"',
+          '"spending","net","savings_balance","pension_pot","estate_estimate",' +
+          '"inheritance_tax_estimate","price_basis"',
         '"2026","60","retired","24000.50","0.00","0.00","5999.50","0.00","0.00",' +
-          '"24000.50","30000.00","-5999.50","50000.00","100000.00",' +
-          '"nominal (no inflation)"',
+          '"24000.50","30000.00","-5999.50","50000.00","100000.00","50000.00",' +
+          '"0.00","nominal (no inflation)"',
         '',
       ].join('\r\n')
     );
@@ -87,7 +88,7 @@ describe('buildCashflowCsv', () => {
     );
 
     expect(csv).toContain(
-      '"5999.50","0.00","0.00","24000.50","","","","100000.00",' +
+      '"5999.50","0.00","0.00","24000.50","","","","100000.00","","",' +
         '"nominal (no inflation)"'
     );
   });
@@ -110,6 +111,21 @@ describe('buildCashflowCsv', () => {
     expect(buildYearCsv(itemisedRow({ balance: -5 }))).toContain(
       '"Savings balance","-5.00"'
     );
+  });
+
+  it('adds the estimated estate and inheritance tax, pots counted from 2027 (#12097)', () => {
+    const before = buildCashflowCsv(
+      [row({ year: 2026, balance: 300000, pensionPot: 200000 })],
+      [person('Alex')]
+    );
+    const after = buildCashflowCsv(
+      [row({ year: 2027, balance: 300000, pensionPot: 200000 })],
+      [person('Alex')]
+    );
+
+    expect(before).toContain('"200000.00","300000.00","0.00","nominal');
+    // 500,000 less one 325,000 nil-rate band, at 40%.
+    expect(after).toContain('"200000.00","500000.00","70000.00","nominal');
   });
 
   it('keeps a comma in a name inside one cell', () => {

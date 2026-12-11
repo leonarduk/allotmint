@@ -101,11 +101,7 @@ function useAssumptionGroups({
     },
     {
       id: 'notModelled',
-      lines: [
-        line('noInheritanceTax'),
-        line('noSurvivorPensions'),
-        line('noRealPayRises'),
-      ],
+      lines: [line('noRealPayRises')],
     },
   ];
 }

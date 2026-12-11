@@ -12,6 +12,7 @@ from backend.common.data_loader import load_person_metadata
 from backend.common.pension import (
     DEFAULT_INFLATION_PCT,
     _age_from_dob,
+    dc_pension_pot_accounts,
     dc_pension_pot_gbp,
     forecast_pension,
     pension_access_age,
@@ -310,6 +311,7 @@ def forecast_for_owner(
     except FileNotFoundError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     pension_pot = dc_pension_pot_gbp(portfolio.get("accounts", []))
+    pot_accounts = dc_pension_pot_accounts(portfolio.get("accounts", []))
 
     db_pensions = _parse_db_pensions(db_pension or [])
     if db_income_annual is not None and db_normal_retirement_age is not None:
@@ -348,6 +350,7 @@ def forecast_for_owner(
             "current_age": current_age,
             "dob": dob,
             "pension_pot_gbp": pension_pot,
+            "pension_pot_accounts": pot_accounts,
             # A pension recorded in this metadata file is not read, so the page
             # has to say it is missing from the pot (#11572).
             "unread_pension_records": unread_pension_records(resolve_owner_directory(accounts_root, owner)),

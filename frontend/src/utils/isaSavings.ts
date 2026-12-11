@@ -1,4 +1,6 @@
 import { getPortfolio } from '../api';
+import { accountInput, type AccountInput } from './accountInputs';
+import { pensionAccountKind } from './accountTypes';
 import { nonPensionSavings } from './nonPensionSavings';
 const isJuniorIsa = (accountType: string): boolean =>
   accountType
@@ -7,16 +9,24 @@ const isJuniorIsa = (accountType: string): boolean =>
     .split(/[^a-z0-9]+/)
     .includes('jisa');
 
-export type IsaSavings = { total: number } | { error: string };
+export type IsaSavings =
+  /** `accounts` are the ones added into `total` (#12098). */
+  { total: number; accounts?: AccountInput[] } | { error: string };
 
-async function isaValue(owner: string): Promise<number> {
+async function isaAccounts(owner: string) {
   const portfolio = await getPortfolio(owner);
   // Same classifier as the household snapshot, so a non-ISA savings account
   // counted there is not silently dropped from the forecast's starting balance.
   // A Junior ISA belongs to the child, so it is not the holder's own savings.
-  return nonPensionSavings(
-    portfolio.accounts.filter((account) => !isJuniorIsa(account.account_type))
-  ).total;
+  const counted = portfolio.accounts.filter(
+    (account) =>
+      !isJuniorIsa(account.account_type) &&
+      pensionAccountKind(account.account_type) === 'other'
+  );
+  return {
+    total: nonPensionSavings(counted).total,
+    accounts: counted.map((account) => accountInput(account, owner)),
+  };
 }
 
 /**
@@ -25,8 +35,11 @@ async function isaValue(owner: string): Promise<number> {
  */
 export async function isaSavings(owners: string[]): Promise<IsaSavings> {
   try {
-    const values = await Promise.all(owners.map(isaValue));
-    return { total: values.reduce((sum, value) => sum + value, 0) };
+    const owned = await Promise.all(owners.map(isaAccounts));
+    return {
+      total: owned.reduce((sum, item) => sum + item.total, 0),
+      accounts: owned.flatMap((item) => item.accounts),
+    };
   } catch (ex) {
     return { error: ex instanceof Error ? ex.message : String(ex) };
   }

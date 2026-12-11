@@ -143,6 +143,17 @@ def test_turning_it_off_forgets_the_last_high_when_nobody_else_has_it_on(publish
     assert len(published) == 2
 
 
+def test_by_default_it_checks_every_listed_portfolio_with_its_performance(monkeypatch, published):
+    store.set_drawdown_threshold("alice", 0.1)
+    monkeypatch.setattr("backend.common.portfolio_loader.list_portfolios", lambda: [_owner("alice")])
+    performance = _performance({"alice": _history(100, 120, 100)})
+    monkeypatch.setattr("backend.common.portfolio_utils.compute_owner_performance", performance)
+
+    [alert] = pdd.check_portfolio_drawdown_alerts()
+    assert alert["owner"] == "alice"
+    assert performance.calls == [("alice", pdd.WINDOW_DAYS)]
+
+
 def test_an_entry_under_the_owners_email_wins_over_one_under_its_id(published):
     store.set_drawdown_threshold("alice", 0.1)
     store.set_drawdown_threshold("alice@example.com", None)  # turned off by the signed-in identity
@@ -175,6 +186,19 @@ def test_a_failed_publish_is_retried_next_refresh(monkeypatch, published):
     assert pdd.check_portfolio_drawdown_alerts([_owner("alice")], performance) == []
     monkeypatch.setattr(common_alerts, "publish_alert", published.append)
     assert len(pdd.check_portfolio_drawdown_alerts([_owner("alice")], performance)) == 1
+
+
+def test_the_stores_default_to_the_data_bucket_then_to_data(monkeypatch, tmp_path):
+    monkeypatch.delenv("ALERT_TRIGGERS_URI", raising=False)
+    monkeypatch.setenv("DATA_BUCKET", "example-bucket")
+    assert store._uri("ALERT_TRIGGERS_URI", "alerts/alert_triggers.json", "alert_triggers.json") == (
+        "s3://example-bucket/alerts/alert_triggers.json"
+    )
+    monkeypatch.delenv("DATA_BUCKET")
+    monkeypatch.setattr(store.config, "repo_root", tmp_path)
+    assert store._uri("ALERT_TRIGGERS_URI", "alerts/alert_triggers.json", "alert_triggers.json") == (
+        f"file://{tmp_path / 'data' / 'alert_triggers.json'}"
+    )
 
 
 @pytest.mark.parametrize(("value", "expected"), [(0.15, 0.15), (0, None), (0.95, None), (None, None), (True, None)])

@@ -830,3 +830,21 @@ def test_refresh_prices_survives_a_failing_owner_alert_check(
         prices.refresh_prices()
     assert logged in caplog.text
     assert later == [True]
+
+
+def test_refresh_prices_survives_failing_price_triggers(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog):
+    """Price trigger problems are logged and the later alert checks still run (#12080 kept this)."""
+    _stub_refresh_prices(tmp_path, monkeypatch)
+
+    def boom(prices_by_ticker):
+        raise RuntimeError("triggers unreadable")
+
+    later: list[bool] = []
+    monkeypatch.setattr(prices.price_triggers, "evaluate", boom)
+    monkeypatch.setattr(prices, "check_portfolio_drawdown_alerts", lambda: later.append(True))
+    import logging
+
+    with caplog.at_level(logging.ERROR):
+        prices.refresh_prices()
+    assert "Price trigger evaluation failed" in caplog.text
+    assert later == [True]

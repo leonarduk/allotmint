@@ -136,6 +136,19 @@ def test_a_failed_publish_is_retried_next_refresh(monkeypatch, published):
     assert len(_check(_portfolio("alice", AAA=0.25))) == 1
 
 
+def test_a_failed_publish_of_a_new_threshold_keeps_the_last_alert_reported(monkeypatch, published):
+    """Already flagged at 10%; the 5% alert fails, so the 10% one stays remembered and 5% is retried."""
+    _check(_portfolio("alice", AAA=0.25))
+    remembered = store.load_state(cba.SECTION)
+
+    def unavailable(alert):
+        raise RuntimeError("store unavailable")
+
+    monkeypatch.setattr(common_alerts, "publish_alert", unavailable)
+    assert _check(_portfolio("alice", AAA=0.25), threshold=0.05) == []
+    assert store.load_state(cba.SECTION) == remembered
+
+
 def test_one_owners_bad_data_does_not_stop_the_others(published):
     def rows_of(pf):
         if pf["owner"] == "alice":

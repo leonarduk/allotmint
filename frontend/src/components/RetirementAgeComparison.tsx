@@ -8,6 +8,8 @@ import {
   type CashflowPerson,
 } from '../utils/pensionCashflow';
 import {
+  LONGER_PLAN_AGES,
+  POT_FALL,
   SPENDING_CHANGE,
   whatIfCashflow,
   whatIfOutcome,
@@ -25,6 +27,14 @@ export type LowerGrowth = {
   load: () => Promise<CashflowPerson[]>;
 };
 
+/** Plans that run longer than the one entered. */
+export type LongerPlan = {
+  /** The earliest plan-until age among the people planned for. */
+  until: number;
+  /** Everyone's forecast planned to at least `age`. Read only. */
+  load: (age: number) => Promise<CashflowPerson[]>;
+};
+
 type Props = WhatIfPlan & {
   /** The first person's current age and the age the plan runs to. */
   currentAge: number;
@@ -35,6 +45,7 @@ type Props = WhatIfPlan & {
   personFrom: (forecast: PensionForecastResponse) => CashflowPerson;
   /** Absent when the plan already uses the lowest growth choice. */
   lowerGrowth?: LowerGrowth;
+  longerPlan?: LongerPlan;
   formatMoney: (value: number) => string;
 };
 
@@ -45,11 +56,16 @@ type Changed = CashflowPerson[] | 'failed';
 type Fetched = {
   ages: Array<{ age: number; people: Changed }>;
   growth: Changed | null;
+  longer: Array<{ age: number; people: Changed }>;
 };
 
 type Line = { id: string; label: string; text: string };
 
-type Describe = (people: Changed, spendingFactor?: number) => string;
+type Describe = (
+  people: Changed,
+  spendingFactor?: number,
+  retirementPotFactor?: number
+) => string;
 
 const attempt = async (
   load: () => Promise<CashflowPerson[]>
@@ -140,6 +156,34 @@ function lumpSumLine(
   };
 }
 
+function longerPlanLines(
+  t: TFunction,
+  people: CashflowPerson[],
+  longer: Fetched['longer'],
+  describe: Describe
+): Line[] {
+  const key = people.length > 1 ? 'longerPlanBoth' : 'longerPlan';
+  return longer.map(({ age, people: changed }) => ({
+    id: `plan-to-${age}`,
+    label: t(`pensionForecast.compare.${key}`, { age }),
+    text: describe(changed),
+  }));
+}
+
+function potFallLine(
+  t: TFunction,
+  people: CashflowPerson[],
+  describe: Describe
+): Line {
+  return {
+    id: 'potFall',
+    label: t('pensionForecast.compare.potFall', {
+      percent: Math.round(POT_FALL * 100),
+    }),
+    text: describe(people, undefined, 1 - POT_FALL),
+  };
+}
+
 function growthLine(
   t: TFunction,
   lowerGrowth: LowerGrowth | undefined,
@@ -163,8 +207,9 @@ function growthLine(
 
 /**
  * "What if one thing changed?" beside the savings verdict: another retirement
- * age, spending a little lower or higher, no expected lump sums, or lower
- * investment growth (#11871, #12076). Each line changes that one input and runs
+ * age, spending a little lower or higher, no expected lump sums, lower
+ * investment growth, a longer plan, or a fall in the pots at retirement
+ * (#11871, #12076, #12121). Each line changes that one input and runs
  * the same cashflow. It never writes the settings, so the saved plan is
  * untouched. The pot still cannot be drawn before the access age: the forecast
  * and the cashflow both apply that rule.
@@ -172,7 +217,7 @@ function growthLine(
 export default function RetirementAgeComparison(props: Props) {
   const { people, targetAnnual, budget, isas, drawdown } = props;
   const { currentAge, deathAge, forecastAt, personFrom } = props;
-  const { lowerGrowth, formatMoney, savingsGrowthPct } = props;
+  const { lowerGrowth, longerPlan, formatMoney, savingsGrowthPct } = props;
   const { t } = useTranslation();
   const [fetched, setFetched] = useState<Fetched | null>(null);
   const [busy, setBusy] = useState(false);
@@ -183,7 +228,10 @@ export default function RetirementAgeComparison(props: Props) {
 
   const run = async () => {
     setBusy(true);
-    const [ages, growth] = await Promise.all([
+    const longerAges = longerPlan
+      ? LONGER_PLAN_AGES.filter((age) => age > longerPlan.until)
+      : [];
+    const [ages, growth, longer] = await Promise.all([
       Promise.all(
         otherAges.map(async (age) => ({
           age,
@@ -194,8 +242,14 @@ export default function RetirementAgeComparison(props: Props) {
         }))
       ),
       lowerGrowth ? attempt(lowerGrowth.load) : null,
+      Promise.all(
+        longerAges.map(async (age) => ({
+          age,
+          people: await attempt(() => longerPlan!.load(age)),
+        }))
+      ),
     ]);
-    setFetched({ ages, growth });
+    setFetched({ ages, growth, longer });
     setBusy(false);
   };
 
@@ -211,12 +265,17 @@ export default function RetirementAgeComparison(props: Props) {
       savingsGrowthPct,
     };
     const today = new Date();
-    const describe: Describe = (changed, spendingFactor) => {
+    const describe: Describe = (
+      changed,
+      spendingFactor,
+      retirementPotFactor
+    ) => {
       if (changed === 'failed') return t('pensionForecast.compare.failed');
       const rows = whatIfCashflow(
         { ...plan, people: changed },
         today,
-        spendingFactor
+        spendingFactor,
+        retirementPotFactor
       );
       return outcomeText(t, whatIfOutcome(changed, rows), formatMoney);
     };
@@ -225,6 +284,8 @@ export default function RetirementAgeComparison(props: Props) {
       ...spendingLines(t, people, describe),
       lumpSumLine(t, plan, today, describe),
       growthLine(t, lowerGrowth, done.growth, describe),
+      ...longerPlanLines(t, people, done.longer, describe),
+      potFallLine(t, people, describe),
     ];
   };
 

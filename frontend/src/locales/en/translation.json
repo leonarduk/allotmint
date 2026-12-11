@@ -1990,6 +1990,8 @@
       "contributionDefaultHelper": "Starting example value -- adjust the slider to the real contribution.",
       "deathAgeHelper": "How far into retirement to plan for. Defaults to 90.",
       "deathAgeLabel": "Plan until age",
+      "deathAgeChoice": "The plan ends at this age because you chose it, not because anyone knows how long you will live.",
+      "lifeExpectancyLink": "ONS life expectancy calculator",
       "employeeContribution": "Your monthly pension contribution",
       "employerContribution": "Employer contribution",
       "heading": "Track your contributions at a glance",
@@ -2088,7 +2090,10 @@
       "noLumpSumsEntered": "no expected lump sums fall within the plan, so there is nothing to leave out.",
       "growth": "Pension investment growth {{to}}% a year instead of {{from}}%:",
       "growthLowestLabel": "Lower pension investment growth:",
-      "growthLowest": "your plan already uses the lowest growth choice, so there is no lower step."
+      "growthLowest": "your plan already uses the lowest growth choice, so there is no lower step.",
+      "longerPlan": "The plan runs to {{age}}:",
+      "longerPlanBoth": "Each plan runs to at least {{age}}:",
+      "potFall": "Pension pots fall {{percent}}% in the first retired year, then grow as planned (an illustration, not a forecast):"
     },
     "jumpToResult": "Jump to result",
     "forecastButton": "Forecast",

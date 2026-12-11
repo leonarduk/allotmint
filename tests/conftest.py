@@ -213,6 +213,13 @@ def isolate_alerts_history(tmp_path, monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def isolate_alert_triggers(tmp_path, monkeypatch):
+    """Keep alert trigger settings and their last-alerted state (#12080) off ``data/`` and off any faked S3 bucket."""
+    monkeypatch.setenv("ALERT_TRIGGERS_URI", f"file://{tmp_path / 'alerts' / 'alert_triggers.json'}")
+    monkeypatch.setenv("ALERT_TRIGGER_STATE_URI", f"file://{tmp_path / 'alerts' / 'alert_trigger_state.json'}")
+
+
+@pytest.fixture(autouse=True)
 def isolate_trend_watch(tmp_path, monkeypatch):
     """Keep trend-watch reports, state and mutes off ``data/`` and off any faked S3 bucket."""
     monkeypatch.setenv("TREND_WATCH_URI", f"file://{tmp_path / 'trend_watch'}")

@@ -154,6 +154,33 @@ function EntryLink({
   );
 }
 
+/** The same dates and facts, one line each, for the plan summary (#12100). */
+export function TimelineList({
+  people,
+  budget,
+  formatMoney,
+}: Omit<Props, 'stale'>) {
+  const { t, i18n } = useTranslation();
+  const entries = retirementTimeline(people, budget, new Date());
+  return (
+    <ul className="list-disc pl-5" data-testid="plan-summary-timeline">
+      {entries.map((entry, index) => (
+        <li key={`${entry.kind}-${entry.owner}-${entry.sortKey}-${index}`}>
+          <time dateTime={entry.date ?? String(entry.year)}>
+            {entry.date ? longDate(entry.date, i18n.language) : entry.year}
+          </time>{' '}
+          ({agesText(entry, t, people.length > 1)}){' '}
+          <span className="font-medium">
+            {t(`pensionForecast.timeline.titles.${entry.kind}`)}
+          </span>{' '}
+          {factText(entry, t, i18n.language, formatMoney)}
+          {entry.passed && ` (${t('pensionForecast.timeline.passed')})`}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /**
  * The dates in the saved plan, in order: when the pension can be drawn, when
  * work stops, when each income starts, and what else changes (#12081).

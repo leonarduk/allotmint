@@ -51,7 +51,7 @@ export function careerPathId(saved?: string): CareerPathId {
     : 'balanced';
 }
 
-type ForecastRequest = Parameters<typeof getPensionForecast>[0];
+export type ForecastRequest = Parameters<typeof getPensionForecast>[0];
 
 /**
  * The plan owner's forecast request. `overrides` carry what the page's inputs
@@ -254,6 +254,10 @@ export type SavedPlan =
       plan: PlanInput | null;
       /** Each person's own forecast response, the owner first. */
       forecasts: PensionForecastResponse[];
+      /** What each of those was asked for, so a what-if can change one input. */
+      requests: ForecastRequest[];
+      /** What the dated timeline is drawn from, cashflow or not. */
+      timeline: { people: CashflowPerson[]; budget?: Budget };
     })
   /** A contribution set as a share of a salary that is not entered. */
   | (PlanParty & { kind: 'needsSalary' })
@@ -274,6 +278,29 @@ const ownerName = (owners: OwnerSummary[], id: string) =>
 type Profile = Awaited<ReturnType<typeof getPensionProfile>> | null;
 
 /** Run the forecast for a loaded party, as the page runs it. */
+/** The forecast requests for the plan's people: the owner's, then any partner's. */
+function planRequests(
+  party: PlanParty,
+  monthlySpending: number,
+  ownProfile: Profile,
+  partnerProfile: Profile
+) {
+  const { owner, partner, settings, partnerSettings } = party;
+  const ownRequest = ownForecastRequest(owner, settings, monthlySpending, {
+    retirementAge: settings.retirement_age ?? ownProfile?.state_pension_age,
+  });
+  const partnerRequest =
+    partner && partnerSettings
+      ? partnerForecastRequest(
+          partner,
+          partnerSettings,
+          partnerProfile?.state_pension_age,
+          CAREER_PATH_GROWTH_PCT[careerPathId(settings.career_path)]
+        )
+      : null;
+  return { ownRequest, partnerRequest };
+}
+
 async function runSavedPlan(
   party: PlanParty,
   owners: OwnerSummary[],
@@ -285,22 +312,16 @@ async function runSavedPlan(
     settings,
     partnerSettings
   );
-  const growth = CAREER_PATH_GROWTH_PCT[careerPathId(settings.career_path)];
+  const { ownRequest, partnerRequest } = planRequests(
+    party,
+    monthlySpending,
+    ownProfile,
+    partnerProfile
+  );
   const [own, partnerForecast, isas] = await Promise.all([
-    getPensionForecast(
-      ownForecastRequest(owner, settings, monthlySpending, {
-        retirementAge: settings.retirement_age ?? ownProfile?.state_pension_age,
-      })
-    ),
-    partner && partnerSettings
-      ? getPensionForecast(
-          partnerForecastRequest(
-            partner,
-            partnerSettings,
-            partnerProfile?.state_pension_age,
-            growth
-          )
-        ).catch((ex: unknown) => {
+    getPensionForecast(ownRequest),
+    partnerRequest
+      ? getPensionForecast(partnerRequest).catch((ex: unknown) => {
           throw new Error(`${ownerName(owners, partner)}: ${message(ex)}`);
         })
       : null,
@@ -333,6 +354,8 @@ async function runSavedPlan(
         }
       : null,
     forecasts: people.map((person) => person.forecast),
+    requests: partnerRequest ? [ownRequest, partnerRequest] : [ownRequest],
+    timeline: { people, budget },
   };
 }
 

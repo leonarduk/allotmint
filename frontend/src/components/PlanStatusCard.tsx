@@ -118,7 +118,8 @@ function AccountGap({
   );
 }
 
-function GapItem({ gap, where }: { gap: PlanGap; where: Where }) {
+/** One gap, worded the same wherever the plan's gaps are listed. */
+export function GapItem({ gap, where }: { gap: PlanGap; where: Where }) {
   const { t, i18n } = useTranslation();
   const readinessHref =
     where === 'forecast'
@@ -196,7 +197,8 @@ function GapItem({ gap, where }: { gap: PlanGap; where: Where }) {
   }
 }
 
-function Verdict({ plan }: { plan: PlanInput }) {
+/** The savings verdict; the plan summary (#12100) shows this same one. */
+export function Verdict({ plan }: { plan: PlanInput }) {
   const { t } = useTranslation();
   // Kept with the rows, so the working names the day they were worked out.
   const { verdict, today } = useMemo(() => {
@@ -249,7 +251,8 @@ function Verdict({ plan }: { plan: PlanInput }) {
   );
 }
 
-function RestsOn({
+/** Retirement ages, growth and spending behind the verdict. */
+export function RestsOn({
   plan,
   settings,
 }: {

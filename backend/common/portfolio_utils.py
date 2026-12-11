@@ -3422,29 +3422,13 @@ def refresh_snapshot_async(days: int = 365) -> asyncio.Task:
 # ──────────────────────────────────────────────────────────────
 # Alert helpers
 # ──────────────────────────────────────────────────────────────
-def check_price_alerts(threshold_pct: float = 0.1) -> List[Dict]:
-    """Check holdings against cost basis and emit alerts."""
-    from backend.common.alerts import publish_alert
+def check_price_alerts(threshold_pct: float | None = None) -> List[Dict]:
+    """Flag holdings newly at least their owner's threshold from cost; return the alerts published.
 
-    alerts: List[Dict] = []
-    for pf in list_portfolios():
-        for row in aggregate_by_ticker(pf):
-            cost = _safe_num(row.get("cost_gbp"))
-            mv = _safe_num(row.get("market_value_gbp"))
-            if cost <= 0 or mv <= 0:
-                continue
-            change_pct = (mv - cost) / cost
-            if abs(change_pct) >= threshold_pct:
-                ticker = row["ticker"]
-                alert = {
-                    "ticker": ticker,
-                    "change_pct": round(change_pct, 4),
-                    "message": f"{ticker} change {change_pct*100:.1f}% vs cost basis",
-                }
-                owner = pf.get("owner")
-                if isinstance(owner, str) and owner:
-                    # Owner-specific: GET /alerts/ only shows it to callers who may see this owner (#11359).
-                    alert["owner"] = owner
-                publish_alert(alert)
-                alerts.append(alert)
-    return alerts
+    Each owner's threshold is the one saved on Alert Settings (#12080), unless
+    ``threshold_pct`` (a fraction) is given for everyone. See
+    :mod:`backend.common.cost_basis_alerts` for when a holding is flagged again.
+    """
+    from backend.common.cost_basis_alerts import check_cost_basis_alerts
+
+    return check_cost_basis_alerts(list_portfolios(), aggregate_by_ticker, threshold_pct)

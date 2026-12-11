@@ -551,6 +551,7 @@
   "dashboard": {
     "performanceScopeLabel": "Vista",
     "performanceScopeGroups": "Nucleo familiare",
+    "performanceScopeAll": "Tutti i titolari",
     "performanceScopeOwners": "Singoli",
     "alphaVsBenchmark": "Alpha vs benchmark",
     "cumulativeReturn": "Ritorno cumulativo",
@@ -1185,7 +1186,7 @@
       "cost": "Costo {{symbol}}",
       "delta30d": "30d %",
       "delta90d": "90d %",
-      "delta1y": "1a %",
+      "delta1y": "1a prezzo %",
       "delta7d": "7d %",
       "gain": "Guadagna {{symbol}}",
       "gainPct": "Guadagno %",
@@ -1200,6 +1201,7 @@
       "units": "Unità",
       "groupActions": "Gruppo"
     },
+    "priceChangeHint": "Solo variazione di prezzo: esclusi dividendi, versamenti e prelievi.",
     "exchangesLabel": "Borse:",
     "groupTotals": {
       "delta30d": "30d %",

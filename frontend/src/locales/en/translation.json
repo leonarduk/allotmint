@@ -545,6 +545,7 @@
   "dashboard": {
     "performanceScopeLabel": "View",
     "performanceScopeGroups": "Household",
+    "performanceScopeAll": "All owners",
     "performanceScopeOwners": "Individuals",
     "alphaVsBenchmark": "Alpha vs Benchmark",
     "cumulativeReturn": "Cumulative Return",
@@ -1179,7 +1180,7 @@
       "cost": "Cost {{symbol}}",
       "delta30d": "30d %",
       "delta90d": "90d %",
-      "delta1y": "1y %",
+      "delta1y": "1y price %",
       "delta7d": "7d %",
       "gain": "Gain {{symbol}}",
       "gainPct": "Gain %",
@@ -1194,6 +1195,7 @@
       "units": "Units",
       "groupActions": "Group"
     },
+    "priceChangeHint": "Price change only: excludes dividends and money paid in or out.",
     "exchangesLabel": "Exchanges:",
     "groupTotals": {
       "delta30d": "30d %",

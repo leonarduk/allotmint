@@ -551,6 +551,7 @@
   "dashboard": {
     "performanceScopeLabel": "Vue",
     "performanceScopeGroups": "Foyer",
+    "performanceScopeAll": "Tous les titulaires",
     "performanceScopeOwners": "Individus",
     "alphaVsBenchmark": "Alpha vs Indice",
     "cumulativeReturn": "Rendement cumulatif",
@@ -1185,7 +1186,7 @@
       "cost": "Coût {{symbol}}",
       "delta30d": "30j %",
       "delta90d": "90j %",
-      "delta1y": "1a %",
+      "delta1y": "1a cours %",
       "delta7d": "7j %",
       "gain": "Gain {{symbol}}",
       "gainPct": "Gain %",
@@ -1200,6 +1201,7 @@
       "units": "Unités",
       "groupActions": "Groupe"
     },
+    "priceChangeHint": "Variation du cours uniquement : hors dividendes, versements et retraits.",
     "exchangesLabel": "Bourses :",
     "groupTotals": {
       "delta30d": "30j %",

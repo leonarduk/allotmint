@@ -501,7 +501,7 @@ describe('Cash drag page', () => {
 
       await waitFor(() => expect(reportMock).toHaveBeenCalled());
       expect(reportMock.mock.calls.every(([o]) => o === 'pat')).toBe(true);
-      expect(screen.getByRole('combobox', { name: /Owner/ })).toHaveValue(
+      expect(screen.getByRole('combobox', { name: /Account holder/ })).toHaveValue(
         'pat'
       );
     });
@@ -516,7 +516,7 @@ describe('Cash drag page', () => {
 
       await waitFor(() => expect(reportMock).toHaveBeenCalled());
       expect(reportMock.mock.calls.every(([o]) => o === 'pat')).toBe(true);
-      expect(screen.getByRole('combobox', { name: /Owner/ })).toHaveValue(
+      expect(screen.getByRole('combobox', { name: /Account holder/ })).toHaveValue(
         'pat'
       );
     });
@@ -527,7 +527,7 @@ describe('Cash drag page', () => {
 
       await waitFor(() => expect(reportMock).toHaveBeenCalled());
       expect(reportMock.mock.calls.every(([o]) => o === 'sam')).toBe(true);
-      expect(screen.getByRole('combobox', { name: /Owner/ })).toHaveValue(
+      expect(screen.getByRole('combobox', { name: /Account holder/ })).toHaveValue(
         'sam'
       );
     });

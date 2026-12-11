@@ -34,6 +34,7 @@ import { savingsVerdictText } from '../lib/savingsVerdictText';
 import { planRows } from '../utils/savedPlan';
 import AnnuitySummary from './AnnuitySummary';
 import CashflowAssumptions from './CashflowAssumptions';
+import GlossaryTerm from './GlossaryTerm';
 import ChartText from './ChartText';
 import {
   cashflowSummary,
@@ -277,6 +278,7 @@ function PeopleSummary({
             }),
             pot: formatMoney(forecast.projected_pot_gbp),
           })}
+          {owner === people[0].owner && <GlossaryTerm id="todays-money" />}
           {forecast.state_pension_annual != null &&
             forecast.state_pension_age != null && (
               <span className="block text-xs text-[var(--surface-muted-color)]">

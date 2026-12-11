@@ -41,6 +41,8 @@
   bottom: calc(100% + 0.45rem);
   left: 0;
   width: max-content;
+  /* A nowrap wrapper must not stop the explanation wrapping. */
+  white-space: normal;
   max-width: min(18rem, 70vw);
   padding: 0.55rem 0.7rem;
   font-size: 0.74rem;

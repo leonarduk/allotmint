@@ -185,7 +185,7 @@ describe("PensionForecast page", () => {
     const { default: PensionForecast } = await import("@/pages/PensionForecast");
     renderWithI18n(<PensionForecast />);
 
-    const noAccounts = /no accounts found for this owner yet/i;
+    const noAccounts = /no accounts found for this account holder yet/i;
     expect(screen.queryByText(noAccounts)).not.toBeInTheDocument();
     expect(screen.queryByText(/£\d/, { selector: "dd" })).toBeNull();
     expect(screen.getAllByText(/loading accounts/i).length).toBeGreaterThan(0);
@@ -206,7 +206,7 @@ describe("PensionForecast page", () => {
     const { default: PensionForecast } = await import("@/pages/PensionForecast");
     renderWithI18n(<PensionForecast />);
     expect(
-      await screen.findByText(/no accounts found for this owner yet/i),
+      await screen.findByText(/no accounts found for this account holder yet/i),
     ).toBeInTheDocument();
     expect(screen.queryByText(/loading accounts/i)).not.toBeInTheDocument();
   });
@@ -571,7 +571,7 @@ describe("PensionForecast page", () => {
     fireEvent.change(await screen.findByDisplayValue("95"), {
       target: { value: "99" },
     });
-    fireEvent.change(screen.getByRole("combobox", { name: /^owner$/i }), {
+    fireEvent.change(screen.getByRole("combobox", { name: /^account holder$/i }), {
       target: { value: "beth" },
     });
 
@@ -1369,9 +1369,9 @@ describe("PensionForecast page", () => {
     renderWithI18n(<PensionForecast />);
 
     const form = document.querySelector("form")!;
-    const ownerSelect = await within(form).findByLabelText(/owner/i);
+    const ownerSelect = await within(form).findByLabelText(/account holder/i);
     expect(ownerSelect).toBeInTheDocument();
-    const selects = await screen.findAllByLabelText(/owner/i, {
+    const selects = await screen.findAllByLabelText(/account holder/i, {
       selector: 'select',
     });
     expect(selects[0]).toBeInTheDocument();
@@ -1515,7 +1515,7 @@ describe("PensionForecast page", () => {
 
     await screen.findAllByText("Beth Example");
     const form = document.querySelector("form")!;
-    const ownerSelect = await within(form).findByLabelText(/owner/i);
+    const ownerSelect = await within(form).findByLabelText(/account holder/i);
     await userEvent.selectOptions(ownerSelect, "beth");
     expect(routeState.setSelectedOwner).toHaveBeenCalledWith("beth");
 
@@ -1680,7 +1680,7 @@ describe("PensionForecast page", () => {
     renderWithI18n(<PensionForecast />);
 
     const form = document.querySelector("form")!;
-    const ownerSelect = await within(form).findByLabelText(/owner/i);
+    const ownerSelect = await within(form).findByLabelText(/account holder/i);
     await vi.waitFor(() => expect(ownerSelect).toHaveValue("beth"));
     expect(routeState.setSelectedOwner).not.toHaveBeenCalled();
   });
@@ -1710,7 +1710,7 @@ describe("PensionForecast page", () => {
     renderWithI18n(<PensionForecast />);
 
     const form = document.querySelector("form")!;
-    const ownerSelect = await within(form).findByLabelText(/owner/i);
+    const ownerSelect = await within(form).findByLabelText(/account holder/i);
     await vi.waitFor(() =>
       expect(routeState.setSelectedOwner).toHaveBeenCalledWith("carol"),
     );
@@ -1742,7 +1742,7 @@ describe("PensionForecast page", () => {
     );
 
     const form = document.querySelector("form")!;
-    const ownerSelect = await within(form).findByLabelText(/owner/i);
+    const ownerSelect = await within(form).findByLabelText(/account holder/i);
     await vi.waitFor(() =>
       expect(routeState.setSelectedOwner).toHaveBeenCalledWith("steve"),
     );
@@ -2287,7 +2287,7 @@ describe("PensionForecast page", () => {
     await userEvent.click(await readyForecastButton());
     await screen.findByRole("table", { name: /retirement income breakdown/i });
 
-    await userEvent.selectOptions(screen.getByLabelText(/^owner$/i), "beth");
+    await userEvent.selectOptions(screen.getByLabelText(/^account holder$/i), "beth");
 
     expect(
       screen.queryByRole("table", { name: /retirement income breakdown/i }),

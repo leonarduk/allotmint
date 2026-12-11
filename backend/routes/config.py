@@ -20,7 +20,7 @@ from backend.config import (
 from backend.config_validation import ConfigFieldError, validate_config_changes
 from backend.contracts_spa import ConfigContract
 from backend.logging_setup import sanitise_log_value
-from backend.routes._admin import require_deployment_admin
+from backend.routes._admin import request_is_deployment_admin, require_deployment_admin
 from backend.utils.yaml_edit import YamlEditError, write_yaml_preserving
 
 _TRUE_STRINGS = {"1", "true", "yes"}
@@ -66,6 +66,13 @@ router = APIRouter(prefix="/config", tags=["config"])
 write_router = APIRouter(prefix="/config", tags=["config"], dependencies=[Depends(require_deployment_admin)])
 
 logger = logging.getLogger(__name__)
+
+
+@router.get("/access")
+def get_access(is_admin: bool = Depends(request_is_deployment_admin)) -> Dict[str, bool]:
+    """What the caller may do, so the menu lists only pages the server will serve."""
+
+    return {"is_admin": is_admin}
 
 
 def deep_merge(dst: Dict[str, Any], src: Dict[str, Any]) -> None:

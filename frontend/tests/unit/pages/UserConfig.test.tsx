@@ -233,7 +233,7 @@ describe("UserConfig page", () => {
 
     // While owners are still in flight there is no owner list to prompt
     // against yet -- the loading message owns this state, not the prompt.
-    expect(screen.getByText(/loading owners/i)).toBeInTheDocument();
+    expect(screen.getByText(/loading account holders/i)).toBeInTheDocument();
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
 
     await act(async () => {
@@ -371,7 +371,7 @@ describe("UserConfig page", () => {
 
     render(<UserConfig />);
 
-    expect(screen.getByText(/loading owners/i)).toBeInTheDocument();
+    expect(screen.getByText(/loading account holders/i)).toBeInTheDocument();
     expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
 
     await act(async () => {
@@ -379,7 +379,7 @@ describe("UserConfig page", () => {
     });
 
     expect(await screen.findByRole("combobox")).toBeInTheDocument();
-    expect(screen.queryByText(/loading owners/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/loading account holders/i)).not.toBeInTheDocument();
   });
 
   it("shows a meaningful empty state when the user has no authorized owners", async () => {

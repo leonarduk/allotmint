@@ -22,7 +22,7 @@ describe("PerformanceScopeSelector (#7228)", () => {
       />,
     );
 
-    expect(screen.getByRole("option", { name: "All owners" })).toHaveValue("group:all");
+    expect(screen.getByRole("option", { name: "All account holders" })).toHaveValue("group:all");
     expect(screen.queryByRole("option", { name: "At a glance" })).not.toBeInTheDocument();
     expect(screen.getByRole("option", { name: "Adults" })).toBeInTheDocument();
     expect(screen.getByRole("option", { name: "Alice Example" })).toBeInTheDocument();

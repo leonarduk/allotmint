@@ -1932,6 +1932,23 @@
       "loadFailed": "Impossibile caricare le impostazioni salvate, quindi le modifiche non verranno salvate: {{error}}",
       "saveFailed": "Impossibile salvare le impostazioni: {{error}}"
     },
+    "sections": {
+      "you": "Lei",
+      "partner": "Partner: {{name}}",
+      "pensions": "Pensioni e somme una tantum",
+      "retiresAt": "Pensione a {{age}} anni",
+      "intoPension": "{{amount}} al mese nella pensione",
+      "spending": "{{amount}} di spesa al mese in pensione",
+      "salary": "Stipendio {{amount}}",
+      "salaryNeeded": "Stipendio necessario",
+      "noSalary": "Nessuno stipendio inserito",
+      "dbPensions": "Pensioni a prestazione definita: {{total}}",
+      "annuity": "Rendita prevista",
+      "lumpSums": "Somme una tantum: {{total}}",
+      "spendingNow": "{{amount}} al mese ora",
+      "noBudget": "Ancora nessun dato",
+      "budgetLines": "Voci di bilancio: {{total}}"
+    },
     "relativeViewNotice": "La previsione pensionistica si basa su importi in sterline, quindi è nascosta con la vista relativa attiva. Disattiva la vista relativa per vederla.",
     "timeline": {
       "heading": "Date chiave di questo piano",

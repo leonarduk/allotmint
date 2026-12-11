@@ -1932,6 +1932,23 @@
       "loadFailed": "No se pudieron cargar tus ajustes guardados, por lo que los cambios no se guardarán: {{error}}",
       "saveFailed": "No se pudieron guardar tus ajustes: {{error}}"
     },
+    "sections": {
+      "you": "Usted",
+      "partner": "Pareja: {{name}}",
+      "pensions": "Pensiones y pagos únicos",
+      "retiresAt": "Jubilación a los {{age}}",
+      "intoPension": "{{amount}} al mes a la pensión",
+      "spending": "{{amount}} de gasto al mes en la jubilación",
+      "salary": "Salario {{amount}}",
+      "salaryNeeded": "Se necesita el salario",
+      "noSalary": "Sin salario indicado",
+      "dbPensions": "Pensiones de prestación definida: {{total}}",
+      "annuity": "Renta vitalicia prevista",
+      "lumpSums": "Pagos únicos: {{total}}",
+      "spendingNow": "{{amount}} al mes ahora",
+      "noBudget": "Todavía no hay datos",
+      "budgetLines": "Partidas del presupuesto: {{total}}"
+    },
     "relativeViewNotice": "La previsión de pensión se basa en importes en libras, por lo que se oculta con la vista relativa activada. Desactiva la vista relativa para verla.",
     "timeline": {
       "heading": "Fechas clave de este plan",

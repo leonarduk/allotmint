@@ -1932,6 +1932,23 @@
       "loadFailed": "Impossible de charger vos paramètres enregistrés ; les modifications ne seront pas enregistrées : {{error}}",
       "saveFailed": "Impossible d'enregistrer vos paramètres : {{error}}"
     },
+    "sections": {
+      "you": "Vous",
+      "partner": "Partenaire : {{name}}",
+      "pensions": "Pensions et sommes ponctuelles",
+      "retiresAt": "Retraite à {{age}} ans",
+      "intoPension": "{{amount}} par mois vers la retraite",
+      "spending": "{{amount}} de dépenses par mois à la retraite",
+      "salary": "Salaire {{amount}}",
+      "salaryNeeded": "Salaire nécessaire",
+      "noSalary": "Aucun salaire saisi",
+      "dbPensions": "Pensions à prestations définies : {{total}}",
+      "annuity": "Rente viagère prévue",
+      "lumpSums": "Sommes ponctuelles : {{total}}",
+      "spendingNow": "{{amount}} par mois actuellement",
+      "noBudget": "Rien de saisi pour le moment",
+      "budgetLines": "Lignes du budget : {{total}}"
+    },
     "relativeViewNotice": "La prévision de retraite repose sur des montants en livres ; elle est donc masquée en vue relative. Désactivez la vue relative pour la voir.",
     "timeline": {
       "heading": "Dates clés de ce plan",

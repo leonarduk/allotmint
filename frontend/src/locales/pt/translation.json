@@ -1932,6 +1932,23 @@
       "loadFailed": "Não foi possível carregar as definições guardadas, pelo que as alterações não serão guardadas: {{error}}",
       "saveFailed": "Não foi possível guardar as definições: {{error}}"
     },
+    "sections": {
+      "you": "Você",
+      "partner": "Parceiro: {{name}}",
+      "pensions": "Pensões e montantes únicos",
+      "retiresAt": "Reforma aos {{age}}",
+      "intoPension": "{{amount}} por mês para a pensão",
+      "spending": "{{amount}} de despesas por mês na reforma",
+      "salary": "Salário {{amount}}",
+      "salaryNeeded": "É necessário o salário",
+      "noSalary": "Nenhum salário indicado",
+      "dbPensions": "Pensões de benefício definido: {{total}}",
+      "annuity": "Renda vitalícia prevista",
+      "lumpSums": "Montantes únicos: {{total}}",
+      "spendingNow": "{{amount}} por mês atualmente",
+      "noBudget": "Ainda sem dados",
+      "budgetLines": "Linhas do orçamento: {{total}}"
+    },
     "relativeViewNotice": "A previsão de pensão baseia-se em valores em libras, por isso fica oculta com a vista relativa ativa. Desative a vista relativa para a ver.",
     "timeline": {
       "heading": "Datas-chave deste plano",

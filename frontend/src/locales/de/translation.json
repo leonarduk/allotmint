@@ -1932,6 +1932,23 @@
       "loadFailed": "Ihre gespeicherten Einstellungen konnten nicht geladen werden, daher werden Änderungen nicht gespeichert: {{error}}",
       "saveFailed": "Ihre Einstellungen konnten nicht gespeichert werden: {{error}}"
     },
+    "sections": {
+      "you": "Sie",
+      "partner": "Partner: {{name}}",
+      "pensions": "Renten und Einmalzahlungen",
+      "retiresAt": "Ruhestand mit {{age}}",
+      "intoPension": "{{amount}} im Monat in die Altersvorsorge",
+      "spending": "{{amount}} Ausgaben im Monat im Ruhestand",
+      "salary": "Gehalt {{amount}}",
+      "salaryNeeded": "Gehalt erforderlich",
+      "noSalary": "Kein Gehalt eingetragen",
+      "dbPensions": "Leistungsorientierte Renten: {{total}}",
+      "annuity": "Leibrente geplant",
+      "lumpSums": "Einmalzahlungen: {{total}}",
+      "spendingNow": "Derzeit {{amount}} im Monat",
+      "noBudget": "Noch nichts eingetragen",
+      "budgetLines": "Budgetposten: {{total}}"
+    },
     "relativeViewNotice": "Die Rentenprognose basiert auf Pfundbeträgen und ist daher in der relativen Ansicht ausgeblendet. Deaktivieren Sie die relative Ansicht, um sie zu sehen.",
     "timeline": {
       "heading": "Wichtige Termine in diesem Plan",

@@ -32,6 +32,14 @@ import { usePensionSettings } from "../hooks/usePensionSettings";
 import { usePensionNumberFields } from "../hooks/usePensionNumberFields";
 import { usePartnerProfile } from "../hooks/usePartnerProfile";
 import { SliderControl } from "../components/SliderControl";
+import FormSection from "../components/FormSection";
+import { useFormSections } from "../hooks/useFormSections";
+import {
+  budgetSectionSummary,
+  drawdownSectionSummary,
+  pensionsSectionSummary,
+  personSectionSummary,
+} from "../utils/pensionSectionSummaries";
 import SavingsGrowthControl from "../components/SavingsGrowthControl";
 import PartnerPensionFields from "../components/PartnerPensionFields";
 import PersonCashFields from "../components/PersonCashFields";
@@ -133,6 +141,14 @@ export default function PensionForecast() {
     partnerPlan.loading ||
     partnerPlan.error?.kind === "load";
   const formRef = useRef<HTMLFormElement>(null);
+  // On a phone the form folds into sections; a missing salary opens its own.
+  const sections = useFormSections(
+    monthlyContributions(settings).needsSalary
+      ? "pensions"
+      : needsSalary
+        ? "partner"
+        : null,
+  );
   const autoRan = useRef(false);
   const [combined, setCombined] = useState<{
     people: CashflowPerson[];
@@ -626,6 +642,12 @@ export default function PensionForecast() {
       const rawMessage = ex instanceof Error ? ex.message : String(ex);
       const status =
         typeof ex?.status === "number" ? (ex.status as number) : undefined;
+      // An age the backend rejects: open the section that holds it.
+      if (/death_age|retirement_age/.test(rawMessage)) {
+        const theirs =
+          partner && rawMessage.startsWith(`${ownerName(partner)}: `);
+        sections.show(theirs ? "partner" : "you");
+      }
       setErr(
         humanizeForecastError(rawMessage, {
           deathAge,
@@ -765,6 +787,12 @@ export default function PensionForecast() {
         info: "border-blue-300 bg-blue-50 text-blue-900",
       }[banner.variant]
     : "";
+
+  // Section summaries are left blank rather than showing defaults while the
+  // saved figures are still on their way.
+  const summarise = (text: () => string) =>
+    snapshotLoading ? loadingText : text();
+  const wholePounds = (value: number) => wholePoundFormatter.format(value);
 
   // Every input and result on this page is a £ amount, so relative view
   // replaces the forecast with a notice rather than leaking it (#10022).
@@ -1056,7 +1084,7 @@ export default function PensionForecast() {
       </section>
       <div className="grid gap-6 md:grid-cols-2">
         <section
-          className="flex h-full flex-col max-md:min-w-0 gap-6 rounded-3xl border border-[var(--surface-card-border)] bg-[var(--surface-card-bg)] p-6 shadow-sm"
+          className="touch-targets flex h-full flex-col max-md:min-w-0 gap-6 rounded-3xl border border-[var(--surface-card-border)] bg-[var(--surface-card-bg)] p-6 shadow-sm"
           aria-labelledby="pension-now-heading"
         >
           <header className="space-y-2">
@@ -1096,6 +1124,20 @@ export default function PensionForecast() {
                   ))}
               </select>
             </div>
+            <FormSection
+              {...sections.section("you")}
+              className="space-y-5"
+              title={t("pensionForecast.sections.you")}
+              summary={summarise(() =>
+                personSectionSummary(
+                  t,
+                  wholePounds,
+                  settings,
+                  plannedRetirementAge,
+                  linesMonthly ?? monthlySpending,
+                ),
+              )}
+            >
             <SliderControl
               id="career-path"
               label={t("pensionForecast.careerPath.label", "Investment growth")}
@@ -1395,8 +1437,16 @@ export default function PensionForecast() {
                 </p>
               </div>
             </div>
+            </FormSection>
           </div>
           {owner && (
+            <FormSection
+              {...sections.section("pensions")}
+              title={t("pensionForecast.sections.pensions")}
+              summary={summarise(() =>
+                pensionsSectionSummary(t, wholePounds, settings),
+              )}
+            >
             <PersonCashFields
               owner={owner}
               name={ownerName(owner)}
@@ -1406,8 +1456,26 @@ export default function PensionForecast() {
               loading={ownSettingsLoading}
               formatMoney={(value) => currencyFormatter.format(value)}
             />
+            </FormSection>
           )}
           {partner && (
+            <FormSection
+              {...sections.section("partner")}
+              title={t("pensionForecast.sections.partner", {
+                name: ownerName(partner),
+              })}
+              summary={
+                partnerPlan.loading
+                  ? loadingText
+                  : personSectionSummary(
+                      t,
+                      wholePounds,
+                      partnerPlan.settings,
+                      partnerPlan.settings.retirement_age ??
+                        partnerProfile?.state_pension_age,
+                    )
+              }
+            >
             <PartnerPensionFields
               owner={partner}
               name={ownerName(partner)}
@@ -1417,24 +1485,41 @@ export default function PensionForecast() {
               loading={partnerPlan.loading}
               formatMoney={(value) => currencyFormatter.format(value)}
             />
+            </FormSection>
           )}
           {owner && (
+            <FormSection
+              {...sections.section("drawdown")}
+              title={t("pensionForecast.drawdown.heading")}
+              summary={summarise(() =>
+                drawdownSectionSummary(t, savedDrawdown),
+              )}
+            >
             <DrawdownStrategy
               key={`${owner}+${partner}`}
               saved={savedDrawdown}
               update={updateDrawdown}
               loading={ownSettingsLoading || partnerPlan.loading}
             />
+            </FormSection>
           )}
           {owner && (
+            <FormSection
+              {...sections.section("budget")}
+              title={t("pensionForecast.budget.heading")}
+              summary={summarise(() =>
+                budgetSectionSummary(t, wholePounds, budget),
+              )}
+            >
             <HouseholdBudget
               householdKey={`${owner}+${partner}`}
               settings={budget}
               update={updateBudget}
               loading={ownSettingsLoading || partnerPlan.loading}
             />
+            </FormSection>
           )}
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             {shownSettingsError ? (
               <p role="alert" className="text-xs text-red-600">
                 {t(`pensionForecast.settings.${shownSettingsError.kind}Failed`, {

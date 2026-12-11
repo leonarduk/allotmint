@@ -1926,6 +1926,23 @@
       "loadFailed": "Couldn't load your saved settings, so changes won't be saved: {{error}}",
       "saveFailed": "Couldn't save your settings: {{error}}"
     },
+    "sections": {
+      "you": "You",
+      "partner": "Partner: {{name}}",
+      "pensions": "Pensions and lump sums",
+      "retiresAt": "Retiring at {{age}}",
+      "intoPension": "{{amount}} a month into pension",
+      "spending": "{{amount}} a month spending in retirement",
+      "salary": "Salary {{amount}}",
+      "salaryNeeded": "Salary needed",
+      "noSalary": "No salary entered",
+      "dbPensions": "Defined benefit pensions: {{total}}",
+      "annuity": "Annuity planned",
+      "lumpSums": "Lump sums: {{total}}",
+      "spendingNow": "{{amount}} a month now",
+      "noBudget": "Nothing entered yet",
+      "budgetLines": "Budget lines: {{total}}"
+    },
     "relativeViewNotice": "The pension forecast is built from pound amounts, so it is hidden while relative view is on. Turn off relative view to see it.",
     "timeline": {
       "heading": "Key dates in this plan",

@@ -1828,6 +1828,8 @@ def test_latest_price_times_keeps_the_newest_quote_and_unquoted_close():
         priced("BBB.L", last_price_time="2026-09-18T09:00:00Z"),
         priced("CCC.L", last_price_date="2026-09-16"),
         priced("DDD.L", last_price_date="2026-09-15"),
+        # Quoted, so its (newer) close date is not an unquoted close.
+        priced("EEE.L", last_price_time="2026-09-10T10:00:00Z", last_price_date="2026-09-25"),
         priced("CASH.GBP", last_price_date="2026-09-20", instrument_type="Cash"),
         priced("EMPTY.L", units=0, last_price_date="2026-09-21"),
         priced("UNPRICED.L", market_value_gbp=None, last_price_date="2026-09-22"),

@@ -34,6 +34,30 @@ describe("aggregateHoldingsByTicker", () => {
     expect(row.sell_block_reason).toBe("needs_approval");
   });
 
+  it("sums the day-change base across live, stored and unpriced lots (#12074)", () => {
+    const [row] = aggregateHoldingsByTicker(
+      [
+        lot({ market_value_gbp: 100, day_change_gbp: 5, day_change_base_gbp: 115 }),
+        lot({ market_value_gbp: 50, day_change_gbp: 2 }),
+        // Unpriced: the backend gives it no day change either.
+        lot({ market_value_gbp: null, day_change_gbp: null }),
+      ],
+      "2026-01-01",
+    );
+
+    expect(row.day_change_gbp).toBe(7);
+    expect(row.day_change_base_gbp).toBe(163); // 115 + (50 - 2)
+  });
+
+  it("sets no day-change base when every lot is stored", () => {
+    const [row] = aggregateHoldingsByTicker(
+      [lot({ market_value_gbp: 50, day_change_gbp: 2 })],
+      "2026-01-01",
+    );
+
+    expect(row.day_change_base_gbp).toBeUndefined();
+  });
+
   it("computes gain % from lots with a known cost", () => {
     const [row] = aggregateHoldingsByTicker(
       [

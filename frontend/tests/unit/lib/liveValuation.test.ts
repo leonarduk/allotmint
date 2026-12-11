@@ -5,6 +5,7 @@ import { computePortfolioTotals } from '@/components/PortfolioSummary';
 import { dayChangePct } from '@/lib/holdingsTrailingChanges';
 import { applyLiveDayChange } from '@/lib/liveValuation';
 import type { Account, Holding } from '@/types';
+import { personSnapshot } from '@/utils/householdSnapshot';
 
 const quote = (overrides: Partial<LiveQuote> = {}): LiveQuote => ({
   price: 12,
@@ -114,5 +115,24 @@ describe('applyLiveDayChange (#12074)', () => {
       expect(accounts).toBe(input);
       expect(quoteTime).toBeNull();
     }
+  });
+});
+
+describe('Dashboard and Pension Forecast totals (#12074)', () => {
+  it("match for the same owner while live quotes move today's change", () => {
+    const accounts = [
+      { ...account([holding()], 100), account_type: 'sipp' },
+      { ...account([holding({ ticker: 'BP.L' })], 100), account_type: 'isa' },
+    ];
+    const dashboard = applyLiveDayChange(accounts, {
+      'VOD.L': quote(),
+      'BP.L': quote(),
+    });
+    const forecast = personSnapshot(accounts);
+
+    expect(dashboard.quoteTime).not.toBeNull();
+    expect(computePortfolioTotals(dashboard.accounts).totalValue).toBe(
+      forecast.pensionTotal + forecast.savingsTotal
+    );
   });
 });

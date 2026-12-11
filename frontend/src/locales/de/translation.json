@@ -3872,7 +3872,9 @@
   },
   "tradeCompliance": {
     "date": "Datum",
-    "ticker": "Ticker",
+    "instrument": "Instrument",
+    "showAll": "Alle Buchungszeilen anzeigen",
+    "noTrades": "Keine Trades oder markierten Zeilen.",
     "type": "Typ",
     "warnings": "Warnungen",
     "requested": "Angefragt",

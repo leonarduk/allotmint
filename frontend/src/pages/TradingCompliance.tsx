@@ -125,9 +125,12 @@ export default function TradingCompliance({
   const titleMode = isModeEnabled('trade-compliance', tabs, disabledTabs)
     ? 'trade-compliance'
     : 'settings';
+  // Checks mounts outside App, so it supplies the landmark; Rules is already
+  // inside App's <main>.
+  const Layout = tab === 'checks' ? 'main' : 'div';
 
   return (
-    <div className="container mx-auto max-w-4xl space-y-4 p-4">
+    <Layout className="container mx-auto max-w-4xl space-y-4 p-4">
       <h1 className="text-2xl md:text-4xl">{t(`app.modes.${titleMode}`)}</h1>
       <TabLinks tab={tab} owner={owner} />
       {loading ? (
@@ -153,6 +156,6 @@ export default function TradingCompliance({
       ) : (
         owner && <TradeCompliance key={owner} owner={owner} />
       )}
-    </div>
+    </Layout>
   );
 }

@@ -141,7 +141,7 @@ export interface TransactionsSummary {
 }
 
 /** Trade types whose `fees` count, matching the backend all-in cost. */
-const TRADE_TYPES = new Set(["BUY", "PURCHASE", "SELL"]);
+export const TRADE_TYPES: ReadonlySet<string> = new Set(["BUY", "PURCHASE", "SELL"]);
 
 /** Totals over the given rows; cash amounts come from `amount_minor` (pence). */
 export function summariseTransactions(transactions: Transaction[]): TransactionsSummary {

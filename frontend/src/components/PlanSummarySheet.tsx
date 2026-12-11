@@ -312,7 +312,7 @@ export default function PlanSummarySheet({
         />
       )}
       {/* The key-dates timeline (#12081) and the historical range (#12072)
-          are not on main yet; each becomes a Section here when it is. */}
+          are not in the summary yet; each becomes a Section here. */}
       <GapsSection gaps={gaps} />
       <footer className="border-t border-[var(--surface-card-border)] pt-1 text-xs">
         {t('planSummary.footer', { date })}

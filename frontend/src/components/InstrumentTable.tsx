@@ -179,6 +179,7 @@ export function InstrumentTable({ rows, showGroupTotals = true, showSparklines =
     defaultValue: 'Enter new group name',
   });
   const showGroupHeaders = groupingMode !== 'flat';
+  const priceChangeHint = t('instrumentTable.priceChangeHint');
   const viewModeLabel = t('instrumentTable.viewModeLabel', { defaultValue: 'View:' });
   const groupedOptionLabel = t('instrumentTable.viewMode.grouped', {
     defaultValue: 'Group totals',
@@ -206,20 +207,23 @@ export function InstrumentTable({ rows, showGroupTotals = true, showSparklines =
           }}
         >
           <legend>{exchangeLabel}</legend>
-          {exchanges.map((exchange) => {
-            const checkboxId = `instrument-table-exchange-${exchange}`;
-            return (
-              <label key={exchange} htmlFor={checkboxId} style={{ marginRight: '0.75rem' }}>
-                <input
-                  id={checkboxId}
-                  type="checkbox"
-                  checked={selectedExchanges.includes(exchange)}
-                  onChange={() => toggleExchangeSelection(exchange)}
-                />
-                {exchange}
-              </label>
-            );
-          })}
+          {/* Flex items, so the codes are spaced on screen and in copied text. */}
+          <div className="flex flex-wrap gap-3">
+            {exchanges.map((exchange) => {
+              const checkboxId = `instrument-table-exchange-${exchange}`;
+              return (
+                <label key={exchange} htmlFor={checkboxId}>
+                  <input
+                    id={checkboxId}
+                    type="checkbox"
+                    checked={selectedExchanges.includes(exchange)}
+                    onChange={() => toggleExchangeSelection(exchange)}
+                  />
+                  {exchange}
+                </label>
+              );
+            })}
+          </div>
         </fieldset>
       )}
       <div style={{ marginBottom: '0.5rem' }}>
@@ -353,6 +357,7 @@ export function InstrumentTable({ rows, showGroupTotals = true, showSparklines =
             <th
               className={`${tableStyles.cell} ${tableStyles.right} ${tableStyles.clickable}`}
               onClick={() => handleSort('change_7d_pct')}
+              title={priceChangeHint}
             >
               {t('instrumentTable.columns.delta7d')}
               {sortKey === 'change_7d_pct' ? (asc ? ' ▲' : ' ▼') : ''}
@@ -360,6 +365,7 @@ export function InstrumentTable({ rows, showGroupTotals = true, showSparklines =
             <th
               className={`${tableStyles.cell} ${tableStyles.right} ${tableStyles.clickable}`}
               onClick={() => handleSort('change_30d_pct')}
+              title={priceChangeHint}
             >
               {t('instrumentTable.columns.delta30d')}
               {sortKey === 'change_30d_pct' ? (asc ? ' ▲' : ' ▼') : ''}
@@ -367,6 +373,7 @@ export function InstrumentTable({ rows, showGroupTotals = true, showSparklines =
             <th
               className={`${tableStyles.cell} ${tableStyles.right} ${tableStyles.clickable}`}
               onClick={() => handleSort('change_90d_pct')}
+              title={priceChangeHint}
             >
               {t('instrumentTable.columns.delta90d')}
               {sortKey === 'change_90d_pct' ? (asc ? ' ▲' : ' ▼') : ''}
@@ -374,6 +381,7 @@ export function InstrumentTable({ rows, showGroupTotals = true, showSparklines =
             <th
               className={`${tableStyles.cell} ${tableStyles.right} ${tableStyles.clickable}`}
               onClick={() => handleSort('change_1y_pct')}
+              title={priceChangeHint}
             >
               {t('instrumentTable.columns.delta1y')}
               {sortKey === 'change_1y_pct' ? (asc ? ' ▲' : ' ▼') : ''}
@@ -681,7 +689,8 @@ export function InstrumentTable({ rows, showGroupTotals = true, showSparklines =
             </td>
             {!relativeViewEnabled && visibleColumns.units && (
               <td className={`${tableStyles.cell} ${tableStyles.right} font-semibold`}>
-                {Number.isFinite(overallTotals.units)
+                {overallTotals.instrumentCount <= 1 &&
+                Number.isFinite(overallTotals.units)
                   ? formatUnits(overallTotals.units)
                   : '—'}
               </td>

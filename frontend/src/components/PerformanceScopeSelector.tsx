@@ -2,6 +2,7 @@ import type { OwnerSummary, GroupSummary } from "../types";
 import { useTranslation } from "react-i18next";
 import { useCallback, memo } from "react";
 import type { ChangeEventHandler } from "react";
+import { isDefaultGroupSlug } from "../utils/groups";
 
 export type PerformanceScope =
   | { kind: "owner"; owner: string }
@@ -30,7 +31,7 @@ const groupOptionValue = (slug: string) => `${GROUP_PREFIX}${slug}`;
  *
  * Renders its own <select> (rather than the shared Selector primitive) so
  * groups and owners can sit under distinct <optgroup> labels instead of
- * being concatenated flat, which would otherwise put "At a glance" /
+ * being concatenated flat, which would otherwise put "All owners" /
  * "Adults" / "Children" indistinguishably above four people's names.
  */
 export const PerformanceScopeSelector = memo(function PerformanceScopeSelector({
@@ -77,7 +78,8 @@ export const PerformanceScopeSelector = memo(function PerformanceScopeSelector({
           <optgroup label={t("dashboard.performanceScopeGroups")}>
             {groups.map((g) => (
               <option key={groupOptionValue(g.slug)} value={groupOptionValue(g.slug)}>
-                {g.name}
+                {/* The API names the household after the Dashboard's heading. */}
+                {isDefaultGroupSlug(g.slug) ? t("dashboard.performanceScopeAll") : g.name}
               </option>
             ))}
           </optgroup>

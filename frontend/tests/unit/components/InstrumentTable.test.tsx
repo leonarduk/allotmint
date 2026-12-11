@@ -253,7 +253,10 @@ describe("InstrumentTable", () => {
         await screen.findByRole("button", { name: /Toggle Group A/i });
         const table = screen.getByRole("table");
         expect(within(table).getByText(/^90d %/)).toBeInTheDocument();
-        expect(within(table).getByText(/^1y %/)).toBeInTheDocument();
+        expect(within(table).getByText(/^1y price %/)).toHaveAttribute(
+            "title",
+            expect.stringContaining("Price change"),
+        );
 
         // Market-value weighted: (6×1000 − 3×500) / 1500 = 3.0; (12×1000 − 6×500) / 1500 = 6.0
         const groupASummary = getSummaryRow("Group A");
@@ -317,6 +320,22 @@ describe("InstrumentTable", () => {
         expect(footerCells[2]).toHaveTextContent(/^—$/);
         expect(footerCells[3]).toHaveTextContent("£2,000.00");
         expect(footerCells[4]).toHaveTextContent(/^—$/);
+    });
+
+    it("blanks the overall Units total across different instruments (#12055)", async () => {
+        const { container } = renderWithConfig(<InstrumentTable rows={rows} />);
+        await screen.findByRole("button", { name: /Toggle Group A/i });
+
+        const footerCells = (container.querySelector("tfoot tr") as HTMLTableRowElement).cells;
+        expect(footerCells[1]).toHaveTextContent(/^—$/);
+    });
+
+    it("keeps the overall Units total for a single instrument (#12055)", async () => {
+        const { container } = renderWithConfig(<InstrumentTable rows={[rows[0]]} />);
+        await screen.findByRole("button", { name: /Toggle Group A/i });
+
+        const footerCells = (container.querySelector("tfoot tr") as HTMLTableRowElement).cells;
+        expect(footerCells[1]).toHaveTextContent(/^10$/);
     });
 
     it("hides group totals when showGroupTotals is false", async () => {

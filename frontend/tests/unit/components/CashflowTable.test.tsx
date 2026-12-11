@@ -119,6 +119,20 @@ describe('CashflowTable (#12125)', () => {
     expect(headings(table)).toHaveLength(5);
   });
 
+  it('keeps the pension pot left in the compact set, as a household total', () => {
+    const rows = rowsFrom(2).map((row) => ({
+      ...row,
+      pensionPot: 5000,
+      pensionPots: [{ owner: 'alex', balance: 5000 }],
+    }));
+    const table = renderTable(rows);
+    expect(headings(table)).toContain('Pension pot left');
+    fireEvent.click(screen.getByRole('button', { name: 'Show all columns' }));
+    // With one person the full set has it as their own column.
+    expect(headings(table)).not.toContain('Pension pot left');
+    expect(headings(table)).toContain("Alex's pension pot");
+  });
+
   it('keeps the header row and the year column in view while scrolling', () => {
     const table = renderTable(rowsFrom(2));
     const [corner, ...others] = within(table).getAllByRole('columnheader');

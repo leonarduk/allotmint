@@ -3130,7 +3130,7 @@ describe("PensionForecast what-if comparison (#11871, #12076)", () => {
     const line = (label: string) =>
       screen.getByText(label).closest("li")?.textContent;
     expect(line("Retiring at 60 (your plan):")).toContain(
-      "the savings reach the end of the plan",
+      "the money lasts to the end of the plan",
     );
     expect(line("Pension investment growth 3% a year instead of 5%:")).toContain(
       "the savings run out",

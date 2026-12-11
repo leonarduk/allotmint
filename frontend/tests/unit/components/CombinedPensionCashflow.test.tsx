@@ -413,12 +413,16 @@ describe('CombinedPensionCashflow', () => {
         formatMoney={(value) => `£${value.toFixed(2)}`}
       />
     );
-    const cell = getByRole('rowheader', { name: new RegExp(`^${base[2].year}`) })
+    const cell = getByRole('rowheader', {
+      name: new RegExp(`^${base[2].year}`),
+    })
       .closest('tr')!
       .querySelector('td.font-semibold')!;
     expect(cell.textContent).toBe('£0.00');
     expect(cell.className).not.toContain('text-red-600');
-    const short = getByRole('rowheader', { name: new RegExp(`^${base[3].year}`) })
+    const short = getByRole('rowheader', {
+      name: new RegExp(`^${base[3].year}`),
+    })
       .closest('tr')!
       .querySelector('td.font-semibold')!;
     expect(short.textContent).toContain('£-');
@@ -619,8 +623,8 @@ describe('CombinedPensionCashflow single-person household', () => {
         startingSavings: 500000,
         targetAnnual: 6000,
       });
-      expect(text).toContain('the savings last to');
-      expect(text).toContain('The lowest balance is');
+      expect(text).toContain('the money lasts to');
+      expect(text).toContain('The lowest point is the end of the plan');
       expect(text).not.toContain('Without the expected lump sums');
     });
 
@@ -703,20 +707,115 @@ describe('CombinedPensionCashflow single-person household', () => {
     it('says little or no margin, not simply "last", when the lowest balance is a sliver', () => {
       const text = run(36500);
       expect(text).toContain('with little or no margin');
-      expect(text).not.toContain('the savings last to');
+      expect(text).not.toContain('the money lasts to');
     });
 
     it('shows a lowest balance just below zero as £0.00, never negative', () => {
       const text = run(35999.96);
       expect(text).toContain('with little or no margin');
-      expect(text).toMatch(/lowest balance is about £0\.00/);
-      expect(text).not.toMatch(/lowest balance is (about )?(-£|£-|-)/);
+      expect(text).toContain('£0.00 in savings');
+      expect(text).not.toMatch(/(-£|£-)[\d.]+ in savings/);
     });
 
-    it('still says the savings last when there is a comfortable margin', () => {
+    it('still says the money lasts when there is a comfortable margin', () => {
       const text = run(90000);
-      expect(text).toContain('the savings last to');
+      expect(text).toContain('the money lasts to');
       expect(text).not.toContain('little or no margin');
+    });
+
+    // #12119: savings reach zero in year one, and the pot pays from then on.
+    describe('savings used up with pension pots remaining (#12119)', () => {
+      const pensioner = () => person({ pot: 500000, drawdown: 0, lastAge: 62 });
+      const options = {
+        currentMonthly: 1000,
+        startingSavings: 6000,
+        targetAnnual: 12000,
+      };
+
+      const planRows = (
+        who: CashflowPerson,
+        { targetAnnual, currentMonthly, startingSavings }: typeof options
+      ) =>
+        buildCashflow(
+          [who],
+          targetAnnual,
+          2026,
+          currentMonthly,
+          startingSavings,
+          { today: new Date(), drawdown: DEFAULT_DRAWDOWN }
+        );
+
+      it('names what is left and does not claim there is no margin', () => {
+        const rows = planRows(pensioner(), options);
+        const last = rows[rows.length - 1];
+        expect(last.balance).toBeCloseTo(0, 0);
+        expect(last.pensionPot).toBeGreaterThan(100000);
+
+        const text = cashflowText([pensioner()], options);
+        expect(text).not.toContain('little or no margin');
+        expect(text).toContain(
+          'Savings are used up at the end of 2026 and pensions pay the rest.'
+        );
+        expect(text).toContain(
+          `£${last.pensionPot.toFixed(2)} in pension pots (before any tax)`
+        );
+      });
+
+      it('names the pots still held when the savings run out', () => {
+        // Retired at 60, but the pot is locked until 65, so the savings go first.
+        const early = person({ pot: 500000, drawdown: 0, lastAge: 70 });
+        early.forecast.pension_access_age = 65;
+        const text = cashflowText([early], options);
+        expect(text).toContain('the savings run out in');
+        expect(text).toMatch(/Pension pots still hold £[\d.]+ at the end of/);
+      });
+
+      // The full column set, which the compact default (#12125) leaves out.
+      const tableOf = (who: CashflowPerson[]) => {
+        const { container, getByRole } = renderWithI18n(
+          <CombinedPensionCashflow
+            people={who}
+            targetAnnual={options.targetAnnual}
+            budget={{ current_expenses_monthly: options.currentMonthly }}
+            isas={{ total: options.startingSavings }}
+            formatMoney={(value) => `£${value.toFixed(2)}`}
+          />
+        );
+        fireEvent.click(getByRole('button', { name: 'Show all columns' }));
+        return container;
+      };
+
+      it("shows one person's pot left once in the cashflow table", () => {
+        const rows = planRows(pensioner(), options);
+        const container = tableOf([pensioner()]);
+        expect(container.textContent).not.toContain('Pension pot left');
+        expect(container.querySelector('tbody tr')?.textContent).toContain(
+          `£${rows[0].pensionPot.toFixed(2)}`
+        );
+      });
+
+      it("adds a total pot left beside a couple's own pots", () => {
+        const sam = { ...pensioner(), owner: 'sam', name: 'Sam' };
+        const container = tableOf([pensioner(), sam]);
+        const headings = [...container.querySelectorAll('thead th')].map(
+          (cell) => cell.textContent
+        );
+        expect(headings).toContain('Pension pot left');
+        const [first] = buildCashflow(
+          [pensioner(), sam],
+          options.targetAnnual,
+          2026,
+          options.currentMonthly,
+          options.startingSavings,
+          { today: new Date(), drawdown: DEFAULT_DRAWDOWN }
+        );
+        const cells = [
+          ...container.querySelectorAll('tbody tr:first-child td'),
+        ];
+        expect(
+          cells[headings.indexOf('Pension pot left') - 1]?.textContent
+        ).toBe(`£${first.pensionPot.toFixed(2)}`);
+      });
     });
   });
 

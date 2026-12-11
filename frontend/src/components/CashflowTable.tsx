@@ -19,8 +19,8 @@ type Column = {
   cell: (row: CashflowRow) => ReactNode;
   /** Shown before "show all columns". */
   compact?: boolean;
-  /** Only shown before "show all columns", as the full set repeats it. */
-  compactOnly?: boolean;
+  /** False: left out of "show all columns", as the full set repeats it. */
+  full?: boolean;
   tone?: (row: CashflowRow) => string;
 };
 
@@ -92,7 +92,7 @@ function columnsFor(
       key: 'income',
       label: label('income'),
       compact: true,
-      compactOnly: true,
+      full: false,
       cell: (row) => formatMoney(row.total),
     },
     ...people.map((person, i) => ({
@@ -154,6 +154,19 @@ function columnsFor(
       tone: (row) =>
         `font-semibold ${isShortfall(row.balance) ? 'text-red-600' : ''}`,
     },
+    // The household total is what the verdict judges; with one person the full
+    // view already has it as that person's column.
+    ...(potOwners.length > 0
+      ? [
+          {
+            key: 'pensionPot',
+            label: label('pensionPotLeft'),
+            compact: true,
+            full: potOwners.length > 1,
+            cell: (row: CashflowRow) => formatMoney(row.pensionPot),
+          },
+        ]
+      : []),
     ...potOwners.map((person) => ({
       key: `pot_${person.owner}`,
       label: t('pensionForecast.wealth.pensionFor', { name: person.name }),
@@ -199,7 +212,7 @@ export default function CashflowTable({
   const [open, setOpen] = useState<ReadonlySet<number>>(new Set());
   const narrow = useNarrowScreen();
   const columns = columnsFor(rows, people, t, formatMoney).filter((column) =>
-    showAll ? !column.compactOnly : column.compact
+    showAll ? column.full !== false : column.compact
   );
   const bands = narrow
     ? bandsOf(rows)

@@ -2105,6 +2105,24 @@
       "kicker": "Vous dans le futur",
       "outOfDate": "Les données ont changé depuis cette prévision. Appuyez sur « Prévoir » pour actualiser les résultats."
     },
+    "headroom": {
+      "heading": "Marge du plan",
+      "working": "Calcul en cours…",
+      "spendingMore": "Dépenses : l’épargne suffit encore avec toutes les dépenses supérieures de {{amount}} par mois au plan ({{percent}} %). Avec {{step}} de plus par mois, elle s’épuise.",
+      "spendingLess": "Dépenses : l’épargne ne suffit qu’avec toutes les dépenses inférieures de {{amount}} par mois au plan ({{percent}} %). Avec {{step}} de plus par mois, elle s’épuise.",
+      "spendingNone": "Dépenses : l’épargne suffit avec les dépenses du plan et s’épuise avec {{step}} de plus par mois.",
+      "spendingBeyond": "Dépenses : l’épargne suffit encore avec toutes les dépenses supérieures de {{amount}} par mois au plan ({{percent}} %), le maximum essayé.",
+      "spendingNever": "Dépenses : l’épargne s’épuise même sans aucune dépense.",
+      "basisYear": "Les montants sont mensuels pour {{year}}, la première année complète de retraite, où le plan dépense {{monthly}} par mois. Les dépenses de chaque année changent dans la même proportion.",
+      "basisTarget": "Les montants se comparent aux dépenses de retraite du plan, {{monthly}} par mois. Les dépenses de chaque année changent dans la même proportion.",
+      "heldFixed": "Le chiffre des dépenses garde fixes les âges de départ, les revenus, les pensions, les taux de croissance, les sommes ponctuelles et l’ordre des retraits. Le chiffre de l’âge garde les dépenses fixes à la place des âges de départ. Rien ici ne modifie vos réglages enregistrés.",
+      "onlyOne": "Seul l’âge de départ de {{name}} change ; celui de {{others}} reste le même.",
+      "ageEarliest": "Âge de départ : {{age}} ans est le plus tôt pour que l’épargne suffise. Avec un départ à {{below}} ans, elle s’épuise.",
+      "ageYoungest": "Âge de départ : l’épargne suffit même avec un départ à {{age}} ans, l’âge le plus jeune essayé.",
+      "ageNone": "Âge de départ : l’épargne s’épuise à tous les âges essayés, jusqu’à {{age}} ans.",
+      "ageUnknown": "Âge de départ : le solde de l’épargne n’est pas connu à un autre âge, aucun chiffre n’est donc affiché.",
+      "ageFailed": "Âge de départ : un autre âge n’a pas pu être calculé."
+    },
     "monthlySavingsLabel": "Votre cotisation retraite mensuelle",
     "monthlySpendingLabel": "Dépenses mensuelles à la retraite",
     "now": {

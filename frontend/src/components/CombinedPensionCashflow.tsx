@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Bar,
@@ -93,6 +93,8 @@ type Props = {
   formatMoney: FormatMoney;
   /** For today's balances and spending, when projections are rounded. */
   formatExact?: FormatMoney;
+  /** Shown straight after the savings verdict. */
+  besideVerdict?: ReactNode;
 };
 
 export default function CombinedPensionCashflow({
@@ -104,6 +106,7 @@ export default function CombinedPensionCashflow({
   savingsGrowthPct,
   formatMoney,
   formatExact = formatMoney,
+  besideVerdict,
 }: Props) {
   const { t } = useTranslation();
   const today = new Date();
@@ -130,6 +133,7 @@ export default function CombinedPensionCashflow({
         savingsGrowthPct={savingsGrowthPct}
         formatMoney={formatMoney}
       />
+      {besideVerdict}
       <details className="space-y-2">
         <summary className="cursor-pointer text-sm font-medium text-[var(--surface-card-color)]">
           {t('pensionForecast.combine.periodsSummary', {

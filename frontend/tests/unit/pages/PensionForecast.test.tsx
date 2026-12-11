@@ -1502,9 +1502,11 @@ describe("PensionForecast page", () => {
     expect(futureWithin.getByText("£40,000")).toBeInTheDocument();
     expect(futureWithin.queryByText("£40,123")).not.toBeInTheDocument();
     await screen.findByText("Retirement income breakdown");
+    // The household cashflow is shown, so the pot-only age is left to its own
+    // solved figure (#12120).
     expect(
       screen.getByText(
-        "You're on track: projected income after estimated tax of £14,614 meets your desired £14,000. The pot alone, before tax, could cover it from age 64.",
+        "You're on track: projected annual income after estimated tax of £14,614 meets your desired £14,000.",
       ),
     ).toBeInTheDocument();
     expect(screen.getByText("State pension")).toBeInTheDocument();
@@ -1731,7 +1733,9 @@ describe("PensionForecast page", () => {
       { owner: "alex", full_name: "Alex Example", accounts: [] },
     ]);
     mockGetPensionForecast.mockResolvedValue({
-      forecast: [],
+      // Still working with no salary entered, so the household cashflow has no
+      // balance to give its own age from (#12120).
+      forecast: [{ age: new Date().getFullYear() - 1984, income: 0 }],
       // Twenty times the £1,000 draw, as the forecast projects it.
       projected_pot_gbp: 20000,
       pension_pot_gbp: 25,
@@ -2948,6 +2952,12 @@ describe("PensionForecast what-if comparison (#11871, #12076)", () => {
     const button = await screen.findByRole("button", {
       name: /compare what-ifs/i,
     });
+    // The headroom figures forecast other ages on their own; let them finish.
+    await waitFor(() =>
+      expect(screen.getByTestId("headroom-age")).not.toHaveTextContent(
+        en.pensionForecast.headroom.working,
+      ),
+    );
     mockGetPensionForecast.mockClear();
     mockPutPensionSettings.mockClear();
 

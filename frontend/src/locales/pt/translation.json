@@ -2105,6 +2105,24 @@
       "kicker": "O seu eu futuro",
       "outOfDate": "Os dados mudaram desde esta previsão. Prima «Prever» para atualizar os resultados."
     },
+    "headroom": {
+      "heading": "Folga do plano",
+      "working": "A calcular…",
+      "spendingMore": "Despesas: as poupanças ainda chegam com todas as despesas {{amount}} por mês acima do plano ({{percent}}%). Com mais {{step}} por mês, esgotam-se.",
+      "spendingLess": "Despesas: as poupanças só chegam com todas as despesas {{amount}} por mês abaixo do plano ({{percent}}%). Com mais {{step}} por mês, esgotam-se.",
+      "spendingNone": "Despesas: as poupanças chegam com as despesas do plano e esgotam-se com mais {{step}} por mês.",
+      "spendingBeyond": "Despesas: as poupanças ainda chegam com todas as despesas {{amount}} por mês acima do plano ({{percent}}%), o máximo testado.",
+      "spendingNever": "Despesas: as poupanças esgotam-se mesmo sem qualquer despesa.",
+      "basisYear": "Os valores são mensais em {{year}}, o primeiro ano completo de reforma, quando o plano gasta {{monthly}} por mês. As despesas de cada ano mudam na mesma proporção.",
+      "basisTarget": "Os valores comparam-se com as despesas de reforma do plano, {{monthly}} por mês. As despesas de cada ano mudam na mesma proporção.",
+      "heldFixed": "O valor das despesas mantém fixas as idades de reforma, os rendimentos, as pensões, as taxas de crescimento, os montantes únicos e a ordem de levantamento. O valor da idade mantém as despesas fixas em vez das idades de reforma. Nada aqui altera as suas definições guardadas.",
+      "onlyOne": "Só muda a idade de reforma de {{name}}; a de {{others}} não muda.",
+      "ageEarliest": "Idade de reforma: {{age}} é a mais baixa com que as poupanças chegam. Reformando-se aos {{below}}, esgotam-se.",
+      "ageYoungest": "Idade de reforma: as poupanças chegam mesmo reformando-se aos {{age}}, a idade mais baixa testada.",
+      "ageNone": "Idade de reforma: as poupanças esgotam-se em todas as idades testadas, até aos {{age}}.",
+      "ageUnknown": "Idade de reforma: o saldo das poupanças não é conhecido noutra idade, por isso não é mostrado nenhum valor.",
+      "ageFailed": "Idade de reforma: não foi possível calcular outra idade."
+    },
     "monthlySavingsLabel": "A sua contribuição mensal para a pensão",
     "monthlySpendingLabel": "Despesa mensal na reforma",
     "now": {

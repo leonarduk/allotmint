@@ -165,6 +165,34 @@ describe('CombinedPensionCashflow', () => {
     });
   });
 
+  // #12130: one headed group per topic, one line per assumption.
+  it('lists the assumptions under five headings', () => {
+    const { getByTestId, getByRole } = renderWithI18n(
+      <CombinedPensionCashflow
+        people={[person()]}
+        targetAnnual={30000}
+        isas={{ total: 0 }}
+        formatMoney={(value) => `£${value.toFixed(2)}`}
+      />
+    );
+    expect(
+      getByRole('heading', { name: 'What the cashflow assumes' })
+    ).toBeInTheDocument();
+    const groups = [
+      ['moneyValues', 'Money values', 'at 2% a year inflation'],
+      ['tax', 'Tax', 'From 2029 only £2000.00 a year of salary sacrifice'],
+      ['withdrawalOrder', 'Withdrawal order', 'Order: savings pay'],
+      ['planEnds', 'When one plan ends', 'ended before age 75'],
+      ['notModelled', 'Not modelled', 'Inheritance tax.'],
+    ];
+    for (const [id, heading, line] of groups) {
+      const group = getByTestId(`assumptions-${id}`);
+      expect(group.querySelector('h4')).toHaveTextContent(heading);
+      expect(group.querySelectorAll('li').length).toBeGreaterThan(1);
+      expect(group).toHaveTextContent(line);
+    }
+  });
+
   it('says which income figures are before and after tax (#11964)', () => {
     const text = cashflowText([
       person(),

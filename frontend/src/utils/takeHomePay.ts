@@ -13,8 +13,8 @@ const NI_UPPER_LIMIT = 50_270;
 const NI_MAIN_RATE = 0.08;
 const NI_UPPER_RATE = 0.02;
 /** From April 2029 only this much sacrificed salary a year avoids NI. */
-const SACRIFICE_NI_CAP_FROM_YEAR = 2029;
-const SACRIFICE_NI_CAP = 2_000;
+export const SACRIFICE_NI_CAP_FROM_YEAR = 2029;
+export const SACRIFICE_NI_CAP = 2_000;
 
 export type PensionMethod = 'salary_sacrifice' | 'net_pay' | 'relief_at_source';
 

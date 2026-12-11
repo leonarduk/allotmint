@@ -12,7 +12,7 @@ export const TAX_FREE_SHARE = 0.25;
 /** The most a person can usually take tax-free in total (gov.uk, 2026/27). */
 export const LUMP_SUM_ALLOWANCE = LUMP_SUM_ALLOWANCE_GBP;
 /** From this age at death, whoever inherits a pot pays income tax on it. */
-const INHERITED_TAXED_FROM_AGE = 75;
+export const INHERITED_TAXED_FROM_AGE = 75;
 
 export type Pot = {
   /** Whose pension it is. */

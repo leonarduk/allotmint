@@ -1901,7 +1901,7 @@
       "total": "Complessivo",
       "spendingByLines": "La spesa di ogni anno, al lavoro o in pensione, è data dalle voci del budget familiare pagate in quell'anno, quindi cambia quando le voci iniziano o finiscono. Il budget di oggi, contando tutte le voci, è di {{target}} l'anno; un anno di pensione può essere diverso.",
       "spendingByTarget": "Finché qualcuno lavora valgono le spese attuali, poi una spesa in pensione di {{target}} l'anno.",
-      "assumptions": "Tutte le cifre sono in valuta di oggi: i montanti sono convertiti con un'inflazione del {{inflation}}% l'anno, e la crescita degli investimenti scelta sopra si intende prima dell'inflazione e al netto dei costi. Lo stipendio è mostrato al netto di contributo pensionistico, imposta sul reddito e National Insurance, e il reddito da pensione al netto dell'imposta sul reddito (senza National Insurance), con le aliquote 2026/27 per Inghilterra, Galles e Irlanda del Nord, supponendo che scaglioni e franchigie seguano l'inflazione. {{taxFreeRule}} Il contante esente già prelevato non è contato. Dal 2029 solo 2.000 £ l'anno di sacrificio salariale sono esenti dalla National Insurance. {{orderRule}} I prelievi avvengono a inizio anno; ogni montante per il resto resta investito e i pagamenti cessano quando è esaurito. Quando un piano termina, il montante residuo passa all'altra persona, che ne preleva quanto serve, esente se il piano è terminato prima dei 75 anni e tassato altrimenti; la pensione statale e quella a benefici definiti di quel piano cessano, e la spesa familiare scende a due terzi. Imposta di successione, pensioni ai superstiti e aumenti non sono considerati. {{spendingNote}} {{savingsRule}}; le somme una tantum sono in valuta di oggi. Si usano anni solari, tranne quello in corso, di cui conta solo la parte che resta da oggi. Con il relief at source si presume che l'agevolazione alle aliquote superiori sia richiesta all'HMRC.",
+      "assumptions": "Tutte le cifre sono in valuta di oggi: i montanti sono convertiti con un'inflazione del {{inflation}}% l'anno, e la crescita degli investimenti scelta sopra si intende prima dell'inflazione e al netto dei costi. Lo stipendio è mostrato al netto di contributo pensionistico, imposta sul reddito e National Insurance, e il reddito da pensione al netto dell'imposta sul reddito (senza National Insurance), con le aliquote {{taxYear}} per Inghilterra, Galles e Irlanda del Nord, supponendo che scaglioni e franchigie seguano l'inflazione. {{taxFreeRule}} Il contante esente già prelevato non è contato. Dal 2029 solo 2.000 £ l'anno di sacrificio salariale sono esenti dalla National Insurance. {{orderRule}} I prelievi avvengono a inizio anno; ogni montante per il resto resta investito e i pagamenti cessano quando è esaurito. Quando un piano termina, il montante residuo passa all'altra persona, che ne preleva quanto serve, esente se il piano è terminato prima dei 75 anni e tassato altrimenti; la pensione statale e quella a benefici definiti di quel piano cessano, e la spesa familiare scende a due terzi. Imposta di successione, pensioni ai superstiti e aumenti non sono considerati. {{spendingNote}} {{savingsRule}}; le somme una tantum sono in valuta di oggi. Si usano anni solari, tranne quello in corso, di cui conta solo la parte che resta da oggi. Con il relief at source si presume che l'agevolazione alle aliquote superiori sia richiesta all'HMRC.",
       "status": {
         "working": "{{age}} anni, al lavoro",
         "retired": "{{age}} anni, in pensione",
@@ -4988,7 +4988,14 @@
   "demo": {
     "readOnlyBanner": "Demo in sola lettura: accedi per usare AllotMint"
   },
+  "taxRules": {
+    "outOfDate": "Questi importi usano le regole fiscali e pensionistiche del {{rulesYear}}. Oggi siamo nell'anno fiscale {{currentYear}}, quindi aliquote e franchigie potrebbero essere cambiate."
+  },
   "help": {
+    "taxRules": {
+      "title": "Regole fiscali e pensionistiche",
+      "body": "I calcoli usano le regole dell'anno fiscale {{rulesYear}} (dal {{from}} al {{to}}) per Inghilterra, Galles e Irlanda del Nord, verificate sulle fonti ufficiali il {{checkedOn}}."
+    },
     "title": "Guida e primi passi",
     "intro": "Una guida rapida a cosa serve ogni pagina di AllotMint, con come cercare i termini sconosciuti e come segnalare un problema.",
     "pagesTitle": "A cosa serve ogni pagina",

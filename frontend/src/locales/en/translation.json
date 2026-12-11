@@ -3606,6 +3606,10 @@
       "lumpSumColumn": "Lump sums",
       "spending": "Spending",
       "leftOver": "Left over",
+      "savingsGrowth": "Savings growth a year",
+      "savingsGrowthFlat": "None: held flat in today's money",
+      "growthColumn": "Savings growth",
+      "stepGrowth": "What is left in savings after each year then grows at {{pct}}% a year before inflation, for the part of the year counted. A balance of zero or less does not grow.",
       "savingsEnd": "Savings at year end",
       "savingsWithoutLumpSums": "Savings without lump sums",
       "editForecast": "Pension Forecast: ages, contributions, salary, spending, lump sums and drawdown"

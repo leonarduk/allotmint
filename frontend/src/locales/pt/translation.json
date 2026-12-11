@@ -3613,6 +3613,10 @@
       "lumpSumColumn": "Montantes únicos",
       "spending": "Despesas",
       "leftOver": "Sobra",
+      "savingsGrowth": "Crescimento anual das poupanças",
+      "savingsGrowthFlat": "Nenhum: constantes em dinheiro de hoje",
+      "growthColumn": "Crescimento das poupanças",
+      "stepGrowth": "O que resta nas poupanças após cada ano cresce depois {{pct}}% por ano antes da inflação, pela parte do ano contada. Um saldo igual ou inferior a zero não cresce.",
       "savingsEnd": "Poupanças no fim do ano",
       "savingsWithoutLumpSums": "Poupanças sem montantes únicos",
       "editForecast": "Previsão de pensão: idades, contribuições, salário, despesas, montantes únicos e levantamentos"

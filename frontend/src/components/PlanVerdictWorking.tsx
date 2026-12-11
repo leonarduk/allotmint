@@ -89,7 +89,10 @@ function PersonInputs({ person }: { person: CashflowPerson }) {
           [field('retiresAt'), forecast.retirement_age],
           [field('planTo'), Number.isFinite(planTo) ? planTo : notEntered],
           [field('potNow'), formatPlanMoney(forecast.pension_pot_gbp)],
-          [field('potAtRetirement'), formatPlanMoney(forecast.projected_pot_gbp)],
+          [
+            field('potAtRetirement'),
+            formatPlanMoney(forecast.projected_pot_gbp),
+          ],
           [field('paidIn'), money(forecast.contribution_annual, notEntered)],
           [field('ownPaidIn'), formatPlanMoney(person.contributionAnnual)],
           [field('salary'), money(person.salaryGross, notEntered)],
@@ -150,7 +153,7 @@ function HouseholdInputs({ plan }: { plan: PlanInput }) {
   const { t } = useTranslation();
   const field = (name: string) => t(`howWorkedOut.verdict.${name}`);
   const { drawdown, budget } = plan;
-  const forecast = plan.people[0].forecast;
+  const forecast = plan.people[0]?.forecast;
   const items = budget?.expense_items ?? [];
   return (
     <>
@@ -182,9 +185,15 @@ function HouseholdInputs({ plan }: { plan: PlanInput }) {
           ],
           [
             field('growth'),
-            forecast.investment_growth_pct === undefined
+            forecast?.investment_growth_pct === undefined
               ? t('howWorkedOut.unknown')
               : `${forecast.investment_growth_pct}%`,
+          ],
+          [
+            field('savingsGrowth'),
+            plan.savingsGrowthPct === undefined
+              ? field('savingsGrowthFlat')
+              : `${plan.savingsGrowthPct}%`,
           ],
           [
             field('order'),
@@ -233,6 +242,8 @@ function YearByYear({ verdict }: { verdict: PlanVerdict }) {
   const unknown = t('howWorkedOut.unknown');
   const { rows, without } = verdict;
   const column = (name: string) => t(`howWorkedOut.verdict.${name}`);
+  // Growth is part of the year-end balance, so it is listed when there is any.
+  const grows = rows.some((row) => row.savingsGrowth);
   return (
     <WorkingTable
       caption={t('howWorkedOut.verdict.yearByYear')}
@@ -242,6 +253,7 @@ function YearByYear({ verdict }: { verdict: PlanVerdict }) {
         column('lumpSumColumn'),
         column('spending'),
         column('leftOver'),
+        ...(grows ? [column('growthColumn')] : []),
         column('savingsEnd'),
         ...(without ? [column('savingsWithoutLumpSums')] : []),
       ]}
@@ -253,6 +265,7 @@ function YearByYear({ verdict }: { verdict: PlanVerdict }) {
           formatPlanMoney(row.lumpSum),
           money(row.spending, unknown),
           money(row.net, unknown),
+          ...(grows ? [formatPlanMoney(row.savingsGrowth ?? 0)] : []),
           money(row.balance, unknown),
           ...(without ? [money(without[index]?.balance, unknown)] : []),
         ],
@@ -276,7 +289,7 @@ export default function PlanVerdictWorking({
   today: Date;
 }) {
   const { t } = useTranslation();
-  const inflation = plan.people[0].forecast.inflation_pct;
+  const inflation = plan.people[0]?.forecast.inflation_pct;
   const steps = [
     'total' in plan.isas
       ? t('howWorkedOut.verdict.stepStart', {
@@ -284,6 +297,9 @@ export default function PlanVerdictWorking({
         })
       : t('howWorkedOut.verdict.stepStartMissing'),
     t('howWorkedOut.verdict.stepYear'),
+    ...(plan.savingsGrowthPct === undefined
+      ? []
+      : [t('howWorkedOut.verdict.stepGrowth', { pct: plan.savingsGrowthPct })]),
     t('howWorkedOut.verdict.stepPartYear', {
       year: today.getFullYear(),
       date: localDateISO(today),

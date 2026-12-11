@@ -142,6 +142,8 @@ const LOWER = 'All spending 10% lower, every year:';
 const HIGHER = 'All spending 10% higher, every year:';
 const NO_LUMPS = 'Without the expected lump sums:';
 const LOWEST_GROWTH = 'Lower pension investment growth:';
+const POT_FALL =
+  'Pension pots fall 30% in the first retired year, then grow as planned (an illustration, not a forecast):';
 
 // A whole first year, so the totals are exact.
 beforeEach(() => {
@@ -223,6 +225,7 @@ describe('RetirementAgeComparison what-ifs (#12076)', () => {
       HIGHER,
       NO_LUMPS,
       LOWEST_GROWTH,
+      POT_FALL,
     ]);
   });
 
@@ -388,5 +391,59 @@ describe('what-ifs with a savings growth rate (#12057)', () => {
     rerender({ savingsGrowthPct: 3 });
     expect(await line(PLAN)).toBe(grown(3));
     expect(grown(20)).not.toBe(grown(3));
+  });
+});
+
+describe('RetirementAgeComparison risk what-ifs (#12121)', () => {
+  /** The person with a plan running to the year before `until`. */
+  const plannedTo = (person: CashflowPerson, until: number) =>
+    withForecast(person, {
+      forecast: Array.from({ length: until - 60 }, (_, i) => ({
+        age: 60 + i,
+        income: 0,
+      })),
+    });
+
+  it('matches the cashflow with the forecast planned to a later age', async () => {
+    const load = vi.fn(async (age: number) => [plannedTo(saver, age)]);
+    renderComparison({ longerPlan: { until: 63, load } });
+    for (const age of [95, 100]) {
+      const longer = [plannedTo(saver, age)];
+      const text = await line(`The plan runs to ${age}:`);
+      expect(text).toBe(verdictOf(cashflow(longer), longer));
+      expect(text).not.toBe(await line(PLAN));
+    }
+    expect(load.mock.calls).toEqual([[95], [100]]);
+  });
+
+  it('offers only the ages past the one already planned to', async () => {
+    const load = vi.fn(async (age: number) => [plannedTo(saver, age)]);
+    renderComparison({ longerPlan: { until: 95, load } });
+    await line('The plan runs to 100:');
+    expect(screen.queryByText('The plan runs to 95:')).not.toBeInTheDocument();
+    expect(load.mock.calls).toEqual([[100]]);
+  });
+
+  it('keeps the other lines when a longer plan cannot be forecast', async () => {
+    renderComparison({
+      longerPlan: {
+        until: 95,
+        load: () => Promise.reject(new Error('down')),
+      },
+    });
+    expect(await line('The plan runs to 100:')).toBe(
+      'this change could not be forecast.'
+    );
+    expect(await line(PLAN)).toBe(verdictOf(cashflow([saver]), [saver]));
+  });
+
+  it('matches the cashflow with the pot 30% lower at retirement', async () => {
+    // Already retired, so a fall in the first retired year is a smaller pot now.
+    const owner = withForecast(saver, { projected_pot_gbp: 6000 });
+    renderComparison({ people: [owner] });
+    const fallen = [withForecast(saver, { projected_pot_gbp: 4200 })];
+    const text = await line(POT_FALL);
+    expect(text).toBe(verdictOf(cashflow(fallen), fallen));
+    expect(text).not.toBe(await line(PLAN));
   });
 });

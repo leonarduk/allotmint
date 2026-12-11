@@ -48,6 +48,7 @@ import PensionIncomeBreakdownTable from './PensionIncomeBreakdownTable';
 import type { IsaSavings } from '../utils/isaSavings';
 import { DEFAULT_DRAWDOWN, type Drawdown } from '../utils/drawdown';
 import { savingsGrowthText } from '../utils/savingsGrowth';
+import { TAX_RULES_TAX_YEAR } from '../utils/taxRules.generated';
 import { drawdownRules } from '../utils/drawdownRules';
 import {
   monthlyExpenses,
@@ -244,6 +245,7 @@ export default function CombinedPensionCashflow({
             { target: formatMoney(notesAnnual(budget, targetAnnual)) }
           ),
           inflation: people[0].forecast.inflation_pct ?? 0,
+          taxYear: TAX_RULES_TAX_YEAR,
           ...drawdownRules(t, drawdown, formatMoney),
           savingsRule: t(
             savingsGrowthPct === undefined

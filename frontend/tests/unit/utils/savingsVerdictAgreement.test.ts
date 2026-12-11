@@ -66,7 +66,7 @@ function bothWordings(input: WhatIfPlan) {
   const [line] = whatIfLines(
     i18n.t,
     input,
-    { ages: [], growth: null },
+    { ages: [], growth: null, longer: [] },
     undefined,
     money
   );

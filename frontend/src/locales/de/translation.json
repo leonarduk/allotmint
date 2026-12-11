@@ -2250,7 +2250,7 @@
     },
     "partTime": {
       "heading": "Was wäre, wenn Sie im Ruhestand in Teilzeit arbeiten?",
-      "helper": "Ein reiner Vergleich: Verdienst ab dem Jahr des Ruhestands, versteuert, mit National Insurance unter dem staatlichen Rentenalter und ohne Rentenbeiträge. Ihre gespeicherten Einstellungen bleiben unverändert.",
+      "helper": "Ein reiner Vergleich: Verdienst ab dem Jahr des Ruhestands (oder ab diesem Jahr, falls bereits im Ruhestand), versteuert, mit National Insurance unter dem staatlichen Rentenalter und ohne Rentenbeiträge. Ihre gespeicherten Einstellungen bleiben unverändert.",
       "who": "Wer arbeitet",
       "amount": "Teilzeitverdienst pro Jahr (£, vor Steuern)",
       "years": "Wie viele Jahre",

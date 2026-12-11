@@ -2264,7 +2264,7 @@
     },
     "partTime": {
       "heading": "What if you worked part-time after retiring?",
-      "helper": "A read-only comparison: earnings from the year of retiring, taxed with National Insurance below State Pension age, with nothing paid into a pension. Nothing here changes your saved settings.",
+      "helper": "A read-only comparison: earnings from the year of retiring (or from this year, if already retired), taxed with National Insurance below State Pension age, with nothing paid into a pension. Nothing here changes your saved settings.",
       "who": "Who works",
       "amount": "Part-time earnings a year (£, before tax)",
       "years": "For how many years",

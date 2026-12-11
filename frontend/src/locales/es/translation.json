@@ -2250,7 +2250,7 @@
     },
     "partTime": {
       "heading": "¿Y si trabajara a tiempo parcial después de jubilarse?",
-      "helper": "Comparación de solo lectura: ingresos desde el año de la jubilación, con impuestos y National Insurance antes de la edad de pensión estatal, sin aportaciones a la pensión. No cambia sus ajustes guardados.",
+      "helper": "Comparación de solo lectura: ingresos desde el año de la jubilación (o desde este año, si ya está jubilado), con impuestos y National Insurance antes de la edad de pensión estatal, sin aportaciones a la pensión. No cambia sus ajustes guardados.",
       "who": "Quién trabaja",
       "amount": "Ingresos a tiempo parcial al año (£, antes de impuestos)",
       "years": "Durante cuántos años",

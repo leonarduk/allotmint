@@ -8,6 +8,7 @@ Change a rule here and in the frontend together, then update that file.
 
 from __future__ import annotations
 
+import copy
 import datetime as dt
 import math
 import re
@@ -682,8 +683,30 @@ class _Household:
     today: Optional[dt.date] = None
     #: The budget's lines, which set spending in every year when there are any.
     current_items: Optional[Sequence[ExpenseItem]] = None
-    #: Who has drawn taxable money from a pension in an earlier year.
+    #: Who has drawn taxable money from a pension, which lowers their allowance.
     accessed: set[str] = field(default_factory=set)
+
+
+def _cashflow_year_with_allowance(household: _Household, year: int, savings_available: float) -> dict[str, Any]:
+    """One year, run again when it is the first in which someone draws taxable pension money.
+
+    Contributions from earnings that year then already come under the money
+    purchase annual allowance (``cashflowYearWithAllowance``).
+    """
+    pays_in = any(
+        item.contribution_annual or item.employer_contribution_annual
+        for person in household.people
+        for item in person.other_income
+    )
+    if not pays_in:
+        return _cashflow_year(household, year, savings_available)
+    pots = copy.deepcopy(household.pots)
+    known = len(household.accessed)
+    row = _cashflow_year(household, year, savings_available)
+    if len(household.accessed) == known:
+        return row
+    household.pots = pots
+    return _cashflow_year(household, year, savings_available)
 
 
 def _savings_growth_factor(people: Sequence[CashflowPerson], pct: Optional[float]) -> float:
@@ -739,7 +762,7 @@ def build_cashflow(
     factor = _savings_growth_factor(people, savings_growth_pct)
     balance: Optional[float] = starting_savings
     for year in range(current_year, last + 1):
-        row = _cashflow_year(household, year, max(balance or 0.0, 0.0))
+        row = _cashflow_year_with_allowance(household, year, max(balance or 0.0, 0.0))
         balance = None if balance is None or row["net"] is None else balance + row["net"]
         if balance is not None and balance > 0:
             balance *= factor ** _year_window(year, today)["share"]

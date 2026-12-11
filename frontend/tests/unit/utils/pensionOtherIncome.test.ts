@@ -74,6 +74,19 @@ describe('other income in the cashflow', () => {
     expect(empty).toBe(false);
   });
 
+  it('lowers the allowance in the year of the first taxable withdrawal', () => {
+    const items = [line('earnings', { contribution_annual: 15_000 })];
+    const paid = (spending: number) =>
+      buildCashflow(
+        [person(items, { projected_pot_gbp: 100_000 })],
+        spending,
+        2026
+      )[0].potContributions;
+    expect(paid(40_000)).toBeCloseTo(10_000);
+    // With nothing to draw for, the full annual allowance still applies.
+    expect(paid(0)).toBeCloseTo(15_000);
+  });
+
   it('counts only between its start and end years', () => {
     const rows = rowsFor(
       line('tax_free', { start_year: 2027, end_year: 2028 })
@@ -100,7 +113,8 @@ describe('other income in the cashflow', () => {
       40_000,
       2026
     );
-    expect(rows[0].potContributions).toBeCloseTo(16_000);
+    // Drawn from the first year, so the lower limit applies at once.
+    expect(rows[0].potContributions).toBeCloseTo(10_000);
     expect(rows[1].potContributions).toBeCloseTo(10_000);
   });
 

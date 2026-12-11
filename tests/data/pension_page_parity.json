@@ -1908,7 +1908,7 @@
           "balance": -0.00452975540611078,
           "gap": -5000.004529755406,
           "other_income": 19000.0,
-          "pot_contributions": 12000.0
+          "pot_contributions": 10000.0
         },
         {
           "year": 2027,
@@ -2021,18 +2021,18 @@
             66
           ],
           "incomes": [
-            30757.21227805037
+            29057.21227805037
           ],
           "statuses": [
             "retired"
           ],
-          "total": 30757.21227805037,
+          "total": 29057.21227805037,
           "lump_sum": 0,
           "spending": 36000.0,
           "savings_used": 0.0,
-          "net": -5242.7877219496295,
-          "balance": -5242.800000000007,
-          "gap": -5242.7877219496295,
+          "net": -6942.7877219496295,
+          "balance": -6942.800000000007,
+          "gap": -6942.7877219496295,
           "other_income": 24000.0,
           "pot_contributions": 10000.0
         },
@@ -2052,7 +2052,7 @@
           "spending": 36000.0,
           "savings_used": 0.0,
           "net": -986.0,
-          "balance": -6228.800000000007,
+          "balance": -7928.800000000007,
           "gap": -986.0,
           "other_income": 24000.0,
           "pot_contributions": 10000.0
@@ -2073,7 +2073,7 @@
           "spending": 36000.0,
           "savings_used": 0.0,
           "net": -10586.0,
-          "balance": -16814.800000000007,
+          "balance": -18514.800000000007,
           "gap": -10586.0,
           "other_income": 6000.0
         },
@@ -2093,7 +2093,7 @@
           "spending": 36000.0,
           "savings_used": 0.0,
           "net": -19086.0,
-          "balance": -35900.8,
+          "balance": -37600.8,
           "gap": -19086.0,
           "other_income": 6000.0
         },
@@ -2113,7 +2113,7 @@
           "spending": 36000.0,
           "savings_used": 0.0,
           "net": -19086.0,
-          "balance": -54986.8,
+          "balance": -56686.8,
           "gap": -19086.0,
           "other_income": 6000.0
         },
@@ -2133,7 +2133,7 @@
           "spending": 36000.0,
           "savings_used": 0.0,
           "net": -19086.0,
-          "balance": -74072.8,
+          "balance": -75772.8,
           "gap": -19086.0,
           "other_income": 6000.0
         },
@@ -2153,7 +2153,7 @@
           "spending": 36000.0,
           "savings_used": 0.0,
           "net": -19086.0,
-          "balance": -93158.8,
+          "balance": -94858.8,
           "gap": -19086.0,
           "other_income": 6000.0
         },
@@ -2173,7 +2173,7 @@
           "spending": 36000.0,
           "savings_used": 0.0,
           "net": -19086.0,
-          "balance": -112244.8,
+          "balance": -113944.8,
           "gap": -19086.0,
           "other_income": 6000.0
         },
@@ -2193,7 +2193,7 @@
           "spending": 36000.0,
           "savings_used": 0.0,
           "net": -19086.0,
-          "balance": -131330.8,
+          "balance": -133030.8,
           "gap": -19086.0,
           "other_income": 6000.0
         },
@@ -2213,7 +2213,7 @@
           "spending": 36000.0,
           "savings_used": 0.0,
           "net": -19086.0,
-          "balance": -150416.8,
+          "balance": -152116.8,
           "gap": -19086.0,
           "other_income": 6000.0
         }

@@ -2250,7 +2250,7 @@
     },
     "partTime": {
       "heading": "Et si vous travailliez à temps partiel après la retraite ?",
-      "helper": "Comparaison en lecture seule : revenus dès l'année du départ, imposés, avec National Insurance avant l'âge de la pension d'État, sans cotisation retraite. Vos réglages enregistrés ne changent pas.",
+      "helper": "Comparaison en lecture seule : revenus dès l'année du départ (ou dès cette année si déjà à la retraite), imposés, avec National Insurance avant l'âge de la pension d'État, sans cotisation retraite. Vos réglages enregistrés ne changent pas.",
       "who": "Qui travaille",
       "amount": "Revenu à temps partiel par an (£, avant impôt)",
       "years": "Pendant combien d'années",

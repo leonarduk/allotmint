@@ -209,6 +209,16 @@ def test_contributions_from_earnings_start_at_retirement_and_stop_at_75():
     assert "pot_contributions" not in calc.build_cashflow([working], 0, 2026)[0]
 
 
+def test_money_purchase_allowance_applies_in_the_year_of_the_first_taxable_withdrawal():
+    item = OtherIncome(label="Job", amount=20000, type="earnings", contribution_annual=15000)
+    person = _earner(other_income=(item,))
+    person.forecast["projected_pot_gbp"] = 100000
+
+    assert calc.build_cashflow([person], 40000, 2026)[0]["pot_contributions"] == pytest.approx(10000)
+    # With nothing to draw for, the full annual allowance still applies.
+    assert calc.build_cashflow([person], 0, 2026)[0]["pot_contributions"] == pytest.approx(15000)
+
+
 @pytest.mark.parametrize("kind", ["taxable", "tax_free"])
 def test_only_earnings_can_pay_into_a_pension(kind):
     with pytest.raises(ValueError, match="only come from earnings"):

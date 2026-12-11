@@ -2250,7 +2250,7 @@
     },
     "partTime": {
       "heading": "E se trabalhasse a tempo parcial depois da reforma?",
-      "helper": "Comparação só de leitura: ganhos a partir do ano da reforma, com impostos e National Insurance antes da idade da pensão do Estado, sem contribuições para a pensão. Não altera as definições guardadas.",
+      "helper": "Comparação só de leitura: ganhos a partir do ano da reforma (ou a partir deste ano, se já reformado), com impostos e National Insurance antes da idade da pensão do Estado, sem contribuições para a pensão. Não altera as definições guardadas.",
       "who": "Quem trabalha",
       "amount": "Ganhos a tempo parcial por ano (£, antes de impostos)",
       "years": "Durante quantos anos",

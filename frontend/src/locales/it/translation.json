@@ -2250,7 +2250,7 @@
     },
     "partTime": {
       "heading": "E se lavorassi part-time dopo la pensione?",
-      "helper": "Confronto in sola lettura: guadagni dall'anno del pensionamento, tassati, con National Insurance prima dell'età della pensione statale e senza contributi pensionistici. Le impostazioni salvate non cambiano.",
+      "helper": "Confronto in sola lettura: guadagni dall'anno del pensionamento (o da quest'anno, se già in pensione), tassati, con National Insurance prima dell'età della pensione statale e senza contributi pensionistici. Le impostazioni salvate non cambiano.",
       "who": "Chi lavora",
       "amount": "Guadagno part-time all'anno (£, lordo)",
       "years": "Per quanti anni",

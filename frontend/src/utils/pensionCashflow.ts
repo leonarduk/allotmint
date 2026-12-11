@@ -474,7 +474,7 @@ type Household = {
   drawdown: Drawdown;
   /** Annuities already bought, with the year of purchase. */
   annuities: Map<string, AnnuityPurchase & { year: number }>;
-  /** Who has drawn taxable money from a pension in an earlier year. */
+  /** Who has drawn taxable money from a pension, which lowers their allowance. */
   accessed: Set<string>;
 };
 
@@ -1048,7 +1048,11 @@ export function buildCashflow(
   const factor = savingsGrowthFactor(people, options.savingsGrowthPct);
   let balance: number | null = startingSavings;
   for (let year = currentYear; year <= last; year += 1) {
-    const row = cashflowYear(household, year, Math.max(balance ?? 0, 0));
+    const row = cashflowYearWithAllowance(
+      household,
+      year,
+      Math.max(balance ?? 0, 0)
+    );
     balance = balance === null || row.net === null ? null : balance + row.net;
     const growth =
       balance === null || balance <= 0
@@ -1062,6 +1066,33 @@ export function buildCashflow(
     });
   }
   return rows;
+}
+
+/**
+ * One year, run again when it is the first in which someone draws taxable
+ * pension money, so contributions from earnings that year already come under
+ * the money purchase annual allowance.
+ */
+function cashflowYearWithAllowance(
+  household: Household,
+  year: number,
+  savingsAvailable: number
+): Omit<CashflowRow, 'balance'> {
+  const paysIn = household.people.some((person) =>
+    person.otherIncome?.some(
+      (item) => item.contribution_annual || item.employer_contribution_annual
+    )
+  );
+  if (!paysIn) return cashflowYear(household, year, savingsAvailable);
+  const before = structuredClone({
+    pots: household.pots,
+    annuities: household.annuities,
+  });
+  const known = household.accessed.size;
+  const row = cashflowYear(household, year, savingsAvailable);
+  if (household.accessed.size === known) return row;
+  Object.assign(household, before);
+  return cashflowYear(household, year, savingsAvailable);
 }
 
 /** Savings that paid part of a year's income shortfall, for the verdict. */

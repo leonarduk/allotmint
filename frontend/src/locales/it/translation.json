@@ -6796,14 +6796,30 @@
       "recordContribution": "Registra quanto è stato versato",
       "plannedAmount": "Modifica l’importo previsto",
       "forecast": "Apri previsione",
-      "allowances": "Controlla le soglie",
       "readiness": "Esegui il test di preparazione",
       "accounts": "Vedi conti",
       "charges": "Vedi commissioni dei fondi",
       "setup": "Apri la configurazione",
       "timeline": "Vedi le date chiave"
     },
-    "infoOnly": "Solo a scopo informativo: il risultato della previsione con le impostazioni salvate, non una consulenza."
+    "infoOnly": "Solo a scopo informativo: il risultato della previsione con le impostazioni salvate, non una consulenza.",
+    "note": {
+      "heading": "La tua nota",
+      "add": "Aggiungi una nota",
+      "edit": "Modifica nota",
+      "clear": "Cancella nota",
+      "noted": "Annotato il {{date}}: {{text}}",
+      "lookAgain": "Da rivedere: {{month}}.",
+      "formLabel": "Nota su questo piano",
+      "textLabel": "La tua nota, in una frase",
+      "monthLabel": "Da rivedere (facoltativo)",
+      "noMonth": "Nessun mese",
+      "save": "Salva nota",
+      "cancel": "Annulla",
+      "locked": "Il piano è bloccato, quindi la nota non può essere modificata. Sbloccalo nella previsione pensionistica.",
+      "failed": "Impossibile salvare la nota: {{error}}",
+      "loadFailed": "Impossibile caricare la tua nota."
+    }
   },
   "backup": {
     "intro": "Conserva una copia personale di tutto ciò che hai inserito e ripristinala dopo una modifica errata o quando passi a un'altra installazione.",

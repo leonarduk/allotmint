@@ -6789,14 +6789,30 @@
       "recordContribution": "Record what was paid in",
       "plannedAmount": "Change the planned amount",
       "forecast": "Open forecast",
-      "allowances": "Check allowances",
       "readiness": "Run readiness",
       "accounts": "See accounts",
       "charges": "See fund charges",
       "setup": "Open setup",
       "timeline": "See key dates"
     },
-    "infoOnly": "Information only: the forecast's own result on the saved settings, not advice."
+    "infoOnly": "Information only: the forecast's own result on the saved settings, not advice.",
+    "note": {
+      "heading": "Your note",
+      "add": "Add a note",
+      "edit": "Edit note",
+      "clear": "Clear note",
+      "noted": "Noted {{date}}: {{text}}",
+      "lookAgain": "Look again: {{month}}.",
+      "formLabel": "Note on this plan",
+      "textLabel": "Your note, in one sentence",
+      "monthLabel": "Look again (optional)",
+      "noMonth": "No month",
+      "save": "Save note",
+      "cancel": "Cancel",
+      "locked": "The plan is locked, so the note cannot be changed. Unlock it on Pension Forecast.",
+      "failed": "The note could not be saved: {{error}}",
+      "loadFailed": "Your note could not be loaded."
+    }
   },
   "backup": {
     "intro": "Keep your own copy of everything you have entered, and put it back after a bad edit or when moving to another installation.",

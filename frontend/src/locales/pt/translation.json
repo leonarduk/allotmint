@@ -6796,14 +6796,30 @@
       "recordContribution": "Registar o que foi pago",
       "plannedAmount": "Alterar o montante previsto",
       "forecast": "Abrir previsão",
-      "allowances": "Ver limites",
       "readiness": "Executar teste de preparação",
       "accounts": "Ver contas",
       "charges": "Ver comissões dos fundos",
       "setup": "Abrir a configuração",
       "timeline": "Ver datas-chave"
     },
-    "infoOnly": "Apenas informativo: o próprio resultado da previsão com as definições guardadas, não aconselhamento."
+    "infoOnly": "Apenas informativo: o próprio resultado da previsão com as definições guardadas, não aconselhamento.",
+    "note": {
+      "heading": "A sua nota",
+      "add": "Adicionar uma nota",
+      "edit": "Editar nota",
+      "clear": "Apagar nota",
+      "noted": "Anotado em {{date}}: {{text}}",
+      "lookAgain": "Voltar a ver: {{month}}.",
+      "formLabel": "Nota sobre este plano",
+      "textLabel": "A sua nota, numa frase",
+      "monthLabel": "Voltar a ver (opcional)",
+      "noMonth": "Sem mês",
+      "save": "Guardar nota",
+      "cancel": "Cancelar",
+      "locked": "O plano está bloqueado, por isso a nota não pode ser alterada. Desbloqueie-o na previsão de pensão.",
+      "failed": "Não foi possível guardar a nota: {{error}}",
+      "loadFailed": "Não foi possível carregar a sua nota."
+    }
   },
   "backup": {
     "intro": "Guarde a sua própria cópia de tudo o que introduziu e reponha-a após uma edição errada ou ao mudar para outra instalação.",

@@ -86,6 +86,9 @@ def _clean_holding(raw: Any) -> dict[str, Any]:
     # Short positions are not modelled: a negative value would give a negative baseline.
     if (units is not None and units < 0) or (value is not None and value < 0):
         raise ValueError("units and market_value_gbp must not be negative")
+    # A value with no units cannot be turned back into a price when the scenario is reloaded.
+    if value and not units:
+        raise ValueError("a position with a market value needs units")
     return {
         "ticker": ticker,
         "name": str(raw.get("name") or "").strip() or None,

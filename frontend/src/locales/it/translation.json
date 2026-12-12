@@ -3241,7 +3241,18 @@
     },
     "title": "Configurazione",
     "apiConsole": "Console API",
-    "buildInfo": "Informazioni sulla build"
+    "buildInfo": "Informazioni sulla build",
+    "rollup": {
+      "title": "Cosa richiede attenzione",
+      "loading": "Verifica in corso…",
+      "unavailable": "Impossibile caricare: {{reason}}",
+      "feedsOk": "Nessun feed in errore o obsoleto.",
+      "feedsFailing": "{{count}} in errore o obsoleti: {{names}}",
+      "botsOk": "Nessun bot in errore, bloccato o in ritardo.",
+      "bots": "{{count}} richiedono attenzione: {{failed}} in errore, {{stuck}} bloccati, {{overdue}} in ritardo",
+      "qualityOk": "Nessun problema aperto sulla qualità dei dati.",
+      "quality": "Problemi aperti: {{high}} alti, {{medium}} medi, {{low}} bassi, {{other}} altri"
+    }
   },
   "timeseries": {
     "loading": "Caricamento…"

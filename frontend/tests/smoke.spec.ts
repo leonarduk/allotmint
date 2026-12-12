@@ -251,7 +251,7 @@ const ROUTES: RouteConfig[] = [
   },
   {
     path: '/performance/demo-owner/diagnostics',
-    assertion: { kind: 'heading', name: 'Performance Diagnostics – demo-owner' },
+    assertion: { kind: 'heading', name: 'Performance Diagnostics – Demo Owner' },
   },
   {
     path: '/trade-compliance',

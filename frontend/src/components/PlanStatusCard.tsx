@@ -6,6 +6,7 @@ import type { PlanGap, PlanPerson } from '../hooks/usePlanGaps';
 import {
   formatPlanMoney,
   formatProjectedMoney,
+  lumpSumEndText,
   savingsVerdictText,
 } from '../lib/savingsVerdictText';
 import { monthlyExpenses } from '../utils/expenses';
@@ -219,7 +220,19 @@ export function Verdict({ plan, at }: { plan: PlanInput; at?: number }) {
     plan.people,
     formatProjectedMoney
   );
-  const lumpSums = plan.people.some((person) => person.lumpSums?.length);
+  // The "relies on" wording covers the cases where the outcome gets worse.
+  const lumpSums = verdict.reliance
+    ? t(
+        verdict.reliance.without === 'runOut'
+          ? 'pensionForecast.combine.lumpSumRelianceRunOut'
+          : 'pensionForecast.combine.lumpSumRelianceThin',
+        {
+          count: verdict.reliance.count,
+          year: verdict.reliance.runOutYear,
+        }
+      )
+    : verdict.without &&
+      lumpSumEndText(t, verdict.rows, verdict.without, formatProjectedMoney);
   return (
     <>
       <p
@@ -232,22 +245,7 @@ export function Verdict({ plan, at }: { plan: PlanInput; at?: number }) {
       {text !== null && (
         <p className="text-xs">{t('pensionForecast.figuresRounded')}</p>
       )}
-      {verdict.reliance ? (
-        <p data-testid="plan-status-lump-sums">
-          {t(
-            verdict.reliance.without === 'runOut'
-              ? 'pensionForecast.combine.lumpSumRelianceRunOut'
-              : 'pensionForecast.combine.lumpSumRelianceThin',
-            { count: verdict.reliance.count, year: verdict.reliance.runOutYear }
-          )}
-        </p>
-      ) : (
-        lumpSums && (
-          <p data-testid="plan-status-lump-sums">
-            {t('planStatus.lumpSumsNotRelied')}
-          </p>
-        )
-      )}
+      {lumpSums && <p data-testid="plan-status-lump-sums">{lumpSums}</p>}
       {text !== null && (
         <HowWorkedOut
           figure={t('planStatus.heading')}
@@ -341,6 +339,33 @@ function AsOf({
   );
 }
 
+/** The first gap on its own, the rest behind a closed disclosure (#12182). */
+function NextCheck({ gaps, where }: { gaps: PlanGap[]; where: Where }) {
+  const { t } = useTranslation();
+  const [next, ...rest] = gaps;
+  return (
+    <>
+      <div data-testid="plan-status-next-check" data-gap={next.kind}>
+        <GapItem gap={next} where={where} />
+      </div>
+      {rest.length > 0 && (
+        <details data-testid="plan-status-more-checks">
+          <summary className="cursor-pointer font-semibold">
+            {t('planStatus.moreChecks', { count: rest.length })}
+          </summary>
+          <ul className="list-disc space-y-1 pl-5 pt-1">
+            {rest.map((gap, index) => (
+              <li key={`${gap.kind}-${index}`} data-gap={gap.kind}>
+                <GapItem gap={gap} where={where} />
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </>
+  );
+}
+
 /**
  * What is missing or out of date. Shown with a result; when the forecast
  * could not run, only if there is something missing, such as the date of
@@ -363,19 +388,15 @@ function GapList({
   if (stored && !stored.refreshing && gaps === null) return null;
   return (
     <div className="space-y-1" data-testid="plan-status-gaps">
-      <p className="font-semibold">{t('planStatus.gapsHeading')}</p>
+      <p className="font-semibold">
+        {t(gaps?.length ? 'planStatus.nextCheck' : 'planStatus.gapsHeading')}
+      </p>
       {gaps === null ? (
         <p>{t('planStatus.gapsLoading')}</p>
       ) : gaps.length === 0 ? (
         <p>{t('planStatus.noGaps')}</p>
       ) : (
-        <ul className="list-disc space-y-1 pl-5">
-          {gaps.map((gap, index) => (
-            <li key={`${gap.kind}-${index}`} data-gap={gap.kind}>
-              <GapItem gap={gap} where={where} />
-            </li>
-          ))}
-        </ul>
+        <NextCheck gaps={gaps} where={where} />
       )}
     </div>
   );

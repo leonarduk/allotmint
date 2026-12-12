@@ -87,8 +87,16 @@ function verdictOf(rows: CashflowRow[], people: CashflowPerson[]) {
   if (runOutYear !== null) {
     return `the savings run out in ${runOutYear} (${agesIn(people, runOutYear)}); the lowest balance is ${money(lowest.balance)}.`;
   }
-  const least = money(lowestMoney.savings + lowestMoney.pots);
   const left = money(end.savings + end.pots + end.locked);
+  if (!lowestMoney) {
+    if (thin) {
+      return `the money reaches the end of the plan with little or no margin, and ${left} is left at the end.`;
+    }
+    return usedUpYear === null
+      ? `the money lasts to the end of the plan, and ${left} is left at the end.`
+      : `the money lasts to the end of the plan; savings are used up at the end of ${usedUpYear} and pensions pay the rest. ${left} is left at the end.`;
+  }
+  const least = money(lowestMoney.savings + lowestMoney.pots);
   if (thin) {
     return `the money reaches the end of the plan with little or no margin; the least that can be drawn from pensions and savings is about ${least}, and ${left} is left at the end.`;
   }

@@ -33,7 +33,7 @@ const api = vi.hoisted(() => ({
   getMortgageProjection: vi.fn(),
   getPlanVerdictBaseline: vi.fn(),
   recordPlanVerdict: vi.fn(),
-  getTransactions: vi.fn(),
+  getLatestTransactionDates: vi.fn(),
   getBotRuns: vi.fn(),
 }));
 
@@ -147,7 +147,7 @@ describe('plan status (#12071)', () => {
       stored: true,
       recorded_at: 'now',
     });
-    api.getTransactions.mockResolvedValue([]);
+    api.getLatestTransactionDates.mockResolvedValue({});
     api.getBotRuns.mockResolvedValue([]);
     window.localStorage.clear();
   });
@@ -239,6 +239,69 @@ describe('plan status (#12071)', () => {
     );
   });
 
+  it('states the money left with and without the lump sums (#12185)', async () => {
+    api.getPortfolio.mockResolvedValue({
+      accounts: [{ account_type: 'isa', value_estimate_gbp: 900000 }],
+    });
+    const { default: DashboardPlanStatus } =
+      await import('@/components/DashboardPlanStatus');
+    renderWithI18n(<DashboardPlanStatus />);
+    const line = await screen.findByTestId('plan-status-lump-sums');
+    const [, amount, instead] =
+      line.textContent?.match(
+        /^Without the expected lump sums the money lasts, with about £([\d,]+) left at the end instead of £([\d,]+)\.$/
+      ) ?? [];
+    const value = (text: string) => Number(text.replaceAll(',', ''));
+    expect(value(amount)).toBeLessThan(value(instead));
+    expect(screen.getByTestId('plan-status').textContent).not.toContain(
+      'no worse'
+    );
+  });
+
+  it.each([
+    ['none', 0],
+    ['one', 1],
+    ['several', 3],
+  ])('shows one next check with %s gaps (#12182)', async (_name, count) => {
+    const { PlanStatusView } = await import('@/components/PlanStatusCard');
+    const gaps = [
+      { kind: 'readinessMissing' as const },
+      { kind: 'datesUnchecked' as const },
+      { kind: 'unknownCharges' as const, unknown: 1, total: 2 },
+    ].slice(0, count);
+    renderWithI18n(
+      <PlanStatusView
+        state={{ kind: 'ready', settings: {}, plan: null, people: [] }}
+        gaps={gaps}
+        where="dashboard"
+      />
+    );
+    const list = screen.getByTestId('plan-status-gaps');
+
+    expect(within(list).queryByText(en.planStatus.noGaps) !== null).toBe(
+      count === 0
+    );
+    expect(within(list).queryByText(en.planStatus.nextCheck) !== null).toBe(
+      count > 0
+    );
+    expect(
+      within(list)
+        .queryByTestId('plan-status-next-check')
+        ?.getAttribute('data-gap') ?? null
+    ).toBe(gaps[0]?.kind ?? null);
+    const more = within(list).queryByTestId('plan-status-more-checks');
+    expect(more !== null).toBe(count > 1);
+    if (more) {
+      expect(more).not.toHaveAttribute('open');
+      expect(more).toHaveTextContent('2 more checks');
+      expect(
+        [...more.querySelectorAll('[data-gap]')].map((li) =>
+          li.getAttribute('data-gap')
+        )
+      ).toEqual(['datesUnchecked', 'unknownCharges']);
+    }
+  });
+
   it('records the verdict and hands its change to the digest (#12079)', async () => {
     const baseline = {
       recorded_at: '2026-09-01T09:00:00+00:00',
@@ -326,9 +389,7 @@ describe('plan status (#12071)', () => {
   });
 
   it('leaves out an account that is recent and reconciled', async () => {
-    api.getTransactions.mockResolvedValue([
-      { owner: 'alex', account: 'isa', date: '2026-10-01' },
-    ]);
+    api.getLatestTransactionDates.mockResolvedValue({ isa: '2026-10-01' });
     api.getBotRuns.mockResolvedValue([
       {
         owner: 'alex',
@@ -388,9 +449,7 @@ describe('plan status (#12071)', () => {
   it('flags the same accounts as the Dashboard list (#12075)', async () => {
     api.getPortfolio.mockResolvedValue({ accounts: planAccounts });
     // The SIPP is recent and reconciled; nothing confirms the ISA.
-    api.getTransactions.mockResolvedValue([
-      { owner: 'alex', account: 'sipp', date: '2026-10-01' },
-    ]);
+    api.getLatestTransactionDates.mockResolvedValue({ sipp: '2026-10-01' });
     api.getBotRuns.mockResolvedValue([
       {
         owner: 'alex',
@@ -438,9 +497,7 @@ describe('plan status (#12071)', () => {
     await waitFor(() => expect(accountGap()).not.toBeNull());
 
     // An import adds a recent transaction, and the portfolio is fetched again.
-    api.getTransactions.mockResolvedValue([
-      { owner: 'alex', account: 'isa', date: '2026-10-05' },
-    ]);
+    api.getLatestTransactionDates.mockResolvedValue({ isa: '2026-10-05' });
     rerender(tree([...planAccounts]));
 
     await waitFor(() =>
@@ -450,10 +507,10 @@ describe('plan status (#12071)', () => {
 
   it('still judges the loaded ledger when the other one fails', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    api.getTransactions.mockImplementation(({ owner }: { owner: string }) =>
+    api.getLatestTransactionDates.mockImplementation((owner: string) =>
       owner === 'sam'
         ? Promise.reject(new Error('offline'))
-        : Promise.resolve([])
+        : Promise.resolve({})
     );
     const { usePlanGaps } = await import('@/hooks/usePlanGaps');
     const base = {
@@ -483,7 +540,7 @@ describe('plan status (#12071)', () => {
 
   it('says so, rather than claiming no gaps, when dates cannot be loaded', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    api.getTransactions.mockRejectedValue(new Error('offline'));
+    api.getLatestTransactionDates.mockRejectedValue(new Error('offline'));
 
     await renderDashboardCard();
 

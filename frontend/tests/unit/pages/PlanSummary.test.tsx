@@ -31,7 +31,7 @@ const api = vi.hoisted(() => ({
   getRetirementReadinessHistory: vi.fn(),
   getMortgageProjection: vi.fn(),
   getBotRuns: vi.fn(),
-  getTransactions: vi.fn(),
+  getLatestTransactionDates: vi.fn(),
 }));
 
 vi.mock('@/api', async () => ({
@@ -157,7 +157,7 @@ describe('plan summary (#12100)', () => {
   beforeEach(() => {
     // Account freshness is part of the data gaps; neither has anything here.
     api.getBotRuns.mockResolvedValue([]);
-    api.getTransactions.mockResolvedValue([]);
+    api.getLatestTransactionDates.mockResolvedValue({});
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date(2026, 9, 6));
     api.getOwners.mockResolvedValue(OWNERS);
@@ -210,9 +210,11 @@ describe('plan summary (#12100)', () => {
     const whatIfs = within(compare)
       .getAllByRole('listitem')
       .map((item) => item.textContent);
-    const gaps = within(screen.getByTestId('plan-status-gaps'))
-      .getAllByRole('listitem')
-      .map((item) => item.getAttribute('data-gap'));
+    // The next check and those behind the disclosure (#12182).
+    const gaps = Array.from(
+      screen.getByTestId('plan-status-gaps').querySelectorAll('[data-gap]'),
+      (item) => item.getAttribute('data-gap')
+    );
     const keyDates = Array.from(
       document.querySelectorAll('#retirement-timeline li'),
       (item) => ({

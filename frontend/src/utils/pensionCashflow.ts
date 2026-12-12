@@ -1383,8 +1383,11 @@ export type SavingsOutlook = {
   runOutYear: number | null;
   /** The year-end savings balance at its lowest. */
   lowest: { year: number; balance: number };
-  /** The year with least savings and drawable pension pots together. */
-  lowestMoney: MoneyLeft;
+  /**
+   * The year from the first retirement with least savings and drawable pension
+   * pots together; null when none is tighter than the first year (#12184).
+   */
+  lowestMoney: MoneyLeft | null;
   /** The final year with a known balance. */
   end: MoneyLeft;
   /**
@@ -1393,9 +1396,9 @@ export type SavingsOutlook = {
    */
   usedUpYear: number | null;
   /**
-   * True when the money never runs out but savings plus drawable pots fall
-   * under a tenth of that year's spending (or to nothing), so there is no
-   * real margin (#11886, #12119).
+   * True when the money never runs out but, from the first retirement, savings
+   * plus drawable pots fall under a tenth of that year's spending (or to
+   * nothing), so there is no real margin (#11886, #12119, #12184).
    */
   thin: boolean;
 };
@@ -1426,9 +1429,20 @@ export function savingsOutlook(rows: CashflowRow[]): SavingsOutlook | null {
   const lowest = known.reduce((low, row) =>
     row.balance < low.balance ? row : low
   );
-  const tightest = known.reduce((low, row) =>
-    reachable(moneyLeft(row)) < reachable(moneyLeft(low)) ? row : low
+  // Pots are locked while everyone is still working, which is no sign of a
+  // tight plan, so the margin starts at the first retirement (#12184). A plan
+  // in which nobody retires has only its working years to go on.
+  const firstRetired = known.findIndex((row) =>
+    row.people.some((person) => person.status === 'retired')
   );
+  const tightest = known
+    .slice(Math.max(firstRetired, 0))
+    .reduce((low, row) =>
+      reachable(moneyLeft(row)) < reachable(moneyLeft(low)) ? row : low
+    );
+  const tighterThanToday =
+    reachable(moneyLeft(tightest)) <
+    reachable(moneyLeft(known[0])) - NIL_ROUNDING;
   const runOut = known.find((row) => isShortfall(row.balance));
   // Only the stretch at nil that lasts to the end counts: savings emptied and
   // later refilled (a lump sum, say) are not used up. A year draws no more
@@ -1451,7 +1465,7 @@ export function savingsOutlook(rows: CashflowRow[]): SavingsOutlook | null {
   return {
     runOutYear: runOut ? runOut.year : null,
     lowest: { year: lowest.year, balance: lowest.balance },
-    lowestMoney: moneyLeft(tightest),
+    lowestMoney: tighterThanToday ? moneyLeft(tightest) : null,
     end: moneyLeft(known[known.length - 1]),
     usedUpYear: usedUp ? usedUp.year : null,
     thin: !runOut && reachable(moneyLeft(tightest)) < margin,

@@ -57,6 +57,9 @@ export interface DerivedRoute {
   mode: Mode;
   routeSegment: string | null;
   slug: string;
+  /** True when the first path segment matches no page (#12200). The mode is
+   *  then only a placeholder: callers render a not-found page, not that mode. */
+  notFound?: true;
 }
 
 export interface RouteScopeQuery {
@@ -75,8 +78,11 @@ export function readRouteScopeQuery(search: string): RouteScopeQuery {
 }
 
 /** The Account management page with one household user's account selected. */
-export function accountPagePath(owner: string, account: string): string {
-  return `/accounts?${new URLSearchParams({ owner, account })}`;
+/** The Accounts page for one account; `tx` opens that ledger row for editing. */
+export function accountPagePath(owner: string, account: string, tx?: string | null): string {
+  const params = new URLSearchParams({ owner, account });
+  if (tx) params.set("tx", tx);
+  return `/accounts?${params}`;
 }
 
 const lazyPage = (loader: Parameters<typeof lazy>[0]) => lazy(loader);
@@ -738,7 +744,8 @@ export function deriveRouteFromPathname(pathname: string): DerivedRoute {
 
   const matchedRoute = pageManifestBySegment.get(LEGACY_SEGMENTS[first] ?? first);
   if (!matchedRoute) {
-    return { mode: 'movers', routeSegment: null, slug: slug || first };
+    // No fallback page: a mistyped or stale URL must say so (#12200).
+    return { mode: 'group', routeSegment: null, slug: slug || first, notFound: true };
   }
 
   return {
@@ -746,6 +753,11 @@ export function deriveRouteFromPathname(pathname: string): DerivedRoute {
     routeSegment: matchedRoute.routeSegment,
     slug,
   };
+}
+
+/** Whether the first path segment matches no page and no legacy redirect. */
+export function isUnknownRoute(pathname: string): boolean {
+  return deriveRouteFromPathname(pathname).notFound === true;
 }
 
 export function deriveModeFromPathname(pathname: string): Mode {

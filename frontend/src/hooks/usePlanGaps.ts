@@ -21,7 +21,7 @@ import { computeFundCharges } from '../lib/fundCharges';
 import { staleInputs } from '../components/retirementReadinessSummary';
 import { accountLabel } from '../utils/accountTypes';
 import type { PortfolioLoader } from '../utils/portfolioLoader';
-import { setupGaps, type SetupGap } from '../utils/setupGaps';
+import { isSetupGap, setupGaps, type SetupGap } from '../utils/setupGaps';
 import { useDismissedAccounts } from './useDismissedAccounts';
 
 /** A person whose data the plan uses. */
@@ -35,8 +35,8 @@ export type PlanPerson = {
 /**
  * Data the plan rests on that the app knows is missing or out of date
  * (#12071). Facts only: each says what is missing, never what to do. The
- * inputs the guided setup asks for come first, from the check the setup
- * itself uses (#12078), so the two always list the same ones.
+ * inputs the guided setup asks for come from the check the setup itself uses
+ * (#12078), so the two always list the same ones.
  */
 export type PlanGap =
   | SetupGap
@@ -110,7 +110,33 @@ const setupPeople = (inputs: PlanGapInputs) =>
     };
   });
 
-/** The gaps those inputs show, most basic first. */
+/**
+ * Which gap to check first, by how much it can move the verdict (#12182):
+ * lower comes first. The setup inputs lead, as the forecast assumes a value
+ * for each or cannot run. Dates that could not be loaded follow the accounts
+ * known to be out of date.
+ */
+function gapRank(gap: PlanGap): number {
+  if (isSetupGap(gap)) return 0;
+  switch (gap.kind) {
+    case 'contributionsBelow':
+      return 1;
+    case 'unreadRecords':
+      return 2;
+    case 'staleAccount':
+      // Never reconciled alone, against out of date.
+      return gap.row.stale ? 3 : 6;
+    case 'datesUnchecked':
+      return 4;
+    case 'readinessStale':
+    case 'readinessMissing':
+      return 5;
+    case 'unknownCharges':
+      return 7;
+  }
+}
+
+/** The gaps those inputs show, in the order to check them (`gapRank`). */
 export function planGaps(inputs: PlanGapInputs): PlanGap[] {
   const gaps: PlanGap[] = setupGaps(setupPeople(inputs));
   inputs.people.forEach(({ owner, name }, index) => {
@@ -151,7 +177,8 @@ export function planGaps(inputs: PlanGapInputs): PlanGap[] {
   ) {
     gaps.push({ kind: 'readinessStale', runDate: inputs.readiness.run_date });
   }
-  return gaps;
+  // Stable, so gaps of one rank keep the order they were found in.
+  return gaps.sort((a, b) => gapRank(a) - gapRank(b));
 }
 
 const orNull = <T>(promise: Promise<T>) =>

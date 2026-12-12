@@ -73,18 +73,20 @@ function AttributionForm({
   const [parts, setParts] = useState<Part[]>([{ ticker: '', pounds: '' }]);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [reviewing, setReviewing] = useState(false);
   const used = parts.reduce((sum, p) => sum + (toMinor(p.pounds) || 0), 0);
   const listId = `dividend-attribution-tickers-${tx.id}`;
 
   const setPart = (index: number, patch: Partial<Part>) =>
     setParts(parts.map((p, i) => (i === index ? { ...p, ...patch } : p)));
 
-  const save = async () => {
+  const review = () => {
     const problem = partsError(parts, totalMinor);
-    if (problem) {
-      setError(t(problem));
-      return;
-    }
+    setError(problem ? t(problem) : null);
+    setReviewing(!problem);
+  };
+
+  const save = async () => {
     setSaving(true);
     try {
       await attributeDividend(
@@ -103,6 +105,51 @@ function AttributionForm({
       setSaving(false);
     }
   };
+
+  const filled = parts.filter((p) => p.ticker.trim());
+
+  if (reviewing) {
+    return (
+      <div
+        style={{ margin: '0.5rem 0 1rem' }}
+        data-testid="attribution-preview"
+      >
+        <p>
+          <strong>{t('dividends.attribute.previewHeading')}</strong>
+        </p>
+        <p>
+          {t('dividends.attribute.previewIntro', {
+            amount: formatPounds(totalMinor),
+          })}
+        </p>
+        <ul>
+          {filled.map((p, index) => (
+            <li key={index}>
+              {p.ticker.trim().toUpperCase()} ·{' '}
+              {formatPounds(toMinor(p.pounds))}
+            </li>
+          ))}
+        </ul>
+        <p>
+          {t('dividends.attribute.remaining', {
+            amount: formatPounds(Math.max(totalMinor - used, 0)),
+          })}
+        </p>
+        <p>{t('dividends.attribute.previewTotals')}</p>
+        {error && <p role="alert">{error}</p>}
+        <button type="button" disabled={saving} onClick={() => void save()}>
+          {t('dividends.attribute.confirm')}
+        </button>{' '}
+        <button
+          type="button"
+          disabled={saving}
+          onClick={() => setReviewing(false)}
+        >
+          {t('dividends.attribute.cancel')}
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div style={{ margin: '0.5rem 0 1rem' }}>
@@ -124,8 +171,8 @@ function AttributionForm({
       >
         {t('dividends.attribute.addHolding')}
       </button>{' '}
-      <button type="button" disabled={saving} onClick={() => void save()}>
-        {t('dividends.attribute.save')}
+      <button type="button" onClick={review}>
+        {t('dividends.attribute.review')}
       </button>
     </div>
   );
@@ -158,8 +205,7 @@ export default function DividendAttribution({
             <AccountLink owner={tx.owner} account={tx.account}>
               {tx.account}
             </AccountLink>{' '}
-            ·{' '}
-            {formatPounds(tx.amount_minor ?? 0)}{' '}
+            · {formatPounds(tx.amount_minor ?? 0)}{' '}
             {open === tx.id ? (
               <AttributionForm
                 tx={tx}

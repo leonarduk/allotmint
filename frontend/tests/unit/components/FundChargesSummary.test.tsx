@@ -21,7 +21,7 @@ describe('FundChargesSummary (#7834)', () => {
     );
     expect(screen.getByTestId('fund-charges-annual')).toHaveTextContent('16');
     expect(
-      screen.getByText(/1 of 3 holdings with no fee data/)
+      screen.getByText(/1 of 3 holdings with no fee data in the accounts shown/)
     ).toBeInTheDocument();
   });
 

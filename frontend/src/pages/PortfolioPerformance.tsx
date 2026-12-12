@@ -19,6 +19,7 @@ import {
 import { isModeEnabled } from '../pageManifest';
 import type { GroupSummary, OwnerSummary } from '../types';
 import { isDefaultGroupSlug } from '../utils/groups';
+import { ownerDisplayName } from '../utils/owners';
 import lazyWithDelay from '../utils/lazyWithDelay';
 
 // Only the open tab is mounted, and each tab's code is its own chunk, so
@@ -183,7 +184,13 @@ const DIAGNOSTICS_HASH = '#diagnostics';
 
 // The old /performance/:owner/diagnostics page (#12205). Closed by default and
 // mounted only once open, so it never costs a fetch for those who skip it.
-function DiagnosticsSection({ owner }: { owner: string }) {
+function DiagnosticsSection({
+  owner,
+  owners,
+}: {
+  owner: string;
+  owners: OwnerSummary[];
+}) {
   const { t } = useTranslation();
   const { hash } = useLocation();
   const [open, setOpen] = useState(hash === DIAGNOSTICS_HASH);
@@ -199,7 +206,9 @@ function DiagnosticsSection({ owner }: { owner: string }) {
       open={open}
       onToggle={(event) => setOpen(event.currentTarget.open)}
     >
-      <summary>{t('performanceDiagnostics.title', { owner })}</summary>
+      <summary>{t('performanceDiagnostics.title', {
+          owner: ownerDisplayName(owners, owner),
+        })}</summary>
       {open && (
         <Suspense fallback={null}>
           <PerformanceDiagnosticsPanel owner={owner} />
@@ -230,7 +239,7 @@ function TabContent({
         <PerformanceDashboard owner={owner} group={group} days={days} />
         {/* The cash comparison is per owner; there is no group figure. */}
         {owner && <ReturnVsCashPanel owner={owner} days={days} />}
-        {owner && <DiagnosticsSection owner={owner} />}
+        {owner && <DiagnosticsSection owner={owner} owners={owners} />}
       </>
     );
   }

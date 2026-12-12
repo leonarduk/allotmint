@@ -231,7 +231,7 @@ const ROUTES: RouteConfig[] = [
   {
     // The old diagnostics page is a section of the Over time tab (#12205).
     path: '/performance/demo-owner/diagnostics',
-    assertion: { kind: 'text', value: 'Performance Diagnostics – demo-owner' },
+    assertion: { kind: 'text', value: 'Performance Diagnostics – Demo Owner' },
     settledPathname: '/performance/demo-owner',
     settledHash: '#diagnostics',
   },

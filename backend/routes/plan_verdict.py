@@ -44,7 +44,9 @@ class VerdictIn(BaseModel):
 
     run_out_year: Optional[Year] = None
     end_year: Year
-    lowest_balance_gbp: Money
+    #: Savings plus the pension pots that can be drawn, before any tax, at the
+    #: plan's lowest point: what Pension Forecast states for it (#12119).
+    lowest_money_gbp: Money
     lowest_year: Year
     starting_savings_gbp: Money
     pension_pots_gbp: Money

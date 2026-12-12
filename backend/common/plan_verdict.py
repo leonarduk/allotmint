@@ -1,10 +1,11 @@
 """Stored retirement-plan verdicts, for "since last visit" and the plan brief (#12079).
 
 Each time the Dashboard works out the saved plan's verdict (the plan status,
-#12071) the browser records it here: the figures (the year the savings last to
-or run out, the lowest balance), the inputs they were worked out from, and,
-when there was an earlier verdict, the change in the lowest balance split by
-cause. The browser does the arithmetic, so the verdict is the same calculation
+#12071) the browser records it here: the figures (the year the money lasts to
+or the savings run out, and the money at the lowest point: savings plus the
+pension pots that can be drawn then, #12119), the inputs they were worked out
+from, and, when there was an earlier verdict, the change in that money split
+by cause. The browser does the arithmetic, so the verdict is the same calculation
 as Pension Forecast (``frontend/src/utils/savedPlan.ts``); this module only
 stores snapshots, reports the money paid in and out since one was taken, and
 adds stored changes up for the monthly brief.
@@ -128,9 +129,18 @@ def load_snapshots(owner: str, data_root: Path) -> list[dict[str, Any]]:
 
 
 def baseline(owner: str, data_root: Path, now: dt.datetime) -> Optional[dict[str, Any]]:
-    """The latest snapshot older than :data:`SESSION_GAP`: what this visit is compared with."""
+    """The latest snapshot older than :data:`SESSION_GAP`: what this visit is compared with.
+
+    Snapshots without the money at the lowest point (stored before it was
+    counted as savings plus pension pots) are passed over: their figure is
+    another measure, so a change from it would mean nothing.
+    """
     cutoff = now - SESSION_GAP
-    earlier = [s for s in load_snapshots(owner, data_root) if _instant(s["recorded_at"]) <= cutoff]  # type: ignore[operator]
+    earlier = [
+        s
+        for s in load_snapshots(owner, data_root)
+        if _instant(s["recorded_at"]) <= cutoff and _lowest(s) is not None  # type: ignore[operator]
+    ]
     return earlier[-1] if earlier else None
 
 
@@ -226,7 +236,7 @@ def account_flows_between(transactions: Iterable[Mapping[str, Any]], after: dt.d
 
 
 def _lowest(snapshot: Mapping[str, Any]) -> Optional[float]:
-    value = (snapshot.get("verdict") or {}).get("lowest_balance_gbp")
+    value = (snapshot.get("verdict") or {}).get("lowest_money_gbp")
     return float(value) if isinstance(value, (int, float)) and math.isfinite(value) else None
 
 

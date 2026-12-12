@@ -19,7 +19,7 @@ export const VERDICT_PARTS: readonly PlanVerdictPart[] = [
 
 export type VerdictOutcome = Pick<
   PlanVerdictFigures,
-  'run_out_year' | 'end_year' | 'lowest_balance_gbp'
+  'run_out_year' | 'end_year' | 'lowest_money_gbp'
 >;
 
 export type VerdictChange = {
@@ -27,7 +27,7 @@ export type VerdictChange = {
   since: string;
   previous: VerdictOutcome;
   current: VerdictOutcome;
-  /** The change in the lowest balance, in whole pounds. */
+  /** The change in the money at the lowest point, in whole pounds. */
   change_gbp: number;
   /** Whole pounds that add up to `change_gbp` (with `unexplained_gbp`); null when not split. */
   parts_gbp: Record<PlanVerdictPart, number> | null;
@@ -72,7 +72,7 @@ export function wholePoundParts(raw: Record<PlanVerdictPart, number>): {
   return roundToTotal(raw, VERDICT_PARTS);
 }
 
-/** Same year the savings last to (or run out) and no change in the lowest balance. */
+/** Same year the money lasts to (or the savings run out) and no change in the money at the lowest point. */
 export function verdictUnchanged(change: VerdictChange): boolean {
   return (
     change.previous.run_out_year === change.current.run_out_year &&
@@ -107,7 +107,7 @@ function sinceDate(since: string, locale: string): string {
 
 /**
  * The verdict change as sentences: the new and old outcome, then the change
- * in the lowest balance split by cause. Information only: it states the
+ * in the money at the lowest point split by cause. Information only: it states the
  * figures and gives no advice. The plan brief's email words the same change
  * in backend/plan_brief/agent.py (`verdict_sentence`), from the same English.
  */
@@ -123,7 +123,7 @@ export function verdictChangeText(
       ? t('planVerdict.runsOut', 'the savings run out in {{year}}', {
           year: verdict.run_out_year,
         })
-      : t('planVerdict.lastsTo', 'the savings last to {{year}}', {
+      : t('planVerdict.lastsTo', 'the money lasts to {{year}}', {
           year: verdict.end_year,
         });
   const date = sinceDate(change.since, locale);
@@ -131,11 +131,11 @@ export function verdictChangeText(
     return [
       t(
         'planVerdict.unchanged',
-        'Retirement plan unchanged since {{date}}: {{outcome}}, with a lowest balance of {{lowest}}.',
+        'Retirement plan unchanged since {{date}}: {{outcome}}, with {{lowest}} that can be drawn, before any tax, from pension pots and savings at the lowest point.',
         {
           date,
           outcome: outcome(change.current),
-          lowest: amount.format(change.current.lowest_balance_gbp),
+          lowest: amount.format(change.current.lowest_money_gbp),
         }
       ),
     ];
@@ -143,13 +143,13 @@ export function verdictChangeText(
   const lines = [
     t(
       'planVerdict.changed',
-      'Retirement plan: {{outcome}}, with a lowest balance of {{lowest}} (on {{date}}: {{previousOutcome}}, {{previousLowest}}).',
+      'Retirement plan: {{outcome}}, with {{lowest}} that can be drawn, before any tax, from pension pots and savings at the lowest point (on {{date}}: {{previousOutcome}}, {{previousLowest}}).',
       {
         outcome: outcome(change.current),
-        lowest: amount.format(change.current.lowest_balance_gbp),
+        lowest: amount.format(change.current.lowest_money_gbp),
         date,
         previousOutcome: outcome(change.previous),
-        previousLowest: amount.format(change.previous.lowest_balance_gbp),
+        previousLowest: amount.format(change.previous.lowest_money_gbp),
       }
     ),
   ];
@@ -157,7 +157,7 @@ export function verdictChangeText(
     lines.push(
       t(
         'planVerdict.noCauses',
-        'The lowest balance changed by {{change}}; the causes could not be split.',
+        'The money at the lowest point changed by {{change}}; the causes could not be split.',
         { change: signed.format(change.change_gbp) }
       )
     );
@@ -177,7 +177,7 @@ export function verdictChangeText(
     lines.push(
       t(
         'planVerdict.causes',
-        'The lowest balance changed by {{change}}: {{parts}}.',
+        'The money at the lowest point changed by {{change}}: {{parts}}.',
         {
           change: signed.format(shown.total),
           parts: named.join(', '),

@@ -2329,8 +2329,8 @@ export interface PlanBrief {
 export interface PlanBriefVerdictChange {
   since: string;
   as_of: string;
-  previous: { run_out_year: number | null; end_year: number; lowest_balance_gbp: number };
-  current: { run_out_year: number | null; end_year: number; lowest_balance_gbp: number };
+  previous: { run_out_year: number | null; end_year: number; lowest_money_gbp: number };
+  current: { run_out_year: number | null; end_year: number; lowest_money_gbp: number };
   change_gbp: number;
   parts_gbp: Record<'time' | 'ledger' | 'markets' | 'spending' | 'assumptions', number>;
   /** What the stored parts don't explain, so the parts and this add up to the change. */

@@ -4485,6 +4485,19 @@ export const requestAccountSignup = (payload: AccountSignupRequest) =>
     body: JSON.stringify(payload),
   });
 
+// ───────────── First-run setup (packaged desktop app) ─────────────
+export interface SetupStatus {
+  packaged: boolean;
+  /** True while a packaged install holds no account at all. */
+  needs_setup: boolean;
+  /** An owner that exists but has no account yet, so setup can resume. */
+  owner?: string | null;
+  full_name?: string | null;
+}
+
+export const getSetupStatus = () =>
+  fetchJson<SetupStatus>(`${API_BASE}/setup/status`);
+
 // ───────────── Portfolio accounts ─────────────
 export interface AccountCreateRequest {
   owner: string;

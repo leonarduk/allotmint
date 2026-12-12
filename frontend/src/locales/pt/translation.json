@@ -4229,6 +4229,17 @@
     "import": "Importar",
     "imported": "Importado com sucesso. Guardado em {{path}}."
   },
+  "setup": {
+    "title": "Welcome to AllotMint",
+    "intro": "Create your first account to get started. Everything stays on this computer.",
+    "yourName": "Your name",
+    "accountType": "Account type",
+    "currency": "Currency",
+    "create": "Create account",
+    "creating": "Creating…",
+    "nameRequired": "Please enter your name.",
+    "failed": "Could not create the account."
+  },
   "createAccount": {
     "receivedTitle": "Pedido recebido",
     "receivedMessage": "Obrigado — o seu pedido foi recebido e aguarda aprovação do administrador. Será contactado quando a sua conta estiver configurada.",

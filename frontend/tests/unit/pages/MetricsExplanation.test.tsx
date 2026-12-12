@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, it, expect, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import { axe } from "jest-axe";
@@ -15,6 +15,31 @@ function renderPage() {
 }
 
 describe("MetricsExplanation", () => {
+  it("filters entries as you type and restores everything when cleared", () => {
+    const { container } = renderPage();
+    const input = screen.getByLabelText("Filter glossary");
+    const visible = (id: string) =>
+      (container.querySelector(`#${id}`) as HTMLElement).style.display !== "none";
+
+    fireEvent.change(input, { target: { value: "sharpe" } });
+    expect(visible("sharpe-ratio")).toBe(true);
+    expect(visible("rsi")).toBe(false);
+
+    fireEvent.change(input, { target: { value: "zzzz-no-such-term" } });
+    expect(screen.getByText("No glossary entries match.")).toBeInTheDocument();
+
+    fireEvent.change(input, { target: { value: "" } });
+    expect(visible("rsi")).toBe(true);
+    expect(visible("sharpe-ratio")).toBe(true);
+    expect(visible("retirement-terms")).toBe(true);
+  });
+
+  it("lists the sections in a contents nav", () => {
+    renderPage();
+    const nav = screen.getByRole("navigation", { name: "Glossary contents" });
+    expect(nav.querySelectorAll("button").length).toBeGreaterThan(5);
+  });
+
   it("has an entry for every technicals term the research page links to", () => {
     const { container } = renderPage();
 

@@ -20,6 +20,7 @@ import { isSetupGap } from '../utils/setupGaps';
 import type { PensionForecastSettings } from '../api';
 import GlossaryTerm from './GlossaryTerm';
 import HowWorkedOut from './HowWorkedOut';
+import PlanNote from './PlanNote';
 import PlanVerdictWorking from './PlanVerdictWorking';
 import { RETIREMENT_TIMELINE_ID } from './RetirementTimeline';
 import { SetupGapItem } from './SetupGapItem';
@@ -465,35 +466,28 @@ export function PlanStatusView({
         </div>
       )}
       <GapList state={state} gaps={gaps} where={where} />
-      <p className="flex flex-wrap gap-x-4 gap-y-1">
-        {where !== 'forecast' && (
-          <Link to="/pension/forecast" className={linkClass}>
-            {t('planStatus.links.forecast')}
-          </Link>
-        )}
-        <Link to="/tax-tools" className={linkClass}>
-          {t('planStatus.links.allowances')}
-        </Link>
-        <GapLink
-          to={
-            where === 'forecast'
-              ? '#retirement-readiness-heading'
-              : '/pension/forecast'
-          }
-          where={where}
-        >
-          {t('planStatus.links.readiness')}
-        </GapLink>
-        {/* The timeline (#12081) is there once the forecast has a result. */}
-        {state.kind === 'ready' && (
-          <GapLink
-            to={`${where === 'forecast' ? '' : '/pension/forecast'}#${RETIREMENT_TIMELINE_ID}`}
-            where={where}
-          >
-            {t('planStatus.links.timeline')}
-          </GapLink>
-        )}
-      </p>
+      {/* The owner's own note (#12191), once there is a verdict to note. */}
+      {state.kind === 'ready' && state.people[0] && (
+        <PlanNote owner={state.people[0].owner} />
+      )}
+      {(where !== 'forecast' || state.kind === 'ready') && (
+        <p className="flex flex-wrap gap-x-4 gap-y-1">
+          {where !== 'forecast' && (
+            <Link to="/pension/forecast" className={linkClass}>
+              {t('planStatus.links.forecast')}
+            </Link>
+          )}
+          {/* The timeline (#12081) is there once the forecast has a result. */}
+          {state.kind === 'ready' && (
+            <GapLink
+              to={`${where === 'forecast' ? '' : '/pension/forecast'}#${RETIREMENT_TIMELINE_ID}`}
+              where={where}
+            >
+              {t('planStatus.links.timeline')}
+            </GapLink>
+          )}
+        </p>
+      )}
       <p className="text-xs">{t('planStatus.infoOnly')}</p>
     </section>
   );

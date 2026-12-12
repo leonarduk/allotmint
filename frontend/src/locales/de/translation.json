@@ -6709,7 +6709,24 @@
       "setup": "Einrichtung öffnen",
       "timeline": "Wichtige Termine ansehen"
     },
-    "infoOnly": "Nur zur Information: das eigene Ergebnis der Prognose mit den gespeicherten Einstellungen, keine Beratung."
+    "infoOnly": "Nur zur Information: das eigene Ergebnis der Prognose mit den gespeicherten Einstellungen, keine Beratung.",
+    "note": {
+      "heading": "Ihre Notiz",
+      "add": "Notiz hinzufügen",
+      "edit": "Notiz bearbeiten",
+      "clear": "Notiz löschen",
+      "noted": "Notiert am {{date}}: {{text}}",
+      "lookAgain": "Wieder ansehen: {{month}}.",
+      "formLabel": "Notiz zu diesem Plan",
+      "textLabel": "Ihre Notiz in einem Satz",
+      "monthLabel": "Wieder ansehen (optional)",
+      "noMonth": "Kein Monat",
+      "save": "Notiz speichern",
+      "cancel": "Abbrechen",
+      "locked": "Der Plan ist gesperrt, daher kann die Notiz nicht geändert werden. Entsperren Sie ihn in der Rentenprognose.",
+      "failed": "Die Notiz konnte nicht gespeichert werden: {{error}}",
+      "loadFailed": "Ihre Notiz konnte nicht geladen werden."
+    }
   },
   "backup": {
     "intro": "Bewahren Sie eine eigene Kopie von allem auf, was Sie eingegeben haben, und spielen Sie sie nach einer fehlerhaften Änderung oder beim Umzug auf eine andere Installation zurück.",

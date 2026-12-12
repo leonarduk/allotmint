@@ -6709,7 +6709,24 @@
       "setup": "Abrir la configuración",
       "timeline": "Ver fechas clave"
     },
-    "infoOnly": "Solo informativo: el propio resultado de la previsión con los ajustes guardados, no asesoramiento."
+    "infoOnly": "Solo informativo: el propio resultado de la previsión con los ajustes guardados, no asesoramiento.",
+    "note": {
+      "heading": "Su nota",
+      "add": "Añadir una nota",
+      "edit": "Editar nota",
+      "clear": "Borrar nota",
+      "noted": "Anotado el {{date}}: {{text}}",
+      "lookAgain": "Volver a mirar: {{month}}.",
+      "formLabel": "Nota sobre este plan",
+      "textLabel": "Su nota, en una frase",
+      "monthLabel": "Volver a mirar (opcional)",
+      "noMonth": "Sin mes",
+      "save": "Guardar nota",
+      "cancel": "Cancelar",
+      "locked": "El plan está bloqueado, así que la nota no se puede cambiar. Desbloquéelo en la previsión de pensión.",
+      "failed": "No se pudo guardar la nota: {{error}}",
+      "loadFailed": "No se pudo cargar su nota."
+    }
   },
   "backup": {
     "intro": "Guarde su propia copia de todo lo que ha introducido y recupérela tras una edición errónea o al pasar a otra instalación.",

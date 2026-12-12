@@ -3973,6 +3973,38 @@ export const putPensionSettings = (
     keepalive: true,
   });
 
+/** The owner's own note on their saved plan (#12191). Nothing is scheduled. */
+export interface PensionPlanNote {
+  text: string;
+  /** `YYYY-MM`: when the owner means to look again. */
+  look_again?: string | null;
+  /** ISO date the note was saved. */
+  noted_on: string;
+}
+
+type PensionPlanNoteResponse = { note: PensionPlanNote | null };
+
+const pensionPlanNoteUrl = (owner: string) =>
+  `${API_BASE}/pension/plan-note?${new URLSearchParams({ owner }).toString()}`;
+
+export const getPensionPlanNote = (owner: string) =>
+  fetchJson<PensionPlanNoteResponse>(pensionPlanNoteUrl(owner));
+
+export const putPensionPlanNote = (
+  owner: string,
+  note: { text: string; look_again?: string },
+) =>
+  fetchJson<PensionPlanNoteResponse>(pensionPlanNoteUrl(owner), {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(note),
+  });
+
+export const deletePensionPlanNote = (owner: string) =>
+  fetchJson<PensionPlanNoteResponse>(pensionPlanNoteUrl(owner), {
+    method: "DELETE",
+  });
+
 /** One saved change to the forecast inputs; `null` means the page default. */
 export interface PensionPlanChange {
   field: string;

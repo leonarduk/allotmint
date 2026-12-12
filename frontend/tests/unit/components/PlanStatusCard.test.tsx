@@ -35,6 +35,7 @@ const api = vi.hoisted(() => ({
   recordPlanVerdict: vi.fn(),
   getTransactions: vi.fn(),
   getBotRuns: vi.fn(),
+  getPensionPlanNote: vi.fn(),
 }));
 
 vi.mock('@/api', async () => ({
@@ -149,6 +150,7 @@ describe('plan status (#12071)', () => {
     });
     api.getTransactions.mockResolvedValue([]);
     api.getBotRuns.mockResolvedValue([]);
+    api.getPensionPlanNote.mockResolvedValue({ note: null });
     window.localStorage.clear();
   });
 
@@ -227,12 +229,19 @@ describe('plan status (#12071)', () => {
       'href',
       '/pension/setup?owner=alex&step=pensions'
     );
-    for (const link of within(screen.getByTestId('plan-status')).getAllByRole(
-      'link',
-      { name: 'Check allowances' }
-    )) {
-      expect(link).toHaveAttribute('href', '/tax-tools');
-    }
+    // Each link appears once, in the gap list: the footer has the note instead.
+    const card = within(screen.getByTestId('plan-status'));
+    const allowances = card.getByRole('link', { name: 'Check allowances' });
+    expect(allowances).toHaveAttribute('href', '/tax-tools');
+    expect(card.getAllByRole('link', { name: 'Run readiness' })).toHaveLength(
+      1
+    );
+    expect(
+      card.getByRole('link', { name: 'Open forecast' })
+    ).toBeInTheDocument();
+    expect(
+      await card.findByRole('button', { name: 'Add a note' })
+    ).toBeInTheDocument();
     // Information only: nothing tells the reader what to do.
     expect(screen.getByTestId('plan-status').textContent).not.toMatch(
       /\byou should\b|\bwe recommend\b/i
@@ -563,7 +572,9 @@ describe('plan status (#12071)', () => {
       'href',
       `/pension/forecast#${timeline.id}`
     );
-    for (const link of card.getAllByRole('link', { name: 'Run readiness' })) {
+    for (const link of await card.findAllByRole('link', {
+      name: 'Run readiness',
+    })) {
       expect(link).toHaveAttribute(
         'href',
         '/pension/forecast#retirement-readiness-heading'

@@ -4276,7 +4276,9 @@
     "side": "Type",
     "buy": "Buy",
     "sell": "Sell",
-    "everyOwner": "{{account}} (all account holders)"
+    "everyOwner": "{{account}} (all account holders)",
+    "ticker": "Ticker",
+    "text": "Search text"
   },
   "tradingCosts": {
     "noOwners": "No known account holders are in this selection.",
@@ -4656,7 +4658,8 @@
     "saveHoldingFailed": "Failed to save holding.",
     "inputLink": "Set up accounts or enter holdings directly →",
     "readOnly": "This list is view-only. Transactions are added, edited, imported and deleted on the Accounts page.",
-    "editInAccounts": "Edit in Accounts"
+    "editInAccounts": "Edit in Accounts",
+    "exportCsv": "Export CSV (what is shown)"
   },
   "alerts": {
     "title": "Alerts",

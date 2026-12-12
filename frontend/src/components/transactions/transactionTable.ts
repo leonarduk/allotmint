@@ -141,24 +141,169 @@ export function summariseTransactions(transactions: Transaction[]): Transactions
   return summary;
 }
 
-export type TradeSideFilter = "" | "BUY" | "SELL";
+/** A type filter value: "" for every type, else an upper-case transaction type. */
+export type TradeSideFilter = string;
 
-const SIDE_TYPES: Record<Exclude<TradeSideFilter, "">, ReadonlySet<string>> = {
+const TYPE_ALIASES: Record<string, ReadonlySet<string>> = {
   BUY: new Set(["BUY", "PURCHASE"]),
   SELL: new Set(["SELL", "SALE"]),
 };
 
+/** The filter value a row's type belongs to (PURCHASE reads as BUY, SALE as SELL). */
+function canonicalType(type: string | null | undefined): string {
+  const upper = (type ?? "").toUpperCase();
+  for (const [canonical, aliases] of Object.entries(TYPE_ALIASES)) {
+    if (aliases.has(upper)) return canonical;
+  }
+  return upper;
+}
+
+/** Every type present in the rows, as filter values, Buy and Sell first. */
+export function transactionTypeOptions(transactions: Transaction[]): string[] {
+  const found = new Set(transactions.map((tx) => canonicalType(tx.type ?? tx.kind)).filter(Boolean));
+  const rest = [...found].filter((type) => type !== "BUY" && type !== "SELL").sort();
+  return [...["BUY", "SELL"].filter((type) => found.has(type)), ...rest];
+}
+
+export type LedgerSortKey = "date" | "owner" | "account" | "ticker" | "type" | "amount";
+export type LedgerSortDirection = "asc" | "desc";
+
+export interface LedgerView {
+  /** Type filter value; "" shows every type. */
+  type: TradeSideFilter;
+  /** Matches the ticker (or unresolved security reference), case-insensitively. */
+  ticker: string;
+  /** Matches the instrument name, reason or comments, case-insensitively. */
+  text: string;
+  sortKey: LedgerSortKey;
+  sortDirection: LedgerSortDirection;
+}
+
+export const DEFAULT_LEDGER_VIEW: LedgerView = {
+  type: "",
+  ticker: "",
+  text: "",
+  sortKey: "date",
+  sortDirection: "desc",
+};
+
+/** The row's cash amount in pounds, or null when none is recorded. */
+function ledgerAmount(tx: Transaction): number | null {
+  if (typeof tx.amount_minor === "number" && Number.isFinite(tx.amount_minor)) {
+    return tx.amount_minor / 100;
+  }
+  const units = transactionUnits(tx);
+  if (typeof tx.price_gbp === "number" && Number.isFinite(tx.price_gbp) && units != null) {
+    return tx.price_gbp * units;
+  }
+  return null;
+}
+
+function sortValue(tx: Transaction, key: LedgerSortKey): string | number | null {
+  switch (key) {
+    case "date":
+      return tx.date || null;
+    case "owner":
+      return tx.owner || null;
+    case "account":
+      return tx.account || null;
+    case "ticker":
+      return tx.ticker || tx.security_ref || null;
+    case "type":
+      return tx.type || tx.kind || null;
+    case "amount":
+      return ledgerAmount(tx);
+  }
+}
+
+/** Compare two values; a missing value always sorts last, whatever the direction. */
+function compareValues(
+  a: string | number | null,
+  b: string | number | null,
+  direction: LedgerSortDirection,
+): number {
+  if (a == null && b == null) return 0;
+  if (a == null) return 1;
+  if (b == null) return -1;
+  const order = typeof a === "number" && typeof b === "number" ? a - b : String(a).localeCompare(String(b));
+  return direction === "asc" ? order : -order;
+}
+
 /**
- * Rows matching the Buy/Sell filter (all rows when `side` is empty), newest
+ * The rows the Ledger shows: filtered by type, ticker and text, then sorted.
+ * Filtering covers every row, not just the visible page. Ties keep their
+ * original order (`Array.prototype.sort` is stable).
+ */
+export function applyLedgerView(transactions: Transaction[], view: LedgerView): Transaction[] {
+  const ticker = view.ticker.trim().toLowerCase();
+  const text = view.text.trim().toLowerCase();
+  const rows = transactions.filter((tx) => {
+    if (view.type && canonicalType(tx.type ?? tx.kind) !== view.type.toUpperCase()) return false;
+    if (ticker && !(tx.ticker || tx.security_ref || "").toLowerCase().includes(ticker)) return false;
+    if (text) {
+      const haystack = [tx.instrument_name, tx.reason, tx.comments].join("\n").toLowerCase();
+      if (!haystack.includes(text)) return false;
+    }
+    return true;
+  });
+  return rows.sort((a, b) =>
+    compareValues(sortValue(a, view.sortKey), sortValue(b, view.sortKey), view.sortDirection),
+  );
+}
+
+/**
+ * Rows matching the type filter (all rows when `side` is empty), newest
  * first. Undated rows sink to the bottom; ties keep their original order.
  */
 export function filterAndSortTransactions(
   transactions: Transaction[],
   side: TradeSideFilter,
 ): Transaction[] {
-  const allowed = side ? SIDE_TYPES[side] : null;
-  const rows = allowed
-    ? transactions.filter((tx) => allowed.has((tx.type ?? "").toUpperCase()))
-    : [...transactions];
-  return rows.sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
+  return applyLedgerView(transactions, { ...DEFAULT_LEDGER_VIEW, type: side });
+}
+
+const CSV_HEADER = [
+  "date",
+  "owner",
+  "account",
+  "ticker",
+  "instrument_name",
+  "type",
+  "amount",
+  "currency",
+  "units",
+  "realised_gain_gbp",
+  "reason",
+  "id",
+];
+
+/** Quote a field; text starting with a formula character is prefixed so a spreadsheet reads it as text. */
+function csvField(value: string | number | null | undefined): string {
+  if (value == null) return "";
+  let text = String(value);
+  if (typeof value === "string" && /^[=+\-@\t\r]/.test(text)) text = `'${text}`;
+  return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+}
+
+/** CSV text for exactly the given rows, in the given order. */
+export function transactionsToCsv(transactions: Transaction[]): string {
+  const lines = transactions.map((tx) =>
+    [
+      tx.date,
+      tx.owner,
+      tx.account,
+      tx.ticker || tx.security_ref,
+      tx.instrument_name,
+      tx.type || tx.kind,
+      ledgerAmount(tx),
+      tx.currency || "GBP",
+      transactionUnits(tx),
+      tx.realised_gain_gbp,
+      tx.reason,
+      tx.id,
+    ]
+      .map(csvField)
+      .join(","),
+  );
+  return [CSV_HEADER.join(","), ...lines].join("\r\n");
 }

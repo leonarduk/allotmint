@@ -4283,7 +4283,9 @@
     "side": "Type",
     "buy": "Achat",
     "sell": "Vente",
-    "everyOwner": "{{account}} (tous les titulaires)"
+    "everyOwner": "{{account}} (tous les titulaires)",
+    "ticker": "Symbole",
+    "text": "Rechercher du texte"
   },
   "tradingCosts": {
     "noOwners": "Cette sélection ne comprend aucun titulaire connu.",
@@ -4663,7 +4665,8 @@
     "feesExcludesUnknown_one": "exclut {{count}} transaction sans frais enregistrés",
     "feesExcludesUnknown_other": "exclut {{count}} transactions sans frais enregistrés",
     "readOnly": "Cette liste est en lecture seule. Les transactions s'ajoutent, se modifient, s'importent et se suppriment sur la page Comptes.",
-    "editInAccounts": "Modifier dans Comptes"
+    "editInAccounts": "Modifier dans Comptes",
+    "exportCsv": "Exporter en CSV (ce qui est affiché)"
   },
   "alerts": {
     "title": "Alertes",

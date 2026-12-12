@@ -133,6 +133,7 @@ ui:
     pension: true
     reports: true
     scenario: true
+    alerts: true
     alertsettings: true
     taxtools: true
     trail: true

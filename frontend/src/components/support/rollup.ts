@@ -21,7 +21,8 @@ export function botsNeedingAttention(
   // honours it (backend/bots/runner.py:running_record). The expiry comes from
   // the server, so this agrees with the runner's per-bot timeout.
   const stuck = bots.filter((b) => {
-    if (b.running || !b.lock_expires_at) return false;
+    // The expiry alone decides: a lapsed lock is stuck whatever `running` says.
+    if (!b.lock_expires_at) return false;
     const expires = Date.parse(b.lock_expires_at);
     return Number.isFinite(expires) && now > expires;
   });

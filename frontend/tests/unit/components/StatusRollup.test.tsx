@@ -138,12 +138,17 @@ describe('rollup helpers', () => {
           running: true,
           lock_expires_at: '2026-01-01T06:00:00Z',
         }),
+        bot({
+          id: 'lapsed-still-running',
+          running: true,
+          lock_expires_at: '2026-01-01T02:00:00Z',
+        }),
         bot({ id: 'idle', running: false, lock_expires_at: null }),
         bot({ id: 'junk', running: false, lock_expires_at: 'nope' }),
       ] as never,
       now
     );
-    expect(r.stuck.map((b) => b.id)).toEqual(['lapsed']);
+    expect(r.stuck.map((b) => b.id)).toEqual(['lapsed', 'lapsed-still-running']);
   });
 
   it('keeps unknown severities and only failing/stale feeds', () => {

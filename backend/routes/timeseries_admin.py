@@ -30,9 +30,7 @@ from backend.timeseries.cache import (
 from backend.timeseries.ticker_validator import is_valid_ticker
 
 
-async def require_signed_in_or_local(
-    request: Request, token: str | None = Depends(oauth2_scheme)
-) -> str | None:
+async def require_signed_in_or_local(request: Request, token: str | None = Depends(oauth2_scheme)) -> str | None:
     """Router gate: a signed-in caller, or a local run with sign-in off (#12199).
 
     ``get_current_user`` answers 401 when sign-in is off and no local login
@@ -42,16 +40,12 @@ async def require_signed_in_or_local(
     let through unidentified; every other case still needs an identity.
     """
     user = await get_active_user(request, token)
-    if user is None and not (
-        _is_local_without_sign_in() and not owner_access_enforced_under_disable_auth()
-    ):
+    if user is None and not (_is_local_without_sign_in() and not owner_access_enforced_under_disable_auth()):
         raise HTTPException(status_code=401, detail="Not authenticated")
     return user
 
 
-router = APIRouter(
-    prefix="/timeseries", tags=["timeseries"], dependencies=[Depends(require_signed_in_or_local)]
-)
+router = APIRouter(prefix="/timeseries", tags=["timeseries"], dependencies=[Depends(require_signed_in_or_local)])
 logger = logging.getLogger(__name__)
 
 # Summary per local parquet, reused while neither the parquet nor the
@@ -90,9 +84,7 @@ def _summarize(df: pd.DataFrame, ticker: str, exchange: str) -> dict[str, Any]:
     completeness = len(df) / bdays * 100
     latest_source = df.iloc[-1]["Source"] if "Source" in df.columns else None
     main_source = (
-        df["Source"].value_counts().idxmax()
-        if "Source" in df.columns and not df["Source"].dropna().empty
-        else None
+        df["Source"].value_counts().idxmax() if "Source" in df.columns and not df["Source"].dropna().empty else None
     )
     meta = get_instrument_meta(f"{ticker}.{exchange}")
     return {
@@ -110,9 +102,7 @@ def _summarize(df: pd.DataFrame, ticker: str, exchange: str) -> dict[str, Any]:
 @router.get("/admin", dependencies=[Depends(require_deployment_admin)])
 def get_timeseries_admin(
     response: Response,
-    partial: bool = Query(
-        False, description="While the startup warm-up runs, return only cached summaries"
-    ),
+    partial: bool = Query(False, description="While the startup warm-up runs, return only cached summaries"),
 ) -> list[dict[str, Any]]:
     """Every series' summary; with ``partial`` during warm-up, only the cached ones (#10754)."""
     if partial and config.app_env != "aws" and is_step_warming(TIMESERIES_SUMMARIES):
@@ -210,9 +200,7 @@ def _meta_signature(ticker: str, exchange: str) -> FileSignature:
         return None
 
 
-def _local_summary(
-    path: Path, ticker: str, exchange: str, *, cached_only: bool = False
-) -> dict[str, Any] | None:
+def _local_summary(path: Path, ticker: str, exchange: str, *, cached_only: bool = False) -> dict[str, Any] | None:
     """Summary for one local parquet, served from the cache while its files are unchanged.
 
     With ``cached_only``, ``None`` when there is no up-to-date cached summary.
@@ -261,9 +249,7 @@ def refetch_timeseries(ticker: str, exchange: str) -> dict[str, Any]:
     return {"status": "ok", "rows": len(df)}
 
 
-@router.post(
-    "/admin/{ticker}/{exchange}/rebuild_cache", dependencies=[Depends(require_deployment_admin)]
-)
+@router.post("/admin/{ticker}/{exchange}/rebuild_cache", dependencies=[Depends(require_deployment_admin)])
 def rebuild_cache(ticker: str, exchange: str) -> dict[str, Any]:
     """Delete and rebuild the timeseries cache for a ticker/exchange pair."""
     t = ticker.upper()

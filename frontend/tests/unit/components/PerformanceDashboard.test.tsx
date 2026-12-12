@@ -129,7 +129,7 @@ describe("PerformanceDashboard", () => {
   it("renders Open diagnostics as a secondary text link, not a primary button (#7214)", async () => {
     const user = userEvent.setup();
     render(
-      <MemoryRouter>
+      <MemoryRouter initialEntries={["/performance/jane"]}>
         <PerformanceDashboard owner="jane" />
       </MemoryRouter>,
     );
@@ -138,7 +138,8 @@ describe("PerformanceDashboard", () => {
     const diagLinks = screen.getAllByRole("link", { name: /Open diagnostics/i });
     expect(diagLinks).toHaveLength(2);
     for (const link of diagLinks) {
-      expect(link).toHaveAttribute("href", "/#diagnostics");
+      // An in-page anchor: it keeps the performance page and adds the hash (#12205).
+      expect(link).toHaveAttribute("href", "/performance/jane#diagnostics");
       expect(link.style.backgroundColor).toBe("");
       expect(link.style.padding).toBe("");
     }

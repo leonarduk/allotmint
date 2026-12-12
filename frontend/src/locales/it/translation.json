@@ -2040,7 +2040,6 @@
       "heading": "Date chiave di questo piano",
       "intro": "Dal piano salvato e dalle date di nascita registrate, in ordine di data. Solo a scopo informativo.",
       "outOfDate": "I dati sono cambiati da quando queste date sono state calcolate. Il pulsante «Prevedi» le aggiorna.",
-      "jump": "Date chiave di questo piano",
       "passed": "Data passata",
       "age": "{{age}} anni",
       "ageMonths_one": "{{age}} anni e {{count}} mese",
@@ -2270,7 +2269,6 @@
     "monthlySavingsLabel": "Il tuo contributo pensionistico mensile",
     "monthlySpendingLabel": "Spesa mensile in pensione",
     "now": {
-      "description": "Modifica i contributi pensionistici e le spese, poi premi «Prevedi» per aggiornare le tue prospettive di pensione.",
       "heading": "Adatta il piano alla tua vita di oggi",
       "kicker": "Adesso"
     },
@@ -6393,6 +6391,7 @@
     "toggleHelp": "Tieni aperte più viste, ad es. la panoramica del gruppo e alcuni strumenti, e passa dall'una all'altra senza lasciare questa scheda del browser. Usa + per aprire la vista corrente in una nuova scheda e ↻ per ricaricarne i dati."
   },
   "retirementReadiness": {
+    "dataNotes": "Note sui dati",
     "heading": "Preparazione alla pensione: test storico dei prelievi",
     "description": "Il montante previsto, simulato su sequenze storiche di rendimenti, in denaro di oggi.",
     "running": "In esecuzione…",

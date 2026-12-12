@@ -2040,7 +2040,6 @@
       "heading": "Dates clés de ce plan",
       "intro": "D'après le plan enregistré et les dates de naissance au dossier, par ordre chronologique. À titre d'information uniquement.",
       "outOfDate": "Les données ont changé depuis le calcul de ces dates. Le bouton « Prévoir » les actualise.",
-      "jump": "Dates clés de ce plan",
       "passed": "Date passée",
       "age": "{{age}} ans",
       "ageMonths_one": "{{age}} ans et {{count}} mois",
@@ -2270,7 +2269,6 @@
     "monthlySavingsLabel": "Votre cotisation retraite mensuelle",
     "monthlySpendingLabel": "Dépenses mensuelles à la retraite",
     "now": {
-      "description": "Modifiez vos cotisations retraite et vos dépenses, puis appuyez sur « Prévoir » pour actualiser vos perspectives de retraite.",
       "heading": "Adaptez le plan à votre vie d'aujourd'hui",
       "kicker": "Maintenant"
     },
@@ -6393,6 +6391,7 @@
     "toggleHelp": "Gardez plusieurs vues ouvertes, par ex. l'aperçu du groupe et quelques instruments, et passez de l'une à l'autre sans quitter cet onglet du navigateur. Utilisez + pour ouvrir la vue actuelle dans un nouvel onglet et ↻ pour recharger ses données."
   },
   "retirementReadiness": {
+    "dataNotes": "Notes sur les données",
     "heading": "Préparation à la retraite : test historique de décaissement",
     "description": "Le capital projeté, rejoué sur des séquences historiques de rendements, en argent d'aujourd'hui.",
     "running": "En cours…",

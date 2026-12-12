@@ -2040,7 +2040,6 @@
       "heading": "Fechas clave de este plan",
       "intro": "A partir del plan guardado y las fechas de nacimiento registradas, por orden de fecha. Solo a título informativo.",
       "outOfDate": "Los datos han cambiado desde que se calcularon estas fechas. El botón «Pronosticar» las actualiza.",
-      "jump": "Fechas clave de este plan",
       "passed": "Fecha pasada",
       "age": "{{age}} años",
       "ageMonths_one": "{{age}} años y {{count}} mes",
@@ -2270,7 +2269,6 @@
     "monthlySavingsLabel": "Tu aportación mensual a la pensión",
     "monthlySpendingLabel": "Gasto mensual en la jubilación",
     "now": {
-      "description": "Cambia tus aportaciones a la pensión y tu gasto y pulsa «Pronosticar» para actualizar tu previsión de jubilación.",
       "heading": "Ajusta el plan a tu vida actual",
       "kicker": "Ahora"
     },
@@ -6393,6 +6391,7 @@
     "toggleHelp": "Mantén varias vistas abiertas, p. ej. el resumen del grupo y algunos instrumentos, y cambia entre ellas sin salir de esta pestaña del navegador. Usa + para abrir la vista actual en una pestaña nueva y ↻ para recargar sus datos."
   },
   "retirementReadiness": {
+    "dataNotes": "Notas sobre los datos",
     "heading": "Preparación para la jubilación: prueba histórica de retiros",
     "description": "El fondo proyectado, simulado con secuencias históricas de rentabilidades, en dinero de hoy.",
     "running": "Ejecutando…",

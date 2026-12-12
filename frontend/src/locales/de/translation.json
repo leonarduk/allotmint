@@ -2040,7 +2040,6 @@
       "heading": "Wichtige Termine in diesem Plan",
       "intro": "Aus dem gespeicherten Plan und den hinterlegten Geburtsdaten, nach Datum geordnet. Nur zur Information.",
       "outOfDate": "Die Eingaben haben sich seit der Berechnung dieser Termine geändert. Die Schaltfläche „Prognose“ aktualisiert sie.",
-      "jump": "Wichtige Termine in diesem Plan",
       "passed": "Datum liegt zurück",
       "age": "Alter {{age}}",
       "ageMonths_one": "Alter {{age}} und {{count}} Monat",
@@ -2270,7 +2269,6 @@
     "monthlySavingsLabel": "Ihr monatlicher Rentenbeitrag",
     "monthlySpendingLabel": "Monatliche Ausgaben im Ruhestand",
     "now": {
-      "description": "Ändern Sie Ihre Rentenbeiträge und Ausgaben und drücken Sie dann „Prognose“, um Ihre Ruhestandsprognose zu aktualisieren.",
       "heading": "Passen Sie den Plan an Ihr heutiges Leben an",
       "kicker": "Jetzt"
     },
@@ -6393,6 +6391,7 @@
     "toggleHelp": "Mehrere Ansichten offen halten, z. B. die Gruppenübersicht und einige Instrumente, und zwischen ihnen wechseln, ohne diesen Browser-Tab zu verlassen. Mit + die aktuelle Ansicht in einem neuen Tab öffnen, mit ↻ ihre Daten neu laden."
   },
   "retirementReadiness": {
+    "dataNotes": "Hinweise zu den Daten",
     "heading": "Ruhestandsbereitschaft: historischer Entnahmetest",
     "description": "Das prognostizierte Vermögen, durch historische Renditefolgen durchgespielt, in heutigem Geld.",
     "running": "Läuft…",

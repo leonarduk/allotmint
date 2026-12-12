@@ -339,8 +339,9 @@ function PeopleSummary({
 }
 
 /**
- * One plain statement of whether the savings last, with the same statement
- * leaving out the expected lump sums. Information only (#11869).
+ * What the savings verdict in the plan status rests on, with the same verdict
+ * leaving out the expected lump sums. The verdict itself is not repeated here
+ * (#12186). Information only (#11869).
  */
 function SavingsVerdict({
   rows,
@@ -356,8 +357,8 @@ function SavingsVerdict({
   formatMoney: FormatMoney;
 }) {
   const { t } = useTranslation();
-  const main = savingsVerdictText(t, rows, people, formatMoney);
-  if (!main) return null;
+  // No verdict at all, so there is nothing for these lines to qualify.
+  if (!savingsVerdictText(t, rows, people, formatMoney)) return null;
   const alone = without
     ? savingsVerdictText(t, without, people, formatMoney)
     : null;
@@ -369,9 +370,6 @@ function SavingsVerdict({
       data-testid="savings-verdict"
       className="scroll-mt-4 space-y-1 rounded-2xl border border-blue-300 bg-blue-50 px-4 py-3 text-sm text-blue-900"
     >
-      <p role="status" className="font-medium">
-        {main}
-      </p>
       <p data-testid="verdict-retirement-ages">
         {people.length === 1
           ? t('pensionForecast.combine.verdictRetirementAge', {

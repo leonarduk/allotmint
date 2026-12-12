@@ -1027,7 +1027,7 @@ describe("PensionForecast page", () => {
     expect(rows[2]).toHaveTextContent(gbp(net2026 + 55919.6));
   });
 
-  it("links to the savings verdict from above the settings once there are results (#11961)", async () => {
+  it("shows the verdict once, with no jump button above it (#12186)", async () => {
     mockGetOwners.mockResolvedValue([
       { owner: "alex", full_name: "Alex Example", accounts: [] },
     ]);
@@ -1036,38 +1036,28 @@ describe("PensionForecast page", () => {
     mockGetPensionForecast.mockReturnValue(
       new Promise((resolve) => (resolveForecast = resolve)),
     );
-    const scrolled: Element[] = [];
-    const original = Element.prototype.scrollIntoView;
-    Element.prototype.scrollIntoView = function (this: Element) {
-      scrolled.push(this);
-    };
-    try {
-      const { default: PensionForecast } = await import("@/pages/PensionForecast");
-      renderWithI18n(<PensionForecast />);
-      await waitFor(() => expect(mockGetPensionForecast).toHaveBeenCalled());
-      expect(screen.queryByTestId("jump-to-verdict")).not.toBeInTheDocument();
+    const { default: PensionForecast } = await import("@/pages/PensionForecast");
+    renderWithI18n(<PensionForecast />);
+    await waitFor(() => expect(mockGetPensionForecast).toHaveBeenCalled());
 
-      resolveForecast({
-        forecast: [{ age: 70, income: 10000 }],
-        projected_pot_gbp: 100000,
-        pension_pot_gbp: 0,
-        current_age: 50,
-        retirement_age: 60,
-        dob: "1976-03-01",
-        earliest_retirement_age: null,
-      });
+    resolveForecast({
+      forecast: [{ age: 70, income: 10000 }],
+      projected_pot_gbp: 100000,
+      pension_pot_gbp: 0,
+      current_age: 50,
+      retirement_age: 60,
+      dob: "1976-03-01",
+      earliest_retirement_age: null,
+    });
 
-      const jump = await screen.findByTestId("jump-to-verdict");
-      const verdict = await screen.findByTestId("savings-verdict");
-      expect(
-        jump.compareDocumentPosition(screen.getByLabelText(/^retirement age$/i)) &
-          Node.DOCUMENT_POSITION_FOLLOWING,
-      ).toBeTruthy();
-      await userEvent.click(jump);
-      expect(scrolled).toEqual([verdict]);
-    } finally {
-      Element.prototype.scrollIntoView = original;
-    }
+
+    const notes = await screen.findByTestId("savings-verdict");
+    const verdict = screen.getByTestId("plan-status-verdict").textContent!;
+    expect(verdict).toMatch(/^On these assumptions the savings/);
+    expect(document.body.textContent!.split(verdict)).toHaveLength(2);
+    expect(notes).not.toHaveTextContent(verdict);
+    expect(screen.queryByTestId("jump-to-verdict")).not.toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/press Forecast/i);
   });
 
   describe("snapshot breakdown and runway", () => {

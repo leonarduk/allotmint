@@ -67,9 +67,7 @@ import { personSnapshot } from "../utils/householdSnapshot";
 import CombinedPensionCashflow from "../components/CombinedPensionCashflow";
 import RetirementAgeComparison from "../components/RetirementAgeComparison";
 import PlanHeadroom from "../components/PlanHeadroom";
-import RetirementTimeline, {
-  RETIREMENT_TIMELINE_ID,
-} from "../components/RetirementTimeline";
+import RetirementTimeline from "../components/RetirementTimeline";
 import {
   retirementDate,
   savingsOutlook,
@@ -975,24 +973,6 @@ export default function PensionForecast() {
         {t("pensionForecast.title", "Pension Forecast")}
       </h1>
       <TaxRulesWarning />
-      {/* On narrow screens the results sit below every input (#11961). A jump
-          rather than a copy keeps the verdict with its caveats. */}
-      {forecastKey !== null && !err && (
-        <button
-          type="button"
-          data-testid="jump-to-verdict"
-          // Solid, as this one sits on the page background in either theme.
-          className="rounded-full bg-blue-600 px-4 py-2 text-sm font-semibold text-white lg:hidden"
-          onClick={() =>
-            (
-              document.getElementById("savings-verdict") ??
-              document.getElementById("pension-future-heading")
-            )?.scrollIntoView({ behavior: "smooth" })
-          }
-        >
-          {t("pensionForecast.jumpToResult")}
-        </button>
-      )}
       {owner && (
         <PlanStatusView
           state={planStatus}
@@ -1267,12 +1247,6 @@ export default function PensionForecast() {
             <h2 id="pension-now-heading" className="text-2xl font-semibold text-[var(--surface-card-color)]">
               {t("pensionForecast.now.heading", "Adjust the plan to match your life today")}
             </h2>
-            <p className="text-sm text-[var(--surface-muted-color)]">
-              {t(
-                "pensionForecast.now.description",
-                "Change your pension contributions and spending, then press Forecast to update your retirement outlook.",
-              )}
-            </p>
           </header>
           {!readOnly && <PlanLockSwitches plans={plans} />}
           <fieldset disabled={planLocked} className="flex min-w-0 flex-col gap-6">
@@ -1751,19 +1725,6 @@ export default function PensionForecast() {
             <h2 id="pension-future-heading" className="text-2xl font-semibold text-[var(--surface-card-color)]">
               {t("pensionForecast.future.heading", "See what retirement could look like")}
             </h2>
-            {timelinePlan && (
-              <button
-                type="button"
-                className="text-sm font-medium text-[var(--surface-card-color)] underline"
-                onClick={() =>
-                  document
-                    .getElementById(RETIREMENT_TIMELINE_ID)
-                    ?.scrollIntoView({ behavior: "smooth" })
-                }
-              >
-                {t("pensionForecast.timeline.jump")}
-              </button>
-            )}
           </header>
           {err && <p className="text-sm text-red-600">{err}</p>}
           {stale && (
@@ -1995,7 +1956,9 @@ export default function PensionForecast() {
         />
       )}
       <PlanChangeLog plans={plans} owners={owners} />
-      {owner && <RetirementReadinessCard owner={owner} />}
+      {owner && (
+        <RetirementReadinessCard owner={owner} ownerName={ownerName(owner)} />
+      )}
       <OfficialServicesCard />
     </form>
   );

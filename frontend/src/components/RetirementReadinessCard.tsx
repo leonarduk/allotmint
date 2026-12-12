@@ -48,7 +48,14 @@ function errorMessage(err: unknown): string {
   return err instanceof Error ? err.message : String(err);
 }
 
-export default function RetirementReadinessCard({ owner }: { owner: string }) {
+export default function RetirementReadinessCard({
+  owner,
+  ownerName = owner,
+}: {
+  owner: string;
+  /** Shown where the report's notes name the account holder by id. */
+  ownerName?: string;
+}) {
   const { t } = useTranslation();
   const [report, setReport] = useState<RetirementReadinessReport | null>(null);
   const [trend, setTrend] = useState<RetirementReadinessTrendPoint[]>([]);
@@ -388,11 +395,19 @@ export default function RetirementReadinessCard({ owner }: { owner: string }) {
             </p>
           )}
           {report.results.data_notes.length > 0 && (
-            <ul className="list-disc space-y-1 pl-5 text-xs text-[var(--surface-muted-color)]">
-              {report.results.data_notes.map((note) => (
-                <li key={note}>{note}</li>
-              ))}
-            </ul>
+            <details className="text-xs text-[var(--surface-muted-color)]">
+              <summary className="cursor-pointer font-medium">
+                {t('retirementReadiness.dataNotes')}
+              </summary>
+              <ul className="mt-1 list-disc space-y-1 pl-5">
+                {report.results.data_notes.map((note) => (
+                  // The stored report names the holder by id (#12186).
+                  <li key={note}>
+                    {note.replaceAll(`${owner}'s`, `${ownerName}'s`)}
+                  </li>
+                ))}
+              </ul>
+            </details>
           )}
           <ul
             className="space-y-1 text-xs text-[var(--surface-muted-color)]"

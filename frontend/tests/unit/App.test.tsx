@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useEffect } from "react";
@@ -93,12 +94,15 @@ describe("App", () => {
     async (entry, expectedSlug, expectedComplianceOwners, expectedUrl, expectedNavigationCount) => {
       const mockGetPortfolio = vi.fn();
       vi.doMock("@/components/GroupPortfolioView", () => ({
-        GroupPortfolioView: ({ slug }: { slug: string }) => {
+        GroupPortfolioView: ({ slug, notices }: { slug: string; notices?: ReactNode }) => {
           const location = useLocation();
           return (
-            <div data-testid="group-portfolio-view">
-              {slug}|{location.pathname}{location.search}
-            </div>
+            <>
+              {notices}
+              <div data-testid="group-portfolio-view">
+                {slug}|{location.pathname}{location.search}
+              </div>
+            </>
           );
         },
       }));
@@ -177,7 +181,9 @@ describe("App", () => {
     });
 
     vi.doMock("@/components/GroupPortfolioView", () => ({
-      GroupPortfolioView: () => <div data-testid="group-portfolio-view" />,
+      GroupPortfolioView: ({ notices }: { notices?: ReactNode }) => (
+        <div data-testid="group-portfolio-view">{notices}</div>
+      ),
     }));
 
     vi.doMock("@/api", async () => {

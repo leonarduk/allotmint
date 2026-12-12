@@ -107,6 +107,17 @@
       "FEES": "Gebühren",
       "DIVIDEND": "Dividende"
     },
+    "kind": "Art",
+    "kindUnset": "Nicht festgelegt (aus dem Grund abgeleitet)",
+    "kindHint": "Gib an, was diese Einzahlung ist. Ein ISA-Übertrag zählt nicht zum jährlichen Einzahlungslimit.",
+    "kinds": {
+      "isa_subscription": "ISA-Einzahlung (neues Geld)",
+      "isa_transfer_in": "ISA-Übertrag (von einem anderen ISA)",
+      "personal_contribution": "Eigenbeitrag",
+      "tax_relief": "Steuererstattung",
+      "employer_contribution": "Arbeitgeberbeitrag",
+      "transfer_in": "Übertrag (von einer anderen Rente)"
+    },
     "amountRequired": "Bitte einen Betrag größer als null eingeben.",
     "reasonRequired": "Bitte einen Grund für diese Buchung angeben.",
     "fees": "Gebühren (£)",
@@ -1827,7 +1838,11 @@
         }
       }
     },
-    "title": "Glossar"
+    "title": "Glossar",
+    "contentsLabel": "Glossar-Inhalt",
+    "filterLabel": "Glossar filtern",
+    "filterPlaceholder": "Begriff eingeben, z. B. Sharpe oder Rente",
+    "noMatches": "Keine Glossareinträge gefunden."
   },
   "movers": {
     "description": "Prüfen Sie die Kursbewegungen Ihres Portfolios oder einer Watchlist. Signale dienen nur zur Information und sind keine Handelsanweisungen.",
@@ -2000,6 +2015,8 @@
       "lumpSumRelianceThin_one": "Dieser Plan stützt sich auf {{count}} erwartete Einmalzahlung; ohne sie bleibt kaum oder kein Spielraum.",
       "lumpSumRelianceThin_other": "Dieser Plan stützt sich auf {{count}} erwartete Einmalzahlungen; ohne sie bleibt kaum oder kein Spielraum.",
       "lumpSumRelianceSee": "Siehe den Vergleich unten.",
+      "lumpSumsEndLasts": "Ohne die erwarteten Einmalzahlungen reicht das Geld, am Ende bleiben etwa {{amount}} statt {{instead}}.",
+      "lumpSumsEndRunOut": "Ohne die erwarteten Einmalzahlungen sind die Ersparnisse {{year}} aufgebraucht, am Ende bleiben etwa {{amount}} statt {{instead}}.",
       "periodsSummary_one": "Einkommen und Ausgaben je Jahr ({{count}} Zeitraum)",
       "periodsSummary_other": "Einkommen und Ausgaben je Jahr ({{count}} Zeiträume)",
       "breakdownNote": "Dies sind Beträge vor Steuern; die Zeile {{year}} der Cashflow-Tabelle unten zeigt das Einkommen jeder Person nach geschätzter Einkommensteuer. Die Haushaltsausgaben in diesem Jahr betragen {{spending}}, davon werden {{savings}} aus Ersparnissen gedeckt.",
@@ -2192,31 +2209,40 @@
     "compare": {
       "heading": "Was wäre, wenn sich eine Sache ändert?",
       "helper": "Ein reiner Vergleich mit Ihrem Plan. Jede Zeile ändert eine Sache und lässt alles andere gleich. Ihre gespeicherten Einstellungen ändern sich dadurch nicht.",
-      "button": "Varianten vergleichen",
-      "atChosen": "Rente mit {{age}} (Ihr Plan):",
-      "atAge": "Rente mit {{age}}:",
       "thinLeft": "das Geld reicht bis zum Ende des Plans, mit wenig oder keinem Spielraum, und am Ende bleiben {{left}}.",
+      "atChosen": "Rente mit {{age}} (Ihr Plan)",
+      "atAge": "Rente mit {{age}}",
       "thin": "das Geld reicht bis zum Ende des Plans, mit wenig oder keinem Spielraum; aus Renten und Ersparnissen können am niedrigsten Punkt etwa {{lowest}} entnommen werden, und am Ende bleiben {{left}}.",
       "runOut": "die Ersparnisse sind {{year}} aufgebraucht ({{ages}}); der niedrigste Stand beträgt {{lowest}}.",
       "lastsLeft": "das Geld reicht bis zum Ende des Plans, und am Ende bleiben {{left}}.",
       "lasts": "das Geld reicht bis zum Ende des Plans; aus Renten und Ersparnissen können mindestens {{lowest}} entnommen werden, und am Ende bleiben {{left}}.",
       "unknown": "der Stand der Ersparnisse ist unbekannt, daher wird kein Vergleich angezeigt.",
-      "failed": "für diese Änderung konnte keine Prognose erstellt werden.",
-      "atChosenNamed": "{{name}}: Rente mit {{age}} (Ihr Plan):",
-      "atAgeNamed": "{{name}}: Rente mit {{age}}:",
+      "atChosenNamed": "{{name}}: Rente mit {{age}} (Ihr Plan)",
+      "atAgeNamed": "{{name}}: Rente mit {{age}}",
       "onlyOne": "Die Zeilen zum Rentenalter ändern nur das Alter von {{name}}; das Rentenalter für {{others}} bleibt unverändert. Die übrigen Zeilen gelten für den gesamten Plan.",
-      "spendingLower": "Alle Ausgaben jedes Jahr {{percent}} % niedriger:",
-      "spendingHigher": "Alle Ausgaben jedes Jahr {{percent}} % höher:",
-      "noLumpSums": "Ohne die erwarteten Einmalzahlungen:",
-      "noLumpSumsEntered": "im Planzeitraum liegen keine erwarteten Einmalzahlungen, es gibt also nichts wegzulassen.",
-      "growth": "Anlagewachstum der Rente {{to}} % pro Jahr statt {{from}} %:",
-      "growthLowestLabel": "Niedrigeres Anlagewachstum der Rente:",
+      "spendingLower": "Alle Ausgaben jedes Jahr {{percent}} % niedriger",
+      "spendingHigher": "Alle Ausgaben jedes Jahr {{percent}} % höher",
+      "noLumpSums": "Ohne die erwarteten Einmalzahlungen",
+      "noLumpSumsEntered": "Im Planzeitraum liegen keine erwarteten Einmalzahlungen, es gibt also nichts wegzulassen.",
+      "growth": "Anlagewachstum der Rente {{to}} % pro Jahr statt {{from}} %",
+      "growthLowestLabel": "Niedrigeres Anlagewachstum der Rente",
       "growthLowest": "Ihr Plan verwendet bereits die niedrigste Wachstumsannahme, eine Stufe darunter gibt es nicht.",
       "usedUpLeft": "das Geld reicht bis zum Ende des Plans; die Ersparnisse sind Ende {{year}} aufgebraucht, den Rest zahlen die Renten. Am Ende bleiben {{left}}.",
       "usedUp": "das Geld reicht bis zum Ende des Plans; die Ersparnisse sind Ende {{year}} aufgebraucht, den Rest zahlen die Renten. Mindestens {{lowest}} können entnommen werden, und am Ende bleiben {{left}}.",
-      "longerPlan": "Der Plan läuft bis {{age}}:",
-      "longerPlanBoth": "Jeder Plan läuft mindestens bis {{age}}:",
-      "potFall": "Die Rentenguthaben fallen im ersten Ruhestandsjahr um {{percent}} % und wachsen dann wie geplant (ein Beispiel, keine Prognose):"
+      "longerPlan": "Der Plan läuft bis {{age}}",
+      "longerPlanBoth": "Jeder Plan läuft mindestens bis {{age}}",
+      "potFall": "Die Rentenguthaben fallen im ersten Ruhestandsjahr um {{percent}} % und wachsen dann wie geplant (ein Beispiel, keine Prognose)",
+      "colChange": "Was sich ändert",
+      "colLasts": "Reicht das Geld?",
+      "colLeft": "Am Ende übrig",
+      "colDifference": "Unterschied zu Ihrem Plan",
+      "yes": "Ja",
+      "yesThin": "Ja, mit wenig oder keinem Spielraum",
+      "yesUsedUp": "Ja; Ersparnisse {{year}} aufgebraucht, Renten zahlen den Rest",
+      "noRunsOut": "Nein: die Ersparnisse sind {{year}} aufgebraucht ({{ages}}); der niedrigste Stand ist {{lowest}}",
+      "notKnown": "Nicht bekannt",
+      "notForecast": "Konnte nicht berechnet werden",
+      "same": "Gleich"
     },
     "survivor": {
       "heading": "Wenn einer von beiden zuerst stirbt",
@@ -4535,8 +4561,7 @@
       "taxYear": "Steuerjahr {{year}}",
       "usedOfTotal": "{{used}} von insgesamt {{limit}} genutzt",
       "outstanding": "Offen: {{value}} (Ihr persönliches Limit kann niedriger sein)",
-      "yearEnd": "Tax year ends {{date}} ({{days}} days left)",
-      "yearEndToday": "Tax year ends today ({{date}})",
+      "yearEnd": "Tax year ends {{date}}",
       "plannedPension": "Pension, planned (saved schedule) to date: {{planned}}; recorded: {{recorded}}.",
       "plannedPensionMismatch": "The planned figure is {{gap}} {{direction}} the recorded one. This page cannot tell whether the contributions were not made or were not recorded.",
       "above": "above",
@@ -4685,7 +4710,14 @@
     "empty": "Keine Warnungen.",
     "fallbackLabel": "Warnung",
     "offline": "Sie scheinen offline zu sein.",
-    "timedOut": "Zeitüberschreitung der Anfrage. Bitte versuchen Sie es erneut."
+        "timedOut": "Zeitüberschreitung der Anfrage. Bitte versuchen Sie es erneut.",
+    "acknowledge": "Acknowledge",
+    "acknowledged": "Acknowledged",
+    "acknowledgeLabel": "Acknowledge alert for {{ticker}}",
+    "showAcknowledged": "Show acknowledged",
+    "allAcknowledged": "All alerts acknowledged.",
+    "manageRules": "Alert settings",
+    "rule": "Rule"
   },
   "allowanceGuardian": {
     "title": "Beitrags- und Freibetragswächter",
@@ -4781,8 +4813,7 @@
     "truncated": "Vorschau gekürzt; es wird nur der erste Teil der Datei angezeigt."
   },
   "returnComparison": {
-    "title": "Renditevergleich – {{owner}}",
-    "timeframe": "Zeitraum:",
+    "heading": "Renditevergleich – {{period}}",
     "portfolioCagr": "Portfolio-CAGR: {{value}}",
     "cagrBasis": "Nur Kurse, mit den heutigen Positionen: wie diese sich im Zeitraum entwickelt hätten, ohne Dividenden und Zinsen. Der Wert weicht von der zeitgewichteten Rendite auf der Seite „Wertentwicklung“ ab, die den tatsächlich gehaltenen Positionen folgt und beides enthält.",
     "cashApy": "Hinterlegter Zinssatz auf das heutige Bargeld: {{value}}"
@@ -6694,7 +6725,6 @@
     "stale": "Die Eingaben haben sich seit diesem Ergebnis geändert. Mit „Prognose“ wird es aktualisiert.",
     "noVerdict": "Dieser Plan hat keine Ersparnisse und keinen Rentenfonds zum Aufbrauchen, daher gibt es keine Aussage zu den Ersparnissen. Die Prognose zeigt sein Einkommen.",
     "noBalance": "Die Prognose kann noch nicht sagen, ob die Ersparnisse reichen: Ohne aktuelle Ausgaben oder Gehalt für die Arbeitsjahre ist der Sparsaldo unbekannt.",
-    "lumpSumsNotRelied": "Ohne die erwarteten Einmalbeträge ist das Ergebnis für die Ersparnisse nicht schlechter.",
     "restsOnHeading": "Worauf es beruht",
     "growth": "Anlagewachstum: {{label}} ({{pct}} % pro Jahr).",
     "spendingLines": "Ausgaben laut Budgetposten: derzeit {{amount}} pro Monat.",
@@ -6720,6 +6750,8 @@
       "readinessStale": "Der Ruhestands-Bereitschaftstest (ausgeführt am {{date}}) verwendete andere Eingaben als der gespeicherte Plan."
     },
     "links": {
+      "recordContribution": "Eingezahlte Beträge erfassen",
+      "plannedAmount": "Geplanten Betrag ändern",
       "forecast": "Prognose öffnen",
       "allowances": "Freibeträge prüfen",
       "readiness": "Bereitschaftstest ausführen",

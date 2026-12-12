@@ -26,6 +26,7 @@ import {
 import { chartPoints, type ChartPoint } from '../utils/pensionCashflowChart';
 import { downloadCashflowCsv } from '../lib/pensionCashflowCsv';
 import {
+  lumpSumEndText,
   savingsVerdictDetail,
   savingsVerdictText,
 } from '../lib/savingsVerdictText';
@@ -46,7 +47,6 @@ import {
   moneyAxisProps,
 } from '../lib/chartTheme';
 import PensionIncomeBreakdownTable from './PensionIncomeBreakdownTable';
-import SurvivorWhatIf from './SurvivorWhatIf';
 import EstateNote from './EstateNote';
 import HowWorkedOut from './HowWorkedOut';
 import SeverityNote, { type NoteLevel } from './SeverityNote';
@@ -165,17 +165,6 @@ export default function CombinedPensionCashflow({
           ))}
         </div>
       </details>
-      {people.length > 1 && (
-        <SurvivorWhatIf
-          people={people}
-          targetAnnual={targetAnnual}
-          budget={budget}
-          isas={isas}
-          drawdown={drawdown}
-          savingsGrowthPct={savingsGrowthPct}
-          formatMoney={formatMoney}
-        />
-      )}
       {people.length > 1 &&
         people.map((person, index) => {
           const income = retirementYearIncome(rows, index);
@@ -340,7 +329,8 @@ function PeopleSummary({
 
 /**
  * One plain statement of whether the savings last, with the same statement
- * leaving out the expected lump sums. Information only (#11869).
+ * leaving out the expected lump sums when the plan relies on them, or else
+ * what they change at the end (#12185). Information only (#11869).
  */
 function SavingsVerdict({
   rows,
@@ -358,10 +348,13 @@ function SavingsVerdict({
   const { t } = useTranslation();
   const main = savingsVerdictText(t, rows, people, formatMoney);
   if (!main) return null;
-  const alone = without
-    ? savingsVerdictText(t, without, people, formatMoney)
-    : null;
   const reliance = without ? lumpSumDependency(people, rows, without) : null;
+  const alone =
+    reliance && without
+      ? savingsVerdictText(t, without, people, formatMoney)
+      : null;
+  const endChange =
+    !reliance && without ? lumpSumEndText(t, rows, without, formatMoney) : null;
   const detail = savingsVerdictDetail(t, rows, formatMoney);
   return (
     <div
@@ -405,6 +398,7 @@ function SavingsVerdict({
           {t('pensionForecast.combine.withoutLumpSums')} {alone}
         </p>
       )}
+      {endChange && <p data-testid="lump-sum-end">{endChange}</p>}
       {detail.length > 0 && (
         <HowWorkedOut
           figure={t('planStatus.heading')}

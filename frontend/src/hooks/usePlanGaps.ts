@@ -19,7 +19,7 @@ import { localDateISO } from '../lib/date';
 import { loadFreshnessSources } from '../lib/freshnessSources';
 import { computeFundCharges } from '../lib/fundCharges';
 import { staleInputs } from '../components/retirementReadinessSummary';
-import { accountLabel } from '../utils/accountTypes';
+import { accountLabel, pensionAccountKind } from '../utils/accountTypes';
 import type { PortfolioLoader } from '../utils/portfolioLoader';
 import { isSetupGap, setupGaps, type SetupGap } from '../utils/setupGaps';
 import { useDismissedAccounts } from './useDismissedAccounts';
@@ -51,10 +51,12 @@ export type PlanGap =
       name: string;
       planned: number;
       recorded: number;
+      /** Their first open pension account, to record a payment into. */
+      account?: string;
     }
   | { kind: 'unknownCharges'; unknown: number; total: number }
-  | { kind: 'readinessMissing' }
-  | { kind: 'readinessStale'; runDate: string };
+  | { kind: 'readinessMissing'; owner: string }
+  | { kind: 'readinessStale'; owner: string; runDate: string };
 
 /** The gaps found, and the kinds a failed lookup left unchecked (#12188). */
 export type PlanGapResult = { gaps: PlanGap[]; unchecked: PlanGap['kind'][] };
@@ -126,6 +128,14 @@ function uncheckedKinds(inputs: PlanGapInputs): PlanGap['kind'][] {
   return kinds;
 }
 
+/** The open pension account a contribution would be paid into, if any. */
+const pensionAccount = (portfolio: Portfolio | null | undefined) =>
+  portfolio?.accounts.find(
+    (account) =>
+      !account.closed_date &&
+      pensionAccountKind(account.account_type) === 'defined-contribution'
+  )?.account_type;
+
 /**
  * Which gap to check first, by how much it can move the verdict (#12182):
  * lower comes first. The setup inputs lead, as the forecast assumes a value
@@ -172,6 +182,7 @@ export function planGaps(inputs: PlanGapInputs): PlanGap[] {
         name,
         planned: planned.planned_to_date_gbp,
         recorded: planned.recorded_gbp,
+        account: pensionAccount(inputs.portfolios[index]),
       });
     }
   });
@@ -186,12 +197,15 @@ export function planGaps(inputs: PlanGapInputs): PlanGap[] {
       });
     }
   }
-  if (inputs.readiness === null) gaps.push({ kind: 'readinessMissing' });
-  else if (
+  const { owner } = inputs;
+  if (inputs.readiness === null) {
+    gaps.push({ kind: 'readinessMissing', owner });
+  } else if (
     inputs.readiness &&
     staleInputs(inputs.readiness.inputs, inputs.settings).length > 0
   ) {
-    gaps.push({ kind: 'readinessStale', runDate: inputs.readiness.run_date });
+    const runDate = inputs.readiness.run_date;
+    gaps.push({ kind: 'readinessStale', owner, runDate });
   }
   // Stable, so gaps of one rank keep the order they were found in.
   return gaps.sort((a, b) => gapRank(a) - gapRank(b));

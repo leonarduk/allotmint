@@ -54,10 +54,9 @@ export default function Alerts() {
     });
   };
 
-  const allAlerts = alerts;
   const visibleAlerts = showAcknowledged
-    ? allAlerts
-    : allAlerts.filter((a) => !acknowledged.has(alertKey(a)));
+    ? alerts
+    : alerts.filter((a) => !acknowledged.has(alertKey(a)));
 
   useEffect(() => {
     let cancelled = false;
@@ -131,7 +130,7 @@ export default function Alerts() {
     );
   }
 
-  if (allAlerts.length === 0) {
+  if (alerts.length === 0) {
     return (
       <Fragment>
         {heading}

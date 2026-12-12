@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import * as api from "../../src/api";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
@@ -32,5 +33,25 @@ describe("Alerts", () => {
 
     await user.click(screen.getByLabelText(/show acknowledged/i));
     expect(screen.getByRole("link", { name: "ABC" })).toBeInTheDocument();
+  });
+
+  it("keeps an alert acknowledged after remount and shows the all-acknowledged message", async () => {
+    const user = userEvent.setup();
+    const first = render(<MemoryRouter><Alerts /></MemoryRouter>);
+    await user.click(await screen.findByRole("button", { name: /acknowledge alert for ABC/i }));
+    first.unmount();
+
+    render(<MemoryRouter><Alerts /></MemoryRouter>);
+    expect(await screen.findByText("All alerts acknowledged.")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "ABC" })).not.toBeInTheDocument();
+  });
+
+  it("renders an alert without a ticker with a plain label and no instrument link", async () => {
+    vi.mocked(api.getAlerts).mockResolvedValueOnce([
+      { ticker: "  ", change_pct: 1, message: "Something happened", timestamp: "2026-12-02T10:00:00Z" },
+    ]);
+    render(<MemoryRouter><Alerts /></MemoryRouter>);
+    expect(await screen.findByText("Alert")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Alert" })).not.toBeInTheDocument();
   });
 });

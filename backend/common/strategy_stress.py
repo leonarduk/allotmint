@@ -39,7 +39,7 @@ import datetime as dt
 import logging
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable, Mapping, Optional
+from typing import Any, Callable, Mapping, Optional, Sequence
 
 from backend.common.core_optional import missing_package
 from backend.common.portfolio import build_owner_portfolio
@@ -336,7 +336,7 @@ def stress_strategies(
     event: Mapping[str, Any],
     horizons: Mapping[str, int],
     accounts_root: Optional[Path] = None,
-    scenarios: Optional[list[Mapping[str, Any]]] = None,
+    scenarios: Optional[Sequence[Mapping[str, Any]]] = None,
 ) -> dict:
     """Every strategy of ``owner`` (built-ins first) and their current portfolio through ``event``.
 

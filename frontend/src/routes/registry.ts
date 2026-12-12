@@ -2,6 +2,7 @@ import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
 import type { TabsConfig } from '../ConfigContext';
 import type { Mode } from '../modes';
 import { DEFAULT_GROUP_SLUG } from '../utils/groups';
+import { encodePathSegment } from '../utils/urlUtils';
 import { assertNoCollisions, pluginPages } from '../plugin-host/registry';
 
 export type RouteSection = 'user' | 'support' | 'standalone';
@@ -724,6 +725,11 @@ export function legacyRedirectPath(pathname: string, search = ''): string | null
       return `/query${search}`;
     }
   }
+  // The return comparison is now part of the Over time tab (#12205).
+  if (segments.length === 2 && segments[0] === 'returns' && segments[1] === 'compare') {
+    const owner = new URLSearchParams(search).get('owner');
+    return owner ? `/performance/${encodePathSegment(owner)}` : '/performance';
+  }
   const replacement = segments[0] ? LEGACY_SEGMENTS[segments[0]] : undefined;
   if (!replacement) return null;
   return `/${[replacement, ...segments.slice(1)].join('/')}${search}`;
@@ -793,8 +799,8 @@ export function isModeEnabled(
 }
 
 /**
- * Whether the advanced-analytics standalone routes (performance diagnostics,
- * return comparison and the /metrics-explained glossary) are mounted. They
+ * Whether the advanced-analytics standalone routes (performance diagnostics
+ * and the /metrics-explained glossary) are mounted. They
  * piggyback on the `scenario` tab (see the route tree in main.tsx), so any
  * link to them -- e.g. the Help page's glossary link (#7476) -- must check
  * this rather than assume the route exists.

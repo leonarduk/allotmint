@@ -301,6 +301,14 @@ describe('page manifest', () => {
       '/strategy?owner=alex'
     );
     expect(legacyRedirectPath('/strategy')).toBeNull();
+    // The return comparison moved to the Over time tab (#12205).
+    expect(legacyRedirectPath('/returns/compare', '?owner=alex')).toBe(
+      '/performance/alex',
+    );
+    expect(legacyRedirectPath('/returns/compare', '?owner=a%20b')).toBe(
+      '/performance/a%20b',
+    );
+    expect(legacyRedirectPath('/returns/compare')).toBe('/performance');
     expect(legacyRedirectPath('/')).toBeNull();
   });
 

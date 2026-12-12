@@ -72,6 +72,22 @@ describe('StatusRollup', () => {
     expect(hrefs).toEqual(['/data-sources', '/bots', '/data-quality']);
   });
 
+  it('does not call a still-warming data-quality scan clean', async () => {
+    mockSources.mockResolvedValue({ feeds: [] });
+    mockBots.mockResolvedValue([]);
+    mockQuality.mockResolvedValue({
+      warming: true,
+      data: { count: 0, issues: [] },
+    });
+    render(
+      <MemoryRouter>
+        <StatusRollup />
+      </MemoryRouter>
+    );
+    expect(await screen.findByText(/still warming up/i)).toBeInTheDocument();
+    expect(screen.queryByText(/No open data-quality issues/)).toBeNull();
+  });
+
   it('reports an unavailable source instead of hiding it', async () => {
     mockSources.mockRejectedValue(new Error('403'));
     mockBots.mockResolvedValue([]);

@@ -3324,6 +3324,7 @@
       "botsOk": "No failed, stuck or overdue bots.",
       "bots": "{{count}} need attention: {{failed}} failed, {{stuck}} stuck, {{overdue}} overdue",
       "qualityOk": "No open data-quality issues.",
+      "qualityWarming": "Still warming up; the count is not known yet.",
       "quality": "Open issues: {{high}} high, {{medium}} medium, {{low}} low, {{other}} other"
     }
   },

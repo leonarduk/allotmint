@@ -3330,6 +3330,7 @@
       "botsOk": "Aucun bot en échec, bloqué ou en retard.",
       "bots": "{{count}} demandent de l'attention : {{failed}} en échec, {{stuck}} bloqués, {{overdue}} en retard",
       "qualityOk": "Aucun problème ouvert de qualité des données.",
+      "qualityWarming": "Chargement en cours ; le nombre n'est pas encore connu.",
       "quality": "Problèmes ouverts : {{high}} élevés, {{medium}} moyens, {{low}} faibles, {{other}} autres"
     }
   },

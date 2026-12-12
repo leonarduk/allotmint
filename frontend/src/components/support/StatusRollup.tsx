@@ -108,7 +108,9 @@ export default function StatusRollup() {
           detail={
             counts.high + counts.medium + counts.low + counts.other
               ? t('support.rollup.quality', counts)
-              : t('support.rollup.qualityOk')
+              : quality && 'data' in quality && quality.data.warming
+                ? t('support.rollup.qualityWarming')
+                : t('support.rollup.qualityOk')
           }
         />
       </ul>

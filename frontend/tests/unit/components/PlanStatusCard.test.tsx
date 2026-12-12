@@ -239,6 +239,50 @@ describe('plan status (#12071)', () => {
     );
   });
 
+  it.each([
+    ['none', 0],
+    ['one', 1],
+    ['several', 3],
+  ])('shows one next check with %s gaps (#12182)', async (_name, count) => {
+    const { PlanStatusView } = await import('@/components/PlanStatusCard');
+    const gaps = [
+      { kind: 'readinessMissing' as const },
+      { kind: 'datesUnchecked' as const },
+      { kind: 'unknownCharges' as const, unknown: 1, total: 2 },
+    ].slice(0, count);
+    renderWithI18n(
+      <PlanStatusView
+        state={{ kind: 'ready', settings: {}, plan: null, people: [] }}
+        gaps={gaps}
+        where="dashboard"
+      />
+    );
+    const list = screen.getByTestId('plan-status-gaps');
+
+    expect(within(list).queryByText(en.planStatus.noGaps) !== null).toBe(
+      count === 0
+    );
+    expect(within(list).queryByText(en.planStatus.nextCheck) !== null).toBe(
+      count > 0
+    );
+    expect(
+      within(list)
+        .queryByTestId('plan-status-next-check')
+        ?.getAttribute('data-gap') ?? null
+    ).toBe(gaps[0]?.kind ?? null);
+    const more = within(list).queryByTestId('plan-status-more-checks');
+    expect(more !== null).toBe(count > 1);
+    if (more) {
+      expect(more).not.toHaveAttribute('open');
+      expect(more).toHaveTextContent('2 more checks');
+      expect(
+        [...more.querySelectorAll('[data-gap]')].map((li) =>
+          li.getAttribute('data-gap')
+        )
+      ).toEqual(['datesUnchecked', 'unknownCharges']);
+    }
+  });
+
   it('records the verdict and hands its change to the digest (#12079)', async () => {
     const baseline = {
       recorded_at: '2026-09-01T09:00:00+00:00',

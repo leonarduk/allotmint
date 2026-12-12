@@ -210,9 +210,11 @@ describe('plan summary (#12100)', () => {
     const whatIfs = within(compare)
       .getAllByRole('listitem')
       .map((item) => item.textContent);
-    const gaps = within(screen.getByTestId('plan-status-gaps'))
-      .getAllByRole('listitem')
-      .map((item) => item.getAttribute('data-gap'));
+    // The next check and those behind the disclosure (#12182).
+    const gaps = Array.from(
+      screen.getByTestId('plan-status-gaps').querySelectorAll('[data-gap]'),
+      (item) => item.getAttribute('data-gap')
+    );
     const keyDates = Array.from(
       document.querySelectorAll('#retirement-timeline li'),
       (item) => ({

@@ -3969,13 +3969,18 @@ export interface PlanVerdictFigures {
   run_out_year: number | null;
   /** The plan's last year (the year they last to). */
   end_year: number;
-  lowest_balance_gbp: number;
+  /**
+   * Savings plus the pension pots that can be drawn, before any tax, in the
+   * year they are lowest together: Pension Forecast's lowest point (#12119).
+   */
+  lowest_money_gbp: number;
+  /** The year of that lowest point. */
   lowest_year: number;
   starting_savings_gbp: number;
   pension_pots_gbp: number;
 }
 
-/** The causes the change in the lowest balance is split into, in swap order. */
+/** The causes the change in the money at the lowest point is split into, in swap order. */
 export type PlanVerdictPart = "time" | "ledger" | "markets" | "spending" | "assumptions";
 
 export interface PlanVerdictChangeRecord {

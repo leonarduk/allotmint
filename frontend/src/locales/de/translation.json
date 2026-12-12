@@ -5123,12 +5123,12 @@
     "dismiss": "Ausblenden"
   },
   "planVerdict": {
-    "lastsTo": "die Ersparnisse reichen bis {{year}}",
+    "lastsTo": "das Geld reicht bis {{year}}",
     "runsOut": "die Ersparnisse sind {{year}} aufgebraucht",
-    "unchanged": "Ruhestandsplan unverändert seit {{date}}: {{outcome}}, mit einem niedrigsten Stand von {{lowest}}.",
-    "changed": "Ruhestandsplan: {{outcome}}, mit einem niedrigsten Stand von {{lowest}} (am {{date}}: {{previousOutcome}}, {{previousLowest}}).",
-    "causes": "Der niedrigste Stand hat sich um {{change}} verändert: {{parts}}.",
-    "noCauses": "Der niedrigste Stand hat sich um {{change}} verändert; die Ursachen ließen sich nicht aufteilen.",
+    "unchanged": "Ruhestandsplan unverändert seit {{date}}: {{outcome}}, und am niedrigsten Punkt können {{lowest}} vor Steuern aus Rententöpfen und Ersparnissen entnommen werden.",
+    "changed": "Ruhestandsplan: {{outcome}}, und am niedrigsten Punkt können {{lowest}} vor Steuern aus Rententöpfen und Ersparnissen entnommen werden (am {{date}}: {{previousOutcome}}, {{previousLowest}}).",
+    "causes": "Das Geld am niedrigsten Punkt hat sich um {{change}} verändert: {{parts}}.",
+    "noCauses": "Das Geld am niedrigsten Punkt hat sich um {{change}} verändert; die Ursachen ließen sich nicht aufteilen.",
     "part": {
       "time": "Zeitablauf und Neuberechnung {{amount}}",
       "ledger": "Einzahlungen und Entnahmen {{amount}}",

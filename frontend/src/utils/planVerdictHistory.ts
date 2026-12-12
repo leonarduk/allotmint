@@ -13,7 +13,7 @@ import { wholePoundParts, type VerdictChange } from '../lib/planVerdictChange';
 import type { Drawdown } from './drawdown';
 import type { Budget } from './expenses';
 import { isaSavings } from './isaSavings';
-import type { CashflowPerson } from './pensionCashflow';
+import type { CashflowPerson, SavingsOutlook } from './pensionCashflow';
 import {
   planVerdict,
   type ForecastRequest,
@@ -25,7 +25,9 @@ import {
  * The saved plan's verdict over time (#12079). Each Dashboard visit stores
  * the verdict with the inputs it came from; the next visit re-runs those
  * inputs, swapping one group at a time for today's, so the change in the
- * lowest balance splits into causes that add up to it:
+ * money at the lowest point (savings plus the pension pots that can be drawn
+ * then, as Pension Forecast states it, #12119) splits into causes that add up
+ * to it:
  *
  * 1. time: last time's plan run today (time passing, and any recalculation);
  * 2. ledger: its pots plus the money paid in and taken out since;
@@ -75,6 +77,13 @@ const savingsOf = (plan: PlanInput) =>
 const readSavings = (plan: PlanInput) =>
   'total' in plan.isas ? plan.isas.total : null;
 
+/**
+ * The money at the plan's lowest point: savings plus the pension pots that can
+ * be drawn that year, before any tax, the figure Pension Forecast gives for it.
+ */
+const moneyAtLowest = ({ lowestMoney }: SavingsOutlook) =>
+  lowestMoney.savings + lowestMoney.pots;
+
 /** The verdict's figures, from the same outlook Pension Forecast shows. */
 export function verdictFigures(
   plan: PlanInput,
@@ -85,8 +94,8 @@ export function verdictFigures(
   return {
     run_out_year: outlook.runOutYear,
     end_year: rows[rows.length - 1].year,
-    lowest_balance_gbp: outlook.lowest.balance,
-    lowest_year: outlook.lowest.year,
+    lowest_money_gbp: moneyAtLowest(outlook),
+    lowest_year: outlook.lowestMoney.year,
     starting_savings_gbp: savingsOf(plan),
     pension_pots_gbp: plan.people.reduce(
       (sum, person) => sum + (person.forecast.pension_pot_gbp ?? 0),
@@ -197,7 +206,7 @@ function rerunner(old: RunnableInputs, deps: SplitDeps): Rerun {
     };
     const { outlook } = planVerdict(plan, deps.today);
     if (!outlook) throw new Error('The re-run plan has no savings balance');
-    return outlook.lowest.balance;
+    return moneyAtLowest(outlook);
   };
 }
 
@@ -206,7 +215,7 @@ const spendingDiffers = (a: Spending, b: Spending) =>
   JSON.stringify(a.budget ?? null) !== JSON.stringify(b.budget ?? null);
 
 /**
- * The change from `previous` to `current` in the lowest balance, one part per
+ * The change from `previous` to `current` in the money at the lowest point, one part per
  * cause. The parts are differences between consecutive re-runs, so they add
  * up to the whole change exactly (before rounding).
  */
@@ -303,9 +312,9 @@ async function changeFrom(
     try {
       split = wholePoundParts(
         await splitVerdictChange(
-          { lowest: previous.verdict.lowest_balance_gbp, inputs },
+          { lowest: previous.verdict.lowest_money_gbp, inputs },
           found.flows ?? {},
-          { plan, lowest: figures.lowest_balance_gbp },
+          { plan, lowest: figures.lowest_money_gbp },
           deps
         )
       );
@@ -322,9 +331,7 @@ async function changeFrom(
     current: figures,
     change_gbp:
       split?.total ??
-      Math.round(
-        figures.lowest_balance_gbp - previous.verdict.lowest_balance_gbp
-      ),
+      Math.round(figures.lowest_money_gbp - previous.verdict.lowest_money_gbp),
     parts_gbp: split?.parts ?? null,
   };
 }

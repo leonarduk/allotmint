@@ -5123,12 +5123,12 @@
     "dismiss": "Chiudi"
   },
   "planVerdict": {
-    "lastsTo": "i risparmi durano fino al {{year}}",
+    "lastsTo": "il denaro dura fino al {{year}}",
     "runsOut": "i risparmi si esauriscono nel {{year}}",
-    "unchanged": "Piano pensionistico invariato dal {{date}}: {{outcome}}, con un saldo più basso di {{lowest}}.",
-    "changed": "Piano pensionistico: {{outcome}}, con un saldo più basso di {{lowest}} (il {{date}}: {{previousOutcome}}, {{previousLowest}}).",
-    "causes": "Il saldo più basso è variato di {{change}}: {{parts}}.",
-    "noCauses": "Il saldo più basso è variato di {{change}}; non è stato possibile separare le cause.",
+    "unchanged": "Piano pensionistico invariato dal {{date}}: {{outcome}}, e nel punto più basso si possono prelevare {{lowest}}, al lordo delle imposte, dai montanti pensionistici e dai risparmi.",
+    "changed": "Piano pensionistico: {{outcome}}, e nel punto più basso si possono prelevare {{lowest}}, al lordo delle imposte, dai montanti pensionistici e dai risparmi (il {{date}}: {{previousOutcome}}, {{previousLowest}}).",
+    "causes": "Il denaro nel punto più basso è variato di {{change}}: {{parts}}.",
+    "noCauses": "Il denaro nel punto più basso è variato di {{change}}; non è stato possibile separare le cause.",
     "part": {
       "time": "tempo trascorso e nuovo calcolo {{amount}}",
       "ledger": "versamenti e prelievi {{amount}}",

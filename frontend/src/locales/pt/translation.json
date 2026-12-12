@@ -3544,7 +3544,19 @@
       "download": "Transferir JSON do cenário",
       "description": "O arquivo exportado resume as carteiras selecionadas e os ajustes personalizados para que você possa recarregar o cenário em outro lugar."
     },
-    "stressOwner": "Carteira para o teste de estresse:"
+    "stressOwner": "Carteira para o teste de estresse:",
+    "saved": {
+      "title": "Cenários guardados",
+      "name": "Nome do cenário",
+      "save": "Guardar no servidor",
+      "load": "Carregar",
+      "delete": "Eliminar",
+      "include": "Mostrar no teste de esforço",
+      "empty": "Ainda não há cenários guardados.",
+      "warning": "Hipotético: os cenários guardados nunca alteram as suas posições ou transações reais.",
+      "savedToast": "Guardado: {{name}}",
+      "loadedToast": "Carregado: {{name}}"
+    }
   },
   "virtualPortfolio": {
     "status": {
@@ -5782,7 +5794,8 @@
     "batchTitle": "Sua carteira nos eventos correspondentes",
     "batchFootnote": "Retorno da carteira desde cada data. Detalhes abre a comparação completa de estratégias para esse evento.",
     "details": "Detalhes",
-    "detailsAria": "Mostrar estratégias para {{name}}"
+    "detailsAria": "Mostrar estratégias para {{name}}",
+    "scenarioHypothetical": "Cenário guardado hipotético, não as suas posições reais. Reprodução apenas de preços das posições guardadas."
   },
   "assetClasses": {
     "equity": "Ações",

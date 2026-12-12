@@ -10,6 +10,9 @@ const mockGetOwners = vi.fn();
 const mockGetPortfolio = vi.fn();
 const mockRunStrategyStress = vi.fn();
 const mockRunFxScenario = vi.fn();
+const mockListSavedScenarios = vi.fn();
+const mockSaveScenario = vi.fn();
+const mockDeleteSavedScenario = vi.fn();
 
 vi.mock("@/api", () => ({
   getEvents: () => mockGetEvents(),
@@ -18,6 +21,9 @@ vi.mock("@/api", () => ({
   runStrategyStress: (...args: unknown[]) => mockRunStrategyStress(...args),
   applyStrategy: vi.fn(),
   runFxScenario: (params: any) => mockRunFxScenario(params),
+  listSavedScenarios: (...args: unknown[]) => mockListSavedScenarios(...args),
+  saveScenario: (...args: unknown[]) => mockSaveScenario(...args),
+  deleteSavedScenario: (...args: unknown[]) => mockDeleteSavedScenario(...args),
 }));
 
 const renderPage = () =>
@@ -61,11 +67,100 @@ describe("ScenarioTester page", () => {
     mockGetPortfolio.mockReset();
     mockRunStrategyStress.mockReset();
     mockRunFxScenario.mockReset();
-    
+    mockListSavedScenarios.mockReset();
+    mockSaveScenario.mockReset();
+    mockDeleteSavedScenario.mockReset();
+    mockListSavedScenarios.mockResolvedValue({ scenarios: [] });
+
     // Provide default mock implementations
     mockGetEvents.mockResolvedValue([]);
     mockGetOwners.mockResolvedValue([]);
     mockGetPortfolio.mockResolvedValue({ holdings: [], cash: [] } as any);
+  });
+
+  it("saves a named scenario to the server and includes it in the stress test (#12206)", async () => {
+    localStorage.setItem(
+      "scenario.customHoldings",
+      JSON.stringify([{ ticker: "ABC", units: 10, price: 5, name: "" }]),
+    );
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", accounts: ["isa"], full_name: "Alex Leonard" },
+    ]);
+    mockGetEvents.mockResolvedValue([{ id: "covid", name: "Covid crash" }]);
+    mockSaveScenario.mockResolvedValue({
+      id: "scn-1",
+      name: "Sell X",
+      holdings: [],
+      created_at: "",
+      updated_at: "",
+    });
+    mockRunStrategyStress.mockResolvedValue({
+      event: { id: "covid", name: "Covid crash", date: "2020-02-19" },
+      horizons: ["1m"],
+      portfolio: null,
+      scenarios: [
+        {
+          id: "scn-1",
+          name: "Sell X",
+          hypothetical: true,
+          baseline_total_value_gbp: 50,
+          horizons: {
+            "1m": { return_pct: -8, coverage_pct: 100, return_basis: "price", missing: [] },
+          },
+        },
+      ],
+      strategies: [],
+      disclaimer: "",
+    });
+
+    renderPage();
+    await screen.findByText("Hypothetical: saved scenarios never change your real holdings or transactions.");
+    fireEvent.change(screen.getByLabelText("Scenario name"), { target: { value: "Sell X" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save to server" }));
+
+    await waitFor(() =>
+      expect(mockSaveScenario).toHaveBeenCalledWith("alex", {
+        name: "Sell X",
+        holdings: [{ ticker: "ABC", name: "ABC", units: 10, market_value_gbp: 50 }],
+      }),
+    );
+    expect(await screen.findByRole("checkbox", { name: "Show in stress test: Sell X" })).toBeChecked();
+
+    await screen.findByRole("option", { name: "Covid crash" });
+    fireEvent.change(screen.getByLabelText("Event"), { target: { value: "covid" } });
+    fireEvent.click(screen.getByRole("button", { name: "Run stress test" }));
+    await waitFor(() =>
+      expect(mockRunStrategyStress).toHaveBeenCalledWith("alex", {
+        event_id: "covid",
+        horizons: ["1m", "3m", "1y"],
+        scenario_ids: ["scn-1"],
+      }),
+    );
+    expect(await screen.findByTestId("stress-scenario-row")).toHaveTextContent("Hypothetical saved scenario");
+  });
+
+  it("reloads a saved scenario as editable positions (#12206)", async () => {
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", accounts: ["isa"], full_name: "Alex Leonard" },
+    ]);
+    mockListSavedScenarios.mockResolvedValue({
+      scenarios: [
+        {
+          id: "scn-9",
+          name: "Buy Y",
+          holdings: [{ ticker: "YYY", name: "Why", units: 4, market_value_gbp: 200 }],
+          created_at: "",
+          updated_at: "",
+        },
+      ],
+    });
+
+    renderPage();
+    fireEvent.click(await screen.findByRole("button", { name: "Load" }));
+
+    expect(await screen.findByDisplayValue("YYY")).toBeInTheDocument();
+    expect(screen.getByDisplayValue("50")).toBeInTheDocument();
+    expect(mockListSavedScenarios).toHaveBeenCalledWith("alex");
   });
 
   it("has no reporting date picker", async () => {

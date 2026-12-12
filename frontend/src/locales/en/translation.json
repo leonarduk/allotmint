@@ -3537,7 +3537,19 @@
       "download": "Download scenario JSON",
       "description": "The exported file summarises the selected portfolios and any custom adjustments so you can reload the scenario elsewhere."
     },
-    "stressOwner": "Stress test portfolio:"
+    "stressOwner": "Stress test portfolio:",
+    "saved": {
+      "title": "Saved scenarios",
+      "name": "Scenario name",
+      "save": "Save to server",
+      "load": "Load",
+      "delete": "Delete",
+      "include": "Show in stress test",
+      "empty": "No saved scenarios yet.",
+      "warning": "Hypothetical: saved scenarios never change your real holdings or transactions.",
+      "savedToast": "Saved: {{name}}",
+      "loadedToast": "Loaded: {{name}}"
+    }
   },
   "virtualPortfolio": {
     "status": {
@@ -5775,7 +5787,8 @@
     "batchTitle": "Your portfolio across matching events",
     "batchFootnote": "Portfolio return from each event date. Details opens the full strategy comparison for that event.",
     "details": "Details",
-    "detailsAria": "Show strategies for {{name}}"
+    "detailsAria": "Show strategies for {{name}}",
+    "scenarioHypothetical": "Hypothetical saved scenario, not your holdings. Price-only replay of the saved positions."
   },
   "assetClasses": {
     "equity": "Equity",

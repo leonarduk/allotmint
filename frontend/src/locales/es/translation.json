@@ -3544,7 +3544,19 @@
       "download": "Descargar JSON del escenario",
       "description": "El archivo exportado resume las carteras seleccionadas y los ajustes personalizados para que puedas recargar el escenario en otro lugar."
     },
-    "stressOwner": "Cartera para la prueba de estrés:"
+    "stressOwner": "Cartera para la prueba de estrés:",
+    "saved": {
+      "title": "Escenarios guardados",
+      "name": "Nombre del escenario",
+      "save": "Guardar en el servidor",
+      "load": "Cargar",
+      "delete": "Eliminar",
+      "include": "Mostrar en la prueba de estrés",
+      "empty": "Aún no hay escenarios guardados.",
+      "warning": "Hipotético: los escenarios guardados nunca modifican sus posiciones ni transacciones reales.",
+      "savedToast": "Guardado: {{name}}",
+      "loadedToast": "Cargado: {{name}}"
+    }
   },
   "virtualPortfolio": {
     "status": {
@@ -5782,7 +5794,8 @@
     "batchTitle": "Tu cartera en los eventos coincidentes",
     "batchFootnote": "Rentabilidad de la cartera desde cada fecha. Detalles abre la comparación completa de estrategias para ese evento.",
     "details": "Detalles",
-    "detailsAria": "Mostrar estrategias para {{name}}"
+    "detailsAria": "Mostrar estrategias para {{name}}",
+    "scenarioHypothetical": "Escenario guardado hipotético, no sus posiciones reales. Reproducción solo de precios de las posiciones guardadas."
   },
   "assetClasses": {
     "equity": "Renta variable",

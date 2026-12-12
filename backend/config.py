@@ -70,6 +70,7 @@ class TabsConfig:
     virtual: bool = True
     support: bool = True
     settings: bool = True
+    alerts: bool = True
     alertsettings: bool = True
     trade_compliance: bool = True
     trail: bool = True

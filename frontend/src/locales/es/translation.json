@@ -200,7 +200,6 @@
     },
     "threshold": "Umbral %:",
     "thresholdInvalid": "Introduce un número de 0 (desactivado) a 100.",
-    "title": "Configuración de alertas",
     "triggers": {
       "above": "Sube hasta o por encima de",
       "add": "Añadir disparador",
@@ -232,8 +231,7 @@
       "title": "Disparadores de precio",
       "update": "Actualizar disparador",
       "when": "Cuando"
-    },
-    "viewAlertsLink": "Ver alertas recientes"
+    }
   },
   "assetMix": {
     "tabsLabel": "Vistas de la mezcla de activos",
@@ -4756,6 +4754,7 @@
     "exportCsv": "Exportar CSV (lo que se muestra)"
   },
   "alerts": {
+    "tabs": { "label": "Vistas de alertas", "recent": "Recientes", "settings": "Ajustes" },
     "title": "Alertas",
     "empty": "No hay alertas.",
     "fallbackLabel": "Alerta",
@@ -4766,7 +4765,6 @@
     "acknowledgeLabel": "Acknowledge alert for {{ticker}}",
     "showAcknowledged": "Show acknowledged",
     "allAcknowledged": "All alerts acknowledged.",
-    "manageRules": "Alert settings",
     "rule": "Rule"
   },
   "allowanceGuardian": {
@@ -5424,6 +5422,7 @@
       "pension": "Proyecte en el tiempo las aportaciones y el valor de su pensión.",
       "taxtools": "Revise el uso de los límites de ISA y pensión y compare las aportaciones a pensiones previstas y registradas. Su pestaña de realización de pérdidas modela pérdidas fiscales y su pestaña de coste del efectivo muestra lo que podría rendir el efectivo sin invertir.",
       "settings": "Reglas de operación por titular: periodo mínimo de tenencia, límite mensual de operaciones e instrumentos exentos de aprobación.",
+      "alerts": "Alertas recientes sobre sus posiciones, con la regla de cada una. La pestaña Ajustes fija los umbrales que las activan.",
       "alertsettings": "Configure los umbrales que activan las alertas de la cartera.",
       "backup": "Descargue todos sus datos en un solo archivo y restáurelos desde ese archivo después de comprobar qué cambiaría."
     },

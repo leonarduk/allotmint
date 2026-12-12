@@ -200,7 +200,6 @@
     },
     "threshold": "Percentual de limite:",
     "thresholdInvalid": "Introduza um número de 0 (desligado) a 100.",
-    "title": "Configurações de alerta",
     "triggers": {
       "above": "Sobe até ou acima de",
       "add": "Adicionar gatilho",
@@ -232,8 +231,7 @@
       "title": "Gatilhos de preço",
       "update": "Atualizar gatilho",
       "when": "Quando"
-    },
-    "viewAlertsLink": "Ver alertas recentes"
+    }
   },
   "assetMix": {
     "tabsLabel": "Vistas da composição de ativos",
@@ -4756,6 +4754,7 @@
     "exportCsv": "Exportar CSV (o que é mostrado)"
   },
   "alerts": {
+    "tabs": { "label": "Vistas dos alertas", "recent": "Recentes", "settings": "Definições" },
     "title": "Alertas",
     "empty": "Sem alertas.",
     "fallbackLabel": "Alerta",
@@ -4766,7 +4765,6 @@
     "acknowledgeLabel": "Acknowledge alert for {{ticker}}",
     "showAcknowledged": "Show acknowledged",
     "allAcknowledged": "All alerts acknowledged.",
-    "manageRules": "Alert settings",
     "rule": "Rule"
   },
   "allowanceGuardian": {
@@ -5424,6 +5422,7 @@
       "pension": "Projete no tempo as contribuições e o valor da sua pensão.",
       "taxtools": "Verifique a utilização dos limites de ISA e de pensão e compare as contribuições para pensões planeadas e registadas. O separador de realização de perdas simula perdas fiscais e o separador do custo do dinheiro parado mostra quanto este poderia render.",
       "settings": "Regras de negociação por titular: período mínimo de detenção, limite mensal de operações e instrumentos isentos de aprovação.",
+      "alerts": "Alertas recentes sobre as suas posições, com a regra de cada um. O separador Definições define os limites que os ativam.",
       "alertsettings": "Configure os limiares que acionam os alertas da carteira.",
       "backup": "Transfira todos os seus dados num único ficheiro e restaure-os a partir desse ficheiro depois de verificar o que mudaria."
     },

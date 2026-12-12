@@ -3,6 +3,7 @@ import { MemoryRouter, Routes, Route } from "react-router-dom";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import i18n from "@/i18n";
 import Menu from "@/components/Menu";
+import AlertTabs from "@/components/AlertTabs";
 import AlertSettings from "@/pages/AlertSettings";
 import en from "@/locales/en/translation.json";
 import {
@@ -67,6 +68,7 @@ describe("AlertSettings navigation", () => {
       <MemoryRouter initialEntries={["/"]}>
         <Routes>
           <Route path="/" element={<Menu />} />
+          <Route path="/alerts" element={<AlertTabs tab="recent" />} />
           <Route path="/alert-settings" element={<AlertSettings />} />
         </Routes>
       </MemoryRouter>,
@@ -74,17 +76,20 @@ describe("AlertSettings navigation", () => {
     fireEvent.click(screen.getByRole("button", {
       name: i18n.t("app.menuCategories.preferences"),
     }));
-    const alertSettingsLink = await screen.findByRole("menuitem", { name: i18n.t("app.modes.alertsettings") });
-    fireEvent.click(alertSettingsLink);
+    // One menu entry, Alerts, opens on Recent; Settings is its other tab (#12205).
+    const alertsLink = await screen.findByRole("menuitem", { name: i18n.t("app.modes.alerts") });
+    expect(screen.queryByRole("menuitem", { name: i18n.t("app.modes.alertsettings") })).toBeNull();
+    fireEvent.click(alertsLink);
+    fireEvent.click(await screen.findByRole("link", { name: en.alerts.tabs.settings }));
     expect(
-      await screen.findByRole("heading", { name: en.alertSettings.title }),
+      await screen.findByRole("heading", { name: en.app.modes.alerts }),
     ).toBeInTheDocument();
     expect(
       screen.getByLabelText(new RegExp(en.alertSettings.threshold)),
     ).toBeInTheDocument();
     expect(screen.getByText(en.alertSettings.description)).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: en.alertSettings.viewAlertsLink }),
+      screen.getByRole("link", { name: en.alerts.tabs.recent }),
     ).toHaveAttribute("href", "/alerts");
     expect(
       screen.getByRole("heading", { name: en.alertSettings.push.title })

@@ -5481,7 +5481,12 @@
       "spending": "spending changes {{amount}}",
       "assumptions": "changed assumptions {{amount}}",
       "unexplained": "not split {{amount}}"
-    }
+    },
+    "current": "Retirement plan: {{outcome}}, with {{lowest}} that can be drawn, before any tax, from pension pots and savings at the lowest point. There is no earlier check to compare it with.",
+    "cleared_one": "{{count}} plan status check has cleared since then.",
+    "cleared_other": "{{count}} plan status checks have cleared since then.",
+    "settingsChanged": "Plan settings changed since then.",
+    "settingsUnchanged": "Plan settings are unchanged since then."
   },
   "reportingCurrency": {
     "converted": "Amounts in {{currency}}, translated from GBP at today's rate (1 {{currency}} = £{{rate}}).",

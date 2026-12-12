@@ -5488,7 +5488,12 @@
       "spending": "spese modificate {{amount}}",
       "assumptions": "ipotesi modificate {{amount}}",
       "unexplained": "non ripartito {{amount}}"
-    }
+    },
+    "current": "Piano pensionistico: {{outcome}}, e nel punto più basso si possono prelevare {{lowest}}, al lordo delle imposte, dai montanti pensionistici e dai risparmi. Non c'è un controllo precedente con cui confrontarlo.",
+    "cleared_one": "{{count}} controllo dello stato del piano è stato risolto da allora.",
+    "cleared_other": "{{count}} controlli dello stato del piano sono stati risolti da allora.",
+    "settingsChanged": "Le impostazioni del piano sono cambiate da allora.",
+    "settingsUnchanged": "Le impostazioni del piano sono invariate da allora."
   },
   "reportingCurrency": {
     "converted": "Importi in {{currency}}, convertiti da GBP al tasso odierno (1 {{currency}} = £{{rate}}).",

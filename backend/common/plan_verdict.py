@@ -144,6 +144,23 @@ def baseline(owner: str, data_root: Path, now: dt.datetime) -> Optional[dict[str
     return earlier[-1] if earlier else None
 
 
+def _people(snapshot: Mapping[str, Any]) -> list[str]:
+    people = (snapshot.get("inputs") or {}).get("people") or []
+    return sorted(str(person.get("owner")) for person in people if isinstance(person, Mapping))
+
+
+def _keeping_checks(replaced: Mapping[str, Any], snapshot: dict[str, Any]) -> dict[str, Any]:
+    """``snapshot``, with the replaced one's plan status checks when it has none yet.
+
+    The browser stores a visit's verdict before its data checks have answered
+    (#12188), so a reload left early, or a failed second write, must not drop
+    the checks already stored. Never carried to a plan for other people.
+    """
+    if snapshot.get("checks") is None and replaced.get("checks") is not None and _people(replaced) == _people(snapshot):
+        return {**snapshot, "checks": replaced["checks"]}
+    return snapshot
+
+
 def save_snapshot(owner: str, data_root: Path, snapshot: Mapping[str, Any], now: dt.datetime) -> dict[str, Any]:
     """Store ``snapshot`` stamped with ``now``; returns what was stored.
 
@@ -156,7 +173,7 @@ def save_snapshot(owner: str, data_root: Path, snapshot: Mapping[str, Any], now:
     stamped = {**dict(snapshot), "recorded_at": now.isoformat(timespec="seconds"), "as_of": now.date().isoformat()}
     snapshots = _snapshots(_read_document(owner, data_root))
     if snapshots and now - _instant(snapshots[-1]["recorded_at"]) < SESSION_GAP:  # type: ignore[operator]
-        snapshots.pop()
+        stamped = _keeping_checks(snapshots.pop(), stamped)
     snapshots.append(stamped)
     _storage(owner, data_root).save({"owner": owner, "snapshots": snapshots[-MAX_SNAPSHOTS:]})
     return stamped

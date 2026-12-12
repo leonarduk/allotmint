@@ -5488,7 +5488,12 @@
       "spending": "geänderte Ausgaben {{amount}}",
       "assumptions": "geänderte Annahmen {{amount}}",
       "unexplained": "nicht aufgeteilt {{amount}}"
-    }
+    },
+    "current": "Ruhestandsplan: {{outcome}}, und am niedrigsten Punkt können {{lowest}} vor Steuern aus Rententöpfen und Ersparnissen entnommen werden. Es gibt keine frühere Prüfung zum Vergleich.",
+    "cleared_one": "{{count}} Punkt im Planstatus wurde seitdem erledigt.",
+    "cleared_other": "{{count}} Punkte im Planstatus wurden seitdem erledigt.",
+    "settingsChanged": "Die Planeinstellungen wurden seitdem geändert.",
+    "settingsUnchanged": "Die Planeinstellungen sind seitdem unverändert."
   },
   "reportingCurrency": {
     "converted": "Beträge in {{currency}}, aus GBP zum heutigen Kurs umgerechnet (1 {{currency}} = £{{rate}}).",

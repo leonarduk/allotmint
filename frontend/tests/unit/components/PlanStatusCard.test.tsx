@@ -15,8 +15,8 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
-  publishPlanVerdictChange,
-  usePlanVerdictChange,
+  publishPlanSinceVisit,
+  usePlanSinceVisitFeed,
 } from '@/lib/planVerdictFeed';
 import en from '@/locales/en/translation.json';
 
@@ -33,6 +33,7 @@ const api = vi.hoisted(() => ({
   getMortgageProjection: vi.fn(),
   getPlanVerdictBaseline: vi.fn(),
   recordPlanVerdict: vi.fn(),
+  getPensionPlanHistory: vi.fn(),
   getLatestTransactionDates: vi.fn(),
   getBotRuns: vi.fn(),
   getPensionPlanNote: vi.fn(),
@@ -150,13 +151,14 @@ describe('plan status (#12071)', () => {
     });
     api.getLatestTransactionDates.mockResolvedValue({});
     api.getBotRuns.mockResolvedValue([]);
+    api.getPensionPlanHistory.mockResolvedValue({ locked: false, entries: [] });
     api.getPensionPlanNote.mockResolvedValue({ note: null });
     window.localStorage.clear();
   });
 
   afterEach(() => {
     cleanup();
-    publishPlanVerdictChange(null);
+    publishPlanSinceVisit(null);
     vi.clearAllMocks();
     vi.useRealTimers();
   });
@@ -342,13 +344,20 @@ describe('plan status (#12071)', () => {
         pension_pots_gbp: 190_000,
       },
       // Inputs it cannot re-run: the change is shown without a split.
-      inputs: { version: 0 },
+      inputs: { version: 0, people: [{ owner: 'alex' }] },
       change: null,
+      // A gap listed last time that this visit's checks no longer find.
+      checks: ['noDob:alex'],
     };
     api.getPlanVerdictBaseline.mockResolvedValue({ baseline, flows: {} });
     function Digest() {
-      const change = usePlanVerdictChange();
-      return <p data-testid="feed">{change ? change.since : 'none'}</p>;
+      const visit = usePlanSinceVisitFeed();
+      return (
+        <p data-testid="feed">
+          {visit?.change?.since ?? 'none'} cleared:{String(visit?.cleared)}{' '}
+          changed:{String(visit?.settingsChanged)}
+        </p>
+      );
     }
     const { default: DashboardPlanStatus } =
       await import('@/components/DashboardPlanStatus');
@@ -361,6 +370,20 @@ describe('plan status (#12071)', () => {
 
     await waitFor(() =>
       expect(screen.getByTestId('feed')).toHaveTextContent(baseline.recorded_at)
+    );
+    // Once every data check has answered (#12188).
+    await waitFor(() =>
+      expect(screen.getByTestId('feed')).toHaveTextContent(
+        'cleared:1 changed:false'
+      )
+    );
+    await waitFor(() =>
+      expect(api.recordPlanVerdict).toHaveBeenLastCalledWith(
+        'alex',
+        expect.objectContaining({
+          checks: expect.arrayContaining(['readiness']),
+        })
+      )
     );
     expect(api.getPlanVerdictBaseline).toHaveBeenCalledWith('alex');
     expect(api.recordPlanVerdict).toHaveBeenCalledWith(

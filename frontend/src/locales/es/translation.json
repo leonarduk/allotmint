@@ -5488,7 +5488,12 @@
       "spending": "cambios en el gasto {{amount}}",
       "assumptions": "supuestos cambiados {{amount}}",
       "unexplained": "sin desglosar {{amount}}"
-    }
+    },
+    "current": "Plan de jubilación: {{outcome}}, y en el punto más bajo se pueden retirar {{lowest}}, antes de impuestos, de los fondos de pensiones y los ahorros. No hay una comprobación anterior con la que comparar.",
+    "cleared_one": "Se ha resuelto {{count}} comprobación del estado del plan desde entonces.",
+    "cleared_other": "Se han resuelto {{count}} comprobaciones del estado del plan desde entonces.",
+    "settingsChanged": "Los ajustes del plan han cambiado desde entonces.",
+    "settingsUnchanged": "Los ajustes del plan no han cambiado desde entonces."
   },
   "reportingCurrency": {
     "converted": "Importes en {{currency}}, convertidos desde GBP al tipo de hoy (1 {{currency}} = £{{rate}}).",

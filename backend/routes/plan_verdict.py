@@ -74,6 +74,8 @@ class SnapshotIn(BaseModel):
     verdict: VerdictIn
     inputs: Dict[str, Any]
     change: Optional[ChangeIn] = None
+    #: Keys of the plan status gaps on this visit (#12188); None when not all were checked.
+    checks: Optional[Annotated[list[Annotated[str, Field(max_length=200)]], Field(max_length=200)]] = None
 
     @field_validator("inputs")
     @classmethod

@@ -5488,7 +5488,12 @@
       "spending": "dépenses modifiées {{amount}}",
       "assumptions": "hypothèses modifiées {{amount}}",
       "unexplained": "non réparti {{amount}}"
-    }
+    },
+    "current": "Plan de retraite : {{outcome}}, et au point le plus bas {{lowest}} peuvent être retirés, avant impôt, des cagnottes de retraite et de l'épargne. Il n'y a pas de vérification antérieure à comparer.",
+    "cleared_one": "{{count}} point de l'état du plan a été réglé depuis.",
+    "cleared_other": "{{count}} points de l'état du plan ont été réglés depuis.",
+    "settingsChanged": "Les paramètres du plan ont changé depuis.",
+    "settingsUnchanged": "Les paramètres du plan sont inchangés depuis."
   },
   "reportingCurrency": {
     "converted": "Montants en {{currency}}, convertis depuis la GBP au taux du jour (1 {{currency}} = £{{rate}}).",

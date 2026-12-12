@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import type { VerdictChange } from './planVerdictChange';
+import type { VerdictChange, VerdictOutcome } from './planVerdictChange';
 
 /**
  * Hands the retirement verdict's change (#12079) from the Dashboard's plan
@@ -8,12 +8,23 @@ import type { VerdictChange } from './planVerdictChange';
  * purpose: the digest imports it on the Dashboard's first load.
  */
 
-let latest: VerdictChange | null = null;
+/** What the digest says about the plan since the last visit (#12188). */
+export type PlanSinceVisit = {
+  current: VerdictOutcome;
+  /** Null when there is no earlier verdict to compare with. */
+  change: VerdictChange | null;
+  /** Plan status gaps gone since then; null when that cannot be told. */
+  cleared: number | null;
+  /** Whether saved plan settings changed since then; null when unknown. */
+  settingsChanged: boolean | null;
+};
+
+let latest: PlanSinceVisit | null = null;
 const listeners = new Set<() => void>();
 
-/** Publish the change to show; null when there is nothing to compare or show. */
-export function publishPlanVerdictChange(change: VerdictChange | null): void {
-  latest = change;
+/** Publish what to show; null when there is nothing to show. */
+export function publishPlanSinceVisit(visit: PlanSinceVisit | null): void {
+  latest = visit;
   listeners.forEach((listener) => listener());
 }
 
@@ -24,8 +35,8 @@ function subscribe(listener: () => void): () => void {
   };
 }
 
-/** The latest published change, re-rendering when a new one is published. */
-export function usePlanVerdictChange(): VerdictChange | null {
+/** The latest published line, re-rendering when a new one is published. */
+export function usePlanSinceVisitFeed(): PlanSinceVisit | null {
   return useSyncExternalStore(
     subscribe,
     () => latest,

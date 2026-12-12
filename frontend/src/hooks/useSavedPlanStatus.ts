@@ -14,7 +14,12 @@ import {
   type SavedPlan,
 } from '../utils/savedPlan';
 import { pensionSettingsSaved } from './usePensionSettings';
-import { usePlanGaps, type PlanGap, type PlanPerson } from './usePlanGaps';
+import {
+  usePlanGapResult,
+  type PlanGap,
+  type PlanGapResult,
+  type PlanPerson,
+} from './usePlanGaps';
 
 /** The plan's people, owner first, with the accounts recorded for each. */
 export function planPeople(
@@ -137,6 +142,8 @@ export function useSavedPlanStatus(
   state: PlanStatusState;
   gaps: PlanGap[] | null;
   saved: SavedPlan | null;
+  /** `gaps` with the kinds that could not be checked. */
+  checked: PlanGapResult | null;
 } {
   const { saved, pending, loadPortfolio } = useSavedPlanRun(owner, owners);
   const party = saved ? partyOf(saved) : undefined;
@@ -158,6 +165,12 @@ export function useSavedPlanStatus(
         : null,
     [party, people, saved]
   );
-  const gaps = usePlanGaps(gapBase, gapReloads, loadPortfolio);
-  return { state: statusOf(saved, people, pending, owners), gaps, saved };
+  const checked = usePlanGapResult(gapBase, gapReloads, loadPortfolio);
+  const gaps = checked?.gaps ?? null;
+  return {
+    state: statusOf(saved, people, pending, owners),
+    gaps,
+    saved,
+    checked,
+  };
 }

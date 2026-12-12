@@ -45,7 +45,9 @@ def _read(path: Path) -> list[dict[str, Any]]:
         raise ScenariosUnreadableError(f"Unreadable {path.name}: {exc}") from exc
     if not isinstance(data, list):
         raise ScenariosUnreadableError(f"{path.name} is not a JSON list")
-    return [item for item in data if isinstance(item, dict)]
+    if not all(isinstance(item, dict) for item in data):
+        raise ScenariosUnreadableError(f"{path.name} holds an entry that is not a scenario")
+    return data
 
 
 def _write(path: Path, scenarios: list[dict[str, Any]]) -> None:

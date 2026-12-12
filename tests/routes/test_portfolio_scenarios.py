@@ -123,3 +123,17 @@ def test_scenario_result_replays_saved_values(monkeypatch):
     assert row["baseline_total_value_gbp"] == 1000.0
     assert row["horizons"]["1m"]["return_pct"] == -15.0
     assert row["horizons"]["1m"]["return_basis"] == "price"
+
+
+def test_structurally_wrong_file_is_409_and_not_overwritten(client):
+    path = client.accounts / "alex" / "scenarios.json"
+    path.write_text("[1, 2]")
+    assert client.post("/scenarios/alex", json={"name": "a", "holdings": []}).status_code == 409
+    assert path.read_text() == "[1, 2]"
+
+
+def test_scenario_with_no_priced_holdings_has_empty_return_not_an_error():
+    scenario = {"id": "scn-1", "name": "S", "holdings": [{"ticker": "A", "market_value_gbp": None}]}
+    row = strategy_stress.scenario_result(scenario, {"date": "2020-02-19"}, {"1m": 30})
+    assert row["baseline_total_value_gbp"] == 0.0
+    assert row["horizons"]["1m"]["return_pct"] is None

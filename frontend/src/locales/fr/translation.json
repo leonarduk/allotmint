@@ -353,7 +353,9 @@
       "refresh": "Actualiser les journaux",
       "title": "Journaux"
     },
-    "featureDisabled": "Cette fonctionnalité n'est pas activée pour cette application.",
+    "featureDisabled": "Cette page est désactivée pour cette application.",
+    "switchOnInSettings": "Ouvrir Pages et fonctionnalités",
+    "notFound": "Il n'y a aucune page à l'adresse {{path}}. Elle a peut-être été déplacée, ou l'adresse est mal saisie.",
     "returnHome": "Retour à l'accueil",
     "glossaryLink": "Glossaire",
     "instrumentCatalogueTruncated": "Affichage des {{shown}} premiers instruments sur {{total}}.",
@@ -1998,6 +2000,8 @@
       "lumpSumRelianceThin_one": "Ce plan repose sur {{count}} versement unique attendu ; sans lui, la marge est faible ou nulle.",
       "lumpSumRelianceThin_other": "Ce plan repose sur {{count}} versements uniques attendus ; sans eux, la marge est faible ou nulle.",
       "lumpSumRelianceSee": "Voir la comparaison ci-dessous.",
+      "lumpSumsEndLasts": "Sans les sommes ponctuelles prévues, l'argent suffit, avec environ {{amount}} restants à la fin au lieu de {{instead}}.",
+      "lumpSumsEndRunOut": "Sans les sommes ponctuelles prévues, l'épargne est épuisée en {{year}}, avec environ {{amount}} restants à la fin au lieu de {{instead}}.",
       "periodsSummary_one": "Revenus et dépenses année par année ({{count}} période)",
       "periodsSummary_other": "Revenus et dépenses année par année ({{count}} périodes)",
       "breakdownNote": "Il s'agit de montants avant impôt ; la ligne {{year}} du tableau des flux ci-dessous indique le revenu de chaque personne après impôt sur le revenu estimé. Les dépenses du foyer cette année-là sont de {{spending}}, dont {{savings}} couverts par l'épargne.",
@@ -4301,7 +4305,9 @@
     "side": "Type",
     "buy": "Achat",
     "sell": "Vente",
-    "everyOwner": "{{account}} (tous les titulaires)"
+    "everyOwner": "{{account}} (tous les titulaires)",
+    "ticker": "Symbole",
+    "text": "Rechercher du texte"
   },
   "tradingCosts": {
     "noOwners": "Cette sélection ne comprend aucun titulaire connu.",
@@ -4626,7 +4632,13 @@
       "needPart": "Saisissez au moins une position et un montant.",
       "needTicker": "Chaque montant doit avoir le ticker d’une position.",
       "needAmount": "Chaque position doit avoir un montant positif.",
-      "tooMuch": "Les parts dépassent le paiement."
+      "tooMuch": "Les parts dépassent le paiement.",
+      "review": "Vérifier la répartition",
+      "confirm": "Confirmer la répartition",
+      "cancel": "Annuler",
+      "previewHeading": "Aperçu : rien n'est enregistré avant confirmation",
+      "previewIntro": "Votre paiement de {{amount}} sera rattaché ainsi :",
+      "previewTotals": "Le total des revenus ne change pas : la somme est déjà comptée, seule la ligne rattachée change."
     }
   },
   "dividendHistory": {
@@ -4681,7 +4693,8 @@
     "feesExcludesUnknown_one": "exclut {{count}} transaction sans frais enregistrés",
     "feesExcludesUnknown_other": "exclut {{count}} transactions sans frais enregistrés",
     "readOnly": "Cette liste est en lecture seule. Les transactions s'ajoutent, se modifient, s'importent et se suppriment sur la page Comptes.",
-    "editInAccounts": "Modifier dans Comptes"
+    "editInAccounts": "Modifier dans Comptes",
+    "exportCsv": "Exporter en CSV (ce qui est affiché)"
   },
   "alerts": {
     "title": "Alertes",
@@ -6690,7 +6703,6 @@
     "stale": "Les données ont changé depuis ce résultat. Appuyez sur Prévision pour le mettre à jour.",
     "noVerdict": "Ce plan n'a ni épargne ni capital retraite à consommer, il n'y a donc pas de verdict sur l'épargne. La prévision indique ses revenus.",
     "noBalance": "La prévision ne peut pas encore dire si l'épargne suffit : sans les dépenses actuelles ou le salaire des années de travail, le solde d'épargne est inconnu.",
-    "lumpSumsNotRelied": "Le résultat de l'épargne n'est pas moins bon sans les sommes forfaitaires attendues.",
     "restsOnHeading": "Sur quoi il repose",
     "growth": "Croissance des placements : {{label}} ({{pct}} % par an).",
     "spendingLines": "Dépenses selon les lignes du budget : {{amount}} par mois actuellement.",

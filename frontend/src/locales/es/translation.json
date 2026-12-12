@@ -353,7 +353,9 @@
       "refresh": "Actualizar registros",
       "title": "Registros"
     },
-    "featureDisabled": "Esta función no está habilitada para esta aplicación.",
+    "featureDisabled": "Esta página está desactivada para esta aplicación.",
+    "switchOnInSettings": "Abrir Páginas y funciones",
+    "notFound": "No hay ninguna página en {{path}}. Puede que se haya movido o que la dirección esté mal escrita.",
     "returnHome": "Volver al inicio",
     "glossaryLink": "Glosario",
     "instrumentCatalogueTruncated": "Mostrando los primeros {{shown}} de {{total}} instrumentos.",
@@ -1998,6 +2000,8 @@
       "lumpSumRelianceThin_one": "Este plan depende de {{count}} pago único esperado; sin él, queda poco o ningún margen.",
       "lumpSumRelianceThin_other": "Este plan depende de {{count}} pagos únicos esperados; sin ellos, queda poco o ningún margen.",
       "lumpSumRelianceSee": "Véase la comparación más abajo.",
+      "lumpSumsEndLasts": "Sin las sumas puntuales previstas el dinero alcanza, y al final quedan unos {{amount}} en lugar de {{instead}}.",
+      "lumpSumsEndRunOut": "Sin las sumas puntuales previstas los ahorros se agotan en {{year}}, y al final quedan unos {{amount}} en lugar de {{instead}}.",
       "periodsSummary_one": "Ingresos y gasto año a año ({{count}} periodo)",
       "periodsSummary_other": "Ingresos y gasto año a año ({{count}} periodos)",
       "breakdownNote": "Estos importes son antes de impuestos; la fila {{year}} de la tabla de flujo de caja de abajo muestra los ingresos de cada persona tras el impuesto sobre la renta estimado. El gasto del hogar ese año es {{spending}}, de los cuales {{savings}} se cubren con ahorros.",
@@ -4301,7 +4305,9 @@
     "side": "Tipo",
     "buy": "Compra",
     "sell": "Venta",
-    "everyOwner": "{{account}} (todos los titulares)"
+    "everyOwner": "{{account}} (todos los titulares)",
+    "ticker": "Ticker",
+    "text": "Buscar texto"
   },
   "tradingCosts": {
     "noOwners": "Esta selección no incluye ningún titular conocido.",
@@ -4626,7 +4632,13 @@
       "needPart": "Introduzca al menos una posición y un importe.",
       "needTicker": "Cada importe necesita el ticker de una posición.",
       "needAmount": "Cada posición necesita un importe positivo.",
-      "tooMuch": "Las partes suman más que el pago."
+      "tooMuch": "Las partes suman más que el pago.",
+      "review": "Revisar división",
+      "confirm": "Confirmar división",
+      "cancel": "Cancelar",
+      "previewHeading": "Vista previa: no se guarda nada hasta que confirme",
+      "previewIntro": "Su pago de {{amount}} se vinculará así:",
+      "previewTotals": "El total de ingresos no cambia: el efectivo ya está contabilizado, solo cambia la posición asignada."
     }
   },
   "dividendHistory": {
@@ -4681,7 +4693,8 @@
     "feesExcludesUnknown_one": "excluye {{count}} operación sin comisión registrada",
     "feesExcludesUnknown_other": "excluye {{count}} operaciones sin comisión registrada",
     "readOnly": "Esta lista es de solo lectura. Las transacciones se añaden, editan, importan y eliminan en la página Cuentas.",
-    "editInAccounts": "Editar en Cuentas"
+    "editInAccounts": "Editar en Cuentas",
+    "exportCsv": "Exportar CSV (lo que se muestra)"
   },
   "alerts": {
     "title": "Alertas",
@@ -6690,7 +6703,6 @@
     "stale": "Los datos han cambiado desde este resultado. Pulse Previsión para actualizarlo.",
     "noVerdict": "Este plan no tiene ahorros ni fondo de pensiones que consumir, así que no hay veredicto sobre los ahorros. La previsión muestra sus ingresos.",
     "noBalance": "La previsión aún no puede decir si los ahorros alcanzan: sin el gasto actual o el salario de los años de trabajo, el saldo de ahorros es desconocido.",
-    "lumpSumsNotRelied": "El resultado de los ahorros no empeora sin las cantidades únicas previstas.",
     "restsOnHeading": "En qué se basa",
     "growth": "Crecimiento de la inversión: {{label}} ({{pct}} % al año).",
     "spendingLines": "Gasto según las partidas del presupuesto: {{amount}} al mes ahora.",

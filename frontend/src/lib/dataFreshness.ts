@@ -117,8 +117,8 @@ const daysBefore = (today: string, days: number): string => {
 
 type Input = {
   accounts: Account[];
-  /** Rows per owner (lower-case); an owner whose request failed is absent. */
-  transactions: Map<string, Transaction[]>;
+  /** Latest transaction date per account key, per owner (lower-case); a failed owner is absent. */
+  transactions: Map<string, Map<string, string>>;
   /** Null when the run history could not be loaded. */
   runs: BotRun[] | null;
   staleAfterDays: number;
@@ -138,10 +138,14 @@ export function buildAccountFreshness({
   staleAfterDays,
   today,
 }: Input): AccountFreshness[] {
-  const transactionDates = latestTransactionDates(
-    Array.from(transactions.values()).flat(),
-    today
-  );
+  const transactionDates = new Map<string, string>();
+  for (const dates of transactions.values()) {
+    // The server already applies the cutoff; keep it here too so a future-dated
+    // entry (a wrong clock, a stale cache) can never make old data look fresh.
+    for (const [key, day] of dates) {
+      if (day <= today) transactionDates.set(key, day);
+    }
+  }
   const reconciliations = reconciliationDates(runs ?? [], today);
   const cutoff = daysBefore(today, staleAfterDays);
 

@@ -354,7 +354,9 @@
       "refresh": "Protokolle aktualisieren",
       "title": "Protokolle"
     },
-    "featureDisabled": "Diese Funktion ist für diese Anwendung nicht aktiviert.",
+    "featureDisabled": "Diese Seite ist für diese Anwendung abgeschaltet.",
+    "switchOnInSettings": "Seiten und Funktionen öffnen",
+    "notFound": "Unter {{path}} gibt es keine Seite. Sie wurde möglicherweise verschoben oder die Adresse ist falsch geschrieben.",
     "returnHome": "Zur Startseite",
     "instrumentCatalogueTruncated": "Die ersten {{shown}} von {{total}} Instrumenten werden angezeigt.",
     "exportInstruments": "Instrumente exportieren",
@@ -1998,6 +2000,8 @@
       "lumpSumRelianceThin_one": "Dieser Plan stützt sich auf {{count}} erwartete Einmalzahlung; ohne sie bleibt kaum oder kein Spielraum.",
       "lumpSumRelianceThin_other": "Dieser Plan stützt sich auf {{count}} erwartete Einmalzahlungen; ohne sie bleibt kaum oder kein Spielraum.",
       "lumpSumRelianceSee": "Siehe den Vergleich unten.",
+      "lumpSumsEndLasts": "Ohne die erwarteten Einmalzahlungen reicht das Geld, am Ende bleiben etwa {{amount}} statt {{instead}}.",
+      "lumpSumsEndRunOut": "Ohne die erwarteten Einmalzahlungen sind die Ersparnisse {{year}} aufgebraucht, am Ende bleiben etwa {{amount}} statt {{instead}}.",
       "periodsSummary_one": "Einkommen und Ausgaben je Jahr ({{count}} Zeitraum)",
       "periodsSummary_other": "Einkommen und Ausgaben je Jahr ({{count}} Zeiträume)",
       "breakdownNote": "Dies sind Beträge vor Steuern; die Zeile {{year}} der Cashflow-Tabelle unten zeigt das Einkommen jeder Person nach geschätzter Einkommensteuer. Die Haushaltsausgaben in diesem Jahr betragen {{spending}}, davon werden {{savings}} aus Ersparnissen gedeckt.",
@@ -4301,7 +4305,9 @@
     "side": "Art",
     "buy": "Kauf",
     "sell": "Verkauf",
-    "everyOwner": "{{account}} (alle Kontoinhaber)"
+    "everyOwner": "{{account}} (alle Kontoinhaber)",
+    "ticker": "Kürzel",
+    "text": "Text suchen"
   },
   "tradingCosts": {
     "noOwners": "Diese Auswahl enthält keine bekannten Kontoinhaber.",
@@ -4626,7 +4632,13 @@
       "needPart": "Geben Sie mindestens eine Position und einen Betrag ein.",
       "needTicker": "Jeder Betrag braucht einen Positions-Ticker.",
       "needAmount": "Jede Position braucht einen positiven Betrag.",
-      "tooMuch": "Die Teile ergeben mehr als die Zahlung."
+      "tooMuch": "Die Teile ergeben mehr als die Zahlung.",
+      "review": "Aufteilung prüfen",
+      "confirm": "Aufteilung bestätigen",
+      "cancel": "Abbrechen",
+      "previewHeading": "Vorschau – erst nach Bestätigung wird gespeichert",
+      "previewIntro": "Ihre Zahlung über {{amount}} wird so zugeordnet:",
+      "previewTotals": "Die Gesamterträge bleiben unverändert: Der Betrag ist bereits erfasst, nur die zugeordnete Position ändert sich."
     }
   },
   "dividendHistory": {
@@ -4681,7 +4693,8 @@
     "feesExcludesUnknown_one": "ohne {{count}} Trade ohne erfasste Gebühr",
     "feesExcludesUnknown_other": "ohne {{count}} Trades ohne erfasste Gebühr",
     "readOnly": "Diese Liste ist schreibgeschützt. Transaktionen werden auf der Seite Konten hinzugefügt, bearbeitet, importiert und gelöscht.",
-    "editInAccounts": "In Konten bearbeiten"
+    "editInAccounts": "In Konten bearbeiten",
+    "exportCsv": "CSV exportieren (angezeigte Zeilen)"
   },
   "alerts": {
     "title": "Warnungen",
@@ -6690,7 +6703,6 @@
     "stale": "Die Eingaben haben sich seit diesem Ergebnis geändert. Mit „Prognose“ wird es aktualisiert.",
     "noVerdict": "Dieser Plan hat keine Ersparnisse und keinen Rentenfonds zum Aufbrauchen, daher gibt es keine Aussage zu den Ersparnissen. Die Prognose zeigt sein Einkommen.",
     "noBalance": "Die Prognose kann noch nicht sagen, ob die Ersparnisse reichen: Ohne aktuelle Ausgaben oder Gehalt für die Arbeitsjahre ist der Sparsaldo unbekannt.",
-    "lumpSumsNotRelied": "Ohne die erwarteten Einmalbeträge ist das Ergebnis für die Ersparnisse nicht schlechter.",
     "restsOnHeading": "Worauf es beruht",
     "growth": "Anlagewachstum: {{label}} ({{pct}} % pro Jahr).",
     "spendingLines": "Ausgaben laut Budgetposten: derzeit {{amount}} pro Monat.",

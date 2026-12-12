@@ -25,7 +25,10 @@ import {
 } from '../utils/pensionCashflow';
 import { chartPoints, type ChartPoint } from '../utils/pensionCashflowChart';
 import { downloadCashflowCsv } from '../lib/pensionCashflowCsv';
-import { savingsVerdictText } from '../lib/savingsVerdictText';
+import {
+  lumpSumEndText,
+  savingsVerdictText,
+} from '../lib/savingsVerdictText';
 import { planRows } from '../utils/savedPlan';
 import AnnuitySummary from './AnnuitySummary';
 import CashflowAssumptions from './CashflowAssumptions';
@@ -437,9 +440,10 @@ function PeopleSummary({
 }
 
 /**
- * What the savings verdict in the plan status rests on, with the same verdict
- * leaving out the expected lump sums. The verdict itself is not repeated here
- * (#12186). Information only (#11869).
+ * What the savings verdict in the plan status rests on. The verdict itself is
+ * not repeated here (#12186). With it: the same verdict leaving out the
+ * expected lump sums when the plan relies on them, or else what they change at
+ * the end (#12185). Information only (#11869).
  */
 function SavingsVerdict({
   rows,
@@ -457,10 +461,13 @@ function SavingsVerdict({
   const { t } = useTranslation();
   // No verdict at all, so there is nothing for these lines to qualify.
   if (!savingsVerdictText(t, rows, people, formatMoney)) return null;
-  const alone = without
-    ? savingsVerdictText(t, without, people, formatMoney)
-    : null;
   const reliance = without ? lumpSumDependency(people, rows, without) : null;
+  const alone =
+    reliance && without
+      ? savingsVerdictText(t, without, people, formatMoney)
+      : null;
+  const endChange =
+    !reliance && without ? lumpSumEndText(t, rows, without, formatMoney) : null;
   return (
     <div
       id="savings-verdict"
@@ -500,6 +507,7 @@ function SavingsVerdict({
           {t('pensionForecast.combine.withoutLumpSums')} {alone}
         </p>
       )}
+      {endChange && <p data-testid="lump-sum-end">{endChange}</p>}
     </div>
   );
 }

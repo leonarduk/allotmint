@@ -327,7 +327,7 @@ describe('plan status (#12071)', () => {
       verdict: {
         run_out_year: null,
         end_year: 2070,
-        lowest_balance_gbp: 1_000,
+        lowest_money_gbp: 1_000,
         lowest_year: 2060,
         starting_savings_gbp: 80_000,
         pension_pots_gbp: 190_000,
@@ -358,7 +358,7 @@ describe('plan status (#12071)', () => {
       'alex',
       expect.objectContaining({
         verdict: expect.objectContaining({
-          lowest_balance_gbp: expect.any(Number),
+          lowest_money_gbp: expect.any(Number),
         }),
         inputs: expect.objectContaining({ version: 1 }),
         change: expect.objectContaining({

@@ -5428,12 +5428,12 @@
     "dismiss": "Descartar"
   },
   "planVerdict": {
-    "lastsTo": "los ahorros duran hasta {{year}}",
+    "lastsTo": "el dinero dura hasta {{year}}",
     "runsOut": "los ahorros se agotan en {{year}}",
-    "unchanged": "Plan de jubilación sin cambios desde el {{date}}: {{outcome}}, con un saldo más bajo de {{lowest}}.",
-    "changed": "Plan de jubilación: {{outcome}}, con un saldo más bajo de {{lowest}} (el {{date}}: {{previousOutcome}}, {{previousLowest}}).",
-    "causes": "El saldo más bajo cambió en {{change}}: {{parts}}.",
-    "noCauses": "El saldo más bajo cambió en {{change}}; no se pudieron separar las causas.",
+    "unchanged": "Plan de jubilación sin cambios desde el {{date}}: {{outcome}}, y en el punto más bajo se pueden retirar {{lowest}}, antes de impuestos, de los fondos de pensiones y los ahorros.",
+    "changed": "Plan de jubilación: {{outcome}}, y en el punto más bajo se pueden retirar {{lowest}}, antes de impuestos, de los fondos de pensiones y los ahorros (el {{date}}: {{previousOutcome}}, {{previousLowest}}).",
+    "causes": "El dinero en el punto más bajo cambió en {{change}}: {{parts}}.",
+    "noCauses": "El dinero en el punto más bajo cambió en {{change}}; no se pudieron separar las causas.",
     "part": {
       "time": "paso del tiempo y nuevo cálculo {{amount}}",
       "ledger": "aportaciones y retiradas {{amount}}",

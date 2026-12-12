@@ -5428,12 +5428,12 @@
     "dismiss": "Dispensar"
   },
   "planVerdict": {
-    "lastsTo": "as poupanças duram até {{year}}",
+    "lastsTo": "o dinheiro dura até {{year}}",
     "runsOut": "as poupanças esgotam-se em {{year}}",
-    "unchanged": "Plano de reforma inalterado desde {{date}}: {{outcome}}, com um saldo mais baixo de {{lowest}}.",
-    "changed": "Plano de reforma: {{outcome}}, com um saldo mais baixo de {{lowest}} (em {{date}}: {{previousOutcome}}, {{previousLowest}}).",
-    "causes": "O saldo mais baixo variou {{change}}: {{parts}}.",
-    "noCauses": "O saldo mais baixo variou {{change}}; não foi possível separar as causas.",
+    "unchanged": "Plano de reforma inalterado desde {{date}}: {{outcome}}, e no ponto mais baixo podem ser levantados {{lowest}}, antes de impostos, dos fundos de pensões e das poupanças.",
+    "changed": "Plano de reforma: {{outcome}}, e no ponto mais baixo podem ser levantados {{lowest}}, antes de impostos, dos fundos de pensões e das poupanças (em {{date}}: {{previousOutcome}}, {{previousLowest}}).",
+    "causes": "O dinheiro no ponto mais baixo variou {{change}}: {{parts}}.",
+    "noCauses": "O dinheiro no ponto mais baixo variou {{change}}; não foi possível separar as causas.",
     "part": {
       "time": "passagem do tempo e novo cálculo {{amount}}",
       "ledger": "contribuições e levantamentos {{amount}}",

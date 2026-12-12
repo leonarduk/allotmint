@@ -5428,12 +5428,12 @@
     "dismiss": "Masquer"
   },
   "planVerdict": {
-    "lastsTo": "l'épargne dure jusqu'en {{year}}",
+    "lastsTo": "l'argent dure jusqu'en {{year}}",
     "runsOut": "l'épargne est épuisée en {{year}}",
-    "unchanged": "Plan de retraite inchangé depuis le {{date}} : {{outcome}}, avec un solde le plus bas de {{lowest}}.",
-    "changed": "Plan de retraite : {{outcome}}, avec un solde le plus bas de {{lowest}} (le {{date}} : {{previousOutcome}}, {{previousLowest}}).",
-    "causes": "Le solde le plus bas a varié de {{change}} : {{parts}}.",
-    "noCauses": "Le solde le plus bas a varié de {{change}} ; les causes n'ont pas pu être séparées.",
+    "unchanged": "Plan de retraite inchangé depuis le {{date}} : {{outcome}}, et au point le plus bas {{lowest}} peuvent être retirés, avant impôt, des cagnottes de retraite et de l'épargne.",
+    "changed": "Plan de retraite : {{outcome}}, et au point le plus bas {{lowest}} peuvent être retirés, avant impôt, des cagnottes de retraite et de l'épargne (le {{date}} : {{previousOutcome}}, {{previousLowest}}).",
+    "causes": "L'argent au point le plus bas a varié de {{change}} : {{parts}}.",
+    "noCauses": "L'argent au point le plus bas a varié de {{change}} ; les causes n'ont pas pu être séparées.",
     "part": {
       "time": "temps écoulé et nouveau calcul {{amount}}",
       "ledger": "versements et retraits {{amount}}",

@@ -5,6 +5,7 @@ import PerformanceDiagnostics from "@/pages/PerformanceDiagnostics";
 
 const mockGetPerformance = vi.hoisted(() => vi.fn());
 const mockGetPortfolioHoldings = vi.hoisted(() => vi.fn());
+const mockGetOwners = vi.hoisted(() => vi.fn());
 
 vi.mock("@/api", async () => {
   const actual = await vi.importActual<typeof import("@/api")>("@/api");
@@ -12,6 +13,7 @@ vi.mock("@/api", async () => {
     ...actual,
     getPerformance: mockGetPerformance,
     getPortfolioHoldings: mockGetPortfolioHoldings,
+    getOwners: mockGetOwners,
   };
 });
 
@@ -29,7 +31,30 @@ describe("PerformanceDiagnostics page", () => {
       dataQualityIssues: [],
     });
     mockGetPortfolioHoldings.mockResolvedValue({ holdings: [] });
+    mockGetOwners.mockResolvedValue([
+      { owner: "alex", full_name: "Alex Example", accounts: [] },
+    ]);
   });
+
+  it("headed with the owner's display name, not their id", async () => {
+    render(
+      <MemoryRouter initialEntries={["/performance/alex/diagnostics"]}>
+        <Routes>
+          <Route
+            path="/performance/:owner/diagnostics"
+            element={<PerformanceDiagnostics />}
+          />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    expect(
+      await screen.findByRole("heading", {
+        name: "Performance Diagnostics – Alex Example",
+      }),
+    ).toBeInTheDocument();
+  });
+
 
   it("renders the shared menu with owner context", async () => {
     render(

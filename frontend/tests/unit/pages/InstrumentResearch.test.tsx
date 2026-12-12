@@ -913,6 +913,29 @@ describe("InstrumentResearch page", () => {
     await waitFor(() => expect(select).toHaveValue("sleeve-spec"));
   });
 
+  it("names the owner, not their id, on the positions tab (#12209)", async () => {
+    mockUseInstrumentHistory.mockReturnValue({
+      data: {
+        mini: { "30": [] },
+        positions: [{ owner: "alice", account: "isa", units: 3 }],
+        ticker: "AAA",
+        prices: [],
+        base_currency: "GBP",
+      },
+      loading: false,
+      error: null,
+    } as any);
+    vi.mocked(api.getOwners).mockResolvedValue([
+      { owner: "alice", full_name: "Alice Example", accounts: [] },
+    ] as any);
+
+    renderPage();
+    await userEvent.click(screen.getByRole("button", { name: /Positions/i }));
+
+    expect(await screen.findByText("Alice Example")).toBeInTheDocument();
+    expect(screen.queryByText("alice")).not.toBeInTheDocument();
+  });
+
   it("shows a message when no news is available", async () => {
     mockGetNews.mockResolvedValueOnce([]);
 

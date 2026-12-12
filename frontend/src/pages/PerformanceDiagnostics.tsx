@@ -10,7 +10,8 @@ import {
   YAxis,
   Tooltip,
 } from "recharts";
-import { getPerformance, getPortfolioHoldings } from "../api";
+import { getOwners, getPerformance, getPortfolioHoldings } from "../api";
+import { ownerDisplayName, sanitizeOwners } from "../utils/owners";
 import Menu from "../components/Menu";
 import type {
   PerformancePoint,
@@ -66,6 +67,22 @@ export default function PerformanceDiagnostics() {
   const [selected, setSelected] = useState<string | null>(null);
   const [issues, setIssues] = useState<DataQualityIssue[]>([]);
   const [err, setErr] = useState<string | null>(null);
+  const [ownerName, setOwnerName] = useState<string | null>(null);
+
+  // Show the owner's name, not their id; the id stays until the names load.
+  useEffect(() => {
+    let current = true;
+    setOwnerName(null);
+    getOwners()
+      .then(
+        (list) =>
+          current && setOwnerName(ownerDisplayName(sanitizeOwners(list), owner)),
+      )
+      .catch(() => current && setOwnerName(null));
+    return () => {
+      current = false;
+    };
+  }, [owner]);
 
   const drawdownEvents = useMemo(() => {
     if (!history.length) return [];
@@ -271,7 +288,7 @@ export default function PerformanceDiagnostics() {
       <div style={{ marginBottom: "1rem" }}>
         <Menu selectedOwner={owner} />
       </div>
-      <h1>{t('performanceDiagnostics.title', { owner })}</h1>
+      <h1>{t('performanceDiagnostics.title', { owner: ownerName ?? owner })}</h1>
       {err ? (
         <div role="alert" aria-live="assertive" style={{ marginTop: "1rem" }}>
           <EmptyState message={t('performanceDiagnostics.loadError')} />

@@ -233,10 +233,8 @@ describe('plan status (#12071)', () => {
     const card = within(screen.getByTestId('plan-status'));
     const href = (name: string) =>
       card.getByRole('link', { name }).getAttribute('href');
-    // The footer has the note instead of links the gap list already gives.
-    expect(
-      card.queryByRole('link', { name: 'Check allowances' })
-    ).not.toBeInTheDocument();
+    expect(href('Check allowances')).toBe('/tax-tools?owner=alex');
+    // The footer does not repeat the gap list's readiness link.
     expect(card.getAllByRole('link', { name: 'Run readiness' })).toHaveLength(
       1
     );
@@ -642,6 +640,10 @@ describe('plan status (#12071)', () => {
     expect(
       screen.queryByRole('link', { name: 'See key dates' })
     ).not.toBeInTheDocument();
+    // With no result yet the Tax Tools link stays, as before the note (#12191).
+    expect(
+      screen.getByRole('link', { name: 'Check allowances' })
+    ).toHaveAttribute('href', '/tax-tools');
   });
 
   it('renders at once and fills in once the forecast arrives', async () => {

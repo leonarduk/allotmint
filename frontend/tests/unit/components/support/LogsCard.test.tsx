@@ -23,6 +23,8 @@ vi.mock('@/api', () => ({
   getLogs: vi.fn(async () => [SLOW, OK, 'plain text line'].join('\n')),
 }));
 
+const writeText = vi.fn(async () => undefined);
+
 describe('LogsCard table', () => {
   it('shows parsed columns, keeps plain lines, and filters slow requests', async () => {
     render(<LogsCard />);
@@ -38,5 +40,17 @@ describe('LogsCard table', () => {
 
     fireEvent.click(screen.getByText('/prices'));
     expect(screen.getByText(SLOW)).toBeInTheDocument();
+  });
+
+  it('copies raw records of the filtered lines', async () => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
+      configurable: true,
+    });
+    render(<LogsCard />);
+    await waitFor(() => expect(screen.getByText('/ok')).toBeInTheDocument());
+    fireEvent.click(screen.getByRole('button', { name: /slow requests/i }));
+    fireEvent.click(screen.getByRole('button', { name: /copy shown lines/i }));
+    await waitFor(() => expect(writeText).toHaveBeenLastCalledWith(SLOW));
   });
 });

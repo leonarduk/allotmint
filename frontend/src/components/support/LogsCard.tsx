@@ -227,8 +227,8 @@ function LogOutput({
           </tr>
         </thead>
         <tbody>
-          {lines.map((line, i) => (
-            <LogRow key={i} line={line} />
+          {lines.map((line) => (
+            <LogRow key={line.index} line={line} />
           ))}
         </tbody>
       </table>

@@ -20,6 +20,8 @@ export interface LogRecord {
 }
 
 export interface LogLine {
+  /** Position in the unfiltered log; a stable React key. */
+  index: number;
   text: string;
   /** Parsed columns when the line is a JSON object; null for plain text. */
   record: LogRecord | null;
@@ -72,7 +74,7 @@ export function parseRecord(text: string): LogRecord | null {
   if (typeof obj !== 'object' || obj === null || Array.isArray(obj))
     return null;
   const rec = obj as Record<string, unknown>;
-  return {
+  const record = {
     time: field(rec, 'timestamp', 'asctime', 'time'),
     level: field(rec, 'level', 'levelname'),
     event: field(rec, 'event'),
@@ -81,6 +83,8 @@ export function parseRecord(text: string): LogRecord | null {
     durationMs: field(rec, 'duration_ms'),
     message: field(rec, 'message'),
   };
+  // An object with none of the known fields would render as a blank row.
+  return Object.values(record).some(Boolean) ? record : null;
 }
 
 export function parseLogLines(raw: string): LogLine[] {
@@ -89,12 +93,12 @@ export function parseLogLines(raw: string): LogLine[] {
   return raw
     .split(/\r?\n/)
     .filter((text) => text.trim() !== '')
-    .map((text) => {
+    .map((text, index) => {
       const own = levelOf(text);
       if (own) current = own;
       else if (!continuesTraceback(text, previous)) current = null;
       previous = text;
-      return { text, record: parseRecord(text), level: current };
+      return { index, text, record: parseRecord(text), level: current };
     });
 }
 

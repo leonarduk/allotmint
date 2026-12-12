@@ -1585,9 +1585,7 @@ describe("PensionForecast page", () => {
       ),
     ).toBeInTheDocument();
     await screen.findByText(/birth date: 1990-01-01/i);
-    const futurePanel = screen.getByRole("region", {
-      name: /see what retirement could look like/i,
-    });
+    const futurePanel = screen.getByTestId("pension-results");
     const futureWithin = within(futurePanel);
     expect(futureWithin.getByText(/^pension pot$/i)).toBeInTheDocument();
     expect(futureWithin.getByText("£123.00")).toBeInTheDocument();
@@ -1649,9 +1647,7 @@ describe("PensionForecast page", () => {
     const btn = await readyForecastButton();
     await userEvent.click(btn);
 
-    const futurePanel = screen.getByRole("region", {
-      name: /see what retirement could look like/i,
-    });
+    const futurePanel = screen.getByTestId("pension-results");
     const futureWithin = within(futurePanel);
     const label = await futureWithin.findByText(/projected pot at 67/i);
     expect(label.parentElement).toHaveTextContent("£1,807,532");

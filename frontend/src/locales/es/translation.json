@@ -2244,8 +2244,6 @@
     "forecastButton": "Pronosticar",
     "future": {
       "planEnd": "Los resultados llegan hasta {{year}}, el último año del plan de {{name}} (edad {{age}}, el año anterior a su «Planificar hasta la edad» de {{until}}). La previsión de cada persona termina en su propia «Planificar hasta la edad», y la tabla termina en el año en que acaba el último plan.",
-      "heading": "Cómo podría ser tu jubilación",
-      "kicker": "Tu yo del futuro",
       "outOfDate": "Los datos han cambiado desde esta previsión. Pulsa «Pronosticar» para actualizar los resultados."
     },
     "headroom": {
@@ -2271,6 +2269,24 @@
     "now": {
       "heading": "Ajusta el plan a tu vida actual",
       "kicker": "Ahora"
+    },
+    "results": {
+      "income": {
+        "title": "De qué viviría",
+        "summary": "Ingresos en la jubilación y cómo cambian sus ahorros año a año"
+      },
+      "risks": {
+        "title": "Qué podría ir mal",
+        "summary": "Margen del plan y qué ocurre si algo cambia"
+      },
+      "dates": {
+        "title": "Fechas clave",
+        "summary": "Cuándo deja de trabajar, cuándo empieza cada ingreso y qué más cambia"
+      },
+      "check": {
+        "title": "Revisar las cifras",
+        "summary": "Tabla año por año, supuestos, prueba histórica y servicios oficiales"
+      }
     },
     "projectedPot": "Fondo proyectado a los {{age}} (dinero de hoy)",
     "spendingFromBudget": "Parte de tu presupuesto doméstico de {{amount}} al mes. Cambia el presupuesto o mueve el control para planificar otra cifra.",

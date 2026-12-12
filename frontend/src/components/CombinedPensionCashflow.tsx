@@ -25,10 +25,7 @@ import {
 } from '../utils/pensionCashflow';
 import { chartPoints, type ChartPoint } from '../utils/pensionCashflowChart';
 import { downloadCashflowCsv } from '../lib/pensionCashflowCsv';
-import {
-  savingsVerdictDetail,
-  savingsVerdictText,
-} from '../lib/savingsVerdictText';
+import { savingsVerdictText } from '../lib/savingsVerdictText';
 import { planRows } from '../utils/savedPlan';
 import AnnuitySummary from './AnnuitySummary';
 import CashflowAssumptions from './CashflowAssumptions';
@@ -48,7 +45,6 @@ import {
 import PensionIncomeBreakdownTable from './PensionIncomeBreakdownTable';
 import SurvivorWhatIf from './SurvivorWhatIf';
 import EstateNote from './EstateNote';
-import HowWorkedOut from './HowWorkedOut';
 import SeverityNote, { type NoteLevel } from './SeverityNote';
 import type { IsaSavings } from '../utils/isaSavings';
 import { DEFAULT_DRAWDOWN, type Drawdown } from '../utils/drawdown';
@@ -74,6 +70,8 @@ function useMortgageProjection(owners: string[], throughYear: number) {
     projection: MortgageProjection;
   } | null>(null);
   useEffect(() => {
+    // Nobody to ask about until there is a plan.
+    if (key === '[]') return;
     let current = true;
     getMortgageProjection(JSON.parse(key) as string[], throughYear).then(
       (projection) => {
@@ -111,32 +109,95 @@ type Props = {
   besideVerdict?: ReactNode;
 };
 
-export default function CombinedPensionCashflow({
+export type CashflowParts = {
+  /** What there is to live on, and how it changes over the years. */
+  income: ReactNode;
+  /** Warnings, and the room in the plan beside them. */
+  risks: ReactNode;
+  survivor: ReactNode;
+  /** The workings: starting savings, year table and assumptions. */
+  detail: ReactNode;
+};
+
+/** The whole cashflow in one column. */
+export default function CombinedPensionCashflow(props: Props) {
+  return (
+    <CashflowSections cashflow={props}>
+      {(parts) => (
+        <div className="space-y-4">
+          {parts?.income}
+          {parts?.risks}
+          {parts?.survivor}
+          {parts?.detail}
+        </div>
+      )}
+    </CashflowSections>
+  );
+}
+
+/**
+ * The cashflow in parts a page can group (#12186). It takes no plan before
+ * there is one, so what `children` draws around the parts is not remounted
+ * when the plan arrives.
+ */
+export function CashflowSections({
+  cashflow,
+  children,
+}: {
+  cashflow: Props | null;
+  children: (parts: CashflowParts | null) => ReactNode;
+}) {
+  const today = new Date();
+  // The same rows the plan status reads its verdict from (#12071).
+  const planned = cashflow
+    ? planRows(
+        {
+          ...cashflow,
+          drawdown: cashflow.drawdown ?? DEFAULT_DRAWDOWN,
+        },
+        today
+      )
+    : null;
+  const rows = planned?.rows ?? [];
+  const mortgage = useMortgageProjection(
+    cashflow?.people.map((person) => person.owner) ?? [],
+    rows.length > 0 ? rows[rows.length - 1].year : today.getFullYear()
+  );
+  if (!cashflow || !planned) return <>{children(null)}</>;
+  const shared = { ...cashflow, ...planned, mortgage };
+  return (
+    <>
+      {children({
+        income: <IncomePart {...shared} />,
+        risks: <RisksPart {...shared} />,
+        survivor: <SurvivorPart {...shared} />,
+        detail: <DetailPart {...shared} />,
+      })}
+    </>
+  );
+}
+
+type PartProps = Props & {
+  rows: CashflowRow[];
+  without: CashflowRow[] | null;
+  mortgage: MortgageProjection | null;
+};
+
+function IncomePart({
   people,
-  targetAnnual,
   budget,
-  isas,
   drawdown = DEFAULT_DRAWDOWN,
   savingsGrowthPct,
   formatMoney,
-  formatExact = formatMoney,
-  besideVerdict,
-}: Props) {
+  rows,
+  without,
+  mortgage,
+}: PartProps) {
   const { t } = useTranslation();
-  const today = new Date();
-  // The same rows the plan status reads its verdict from (#12071).
-  const { rows, without } = planRows(
-    { people, targetAnnual, budget, isas, drawdown, savingsGrowthPct },
-    today
-  );
   // Without a budget the working years have no spending to compare with, which
   // used to look like a complete plan with a flat savings balance (#11569).
   const missingBudget =
     budget !== undefined && monthlyExpenses(budget) === undefined;
-  const mortgage = useMortgageProjection(
-    people.map((person) => person.owner),
-    rows.length > 0 ? rows[rows.length - 1].year : today.getFullYear()
-  );
   return (
     <div className="space-y-4">
       <PeopleSummary people={people} rows={rows} formatMoney={formatMoney} />
@@ -147,7 +208,6 @@ export default function CombinedPensionCashflow({
         savingsGrowthPct={savingsGrowthPct}
         formatMoney={formatMoney}
       />
-      {besideVerdict}
       <details className="space-y-2">
         <summary className="cursor-pointer text-sm font-medium text-[var(--surface-card-color)]">
           {t('pensionForecast.combine.periodsSummary', {
@@ -165,17 +225,6 @@ export default function CombinedPensionCashflow({
           ))}
         </div>
       </details>
-      {people.length > 1 && (
-        <SurvivorWhatIf
-          people={people}
-          targetAnnual={targetAnnual}
-          budget={budget}
-          isas={isas}
-          drawdown={drawdown}
-          savingsGrowthPct={savingsGrowthPct}
-          formatMoney={formatMoney}
-        />
-      )}
       {people.length > 1 &&
         people.map((person, index) => {
           const income = retirementYearIncome(rows, index);
@@ -219,18 +268,6 @@ export default function CombinedPensionCashflow({
           {t('pensionForecast.combine.missingBudget')}
         </SeverityNote>
       )}
-      <Warnings rows={rows} people={people} />
-      {'total' in isas ? (
-        <p className="text-sm text-[var(--surface-card-color)]">
-          {t('pensionForecast.combine.isaStart', {
-            amount: formatExact(isas.total),
-          })}
-        </p>
-      ) : (
-        <SeverityNote level="check">
-          {t('pensionForecast.combine.isaFailed', { error: isas.error })}
-        </SeverityNote>
-      )}
       <CashflowChart
         rows={rows}
         people={people}
@@ -246,6 +283,67 @@ export default function CombinedPensionCashflow({
         budget={budget}
         inflationPct={people[0].forecast.inflation_pct ?? 0}
       />
+    </div>
+  );
+}
+
+function RisksPart({ people, rows, besideVerdict }: PartProps) {
+  return (
+    <div className="space-y-4">
+      <Warnings rows={rows} people={people} />
+      {besideVerdict}
+    </div>
+  );
+}
+
+function SurvivorPart({
+  people,
+  targetAnnual,
+  budget,
+  isas,
+  drawdown = DEFAULT_DRAWDOWN,
+  savingsGrowthPct,
+  formatMoney,
+}: PartProps) {
+  if (people.length < 2) return null;
+  return (
+    <SurvivorWhatIf
+      people={people}
+      targetAnnual={targetAnnual}
+      budget={budget}
+      isas={isas}
+      drawdown={drawdown}
+      savingsGrowthPct={savingsGrowthPct}
+      formatMoney={formatMoney}
+    />
+  );
+}
+
+function DetailPart({
+  people,
+  targetAnnual,
+  budget,
+  isas,
+  drawdown = DEFAULT_DRAWDOWN,
+  savingsGrowthPct,
+  formatMoney,
+  formatExact = formatMoney,
+  rows,
+}: PartProps) {
+  const { t } = useTranslation();
+  return (
+    <div className="space-y-4">
+      {'total' in isas ? (
+        <p className="text-sm text-[var(--surface-card-color)]">
+          {t('pensionForecast.combine.isaStart', {
+            amount: formatExact(isas.total),
+          })}
+        </p>
+      ) : (
+        <SeverityNote level="check">
+          {t('pensionForecast.combine.isaFailed', { error: isas.error })}
+        </SeverityNote>
+      )}
       <CashflowTable rows={rows} people={people} formatMoney={formatMoney} />
       <EstateNote rows={rows} people={people} formatMoney={formatMoney} />
       <CashflowAssumptions
@@ -363,7 +461,6 @@ function SavingsVerdict({
     ? savingsVerdictText(t, without, people, formatMoney)
     : null;
   const reliance = without ? lumpSumDependency(people, rows, without) : null;
-  const detail = savingsVerdictDetail(t, rows, formatMoney);
   return (
     <div
       id="savings-verdict"
@@ -402,14 +499,6 @@ function SavingsVerdict({
         <p id="lump-sum-without">
           {t('pensionForecast.combine.withoutLumpSums')} {alone}
         </p>
-      )}
-      {detail.length > 0 && (
-        <HowWorkedOut
-          figure={t('planStatus.heading')}
-          testId="savings-verdict-working"
-        >
-          {() => <p>{detail.join(' ')}</p>}
-        </HowWorkedOut>
       )}
     </div>
   );

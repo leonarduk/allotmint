@@ -2244,8 +2244,6 @@
     "forecastButton": "Prever",
     "future": {
       "planEnd": "Os resultados vão até {{year}}, último ano do plano de {{name}} (idade {{age}}, o ano anterior à sua «Planear até à idade» de {{until}}). A previsão de cada pessoa termina na sua própria «Planear até à idade», e a tabela termina no ano em que acaba o último plano.",
-      "heading": "Como poderá ser a sua reforma",
-      "kicker": "O seu eu futuro",
       "outOfDate": "Os dados mudaram desde esta previsão. Prima «Prever» para atualizar os resultados."
     },
     "headroom": {
@@ -2271,6 +2269,24 @@
     "now": {
       "heading": "Ajuste o plano à sua vida atual",
       "kicker": "Agora"
+    },
+    "results": {
+      "income": {
+        "title": "Do que viveria",
+        "summary": "Rendimento na reforma e como as suas poupanças mudam ano a ano"
+      },
+      "risks": {
+        "title": "O que pode correr mal",
+        "summary": "Margem do plano e o que acontece se algo mudar"
+      },
+      "dates": {
+        "title": "Datas principais",
+        "summary": "Quando deixa de trabalhar, quando começa cada rendimento e o que mais muda"
+      },
+      "check": {
+        "title": "Verificar os números",
+        "summary": "Tabela ano a ano, pressupostos, teste histórico e serviços oficiais"
+      }
     },
     "projectedPot": "Fundo projetado aos {{age}} (dinheiro de hoje)",
     "spendingFromBudget": "Começa pelo seu orçamento familiar de {{amount}} por mês. Altere o orçamento ou mova o controlo para planear outro valor.",

@@ -2244,8 +2244,6 @@
     "forecastButton": "Prognose",
     "future": {
       "planEnd": "Die Ergebnisse reichen bis {{year}}, dem letzten Planjahr von {{name}} (Alter {{age}}, das Jahr vor „Planen bis Alter“ {{until}}). Die Prognose jeder Person endet bei ihrem eigenen „Planen bis Alter“; die Tabelle endet in dem Jahr, in dem der letzte Plan endet.",
-      "heading": "So könnte Ihr Ruhestand aussehen",
-      "kicker": "Ihr zukünftiges Ich",
       "outOfDate": "Die Eingaben haben sich seit dieser Prognose geändert. Drücken Sie „Prognose“, um die Ergebnisse zu aktualisieren."
     },
     "headroom": {
@@ -2271,6 +2269,24 @@
     "now": {
       "heading": "Passen Sie den Plan an Ihr heutiges Leben an",
       "kicker": "Jetzt"
+    },
+    "results": {
+      "income": {
+        "title": "Wovon Sie leben würden",
+        "summary": "Einkommen im Ruhestand und wie sich Ihre Ersparnisse Jahr für Jahr ändern"
+      },
+      "risks": {
+        "title": "Was schiefgehen könnte",
+        "summary": "Spielraum im Plan und was passiert, wenn sich etwas ändert"
+      },
+      "dates": {
+        "title": "Wichtige Termine",
+        "summary": "Wann die Arbeit endet, wann jedes Einkommen beginnt und was sich sonst ändert"
+      },
+      "check": {
+        "title": "Zahlen prüfen",
+        "summary": "Jahrestabelle, Annahmen, historischer Test und offizielle Stellen"
+      }
     },
     "projectedPot": "Prognostizierter Topf mit {{age}} (heutiges Geld)",
     "spendingFromBudget": "Beginnt mit Ihrem Haushaltsbudget von {{amount}} pro Monat. Ändern Sie das Budget oder verschieben Sie den Regler, um einen anderen Betrag zu planen.",

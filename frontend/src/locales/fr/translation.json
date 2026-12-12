@@ -2244,8 +2244,6 @@
     "forecastButton": "Prévoir",
     "future": {
       "planEnd": "Les résultats vont jusqu’en {{year}}, dernière année du plan de {{name}} (âge {{age}}, l’année avant son « Planifier jusqu’à l’âge » de {{until}}). La prévision de chaque personne s’arrête à son propre « Planifier jusqu’à l’âge », et le tableau s’arrête l’année où le dernier plan se termine.",
-      "heading": "À quoi pourrait ressembler votre retraite",
-      "kicker": "Vous dans le futur",
       "outOfDate": "Les données ont changé depuis cette prévision. Appuyez sur « Prévoir » pour actualiser les résultats."
     },
     "headroom": {
@@ -2271,6 +2269,24 @@
     "now": {
       "heading": "Adaptez le plan à votre vie d'aujourd'hui",
       "kicker": "Maintenant"
+    },
+    "results": {
+      "income": {
+        "title": "De quoi vous vivriez",
+        "summary": "Revenus à la retraite et évolution de votre épargne année par année"
+      },
+      "risks": {
+        "title": "Ce qui pourrait mal tourner",
+        "summary": "Marge du plan et ce qui se passe si quelque chose change"
+      },
+      "dates": {
+        "title": "Dates clés",
+        "summary": "Quand le travail s'arrête, quand chaque revenu commence et ce qui change d'autre"
+      },
+      "check": {
+        "title": "Vérifier les chiffres",
+        "summary": "Tableau année par année, hypothèses, test historique et services officiels"
+      }
     },
     "projectedPot": "Capital projeté à {{age}} ans (argent d'aujourd'hui)",
     "spendingFromBudget": "Part de votre budget ménager de {{amount}} par mois. Modifiez le budget ou déplacez le curseur pour prévoir un autre montant.",

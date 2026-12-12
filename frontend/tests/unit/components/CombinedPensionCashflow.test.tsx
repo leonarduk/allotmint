@@ -1,7 +1,9 @@
 import '@/setupTests';
+import { savingsVerdictText } from '@/lib/savingsVerdictText';
+import { planRows } from '@/utils/savedPlan';
 import { fireEvent, render, waitFor, within } from '@testing-library/react';
 import type { ReactElement } from 'react';
-import { I18nextProvider, initReactI18next } from 'react-i18next';
+import { I18nextProvider, useTranslation, initReactI18next } from 'react-i18next';
 import { createInstance } from 'i18next';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -74,6 +76,17 @@ function renderWithI18n(ui: ReactElement) {
   return render(<I18nextProvider i18n={i18n}>{ui}</I18nextProvider>);
 }
 
+/** The verdict the plan status shows for these rows; not repeated here (#12186). */
+function VerdictLine(plan: Parameters<typeof planRows>[0]) {
+  const { t } = useTranslation();
+  const rows = planRows(plan, new Date()).rows;
+  return (
+    <p data-testid="verdict-line">
+      {savingsVerdictText(t, rows, plan.people, (v) => `£${v.toFixed(2)}`)}
+    </p>
+  );
+}
+
 function cashflowText(
   people: CashflowPerson[],
   {
@@ -90,7 +103,20 @@ function cashflowText(
     startingSavings?: number;
   } = {}
 ) {
+  const plan = {
+    people,
+    targetAnnual,
+    budget:
+      budget ??
+      (currentMonthly === undefined
+        ? undefined
+        : { current_expenses_monthly: currentMonthly }),
+    isas: { total: startingSavings },
+    drawdown: DEFAULT_DRAWDOWN,
+  };
   const { container } = renderWithI18n(
+    <>
+    <VerdictLine {...plan} />
     <CombinedPensionCashflow
       people={people}
       targetAnnual={targetAnnual}
@@ -103,6 +129,7 @@ function cashflowText(
       isas={{ total: startingSavings }}
       formatMoney={(value) => `£${value.toFixed(2)}`}
     />
+    </>
   );
   return container.textContent ?? '';
 }
@@ -474,12 +501,19 @@ describe('CombinedPensionCashflow', () => {
     // Savings that leave the third year a penny short.
     const startingSavings = -base[2].balance! - 0.01;
     const { container, getByTestId, getByRole } = renderWithI18n(
-      <CombinedPensionCashflow
+      <>
+        <CombinedPensionCashflow
         people={people}
         targetAnnual={60000}
         isas={{ total: startingSavings }}
         formatMoney={(value) => `£${value.toFixed(2)}`}
       />
+        <VerdictLine drawdown={DEFAULT_DRAWDOWN}
+        people={people}
+        targetAnnual={60000}
+        isas={{ total: startingSavings }}
+      />
+      </>
     );
     const cell = getByRole('rowheader', {
       name: new RegExp(`^${base[2].year}`),
@@ -496,7 +530,7 @@ describe('CombinedPensionCashflow', () => {
     expect(short.textContent).toContain('£-');
     expect(short.className).toContain('text-red-600');
     const runOut = base[3].year;
-    expect(getByTestId('savings-verdict').textContent).toContain(`${runOut}`);
+    expect(getByTestId('verdict-line').textContent).toContain(`${runOut}`);
     expect(container.textContent).toContain(
       `The savings balance falls below zero in ${runOut}`
     );
@@ -685,7 +719,7 @@ describe('CombinedPensionCashflow single-person household', () => {
   });
 
   describe('savings verdict (#11869)', () => {
-    it('gives the end figure, with the lowest point in the working', () => {
+    it('gives the end figure, leaving the working to the plan status', () => {
       const text = cashflowText([person({ drawdown: 30000 })], {
         currentMonthly: 1000,
         startingSavings: 500000,
@@ -694,13 +728,10 @@ describe('CombinedPensionCashflow single-person household', () => {
       expect(text).toContain('the money lasts to');
       expect(text).toContain('is left.');
       expect(text).not.toContain('lowest point');
-      const card = within(document.body).getByTestId('savings-verdict');
-      fireEvent.click(
-        within(card).getByRole('button', { name: /How this is worked out/ })
-      );
+      // The plan status explains the verdict it states (#12186).
       expect(
-        within(card).getByTestId('savings-verdict-working').textContent
-      ).toContain('The lowest point is the end of the plan');
+        within(document.body).queryByTestId('savings-verdict-working')
+      ).toBeNull();
       expect(text).not.toContain('Without the expected lump sums');
     });
 

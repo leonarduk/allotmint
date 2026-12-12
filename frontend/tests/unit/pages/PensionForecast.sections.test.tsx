@@ -208,15 +208,82 @@ describe('PensionForecast sections', () => {
     );
   });
 
-  it('leaves everything open, with no headers, on a wide screen', async () => {
+  it('leaves the form open, with no headers, on a wide screen with no saved plan', async () => {
     setScreen(false);
-    await renderPage();
+    await renderPage({});
 
     const age = await screen.findByLabelText(/^retirement age$/i);
     expect(age).toBeVisible();
-    for (const node of document.querySelectorAll('details > summary')) {
-      expect(node).not.toBeVisible();
-    }
     expect(screen.queryByText('Pensions and lump sums')).toBeNull();
+  });
+
+  it('folds the form on a wide screen once a plan is saved (#12186)', async () => {
+    setScreen(false);
+    await renderPage();
+
+    await waitFor(() => expect(section('You').open).toBe(false));
+    expect(screen.getByLabelText(/^retirement age$/i)).not.toBeVisible();
+  });
+
+  describe('result sections (#12186)', () => {
+    const RESULTS = [
+      "What you'd live on",
+      'What could go wrong',
+      'Key dates',
+      'Check the numbers',
+    ];
+
+    beforeEach(() => {
+      setScreen(false);
+      mockGetPensionForecast.mockResolvedValue({
+        forecast: [{ age: 70, income: 10000 }],
+        projected_pot_gbp: 300000,
+        pension_pot_gbp: 100000,
+        current_age: 50,
+        retirement_age: 61,
+        dob: '1976-03-01',
+        earliest_retirement_age: null,
+      });
+    });
+
+    afterEach(() => {
+      window.history.replaceState(null, '', '/');
+    });
+
+    /** The forecast behind the sections can take a while on a slow machine. */
+    const resultsShown = () =>
+      screen.findByText(
+        'Key dates',
+        { selector: 'summary span' },
+        { timeout: 10000 }
+      );
+
+    it('are all closed on arrival', async () => {
+      await renderPage();
+      await resultsShown();
+
+      for (const title of RESULTS) expect(section(title).open).toBe(false);
+    });
+
+    it.each([
+      ['retirement-readiness-heading', 'Check the numbers'],
+      ['retirement-timeline', 'Key dates'],
+    ])('opens for a link that arrives at #%s', async (id, title) => {
+      window.history.replaceState(null, '', `/#${id}`);
+      await renderPage();
+      await resultsShown();
+
+      await waitFor(() => expect(section(title).open).toBe(true));
+      expect(section("What you'd live on").open).toBe(false);
+    });
+
+    it('opens for a link clicked on the page', async () => {
+      await renderPage();
+      await resultsShown();
+
+      fireEvent.click(screen.getByRole('link', { name: 'See key dates' }));
+
+      expect(section('Key dates').open).toBe(true);
+    });
   });
 });

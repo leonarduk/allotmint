@@ -64,7 +64,9 @@ import { createPortfolioLoader } from "../utils/portfolioLoader";
 import HouseholdSavingsSnapshot from "../components/HouseholdSavingsSnapshot";
 import { usePortfolioAccounts } from "../hooks/usePortfolioAccounts";
 import { personSnapshot } from "../utils/householdSnapshot";
-import CombinedPensionCashflow from "../components/CombinedPensionCashflow";
+import { CashflowSections } from "../components/CombinedPensionCashflow";
+import ResultSection from "../components/ResultSection";
+import { useRevealAnchors } from "../hooks/useRevealAnchors";
 import RetirementAgeComparison from "../components/RetirementAgeComparison";
 import PlanHeadroom from "../components/PlanHeadroom";
 import RetirementTimeline from "../components/RetirementTimeline";
@@ -154,13 +156,22 @@ export default function PensionForecast() {
     partnerPlan.loading ||
     partnerPlan.error?.kind === "load";
   const formRef = useRef<HTMLFormElement>(null);
-  // On a phone the form folds into sections; a missing salary opens its own.
+  useRevealAnchors();
+  // Whether each owner arrived with a saved plan. Decided once their inputs are
+  // read, so the form never folds up under someone typing a first figure.
+  const [arrival, setArrival] = useState({ owner: "", saved: false });
+  if (owner && !ownSettingsLoading && arrival.owner !== owner) {
+    setArrival({ owner, saved: Object.keys(settings).length > 0 });
+  }
+  // On a phone, and once a plan is saved, the form folds into sections; a
+  // missing salary opens its own.
   const sections = useFormSections(
     monthlyContributions(settings).needsSalary
       ? "pensions"
       : needsSalary
         ? "partner"
         : null,
+    arrival.saved,
   );
   const autoRan = useRef(false);
   const [combined, setCombined] = useState<{
@@ -992,6 +1003,276 @@ export default function PensionForecast() {
           </Link>
         </p>
       )}
+      {err && <p className="text-sm text-red-600">{err}</p>}
+      {stale && (
+        <p
+          role="status"
+          className="rounded-2xl border border-yellow-300 bg-yellow-50 px-4 py-3 text-sm font-medium text-yellow-900"
+        >
+          {t("pensionForecast.future.outOfDate")}
+        </p>
+      )}
+      <CashflowSections
+        cashflow={
+          combined && {
+            ...combined,
+            drawdown,
+            savingsGrowthPct: settings.savings_growth_pct,
+            formatMoney: formatProjectedMoney,
+            formatExact: (value) => currencyFormatter.format(value),
+            besideVerdict: (
+              !stale && (
+                <PlanHeadroom
+                  key={forecastKey}
+                  people={combined.people}
+                  targetAnnual={combined.targetAnnual}
+                  budget={combined.budget}
+                  isas={combined.isas}
+                  drawdown={drawdown}
+                  savingsGrowthPct={settings.savings_growth_pct}
+                  currentAge={combined.people[0].forecast.current_age}
+                  deathAge={deathAge}
+                  forecastAt={requestOwnForecast}
+                  personFrom={(forecast) =>
+                    cashflowPerson(owner, forecast, settings)
+                  }
+                  formatMoney={formatProjectedMoney}
+                />
+              )
+            ),
+          }
+        }
+      >
+        {(cashflow) => (
+          <div className="space-y-3">
+            <div
+              className={`space-y-3 ${stale ? "opacity-60" : ""}`}
+              data-testid="pension-results"
+              data-stale={stale}
+            >
+              {forecastKey !== null && !err && (
+                <ResultSection
+                  title={t("pensionForecast.results.income.title")}
+                  summary={t("pensionForecast.results.income.summary")}
+                >
+                  {(combined || retirementIncomeTotal != null) && (
+                    <p
+                      data-testid="figures-rounded-note"
+                      className="text-xs text-[var(--surface-muted-color)]"
+                    >
+                      {t("pensionForecast.figuresRounded")}
+                    </p>
+                  )}
+                  {planEnd && (
+                    <p
+                      data-testid="plan-end-note"
+                      className="text-xs text-[var(--surface-muted-color)]"
+                    >
+                      {t("pensionForecast.future.planEnd", {
+                        year: planEnd.year,
+                        name: planEnd.name,
+                        age: planEnd.age,
+                        until: planEnd.age + 1,
+                        defaultValue:
+                          "Results run to {{year}}, the last year of {{name}}'s plan (age {{age}}, the year before their \"Plan until age\" of {{until}}). Each person's forecast stops at their own \"Plan until age\", and the table ends in the year the last plan ends.",
+                      })}
+                    </p>
+                  )}
+                  {cashflow?.income}
+                  {/* One person's results would mislead against household spending. */}
+                  {(!combined || !partner) && (
+                    <>
+                  {/* These figures come from the pot alone, before any annuity. */}
+                  {combined?.people[0]?.annuity && (
+                    <p role="note" className="text-sm text-[var(--surface-card-color)]">
+                      {t("pensionForecast.annuity.summaryExcludes")}
+                    </p>
+                  )}
+                  {combined?.people[0]?.otherIncome && (
+                    <p role="note" className="text-sm text-[var(--surface-card-color)]">
+                      {t("pensionForecast.otherIncome.summaryExcludes")}
+                    </p>
+                  )}
+                  {banner && !combined?.people[0]?.annuity && (
+                    <div
+                      className={`rounded-2xl border px-4 py-3 text-sm ${bannerClassName}`}
+                      role="status"
+                    >
+                      {banner.message}
+                      {desiredIncomeUsed != null &&
+                        combined?.budget?.expense_items?.length ? (
+                        <p className="mt-1 text-xs">
+                          {t("pensionForecast.prediction.desiredFromLines")}
+                        </p>
+                      ) : null}
+                    </div>
+                  )}
+                  <div className="space-y-3 text-sm text-[var(--surface-muted-color)]">
+                    {currentAge !== null && dob && forecastWholeAge !== null && (
+                      <InfoLine
+                        label={t("pensionForecast.currentAge", {
+                          age: forecastWholeAge,
+                        })}
+                        value={t("pensionForecast.birthDate", { dob })}
+                      />
+                    )}
+                    {retirementAge !== null && (
+                      <InfoLine
+                        label={t("pensionForecast.retirementAge", { age: retirementAge })}
+                      />
+                    )}
+                    {pensionPot !== null && (
+                      <InfoLine
+                        label={t("pensionForecast.pensionPot")}
+                        value={currencyFormatter.format(pensionPot)}
+                      />
+                    )}
+                    {projectedPot !== null && retirementAge !== null && (
+                      <InfoLine
+                        label={t("pensionForecast.projectedPot", "Projected pot at {{age}}", {
+                          age: retirementAge,
+                        })}
+                        value={formatProjectedMoney(projectedPot)}
+                      />
+                    )}
+                  </div>
+                  {retirementIncomeBreakdown && (
+                    <PensionIncomeBreakdownTable
+                      heading={t("pensionForecast.incomeBreakdownHeading")}
+                      breakdown={retirementIncomeBreakdown}
+                      total={retirementIncomeTotal}
+                      retirementAge={retirementAge}
+                      statePensionAge={forecastStatePensionAge}
+                      formatMoney={formatProjectedMoney}
+                    />
+                  )}
+                  {!retirementIncomeBreakdown && retirementIncomeTotal != null && (
+                    <p className="rounded-2xl bg-[var(--surface-card-bg)] p-4 text-sm text-[var(--surface-muted-color)] shadow-sm">
+                      {t("pensionForecast.prediction.noBreakdown")}
+                    </p>
+                  )}
+                  {retirementIncomeTotal != null && (
+                    <div className="rounded-2xl bg-[var(--surface-card-bg)] p-4 text-sm shadow-sm">
+                      <p className="font-medium text-[var(--surface-card-color)]">
+                        {t("pensionForecast.totalAnnualIncome")}: {totalAnnualIncomeFormatted}
+                      </p>
+                      <p className="text-[var(--surface-muted-color)]">
+                        {t("pensionForecast.totalMonthlyIncome")}: {totalMonthlyIncomeFormatted}
+                      </p>
+                    </div>
+                  )}
+                  {data.length > 0 && (
+                    <ForecastIncomeChart
+                      data={data}
+                      formatMoney={formatProjectedMoney}
+                    />
+                  )}
+                    </>
+                  )}
+                </ResultSection>
+              )}
+              {combined && (
+                <ResultSection
+                  title={t("pensionForecast.results.risks.title")}
+                  summary={t("pensionForecast.results.risks.summary")}
+                >
+                  {cashflow?.risks}
+                  {combined && !stale && (
+                    <RetirementAgeComparison
+                      key={forecastKey}
+                      people={combined.people}
+                      targetAnnual={combined.targetAnnual}
+                      budget={combined.budget}
+                      isas={combined.isas}
+                      drawdown={drawdown}
+                      savingsGrowthPct={settings.savings_growth_pct}
+                      currentAge={combined.people[0].forecast.current_age}
+                      deathAge={deathAge}
+                      forecastAt={requestOwnForecast}
+                      personFrom={(forecast) => cashflowPerson(owner, forecast, settings)}
+                      lowerGrowth={
+                        lowerCareerPath && {
+                          from: selectedCareerPath.investmentGrowthPct,
+                          to: lowerCareerPath.investmentGrowthPct,
+                          load: () =>
+                            peopleWith(lowerCareerPath.investmentGrowthPct),
+                        }
+                      }
+                      longerPlan={{
+                        until: partner
+                          ? Math.min(
+                              deathAge,
+                              partnerPlan.settings.death_age ?? DEFAULT_DEATH_AGE,
+                            )
+                          : deathAge,
+                        load: (age) =>
+                          peopleWith(selectedCareerPath.investmentGrowthPct, age),
+                      }}
+                      formatMoney={formatProjectedMoney}
+                    />
+                  )}
+                  {combined && !stale && (
+                    <PartTimeWhatIf
+                      key={`part-time-${forecastKey}`}
+                      people={combined.people}
+                      targetAnnual={combined.targetAnnual}
+                      budget={combined.budget}
+                      isas={combined.isas}
+                      drawdown={drawdown}
+                      savingsGrowthPct={settings.savings_growth_pct}
+                      formatMoney={(value) => currencyFormatter.format(value)}
+                    />
+                  )}
+                  {cashflow?.survivor}
+                </ResultSection>
+              )}
+            </div>
+            {timelinePlan && (
+              <ResultSection
+                title={t("pensionForecast.results.dates.title")}
+                summary={t("pensionForecast.results.dates.summary")}
+              >
+                <RetirementTimeline
+                  {...timelinePlan}
+                  stale={stale}
+                  formatMoney={(value) => currencyFormatter.format(value)}
+                />
+              </ResultSection>
+            )}
+            <ResultSection
+              title={t("pensionForecast.results.check.title")}
+              summary={t("pensionForecast.results.check.summary")}
+            >
+                        <div className={stale ? "opacity-60" : ""}>{cashflow?.detail}</div>
+                      {/* Outside the results: it is about saved inputs, not the last run. */}
+                      {owner && (
+                        <PensionContributionGapNote
+                          owner={owner}
+                          name={ownerName(owner)}
+                          refreshKey={savedVersion}
+                          formatMoney={(value) => currencyFormatter.format(value)}
+                        />
+                      )}
+                      {partner && (
+                        <PensionContributionGapNote
+                          owner={partner}
+                          name={ownerName(partner)}
+                          refreshKey={partnerPlan.savedVersion}
+                          formatMoney={(value) => currencyFormatter.format(value)}
+                        />
+                      )}
+                        <PlanChangeLog plans={plans} owners={owners} />
+                        {owner && (
+                          <RetirementReadinessCard
+                            owner={owner}
+                            ownerName={ownerName(owner)}
+                          />
+                        )}
+                        <OfficialServicesCard />
+            </ResultSection>
+          </div>
+        )}
+      </CashflowSections>
       <section
         aria-labelledby="pension-snapshot-heading"
         className="rounded-3xl bg-slate-900 p-6 text-white shadow-sm"
@@ -1232,12 +1513,8 @@ export default function PensionForecast() {
           />
         )}
       </section>
-      {/* Once there are results the cashflow table needs the room (#12125). */}
-      <div
-        className={`grid gap-6 ${combined ? "md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]" : "md:grid-cols-2"}`}
-      >
         <section
-          className="touch-targets flex h-full flex-col max-md:min-w-0 gap-6 rounded-3xl border border-[var(--surface-card-border)] bg-[var(--surface-card-bg)] p-6 shadow-sm"
+          className="touch-targets flex min-w-0 flex-col gap-6 rounded-3xl border border-[var(--surface-card-border)] bg-[var(--surface-card-bg)] p-6 shadow-sm"
           aria-labelledby="pension-now-heading"
         >
           <header className="space-y-2">
@@ -1698,7 +1975,7 @@ export default function PensionForecast() {
                 className="rounded-full border border-blue-600 px-4 py-2 text-sm font-semibold text-blue-700 lg:hidden"
                 onClick={() =>
                   document
-                    .getElementById("pension-future-heading")
+                    .getElementById("plan-status-heading-forecast")
                     ?.scrollIntoView({ behavior: "smooth" })
                 }
               >
@@ -1714,252 +1991,6 @@ export default function PensionForecast() {
             </button>
           </div>
         </section>
-        <section
-          className="flex h-full flex-col max-md:min-w-0 gap-4 rounded-3xl border border-[var(--surface-card-border)] bg-[var(--surface-muted-bg)] p-6"
-          aria-labelledby="pension-future-heading"
-        >
-          <header className="space-y-1">
-            <p className="text-sm font-semibold uppercase tracking-wide text-[var(--surface-muted-color)]">
-              {t("pensionForecast.future.kicker", "Future you")}
-            </p>
-            <h2 id="pension-future-heading" className="text-2xl font-semibold text-[var(--surface-card-color)]">
-              {t("pensionForecast.future.heading", "See what retirement could look like")}
-            </h2>
-          </header>
-          {err && <p className="text-sm text-red-600">{err}</p>}
-          {stale && (
-            <p
-              role="status"
-              className="rounded-2xl border border-yellow-300 bg-yellow-50 px-4 py-3 text-sm font-medium text-yellow-900"
-            >
-              {t("pensionForecast.future.outOfDate")}
-            </p>
-          )}
-          {/* Outside the results: it is about saved inputs, not the last run. */}
-          {owner && (
-            <PensionContributionGapNote
-              owner={owner}
-              name={ownerName(owner)}
-              refreshKey={savedVersion}
-              formatMoney={(value) => currencyFormatter.format(value)}
-            />
-          )}
-          {partner && (
-            <PensionContributionGapNote
-              owner={partner}
-              name={ownerName(partner)}
-              refreshKey={partnerPlan.savedVersion}
-              formatMoney={(value) => currencyFormatter.format(value)}
-            />
-          )}
-          <div
-            className={`flex flex-col gap-4 ${stale ? "opacity-60" : ""}`}
-            data-testid="pension-results"
-            data-stale={stale}
-          >
-            {(combined || retirementIncomeTotal != null) && (
-              <p
-                data-testid="figures-rounded-note"
-                className="text-xs text-[var(--surface-muted-color)]"
-              >
-                {t("pensionForecast.figuresRounded")}
-              </p>
-            )}
-            {planEnd && (
-              <p
-                data-testid="plan-end-note"
-                className="text-xs text-[var(--surface-muted-color)]"
-              >
-                {t("pensionForecast.future.planEnd", {
-                  year: planEnd.year,
-                  name: planEnd.name,
-                  age: planEnd.age,
-                  until: planEnd.age + 1,
-                  defaultValue:
-                    "Results run to {{year}}, the last year of {{name}}'s plan (age {{age}}, the year before their \"Plan until age\" of {{until}}). Each person's forecast stops at their own \"Plan until age\", and the table ends in the year the last plan ends.",
-                })}
-              </p>
-            )}
-            {combined && (
-              <CombinedPensionCashflow
-                {...combined}
-                drawdown={drawdown}
-                savingsGrowthPct={settings.savings_growth_pct}
-                formatMoney={formatProjectedMoney}
-                formatExact={(value) => currencyFormatter.format(value)}
-                besideVerdict={
-                  !stale && (
-                    <PlanHeadroom
-                      key={forecastKey}
-                      people={combined.people}
-                      targetAnnual={combined.targetAnnual}
-                      budget={combined.budget}
-                      isas={combined.isas}
-                      drawdown={drawdown}
-                      savingsGrowthPct={settings.savings_growth_pct}
-                      currentAge={combined.people[0].forecast.current_age}
-                      deathAge={deathAge}
-                      forecastAt={requestOwnForecast}
-                      personFrom={(forecast) =>
-                        cashflowPerson(owner, forecast, settings)
-                      }
-                      formatMoney={formatProjectedMoney}
-                    />
-                  )
-                }
-              />
-            )}
-            {combined && !stale && (
-              <RetirementAgeComparison
-                key={forecastKey}
-                people={combined.people}
-                targetAnnual={combined.targetAnnual}
-                budget={combined.budget}
-                isas={combined.isas}
-                drawdown={drawdown}
-                savingsGrowthPct={settings.savings_growth_pct}
-                currentAge={combined.people[0].forecast.current_age}
-                deathAge={deathAge}
-                forecastAt={requestOwnForecast}
-                personFrom={(forecast) => cashflowPerson(owner, forecast, settings)}
-                lowerGrowth={
-                  lowerCareerPath && {
-                    from: selectedCareerPath.investmentGrowthPct,
-                    to: lowerCareerPath.investmentGrowthPct,
-                    load: () =>
-                      peopleWith(lowerCareerPath.investmentGrowthPct),
-                  }
-                }
-                longerPlan={{
-                  until: partner
-                    ? Math.min(
-                        deathAge,
-                        partnerPlan.settings.death_age ?? DEFAULT_DEATH_AGE,
-                      )
-                    : deathAge,
-                  load: (age) =>
-                    peopleWith(selectedCareerPath.investmentGrowthPct, age),
-                }}
-                formatMoney={formatProjectedMoney}
-              />
-            )}
-            {combined && !stale && (
-              <PartTimeWhatIf
-                key={`part-time-${forecastKey}`}
-                people={combined.people}
-                targetAnnual={combined.targetAnnual}
-                budget={combined.budget}
-                isas={combined.isas}
-                drawdown={drawdown}
-                savingsGrowthPct={settings.savings_growth_pct}
-                formatMoney={(value) => currencyFormatter.format(value)}
-              />
-            )}
-            {/* One person's results would mislead against household spending. */}
-            {(!combined || !partner) && (
-              <>
-            {/* These figures come from the pot alone, before any annuity. */}
-            {combined?.people[0]?.annuity && (
-              <p role="note" className="text-sm text-[var(--surface-card-color)]">
-                {t("pensionForecast.annuity.summaryExcludes")}
-              </p>
-            )}
-            {combined?.people[0]?.otherIncome && (
-              <p role="note" className="text-sm text-[var(--surface-card-color)]">
-                {t("pensionForecast.otherIncome.summaryExcludes")}
-              </p>
-            )}
-            {banner && !combined?.people[0]?.annuity && (
-              <div
-                className={`rounded-2xl border px-4 py-3 text-sm ${bannerClassName}`}
-                role="status"
-              >
-                {banner.message}
-                {desiredIncomeUsed != null &&
-                  combined?.budget?.expense_items?.length ? (
-                  <p className="mt-1 text-xs">
-                    {t("pensionForecast.prediction.desiredFromLines")}
-                  </p>
-                ) : null}
-              </div>
-            )}
-            <div className="space-y-3 text-sm text-[var(--surface-muted-color)]">
-              {currentAge !== null && dob && forecastWholeAge !== null && (
-                <InfoLine
-                  label={t("pensionForecast.currentAge", {
-                    age: forecastWholeAge,
-                  })}
-                  value={t("pensionForecast.birthDate", { dob })}
-                />
-              )}
-              {retirementAge !== null && (
-                <InfoLine
-                  label={t("pensionForecast.retirementAge", { age: retirementAge })}
-                />
-              )}
-              {pensionPot !== null && (
-                <InfoLine
-                  label={t("pensionForecast.pensionPot")}
-                  value={currencyFormatter.format(pensionPot)}
-                />
-              )}
-              {projectedPot !== null && retirementAge !== null && (
-                <InfoLine
-                  label={t("pensionForecast.projectedPot", "Projected pot at {{age}}", {
-                    age: retirementAge,
-                  })}
-                  value={formatProjectedMoney(projectedPot)}
-                />
-              )}
-            </div>
-            {retirementIncomeBreakdown && (
-              <PensionIncomeBreakdownTable
-                heading={t("pensionForecast.incomeBreakdownHeading")}
-                breakdown={retirementIncomeBreakdown}
-                total={retirementIncomeTotal}
-                retirementAge={retirementAge}
-                statePensionAge={forecastStatePensionAge}
-                formatMoney={formatProjectedMoney}
-              />
-            )}
-            {!retirementIncomeBreakdown && retirementIncomeTotal != null && (
-              <p className="rounded-2xl bg-[var(--surface-card-bg)] p-4 text-sm text-[var(--surface-muted-color)] shadow-sm">
-                {t("pensionForecast.prediction.noBreakdown")}
-              </p>
-            )}
-            {retirementIncomeTotal != null && (
-              <div className="rounded-2xl bg-[var(--surface-card-bg)] p-4 text-sm shadow-sm">
-                <p className="font-medium text-[var(--surface-card-color)]">
-                  {t("pensionForecast.totalAnnualIncome")}: {totalAnnualIncomeFormatted}
-                </p>
-                <p className="text-[var(--surface-muted-color)]">
-                  {t("pensionForecast.totalMonthlyIncome")}: {totalMonthlyIncomeFormatted}
-                </p>
-              </div>
-            )}
-            {data.length > 0 && (
-              <ForecastIncomeChart
-                data={data}
-                formatMoney={formatProjectedMoney}
-              />
-            )}
-              </>
-            )}
-          </div>
-        </section>
-      </div>
-      {timelinePlan && (
-        <RetirementTimeline
-          {...timelinePlan}
-          stale={stale}
-          formatMoney={(value) => currencyFormatter.format(value)}
-        />
-      )}
-      <PlanChangeLog plans={plans} owners={owners} />
-      {owner && (
-        <RetirementReadinessCard owner={owner} ownerName={ownerName(owner)} />
-      )}
-      <OfficialServicesCard />
     </form>
   );
 }

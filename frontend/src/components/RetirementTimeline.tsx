@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 
@@ -9,6 +9,7 @@ import {
   retirementTimeline,
   type TimelineEntry,
 } from '../utils/retirementTimeline';
+import { openDetailsAround, revealAnchor } from '../utils/openDetails';
 
 /** Anchor other parts of the app can link to. */
 export const RETIREMENT_TIMELINE_ID = 'retirement-timeline';
@@ -119,6 +120,7 @@ function settingId(entry: TimelineEntry, selectedOwner: string): string | null {
 
 function goToSetting(id: string) {
   const field = document.getElementById(id);
+  openDetailsAround(field);
   field?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
   field?.focus({ preventScroll: true });
 }
@@ -193,13 +195,12 @@ export default function RetirementTimeline({
   formatMoney,
 }: Props) {
   const { t, i18n } = useTranslation();
-  const ref = useRef<HTMLElement>(null);
   const entries = retirementTimeline(people, budget, new Date());
 
   // A link to this section arrives before the forecast that draws it.
   useEffect(() => {
     if (window.location.hash === `#${RETIREMENT_TIMELINE_ID}`) {
-      ref.current?.scrollIntoView?.();
+      revealAnchor(window.location.hash);
     }
   }, []);
 
@@ -207,7 +208,6 @@ export default function RetirementTimeline({
 
   return (
     <section
-      ref={ref}
       id={RETIREMENT_TIMELINE_ID}
       aria-labelledby="retirement-timeline-heading"
       data-stale={stale}

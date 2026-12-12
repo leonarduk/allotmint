@@ -2244,8 +2244,6 @@
     "forecastButton": "Prevedi",
     "future": {
       "planEnd": "I risultati arrivano fino al {{year}}, ultimo anno del piano di {{name}} (età {{age}}, l’anno prima della sua «Pianifica fino all’età» di {{until}}). La previsione di ciascuno termina alla propria «Pianifica fino all’età», e la tabella termina nell’anno in cui finisce l’ultimo piano.",
-      "heading": "Come potrebbe essere la tua pensione",
-      "kicker": "Il te del futuro",
       "outOfDate": "I dati sono cambiati dopo questa previsione. Premi «Prevedi» per aggiornare i risultati."
     },
     "headroom": {
@@ -2271,6 +2269,24 @@
     "now": {
       "heading": "Adatta il piano alla tua vita di oggi",
       "kicker": "Adesso"
+    },
+    "results": {
+      "income": {
+        "title": "Di cosa vivresti",
+        "summary": "Reddito in pensione e come cambiano i tuoi risparmi anno per anno"
+      },
+      "risks": {
+        "title": "Cosa potrebbe andare storto",
+        "summary": "Margine del piano e cosa succede se qualcosa cambia"
+      },
+      "dates": {
+        "title": "Date principali",
+        "summary": "Quando smetti di lavorare, quando inizia ogni reddito e cos'altro cambia"
+      },
+      "check": {
+        "title": "Controlla i numeri",
+        "summary": "Tabella anno per anno, ipotesi, test storico e servizi ufficiali"
+      }
     },
     "projectedPot": "Montante previsto a {{age}} anni (valuta di oggi)",
     "spendingFromBudget": "Parte dal budget familiare di {{amount}} al mese. Modifica il budget o sposta il cursore per pianificare un altro importo.",

@@ -2238,8 +2238,6 @@
     "forecastButton": "Forecast",
     "future": {
       "planEnd": "Results run to {{year}}, the last year of {{name}}’s plan (age {{age}}, the year before their “Plan until age” of {{until}}). Each person's forecast stops at their own “Plan until age”, and the table ends in the year the last plan ends.",
-      "heading": "See what retirement could look like",
-      "kicker": "Future you",
       "outOfDate": "Inputs have changed since this forecast. Press Forecast to update these results."
     },
     "headroom": {
@@ -2265,6 +2263,24 @@
     "now": {
       "heading": "Adjust the plan to match your life today",
       "kicker": "Now"
+    },
+    "results": {
+      "income": {
+        "title": "What you'd live on",
+        "summary": "Income in retirement and how your savings change year by year"
+      },
+      "risks": {
+        "title": "What could go wrong",
+        "summary": "Room in the plan, and what happens if something changes"
+      },
+      "dates": {
+        "title": "Key dates",
+        "summary": "When work stops, when each income starts and what else changes"
+      },
+      "check": {
+        "title": "Check the numbers",
+        "summary": "Year-by-year table, assumptions, historical test and official services"
+      }
     },
     "projectedPot": "Projected pot at {{age}} (today's money)",
     "spendingFromBudget": "Starts from your household budget of {{amount}} a month. Change the budget or move the slider to plan a different figure.",

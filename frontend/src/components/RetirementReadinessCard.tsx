@@ -34,6 +34,7 @@ import {
   type ScopePart,
   staleInputs,
 } from './retirementReadinessSummary';
+import { revealAnchor } from '../utils/openDetails';
 
 // Retirement readiness monitor (#10484): the stored report's historical
 // drawdown figures, their trend across runs, and a "Run now" button. It only
@@ -98,6 +99,13 @@ export default function RetirementReadinessCard({
   useEffect(() => {
     void load();
   }, [load]);
+
+  // A link to this card arrives before the card is drawn.
+  useEffect(() => {
+    if (window.location.hash === '#retirement-readiness-heading') {
+      revealAnchor(window.location.hash);
+    }
+  }, []);
 
   const handleRun = async () => {
     setRunning(true);

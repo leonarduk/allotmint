@@ -16,12 +16,16 @@ export type FormSectionId =
   'you' | 'partner' | 'pensions' | 'drawdown' | 'budget';
 
 /**
- * Which section of a form is open: all of them on a wide screen, at most one
- * on a narrow one. `needs` is a section missing something the form cannot be
+ * Which section of a form is open: all of them on a wide screen until the plan
+ * is `folded`, otherwise at most one. `needs` is a section missing something the form cannot be
  * sent without; it opens if nothing else is.
  */
-export function useFormSections(needs: FormSectionId | null) {
-  const collapsible = useSyncExternalStore(subscribe, isNarrow);
+export function useFormSections(
+  needs: FormSectionId | null,
+  folded = false
+) {
+  const narrow = useSyncExternalStore(subscribe, isNarrow);
+  const collapsible = narrow || folded;
   const [open, setOpen] = useState<FormSectionId | null>(null);
 
   useEffect(() => {

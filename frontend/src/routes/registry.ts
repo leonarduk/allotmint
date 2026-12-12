@@ -747,6 +747,12 @@ export function deriveRouteFromPathname(pathname: string): DerivedRoute {
     return { mode: 'transactions', routeSegment: 'transactions', slug };
   }
 
+  // Resolves to the tab it redirects to (see legacyRedirectPath), so the app
+  // does not treat the unknown URL as a missing page first (#12205).
+  if (first === 'returns' && slug === 'compare') {
+    return { mode: 'performance', routeSegment: 'performance', slug: '' };
+  }
+
   const matchedRoute = pageManifestBySegment.get(LEGACY_SEGMENTS[first] ?? first);
   if (!matchedRoute) {
     return { mode: 'movers', routeSegment: null, slug: slug || first };

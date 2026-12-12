@@ -242,12 +242,11 @@ const ROUTES: RouteConfig[] = [
     assertion: { kind: 'heading', name: 'Glossary' },
   },
   {
-    path: '/returns/compare',
-    assertion: { kind: 'heading', name: /Return Comparison/ },
-  },
-  {
+    // The return comparison is a panel on the Over time tab (#12205).
     path: '/returns/compare?owner=demo-owner',
-    assertion: { kind: 'heading', name: 'Return Comparison – Demo Owner' },
+    assertion: { kind: 'heading', name: 'Return Comparison – 1Y', level: 2 },
+    settledPathname: '/performance/demo-owner',
+    settledSearch: '',
   },
   {
     path: '/performance/demo-owner/diagnostics',

@@ -309,6 +309,8 @@ describe('page manifest', () => {
       '/performance/a%20b',
     );
     expect(legacyRedirectPath('/returns/compare')).toBe('/performance');
+    // It must not fall through to the unknown-page default (/movers).
+    expect(deriveModeFromPathname('/returns/compare')).toBe('performance');
     expect(legacyRedirectPath('/')).toBeNull();
   });
 

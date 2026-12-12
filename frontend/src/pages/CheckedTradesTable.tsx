@@ -1,5 +1,6 @@
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router-dom";
+import ExportCsvButton from "../components/ExportCsvButton";
 import { TRADE_TYPES, filterAndSortTransactions } from "../components/transactions/transactionTable";
 import tableStyles from "../styles/table.module.css";
 import type { TransactionWithCompliance } from "../types";
@@ -9,6 +10,13 @@ function isTrade(row: TransactionWithCompliance): boolean {
   const action = row.type?.trim() || row.kind?.trim() || "";
   return TRADE_TYPES.has(action.toUpperCase());
 }
+
+/** Query parameter for "show all ledger rows", so a link restores the view. */
+const SHOW_ALL_PARAM = "showAll";
+
+/** What the instrument cell shows for a trade. */
+const instrumentOf = (trade: TransactionWithCompliance) =>
+  trade.ticker || trade.instrument_name || trade.security_ref;
 
 type Props = {
   trades: TransactionWithCompliance[];
@@ -25,7 +33,7 @@ function TradeRow({ trade, requested, onRequest }: Omit<Props, "trades"> & { tra
   return (
     <tr>
       <td className={`${tableStyles.cell} whitespace-nowrap`}>{trade.date}</td>
-      <td className={wrap}>{ticker || trade.instrument_name || trade.security_ref}</td>
+      <td className={wrap}>{instrumentOf(trade)}</td>
       <td className={tableStyles.cell}>{trade.type || trade.kind}</td>
       <td className={wrap}>
         {trade.warnings.join("; ")}
@@ -45,12 +53,29 @@ function TradeRow({ trade, requested, onRequest }: Omit<Props, "trades"> & { tra
  */
 export default function CheckedTradesTable({ trades, requested, onRequest }: Props) {
   const { t } = useTranslation();
-  const [showAll, setShowAll] = useState(false);
+  const [params, setParams] = useSearchParams();
+  const showAll = params.get(SHOW_ALL_PARAM) === "1";
+  const setShowAll = (on: boolean) =>
+    setParams(
+      (current) => {
+        const updated = new URLSearchParams(current);
+        if (on) updated.set(SHOW_ALL_PARAM, "1");
+        else updated.delete(SHOW_ALL_PARAM);
+        return updated;
+      },
+      { replace: true },
+    );
   const rows = filterAndSortTransactions(
     showAll ? trades : trades.filter((row) => row.warnings.length > 0 || isTrade(row)),
     "",
   ) as TransactionWithCompliance[];
   const headings = ["date", "instrument", "type", "warnings"] as const;
+  const csvRows = rows.map((trade) => [
+    trade.date,
+    instrumentOf(trade),
+    trade.type || trade.kind,
+    trade.warnings.join("; "),
+  ]);
 
   return (
     <section className="space-y-2">
@@ -59,6 +84,12 @@ export default function CheckedTradesTable({ trades, requested, onRequest }: Pro
         <input type="checkbox" checked={showAll} onChange={(e) => setShowAll(e.target.checked)} />
         {t("tradeCompliance.showAll")}
       </label>
+      <ExportCsvButton
+        filename="trade-compliance-checks"
+        label={t("tradingCompliance.checkedTrades")}
+        headers={headings.map((key) => t(`tradeCompliance.${key}`))}
+        rows={csvRows}
+      />
       {rows.length === 0 ? (
         <p>{t("tradeCompliance.noTrades")}</p>
       ) : (

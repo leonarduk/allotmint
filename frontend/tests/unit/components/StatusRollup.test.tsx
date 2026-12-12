@@ -86,26 +86,6 @@ describe('StatusRollup', () => {
     );
     expect(await screen.findByText('Could not load: 403')).toBeInTheDocument();
   });
-
-  it('flags a run still running past the stuck threshold', () => {
-    const now = Date.parse('2026-01-01T03:00:00Z');
-    const { stuck } = botsNeedingAttention(
-      [
-        bot({
-          id: 'old',
-          running: true,
-          last_run: { status: 'running', started_at: '2026-01-01T00:00:00Z' },
-        }),
-        bot({
-          id: 'new',
-          running: true,
-          last_run: { status: 'running', started_at: '2026-01-01T02:50:00Z' },
-        }),
-      ] as never,
-      now
-    );
-    expect(stuck.map((b) => b.id)).toEqual(['old']);
-  });
 });
 
 describe('rollup helpers', () => {
@@ -128,18 +108,26 @@ describe('rollup helpers', () => {
     });
   });
 
-  it('flags a stuck run from the record even if running is false', () => {
+  it('flags a run whose lock has lapsed, not one still inside its lock', () => {
+    const now = Date.parse('2026-01-01T05:00:00Z');
     const r = botsNeedingAttention(
       [
         bot({
-          id: 's',
+          id: 'lapsed',
           running: false,
-          last_run: { status: 'running', started_at: '2026-01-01T00:00:00Z' },
+          lock_expires_at: '2026-01-01T01:00:00Z',
         }),
+        bot({
+          id: 'live',
+          running: true,
+          lock_expires_at: '2026-01-01T06:00:00Z',
+        }),
+        bot({ id: 'idle', running: false, lock_expires_at: null }),
+        bot({ id: 'junk', running: false, lock_expires_at: 'nope' }),
       ] as never,
-      Date.parse('2026-01-01T05:00:00Z')
+      now
     );
-    expect(r.stuck).toHaveLength(1);
+    expect(r.stuck.map((b) => b.id)).toEqual(['lapsed']);
   });
 
   it('keeps unknown severities and only failing/stale feeds', () => {

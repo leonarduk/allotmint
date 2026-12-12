@@ -394,3 +394,15 @@ def test_undated_stored_output_is_ignored(monkeypatch, stored_outputs):
 
     monkeypatch.setattr(history, "latest_run", lambda owner: {"run_date": None})
     assert _client(monkeypatch).get("/bots/retirement-readiness").json()["last_run"] is None
+
+
+def test_summary_exposes_lock_expiry_of_the_running_record(monkeypatch, fake_trading_bot):
+    client = _client(monkeypatch)
+    monkeypatch.setattr(bots_route.runner, "dispatch_run", lambda record, tasks: record)
+    assert client.get("/bots").json()[0]["lock_expires_at"] is None
+    assert client.post("/bots/trading-agent/run").status_code == 202
+    row = next(b for b in client.get("/bots").json() if b["id"] == "trading-agent")
+    started = datetime.fromisoformat(row["last_run"]["started_at"])
+    expires = datetime.fromisoformat(row["lock_expires_at"])
+    assert expires - started == timedelta(minutes=fake_trading_bot.timeout_minutes)
+    assert row["running"] is True

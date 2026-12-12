@@ -3,9 +3,6 @@ import type { BotSummary, DataFeed, DataQualityIssue } from '../../api';
 /** Feed states that mean "something is wrong" (not merely off or unconfigured). */
 const FAILING_FEED_STATES = new Set(['failing', 'stale']);
 
-/** A run still marked running after this long is reported as stuck. */
-export const STUCK_RUN_MINUTES = 60;
-
 export function failingFeeds(feeds: DataFeed[]): DataFeed[] {
   return feeds.filter((f) => FAILING_FEED_STATES.has(f.state));
 }
@@ -20,13 +17,13 @@ export function botsNeedingAttention(
   /** Distinct bots in any bucket; a bot can be both failed and overdue. */
   distinct: number;
 } {
+  // Stuck = a "running" record whose lock has lapsed, so the runner no longer
+  // honours it (backend/bots/runner.py:running_record). The expiry comes from
+  // the server, so this agrees with the runner's per-bot timeout.
   const stuck = bots.filter((b) => {
-    // Keyed on the run record alone: the separate `running` flag can lag it.
-    if (b.last_run?.status !== 'running') return false;
-    const started = Date.parse(b.last_run.started_at);
-    return (
-      Number.isFinite(started) && now - started > STUCK_RUN_MINUTES * 60_000
-    );
+    if (b.running || !b.lock_expires_at) return false;
+    const expires = Date.parse(b.lock_expires_at);
+    return Number.isFinite(expires) && now > expires;
   });
   const failed = bots.filter((b) => b.last_run?.status === 'failed');
   const overdue = bots.filter((b) => b.overdue);

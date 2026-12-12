@@ -1256,32 +1256,32 @@ export default function PensionForecast() {
               title={t("pensionForecast.results.check.title")}
               summary={t("pensionForecast.results.check.summary")}
             >
-                        <div className={stale ? "opacity-60" : ""}>{cashflow?.detail}</div>
-                      {/* Outside the results: it is about saved inputs, not the last run. */}
-                      {owner && (
-                        <PensionContributionGapNote
-                          owner={owner}
-                          name={ownerName(owner)}
-                          refreshKey={savedVersion}
-                          formatMoney={(value) => currencyFormatter.format(value)}
-                        />
-                      )}
-                      {partner && (
-                        <PensionContributionGapNote
-                          owner={partner}
-                          name={ownerName(partner)}
-                          refreshKey={partnerPlan.savedVersion}
-                          formatMoney={(value) => currencyFormatter.format(value)}
-                        />
-                      )}
-                        <PlanChangeLog plans={plans} owners={owners} />
-                        {owner && (
-                          <RetirementReadinessCard
-                            owner={owner}
-                            ownerName={ownerName(owner)}
-                          />
-                        )}
-                        <OfficialServicesCard />
+              <div className={stale ? "opacity-60" : ""}>{cashflow?.detail}</div>
+              {/* Not dimmed when stale: it is about saved inputs, not the last run. */}
+              {owner && (
+                <PensionContributionGapNote
+                  owner={owner}
+                  name={ownerName(owner)}
+                  refreshKey={savedVersion}
+                  formatMoney={(value) => currencyFormatter.format(value)}
+                />
+              )}
+              {partner && (
+                <PensionContributionGapNote
+                  owner={partner}
+                  name={ownerName(partner)}
+                  refreshKey={partnerPlan.savedVersion}
+                  formatMoney={(value) => currencyFormatter.format(value)}
+                />
+              )}
+              <PlanChangeLog plans={plans} owners={owners} />
+              {owner && (
+                <RetirementReadinessCard
+                  owner={owner}
+                  ownerName={ownerName(owner)}
+                />
+              )}
+              <OfficialServicesCard />
             </ResultSection>
           </div>
         )}

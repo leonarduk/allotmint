@@ -158,14 +158,6 @@ export default function PensionForecast() {
     partnerPlan.error?.kind === "load";
   const formRef = useRef<HTMLFormElement>(null);
   useRevealAnchors();
-  // Whether each owner arrived with a saved plan. Decided once their inputs are
-  // read, so the form never folds up under someone typing a first figure.
-  const [arrival, setArrival] = useState({ owner: "", saved: false });
-  // A failed load says nothing yet: the retry decides.
-  const read = !ownSettingsLoading && settingsError?.kind !== "load";
-  if (owner && read && arrival.owner !== owner) {
-    setArrival({ owner, saved: Object.keys(settings).length > 0 });
-  }
   // On a phone, and once a plan is saved, the form folds into sections; a
   // missing salary opens its own.
   const sections = useFormSections(
@@ -174,7 +166,8 @@ export default function PensionForecast() {
       : needsSalary
         ? "partner"
         : null,
-    arrival.saved,
+    // What was stored, so it never folds up under someone typing a first figure.
+    ownPlan.arrivedSaved,
   );
   const autoRan = useRef(false);
   const [combined, setCombined] = useState<{

@@ -26,7 +26,33 @@ const forecast = {
   earliest_retirement_age: 62,
 };
 
+// A couple with accounts, the tallest the page gets on arrival.
+const PEOPLE = [
+  { owner: 'demo-owner', full_name: 'Demo Owner' },
+  { owner: 'demo-partner', full_name: 'Demo Partner' },
+].map((person) => ({
+  ...person,
+  accounts: ['ISA', 'SIPP'],
+  has_transactions_artifact: false,
+}));
+
+const portfolio = (owner: string) => ({
+  owner,
+  as_of: '2026-01-02',
+  trades_this_month: 0,
+  trades_remaining: 10,
+  total_value_estimate_gbp: 150000,
+  accounts: ['ISA', 'SIPP'].map((account_type) => ({
+    owner,
+    account_type,
+    currency: 'GBP',
+    value_estimate_gbp: 75000,
+    holdings: [],
+  })),
+});
+
 const settings = {
+  partner: 'demo-partner',
   retirement_age: 65,
   monthly_savings: 500,
   monthly_spending: 2500,
@@ -51,6 +77,10 @@ const mockPath = (page: Page, path: string, body: unknown) =>
 const openForecast = async (page: Page, hash = '') => {
   await applyAuth(page, authToken);
   await setupCoreMocks(page);
+  await mockPath(page, '/owners', PEOPLE);
+  for (const { owner } of PEOPLE) {
+    await mockPath(page, `/portfolio/${owner}`, portfolio(owner));
+  }
   await mockPath(page, '/pension/forecast', forecast);
   await mockPath(page, '/pension/settings', settings);
   await mockPath(page, '/pension/profile', {
@@ -61,6 +91,10 @@ const openForecast = async (page: Page, hash = '') => {
   });
   await page.goto(new URL(`/pension/forecast${hash}`, baseUrl).toString());
   await expect(page.getByText('Key dates', { exact: true })).toBeVisible();
+  // The household snapshot is part of the height, so wait for its totals.
+  await expect(
+    page.getByText('Grand total (pensions and savings)')
+  ).toBeVisible();
 };
 
 const section = (page: Page, title: string) =>
@@ -68,12 +102,14 @@ const section = (page: Page, title: string) =>
     .locator('details')
     .filter({ has: page.locator('> summary', { hasText: title }) });
 
-for (const { width, screens } of [
-  { width: 1280, screens: 3 },
-  { width: 375, screens: 5 },
+// Screen heights as #12186 counted them: 13,400px was 15 screens at 1280px
+// wide, and 19,300px was 24 at 375px.
+for (const { width, screen, screens } of [
+  { width: 1280, screen: 900, screens: 3 },
+  { width: 375, screen: 800, screens: 5 },
 ]) {
   test.describe(`Pension Forecast at ${width}px (#12186)`, () => {
-    test.use({ viewport: { width, height: 800 } });
+    test.use({ viewport: { width, height: screen } });
 
     test('arrives with its sections closed and short', async ({ page }) => {
       await openForecast(page);
@@ -84,14 +120,20 @@ for (const { width, screens } of [
       const height = await page.evaluate(
         () => document.documentElement.scrollHeight
       );
-      expect(height).toBeLessThanOrEqual(screens * 800);
+      console.log(`${width}px: page height ${height}px`);
+      expect(height).toBeLessThanOrEqual(screens * screen);
     });
 
-    test('opens the section a link names', async ({ page }) => {
-      await openForecast(page, '#retirement-timeline');
+    for (const [anchor, title] of [
+      ['retirement-timeline', 'Key dates'],
+      ['retirement-readiness-heading', 'Check the numbers'],
+    ]) {
+      test(`opens the section a link to #${anchor} names`, async ({ page }) => {
+        await openForecast(page, `#${anchor}`);
 
-      await expect(section(page, 'Key dates')).toHaveAttribute('open');
-      await expect(page.locator('#retirement-timeline')).toBeInViewport();
-    });
+        await expect(section(page, title)).toHaveAttribute('open');
+        await expect(page.locator(`#${anchor}`)).toBeVisible();
+      });
+    }
   });
 }

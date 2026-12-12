@@ -140,7 +140,11 @@ export function buildAccountFreshness({
 }: Input): AccountFreshness[] {
   const transactionDates = new Map<string, string>();
   for (const dates of transactions.values()) {
-    for (const [key, day] of dates) transactionDates.set(key, day);
+    // The server already applies the cutoff; keep it here too so a future-dated
+    // entry (a wrong clock, a stale cache) can never make old data look fresh.
+    for (const [key, day] of dates) {
+      if (day <= today) transactionDates.set(key, day);
+    }
   }
   const reconciliations = reconciliationDates(runs ?? [], today);
   const cutoff = daysBefore(today, staleAfterDays);

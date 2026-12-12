@@ -3155,7 +3155,8 @@ def latest_transaction_dates(
     A summary of ``GET /transactions`` for the data-freshness checks, which
     only need one date per account and so need not download every ledger.
     Synthetic, estimated and generated rows are ignored, as are rows dated
-    after ``on_or_before`` (the caller's today), so the dates match what the
+    after ``on_or_before`` (the caller's today; without it nothing is
+    cut off), so the dates match what the
     frontend used to derive from the full ledger. Keys are lower-case account
     names; an account with no qualifying row is absent.
     """

@@ -54,4 +54,17 @@ describe("Alerts", () => {
     expect(await screen.findByText("Alert")).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Alert" })).not.toBeInTheDocument();
   });
+
+  it("keys acknowledgement on a server id when present, surviving a changed message", async () => {
+    const user = userEvent.setup();
+    const base = { ticker: "XYZ", change_pct: 5, timestamp: "2026-12-03T10:00:00Z", id: "a-1" };
+    vi.mocked(api.getAlerts).mockResolvedValueOnce([{ ...base, message: "XYZ change 5%" }]);
+    const first = render(<MemoryRouter><Alerts /></MemoryRouter>);
+    await user.click(await screen.findByRole("button", { name: /acknowledge alert for XYZ/i }));
+    first.unmount();
+
+    vi.mocked(api.getAlerts).mockResolvedValueOnce([{ ...base, message: "XYZ change 6%" }]);
+    render(<MemoryRouter><Alerts /></MemoryRouter>);
+    expect(await screen.findByText("All alerts acknowledged.")).toBeInTheDocument();
+  });
 });

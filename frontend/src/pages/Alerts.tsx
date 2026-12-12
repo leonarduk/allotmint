@@ -11,6 +11,9 @@ import ListSkeleton from "../components/skeletons/ListSkeleton";
 const ACK_STORAGE_KEY = "allotmint.alerts.acknowledged";
 
 function alertKey(a: Alert): string {
+  // Prefer a server-supplied stable id, matching the React row key below.
+  const id = (a as { id?: unknown }).id;
+  if (typeof id === "string" && id) return `id:${id}`;
   return `${a.ticker}|${a.message}|${a.timestamp}`;
 }
 

@@ -4531,8 +4531,7 @@
       "taxYear": "Steuerjahr {{year}}",
       "usedOfTotal": "{{used}} von insgesamt {{limit}} genutzt",
       "outstanding": "Offen: {{value}} (Ihr persönliches Limit kann niedriger sein)",
-      "yearEnd": "Tax year ends {{date}} ({{days}} days left)",
-      "yearEndToday": "Tax year ends today ({{date}})",
+      "yearEnd": "Tax year ends {{date}}",
       "plannedPension": "Pension, planned (saved schedule) to date: {{planned}}; recorded: {{recorded}}.",
       "plannedPensionMismatch": "The planned figure is {{gap}} {{direction}} the recorded one. This page cannot tell whether the contributions were not made or were not recorded.",
       "above": "above",
@@ -6701,6 +6700,8 @@
       "readinessStale": "Der Ruhestands-Bereitschaftstest (ausgeführt am {{date}}) verwendete andere Eingaben als der gespeicherte Plan."
     },
     "links": {
+      "recordContribution": "Eingezahlte Beträge erfassen",
+      "plannedAmount": "Geplanten Betrag ändern",
       "forecast": "Prognose öffnen",
       "allowances": "Freibeträge prüfen",
       "readiness": "Bereitschaftstest ausführen",

@@ -4531,8 +4531,7 @@
       "taxYear": "Année fiscale {{year}}",
       "usedOfTotal": "{{used}} utilisés sur {{limit}} au total",
       "outstanding": "Restant : {{value}} (votre plafond personnel peut être plus bas)",
-      "yearEnd": "Tax year ends {{date}} ({{days}} days left)",
-      "yearEndToday": "Tax year ends today ({{date}})",
+      "yearEnd": "Tax year ends {{date}}",
       "plannedPension": "Pension, planned (saved schedule) to date: {{planned}}; recorded: {{recorded}}.",
       "plannedPensionMismatch": "The planned figure is {{gap}} {{direction}} the recorded one. This page cannot tell whether the contributions were not made or were not recorded.",
       "above": "above",
@@ -6701,6 +6700,8 @@
       "readinessStale": "Le test de préparation à la retraite (lancé le {{date}}) a utilisé d'autres données que le plan enregistré."
     },
     "links": {
+      "recordContribution": "Enregistrer les versements effectués",
+      "plannedAmount": "Modifier le montant prévu",
       "forecast": "Ouvrir la prévision",
       "allowances": "Voir les plafonds",
       "readiness": "Lancer le test de préparation",

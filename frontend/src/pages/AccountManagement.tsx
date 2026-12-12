@@ -26,6 +26,7 @@ import { CloseAccountForm } from "../components/CloseAccountForm";
 import { EditAccountForm } from "../components/EditAccountForm";
 import { computePortfolioTotals } from "../components/PortfolioSummary";
 import { TransactionCsvImport } from "../components/TransactionCsvImport";
+import { useRequestedTransaction } from "../hooks/useRequestedTransaction";
 import { createTransactionFormValues, isTradeType, type TransactionFormValues } from "../components/transactions/transactionForm";
 import { ProviderLink } from "../components/ProviderLink";
 import { PropertyCard } from "../components/PropertyCard";
@@ -995,6 +996,10 @@ export function AccountManagement() {
     setEditingRow(null);
   }, []);
   useOnLeavingAccount(data.owner, data.accountName, closeAccountEditors);
+  useRequestedTransaction(
+    account && !isForeign(account) ? account.account_type : undefined,
+    useCallback(() => setPanel("add-tx"), []),
+  );
 
   const reload = useCallback(() => {
     data.setError(null);

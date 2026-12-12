@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import {
   getOwners,
@@ -31,6 +31,8 @@ import { usePartnerProfile } from "../hooks/usePartnerProfile";
 import { SliderControl } from "../components/SliderControl";
 import FormSection from "../components/FormSection";
 import { useFormSections } from "../hooks/useFormSections";
+import { useLinkedContributionField } from "../hooks/useLinkedContributionField";
+import { PLANNED_CONTRIBUTION_ID } from "../utils/planLinks";
 import {
   budgetSectionSummary,
   drawdownSectionSummary,
@@ -164,6 +166,9 @@ export default function PensionForecast() {
         ? "partner"
         : null,
   );
+  const { show } = sections;
+  const showOwnSection = useCallback(() => show("you"), [show]);
+  useLinkedContributionField(owner, ownSettingsLoading, showOwnSection);
   const autoRan = useRef(false);
   const [combined, setCombined] = useState<{
     people: CashflowPerson[];
@@ -995,6 +1000,7 @@ export default function PensionForecast() {
       )}
       {owner && (
         <PlanStatusView
+          owner={owner}
           state={planStatus}
           gaps={planGaps}
           where="forecast"
@@ -1350,20 +1356,22 @@ export default function PensionForecast() {
               onChange={(value) => update({ savings_growth_pct: value })}
               disabled={ownSettingsLoading}
             />
-            <ContributionControl
-              side="own"
-              owner={owner}
-              name={ownerName(owner)}
-              id="monthly-savings"
-              label={t(
-                "pensionForecast.monthlySavingsLabel",
-                "Your monthly pension contribution",
-              )}
-              loading={snapshotLoading}
-              settings={settings}
-              update={update}
-              formatMoney={(value) => currencyFormatter.format(value)}
-            />
+            <div id={PLANNED_CONTRIBUTION_ID}>
+              <ContributionControl
+                side="own"
+                owner={owner}
+                name={ownerName(owner)}
+                id="monthly-savings"
+                label={t(
+                  "pensionForecast.monthlySavingsLabel",
+                  "Your monthly pension contribution",
+                )}
+                loading={snapshotLoading}
+                settings={settings}
+                update={update}
+                formatMoney={(value) => currencyFormatter.format(value)}
+              />
+            </div>
             <ContributionControl
               side="employer"
               owner={owner}

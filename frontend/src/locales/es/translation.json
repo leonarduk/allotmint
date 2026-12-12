@@ -4531,8 +4531,7 @@
       "taxYear": "Ejercicio fiscal {{year}}",
       "usedOfTotal": "Usado {{used}} de {{limit}} en total",
       "outstanding": "Pendiente: {{value}} (tu límite personal puede ser inferior)",
-      "yearEnd": "Tax year ends {{date}} ({{days}} days left)",
-      "yearEndToday": "Tax year ends today ({{date}})",
+      "yearEnd": "Tax year ends {{date}}",
       "plannedPension": "Pension, planned (saved schedule) to date: {{planned}}; recorded: {{recorded}}.",
       "plannedPensionMismatch": "The planned figure is {{gap}} {{direction}} the recorded one. This page cannot tell whether the contributions were not made or were not recorded.",
       "above": "above",
@@ -6701,6 +6700,8 @@
       "readinessStale": "La prueba de preparación para la jubilación (ejecutada el {{date}}) usó datos distintos del plan guardado."
     },
     "links": {
+      "recordContribution": "Registrar lo ingresado",
+      "plannedAmount": "Cambiar el importe previsto",
       "forecast": "Abrir previsión",
       "allowances": "Ver desgravaciones",
       "readiness": "Ejecutar preparación",

@@ -227,12 +227,29 @@ describe('plan status (#12071)', () => {
       'href',
       '/pension/setup?owner=alex&step=pensions'
     );
-    for (const link of within(screen.getByTestId('plan-status')).getAllByRole(
-      'link',
-      { name: 'Check allowances' }
-    )) {
-      expect(link).toHaveAttribute('href', '/tax-tools');
+    // Every link says whose plan it is (#12187).
+    const card = within(screen.getByTestId('plan-status'));
+    const href = (name: string) =>
+      card.getByRole('link', { name }).getAttribute('href');
+    expect(href('Check allowances')).toBe('/tax-tools?owner=alex');
+    expect(href('Open forecast')).toBe('/pension/forecast?owner=alex');
+    expect(href('See key dates')).toBe(
+      '/pension/forecast?owner=alex#retirement-timeline'
+    );
+    for (const link of card.getAllByRole('link', {
+      name: 'Run readiness',
+    })) {
+      expect(link).toHaveAttribute('href', '/pension/forecast?owner=alex');
     }
+    const gap = within(
+      gaps.querySelector('[data-gap="contributionsBelow"]') as HTMLElement
+    );
+    expect(
+      gap.getAllByRole('link').map((link) => link.getAttribute('href'))
+    ).toEqual([
+      '/accounts?owner=alex&add=transaction',
+      '/pension/forecast?owner=alex#planned-contribution',
+    ]);
     // Information only: nothing tells the reader what to do.
     expect(screen.getByTestId('plan-status').textContent).not.toMatch(
       /\byou should\b|\bwe recommend\b/i
@@ -547,7 +564,7 @@ describe('plan status (#12071)', () => {
     await screen.findByTestId('plan-status-verdict');
     expect(screen.getByRole('link', { name: 'See key dates' })).toHaveAttribute(
       'href',
-      '/pension/forecast#retirement-timeline'
+      '/pension/forecast?owner=alex#retirement-timeline'
     );
     cleanup();
 

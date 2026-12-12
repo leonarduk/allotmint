@@ -1,5 +1,5 @@
 import '@/setupTests';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import { I18nextProvider, initReactI18next } from 'react-i18next';
 import { createInstance } from 'i18next';
@@ -80,29 +80,18 @@ const cashflow = (
     drawdown,
   });
 
-/** The words a line should use for a cashflow, spelled out independently. */
+/** The cells a row should hold for a cashflow, spelled out independently. */
 function verdictOf(rows: CashflowRow[], people: CashflowPerson[]) {
   const outlook = savingsOutlook(rows)!;
-  const { runOutYear, lowest, lowestMoney, end, usedUpYear, thin } = outlook;
+  const { runOutYear, lowest, end, usedUpYear, thin } = outlook;
   if (runOutYear !== null) {
-    return `the savings run out in ${runOutYear} (${agesIn(people, runOutYear)}); the lowest balance is ${money(lowest.balance)}.`;
+    return `No: the savings run out in ${runOutYear} (${agesIn(people, runOutYear)}); the lowest balance is ${money(lowest.balance)} | —`;
   }
   const left = money(end.savings + end.pots + end.locked);
-  if (!lowestMoney) {
-    if (thin) {
-      return `the money reaches the end of the plan with little or no margin, and ${left} is left at the end.`;
-    }
-    return usedUpYear === null
-      ? `the money lasts to the end of the plan, and ${left} is left at the end.`
-      : `the money lasts to the end of the plan; savings are used up at the end of ${usedUpYear} and pensions pay the rest. ${left} is left at the end.`;
-  }
-  const least = money(lowestMoney.savings + lowestMoney.pots);
-  if (thin) {
-    return `the money reaches the end of the plan with little or no margin; the least that can be drawn from pensions and savings is about ${least}, and ${left} is left at the end.`;
-  }
+  if (thin) return `Yes, with little or no margin | ${left}`;
   return usedUpYear === null
-    ? `the money lasts to the end of the plan; the least that can be drawn from pensions and savings is ${least}, and ${left} is left at the end.`
-    : `the money lasts to the end of the plan; savings are used up at the end of ${usedUpYear} and pensions pay the rest. The least that can be drawn is ${least}, and ${left} is left at the end.`;
+    ? `Yes | ${left}`
+    : `Yes; savings used up in ${usedUpYear}, pensions pay the rest | ${left}`;
 }
 
 type Props = ComponentProps<typeof RetirementAgeComparison>;
@@ -131,27 +120,33 @@ function renderComparison(overrides: Partial<Props> = {}) {
     </I18nextProvider>
   );
   const view = render(element(overrides));
-  fireEvent.click(screen.getByRole('button', { name: 'Compare what-ifs' }));
   return {
     rerender: (changes: Partial<Props>) =>
       view.rerender(element({ ...overrides, ...changes })),
   };
 }
 
-/** What a line says, without its label. */
-async function line(label: string) {
-  const heading = await screen.findByText(label);
-  const text = heading.closest('li')?.textContent ?? '';
-  return text.slice(label.length).trim();
+/** A row's cells after its label: lasts, left, difference; or its note. */
+async function cells(label: string) {
+  const heading = await screen.findByRole('rowheader', { name: label });
+  return Array.from(
+    heading.closest('tr')!.querySelectorAll('td'),
+    (cell) => cell.textContent ?? ''
+  );
 }
 
-const PLAN = 'Retiring at 60 (your plan):';
-const LOWER = 'All spending 10% lower, every year:';
-const HIGHER = 'All spending 10% higher, every year:';
-const NO_LUMPS = 'Without the expected lump sums:';
-const LOWEST_GROWTH = 'Lower pension investment growth:';
+/** A row's "does the money last" and "left at the end" cells, or its note. */
+async function line(label: string) {
+  return (await cells(label)).slice(0, 2).join(' | ');
+}
+
+const PLAN = 'Retiring at 60 (your plan)';
+const LOWER = 'All spending 10% lower, every year';
+const HIGHER = 'All spending 10% higher, every year';
+const NO_LUMPS = 'Without the expected lump sums';
+const LOWEST_GROWTH = 'Lower pension investment growth';
 const POT_FALL =
-  'Pension pots fall 30% in the first retired year, then grow as planned (an illustration, not a forecast):';
+  'Pension pots fall 30% in the first retired year, then grow as planned (an illustration, not a forecast)';
 
 // A whole first year, so the totals are exact.
 beforeEach(() => {
@@ -166,18 +161,17 @@ describe('RetirementAgeComparison verdict line (#11947)', () => {
   const planLine = async (savings: number, people = [saver]) => {
     renderComparison({ people, isas: { total: savings } });
     const age = people[0].forecast.retirement_age;
-    return line(`Retiring at ${age} (your plan):`);
+    return line(`Retiring at ${age} (your plan)`);
   };
 
   it('says little or no margin when the lowest balance is a sliver', async () => {
     const text = await planLine(36500);
     expect(text).toContain('with little or no margin');
-    expect(text).not.toContain('the money lasts to');
   });
 
   it('says the money lasts when there is a comfortable margin', async () => {
     const text = await planLine(90000);
-    expect(text).toContain('the money lasts to the end of the plan');
+    expect(text).toMatch(/^Yes/);
     expect(text).not.toContain('little or no margin');
   });
 
@@ -190,8 +184,8 @@ describe('RetirementAgeComparison verdict line (#11947)', () => {
       salaryGross: undefined,
     };
     const text = await planLine(90000, [worker]);
-    expect(text).toContain('the savings balance is not known');
-    expect(text).not.toContain('the money lasts to');
+    expect(text).toContain('Not known');
+    expect(text).not.toContain('Yes');
     expect(text).not.toContain('£0');
   });
 });
@@ -202,7 +196,7 @@ describe('RetirementAgeComparison with a partner (#11959)', () => {
   it('names whose age changes and says the other age is unchanged', async () => {
     renderComparison({ people: [saver, partner] });
     expect(
-      await screen.findByText('Alex retiring at 60 (your plan):')
+      await screen.findByText('Alex retiring at 60 (your plan)')
     ).toBeInTheDocument();
     expect(
       screen.getByText(
@@ -223,12 +217,12 @@ describe('RetirementAgeComparison what-ifs (#12076)', () => {
     renderComparison();
     await screen.findByText(PLAN);
     const labels = screen
-      .getAllByRole('listitem')
-      .map((item) => item.querySelector('span')?.textContent);
+      .getAllByRole('rowheader')
+      .map((item) => item.textContent);
     expect(labels).toEqual([
       PLAN,
       // 58 has already passed, so only the later age is offered.
-      'Retiring at 62:',
+      'Retiring at 62',
       LOWER,
       HIGHER,
       NO_LUMPS,
@@ -246,7 +240,7 @@ describe('RetirementAgeComparison what-ifs (#12076)', () => {
       personFrom: (forecast) => ({ ...saver, forecast }),
     });
     const later = [withForecast(saver, { retirement_age: 62 })];
-    const text = await line('Retiring at 62:');
+    const text = await line('Retiring at 62');
     expect(text).toBe(verdictOf(cashflow(later), later));
     expect(text).not.toBe(await line(PLAN));
     expect(forecastAt.mock.calls).toEqual([[62]]);
@@ -297,7 +291,7 @@ describe('RetirementAgeComparison what-ifs (#12076)', () => {
     const late = { ...saver, lumpSums: [{ ...heir.lumpSums![0], year: 2090 }] };
     renderComparison({ people: [late] });
     expect(await line(NO_LUMPS)).toBe(
-      'no expected lump sums fall within the plan, so there is nothing to leave out.'
+      'No expected lump sums fall within the plan, so there is nothing to leave out.'
     );
   });
 
@@ -316,7 +310,7 @@ describe('RetirementAgeComparison what-ifs (#12076)', () => {
       lowerGrowth: { from: 5, to: 3, load },
     });
     const text = await line(
-      'Pension investment growth 3% a year instead of 5%:'
+      'Pension investment growth 3% a year instead of 5%'
     );
     expect(text).toBe(verdictOf(cashflow(slower), slower));
     expect(text).not.toBe(await line(PLAN));
@@ -326,7 +320,7 @@ describe('RetirementAgeComparison what-ifs (#12076)', () => {
   it('offers no lower step when the plan already uses the lowest', async () => {
     renderComparison();
     expect(await line(LOWEST_GROWTH)).toBe(
-      'your plan already uses the lowest growth choice, so there is no lower step.'
+      'Your plan already uses the lowest growth choice, so there is no lower step.'
     );
   });
 
@@ -339,8 +333,8 @@ describe('RetirementAgeComparison what-ifs (#12076)', () => {
       },
     });
     expect(
-      await line('Pension investment growth 3% a year instead of 5%:')
-    ).toBe('this change could not be forecast.');
+      await line('Pension investment growth 3% a year instead of 5%')
+    ).toBe('Could not be forecast | —');
     expect(await line(PLAN)).toBe(verdictOf(cashflow([saver]), [saver]));
   });
 
@@ -352,18 +346,18 @@ describe('RetirementAgeComparison what-ifs (#12076)', () => {
     };
     renderComparison({ people: [worker] });
     expect(await line(LOWER)).toBe(
-      'the savings balance is not known, so no comparison is shown.'
+      'Not known | —'
     );
   });
 
   it('keeps the other lines when another age cannot be forecast', async () => {
     // The default `forecastAt` here always rejects.
     renderComparison();
-    expect(await line('Retiring at 62:')).toBe(
-      'this change could not be forecast.'
+    expect(await line('Retiring at 62')).toBe(
+      'Could not be forecast | —'
     );
     expect(await line(PLAN)).toBe(verdictOf(cashflow([saver]), [saver]));
-    expect(await line(LOWER)).toContain('the savings');
+    expect(await line(LOWER)).toMatch(/^(Yes|No)/);
   });
 
   it('follows a changed drawdown choice without comparing again', async () => {
@@ -379,6 +373,53 @@ describe('RetirementAgeComparison what-ifs (#12076)', () => {
       verdictOf(cashflow([owner], { drawdown }), [owner])
     );
     expect(await line(PLAN)).not.toBe(before);
+  });
+});
+
+describe('what-if difference from the plan (#12189)', () => {
+  const signed = (value: number) =>
+    `${value > 0 ? '+' : '−'}${money(Math.abs(value))}`;
+  const leftOf = (rows: CashflowRow[]) => {
+    const { end } = savingsOutlook(rows)!;
+    return end.savings + end.pots + end.locked;
+  };
+
+  it('shows each change against what the plan leaves', async () => {
+    renderComparison({ isas: { total: 90000 } });
+    const own = cashflow([saver], { savings: 90000 });
+    const higher = cashflow([saver], {
+      target: 13200,
+      budget: { current_expenses_monthly: 1100 },
+      savings: 90000,
+    });
+    expect((await cells(PLAN))[2]).toBe('—');
+    expect((await cells(HIGHER))[2]).toBe(signed(leftOf(higher) - leftOf(own)));
+  });
+
+  it('says Same for a change that leaves what the plan leaves', async () => {
+    renderComparison({
+      isas: { total: 90000 },
+      lowerGrowth: { from: 5, to: 3, load: () => Promise.resolve([saver]) },
+    });
+    const growth = 'Pension investment growth 3% a year instead of 5%';
+    expect((await cells(growth))[2]).toBe('Same');
+  });
+
+  it('waits to be scrolled into view before forecasting', async () => {
+    const forecastAt = vi.fn().mockRejectedValue(new Error('not forecast'));
+    const observer = window.IntersectionObserver;
+    window.IntersectionObserver = class {
+      observe() {}
+      disconnect() {}
+    } as unknown as typeof IntersectionObserver;
+    try {
+      renderComparison({ forecastAt });
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      expect(forecastAt).not.toHaveBeenCalled();
+      expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    } finally {
+      window.IntersectionObserver = observer;
+    }
   });
 });
 
@@ -417,7 +458,7 @@ describe('RetirementAgeComparison risk what-ifs (#12121)', () => {
     renderComparison({ longerPlan: { until: 63, load } });
     for (const age of [95, 100]) {
       const longer = [plannedTo(saver, age)];
-      const text = await line(`The plan runs to ${age}:`);
+      const text = await line(`The plan runs to ${age}`);
       expect(text).toBe(verdictOf(cashflow(longer), longer));
       expect(text).not.toBe(await line(PLAN));
     }
@@ -427,8 +468,8 @@ describe('RetirementAgeComparison risk what-ifs (#12121)', () => {
   it('offers only the ages past the one already planned to', async () => {
     const load = vi.fn(async (age: number) => [plannedTo(saver, age)]);
     renderComparison({ longerPlan: { until: 95, load } });
-    await line('The plan runs to 100:');
-    expect(screen.queryByText('The plan runs to 95:')).not.toBeInTheDocument();
+    await line('The plan runs to 100');
+    expect(screen.queryByText('The plan runs to 95')).not.toBeInTheDocument();
     expect(load.mock.calls).toEqual([[100]]);
   });
 
@@ -439,8 +480,8 @@ describe('RetirementAgeComparison risk what-ifs (#12121)', () => {
         load: () => Promise.reject(new Error('down')),
       },
     });
-    expect(await line('The plan runs to 100:')).toBe(
-      'this change could not be forecast.'
+    expect(await line('The plan runs to 100')).toBe(
+      'Could not be forecast | —'
     );
     expect(await line(PLAN)).toBe(verdictOf(cashflow([saver]), [saver]));
   });

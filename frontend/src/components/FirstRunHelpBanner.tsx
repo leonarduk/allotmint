@@ -6,6 +6,8 @@ import { useConfig } from '../ConfigContext';
 import { isModeEnabled } from '../pageManifest';
 import { isAdvancedAnalyticsEnabled } from '../routes/registry';
 import { visibleHelpPages } from '../lib/helpPages';
+import { useHasSavedPlan } from '../hooks/useHasSavedPlan';
+import type { OwnerSummary } from '../types';
 import type { Mode } from '../modes';
 import { loadJSON, saveJSON } from '../utils/storage';
 import { useViewportWidth } from '../hooks/useViewportWidth';
@@ -48,8 +50,14 @@ function SetupPlanLink({ withIntro }: { withIntro: boolean }) {
 /**
  * Inline, non-blocking orientation banner for the dashboard. Points new users
  * at the Help page and glossary, which otherwise live behind the Settings menu.
+ * It goes once a plan is saved: the plan status carries its links (#12190).
  */
-export function FirstRunHelpBanner() {
+export function FirstRunHelpBanner({
+  owners = [],
+}: {
+  /** Null while the owners are still loading. */
+  owners?: OwnerSummary[] | null;
+}) {
   const { t } = useTranslation();
   const { tabs, disabledTabs } = useConfig();
   const [dismissed, setDismissed] = useState(() =>
@@ -60,13 +68,16 @@ export function FirstRunHelpBanner() {
   const [expanded, setExpanded] = useState(false);
   const showDetails = !compact || expanded;
 
-  if (dismissed || !isModeEnabled('help', tabs, disabledTabs)) return null;
+  const wanted = !dismissed && isModeEnabled('help', tabs, disabledTabs);
+  // The guided setup is part of Pension Forecast (#12078).
+  const setupEnabled = isModeEnabled('pension', tabs, disabledTabs);
+  const planSaved = useHasSavedPlan(owners, wanted && setupEnabled);
+  // Not painted until the answer is known, so it never appears and then goes.
+  if (!wanted || planSaved !== false) return null;
 
   // The glossary only exists where the advanced-analytics routes are mounted;
   // don't offer a link that would land on nothing (#7476, #11616).
   const glossaryEnabled = isAdvancedAnalyticsEnabled(tabs, disabledTabs);
-  // The guided setup is part of Pension Forecast (#12078).
-  const setupEnabled = isModeEnabled('pension', tabs, disabledTabs);
 
   const keyPages = visibleHelpPages(tabs, disabledTabs).filter((entry) =>
     KEY_PAGE_MODES.includes(entry.mode)

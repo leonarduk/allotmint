@@ -1,5 +1,5 @@
-import { renderHook, waitFor } from "@testing-library/react";
-import { MemoryRouter, useLocation } from "react-router-dom";
+import { fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
+import { Link, MemoryRouter, useLocation } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 vi.mock("@/api", () => ({ getGroups: vi.fn().mockResolvedValue([]) }));
 vi.mock("@/hooks/useFetch", () => ({
@@ -174,4 +174,38 @@ describe("useRouteMode", () => {
 
     await waitFor(() => expect(result.current.route.mode).toBe("owner"));
   });
+
+  it.each(["/pension/forecast", "/tax-tools"])(
+    "opens %s on the owner a link names, without undoing a later pick (#12187)",
+    async (path) => {
+      window.history.pushState({}, "", "/");
+      function Probe() {
+        const { selectedOwner, setSelectedOwner } = useRouteMode();
+        return (
+          <>
+            <p data-testid="owner">{selectedOwner}</p>
+            <button type="button" onClick={() => setSelectedOwner("sam")}>
+              pick sam
+            </button>
+            {/* A click, as the test setup stubs useNavigate out. */}
+            <Link to={`${path}?owner=alex`}>alex</Link>
+          </>
+        );
+      }
+      render(
+        <MemoryRouter initialEntries={["/"]}>
+          <Probe />
+        </MemoryRouter>,
+      );
+      const owner = screen.getByTestId("owner");
+
+      fireEvent.click(screen.getByRole("link", { name: "alex" }));
+      await waitFor(() => expect(owner).toHaveTextContent("alex"));
+      fireEvent.click(screen.getByRole("button", { name: "pick sam" }));
+      expect(owner).toHaveTextContent("sam");
+      // The same link again, as from the plan status on the page itself.
+      fireEvent.click(screen.getByRole("link", { name: "alex" }));
+      await waitFor(() => expect(owner).toHaveTextContent("alex"));
+    },
+  );
 });

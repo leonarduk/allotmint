@@ -348,3 +348,15 @@ def test_change_since_needs_a_snapshot_after_the_start():
     # Nothing recorded since the last brief: nothing to report.
     two = one + [_snap("2026-10-05T09:00:00+00:00", 1_200.0)]
     assert plan_verdict.change_since(two, dt.date(2026, 10, 9)) is None
+
+
+def test_change_since_passes_over_snapshots_stored_with_another_measure():
+    """The brief must not set a savings-only figure against the current measure."""
+    old = _snap("2026-10-01T09:00:00+00:00", 0.0)
+    old["verdict"]["lowest_balance_gbp"] = old["verdict"].pop("lowest_money_gbp")
+    first = _snap("2026-10-20T09:00:00+00:00", 1_500.0)
+    latest = _snap("2026-11-05T09:00:00+00:00", 1_300.0)
+
+    assert plan_verdict.change_since([old, first], dt.date(2026, 10, 9)) is None
+    change = plan_verdict.change_since([old, first, latest], dt.date(2026, 10, 9))
+    assert change["previous"]["lowest_money_gbp"] == 1_500.0

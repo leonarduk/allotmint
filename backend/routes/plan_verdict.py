@@ -46,6 +46,8 @@ class VerdictIn(BaseModel):
     end_year: Year
     #: Savings plus the pension pots that can be drawn, before any tax, at the
     #: plan's lowest point: what Pension Forecast states for it (#12119).
+    #: The older ``lowest_balance_gbp`` is deliberately not accepted: it is savings
+    #: alone. A page loaded before the rename gets a 422, which it only logs.
     lowest_money_gbp: Money
     lowest_year: Year
     starting_savings_gbp: Money

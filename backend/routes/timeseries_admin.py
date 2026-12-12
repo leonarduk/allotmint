@@ -8,15 +8,19 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
-from fastapi import APIRouter, Depends, Query, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 
-from backend.auth import get_current_user
+from backend.auth import get_active_user, oauth2_scheme, owner_access_enforced_under_disable_auth
 from backend.common.admin_cache_state import TIMESERIES_SUMMARIES, WARMING_HEADER, is_step_warming
 from backend.common.file_signature import FileSignature, file_signature
-from backend.common.instruments import METADATA_BUCKET_ENV, get_instrument_meta, instrument_meta_path
+from backend.common.instruments import (
+    METADATA_BUCKET_ENV,
+    get_instrument_meta,
+    instrument_meta_path,
+)
 from backend.config import config
 from backend.logging_setup import sanitise_log_value
-from backend.routes._admin import require_deployment_admin
+from backend.routes._admin import _is_local_without_sign_in, require_deployment_admin
 from backend.timeseries.cache import (
     _ensure_schema,
     clear_meta_timeseries_caches,
@@ -25,7 +29,23 @@ from backend.timeseries.cache import (
 )
 from backend.timeseries.ticker_validator import is_valid_ticker
 
-router = APIRouter(prefix="/timeseries", tags=["timeseries"], dependencies=[Depends(get_current_user)])
+
+async def require_signed_in_or_local(request: Request, token: str | None = Depends(oauth2_scheme)) -> str | None:
+    """Router gate: a signed-in caller, or a local run with sign-in off (#12199).
+
+    ``get_current_user`` answers 401 when sign-in is off and no local login
+    override is saved, which left Data Admin unusable on a fresh local install
+    even though :func:`require_deployment_admin` admits that caller. Only
+    ``app_env=local`` with ``disable_auth`` and no ``enforce_owner_access`` is
+    let through unidentified; every other case still needs an identity.
+    """
+    user = await get_active_user(request, token)
+    if user is None and not (_is_local_without_sign_in() and not owner_access_enforced_under_disable_auth()):
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    return user
+
+
+router = APIRouter(prefix="/timeseries", tags=["timeseries"], dependencies=[Depends(require_signed_in_or_local)])
 logger = logging.getLogger(__name__)
 
 # Summary per local parquet, reused while neither the parquet nor the
@@ -133,7 +153,11 @@ def _s3_timeseries_summaries() -> list[dict[str, Any]]:
                     continue
                 df = _ensure_schema(pd.read_parquet(io.BytesIO(body.read())))
             except (ClientError, ValueError) as exc:  # pragma: no cover - defensive
-                logger.warning("Failed to load %s from S3: %s", sanitise_log_value(key), sanitise_log_value(exc))
+                logger.warning(
+                    "Failed to load %s from S3: %s",
+                    sanitise_log_value(key),
+                    sanitise_log_value(exc),
+                )
                 continue
             if df.empty:
                 continue

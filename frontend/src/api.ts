@@ -4845,6 +4845,18 @@ export const deleteOwner = (owner: string) =>
 /** Cash movement types `POST /transactions` accepts without an instrument. */
 export type CashTransactionType = "DEPOSIT" | "WITHDRAWAL" | "INTEREST" | "FEES" | "DIVIDEND";
 
+/** What a cash movement is; the backend's `CASH_KINDS` (#12197). Omit it to leave a row unclassified. */
+export type CashKind =
+  | "personal_contribution"
+  | "tax_relief"
+  | "employer_contribution"
+  | "transfer_in"
+  | "isa_subscription"
+  | "isa_transfer_in"
+  | "withdrawal"
+  | "interest"
+  | "fee";
+
 export interface CashTransactionPayload {
   owner: string;
   account: string;
@@ -4855,6 +4867,7 @@ export interface CashTransactionPayload {
   reason: string;
   comments?: string;
   ticker?: string;
+  kind?: CashKind;
 }
 
 export interface CashTransactionUpdatePayload {
@@ -4866,6 +4879,8 @@ export interface CashTransactionUpdatePayload {
   comments?: string;
   /** Omitting this or ``comments`` clears the stored value. */
   fees?: number;
+  /** Sets or changes the row's kind; omitting it keeps the stored one, `null` clears it (#12197). */
+  kind?: CashKind | null;
 }
 
 /** Record a cash movement (no instrument) against any account (#11615). */

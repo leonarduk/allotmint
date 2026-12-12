@@ -461,6 +461,99 @@ describe("Account management page", () => {
     });
   });
 
+  describe("cash kind (#12197)", () => {
+    it("saves a new deposit as an ISA transfer in", async () => {
+      const user = userEvent.setup();
+      vi.mocked(api.createCashTransaction).mockResolvedValue({} as never);
+      renderPage();
+
+      await user.click(await screen.findByRole("button", { name: /Add transaction/i }));
+      await user.type(screen.getByLabelText("Amount (£)"), "5000");
+      await user.type(screen.getByLabelText("Reason"), "Move from other ISA");
+      await user.selectOptions(screen.getByRole("combobox", { name: "Kind" }), "isa_transfer_in");
+      await user.click(screen.getByRole("button", { name: "Save" }));
+
+      expect(api.createCashTransaction).toHaveBeenCalledWith(
+        expect.objectContaining({ type: "DEPOSIT", amount_minor: 500000, kind: "isa_transfer_in" }),
+      );
+    });
+
+    it("sends no kind when none is chosen", async () => {
+      const user = userEvent.setup();
+      vi.mocked(api.createCashTransaction).mockClear();
+      vi.mocked(api.createCashTransaction).mockResolvedValue({} as never);
+      renderPage();
+
+      await user.click(await screen.findByRole("button", { name: /Add transaction/i }));
+      await user.type(screen.getByLabelText("Amount (£)"), "10");
+      await user.type(screen.getByLabelText("Reason"), "top up");
+      await user.click(screen.getByRole("button", { name: "Save" }));
+
+      expect(vi.mocked(api.createCashTransaction).mock.calls[0][0]).not.toHaveProperty("kind");
+    });
+
+    it("shows a saved row's kind and lets it be changed", async () => {
+      const user = userEvent.setup();
+      vi.mocked(api.updateCashTransaction).mockResolvedValue({} as never);
+      vi.mocked(api.getTransactions).mockResolvedValue([{ ...rows[0], kind: "isa_subscription" }] as never);
+      renderPage();
+
+      await screen.findByText(/monthly top up/);
+      await openTransactions(user);
+      await user.click(screen.getByRole("button", { name: "Edit transaction" }));
+      const kind = screen.getByRole("combobox", { name: "Kind" });
+      expect(kind).toHaveValue("isa_subscription");
+      await user.selectOptions(kind, "isa_transfer_in");
+      await user.click(screen.getByRole("button", { name: "Save" }));
+
+      expect(api.updateCashTransaction).toHaveBeenCalledWith(
+        "alice:isa:0",
+        expect.objectContaining({ kind: "isa_transfer_in" }),
+      );
+    });
+
+    it("clears a stored kind when Not set is chosen", async () => {
+      const user = userEvent.setup();
+      vi.mocked(api.updateCashTransaction).mockClear();
+      vi.mocked(api.updateCashTransaction).mockResolvedValue({} as never);
+      vi.mocked(api.getTransactions).mockResolvedValue([{ ...rows[0], kind: "isa_subscription" }] as never);
+      renderPage();
+
+      await screen.findByText(/monthly top up/);
+      await openTransactions(user);
+      await user.click(screen.getByRole("button", { name: "Edit transaction" }));
+      await user.selectOptions(screen.getByRole("combobox", { name: "Kind" }), "");
+      await user.click(screen.getByRole("button", { name: "Save" }));
+
+      expect(api.updateCashTransaction).toHaveBeenCalledWith("alice:isa:0", expect.objectContaining({ kind: null }));
+    });
+
+    it("leaves a legacy kind outside the form's list alone on edit", async () => {
+      const user = userEvent.setup();
+      vi.mocked(api.updateCashTransaction).mockClear();
+      vi.mocked(api.updateCashTransaction).mockResolvedValue({} as never);
+      vi.mocked(api.getTransactions).mockResolvedValue([{ ...rows[0], kind: "account" }] as never);
+      renderPage();
+
+      await screen.findByText(/monthly top up/);
+      await openTransactions(user);
+      await user.click(screen.getByRole("button", { name: "Edit transaction" }));
+      await user.click(screen.getByRole("button", { name: "Save" }));
+
+      expect(vi.mocked(api.updateCashTransaction).mock.calls[0][1]).not.toHaveProperty("kind");
+    });
+
+    it("offers no kind on a withdrawal", async () => {
+      const user = userEvent.setup();
+      renderPage();
+
+      await user.click(await screen.findByRole("button", { name: /Add transaction/i }));
+      await user.selectOptions(screen.getByRole("combobox", { name: "Type" }), "WITHDRAWAL");
+
+      expect(screen.queryByRole("combobox", { name: "Kind" })).not.toBeInTheDocument();
+    });
+  });
+
   it("opens the add form above the transaction list (#11641)", async () => {
     const user = userEvent.setup();
     renderPage();

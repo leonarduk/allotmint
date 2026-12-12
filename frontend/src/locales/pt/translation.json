@@ -107,6 +107,17 @@
       "FEES": "Comissões",
       "DIVIDEND": "Dividendo"
     },
+    "kind": "Tipo",
+    "kindUnset": "Não definido (deduzido do motivo)",
+    "kindHint": "Indique o que é este depósito. Uma transferência de ISA não conta para o limite anual de subscrição.",
+    "kinds": {
+      "isa_subscription": "Subscrição ISA (dinheiro novo)",
+      "isa_transfer_in": "Transferência de ISA (de outro ISA)",
+      "personal_contribution": "Contribuição pessoal",
+      "tax_relief": "Alívio fiscal",
+      "employer_contribution": "Contribuição do empregador",
+      "transfer_in": "Transferência (de outra pensão)"
+    },
     "amountRequired": "Introduza um montante superior a zero.",
     "reasonRequired": "Adicione um motivo para esta transação.",
     "fees": "Comissões (£)",

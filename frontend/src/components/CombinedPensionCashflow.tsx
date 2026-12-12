@@ -25,7 +25,11 @@ import {
 } from '../utils/pensionCashflow';
 import { chartPoints, type ChartPoint } from '../utils/pensionCashflowChart';
 import { downloadCashflowCsv } from '../lib/pensionCashflowCsv';
-import { lumpSumEndText, savingsVerdictText } from '../lib/savingsVerdictText';
+import {
+  lumpSumEndText,
+  savingsVerdictDetail,
+  savingsVerdictText,
+} from '../lib/savingsVerdictText';
 import { planRows } from '../utils/savedPlan';
 import AnnuitySummary from './AnnuitySummary';
 import CashflowAssumptions from './CashflowAssumptions';
@@ -45,6 +49,7 @@ import {
 import PensionIncomeBreakdownTable from './PensionIncomeBreakdownTable';
 import SurvivorWhatIf from './SurvivorWhatIf';
 import EstateNote from './EstateNote';
+import HowWorkedOut from './HowWorkedOut';
 import SeverityNote, { type NoteLevel } from './SeverityNote';
 import type { IsaSavings } from '../utils/isaSavings';
 import { DEFAULT_DRAWDOWN, type Drawdown } from '../utils/drawdown';
@@ -362,6 +367,7 @@ function SavingsVerdict({
       : null;
   const endChange =
     !reliance && without ? lumpSumEndText(t, rows, without, formatMoney) : null;
+  const detail = savingsVerdictDetail(t, rows, formatMoney);
   return (
     <div
       id="savings-verdict"
@@ -405,6 +411,14 @@ function SavingsVerdict({
         </p>
       )}
       {endChange && <p data-testid="lump-sum-end">{endChange}</p>}
+      {detail.length > 0 && (
+        <HowWorkedOut
+          figure={t('planStatus.heading')}
+          testId="savings-verdict-working"
+        >
+          {() => <p>{detail.join(' ')}</p>}
+        </HowWorkedOut>
+      )}
     </div>
   );
 }

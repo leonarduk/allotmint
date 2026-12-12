@@ -4785,8 +4785,7 @@
     "truncated": "Preview truncated; showing only the first part of the file."
   },
   "returnComparison": {
-    "title": "Return Comparison – {{owner}}",
-    "timeframe": "Timeframe:",
+    "heading": "Return Comparison – {{period}}",
     "portfolioCagr": "Portfolio CAGR: {{value}}",
     "cagrBasis": "Price only, on today's holdings: how they would have performed over the period, excluding dividends and interest. It differs from the Time-Weighted Return on the Performance page, which follows the holdings you actually held and includes both.",
     "cashApy": "Recorded interest rate on today's cash: {{value}}"

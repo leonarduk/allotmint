@@ -56,7 +56,7 @@ const build = (
 ) =>
   buildAccountFreshness({
     accounts: [acct],
-    transactions: new Map([['alice', transactions]]),
+    transactions: new Map([['alice', latestTransactionDates(transactions, TODAY)]]),
     runs,
     staleAfterDays: 45,
     today: TODAY,

@@ -79,10 +79,11 @@ const readSavings = (plan: PlanInput) =>
 
 /**
  * The money at the plan's lowest point: savings plus the pension pots that can
- * be drawn that year, before any tax, the figure Pension Forecast gives for it.
+ * be drawn that year, before any tax. Pension Forecast states it only when it
+ * is tighter than the first year; it is tracked either way, so it still moves.
  */
-const moneyAtLowest = ({ lowestMoney }: SavingsOutlook) =>
-  lowestMoney.savings + lowestMoney.pots;
+const moneyAtLowest = ({ tightest }: SavingsOutlook) =>
+  tightest.savings + tightest.pots;
 
 /** The verdict's figures, from the same outlook Pension Forecast shows. */
 export function verdictFigures(
@@ -95,7 +96,7 @@ export function verdictFigures(
     run_out_year: outlook.runOutYear,
     end_year: rows[rows.length - 1].year,
     lowest_money_gbp: moneyAtLowest(outlook),
-    lowest_year: outlook.lowestMoney.year,
+    lowest_year: outlook.tightest.year,
     starting_savings_gbp: savingsOf(plan),
     pension_pots_gbp: plan.people.reduce(
       (sum, person) => sum + (person.forecast.pension_pot_gbp ?? 0),

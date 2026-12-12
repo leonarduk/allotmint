@@ -237,8 +237,8 @@ describe('splitting the verdict change by cause (#12079)', () => {
       run_out_year: outlook!.runOutYear,
       // The page's lowest point: savings plus the pots that can be drawn.
       lowest_money_gbp:
-        outlook!.lowestMoney.savings + outlook!.lowestMoney.pots,
-      lowest_year: outlook!.lowestMoney.year,
+        outlook!.tightest.savings + outlook!.tightest.pots,
+      lowest_year: outlook!.tightest.year,
       starting_savings_gbp: 45_000,
       pension_pots_gbp: 412_000,
     });

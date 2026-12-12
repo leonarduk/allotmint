@@ -3614,7 +3614,19 @@
       "download": "Szenario-JSON herunterladen",
       "description": "Die exportierte Datei fasst die ausgewählten Portfolios und alle benutzerdefinierten Anpassungen zusammen, damit Sie das Szenario an anderer Stelle erneut laden können."
     },
-    "stressOwner": "Portfolio für den Stresstest:"
+    "stressOwner": "Portfolio für den Stresstest:",
+    "saved": {
+      "title": "Gespeicherte Szenarien",
+      "name": "Name des Szenarios",
+      "save": "Auf dem Server speichern",
+      "load": "Laden",
+      "delete": "Löschen",
+      "include": "Im Stresstest anzeigen",
+      "empty": "Noch keine gespeicherten Szenarien.",
+      "warning": "Hypothetisch: Gespeicherte Szenarien verändern nie Ihre echten Bestände oder Transaktionen.",
+      "savedToast": "Gespeichert: {{name}}",
+      "loadedToast": "Geladen: {{name}}"
+    }
   },
   "virtualPortfolio": {
     "status": {
@@ -5866,7 +5878,8 @@
     "batchTitle": "Ihr Portfolio über die passenden Ereignisse",
     "batchFootnote": "Portfoliorendite ab jedem Ereignisdatum. „Details“ öffnet den vollständigen Strategievergleich für dieses Ereignis.",
     "details": "Details",
-    "detailsAria": "Strategien für {{name}} anzeigen"
+    "detailsAria": "Strategien für {{name}} anzeigen",
+    "scenarioHypothetical": "Hypothetisches gespeichertes Szenario, nicht Ihre Bestände. Reine Kursrückrechnung der gespeicherten Positionen."
   },
   "assetClasses": {
     "equity": "Aktien",

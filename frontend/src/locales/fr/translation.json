@@ -3614,7 +3614,19 @@
       "download": "Télécharger le JSON du scénario",
       "description": "Le fichier exporté résume les portefeuilles sélectionnés et les ajustements personnalisés afin que vous puissiez recharger le scénario ailleurs."
     },
-    "stressOwner": "Portefeuille pour le test de résistance :"
+    "stressOwner": "Portefeuille pour le test de résistance :",
+    "saved": {
+      "title": "Scénarios enregistrés",
+      "name": "Nom du scénario",
+      "save": "Enregistrer sur le serveur",
+      "load": "Charger",
+      "delete": "Supprimer",
+      "include": "Afficher dans le test de résistance",
+      "empty": "Aucun scénario enregistré pour l'instant.",
+      "warning": "Hypothétique : les scénarios enregistrés ne modifient jamais vos avoirs ni vos transactions réels.",
+      "savedToast": "Enregistré : {{name}}",
+      "loadedToast": "Chargé : {{name}}"
+    }
   },
   "virtualPortfolio": {
     "status": {
@@ -5866,7 +5878,8 @@
     "batchTitle": "Votre portefeuille sur les événements correspondants",
     "batchFootnote": "Rendement du portefeuille depuis chaque date. Détails ouvre la comparaison complète des stratégies pour cet événement.",
     "details": "Détails",
-    "detailsAria": "Afficher les stratégies pour {{name}}"
+    "detailsAria": "Afficher les stratégies pour {{name}}",
+    "scenarioHypothetical": "Scénario enregistré hypothétique, pas vos avoirs réels. Rejeu sur les prix seuls des positions enregistrées."
   },
   "assetClasses": {
     "equity": "Actions",

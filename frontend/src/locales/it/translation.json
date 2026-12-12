@@ -3614,7 +3614,19 @@
       "download": "Scarica JSON dello scenario",
       "description": "Il file esportato riassume i portafogli selezionati e le eventuali modifiche personalizzate, così puoi ricaricare lo scenario altrove."
     },
-    "stressOwner": "Portafoglio per lo stress test:"
+    "stressOwner": "Portafoglio per lo stress test:",
+    "saved": {
+      "title": "Scenari salvati",
+      "name": "Nome dello scenario",
+      "save": "Salva sul server",
+      "load": "Carica",
+      "delete": "Elimina",
+      "include": "Mostra nello stress test",
+      "empty": "Nessuno scenario salvato.",
+      "warning": "Ipotetico: gli scenari salvati non modificano mai le posizioni o le transazioni reali.",
+      "savedToast": "Salvato: {{name}}",
+      "loadedToast": "Caricato: {{name}}"
+    }
   },
   "virtualPortfolio": {
     "status": {
@@ -5866,7 +5878,8 @@
     "batchTitle": "Il tuo portafoglio sugli eventi corrispondenti",
     "batchFootnote": "Rendimento del portafoglio da ogni data. Dettagli apre il confronto completo delle strategie per quell’evento.",
     "details": "Dettagli",
-    "detailsAria": "Mostra le strategie per {{name}}"
+    "detailsAria": "Mostra le strategie per {{name}}",
+    "scenarioHypothetical": "Scenario salvato ipotetico, non le vostre posizioni reali. Riesecuzione basata solo sui prezzi delle posizioni salvate."
   },
   "assetClasses": {
     "equity": "Azioni",

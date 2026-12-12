@@ -62,6 +62,8 @@ import type {
   StrategyList,
   StrategyRiskReturn,
   StrategyStressResult,
+  SavedScenario,
+  SavedScenarioHolding,
   Sleeve,
   SleeveInput,
   SleeveList,
@@ -3138,13 +3140,41 @@ export const applyStrategy = (owner: string, id: string) =>
 /** Replay a historical event against every strategy and the owner's portfolio (#9824). */
 export const runStrategyStress = (
   owner: string,
-  request: { event_id?: string; date?: string; horizons: string[] },
+  request: {
+    event_id?: string;
+    date?: string;
+    horizons: string[];
+    /** Saved what-if portfolios to show beside the portfolio (#12206). */
+    scenario_ids?: string[];
+  },
 ) =>
   fetchJson<StrategyStressResult>(`${strategiesUrl(owner)}/stress`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(request),
   });
+
+const scenariosUrl = (owner: string, id?: string) =>
+  [`${API_BASE}/scenarios/${encodeURIComponent(owner)}`, id && encodeURIComponent(id)]
+    .filter(Boolean)
+    .join("/");
+
+/** Saved what-if portfolios of an owner (#12206). Hypothetical, never real holdings. */
+export const listSavedScenarios = (owner: string) =>
+  fetchJson<{ scenarios: SavedScenario[] }>(scenariosUrl(owner));
+
+export const saveScenario = (
+  owner: string,
+  body: { name: string; holdings: SavedScenarioHolding[] },
+) =>
+  fetchJson<SavedScenario>(scenariosUrl(owner), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+
+export const deleteSavedScenario = (owner: string, id: string) =>
+  fetchJson<{ status: string; id: string }>(scenariosUrl(owner, id), { method: "DELETE" });
 
 const sleevesUrl = (owner: string, ...parts: string[]) =>
   [`${API_BASE}/sleeves/${encodeURIComponent(owner)}`, ...parts.map(encodeURIComponent)].join("/");

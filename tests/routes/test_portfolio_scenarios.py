@@ -6,7 +6,7 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from backend.common import strategy_stress
+from backend.common import portfolio_scenarios, strategy_stress
 from backend.common.errors import OwnerNotFoundError
 from backend.routes import portfolio_scenarios as scenarios_route
 from backend.routes import strategies as strategies_route
@@ -139,3 +139,68 @@ def test_scenario_with_no_priced_holdings_has_empty_return_not_an_error():
     row = strategy_stress.scenario_result(scenario, {"date": "2020-02-19"}, {"1m": 30})
     assert row["baseline_total_value_gbp"] == 0.0
     assert row["horizons"]["1m"]["return_pct"] is None
+
+
+def test_non_list_file_is_409(client):
+    (client.accounts / "alex" / "scenarios.json").write_text('{"a": 1}')
+    assert client.get("/scenarios/alex").status_code == 409
+    assert client.get("/scenarios/alex/scn-x").status_code == 409
+    assert client.delete("/scenarios/alex/scn-x").status_code == 409
+    assert client.put("/scenarios/alex/scn-x", json={"name": "n"}).status_code == 409
+
+
+def test_unreadable_file_blocks_stress_with_scenarios(client):
+    (client.accounts / "alex" / "scenarios.json").write_text("{bad")
+    resp = client.post("/strategies/alex/stress", json={"date": "2020-02-19", "scenario_ids": ["scn-1"]})
+    assert resp.status_code == 409
+
+
+def test_unknown_scenario_id_is_404_on_get_put_delete(client):
+    assert client.get("/scenarios/alex/scn-nope").status_code == 404
+    assert client.put("/scenarios/alex/scn-nope", json={"name": "n"}).status_code == 404
+    assert client.delete("/scenarios/alex/scn-nope").status_code == 404
+
+
+@pytest.mark.parametrize(
+    "holdings",
+    [
+        "not a list",
+        ["not an object"],
+        [{"ticker": "A", "units": 1}] * 501,
+    ],
+)
+def test_rejects_malformed_holdings(client, holdings):
+    assert client.post("/scenarios/alex", json={"name": "ok", "holdings": holdings}).status_code in (400, 422)
+
+
+def test_update_replaces_holdings_and_base_owners_and_leaves_others_alone(client):
+    first = _create(client, "A")
+    other = _create(client, "B")
+    resp = client.put(
+        f"/scenarios/alex/{first['id']}",
+        json={"holdings": [{"ticker": "x", "units": 2, "market_value_gbp": 10}], "base_owners": ["alex"]},
+    )
+    assert resp.status_code == 200
+    assert resp.json()["holdings"][0]["ticker"] == "X"
+    assert resp.json()["base_owners"] == ["alex"]
+    assert client.get(f"/scenarios/alex/{other['id']}").json()["name"] == "B"
+    assert client.put(f"/scenarios/alex/{first['id']}", json={"holdings": [{"ticker": ""}]}).status_code == 400
+    renamed = client.put(f"/scenarios/alex/{other['id']}", json={"name": "B2"})
+    assert renamed.json()["name"] == "B2"
+    assert client.get(f"/scenarios/alex/{first['id']}").json()["base_owners"] == ["alex"]
+
+
+def test_scenario_limit(client):
+    for i in range(20):
+        _create(client, f"S{i}")
+    resp = client.post("/scenarios/alex", json={"name": "one too many", "holdings": []})
+    assert resp.status_code == 400
+
+
+@pytest.mark.parametrize(
+    "raw",
+    ["nope", ["nope"], [{"ticker": "A", "units": float("inf")}], [{"ticker": "A", "units": float("nan")}]],
+)
+def test_clean_holdings_rejects_bad_shapes_and_non_finite_numbers(raw):
+    with pytest.raises(ValueError):
+        portfolio_scenarios.clean_holdings(raw)

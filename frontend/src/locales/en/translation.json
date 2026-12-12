@@ -399,8 +399,8 @@
   },
   "dataFreshness": {
     "title": "Data as of",
-    "rule_one": "Flags an account with no holding update or transaction in the last {{count}} day, or with no statement reconciliation on record.",
-    "rule_other": "Flags an account with no holding update or transaction in the last {{count}} days, or with no statement reconciliation on record.",
+    "rule_one": "Flags an account with no holding update, transaction or balance check in the last {{count}} day, or with no statement reconciliation or balance check on record.",
+    "rule_other": "Flags an account with no holding update, transaction or balance check in the last {{count}} days, or with no statement reconciliation or balance check on record.",
     "flaggedCount_one": "{{count}} account is flagged.",
     "flaggedCount_other": "{{count}} accounts are flagged.",
     "noneFlagged": "No account is flagged.",
@@ -413,16 +413,17 @@
     "updateAria": "Update {{account}}",
     "reconcile": "Reconcile",
     "reconcileAria": "Reconcile a statement for {{account}}",
-    "dismiss": "Don't flag",
-    "dismissAria": "Don't flag {{account}}",
-    "dismissed": "Not flagged",
-    "restore": "Flag again",
-    "restoreAria": "Flag {{account}} again",
+    "balanceCheck": "Balance checked today",
+    "balanceCheckAria": "Balance checked today for {{account}}",
+    "balanceQuestion": "Recorded balance: {{amount}}. Does it match what your provider shows?",
+    "balanceMatches": "Yes, it matches",
+    "balanceFailed": "The check could not be saved.",
+    "byBalance": "{{date}} (balance)",
     "columns": {
       "account": "Account",
       "holdings": "Holdings updated",
       "transaction": "Latest transaction",
-      "reconciled": "Last reconciled",
+      "reconciled": "Last checked",
       "status": "Status"
     }
   },
@@ -6808,12 +6809,14 @@
       "noBudget": "No budget is saved, so the forecast assumes spending of {{amount}} a month.",
       "noStatePension": "No State Pension forecast is saved for {{name}}, so the forecast assumes the full new State Pension of {{amount}} a year.",
       "unreadRecords": "{{name}} has pension records the forecast does not read.",
-      "account": "{{account}}: {{flags}}. Holdings updated {{updated}}, latest transaction {{transaction}}, last reconciled {{reconciled}}.",
+      "account": "{{account}}: {{flags}}. Holdings updated {{updated}}, latest transaction {{transaction}}, last checked {{checked}}.",
       "contributionsBelow": "{{name}}'s recorded pension contributions this tax year ({{recorded}}) are below the plan to date ({{planned}}).",
       "unknownCharges_one": "{{count}} of {{total}} holdings in the planners' accounts has no fund charge recorded.",
       "unknownCharges_other": "{{count}} of {{total}} holdings in the planners' accounts have no fund charge recorded.",
       "readinessMissing": "The retirement readiness test has not been run.",
-      "readinessStale": "The retirement readiness test (run {{date}}) used different inputs from the saved plan."
+      "readinessStale": "The retirement readiness test (run {{date}}) used different inputs from the saved plan.",
+      "neverChecked_one": "{{count}} account has never been checked against a statement.",
+      "neverChecked_other": "{{count}} accounts have never been checked against a statement."
     },
     "links": {
       "recordContribution": "Record what was paid in",
@@ -6824,7 +6827,8 @@
       "accounts": "See accounts",
       "charges": "See fund charges",
       "setup": "Open setup",
-      "timeline": "See key dates"
+      "timeline": "See key dates",
+      "dataAsOf": "See Data as of"
     },
     "infoOnly": "Information only: the forecast's own result on the saved settings, not advice.",
     "note": {

@@ -179,6 +179,11 @@ transactions. It is the only place the app creates accounts.
   again on this page. It still counts in past performance, transactions and the
   ISA allowance. A date before the account's last transaction is refused (400). Only an empty account can be closed (409 otherwise), so closing
   never changes a total, and no interest is generated on a closed account.
+- **Balance check** — `POST /accounts/{owner}/{account}/balance-check`
+  (optional `checked_date`, default today) stores `balance_checked` on the
+  account, from "Balance checked today" in the Dashboard's Data as of table. It
+  clears that account's out-of-date and never-reconciled flags, the former
+  until the date is older than `data_stale_after_days`.
 - **Transactions** — add, edit and delete cash rows on any account; trades can
   be added, edited and deleted on accounts that are not cash ISAs.
 - **Providers** — the bank, platform or pension company holding an account. The

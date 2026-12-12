@@ -4729,6 +4729,17 @@ export const closeAccount = (owner: string, account: string, closedDate: string)
 export const reopenAccount = (owner: string, account: string) =>
   fetchJson<AccountClosureResponse>(accountClosureUrl(owner, account, "reopen"), { method: "POST" });
 
+/** Store that the recorded balance matched the provider on `checkedDate` (#12183). */
+export const recordBalanceCheck = (owner: string, account: string, checkedDate: string) =>
+  fetchJson<{ owner: string; account: string; balance_checked: string }>(
+    `${API_BASE}/accounts/${encodeURIComponent(owner)}/${encodeURIComponent(account)}/balance-check`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ checked_date: checkedDate }),
+    },
+  );
+
 export interface DeleteAccountResponse {
   status: string;
   owner: string;

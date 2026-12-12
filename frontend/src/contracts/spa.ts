@@ -133,6 +133,7 @@ export const accountContractSchema = z
     interest_day: nullableString.optional(),
     provider_id: nullableString,
     closed_date: nullableString.optional(),
+    balance_checked: nullableString.optional(),
   })
   .strict();
 

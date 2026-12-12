@@ -115,7 +115,8 @@ describe('plan data gaps (#12071)', () => {
         owner,
         account: { account_type: 'isa' },
         stale,
-        neverReconciled: true,
+        // The out-of-date one was checked once; the other never (#12183).
+        neverReconciled: !stale,
       }) as unknown as NonNullable<PlanGapInputs['accounts']>[number];
     const charged = {
       accounts: [
@@ -152,8 +153,25 @@ describe('plan data gaps (#12071)', () => {
       'staleAccount:old',
       'datesUnchecked',
       'readinessMissing',
-      'staleAccount:never',
+      'neverChecked',
       'unknownCharges',
+    ]);
+  });
+
+  it('ranks the never-checked line by its most urgent account (#12183)', () => {
+    const rows = [false, true].map(
+      (stale) =>
+        ({
+          owner: 'alex',
+          account: { account_type: 'isa' },
+          stale,
+          neverReconciled: true,
+        }) as unknown as NonNullable<PlanGapInputs['accounts']>[number]
+    );
+
+    expect(planGaps({ ...base, accounts: rows, readiness: null })).toEqual([
+      { kind: 'neverChecked', count: 2, stale: true },
+      expect.objectContaining({ kind: 'readinessMissing' }),
     ]);
   });
 

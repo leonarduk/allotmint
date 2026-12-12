@@ -228,6 +228,8 @@ class AccountContract(SpaContractBase):
     provider_id: str | None = None
     # Set once the account is closed (#12161).
     closed_date: str | None = None
+    # The day the owner last confirmed the recorded balance (#12183).
+    balance_checked: str | None = None
 
 
 class PortfolioContract(SpaContractBase):

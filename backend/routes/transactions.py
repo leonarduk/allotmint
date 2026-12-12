@@ -34,6 +34,7 @@ from backend.common.account_holdings import (
     read_store_holdings,
 )
 from backend.common.account_identity import (
+    BALANCE_CHECKED_FIELD,
     CASH_ISA_KIND,
     CLOSED_DATE_FIELD,
     DISPLAY_NAME_MAX_LENGTH,
@@ -607,6 +608,12 @@ class AccountUpdate(BaseModel):
     cash_balance: float | None = Field(default=None, ge=0, le=CASH_BALANCE_MAX, allow_inf_nan=False)
 
     model_config = ConfigDict(extra="forbid")
+
+
+class BalanceCheck(BaseModel):
+    """Body of ``POST /accounts/{owner}/{account}/balance-check`` (#12183)."""
+
+    checked_date: Optional[_Date] = None
 
 
 class AccountClose(BaseModel):
@@ -2904,6 +2911,36 @@ def reopen_account(
 ) -> dict[str, Any]:
     """Undo :func:`close_account`; reopening an open account changes nothing."""
     return _set_closed_date(request, owner, account, identity, None)
+
+
+@router.post("/accounts/{owner}/{account}/balance-check")
+def record_balance_check(
+    request: Request,
+    owner: str,
+    account: str,
+    payload: BalanceCheck,
+    identity: str | None = Depends(get_active_user),
+) -> dict[str, Any]:
+    """Store the day the recorded balance was confirmed against the provider (#12183).
+
+    Only that date changes: holdings, ledger and ``last_updated`` are left as
+    they are. ``checked_date`` defaults to today. Returns 404 for an unknown
+    account, 400 for a future date and 409 if the file cannot be read. The
+    caller must be authorised for ``owner``.
+    """
+    checked = payload.checked_date or date.today()
+    _reject_future_date(checked)
+    owner = _validate_component(owner, "owner")
+    _ensure_owners_access(request, identity, [owner])
+    account = _validate_component(account, "account")
+    store = _require_writable_store(request)
+    filename = _account_filename(store, owner, account)
+    with store.edit_document(owner, filename, default={}, trailing_newline=True) as document:
+        # An unreadable file arrives as the empty default; raising leaves it unwritten.
+        if not document:
+            raise HTTPException(status_code=409, detail="Account file could not be read")
+        document[BALANCE_CHECKED_FIELD] = checked.isoformat()
+    return {"owner": owner, "account": filename.removesuffix(".json"), BALANCE_CHECKED_FIELD: checked.isoformat()}
 
 
 @router.post("/accounts/{owner}/{account}/interest/generate")

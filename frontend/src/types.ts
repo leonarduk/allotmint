@@ -135,6 +135,8 @@ export type Account = {
   provider_id?: string | null;
   /** ISO date the account was closed; absent while it is open (#12161). */
   closed_date?: string | null;
+  /** ISO date the recorded balance was last confirmed by the owner (#12183). */
+  balance_checked?: string | null;
   currency: string;
   last_updated?: string | null;
   value_estimate_gbp: number;

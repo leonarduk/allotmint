@@ -120,6 +120,26 @@ describe('buildAccountFreshness', () => {
     expect(row).toMatchObject({ stale: false, neverReconciled: true });
   });
 
+  it('counts a balance check like a reconciliation (#12183)', () => {
+    const row = build(account('2026-01-01', { balance_checked: '2026-06-29' }));
+
+    expect(row).toMatchObject({
+      stale: false,
+      neverReconciled: false,
+      balanceChecked: '2026-06-29',
+      lastChecked: '2026-06-29',
+    });
+  });
+
+  it('flags an old balance check as stale, and ignores a future one', () => {
+    expect(
+      build(account('2026-01-01', { balance_checked: '2026-01-02' }))
+    ).toMatchObject({ stale: true, neverReconciled: false });
+    expect(
+      build(account('2026-01-01', { balance_checked: '2026-07-15' }))
+    ).toMatchObject({ balanceChecked: null, neverReconciled: true });
+  });
+
   it('flags an account with no dates at all as stale', () => {
     expect(build(account(null)).stale).toBe(true);
   });

@@ -405,8 +405,8 @@
   },
   "dataFreshness": {
     "title": "Dati aggiornati al",
-    "rule_one": "Segnala un conto senza aggiornamenti delle posizioni né transazioni nell'ultimo {{count}} giorno, o senza alcuna riconciliazione di estratto registrata.",
-    "rule_other": "Segnala un conto senza aggiornamenti delle posizioni né transazioni negli ultimi {{count}} giorni, o senza alcuna riconciliazione di estratto registrata.",
+    "rule_one": "Segnala un conto senza aggiornamento delle posizioni, transazione o verifica del saldo da {{count}} giorno, o senza alcuna riconciliazione di estratto conto o verifica del saldo registrata.",
+    "rule_other": "Segnala un conto senza aggiornamento delle posizioni, transazione o verifica del saldo da {{count}} giorni, o senza alcuna riconciliazione di estratto conto o verifica del saldo registrata.",
     "flaggedCount_one": "{{count}} conto è segnalato.",
     "flaggedCount_other": "{{count}} conti sono segnalati.",
     "noneFlagged": "Nessun conto è segnalato.",
@@ -419,16 +419,17 @@
     "updateAria": "Aggiorna {{account}}",
     "reconcile": "Riconcilia",
     "reconcileAria": "Riconcilia un estratto per {{account}}",
-    "dismiss": "Non segnalare",
-    "dismissAria": "Non segnalare {{account}}",
-    "dismissed": "Non segnalato",
-    "restore": "Segnala di nuovo",
-    "restoreAria": "Segnala di nuovo {{account}}",
+    "balanceCheck": "Saldo verificato oggi",
+    "balanceCheckAria": "Saldo verificato oggi per {{account}}",
+    "balanceQuestion": "Saldo registrato: {{amount}}. Corrisponde a quello mostrato dal tuo fornitore?",
+    "balanceMatches": "Sì, corrisponde",
+    "balanceFailed": "Impossibile salvare la verifica.",
+    "byBalance": "{{date}} (saldo)",
     "columns": {
       "account": "Conto",
       "holdings": "Posizioni aggiornate",
       "transaction": "Ultima transazione",
-      "reconciled": "Ultima riconciliazione",
+      "reconciled": "Ultima verifica",
       "status": "Stato"
     }
   },
@@ -6815,12 +6816,14 @@
       "noBudget": "Non c'è un bilancio salvato, quindi la previsione presume una spesa di {{amount}} al mese.",
       "noStatePension": "Non c'è una previsione della pensione statale salvata per {{name}}, quindi la previsione presume la nuova pensione statale piena di {{amount}} all'anno.",
       "unreadRecords": "{{name}} ha documenti pensionistici che la previsione non legge.",
-      "account": "{{account}}: {{flags}}. Posizioni aggiornate: {{updated}}, ultima transazione: {{transaction}}, ultima riconciliazione: {{reconciled}}.",
+      "account": "{{account}}: {{flags}}. Posizioni aggiornate {{updated}}, ultima transazione {{transaction}}, ultima verifica {{checked}}.",
       "contributionsBelow": "I contributi pensionistici registrati di {{name}} in questo anno fiscale ({{recorded}}) sono inferiori al piano fino a oggi ({{planned}}).",
       "unknownCharges_one": "{{count}} posizione su {{total}} nei conti di chi pianifica non ha commissioni del fondo registrate.",
       "unknownCharges_other": "{{count}} posizioni su {{total}} nei conti di chi pianifica non hanno commissioni del fondo registrate.",
       "readinessMissing": "Il test di preparazione alla pensione non è stato eseguito.",
-      "readinessStale": "Il test di preparazione alla pensione (eseguito il {{date}}) ha usato dati diversi dal piano salvato."
+      "readinessStale": "Il test di preparazione alla pensione (eseguito il {{date}}) ha usato dati diversi dal piano salvato.",
+      "neverChecked_one": "{{count}} conto non è mai stato confrontato con un estratto conto.",
+      "neverChecked_other": "{{count}} conti non sono mai stati confrontati con un estratto conto."
     },
     "links": {
       "recordContribution": "Registra quanto è stato versato",
@@ -6831,7 +6834,8 @@
       "accounts": "Vedi conti",
       "charges": "Vedi commissioni dei fondi",
       "setup": "Apri la configurazione",
-      "timeline": "Vedi le date chiave"
+      "timeline": "Vedi le date chiave",
+      "dataAsOf": "Vedi «Dati aggiornati al»"
     },
     "infoOnly": "Solo a scopo informativo: il risultato della previsione con le impostazioni salvate, non una consulenza.",
     "note": {

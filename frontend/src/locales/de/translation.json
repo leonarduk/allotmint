@@ -3225,7 +3225,20 @@
       "copy": "Angezeigte Zeilen kopieren",
       "copied": "Kopiert",
       "copyFailed": "Kopieren fehlgeschlagen",
-      "noMatches": "Keine Zeilen entsprechen dem Filter."
+      "noMatches": "Keine Zeilen entsprechen dem Filter.",
+      "quick": {
+        "slow": "Langsame Anfragen",
+        "errors": "Fehler"
+      },
+      "col": {
+        "time": "Zeit",
+        "level": "Level",
+        "event": "Ereignis",
+        "path": "Pfad",
+        "status": "Status",
+        "duration": "Dauer (ms)",
+        "message": "Nachricht"
+      }
     },
     "online": "Online",
     "onlineNo": "Nein",

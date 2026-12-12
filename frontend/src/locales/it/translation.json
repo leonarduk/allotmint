@@ -3225,7 +3225,20 @@
       "copy": "Copia le righe mostrate",
       "copied": "Copiato",
       "copyFailed": "Impossibile copiare",
-      "noMatches": "Nessuna riga corrisponde al filtro."
+      "noMatches": "Nessuna riga corrisponde al filtro.",
+      "quick": {
+        "slow": "Richieste lente",
+        "errors": "Errori"
+      },
+      "col": {
+        "time": "Ora",
+        "level": "Livello",
+        "event": "Evento",
+        "path": "Percorso",
+        "status": "Stato",
+        "duration": "Durata (ms)",
+        "message": "Messaggio"
+      }
     },
     "online": "Online",
     "onlineNo": "NO",

@@ -202,13 +202,9 @@ function LogOutput({
   useEffect(() => {
     if (ref.current) ref.current.scrollTop = ref.current.scrollHeight;
   }, [loaded]);
-  if (!total || !lines.length) {
-    return (
-      <p className="text-sm">
-        {t(total ? 'support.logs.noMatches' : 'support.logs.empty')}
-      </p>
-    );
-  }
+  const message = lines.length
+    ? null
+    : t(total ? 'support.logs.noMatches' : 'support.logs.empty');
   return (
     <div
       ref={ref}
@@ -216,22 +212,25 @@ function LogOutput({
       aria-label={t('support.logs.title')}
       className="max-h-80 overflow-auto rounded bg-black/5 text-xs"
     >
-      <table className="w-full text-left">
-        <thead>
-          <tr>
-            {COLUMNS.map(([key, label]) => (
-              <th key={key} className="px-2 py-1">
-                {t(`support.logs.col.${label}`)}
-              </th>
+      {message && <p className="p-3">{message}</p>}
+      {!message && (
+        <table className="w-full text-left">
+          <thead>
+            <tr>
+              {COLUMNS.map(([key, label]) => (
+                <th key={key} className="px-2 py-1">
+                  {t(`support.logs.col.${label}`)}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {lines.map((line) => (
+              <LogRow key={line.index} line={line} />
             ))}
-          </tr>
-        </thead>
-        <tbody>
-          {lines.map((line) => (
-            <LogRow key={line.index} line={line} />
-          ))}
-        </tbody>
-      </table>
+          </tbody>
+        </table>
+      )}
     </div>
   );
 }

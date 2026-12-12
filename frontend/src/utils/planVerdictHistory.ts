@@ -8,6 +8,7 @@ import {
   type PlanVerdictFigures,
   type PlanVerdictFlows,
   type PlanVerdictPart,
+  type PlanVerdictSnapshot,
 } from '../api';
 import { wholePoundParts, type VerdictChange } from '../lib/planVerdictChange';
 import type { Drawdown } from './drawdown';
@@ -337,45 +338,58 @@ async function changeFrom(
   };
 }
 
-/**
- * Compare the saved plan's verdict with the last visit's, then store this
- * one. Returns the change to show, or null when there is no earlier verdict
- * (or no verdict at all). Never rejects: a failure is logged and the visit
- * just shows no change.
- */
-export async function trackPlanVerdict(
-  saved: SavedPlan,
-  deps: SplitDeps = defaultDeps()
-): Promise<VerdictChange | null> {
-  if (saved.kind !== 'ready' || !saved.plan) return null;
-  const figures = verdictFigures(saved.plan, deps.today);
-  if (!figures) return null;
-  let change: VerdictChange | null = null;
-  try {
-    change = await changeFrom(
-      await getPlanVerdictBaseline(saved.owner),
-      saved.plan,
-      figures,
-      deps
-    );
-  } catch (err) {
-    console.warn('Earlier retirement verdict unavailable', err);
-  }
-  const record: PlanVerdictChangeRecord | null = change
+/** What a visit compared with and stored, for the digest's own lines (#12188). */
+export type TrackedVisit = {
+  /** Null on a first visit; undefined when the earlier one could not be read. */
+  baseline: PlanVerdictSnapshot | null | undefined;
+  snapshot: Parameters<typeof recordPlanVerdict>[1];
+};
+
+/** The stored form of a change; none when the amounts could not be compared. */
+const changeRecord = (
+  change: VerdictChange | null
+): PlanVerdictChangeRecord | null =>
+  change && change.change_gbp !== null
     ? {
         previous_recorded_at: change.since,
         change_gbp: change.change_gbp,
         parts_gbp: change.parts_gbp,
       }
     : null;
+
+/**
+ * Compare the saved plan's verdict with the last visit's, then store this
+ * one. Returns the change to show, or null when there is no earlier verdict
+ * (or no verdict at all). `onTracked` is told what was compared and stored.
+ * Never rejects: a failure is logged and the visit just shows no change.
+ */
+export async function trackPlanVerdict(
+  saved: SavedPlan,
+  deps: SplitDeps = defaultDeps(),
+  onTracked?: (visit: TrackedVisit) => void
+): Promise<VerdictChange | null> {
+  if (saved.kind !== 'ready' || !saved.plan) return null;
+  const figures = verdictFigures(saved.plan, deps.today);
+  if (!figures) return null;
+  let change: VerdictChange | null = null;
+  let baseline: TrackedVisit['baseline'];
   try {
-    await recordPlanVerdict(saved.owner, {
-      verdict: figures,
-      inputs: storedInputs(saved.plan, saved.requests),
-      change: record,
-    });
+    const found = await getPlanVerdictBaseline(saved.owner);
+    baseline = found.baseline;
+    change = await changeFrom(found, saved.plan, figures, deps);
+  } catch (err) {
+    console.warn('Earlier retirement verdict unavailable', err);
+  }
+  const snapshot = {
+    verdict: figures,
+    inputs: storedInputs(saved.plan, saved.requests),
+    change: changeRecord(change),
+  };
+  try {
+    await recordPlanVerdict(saved.owner, snapshot);
   } catch (err) {
     console.warn('Could not store the retirement verdict', err);
   }
+  onTracked?.({ baseline, snapshot });
   return change;
 }

@@ -16,7 +16,8 @@ vi.mock('@/api', () => mocks);
 
 import { SinceLastVisitDigest } from '@/components/SinceLastVisitDigest';
 import { LAST_VISIT_KEY_PREFIX } from '@/lib/lastVisitStore';
-import { publishPlanVerdictChange } from '@/lib/planVerdictFeed';
+import { publishPlanSinceVisit } from '@/lib/planVerdictFeed';
+import { MENU_VIEW_STORAGE_KEY } from '@/lib/menuView';
 
 const DAY = 24 * 60 * 60 * 1000;
 const KEY = `${LAST_VISIT_KEY_PREFIX}family`;
@@ -59,7 +60,7 @@ describe('SinceLastVisitDigest', () => {
 
   afterEach(() => {
     vi.clearAllMocks();
-    publishPlanVerdictChange(null);
+    publishPlanSinceVisit(null);
   });
 
   describe('without a signed-in user (localStorage)', () => {
@@ -125,52 +126,104 @@ describe('SinceLastVisitDigest', () => {
       expect(card).toHaveTextContent(i18n.t('sinceLastVisit.nothingChanged', { days: 7 }));
     });
 
-    it('adds how the retirement plan verdict moved, once the plan status has it (#12079)', async () => {
+    const planFirst = (card: HTMLElement) => {
+      const heading = card.querySelector('h2');
+      expect(heading?.nextElementSibling).toBe(
+        screen.getByTestId('since-last-visit-plan')
+      );
+    };
+
+    const renderCard = async () => {
       storeLocalVisit(Date.now() - 3 * DAY);
       render(<SinceLastVisitDigest slug="family" accounts={accounts} />);
-      const card = await screen.findByRole('region', { name: title() });
+      return screen.findByRole('region', { name: title() });
+    };
+
+    it('puts the retirement plan first once the plan status has it (#12188)', async () => {
+      const card = await renderCard();
       // The plan runs in the background, so the card shows without it first.
       expect(screen.queryByTestId('since-last-visit-plan')).not.toBeInTheDocument();
 
+      const previous = { run_out_year: 2061, end_year: 2065, lowest_money_gbp: 0 };
+      const current = { run_out_year: null, end_year: 2065, lowest_money_gbp: 3_500 };
       act(() =>
-        publishPlanVerdictChange({
-          since: '2026-11-01',
-          previous: { run_out_year: 2061, end_year: 2065, lowest_money_gbp: 0 },
-          current: { run_out_year: null, end_year: 2065, lowest_money_gbp: 3_500 },
-          change_gbp: 3_500,
-          parts_gbp: { time: 0, ledger: 1_000, markets: 3_000, spending: -500, assumptions: 0 },
+        publishPlanSinceVisit({
+          current,
+          change: {
+            since: '2026-11-01',
+            previous,
+            current,
+            change_gbp: 3_500,
+            parts_gbp: { time: 0, ledger: 1_000, markets: 3_000, spending: -500, assumptions: 0 },
+          },
+          cleared: 2,
+          settingsChanged: true,
         })
       );
-      const line = await screen.findByTestId('since-last-visit-plan');
-      expect(card).toContainElement(line);
-      expect(line).toHaveTextContent('the money lasts to 2065');
+      planFirst(card);
+      const line = screen.getByTestId('since-last-visit-plan');
+      expect(line).toHaveTextContent('the money lasts to 2065, with £3,500 that can be drawn');
       expect(line).toHaveTextContent('the savings run out in 2061');
       expect(line).toHaveTextContent(
         'changed by +£3,500: contributions and withdrawals +£1,000, markets +£3,000, spending changes -£500.'
       );
+      expect(screen.getByTestId('since-last-visit-checks')).toHaveTextContent(
+        '2 plan status checks have cleared since then. Plan settings changed since then.'
+      );
     });
 
     it('says when the retirement plan verdict is unchanged (#12079)', async () => {
-      storeLocalVisit(Date.now() - 3 * DAY);
-      render(<SinceLastVisitDigest slug="family" accounts={accounts} />);
-      await screen.findByRole('region', { name: title() });
-
+      const card = await renderCard();
       const same = { run_out_year: null, end_year: 2065, lowest_money_gbp: 1_100 };
       act(() =>
-        publishPlanVerdictChange({
-          since: '2026-11-01',
-          previous: same,
+        publishPlanSinceVisit({
           current: same,
-          change_gbp: 0,
-          parts_gbp: { time: 0, ledger: 0, markets: 0, spending: 0, assumptions: 0 },
+          change: {
+            since: '2026-11-01',
+            previous: same,
+            current: same,
+            change_gbp: 0,
+            parts_gbp: { time: 0, ledger: 0, markets: 0, spending: 0, assumptions: 0 },
+          },
+          cleared: 1,
+          settingsChanged: false,
         })
       );
-      const line = await screen.findByTestId('since-last-visit-plan');
+      planFirst(card);
+      const line = screen.getByTestId('since-last-visit-plan');
       expect(line).toHaveTextContent(/^Retirement plan unchanged since /);
-      expect(line).toHaveTextContent(
-        'the money lasts to 2065, with £1,100 that can be drawn, before any tax, from pension pots and savings at the lowest point.'
-      );
+      expect(line).toHaveTextContent('the money lasts to 2065, with £1,100 that can be drawn');
       expect(line).not.toHaveTextContent('changed by');
+      expect(screen.getByTestId('since-last-visit-checks')).toHaveTextContent(
+        '1 plan status check has cleared since then. Plan settings are unchanged since then.'
+      );
+    });
+
+    it('states the plan without comparing when there is no earlier verdict', async () => {
+      const card = await renderCard();
+      act(() =>
+        publishPlanSinceVisit({
+          current: { run_out_year: null, end_year: 2065, lowest_money_gbp: 1_100 },
+          change: null,
+          cleared: null,
+          settingsChanged: null,
+        })
+      );
+      planFirst(card);
+      expect(screen.getByTestId('since-last-visit-plan')).toHaveTextContent(
+        'There is no earlier check to compare it with.'
+      );
+      expect(screen.queryByTestId('since-last-visit-checks')).not.toBeInTheDocument();
+    });
+
+    it('leaves out movers and dividends in the simple view (#12188)', async () => {
+      window.localStorage.setItem(MENU_VIEW_STORAGE_KEY, 'simple');
+      const card = await renderCard();
+      expect(card).toHaveTextContent('VOD.L crossed your threshold');
+      expect(card).not.toHaveTextContent('VOD.L +4.50%');
+      expect(card).not.toHaveTextContent(i18n.t('sinceLastVisit.noDividends'));
+      expect(mocks.getGroupMovers).not.toHaveBeenCalled();
+      expect(mocks.getDividends).not.toHaveBeenCalled();
     });
 
     it('explains an empty digest instead of rendering blank', async () => {

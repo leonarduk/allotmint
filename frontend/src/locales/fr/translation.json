@@ -200,7 +200,6 @@
     },
     "threshold": "Seuil % :",
     "thresholdInvalid": "Saisissez un nombre de 0 (désactivé) à 100.",
-    "title": "Paramètres d'alerte",
     "triggers": {
       "above": "Monte à ou au-dessus de",
       "add": "Ajouter un déclencheur",
@@ -232,8 +231,7 @@
       "title": "Déclencheurs de prix",
       "update": "Mettre à jour le déclencheur",
       "when": "Quand"
-    },
-    "viewAlertsLink": "Voir les alertes récentes"
+    }
   },
   "assetMix": {
     "tabsLabel": "Vues de la répartition d’actifs",
@@ -4279,6 +4277,17 @@
     "import": "Importer",
     "imported": "Importation réussie. Enregistré dans {{path}}."
   },
+  "setup": {
+    "title": "Welcome to AllotMint",
+    "intro": "Create your first account to get started. Everything stays on this computer.",
+    "yourName": "Your name",
+    "accountType": "Account type",
+    "currency": "Currency",
+    "create": "Create account",
+    "creating": "Creating…",
+    "nameRequired": "Please enter your name.",
+    "failed": "Could not create the account."
+  },
   "createAccount": {
     "receivedTitle": "Demande reçue",
     "receivedMessage": "Merci — votre demande a bien été reçue et attend l’approbation d’un administrateur. Vous serez contacté dès que votre compte sera créé.",
@@ -4757,6 +4766,7 @@
     "exportCsv": "Exporter en CSV (ce qui est affiché)"
   },
   "alerts": {
+    "tabs": { "label": "Vues des alertes", "recent": "Récentes", "settings": "Réglages" },
     "title": "Alertes",
     "empty": "Aucune alerte.",
     "fallbackLabel": "Alerte",
@@ -4767,7 +4777,6 @@
     "acknowledgeLabel": "Acknowledge alert for {{ticker}}",
     "showAcknowledged": "Show acknowledged",
     "allAcknowledged": "All alerts acknowledged.",
-    "manageRules": "Alert settings",
     "rule": "Rule"
   },
   "allowanceGuardian": {
@@ -5425,6 +5434,7 @@
       "pension": "Projetez dans le temps les cotisations et la valeur de votre pension.",
       "taxtools": "Vérifiez l'utilisation des plafonds ISA et retraite et comparez les cotisations retraite prévues et enregistrées. L'onglet des moins-values modélise les pertes fiscales et l'onglet du coût de l'argent inactif montre ce qu'il pourrait rapporter.",
       "settings": "Règles d'opération par titulaire : durée minimale de détention, limite mensuelle d'opérations et instruments exemptés d'approbation.",
+      "alerts": "Alertes récentes sur vos positions, avec la règle de chacune. L'onglet Réglages fixe les seuils qui les déclenchent.",
       "alertsettings": "Configurez les seuils qui déclenchent les alertes de portefeuille.",
       "backup": "Téléchargez toutes vos données dans un seul fichier, et restaurez-les à partir de ce fichier après avoir vérifié ce qui changerait."
     },
@@ -5479,7 +5489,12 @@
       "spending": "dépenses modifiées {{amount}}",
       "assumptions": "hypothèses modifiées {{amount}}",
       "unexplained": "non réparti {{amount}}"
-    }
+    },
+    "current": "Plan de retraite : {{outcome}}, et au point le plus bas {{lowest}} peuvent être retirés, avant impôt, des cagnottes de retraite et de l'épargne. Il n'y a pas de vérification antérieure à comparer.",
+    "cleared_one": "{{count}} point de l'état du plan a été réglé depuis.",
+    "cleared_other": "{{count}} points de l'état du plan ont été réglés depuis.",
+    "settingsChanged": "Les paramètres du plan ont changé depuis.",
+    "settingsUnchanged": "Les paramètres du plan sont inchangés depuis."
   },
   "reportingCurrency": {
     "converted": "Montants en {{currency}}, convertis depuis la GBP au taux du jour (1 {{currency}} = £{{rate}}).",
@@ -6799,6 +6814,7 @@
       "recordContribution": "Enregistrer les versements effectués",
       "plannedAmount": "Modifier le montant prévu",
       "forecast": "Ouvrir la prévision",
+      "allowances": "Voir les plafonds",
       "readiness": "Lancer le test de préparation",
       "accounts": "Voir les comptes",
       "charges": "Voir les frais de fonds",

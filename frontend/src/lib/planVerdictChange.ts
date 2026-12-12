@@ -105,6 +105,31 @@ function sinceDate(since: string, locale: string): string {
     : new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(date);
 }
 
+const outcomeText = (t: TFunction, verdict: VerdictOutcome) =>
+  verdict.run_out_year !== null
+    ? t('planVerdict.runsOut', 'the savings run out in {{year}}', {
+        year: verdict.run_out_year,
+      })
+    : t('planVerdict.lastsTo', 'the money lasts to {{year}}', {
+        year: verdict.end_year,
+      });
+
+/** The plan line when there is no earlier verdict to compare with (#12188). */
+export function currentVerdictText(
+  t: TFunction,
+  current: VerdictOutcome,
+  locale: string
+): string {
+  return t(
+    'planVerdict.current',
+    'Retirement plan: {{outcome}}, with {{lowest}} that can be drawn, before any tax, from pension pots and savings at the lowest point. There is no earlier check to compare it with.',
+    {
+      outcome: outcomeText(t, current),
+      lowest: wholePounds(locale, false).format(current.lowest_money_gbp),
+    }
+  );
+}
+
 /**
  * The verdict change as sentences: the new and old outcome, then the change
  * in the money at the lowest point split by cause. Information only: it states the
@@ -118,14 +143,6 @@ export function verdictChangeText(
 ): string[] {
   const amount = wholePounds(locale, false);
   const signed = wholePounds(locale, true);
-  const outcome = (verdict: VerdictOutcome) =>
-    verdict.run_out_year !== null
-      ? t('planVerdict.runsOut', 'the savings run out in {{year}}', {
-          year: verdict.run_out_year,
-        })
-      : t('planVerdict.lastsTo', 'the money lasts to {{year}}', {
-          year: verdict.end_year,
-        });
   const date = sinceDate(change.since, locale);
   if (verdictUnchanged(change)) {
     return [
@@ -134,7 +151,7 @@ export function verdictChangeText(
         'Retirement plan unchanged since {{date}}: {{outcome}}, with {{lowest}} that can be drawn, before any tax, from pension pots and savings at the lowest point.',
         {
           date,
-          outcome: outcome(change.current),
+          outcome: outcomeText(t, change.current),
           lowest: amount.format(change.current.lowest_money_gbp),
         }
       ),
@@ -145,10 +162,10 @@ export function verdictChangeText(
       'planVerdict.changed',
       'Retirement plan: {{outcome}}, with {{lowest}} that can be drawn, before any tax, from pension pots and savings at the lowest point (on {{date}}: {{previousOutcome}}, {{previousLowest}}).',
       {
-        outcome: outcome(change.current),
+        outcome: outcomeText(t, change.current),
         lowest: amount.format(change.current.lowest_money_gbp),
         date,
-        previousOutcome: outcome(change.previous),
+        previousOutcome: outcomeText(t, change.previous),
         previousLowest: amount.format(change.previous.lowest_money_gbp),
       }
     ),

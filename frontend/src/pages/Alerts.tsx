@@ -7,6 +7,8 @@ import EmptyState from "../components/EmptyState";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import errorToast from "../utils/errorToast";
 import ListSkeleton from "../components/skeletons/ListSkeleton";
+import AlertTabs from "../components/AlertTabs";
+import TabbedPageHeading from "../components/TabbedPageHeading";
 
 const ACK_STORAGE_KEY = "allotmint.alerts.acknowledged";
 
@@ -105,7 +107,12 @@ export default function Alerts() {
     ? virtualRows
     : visibleAlerts.map((_, index) => ({ index, start: index * 32, end: (index + 1) * 32 }));
 
-  const heading = <h1>{t("alerts.title")}</h1>;
+  const heading = (
+    <>
+      <TabbedPageHeading mode="alerts" />
+      <AlertTabs tab="recent" />
+    </>
+  );
   const marker = <span data-testid="alerts-page-marker" hidden />;
 
   if (loading) {
@@ -155,8 +162,7 @@ export default function Alerts() {
             onChange={(e) => setShowAcknowledged(e.target.checked)}
           />{" "}
           {t("alerts.showAcknowledged")}
-        </label>{" "}
-        <Link to="/alert-settings">{t("alerts.manageRules")}</Link>
+        </label>
       </p>
       <div
         ref={parentRef}

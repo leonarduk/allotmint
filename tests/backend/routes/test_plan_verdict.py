@@ -57,6 +57,13 @@ def client(monkeypatch, tmp_path):
     return TestClient(app)
 
 
+def test_stores_the_plan_status_checks_with_the_snapshot(client):
+    body = {"verdict": VERDICT, "inputs": INPUTS, "checks": ["readiness"]}
+    assert client.post("/plan-verdict/alex", json=body).status_code == 200
+    _Clock.now = dt.datetime(2026, 12, 11, 9, 0, tzinfo=dt.timezone.utc)
+    assert client.get("/plan-verdict/alex/baseline").json()["baseline"]["checks"] == ["readiness"]
+
+
 def test_records_then_returns_it_as_the_next_visits_baseline_with_flows(client, tmp_path):
     assert client.get("/plan-verdict/alex/baseline").json() == {"baseline": None, "flows": {}}
 

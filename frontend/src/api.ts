@@ -4184,6 +4184,11 @@ export interface PlanVerdictSnapshot {
   /** What the verdict was worked out from; read back by the next visit only. */
   inputs: unknown;
   change: PlanVerdictChangeRecord | null;
+  /**
+   * Keys of the plan status gaps on that visit (#12188); null or absent when
+   * they were not all checked.
+   */
+  checks?: string[] | null;
 }
 
 /** Money paid into (positive) or out of a person's pots since the baseline. */
@@ -4213,6 +4218,7 @@ export const recordPlanVerdict = (
     verdict: PlanVerdictFigures;
     inputs: unknown;
     change: PlanVerdictChangeRecord | null;
+    checks?: string[];
   },
 ) =>
   fetchJson<{ stored: boolean; recorded_at: string | null }>(
@@ -4577,6 +4583,19 @@ export const requestAccountSignup = (payload: AccountSignupRequest) =>
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
+
+// ───────────── First-run setup (packaged desktop app) ─────────────
+export interface SetupStatus {
+  packaged: boolean;
+  /** True while a packaged install holds no account at all. */
+  needs_setup: boolean;
+  /** An owner that exists but has no account yet, so setup can resume. */
+  owner?: string | null;
+  full_name?: string | null;
+}
+
+export const getSetupStatus = () =>
+  fetchJson<SetupStatus>(`${API_BASE}/setup/status`);
 
 // ───────────── Portfolio accounts ─────────────
 export interface AccountCreateRequest {

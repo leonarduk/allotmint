@@ -42,6 +42,18 @@ def test_a_reload_within_the_gap_replaces_the_visits_snapshot(data_root):
     assert (data_root / "plan_verdicts" / "alex.json").exists()
 
 
+def test_a_replaced_visit_keeps_its_plan_status_checks_until_new_ones_arrive(data_root):
+    def save(minutes, owner="alex", **extra):
+        snapshot = {"verdict": _verdict(1.0), "inputs": {"people": [{"owner": owner}]}, **extra}
+        plan_verdict.save_snapshot("alex", data_root, snapshot, T0 + dt.timedelta(minutes=minutes))
+        return plan_verdict.load_snapshots("alex", data_root)[-1].get("checks")
+
+    assert save(0, checks=["readiness"]) == ["readiness"]
+    assert save(5, checks=None) == ["readiness"]
+    assert save(10, checks=[]) == []
+    assert save(15, owner="sam") is None
+
+
 def test_baseline_is_the_latest_snapshot_older_than_the_gap(data_root):
     assert plan_verdict.baseline("alex", data_root, T0) is None
     plan_verdict.save_snapshot("alex", data_root, {"verdict": _verdict(1.0)}, T0)

@@ -200,7 +200,6 @@
     },
     "threshold": "Percentual de limite:",
     "thresholdInvalid": "Introduza um número de 0 (desligado) a 100.",
-    "title": "Configurações de alerta",
     "triggers": {
       "above": "Sobe até ou acima de",
       "add": "Adicionar gatilho",
@@ -232,8 +231,7 @@
       "title": "Gatilhos de preço",
       "update": "Atualizar gatilho",
       "when": "Quando"
-    },
-    "viewAlertsLink": "Ver alertas recentes"
+    }
   },
   "assetMix": {
     "tabsLabel": "Vistas da composição de ativos",
@@ -4279,6 +4277,17 @@
     "import": "Importar",
     "imported": "Importado com sucesso. Guardado em {{path}}."
   },
+  "setup": {
+    "title": "Welcome to AllotMint",
+    "intro": "Create your first account to get started. Everything stays on this computer.",
+    "yourName": "Your name",
+    "accountType": "Account type",
+    "currency": "Currency",
+    "create": "Create account",
+    "creating": "Creating…",
+    "nameRequired": "Please enter your name.",
+    "failed": "Could not create the account."
+  },
   "createAccount": {
     "receivedTitle": "Pedido recebido",
     "receivedMessage": "Obrigado — o seu pedido foi recebido e aguarda aprovação do administrador. Será contactado quando a sua conta estiver configurada.",
@@ -4757,6 +4766,7 @@
     "exportCsv": "Exportar CSV (o que é mostrado)"
   },
   "alerts": {
+    "tabs": { "label": "Vistas dos alertas", "recent": "Recentes", "settings": "Definições" },
     "title": "Alertas",
     "empty": "Sem alertas.",
     "fallbackLabel": "Alerta",
@@ -4767,7 +4777,6 @@
     "acknowledgeLabel": "Acknowledge alert for {{ticker}}",
     "showAcknowledged": "Show acknowledged",
     "allAcknowledged": "All alerts acknowledged.",
-    "manageRules": "Alert settings",
     "rule": "Rule"
   },
   "allowanceGuardian": {
@@ -5425,6 +5434,7 @@
       "pension": "Projete no tempo as contribuições e o valor da sua pensão.",
       "taxtools": "Verifique a utilização dos limites de ISA e de pensão e compare as contribuições para pensões planeadas e registadas. O separador de realização de perdas simula perdas fiscais e o separador do custo do dinheiro parado mostra quanto este poderia render.",
       "settings": "Regras de negociação por titular: período mínimo de detenção, limite mensal de operações e instrumentos isentos de aprovação.",
+      "alerts": "Alertas recentes sobre as suas posições, com a regra de cada um. O separador Definições define os limites que os ativam.",
       "alertsettings": "Configure os limiares que acionam os alertas da carteira.",
       "backup": "Transfira todos os seus dados num único ficheiro e restaure-os a partir desse ficheiro depois de verificar o que mudaria."
     },
@@ -5479,7 +5489,12 @@
       "spending": "alterações à despesa {{amount}}",
       "assumptions": "pressupostos alterados {{amount}}",
       "unexplained": "não repartido {{amount}}"
-    }
+    },
+    "current": "Plano de reforma: {{outcome}}, e no ponto mais baixo podem ser levantados {{lowest}}, antes de impostos, dos fundos de pensões e das poupanças. Não há uma verificação anterior para comparar.",
+    "cleared_one": "{{count}} verificação do estado do plano foi resolvida desde então.",
+    "cleared_other": "{{count}} verificações do estado do plano foram resolvidas desde então.",
+    "settingsChanged": "As definições do plano mudaram desde então.",
+    "settingsUnchanged": "As definições do plano não mudaram desde então."
   },
   "reportingCurrency": {
     "converted": "Montantes em {{currency}}, convertidos de GBP à taxa de hoje (1 {{currency}} = £{{rate}}).",
@@ -6799,6 +6814,7 @@
       "recordContribution": "Registar o que foi pago",
       "plannedAmount": "Alterar o montante previsto",
       "forecast": "Abrir previsão",
+      "allowances": "Ver limites",
       "readiness": "Executar teste de preparação",
       "accounts": "Ver contas",
       "charges": "Ver comissões dos fundos",

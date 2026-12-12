@@ -517,24 +517,26 @@ export function PlanStatusView({
       {state.kind === 'ready' && state.people[0] && (
         <PlanNote owner={state.people[0].owner} />
       )}
-      {(where !== 'forecast' || state.kind === 'ready') && (
-        <p className="flex flex-wrap gap-x-4 gap-y-1">
-          {where !== 'forecast' && (
-            <Link to={forecastPath} className={linkClass}>
-              {t('planStatus.links.forecast')}
-            </Link>
-          )}
-          {/* The timeline (#12081) is there once the forecast has a result. */}
-          {state.kind === 'ready' && (
-            <GapLink
-              to={`${where === 'forecast' ? '' : forecastPath}#${RETIREMENT_TIMELINE_ID}`}
-              where={where}
-            >
-              {t('planStatus.links.timeline')}
-            </GapLink>
-          )}
-        </p>
-      )}
+      <p className="flex flex-wrap gap-x-4 gap-y-1">
+        {where !== 'forecast' && (
+          <Link to={forecastPath} className={linkClass}>
+            {t('planStatus.links.forecast')}
+          </Link>
+        )}
+        {/* The card's only way to Tax Tools: no gap links there. */}
+        <Link to={ownerPath('/tax-tools', holder)} className={linkClass}>
+          {t('planStatus.links.allowances')}
+        </Link>
+        {/* The timeline (#12081) is there once the forecast has a result. */}
+        {state.kind === 'ready' && (
+          <GapLink
+            to={`${where === 'forecast' ? '' : forecastPath}#${RETIREMENT_TIMELINE_ID}`}
+            where={where}
+          >
+            {t('planStatus.links.timeline')}
+          </GapLink>
+        )}
+      </p>
       <p className="text-xs">{t('planStatus.infoOnly')}</p>
     </section>
   );

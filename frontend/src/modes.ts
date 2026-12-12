@@ -28,7 +28,6 @@ export type Mode =
   | "alerts"
   | "alertsettings"
   | "trade-compliance"
-  | "trail"
   | "support"
   | "taxtools"
   | "pension"
@@ -72,7 +71,6 @@ export const MODES: Mode[] = [
   "alertsettings",
   "trade-compliance",
   "settings",
-  "trail",
   "support",
   "taxtools",
   "pension",

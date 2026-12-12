@@ -326,7 +326,6 @@
       "timeseries": "Timeseries Editor",
       "trade-compliance": "Trading Compliance",
       "trading": "Trading",
-      "trail": "Trail",
       "transactions": "Transactions",
       "watchlist": "Watchlist",
       "portfolioperformance": "Portfolio performance",
@@ -3372,17 +3371,6 @@
       "volatilityInfoLabel": "What does volatility mean?"
     },
     "complianceSkippedBadge": "Compliance not checked"
-  },
-  "trail": {
-    "allDone": "All Trail tasks are complete — fantastic work!",
-    "daily": "Daily",
-    "dailyComplete": "Daily tasks complete! Keep the streak going.",
-    "once": "Once",
-    "progressLabel": "Daily progress: {{completed}} / {{total}} ({{percent}}%)",
-    "streakLabel": "Streak: {{count}} day",
-    "streakLabel_plural": "Streak: {{count}} days",
-    "title": "Trail progress",
-    "xpLabel": "XP: {{xp}}"
   },
   "userConfig": {
     "loadingOwners": "Loading account holders...",

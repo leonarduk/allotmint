@@ -326,7 +326,6 @@
       "timeseries": "Zeitreihen-Editor",
       "trade-compliance": "Handels-Compliance",
       "trading": "Handel",
-      "trail": "Prüfpfad",
       "transactions": "Transaktionen",
       "watchlist": "Beobachtungsliste",
       "portfolioperformance": "Portfolio-Wertentwicklung",
@@ -3378,17 +3377,6 @@
       "volatilityInfoLabel": "Was bedeutet Volatilität?"
     },
     "complianceSkippedBadge": "Compliance nicht geprüft"
-  },
-  "trail": {
-    "allDone": "Alle Trail-Aufgaben erledigt – großartig!",
-    "daily": "Täglich",
-    "dailyComplete": "Tägliche Aufgaben erledigt! Weiter so.",
-    "once": "Einmalig",
-    "progressLabel": "Täglicher Fortschritt: {{completed}} / {{total}} ({{percent}}%)",
-    "streakLabel": "Serie: {{count}} Tag",
-    "streakLabel_plural": "Serie: {{count}} Tage",
-    "title": "Trail-Fortschritt",
-    "xpLabel": "XP: {{xp}}"
   },
   "userConfig": {
     "loadingOwners": "Konten werden geladen...",

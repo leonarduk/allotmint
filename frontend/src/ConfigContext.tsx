@@ -51,7 +51,6 @@ export interface TabsConfig {
   profile: boolean;
   alerts: boolean;
   pension: boolean;
-  trail: boolean;
   alertsettings: boolean;
   taxtools: boolean;
   'trade-compliance': boolean;
@@ -137,7 +136,6 @@ const freeDefaultTabs: TabsConfig = {
   profile: false,
   alerts: true,
   pension: true,
-  trail: false,
   alertsettings: true,
   taxtools: false,
   'trade-compliance': false,
@@ -233,7 +231,6 @@ export function ConfigProvider({ children }: { children: ReactNode }) {
       const familyMvpEnabled = cfg.enable_family_mvp !== false;
       if (familyMvpEnabled && cfg.enable_compliance_workflows !== true) {
         disableTab("trade-compliance");
-        disableTab("trail");
         disableTab("taxtools");
       }
       if (familyMvpEnabled && cfg.enable_reporting_extended !== true) {

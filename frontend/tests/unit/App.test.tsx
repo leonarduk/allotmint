@@ -46,7 +46,7 @@ const makeConfigValue = (overrides: Record<string, unknown> = {}) => ({
     movers: true, instrumentadmin: true, dataadmin: true, virtual: true,
     support: true, settings: true, pension: true, reports: true,
     scenario: true, research: true, alerts: true, alertsettings: true,
-    profile: false, trail: false, taxtools: false, "trade-compliance": false,
+    profile: false, taxtools: false, "trade-compliance": false,
   },
   reportingCurrency: "GBP",
   refreshConfig: vi.fn(),
@@ -955,6 +955,33 @@ describe("App", () => {
 
     expect(await screen.findByTestId("asset-mix-tab")).toHaveTextContent(entry);
   });
+
+  it.each([true, false])(
+    "sends the retired /trail URL to the Dashboard (family MVP %s, #12194)",
+    async (familyMvpEnabled) => {
+      vi.doMock("@/api", async () => ({
+        ...(await vi.importActual<typeof import("@/api")>("@/api")),
+        getOwners: vi.fn().mockResolvedValue([]),
+        getGroups: vi.fn().mockResolvedValue([]),
+      }));
+      const { default: App } = await import("@/App");
+      const { configContext } = await import("@/ConfigContext");
+      const router = createMemoryRouter(
+        [{ path: "*", element: <App /> }],
+        { initialEntries: ["/trail"] },
+      );
+
+      render(
+        <configContext.Provider value={makeConfigValue({ familyMvpEnabled })}>
+          <RouterProvider router={router} />
+        </configContext.Provider>,
+      );
+
+      await waitFor(() => expect(router.state.location.pathname).toBe("/"));
+      await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+      expect(router.state.location.pathname).toBe("/");
+    },
+  );
 
   it("opens an advanced page from its URL while the menu is simple (#12077)", async () => {
     vi.doMock("@/pages/ScenarioTester", () => ({

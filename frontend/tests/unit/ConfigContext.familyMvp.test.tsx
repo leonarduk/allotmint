@@ -58,7 +58,6 @@ describe("ConfigProvider Family MVP gating", () => {
       tabs: {
         transactions: true,
         "trade-compliance": true,
-        trail: true,
         taxtools: true,
         reports: true,
         scenario: true,
@@ -82,7 +81,6 @@ describe("ConfigProvider Family MVP gating", () => {
       // transactions stays enabled — Family MVP only force-disables the optional
       // feature tabs below; it does not gate the core transactions route.
       expect(tabs["trade-compliance"]).toBe(false);
-      expect(tabs.trail).toBe(false);
       expect(tabs.taxtools).toBe(false);
       expect(tabs.reports).toBe(false);
       expect(tabs.scenario).toBe(false);
@@ -101,7 +99,6 @@ describe("ConfigProvider Family MVP gating", () => {
       enable_reporting_extended: true,
       tabs: {
         "trade-compliance": true,
-        trail: true,
         taxtools: true,
         reports: true,
         scenario: true,
@@ -122,7 +119,6 @@ describe("ConfigProvider Family MVP gating", () => {
       );
 
       expect(tabs["trade-compliance"]).toBe(true);
-      expect(tabs.trail).toBe(true);
       expect(tabs.taxtools).toBe(true);
       expect(tabs.reports).toBe(true);
       expect(tabs.scenario).toBe(true);
@@ -141,7 +137,6 @@ describe("ConfigProvider Family MVP gating", () => {
       tabs: {
         transactions: true,
         "trade-compliance": true,
-        trail: true,
         taxtools: true,
         reports: true,
         scenario: true,
@@ -163,7 +158,6 @@ describe("ConfigProvider Family MVP gating", () => {
 
       expect(tabs.transactions).toBe(true);
       expect(tabs["trade-compliance"]).toBe(true);
-      expect(tabs.trail).toBe(true);
       expect(tabs.taxtools).toBe(true);
       expect(tabs.reports).toBe(true);
       expect(tabs.scenario).toBe(true);

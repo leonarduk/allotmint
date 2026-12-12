@@ -86,6 +86,22 @@ export default function MetricsExplanation() {
     }
   }, [query, i18n.language, glossary?.pageAnchor]);
 
+  // A link to an entry must never land on a filtered-out one: a new anchor
+  // clears the filter, unhides everything and re-scrolls to the target.
+  const anchor = glossary?.pageAnchor ?? anchorFromHash(hash);
+  useEffect(() => {
+    const root = surfaceRef.current;
+    if (!anchor || !root) return;
+    const target = Array.from(root.querySelectorAll<HTMLElement>('[id]')).find(
+      (element) => element.id === anchor
+    );
+    // The surface already scrolls to anchors that are visible.
+    const wasHidden = Boolean(target?.closest<HTMLElement>('[style*="none"]'));
+    setQuery('');
+    setContents(applyFilter(root, ''));
+    if (wasHidden) target?.scrollIntoView?.({ block: 'start' });
+  }, [anchor]);
+
   const jumpTo = (index: number) => {
     const sections = surfaceRef.current?.querySelectorAll('section');
     sections?.[index]?.scrollIntoView?.({ block: 'start' });
@@ -143,7 +159,7 @@ export default function MetricsExplanation() {
           group={group}
           benchmark={benchmark}
           days={days}
-          anchor={glossary?.pageAnchor ?? anchorFromHash(hash)}
+          anchor={anchor}
           backTo={backTarget}
           className="space-y-10"
         />

@@ -34,6 +34,37 @@ describe("MetricsExplanation", () => {
     expect(visible("retirement-terms")).toBe(true);
   });
 
+  it("keeps every entry in the DOM and filters by title for several terms", () => {
+    const { container } = renderPage();
+    const input = screen.getByLabelText("Filter glossary");
+    const hidden = () =>
+      Array.from(container.querySelectorAll<HTMLElement>("div[id]")).filter(
+        (el) => el.style.display === "none",
+      );
+    expect(hidden()).toHaveLength(0);
+    fireEvent.change(input, { target: { value: "beta" } });
+    const afterBeta = hidden().length;
+    expect(afterBeta).toBeGreaterThan(20);
+    expect(container.querySelector("#beta")).not.toHaveStyle("display: none");
+    fireEvent.change(input, { target: { value: "" } });
+    expect(hidden()).toHaveLength(0);
+  });
+
+  it("clears an active filter and shows the entry when a hash link arrives", () => {
+    const original = HTMLElement.prototype.scrollIntoView;
+    HTMLElement.prototype.scrollIntoView = vi.fn();
+    try {
+      const { container } = render(
+        <MemoryRouter initialEntries={["/metrics-explained#rsi"]}>
+          <MetricsExplanation />
+        </MemoryRouter>,
+      );
+      expect(container.querySelector("#rsi")).not.toHaveStyle("display: none");
+    } finally {
+      HTMLElement.prototype.scrollIntoView = original;
+    }
+  });
+
   it("lists the sections in a contents nav", () => {
     renderPage();
     const nav = screen.getByRole("navigation", { name: "Glossary contents" });

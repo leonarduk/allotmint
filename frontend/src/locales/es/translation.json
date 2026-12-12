@@ -1825,7 +1825,11 @@
         }
       }
     },
-    "title": "Glosario"
+    "title": "Glosario",
+    "contentsLabel": "Contenido del glosario",
+    "filterLabel": "Filtrar glosario",
+    "filterPlaceholder": "Escribe un término, p. ej. Sharpe o pensión",
+    "noMatches": "Ninguna entrada del glosario coincide."
   },
   "movers": {
     "description": "Revise los movimientos de precios de su cartera o de una lista de seguimiento. Las señales son informativas y no son instrucciones de operación.",

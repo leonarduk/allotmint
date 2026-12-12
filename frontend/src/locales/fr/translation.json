@@ -1825,7 +1825,11 @@
         }
       }
     },
-    "title": "Glossaire"
+    "title": "Glossaire",
+    "contentsLabel": "Sommaire du glossaire",
+    "filterLabel": "Filtrer le glossaire",
+    "filterPlaceholder": "Saisissez un terme, p. ex. Sharpe ou retraite",
+    "noMatches": "Aucune entrée du glossaire ne correspond."
   },
   "movers": {
     "description": "Consultez les variations de cours de votre portefeuille ou d'une liste de suivi. Les signaux sont informatifs et ne constituent pas des instructions de transaction.",

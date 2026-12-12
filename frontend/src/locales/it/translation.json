@@ -1825,7 +1825,11 @@
         }
       }
     },
-    "title": "Glossario"
+    "title": "Glossario",
+    "contentsLabel": "Indice del glossario",
+    "filterLabel": "Filtra il glossario",
+    "filterPlaceholder": "Digita un termine, ad es. Sharpe o pensione",
+    "noMatches": "Nessuna voce del glossario corrisponde."
   },
   "movers": {
     "description": "Esamina le variazioni di prezzo del portafoglio o di una watchlist. I segnali sono informativi e non sono istruzioni di negoziazione.",

@@ -1825,7 +1825,11 @@
         }
       }
     },
-    "title": "Glossário"
+    "title": "Glossário",
+    "contentsLabel": "Conteúdo do glossário",
+    "filterLabel": "Filtrar glossário",
+    "filterPlaceholder": "Escreva um termo, p. ex. Sharpe ou pensão",
+    "noMatches": "Nenhuma entrada do glossário corresponde."
   },
   "movers": {
     "description": "Analise as variações de preço da sua carteira ou de uma lista de observação. Os sinais são informativos e não constituem instruções de negociação.",

@@ -77,6 +77,11 @@ async function renderPage(alex: object = ALEX, sam: object = {}) {
   mockGetPensionSettings.mockImplementation(async (owner: string) =>
     owner === 'alex' ? alex : sam
   );
+  return mountPage();
+}
+
+/** Draws the page with whatever the mocks now answer. */
+async function mountPage() {
   const i18n = createInstance();
   await i18n.use(initReactI18next).init({
     lng: 'en',
@@ -223,6 +228,22 @@ describe('PensionForecast sections', () => {
 
     await waitFor(() => expect(section('You').open).toBe(false));
     expect(screen.getByLabelText(/^retirement age$/i)).not.toBeVisible();
+  });
+
+  it('folds the form once a retry reads the saved plan (#12186)', async () => {
+    setScreen(false);
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await renderPage();
+    cleanup();
+    mockGetPensionSettings.mockReset().mockRejectedValueOnce(new Error('down'));
+    mockGetPensionSettings.mockResolvedValue(ALEX);
+    await mountPage();
+
+    fireEvent.click(
+      await screen.findByRole('button', { name: /try again|retry/i })
+    );
+
+    await waitFor(() => expect(section('You').open).toBe(false));
   });
 
   describe('result sections (#12186)', () => {

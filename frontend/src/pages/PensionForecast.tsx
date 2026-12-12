@@ -160,7 +160,9 @@ export default function PensionForecast() {
   // Whether each owner arrived with a saved plan. Decided once their inputs are
   // read, so the form never folds up under someone typing a first figure.
   const [arrival, setArrival] = useState({ owner: "", saved: false });
-  if (owner && !ownSettingsLoading && arrival.owner !== owner) {
+  // A failed load says nothing yet: the retry decides.
+  const read = !ownSettingsLoading && settingsError?.kind !== "load";
+  if (owner && read && arrival.owner !== owner) {
     setArrival({ owner, saved: Object.keys(settings).length > 0 });
   }
   // On a phone, and once a plan is saved, the form folds into sections; a

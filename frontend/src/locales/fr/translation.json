@@ -2838,6 +2838,43 @@
     "sourceLabel": "Source : {{source}}"
   },
   "support": {
+    "ai": {
+      "title": "IA",
+      "current": "Utilisée actuellement : {{provider}} · {{model}}",
+      "currentUnavailable": "L'IA utilisée n'est pas configurée sur ce serveur : les fonctions d'IA échoueront. Choisissez-en une autre ci-dessous.",
+      "noneConfigured": "Aucune IA n'est configurée sur ce serveur : les fonctions d'IA ne marcheront pas. Définissez sur le serveur une clé d'API DeepSeek ou des identifiants AWS, ou lancez Ollama.",
+      "label": "IA à utiliser",
+      "defaultOption": "Valeur par défaut du serveur ({{provider}} · {{model}})",
+      "save": "Utiliser cette IA",
+      "cloudNotice": "Il s'agit d'un service cloud : ce que lisent les fonctions d'IA, y compris les données du portefeuille, lui est envoyé.",
+      "usedBy": "Utilisée par : {{features}}.",
+      "providers": {
+        "ollama": "Ollama",
+        "deepseek": "DeepSeek",
+        "bedrock": "AWS Bedrock"
+      },
+      "reasons": {
+        "no_api_key": "Clé d'API DeepSeek non définie",
+        "unreachable": "Serveur Ollama injoignable",
+        "no_models": "Aucun modèle de discussion installé dans Ollama",
+        "no_credentials": "Aucun identifiant AWS trouvé"
+      },
+      "errors": {
+        "load": "Impossible de charger les réglages d'IA.",
+        "save": "Impossible d'enregistrer le choix d'IA."
+      },
+      "features": {
+        "chat": "discussion",
+        "plan_brief": "synthèse du plan",
+        "statement_reconciliation": "rapprochement des relevés",
+        "data_steward": "assistant des données",
+        "trend_watch": "veille des tendances",
+        "allowance_guardian": "gardien des abattements",
+        "retirement": "assistant retraite",
+        "decision_journal": "résumés du journal des décisions",
+        "fund_upkeep": "suivi des frais de fonds"
+      }
+    },
     "settings": {
       "views": {
         "status": "État",

@@ -4305,6 +4305,37 @@ export const sendTelegramMessage = (text: string) =>
     body: JSON.stringify({ text }),
   });
 
+/** Which AI the server uses and could use: names only, never keys (#12239). */
+export interface AiConfig {
+  providers: {
+    id: string;
+    available: boolean;
+    models: string[];
+    /** Why an unavailable provider is unavailable. */
+    reason: string | null;
+  }[];
+  current: {
+    provider: string;
+    model: string;
+    /** True when picked in the app rather than set by the environment. */
+    saved: boolean;
+    available: boolean;
+  };
+  default: { provider: string; model: string };
+  /** Features that use the AI. */
+  features: string[];
+}
+
+export const getAiConfig = () => fetchJson<AiConfig>(`${API_BASE}/config/ai`);
+
+/** Both null goes back to the server's default. */
+export const updateAiConfig = (provider: string | null, model: string | null) =>
+  fetchJson<AiConfig>(`${API_BASE}/config/ai`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ provider, model }),
+  });
+
 /** Settings an environment variable sets instead of config.yaml (#11625). */
 export interface ConfigSources {
   /** Setting key to the variable currently overriding its config.yaml value. */

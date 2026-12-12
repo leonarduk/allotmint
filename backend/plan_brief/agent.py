@@ -23,7 +23,7 @@ import logging
 import re
 from typing import Any, Awaitable, Callable, Mapping, Optional
 
-from backend.chat.providers import OPENAI_COMPAT_DEFAULTS, resolve_chat_provider, run_configured_chat_turn
+from backend.chat.providers import resolve_ai, run_configured_chat_turn
 from backend.chat.tool_switches import is_read_only_tool_name
 from backend.chat.turn_limits import TurnLimits
 from backend.common.investment_plan import InvestmentPlan
@@ -375,13 +375,11 @@ async def run_agent(
         offline["agent"]["usage"] = limits.usage
         return offline
     result = interpret_reply(plan, facts, reply, limits)
-    provider = resolve_chat_provider(cfg)
+    ai = resolve_ai(cfg)
     result["agent"] = {
         "ran": True,
-        "provider": provider,
-        "model": (
-            cfg.bedrock_model_id if provider == "bedrock" else cfg.chat_model or OPENAI_COMPAT_DEFAULTS[provider][1]
-        ),
+        "provider": ai.provider,
+        "model": ai.model,
         "usage": limits.usage,
         "tool_calls": limits.tool_log,
     }

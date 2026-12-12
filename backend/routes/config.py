@@ -10,8 +10,11 @@ from typing import Any, Dict, List, Optional
 import yaml
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel
+from starlette.concurrency import run_in_threadpool
 
 from backend import config_module
+from backend.chat import availability
 from backend.config import (
     ConfigValidationError,
     _project_config_path,
@@ -90,6 +93,9 @@ def serialise_config(cfg: config_module.Config) -> ConfigContract:
     data = asdict(cfg)
     for secret_field in _SECRET_CONFIG_FIELDS:
         data.pop(secret_field, None)
+    # Picked through GET/PUT /config/ai, not edited as a generic setting.
+    data.pop("ai_provider", None)
+    data.pop("ai_model", None)
     tabs = data.get("tabs")
     if isinstance(tabs, dict):
         serialised_tabs = {
@@ -327,6 +333,36 @@ def read_config_sources() -> Dict[str, Dict[str, str]]:
     variable names are returned, never their values.
     """
     return config_module.environment_sources()
+
+
+class AiSelection(BaseModel):
+    """The AI to use; both ``None`` goes back to the environment's default."""
+
+    provider: Optional[str] = None
+    model: Optional[str] = None
+
+
+@write_router.get("/ai")
+async def read_ai_config() -> Dict[str, Any]:
+    """Which AI is used, which others are available, and the features using it.
+
+    Admin only. Provider and model names only: never keys or server URLs.
+    """
+    return await availability.describe_ai(config_module.config)
+
+
+@write_router.put("/ai", response_model=None)
+async def update_ai_config(selection: AiSelection) -> Dict[str, Any] | JSONResponse:
+    """Save the AI every feature uses; only an available one is accepted."""
+    state = await availability.describe_ai(config_module.config)
+    if (selection.provider or selection.model) and not availability.is_available(
+        state, selection.provider, selection.model
+    ):
+        raise HTTPException(400, "That AI is not configured on this server.")
+    saved = await run_in_threadpool(update_config, {"ai_provider": selection.provider, "ai_model": selection.model})
+    if isinstance(saved, JSONResponse):
+        return saved
+    return availability.with_current(state, config_module.config)
 
 
 @write_router.put("", response_model=None)

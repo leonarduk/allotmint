@@ -2838,6 +2838,43 @@
     "sourceLabel": "Fonte: {{source}}"
   },
   "support": {
+    "ai": {
+      "title": "IA",
+      "current": "Em uso agora: {{provider}} · {{model}}",
+      "currentUnavailable": "A IA em uso não está configurada neste servidor, por isso as funcionalidades de IA vão falhar. Escolha outra abaixo.",
+      "noneConfigured": "Não há nenhuma IA configurada neste servidor, por isso as funcionalidades de IA não vão funcionar. Defina no servidor uma chave de API DeepSeek ou credenciais AWS, ou execute o Ollama.",
+      "label": "IA a utilizar",
+      "defaultOption": "Predefinição do servidor ({{provider}} · {{model}})",
+      "save": "Utilizar esta IA",
+      "cloudNotice": "É um serviço na nuvem: o que as funcionalidades de IA leem, incluindo dados da carteira, é-lhe enviado.",
+      "usedBy": "Utilizada por: {{features}}.",
+      "providers": {
+        "ollama": "Ollama",
+        "deepseek": "DeepSeek",
+        "bedrock": "AWS Bedrock"
+      },
+      "reasons": {
+        "no_api_key": "Chave de API DeepSeek não definida",
+        "unreachable": "Servidor Ollama inacessível",
+        "no_models": "O Ollama não tem modelos de conversa instalados",
+        "no_credentials": "Não foram encontradas credenciais AWS"
+      },
+      "errors": {
+        "load": "Não foi possível carregar as definições de IA.",
+        "save": "Não foi possível guardar a escolha de IA."
+      },
+      "features": {
+        "chat": "conversa",
+        "plan_brief": "resumo do plano",
+        "statement_reconciliation": "reconciliação de extratos",
+        "data_steward": "assistente de dados",
+        "trend_watch": "vigilância de tendências",
+        "allowance_guardian": "guardião das isenções",
+        "retirement": "assistente de reforma",
+        "decision_journal": "resumos do diário de decisões",
+        "fund_upkeep": "manutenção das comissões dos fundos"
+      }
+    },
     "settings": {
       "views": {
         "status": "Estado",

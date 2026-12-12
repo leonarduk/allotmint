@@ -2832,6 +2832,43 @@
     "sourceLabel": "Source: {{source}}"
   },
   "support": {
+    "ai": {
+      "title": "AI",
+      "current": "In use now: {{provider}} · {{model}}",
+      "currentUnavailable": "The AI in use is not configured on this server, so AI features will fail. Choose another below.",
+      "noneConfigured": "No AI is configured on this server, so AI features will not work. Set a DeepSeek API key or AWS credentials on the server, or run Ollama.",
+      "label": "AI to use",
+      "defaultOption": "Server default ({{provider}} · {{model}})",
+      "save": "Use this AI",
+      "cloudNotice": "This is a cloud service: what AI features read, including portfolio data, is sent to it.",
+      "usedBy": "Used by: {{features}}.",
+      "providers": {
+        "ollama": "Ollama",
+        "deepseek": "DeepSeek",
+        "bedrock": "AWS Bedrock"
+      },
+      "reasons": {
+        "no_api_key": "DeepSeek API key not set",
+        "unreachable": "Ollama server not reachable",
+        "no_models": "Ollama has no chat models installed",
+        "no_credentials": "No AWS credentials found"
+      },
+      "errors": {
+        "load": "Could not load the AI settings.",
+        "save": "Could not save the AI choice."
+      },
+      "features": {
+        "chat": "chat",
+        "plan_brief": "plan brief",
+        "statement_reconciliation": "statement reconciliation",
+        "data_steward": "data steward",
+        "trend_watch": "trend watch",
+        "allowance_guardian": "allowance guardian",
+        "retirement": "retirement assistant",
+        "decision_journal": "decision journal summaries",
+        "fund_upkeep": "fund charges upkeep"
+      }
+    },
     "settings": {
       "views": {
         "status": "Status",

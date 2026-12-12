@@ -20,7 +20,7 @@ from typing import Any, List, Optional
 import httpx
 from pydantic import ValidationError
 
-from backend.chat.providers import OPENAI_COMPAT_DEFAULTS, resolve_chat_provider
+from backend.chat.providers import resolve_ai, resolve_chat_provider
 from backend.common.isin import normalise_isin
 from backend.common.ticker_utils import canonical_ticker
 from backend.config import Config
@@ -282,19 +282,19 @@ def normalise_statement(raw: RawStatement) -> StatementExtraction:
 
 
 async def _complete_openai_compat(prompt: str, cfg: Config, provider: str) -> str:
-    default_base_url, default_model = OPENAI_COMPAT_DEFAULTS[provider]
+    choice = resolve_ai(cfg)
     headers = {}
     if provider == "deepseek":
         api_key = os.getenv("DEEPSEEK_API_KEY")
         if not api_key:
             raise ExtractionError("CHAT_PROVIDER=deepseek requires DEEPSEEK_API_KEY")
         headers["Authorization"] = f"Bearer {api_key}"
-    base_url = (cfg.chat_base_url or default_base_url).rstrip("/")
+    base_url = (choice.base_url or "").rstrip("/")
     async with httpx.AsyncClient(timeout=REQUEST_TIMEOUT_SECONDS, headers=headers) as client:
         response = await client.post(
             f"{base_url}/chat/completions",
             json={
-                "model": cfg.chat_model or default_model,
+                "model": choice.model,
                 "messages": [{"role": "user", "content": prompt}],
                 "response_format": {"type": "json_object"},
                 "temperature": 0,
@@ -309,7 +309,7 @@ async def _complete_bedrock(prompt: str, cfg: Config) -> str:
 
     response: Any = await _converse_with_retry(
         _bedrock_client(),
-        modelId=cfg.bedrock_model_id,
+        modelId=resolve_ai(cfg).model,
         messages=[{"role": "user", "content": [{"text": prompt}]}],
         inferenceConfig={"temperature": 0},
     )

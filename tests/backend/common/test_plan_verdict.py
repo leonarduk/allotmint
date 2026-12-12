@@ -21,6 +21,7 @@ def _verdict(lowest: float, end_year: int = 2060, run_out_year=None) -> dict:
         "lowest_year": 2050,
         "starting_savings_gbp": 10_000.0,
         "pension_pots_gbp": 20_000.0,
+        "end_money_gbp": lowest,
     }
 
 
@@ -72,6 +73,24 @@ def test_a_reload_keeps_the_visits_split_against_the_earlier_visit(data_root):
     assert change["change_gbp"] == 30.0
     assert change["parts_gbp"]["markets"] == 30.0
     assert change["unexplained_gbp"] == 0.0
+
+
+def test_verdicts_stored_without_the_amount_left_compare_by_years_only(data_root):
+    # #12188: their parts explained the lowest savings balance, a different figure.
+    old = {key: value for key, value in _verdict(1_000.0).items() if key != "end_money_gbp"}
+    parts = {"time": 0, "ledger": 0, "markets": 30, "spending": 0, "assumptions": 0}
+    plan_verdict.save_snapshot("alex", data_root, {"verdict": old}, T0)
+    first = plan_verdict.load_snapshots("alex", data_root)[0]
+    change = {"previous_recorded_at": first["recorded_at"], "change_gbp": 30.0, "parts_gbp": parts}
+    plan_verdict.save_snapshot(
+        "alex", data_root, {"verdict": _verdict(5_000.0), "change": change}, T0 + dt.timedelta(days=5)
+    )
+
+    result = plan_verdict.change_since(plan_verdict.load_snapshots("alex", data_root), T0.date())
+    assert result["previous"] == old
+    assert result["current"]["end_money_gbp"] == 5_000.0
+    assert result["change_gbp"] is None
+    assert result["parts_gbp"] is None
 
 
 def test_snapshots_are_capped(data_root):

@@ -8,12 +8,13 @@ import {
   type PlanVerdictFigures,
   type PlanVerdictFlows,
   type PlanVerdictPart,
+  type PlanVerdictSnapshot,
 } from '../api';
 import { wholePoundParts, type VerdictChange } from '../lib/planVerdictChange';
 import type { Drawdown } from './drawdown';
 import type { Budget } from './expenses';
 import { isaSavings } from './isaSavings';
-import type { CashflowPerson } from './pensionCashflow';
+import type { CashflowPerson, SavingsOutlook } from './pensionCashflow';
 import {
   planVerdict,
   type ForecastRequest,
@@ -25,7 +26,7 @@ import {
  * The saved plan's verdict over time (#12079). Each Dashboard visit stores
  * the verdict with the inputs it came from; the next visit re-runs those
  * inputs, swapping one group at a time for today's, so the change in the
- * lowest balance splits into causes that add up to it:
+ * money left at the end of the plan splits into causes that add up to it:
  *
  * 1. time: last time's plan run today (time passing, and any recalculation);
  * 2. ledger: its pots plus the money paid in and taken out since;
@@ -75,6 +76,10 @@ const savingsOf = (plan: PlanInput) =>
 const readSavings = (plan: PlanInput) =>
   'total' in plan.isas ? plan.isas.total : null;
 
+/** Pension pots and savings together at the end of the plan, as the verdict counts them. */
+export const endMoney = ({ end }: SavingsOutlook) =>
+  end.savings + end.pots + end.locked;
+
 /** The verdict's figures, from the same outlook Pension Forecast shows. */
 export function verdictFigures(
   plan: PlanInput,
@@ -92,6 +97,7 @@ export function verdictFigures(
       (sum, person) => sum + (person.forecast.pension_pot_gbp ?? 0),
       0
     ),
+    end_money_gbp: endMoney(outlook),
   };
 }
 
@@ -197,7 +203,7 @@ function rerunner(old: RunnableInputs, deps: SplitDeps): Rerun {
     };
     const { outlook } = planVerdict(plan, deps.today);
     if (!outlook) throw new Error('The re-run plan has no savings balance');
-    return outlook.lowest.balance;
+    return endMoney(outlook);
   };
 }
 
@@ -206,14 +212,14 @@ const spendingDiffers = (a: Spending, b: Spending) =>
   JSON.stringify(a.budget ?? null) !== JSON.stringify(b.budget ?? null);
 
 /**
- * The change from `previous` to `current` in the lowest balance, one part per
+ * The change from `previous` to `current` in the money left at the end, one part per
  * cause. The parts are differences between consecutive re-runs, so they add
  * up to the whole change exactly (before rounding).
  */
 export async function splitVerdictChange(
-  previous: { lowest: number; inputs: RunnableInputs },
+  previous: { endMoney: number; inputs: RunnableInputs },
   flows: Record<string, PlanVerdictFlows | null>,
-  current: { plan: PlanInput; lowest: number },
+  current: { plan: PlanInput; endMoney: number },
   deps: SplitDeps
 ): Promise<Record<PlanVerdictPart, number>> {
   const old = previous.inputs;
@@ -223,7 +229,7 @@ export async function splitVerdictChange(
       `No ledger for ${unread.map((person) => person.owner).join(', ')}`
     );
   }
-  const lowestOf = rerunner(old, deps);
+  const leftBy = rerunner(old, deps);
   const before: Spending = {
     targetAnnual: old.targetAnnual,
     budget: old.budget,
@@ -244,15 +250,11 @@ export async function splitVerdictChange(
     current.plan.people.find((p) => p.owner === person.owner)?.forecast
       .pension_pot_gbp;
 
-  const time = await lowestOf(
-    (person) => person.potGbp,
-    old.savingsGbp,
-    before
-  );
+  const time = await leftBy((person) => person.potGbp, old.savingsGbp, before);
   const ledger =
     savingsIn === 0 && old.people.every((p) => paidIn(p) === 0)
       ? time
-      : await lowestOf(
+      : await leftBy(
           (person) => Math.max(0, person.potGbp + paidIn(person)),
           Math.max(0, old.savingsGbp + savingsIn),
           before
@@ -264,16 +266,16 @@ export async function splitVerdictChange(
     ? readSavings(current.plan)
     : await deps.savingsFor(owners);
   if (savingsNow === null) throw new Error("Today's savings were not read");
-  const markets = await lowestOf(potNow, savingsNow, before);
+  const markets = await leftBy(potNow, savingsNow, before);
   const spending = spendingDiffers(before, now)
-    ? await lowestOf(potNow, savingsNow, now)
+    ? await leftBy(potNow, savingsNow, now)
     : markets;
   return {
-    time: time - previous.lowest,
+    time: time - previous.endMoney,
     ledger: ledger - time,
     markets: markets - ledger,
     spending: spending - markets,
-    assumptions: current.lowest - spending,
+    assumptions: current.endMoney - spending,
   };
 }
 
@@ -297,15 +299,26 @@ async function changeFrom(
 ): Promise<VerdictChange | null> {
   const previous = found.baseline;
   if (!previous) return null;
+  const compared = {
+    since: previous.recorded_at,
+    previous: previous.verdict,
+    current: figures,
+  };
+  const before = previous.verdict.end_money_gbp;
+  const after = figures.end_money_gbp;
+  // Stored before the money left at the end was recorded: years only (#12188).
+  if (before == null || after == null) {
+    return { ...compared, change_gbp: null, parts_gbp: null };
+  }
   const inputs = readStoredInputs(previous.inputs);
   let split: ReturnType<typeof wholePoundParts> | null = null;
   if (inputs) {
     try {
       split = wholePoundParts(
         await splitVerdictChange(
-          { lowest: previous.verdict.lowest_balance_gbp, inputs },
+          { endMoney: before, inputs },
           found.flows ?? {},
-          { plan, lowest: figures.lowest_balance_gbp },
+          { plan, endMoney: after },
           deps
         )
       );
@@ -317,57 +330,64 @@ async function changeFrom(
     }
   }
   return {
-    since: previous.recorded_at,
-    previous: previous.verdict,
-    current: figures,
-    change_gbp:
-      split?.total ??
-      Math.round(
-        figures.lowest_balance_gbp - previous.verdict.lowest_balance_gbp
-      ),
+    ...compared,
+    change_gbp: split?.total ?? Math.round(after - before),
     parts_gbp: split?.parts ?? null,
   };
 }
 
-/**
- * Compare the saved plan's verdict with the last visit's, then store this
- * one. Returns the change to show, or null when there is no earlier verdict
- * (or no verdict at all). Never rejects: a failure is logged and the visit
- * just shows no change.
- */
-export async function trackPlanVerdict(
-  saved: SavedPlan,
-  deps: SplitDeps = defaultDeps()
-): Promise<VerdictChange | null> {
-  if (saved.kind !== 'ready' || !saved.plan) return null;
-  const figures = verdictFigures(saved.plan, deps.today);
-  if (!figures) return null;
-  let change: VerdictChange | null = null;
-  try {
-    change = await changeFrom(
-      await getPlanVerdictBaseline(saved.owner),
-      saved.plan,
-      figures,
-      deps
-    );
-  } catch (err) {
-    console.warn('Earlier retirement verdict unavailable', err);
-  }
-  const record: PlanVerdictChangeRecord | null = change
+/** What a visit compared with and stored, for the digest's own lines (#12188). */
+export type TrackedVisit = {
+  /** Null on a first visit; undefined when the earlier one could not be read. */
+  baseline: PlanVerdictSnapshot | null | undefined;
+  snapshot: Parameters<typeof recordPlanVerdict>[1];
+};
+
+/** The stored form of a change; none when the amounts could not be compared. */
+const changeRecord = (
+  change: VerdictChange | null
+): PlanVerdictChangeRecord | null =>
+  change && change.change_gbp !== null
     ? {
         previous_recorded_at: change.since,
         change_gbp: change.change_gbp,
         parts_gbp: change.parts_gbp,
       }
     : null;
+
+/**
+ * Compare the saved plan's verdict with the last visit's, then store this
+ * one. Returns the change to show, or null when there is no earlier verdict
+ * (or no verdict at all). `onTracked` is told what was compared and stored.
+ * Never rejects: a failure is logged and the visit just shows no change.
+ */
+export async function trackPlanVerdict(
+  saved: SavedPlan,
+  deps: SplitDeps = defaultDeps(),
+  onTracked?: (visit: TrackedVisit) => void
+): Promise<VerdictChange | null> {
+  if (saved.kind !== 'ready' || !saved.plan) return null;
+  const figures = verdictFigures(saved.plan, deps.today);
+  if (!figures) return null;
+  let change: VerdictChange | null = null;
+  let baseline: TrackedVisit['baseline'];
   try {
-    await recordPlanVerdict(saved.owner, {
-      verdict: figures,
-      inputs: storedInputs(saved.plan, saved.requests),
-      change: record,
-    });
+    const found = await getPlanVerdictBaseline(saved.owner);
+    baseline = found.baseline;
+    change = await changeFrom(found, saved.plan, figures, deps);
+  } catch (err) {
+    console.warn('Earlier retirement verdict unavailable', err);
+  }
+  const snapshot = {
+    verdict: figures,
+    inputs: storedInputs(saved.plan, saved.requests),
+    change: changeRecord(change),
+  };
+  try {
+    await recordPlanVerdict(saved.owner, snapshot);
   } catch (err) {
     console.warn('Could not store the retirement verdict', err);
   }
+  onTracked?.({ baseline, snapshot });
   return change;
 }

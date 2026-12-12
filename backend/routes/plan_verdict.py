@@ -48,6 +48,8 @@ class VerdictIn(BaseModel):
     lowest_year: Year
     starting_savings_gbp: Money
     pension_pots_gbp: Money
+    #: Pots and savings left at the end of the plan (#12188); older clients send none.
+    end_money_gbp: Optional[Money] = None
 
 
 class ChangeIn(BaseModel):
@@ -70,6 +72,8 @@ class SnapshotIn(BaseModel):
     verdict: VerdictIn
     inputs: Dict[str, Any]
     change: Optional[ChangeIn] = None
+    #: Keys of the plan status gaps on this visit (#12188); None when not all were checked.
+    checks: Optional[Annotated[list[Annotated[str, Field(max_length=200)]], Field(max_length=200)]] = None
 
     @field_validator("inputs")
     @classmethod

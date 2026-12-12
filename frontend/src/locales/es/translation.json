@@ -5373,12 +5373,12 @@
     "dismiss": "Descartar"
   },
   "planVerdict": {
-    "lastsTo": "los ahorros duran hasta {{year}}",
-    "runsOut": "los ahorros se agotan en {{year}}",
-    "unchanged": "Plan de jubilación sin cambios desde el {{date}}: {{outcome}}, con un saldo más bajo de {{lowest}}.",
-    "changed": "Plan de jubilación: {{outcome}}, con un saldo más bajo de {{lowest}} (el {{date}}: {{previousOutcome}}, {{previousLowest}}).",
-    "causes": "El saldo más bajo cambió en {{change}}: {{parts}}.",
-    "noCauses": "El saldo más bajo cambió en {{change}}; no se pudieron separar las causas.",
+    "lastsTo": "el dinero dura hasta {{year}}",
+    "runsOut": "el dinero se agota en {{year}}",
+    "unchanged": "Plan de jubilación sin cambios desde el {{date}}: {{outcome}}, y al final del plan quedan {{money}} entre fondos de pensiones y ahorros.",
+    "changed": "Plan de jubilación: {{outcome}}, y al final del plan quedan {{money}} entre fondos de pensiones y ahorros (el {{date}}: {{previousOutcome}}, {{previousMoney}}).",
+    "causes": "El dinero que queda al final cambió en {{change}}: {{parts}}.",
+    "noCauses": "El dinero que queda al final cambió en {{change}}; no se pudieron separar las causas.",
     "part": {
       "time": "paso del tiempo y nuevo cálculo {{amount}}",
       "ledger": "aportaciones y retiradas {{amount}}",
@@ -5386,7 +5386,15 @@
       "spending": "cambios en el gasto {{amount}}",
       "assumptions": "supuestos cambiados {{amount}}",
       "unexplained": "sin desglosar {{amount}}"
-    }
+    },
+    "current": "Plan de jubilación: {{outcome}}, y al final del plan quedan {{money}} entre fondos de pensiones y ahorros. No hay una comprobación anterior con la que comparar.",
+    "currentNoAmount": "Plan de jubilación: {{outcome}}.",
+    "yearsOnly": "Plan de jubilación: {{outcome}} (el {{date}}: {{previousOutcome}}).",
+    "noEarlierAmount": "Plan de jubilación: {{outcome}}, y al final del plan quedan {{money}} entre fondos de pensiones y ahorros (el {{date}}: {{previousOutcome}}; entonces no se registró la cantidad que quedaba).",
+    "cleared_one": "Se ha resuelto {{count}} comprobación del estado del plan desde entonces.",
+    "cleared_other": "Se han resuelto {{count}} comprobaciones del estado del plan desde entonces.",
+    "settingsChanged": "Los ajustes del plan han cambiado desde entonces.",
+    "settingsUnchanged": "Los ajustes del plan no han cambiado desde entonces."
   },
   "reportingCurrency": {
     "converted": "Importes en {{currency}}, convertidos desde GBP al tipo de hoy (1 {{currency}} = £{{rate}}).",

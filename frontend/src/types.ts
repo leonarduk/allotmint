@@ -2329,10 +2329,10 @@ export interface PlanBrief {
 export interface PlanBriefVerdictChange {
   since: string;
   as_of: string;
-  previous: { run_out_year: number | null; end_year: number; lowest_balance_gbp: number };
-  current: { run_out_year: number | null; end_year: number; lowest_balance_gbp: number };
-  change_gbp: number;
-  parts_gbp: Record<'time' | 'ledger' | 'markets' | 'spending' | 'assumptions', number>;
+  previous: { run_out_year: number | null; end_year: number; lowest_balance_gbp: number; end_money_gbp?: number | null };
+  current: { run_out_year: number | null; end_year: number; lowest_balance_gbp: number; end_money_gbp?: number | null };
+  change_gbp: number | null;
+  parts_gbp: Record<'time' | 'ledger' | 'markets' | 'spending' | 'assumptions', number> | null;
   /** What the stored parts don't explain, so the parts and this add up to the change. */
   unexplained_gbp: number;
 }

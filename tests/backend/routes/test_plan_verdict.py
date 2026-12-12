@@ -19,6 +19,7 @@ VERDICT = {
     "lowest_year": 2055,
     "starting_savings_gbp": 10_000.0,
     "pension_pots_gbp": 20_000.0,
+    "end_money_gbp": 30_000.0,
 }
 INPUTS = {"people": [{"owner": "alex"}, {"owner": "sam"}], "targetAnnual": 24_000}
 
@@ -55,6 +56,13 @@ def client(monkeypatch, tmp_path):
     app.state.accounts_root = accounts
     _Clock.now = dt.datetime(2026, 11, 1, 9, 0, tzinfo=dt.timezone.utc)
     return TestClient(app)
+
+
+def test_stores_the_plan_status_checks_with_the_snapshot(client):
+    body = {"verdict": VERDICT, "inputs": INPUTS, "checks": ["readiness"]}
+    assert client.post("/plan-verdict/alex", json=body).status_code == 200
+    _Clock.now = dt.datetime(2026, 12, 11, 9, 0, tzinfo=dt.timezone.utc)
+    assert client.get("/plan-verdict/alex/baseline").json()["baseline"]["checks"] == ["readiness"]
 
 
 def test_records_then_returns_it_as_the_next_visits_baseline_with_flows(client, tmp_path):

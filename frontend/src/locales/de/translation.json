@@ -5373,12 +5373,12 @@
     "dismiss": "Ausblenden"
   },
   "planVerdict": {
-    "lastsTo": "die Ersparnisse reichen bis {{year}}",
-    "runsOut": "die Ersparnisse sind {{year}} aufgebraucht",
-    "unchanged": "Ruhestandsplan unverändert seit {{date}}: {{outcome}}, mit einem niedrigsten Stand von {{lowest}}.",
-    "changed": "Ruhestandsplan: {{outcome}}, mit einem niedrigsten Stand von {{lowest}} (am {{date}}: {{previousOutcome}}, {{previousLowest}}).",
-    "causes": "Der niedrigste Stand hat sich um {{change}} verändert: {{parts}}.",
-    "noCauses": "Der niedrigste Stand hat sich um {{change}} verändert; die Ursachen ließen sich nicht aufteilen.",
+    "lastsTo": "das Geld reicht bis {{year}}",
+    "runsOut": "das Geld ist {{year}} aufgebraucht",
+    "unchanged": "Ruhestandsplan unverändert seit {{date}}: {{outcome}}, am Ende des Plans bleiben {{money}} aus Rententöpfen und Ersparnissen zusammen.",
+    "changed": "Ruhestandsplan: {{outcome}}, am Ende des Plans bleiben {{money}} aus Rententöpfen und Ersparnissen zusammen (am {{date}}: {{previousOutcome}}, {{previousMoney}}).",
+    "causes": "Der Betrag am Ende hat sich um {{change}} verändert: {{parts}}.",
+    "noCauses": "Der Betrag am Ende hat sich um {{change}} verändert; die Ursachen ließen sich nicht aufteilen.",
     "part": {
       "time": "Zeitablauf und Neuberechnung {{amount}}",
       "ledger": "Einzahlungen und Entnahmen {{amount}}",
@@ -5386,7 +5386,15 @@
       "spending": "geänderte Ausgaben {{amount}}",
       "assumptions": "geänderte Annahmen {{amount}}",
       "unexplained": "nicht aufgeteilt {{amount}}"
-    }
+    },
+    "current": "Ruhestandsplan: {{outcome}}, am Ende des Plans bleiben {{money}} aus Rententöpfen und Ersparnissen zusammen. Es gibt keine frühere Prüfung zum Vergleich.",
+    "currentNoAmount": "Ruhestandsplan: {{outcome}}.",
+    "yearsOnly": "Ruhestandsplan: {{outcome}} (am {{date}}: {{previousOutcome}}).",
+    "noEarlierAmount": "Ruhestandsplan: {{outcome}}, am Ende des Plans bleiben {{money}} aus Rententöpfen und Ersparnissen zusammen (am {{date}}: {{previousOutcome}}; der Betrag wurde damals nicht festgehalten).",
+    "cleared_one": "{{count}} Punkt im Planstatus wurde seitdem erledigt.",
+    "cleared_other": "{{count}} Punkte im Planstatus wurden seitdem erledigt.",
+    "settingsChanged": "Die Planeinstellungen wurden seitdem geändert.",
+    "settingsUnchanged": "Die Planeinstellungen sind seitdem unverändert."
   },
   "reportingCurrency": {
     "converted": "Beträge in {{currency}}, aus GBP zum heutigen Kurs umgerechnet (1 {{currency}} = £{{rate}}).",

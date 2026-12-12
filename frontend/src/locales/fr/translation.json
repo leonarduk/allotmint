@@ -5373,12 +5373,12 @@
     "dismiss": "Masquer"
   },
   "planVerdict": {
-    "lastsTo": "l'épargne dure jusqu'en {{year}}",
-    "runsOut": "l'épargne est épuisée en {{year}}",
-    "unchanged": "Plan de retraite inchangé depuis le {{date}} : {{outcome}}, avec un solde le plus bas de {{lowest}}.",
-    "changed": "Plan de retraite : {{outcome}}, avec un solde le plus bas de {{lowest}} (le {{date}} : {{previousOutcome}}, {{previousLowest}}).",
-    "causes": "Le solde le plus bas a varié de {{change}} : {{parts}}.",
-    "noCauses": "Le solde le plus bas a varié de {{change}} ; les causes n'ont pas pu être séparées.",
+    "lastsTo": "l'argent dure jusqu'en {{year}}",
+    "runsOut": "l'argent est épuisé en {{year}}",
+    "unchanged": "Plan de retraite inchangé depuis le {{date}} : {{outcome}}, et il reste {{money}} à la fin du plan, cagnottes de retraite et épargne réunies.",
+    "changed": "Plan de retraite : {{outcome}}, et il reste {{money}} à la fin du plan, cagnottes de retraite et épargne réunies (le {{date}} : {{previousOutcome}}, {{previousMoney}}).",
+    "causes": "L'argent restant à la fin a varié de {{change}} : {{parts}}.",
+    "noCauses": "L'argent restant à la fin a varié de {{change}} ; les causes n'ont pas pu être séparées.",
     "part": {
       "time": "temps écoulé et nouveau calcul {{amount}}",
       "ledger": "versements et retraits {{amount}}",
@@ -5386,7 +5386,15 @@
       "spending": "dépenses modifiées {{amount}}",
       "assumptions": "hypothèses modifiées {{amount}}",
       "unexplained": "non réparti {{amount}}"
-    }
+    },
+    "current": "Plan de retraite : {{outcome}}, et il reste {{money}} à la fin du plan, cagnottes de retraite et épargne réunies. Il n'y a pas de vérification antérieure à comparer.",
+    "currentNoAmount": "Plan de retraite : {{outcome}}.",
+    "yearsOnly": "Plan de retraite : {{outcome}} (le {{date}} : {{previousOutcome}}).",
+    "noEarlierAmount": "Plan de retraite : {{outcome}}, et il reste {{money}} à la fin du plan, cagnottes de retraite et épargne réunies (le {{date}} : {{previousOutcome}} ; le montant restant n'avait pas été enregistré).",
+    "cleared_one": "{{count}} point de l'état du plan a été réglé depuis.",
+    "cleared_other": "{{count}} points de l'état du plan ont été réglés depuis.",
+    "settingsChanged": "Les paramètres du plan ont changé depuis.",
+    "settingsUnchanged": "Les paramètres du plan sont inchangés depuis."
   },
   "reportingCurrency": {
     "converted": "Montants en {{currency}}, convertis depuis la GBP au taux du jour (1 {{currency}} = £{{rate}}).",

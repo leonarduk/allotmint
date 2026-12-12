@@ -5373,12 +5373,12 @@
     "dismiss": "Chiudi"
   },
   "planVerdict": {
-    "lastsTo": "i risparmi durano fino al {{year}}",
-    "runsOut": "i risparmi si esauriscono nel {{year}}",
-    "unchanged": "Piano pensionistico invariato dal {{date}}: {{outcome}}, con un saldo più basso di {{lowest}}.",
-    "changed": "Piano pensionistico: {{outcome}}, con un saldo più basso di {{lowest}} (il {{date}}: {{previousOutcome}}, {{previousLowest}}).",
-    "causes": "Il saldo più basso è variato di {{change}}: {{parts}}.",
-    "noCauses": "Il saldo più basso è variato di {{change}}; non è stato possibile separare le cause.",
+    "lastsTo": "il denaro dura fino al {{year}}",
+    "runsOut": "il denaro si esaurisce nel {{year}}",
+    "unchanged": "Piano pensionistico invariato dal {{date}}: {{outcome}}, e alla fine del piano restano {{money}} tra montanti pensionistici e risparmi.",
+    "changed": "Piano pensionistico: {{outcome}}, e alla fine del piano restano {{money}} tra montanti pensionistici e risparmi (il {{date}}: {{previousOutcome}}, {{previousMoney}}).",
+    "causes": "Il denaro che resta alla fine è variato di {{change}}: {{parts}}.",
+    "noCauses": "Il denaro che resta alla fine è variato di {{change}}; non è stato possibile separare le cause.",
     "part": {
       "time": "tempo trascorso e nuovo calcolo {{amount}}",
       "ledger": "versamenti e prelievi {{amount}}",
@@ -5386,7 +5386,15 @@
       "spending": "spese modificate {{amount}}",
       "assumptions": "ipotesi modificate {{amount}}",
       "unexplained": "non ripartito {{amount}}"
-    }
+    },
+    "current": "Piano pensionistico: {{outcome}}, e alla fine del piano restano {{money}} tra montanti pensionistici e risparmi. Non c'è un controllo precedente con cui confrontarlo.",
+    "currentNoAmount": "Piano pensionistico: {{outcome}}.",
+    "yearsOnly": "Piano pensionistico: {{outcome}} (il {{date}}: {{previousOutcome}}).",
+    "noEarlierAmount": "Piano pensionistico: {{outcome}}, e alla fine del piano restano {{money}} tra montanti pensionistici e risparmi (il {{date}}: {{previousOutcome}}; l'importo residuo allora non era stato registrato).",
+    "cleared_one": "{{count}} controllo dello stato del piano è stato risolto da allora.",
+    "cleared_other": "{{count}} controlli dello stato del piano sono stati risolti da allora.",
+    "settingsChanged": "Le impostazioni del piano sono cambiate da allora.",
+    "settingsUnchanged": "Le impostazioni del piano sono invariate da allora."
   },
   "reportingCurrency": {
     "converted": "Importi in {{currency}}, convertiti da GBP al tasso odierno (1 {{currency}} = £{{rate}}).",

@@ -5373,12 +5373,12 @@
     "dismiss": "Dispensar"
   },
   "planVerdict": {
-    "lastsTo": "as poupanças duram até {{year}}",
-    "runsOut": "as poupanças esgotam-se em {{year}}",
-    "unchanged": "Plano de reforma inalterado desde {{date}}: {{outcome}}, com um saldo mais baixo de {{lowest}}.",
-    "changed": "Plano de reforma: {{outcome}}, com um saldo mais baixo de {{lowest}} (em {{date}}: {{previousOutcome}}, {{previousLowest}}).",
-    "causes": "O saldo mais baixo variou {{change}}: {{parts}}.",
-    "noCauses": "O saldo mais baixo variou {{change}}; não foi possível separar as causas.",
+    "lastsTo": "o dinheiro dura até {{year}}",
+    "runsOut": "o dinheiro esgota-se em {{year}}",
+    "unchanged": "Plano de reforma inalterado desde {{date}}: {{outcome}}, e no fim do plano restam {{money}} entre fundos de pensões e poupanças.",
+    "changed": "Plano de reforma: {{outcome}}, e no fim do plano restam {{money}} entre fundos de pensões e poupanças (em {{date}}: {{previousOutcome}}, {{previousMoney}}).",
+    "causes": "O dinheiro que resta no fim variou {{change}}: {{parts}}.",
+    "noCauses": "O dinheiro que resta no fim variou {{change}}; não foi possível separar as causas.",
     "part": {
       "time": "passagem do tempo e novo cálculo {{amount}}",
       "ledger": "contribuições e levantamentos {{amount}}",
@@ -5386,7 +5386,15 @@
       "spending": "alterações à despesa {{amount}}",
       "assumptions": "pressupostos alterados {{amount}}",
       "unexplained": "não repartido {{amount}}"
-    }
+    },
+    "current": "Plano de reforma: {{outcome}}, e no fim do plano restam {{money}} entre fundos de pensões e poupanças. Não há uma verificação anterior para comparar.",
+    "currentNoAmount": "Plano de reforma: {{outcome}}.",
+    "yearsOnly": "Plano de reforma: {{outcome}} (em {{date}}: {{previousOutcome}}).",
+    "noEarlierAmount": "Plano de reforma: {{outcome}}, e no fim do plano restam {{money}} entre fundos de pensões e poupanças (em {{date}}: {{previousOutcome}}; o montante restante não foi registado na altura).",
+    "cleared_one": "{{count}} verificação do estado do plano foi resolvida desde então.",
+    "cleared_other": "{{count}} verificações do estado do plano foram resolvidas desde então.",
+    "settingsChanged": "As definições do plano mudaram desde então.",
+    "settingsUnchanged": "As definições do plano não mudaram desde então."
   },
   "reportingCurrency": {
     "converted": "Montantes em {{currency}}, convertidos de GBP à taxa de hoje (1 {{currency}} = £{{rate}}).",

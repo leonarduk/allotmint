@@ -4087,9 +4087,14 @@ export interface PlanVerdictFigures {
   lowest_year: number;
   starting_savings_gbp: number;
   pension_pots_gbp: number;
+  /**
+   * Pension pots and savings left at the end of the plan (#12188). Absent on
+   * verdicts stored before it was recorded.
+   */
+  end_money_gbp?: number | null;
 }
 
-/** The causes the change in the lowest balance is split into, in swap order. */
+/** The causes the change in the money left at the end is split into, in swap order. */
 export type PlanVerdictPart = "time" | "ledger" | "markets" | "spending" | "assumptions";
 
 export interface PlanVerdictChangeRecord {
@@ -4106,6 +4111,11 @@ export interface PlanVerdictSnapshot {
   /** What the verdict was worked out from; read back by the next visit only. */
   inputs: unknown;
   change: PlanVerdictChangeRecord | null;
+  /**
+   * Keys of the plan status gaps on that visit (#12188); null or absent when
+   * they were not all checked.
+   */
+  checks?: string[] | null;
 }
 
 /** Money paid into (positive) or out of a person's pots since the baseline. */
@@ -4135,6 +4145,7 @@ export const recordPlanVerdict = (
     verdict: PlanVerdictFigures;
     inputs: unknown;
     change: PlanVerdictChangeRecord | null;
+    checks?: string[];
   },
 ) =>
   fetchJson<{ stored: boolean; recorded_at: string | null }>(

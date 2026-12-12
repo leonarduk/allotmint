@@ -56,6 +56,9 @@ export type PlanGap =
   | { kind: 'readinessMissing' }
   | { kind: 'readinessStale'; runDate: string };
 
+/** The gaps found, and the kinds a failed lookup left unchecked (#12188). */
+export type PlanGapResult = { gaps: PlanGap[]; unchecked: PlanGap['kind'][] };
+
 type Allowances = Awaited<ReturnType<typeof getAllowances>>;
 type Portfolio = Awaited<ReturnType<typeof getPortfolio>>;
 
@@ -109,6 +112,19 @@ const setupPeople = (inputs: PlanGapInputs) =>
       dob: profile === undefined ? undefined : (profile?.dob ?? null),
     };
   });
+
+/** A failed lookup claims no gap, which must not then count as one cleared. */
+function uncheckedKinds(inputs: PlanGapInputs): PlanGap['kind'][] {
+  const kinds: PlanGap['kind'][] = [];
+  if (inputs.allowances.includes(null)) kinds.push('contributionsBelow');
+  if (inputs.portfolios.includes(null)) kinds.push('unknownCharges');
+  if (inputs.datesUnchecked) kinds.push('staleAccount');
+  if (inputs.profiles.includes(undefined)) kinds.push('noDob');
+  if (inputs.readiness === undefined) {
+    kinds.push('readinessMissing', 'readinessStale');
+  }
+  return kinds;
+}
 
 /**
  * Which gap to check first, by how much it can move the verdict (#12182):
@@ -248,11 +264,11 @@ const planAccounts = (people: PlanPerson[], portfolios: (Portfolio | null)[]) =>
  * `reloads` goes up when the same plan's account data has changed.
  * `loadPortfolio` shares the view's portfolio requests (#12122).
  */
-export function usePlanGaps(
+export function usePlanGapResult(
   base: GapBase | null,
   reloads = 0,
   loadPortfolio: PortfolioLoader = getPortfolio
-): PlanGap[] | null {
+): PlanGapResult | null {
   const [result, setResult] = useState<{
     base: GapBase;
     data: Awaited<ReturnType<typeof loadGapData>>;
@@ -284,6 +300,16 @@ export function usePlanGaps(
       data.portfolios.includes(null) ||
       sources.runs === null ||
       base.people.some((p) => !sources.transactions.has(p.owner.toLowerCase()));
-    return planGaps({ ...base, ...data, accounts, datesUnchecked });
+    const inputs = { ...base, ...data, accounts, datesUnchecked };
+    return { gaps: planGaps(inputs), unchecked: uncheckedKinds(inputs) };
   }, [result, base, dataStaleAfterDays, dismissed]);
+}
+
+/** {@link usePlanGapResult}'s gaps alone. */
+export function usePlanGaps(
+  base: GapBase | null,
+  reloads = 0,
+  loadPortfolio: PortfolioLoader = getPortfolio
+): PlanGap[] | null {
+  return usePlanGapResult(base, reloads, loadPortfolio)?.gaps ?? null;
 }

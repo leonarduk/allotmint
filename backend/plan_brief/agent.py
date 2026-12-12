@@ -124,8 +124,24 @@ def _fmt_signed_gbp(value: float) -> str:
 
 def _verdict_outcome(verdict: Mapping[str, Any]) -> str:
     if verdict.get("run_out_year") is not None:
-        return f"the savings run out in {verdict['run_out_year']}"
-    return f"the savings last to {verdict['end_year']}"
+        return f"the money runs out in {verdict['run_out_year']}"
+    return f"the money lasts to {verdict['end_year']}"
+
+
+def _left_at_end(value: float) -> str:
+    return f"with {_fmt_balance(value)} left at the end of the plan, pension pots and savings together"
+
+
+def _years_only_sentence(since: str, previous: Mapping[str, Any], current: Mapping[str, Any]) -> str:
+    """When the amount left was not recorded at both times (verdicts stored before #12188)."""
+    money = current.get("end_money_gbp")
+    before = _verdict_outcome(previous)
+    if money is None:
+        return f"Retirement plan: {_verdict_outcome(current)} (on {since}: {before})."
+    return (
+        f"Retirement plan: {_verdict_outcome(current)}, {_left_at_end(money)} "
+        f"(on {since}: {before}; the amount left was not recorded then)."
+    )
 
 
 def verdict_sentence(change: Optional[Mapping[str, Any]]) -> Optional[str]:
@@ -133,10 +149,12 @@ def verdict_sentence(change: Optional[Mapping[str, Any]]) -> Optional[str]:
     if not change:
         return None
     previous, current = change["previous"], change["current"]
+    before, after = previous.get("end_money_gbp"), current.get("end_money_gbp")
+    if before is None or after is None or change.get("change_gbp") is None:
+        return _years_only_sentence(change["since"], previous, current)
     sentence = (
-        f"Retirement plan: {_verdict_outcome(current)}, lowest balance "
-        f"{_fmt_balance(current['lowest_balance_gbp'])} (on {change['since']}: {_verdict_outcome(previous)}, "
-        f"{_fmt_balance(previous['lowest_balance_gbp'])})."
+        f"Retirement plan: {_verdict_outcome(current)}, {_left_at_end(after)} "
+        f"(on {change['since']}: {_verdict_outcome(previous)}, {_fmt_balance(before)})."
     )
     parts = {**change["parts_gbp"], "unexplained": change.get("unexplained_gbp", 0.0)}
     named = [
@@ -145,7 +163,8 @@ def verdict_sentence(change: Optional[Mapping[str, Any]]) -> Optional[str]:
         if round(parts.get(key, 0.0)) != 0
     ]
     if named:
-        sentence += f" The lowest balance changed by {_fmt_signed_gbp(change['change_gbp'])}: {', '.join(named)}."
+        total = _fmt_signed_gbp(change["change_gbp"])
+        sentence += f" The money left at the end changed by {total}: {', '.join(named)}."
     return sentence
 
 

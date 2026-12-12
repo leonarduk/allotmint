@@ -29,7 +29,15 @@ from backend.common.pension_history import (
     load_history,
     save_history,
 )
-from backend.common.pension_settings import PensionForecastSettings, load_pension_settings, save_pension_settings
+from backend.common.pension_settings import (
+    PensionForecastSettings,
+    PlanNote,
+    PlanNoteInput,
+    load_pension_settings,
+    load_plan_note,
+    save_pension_settings,
+    save_plan_note,
+)
 from backend.common.portfolio import build_owner_portfolio
 from backend.common.portfolio_cache import cached_owner_portfolio
 from backend.common.settings_file import SettingsUnreadableError
@@ -464,6 +472,57 @@ def undo_pension_settings(
     except SettingsUnreadableError as exc:
         raise _unreadable_settings(exc) from exc
     return {"settings": restored.to_dict(), "history": history.view()}
+
+
+def _plan_note_response(note: Optional[PlanNote]) -> dict[str, Any]:
+    return {"note": note.model_dump(mode="json") if note else None}
+
+
+def _replace_plan_note(name: str, note: Optional[PlanNote], accounts_root: Path) -> dict[str, Any]:
+    """Save or clear ``name``'s note; 423 when their plan is locked."""
+    try:
+        _ensure_unlocked(name, load_history(name, accounts_root))
+        save_plan_note(name, note, accounts_root)
+    except SettingsUnreadableError as exc:
+        raise _unreadable_settings(exc) from exc
+    return _plan_note_response(note)
+
+
+@router.get("/pension/plan-note")
+def get_pension_plan_note(
+    request: Request,
+    owner: str = Query(..., description="Portfolio owner"),
+    identity: Optional[str] = Depends(get_active_user),
+):
+    """``owner``'s note on their saved plan; ``{"note": null}`` when there is none."""
+    name, accounts_root = _resolve_settings_owner(request, owner, identity)
+    try:
+        return _plan_note_response(load_plan_note(name, accounts_root))
+    except SettingsUnreadableError as exc:
+        raise _unreadable_settings(exc) from exc
+
+
+@router.put("/pension/plan-note")
+def put_pension_plan_note(
+    request: Request,
+    body: PlanNoteInput,
+    owner: str = Query(..., description="Portfolio owner"),
+    identity: Optional[str] = Depends(get_active_user),
+):
+    """Save ``owner``'s note, dated today. Nothing is sent or scheduled (#12191)."""
+    name, accounts_root = _resolve_settings_owner(request, owner, identity)
+    return _replace_plan_note(name, PlanNote(**body.model_dump(), noted_on=date.today()), accounts_root)
+
+
+@router.delete("/pension/plan-note")
+def delete_pension_plan_note(
+    request: Request,
+    owner: str = Query(..., description="Portfolio owner"),
+    identity: Optional[str] = Depends(get_active_user),
+):
+    """Clear ``owner``'s note."""
+    name, accounts_root = _resolve_settings_owner(request, owner, identity)
+    return _replace_plan_note(name, None, accounts_root)
 
 
 @router.get("/pension/forecast")

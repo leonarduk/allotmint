@@ -438,26 +438,19 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     defaultPath: () => '/query',
   },
   {
-    mode: 'trail',
-    routeSegment: 'trail',
-    section: 'user',
-    menuCategory: 'goals',
-    priority: 102,
-    // Not developed enough to be useful yet: reachable by URL, not listed.
-    hideFromMenu: true,
-    defaultPath: () => '/trail',
-    routePath: '/trail',
-    lazyComponent: lazyPage(() => import('../pages/Trail')),
-  },
-  {
     // No lazyComponent here by design: <Alerts /> is rendered eagerly inside App.tsx via the
     // `mode === 'alerts'` branch, not via the standalonePageRoutes registry loop. This entry
     // exists solely so that deriveModeFromPathname('/alerts') returns 'alerts' and navigation
     // UI can be generated. standalonePageRoutes filters on `routePath && lazyComponent`, so
     // this entry is never added to the React Router <Route> list.
+    //
+    // The Alerts page (#12205): Recent here, Settings at /alert-settings.
     mode: 'alerts',
+    chatPurpose:
+      'Recent alerts raised on holdings, with acknowledge and links to the rule behind each; Settings sets the thresholds.',
     routeSegment: 'alerts',
-    section: 'standalone',
+    section: 'user',
+    menuCategory: 'preferences',
     priority: 103,
     defaultPath: () => '/alerts',
   },
@@ -468,6 +461,9 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     routeSegment: 'alert-settings',
     section: 'user',
     menuCategory: 'preferences',
+    // The Settings tab of the Alerts page (#12205); it has its own menu entry
+    // only when Alerts is disabled.
+    menuMergedInto: 'alerts',
     priority: 104,
     // No `?owner=` here: AlertSettings resolves its own scope from a single
     // signed-in identity (profile email, else local_login_email/
@@ -722,14 +718,25 @@ export const LEGACY_SEGMENTS: Readonly<Record<string, string>> = {
 // these params; the Screener itself never reads them (#9853).
 const CUSTOM_QUERY_PARAMS = ['start', 'end', 'owners', 'tickers', 'metrics'];
 
+// The classic Trail page is gone (#12194); its URL lands on the Dashboard.
+// The group query is explicit so Family MVP does not treat it as a bare '/'.
+const RETIRED_TO_DASHBOARD = 'trail';
+
 /** The current path for a legacy URL (query string kept), or null. */
 export function legacyRedirectPath(pathname: string, search = ''): string | null {
   const segments = pathname.split('/').filter(Boolean);
+  if (segments[0] === RETIRED_TO_DASHBOARD) {
+    return `/?group=${DEFAULT_GROUP_SLUG}`;
+  }
   if (segments.length === 1 && segments[0] === 'screener') {
     const params = new URLSearchParams(search);
     if (CUSTOM_QUERY_PARAMS.some((key) => params.has(key))) {
       return `/query${search}`;
     }
+  }
+  // The diagnostics page is now a section of the Over time tab (#12205).
+  if (segments.length === 3 && segments[0] === 'performance' && segments[2] === 'diagnostics') {
+    return `/performance/${segments[1]}${search}#diagnostics`;
   }
   // The return comparison is now part of the Over time tab (#12205).
   if (segments.length === 2 && segments[0] === 'returns' && segments[1] === 'compare') {
@@ -745,7 +752,7 @@ export function deriveRouteFromPathname(pathname: string): DerivedRoute {
   const segments = pathname.split('/').filter(Boolean);
   const [first, slug = ''] = segments;
 
-  if (!first) {
+  if (!first || first === RETIRED_TO_DASHBOARD) {
     return { mode: 'group', routeSegment: null, slug: '' };
   }
 
@@ -817,9 +824,9 @@ export function isModeEnabled(
 }
 
 /**
- * Whether the advanced-analytics standalone routes (performance diagnostics
- * and the /metrics-explained glossary) are mounted. They
- * piggyback on the `scenario` tab (see the route tree in main.tsx), so any
+ * Whether the advanced-analytics standalone routes (the /metrics-explained
+ * glossary) are mounted. It
+ * piggybacks on the `scenario` tab (see the route tree in main.tsx), so any
  * link to them -- e.g. the Help page's glossary link (#7476) -- must check
  * this rather than assume the route exists.
  */

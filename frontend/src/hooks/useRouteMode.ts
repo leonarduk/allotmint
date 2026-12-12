@@ -109,6 +109,18 @@ export function useRouteMode(): RouteState {
     }
   }, [disabledTabs, groups, location.pathname, location.search, navigate, selectedAccount, selectedGroup, selectedOwner, tabs]);
 
+  // A link naming an account holder opens Pension Forecast and Tax & Cash on
+  // them (#12187). Kept apart from the sync above so that picking someone else
+  // on the page is not undone, and keyed on the entry so the same link works
+  // again. The first entry ('default') is read by the initial state.
+  useEffect(() => {
+    if (location.key === 'default') return;
+    const linkedMode = deriveModeFromLocation(location.pathname, location.search);
+    if (linkedMode !== 'pension' && linkedMode !== 'taxtools') return;
+    const owner = readRouteScopeQuery(location.search).owner;
+    if (owner) setSelectedOwner(owner);
+  }, [location.key, location.pathname, location.search]);
+
   return {
     mode,
     setMode,

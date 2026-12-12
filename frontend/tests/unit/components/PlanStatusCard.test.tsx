@@ -15,8 +15,8 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
-  publishPlanVerdictChange,
-  usePlanVerdictChange,
+  publishPlanSinceVisit,
+  usePlanSinceVisitFeed,
 } from '@/lib/planVerdictFeed';
 import en from '@/locales/en/translation.json';
 
@@ -33,8 +33,10 @@ const api = vi.hoisted(() => ({
   getMortgageProjection: vi.fn(),
   getPlanVerdictBaseline: vi.fn(),
   recordPlanVerdict: vi.fn(),
+  getPensionPlanHistory: vi.fn(),
   getLatestTransactionDates: vi.fn(),
   getBotRuns: vi.fn(),
+  getPensionPlanNote: vi.fn(),
 }));
 
 vi.mock('@/api', async () => ({
@@ -149,12 +151,14 @@ describe('plan status (#12071)', () => {
     });
     api.getLatestTransactionDates.mockResolvedValue({});
     api.getBotRuns.mockResolvedValue([]);
+    api.getPensionPlanHistory.mockResolvedValue({ locked: false, entries: [] });
+    api.getPensionPlanNote.mockResolvedValue({ note: null });
     window.localStorage.clear();
   });
 
   afterEach(() => {
     cleanup();
-    publishPlanVerdictChange(null);
+    publishPlanSinceVisit(null);
     vi.clearAllMocks();
     vi.useRealTimers();
   });
@@ -227,12 +231,37 @@ describe('plan status (#12071)', () => {
       'href',
       '/pension/setup?owner=alex&step=pensions'
     );
-    for (const link of within(screen.getByTestId('plan-status')).getAllByRole(
-      'link',
-      { name: 'Check allowances' }
-    )) {
-      expect(link).toHaveAttribute('href', '/tax-tools');
+    // Every link says whose plan it is (#12187).
+    const card = within(screen.getByTestId('plan-status'));
+    const href = (name: string) =>
+      card.getByRole('link', { name }).getAttribute('href');
+    expect(href('Check allowances')).toBe('/tax-tools?owner=alex');
+    // The footer does not repeat the gap list's readiness link.
+    expect(card.getAllByRole('link', { name: 'Run readiness' })).toHaveLength(
+      1
+    );
+    expect(
+      await card.findByRole('button', { name: 'Add a note' })
+    ).toBeInTheDocument();
+    expect(href('Open forecast')).toBe('/pension/forecast?owner=alex');
+    expect(href('See key dates')).toBe(
+      '/pension/forecast?owner=alex#retirement-timeline'
+    );
+    for (const link of card.getAllByRole('link', {
+      name: 'Run readiness',
+    })) {
+      expect(link).toHaveAttribute('href', '/pension/forecast?owner=alex');
     }
+    const gap = within(
+      gaps.querySelector('[data-gap="contributionsBelow"]') as HTMLElement
+    );
+    expect(
+      gap.getAllByRole('link').map((link) => link.getAttribute('href'))
+    ).toEqual([
+      // No pension account is recorded, so no account is preset for them.
+      '/accounts?owner=alex',
+      '/pension/forecast?owner=alex#planned-contribution',
+    ]);
     // Information only: nothing tells the reader what to do.
     expect(screen.getByTestId('plan-status').textContent).not.toMatch(
       /\byou should\b|\bwe recommend\b/i
@@ -309,19 +338,26 @@ describe('plan status (#12071)', () => {
       verdict: {
         run_out_year: null,
         end_year: 2070,
-        lowest_balance_gbp: 1_000,
+        lowest_money_gbp: 1_000,
         lowest_year: 2060,
         starting_savings_gbp: 80_000,
         pension_pots_gbp: 190_000,
       },
       // Inputs it cannot re-run: the change is shown without a split.
-      inputs: { version: 0 },
+      inputs: { version: 0, people: [{ owner: 'alex' }] },
       change: null,
+      // A gap listed last time that this visit's checks no longer find.
+      checks: ['noDob:alex'],
     };
     api.getPlanVerdictBaseline.mockResolvedValue({ baseline, flows: {} });
     function Digest() {
-      const change = usePlanVerdictChange();
-      return <p data-testid="feed">{change ? change.since : 'none'}</p>;
+      const visit = usePlanSinceVisitFeed();
+      return (
+        <p data-testid="feed">
+          {visit?.change?.since ?? 'none'} cleared:{String(visit?.cleared)}{' '}
+          changed:{String(visit?.settingsChanged)}
+        </p>
+      );
     }
     const { default: DashboardPlanStatus } =
       await import('@/components/DashboardPlanStatus');
@@ -335,12 +371,26 @@ describe('plan status (#12071)', () => {
     await waitFor(() =>
       expect(screen.getByTestId('feed')).toHaveTextContent(baseline.recorded_at)
     );
+    // Once every data check has answered (#12188).
+    await waitFor(() =>
+      expect(screen.getByTestId('feed')).toHaveTextContent(
+        'cleared:1 changed:false'
+      )
+    );
+    await waitFor(() =>
+      expect(api.recordPlanVerdict).toHaveBeenLastCalledWith(
+        'alex',
+        expect.objectContaining({
+          checks: expect.arrayContaining(['readiness']),
+        })
+      )
+    );
     expect(api.getPlanVerdictBaseline).toHaveBeenCalledWith('alex');
     expect(api.recordPlanVerdict).toHaveBeenCalledWith(
       'alex',
       expect.objectContaining({
         verdict: expect.objectContaining({
-          lowest_balance_gbp: expect.any(Number),
+          lowest_money_gbp: expect.any(Number),
         }),
         inputs: expect.objectContaining({ version: 1 }),
         change: expect.objectContaining({
@@ -348,6 +398,26 @@ describe('plan status (#12071)', () => {
           parts_gbp: null,
         }),
       })
+    );
+  });
+
+  it('presets the pension account a contribution is recorded in (#12187)', async () => {
+    api.getPortfolio.mockResolvedValue({
+      accounts: [
+        { account_type: 'isa', holdings: [] },
+        { account_type: 'sipp', holdings: [] },
+      ],
+    });
+    await renderDashboardCard();
+
+    expect(
+      screen.getByRole('link', {
+        name: 'Record what was paid in',
+        hidden: true,
+      })
+    ).toHaveAttribute(
+      'href',
+      '/accounts?owner=alex&account=sipp&add=transaction'
     );
   });
 
@@ -560,7 +630,7 @@ describe('plan status (#12071)', () => {
     await screen.findByTestId('plan-status-verdict');
     expect(screen.getByRole('link', { name: 'See key dates' })).toHaveAttribute(
       'href',
-      '/pension/forecast#retirement-timeline'
+      '/pension/forecast?owner=alex#retirement-timeline'
     );
     cleanup();
 
@@ -576,7 +646,9 @@ describe('plan status (#12071)', () => {
       'href',
       `/pension/forecast#${timeline.id}`
     );
-    for (const link of card.getAllByRole('link', { name: 'Run readiness' })) {
+    for (const link of await card.findAllByRole('link', {
+      name: 'Run readiness',
+    })) {
       expect(link).toHaveAttribute(
         'href',
         '/pension/forecast#retirement-readiness-heading'
@@ -591,6 +663,10 @@ describe('plan status (#12071)', () => {
     expect(
       screen.queryByRole('link', { name: 'See key dates' })
     ).not.toBeInTheDocument();
+    // With no result yet the Tax Tools link stays, as before the note (#12191).
+    expect(
+      screen.getByRole('link', { name: 'Check allowances' })
+    ).toHaveAttribute('href', '/tax-tools');
   });
 
   it('renders at once and fills in once the forecast arrives', async () => {

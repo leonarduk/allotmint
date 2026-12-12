@@ -107,6 +107,17 @@
       "FEES": "Fees",
       "DIVIDEND": "Dividend"
     },
+    "kind": "Kind",
+    "kindUnset": "Not set (worked out from the reason)",
+    "kindHint": "Say what this deposit is. An ISA transfer in does not count towards the annual subscription allowance.",
+    "kinds": {
+      "isa_subscription": "ISA subscription (new money)",
+      "isa_transfer_in": "ISA transfer in (from another ISA)",
+      "personal_contribution": "Personal contribution",
+      "tax_relief": "Tax relief",
+      "employer_contribution": "Employer contribution",
+      "transfer_in": "Transfer in (from another pension)"
+    },
     "amountRequired": "Enter an amount greater than zero.",
     "reasonRequired": "Add a reason for this transaction.",
     "fees": "Fees (£)",
@@ -189,7 +200,6 @@
     },
     "threshold": "Threshold %:",
     "thresholdInvalid": "Enter a number from 0 (off) to 100.",
-    "title": "Alert Settings",
     "triggers": {
       "above": "Rises to or above",
       "add": "Add trigger",
@@ -221,8 +231,7 @@
       "title": "Price triggers",
       "update": "Update trigger",
       "when": "When"
-    },
-    "viewAlertsLink": "View recent alerts"
+    }
   },
   "assetMix": {
     "tabsLabel": "Asset mix views",
@@ -326,7 +335,6 @@
       "timeseries": "Timeseries Editor",
       "trade-compliance": "Trading Compliance",
       "trading": "Trading",
-      "trail": "Trail",
       "transactions": "Transactions",
       "watchlist": "Watchlist",
       "portfolioperformance": "Portfolio performance",
@@ -1373,11 +1381,14 @@
     "benchmarkCumulative": "Benchmark cumulative return",
     "benchmarkReturn": "Benchmark return",
     "calculationHeading": "How we calculate it",
+    "contentsLabel": "Glossary contents",
     "dataBody": "We rebuild daily market values for every holding using the latest price data and any recorded corporate actions. Cash flows, trades and benchmark levels are normalised to UTC trading days. Metrics refresh whenever new prices are ingested.",
     "dataHeading": "Data inputs",
     "dateColumn": "Date",
     "disclaimer": "These statistics are provided for information only and may differ from figures reported by your broker if their pricing or benchmark selection differs.",
     "drawdownColumn": "Drawdown",
+    "filterLabel": "Filter glossary",
+    "filterPlaceholder": "Type a term, e.g. Sharpe or pension",
     "groupContext": "Showing combined metrics for group {{group}}.",
     "intro": "These metrics summarise how the combined portfolio performs relative to its benchmark. Each value is derived from the same daily return series that powers the dashboard tiles.",
     "loadError": "We couldn’t load the latest metrics: {{message}}",
@@ -1385,6 +1396,7 @@
     "missingContext": "This page explains the metrics and jargon used across the app. It also shows live numbers when opened from a specific portfolio or group — open it from the Performance page (or a “Learn more” link elsewhere in the app) to see your own figures filled in below.",
     "noContext": "Open this page from a portfolio or group to see live numbers.",
     "noContextValues": "Your own figures appear here when this page is opened from a portfolio or group.",
+    "noMatches": "No glossary entries match.",
     "notAvailable": "n/a",
     "notesHeading": "Things to know",
     "ownerContext": "Showing metrics for {{owner}}'s portfolio.",
@@ -2845,6 +2857,43 @@
     "sourceLabel": "Source: {{source}}"
   },
   "support": {
+    "ai": {
+      "title": "AI",
+      "current": "In use now: {{provider}} · {{model}}",
+      "currentUnavailable": "The AI in use is not configured on this server, so AI features will fail. Choose another below.",
+      "noneConfigured": "No AI is configured on this server, so AI features will not work. Set a DeepSeek API key or AWS credentials on the server, or run Ollama.",
+      "label": "AI to use",
+      "defaultOption": "Server default ({{provider}} · {{model}})",
+      "save": "Use this AI",
+      "cloudNotice": "This is a cloud service: what AI features read, including portfolio data, is sent to it.",
+      "usedBy": "Used by: {{features}}.",
+      "providers": {
+        "ollama": "Ollama",
+        "deepseek": "DeepSeek",
+        "bedrock": "AWS Bedrock"
+      },
+      "reasons": {
+        "no_api_key": "DeepSeek API key not set",
+        "unreachable": "Ollama server not reachable",
+        "no_models": "Ollama has no chat models installed",
+        "no_credentials": "No AWS credentials found"
+      },
+      "errors": {
+        "load": "Could not load the AI settings.",
+        "save": "Could not save the AI choice."
+      },
+      "features": {
+        "chat": "chat",
+        "plan_brief": "plan brief",
+        "statement_reconciliation": "statement reconciliation",
+        "data_steward": "data steward",
+        "trend_watch": "trend watch",
+        "allowance_guardian": "allowance guardian",
+        "retirement": "retirement assistant",
+        "decision_journal": "decision journal summaries",
+        "fund_upkeep": "fund charges upkeep"
+      }
+    },
     "settings": {
       "views": {
         "status": "Status",
@@ -3236,7 +3285,20 @@
       "copy": "Copy shown lines",
       "copied": "Copied",
       "copyFailed": "Could not copy",
-      "noMatches": "No lines match the filter."
+      "noMatches": "No lines match the filter.",
+      "quick": {
+        "slow": "Slow requests",
+        "errors": "Errors"
+      },
+      "col": {
+        "time": "Time",
+        "level": "Level",
+        "event": "Event",
+        "path": "Path",
+        "status": "Status",
+        "duration": "Duration (ms)",
+        "message": "Message"
+      }
     },
     "online": "Online",
     "onlineNo": "No",
@@ -3401,17 +3463,6 @@
     },
     "complianceSkippedBadge": "Compliance not checked"
   },
-  "trail": {
-    "allDone": "All Trail tasks are complete — fantastic work!",
-    "daily": "Daily",
-    "dailyComplete": "Daily tasks complete! Keep the streak going.",
-    "once": "Once",
-    "progressLabel": "Daily progress: {{completed}} / {{total}} ({{percent}}%)",
-    "streakLabel": "Streak: {{count}} day",
-    "streakLabel_plural": "Streak: {{count}} days",
-    "title": "Trail progress",
-    "xpLabel": "XP: {{xp}}"
-  },
   "userConfig": {
     "loadingOwners": "Loading account holders...",
     "noOwners": "No accounts are available for your account. Contact an administrator if you believe this is an error.",
@@ -3565,7 +3616,19 @@
       "download": "Download scenario JSON",
       "description": "The exported file summarises the selected portfolios and any custom adjustments so you can reload the scenario elsewhere."
     },
-    "stressOwner": "Stress test portfolio:"
+    "stressOwner": "Stress test portfolio:",
+    "saved": {
+      "title": "Saved scenarios",
+      "name": "Scenario name",
+      "save": "Save to server",
+      "load": "Load",
+      "delete": "Delete",
+      "include": "Show in stress test",
+      "empty": "No saved scenarios yet.",
+      "warning": "Hypothetical: saved scenarios never change your real holdings or transactions.",
+      "savedToast": "Saved: {{name}}",
+      "loadedToast": "Loaded: {{name}}"
+    }
   },
   "virtualPortfolio": {
     "status": {
@@ -4217,6 +4280,17 @@
     "import": "Import",
     "imported": "Imported successfully. Saved to {{path}}."
   },
+  "setup": {
+    "title": "Welcome to AllotMint",
+    "intro": "Create your first account to get started. Everything stays on this computer.",
+    "yourName": "Your name",
+    "accountType": "Account type",
+    "currency": "Currency",
+    "create": "Create account",
+    "creating": "Creating…",
+    "nameRequired": "Please enter your name.",
+    "failed": "Could not create the account."
+  },
   "createAccount": {
     "receivedTitle": "Request received",
     "receivedMessage": "Thanks — your request has been received and is pending admin approval. You will be contacted once your account has been set up.",
@@ -4550,8 +4624,7 @@
       "taxYear": "Tax year {{year}}",
       "usedOfTotal": "Used {{used}} of {{limit}} total",
       "outstanding": "Unused so far: {{value}} (your own limit may be lower)",
-      "yearEnd": "Tax year ends {{date}} ({{days}} days left)",
-      "yearEndToday": "Tax year ends today ({{date}})",
+      "yearEnd": "Tax year ends {{date}}",
       "plannedPension": "Pension, planned (saved schedule) to date: {{planned}}; recorded: {{recorded}}.",
       "plannedPensionMismatch": "The planned figure is {{gap}} {{direction}} the recorded one. This page cannot tell whether the contributions were not made or were not recorded.",
       "plannedPensionUnreadable": "Pension: the saved contribution schedule could not be read, so it is not compared with the recorded amount.",
@@ -4696,11 +4769,18 @@
     "exportCsv": "Export CSV (what is shown)"
   },
   "alerts": {
+    "tabs": { "label": "Alert views", "recent": "Recent", "settings": "Settings" },
     "title": "Alerts",
     "empty": "No alerts.",
     "fallbackLabel": "Alert",
     "offline": "You appear to be offline.",
-    "timedOut": "Request timed out. Please try again."
+        "timedOut": "Request timed out. Please try again.",
+    "acknowledge": "Acknowledge",
+    "acknowledged": "Acknowledged",
+    "acknowledgeLabel": "Acknowledge alert for {{ticker}}",
+    "showAcknowledged": "Show acknowledged",
+    "allAcknowledged": "All alerts acknowledged.",
+    "rule": "Rule"
   },
   "allowanceGuardian": {
     "title": "Contribution & allowance guardian",
@@ -5357,6 +5437,7 @@
       "pension": "Plan retirement for you and a partner: contributions, State and other pensions, a household budget, savings, the order pots are drawn, staged tax-free cash and an optional annuity quote, shown in today's money.",
       "taxtools": "Check ISA and pension allowance use, and compare planned and recorded pension payments. Its Tax Harvest tab models loss harvesting, and its Cash Drag tab shows what idle cash could earn.",
       "settings": "Trading rules for each account holder: minimum holding period, monthly trade limit and instruments exempt from approval.",
+      "alerts": "Recent alerts on your holdings, with the rule behind each. The Settings tab sets the thresholds that raise them.",
       "alertsettings": "Configure the thresholds that trigger portfolio alerts.",
       "backup": "Download all of your data as one file, and restore it from that file after checking what would change."
     },
@@ -5398,12 +5479,12 @@
     "dismiss": "Dismiss"
   },
   "planVerdict": {
-    "lastsTo": "the savings last to {{year}}",
+    "lastsTo": "the money lasts to {{year}}",
     "runsOut": "the savings run out in {{year}}",
-    "unchanged": "Retirement plan unchanged since {{date}}: {{outcome}}, with a lowest balance of {{lowest}}.",
-    "changed": "Retirement plan: {{outcome}}, with a lowest balance of {{lowest}} (on {{date}}: {{previousOutcome}}, {{previousLowest}}).",
-    "causes": "The lowest balance changed by {{change}}: {{parts}}.",
-    "noCauses": "The lowest balance changed by {{change}}; the causes could not be split.",
+    "unchanged": "Retirement plan unchanged since {{date}}: {{outcome}}, with {{lowest}} that can be drawn, before any tax, from pension pots and savings at the lowest point.",
+    "changed": "Retirement plan: {{outcome}}, with {{lowest}} that can be drawn, before any tax, from pension pots and savings at the lowest point (on {{date}}: {{previousOutcome}}, {{previousLowest}}).",
+    "causes": "The money at the lowest point changed by {{change}}: {{parts}}.",
+    "noCauses": "The money at the lowest point changed by {{change}}; the causes could not be split.",
     "part": {
       "time": "time passing and recalculation {{amount}}",
       "ledger": "contributions and withdrawals {{amount}}",
@@ -5411,7 +5492,12 @@
       "spending": "spending changes {{amount}}",
       "assumptions": "changed assumptions {{amount}}",
       "unexplained": "not split {{amount}}"
-    }
+    },
+    "current": "Retirement plan: {{outcome}}, with {{lowest}} that can be drawn, before any tax, from pension pots and savings at the lowest point. There is no earlier check to compare it with.",
+    "cleared_one": "{{count}} plan status check has cleared since then.",
+    "cleared_other": "{{count}} plan status checks have cleared since then.",
+    "settingsChanged": "Plan settings changed since then.",
+    "settingsUnchanged": "Plan settings are unchanged since then."
   },
   "reportingCurrency": {
     "converted": "Amounts in {{currency}}, translated from GBP at today's rate (1 {{currency}} = £{{rate}}).",
@@ -5811,7 +5897,8 @@
     "batchTitle": "Your portfolio across matching events",
     "batchFootnote": "Portfolio return from each event date. Details opens the full strategy comparison for that event.",
     "details": "Details",
-    "detailsAria": "Show strategies for {{name}}"
+    "detailsAria": "Show strategies for {{name}}",
+    "scenarioHypothetical": "Hypothetical saved scenario, not your holdings. Price-only replay of the saved positions."
   },
   "assetClasses": {
     "equity": "Equity",
@@ -6725,6 +6812,8 @@
       "readinessStale": "The retirement readiness test (run {{date}}) used different inputs from the saved plan."
     },
     "links": {
+      "recordContribution": "Record what was paid in",
+      "plannedAmount": "Change the planned amount",
       "forecast": "Open forecast",
       "allowances": "Check allowances",
       "readiness": "Run readiness",
@@ -6733,7 +6822,24 @@
       "setup": "Open setup",
       "timeline": "See key dates"
     },
-    "infoOnly": "Information only: the forecast's own result on the saved settings, not advice."
+    "infoOnly": "Information only: the forecast's own result on the saved settings, not advice.",
+    "note": {
+      "heading": "Your note",
+      "add": "Add a note",
+      "edit": "Edit note",
+      "clear": "Clear note",
+      "noted": "Noted {{date}}: {{text}}",
+      "lookAgain": "Look again: {{month}}.",
+      "formLabel": "Note on this plan",
+      "textLabel": "Your note, in one sentence",
+      "monthLabel": "Look again (optional)",
+      "noMonth": "No month",
+      "save": "Save note",
+      "cancel": "Cancel",
+      "locked": "The plan is locked, so the note cannot be changed. Unlock it on Pension Forecast.",
+      "failed": "The note could not be saved: {{error}}",
+      "loadFailed": "Your note could not be loaded."
+    }
   },
   "backup": {
     "intro": "Keep your own copy of everything you have entered, and put it back after a bad edit or when moving to another installation.",

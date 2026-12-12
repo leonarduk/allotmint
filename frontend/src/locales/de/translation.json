@@ -107,6 +107,17 @@
       "FEES": "Gebühren",
       "DIVIDEND": "Dividende"
     },
+    "kind": "Art",
+    "kindUnset": "Nicht festgelegt (aus dem Grund abgeleitet)",
+    "kindHint": "Gib an, was diese Einzahlung ist. Ein ISA-Übertrag zählt nicht zum jährlichen Einzahlungslimit.",
+    "kinds": {
+      "isa_subscription": "ISA-Einzahlung (neues Geld)",
+      "isa_transfer_in": "ISA-Übertrag (von einem anderen ISA)",
+      "personal_contribution": "Eigenbeitrag",
+      "tax_relief": "Steuererstattung",
+      "employer_contribution": "Arbeitgeberbeitrag",
+      "transfer_in": "Übertrag (von einer anderen Rente)"
+    },
     "amountRequired": "Bitte einen Betrag größer als null eingeben.",
     "reasonRequired": "Bitte einen Grund für diese Buchung angeben.",
     "fees": "Gebühren (£)",
@@ -189,7 +200,6 @@
     },
     "threshold": "Schwellenwert %:",
     "thresholdInvalid": "Geben Sie eine Zahl von 0 (aus) bis 100 ein.",
-    "title": "Alarm-Einstellungen",
     "triggers": {
       "above": "Steigt auf oder über",
       "add": "Auslöser hinzufügen",
@@ -221,8 +231,7 @@
       "title": "Preisauslöser",
       "update": "Auslöser aktualisieren",
       "when": "Wenn"
-    },
-    "viewAlertsLink": "Letzte Alarme anzeigen"
+    }
   },
   "assetMix": {
     "tabsLabel": "Ansichten zum Anlagemix",
@@ -326,7 +335,6 @@
       "timeseries": "Zeitreihen-Editor",
       "trade-compliance": "Handels-Compliance",
       "trading": "Handel",
-      "trail": "Prüfpfad",
       "transactions": "Transaktionen",
       "watchlist": "Beobachtungsliste",
       "portfolioperformance": "Portfolio-Wertentwicklung",
@@ -1827,7 +1835,11 @@
         }
       }
     },
-    "title": "Glossar"
+    "title": "Glossar",
+    "contentsLabel": "Glossar-Inhalt",
+    "filterLabel": "Glossar filtern",
+    "filterPlaceholder": "Begriff eingeben, z. B. Sharpe oder Rente",
+    "noMatches": "Keine Glossareinträge gefunden."
   },
   "movers": {
     "description": "Prüfen Sie die Kursbewegungen Ihres Portfolios oder einer Watchlist. Signale dienen nur zur Information und sind keine Handelsanweisungen.",
@@ -2851,6 +2863,43 @@
     "sourceLabel": "Quelle: {{source}}"
   },
   "support": {
+    "ai": {
+      "title": "KI",
+      "current": "Derzeit verwendet: {{provider}} · {{model}}",
+      "currentUnavailable": "Die verwendete KI ist auf diesem Server nicht eingerichtet, daher schlagen KI-Funktionen fehl. Wählen Sie unten eine andere.",
+      "noneConfigured": "Auf diesem Server ist keine KI eingerichtet, daher funktionieren KI-Funktionen nicht. Hinterlegen Sie auf dem Server einen DeepSeek-API-Schlüssel oder AWS-Zugangsdaten, oder starten Sie Ollama.",
+      "label": "Zu verwendende KI",
+      "defaultOption": "Serverstandard ({{provider}} · {{model}})",
+      "save": "Diese KI verwenden",
+      "cloudNotice": "Dies ist ein Cloud-Dienst: Was KI-Funktionen lesen, einschließlich Portfoliodaten, wird dorthin gesendet.",
+      "usedBy": "Verwendet von: {{features}}.",
+      "providers": {
+        "ollama": "Ollama",
+        "deepseek": "DeepSeek",
+        "bedrock": "AWS Bedrock"
+      },
+      "reasons": {
+        "no_api_key": "DeepSeek-API-Schlüssel nicht gesetzt",
+        "unreachable": "Ollama-Server nicht erreichbar",
+        "no_models": "In Ollama sind keine Chat-Modelle installiert",
+        "no_credentials": "Keine AWS-Zugangsdaten gefunden"
+      },
+      "errors": {
+        "load": "Die KI-Einstellungen konnten nicht geladen werden.",
+        "save": "Die KI-Auswahl konnte nicht gespeichert werden."
+      },
+      "features": {
+        "chat": "Chat",
+        "plan_brief": "Plan-Kurzbericht",
+        "statement_reconciliation": "Kontoauszugsabgleich",
+        "data_steward": "Datenpflege-Assistent",
+        "trend_watch": "Trendbeobachtung",
+        "allowance_guardian": "Freibetragswächter",
+        "retirement": "Ruhestandsassistent",
+        "decision_journal": "Zusammenfassungen im Entscheidungstagebuch",
+        "fund_upkeep": "Pflege der Fondsgebühren"
+      }
+    },
     "settings": {
       "views": {
         "status": "Status",
@@ -3242,7 +3291,20 @@
       "copy": "Angezeigte Zeilen kopieren",
       "copied": "Kopiert",
       "copyFailed": "Kopieren fehlgeschlagen",
-      "noMatches": "Keine Zeilen entsprechen dem Filter."
+      "noMatches": "Keine Zeilen entsprechen dem Filter.",
+      "quick": {
+        "slow": "Langsame Anfragen",
+        "errors": "Fehler"
+      },
+      "col": {
+        "time": "Zeit",
+        "level": "Level",
+        "event": "Ereignis",
+        "path": "Pfad",
+        "status": "Status",
+        "duration": "Dauer (ms)",
+        "message": "Nachricht"
+      }
     },
     "online": "Online",
     "onlineNo": "Nein",
@@ -3407,17 +3469,6 @@
     },
     "complianceSkippedBadge": "Compliance nicht geprüft"
   },
-  "trail": {
-    "allDone": "Alle Trail-Aufgaben erledigt – großartig!",
-    "daily": "Täglich",
-    "dailyComplete": "Tägliche Aufgaben erledigt! Weiter so.",
-    "once": "Einmalig",
-    "progressLabel": "Täglicher Fortschritt: {{completed}} / {{total}} ({{percent}}%)",
-    "streakLabel": "Serie: {{count}} Tag",
-    "streakLabel_plural": "Serie: {{count}} Tage",
-    "title": "Trail-Fortschritt",
-    "xpLabel": "XP: {{xp}}"
-  },
   "userConfig": {
     "loadingOwners": "Konten werden geladen...",
     "noOwners": "Für Ihr Konto sind keine Konten verfügbar. Wenden Sie sich an einen Administrator, wenn Sie glauben, dass dies ein Fehler ist.",
@@ -3572,7 +3623,19 @@
       "download": "Szenario-JSON herunterladen",
       "description": "Die exportierte Datei fasst die ausgewählten Portfolios und alle benutzerdefinierten Anpassungen zusammen, damit Sie das Szenario an anderer Stelle erneut laden können."
     },
-    "stressOwner": "Portfolio für den Stresstest:"
+    "stressOwner": "Portfolio für den Stresstest:",
+    "saved": {
+      "title": "Gespeicherte Szenarien",
+      "name": "Name des Szenarios",
+      "save": "Auf dem Server speichern",
+      "load": "Laden",
+      "delete": "Löschen",
+      "include": "Im Stresstest anzeigen",
+      "empty": "Noch keine gespeicherten Szenarien.",
+      "warning": "Hypothetisch: Gespeicherte Szenarien verändern nie Ihre echten Bestände oder Transaktionen.",
+      "savedToast": "Gespeichert: {{name}}",
+      "loadedToast": "Geladen: {{name}}"
+    }
   },
   "virtualPortfolio": {
     "status": {
@@ -4224,6 +4287,17 @@
     "import": "Importieren",
     "imported": "Erfolgreich importiert. Gespeichert unter {{path}}."
   },
+  "setup": {
+    "title": "Welcome to AllotMint",
+    "intro": "Create your first account to get started. Everything stays on this computer.",
+    "yourName": "Your name",
+    "accountType": "Account type",
+    "currency": "Currency",
+    "create": "Create account",
+    "creating": "Creating…",
+    "nameRequired": "Please enter your name.",
+    "failed": "Could not create the account."
+  },
   "createAccount": {
     "receivedTitle": "Anfrage erhalten",
     "receivedMessage": "Danke – Ihre Anfrage ist eingegangen und wartet auf die Freigabe durch einen Administrator. Wir melden uns, sobald Ihr Konto eingerichtet ist.",
@@ -4557,8 +4631,7 @@
       "taxYear": "Steuerjahr {{year}}",
       "usedOfTotal": "{{used}} von insgesamt {{limit}} genutzt",
       "outstanding": "Offen: {{value}} (Ihr persönliches Limit kann niedriger sein)",
-      "yearEnd": "Tax year ends {{date}} ({{days}} days left)",
-      "yearEndToday": "Tax year ends today ({{date}})",
+      "yearEnd": "Tax year ends {{date}}",
       "plannedPension": "Pension, planned (saved schedule) to date: {{planned}}; recorded: {{recorded}}.",
       "plannedPensionMismatch": "The planned figure is {{gap}} {{direction}} the recorded one. This page cannot tell whether the contributions were not made or were not recorded.",
       "above": "above",
@@ -4703,11 +4776,18 @@
     "exportCsv": "CSV exportieren (angezeigte Zeilen)"
   },
   "alerts": {
+    "tabs": { "label": "Ansichten der Warnungen", "recent": "Aktuell", "settings": "Einstellungen" },
     "title": "Warnungen",
     "empty": "Keine Warnungen.",
     "fallbackLabel": "Warnung",
     "offline": "Sie scheinen offline zu sein.",
-    "timedOut": "Zeitüberschreitung der Anfrage. Bitte versuchen Sie es erneut."
+        "timedOut": "Zeitüberschreitung der Anfrage. Bitte versuchen Sie es erneut.",
+    "acknowledge": "Acknowledge",
+    "acknowledged": "Acknowledged",
+    "acknowledgeLabel": "Acknowledge alert for {{ticker}}",
+    "showAcknowledged": "Show acknowledged",
+    "allAcknowledged": "All alerts acknowledged.",
+    "rule": "Rule"
   },
   "allowanceGuardian": {
     "title": "Beitrags- und Freibetragswächter",
@@ -5364,6 +5444,7 @@
       "pension": "Rentenbeiträge und -wert in die Zukunft projizieren.",
       "taxtools": "Nutzung der ISA- und Rentenfreibeträge prüfen und geplante mit erfassten Rentenbeiträgen vergleichen. Der Reiter zur Verlustverrechnung modelliert steuerliche Verluste, der Reiter „Zinsverlust auf Bargeld“ zeigt, was ungenutztes Bargeld einbringen könnte.",
       "settings": "Handelsregeln pro Kontoinhaber: Mindesthaltedauer, monatliches Handelslimit und von der Genehmigung ausgenommene Instrumente.",
+      "alerts": "Aktuelle Warnungen zu Ihren Beständen mit der jeweiligen Regel. Auf dem Tab Einstellungen legen Sie die Schwellen fest, die sie auslösen.",
       "alertsettings": "Legen Sie die Schwellenwerte fest, die Portfolio-Warnungen auslösen.",
       "backup": "Laden Sie alle Ihre Daten als eine Datei herunter und stellen Sie sie daraus wieder her, nachdem Sie geprüft haben, was sich ändern würde."
     },
@@ -5405,12 +5486,12 @@
     "dismiss": "Ausblenden"
   },
   "planVerdict": {
-    "lastsTo": "die Ersparnisse reichen bis {{year}}",
+    "lastsTo": "das Geld reicht bis {{year}}",
     "runsOut": "die Ersparnisse sind {{year}} aufgebraucht",
-    "unchanged": "Ruhestandsplan unverändert seit {{date}}: {{outcome}}, mit einem niedrigsten Stand von {{lowest}}.",
-    "changed": "Ruhestandsplan: {{outcome}}, mit einem niedrigsten Stand von {{lowest}} (am {{date}}: {{previousOutcome}}, {{previousLowest}}).",
-    "causes": "Der niedrigste Stand hat sich um {{change}} verändert: {{parts}}.",
-    "noCauses": "Der niedrigste Stand hat sich um {{change}} verändert; die Ursachen ließen sich nicht aufteilen.",
+    "unchanged": "Ruhestandsplan unverändert seit {{date}}: {{outcome}}, und am niedrigsten Punkt können {{lowest}} vor Steuern aus Rententöpfen und Ersparnissen entnommen werden.",
+    "changed": "Ruhestandsplan: {{outcome}}, und am niedrigsten Punkt können {{lowest}} vor Steuern aus Rententöpfen und Ersparnissen entnommen werden (am {{date}}: {{previousOutcome}}, {{previousLowest}}).",
+    "causes": "Das Geld am niedrigsten Punkt hat sich um {{change}} verändert: {{parts}}.",
+    "noCauses": "Das Geld am niedrigsten Punkt hat sich um {{change}} verändert; die Ursachen ließen sich nicht aufteilen.",
     "part": {
       "time": "Zeitablauf und Neuberechnung {{amount}}",
       "ledger": "Einzahlungen und Entnahmen {{amount}}",
@@ -5418,7 +5499,12 @@
       "spending": "geänderte Ausgaben {{amount}}",
       "assumptions": "geänderte Annahmen {{amount}}",
       "unexplained": "nicht aufgeteilt {{amount}}"
-    }
+    },
+    "current": "Ruhestandsplan: {{outcome}}, und am niedrigsten Punkt können {{lowest}} vor Steuern aus Rententöpfen und Ersparnissen entnommen werden. Es gibt keine frühere Prüfung zum Vergleich.",
+    "cleared_one": "{{count}} Punkt im Planstatus wurde seitdem erledigt.",
+    "cleared_other": "{{count}} Punkte im Planstatus wurden seitdem erledigt.",
+    "settingsChanged": "Die Planeinstellungen wurden seitdem geändert.",
+    "settingsUnchanged": "Die Planeinstellungen sind seitdem unverändert."
   },
   "reportingCurrency": {
     "converted": "Beträge in {{currency}}, aus GBP zum heutigen Kurs umgerechnet (1 {{currency}} = £{{rate}}).",
@@ -5818,7 +5904,8 @@
     "batchTitle": "Ihr Portfolio über die passenden Ereignisse",
     "batchFootnote": "Portfoliorendite ab jedem Ereignisdatum. „Details“ öffnet den vollständigen Strategievergleich für dieses Ereignis.",
     "details": "Details",
-    "detailsAria": "Strategien für {{name}} anzeigen"
+    "detailsAria": "Strategien für {{name}} anzeigen",
+    "scenarioHypothetical": "Hypothetisches gespeichertes Szenario, nicht Ihre Bestände. Reine Kursrückrechnung der gespeicherten Positionen."
   },
   "assetClasses": {
     "equity": "Aktien",
@@ -6732,6 +6819,8 @@
       "readinessStale": "Der Ruhestands-Bereitschaftstest (ausgeführt am {{date}}) verwendete andere Eingaben als der gespeicherte Plan."
     },
     "links": {
+      "recordContribution": "Eingezahlte Beträge erfassen",
+      "plannedAmount": "Geplanten Betrag ändern",
       "forecast": "Prognose öffnen",
       "allowances": "Freibeträge prüfen",
       "readiness": "Bereitschaftstest ausführen",
@@ -6740,7 +6829,24 @@
       "setup": "Einrichtung öffnen",
       "timeline": "Wichtige Termine ansehen"
     },
-    "infoOnly": "Nur zur Information: das eigene Ergebnis der Prognose mit den gespeicherten Einstellungen, keine Beratung."
+    "infoOnly": "Nur zur Information: das eigene Ergebnis der Prognose mit den gespeicherten Einstellungen, keine Beratung.",
+    "note": {
+      "heading": "Ihre Notiz",
+      "add": "Notiz hinzufügen",
+      "edit": "Notiz bearbeiten",
+      "clear": "Notiz löschen",
+      "noted": "Notiert am {{date}}: {{text}}",
+      "lookAgain": "Wieder ansehen: {{month}}.",
+      "formLabel": "Notiz zu diesem Plan",
+      "textLabel": "Ihre Notiz in einem Satz",
+      "monthLabel": "Wieder ansehen (optional)",
+      "noMonth": "Kein Monat",
+      "save": "Notiz speichern",
+      "cancel": "Abbrechen",
+      "locked": "Der Plan ist gesperrt, daher kann die Notiz nicht geändert werden. Entsperren Sie ihn in der Rentenprognose.",
+      "failed": "Die Notiz konnte nicht gespeichert werden: {{error}}",
+      "loadFailed": "Ihre Notiz konnte nicht geladen werden."
+    }
   },
   "backup": {
     "intro": "Bewahren Sie eine eigene Kopie von allem auf, was Sie eingegeben haben, und spielen Sie sie nach einer fehlerhaften Änderung oder beim Umzug auf eine andere Installation zurück.",

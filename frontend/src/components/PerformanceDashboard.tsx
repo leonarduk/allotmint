@@ -391,8 +391,10 @@ export function PerformanceDashboard({ owner, group, asOf, days = 365 }: Props) 
         })
       : t("dashboard.drawdownRangeUnknown");
 
+  // The diagnostics section of the Over time tab, which this dashboard is part
+  // of (#12205). Spelled out so it holds wherever the dashboard is rendered.
   const diagnosticsHref = activeOwner
-    ? `/performance/${encodeURIComponent(activeOwner)}/diagnostics`
+    ? `/performance/${encodeURIComponent(activeOwner)}#diagnostics`
     : "#";
 
   const drawdownDetailsAvailable = drawdownSeries.length > 0;

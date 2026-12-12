@@ -58,6 +58,7 @@ from backend.routes.plan_brief import router as plan_brief_router
 from backend.routes.plan_verdict import router as plan_verdict_router
 from backend.routes.portfolio import public_router as public_portfolio_router
 from backend.routes.portfolio import router as portfolio_router
+from backend.routes.portfolio_scenarios import router as portfolio_scenarios_router
 from backend.routes.price_triggers import router as price_triggers_router
 from backend.routes.property import router as property_router
 from backend.routes.query import router as query_router
@@ -69,6 +70,7 @@ from backend.routes.reports import router as reports_router
 from backend.routes.retirement_readiness import router as retirement_readiness_router
 from backend.routes.scenario import router as scenario_router
 from backend.routes.screener import router as screener_router
+from backend.routes.setup import router as setup_router
 from backend.routes.signup import create_router as create_signup_router
 from backend.routes.sleeves import router as sleeves_router
 from backend.routes.strategies import router as strategies_router
@@ -94,6 +96,7 @@ def register_routers(app: FastAPI, cfg: Config) -> None:
     protected = [] if cfg.disable_auth else [Depends(auth.get_current_user)]
 
     app.include_router(public_portfolio_router)
+    app.include_router(setup_router, dependencies=protected)
     app.include_router(portfolio_router, dependencies=protected)
     app.include_router(performance_router, dependencies=protected)
     app.include_router(opportunities_router)
@@ -155,6 +158,7 @@ def register_routers(app: FastAPI, cfg: Config) -> None:
     app.include_router(bots_router, dependencies=protected)
     app.include_router(rebalance_router)
     app.include_router(strategies_router)
+    app.include_router(portfolio_scenarios_router)
     app.include_router(sleeves_router)
     app.include_router(investment_plan_router)
     app.include_router(cash_deployment_router)

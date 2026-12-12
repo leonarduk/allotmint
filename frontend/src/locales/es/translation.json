@@ -107,6 +107,17 @@
       "FEES": "Comisiones",
       "DIVIDEND": "Dividendo"
     },
+    "kind": "Tipo",
+    "kindUnset": "Sin definir (se deduce del motivo)",
+    "kindHint": "Indica qué es este depósito. Una transferencia de ISA no cuenta para el límite anual de aportaciones.",
+    "kinds": {
+      "isa_subscription": "Aportación al ISA (dinero nuevo)",
+      "isa_transfer_in": "Traspaso de ISA (desde otro ISA)",
+      "personal_contribution": "Aportación personal",
+      "tax_relief": "Desgravación fiscal",
+      "employer_contribution": "Aportación del empleador",
+      "transfer_in": "Traspaso (desde otra pensión)"
+    },
     "amountRequired": "Introduce un importe mayor que cero.",
     "reasonRequired": "Añade un motivo para esta transacción.",
     "fees": "Comisiones (£)",
@@ -189,7 +200,6 @@
     },
     "threshold": "Umbral %:",
     "thresholdInvalid": "Introduce un número de 0 (desactivado) a 100.",
-    "title": "Configuración de alertas",
     "triggers": {
       "above": "Sube hasta o por encima de",
       "add": "Añadir disparador",
@@ -221,8 +231,7 @@
       "title": "Disparadores de precio",
       "update": "Actualizar disparador",
       "when": "Cuando"
-    },
-    "viewAlertsLink": "Ver alertas recientes"
+    }
   },
   "assetMix": {
     "tabsLabel": "Vistas de la mezcla de activos",
@@ -326,7 +335,6 @@
       "timeseries": "Editor de series temporales",
       "trade-compliance": "Cumplimiento de operaciones",
       "trading": "Operativa",
-      "trail": "Registro de auditoría",
       "transactions": "Transacciones",
       "watchlist": "Lista de seguimiento",
       "portfolioperformance": "Rendimiento de la cartera",
@@ -1827,7 +1835,11 @@
         }
       }
     },
-    "title": "Glosario"
+    "title": "Glosario",
+    "contentsLabel": "Contenido del glosario",
+    "filterLabel": "Filtrar glosario",
+    "filterPlaceholder": "Escribe un término, p. ej. Sharpe o pensión",
+    "noMatches": "Ninguna entrada del glosario coincide."
   },
   "movers": {
     "description": "Revise los movimientos de precios de su cartera o de una lista de seguimiento. Las señales son informativas y no son instrucciones de operación.",
@@ -2851,6 +2863,43 @@
     "sourceLabel": "Fuente: {{source}}"
   },
   "support": {
+    "ai": {
+      "title": "IA",
+      "current": "En uso ahora: {{provider}} · {{model}}",
+      "currentUnavailable": "La IA en uso no está configurada en este servidor, así que las funciones de IA fallarán. Elige otra abajo.",
+      "noneConfigured": "No hay ninguna IA configurada en este servidor, así que las funciones de IA no funcionarán. Configura en el servidor una clave de API de DeepSeek o credenciales de AWS, o ejecuta Ollama.",
+      "label": "IA que se usará",
+      "defaultOption": "Predeterminada del servidor ({{provider}} · {{model}})",
+      "save": "Usar esta IA",
+      "cloudNotice": "Es un servicio en la nube: lo que leen las funciones de IA, incluidos los datos de la cartera, se envía a él.",
+      "usedBy": "La usan: {{features}}.",
+      "providers": {
+        "ollama": "Ollama",
+        "deepseek": "DeepSeek",
+        "bedrock": "AWS Bedrock"
+      },
+      "reasons": {
+        "no_api_key": "Clave de API de DeepSeek sin configurar",
+        "unreachable": "No se puede conectar con el servidor de Ollama",
+        "no_models": "Ollama no tiene modelos de chat instalados",
+        "no_credentials": "No se encontraron credenciales de AWS"
+      },
+      "errors": {
+        "load": "No se pudo cargar la configuración de IA.",
+        "save": "No se pudo guardar la IA elegida."
+      },
+      "features": {
+        "chat": "chat",
+        "plan_brief": "resumen del plan",
+        "statement_reconciliation": "conciliación de extractos",
+        "data_steward": "asistente de datos",
+        "trend_watch": "vigilancia de tendencias",
+        "allowance_guardian": "guardián de asignaciones",
+        "retirement": "asistente de jubilación",
+        "decision_journal": "resúmenes del diario de decisiones",
+        "fund_upkeep": "mantenimiento de comisiones de fondos"
+      }
+    },
     "settings": {
       "views": {
         "status": "Estado",
@@ -3242,7 +3291,20 @@
       "copy": "Copiar líneas mostradas",
       "copied": "Copiado",
       "copyFailed": "No se pudo copiar",
-      "noMatches": "Ninguna línea coincide con el filtro."
+      "noMatches": "Ninguna línea coincide con el filtro.",
+      "quick": {
+        "slow": "Solicitudes lentas",
+        "errors": "Errores"
+      },
+      "col": {
+        "time": "Hora",
+        "level": "Nivel",
+        "event": "Evento",
+        "path": "Ruta",
+        "status": "Estado",
+        "duration": "Duración (ms)",
+        "message": "Mensaje"
+      }
     },
     "online": "En línea",
     "onlineNo": "No",
@@ -3407,17 +3469,6 @@
     },
     "complianceSkippedBadge": "Cumplimiento no verificado"
   },
-  "trail": {
-    "allDone": "Todas las tareas de Trail están completas — ¡excelente!",
-    "daily": "Diario",
-    "dailyComplete": "¡Tareas diarias completas! Mantén la racha.",
-    "once": "Única vez",
-    "progressLabel": "Progreso diario: {{completed}} / {{total}} ({{percent}}%)",
-    "streakLabel": "Racha: {{count}} día",
-    "streakLabel_plural": "Racha: {{count}} días",
-    "title": "Progreso del Trail",
-    "xpLabel": "XP: {{xp}}"
-  },
   "userConfig": {
     "loadingOwners": "Cargando titulares...",
     "noOwners": "No hay cuentas disponibles para su usuario. Póngase en contacto con un administrador si cree que se trata de un error.",
@@ -3572,7 +3623,19 @@
       "download": "Descargar JSON del escenario",
       "description": "El archivo exportado resume las carteras seleccionadas y los ajustes personalizados para que puedas recargar el escenario en otro lugar."
     },
-    "stressOwner": "Cartera para la prueba de estrés:"
+    "stressOwner": "Cartera para la prueba de estrés:",
+    "saved": {
+      "title": "Escenarios guardados",
+      "name": "Nombre del escenario",
+      "save": "Guardar en el servidor",
+      "load": "Cargar",
+      "delete": "Eliminar",
+      "include": "Mostrar en la prueba de estrés",
+      "empty": "Aún no hay escenarios guardados.",
+      "warning": "Hipotético: los escenarios guardados nunca modifican sus posiciones ni transacciones reales.",
+      "savedToast": "Guardado: {{name}}",
+      "loadedToast": "Cargado: {{name}}"
+    }
   },
   "virtualPortfolio": {
     "status": {
@@ -4224,6 +4287,17 @@
     "import": "Importar",
     "imported": "Importado correctamente. Guardado en {{path}}."
   },
+  "setup": {
+    "title": "Welcome to AllotMint",
+    "intro": "Create your first account to get started. Everything stays on this computer.",
+    "yourName": "Your name",
+    "accountType": "Account type",
+    "currency": "Currency",
+    "create": "Create account",
+    "creating": "Creating…",
+    "nameRequired": "Please enter your name.",
+    "failed": "Could not create the account."
+  },
   "createAccount": {
     "receivedTitle": "Solicitud recibida",
     "receivedMessage": "Gracias: hemos recibido tu solicitud y está pendiente de aprobación del administrador. Te contactaremos cuando tu cuenta esté configurada.",
@@ -4557,8 +4631,7 @@
       "taxYear": "Ejercicio fiscal {{year}}",
       "usedOfTotal": "Usado {{used}} de {{limit}} en total",
       "outstanding": "Pendiente: {{value}} (tu límite personal puede ser inferior)",
-      "yearEnd": "Tax year ends {{date}} ({{days}} days left)",
-      "yearEndToday": "Tax year ends today ({{date}})",
+      "yearEnd": "Tax year ends {{date}}",
       "plannedPension": "Pension, planned (saved schedule) to date: {{planned}}; recorded: {{recorded}}.",
       "plannedPensionMismatch": "The planned figure is {{gap}} {{direction}} the recorded one. This page cannot tell whether the contributions were not made or were not recorded.",
       "above": "above",
@@ -4703,11 +4776,18 @@
     "exportCsv": "Exportar CSV (lo que se muestra)"
   },
   "alerts": {
+    "tabs": { "label": "Vistas de alertas", "recent": "Recientes", "settings": "Ajustes" },
     "title": "Alertas",
     "empty": "No hay alertas.",
     "fallbackLabel": "Alerta",
     "offline": "Parece que no tienes conexión.",
-    "timedOut": "La solicitud agotó el tiempo de espera. Inténtalo de nuevo."
+        "timedOut": "La solicitud agotó el tiempo de espera. Inténtalo de nuevo.",
+    "acknowledge": "Acknowledge",
+    "acknowledged": "Acknowledged",
+    "acknowledgeLabel": "Acknowledge alert for {{ticker}}",
+    "showAcknowledged": "Show acknowledged",
+    "allAcknowledged": "All alerts acknowledged.",
+    "rule": "Rule"
   },
   "allowanceGuardian": {
     "title": "Guardián de aportaciones y límites",
@@ -5364,6 +5444,7 @@
       "pension": "Proyecte en el tiempo las aportaciones y el valor de su pensión.",
       "taxtools": "Revise el uso de los límites de ISA y pensión y compare las aportaciones a pensiones previstas y registradas. Su pestaña de realización de pérdidas modela pérdidas fiscales y su pestaña de coste del efectivo muestra lo que podría rendir el efectivo sin invertir.",
       "settings": "Reglas de operación por titular: periodo mínimo de tenencia, límite mensual de operaciones e instrumentos exentos de aprobación.",
+      "alerts": "Alertas recientes sobre sus posiciones, con la regla de cada una. La pestaña Ajustes fija los umbrales que las activan.",
       "alertsettings": "Configure los umbrales que activan las alertas de la cartera.",
       "backup": "Descargue todos sus datos en un solo archivo y restáurelos desde ese archivo después de comprobar qué cambiaría."
     },
@@ -5405,12 +5486,12 @@
     "dismiss": "Descartar"
   },
   "planVerdict": {
-    "lastsTo": "los ahorros duran hasta {{year}}",
+    "lastsTo": "el dinero dura hasta {{year}}",
     "runsOut": "los ahorros se agotan en {{year}}",
-    "unchanged": "Plan de jubilación sin cambios desde el {{date}}: {{outcome}}, con un saldo más bajo de {{lowest}}.",
-    "changed": "Plan de jubilación: {{outcome}}, con un saldo más bajo de {{lowest}} (el {{date}}: {{previousOutcome}}, {{previousLowest}}).",
-    "causes": "El saldo más bajo cambió en {{change}}: {{parts}}.",
-    "noCauses": "El saldo más bajo cambió en {{change}}; no se pudieron separar las causas.",
+    "unchanged": "Plan de jubilación sin cambios desde el {{date}}: {{outcome}}, y en el punto más bajo se pueden retirar {{lowest}}, antes de impuestos, de los fondos de pensiones y los ahorros.",
+    "changed": "Plan de jubilación: {{outcome}}, y en el punto más bajo se pueden retirar {{lowest}}, antes de impuestos, de los fondos de pensiones y los ahorros (el {{date}}: {{previousOutcome}}, {{previousLowest}}).",
+    "causes": "El dinero en el punto más bajo cambió en {{change}}: {{parts}}.",
+    "noCauses": "El dinero en el punto más bajo cambió en {{change}}; no se pudieron separar las causas.",
     "part": {
       "time": "paso del tiempo y nuevo cálculo {{amount}}",
       "ledger": "aportaciones y retiradas {{amount}}",
@@ -5418,7 +5499,12 @@
       "spending": "cambios en el gasto {{amount}}",
       "assumptions": "supuestos cambiados {{amount}}",
       "unexplained": "sin desglosar {{amount}}"
-    }
+    },
+    "current": "Plan de jubilación: {{outcome}}, y en el punto más bajo se pueden retirar {{lowest}}, antes de impuestos, de los fondos de pensiones y los ahorros. No hay una comprobación anterior con la que comparar.",
+    "cleared_one": "Se ha resuelto {{count}} comprobación del estado del plan desde entonces.",
+    "cleared_other": "Se han resuelto {{count}} comprobaciones del estado del plan desde entonces.",
+    "settingsChanged": "Los ajustes del plan han cambiado desde entonces.",
+    "settingsUnchanged": "Los ajustes del plan no han cambiado desde entonces."
   },
   "reportingCurrency": {
     "converted": "Importes en {{currency}}, convertidos desde GBP al tipo de hoy (1 {{currency}} = £{{rate}}).",
@@ -5818,7 +5904,8 @@
     "batchTitle": "Tu cartera en los eventos coincidentes",
     "batchFootnote": "Rentabilidad de la cartera desde cada fecha. Detalles abre la comparación completa de estrategias para ese evento.",
     "details": "Detalles",
-    "detailsAria": "Mostrar estrategias para {{name}}"
+    "detailsAria": "Mostrar estrategias para {{name}}",
+    "scenarioHypothetical": "Escenario guardado hipotético, no sus posiciones reales. Reproducción solo de precios de las posiciones guardadas."
   },
   "assetClasses": {
     "equity": "Renta variable",
@@ -6732,6 +6819,8 @@
       "readinessStale": "La prueba de preparación para la jubilación (ejecutada el {{date}}) usó datos distintos del plan guardado."
     },
     "links": {
+      "recordContribution": "Registrar lo ingresado",
+      "plannedAmount": "Cambiar el importe previsto",
       "forecast": "Abrir previsión",
       "allowances": "Ver desgravaciones",
       "readiness": "Ejecutar preparación",
@@ -6740,7 +6829,24 @@
       "setup": "Abrir la configuración",
       "timeline": "Ver fechas clave"
     },
-    "infoOnly": "Solo informativo: el propio resultado de la previsión con los ajustes guardados, no asesoramiento."
+    "infoOnly": "Solo informativo: el propio resultado de la previsión con los ajustes guardados, no asesoramiento.",
+    "note": {
+      "heading": "Su nota",
+      "add": "Añadir una nota",
+      "edit": "Editar nota",
+      "clear": "Borrar nota",
+      "noted": "Anotado el {{date}}: {{text}}",
+      "lookAgain": "Volver a mirar: {{month}}.",
+      "formLabel": "Nota sobre este plan",
+      "textLabel": "Su nota, en una frase",
+      "monthLabel": "Volver a mirar (opcional)",
+      "noMonth": "Sin mes",
+      "save": "Guardar nota",
+      "cancel": "Cancelar",
+      "locked": "El plan está bloqueado, así que la nota no se puede cambiar. Desbloquéelo en la previsión de pensión.",
+      "failed": "No se pudo guardar la nota: {{error}}",
+      "loadFailed": "No se pudo cargar su nota."
+    }
   },
   "backup": {
     "intro": "Guarde su propia copia de todo lo que ha introducido y recupérela tras una edición errónea o al pasar a otra instalación.",

@@ -192,7 +192,7 @@ describe("TaxTools", () => {
     expect(allowancesMock).toHaveBeenCalledWith("alice");
   });
 
-  it("shows year end, days left, planned vs recorded pension and not-checked carry-forward", async () => {
+  it("shows year end, no day count, planned vs recorded pension and not-checked carry-forward", async () => {
     allowancesMock.mockResolvedValue({
       owner: "alice",
       tax_year: "2026-2027",
@@ -209,7 +209,7 @@ describe("TaxTools", () => {
     render(<TaxTools section="allowances" />, { wrapper: MemoryRouter });
 
     const context = await screen.findByTestId("allowance-context");
-    expect(context).toHaveTextContent("Tax year ends 5 April 2027 (117 days left)");
+    expect(context).toHaveTextContent("Tax year ends 5 April 2027");
     expect(context).toHaveTextContent("planned (saved schedule) to date: £40,000.00; recorded: £380.00");
     expect(context).toHaveTextContent("£39,620.00 above the recorded one");
     expect(context).toHaveTextContent("carry-forward from earlier years: not checked");
@@ -234,7 +234,7 @@ describe("TaxTools", () => {
     );
 
     const context = await screen.findByTestId("allowance-context");
-    expect(context).toHaveTextContent("Tax year ends today");
+    expect(context).toHaveTextContent("Tax year ends 5 April 2027");
     expect(context).toHaveTextContent("no planned contribution is saved");
     expect(within(context).getByRole("link", { name: "Pension Forecast" })).toHaveAttribute(
       "href",

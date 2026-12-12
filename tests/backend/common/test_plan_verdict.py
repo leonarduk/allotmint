@@ -17,7 +17,7 @@ def _verdict(lowest: float, end_year: int = 2060, run_out_year=None) -> dict:
     return {
         "run_out_year": run_out_year,
         "end_year": end_year,
-        "lowest_balance_gbp": lowest,
+        "lowest_money_gbp": lowest,
         "lowest_year": 2050,
         "starting_savings_gbp": 10_000.0,
         "pension_pots_gbp": 20_000.0,
@@ -36,10 +36,22 @@ def test_a_reload_within_the_gap_replaces_the_visits_snapshot(data_root):
     plan_verdict.save_snapshot("alex", data_root, {"verdict": _verdict(3.0)}, T0 + dt.timedelta(hours=3))
 
     stored = plan_verdict.load_snapshots("alex", data_root)
-    assert [s["verdict"]["lowest_balance_gbp"] for s in stored] == [2.0, 3.0]
+    assert [s["verdict"]["lowest_money_gbp"] for s in stored] == [2.0, 3.0]
     assert stored[0]["recorded_at"] == "2026-11-01T09:20:00+00:00"
     assert stored[0]["as_of"] == "2026-11-01"
     assert (data_root / "plan_verdicts" / "alex.json").exists()
+
+
+def test_a_replaced_visit_keeps_its_plan_status_checks_until_new_ones_arrive(data_root):
+    def save(minutes, owner="alex", **extra):
+        snapshot = {"verdict": _verdict(1.0), "inputs": {"people": [{"owner": owner}]}, **extra}
+        plan_verdict.save_snapshot("alex", data_root, snapshot, T0 + dt.timedelta(minutes=minutes))
+        return plan_verdict.load_snapshots("alex", data_root)[-1].get("checks")
+
+    assert save(0, checks=["readiness"]) == ["readiness"]
+    assert save(5, checks=None) == ["readiness"]
+    assert save(10, checks=[]) == []
+    assert save(15, owner="sam") is None
 
 
 def test_baseline_is_the_latest_snapshot_older_than_the_gap(data_root):
@@ -49,9 +61,23 @@ def test_baseline_is_the_latest_snapshot_older_than_the_gap(data_root):
 
     # Minutes after the second visit, the first is still the one to compare with.
     later = T0 + dt.timedelta(days=2, minutes=5)
-    assert plan_verdict.baseline("alex", data_root, later)["verdict"]["lowest_balance_gbp"] == 1.0
+    assert plan_verdict.baseline("alex", data_root, later)["verdict"]["lowest_money_gbp"] == 1.0
     much_later = T0 + dt.timedelta(days=9)
-    assert plan_verdict.baseline("alex", data_root, much_later)["verdict"]["lowest_balance_gbp"] == 2.0
+    assert plan_verdict.baseline("alex", data_root, much_later)["verdict"]["lowest_money_gbp"] == 2.0
+
+
+def test_baseline_passes_over_a_snapshot_stored_with_another_measure(data_root):
+    """Savings-only snapshots (before #12119) have no money at the lowest point to compare."""
+    old = {k: v for k, v in _verdict(0.0).items() if k != "lowest_money_gbp"}
+    plan_verdict.save_snapshot("alex", data_root, {"verdict": _verdict(1.0)}, T0)
+    plan_verdict.save_snapshot(
+        "alex", data_root, {"verdict": {**old, "lowest_balance_gbp": 7.0}}, T0 + dt.timedelta(days=1)
+    )
+
+    baseline = plan_verdict.baseline("alex", data_root, T0 + dt.timedelta(days=3))
+    assert baseline["verdict"]["lowest_money_gbp"] == 1.0
+    plan_verdict.save_snapshot("bea", data_root, {"verdict": old}, T0)
+    assert plan_verdict.baseline("bea", data_root, T0 + dt.timedelta(days=3)) is None
 
 
 def test_a_reload_keeps_the_visits_split_against_the_earlier_visit(data_root):
@@ -79,7 +105,7 @@ def test_snapshots_are_capped(data_root):
         plan_verdict.save_snapshot("alex", data_root, {"verdict": _verdict(float(day))}, T0 + dt.timedelta(days=day))
     stored = plan_verdict.load_snapshots("alex", data_root)
     assert len(stored) == plan_verdict.MAX_SNAPSHOTS
-    assert stored[0]["verdict"]["lowest_balance_gbp"] == 5.0
+    assert stored[0]["verdict"]["lowest_money_gbp"] == 5.0
 
 
 def test_an_unreadable_history_is_never_overwritten(data_root):
@@ -178,7 +204,7 @@ def test_snapshots_with_no_readable_time_are_left_out(data_root):
     path.write_text(json.dumps(document), encoding="utf-8")
 
     stored = plan_verdict.load_snapshots("alex", data_root)
-    assert [s["verdict"]["lowest_balance_gbp"] for s in stored] == [1.0, 3.0]
+    assert [s["verdict"]["lowest_money_gbp"] for s in stored] == [1.0, 3.0]
 
 
 def _snap(recorded_at: str, lowest: float, change=None) -> dict:
@@ -334,3 +360,15 @@ def test_change_since_needs_a_snapshot_after_the_start():
     # Nothing recorded since the last brief: nothing to report.
     two = one + [_snap("2026-10-05T09:00:00+00:00", 1_200.0)]
     assert plan_verdict.change_since(two, dt.date(2026, 10, 9)) is None
+
+
+def test_change_since_passes_over_snapshots_stored_with_another_measure():
+    """The brief must not set a savings-only figure against the current measure."""
+    old = _snap("2026-10-01T09:00:00+00:00", 0.0)
+    old["verdict"]["lowest_balance_gbp"] = old["verdict"].pop("lowest_money_gbp")
+    first = _snap("2026-10-20T09:00:00+00:00", 1_500.0)
+    latest = _snap("2026-11-05T09:00:00+00:00", 1_300.0)
+
+    assert plan_verdict.change_since([old, first], dt.date(2026, 10, 9)) is None
+    change = plan_verdict.change_since([old, first, latest], dt.date(2026, 10, 9))
+    assert change["previous"]["lowest_money_gbp"] == 1_500.0

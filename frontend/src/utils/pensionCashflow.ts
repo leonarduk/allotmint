@@ -1388,6 +1388,8 @@ export type SavingsOutlook = {
    * pots together; null when none is tighter than the first year (#12184).
    */
   lowestMoney: MoneyLeft | null;
+  /** That least-money year, whether or not it is tighter than the first (#12079). */
+  tightest: MoneyLeft;
   /** The final year with a known balance. */
   end: MoneyLeft;
   /**
@@ -1466,6 +1468,7 @@ export function savingsOutlook(rows: CashflowRow[]): SavingsOutlook | null {
     runOutYear: runOut ? runOut.year : null,
     lowest: { year: lowest.year, balance: lowest.balance },
     lowestMoney: tighterThanToday ? moneyLeft(tightest) : null,
+    tightest: moneyLeft(tightest),
     end: moneyLeft(known[known.length - 1]),
     usedUpYear: usedUp ? usedUp.year : null,
     thin: !runOut && reachable(moneyLeft(tightest)) < margin,

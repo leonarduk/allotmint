@@ -211,7 +211,6 @@ describe('page manifest', () => {
     // Every standalone-routed page gets nav chrome when mounted directly...
     expect(standaloneRouteNeedsChrome('/data-quality')).toBe(true);
     expect(standaloneRouteNeedsChrome('/data-explorer')).toBe(true);
-    expect(standaloneRouteNeedsChrome('/trail')).toBe(true);
     expect(standaloneRouteNeedsChrome('/trade-compliance')).toBe(true);
     expect(standaloneRouteNeedsChrome('/virtual')).toBe(true);
     expect(standaloneRouteNeedsChrome('/help')).toBe(true);
@@ -307,6 +306,13 @@ describe('page manifest', () => {
       '/strategy?owner=alex'
     );
     expect(legacyRedirectPath('/strategy')).toBeNull();
+    // The diagnostics page became a section of the Over time tab (#12205).
+    expect(legacyRedirectPath('/performance/alex/diagnostics')).toBe(
+      '/performance/alex#diagnostics',
+    );
+    expect(legacyRedirectPath('/performance/a%20b/diagnostics', '?days=30')).toBe(
+      '/performance/a%20b?days=30#diagnostics',
+    );
     // The return comparison moved to the Over time tab (#12205).
     expect(legacyRedirectPath('/returns/compare', '?owner=alex')).toBe(
       '/performance/alex',
@@ -318,6 +324,11 @@ describe('page manifest', () => {
     // It must not fall through to the unknown-page default (/movers).
     expect(deriveModeFromPathname('/returns/compare')).toBe('performance');
     expect(legacyRedirectPath('/')).toBeNull();
+  });
+
+  it('sends the retired /trail URL to the Dashboard (#12194)', () => {
+    expect(legacyRedirectPath('/trail')).toBe('/?group=all');
+    expect(deriveModeFromPathname('/trail')).toBe('group');
   });
 
   it('folds the Screener into the Ideas menu item (#9852)', () => {

@@ -1,4 +1,4 @@
-import { Suspense } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -25,6 +25,9 @@ import lazyWithDelay from '../utils/lazyWithDelay';
 // opening one never fetches another's data (they are all slow on a cold load).
 const PerformanceDashboard = lazyWithDelay(
   () => import('../components/PerformanceDashboard')
+);
+const PerformanceDiagnosticsPanel = lazyWithDelay(
+  () => import('../components/PerformanceDiagnosticsPanel')
 );
 const ReturnVsCashPanel = lazyWithDelay(
   () => import('../components/ReturnVsCashPanel')
@@ -176,6 +179,36 @@ function CostsTab({
   );
 }
 
+const DIAGNOSTICS_HASH = '#diagnostics';
+
+// The old /performance/:owner/diagnostics page (#12205). Closed by default and
+// mounted only once open, so it never costs a fetch for those who skip it.
+function DiagnosticsSection({ owner }: { owner: string }) {
+  const { t } = useTranslation();
+  const { hash } = useLocation();
+  const [open, setOpen] = useState(hash === DIAGNOSTICS_HASH);
+  useEffect(() => {
+    if (hash !== DIAGNOSTICS_HASH) return;
+    setOpen(true);
+    document.getElementById('diagnostics')?.scrollIntoView?.();
+  }, [hash]);
+  return (
+    <details
+      id="diagnostics"
+      className="mt-4"
+      open={open}
+      onToggle={(event) => setOpen(event.currentTarget.open)}
+    >
+      <summary>{t('performanceDiagnostics.title', { owner })}</summary>
+      {open && (
+        <Suspense fallback={null}>
+          <PerformanceDiagnosticsPanel owner={owner} />
+        </Suspense>
+      )}
+    </details>
+  );
+}
+
 function TabContent({
   tab,
   scope,
@@ -197,6 +230,7 @@ function TabContent({
         <PerformanceDashboard owner={owner} group={group} days={days} />
         {/* The cash comparison is per owner; there is no group figure. */}
         {owner && <ReturnVsCashPanel owner={owner} days={days} />}
+        {owner && <DiagnosticsSection owner={owner} />}
       </>
     );
   }

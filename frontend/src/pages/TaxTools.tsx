@@ -53,7 +53,6 @@ type AllowanceResponse = {
   owner: string;
   tax_year: string;
   tax_year_end?: string;
-  days_left?: number;
   planned_pension?: {
     /** Where the plan comes from: a saved schedule, or the Pension Forecast settings (#11888). */
     source?: "schedule" | "forecast";
@@ -683,13 +682,7 @@ function TaxAllowancesSection() {
           </span>
         </div>
         <div className="mt-3 flex flex-col gap-1" data-testid="allowance-context">
-          {yearEnd && data.days_left !== undefined && (
-            <p>
-              {data.days_left === 0
-                ? t("taxTools.allowances.yearEndToday", { date: yearEnd })
-                : t("taxTools.allowances.yearEnd", { date: yearEnd, days: data.days_left })}
-            </p>
-          )}
+          {yearEnd && <p>{t("taxTools.allowances.yearEnd", { date: yearEnd })}</p>}
           {planned ? (
             <p>
               {t(

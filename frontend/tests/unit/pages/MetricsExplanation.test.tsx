@@ -1,6 +1,6 @@
-import { render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, it, expect, vi } from "vitest";
-import { MemoryRouter } from "react-router-dom";
+import { Link, MemoryRouter } from "react-router-dom";
 import { axe } from "jest-axe";
 import MetricsExplanation from "@/pages/MetricsExplanation";
 import { TECHNICALS_GLOSSARY } from "@/lib/technicalsGlossary";
@@ -15,6 +15,96 @@ function renderPage() {
 }
 
 describe("MetricsExplanation", () => {
+  it("filters entries as you type and restores everything when cleared", () => {
+    const { container } = renderPage();
+    const input = screen.getByLabelText("Filter glossary");
+    const visible = (id: string) =>
+      (container.querySelector(`#${id}`) as HTMLElement).style.display !== "none";
+
+    fireEvent.change(input, { target: { value: "sharpe" } });
+    expect(visible("sharpe-ratio")).toBe(true);
+    expect(visible("rsi")).toBe(false);
+
+    fireEvent.change(input, { target: { value: "zzzz-no-such-term" } });
+    expect(screen.getByText("No glossary entries match.")).toBeInTheDocument();
+
+    fireEvent.change(input, { target: { value: "" } });
+    expect(visible("rsi")).toBe(true);
+    expect(visible("sharpe-ratio")).toBe(true);
+    expect(visible("retirement-terms")).toBe(true);
+  });
+
+  it("keeps every entry in the DOM and filters by title for several terms", () => {
+    const { container } = renderPage();
+    const input = screen.getByLabelText("Filter glossary");
+    const hidden = () =>
+      Array.from(container.querySelectorAll<HTMLElement>("div[id]")).filter(
+        (el) => el.style.display === "none",
+      );
+    expect(hidden()).toHaveLength(0);
+    fireEvent.change(input, { target: { value: "beta" } });
+    const afterBeta = hidden().length;
+    expect(afterBeta).toBeGreaterThan(20);
+    expect(container.querySelector("#beta")).not.toHaveStyle("display: none");
+    fireEvent.change(input, { target: { value: "" } });
+    expect(hidden()).toHaveLength(0);
+  });
+
+  it("clears an active filter and shows the entry when a hash link arrives", () => {
+    const original = HTMLElement.prototype.scrollIntoView;
+    HTMLElement.prototype.scrollIntoView = vi.fn();
+    try {
+      const { container } = render(
+        <MemoryRouter initialEntries={["/metrics-explained#rsi"]}>
+          <MetricsExplanation />
+        </MemoryRouter>,
+      );
+      expect(container.querySelector("#rsi")).not.toHaveStyle("display: none");
+    } finally {
+      HTMLElement.prototype.scrollIntoView = original;
+    }
+  });
+
+  it("clears a filter that hides a newly navigated anchor and scrolls to it", async () => {
+    const scrolled: string[] = [];
+    const original = HTMLElement.prototype.scrollIntoView;
+    HTMLElement.prototype.scrollIntoView = vi.fn(function (this: HTMLElement) {
+      scrolled.push(this.id);
+    });
+    try {
+      const { container } = render(
+        <MemoryRouter initialEntries={["/metrics-explained"]}>
+          <Link to="/metrics-explained#sharpe-ratio">go</Link>
+          <MetricsExplanation />
+        </MemoryRouter>,
+      );
+      fireEvent.change(screen.getByLabelText("Filter glossary"), {
+        target: { value: "beta" },
+      });
+      expect(container.querySelector("#sharpe-ratio")).toHaveStyle(
+        "display: none",
+      );
+      await act(async () => {
+        fireEvent.click(screen.getByText("go"));
+      });
+      await waitFor(() =>
+        expect(screen.getByLabelText("Filter glossary")).toHaveValue(""),
+      );
+      expect(container.querySelector("#sharpe-ratio")).not.toHaveStyle(
+        "display: none",
+      );
+      expect(scrolled).toContain("sharpe-ratio");
+    } finally {
+      HTMLElement.prototype.scrollIntoView = original;
+    }
+  });
+
+  it("lists the sections in a contents nav", () => {
+    renderPage();
+    const nav = screen.getByRole("navigation", { name: "Glossary contents" });
+    expect(nav.querySelectorAll("button").length).toBeGreaterThan(5);
+  });
+
   it("has an entry for every technicals term the research page links to", () => {
     const { container } = renderPage();
 

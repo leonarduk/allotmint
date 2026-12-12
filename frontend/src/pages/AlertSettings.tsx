@@ -1,8 +1,10 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
+import AlertTabs from '../components/AlertTabs';
 import AppHeader from '../components/AppHeader';
 import PriceTriggersPanel from '../components/PriceTriggersPanel';
+import TabbedPageHeading from '../components/TabbedPageHeading';
 import { usePriceRefresh } from '../PriceRefreshContext';
 import { useDemoReadOnly } from '../hooks/useDemoReadOnly';
 import { useAlertIdentity } from '../hooks/useAlertIdentity';
@@ -138,11 +140,9 @@ export default function AlertSettings() {
     <div style={{ padding: '1rem' }}>
       <AppHeader lastRefresh={lastRefresh} />
       <div style={{ maxWidth: 600 }}>
-        <h1>{t('alertSettings.title')}</h1>
+        <TabbedPageHeading mode="alertsettings" />
+        <AlertTabs tab="settings" />
         <p>{t('alertSettings.description')}</p>
-        <p>
-          <Link to="/alerts">{t('alertSettings.viewAlertsLink')}</Link>
-        </p>
         {resolving && <p>{t('alertSettings.resolving')}</p>}
         {!resolving && !identity && <p>{t('alertSettings.signInNotice')}</p>}
         {!resolving && identity && !forbidden && (

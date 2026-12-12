@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useEffect } from "react";
@@ -51,7 +52,7 @@ const makeConfigValue = (overrides: Record<string, unknown> = {}) => ({
     movers: true, instrumentadmin: true, dataadmin: true, virtual: true,
     support: true, settings: true, pension: true, reports: true,
     scenario: true, research: true, alerts: true, alertsettings: true,
-    profile: false, trail: false, taxtools: false, "trade-compliance": false,
+    profile: false, taxtools: false, "trade-compliance": false,
   },
   reportingCurrency: "GBP",
   refreshConfig: vi.fn(),
@@ -93,12 +94,15 @@ describe("App", () => {
     async (entry, expectedSlug, expectedComplianceOwners, expectedUrl, expectedNavigationCount) => {
       const mockGetPortfolio = vi.fn();
       vi.doMock("@/components/GroupPortfolioView", () => ({
-        GroupPortfolioView: ({ slug }: { slug: string }) => {
+        GroupPortfolioView: ({ slug, notices }: { slug: string; notices?: ReactNode }) => {
           const location = useLocation();
           return (
-            <div data-testid="group-portfolio-view">
-              {slug}|{location.pathname}{location.search}
-            </div>
+            <>
+              {notices}
+              <div data-testid="group-portfolio-view">
+                {slug}|{location.pathname}{location.search}
+              </div>
+            </>
           );
         },
       }));
@@ -177,7 +181,9 @@ describe("App", () => {
     });
 
     vi.doMock("@/components/GroupPortfolioView", () => ({
-      GroupPortfolioView: () => <div data-testid="group-portfolio-view" />,
+      GroupPortfolioView: ({ notices }: { notices?: ReactNode }) => (
+        <div data-testid="group-portfolio-view">{notices}</div>
+      ),
     }));
 
     vi.doMock("@/api", async () => {
@@ -960,6 +966,33 @@ describe("App", () => {
 
     expect(await screen.findByTestId("asset-mix-tab")).toHaveTextContent(entry);
   });
+
+  it.each([true, false])(
+    "sends the retired /trail URL to the Dashboard (family MVP %s, #12194)",
+    async (familyMvpEnabled) => {
+      vi.doMock("@/api", async () => ({
+        ...(await vi.importActual<typeof import("@/api")>("@/api")),
+        getOwners: vi.fn().mockResolvedValue([]),
+        getGroups: vi.fn().mockResolvedValue([]),
+      }));
+      const { default: App } = await import("@/App");
+      const { configContext } = await import("@/ConfigContext");
+      const router = createMemoryRouter(
+        [{ path: "*", element: <App /> }],
+        { initialEntries: ["/trail"] },
+      );
+
+      render(
+        <configContext.Provider value={makeConfigValue({ familyMvpEnabled })}>
+          <RouterProvider router={router} />
+        </configContext.Provider>,
+      );
+
+      await waitFor(() => expect(router.state.location.pathname).toBe("/"));
+      await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+      expect(router.state.location.pathname).toBe("/");
+    },
+  );
 
   it("opens an advanced page from its URL while the menu is simple (#12077)", async () => {
     vi.doMock("@/pages/ScenarioTester", () => ({

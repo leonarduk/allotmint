@@ -443,9 +443,14 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     // exists solely so that deriveModeFromPathname('/alerts') returns 'alerts' and navigation
     // UI can be generated. standalonePageRoutes filters on `routePath && lazyComponent`, so
     // this entry is never added to the React Router <Route> list.
+    //
+    // The Alerts page (#12205): Recent here, Settings at /alert-settings.
     mode: 'alerts',
+    chatPurpose:
+      'Recent alerts raised on holdings, with acknowledge and links to the rule behind each; Settings sets the thresholds.',
     routeSegment: 'alerts',
-    section: 'standalone',
+    section: 'user',
+    menuCategory: 'preferences',
     priority: 103,
     defaultPath: () => '/alerts',
   },
@@ -456,6 +461,9 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     routeSegment: 'alert-settings',
     section: 'user',
     menuCategory: 'preferences',
+    // The Settings tab of the Alerts page (#12205); it has its own menu entry
+    // only when Alerts is disabled.
+    menuMergedInto: 'alerts',
     priority: 104,
     // No `?owner=` here: AlertSettings resolves its own scope from a single
     // signed-in identity (profile email, else local_login_email/

@@ -200,7 +200,6 @@
     },
     "threshold": "Seuil % :",
     "thresholdInvalid": "Saisissez un nombre de 0 (désactivé) à 100.",
-    "title": "Paramètres d'alerte",
     "triggers": {
       "above": "Monte à ou au-dessus de",
       "add": "Ajouter un déclencheur",
@@ -232,8 +231,7 @@
       "title": "Déclencheurs de prix",
       "update": "Mettre à jour le déclencheur",
       "when": "Quand"
-    },
-    "viewAlertsLink": "Voir les alertes récentes"
+    }
   },
   "assetMix": {
     "tabsLabel": "Vues de la répartition d’actifs",
@@ -4756,6 +4754,7 @@
     "exportCsv": "Exporter en CSV (ce qui est affiché)"
   },
   "alerts": {
+    "tabs": { "label": "Vues des alertes", "recent": "Récentes", "settings": "Réglages" },
     "title": "Alertes",
     "empty": "Aucune alerte.",
     "fallbackLabel": "Alerte",
@@ -4766,7 +4765,6 @@
     "acknowledgeLabel": "Acknowledge alert for {{ticker}}",
     "showAcknowledged": "Show acknowledged",
     "allAcknowledged": "All alerts acknowledged.",
-    "manageRules": "Alert settings",
     "rule": "Rule"
   },
   "allowanceGuardian": {
@@ -5424,6 +5422,7 @@
       "pension": "Projetez dans le temps les cotisations et la valeur de votre pension.",
       "taxtools": "Vérifiez l'utilisation des plafonds ISA et retraite et comparez les cotisations retraite prévues et enregistrées. L'onglet des moins-values modélise les pertes fiscales et l'onglet du coût de l'argent inactif montre ce qu'il pourrait rapporter.",
       "settings": "Règles d'opération par titulaire : durée minimale de détention, limite mensuelle d'opérations et instruments exemptés d'approbation.",
+      "alerts": "Alertes récentes sur vos positions, avec la règle de chacune. L'onglet Réglages fixe les seuils qui les déclenchent.",
       "alertsettings": "Configurez les seuils qui déclenchent les alertes de portefeuille.",
       "backup": "Téléchargez toutes vos données dans un seul fichier, et restaurez-les à partir de ce fichier après avoir vérifié ce qui changerait."
     },

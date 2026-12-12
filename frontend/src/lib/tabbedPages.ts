@@ -27,6 +27,8 @@ const TABS: Partial<Record<Mode, { host: Mode; tabKey: string }>> = {
     tabKey: 'tradingCompliance.tabs.checks',
   },
   settings: { host: 'trade-compliance', tabKey: 'tradingCompliance.tabs.rules' },
+  alerts: { host: 'alerts', tabKey: 'alerts.tabs.recent' },
+  alertsettings: { host: 'alerts', tabKey: 'alerts.tabs.settings' },
 };
 
 /**

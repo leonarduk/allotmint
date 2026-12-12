@@ -206,7 +206,8 @@ const ROUTES: RouteConfig[] = [
   // Assert on the h1 heading (present in all render branches) rather than route-marker mode,
   // so the test confirms the Alerts component actually mounted, not just that routing activated.
   { path: '/alerts', assertion: { kind: 'heading', name: 'Alerts' } },
-  { path: '/alert-settings', assertion: { kind: 'heading', name: 'Alert Settings' } },
+  // The Settings tab of the Alerts page, so it carries the page's name (#12205).
+  { path: '/alert-settings', assertion: { kind: 'heading', name: 'Alerts' } },
   { path: '/goals', assertion: { kind: 'heading', name: 'Goals' } },
   {
     path: '/trail',

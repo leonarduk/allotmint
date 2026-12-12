@@ -62,6 +62,8 @@ import type {
   StrategyList,
   StrategyRiskReturn,
   StrategyStressResult,
+  SavedScenario,
+  SavedScenarioHolding,
   Sleeve,
   SleeveInput,
   SleeveList,
@@ -3138,13 +3140,41 @@ export const applyStrategy = (owner: string, id: string) =>
 /** Replay a historical event against every strategy and the owner's portfolio (#9824). */
 export const runStrategyStress = (
   owner: string,
-  request: { event_id?: string; date?: string; horizons: string[] },
+  request: {
+    event_id?: string;
+    date?: string;
+    horizons: string[];
+    /** Saved what-if portfolios to show beside the portfolio (#12206). */
+    scenario_ids?: string[];
+  },
 ) =>
   fetchJson<StrategyStressResult>(`${strategiesUrl(owner)}/stress`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(request),
   });
+
+const scenariosUrl = (owner: string, id?: string) =>
+  [`${API_BASE}/scenarios/${encodeURIComponent(owner)}`, id && encodeURIComponent(id)]
+    .filter(Boolean)
+    .join("/");
+
+/** Saved what-if portfolios of an owner (#12206). Hypothetical, never real holdings. */
+export const listSavedScenarios = (owner: string) =>
+  fetchJson<{ scenarios: SavedScenario[] }>(scenariosUrl(owner));
+
+export const saveScenario = (
+  owner: string,
+  body: { name: string; holdings: SavedScenarioHolding[] },
+) =>
+  fetchJson<SavedScenario>(scenariosUrl(owner), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+
+export const deleteSavedScenario = (owner: string, id: string) =>
+  fetchJson<{ status: string; id: string }>(scenariosUrl(owner, id), { method: "DELETE" });
 
 const sleevesUrl = (owner: string, ...parts: string[]) =>
   [`${API_BASE}/sleeves/${encodeURIComponent(owner)}`, ...parts.map(encodeURIComponent)].join("/");
@@ -3984,6 +4014,38 @@ export const putPensionSettings = (
     keepalive: true,
   });
 
+/** The owner's own note on their saved plan (#12191). Nothing is scheduled. */
+export interface PensionPlanNote {
+  text: string;
+  /** `YYYY-MM`: when the owner means to look again. */
+  look_again?: string | null;
+  /** ISO date the note was saved. */
+  noted_on: string;
+}
+
+type PensionPlanNoteResponse = { note: PensionPlanNote | null };
+
+const pensionPlanNoteUrl = (owner: string) =>
+  `${API_BASE}/pension/plan-note?${new URLSearchParams({ owner }).toString()}`;
+
+export const getPensionPlanNote = (owner: string) =>
+  fetchJson<PensionPlanNoteResponse>(pensionPlanNoteUrl(owner));
+
+export const putPensionPlanNote = (
+  owner: string,
+  note: { text: string; look_again?: string },
+) =>
+  fetchJson<PensionPlanNoteResponse>(pensionPlanNoteUrl(owner), {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(note),
+  });
+
+export const deletePensionPlanNote = (owner: string) =>
+  fetchJson<PensionPlanNoteResponse>(pensionPlanNoteUrl(owner), {
+    method: "DELETE",
+  });
+
 /** One saved change to the forecast inputs; `null` means the page default. */
 export interface PensionPlanChange {
   field: string;
@@ -4325,6 +4387,37 @@ export const sendTelegramMessage = (text: string) =>
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ text }),
+  });
+
+/** Which AI the server uses and could use: names only, never keys (#12239). */
+export interface AiConfig {
+  providers: {
+    id: string;
+    available: boolean;
+    models: string[];
+    /** Why an unavailable provider is unavailable. */
+    reason: string | null;
+  }[];
+  current: {
+    provider: string;
+    model: string;
+    /** True when picked in the app rather than set by the environment. */
+    saved: boolean;
+    available: boolean;
+  };
+  default: { provider: string; model: string };
+  /** Features that use the AI. */
+  features: string[];
+}
+
+export const getAiConfig = () => fetchJson<AiConfig>(`${API_BASE}/config/ai`);
+
+/** Both null goes back to the server's default. */
+export const updateAiConfig = (provider: string | null, model: string | null) =>
+  fetchJson<AiConfig>(`${API_BASE}/config/ai`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ provider, model }),
   });
 
 /** Settings an environment variable sets instead of config.yaml (#11625). */

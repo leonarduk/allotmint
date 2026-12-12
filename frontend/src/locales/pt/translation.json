@@ -2865,6 +2865,43 @@
     "sourceLabel": "Fonte: {{source}}"
   },
   "support": {
+    "ai": {
+      "title": "IA",
+      "current": "Em uso agora: {{provider}} · {{model}}",
+      "currentUnavailable": "A IA em uso não está configurada neste servidor, por isso as funcionalidades de IA vão falhar. Escolha outra abaixo.",
+      "noneConfigured": "Não há nenhuma IA configurada neste servidor, por isso as funcionalidades de IA não vão funcionar. Defina no servidor uma chave de API DeepSeek ou credenciais AWS, ou execute o Ollama.",
+      "label": "IA a utilizar",
+      "defaultOption": "Predefinição do servidor ({{provider}} · {{model}})",
+      "save": "Utilizar esta IA",
+      "cloudNotice": "É um serviço na nuvem: o que as funcionalidades de IA leem, incluindo dados da carteira, é-lhe enviado.",
+      "usedBy": "Utilizada por: {{features}}.",
+      "providers": {
+        "ollama": "Ollama",
+        "deepseek": "DeepSeek",
+        "bedrock": "AWS Bedrock"
+      },
+      "reasons": {
+        "no_api_key": "Chave de API DeepSeek não definida",
+        "unreachable": "Servidor Ollama inacessível",
+        "no_models": "O Ollama não tem modelos de conversa instalados",
+        "no_credentials": "Não foram encontradas credenciais AWS"
+      },
+      "errors": {
+        "load": "Não foi possível carregar as definições de IA.",
+        "save": "Não foi possível guardar a escolha de IA."
+      },
+      "features": {
+        "chat": "conversa",
+        "plan_brief": "resumo do plano",
+        "statement_reconciliation": "reconciliação de extratos",
+        "data_steward": "assistente de dados",
+        "trend_watch": "vigilância de tendências",
+        "allowance_guardian": "guardião das isenções",
+        "retirement": "assistente de reforma",
+        "decision_journal": "resumos do diário de decisões",
+        "fund_upkeep": "manutenção das comissões dos fundos"
+      }
+    },
     "settings": {
       "views": {
         "status": "Estado",
@@ -3577,7 +3614,19 @@
       "download": "Transferir JSON do cenário",
       "description": "O arquivo exportado resume as carteiras selecionadas e os ajustes personalizados para que você possa recarregar o cenário em outro lugar."
     },
-    "stressOwner": "Carteira para o teste de estresse:"
+    "stressOwner": "Carteira para o teste de estresse:",
+    "saved": {
+      "title": "Cenários guardados",
+      "name": "Nome do cenário",
+      "save": "Guardar no servidor",
+      "load": "Carregar",
+      "delete": "Eliminar",
+      "include": "Mostrar no teste de esforço",
+      "empty": "Ainda não há cenários guardados.",
+      "warning": "Hipotético: os cenários guardados nunca alteram as suas posições ou transações reais.",
+      "savedToast": "Guardado: {{name}}",
+      "loadedToast": "Carregado: {{name}}"
+    }
   },
   "virtualPortfolio": {
     "status": {
@@ -5834,7 +5883,8 @@
     "batchTitle": "Sua carteira nos eventos correspondentes",
     "batchFootnote": "Retorno da carteira desde cada data. Detalhes abre a comparação completa de estratégias para esse evento.",
     "details": "Detalhes",
-    "detailsAria": "Mostrar estratégias para {{name}}"
+    "detailsAria": "Mostrar estratégias para {{name}}",
+    "scenarioHypothetical": "Cenário guardado hipotético, não as suas posições reais. Reprodução apenas de preços das posições guardadas."
   },
   "assetClasses": {
     "equity": "Ações",
@@ -6751,14 +6801,30 @@
       "recordContribution": "Registar o que foi pago",
       "plannedAmount": "Alterar o montante previsto",
       "forecast": "Abrir previsão",
-      "allowances": "Ver limites",
       "readiness": "Executar teste de preparação",
       "accounts": "Ver contas",
       "charges": "Ver comissões dos fundos",
       "setup": "Abrir a configuração",
       "timeline": "Ver datas-chave"
     },
-    "infoOnly": "Apenas informativo: o próprio resultado da previsão com as definições guardadas, não aconselhamento."
+    "infoOnly": "Apenas informativo: o próprio resultado da previsão com as definições guardadas, não aconselhamento.",
+    "note": {
+      "heading": "A sua nota",
+      "add": "Adicionar uma nota",
+      "edit": "Editar nota",
+      "clear": "Apagar nota",
+      "noted": "Anotado em {{date}}: {{text}}",
+      "lookAgain": "Voltar a ver: {{month}}.",
+      "formLabel": "Nota sobre este plano",
+      "textLabel": "A sua nota, numa frase",
+      "monthLabel": "Voltar a ver (opcional)",
+      "noMonth": "Sem mês",
+      "save": "Guardar nota",
+      "cancel": "Cancelar",
+      "locked": "O plano está bloqueado, por isso a nota não pode ser alterada. Desbloqueie-o na previsão de pensão.",
+      "failed": "Não foi possível guardar a nota: {{error}}",
+      "loadFailed": "Não foi possível carregar a sua nota."
+    }
   },
   "backup": {
     "intro": "Guarde a sua própria cópia de tudo o que introduziu e reponha-a após uma edição errada ou ao mudar para outra instalação.",

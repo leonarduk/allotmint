@@ -331,6 +331,10 @@ class Config:
     # the per-provider defaults in backend/routes/chat.py.
     chat_model: Optional[str] = None
     chat_base_url: Optional[str] = None
+    # AI picked in the app (PUT /config/ai), used by every AI feature. It wins
+    # over CHAT_PROVIDER / CHAT_MODEL; see backend/chat/providers.py:resolve_ai.
+    ai_provider: Optional[str] = None
+    ai_model: Optional[str] = None
     # Generous relative to signup_rate_limit (5/minute): chat is an
     # authenticated feature, not a public spam-prone endpoint, but each
     # request costs a real Bedrock Converse call (plus MCP tool calls), so
@@ -809,6 +813,13 @@ def build_config(data: Dict[str, Any], *, check_google_auth: bool = True) -> Con
     chat_model = os.getenv("CHAT_MODEL", "").strip() or None
     chat_base_url = os.getenv("CHAT_BASE_URL", "").strip() or None
 
+    ai_provider = str(data.get("ai_provider") or "").strip().lower() or None
+    if ai_provider is not None and ai_provider not in CHAT_PROVIDERS:
+        # Warn rather than fail startup on a hand-edited file.
+        logger.warning("Ignoring unknown ai_provider in config.yaml")
+        ai_provider = None
+    ai_model = str(data.get("ai_model") or "").strip() or None
+
     # Optional env override for Alpha Vantage API key to avoid committing secrets
     alpha_key_env = os.getenv("ALPHA_VANTAGE_KEY")
     if alpha_key_env:
@@ -971,6 +982,8 @@ def build_config(data: Dict[str, Any], *, check_google_auth: bool = True) -> Con
         chat_provider=chat_provider,
         chat_model=chat_model,
         chat_base_url=chat_base_url,
+        ai_provider=ai_provider,
+        ai_model=ai_model,
     )
 
     return cfg

@@ -2865,6 +2865,43 @@
     "sourceLabel": "Source : {{source}}"
   },
   "support": {
+    "ai": {
+      "title": "IA",
+      "current": "Utilisée actuellement : {{provider}} · {{model}}",
+      "currentUnavailable": "L'IA utilisée n'est pas configurée sur ce serveur : les fonctions d'IA échoueront. Choisissez-en une autre ci-dessous.",
+      "noneConfigured": "Aucune IA n'est configurée sur ce serveur : les fonctions d'IA ne marcheront pas. Définissez sur le serveur une clé d'API DeepSeek ou des identifiants AWS, ou lancez Ollama.",
+      "label": "IA à utiliser",
+      "defaultOption": "Valeur par défaut du serveur ({{provider}} · {{model}})",
+      "save": "Utiliser cette IA",
+      "cloudNotice": "Il s'agit d'un service cloud : ce que lisent les fonctions d'IA, y compris les données du portefeuille, lui est envoyé.",
+      "usedBy": "Utilisée par : {{features}}.",
+      "providers": {
+        "ollama": "Ollama",
+        "deepseek": "DeepSeek",
+        "bedrock": "AWS Bedrock"
+      },
+      "reasons": {
+        "no_api_key": "Clé d'API DeepSeek non définie",
+        "unreachable": "Serveur Ollama injoignable",
+        "no_models": "Aucun modèle de discussion installé dans Ollama",
+        "no_credentials": "Aucun identifiant AWS trouvé"
+      },
+      "errors": {
+        "load": "Impossible de charger les réglages d'IA.",
+        "save": "Impossible d'enregistrer le choix d'IA."
+      },
+      "features": {
+        "chat": "discussion",
+        "plan_brief": "synthèse du plan",
+        "statement_reconciliation": "rapprochement des relevés",
+        "data_steward": "assistant des données",
+        "trend_watch": "veille des tendances",
+        "allowance_guardian": "gardien des abattements",
+        "retirement": "assistant retraite",
+        "decision_journal": "résumés du journal des décisions",
+        "fund_upkeep": "suivi des frais de fonds"
+      }
+    },
     "settings": {
       "views": {
         "status": "État",
@@ -3577,7 +3614,19 @@
       "download": "Télécharger le JSON du scénario",
       "description": "Le fichier exporté résume les portefeuilles sélectionnés et les ajustements personnalisés afin que vous puissiez recharger le scénario ailleurs."
     },
-    "stressOwner": "Portefeuille pour le test de résistance :"
+    "stressOwner": "Portefeuille pour le test de résistance :",
+    "saved": {
+      "title": "Scénarios enregistrés",
+      "name": "Nom du scénario",
+      "save": "Enregistrer sur le serveur",
+      "load": "Charger",
+      "delete": "Supprimer",
+      "include": "Afficher dans le test de résistance",
+      "empty": "Aucun scénario enregistré pour l'instant.",
+      "warning": "Hypothétique : les scénarios enregistrés ne modifient jamais vos avoirs ni vos transactions réels.",
+      "savedToast": "Enregistré : {{name}}",
+      "loadedToast": "Chargé : {{name}}"
+    }
   },
   "virtualPortfolio": {
     "status": {
@@ -5834,7 +5883,8 @@
     "batchTitle": "Votre portefeuille sur les événements correspondants",
     "batchFootnote": "Rendement du portefeuille depuis chaque date. Détails ouvre la comparaison complète des stratégies pour cet événement.",
     "details": "Détails",
-    "detailsAria": "Afficher les stratégies pour {{name}}"
+    "detailsAria": "Afficher les stratégies pour {{name}}",
+    "scenarioHypothetical": "Scénario enregistré hypothétique, pas vos avoirs réels. Rejeu sur les prix seuls des positions enregistrées."
   },
   "assetClasses": {
     "equity": "Actions",
@@ -6751,14 +6801,30 @@
       "recordContribution": "Enregistrer les versements effectués",
       "plannedAmount": "Modifier le montant prévu",
       "forecast": "Ouvrir la prévision",
-      "allowances": "Voir les plafonds",
       "readiness": "Lancer le test de préparation",
       "accounts": "Voir les comptes",
       "charges": "Voir les frais de fonds",
       "setup": "Ouvrir la configuration",
       "timeline": "Voir les dates clés"
     },
-    "infoOnly": "À titre d'information uniquement : le résultat de la prévision avec les réglages enregistrés, pas un conseil."
+    "infoOnly": "À titre d'information uniquement : le résultat de la prévision avec les réglages enregistrés, pas un conseil.",
+    "note": {
+      "heading": "Votre note",
+      "add": "Ajouter une note",
+      "edit": "Modifier la note",
+      "clear": "Effacer la note",
+      "noted": "Noté le {{date}} : {{text}}",
+      "lookAgain": "À revoir : {{month}}.",
+      "formLabel": "Note sur ce plan",
+      "textLabel": "Votre note, en une phrase",
+      "monthLabel": "À revoir (facultatif)",
+      "noMonth": "Aucun mois",
+      "save": "Enregistrer la note",
+      "cancel": "Annuler",
+      "locked": "Le plan est verrouillé, la note ne peut donc pas être modifiée. Déverrouillez-le dans la prévision de retraite.",
+      "failed": "La note n'a pas pu être enregistrée : {{error}}",
+      "loadFailed": "Votre note n'a pas pu être chargée."
+    }
   },
   "backup": {
     "intro": "Gardez votre propre copie de tout ce que vous avez saisi, et remettez-la en place après une mauvaise modification ou lors d'un passage à une autre installation.",

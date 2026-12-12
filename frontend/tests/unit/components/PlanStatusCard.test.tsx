@@ -36,6 +36,7 @@ const api = vi.hoisted(() => ({
   getPensionPlanHistory: vi.fn(),
   getLatestTransactionDates: vi.fn(),
   getBotRuns: vi.fn(),
+  getPensionPlanNote: vi.fn(),
 }));
 
 vi.mock('@/api', async () => ({
@@ -151,6 +152,7 @@ describe('plan status (#12071)', () => {
     api.getLatestTransactionDates.mockResolvedValue({});
     api.getBotRuns.mockResolvedValue([]);
     api.getPensionPlanHistory.mockResolvedValue({ locked: false, entries: [] });
+    api.getPensionPlanNote.mockResolvedValue({ note: null });
     window.localStorage.clear();
   });
 
@@ -233,7 +235,16 @@ describe('plan status (#12071)', () => {
     const card = within(screen.getByTestId('plan-status'));
     const href = (name: string) =>
       card.getByRole('link', { name }).getAttribute('href');
-    expect(href('Check allowances')).toBe('/tax-tools?owner=alex');
+    // The footer has the note instead of links the gap list already gives.
+    expect(
+      card.queryByRole('link', { name: 'Check allowances' })
+    ).not.toBeInTheDocument();
+    expect(card.getAllByRole('link', { name: 'Run readiness' })).toHaveLength(
+      1
+    );
+    expect(
+      await card.findByRole('button', { name: 'Add a note' })
+    ).toBeInTheDocument();
     expect(href('Open forecast')).toBe('/pension/forecast?owner=alex');
     expect(href('See key dates')).toBe(
       '/pension/forecast?owner=alex#retirement-timeline'
@@ -637,7 +648,9 @@ describe('plan status (#12071)', () => {
       'href',
       `/pension/forecast#${timeline.id}`
     );
-    for (const link of card.getAllByRole('link', { name: 'Run readiness' })) {
+    for (const link of await card.findAllByRole('link', {
+      name: 'Run readiness',
+    })) {
       expect(link).toHaveAttribute(
         'href',
         '/pension/forecast#retirement-readiness-heading'

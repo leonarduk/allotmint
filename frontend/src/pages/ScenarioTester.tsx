@@ -1,8 +1,19 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { getOwners, getPortfolio } from "../api";
-import type { OwnerSummary, Portfolio, SyntheticHolding } from "../types";
+import {
+  deleteSavedScenario,
+  getOwners,
+  getPortfolio,
+  listSavedScenarios,
+  saveScenario,
+} from "../api";
+import type {
+  OwnerSummary,
+  Portfolio,
+  SavedScenario,
+  SyntheticHolding,
+} from "../types";
 import {
   createOwnerDisplayLookup,
   getOwnerDisplayName,
@@ -53,6 +64,12 @@ export default function ScenarioTester() {
     loadJSON<CustomHolding[]>("scenario.customHoldings", []),
   );
   const [removedKeys, setRemovedKeys] = useState<Set<string>>(() => new Set());
+  // Saved what-if portfolios (#12206): hypothetical, stored per owner on the
+  // server, and only ever replayed in the stress test below.
+  const [savedScenarios, setSavedScenarios] = useState<SavedScenario[]>([]);
+  const [scenarioName, setScenarioName] = useState("");
+  const [includedIds, setIncludedIds] = useState<string[]>([]);
+  const [savedNotice, setSavedNotice] = useState<string | null>(null);
 
   // Market values and scenario results are GBP amounts; money() labels them,
   // it does not convert, so they stay labelled GBP (#9725).
@@ -87,6 +104,28 @@ export default function ScenarioTester() {
   const defaultOwner = useDefaultOwner(owners);
   const effectiveStressOwner =
     stressOwner || selectedOwners[0] || defaultOwner;
+
+  useEffect(() => {
+    if (!effectiveStressOwner) return;
+    let cancelled = false;
+    listSavedScenarios(effectiveStressOwner)
+      .then((res) => {
+        if (cancelled) return;
+        setSavedScenarios(res.scenarios);
+        setIncludedIds((prev) =>
+          prev.filter((id) => res.scenarios.some((sc) => sc.id === id)),
+        );
+      })
+      .catch((e) => {
+        if (!cancelled) {
+          setSavedScenarios([]);
+          errorToast(e);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [effectiveStressOwner]);
 
   const { run: runPortfolioRequest } = useDedupedRequest<Portfolio>();
 
@@ -332,6 +371,63 @@ export default function ScenarioTester() {
     } catch (e) {
       errorToast(e);
     }
+  }
+
+  async function handleSaveScenario() {
+    const name = scenarioName.trim();
+    if (!name || !effectiveStressOwner || activeHoldings.length === 0) return;
+    try {
+      const saved = await saveScenario(effectiveStressOwner, {
+        name,
+        holdings: activeHoldings.map((row) => ({
+          ticker: row.ticker,
+          name: row.name,
+          units: row.units,
+          market_value_gbp: row.marketValue,
+        })),
+      });
+      setSavedScenarios((prev) => [...prev, saved]);
+      setIncludedIds((prev) => [...prev, saved.id]);
+      setScenarioName("");
+      setSavedNotice(t("scenarioTester.saved.savedToast", { name: saved.name }));
+    } catch (e) {
+      errorToast(e);
+    }
+  }
+
+  // A reloaded scenario becomes the editable custom positions: every saved
+  // position with its saved GBP value, no real portfolio selected.
+  function handleLoadScenario(scenario: SavedScenario) {
+    setSelectedOwners([]);
+    setRemovedKeys(new Set());
+    setCustomHoldings(
+      scenario.holdings.map((h) => ({
+        ticker: h.ticker,
+        name: h.name ?? "",
+        units: h.units,
+        price:
+          h.market_value_gbp != null && h.units
+            ? h.market_value_gbp / h.units
+            : undefined,
+      })),
+    );
+    setSavedNotice(t("scenarioTester.saved.loadedToast", { name: scenario.name }));
+  }
+
+  async function handleDeleteScenario(scenario: SavedScenario) {
+    try {
+      await deleteSavedScenario(effectiveStressOwner, scenario.id);
+      setSavedScenarios((prev) => prev.filter((sc) => sc.id !== scenario.id));
+      setIncludedIds((prev) => prev.filter((id) => id !== scenario.id));
+    } catch (e) {
+      errorToast(e);
+    }
+  }
+
+  function toggleIncluded(id: string) {
+    setIncludedIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
+    );
   }
 
   const ownersLoaded = owners.length > 0;
@@ -613,6 +709,77 @@ export default function ScenarioTester() {
         </p>
       </section>
 
+      <section
+        className="rounded-md border border-[var(--surface-card-border)] bg-[var(--surface-card-bg)] p-4 text-[var(--surface-card-color)] shadow-sm"
+        aria-label={t("scenarioTester.saved.title")}
+      >
+        <h2 className="mb-2 text-lg font-semibold">{t("scenarioTester.saved.title")}</h2>
+        <p className="mb-3 text-sm text-amber-700 dark:text-amber-300">
+          {t("scenarioTester.saved.warning")}
+        </p>
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          <input
+            type="text"
+            value={scenarioName}
+            maxLength={80}
+            onChange={(e) => setScenarioName(e.target.value)}
+            aria-label={t("scenarioTester.saved.name")}
+            placeholder={t("scenarioTester.saved.name")}
+            className="rounded border border-[var(--surface-card-border)] px-2 py-1"
+          />
+          <button
+            type="button"
+            onClick={() => void handleSaveScenario()}
+            disabled={
+              !scenarioName.trim() || activeHoldings.length === 0 || !effectiveStressOwner
+            }
+            className="rounded bg-indigo-600 px-4 py-1 text-sm font-medium text-white shadow hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {t("scenarioTester.saved.save")}
+          </button>
+        </div>
+        {savedNotice && (
+          <p className="mb-2 text-sm text-green-700 dark:text-green-400" role="status">
+            {savedNotice}
+          </p>
+        )}
+        {savedScenarios.length === 0 ? (
+          <p className="text-sm text-[var(--surface-muted-color)]">
+            {t("scenarioTester.saved.empty")}
+          </p>
+        ) : (
+          <ul className="flex flex-col gap-2">
+            {savedScenarios.map((sc) => (
+              <li key={sc.id} className="flex flex-wrap items-center gap-3 text-sm">
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={includedIds.includes(sc.id)}
+                    onChange={() => toggleIncluded(sc.id)}
+                    aria-label={`${t("scenarioTester.saved.include")}: ${sc.name}`}
+                  />
+                  <span className="font-medium">{sc.name}</span>
+                </label>
+                <button
+                  type="button"
+                  onClick={() => handleLoadScenario(sc)}
+                  className="rounded border border-[var(--surface-card-border)] px-2 py-1 text-xs hover:bg-[var(--menu-hover-bg)]"
+                >
+                  {t("scenarioTester.saved.load")}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleDeleteScenario(sc)}
+                  className="rounded border border-red-400 px-2 py-1 text-xs text-[var(--danger-text)] hover:bg-[var(--menu-hover-bg)]"
+                >
+                  {t("scenarioTester.saved.delete")}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
       <section className="rounded-md border border-[var(--surface-card-border)] bg-[var(--surface-card-bg)] p-4 text-[var(--surface-card-color)] shadow-sm">
         {owners.length > 1 && (
           <label className="mb-3 flex items-center gap-2 text-sm">
@@ -638,6 +805,7 @@ export default function ScenarioTester() {
           <StrategyStressPanel
             key={effectiveStressOwner}
             owner={effectiveStressOwner}
+            scenarioIds={includedIds}
           />
         )}
       </section>

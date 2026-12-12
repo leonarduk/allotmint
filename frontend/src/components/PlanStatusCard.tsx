@@ -6,6 +6,7 @@ import type { PlanGap, PlanPerson } from '../hooks/usePlanGaps';
 import {
   formatPlanMoney,
   formatProjectedMoney,
+  lumpSumEndText,
   savingsVerdictText,
 } from '../lib/savingsVerdictText';
 import { monthlyExpenses } from '../utils/expenses';
@@ -219,7 +220,19 @@ export function Verdict({ plan, at }: { plan: PlanInput; at?: number }) {
     plan.people,
     formatProjectedMoney
   );
-  const lumpSums = plan.people.some((person) => person.lumpSums?.length);
+  // The "relies on" wording covers the cases where the outcome gets worse.
+  const lumpSums = verdict.reliance
+    ? t(
+        verdict.reliance.without === 'runOut'
+          ? 'pensionForecast.combine.lumpSumRelianceRunOut'
+          : 'pensionForecast.combine.lumpSumRelianceThin',
+        {
+          count: verdict.reliance.count,
+          year: verdict.reliance.runOutYear,
+        }
+      )
+    : verdict.without &&
+      lumpSumEndText(t, verdict.rows, verdict.without, formatProjectedMoney);
   return (
     <>
       <p
@@ -232,22 +245,7 @@ export function Verdict({ plan, at }: { plan: PlanInput; at?: number }) {
       {text !== null && (
         <p className="text-xs">{t('pensionForecast.figuresRounded')}</p>
       )}
-      {verdict.reliance ? (
-        <p data-testid="plan-status-lump-sums">
-          {t(
-            verdict.reliance.without === 'runOut'
-              ? 'pensionForecast.combine.lumpSumRelianceRunOut'
-              : 'pensionForecast.combine.lumpSumRelianceThin',
-            { count: verdict.reliance.count, year: verdict.reliance.runOutYear }
-          )}
-        </p>
-      ) : (
-        lumpSums && (
-          <p data-testid="plan-status-lump-sums">
-            {t('planStatus.lumpSumsNotRelied')}
-          </p>
-        )
-      )}
+      {lumpSums && <p data-testid="plan-status-lump-sums">{lumpSums}</p>}
       {text !== null && (
         <HowWorkedOut
           figure={t('planStatus.heading')}

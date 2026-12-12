@@ -25,7 +25,7 @@ import {
 } from '../utils/pensionCashflow';
 import { chartPoints, type ChartPoint } from '../utils/pensionCashflowChart';
 import { downloadCashflowCsv } from '../lib/pensionCashflowCsv';
-import { savingsVerdictText } from '../lib/savingsVerdictText';
+import { lumpSumEndText, savingsVerdictText } from '../lib/savingsVerdictText';
 import { planRows } from '../utils/savedPlan';
 import AnnuitySummary from './AnnuitySummary';
 import CashflowAssumptions from './CashflowAssumptions';
@@ -336,7 +336,8 @@ function PeopleSummary({
 
 /**
  * One plain statement of whether the savings last, with the same statement
- * leaving out the expected lump sums. Information only (#11869).
+ * leaving out the expected lump sums when the plan relies on them, or else
+ * what they change at the end (#12185). Information only (#11869).
  */
 function SavingsVerdict({
   rows,
@@ -354,10 +355,13 @@ function SavingsVerdict({
   const { t } = useTranslation();
   const main = savingsVerdictText(t, rows, people, formatMoney);
   if (!main) return null;
-  const alone = without
-    ? savingsVerdictText(t, without, people, formatMoney)
-    : null;
   const reliance = without ? lumpSumDependency(people, rows, without) : null;
+  const alone =
+    reliance && without
+      ? savingsVerdictText(t, without, people, formatMoney)
+      : null;
+  const endChange =
+    !reliance && without ? lumpSumEndText(t, rows, without, formatMoney) : null;
   return (
     <div
       id="savings-verdict"
@@ -400,6 +404,7 @@ function SavingsVerdict({
           {t('pensionForecast.combine.withoutLumpSums')} {alone}
         </p>
       )}
+      {endChange && <p data-testid="lump-sum-end">{endChange}</p>}
     </div>
   );
 }

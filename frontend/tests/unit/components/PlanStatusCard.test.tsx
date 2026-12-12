@@ -239,6 +239,25 @@ describe('plan status (#12071)', () => {
     );
   });
 
+  it('states the money left with and without the lump sums (#12185)', async () => {
+    api.getPortfolio.mockResolvedValue({
+      accounts: [{ account_type: 'isa', value_estimate_gbp: 900000 }],
+    });
+    const { default: DashboardPlanStatus } =
+      await import('@/components/DashboardPlanStatus');
+    renderWithI18n(<DashboardPlanStatus />);
+    const line = await screen.findByTestId('plan-status-lump-sums');
+    const [, amount, instead] =
+      line.textContent?.match(
+        /^Without the expected lump sums the money lasts, with about £([\d,]+) left at the end instead of £([\d,]+)\.$/
+      ) ?? [];
+    const value = (text: string) => Number(text.replaceAll(',', ''));
+    expect(value(amount)).toBeLessThan(value(instead));
+    expect(screen.getByTestId('plan-status').textContent).not.toContain(
+      'no worse'
+    );
+  });
+
   it('records the verdict and hands its change to the digest (#12079)', async () => {
     const baseline = {
       recorded_at: '2026-09-01T09:00:00+00:00',

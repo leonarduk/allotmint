@@ -707,7 +707,9 @@ describe('CombinedPensionCashflow single-person household', () => {
 
     it('repeats the statement without the expected lump sums', () => {
       const withLump = person({ pot: 0, drawdown: 0 });
-      withLump.lumpSums = [{ year: 2030, amount: 400000, label: 'Gift' }];
+      withLump.lumpSums = [
+        { year: new Date().getFullYear(), amount: 200000, label: 'Gift' },
+      ];
       const text = cashflowText([withLump], {
         currentMonthly: 4000,
         startingSavings: 10000,
@@ -715,6 +717,20 @@ describe('CombinedPensionCashflow single-person household', () => {
       });
       expect(text).toContain('Without the expected lump sums: On these');
       expect(text).toContain('the savings run out in');
+    });
+
+    it('keeps it to one sentence when the savings run out either way (#12185)', () => {
+      const withLump = person({ pot: 0, drawdown: 0 });
+      withLump.lumpSums = [{ year: 2050, amount: 3000000, label: 'Gift' }];
+      const text = cashflowText([withLump], {
+        currentMonthly: 4000,
+        startingSavings: 10000,
+        targetAnnual: 48000,
+      });
+      expect(text).toMatch(
+        /Without the expected lump sums the savings run out in \d{4}, with about £[\d.]+ left at the end instead of £[\d.]+\./
+      );
+      expect(text).not.toContain('Without the expected lump sums:');
     });
   });
 
@@ -899,7 +915,7 @@ describe('CombinedPensionCashflow single-person household', () => {
       expect(text).not.toContain('relies on');
     });
 
-    it('shows nothing when the plan is no worse without the lump sums', () => {
+    it('states both end figures when the money lasts either way (#12185)', () => {
       const rich = person({ drawdown: 30000 });
       rich.lumpSums = [{ year: 2030, amount: 1000, label: 'Gift' }];
       const text = cashflowText([rich], {
@@ -907,8 +923,28 @@ describe('CombinedPensionCashflow single-person household', () => {
         startingSavings: 500000,
         targetAnnual: 6000,
       });
-      expect(text).toContain('Without the expected lump sums');
+      const [, amount, instead] =
+        text.match(
+          /Without the expected lump sums the money lasts, with about £([\d.]+) left at the end instead of £([\d.]+)\./
+        ) ?? [];
+      expect(Number(amount)).toBeLessThan(Number(instead));
+      // One sentence, not a second full verdict.
+      expect(text).not.toContain('Without the expected lump sums:');
+      expect(text).not.toContain('no worse');
       expect(text).not.toContain('relies on');
+    });
+
+    it('says nothing when the end figure is the same without them', () => {
+      const rich = person({ drawdown: 30000 });
+      rich.lumpSums = [
+        { year: new Date().getFullYear() - 20, amount: 5000, label: 'Past' },
+      ];
+      const text = cashflowText([rich], {
+        currentMonthly: 1000,
+        startingSavings: 500000,
+        targetAnnual: 6000,
+      });
+      expect(text).not.toContain('Without the expected lump sums');
     });
 
     it('names the dependency when the savings only last with the lump sums', () => {

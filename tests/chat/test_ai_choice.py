@@ -170,6 +170,29 @@ def test_put_refuses_what_is_not_configured(client, payload):
     assert "ai_provider" not in path.read_text(encoding="utf-8")
 
 
+@pytest.mark.parametrize("payload", [{"ai_provider": "deepseek"}, {"chat": {"ai_model": "deepseek-chat"}}])
+def test_generic_save_cannot_set_the_choice(client, payload):
+    api, path = client
+
+    assert api.put("/config", json=payload).status_code == 400
+    assert "ai_" not in path.read_text(encoding="utf-8")
+
+
+async def test_chat_turn_uses_the_saved_choice(monkeypatch):
+    captured = {}
+
+    async def fake_turn(message, history, **kwargs):
+        captured.update(base_url=kwargs["base_url"], model=kwargs["model"])
+        return "reply"
+
+    monkeypatch.setattr(providers.openai_compat_agent, "run_chat_turn", fake_turn)
+    cfg = _cfg(chat_provider="bedrock", ai_provider="ollama", ai_model="llama3:8b")
+
+    await providers.run_configured_chat_turn("hi", [], cfg=cfg, mcp_server_url="http://localhost:8001/mcp")
+
+    assert captured == {"base_url": "http://localhost:11434/v1", "model": "llama3:8b"}
+
+
 def test_get_config_does_not_list_the_choice_as_a_generic_setting(client):
     api, _ = client
 

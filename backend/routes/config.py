@@ -359,15 +359,27 @@ async def update_ai_config(selection: AiSelection) -> Dict[str, Any] | JSONRespo
         state, selection.provider, selection.model
     ):
         raise HTTPException(400, "That AI is not configured on this server.")
-    saved = await run_in_threadpool(update_config, {"ai_provider": selection.provider, "ai_model": selection.model})
+    saved = await run_in_threadpool(_save_config, {"ai_provider": selection.provider, "ai_model": selection.model})
     if isinstance(saved, JSONResponse):
         return saved
     return availability.with_current(state, config_module.config)
 
 
+_AI_CHOICE_KEYS = {"ai_provider", "ai_model"}
+
+
 @write_router.put("", response_model=None)
 def update_config(payload: Dict[str, Any]) -> Dict[str, Any] | JSONResponse:
     """Update configuration values and persist them to ``config.yaml``."""
+    # Sections are flattened on load, so look one level down too. The AI choice
+    # is only saved by PUT /config/ai, which checks that it is available.
+    sections = [value for value in (payload or {}).values() if isinstance(value, dict)]
+    if any(_AI_CHOICE_KEYS & set(section) for section in [payload or {}, *sections]):
+        raise HTTPException(400, "Choose the AI with PUT /config/ai.")
+    return _save_config(payload)
+
+
+def _save_config(payload: Dict[str, Any]) -> Dict[str, Any] | JSONResponse:
     path: Path = _project_config_path()
     stored_data: Dict[str, Any] = {}
     if path.exists():

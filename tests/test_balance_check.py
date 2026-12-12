@@ -69,3 +69,13 @@ def test_future_date_is_refused(client, isa_file):
 
 def test_unknown_account_is_not_found(client, isa_file):
     assert _check(client, "sipp").status_code == 404
+
+
+@pytest.mark.parametrize("content", ["not json", "null", "[]", "{}"])
+def test_unreadable_account_file_is_left_alone(client, isa_file, content):
+    isa_file.write_text(content, "utf-8")
+
+    resp = _check(client)
+
+    assert resp.status_code == 409
+    assert isa_file.read_text("utf-8") == content

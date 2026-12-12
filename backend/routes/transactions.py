@@ -2935,13 +2935,10 @@ def record_balance_check(
     account = _validate_component(account, "account")
     store = _require_writable_store(request)
     filename = _account_filename(store, owner, account)
-    unreadable = HTTPException(status_code=409, detail="Account file could not be read")
-    # Checked first: editing an unparseable document would replace its contents.
-    if not store.read_document(owner, filename):
-        raise unreadable
     with store.edit_document(owner, filename, default={}, trailing_newline=True) as document:
+        # An unreadable file arrives as the empty default; raising leaves it unwritten.
         if not document:
-            raise unreadable
+            raise HTTPException(status_code=409, detail="Account file could not be read")
         document[BALANCE_CHECKED_FIELD] = checked.isoformat()
     return {"owner": owner, "account": filename.removesuffix(".json"), BALANCE_CHECKED_FIELD: checked.isoformat()}
 

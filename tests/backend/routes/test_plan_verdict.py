@@ -15,7 +15,7 @@ from backend.routes import plan_verdict as route
 VERDICT = {
     "run_out_year": None,
     "end_year": 2060,
-    "lowest_balance_gbp": 12_345.67,
+    "lowest_money_gbp": 12_345.67,
     "lowest_year": 2055,
     "starting_savings_gbp": 10_000.0,
     "pension_pots_gbp": 20_000.0,
@@ -94,7 +94,7 @@ def test_stores_the_change_and_its_parts(client):
 @pytest.mark.parametrize(
     "body",
     [
-        {"verdict": {**VERDICT, "lowest_balance_gbp": "nan"}, "inputs": INPUTS},
+        {"verdict": {**VERDICT, "lowest_money_gbp": "nan"}, "inputs": INPUTS},
         {"verdict": {**VERDICT, "end_year": 1}, "inputs": INPUTS},
         {"verdict": VERDICT, "inputs": {"blob": "x" * (route.MAX_INPUTS_BYTES + 1)}},
         {

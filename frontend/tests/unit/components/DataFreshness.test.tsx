@@ -175,6 +175,18 @@ describe('DataFreshness', () => {
     );
   });
 
+  it('quotes one pounds figure for a foreign account holding no cash', async () => {
+    const user = userEvent.setup();
+    const invested = { ...accounts[1], currency: 'USD' } as Account;
+    renderList([invested]);
+
+    await askAboutSipp(user);
+
+    expect(await row('alice:sipp')).toHaveTextContent(
+      'Recorded balance: £100.00.'
+    );
+  });
+
   it('stores nothing when the confirmation is cancelled', async () => {
     const user = userEvent.setup();
     renderList();

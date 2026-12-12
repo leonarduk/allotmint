@@ -37,6 +37,7 @@ const api = vi.hoisted(() => ({
   getLatestTransactionDates: vi.fn(),
   recordBalanceCheck: vi.fn(),
   getBotRuns: vi.fn(),
+  getPensionPlanNote: vi.fn(),
 }));
 
 vi.mock('@/api', async () => ({
@@ -152,6 +153,7 @@ describe('plan status (#12071)', () => {
     });
     api.getLatestTransactionDates.mockResolvedValue({});
     api.getBotRuns.mockResolvedValue([]);
+    api.getPensionPlanNote.mockResolvedValue({ note: null });
     window.localStorage.clear();
   });
 
@@ -234,7 +236,16 @@ describe('plan status (#12071)', () => {
     const card = within(screen.getByTestId('plan-status'));
     const href = (name: string) =>
       card.getByRole('link', { name }).getAttribute('href');
-    expect(href('Check allowances')).toBe('/tax-tools?owner=alex');
+    // The footer has the note instead of links the gap list already gives.
+    expect(
+      card.queryByRole('link', { name: 'Check allowances' })
+    ).not.toBeInTheDocument();
+    expect(card.getAllByRole('link', { name: 'Run readiness' })).toHaveLength(
+      1
+    );
+    expect(
+      await card.findByRole('button', { name: 'Add a note' })
+    ).toBeInTheDocument();
     expect(href('Open forecast')).toBe('/pension/forecast?owner=alex');
     expect(href('See key dates')).toBe(
       '/pension/forecast?owner=alex#retirement-timeline'
@@ -330,7 +341,7 @@ describe('plan status (#12071)', () => {
       verdict: {
         run_out_year: null,
         end_year: 2070,
-        lowest_balance_gbp: 1_000,
+        lowest_money_gbp: 1_000,
         lowest_year: 2060,
         starting_savings_gbp: 80_000,
         pension_pots_gbp: 190_000,
@@ -361,7 +372,7 @@ describe('plan status (#12071)', () => {
       'alex',
       expect.objectContaining({
         verdict: expect.objectContaining({
-          lowest_balance_gbp: expect.any(Number),
+          lowest_money_gbp: expect.any(Number),
         }),
         inputs: expect.objectContaining({ version: 1 }),
         change: expect.objectContaining({
@@ -660,7 +671,9 @@ describe('plan status (#12071)', () => {
       'href',
       `/pension/forecast#${timeline.id}`
     );
-    for (const link of card.getAllByRole('link', { name: 'Run readiness' })) {
+    for (const link of await card.findAllByRole('link', {
+      name: 'Run readiness',
+    })) {
       expect(link).toHaveAttribute(
         'href',
         '/pension/forecast#retirement-readiness-heading'

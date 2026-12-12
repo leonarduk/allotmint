@@ -337,7 +337,6 @@
       "timeseries": "Timeseries Editor",
       "trade-compliance": "Trading Compliance",
       "trading": "Trading",
-      "trail": "Trail",
       "transactions": "Transactions",
       "watchlist": "Watchlist",
       "portfolioperformance": "Portfolio performance",
@@ -2861,6 +2860,43 @@
     "sourceLabel": "Source: {{source}}"
   },
   "support": {
+    "ai": {
+      "title": "AI",
+      "current": "In use now: {{provider}} · {{model}}",
+      "currentUnavailable": "The AI in use is not configured on this server, so AI features will fail. Choose another below.",
+      "noneConfigured": "No AI is configured on this server, so AI features will not work. Set a DeepSeek API key or AWS credentials on the server, or run Ollama.",
+      "label": "AI to use",
+      "defaultOption": "Server default ({{provider}} · {{model}})",
+      "save": "Use this AI",
+      "cloudNotice": "This is a cloud service: what AI features read, including portfolio data, is sent to it.",
+      "usedBy": "Used by: {{features}}.",
+      "providers": {
+        "ollama": "Ollama",
+        "deepseek": "DeepSeek",
+        "bedrock": "AWS Bedrock"
+      },
+      "reasons": {
+        "no_api_key": "DeepSeek API key not set",
+        "unreachable": "Ollama server not reachable",
+        "no_models": "Ollama has no chat models installed",
+        "no_credentials": "No AWS credentials found"
+      },
+      "errors": {
+        "load": "Could not load the AI settings.",
+        "save": "Could not save the AI choice."
+      },
+      "features": {
+        "chat": "chat",
+        "plan_brief": "plan brief",
+        "statement_reconciliation": "statement reconciliation",
+        "data_steward": "data steward",
+        "trend_watch": "trend watch",
+        "allowance_guardian": "allowance guardian",
+        "retirement": "retirement assistant",
+        "decision_journal": "decision journal summaries",
+        "fund_upkeep": "fund charges upkeep"
+      }
+    },
     "settings": {
       "views": {
         "status": "Status",
@@ -3252,7 +3288,20 @@
       "copy": "Copy shown lines",
       "copied": "Copied",
       "copyFailed": "Could not copy",
-      "noMatches": "No lines match the filter."
+      "noMatches": "No lines match the filter.",
+      "quick": {
+        "slow": "Slow requests",
+        "errors": "Errors"
+      },
+      "col": {
+        "time": "Time",
+        "level": "Level",
+        "event": "Event",
+        "path": "Path",
+        "status": "Status",
+        "duration": "Duration (ms)",
+        "message": "Message"
+      }
     },
     "online": "Online",
     "onlineNo": "No",
@@ -3405,17 +3454,6 @@
       "volatilityInfoLabel": "What does volatility mean?"
     },
     "complianceSkippedBadge": "Compliance not checked"
-  },
-  "trail": {
-    "allDone": "All Trail tasks are complete — fantastic work!",
-    "daily": "Daily",
-    "dailyComplete": "Daily tasks complete! Keep the streak going.",
-    "once": "Once",
-    "progressLabel": "Daily progress: {{completed}} / {{total}} ({{percent}}%)",
-    "streakLabel": "Streak: {{count}} day",
-    "streakLabel_plural": "Streak: {{count}} days",
-    "title": "Trail progress",
-    "xpLabel": "XP: {{xp}}"
   },
   "userConfig": {
     "loadingOwners": "Loading account holders...",
@@ -3570,7 +3608,19 @@
       "download": "Download scenario JSON",
       "description": "The exported file summarises the selected portfolios and any custom adjustments so you can reload the scenario elsewhere."
     },
-    "stressOwner": "Stress test portfolio:"
+    "stressOwner": "Stress test portfolio:",
+    "saved": {
+      "title": "Saved scenarios",
+      "name": "Scenario name",
+      "save": "Save to server",
+      "load": "Load",
+      "delete": "Delete",
+      "include": "Show in stress test",
+      "empty": "No saved scenarios yet.",
+      "warning": "Hypothetical: saved scenarios never change your real holdings or transactions.",
+      "savedToast": "Saved: {{name}}",
+      "loadedToast": "Loaded: {{name}}"
+    }
   },
   "virtualPortfolio": {
     "status": {
@@ -5409,12 +5459,12 @@
     "dismiss": "Dismiss"
   },
   "planVerdict": {
-    "lastsTo": "the savings last to {{year}}",
+    "lastsTo": "the money lasts to {{year}}",
     "runsOut": "the savings run out in {{year}}",
-    "unchanged": "Retirement plan unchanged since {{date}}: {{outcome}}, with a lowest balance of {{lowest}}.",
-    "changed": "Retirement plan: {{outcome}}, with a lowest balance of {{lowest}} (on {{date}}: {{previousOutcome}}, {{previousLowest}}).",
-    "causes": "The lowest balance changed by {{change}}: {{parts}}.",
-    "noCauses": "The lowest balance changed by {{change}}; the causes could not be split.",
+    "unchanged": "Retirement plan unchanged since {{date}}: {{outcome}}, with {{lowest}} that can be drawn, before any tax, from pension pots and savings at the lowest point.",
+    "changed": "Retirement plan: {{outcome}}, with {{lowest}} that can be drawn, before any tax, from pension pots and savings at the lowest point (on {{date}}: {{previousOutcome}}, {{previousLowest}}).",
+    "causes": "The money at the lowest point changed by {{change}}: {{parts}}.",
+    "noCauses": "The money at the lowest point changed by {{change}}; the causes could not be split.",
     "part": {
       "time": "time passing and recalculation {{amount}}",
       "ledger": "contributions and withdrawals {{amount}}",
@@ -5822,7 +5872,8 @@
     "batchTitle": "Your portfolio across matching events",
     "batchFootnote": "Portfolio return from each event date. Details opens the full strategy comparison for that event.",
     "details": "Details",
-    "detailsAria": "Show strategies for {{name}}"
+    "detailsAria": "Show strategies for {{name}}",
+    "scenarioHypothetical": "Hypothetical saved scenario, not your holdings. Price-only replay of the saved positions."
   },
   "assetClasses": {
     "equity": "Equity",
@@ -6741,7 +6792,6 @@
       "recordContribution": "Record what was paid in",
       "plannedAmount": "Change the planned amount",
       "forecast": "Open forecast",
-      "allowances": "Check allowances",
       "readiness": "Run readiness",
       "accounts": "See accounts",
       "charges": "See fund charges",
@@ -6749,7 +6799,24 @@
       "timeline": "See key dates",
       "dataAsOf": "See Data as of"
     },
-    "infoOnly": "Information only: the forecast's own result on the saved settings, not advice."
+    "infoOnly": "Information only: the forecast's own result on the saved settings, not advice.",
+    "note": {
+      "heading": "Your note",
+      "add": "Add a note",
+      "edit": "Edit note",
+      "clear": "Clear note",
+      "noted": "Noted {{date}}: {{text}}",
+      "lookAgain": "Look again: {{month}}.",
+      "formLabel": "Note on this plan",
+      "textLabel": "Your note, in one sentence",
+      "monthLabel": "Look again (optional)",
+      "noMonth": "No month",
+      "save": "Save note",
+      "cancel": "Cancel",
+      "locked": "The plan is locked, so the note cannot be changed. Unlock it on Pension Forecast.",
+      "failed": "The note could not be saved: {{error}}",
+      "loadFailed": "Your note could not be loaded."
+    }
   },
   "backup": {
     "intro": "Keep your own copy of everything you have entered, and put it back after a bad edit or when moving to another installation.",

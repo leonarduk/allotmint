@@ -30,6 +30,8 @@ const api = vi.hoisted(() => ({
   getRetirementReadinessHistory: vi.fn(),
   getMortgageProjection: vi.fn(),
   getBotRuns: vi.fn(),
+  getTransactions: vi.fn(),
+  getPensionPlanNote: vi.fn(),
   getLatestTransactionDates: vi.fn(),
 }));
 
@@ -160,6 +162,7 @@ describe('plan summary (#12100)', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date(2026, 9, 6));
     api.getOwners.mockResolvedValue(OWNERS);
+    api.getPensionPlanNote.mockResolvedValue({ note: null });
     api.getPensionSettings.mockImplementation(
       async (owner: 'alex' | 'sam') => SETTINGS[owner]
     );
@@ -285,6 +288,34 @@ describe('plan summary (#12100)', () => {
     expect(sheet.textContent).not.toMatch(/\byou should\b|\bwe recommend\b/i);
     // Read only: nothing is written back to the saved plan.
     expect(api.putPensionSettings).not.toHaveBeenCalled();
+  });
+
+  it("shows the owner's note on the plan, and nothing without one", async () => {
+    api.getPensionPlanNote.mockResolvedValue({
+      note: {
+        text: 'Leaving it as it is.',
+        look_again: '2027-06',
+        noted_on: '2026-12-12',
+      },
+    });
+    await renderSummary();
+    expect(await screen.findByTestId('plan-summary-note')).toHaveTextContent(
+      'Noted 12 December 2026: Leaving it as it is. Look again: June 2027.'
+    );
+  });
+
+  it('says so when the note cannot load, and can still be printed', async () => {
+    api.getPensionPlanNote.mockRejectedValue(new Error('offline'));
+    await renderSummary();
+    expect(
+      await screen.findByText('Your note could not be loaded.')
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId('plan-summary-note')).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: 'Print or save as PDF' })
+      ).toBeEnabled()
+    );
   });
 
   it('gives the lowest balance when the savings run out', async () => {

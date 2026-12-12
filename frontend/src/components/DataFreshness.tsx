@@ -70,11 +70,18 @@ const ACTION = 'ml-2 text-xs underline';
  */
 function recordedBalance(account: Account): string {
   const currency = accountCurrency(account);
-  if (isSterling(currency)) return money(account.value_estimate_gbp);
+  const cashRows = (account.holdings ?? []).filter(
+    (h) => h.ticker?.toUpperCase() === `CASH.${currency}`
+  );
+  // With no cash of its own to quote, the pounds value is the one figure.
+  if (isSterling(currency) || cashRows.length === 0) {
+    return money(account.value_estimate_gbp);
+  }
   const cash = money(nativeCash(account), currency);
-  const cashGbp = (account.holdings ?? [])
-    .filter((h) => h.ticker?.toUpperCase() === `CASH.${currency}`)
-    .reduce((sum, h) => sum + (h.market_value_gbp ?? 0), 0);
+  const cashGbp = cashRows.reduce(
+    (sum, h) => sum + (h.market_value_gbp ?? 0),
+    0
+  );
   const rest = account.value_estimate_gbp - cashGbp;
   return Math.abs(rest) < 0.005 ? cash : `${cash} + ${money(rest)}`;
 }

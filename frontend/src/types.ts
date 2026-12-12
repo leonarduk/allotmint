@@ -1827,6 +1827,31 @@ export interface StrategyStressRow {
   series: Record<string, string[]>;
 }
 
+/** A saved what-if portfolio (#12206). Hypothetical: never real holdings. */
+export interface SavedScenarioHolding {
+  ticker: string;
+  name?: string | null;
+  units: number;
+  market_value_gbp: number | null;
+}
+
+export interface SavedScenario {
+  id: string;
+  name: string;
+  holdings: SavedScenarioHolding[];
+  created_at: string;
+  updated_at: string;
+}
+
+/** A saved scenario replayed through a stress event, beside the portfolio row. */
+export interface StrategyStressScenarioRow {
+  id: string;
+  name: string;
+  hypothetical: true;
+  baseline_total_value_gbp: number;
+  horizons: Record<string, StrategyStressHorizon>;
+}
+
 /** `POST /strategies/{owner}/stress`: every strategy and the portfolio through one event. */
 export interface StrategyStressResult {
   event: { id: string | null; name: string | null; date: string };
@@ -1835,6 +1860,8 @@ export interface StrategyStressResult {
     baseline_total_value_gbp: number;
     horizons: Record<string, StrategyStressHorizon>;
   } | null;
+  /** Saved what-if portfolios requested via `scenario_ids` (#12206). */
+  scenarios?: StrategyStressScenarioRow[];
   strategies: StrategyStressRow[];
   /** allotmint-pro is extending the stand-in history. */
   pro_history: boolean;
@@ -2331,8 +2358,8 @@ export interface PlanBrief {
 export interface PlanBriefVerdictChange {
   since: string;
   as_of: string;
-  previous: { run_out_year: number | null; end_year: number; lowest_balance_gbp: number };
-  current: { run_out_year: number | null; end_year: number; lowest_balance_gbp: number };
+  previous: { run_out_year: number | null; end_year: number; lowest_money_gbp: number };
+  current: { run_out_year: number | null; end_year: number; lowest_money_gbp: number };
   change_gbp: number;
   parts_gbp: Record<'time' | 'ledger' | 'markets' | 'spending' | 'assumptions', number>;
   /** What the stored parts don't explain, so the parts and this add up to the change. */

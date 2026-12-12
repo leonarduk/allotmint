@@ -3175,6 +3175,51 @@ def list_transactions(
     return txs
 
 
+_ISO_DAY_RE = re.compile(r"^\d{4}-\d{2}-\d{2}")
+
+
+def _is_recorded_activity(t: Transaction) -> bool:
+    """False for rows the app wrote itself; they say nothing about account updates."""
+    return not (t.synthetic or t.estimated or t.cost_estimate or t.generated_interest)
+
+
+@router.get("/transactions/latest-dates")
+def latest_transaction_dates(
+    request: Request,
+    owner: str,
+    on_or_before: Optional[str] = None,
+    identity: str | None = Depends(get_active_user),
+):
+    """Latest recorded transaction date per account for ``owner`` (#12204).
+
+    A summary of ``GET /transactions`` for the data-freshness checks, which
+    only need one date per account and so need not download every ledger.
+    Synthetic, estimated and generated rows are ignored, as are rows dated
+    after ``on_or_before`` (the caller's today; without it nothing is
+    cut off), so the dates match what the
+    frontend used to derive from the full ledger. Keys are lower-case account
+    names; an account with no qualifying row is absent.
+    """
+
+    _ensure_owners_access(request, identity, [owner])
+    limit = _parse_date(on_or_before)
+    store, _ = resolve_writable_store(request)
+    latest: Dict[str, str] = {}
+    for t in load_all_transactions(store):
+        if t.owner.lower() != owner.lower() or not _is_recorded_activity(t):
+            continue
+        match = _ISO_DAY_RE.match(t.date or "")
+        if not match:
+            continue
+        day = match.group(0)
+        if limit and _parse_date(day) and _parse_date(day) > limit:
+            continue
+        key = t.account.lower()
+        if day > latest.get(key, ""):
+            latest[key] = day
+    return {"owner": owner, "latest": latest}
+
+
 @router.get("/dividends", response_model=List[Transaction])
 def list_dividends(
     request: Request,

@@ -357,7 +357,7 @@ describe("App family MVP redirects", () => {
     const router = await renderAppAt("/movers");
 
     expect(
-      await screen.findByText("This feature isn't enabled for this application."),
+      await screen.findByText("This page is switched off for this application."),
     ).toBeInTheDocument();
     expect(router.state.location.pathname).toBe("/movers");
     expect(screen.queryByRole("heading", { name: /movers/i })).not.toBeInTheDocument();

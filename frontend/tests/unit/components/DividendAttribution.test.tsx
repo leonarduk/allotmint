@@ -79,7 +79,10 @@ describe('DividendAttribution', () => {
       target: { value: '15.00' },
     });
     expect(screen.getByText('Left unlinked: £6.85')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Save split' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Review split' }));
+    // Nothing is written until the preview is confirmed.
+    expect(api.attributeDividend).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm split' }));
 
     await waitFor(() => expect(onAttributed).toHaveBeenCalled());
     expect(api.attributeDividend).toHaveBeenCalledWith('alex:isa:1', [
@@ -95,7 +98,7 @@ describe('DividendAttribution', () => {
     fireEvent.change(screen.getByLabelText('Amount (£)'), {
       target: { value: '21.86' },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Save split' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Review split' }));
 
     expect(screen.getByRole('alert')).toHaveTextContent(
       'The parts add up to more than the payment.'
@@ -103,7 +106,7 @@ describe('DividendAttribution', () => {
     expect(api.attributeDividend).not.toHaveBeenCalled();
   });
 
-  it('shows the server error and keeps the form open', async () => {
+  it('shows the server error and keeps the preview open', async () => {
     api.attributeDividend.mockRejectedValue(new Error('Transaction not found'));
     openForm();
     fireEvent.change(screen.getByLabelText('Holding ticker'), {
@@ -112,11 +115,34 @@ describe('DividendAttribution', () => {
     fireEvent.change(screen.getByLabelText('Amount (£)'), {
       target: { value: '1' },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Save split' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Review split' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm split' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Transaction not found'
     );
+    expect(onAttributed).not.toHaveBeenCalled();
+  });
+
+  it('previews the split and writes nothing when cancelled', () => {
+    openForm();
+    fireEvent.change(screen.getByLabelText('Holding ticker'), {
+      target: { value: 'aaa.l' },
+    });
+    fireEvent.change(screen.getByLabelText('Amount (£)'), {
+      target: { value: '15.00' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Review split' }));
+
+    const preview = screen.getByTestId('attribution-preview');
+    expect(preview).toHaveTextContent('AAA.L · £15.00');
+    expect(preview).toHaveTextContent('Left unlinked: £6.85');
+    expect(preview).toHaveTextContent('Total income is unchanged');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByTestId('attribution-preview')).toBeNull();
+    expect(screen.getByLabelText('Holding ticker')).toHaveValue('aaa.l');
+    expect(api.attributeDividend).not.toHaveBeenCalled();
     expect(onAttributed).not.toHaveBeenCalled();
   });
 });

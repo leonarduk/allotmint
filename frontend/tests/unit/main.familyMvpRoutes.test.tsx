@@ -114,7 +114,7 @@ describe('Root Family MVP route gating', () => {
 
       expect(
         await screen.findByText(
-          "This feature isn't enabled for this application."
+          "This page is switched off for this application."
         )
       ).toBeInTheDocument();
       expect(screen.queryByTestId('app-shell-path')).not.toBeInTheDocument();

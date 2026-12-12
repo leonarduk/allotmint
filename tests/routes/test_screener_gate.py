@@ -1,5 +1,5 @@
-"""Regression coverage for the require_core-before-validation ordering that
-frontend/src/api.ts's checkScreenerAvailable() probe depends on (#7221).
+"""Regression coverage for the screener gate that
+frontend/src/api.ts's checkScreenerAvailable() probe depends on (#7221, #12210).
 
 Deliberately does not use ``pytest.importorskip("allotmint_pro")`` (unlike
 ``tests/routes/test_screener.py``, which importorskips when the private
@@ -55,3 +55,25 @@ def test_screener_402_takes_priority_over_valid_tickers(monkeypatch):
     resp = client.get("/screener", params={"tickers": "AZN.L"})
 
     assert resp.status_code == 402
+
+
+def test_screener_available_returns_402_when_pro_package_not_installed(monkeypatch):
+    """The capability probe must 402 when gated, so the UI shows the upgrade notice."""
+    client = _client()
+    monkeypatch.setattr(screener, "screen", None)
+
+    resp = client.get("/screener/available")
+
+    assert resp.status_code == 402
+    assert "Screener" in resp.json()["detail"]
+
+
+def test_screener_available_returns_200_when_installed(monkeypatch):
+    """No tickers are needed, so the probe never produces a 400 (#12210)."""
+    client = _client()
+    monkeypatch.setattr(screener, "screen", lambda *a, **k: [])
+
+    resp = client.get("/screener/available")
+
+    assert resp.status_code == 200
+    assert resp.json() == {"available": True}

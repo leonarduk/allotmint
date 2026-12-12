@@ -1,13 +1,16 @@
-import { getBotRuns, getTransactions, type BotRun } from '../api';
-import type { Transaction } from '../types';
-import { RECONCILIATION_BOT_ID } from './dataFreshness';
+import { getBotRuns, getLatestTransactionDates, type BotRun } from '../api';
+import { accountKey, RECONCILIATION_BOT_ID } from './dataFreshness';
+import { localDateISO } from './date';
 
 // The run store keeps this many runs per bot (backend/bots/runs.py MAX_RUNS).
 const RUN_HISTORY = 50;
 
 export type FreshnessSources = {
-  /** Rows per owner (lower-case); an owner whose request failed is absent. */
-  transactions: Map<string, Transaction[]>;
+  /**
+   * Latest transaction date per account key, per owner (lower-case); an owner
+   * whose request failed is absent.
+   */
+  transactions: Map<string, Map<string, string>>;
   /** Null when the run history could not be loaded. */
   runs: BotRun[] | null;
 };
@@ -25,18 +28,30 @@ function listOrNull<T>(
   return null;
 }
 
-/** The transactions and reconciliation runs that account freshness is read from. */
+/**
+ * The latest transaction dates and reconciliation runs that account freshness
+ * is read from. Only one date per account is requested, never a full ledger.
+ */
 export async function loadFreshnessSources(
   owners: string[]
 ): Promise<FreshnessSources> {
+  const today = localDateISO();
   const [runs, ...ledgers] = await Promise.allSettled([
     (async () => getBotRuns(RECONCILIATION_BOT_ID, RUN_HISTORY))(),
-    ...owners.map(async (owner) => getTransactions({ owner })),
+    ...owners.map(async (owner) => getLatestTransactionDates(owner, today)),
   ]);
-  const transactions = new Map<string, Transaction[]>();
+  const transactions = new Map<string, Map<string, string>>();
   ledgers.forEach((result, index) => {
-    const rows = listOrNull<Transaction>(result, 'transactions');
-    if (rows) transactions.set(owners[index].toLowerCase(), rows);
+    if (result.status === 'rejected' || !result.value) {
+      console.warn('Data freshness: transactions unavailable', result);
+      return;
+    }
+    const owner = owners[index];
+    const dates = new Map<string, string>();
+    for (const [account, day] of Object.entries(result.value)) {
+      dates.set(accountKey(owner, account), day);
+    }
+    transactions.set(owner.toLowerCase(), dates);
   });
   return { transactions, runs: listOrNull<BotRun>(runs, 'reconciliations') };
 }

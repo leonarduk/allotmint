@@ -56,13 +56,24 @@ const build = (
 ) =>
   buildAccountFreshness({
     accounts: [acct],
-    transactions: new Map([['alice', transactions]]),
+    transactions: new Map([['alice', latestTransactionDates(transactions, TODAY)]]),
     runs,
     staleAfterDays: 45,
     today: TODAY,
   })[0];
 
 describe('buildAccountFreshness', () => {
+  it('ignores a future-dated latest transaction in its input', () => {
+    const [row] = buildAccountFreshness({
+      accounts: [account('2026-01-01')],
+      transactions: new Map([['alice', new Map([['alice:isa', '2099-01-01']])]]),
+      runs: [],
+      staleAfterDays: 45,
+      today: TODAY,
+    });
+    expect(row.latestTransaction).toBeNull();
+  });
+
   it('flags nothing on a recently updated, reconciled account', () => {
     const row = build(
       account('2026-06-20'),

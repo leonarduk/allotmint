@@ -396,6 +396,15 @@ describe('what-if difference from the plan (#12189)', () => {
     expect((await cells(HIGHER))[2]).toBe(signed(leftOf(higher) - leftOf(own)));
   });
 
+  it('says Same for a change that leaves what the plan leaves', async () => {
+    renderComparison({
+      isas: { total: 90000 },
+      lowerGrowth: { from: 5, to: 3, load: () => Promise.resolve([saver]) },
+    });
+    const growth = 'Pension investment growth 3% a year instead of 5%';
+    expect((await cells(growth))[2]).toBe('Same');
+  });
+
   it('waits to be scrolled into view before forecasting', async () => {
     const forecastAt = vi.fn().mockRejectedValue(new Error('not forecast'));
     const observer = window.IntersectionObserver;

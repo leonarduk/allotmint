@@ -3219,7 +3219,20 @@
       "copy": "Copy shown lines",
       "copied": "Copied",
       "copyFailed": "Could not copy",
-      "noMatches": "No lines match the filter."
+      "noMatches": "No lines match the filter.",
+      "quick": {
+        "slow": "Slow requests",
+        "errors": "Errors"
+      },
+      "col": {
+        "time": "Time",
+        "level": "Level",
+        "event": "Event",
+        "path": "Path",
+        "status": "Status",
+        "duration": "Duration (ms)",
+        "message": "Message"
+      }
     },
     "online": "Online",
     "onlineNo": "No",

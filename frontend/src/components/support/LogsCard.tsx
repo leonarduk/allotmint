@@ -7,6 +7,7 @@ import {
   LOG_LEVELS,
   type LogFilter,
   type LogLevel,
+  type LogLine,
   parseLogLines,
 } from './logLines';
 
@@ -97,6 +98,24 @@ function LogFilters({ filter, onFilter }: ControlsProps) {
           ))}
         </select>
       </label>
+      {(['slow', 'errors'] as const).map((quick) => (
+        <button
+          key={quick}
+          type="button"
+          aria-pressed={filter.quick === quick}
+          onClick={() =>
+            onFilter({
+              ...filter,
+              quick: filter.quick === quick ? null : quick,
+            })
+          }
+          className={`rounded border px-3 py-1 text-sm ${
+            filter.quick === quick ? 'bg-blue-600 text-white' : ''
+          }`}
+        >
+          {t(`support.logs.quick.${quick}`)}
+        </button>
+      ))}
     </>
   );
 }
@@ -122,34 +141,98 @@ function CopyButton({ text }: { text: string }) {
   );
 }
 
-/** The lines shown, scrolled to the newest each time the logs load. */
+const COLUMNS = [
+  ['time', 'time'],
+  ['level', 'level'],
+  ['event', 'event'],
+  ['path', 'path'],
+  ['status', 'status'],
+  ['durationMs', 'duration'],
+  ['message', 'message'],
+] as const;
+
+function LogRow({ line }: { line: LogLine }) {
+  const [open, setOpen] = useState(false);
+  const { record } = line;
+  return (
+    <>
+      <tr
+        className="cursor-pointer border-t align-top hover:bg-black/5"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+      >
+        {record ? (
+          COLUMNS.map(([key]) => (
+            <td key={key} className="px-2 py-1 break-all">
+              {record[key]}
+            </td>
+          ))
+        ) : (
+          <td colSpan={COLUMNS.length} className="px-2 py-1 break-all">
+            {line.text}
+          </td>
+        )}
+      </tr>
+      {open && record && (
+        <tr>
+          <td colSpan={COLUMNS.length}>
+            <pre className="whitespace-pre-wrap break-all bg-black/5 p-2">
+              {line.text}
+            </pre>
+          </td>
+        </tr>
+      )}
+    </>
+  );
+}
+
+/** The lines shown as a table, scrolled to the newest each time the logs load. */
 function LogOutput({
-  text,
+  lines,
   total,
   loaded,
 }: {
-  text: string;
+  lines: LogLine[];
   total: number;
   /** Changes on each load; filtering alone leaves the scroll position. */
   loaded: string;
 }) {
   const { t } = useTranslation();
-  const ref = useRef<HTMLPreElement>(null);
+  const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (ref.current) ref.current.scrollTop = ref.current.scrollHeight;
   }, [loaded]);
-  let content = text;
-  if (!total) content = t('support.logs.empty');
-  else if (!text) content = t('support.logs.noMatches');
+  if (!total || !lines.length) {
+    return (
+      <p className="text-sm">
+        {t(total ? 'support.logs.noMatches' : 'support.logs.empty')}
+      </p>
+    );
+  }
   return (
-    <pre
+    <div
       ref={ref}
       tabIndex={0}
       aria-label={t('support.logs.title')}
-      className="max-h-80 overflow-auto whitespace-pre-wrap break-all rounded bg-black/5 p-3 text-xs"
+      className="max-h-80 overflow-auto rounded bg-black/5 text-xs"
     >
-      {content}
-    </pre>
+      <table className="w-full text-left">
+        <thead>
+          <tr>
+            {COLUMNS.map(([key, label]) => (
+              <th key={key} className="px-2 py-1">
+                {t(`support.logs.col.${label}`)}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {lines.map((line, i) => (
+            <LogRow key={i} line={line} />
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
@@ -161,12 +244,10 @@ export default function LogsCard() {
     minLevel: null,
   });
   const lines = useMemo(() => parseLogLines(logs), [logs]);
+  const visible = useMemo(() => filterLogLines(lines, filter), [lines, filter]);
   const shown = useMemo(
-    () =>
-      filterLogLines(lines, filter)
-        .map((line) => line.text)
-        .join('\n'),
-    [lines, filter]
+    () => visible.map((line) => line.text).join('\n'),
+    [visible]
   );
   return (
     <SectionCard title={t('support.logs.title')} defaultOpen>
@@ -187,7 +268,7 @@ export default function LogsCard() {
           </span>
         )}
       </div>
-      <LogOutput text={shown} total={lines.length} loaded={logs} />
+      <LogOutput lines={visible} total={lines.length} loaded={logs} />
     </SectionCard>
   );
 }

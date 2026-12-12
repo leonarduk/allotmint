@@ -39,10 +39,11 @@ import datetime as dt
 import logging
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable, Mapping, Optional
+from typing import Any, Callable, Mapping, Optional, Sequence
 
 from backend.common.core_optional import missing_package
 from backend.common.portfolio import build_owner_portfolio
+from backend.common.portfolio_scenarios import as_stress_portfolio
 from backend.common.strategies import Strategy, list_strategies
 from backend.logging_setup import sanitise_log_value
 from backend.timeseries.cache import cache_only
@@ -300,12 +301,42 @@ def portfolio_result(
     }
 
 
+def scenario_result(
+    scenario: Mapping[str, Any],
+    event: Mapping[str, Any],
+    horizons: Mapping[str, int],
+    cache: Optional[_TickerCache] = None,
+) -> dict:
+    """A saved what-if portfolio through ``event``, flagged hypothetical (#12206).
+
+    Uses the same holdings engine as the owner's portfolio row, on the
+    scenario's saved GBP values. Stored prices only, so it is a price-only
+    replay of the saved positions, never a statement about real holdings.
+    """
+    portfolio = as_stress_portfolio(scenario)
+    baseline = float(portfolio["total_value_estimate_gbp"])
+    event_date = dt.date.fromisoformat(str(event["date"])[:10])
+    fallback = holding_fallback(event_date, horizons, cache)
+    shocked = apply_historical_event_portfolio(portfolio, event, horizons=horizons, holding_fallback=fallback)
+    return {
+        "id": scenario.get("id"),
+        "name": scenario.get("name"),
+        "hypothetical": True,
+        "baseline_total_value_gbp": baseline,
+        "horizons": {label: _portfolio_horizon(baseline, shocked[label]) for label in horizons},
+    }
+
+
 def _event_summary(event: Mapping[str, Any]) -> dict:
     return {"id": event.get("id"), "name": event.get("name"), "date": str(event["date"])}
 
 
 def stress_strategies(
-    owner: str, event: Mapping[str, Any], horizons: Mapping[str, int], accounts_root: Optional[Path] = None
+    owner: str,
+    event: Mapping[str, Any],
+    horizons: Mapping[str, int],
+    accounts_root: Optional[Path] = None,
+    scenarios: Optional[Sequence[Mapping[str, Any]]] = None,
 ) -> dict:
     """Every strategy of ``owner`` (built-ins first) and their current portfolio through ``event``.
 
@@ -319,10 +350,12 @@ def stress_strategies(
     with cache_only():
         sleeves = {sleeve: sleeve_returns(sleeve, event_date, horizons, cache) for sleeve in needed}
         portfolio = portfolio_result(owner, event, horizons, accounts_root, cache)
+        scenario_rows = [scenario_result(sc, event, horizons, cache) for sc in scenarios or []]
     return {
         "event": _event_summary(event),
         "horizons": list(horizons),
         "portfolio": portfolio,
+        "scenarios": scenario_rows,
         "strategies": [strategy_result(s, sleeves, horizons) for s in strategies],
         "pro_history": PRO_SLEEVE_RETURNS is not None,
         "disclaimer": DISCLAIMER,

@@ -18,6 +18,10 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_valida
 from backend.common.settings_file import SettingsUnreadableError, read_settings, settings_path
 
 SETTINGS_KEY = "pension_forecast"
+#: The owner's note on the saved plan (#12191). Kept outside ``SETTINGS_KEY``
+#: so that saving the forecast inputs, which replaces that key, cannot drop it.
+NOTE_KEY = "pension_plan_note"
+MAX_NOTE_LENGTH = 200
 
 #: UK annual allowance (GBP 60,000) as a monthly figure; matches the page's sliders.
 _MAX_MONTHLY_CONTRIBUTION = 5000
@@ -200,4 +204,41 @@ def save_pension_settings(owner: str, settings: PensionForecastSettings, account
     path = settings_path(owner, accounts_root)
     data = read_settings(path)
     data[SETTINGS_KEY] = settings.to_dict()
+    path.write_text(json.dumps(data, indent=2, sort_keys=True))
+
+
+class PlanNoteInput(BaseModel):
+    """What the owner writes about the saved plan."""
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    text: str = Field(min_length=1, max_length=MAX_NOTE_LENGTH)
+    #: ``YYYY-MM``: when the owner means to look again. Nothing is scheduled.
+    look_again: Optional[str] = Field(None, pattern=r"^\d{4}-(0[1-9]|1[0-2])$")
+
+
+class PlanNote(PlanNoteInput):
+    noted_on: date
+
+
+def load_plan_note(owner: str, accounts_root: Optional[Path] = None) -> Optional[PlanNote]:
+    """The owner's note, if any; raises :class:`SettingsUnreadableError` if it cannot be read."""
+    path = settings_path(owner, accounts_root)
+    section = read_settings(path).get(NOTE_KEY)
+    if section is None:
+        return None
+    try:
+        return PlanNote.model_validate(section)
+    except ValidationError as exc:
+        raise SettingsUnreadableError(f"Invalid plan note in {path.name}: {exc}") from exc
+
+
+def save_plan_note(owner: str, note: Optional[PlanNote], accounts_root: Optional[Path] = None) -> None:
+    """Replace the owner's note, or remove it for ``None``, preserving every other key."""
+    path = settings_path(owner, accounts_root)
+    data = read_settings(path)
+    if note is None:
+        data.pop(NOTE_KEY, None)
+    else:
+        data[NOTE_KEY] = note.model_dump(mode="json", exclude_none=True)
     path.write_text(json.dumps(data, indent=2, sort_keys=True))

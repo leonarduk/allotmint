@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { describe, it, expect, vi } from 'vitest';
 import i18n from '@/i18n';
@@ -23,6 +23,16 @@ vi.mock('@/components/PerformanceDashboard', () => ({
       <div data-testid="over-time">{`${props.owner}|${props.group}|${props.days}`}</div>
     );
   },
+}));
+vi.mock('@/components/ReturnVsCashPanel', () => ({
+  default: (props: { owner: string; days: number }) => (
+    <div data-testid="return-vs-cash">{`${props.owner}|${props.days}`}</div>
+  ),
+}));
+vi.mock('@/components/PerformanceDiagnosticsPanel', () => ({
+  default: (props: { owner: string }) => (
+    <div data-testid="diagnostics">{props.owner}</div>
+  ),
 }));
 vi.mock('@/pages/RiskReturn', () => ({
   default: (props: { owner: string | null; group?: string; days: number }) => {
@@ -66,7 +76,7 @@ const allTabs = {
   dividends: true,
   tradingcosts: true,
 };
-const owners = [{ owner: 'alex', accounts: ['isa'] }];
+const owners = [{ owner: 'alex', full_name: 'Alex Example', accounts: ['isa'] }];
 const groups = [
   { slug: 'all', name: 'All', members: ['alex', 'joe'] },
   { slug: 'adults', name: 'Adults', members: ['alex'] },
@@ -125,6 +135,44 @@ describe('Portfolio performance page (#12003)', () => {
     expect(await screen.findByTestId(testId)).toHaveTextContent(props);
     expect(new Set(loaded)).toEqual(new Set([tab]));
     expect(tabLink(tab)).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('shows the return vs cash panel for an owner only (#12205)', async () => {
+    const view = renderPage('overTime', {
+      url: '/performance/alex?days=30',
+      scope: { kind: 'owner', owner: 'alex' },
+    });
+    expect(await screen.findByTestId('return-vs-cash')).toHaveTextContent('alex|30');
+    view.unmount();
+
+    renderPage('overTime');
+    await screen.findByTestId('over-time');
+    expect(screen.queryByTestId('return-vs-cash')).not.toBeInTheDocument();
+  });
+
+  it('offers diagnostics for an owner, opened on demand or by #diagnostics (#12205)', async () => {
+    const view = renderPage('overTime', {
+      url: '/performance/alex',
+      scope: { kind: 'owner', owner: 'alex' },
+    });
+    await screen.findByTestId('over-time');
+    const summary = screen.getByText('Performance Diagnostics – Alex Example');
+    expect(screen.queryByTestId('diagnostics')).not.toBeInTheDocument();
+
+    fireEvent.click(summary);
+    expect(await screen.findByTestId('diagnostics')).toHaveTextContent('alex');
+    view.unmount();
+
+    renderPage('overTime', {
+      url: '/performance/alex#diagnostics',
+      scope: { kind: 'owner', owner: 'alex' },
+    });
+    expect(await screen.findByTestId('diagnostics')).toHaveTextContent('alex');
+    cleanup();
+
+    renderPage('overTime');
+    await screen.findByTestId('over-time');
+    expect(screen.queryByText(/Performance Diagnostics/)).not.toBeInTheDocument();
   });
 
   it('keeps the owner and period on every tab link', async () => {

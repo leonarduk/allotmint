@@ -9,6 +9,7 @@ import {
   Suspense,
   lazy,
   type ChangeEvent,
+  type ReactNode,
 } from "react";
 
 import type {
@@ -74,6 +75,7 @@ import { useConfig } from "../ConfigContext";
 import { useReportingCurrency } from "../hooks/useReportingCurrency";
 import { getGroupDisplayName } from "../utils/groups";
 import { RelativeViewToggle } from "./RelativeViewToggle";
+import { useMenuView } from "../lib/menuView";
 import { WorkspaceTabsInlineToggle } from "./WorkspaceTabsInlineToggle";
 import { preloadInstrumentHistory } from "../hooks/useInstrumentHistory";
 import { isCashInstrument } from "../lib/instruments";
@@ -388,12 +390,17 @@ type Props = {
         }
       | null,
   ) => void;
+  /** Page-level warnings. The simple view shows them under the plan status. */
+  notices?: ReactNode;
+  /** True while `owners` is still empty only because it has not loaded. */
+  ownersPending?: boolean;
 };
 
 /* ────────────────────────────────────────────────────────────
  * Component
  * ────────────────────────────────────────────────────────── */
-export function GroupPortfolioView({ slug, owners, onTradeInfo }: Props) {
+export function GroupPortfolioView({ slug, owners, onTradeInfo, notices, ownersPending }: Props) {
+  const simpleView = useMenuView() === "simple";
   const showInlinePieLabels = useViewportWidth() >= INLINE_PIE_LABEL_MIN_WIDTH;
   const location = useLocation();
   const [, setSearchParams] = useSearchParams();
@@ -1086,6 +1093,7 @@ export function GroupPortfolioView({ slug, owners, onTradeInfo }: Props) {
   if (portfolioError)
     return (
       <div>
+        {notices}
         <p role="alert" style={{ color: "red" }}>
           {t("group.loadError")}
         </p>
@@ -1263,9 +1271,28 @@ export function GroupPortfolioView({ slug, owners, onTradeInfo }: Props) {
     </div>
   );
 
+  // Loads on its own, after the page, so the Dashboard never waits on the
+  // forecast (#12071). Every figure in it is £, so not in relative view. It
+  // comes before the day's change (#12126), and in the simple view before
+  // everything else, so later cards cannot push it down (#12190).
+  const planStatus = !relativeViewEnabled && !activeAccountType && pensionPageEnabled && (
+    <Suspense fallback={null}>
+      <div style={{ margin: "1rem 0" }}>
+        <DashboardPlanStatus portfolioAccounts={portfolio?.accounts} />
+      </div>
+    </Suspense>
+  );
+  // The simple view has no view controls, except to undo one already in force.
+  const showDatePicker = !simpleView || Boolean(asOfOverride);
+  const showRelativeToggle = !simpleView || relativeViewEnabled;
+
   return (
+    <>
+    {!simpleView && notices}
     <div style={{ marginTop: "1rem" }}>
-      <FirstRunHelpBanner />
+      {simpleView && planStatus}
+      {simpleView && notices}
+      <FirstRunHelpBanner owners={ownersPending ? null : owners} />
       {/* Fetches only once the portfolio has loaded, never before first paint (#7835). */}
       {isAllPositions && !asOfOverride && (
         <SinceLastVisitDigest slug={slug} accounts={portfolio?.accounts ?? null} />
@@ -1304,6 +1331,7 @@ export function GroupPortfolioView({ slug, owners, onTradeInfo }: Props) {
             gap: "0.75rem",
           }}
         >
+          {showDatePicker && (
           <div
             style={{
               display: "flex",
@@ -1360,9 +1388,10 @@ export function GroupPortfolioView({ slug, owners, onTradeInfo }: Props) {
               )}
             </div>
           </div>
+          )}
           <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap" }}>
-            <WorkspaceTabsInlineToggle />
-            <RelativeViewToggle />
+            {!simpleView && <WorkspaceTabsInlineToggle />}
+            {showRelativeToggle && <RelativeViewToggle />}
           </div>
         </div>
       </div>
@@ -1380,16 +1409,7 @@ export function GroupPortfolioView({ slug, owners, onTradeInfo }: Props) {
 
       {portfolioLoading && kpiTilesSkeleton}
 
-      {/* Loads on its own, after the page, so the Dashboard never waits on the
-          forecast (#12071). Every figure in it is £, so not in relative view.
-          It comes before the day's change (#12126). */}
-      {!relativeViewEnabled && !activeAccountType && pensionPageEnabled && (
-        <Suspense fallback={null}>
-          <div style={{ margin: "1rem 0" }}>
-            <DashboardPlanStatus portfolioAccounts={portfolio?.accounts} />
-          </div>
-        </Suspense>
-      )}
+      {!simpleView && planStatus}
 
       {!portfolioLoading && !relativeViewEnabled && hasFilteredAccounts && (
         <>
@@ -1994,6 +2014,7 @@ export function GroupPortfolioView({ slug, owners, onTradeInfo }: Props) {
         </div>
       )}
     </div>
+    </>
   );
 }
 

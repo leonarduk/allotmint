@@ -190,7 +190,7 @@ describe("Support page", () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
     renderSupport(DIAGNOSTICS);
-    const output = await screen.findByLabelText(en.support.logs.title, { selector: "pre" });
+    const output = await screen.findByLabelText(en.support.logs.title, { selector: "div" });
     await waitFor(() => expect(output).toHaveTextContent("started"));
 
     await userEvent.selectOptions(screen.getByLabelText(en.support.logs.level), "WARNING");

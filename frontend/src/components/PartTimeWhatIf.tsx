@@ -39,13 +39,10 @@ export default function PartTimeWhatIf({ formatMoney, ...plan }: Props) {
   };
 
   return (
-    <section
-      aria-label={t('pensionForecast.partTime.heading')}
-      className="space-y-2 rounded-2xl bg-[var(--surface-card-bg)] p-4 text-sm shadow-sm"
-    >
-      <h3 className="text-lg font-semibold text-[var(--surface-card-color)]">
+    <details data-testid="part-time-whatif" className="space-y-2 border-t border-[var(--surface-card-border)] pt-2">
+      <summary className="cursor-pointer text-sm font-semibold text-[var(--surface-card-color)]">
         {t('pensionForecast.partTime.heading')}
-      </h3>
+      </summary>
       <p className="text-xs text-[var(--surface-muted-color)]">
         {t('pensionForecast.partTime.helper')}
       </p>
@@ -130,6 +127,6 @@ export default function PartTimeWhatIf({ formatMoney, ...plan }: Props) {
           </p>
         </div>
       )}
-    </section>
+    </details>
   );
 }

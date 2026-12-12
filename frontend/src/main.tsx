@@ -46,6 +46,7 @@ import { CHAT_WINDOW_PATH } from './utils/chatWindow';
 import DemoReadOnlyBanner from './components/DemoReadOnlyBanner';
 import { GlossaryProvider } from './components/GlossaryModal';
 import WorkspaceTabBar from './components/WorkspaceTabBar';
+import { SetupGate } from './components/SetupGate';
 import {
   RemountOnTabRefresh,
   WorkspaceTabsProvider,
@@ -107,10 +108,6 @@ let runtimeAwsUiAuth: AwsUiAuthConfig | undefined;
 
 const App = lazy(() => import('./App.tsx'));
 const Goals = lazy(() => import('./pages/Goals'));
-const PerformanceDiagnostics = lazy(
-  () => import('./pages/PerformanceDiagnostics')
-);
-const ReturnComparison = lazy(() => import('./pages/ReturnComparison'));
 const MetricsExplanation = lazy(() => import('./pages/MetricsExplanation'));
 const SmokeTest = lazy(() => import('./pages/SmokeTest'));
 // Lazy so the chat's react-markdown/remark-gfm stack stays out of the
@@ -124,7 +121,6 @@ const FAMILY_MVP_ROUTE_GATES: ReadonlyArray<{
   { mode: 'transactions', path: '/transactions' },
   { mode: 'reports', path: '/reports' },
   { mode: 'taxtools', path: '/tax-tools' },
-  { mode: 'trail', path: '/trail' },
   { mode: 'trade-compliance', path: '/trade-compliance/:owner?' },
 ];
 
@@ -512,6 +508,7 @@ export function Root({
   }
 
   return (
+    <SetupGate>
     <WorkspaceTabsProvider>
       {demoReadOnly && <DemoReadOnlyBanner />}
       <WorkspaceTabBar />
@@ -578,14 +575,6 @@ export function Root({
               {advancedAnalyticsEnabled ? (
                 <>
                   <Route
-                    path="/performance/:owner/diagnostics"
-                    element={<PerformanceDiagnostics />}
-                  />
-                  <Route
-                    path="/returns/compare"
-                    element={<ReturnComparison />}
-                  />
-                  <Route
                     path="/metrics-explained"
                     element={
                       <>
@@ -609,6 +598,7 @@ export function Root({
         </ErrorBoundary>
       </RemountOnTabRefresh>
     </WorkspaceTabsProvider>
+    </SetupGate>
   );
 }
 

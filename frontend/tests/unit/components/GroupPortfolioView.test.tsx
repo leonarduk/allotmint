@@ -10,6 +10,7 @@ import { MemoryRouter, useLocation, useNavigate } from "react-router-dom";
 import { WorkspaceTabsContext } from "@/contexts/workspaceTabs";
 import type { OwnerSummary } from "@/types";
 import { buildPortfolioCsv } from "@/lib/portfolioExport";
+import { saveMenuView } from "@/lib/menuView";
 // The card loads its own data and has its own tests; here only its place matters.
 vi.mock("@/components/DashboardPlanStatus", () => ({
   default: () => <div data-testid="plan-status" />,
@@ -345,6 +346,66 @@ const mockAllFetches = (
 };
 
 describe("GroupPortfolioView", () => {
+  describe("simple and advanced view order (#12190)", () => {
+    afterEach(() => {
+      saveMenuView("advanced");
+      window.localStorage.clear();
+    });
+
+    const renderView = async (view: "simple" | "advanced", config: Partial<AppConfig> = {}) => {
+      saveMenuView(view);
+      mockAllFetches({ name: "At a glance", accounts: [] });
+      vi.spyOn(api, "getPensionSettings").mockResolvedValue({});
+      renderWithConfig(
+        <GroupPortfolioView
+          slug="all"
+          owners={ownerFixtures}
+          notices={<div data-testid="notices" />}
+        />,
+        config,
+      );
+      await screen.findByRole("heading", { level: 1, name: /At a glance/ });
+      return screen.findByTestId("plan-status");
+    };
+    const follows = (first: Element, second: Element) =>
+      Boolean(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING);
+
+    it("puts plan status above everything else in the simple view", async () => {
+      const planStatus = await renderView("simple", {
+        tabs: { ...defaultConfig.tabs, help: true },
+      });
+
+      const banner = await screen.findByRole("region", { name: "New to AllotMint?" });
+      const heading = screen.getByRole("heading", { level: 1 });
+      for (const later of [screen.getByTestId("notices"), banner, heading]) {
+        expect(follows(planStatus, later)).toBe(true);
+      }
+      expect(screen.queryByLabelText("Change pricing date")).not.toBeInTheDocument();
+      expect(screen.queryByRole("checkbox", { name: "Workspace tabs" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("checkbox", { name: "Relative view" })).not.toBeInTheDocument();
+    });
+
+    it("keeps a way out of the relative view in the simple view", async () => {
+      saveMenuView("simple");
+      mockAllFetches({ name: "At a glance", accounts: [] });
+      renderWithConfig(<GroupPortfolioView slug="all" owners={ownerFixtures} />, {
+        relativeViewEnabled: true,
+      });
+
+      expect(await screen.findByRole("checkbox", { name: "Relative view" })).toBeChecked();
+    });
+
+    it("keeps the advanced view's order and controls", async () => {
+      const planStatus = await renderView("advanced");
+
+      const heading = screen.getByRole("heading", { level: 1 });
+      expect(follows(screen.getByTestId("notices"), heading)).toBe(true);
+      expect(follows(heading, planStatus)).toBe(true);
+      expect(screen.getByLabelText("Change pricing date")).toBeInTheDocument();
+      expect(screen.getByRole("checkbox", { name: "Relative view" })).toBeInTheDocument();
+    });
+  });
+
   describe("account links in the owner table (#11661)", () => {
     const accounts = [
       { owner: "alice", account_type: "isa", display_name: "Rainy day", value_estimate_gbp: 100, holdings: [] },

@@ -1,4 +1,4 @@
-import { Suspense } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -19,12 +19,19 @@ import {
 import { isModeEnabled } from '../pageManifest';
 import type { GroupSummary, OwnerSummary } from '../types';
 import { isDefaultGroupSlug } from '../utils/groups';
+import { ownerDisplayName } from '../utils/owners';
 import lazyWithDelay from '../utils/lazyWithDelay';
 
 // Only the open tab is mounted, and each tab's code is its own chunk, so
 // opening one never fetches another's data (they are all slow on a cold load).
 const PerformanceDashboard = lazyWithDelay(
   () => import('../components/PerformanceDashboard')
+);
+const PerformanceDiagnosticsPanel = lazyWithDelay(
+  () => import('../components/PerformanceDiagnosticsPanel')
+);
+const ReturnVsCashPanel = lazyWithDelay(
+  () => import('../components/ReturnVsCashPanel')
 );
 const RiskReturn = lazyWithDelay(() => import('./RiskReturn'));
 const Dividends = lazyWithDelay(() => import('./Dividends'));
@@ -173,6 +180,44 @@ function CostsTab({
   );
 }
 
+const DIAGNOSTICS_HASH = '#diagnostics';
+
+// The old /performance/:owner/diagnostics page (#12205). Closed by default and
+// mounted only once open, so it never costs a fetch for those who skip it.
+function DiagnosticsSection({
+  owner,
+  owners,
+}: {
+  owner: string;
+  owners: OwnerSummary[];
+}) {
+  const { t } = useTranslation();
+  const { hash } = useLocation();
+  const [open, setOpen] = useState(hash === DIAGNOSTICS_HASH);
+  useEffect(() => {
+    if (hash !== DIAGNOSTICS_HASH) return;
+    setOpen(true);
+    document.getElementById('diagnostics')?.scrollIntoView?.();
+  }, [hash]);
+  return (
+    <details
+      id="diagnostics"
+      className="mt-4"
+      open={open}
+      onToggle={(event) => setOpen(event.currentTarget.open)}
+    >
+      <summary>{t('performanceDiagnostics.title', {
+          owner: ownerDisplayName(owners, owner),
+        })}</summary>
+      {open && (
+        <Suspense fallback={null}>
+          <PerformanceDiagnosticsPanel owner={owner} />
+        </Suspense>
+      )}
+    </details>
+  );
+}
+
 function TabContent({
   tab,
   scope,
@@ -189,7 +234,14 @@ function TabContent({
   const owner = scope?.kind === 'owner' ? scope.owner : null;
   const group = scope?.kind === 'group' ? scope.slug : null;
   if (tab === 'overTime') {
-    return <PerformanceDashboard owner={owner} group={group} days={days} />;
+    return (
+      <>
+        <PerformanceDashboard owner={owner} group={group} days={days} />
+        {/* The cash comparison is per owner; there is no group figure. */}
+        {owner && <ReturnVsCashPanel owner={owner} days={days} />}
+        {owner && <DiagnosticsSection owner={owner} owners={owners} />}
+      </>
+    );
   }
   if (!scope) return null;
   if (tab === 'risk') {

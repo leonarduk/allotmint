@@ -110,6 +110,7 @@ type RouteConfig = {
   settledSearch?: string;
   /** Where a legacy URL must end up. */
   settledPathname?: string;
+  settledHash?: string;
   extraAssertions?: (page: Page, target: URL) => Promise<void> | void;
 };
 
@@ -206,35 +207,14 @@ const ROUTES: RouteConfig[] = [
   // Assert on the h1 heading (present in all render branches) rather than route-marker mode,
   // so the test confirms the Alerts component actually mounted, not just that routing activated.
   { path: '/alerts', assertion: { kind: 'heading', name: 'Alerts' } },
-  { path: '/alert-settings', assertion: { kind: 'heading', name: 'Alert Settings' } },
+  // The Settings tab of the Alerts page, so it carries the page's name (#12205).
+  { path: '/alert-settings', assertion: { kind: 'heading', name: 'Alerts' } },
   { path: '/goals', assertion: { kind: 'heading', name: 'Goals' } },
   {
     path: '/trail',
-    assertion: { kind: 'heading', name: 'Trail progress' },
-    setup: async (page) => {
-      await page.route('**/trail', async (route) => {
-        // Only intercept API calls, not the page navigation to /trail itself.
-        if (route.request().resourceType() === 'document') {
-          await route.continue();
-          return;
-        }
-        await route.fulfill({
-          status: 200,
-          contentType: 'application/json',
-          body: JSON.stringify({
-            tasks: [
-              { id: '1', title: 'Review portfolio', type: 'daily', commentary: '', completed: false },
-              { id: '2', title: 'Check alerts', type: 'daily', commentary: '', completed: true },
-              { id: '3', title: 'Setup watchlist', type: 'once', commentary: 'One-time task', completed: false },
-            ],
-            xp: 10,
-            streak: 3,
-            daily_totals: { '2025-01-01': { completed: 1, total: 2 } },
-            today: '2025-01-01',
-          }),
-        });
-      });
-    },
+    assertion: { kind: 'mode', mode: 'group' },
+    // The retired Trail page lands on the Dashboard (#12194).
+    settledPathname: '/',
   },
   { path: '/smoke-test', assertion: { kind: 'heading', name: 'Smoke test' } },
   {
@@ -242,16 +222,18 @@ const ROUTES: RouteConfig[] = [
     assertion: { kind: 'heading', name: 'Glossary' },
   },
   {
-    path: '/returns/compare',
-    assertion: { kind: 'heading', name: /Return Comparison/ },
-  },
-  {
+    // The return comparison is a panel on the Over time tab (#12205).
     path: '/returns/compare?owner=demo-owner',
-    assertion: { kind: 'heading', name: 'Return Comparison – Demo Owner' },
+    assertion: { kind: 'heading', name: 'Return Comparison – 1Y', level: 2 },
+    settledPathname: '/performance/demo-owner',
+    settledSearch: '',
   },
   {
+    // The old diagnostics page is a section of the Over time tab (#12205).
     path: '/performance/demo-owner/diagnostics',
-    assertion: { kind: 'heading', name: 'Performance Diagnostics – Demo Owner' },
+    assertion: { kind: 'text', value: 'Performance Diagnostics – Demo Owner' },
+    settledPathname: '/performance/demo-owner',
+    settledHash: '#diagnostics',
   },
   {
     path: '/trade-compliance',
@@ -505,12 +487,13 @@ test.describe('public route smoke coverage', () => {
       const expectedUrl = new URL(target.href);
       if (route.settledPathname) expectedUrl.pathname = route.settledPathname;
       if (route.settledSearch !== undefined) expectedUrl.search = route.settledSearch;
+      if (route.settledHash !== undefined) expectedUrl.hash = route.settledHash;
       await expect(page).toHaveURL(expectedUrl.href);
 
       if (route.assertion.kind === 'mode') {
         const marker = getActiveRouteMarker(page);
         await expect(marker).toHaveAttribute('data-mode', route.assertion.mode);
-        await expect(marker).toHaveAttribute('data-pathname', target.pathname);
+        await expect(marker).toHaveAttribute('data-pathname', expectedUrl.pathname);
       } else if (route.assertion.kind === 'heading') {
         await expect(
           page.getByRole('heading', {

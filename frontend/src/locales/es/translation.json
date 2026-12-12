@@ -3257,7 +3257,20 @@
       "copy": "Copiar líneas mostradas",
       "copied": "Copiado",
       "copyFailed": "No se pudo copiar",
-      "noMatches": "Ninguna línea coincide con el filtro."
+      "noMatches": "Ninguna línea coincide con el filtro.",
+      "quick": {
+        "slow": "Solicitudes lentas",
+        "errors": "Errores"
+      },
+      "col": {
+        "time": "Hora",
+        "level": "Nivel",
+        "event": "Evento",
+        "path": "Ruta",
+        "status": "Estado",
+        "duration": "Duración (ms)",
+        "message": "Mensaje"
+      }
     },
     "online": "En línea",
     "onlineNo": "No",

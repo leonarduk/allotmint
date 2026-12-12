@@ -850,6 +850,27 @@ describe("GroupPortfolioView", () => {
     });
   });
 
+  it("reads account freshness without fetching any full ledger (#12204)", async () => {
+    mockAllFetches({
+      name: "At a glance",
+      accounts: [
+        {
+          owner: "alice",
+          account_type: "isa",
+          value_estimate_gbp: 100,
+          holdings: [{ ticker: "AAA", units: 1, market_value_gbp: 100 }],
+        },
+      ],
+    });
+    renderWithConfig(<GroupPortfolioView slug="all" owners={ownerFixtures} />);
+
+    const urls = () => vi.mocked(fetch).mock.calls.map(([u]) => String(u));
+    await waitFor(() =>
+      expect(urls().some((u) => u.includes("/transactions/latest-dates?owner=alice"))).toBe(true),
+    );
+    expect(urls().filter((u) => /\/transactions\?/.test(u))).toEqual([]);
+  });
+
   describe("portfolio sentence (#7826)", () => {
     const sentencePortfolio = (dayChange: number | undefined) => ({
       accounts: [

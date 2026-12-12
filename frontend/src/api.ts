@@ -2249,6 +2249,18 @@ export const getTransactions = async (params: {
   );
 };
 
+/** Latest recorded transaction date per account (lower-case key), no full ledger (#12204). */
+export const getLatestTransactionDates = async (
+  owner: string,
+  onOrBefore: string,
+): Promise<Record<string, string>> => {
+  const query = new URLSearchParams({ owner, on_or_before: onOrBefore });
+  const body = await fetchJson<{ latest?: Record<string, string> }>(
+    `${API_BASE}/transactions/latest-dates?${query.toString()}`,
+  );
+  return body?.latest ?? {};
+};
+
 export interface CreateTransactionPayload {
   owner: string;
   account: string;

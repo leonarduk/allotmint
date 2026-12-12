@@ -58,9 +58,9 @@ function NoteForm({
   const [busy, setBusy] = useState(false);
   const { error, report, clear } = useWriteError();
   const submit = async (event: SyntheticEvent) => {
+    // Enter in the text box would otherwise submit Pension Forecast's form,
+    // which the card sits inside.
     event.preventDefault();
-    // The card sits inside Pension Forecast's form, so this must not run it.
-    event.stopPropagation();
     if (!text.trim()) return;
     setBusy(true);
     clear();

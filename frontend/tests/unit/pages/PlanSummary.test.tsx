@@ -305,6 +305,20 @@ describe('plan summary (#12100)', () => {
     );
   });
 
+  it('says so when the note cannot load, and can still be printed', async () => {
+    api.getPensionPlanNote.mockRejectedValue(new Error('offline'));
+    await renderSummary();
+    expect(
+      await screen.findByText('Your note could not be loaded.')
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId('plan-summary-note')).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: 'Print or save as PDF' })
+      ).toBeEnabled()
+    );
+  });
+
   it('gives the lowest balance when the savings run out', async () => {
     api.getPensionSettings.mockResolvedValue({
       retirement_age: 57,

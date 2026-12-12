@@ -204,3 +204,19 @@ def test_scenario_limit(client):
 def test_clean_holdings_rejects_bad_shapes_and_non_finite_numbers(raw):
     with pytest.raises(ValueError):
         portfolio_scenarios.clean_holdings(raw)
+
+
+def test_stress_replays_two_scenarios_in_request_order_and_dedupes(client, monkeypatch):
+    first = _create(client, "Sell X")
+    second = _create(client, "Buy Y")
+    seen = {}
+
+    def fake_stress(owner, event, horizons, accounts_root, scenarios=None):
+        seen["names"] = [s["name"] for s in scenarios]
+        return {}
+
+    monkeypatch.setattr(strategies_route, "stress_strategies", fake_stress)
+    ids = [second["id"], first["id"], second["id"]]
+    resp = client.post("/strategies/alex/stress", json={"date": "2020-02-19", "scenario_ids": ids})
+    assert resp.status_code == 200, resp.text
+    assert seen["names"] == ["Buy Y", "Sell X"]

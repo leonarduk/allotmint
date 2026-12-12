@@ -26,7 +26,7 @@ import httpx
 
 from backend.chat.bedrock_agent import _bedrock_client, _converse_with_retry
 from backend.chat.openai_compat_agent import REQUEST_TIMEOUT_SECONDS, _parse_tool_arguments
-from backend.chat.providers import OPENAI_COMPAT_DEFAULTS, resolve_chat_provider
+from backend.chat.providers import resolve_ai
 from backend.config import Config
 from backend.logging_setup import sanitise_log_value
 
@@ -208,21 +208,13 @@ class ProviderChoice:
 
 
 def resolve_provider(cfg: Config) -> ProviderChoice:
-    """The chat assistant's provider and model (CHAT_PROVIDER / CHAT_MODEL / CHAT_BASE_URL)."""
+    """The chat assistant's provider and model (see ``backend.chat.providers.resolve_ai``)."""
 
-    provider = resolve_chat_provider(cfg)
-    if provider == "bedrock":
-        return ProviderChoice(provider=provider, model=cfg.bedrock_model_id)
-    default_base_url, default_model = OPENAI_COMPAT_DEFAULTS[provider]
-    api_key = os.getenv("DEEPSEEK_API_KEY") if provider == "deepseek" else None
-    if provider == "deepseek" and not api_key:
+    choice = resolve_ai(cfg)
+    api_key = os.getenv("DEEPSEEK_API_KEY") if choice.provider == "deepseek" else None
+    if choice.provider == "deepseek" and not api_key:
         raise RuntimeError("CHAT_PROVIDER=deepseek requires DEEPSEEK_API_KEY")
-    return ProviderChoice(
-        provider=provider,
-        model=cfg.chat_model or default_model,
-        base_url=cfg.chat_base_url or default_base_url,
-        api_key=api_key,
-    )
+    return ProviderChoice(provider=choice.provider, model=choice.model, base_url=choice.base_url, api_key=api_key)
 
 
 def new_http_client(choice: ProviderChoice) -> httpx.AsyncClient:

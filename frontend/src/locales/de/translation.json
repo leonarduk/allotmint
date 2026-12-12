@@ -2865,6 +2865,43 @@
     "sourceLabel": "Quelle: {{source}}"
   },
   "support": {
+    "ai": {
+      "title": "KI",
+      "current": "Derzeit verwendet: {{provider}} · {{model}}",
+      "currentUnavailable": "Die verwendete KI ist auf diesem Server nicht eingerichtet, daher schlagen KI-Funktionen fehl. Wählen Sie unten eine andere.",
+      "noneConfigured": "Auf diesem Server ist keine KI eingerichtet, daher funktionieren KI-Funktionen nicht. Hinterlegen Sie auf dem Server einen DeepSeek-API-Schlüssel oder AWS-Zugangsdaten, oder starten Sie Ollama.",
+      "label": "Zu verwendende KI",
+      "defaultOption": "Serverstandard ({{provider}} · {{model}})",
+      "save": "Diese KI verwenden",
+      "cloudNotice": "Dies ist ein Cloud-Dienst: Was KI-Funktionen lesen, einschließlich Portfoliodaten, wird dorthin gesendet.",
+      "usedBy": "Verwendet von: {{features}}.",
+      "providers": {
+        "ollama": "Ollama",
+        "deepseek": "DeepSeek",
+        "bedrock": "AWS Bedrock"
+      },
+      "reasons": {
+        "no_api_key": "DeepSeek-API-Schlüssel nicht gesetzt",
+        "unreachable": "Ollama-Server nicht erreichbar",
+        "no_models": "In Ollama sind keine Chat-Modelle installiert",
+        "no_credentials": "Keine AWS-Zugangsdaten gefunden"
+      },
+      "errors": {
+        "load": "Die KI-Einstellungen konnten nicht geladen werden.",
+        "save": "Die KI-Auswahl konnte nicht gespeichert werden."
+      },
+      "features": {
+        "chat": "Chat",
+        "plan_brief": "Plan-Kurzbericht",
+        "statement_reconciliation": "Kontoauszugsabgleich",
+        "data_steward": "Datenpflege-Assistent",
+        "trend_watch": "Trendbeobachtung",
+        "allowance_guardian": "Freibetragswächter",
+        "retirement": "Ruhestandsassistent",
+        "decision_journal": "Zusammenfassungen im Entscheidungstagebuch",
+        "fund_upkeep": "Pflege der Fondsgebühren"
+      }
+    },
     "settings": {
       "views": {
         "status": "Status",

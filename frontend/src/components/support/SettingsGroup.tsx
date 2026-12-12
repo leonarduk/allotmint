@@ -1,5 +1,6 @@
 import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import AiPicker from './AiPicker';
 import ChangeSummary from './ChangeSummary';
 import McpSettings from './McpSettings';
 import NotificationExtras from './NotificationExtras';
@@ -62,6 +63,7 @@ export default function SettingsGroup({ contents, form, filtered }: Props) {
       <h3 className="text-lg font-semibold">
         {t(`support.settings.groups.${group}`)}
       </h3>
+      {group === 'chat' && !filtered && <AiPicker />}
       <form onSubmit={submit} className="space-y-4">
         {tabs.length > 0 && <PageSwitches form={form} tabs={tabs} />}
         <Fields keys={keys} form={form} />

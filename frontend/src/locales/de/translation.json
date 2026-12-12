@@ -1838,7 +1838,11 @@
         }
       }
     },
-    "title": "Glossar"
+    "title": "Glossar",
+    "contentsLabel": "Glossar-Inhalt",
+    "filterLabel": "Glossar filtern",
+    "filterPlaceholder": "Begriff eingeben, z. B. Sharpe oder Rente",
+    "noMatches": "Keine Glossareinträge gefunden."
   },
   "movers": {
     "description": "Prüfen Sie die Kursbewegungen Ihres Portfolios oder einer Watchlist. Signale dienen nur zur Information und sind keine Handelsanweisungen.",

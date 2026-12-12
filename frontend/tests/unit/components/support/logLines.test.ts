@@ -79,3 +79,48 @@ describe('log lines', () => {
     ]);
   });
 });
+
+describe('structured log records', () => {
+  const slow = JSON.stringify({
+    timestamp: '2026-12-12T10:00:00+00:00',
+    level: 'WARNING',
+    event: 'http.request_slow',
+    method: 'GET',
+    path: '/prices',
+    status: 200,
+    duration_ms: 1234.5,
+    message: 'http.request_slow GET /prices 200 1234.5ms',
+  });
+  const failed = JSON.stringify({
+    level: 'ERROR',
+    event: 'http.request_failed',
+    path: '/x',
+    status: 500,
+  });
+  const lines = parseLogLines(
+    [slow, failed, 'plain text line', '{not json'].join('\n')
+  );
+
+  it('parses JSON columns and leaves plain text unparsed', () => {
+    expect(lines[0].record).toMatchObject({
+      event: 'http.request_slow',
+      path: '/prices',
+      status: '200',
+      durationMs: '1234.5',
+    });
+    expect(lines[0].level).toBe('WARNING');
+    expect(lines[2].record).toBeNull();
+    expect(lines[3].record).toBeNull();
+  });
+
+  it('quick filters select slow requests and errors, keeping raw text', () => {
+    const base = { query: '', minLevel: null };
+    expect(
+      filterLogLines(lines, { ...base, quick: 'slow' }).map((l) => l.text)
+    ).toEqual([slow]);
+    expect(
+      filterLogLines(lines, { ...base, quick: 'errors' }).map((l) => l.text)
+    ).toEqual([failed]);
+    expect(filterLogLines(lines, base)).toHaveLength(4);
+  });
+});

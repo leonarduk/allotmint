@@ -107,6 +107,17 @@
       "FEES": "Commissioni",
       "DIVIDEND": "Dividendo"
     },
+    "kind": "Tipo",
+    "kindUnset": "Non impostato (dedotto dal motivo)",
+    "kindHint": "Indica che cos'è questo deposito. Un trasferimento ISA non conta per il limite annuale di versamento.",
+    "kinds": {
+      "isa_subscription": "Versamento ISA (denaro nuovo)",
+      "isa_transfer_in": "Trasferimento ISA (da un altro ISA)",
+      "personal_contribution": "Contributo personale",
+      "tax_relief": "Sgravio fiscale",
+      "employer_contribution": "Contributo del datore di lavoro",
+      "transfer_in": "Trasferimento (da un'altra pensione)"
+    },
     "amountRequired": "Inserisci un importo maggiore di zero.",
     "reasonRequired": "Aggiungi un motivo per questa operazione.",
     "fees": "Commissioni (£)",
@@ -326,7 +337,6 @@
       "timeseries": "Editor serie temporali",
       "trade-compliance": "Conformità delle operazioni",
       "trading": "Negoziazione",
-      "trail": "Registro di controllo",
       "transactions": "Transazioni",
       "watchlist": "Lista di osservazione",
       "portfolioperformance": "Rendimento del portafoglio",
@@ -1827,7 +1837,11 @@
         }
       }
     },
-    "title": "Glossario"
+    "title": "Glossario",
+    "contentsLabel": "Indice del glossario",
+    "filterLabel": "Filtra il glossario",
+    "filterPlaceholder": "Digita un termine, ad es. Sharpe o pensione",
+    "noMatches": "Nessuna voce del glossario corrisponde."
   },
   "movers": {
     "description": "Esamina le variazioni di prezzo del portafoglio o di una watchlist. I segnali sono informativi e non sono istruzioni di negoziazione.",
@@ -2865,6 +2879,43 @@
     "sourceLabel": "Fonte: {{source}}"
   },
   "support": {
+    "ai": {
+      "title": "IA",
+      "current": "In uso ora: {{provider}} · {{model}}",
+      "currentUnavailable": "L'IA in uso non è configurata su questo server, quindi le funzioni IA non riusciranno. Scegline un'altra qui sotto.",
+      "noneConfigured": "Nessuna IA è configurata su questo server, quindi le funzioni IA non funzioneranno. Imposta sul server una chiave API DeepSeek o credenziali AWS, oppure avvia Ollama.",
+      "label": "IA da usare",
+      "defaultOption": "Predefinita del server ({{provider}} · {{model}})",
+      "save": "Usa questa IA",
+      "cloudNotice": "È un servizio cloud: ciò che leggono le funzioni IA, inclusi i dati del portafoglio, gli viene inviato.",
+      "usedBy": "Usata da: {{features}}.",
+      "providers": {
+        "ollama": "Ollama",
+        "deepseek": "DeepSeek",
+        "bedrock": "AWS Bedrock"
+      },
+      "reasons": {
+        "no_api_key": "Chiave API DeepSeek non impostata",
+        "unreachable": "Server Ollama non raggiungibile",
+        "no_models": "Ollama non ha modelli di chat installati",
+        "no_credentials": "Nessuna credenziale AWS trovata"
+      },
+      "errors": {
+        "load": "Impossibile caricare le impostazioni IA.",
+        "save": "Impossibile salvare la scelta dell'IA."
+      },
+      "features": {
+        "chat": "chat",
+        "plan_brief": "sintesi del piano",
+        "statement_reconciliation": "riconciliazione degli estratti conto",
+        "data_steward": "assistente dati",
+        "trend_watch": "monitoraggio delle tendenze",
+        "allowance_guardian": "guardiano delle agevolazioni",
+        "retirement": "assistente pensione",
+        "decision_journal": "riepiloghi del diario delle decisioni",
+        "fund_upkeep": "manutenzione delle commissioni dei fondi"
+      }
+    },
     "settings": {
       "views": {
         "status": "Stato",
@@ -3256,7 +3307,20 @@
       "copy": "Copia le righe mostrate",
       "copied": "Copiato",
       "copyFailed": "Impossibile copiare",
-      "noMatches": "Nessuna riga corrisponde al filtro."
+      "noMatches": "Nessuna riga corrisponde al filtro.",
+      "quick": {
+        "slow": "Richieste lente",
+        "errors": "Errori"
+      },
+      "col": {
+        "time": "Ora",
+        "level": "Livello",
+        "event": "Evento",
+        "path": "Percorso",
+        "status": "Stato",
+        "duration": "Durata (ms)",
+        "message": "Messaggio"
+      }
     },
     "online": "Online",
     "onlineNo": "NO",
@@ -3409,17 +3473,6 @@
       "volatilityInfoLabel": "Cosa significa volatilità?"
     },
     "complianceSkippedBadge": "Conformità non verificata"
-  },
-  "trail": {
-    "allDone": "Tutte le attività Trail sono completate — ottimo lavoro!",
-    "daily": "Quotidiano",
-    "dailyComplete": "Attività giornaliere completate! Continua la serie.",
-    "once": "Una volta",
-    "progressLabel": "Avanzamento giornaliero: {{completed}} / {{total}} ({{percent}}%)",
-    "streakLabel": "Serie: {{count}} giorno",
-    "streakLabel_plural": "Serie: {{count}} giorni",
-    "title": "Progressi Trail",
-    "xpLabel": "XP: {{xp}}"
   },
   "userConfig": {
     "loadingOwners": "Caricamento dei titolari...",
@@ -3575,7 +3628,19 @@
       "download": "Scarica JSON dello scenario",
       "description": "Il file esportato riassume i portafogli selezionati e le eventuali modifiche personalizzate, così puoi ricaricare lo scenario altrove."
     },
-    "stressOwner": "Portafoglio per lo stress test:"
+    "stressOwner": "Portafoglio per lo stress test:",
+    "saved": {
+      "title": "Scenari salvati",
+      "name": "Nome dello scenario",
+      "save": "Salva sul server",
+      "load": "Carica",
+      "delete": "Elimina",
+      "include": "Mostra nello stress test",
+      "empty": "Nessuno scenario salvato.",
+      "warning": "Ipotetico: gli scenari salvati non modificano mai le posizioni o le transazioni reali.",
+      "savedToast": "Salvato: {{name}}",
+      "loadedToast": "Caricato: {{name}}"
+    }
   },
   "virtualPortfolio": {
     "status": {
@@ -4560,8 +4625,7 @@
       "taxYear": "Anno fiscale {{year}}",
       "usedOfTotal": "Usato {{used}} su {{limit}} in totale",
       "outstanding": "Residuo: {{value}} (il tuo limite personale può essere inferiore)",
-      "yearEnd": "Tax year ends {{date}} ({{days}} days left)",
-      "yearEndToday": "Tax year ends today ({{date}})",
+      "yearEnd": "Tax year ends {{date}}",
       "plannedPension": "Pension, planned (saved schedule) to date: {{planned}}; recorded: {{recorded}}.",
       "plannedPensionMismatch": "The planned figure is {{gap}} {{direction}} the recorded one. This page cannot tell whether the contributions were not made or were not recorded.",
       "above": "above",
@@ -4710,7 +4774,14 @@
     "empty": "Nessun avviso.",
     "fallbackLabel": "Avviso",
     "offline": "Sembra che tu sia offline.",
-    "timedOut": "Richiesta scaduta. Riprova."
+        "timedOut": "Richiesta scaduta. Riprova.",
+    "acknowledge": "Acknowledge",
+    "acknowledged": "Acknowledged",
+    "acknowledgeLabel": "Acknowledge alert for {{ticker}}",
+    "showAcknowledged": "Show acknowledged",
+    "allAcknowledged": "All alerts acknowledged.",
+    "manageRules": "Alert settings",
+    "rule": "Rule"
   },
   "allowanceGuardian": {
     "title": "Guardiano di contributi e limiti",
@@ -4806,8 +4877,7 @@
     "truncated": "Anteprima troncata; viene mostrata solo la prima parte del file."
   },
   "returnComparison": {
-    "title": "Confronto dei rendimenti – {{owner}}",
-    "timeframe": "Periodo:",
+    "heading": "Confronto dei rendimenti – {{period}}",
     "portfolioCagr": "CAGR del portafoglio: {{value}}",
     "cagrBasis": "Solo prezzo, sulle posizioni di oggi: come si sarebbero comportate nel periodo, esclusi dividendi e interessi. Differisce dal rendimento ponderato nel tempo della pagina Performance, che segue le posizioni effettivamente detenute e li include entrambi.",
     "cashApy": "Tasso di interesse registrato sulla liquidità attuale: {{value}}"
@@ -5409,12 +5479,12 @@
     "dismiss": "Chiudi"
   },
   "planVerdict": {
-    "lastsTo": "i risparmi durano fino al {{year}}",
+    "lastsTo": "il denaro dura fino al {{year}}",
     "runsOut": "i risparmi si esauriscono nel {{year}}",
-    "unchanged": "Piano pensionistico invariato dal {{date}}: {{outcome}}, con un saldo più basso di {{lowest}}.",
-    "changed": "Piano pensionistico: {{outcome}}, con un saldo più basso di {{lowest}} (il {{date}}: {{previousOutcome}}, {{previousLowest}}).",
-    "causes": "Il saldo più basso è variato di {{change}}: {{parts}}.",
-    "noCauses": "Il saldo più basso è variato di {{change}}; non è stato possibile separare le cause.",
+    "unchanged": "Piano pensionistico invariato dal {{date}}: {{outcome}}, e nel punto più basso si possono prelevare {{lowest}}, al lordo delle imposte, dai montanti pensionistici e dai risparmi.",
+    "changed": "Piano pensionistico: {{outcome}}, e nel punto più basso si possono prelevare {{lowest}}, al lordo delle imposte, dai montanti pensionistici e dai risparmi (il {{date}}: {{previousOutcome}}, {{previousLowest}}).",
+    "causes": "Il denaro nel punto più basso è variato di {{change}}: {{parts}}.",
+    "noCauses": "Il denaro nel punto più basso è variato di {{change}}; non è stato possibile separare le cause.",
     "part": {
       "time": "tempo trascorso e nuovo calcolo {{amount}}",
       "ledger": "versamenti e prelievi {{amount}}",
@@ -5822,7 +5892,8 @@
     "batchTitle": "Il tuo portafoglio sugli eventi corrispondenti",
     "batchFootnote": "Rendimento del portafoglio da ogni data. Dettagli apre il confronto completo delle strategie per quell’evento.",
     "details": "Dettagli",
-    "detailsAria": "Mostra le strategie per {{name}}"
+    "detailsAria": "Mostra le strategie per {{name}}",
+    "scenarioHypothetical": "Scenario salvato ipotetico, non le vostre posizioni reali. Riesecuzione basata solo sui prezzi delle posizioni salvate."
   },
   "assetClasses": {
     "equity": "Azioni",
@@ -6737,6 +6808,8 @@
       "readinessStale": "Il test di preparazione alla pensione (eseguito il {{date}}) ha usato dati diversi dal piano salvato."
     },
     "links": {
+      "recordContribution": "Registra quanto è stato versato",
+      "plannedAmount": "Modifica l’importo previsto",
       "forecast": "Apri previsione",
       "allowances": "Controlla le soglie",
       "readiness": "Esegui il test di preparazione",

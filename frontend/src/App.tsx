@@ -643,13 +643,21 @@ export default function App({ onLogout }: AppProps) {
 
         {/* MERGED OWNER/GROUP PORTFOLIO VIEW */}
         {(mode === 'owner' || mode === 'group') && portfolioGroupSlug && (
-          <>
-            <ComplianceWarnings
-              owners={portfolioComplianceOwners}
-              ownerNames={ownerDisplayNames}
-            />
-            <GroupPortfolioView slug={portfolioGroupSlug} owners={owners} />
-          </>
+          <GroupPortfolioView
+            slug={portfolioGroupSlug}
+            owners={owners}
+            ownersPending={
+              !ownersReq.error &&
+              owners.length === 0 &&
+              (!ownersReq.data || sanitizeOwners(ownersReq.data).length > 0)
+            }
+            notices={
+              <ComplianceWarnings
+                owners={portfolioComplianceOwners}
+                ownerNames={ownerDisplayNames}
+              />
+            }
+          />
         )}
 
         {/* PORTFOLIO PERFORMANCE: over time, risk vs return and dividends */}

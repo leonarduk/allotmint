@@ -26,6 +26,9 @@ import lazyWithDelay from '../utils/lazyWithDelay';
 const PerformanceDashboard = lazyWithDelay(
   () => import('../components/PerformanceDashboard')
 );
+const ReturnVsCashPanel = lazyWithDelay(
+  () => import('../components/ReturnVsCashPanel')
+);
 const RiskReturn = lazyWithDelay(() => import('./RiskReturn'));
 const Dividends = lazyWithDelay(() => import('./Dividends'));
 const SectorPerformance = lazyWithDelay(() => import('./SectorPerformance'));
@@ -189,7 +192,13 @@ function TabContent({
   const owner = scope?.kind === 'owner' ? scope.owner : null;
   const group = scope?.kind === 'group' ? scope.slug : null;
   if (tab === 'overTime') {
-    return <PerformanceDashboard owner={owner} group={group} days={days} />;
+    return (
+      <>
+        <PerformanceDashboard owner={owner} group={group} days={days} />
+        {/* The cash comparison is per owner; there is no group figure. */}
+        {owner && <ReturnVsCashPanel owner={owner} days={days} />}
+      </>
+    );
   }
   if (!scope) return null;
   if (tab === 'risk') {

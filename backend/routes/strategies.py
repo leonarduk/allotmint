@@ -19,6 +19,7 @@ from pydantic import BaseModel, Field
 from backend.auth import get_active_user
 from backend.common.authz import ensure_owner_access
 from backend.common.errors import raise_owner_not_found
+from backend.common.portfolio_scenarios import ScenarioNotFoundError, ScenariosUnreadableError, get_scenario
 from backend.common.settings_file import SettingsUnreadableError
 from backend.common.strategies import (
     BuiltinStrategyError,
@@ -56,6 +57,7 @@ class DuplicateBody(BaseModel):
 
 DEFAULT_STRESS_HORIZONS = ("1m", "3m", "1y")
 MAX_STRESS_HORIZONS = 6
+MAX_STRESS_SCENARIOS = 10
 MAX_STRESS_HORIZON_DAYS = 3650
 
 
@@ -63,6 +65,8 @@ class StressBody(BaseModel):
     event_id: Optional[str] = None
     date: Optional[str] = None
     horizons: List[str] = Field(default_factory=lambda: list(DEFAULT_STRESS_HORIZONS))
+    # Saved what-if portfolios (#12206) to show beside the current portfolio.
+    scenario_ids: List[str] = Field(default_factory=list, max_length=MAX_STRESS_SCENARIOS)
 
 
 def _stress_horizons(raw: List[str]) -> Dict[str, int]:
@@ -118,7 +122,13 @@ def post_stress(owner: str, body: StressBody, request: Request, identity: Option
     owner, accounts_root = _resolve_owner(request, owner, identity)
     horizons = _stress_horizons(body.horizons)
     event = resolve_event(body.event_id, body.date)
-    return stress_strategies(owner, event, horizons, accounts_root)
+    try:
+        scenarios = [get_scenario(owner, sid, accounts_root) for sid in dict.fromkeys(body.scenario_ids)]
+    except ScenarioNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ScenariosUnreadableError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    return stress_strategies(owner, event, horizons, accounts_root, scenarios)
 
 
 @router.get("/strategies/{owner}/{strategy_id}")

@@ -107,6 +107,17 @@
       "FEES": "Gebühren",
       "DIVIDEND": "Dividende"
     },
+    "kind": "Art",
+    "kindUnset": "Nicht festgelegt (aus dem Grund abgeleitet)",
+    "kindHint": "Gib an, was diese Einzahlung ist. Ein ISA-Übertrag zählt nicht zum jährlichen Einzahlungslimit.",
+    "kinds": {
+      "isa_subscription": "ISA-Einzahlung (neues Geld)",
+      "isa_transfer_in": "ISA-Übertrag (von einem anderen ISA)",
+      "personal_contribution": "Eigenbeitrag",
+      "tax_relief": "Steuererstattung",
+      "employer_contribution": "Arbeitgeberbeitrag",
+      "transfer_in": "Übertrag (von einer anderen Rente)"
+    },
     "amountRequired": "Bitte einen Betrag größer als null eingeben.",
     "reasonRequired": "Bitte einen Grund für diese Buchung angeben.",
     "fees": "Gebühren (£)",
@@ -326,7 +337,6 @@
       "timeseries": "Zeitreihen-Editor",
       "trade-compliance": "Handels-Compliance",
       "trading": "Handel",
-      "trail": "Prüfpfad",
       "transactions": "Transaktionen",
       "watchlist": "Beobachtungsliste",
       "portfolioperformance": "Portfolio-Wertentwicklung",
@@ -1827,7 +1837,11 @@
         }
       }
     },
-    "title": "Glossar"
+    "title": "Glossar",
+    "contentsLabel": "Glossar-Inhalt",
+    "filterLabel": "Glossar filtern",
+    "filterPlaceholder": "Begriff eingeben, z. B. Sharpe oder Rente",
+    "noMatches": "Keine Glossareinträge gefunden."
   },
   "movers": {
     "description": "Prüfen Sie die Kursbewegungen Ihres Portfolios oder einer Watchlist. Signale dienen nur zur Information und sind keine Handelsanweisungen.",
@@ -2865,6 +2879,43 @@
     "sourceLabel": "Quelle: {{source}}"
   },
   "support": {
+    "ai": {
+      "title": "KI",
+      "current": "Derzeit verwendet: {{provider}} · {{model}}",
+      "currentUnavailable": "Die verwendete KI ist auf diesem Server nicht eingerichtet, daher schlagen KI-Funktionen fehl. Wählen Sie unten eine andere.",
+      "noneConfigured": "Auf diesem Server ist keine KI eingerichtet, daher funktionieren KI-Funktionen nicht. Hinterlegen Sie auf dem Server einen DeepSeek-API-Schlüssel oder AWS-Zugangsdaten, oder starten Sie Ollama.",
+      "label": "Zu verwendende KI",
+      "defaultOption": "Serverstandard ({{provider}} · {{model}})",
+      "save": "Diese KI verwenden",
+      "cloudNotice": "Dies ist ein Cloud-Dienst: Was KI-Funktionen lesen, einschließlich Portfoliodaten, wird dorthin gesendet.",
+      "usedBy": "Verwendet von: {{features}}.",
+      "providers": {
+        "ollama": "Ollama",
+        "deepseek": "DeepSeek",
+        "bedrock": "AWS Bedrock"
+      },
+      "reasons": {
+        "no_api_key": "DeepSeek-API-Schlüssel nicht gesetzt",
+        "unreachable": "Ollama-Server nicht erreichbar",
+        "no_models": "In Ollama sind keine Chat-Modelle installiert",
+        "no_credentials": "Keine AWS-Zugangsdaten gefunden"
+      },
+      "errors": {
+        "load": "Die KI-Einstellungen konnten nicht geladen werden.",
+        "save": "Die KI-Auswahl konnte nicht gespeichert werden."
+      },
+      "features": {
+        "chat": "Chat",
+        "plan_brief": "Plan-Kurzbericht",
+        "statement_reconciliation": "Kontoauszugsabgleich",
+        "data_steward": "Datenpflege-Assistent",
+        "trend_watch": "Trendbeobachtung",
+        "allowance_guardian": "Freibetragswächter",
+        "retirement": "Ruhestandsassistent",
+        "decision_journal": "Zusammenfassungen im Entscheidungstagebuch",
+        "fund_upkeep": "Pflege der Fondsgebühren"
+      }
+    },
     "settings": {
       "views": {
         "status": "Status",
@@ -3256,7 +3307,20 @@
       "copy": "Angezeigte Zeilen kopieren",
       "copied": "Kopiert",
       "copyFailed": "Kopieren fehlgeschlagen",
-      "noMatches": "Keine Zeilen entsprechen dem Filter."
+      "noMatches": "Keine Zeilen entsprechen dem Filter.",
+      "quick": {
+        "slow": "Langsame Anfragen",
+        "errors": "Fehler"
+      },
+      "col": {
+        "time": "Zeit",
+        "level": "Level",
+        "event": "Ereignis",
+        "path": "Pfad",
+        "status": "Status",
+        "duration": "Dauer (ms)",
+        "message": "Nachricht"
+      }
     },
     "online": "Online",
     "onlineNo": "Nein",
@@ -3409,17 +3473,6 @@
       "volatilityInfoLabel": "Was bedeutet Volatilität?"
     },
     "complianceSkippedBadge": "Compliance nicht geprüft"
-  },
-  "trail": {
-    "allDone": "Alle Trail-Aufgaben erledigt – großartig!",
-    "daily": "Täglich",
-    "dailyComplete": "Tägliche Aufgaben erledigt! Weiter so.",
-    "once": "Einmalig",
-    "progressLabel": "Täglicher Fortschritt: {{completed}} / {{total}} ({{percent}}%)",
-    "streakLabel": "Serie: {{count}} Tag",
-    "streakLabel_plural": "Serie: {{count}} Tage",
-    "title": "Trail-Fortschritt",
-    "xpLabel": "XP: {{xp}}"
   },
   "userConfig": {
     "loadingOwners": "Konten werden geladen...",
@@ -3575,7 +3628,19 @@
       "download": "Szenario-JSON herunterladen",
       "description": "Die exportierte Datei fasst die ausgewählten Portfolios und alle benutzerdefinierten Anpassungen zusammen, damit Sie das Szenario an anderer Stelle erneut laden können."
     },
-    "stressOwner": "Portfolio für den Stresstest:"
+    "stressOwner": "Portfolio für den Stresstest:",
+    "saved": {
+      "title": "Gespeicherte Szenarien",
+      "name": "Name des Szenarios",
+      "save": "Auf dem Server speichern",
+      "load": "Laden",
+      "delete": "Löschen",
+      "include": "Im Stresstest anzeigen",
+      "empty": "Noch keine gespeicherten Szenarien.",
+      "warning": "Hypothetisch: Gespeicherte Szenarien verändern nie Ihre echten Bestände oder Transaktionen.",
+      "savedToast": "Gespeichert: {{name}}",
+      "loadedToast": "Geladen: {{name}}"
+    }
   },
   "virtualPortfolio": {
     "status": {
@@ -4560,8 +4625,7 @@
       "taxYear": "Steuerjahr {{year}}",
       "usedOfTotal": "{{used}} von insgesamt {{limit}} genutzt",
       "outstanding": "Offen: {{value}} (Ihr persönliches Limit kann niedriger sein)",
-      "yearEnd": "Tax year ends {{date}} ({{days}} days left)",
-      "yearEndToday": "Tax year ends today ({{date}})",
+      "yearEnd": "Tax year ends {{date}}",
       "plannedPension": "Pension, planned (saved schedule) to date: {{planned}}; recorded: {{recorded}}.",
       "plannedPensionMismatch": "The planned figure is {{gap}} {{direction}} the recorded one. This page cannot tell whether the contributions were not made or were not recorded.",
       "above": "above",
@@ -4710,7 +4774,14 @@
     "empty": "Keine Warnungen.",
     "fallbackLabel": "Warnung",
     "offline": "Sie scheinen offline zu sein.",
-    "timedOut": "Zeitüberschreitung der Anfrage. Bitte versuchen Sie es erneut."
+        "timedOut": "Zeitüberschreitung der Anfrage. Bitte versuchen Sie es erneut.",
+    "acknowledge": "Acknowledge",
+    "acknowledged": "Acknowledged",
+    "acknowledgeLabel": "Acknowledge alert for {{ticker}}",
+    "showAcknowledged": "Show acknowledged",
+    "allAcknowledged": "All alerts acknowledged.",
+    "manageRules": "Alert settings",
+    "rule": "Rule"
   },
   "allowanceGuardian": {
     "title": "Beitrags- und Freibetragswächter",
@@ -4806,8 +4877,7 @@
     "truncated": "Vorschau gekürzt; es wird nur der erste Teil der Datei angezeigt."
   },
   "returnComparison": {
-    "title": "Renditevergleich – {{owner}}",
-    "timeframe": "Zeitraum:",
+    "heading": "Renditevergleich – {{period}}",
     "portfolioCagr": "Portfolio-CAGR: {{value}}",
     "cagrBasis": "Nur Kurse, mit den heutigen Positionen: wie diese sich im Zeitraum entwickelt hätten, ohne Dividenden und Zinsen. Der Wert weicht von der zeitgewichteten Rendite auf der Seite „Wertentwicklung“ ab, die den tatsächlich gehaltenen Positionen folgt und beides enthält.",
     "cashApy": "Hinterlegter Zinssatz auf das heutige Bargeld: {{value}}"
@@ -5409,12 +5479,12 @@
     "dismiss": "Ausblenden"
   },
   "planVerdict": {
-    "lastsTo": "die Ersparnisse reichen bis {{year}}",
+    "lastsTo": "das Geld reicht bis {{year}}",
     "runsOut": "die Ersparnisse sind {{year}} aufgebraucht",
-    "unchanged": "Ruhestandsplan unverändert seit {{date}}: {{outcome}}, mit einem niedrigsten Stand von {{lowest}}.",
-    "changed": "Ruhestandsplan: {{outcome}}, mit einem niedrigsten Stand von {{lowest}} (am {{date}}: {{previousOutcome}}, {{previousLowest}}).",
-    "causes": "Der niedrigste Stand hat sich um {{change}} verändert: {{parts}}.",
-    "noCauses": "Der niedrigste Stand hat sich um {{change}} verändert; die Ursachen ließen sich nicht aufteilen.",
+    "unchanged": "Ruhestandsplan unverändert seit {{date}}: {{outcome}}, und am niedrigsten Punkt können {{lowest}} vor Steuern aus Rententöpfen und Ersparnissen entnommen werden.",
+    "changed": "Ruhestandsplan: {{outcome}}, und am niedrigsten Punkt können {{lowest}} vor Steuern aus Rententöpfen und Ersparnissen entnommen werden (am {{date}}: {{previousOutcome}}, {{previousLowest}}).",
+    "causes": "Das Geld am niedrigsten Punkt hat sich um {{change}} verändert: {{parts}}.",
+    "noCauses": "Das Geld am niedrigsten Punkt hat sich um {{change}} verändert; die Ursachen ließen sich nicht aufteilen.",
     "part": {
       "time": "Zeitablauf und Neuberechnung {{amount}}",
       "ledger": "Einzahlungen und Entnahmen {{amount}}",
@@ -5822,7 +5892,8 @@
     "batchTitle": "Ihr Portfolio über die passenden Ereignisse",
     "batchFootnote": "Portfoliorendite ab jedem Ereignisdatum. „Details“ öffnet den vollständigen Strategievergleich für dieses Ereignis.",
     "details": "Details",
-    "detailsAria": "Strategien für {{name}} anzeigen"
+    "detailsAria": "Strategien für {{name}} anzeigen",
+    "scenarioHypothetical": "Hypothetisches gespeichertes Szenario, nicht Ihre Bestände. Reine Kursrückrechnung der gespeicherten Positionen."
   },
   "assetClasses": {
     "equity": "Aktien",
@@ -6737,6 +6808,8 @@
       "readinessStale": "Der Ruhestands-Bereitschaftstest (ausgeführt am {{date}}) verwendete andere Eingaben als der gespeicherte Plan."
     },
     "links": {
+      "recordContribution": "Eingezahlte Beträge erfassen",
+      "plannedAmount": "Geplanten Betrag ändern",
       "forecast": "Prognose öffnen",
       "allowances": "Freibeträge prüfen",
       "readiness": "Bereitschaftstest ausführen",

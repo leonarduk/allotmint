@@ -107,6 +107,17 @@
       "FEES": "Comissões",
       "DIVIDEND": "Dividendo"
     },
+    "kind": "Tipo",
+    "kindUnset": "Não definido (deduzido do motivo)",
+    "kindHint": "Indique o que é este depósito. Uma transferência de ISA não conta para o limite anual de subscrição.",
+    "kinds": {
+      "isa_subscription": "Subscrição ISA (dinheiro novo)",
+      "isa_transfer_in": "Transferência de ISA (de outro ISA)",
+      "personal_contribution": "Contribuição pessoal",
+      "tax_relief": "Alívio fiscal",
+      "employer_contribution": "Contribuição do empregador",
+      "transfer_in": "Transferência (de outra pensão)"
+    },
     "amountRequired": "Introduza um montante superior a zero.",
     "reasonRequired": "Adicione um motivo para esta transação.",
     "fees": "Comissões (£)",
@@ -326,7 +337,6 @@
       "timeseries": "Editor de séries temporais",
       "trade-compliance": "Conformidade de negociações",
       "trading": "Negociação",
-      "trail": "Trilha de auditoria",
       "transactions": "Transações",
       "watchlist": "Lista de observação",
       "portfolioperformance": "Desempenho da carteira",
@@ -1827,7 +1837,11 @@
         }
       }
     },
-    "title": "Glossário"
+    "title": "Glossário",
+    "contentsLabel": "Conteúdo do glossário",
+    "filterLabel": "Filtrar glossário",
+    "filterPlaceholder": "Escreva um termo, p. ex. Sharpe ou pensão",
+    "noMatches": "Nenhuma entrada do glossário corresponde."
   },
   "movers": {
     "description": "Analise as variações de preço da sua carteira ou de uma lista de observação. Os sinais são informativos e não constituem instruções de negociação.",
@@ -2865,6 +2879,43 @@
     "sourceLabel": "Fonte: {{source}}"
   },
   "support": {
+    "ai": {
+      "title": "IA",
+      "current": "Em uso agora: {{provider}} · {{model}}",
+      "currentUnavailable": "A IA em uso não está configurada neste servidor, por isso as funcionalidades de IA vão falhar. Escolha outra abaixo.",
+      "noneConfigured": "Não há nenhuma IA configurada neste servidor, por isso as funcionalidades de IA não vão funcionar. Defina no servidor uma chave de API DeepSeek ou credenciais AWS, ou execute o Ollama.",
+      "label": "IA a utilizar",
+      "defaultOption": "Predefinição do servidor ({{provider}} · {{model}})",
+      "save": "Utilizar esta IA",
+      "cloudNotice": "É um serviço na nuvem: o que as funcionalidades de IA leem, incluindo dados da carteira, é-lhe enviado.",
+      "usedBy": "Utilizada por: {{features}}.",
+      "providers": {
+        "ollama": "Ollama",
+        "deepseek": "DeepSeek",
+        "bedrock": "AWS Bedrock"
+      },
+      "reasons": {
+        "no_api_key": "Chave de API DeepSeek não definida",
+        "unreachable": "Servidor Ollama inacessível",
+        "no_models": "O Ollama não tem modelos de conversa instalados",
+        "no_credentials": "Não foram encontradas credenciais AWS"
+      },
+      "errors": {
+        "load": "Não foi possível carregar as definições de IA.",
+        "save": "Não foi possível guardar a escolha de IA."
+      },
+      "features": {
+        "chat": "conversa",
+        "plan_brief": "resumo do plano",
+        "statement_reconciliation": "reconciliação de extratos",
+        "data_steward": "assistente de dados",
+        "trend_watch": "vigilância de tendências",
+        "allowance_guardian": "guardião das isenções",
+        "retirement": "assistente de reforma",
+        "decision_journal": "resumos do diário de decisões",
+        "fund_upkeep": "manutenção das comissões dos fundos"
+      }
+    },
     "settings": {
       "views": {
         "status": "Estado",
@@ -3256,7 +3307,20 @@
       "copy": "Copiar linhas mostradas",
       "copied": "Copiado",
       "copyFailed": "Não foi possível copiar",
-      "noMatches": "Nenhuma linha corresponde ao filtro."
+      "noMatches": "Nenhuma linha corresponde ao filtro.",
+      "quick": {
+        "slow": "Pedidos lentos",
+        "errors": "Erros"
+      },
+      "col": {
+        "time": "Hora",
+        "level": "Nível",
+        "event": "Evento",
+        "path": "Caminho",
+        "status": "Estado",
+        "duration": "Duração (ms)",
+        "message": "Mensagem"
+      }
     },
     "online": "Online",
     "onlineNo": "Não",
@@ -3409,17 +3473,6 @@
       "volatilityInfoLabel": "O que significa volatilidade?"
     },
     "complianceSkippedBadge": "Conformidade não verificada"
-  },
-  "trail": {
-    "allDone": "Todas as tarefas do Trail estão concluídas — trabalho incrível!",
-    "daily": "Diário",
-    "dailyComplete": "Tarefas diárias concluídas! Continue a sequência.",
-    "once": "Única vez",
-    "progressLabel": "Progresso diário: {{completed}} / {{total}} ({{percent}}%)",
-    "streakLabel": "Sequência: {{count}} dia",
-    "streakLabel_plural": "Sequência: {{count}} dias",
-    "title": "Progresso do Trail",
-    "xpLabel": "XP: {{xp}}"
   },
   "userConfig": {
     "loadingOwners": "Carregando titulares...",
@@ -3575,7 +3628,19 @@
       "download": "Transferir JSON do cenário",
       "description": "O arquivo exportado resume as carteiras selecionadas e os ajustes personalizados para que você possa recarregar o cenário em outro lugar."
     },
-    "stressOwner": "Carteira para o teste de estresse:"
+    "stressOwner": "Carteira para o teste de estresse:",
+    "saved": {
+      "title": "Cenários guardados",
+      "name": "Nome do cenário",
+      "save": "Guardar no servidor",
+      "load": "Carregar",
+      "delete": "Eliminar",
+      "include": "Mostrar no teste de esforço",
+      "empty": "Ainda não há cenários guardados.",
+      "warning": "Hipotético: os cenários guardados nunca alteram as suas posições ou transações reais.",
+      "savedToast": "Guardado: {{name}}",
+      "loadedToast": "Carregado: {{name}}"
+    }
   },
   "virtualPortfolio": {
     "status": {
@@ -4560,8 +4625,7 @@
       "taxYear": "Ano fiscal {{year}}",
       "usedOfTotal": "Utilizado {{used}} de {{limit}} no total",
       "outstanding": "Em aberto: {{value}} (o seu limite pessoal pode ser inferior)",
-      "yearEnd": "Tax year ends {{date}} ({{days}} days left)",
-      "yearEndToday": "Tax year ends today ({{date}})",
+      "yearEnd": "Tax year ends {{date}}",
       "plannedPension": "Pension, planned (saved schedule) to date: {{planned}}; recorded: {{recorded}}.",
       "plannedPensionMismatch": "The planned figure is {{gap}} {{direction}} the recorded one. This page cannot tell whether the contributions were not made or were not recorded.",
       "above": "above",
@@ -4710,7 +4774,14 @@
     "empty": "Sem alertas.",
     "fallbackLabel": "Alerta",
     "offline": "Parece que está offline.",
-    "timedOut": "O pedido excedeu o tempo limite. Tente novamente."
+        "timedOut": "O pedido excedeu o tempo limite. Tente novamente.",
+    "acknowledge": "Acknowledge",
+    "acknowledged": "Acknowledged",
+    "acknowledgeLabel": "Acknowledge alert for {{ticker}}",
+    "showAcknowledged": "Show acknowledged",
+    "allAcknowledged": "All alerts acknowledged.",
+    "manageRules": "Alert settings",
+    "rule": "Rule"
   },
   "allowanceGuardian": {
     "title": "Guardião de contribuições e limites",
@@ -4806,8 +4877,7 @@
     "truncated": "Pré-visualização truncada; apenas a primeira parte do ficheiro é mostrada."
   },
   "returnComparison": {
-    "title": "Comparação de rentabilidade – {{owner}}",
-    "timeframe": "Período:",
+    "heading": "Comparação de rentabilidade – {{period}}",
     "portfolioCagr": "CAGR da carteira: {{value}}",
     "cagrBasis": "Apenas preço, com as posições de hoje: como teriam evoluído durante o período, sem dividendos nem juros. Difere do retorno ponderado no tempo da página Desempenho, que acompanha as posições que realmente detinha e inclui ambos.",
     "cashApy": "Taxa de juro registada sobre o numerário atual: {{value}}"
@@ -5409,12 +5479,12 @@
     "dismiss": "Dispensar"
   },
   "planVerdict": {
-    "lastsTo": "as poupanças duram até {{year}}",
+    "lastsTo": "o dinheiro dura até {{year}}",
     "runsOut": "as poupanças esgotam-se em {{year}}",
-    "unchanged": "Plano de reforma inalterado desde {{date}}: {{outcome}}, com um saldo mais baixo de {{lowest}}.",
-    "changed": "Plano de reforma: {{outcome}}, com um saldo mais baixo de {{lowest}} (em {{date}}: {{previousOutcome}}, {{previousLowest}}).",
-    "causes": "O saldo mais baixo variou {{change}}: {{parts}}.",
-    "noCauses": "O saldo mais baixo variou {{change}}; não foi possível separar as causas.",
+    "unchanged": "Plano de reforma inalterado desde {{date}}: {{outcome}}, e no ponto mais baixo podem ser levantados {{lowest}}, antes de impostos, dos fundos de pensões e das poupanças.",
+    "changed": "Plano de reforma: {{outcome}}, e no ponto mais baixo podem ser levantados {{lowest}}, antes de impostos, dos fundos de pensões e das poupanças (em {{date}}: {{previousOutcome}}, {{previousLowest}}).",
+    "causes": "O dinheiro no ponto mais baixo variou {{change}}: {{parts}}.",
+    "noCauses": "O dinheiro no ponto mais baixo variou {{change}}; não foi possível separar as causas.",
     "part": {
       "time": "passagem do tempo e novo cálculo {{amount}}",
       "ledger": "contribuições e levantamentos {{amount}}",
@@ -5822,7 +5892,8 @@
     "batchTitle": "Sua carteira nos eventos correspondentes",
     "batchFootnote": "Retorno da carteira desde cada data. Detalhes abre a comparação completa de estratégias para esse evento.",
     "details": "Detalhes",
-    "detailsAria": "Mostrar estratégias para {{name}}"
+    "detailsAria": "Mostrar estratégias para {{name}}",
+    "scenarioHypothetical": "Cenário guardado hipotético, não as suas posições reais. Reprodução apenas de preços das posições guardadas."
   },
   "assetClasses": {
     "equity": "Ações",
@@ -6737,6 +6808,8 @@
       "readinessStale": "O teste de preparação para a reforma (executado em {{date}}) usou dados diferentes do plano guardado."
     },
     "links": {
+      "recordContribution": "Registar o que foi pago",
+      "plannedAmount": "Alterar o montante previsto",
       "forecast": "Abrir previsão",
       "allowances": "Ver limites",
       "readiness": "Executar teste de preparação",

@@ -3334,7 +3334,19 @@
     },
     "title": "Configuration",
     "apiConsole": "Console API",
-    "buildInfo": "Informations de build"
+    "buildInfo": "Informations de build",
+    "rollup": {
+      "title": "Ce qui demande de l'attention",
+      "loading": "Vérification…",
+      "unavailable": "Chargement impossible : {{reason}}",
+      "feedsOk": "Aucun flux en échec ou périmé.",
+      "feedsFailing": "{{count}} en échec ou périmés : {{names}}",
+      "botsOk": "Aucun bot en échec, bloqué ou en retard.",
+      "bots": "{{count}} demandent de l'attention : {{failed}} en échec, {{stuck}} bloqués, {{overdue}} en retard",
+      "qualityOk": "Aucun problème ouvert de qualité des données.",
+      "qualityWarming": "Chargement en cours ; le nombre n'est pas encore connu.",
+      "quality": "Problèmes ouverts : {{high}} élevés, {{medium}} moyens, {{low}} faibles, {{other}} autres"
+    }
   },
   "timeseries": {
     "loading": "Chargement…"

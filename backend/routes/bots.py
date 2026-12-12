@@ -15,7 +15,7 @@ with ``disable_auth`` set.
 from __future__ import annotations
 
 import logging
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
@@ -58,6 +58,9 @@ class BotSummary(BaseModel):
     scheduled_here: bool = False
     overdue: bool = False
     running: bool = False
+    # When the newest still-"running" record's lock lapses (start + the bot's
+    # timeout); past it the runner ignores the record. None when none exists.
+    lock_expires_at: Optional[datetime] = None
     last_run: Optional[RunRecord] = None
 
 
@@ -136,6 +139,11 @@ def _visible_runs(bot: Bot, identity: Optional[str], limit: Optional[int] = None
     return records[:limit] if limit is not None else records
 
 
+def _lock_expires_at(bot: Bot, runs: List[RunRecord]) -> Optional[datetime]:
+    latest = next((r for r in runs if r.status == "running"), None)
+    return latest.started_at + timedelta(minutes=bot.timeout_minutes) if latest else None
+
+
 def _summary(bot: Bot, identity: Optional[str]) -> Dict[str, Any]:
     settings = load_settings(bot)
     all_runs = list_runs(bot.id)
@@ -158,6 +166,7 @@ def _summary(bot: Bot, identity: Optional[str]) -> Dict[str, Any]:
         "scheduled_here": schedule is not None,
         "overdue": runner.is_overdue(schedule, settings, all_runs),
         "running": runner.running_record(bot) is not None,
+        "lock_expires_at": _lock_expires_at(bot, all_runs),
         "last_run": last_run,
     }
 

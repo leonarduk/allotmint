@@ -5607,6 +5607,8 @@ export interface BotSummary {
   /** Scheduled here but no completed run for over twice its period. */
   overdue?: boolean;
   running: boolean;
+  /** When the newest "running" record's lock lapses (start + the bot's timeout); null if none. */
+  lock_expires_at?: string | null;
   last_run?: BotRun | null;
 }
 

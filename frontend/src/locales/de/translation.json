@@ -3334,7 +3334,19 @@
     },
     "title": "Konfiguration",
     "apiConsole": "API-Konsole",
-    "buildInfo": "Build-Informationen"
+    "buildInfo": "Build-Informationen",
+    "rollup": {
+      "title": "Was Aufmerksamkeit braucht",
+      "loading": "Wird geprüft…",
+      "unavailable": "Konnte nicht geladen werden: {{reason}}",
+      "feedsOk": "Keine fehlgeschlagenen oder veralteten Feeds.",
+      "feedsFailing": "{{count}} fehlgeschlagen oder veraltet: {{names}}",
+      "botsOk": "Keine fehlgeschlagenen, hängenden oder überfälligen Bots.",
+      "bots": "{{count}} brauchen Aufmerksamkeit: {{failed}} fehlgeschlagen, {{stuck}} hängend, {{overdue}} überfällig",
+      "qualityOk": "Keine offenen Datenqualitätsprobleme.",
+      "qualityWarming": "Wird noch aufgewärmt; die Anzahl ist noch nicht bekannt.",
+      "quality": "Offene Probleme: {{high}} hoch, {{medium}} mittel, {{low}} niedrig, {{other}} sonstige"
+    }
   },
   "timeseries": {
     "loading": "Laden…"

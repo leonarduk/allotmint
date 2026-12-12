@@ -3334,7 +3334,19 @@
     },
     "title": "Configuração",
     "apiConsole": "Consola da API",
-    "buildInfo": "Informações da compilação"
+    "buildInfo": "Informações da compilação",
+    "rollup": {
+      "title": "O que precisa de atenção",
+      "loading": "A verificar…",
+      "unavailable": "Não foi possível carregar: {{reason}}",
+      "feedsOk": "Nenhum feed falhado ou desatualizado.",
+      "feedsFailing": "{{count}} falhados ou desatualizados: {{names}}",
+      "botsOk": "Nenhum bot falhado, preso ou em atraso.",
+      "bots": "{{count}} precisam de atenção: {{failed}} falhados, {{stuck}} presos, {{overdue}} em atraso",
+      "qualityOk": "Nenhum problema aberto de qualidade de dados.",
+      "qualityWarming": "Ainda a aquecer; a contagem ainda não é conhecida.",
+      "quality": "Problemas abertos: {{high}} altos, {{medium}} médios, {{low}} baixos, {{other}} outros"
+    }
   },
   "timeseries": {
     "loading": "Carregando…"

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import AppUpdateSection from '../AppUpdateSection';
 import DataSyncSection from '../DataSyncSection';
 import McpServerSection from '../McpServerSection';
+import StatusRollup from './StatusRollup';
 
 // Price refresh moved to Bots and the portfolio health check to Data Quality
 // (#11625); each link says what is there.
@@ -45,6 +46,7 @@ export default function StatusView({
         <strong>{t('support.online')}</strong>{' '}
         {online ? t('support.onlineYes') : t('support.onlineNo')}
       </p>
+      <StatusRollup />
       <AppUpdateSection />
       <McpServerSection checkOnDemand onRestarted={onMcpRestarted} />
       <DataSyncSection />

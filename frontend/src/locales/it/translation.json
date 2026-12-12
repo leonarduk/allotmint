@@ -4670,7 +4670,14 @@
     "empty": "Nessun avviso.",
     "fallbackLabel": "Avviso",
     "offline": "Sembra che tu sia offline.",
-    "timedOut": "Richiesta scaduta. Riprova."
+        "timedOut": "Richiesta scaduta. Riprova.",
+    "acknowledge": "Acknowledge",
+    "acknowledged": "Acknowledged",
+    "acknowledgeLabel": "Acknowledge alert for {{ticker}}",
+    "showAcknowledged": "Show acknowledged",
+    "allAcknowledged": "All alerts acknowledged.",
+    "manageRules": "Alert settings",
+    "rule": "Rule"
   },
   "allowanceGuardian": {
     "title": "Guardiano di contributi e limiti",

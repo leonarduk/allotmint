@@ -4670,7 +4670,14 @@
     "empty": "Aucune alerte.",
     "fallbackLabel": "Alerte",
     "offline": "Vous semblez être hors ligne.",
-    "timedOut": "La requête a expiré. Veuillez réessayer."
+        "timedOut": "La requête a expiré. Veuillez réessayer.",
+    "acknowledge": "Acknowledge",
+    "acknowledged": "Acknowledged",
+    "acknowledgeLabel": "Acknowledge alert for {{ticker}}",
+    "showAcknowledged": "Show acknowledged",
+    "allAcknowledged": "All alerts acknowledged.",
+    "manageRules": "Alert settings",
+    "rule": "Rule"
   },
   "allowanceGuardian": {
     "title": "Gardien des cotisations et plafonds",

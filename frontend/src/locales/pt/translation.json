@@ -4546,8 +4546,7 @@
       "taxYear": "Ano fiscal {{year}}",
       "usedOfTotal": "Utilizado {{used}} de {{limit}} no total",
       "outstanding": "Em aberto: {{value}} (o seu limite pessoal pode ser inferior)",
-      "yearEnd": "Tax year ends {{date}} ({{days}} days left)",
-      "yearEndToday": "Tax year ends today ({{date}})",
+      "yearEnd": "Tax year ends {{date}}",
       "plannedPension": "Pension, planned (saved schedule) to date: {{planned}}; recorded: {{recorded}}.",
       "plannedPensionMismatch": "The planned figure is {{gap}} {{direction}} the recorded one. This page cannot tell whether the contributions were not made or were not recorded.",
       "above": "above",
@@ -6728,6 +6727,8 @@
       "readinessStale": "O teste de preparação para a reforma (executado em {{date}}) usou dados diferentes do plano guardado."
     },
     "links": {
+      "recordContribution": "Registar o que foi pago",
+      "plannedAmount": "Alterar o montante previsto",
       "forecast": "Abrir previsão",
       "allowances": "Ver limites",
       "readiness": "Executar teste de preparação",

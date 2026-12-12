@@ -122,6 +122,13 @@ describe("Account management page", () => {
     vi.mocked(api.getPortfolio).mockClear();
   });
 
+  it("opens the add-transaction form for a link that asks for it (#12187)", async () => {
+    renderPage("/accounts?owner=alice&account=isa&add=transaction");
+    expect(await screen.findByLabelText("Type")).toBeInTheDocument();
+    // Acted on once: the request leaves the URL, the selection stays.
+    await waitFor(() => expect(search).toBe("?owner=alice&account=isa"));
+  });
+
   it("links each account so it can be opened in a new tab", async () => {
     renderPage();
     const account = await screen.findByRole("link", { name: /Main ISA/ });

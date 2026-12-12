@@ -26,6 +26,7 @@ import { CloseAccountForm } from "../components/CloseAccountForm";
 import { EditAccountForm } from "../components/EditAccountForm";
 import { computePortfolioTotals } from "../components/PortfolioSummary";
 import { TransactionCsvImport } from "../components/TransactionCsvImport";
+import { useRequestedTransaction } from "../hooks/useRequestedTransaction";
 import { createTransactionFormValues, isTradeType, type TransactionFormValues } from "../components/transactions/transactionForm";
 import { ProviderLink } from "../components/ProviderLink";
 import { PropertyCard } from "../components/PropertyCard";
@@ -1026,6 +1027,11 @@ export function AccountManagement() {
     setEditingRow(row);
   }, []);
   useOpenTransactionFromLink(data.rows, demoReadOnly, openRowFromLink);
+  // No form in the read-only demo, as with the disabled Add button.
+  useRequestedTransaction(
+    account && !isForeign(account) && !demoReadOnly ? account.account_type : undefined,
+    useCallback(() => setPanel("add-tx"), []),
+  );
 
   const reload = useCallback(() => {
     data.setError(null);

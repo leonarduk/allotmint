@@ -4539,8 +4539,7 @@
       "taxYear": "Tax year {{year}}",
       "usedOfTotal": "Used {{used}} of {{limit}} total",
       "outstanding": "Unused so far: {{value}} (your own limit may be lower)",
-      "yearEnd": "Tax year ends {{date}} ({{days}} days left)",
-      "yearEndToday": "Tax year ends today ({{date}})",
+      "yearEnd": "Tax year ends {{date}}",
       "plannedPension": "Pension, planned (saved schedule) to date: {{planned}}; recorded: {{recorded}}.",
       "plannedPensionMismatch": "The planned figure is {{gap}} {{direction}} the recorded one. This page cannot tell whether the contributions were not made or were not recorded.",
       "plannedPensionUnreadable": "Pension: the saved contribution schedule could not be read, so it is not compared with the recorded amount.",
@@ -6721,6 +6720,8 @@
       "readinessStale": "The retirement readiness test (run {{date}}) used different inputs from the saved plan."
     },
     "links": {
+      "recordContribution": "Record what was paid in",
+      "plannedAmount": "Change the planned amount",
       "forecast": "Open forecast",
       "allowances": "Check allowances",
       "readiness": "Run readiness",

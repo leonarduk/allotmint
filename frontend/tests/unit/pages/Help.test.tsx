@@ -76,6 +76,14 @@ describe("Help page", () => {
     ).toHaveAttribute("href", "/metrics-explained#retirement-terms");
   });
 
+  it("shows where to check things with official services (#12133)", () => {
+    render(<Help />, { wrapper: MemoryRouter });
+
+    expect(
+      screen.getByRole("heading", { name: /Check this elsewhere/ }),
+    ).toBeInTheDocument();
+  });
+
   it("links the guided setup from the retirement start-here (#12078)", () => {
     const { unmount } = render(<Help />, { wrapper: MemoryRouter });
     expect(

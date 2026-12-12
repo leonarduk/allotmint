@@ -53,6 +53,34 @@ export function savingsVerdictText(
 }
 
 /**
+ * What leaving out the expected lump sums does to the money left at the end,
+ * in one sentence (#12185). Null when the two figures read the same once
+ * formatted, or either balance is unknown.
+ */
+export function lumpSumEndText(
+  t: TFunction,
+  rows: CashflowRow[],
+  without: CashflowRow[],
+  formatMoney: (value: number) => string
+): string | null {
+  const withEnd = savingsOutlook(rows)?.end;
+  const outlook = savingsOutlook(without);
+  if (!withEnd || !outlook) return null;
+  const left = ({ savings, pots, locked }: MoneyLeft) =>
+    formatMoney(savings + pots + locked);
+  const amount = left(outlook.end);
+  const instead = left(withEnd);
+  if (amount === instead) return null;
+  const key =
+    outlook.runOutYear === null ? 'lumpSumsEndLasts' : 'lumpSumsEndRunOut';
+  return t(`pensionForecast.combine.${key}`, {
+    amount,
+    instead,
+    year: outlook.runOutYear,
+  });
+}
+
+/**
  * The sentences behind the headline, for "How this is worked out": the lowest
  * point, when the plan gets tighter than it starts, and the end of the plan,
  * each split into pots and savings. Empty when the money runs out or no balance

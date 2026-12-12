@@ -176,7 +176,9 @@ describe("App", () => {
     });
 
     vi.doMock("@/components/GroupPortfolioView", () => ({
-      GroupPortfolioView: () => <div data-testid="group-portfolio-view" />,
+      GroupPortfolioView: ({ notices }: { notices?: ReactNode }) => (
+        <div data-testid="group-portfolio-view">{notices}</div>
+      ),
     }));
 
     vi.doMock("@/api", async () => {

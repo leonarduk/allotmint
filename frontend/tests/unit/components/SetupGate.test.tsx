@@ -127,6 +127,32 @@ describe('SetupGate', () => {
   });
 });
 
+describe('SetupGate retry', () => {
+  afterEach(cleanup);
+
+  it('does not re-create the owner when only the account call failed', async () => {
+    api.getSetupStatus
+      .mockResolvedValueOnce({ packaged: true, needs_setup: true, owner: null })
+      .mockResolvedValueOnce({ packaged: true, needs_setup: false });
+    api.createOwner.mockResolvedValue({});
+    api.createAccount
+      .mockRejectedValueOnce(new Error('disk full'))
+      .mockResolvedValueOnce({});
+    render(
+      <SetupGate>
+        <div>the app</div>
+      </SetupGate>
+    );
+    await userEvent.type(await screen.findByLabelText('Your name'), 'Ada');
+    await userEvent.click(screen.getByRole('button', { name: 'Create account' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('disk full');
+    await userEvent.click(screen.getByRole('button', { name: 'Create account' }));
+    await screen.findByText('the app');
+    expect(api.createOwner).toHaveBeenCalledTimes(1);
+    expect(api.createAccount).toHaveBeenCalledTimes(2);
+  });
+});
+
 describe('ownerSlug', () => {
   it.each([
     ['Ada Lovelace', 'ada-lovelace'],

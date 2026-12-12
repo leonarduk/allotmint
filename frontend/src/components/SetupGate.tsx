@@ -20,7 +20,10 @@ function SetupForm({ existing, onDone }: SetupFormProps) {
   const [currency, setCurrency] = useState<(typeof CURRENCIES)[number]>('GBP');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const resuming = Boolean(existing.owner);
+  // Remembered once created, so a retry after a failed account call does not
+  // POST the owner again (which would 409 forever).
+  const [createdOwner, setCreatedOwner] = useState<string | null>(null);
+  const resuming = Boolean(existing.owner) || createdOwner !== null;
 
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -31,9 +34,11 @@ function SetupForm({ existing, onDone }: SetupFormProps) {
     setSubmitting(true);
     setError(null);
     try {
-      const owner = existing.owner ?? ownerSlug(name);
-      if (!existing.owner) {
+      let owner = existing.owner ?? createdOwner;
+      if (!owner) {
+        owner = ownerSlug(name);
         await createOwner({ owner, full_name: name.trim() });
+        setCreatedOwner(owner);
       }
       await createAccount({ owner, account_type: accountType, currency });
       onDone();

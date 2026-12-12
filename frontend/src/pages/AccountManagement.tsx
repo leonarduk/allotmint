@@ -896,9 +896,17 @@ function TransactionsCard(props: TransactionsCardProps) {
   const { demoReadOnly, reason: disabledReason } = useDemoReadOnly();
   // The ledger records pounds, so a non-sterling account takes no new rows (#11662).
   const noLedger = account !== null && isForeign(account);
+  // Starts closed like Positions; the add and import forms render inside it, so they open it.
+  const [open, setOpen] = useState(false);
+  const openThen = (action: () => void) => () => {
+    setOpen(true);
+    action();
+  };
   return (
     <CollapsibleSection
       className={CARD}
+      open={open}
+      onOpenChange={setOpen}
       title={t("accountManagement.transactions")}
       suffix={account ? ` · ${accountLabel(account)}` : ""}
       actions={
@@ -908,7 +916,7 @@ function TransactionsCard(props: TransactionsCardProps) {
             </button>
             <button
               type="button"
-              onClick={onImport}
+              onClick={openThen(onImport)}
               disabled={!account || noLedger || importing || demoReadOnly}
               title={disabledReason()}
               className={BUTTON}
@@ -917,7 +925,7 @@ function TransactionsCard(props: TransactionsCardProps) {
             </button>
             <button
               type="button"
-              onClick={onAdd}
+              onClick={openThen(onAdd)}
               disabled={!account || noLedger || adding || demoReadOnly}
               title={disabledReason()}
               className={BUTTON}

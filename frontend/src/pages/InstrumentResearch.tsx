@@ -20,6 +20,7 @@ import {
   confirmInstrumentMetadata,
   createInstrumentMetadata,
   getNews,
+  getOwners,
   getScreener,
   listInstrumentMetadata,
   listInstrumentMetadataScan,
@@ -27,7 +28,13 @@ import {
   updateInstrumentMetadata,
   type InstrumentMetadataRefreshResponse,
 } from "../api";
-import type { NewsItem, InstrumentMetadata, ScreenerResult } from "../types";
+import type {
+  NewsItem,
+  InstrumentMetadata,
+  OwnerSummary,
+  ScreenerResult,
+} from "../types";
+import { ownerDisplayName, sanitizeOwners } from "../utils/owners";
 import EmptyState from "../components/EmptyState";
 import { InstrumentSearchBar } from "../components/InstrumentSearchBar";
 import { DeleteSeriesButton } from "../components/DeleteSeriesButton";
@@ -1080,6 +1087,17 @@ export default function InstrumentResearch({ ticker }: InstrumentResearchProps) 
   const instrumentType = metadata.instrumentType || detailInstrumentType || null;
   const displayInstrumentType = instrumentType || "";
   const positions = Array.isArray(detail?.positions) ? detail.positions : [];
+  // Owner names for the positions table; ids are shown until they load.
+  const [owners, setOwners] = useState<OwnerSummary[]>([]);
+  useEffect(() => {
+    let current = true;
+    getOwners()
+      .then((list) => current && setOwners(sanitizeOwners(list)))
+      .catch(() => current && setOwners([]));
+    return () => {
+      current = false;
+    };
+  }, []);
   const instrumentTypeSelectOptions = (() => {
     const entries = new Map<string, string>();
     instrumentTypeOptions.forEach((value) => {
@@ -2014,6 +2032,7 @@ export default function InstrumentResearch({ ticker }: InstrumentResearchProps) 
         ) : (
           <InstrumentPositionsTable
             positions={positions}
+            resolveOwnerName={(o) => ownerDisplayName(owners, o)}
             loading={detailLoading}
             positiveColor={standalonePalette.positive}
             negativeColor={standalonePalette.negative}

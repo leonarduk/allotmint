@@ -224,7 +224,7 @@ describe('plan status (#12071)', () => {
       gaps.querySelector('[data-gap="contributionsBelow"]')
     ).toHaveTextContent('(£1,200.00) are below the plan to date (£3,000.00)');
     expect(gaps.querySelector('[data-gap="unknownCharges"]')).toHaveTextContent(
-      '1 of 1 holdings has no fund charge recorded'
+      "1 of 1 holdings in the planners' accounts has no fund charge recorded"
     );
     // A setup input not recorded links to the setup step that asks for it.
     expect(gaps.querySelector('[data-gap="noStatePension"] a')).toHaveAttribute(

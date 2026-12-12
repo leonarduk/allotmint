@@ -76,7 +76,7 @@ const allTabs = {
   dividends: true,
   tradingcosts: true,
 };
-const owners = [{ owner: 'alex', accounts: ['isa'] }];
+const owners = [{ owner: 'alex', full_name: 'Alex Example', accounts: ['isa'] }];
 const groups = [
   { slug: 'all', name: 'All', members: ['alex', 'joe'] },
   { slug: 'adults', name: 'Adults', members: ['alex'] },
@@ -156,7 +156,7 @@ describe('Portfolio performance page (#12003)', () => {
       scope: { kind: 'owner', owner: 'alex' },
     });
     await screen.findByTestId('over-time');
-    const summary = screen.getByText('Performance Diagnostics – alex');
+    const summary = screen.getByText('Performance Diagnostics – Alex Example');
     expect(screen.queryByTestId('diagnostics')).not.toBeInTheDocument();
 
     fireEvent.click(summary);

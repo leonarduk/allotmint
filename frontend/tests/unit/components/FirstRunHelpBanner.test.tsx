@@ -1,7 +1,8 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import * as api from '@/api';
 import i18n from '@/i18n';
 import {
   FirstRunHelpBanner,
@@ -125,5 +126,28 @@ describe('FirstRunHelpBanner', () => {
     });
 
     expect(screen.queryByRole('region', { name: title() })).toBeNull();
+  });
+
+  describe('with a saved plan (#12190)', () => {
+    const owners = [{ owner: 'alex', full_name: 'Alex', accounts: ['ISA'] }];
+    const renderForOwners = () =>
+      render(<FirstRunHelpBanner owners={owners} />, { wrapper: MemoryRouter });
+
+    it('is not shown', async () => {
+      const read = vi
+        .spyOn(api, 'getPensionSettings')
+        .mockResolvedValue({ retirement_age: 60 });
+      renderForOwners();
+
+      await waitFor(() => expect(read).toHaveBeenCalledWith('alex'));
+      expect(screen.queryByText(title())).not.toBeInTheDocument();
+    });
+
+    it('is shown while nothing is saved', async () => {
+      vi.spyOn(api, 'getPensionSettings').mockResolvedValue({});
+      renderForOwners();
+
+      expect(await screen.findByText(title())).toBeInTheDocument();
+    });
   });
 });

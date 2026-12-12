@@ -93,6 +93,8 @@ export function usePensionSettings(owner: string) {
   }>({ owner: '', settings: {} });
   const [error, setError] = useState<PensionSettingsError | null>(null);
   const [settledOwner, setSettledOwner] = useState('');
+  // Whether the stored copy held anything when it was read; edits do not count.
+  const [storedPlan, setStoredPlan] = useState(false);
   // Counts confirmed saves, for figures the server derives from the inputs.
   const [savedVersion, setSavedVersion] = useState(0);
   const [attempt, setAttempt] = useState(0);
@@ -184,6 +186,7 @@ export function usePensionSettings(owner: string) {
           if (session.settings === body) session.dirty = false;
           report(session, null);
           setSavedVersion((version) => version + 1);
+          if (sessionRef.current === session) setStoredPlan(true);
           session.historyRead = noteSaved(session, changedAt);
         },
         async (ex: unknown) => {
@@ -206,6 +209,7 @@ export function usePensionSettings(owner: string) {
     setState({ owner, settings: session.settings });
     setError(null);
     setSettledOwner('');
+    setStoredPlan(false);
     setSavedChange(null);
     if (!owner) return;
     saveQueue
@@ -216,6 +220,7 @@ export function usePensionSettings(owner: string) {
         session.loaded = true;
         if (sessionRef.current !== session) return flush(session);
         setState({ owner, settings: session.settings });
+        setStoredPlan(hasKeys(saved));
         setSettledOwner(owner);
         // Read before the first save, so that save can be told apart.
         session.historyRead = refreshHistory(session);
@@ -320,6 +325,8 @@ export function usePensionSettings(owner: string) {
     update,
     error,
     loading,
+    /** True once loaded, if this owner has a saved plan, including one saved this visit (#12186). */
+    planSaved: !loading && storedPlan,
     readOnly: demoReadOnly,
     savedVersion,
     history,

@@ -95,11 +95,20 @@ export default function MetricsExplanation() {
     const target = Array.from(root.querySelectorAll<HTMLElement>('[id]')).find(
       (element) => element.id === anchor
     );
-    // The surface already scrolls to anchors that are visible.
-    const wasHidden = Boolean(target?.closest<HTMLElement>('[style*="none"]'));
+    // The surface already scrolls to visible anchors, and a filter the user
+    // typed is only discarded when it is what hides the link's target.
+    let wasHidden = false;
+    for (
+      let el: HTMLElement | null = target ?? null;
+      el && el !== root;
+      el = el.parentElement
+    ) {
+      if (el.style.display === 'none') wasHidden = true;
+    }
+    if (!wasHidden) return;
     setQuery('');
     setContents(applyFilter(root, ''));
-    if (wasHidden) target?.scrollIntoView?.({ block: 'start' });
+    target?.scrollIntoView?.({ block: 'start' });
   }, [anchor]);
 
   const jumpTo = (index: number) => {

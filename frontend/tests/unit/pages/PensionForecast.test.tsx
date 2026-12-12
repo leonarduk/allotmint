@@ -1,5 +1,5 @@
 import "@/setupTests";
-import { render, screen, within, fireEvent, cleanup, waitFor } from "@testing-library/react";
+import { render, screen, within, fireEvent, cleanup, waitFor, act } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { I18nextProvider, initReactI18next } from "react-i18next";
 import { createInstance } from "i18next";
@@ -3035,6 +3035,36 @@ describe("PensionForecast on load (#11869)", () => {
 });
 
 describe("PensionForecast what-if comparison (#11871, #12076)", () => {
+  const RealObserver = window.IntersectionObserver;
+  afterEach(() => {
+    window.IntersectionObserver = RealObserver;
+  });
+
+  /** Keeps the what-if section out of view until the returned call. */
+  function holdWhatIfs() {
+    let show = () => {};
+    window.IntersectionObserver = class {
+      constructor(private callback: IntersectionObserverCallback) {}
+      observe(target: Element) {
+        const fire = () =>
+          this.callback(
+            [{ isIntersecting: true, target } as IntersectionObserverEntry],
+            this as unknown as IntersectionObserver,
+          );
+        if (
+          target.getAttribute("aria-label") === "What if one thing changed?"
+        ) {
+          show = fire;
+        } else {
+          fire();
+        }
+      }
+      unobserve() {}
+      disconnect() {}
+    } as unknown as typeof IntersectionObserver;
+    return () => act(() => show());
+  }
+
   const forecast = {
     forecast: [{ age: 70, income: 10000 }],
     projected_pot_gbp: 100000,
@@ -3046,7 +3076,7 @@ describe("PensionForecast what-if comparison (#11871, #12076)", () => {
     retirement_income_breakdown: null,
   };
 
-  /** Opens the page on a saved plan and presses the comparison button. */
+  /** Opens the page on a saved plan, then scrolls the what-ifs into view. */
   async function compare(
     saved: Record<string, unknown>,
     respond: (args: { investmentGrowthPct?: number }) => unknown = () =>
@@ -3060,11 +3090,10 @@ describe("PensionForecast what-if comparison (#11871, #12076)", () => {
       who === "alex" ? saved : {},
     );
     mockGetPensionForecast.mockImplementation(async (args) => respond(args));
+    const scrollToWhatIfs = holdWhatIfs();
     const { default: PensionForecast } = await import("@/pages/PensionForecast");
     renderWithI18n(<PensionForecast />);
-    const button = await screen.findByRole("button", {
-      name: /compare what-ifs/i,
-    });
+    await screen.findByRole("region", { name: "What if one thing changed?" });
     // The headroom figures forecast other ages on their own; let them finish.
     await waitFor(() =>
       expect(screen.getByTestId("headroom-age")).not.toHaveTextContent(
@@ -3074,9 +3103,9 @@ describe("PensionForecast what-if comparison (#11871, #12076)", () => {
     mockGetPensionForecast.mockClear();
     mockPutPensionSettings.mockClear();
 
-    await userEvent.click(button);
+    scrollToWhatIfs();
 
-    await screen.findByText(/Retiring at 62:|retiring at 62:/);
+    await screen.findByRole("rowheader", { name: /retiring at 62/i });
     return mockGetPensionForecast.mock.calls.map(([args]) => args);
   }
 
@@ -3089,9 +3118,9 @@ describe("PensionForecast what-if comparison (#11871, #12076)", () => {
   it("forecasts each change without saving anything", async () => {
     const asked = await compare({ monthly_savings: 400 });
 
-    expect(screen.getByText(/Retiring at 58:/)).toBeInTheDocument();
+    expect(screen.getByText(/Retiring at 58/)).toBeInTheDocument();
     expect(
-      screen.getByText("Pension investment growth 3% a year instead of 5%:"),
+      screen.getByText("Pension investment growth 3% a year instead of 5%"),
     ).toBeInTheDocument();
     const ages = asked.filter(
       (args) => args.investmentGrowthPct === 5 && args.deathAge === 90,
@@ -3135,11 +3164,11 @@ describe("PensionForecast what-if comparison (#11871, #12076)", () => {
     );
 
     const line = (label: string) =>
-      screen.getByText(label).closest("li")?.textContent;
-    expect(line("Retiring at 60 (your plan):")).toContain(
-      "the money lasts to the end of the plan",
+      screen.getByText(label).closest("tr")?.textContent;
+    expect(line("Retiring at 60 (your plan)")).toContain(
+      "Yes",
     );
-    expect(line("Pension investment growth 3% a year instead of 5%:")).toContain(
+    expect(line("Pension investment growth 3% a year instead of 5%")).toContain(
       "the savings run out",
     );
   });
@@ -3156,7 +3185,7 @@ describe("PensionForecast what-if comparison (#11871, #12076)", () => {
     expect(planned("alex")).toContain(100);
     expect(planned("alex")).not.toContain(95);
     expect(
-      screen.getByText("Each plan runs to at least 95:"),
+      screen.getByText("Each plan runs to at least 95"),
     ).toBeInTheDocument();
     await pastSaveDelay();
     expect(mockPutPensionSettings).not.toHaveBeenCalled();

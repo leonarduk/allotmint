@@ -46,7 +46,6 @@ import {
   moneyAxisProps,
 } from '../lib/chartTheme';
 import PensionIncomeBreakdownTable from './PensionIncomeBreakdownTable';
-import SurvivorWhatIf from './SurvivorWhatIf';
 import EstateNote from './EstateNote';
 import SeverityNote, { type NoteLevel } from './SeverityNote';
 import type { IsaSavings } from '../utils/isaSavings';
@@ -115,9 +114,8 @@ type Props = {
 export type CashflowParts = {
   /** What there is to live on, and how it changes over the years. */
   income: ReactNode;
-  /** Warnings, and the room in the plan beside them. */
+  /** Warnings, and the room in the plan and what-ifs beside them. */
   risks: ReactNode;
-  survivor: ReactNode;
   /** The workings: starting savings, year table and assumptions. */
   detail: ReactNode;
 };
@@ -130,7 +128,6 @@ export default function CombinedPensionCashflow(props: Props) {
         <div className="space-y-4">
           {parts?.income}
           {parts?.risks}
-          {parts?.survivor}
           {parts?.detail}
         </div>
       )}
@@ -173,7 +170,6 @@ export function CashflowSections({
       {children({
         income: <IncomePart {...shared} />,
         risks: <RisksPart {...shared} />,
-        survivor: <SurvivorPart {...shared} />,
         detail: <DetailPart {...shared} />,
       })}
     </>
@@ -296,29 +292,6 @@ function RisksPart({ people, rows, besideVerdict }: PartProps) {
       <Warnings rows={rows} people={people} />
       {besideVerdict}
     </div>
-  );
-}
-
-function SurvivorPart({
-  people,
-  targetAnnual,
-  budget,
-  isas,
-  drawdown = DEFAULT_DRAWDOWN,
-  savingsGrowthPct,
-  formatMoney,
-}: PartProps) {
-  if (people.length < 2) return null;
-  return (
-    <SurvivorWhatIf
-      people={people}
-      targetAnnual={targetAnnual}
-      budget={budget}
-      isas={isas}
-      drawdown={drawdown}
-      savingsGrowthPct={savingsGrowthPct}
-      formatMoney={formatMoney}
-    />
   );
 }
 

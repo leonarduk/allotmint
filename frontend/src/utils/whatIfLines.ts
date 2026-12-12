@@ -11,13 +11,13 @@ import {
   SPENDING_CHANGE,
   whatIfCashflow,
   whatIfOutcome,
+  type WhatIfOutcome,
   type WhatIfPlan,
 } from './pensionWhatIf';
-import { whatIfOutcomeText } from '../lib/whatIfOutcomeText';
 
 /**
- * The "what if one thing changed?" lines (#11871, #12076, #12121): which forecasts they
- * need and how each is worded. Pension Forecast and the plan summary (#12100)
+ * The "what if one thing changed?" rows (#11871, #12076, #12121): which forecasts they
+ * need and what each table cell says (#12189). Pension Forecast and the plan summary (#12100)
  * both build them here, so the two cannot disagree.
  */
 
@@ -63,13 +63,24 @@ export type WhatIfSource = {
   longerPlan?: LongerPlan;
 };
 
-export type WhatIfLine = { id: string; label: string; text: string };
+/** A table row: either three figures, or a note that there is nothing to try. */
+export type WhatIfLine = { id: string; label: string } & (
+  | { note: string }
+  | { lasts: string; left: string; difference: string }
+);
+
+type Outcome = WhatIfOutcome | 'failed';
 
 type Describe = (
   people: Changed,
   spendingFactor?: number,
   retirementPotFactor?: number
-) => string;
+) => Outcome;
+
+type Row = { id: string; label: string } & (
+  | { note: string }
+  | { outcome: Outcome }
+);
 
 type FormatMoney = (value: number) => string;
 
@@ -124,7 +135,7 @@ function ageLines(
   plan: WhatIfPlan,
   ages: FetchedWhatIfs['ages'],
   describe: Describe
-): WhatIfLine[] {
+): Row[] {
   const [owner] = plan.people;
   // Only the first person's age moves, so with a partner every line says whose.
   const named = plan.people.length > 1 ? 'Named' : '';
@@ -134,12 +145,12 @@ function ageLines(
     {
       id: 'plan',
       label: label('atChosen', owner.forecast.retirement_age),
-      text: describe(plan.people),
+      outcome: describe(plan.people),
     },
     ...ages.map(({ age, people }) => ({
       id: `age-${age}`,
       label: label('atAge', age),
-      text: describe(people),
+      outcome: describe(people),
     })),
   ];
 }
@@ -148,7 +159,7 @@ function spendingLines(
   t: TFunction,
   people: CashflowPerson[],
   describe: Describe
-): WhatIfLine[] {
+): Row[] {
   const percent = Math.round(SPENDING_CHANGE * 100);
   return [
     { key: 'spendingLower', factor: 1 - SPENDING_CHANGE },
@@ -156,7 +167,7 @@ function spendingLines(
   ].map(({ key, factor }) => ({
     id: key,
     label: t(`pensionForecast.compare.${key}`, { percent }),
-    text: describe(people, factor),
+    outcome: describe(people, factor),
   }));
 }
 
@@ -165,15 +176,12 @@ function lumpSumLine(
   plan: WhatIfPlan,
   today: Date,
   describe: Describe
-): WhatIfLine {
-  const entered = lumpSumCount(plan.people, whatIfCashflow(plan, today)) > 0;
-  return {
-    id: 'noLumpSums',
-    label: t('pensionForecast.compare.noLumpSums'),
-    text: entered
-      ? describe(withoutLumpSums(plan.people))
-      : t('pensionForecast.compare.noLumpSumsEntered'),
-  };
+): Row {
+  const id = 'noLumpSums';
+  const label = t('pensionForecast.compare.noLumpSums');
+  return lumpSumCount(plan.people, whatIfCashflow(plan, today)) > 0
+    ? { id, label, outcome: describe(withoutLumpSums(plan.people)) }
+    : { id, label, note: t('pensionForecast.compare.noLumpSumsEntered') };
 }
 
 function longerPlanLines(
@@ -181,12 +189,12 @@ function longerPlanLines(
   people: CashflowPerson[],
   longer: FetchedWhatIfs['longer'],
   describe: Describe
-): WhatIfLine[] {
+): Row[] {
   const key = people.length > 1 ? 'longerPlanBoth' : 'longerPlan';
   return longer.map(({ age, people: changed }) => ({
     id: `plan-to-${age}`,
     label: t(`pensionForecast.compare.${key}`, { age }),
-    text: describe(changed),
+    outcome: describe(changed),
   }));
 }
 
@@ -194,13 +202,13 @@ function potFallLine(
   t: TFunction,
   people: CashflowPerson[],
   describe: Describe
-): WhatIfLine {
+): Row {
   return {
     id: 'potFall',
     label: t('pensionForecast.compare.potFall', {
       percent: Math.round(POT_FALL * 100),
     }),
-    text: describe(people, undefined, 1 - POT_FALL),
+    outcome: describe(people, undefined, 1 - POT_FALL),
   };
 }
 
@@ -209,20 +217,84 @@ function growthLine(
   lowerGrowth: LowerGrowth | undefined,
   people: Changed | null,
   describe: Describe
-): WhatIfLine {
+): Row {
   if (!lowerGrowth || people === null) {
     return {
       id: 'growth',
       label: t('pensionForecast.compare.growthLowestLabel'),
-      text: t('pensionForecast.compare.growthLowest'),
+      note: t('pensionForecast.compare.growthLowest'),
     };
   }
   const { from, to } = lowerGrowth;
   return {
     id: 'growth',
     label: t('pensionForecast.compare.growth', { from, to }),
-    text: describe(people),
+    outcome: describe(people),
   };
+}
+
+/** "Does the money last?" in the words of one cell. */
+function lastsText(
+  t: TFunction,
+  outcome: Outcome,
+  formatMoney: FormatMoney
+): string {
+  if (outcome === 'failed') return t('pensionForecast.compare.notForecast');
+  const { runOutYear, lowest, usedUpYear, thin, ages } = outcome;
+  if (runOutYear === undefined) return t('pensionForecast.compare.notKnown');
+  if (runOutYear !== null) {
+    return t('pensionForecast.compare.noRunsOut', {
+      year: runOutYear,
+      ages,
+      lowest: formatMoney(lowest ?? 0),
+    });
+  }
+  if (thin) return t('pensionForecast.compare.yesThin');
+  return usedUpYear === null
+    ? t('pensionForecast.compare.yes')
+    : t('pensionForecast.compare.yesUsedUp', { year: usedUpYear });
+}
+
+/** What is left at the end; null unless the money lasts that far. */
+const leftAtEnd = (outcome: Outcome | undefined) =>
+  outcome && outcome !== 'failed' && outcome.runOutYear === null
+    ? outcome.left
+    : null;
+
+function differenceText(
+  t: TFunction,
+  left: number,
+  planLeft: number,
+  formatMoney: FormatMoney
+): string {
+  const size = formatMoney(Math.abs(left - planLeft));
+  if (size === formatMoney(0)) return t('pensionForecast.compare.same');
+  return `${left > planLeft ? '+' : '−'}${size}`;
+}
+
+/** The rows as cells; the first is the plan the others are measured from. */
+function toLines(
+  t: TFunction,
+  rows: Row[],
+  formatMoney: FormatMoney
+): WhatIfLine[] {
+  const [first] = rows;
+  const planLeft = leftAtEnd('outcome' in first ? first.outcome : undefined);
+  return rows.map((row, index) => {
+    if ('note' in row) return row;
+    const { id, label, outcome } = row;
+    const left = leftAtEnd(outcome);
+    return {
+      id,
+      label,
+      lasts: lastsText(t, outcome, formatMoney),
+      left: left === null ? '—' : formatMoney(left),
+      difference:
+        index === 0 || left === null || planLeft === null
+          ? '—'
+          : differenceText(t, left, planLeft, formatMoney),
+    };
+  });
 }
 
 /** Every what-if line for the plan, in the order they are shown. */
@@ -235,16 +307,16 @@ export function whatIfLines(
 ): WhatIfLine[] {
   const today = new Date();
   const describe: Describe = (changed, spendingFactor, retirementPotFactor) => {
-    if (changed === 'failed') return t('pensionForecast.compare.failed');
+    if (changed === 'failed') return 'failed';
     const rows = whatIfCashflow(
       { ...plan, people: changed },
       today,
       spendingFactor,
       retirementPotFactor
     );
-    return whatIfOutcomeText(t, whatIfOutcome(changed, rows), formatMoney);
+    return whatIfOutcome(changed, rows);
   };
-  return [
+  const rows: Row[] = [
     ...ageLines(t, plan, fetched.ages, describe),
     ...spendingLines(t, plan.people, describe),
     lumpSumLine(t, plan, today, describe),
@@ -252,4 +324,5 @@ export function whatIfLines(
     ...longerPlanLines(t, plan.people, fetched.longer, describe),
     potFallLine(t, plan.people, describe),
   ];
+  return toLines(t, rows, formatMoney);
 }

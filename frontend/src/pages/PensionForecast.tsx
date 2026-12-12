@@ -44,6 +44,7 @@ import GlossaryTerm from "../components/GlossaryTerm";
 import ContributionControl, { TaperWarning } from "../components/ContributionControl";
 import PensionIncomeBreakdownTable from "../components/PensionIncomeBreakdownTable";
 import PartTimeWhatIf from "../components/PartTimeWhatIf";
+import SurvivorWhatIf from "../components/SurvivorWhatIf";
 import PensionContributionGapNote from "../components/PensionContributionGapNote";
 import PensionLoadError from "../components/PensionLoadError";
 import ContributionStartField from "../components/ContributionStartField";
@@ -1024,6 +1025,7 @@ export default function PensionForecast() {
             formatExact: (value) => currencyFormatter.format(value),
             besideVerdict: (
               !stale && (
+              <>
                 <PlanHeadroom
                   key={forecastKey}
                   people={combined.people}
@@ -1040,6 +1042,62 @@ export default function PensionForecast() {
                   }
                   formatMoney={formatProjectedMoney}
                 />
+                <RetirementAgeComparison
+                  key={`what-ifs-${forecastKey}`}
+                  people={combined.people}
+                  targetAnnual={combined.targetAnnual}
+                  budget={combined.budget}
+                  isas={combined.isas}
+                  drawdown={drawdown}
+                  savingsGrowthPct={settings.savings_growth_pct}
+                  currentAge={combined.people[0].forecast.current_age}
+                  deathAge={deathAge}
+                  forecastAt={requestOwnForecast}
+                  personFrom={(forecast) => cashflowPerson(owner, forecast, settings)}
+                  lowerGrowth={
+                    lowerCareerPath && {
+                      from: selectedCareerPath.investmentGrowthPct,
+                      to: lowerCareerPath.investmentGrowthPct,
+                      load: () =>
+                        peopleWith(lowerCareerPath.investmentGrowthPct),
+                    }
+                  }
+                  longerPlan={{
+                    until: partner
+                      ? Math.min(
+                          deathAge,
+                          partnerPlan.settings.death_age ?? DEFAULT_DEATH_AGE,
+                        )
+                      : deathAge,
+                    load: (age) =>
+                      peopleWith(selectedCareerPath.investmentGrowthPct, age),
+                  }}
+                  formatMoney={formatProjectedMoney}
+                >
+                  {combined.people.length > 1 && (
+                    <SurvivorWhatIf
+                      key={`survivor-${forecastKey}`}
+                      people={combined.people}
+                      targetAnnual={combined.targetAnnual}
+                      budget={combined.budget}
+                      isas={combined.isas}
+                      drawdown={drawdown}
+                      savingsGrowthPct={settings.savings_growth_pct}
+                      formatMoney={formatProjectedMoney}
+                    />
+                  )}
+                  <PartTimeWhatIf
+                    key={`part-time-${forecastKey}`}
+                    people={combined.people}
+                    targetAnnual={combined.targetAnnual}
+                    budget={combined.budget}
+                    isas={combined.isas}
+                    drawdown={drawdown}
+                    savingsGrowthPct={settings.savings_growth_pct}
+                    formatMoney={(value) => currencyFormatter.format(value)}
+                  />
+                </RetirementAgeComparison>
+              </>
               )
             ),
           }
@@ -1179,53 +1237,6 @@ export default function PensionForecast() {
                   summary={t("pensionForecast.results.risks.summary")}
                 >
                   {cashflow?.risks}
-                  {combined && !stale && (
-                    <RetirementAgeComparison
-                      key={forecastKey}
-                      people={combined.people}
-                      targetAnnual={combined.targetAnnual}
-                      budget={combined.budget}
-                      isas={combined.isas}
-                      drawdown={drawdown}
-                      savingsGrowthPct={settings.savings_growth_pct}
-                      currentAge={combined.people[0].forecast.current_age}
-                      deathAge={deathAge}
-                      forecastAt={requestOwnForecast}
-                      personFrom={(forecast) => cashflowPerson(owner, forecast, settings)}
-                      lowerGrowth={
-                        lowerCareerPath && {
-                          from: selectedCareerPath.investmentGrowthPct,
-                          to: lowerCareerPath.investmentGrowthPct,
-                          load: () =>
-                            peopleWith(lowerCareerPath.investmentGrowthPct),
-                        }
-                      }
-                      longerPlan={{
-                        until: partner
-                          ? Math.min(
-                              deathAge,
-                              partnerPlan.settings.death_age ?? DEFAULT_DEATH_AGE,
-                            )
-                          : deathAge,
-                        load: (age) =>
-                          peopleWith(selectedCareerPath.investmentGrowthPct, age),
-                      }}
-                      formatMoney={formatProjectedMoney}
-                    />
-                  )}
-                  {combined && !stale && (
-                    <PartTimeWhatIf
-                      key={`part-time-${forecastKey}`}
-                      people={combined.people}
-                      targetAnnual={combined.targetAnnual}
-                      budget={combined.budget}
-                      isas={combined.isas}
-                      drawdown={drawdown}
-                      savingsGrowthPct={settings.savings_growth_pct}
-                      formatMoney={(value) => currencyFormatter.format(value)}
-                    />
-                  )}
-                  {cashflow?.survivor}
                 </ResultSection>
               )}
             </div>

@@ -1678,3 +1678,93 @@ def test_transaction_update_model_excludes_bot_only_fields():
     assert "estimated" not in transactions.TransactionUpdate.model_fields
     assert "attribution_only" not in transactions.TransactionUpdate.model_fields
     assert transactions._BOT_ONLY_FIELDS.isdisjoint(transactions.TransactionUpdate.model_fields)
+
+
+def _cash_payload(**overrides):
+    payload = {
+        "owner": "alice",
+        "account": "ISA",
+        "date": "2024-05-01",
+        "type": "DEPOSIT",
+        "amount_minor": 500000,
+        "reason": "Move from other ISA",
+    }
+    payload.update(overrides)
+    return payload
+
+
+def _stored_rows(tmp_path):
+    return json.loads((tmp_path / "alice" / "isa_transactions.json").read_text())["transactions"]
+
+
+def test_create_cash_transaction_stores_kind(tmp_path, monkeypatch):
+    # #12197: a deposit can be saved as an ISA transfer in rather than a subscription.
+    client = _make_client(tmp_path, monkeypatch)
+    resp = client.post("/transactions", json=_cash_payload(kind="isa_transfer_in"))
+    assert resp.status_code == 201
+    assert resp.json()["kind"] == "isa_transfer_in"
+    assert _stored_rows(tmp_path)[0]["kind"] == "isa_transfer_in"
+
+
+def test_create_cash_transaction_without_kind_stores_none(tmp_path, monkeypatch):
+    client = _make_client(tmp_path, monkeypatch)
+    assert client.post("/transactions", json=_cash_payload()).status_code == 201
+    assert "kind" not in _stored_rows(tmp_path)[0]
+
+
+def test_create_transaction_rejects_unknown_kind(tmp_path, monkeypatch):
+    client = _make_client(tmp_path, monkeypatch)
+    resp = client.post("/transactions", json=_cash_payload(kind="new_subscription"))
+    assert resp.status_code == 422
+    assert not list((tmp_path / "alice").glob("*_transactions.json"))
+
+
+def test_create_trade_rejects_kind(tmp_path, monkeypatch):
+    client = _make_client(tmp_path, monkeypatch)
+    resp = client.post("/transactions", json=_valid_payload(kind="isa_subscription"))
+    assert resp.status_code == 422
+
+
+def test_update_cash_transaction_sets_and_keeps_kind(tmp_path, monkeypatch):
+    client = _make_client(tmp_path, monkeypatch)
+    created = client.post("/transactions", json=_cash_payload()).json()
+    body = {"owner": "alice", "account": "ISA", "reason": "Move from other ISA", "amount_minor": 500000}
+    changed = client.put(f"/transactions/{created['id']}", json={**body, "kind": "isa_transfer_in"})
+    assert changed.status_code == 200
+    assert changed.json()["kind"] == "isa_transfer_in"
+    # An edit that omits the kind must not reclassify the row.
+    kept = client.put(f"/transactions/{created['id']}", json={**body, "amount_minor": 600000})
+    assert kept.status_code == 200
+    assert kept.json()["kind"] == "isa_transfer_in"
+    assert _stored_rows(tmp_path)[0]["kind"] == "isa_transfer_in"
+
+
+def test_update_trade_rejects_kind(tmp_path, monkeypatch):
+    client = _make_client(tmp_path, monkeypatch)
+    created = client.post("/transactions", json=_valid_payload()).json()
+    resp = client.put(f"/transactions/{created['id']}", json=_valid_payload(kind="isa_subscription"))
+    assert resp.status_code == 422
+
+
+def test_update_cash_transaction_clears_kind_only_when_explicitly_null(tmp_path, monkeypatch):
+    client = _make_client(tmp_path, monkeypatch)
+    created = client.post("/transactions", json=_cash_payload(kind="isa_transfer_in")).json()
+    body = {"owner": "alice", "account": "ISA", "reason": "Move from other ISA", "amount_minor": 500000}
+    assert client.put(f"/transactions/{created['id']}", json=body).json()["kind"] == "isa_transfer_in"
+    cleared = client.put(f"/transactions/{created['id']}", json={**body, "kind": None})
+    assert cleared.status_code == 200
+    assert "kind" not in cleared.json()
+    assert "kind" not in _stored_rows(tmp_path)[0]
+
+
+def test_create_rejects_kind_that_does_not_fit_account_or_type(tmp_path, monkeypatch):
+    client = _make_client(tmp_path, monkeypatch)
+    assert client.post("/transactions", json=_cash_payload(account="gia", kind="isa_transfer_in")).status_code == 422
+    assert client.post("/transactions", json=_cash_payload(kind="personal_contribution")).status_code == 422
+    assert (
+        client.post("/transactions", json=_cash_payload(type="WITHDRAWAL", kind="isa_subscription")).status_code == 422
+    )
+    assert (
+        client.post("/transactions", json=_cash_payload(account="sipp", kind="personal_contribution")).status_code
+        == 201
+    )

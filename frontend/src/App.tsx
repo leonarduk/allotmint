@@ -36,6 +36,7 @@ import Support from './pages/Support';
 import ScenarioTester from './pages/ScenarioTester';
 import BackendUnavailableCard from './components/BackendUnavailableCard';
 import DisabledFeature from './components/DisabledFeature';
+import NotFoundPage from './components/NotFoundPage';
 import AccountManagement from './pages/AccountManagement';
 import Reports from './pages/Reports';
 import ReportTemplateCreator from './pages/ReportTemplateCreator';
@@ -49,6 +50,7 @@ import Alerts from './pages/Alerts';
 import { sanitizeOwners, pickDefaultOwner } from './utils/owners';
 import {
   deriveModeFromLocation,
+  isUnknownRoute,
   legacyRedirectPath,
   readRouteScopeQuery,
 } from './routes/registry';
@@ -151,6 +153,8 @@ export default function App({ onLogout }: AppProps) {
   );
 
   const scopeQuery = readRouteScopeQuery(location.search);
+  // First path segment matches no page: show a not-found page, keep the URL (#12200).
+  const isNotFoundRoute = isUnknownRoute(location.pathname);
   // Sub-page of the Target tab for assigning asset classes (#9495).
   const isClassifyRoute = location.pathname === '/strategy/classify';
   // Holdings-entry sub-screen of the Transactions tab.
@@ -268,15 +272,14 @@ export default function App({ onLogout }: AppProps) {
     const scopeQuery = readRouteScopeQuery(location.search);
     const newMode = deriveModeFromLocation(location.pathname, location.search);
 
+    if (isUnknownRoute(location.pathname)) {
+      return;
+    }
+
     const isDisabled =
       tabs[newMode] === false || disabledTabs?.includes(newMode);
     if (isDisabled) {
       setMode(newMode);
-      return;
-    }
-    if (newMode === 'movers' && location.pathname !== '/movers') {
-      setMode('movers');
-      navigate('/movers', { replace: true });
       return;
     }
     setMode(newMode);
@@ -419,6 +422,7 @@ export default function App({ onLogout }: AppProps) {
     if (nextPath) {
       navigate(nextPath, { replace: true });
     }
+    if (isNotFoundRoute) return;
     if (mode === 'instrument' && !selectedGroup && groups.length && !readRouteScopeQuery(location.search).owner) {
       const slug = groups[0].slug;
       setSelectedGroup(slug);
@@ -439,6 +443,7 @@ export default function App({ onLogout }: AppProps) {
       }
     }
   }, [
+    isNotFoundRoute,
     mode,
     selectedOwner,
     selectedGroup,
@@ -501,6 +506,20 @@ export default function App({ onLogout }: AppProps) {
     emptyComplianceOwners;
 
   const renderMainContent = () => {
+    if (isNotFoundRoute) {
+      return (
+        <>
+          <AppHeader
+            selectedOwner={selectedOwner}
+            selectedGroup={selectedGroup}
+            onLogout={onLogout ? handleLogout : undefined}
+            lastRefresh={lastRefresh}
+          />
+          <NotFoundPage />
+        </>
+      );
+    }
+
     const isDisabled =
       configLoaded &&
       (tabs[mode] === false || disabledTabs?.includes(mode));
@@ -624,13 +643,21 @@ export default function App({ onLogout }: AppProps) {
 
         {/* MERGED OWNER/GROUP PORTFOLIO VIEW */}
         {(mode === 'owner' || mode === 'group') && portfolioGroupSlug && (
-          <>
-            <ComplianceWarnings
-              owners={portfolioComplianceOwners}
-              ownerNames={ownerDisplayNames}
-            />
-            <GroupPortfolioView slug={portfolioGroupSlug} owners={owners} />
-          </>
+          <GroupPortfolioView
+            slug={portfolioGroupSlug}
+            owners={owners}
+            ownersPending={
+              !ownersReq.error &&
+              owners.length === 0 &&
+              (!ownersReq.data || sanitizeOwners(ownersReq.data).length > 0)
+            }
+            notices={
+              <ComplianceWarnings
+                owners={portfolioComplianceOwners}
+                ownerNames={ownerDisplayNames}
+              />
+            }
+          />
         )}
 
         {/* PORTFOLIO PERFORMANCE: over time, risk vs return and dividends */}

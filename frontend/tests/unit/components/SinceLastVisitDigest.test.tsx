@@ -135,15 +135,15 @@ describe('SinceLastVisitDigest', () => {
       act(() =>
         publishPlanVerdictChange({
           since: '2026-11-01',
-          previous: { run_out_year: 2061, end_year: 2065, lowest_balance_gbp: -2_400 },
-          current: { run_out_year: null, end_year: 2065, lowest_balance_gbp: 1_100 },
+          previous: { run_out_year: 2061, end_year: 2065, lowest_money_gbp: 0 },
+          current: { run_out_year: null, end_year: 2065, lowest_money_gbp: 3_500 },
           change_gbp: 3_500,
           parts_gbp: { time: 0, ledger: 1_000, markets: 3_000, spending: -500, assumptions: 0 },
         })
       );
       const line = await screen.findByTestId('since-last-visit-plan');
       expect(card).toContainElement(line);
-      expect(line).toHaveTextContent('the savings last to 2065');
+      expect(line).toHaveTextContent('the money lasts to 2065');
       expect(line).toHaveTextContent('the savings run out in 2061');
       expect(line).toHaveTextContent(
         'changed by +£3,500: contributions and withdrawals +£1,000, markets +£3,000, spending changes -£500.'
@@ -155,7 +155,7 @@ describe('SinceLastVisitDigest', () => {
       render(<SinceLastVisitDigest slug="family" accounts={accounts} />);
       await screen.findByRole('region', { name: title() });
 
-      const same = { run_out_year: null, end_year: 2065, lowest_balance_gbp: 1_100 };
+      const same = { run_out_year: null, end_year: 2065, lowest_money_gbp: 1_100 };
       act(() =>
         publishPlanVerdictChange({
           since: '2026-11-01',
@@ -167,7 +167,9 @@ describe('SinceLastVisitDigest', () => {
       );
       const line = await screen.findByTestId('since-last-visit-plan');
       expect(line).toHaveTextContent(/^Retirement plan unchanged since /);
-      expect(line).toHaveTextContent('the savings last to 2065, with a lowest balance of £1,100.');
+      expect(line).toHaveTextContent(
+        'the money lasts to 2065, with £1,100 that can be drawn, before any tax, from pension pots and savings at the lowest point.'
+      );
       expect(line).not.toHaveTextContent('changed by');
     });
 

@@ -110,17 +110,10 @@ export default function SurvivorWhatIf(props: Props) {
   };
 
   return (
-    <section
-      aria-labelledby="survivor-whatif-heading"
-      data-testid="survivor-whatif"
-      className="space-y-2 rounded-2xl bg-[var(--surface-card-bg)] p-4 text-sm shadow-sm"
-    >
-      <h3
-        id="survivor-whatif-heading"
-        className="text-lg font-semibold text-[var(--surface-card-color)]"
-      >
+    <details data-testid="survivor-whatif" className="space-y-2 border-t border-[var(--surface-card-border)] pt-2">
+      <summary className="cursor-pointer text-sm font-semibold text-[var(--surface-card-color)]">
         {t('pensionForecast.survivor.heading')}
-      </h3>
+      </summary>
       <p className="text-xs text-[var(--surface-muted-color)]">
         {t('pensionForecast.survivor.helper')}
       </p>
@@ -187,6 +180,6 @@ export default function SurvivorWhatIf(props: Props) {
           </p>
         </div>
       )}
-    </section>
+    </details>
   );
 }

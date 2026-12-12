@@ -186,7 +186,7 @@ def test_unknown_owner_and_access_denied(client, monkeypatch):
 def stress_calls(monkeypatch):
     calls = []
 
-    def fake(owner, event, horizons, accounts_root):
+    def fake(owner, event, horizons, accounts_root, scenarios=None):
         calls.append((owner, event, horizons, accounts_root))
         return {"strategies": [], "portfolio": None}
 

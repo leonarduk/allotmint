@@ -399,3 +399,44 @@ describe('StrategyStressPanel risk-factor filter (#10575)', () => {
     );
   });
 });
+
+describe('StrategyStressPanel saved scenarios (#12206)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockGetEvents.mockResolvedValue([{ id: 'covid', name: 'Covid crash' }]);
+  });
+
+  it('lists saved scenarios flagged hypothetical and sends their ids (#12206)', async () => {
+    mockRunStrategyStress.mockResolvedValue({
+      ...RESULT,
+      scenarios: [
+        {
+          id: 'scn-1',
+          name: 'Sell X',
+          hypothetical: true,
+          baseline_total_value_gbp: 500,
+          horizons: { '1m': horizon(-9), '1y': horizon(4) },
+        },
+      ],
+    });
+    render(
+      <MemoryRouter>
+        <StrategyStressPanel owner="alex" scenarioIds={['scn-1']} />
+      </MemoryRouter>
+    );
+    const select = await screen.findByRole('combobox', { name: 'Event' });
+    await screen.findByRole('option', { name: 'Covid crash' });
+    fireEvent.change(select, { target: { value: 'covid' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Run stress test' }));
+
+    const row = await screen.findByTestId('stress-scenario-row');
+    expect(row).toHaveTextContent('Sell X');
+    expect(row).toHaveTextContent('Hypothetical saved scenario');
+    expect(row).toHaveTextContent('-9.00%');
+    expect(mockRunStrategyStress).toHaveBeenCalledWith('alex', {
+      event_id: 'covid',
+      horizons: ['1m', '3m', '1y'],
+      scenario_ids: ['scn-1'],
+    });
+  });
+});

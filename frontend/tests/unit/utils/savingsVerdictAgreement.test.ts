@@ -1,7 +1,10 @@
 import { createInstance } from 'i18next';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { savingsVerdictText } from '@/lib/savingsVerdictText';
+import {
+  savingsVerdictDetail,
+  savingsVerdictText,
+} from '@/lib/savingsVerdictText';
 import en from '@/locales/en/translation.json';
 import type { CashflowPerson } from '@/utils/pensionCashflow';
 import { whatIfCashflow, type WhatIfPlan } from '@/utils/pensionWhatIf';
@@ -70,32 +73,37 @@ function bothWordings(input: WhatIfPlan) {
     undefined,
     money
   );
-  return { verdict, line: line.text };
+  if ('note' in line) throw new Error('the plan row has no figures');
+  return { verdict, line };
 }
 
 describe('Forecast verdict and what-if line agree (#12119)', () => {
   it.each([
-    ['the money lasts', plan(90000, 0), 'the money lasts to'],
-    ['there is little margin', plan(72500, 0), 'little or no margin'],
+    ['the money lasts', plan(90000, 0), 'the money lasts to', 'Yes'],
+    [
+      'there is little margin',
+      plan(72500, 0),
+      'little or no margin',
+      'little or no margin',
+    ],
     [
       'savings are used up',
       plan(6000, 500000),
       'Savings are used up at the end of 2026 and pensions pay the rest',
+      'savings used up in 2026',
     ],
-  ])('says the same when %s', (_, input, phrase) => {
+  ])('says the same when %s', (_, input, phrase, cell) => {
     const { verdict, line } = bothWordings(input);
 
     expect(verdict.toLowerCase()).toContain(phrase.toLowerCase());
-    expect(line.toLowerCase()).toContain(phrase.toLowerCase());
-    const figures = line.match(/£\d+\.\d\d/g)!;
-    expect(figures).toHaveLength(2);
-    figures.forEach((figure) => expect(verdict).toContain(figure));
+    expect(line.lasts.toLowerCase()).toContain(cell.toLowerCase());
+    expect(verdict).toContain(line.left);
   });
 
   it('says the same when the savings run out', () => {
     const { verdict, line } = bothWordings(plan(100, 0));
     expect(verdict).toContain('the savings run out in 2026');
-    expect(line).toContain('the savings run out in 2026');
+    expect(line.lasts).toContain('the savings run out in 2026');
   });
 });
 
@@ -109,5 +117,38 @@ describe('drawablePot (#12119)', () => {
     }
     expect(rows.some((row) => row.year < 2029)).toBe(true);
     expect(rows.some((row) => row.year >= 2029)).toBe(true);
+  });
+});
+
+describe('verdict headline and working (#12184)', () => {
+  const read = (input: WhatIfPlan) => {
+    const rows = whatIfCashflow(input, new Date());
+    return {
+      headline: savingsVerdictText(i18n.t, rows, input.people, money)!,
+      detail: savingsVerdictDetail(i18n.t, rows, money).join(' '),
+    };
+  };
+
+  it('gives a working household one end figure and no lowest point', () => {
+    const worker = retiree(100000, 63);
+    worker.forecast.retirement_age = 63;
+    const { headline, detail } = read({
+      ...plan(90000, 100000),
+      people: [worker],
+    });
+
+    expect(headline.match(/£/g)).toHaveLength(1);
+    expect(headline).not.toContain('lowest point');
+    expect(headline).not.toContain('pension pots');
+    expect(detail).not.toContain('lowest point');
+    expect(detail).toContain('in pension pots (before any tax)');
+  });
+
+  it('keeps the lowest point of a retired household in the working', () => {
+    const { headline, detail } = read(plan(90000, 0));
+
+    expect(headline.match(/£/g)).toHaveLength(1);
+    expect(headline).not.toContain('lowest point');
+    expect(detail).toContain('The lowest point is the end of the plan');
   });
 });

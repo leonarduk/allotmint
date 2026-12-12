@@ -9,6 +9,7 @@ import type {
   TradingCostTotals,
 } from '../tradingCostTypes';
 import { AccountLink } from './AccountLink';
+import ExportCsvButton from './ExportCsvButton';
 import { withNode } from '../utils/accountSentences';
 
 type Props = { report: TradingCostReport };
@@ -127,8 +128,7 @@ export function TotalsSection({ report }: Props) {
     'total',
     'costPct',
   ].map((key) => t(`tradingCosts.columns.${key}`));
-  const cells = (label: React.ReactNode, row: TradingCostTotals) => [
-    label,
+  const figures = (row: TradingCostTotals) => [
     row.trades,
     row.trades_without_fees,
     amount(row.dealing_gbp),
@@ -137,6 +137,15 @@ export function TotalsSection({ report }: Props) {
     amount(row.total_gbp),
     costPct(row.cost_pct),
   ];
+  const cells = (label: React.ReactNode, row: TradingCostTotals) => [
+    label,
+    ...figures(row),
+  ];
+  const csvRows = [
+    ...report.by_year.map((row) => [row.year, ...figures(row)]),
+    ...report.by_account.map((row) => [row.account_label, ...figures(row)]),
+    [t('tradingCosts.totals.all'), ...figures(report.totals)],
+  ];
   return (
     <section aria-labelledby="trading-costs-totals">
       <h3 id="trading-costs-totals">{t('tradingCosts.totals.title')}</h3>
@@ -144,6 +153,12 @@ export function TotalsSection({ report }: Props) {
       <p>
         <strong>{t('tradingCosts.spread')}</strong>
       </p>
+      <ExportCsvButton
+        filename="trading-costs-totals"
+        label={t('tradingCosts.totals.title')}
+        headers={headings}
+        rows={csvRows}
+      />
       <Table headings={headings}>
         {report.by_year.map((row) => (
           <Row key={row.year} cells={cells(row.year, row)} />
@@ -356,43 +371,67 @@ export function TradesSection({ report }: Props) {
     'costPct',
     'ownTariff',
   ].map((key) => t(`tradingCosts.columns.${key}`));
+  const unknown = t('tradingCosts.unknown');
+  const ownTariff = (trade: TradingCostReport['trades'][number]) =>
+    trade.own_tariff.reason
+      ? t(`tradingCosts.reasons.${trade.own_tariff.reason}`)
+      : t('tradingCosts.trades.ownTariff', {
+          expected: amount(trade.own_tariff.expected_gbp),
+          difference: amount(trade.own_tariff.difference_gbp),
+        });
+  const csvRows = report.trades.map((trade) => [
+    trade.date ?? unknown,
+    trade.account_label,
+    trade.type,
+    trade.ticker ?? trade.name ?? unknown,
+    amount(trade.consideration_gbp),
+    amount(trade.dealing_gbp),
+    amount(trade.stamp_duty_gbp),
+    amount(trade.fx_charge_gbp),
+    amount(trade.total_gbp),
+    costPct(trade.cost_pct),
+    ownTariff(trade),
+  ]);
   return (
     <section aria-labelledby="trading-costs-trades">
       <h3 id="trading-costs-trades">{t('tradingCosts.trades.title')}</h3>
       {report.trades.length === 0 ? (
         <p>{t('tradingCosts.trades.none')}</p>
       ) : (
-        <Table headings={headings}>
-          {report.trades.map((trade, index) => (
-            <Row
-              key={index}
-              cells={[
-                trade.date ?? t('tradingCosts.unknown'),
-                <AccountLink
-                  key="account"
-                  owner={trade.owner ?? report.owner}
-                  account={trade.account}
-                >
-                  {trade.account_label}
-                </AccountLink>,
-                trade.type,
-                trade.ticker ?? trade.name ?? t('tradingCosts.unknown'),
-                amount(trade.consideration_gbp),
-                amount(trade.dealing_gbp),
-                amount(trade.stamp_duty_gbp),
-                amount(trade.fx_charge_gbp),
-                amount(trade.total_gbp),
-                costPct(trade.cost_pct),
-                trade.own_tariff.reason
-                  ? t(`tradingCosts.reasons.${trade.own_tariff.reason}`)
-                  : t('tradingCosts.trades.ownTariff', {
-                      expected: amount(trade.own_tariff.expected_gbp),
-                      difference: amount(trade.own_tariff.difference_gbp),
-                    }),
-              ]}
-            />
-          ))}
-        </Table>
+        <>
+          <ExportCsvButton
+            filename="trading-costs-trades"
+            label={t('tradingCosts.trades.title')}
+            headers={headings}
+            rows={csvRows}
+          />
+          <Table headings={headings}>
+            {report.trades.map((trade, index) => (
+              <Row
+                key={index}
+                cells={[
+                  trade.date ?? t('tradingCosts.unknown'),
+                  <AccountLink
+                    key="account"
+                    owner={trade.owner ?? report.owner}
+                    account={trade.account}
+                  >
+                    {trade.account_label}
+                  </AccountLink>,
+                  trade.type,
+                  trade.ticker ?? trade.name ?? t('tradingCosts.unknown'),
+                  amount(trade.consideration_gbp),
+                  amount(trade.dealing_gbp),
+                  amount(trade.stamp_duty_gbp),
+                  amount(trade.fx_charge_gbp),
+                  amount(trade.total_gbp),
+                  costPct(trade.cost_pct),
+                  ownTariff(trade),
+                ]}
+              />
+            ))}
+          </Table>
+        </>
       )}
     </section>
   );

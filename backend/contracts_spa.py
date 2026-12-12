@@ -41,6 +41,7 @@ class ConfigTabsContract(SpaContractBase):
     virtual: bool
     support: bool
     settings: bool
+    alerts: bool
     alertsettings: bool
     trade_compliance: bool = Field(alias="trade-compliance")
     trail: bool

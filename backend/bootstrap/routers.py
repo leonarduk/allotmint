@@ -70,6 +70,7 @@ from backend.routes.reports import router as reports_router
 from backend.routes.retirement_readiness import router as retirement_readiness_router
 from backend.routes.scenario import router as scenario_router
 from backend.routes.screener import router as screener_router
+from backend.routes.setup import router as setup_router
 from backend.routes.signup import create_router as create_signup_router
 from backend.routes.sleeves import router as sleeves_router
 from backend.routes.strategies import router as strategies_router
@@ -95,6 +96,7 @@ def register_routers(app: FastAPI, cfg: Config) -> None:
     protected = [] if cfg.disable_auth else [Depends(auth.get_current_user)]
 
     app.include_router(public_portfolio_router)
+    app.include_router(setup_router, dependencies=protected)
     app.include_router(portfolio_router, dependencies=protected)
     app.include_router(performance_router, dependencies=protected)
     app.include_router(opportunities_router)

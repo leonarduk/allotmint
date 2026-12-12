@@ -46,6 +46,7 @@ import { CHAT_WINDOW_PATH } from './utils/chatWindow';
 import DemoReadOnlyBanner from './components/DemoReadOnlyBanner';
 import { GlossaryProvider } from './components/GlossaryModal';
 import WorkspaceTabBar from './components/WorkspaceTabBar';
+import { SetupGate } from './components/SetupGate';
 import {
   RemountOnTabRefresh,
   WorkspaceTabsProvider,
@@ -507,6 +508,7 @@ export function Root({
   }
 
   return (
+    <SetupGate>
     <WorkspaceTabsProvider>
       {demoReadOnly && <DemoReadOnlyBanner />}
       <WorkspaceTabBar />
@@ -596,6 +598,7 @@ export function Root({
         </ErrorBoundary>
       </RemountOnTabRefresh>
     </WorkspaceTabsProvider>
+    </SetupGate>
   );
 }
 

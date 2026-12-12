@@ -16,6 +16,7 @@ function rows(balances: number[]): CashflowRow[] {
     savingsUsed: 0,
     pensionPot: 0,
     drawablePot: 0,
+    people: [],
   })) as unknown as CashflowRow[];
 }
 

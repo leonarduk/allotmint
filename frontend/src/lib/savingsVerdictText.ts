@@ -5,14 +5,13 @@ import {
   type CashflowPerson,
   type CashflowRow,
   type MoneyLeft,
-  type SavingsOutlook,
 } from '../utils/pensionCashflow';
 
 /**
  * The savings verdict for a household cashflow (#11869): whether the money
- * lasts, and what is left in pension pots and savings at the lowest point and
- * at the end (#12119). Pension Forecast and the plan status (#12071) both word
- * it here, so the two cannot disagree. Null when no row has a known balance.
+ * lasts, and what is left at the end (#12184). Pension Forecast and the plan
+ * status (#12071) both word it here, so the two cannot disagree. Null when no
+ * row has a known balance.
  */
 export function savingsVerdictText(
   t: TFunction,
@@ -24,6 +23,7 @@ export function savingsVerdictText(
   if (!outlook) return null;
   const { runOutYear, usedUpYear, thin, end } = outlook;
   const last = rows[rows.length - 1].year;
+  const total = end.savings + end.pots + end.locked;
   if (runOutYear !== null) {
     const text = t('pensionForecast.combine.savingsRunOut', {
       year: runOutYear,
@@ -45,19 +45,29 @@ export function savingsVerdictText(
     ages: agesIn(people, last),
     usedUpYear,
   });
-  return [text, ...moneyLeftText(t, outlook, formatMoney)].join(' ');
+  const left = t('pensionForecast.combine.moneyLeftAtEnd', {
+    year: end.year,
+    total: formatMoney(total),
+  });
+  return `${text} ${left}`;
 }
 
 /**
- * The sentences giving the lowest point and the end of the plan. The two count
- * pots differently on purpose: the lowest point is the margin, so it counts what
- * can be drawn then and names locked pots apart; the end counts all that is left.
+ * The sentences behind the headline, for "How this is worked out": the lowest
+ * point, when the plan gets tighter than it starts, and the end of the plan,
+ * each split into pots and savings. Empty when the money runs out or no balance
+ * is known. The two count pots differently on purpose: the lowest point is the
+ * margin, so it counts what can be drawn then and names locked pots apart; the
+ * end counts all that is left.
  */
-function moneyLeftText(
+export function savingsVerdictDetail(
   t: TFunction,
-  { lowestMoney, end }: SavingsOutlook,
+  rows: CashflowRow[],
   formatMoney: (value: number) => string
 ): string[] {
+  const outlook = savingsOutlook(rows);
+  if (!outlook || outlook.runOutYear !== null) return [];
+  const { lowestMoney, end } = outlook;
   const sentence = (key: string, money: MoneyLeft, pots: number) =>
     t(`pensionForecast.combine.${key}`, {
       year: money.year,
@@ -65,24 +75,23 @@ function moneyLeftText(
       pots: formatMoney(pots),
       savings: formatMoney(money.savings),
     });
-  const locked = (money: MoneyLeft) =>
-    money.locked < 0.5
+  const atEnd = () => sentence('moneyAtEnd', end, end.pots + end.locked);
+  if (!lowestMoney) return [atEnd()];
+  const locked =
+    lowestMoney.locked < 0.5
       ? []
       : [
           t('pensionForecast.combine.moneyLocked', {
-            locked: formatMoney(money.locked),
+            locked: formatMoney(lowestMoney.locked),
           }),
         ];
   if (lowestMoney.year === end.year) {
-    return [
-      sentence('moneyLowestAtEnd', end, end.pots),
-      ...locked(lowestMoney),
-    ];
+    return [sentence('moneyLowestAtEnd', end, end.pots), ...locked];
   }
   return [
     sentence('moneyLowest', lowestMoney, lowestMoney.pots),
-    ...locked(lowestMoney),
-    sentence('moneyAtEnd', end, end.pots + end.locked),
+    ...locked,
+    atEnd(),
   ];
 }
 

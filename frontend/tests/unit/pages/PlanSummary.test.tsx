@@ -1,7 +1,6 @@
 import '@/setupTests';
 import {
   cleanup,
-  fireEvent,
   render,
   screen,
   waitFor,
@@ -31,7 +30,7 @@ const api = vi.hoisted(() => ({
   getRetirementReadinessHistory: vi.fn(),
   getMortgageProjection: vi.fn(),
   getBotRuns: vi.fn(),
-  getTransactions: vi.fn(),
+  getLatestTransactionDates: vi.fn(),
 }));
 
 vi.mock('@/api', async () => ({
@@ -157,7 +156,7 @@ describe('plan summary (#12100)', () => {
   beforeEach(() => {
     // Account freshness is part of the data gaps; neither has anything here.
     api.getBotRuns.mockResolvedValue([]);
-    api.getTransactions.mockResolvedValue([]);
+    api.getLatestTransactionDates.mockResolvedValue({});
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date(2026, 9, 6));
     api.getOwners.mockResolvedValue(OWNERS);
@@ -200,15 +199,14 @@ describe('plan summary (#12100)', () => {
     const deathAge = screen.getByLabelText<HTMLInputElement>('Plan until age');
     const planUntil = deathAge.value;
     const forecastRequests = requests();
-    fireEvent.click(screen.getByRole('button', { name: 'Compare what-ifs' }));
     const compare = screen.getByRole('region', {
       name: 'What if one thing changed?',
     });
     await waitFor(() =>
-      expect(within(compare).getAllByRole('listitem').length).toBeGreaterThan(0)
+      expect(within(compare).getAllByRole('row').length).toBeGreaterThan(1)
     );
     const whatIfs = within(compare)
-      .getAllByRole('listitem')
+      .getAllByRole('row')
       .map((item) => item.textContent);
     // The next check and those behind the disclosure (#12182).
     const gaps = Array.from(
@@ -238,7 +236,7 @@ describe('plan summary (#12100)', () => {
     );
     expect(
       within(summary.getByTestId('plan-summary-what-ifs'))
-        .getAllByRole('listitem')
+        .getAllByRole('row')
         .map((item) => item.textContent)
     ).toEqual(whatIfs);
     const summaryDates = within(

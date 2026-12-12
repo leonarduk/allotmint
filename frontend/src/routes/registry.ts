@@ -2,6 +2,7 @@ import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
 import type { TabsConfig } from '../ConfigContext';
 import type { Mode } from '../modes';
 import { DEFAULT_GROUP_SLUG } from '../utils/groups';
+import { encodePathSegment } from '../utils/urlUtils';
 import { assertNoCollisions, pluginPages } from '../plugin-host/registry';
 
 export type RouteSection = 'user' | 'support' | 'standalone';
@@ -57,6 +58,9 @@ export interface DerivedRoute {
   mode: Mode;
   routeSegment: string | null;
   slug: string;
+  /** True when the first path segment matches no page (#12200). The mode is
+   *  then only a placeholder: callers render a not-found page, not that mode. */
+  notFound?: true;
 }
 
 export interface RouteScopeQuery {
@@ -75,8 +79,11 @@ export function readRouteScopeQuery(search: string): RouteScopeQuery {
 }
 
 /** The Account management page with one household user's account selected. */
-export function accountPagePath(owner: string, account: string): string {
-  return `/accounts?${new URLSearchParams({ owner, account })}`;
+/** The Accounts page for one account; `tx` opens that ledger row for editing. */
+export function accountPagePath(owner: string, account: string, tx?: string | null): string {
+  const params = new URLSearchParams({ owner, account });
+  if (tx) params.set("tx", tx);
+  return `/accounts?${params}`;
 }
 
 const lazyPage = (loader: Parameters<typeof lazy>[0]) => lazy(loader);
@@ -724,6 +731,11 @@ export function legacyRedirectPath(pathname: string, search = ''): string | null
       return `/query${search}`;
     }
   }
+  // The return comparison is now part of the Over time tab (#12205).
+  if (segments.length === 2 && segments[0] === 'returns' && segments[1] === 'compare') {
+    const owner = new URLSearchParams(search).get('owner');
+    return owner ? `/performance/${encodePathSegment(owner)}` : '/performance';
+  }
   const replacement = segments[0] ? LEGACY_SEGMENTS[segments[0]] : undefined;
   if (!replacement) return null;
   return `/${[replacement, ...segments.slice(1)].join('/')}${search}`;
@@ -741,9 +753,16 @@ export function deriveRouteFromPathname(pathname: string): DerivedRoute {
     return { mode: 'transactions', routeSegment: 'transactions', slug };
   }
 
+  // Resolves to the tab it redirects to (see legacyRedirectPath), so the app
+  // does not treat the unknown URL as a missing page first (#12205).
+  if (first === 'returns' && slug === 'compare') {
+    return { mode: 'performance', routeSegment: 'performance', slug: '' };
+  }
+
   const matchedRoute = pageManifestBySegment.get(LEGACY_SEGMENTS[first] ?? first);
   if (!matchedRoute) {
-    return { mode: 'movers', routeSegment: null, slug: slug || first };
+    // No fallback page: a mistyped or stale URL must say so (#12200).
+    return { mode: 'group', routeSegment: null, slug: slug || first, notFound: true };
   }
 
   return {
@@ -751,6 +770,11 @@ export function deriveRouteFromPathname(pathname: string): DerivedRoute {
     routeSegment: matchedRoute.routeSegment,
     slug,
   };
+}
+
+/** Whether the first path segment matches no page and no legacy redirect. */
+export function isUnknownRoute(pathname: string): boolean {
+  return deriveRouteFromPathname(pathname).notFound === true;
 }
 
 export function deriveModeFromPathname(pathname: string): Mode {
@@ -793,8 +817,8 @@ export function isModeEnabled(
 }
 
 /**
- * Whether the advanced-analytics standalone routes (performance diagnostics,
- * return comparison and the /metrics-explained glossary) are mounted. They
+ * Whether the advanced-analytics standalone routes (performance diagnostics
+ * and the /metrics-explained glossary) are mounted. They
  * piggyback on the `scenario` tab (see the route tree in main.tsx), so any
  * link to them -- e.g. the Help page's glossary link (#7476) -- must check
  * this rather than assume the route exists.

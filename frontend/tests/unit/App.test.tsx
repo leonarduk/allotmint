@@ -15,6 +15,11 @@ import type { InstrumentSummary, Portfolio } from "@/types";
 // re-imports App after vi.resetModules() (see App.familyMvpRedirect.test.tsx).
 import "@/App";
 
+function LocationDisplay() {
+  const { pathname } = useLocation();
+  return <div data-testid="location-display">{pathname}</div>;
+}
+
 const mockTradingSignals = vi.fn();
 const mockComplianceWarnings = vi.fn();
 
@@ -1077,9 +1082,28 @@ describe("App", () => {
 
     expect(screen.queryByRole("link", { name: /movers/i })).toBeNull();
     expect(
-      await screen.findByText("This feature isn't enabled for this application."),
+      await screen.findByText("This page is switched off for this application."),
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Return home" })).toBeInTheDocument();
+  });
+
+  it("shows a not-found page and keeps the URL for an unknown path (#12200)", async () => {
+    const { default: App } = await import("@/App");
+    const { configContext } = await import("@/ConfigContext");
+
+    render(
+      <configContext.Provider value={makeConfigValue()}>
+        <MemoryRouter initialEntries={["/zzz-not-a-page"]}>
+          <App />
+          <LocationDisplay />
+        </MemoryRouter>
+      </configContext.Provider>,
+    );
+
+    expect(await screen.findByTestId("not-found-page")).toHaveTextContent(
+      "There's no page at /zzz-not-a-page",
+    );
+    expect(screen.getByTestId("location-display")).toHaveTextContent("/zzz-not-a-page");
   });
 
   it("keeps unknown research owner slugs without redirecting", async () => {

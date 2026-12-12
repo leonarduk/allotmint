@@ -1741,15 +1741,13 @@ export type ScreenerAvailability =
 /**
  * Cheap up-front probe for whether the screener is available in this
  * deployment (i.e. the paid screener package is installed), without running
- * a real screen. The backend rejects an unavailable screener with HTTP 402
- * before it even validates the ticker list (see require_core() in
- * backend/routes/screener.py), so probing with an empty ticker list is
- * enough to tell the two cases apart: a 402 means the feature is gated,
- * while a 2xx or the 400 "no tickers supplied" the backend returns when the
- * feature *is* available means it can be used. Anything else -- no status
- * at all (network error, timeout), a 5xx, or another 4xx such as 401/403/429
- * -- means the probe never reached that check, so the answer is unknown and
- * reported as `temporarily-unavailable` rather than optimistically
+ * a real screen. `GET /screener/available` answers 200 when it is and HTTP
+ * 402 when it is gated (require_core() in backend/routes/screener.py); it
+ * replaces an earlier empty-`tickers` probe of `/screener` that logged a
+ * spurious 400 on every visit (#12210). Anything other than a 200 or 402 --
+ * no status at all (network error, timeout), a 5xx, or another 4xx such as
+ * 401/403/429 -- means the answer is unknown and is reported as
+ * `temporarily-unavailable` rather than optimistically
  * `available` (#7349). A 401 additionally triggers the app-wide sign-out via
  * UNAUTHORIZED_EVENT, so the page state there is moot. Used to gate the
  * screener UI before the user fills in any filters (#7221).
@@ -1758,11 +1756,12 @@ export const checkScreenerAvailable = async (
   signal?: AbortSignal,
 ): Promise<ScreenerAvailability> => {
   try {
-    await getScreener([], {}, signal);
+    await fetchJson<{ available: boolean }>(`${API_BASE}/screener/available`, {
+      signal,
+    });
     return "available";
   } catch (e) {
     const status = (e as { status?: number } | undefined)?.status;
-    if (status === 400) return "available";
     if (status === 402) return "unavailable";
     return "temporarily-unavailable";
   }
@@ -2248,6 +2247,18 @@ export const getTransactions = async (params: {
   return transactionsContractSchema.parse(
     await fetchJson<Transaction[]>(`${API_BASE}/transactions${qs ? `?${qs}` : ""}`),
   );
+};
+
+/** Latest recorded transaction date per account (lower-case key), no full ledger (#12204). */
+export const getLatestTransactionDates = async (
+  owner: string,
+  onOrBefore: string,
+): Promise<Record<string, string>> => {
+  const query = new URLSearchParams({ owner, on_or_before: onOrBefore });
+  const body = await fetchJson<{ latest?: Record<string, string> }>(
+    `${API_BASE}/transactions/latest-dates?${query.toString()}`,
+  );
+  return body?.latest ?? {};
 };
 
 export interface CreateTransactionPayload {

@@ -103,10 +103,13 @@ const section = (page: Page, title: string) =>
     .filter({ has: page.locator('> summary', { hasText: title }) });
 
 // Screen heights as #12186 counted them: 13,400px was 15 screens at 1280px
-// wide, and 19,300px was 24 at 375px.
+// wide, and 19,300px was 24 at 375px. The phone allowance is 5.5 screens, not
+// 5: CI's font metrics render the page about 4% taller than a local run
+// (4,024px in CI against 3,885px here), so a tighter cap fails on the runner
+// for text wrapping alone. It is still under a quarter of the old 24 screens.
 for (const { width, screen, screens } of [
   { width: 1280, screen: 900, screens: 3 },
-  { width: 375, screen: 800, screens: 5 },
+  { width: 375, screen: 800, screens: 5.5 },
 ]) {
   test.describe(`Pension Forecast at ${width}px (#12186)`, () => {
     test.use({ viewport: { width, height: screen } });

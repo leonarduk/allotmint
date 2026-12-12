@@ -395,8 +395,8 @@
   },
   "dataFreshness": {
     "title": "Datenstand",
-    "rule_one": "Markiert ein Konto, das seit {{count}} Tag keine Bestandsaktualisierung oder Transaktion hat oder für das kein Auszugsabgleich vorliegt.",
-    "rule_other": "Markiert ein Konto, das seit {{count}} Tagen keine Bestandsaktualisierung oder Transaktion hat oder für das kein Auszugsabgleich vorliegt.",
+    "rule_one": "Markiert ein Konto ohne Bestandsaktualisierung, Transaktion oder Saldoprüfung in den letzten {{count}} Tag oder ohne erfassten Auszugsabgleich oder Saldoprüfung.",
+    "rule_other": "Markiert ein Konto ohne Bestandsaktualisierung, Transaktion oder Saldoprüfung in den letzten {{count}} Tagen oder ohne erfassten Auszugsabgleich oder Saldoprüfung.",
     "flaggedCount_one": "{{count}} Konto ist markiert.",
     "flaggedCount_other": "{{count}} Konten sind markiert.",
     "noneFlagged": "Kein Konto ist markiert.",
@@ -409,16 +409,17 @@
     "updateAria": "{{account}} aktualisieren",
     "reconcile": "Abgleichen",
     "reconcileAria": "Einen Auszug für {{account}} abgleichen",
-    "dismiss": "Nicht markieren",
-    "dismissAria": "{{account}} nicht markieren",
-    "dismissed": "Nicht markiert",
-    "restore": "Wieder markieren",
-    "restoreAria": "{{account}} wieder markieren",
+    "balanceCheck": "Saldo heute geprüft",
+    "balanceCheckAria": "Saldo heute geprüft für {{account}}",
+    "balanceQuestion": "Erfasster Saldo: {{amount}}. Stimmt er mit der Anzeige Ihres Anbieters überein?",
+    "balanceMatches": "Ja, er stimmt",
+    "balanceFailed": "Die Prüfung konnte nicht gespeichert werden.",
+    "byBalance": "{{date}} (Saldo)",
     "columns": {
       "account": "Konto",
       "holdings": "Bestände aktualisiert",
       "transaction": "Letzte Transaktion",
-      "reconciled": "Letzter Abgleich",
+      "reconciled": "Zuletzt geprüft",
       "status": "Status"
     }
   },
@@ -6693,12 +6694,14 @@
       "noBudget": "Es ist kein Budget gespeichert, daher geht die Prognose von Ausgaben von {{amount}} pro Monat aus.",
       "noStatePension": "Für {{name}} ist keine Prognose der staatlichen Rente gespeichert, daher geht die Prognose von der vollen neuen staatlichen Rente von {{amount}} pro Jahr aus.",
       "unreadRecords": "{{name}} hat Rentenunterlagen, die die Prognose nicht liest.",
-      "account": "{{account}}: {{flags}}. Bestände aktualisiert: {{updated}}, letzte Transaktion: {{transaction}}, letzter Abgleich: {{reconciled}}.",
+      "account": "{{account}}: {{flags}}. Bestände aktualisiert {{updated}}, letzte Transaktion {{transaction}}, zuletzt geprüft {{checked}}.",
       "contributionsBelow": "Die erfassten Rentenbeiträge von {{name}} in diesem Steuerjahr ({{recorded}}) liegen unter dem bisherigen Plan ({{planned}}).",
       "unknownCharges_one": "Für {{count}} von {{total}} Positionen ist keine Fondsgebühr erfasst.",
       "unknownCharges_other": "Für {{count}} von {{total}} Positionen ist keine Fondsgebühr erfasst.",
       "readinessMissing": "Der Ruhestands-Bereitschaftstest wurde noch nicht ausgeführt.",
-      "readinessStale": "Der Ruhestands-Bereitschaftstest (ausgeführt am {{date}}) verwendete andere Eingaben als der gespeicherte Plan."
+      "readinessStale": "Der Ruhestands-Bereitschaftstest (ausgeführt am {{date}}) verwendete andere Eingaben als der gespeicherte Plan.",
+      "neverChecked_one": "{{count}} Konto wurde noch nie mit einem Auszug verglichen.",
+      "neverChecked_other": "{{count}} Konten wurden noch nie mit einem Auszug verglichen."
     },
     "links": {
       "forecast": "Prognose öffnen",
@@ -6707,7 +6710,8 @@
       "accounts": "Konten ansehen",
       "charges": "Fondsgebühren ansehen",
       "setup": "Einrichtung öffnen",
-      "timeline": "Wichtige Termine ansehen"
+      "timeline": "Wichtige Termine ansehen",
+      "dataAsOf": "„Datenstand“ ansehen"
     },
     "infoOnly": "Nur zur Information: das eigene Ergebnis der Prognose mit den gespeicherten Einstellungen, keine Beratung."
   },

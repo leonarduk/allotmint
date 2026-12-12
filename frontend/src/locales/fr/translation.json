@@ -395,8 +395,8 @@
   },
   "dataFreshness": {
     "title": "Données au",
-    "rule_one": "Signale un compte sans mise à jour des positions ni transaction depuis {{count}} jour, ou sans aucun rapprochement de relevé enregistré.",
-    "rule_other": "Signale un compte sans mise à jour des positions ni transaction depuis {{count}} jours, ou sans aucun rapprochement de relevé enregistré.",
+    "rule_one": "Signale un compte sans mise à jour des positions, transaction ni vérification du solde depuis {{count}} jour, ou sans aucun rapprochement de relevé ni vérification du solde enregistré.",
+    "rule_other": "Signale un compte sans mise à jour des positions, transaction ni vérification du solde depuis {{count}} jours, ou sans aucun rapprochement de relevé ni vérification du solde enregistré.",
     "flaggedCount_one": "{{count}} compte est signalé.",
     "flaggedCount_other": "{{count}} comptes sont signalés.",
     "noneFlagged": "Aucun compte n'est signalé.",
@@ -409,16 +409,17 @@
     "updateAria": "Mettre à jour {{account}}",
     "reconcile": "Rapprocher",
     "reconcileAria": "Rapprocher un relevé pour {{account}}",
-    "dismiss": "Ne pas signaler",
-    "dismissAria": "Ne pas signaler {{account}}",
-    "dismissed": "Non signalé",
-    "restore": "Signaler à nouveau",
-    "restoreAria": "Signaler à nouveau {{account}}",
+    "balanceCheck": "Solde vérifié aujourd'hui",
+    "balanceCheckAria": "Solde vérifié aujourd'hui pour {{account}}",
+    "balanceQuestion": "Solde enregistré : {{amount}}. Correspond-il à celui affiché par votre fournisseur ?",
+    "balanceMatches": "Oui, il correspond",
+    "balanceFailed": "La vérification n'a pas pu être enregistrée.",
+    "byBalance": "{{date}} (solde)",
     "columns": {
       "account": "Compte",
       "holdings": "Positions mises à jour",
       "transaction": "Dernière transaction",
-      "reconciled": "Dernier rapprochement",
+      "reconciled": "Dernière vérification",
       "status": "État"
     }
   },
@@ -6693,12 +6694,14 @@
       "noBudget": "Aucun budget n'est enregistré ; la prévision suppose donc des dépenses de {{amount}} par mois.",
       "noStatePension": "Aucune prévision de pension d'État n'est enregistrée pour {{name}} ; la prévision suppose donc la nouvelle pension d'État complète de {{amount}} par an.",
       "unreadRecords": "{{name}} a des documents de retraite que la prévision ne lit pas.",
-      "account": "{{account}} : {{flags}}. Positions mises à jour : {{updated}}, dernière transaction : {{transaction}}, dernier rapprochement : {{reconciled}}.",
+      "account": "{{account}} : {{flags}}. Positions mises à jour {{updated}}, dernière transaction {{transaction}}, dernière vérification {{checked}}.",
       "contributionsBelow": "Les cotisations retraite enregistrées de {{name}} pour cet exercice fiscal ({{recorded}}) sont inférieures au plan à ce jour ({{planned}}).",
       "unknownCharges_one": "{{count}} position sur {{total}} n'a pas de frais de fonds enregistrés.",
       "unknownCharges_other": "{{count}} positions sur {{total}} n'ont pas de frais de fonds enregistrés.",
       "readinessMissing": "Le test de préparation à la retraite n'a pas été lancé.",
-      "readinessStale": "Le test de préparation à la retraite (lancé le {{date}}) a utilisé d'autres données que le plan enregistré."
+      "readinessStale": "Le test de préparation à la retraite (lancé le {{date}}) a utilisé d'autres données que le plan enregistré.",
+      "neverChecked_one": "{{count}} compte n'a jamais été comparé à un relevé.",
+      "neverChecked_other": "{{count}} comptes n'ont jamais été comparés à un relevé."
     },
     "links": {
       "forecast": "Ouvrir la prévision",
@@ -6707,7 +6710,8 @@
       "accounts": "Voir les comptes",
       "charges": "Voir les frais de fonds",
       "setup": "Ouvrir la configuration",
-      "timeline": "Voir les dates clés"
+      "timeline": "Voir les dates clés",
+      "dataAsOf": "Voir « Données au »"
     },
     "infoOnly": "À titre d'information uniquement : le résultat de la prévision avec les réglages enregistrés, pas un conseil."
   },

@@ -22,7 +22,7 @@ import { staleInputs } from '../components/retirementReadinessSummary';
 import { accountLabel } from '../utils/accountTypes';
 import type { PortfolioLoader } from '../utils/portfolioLoader';
 import { isSetupGap, setupGaps, type SetupGap } from '../utils/setupGaps';
-import { useDismissedAccounts } from './useDismissedAccounts';
+import { useBalanceChecks, withBalanceChecks } from './useBalanceChecks';
 
 /** A person whose data the plan uses. */
 export type PlanPerson = {
@@ -41,8 +41,10 @@ export type PlanPerson = {
 export type PlanGap =
   | SetupGap
   | { kind: 'unreadRecords'; owner: string; name: string }
-  /** An out-of-date or never reconciled account (#12075). */
+  /** An out-of-date account that has been checked before (#12075). */
   | { kind: 'staleAccount'; name: string; row: AccountFreshness }
+  /** How many accounts have never been checked: one line for all (#12183). */
+  | { kind: 'neverChecked'; count: number; stale: boolean }
   /** Some account dates could not be loaded, so none can be ruled out. */
   | { kind: 'datesUnchecked' }
   | {
@@ -78,7 +80,7 @@ export type PlanGapInputs = {
   portfolios: (Portfolio | null)[];
   /** The latest readiness run; null when none is stored, undefined if unknown. */
   readiness: RetirementReadinessReport | null | undefined;
-  /** The plan's accounts, without those the user said not to flag. */
+  /** The plan's accounts. */
   accounts?: AccountFreshness[];
   /** A portfolio, ledger or the run history failed to load. */
   datesUnchecked?: boolean;
@@ -90,12 +92,17 @@ function accountGaps({
   datesUnchecked,
 }: PlanGapInputs): PlanGap[] {
   const flagged: PlanGap[] = accounts
-    .filter((row) => row.stale || row.neverReconciled)
+    .filter((row) => row.stale && !row.neverReconciled)
     .map((row) => {
       const person = people.find((p) => p.owner === row.owner);
       const name = `${person?.name ?? row.owner} · ${accountLabel(row.account)}`;
       return { kind: 'staleAccount', name, row };
     });
+  const unchecked = accounts.filter((row) => row.neverReconciled);
+  if (unchecked.length > 0) {
+    const stale = unchecked.some((row) => row.stale);
+    flagged.push({ kind: 'neverChecked', count: unchecked.length, stale });
+  }
   return datesUnchecked ? [...flagged, { kind: 'datesUnchecked' }] : flagged;
 }
 
@@ -124,8 +131,10 @@ function gapRank(gap: PlanGap): number {
     case 'unreadRecords':
       return 2;
     case 'staleAccount':
-      // Never reconciled alone, against out of date.
-      return gap.row.stale ? 3 : 6;
+      return 3;
+    case 'neverChecked':
+      // Never checked alone, against out of date too.
+      return gap.stale ? 3 : 6;
     case 'datesUnchecked':
       return 4;
     case 'readinessStale':
@@ -258,7 +267,7 @@ export function usePlanGaps(
     data: Awaited<ReturnType<typeof loadGapData>>;
   } | null>(null);
   const { dataStaleAfterDays = DEFAULT_STALE_AFTER_DAYS } = useConfig();
-  const [dismissed] = useDismissedAccounts();
+  const [confirmed] = useBalanceChecks();
   useEffect(() => {
     if (!base) return;
     let current = true;
@@ -270,20 +279,23 @@ export function usePlanGaps(
       current = false;
     };
   }, [base, reloads, loadPortfolio]);
-  // Worked out here so a changed threshold or dismissal needs no reload.
+  // Worked out here so a changed threshold or balance check needs no reload.
   return useMemo(() => {
     if (!result || result.base !== base) return null;
     const { sources, ...data } = result.data;
     const accounts = buildAccountFreshness({
-      accounts: planAccounts(base.people, data.portfolios),
+      accounts: withBalanceChecks(
+        planAccounts(base.people, data.portfolios),
+        confirmed
+      ),
       ...sources,
       staleAfterDays: dataStaleAfterDays,
       today: localDateISO(),
-    }).filter((row) => !dismissed.has(row.key));
+    });
     const datesUnchecked =
       data.portfolios.includes(null) ||
       sources.runs === null ||
       base.people.some((p) => !sources.transactions.has(p.owner.toLowerCase()));
     return planGaps({ ...base, ...data, accounts, datesUnchecked });
-  }, [result, base, dataStaleAfterDays, dismissed]);
+  }, [result, base, dataStaleAfterDays, confirmed]);
 }

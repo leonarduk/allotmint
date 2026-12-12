@@ -284,6 +284,12 @@
                     "null"
                   ]
                 },
+                "balance_checked": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "currency": {
                   "type": "string"
                 },
@@ -770,6 +776,12 @@
                   ]
                 },
                 "closed_date": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "balance_checked": {
                   "type": [
                     "string",
                     "null"

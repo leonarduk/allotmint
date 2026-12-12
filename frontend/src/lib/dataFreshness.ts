@@ -4,12 +4,15 @@ import { localDateISO } from './date';
 
 /**
  * How fresh each account's data is (#12075): when its holdings were last
- * updated, its latest recorded transaction and its last statement
- * reconciliation, and which accounts to flag. Dates are ``YYYY-MM-DD``.
+ * updated, its latest recorded transaction, its last statement reconciliation
+ * and balance check (#12183), and which accounts to flag. Dates are ``YYYY-MM-DD``.
  */
 
 /** Used when ``data_stale_after_days`` is not set. */
 export const DEFAULT_STALE_AFTER_DAYS = 45;
+
+/** The Dashboard section that lists the accounts, for links to it. */
+export const DATA_FRESHNESS_ID = 'data-freshness';
 
 export const RECONCILIATION_BOT_ID = 'statement-reconciliation';
 
@@ -32,6 +35,10 @@ export type AccountFreshness = {
   /** False when this owner's transactions could not be loaded. */
   transactionsLoaded: boolean;
   lastReconciliation: string | null;
+  /** When the owner last confirmed the recorded balance (#12183). */
+  balanceChecked: string | null;
+  /** The later of the reconciliation and the balance check. */
+  lastChecked: string | null;
   /** False when the run history could not be loaded. */
   reconciliationsLoaded: boolean;
   hasHoldings: boolean;
@@ -127,7 +134,8 @@ type Input = {
 
 /**
  * One row per account. Stale means nothing has confirmed the data within the
- * threshold: no holding update, transaction or difference-free reconciliation.
+ * threshold: no holding update, transaction, balance check or difference-free
+ * reconciliation.
  * Nothing is flagged on dates that failed to load, or for an account with no
  * holdings.
  */
@@ -154,9 +162,13 @@ export function buildAccountFreshness({
     const transactionsLoaded = transactions.has(owner.toLowerCase());
     const reconciliationsLoaded = runs !== null;
     const hasHoldings = hasOpenHoldings(account);
+    // A future date (a wrong clock) is ignored, as for reconciliations.
+    const checkedDay = isoDay(account.balance_checked);
+    const balanceChecked =
+      checkedDay && checkedDay <= today ? checkedDay : null;
     const confirmed = laterOf(
       laterOf(holdingsUpdated, latestTransaction),
-      reconciliation?.latestClean ?? null
+      laterOf(reconciliation?.latestClean ?? null, balanceChecked)
     );
     return {
       key,
@@ -166,6 +178,8 @@ export function buildAccountFreshness({
       latestTransaction,
       transactionsLoaded,
       lastReconciliation: reconciliation?.latest ?? null,
+      balanceChecked,
+      lastChecked: laterOf(reconciliation?.latest ?? null, balanceChecked),
       reconciliationsLoaded,
       hasHoldings,
       stale:
@@ -173,7 +187,11 @@ export function buildAccountFreshness({
         transactionsLoaded &&
         reconciliationsLoaded &&
         (confirmed === null || confirmed < cutoff),
-      neverReconciled: hasHoldings && reconciliationsLoaded && !reconciliation,
+      neverReconciled:
+        hasHoldings &&
+        reconciliationsLoaded &&
+        !reconciliation &&
+        !balanceChecked,
     };
   });
 }

@@ -1,13 +1,18 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router-dom';
 
 import { useConfig } from '../ConfigContext';
 import { useAccountLinks } from '../hooks/useAccountLinks';
-import { useDismissedAccounts } from '../hooks/useDismissedAccounts';
+import {
+  useBalanceChecks,
+  withBalanceChecks,
+} from '../hooks/useBalanceChecks';
 import { localDateISO } from '../lib/date';
+import { money } from '../lib/money';
 import {
   buildAccountFreshness,
+  DATA_FRESHNESS_ID,
   DEFAULT_STALE_AFTER_DAYS,
   type AccountFreshness,
 } from '../lib/dataFreshness';
@@ -55,38 +60,78 @@ function useFreshnessSources(accounts: Account[]): FreshnessSources | null {
 type RowProps = {
   row: AccountFreshness;
   name: string;
-  dismissed: boolean;
-  onToggle: () => void;
+  onConfirm: () => Promise<void>;
   links: ReturnType<ReturnType<typeof useAccountLinks>>;
 };
 
-function StatusCell({ row, name, dismissed, onToggle, links }: RowProps) {
+const ACTION = 'ml-2 text-xs underline';
+
+/**
+ * "Balance checked today" (#12183): shows the recorded balance, and stores
+ * today's date once the user says it matches the provider.
+ */
+function BalanceCheck({ row, name, onConfirm }: Omit<RowProps, 'links'>) {
   const { t } = useTranslation();
-  const flagged = row.stale || row.neverReconciled;
+  const [state, setState] = useState<'idle' | 'asking' | 'saving' | 'failed'>(
+    'idle'
+  );
+  if (state === 'idle') {
+    return (
+      <button
+        type="button"
+        className={ACTION}
+        onClick={() => setState('asking')}
+        aria-label={t('dataFreshness.balanceCheckAria', { account: name })}
+      >
+        {t('dataFreshness.balanceCheck')}
+      </button>
+    );
+  }
+  const save = async () => {
+    setState('saving');
+    try {
+      await onConfirm();
+    } catch (err) {
+      console.warn('Data freshness: could not save the balance check', err);
+      setState('failed');
+    }
+  };
+  return (
+    <span className="mt-1 block text-xs">
+      {t('dataFreshness.balanceQuestion', {
+        amount: money(row.account.value_estimate_gbp),
+      })}
+      <button
+        type="button"
+        className={ACTION}
+        onClick={() => void save()}
+        disabled={state === 'saving'}
+      >
+        {t('dataFreshness.balanceMatches')}
+      </button>
+      <button type="button" className={ACTION} onClick={() => setState('idle')}>
+        {t('common.cancel')}
+      </button>
+      {state === 'failed' && (
+        <span role="alert" className="block text-amber-500">
+          {t('dataFreshness.balanceFailed')}
+        </span>
+      )}
+    </span>
+  );
+}
+
+function StatusCell(props: RowProps) {
+  const { row, name, links } = props;
+  const { t } = useTranslation();
   const aria = { account: name };
-  const action = 'ml-2 text-xs underline';
   if (!row.hasHoldings) {
     return <span style={MUTED}>{t('dataFreshness.noHoldings')}</span>;
   }
-  if (!flagged) {
+  if (!row.stale && !row.neverReconciled) {
     const known = row.transactionsLoaded && row.reconciliationsLoaded;
     return (
       <span style={MUTED}>{known ? t('dataFreshness.current') : '—'}</span>
-    );
-  }
-  if (dismissed) {
-    return (
-      <>
-        <span style={MUTED}>{t('dataFreshness.dismissed')}</span>
-        <button
-          type="button"
-          className={action}
-          onClick={onToggle}
-          aria-label={t('dataFreshness.restoreAria', aria)}
-        >
-          {t('dataFreshness.restore')}
-        </button>
-      </>
     );
   }
   return (
@@ -104,7 +149,7 @@ function StatusCell({ row, name, dismissed, onToggle, links }: RowProps) {
       {row.stale && (
         <Link
           to={links.update}
-          className={action}
+          className={ACTION}
           aria-label={t('dataFreshness.updateAria', aria)}
         >
           {t('dataFreshness.update')}
@@ -112,21 +157,23 @@ function StatusCell({ row, name, dismissed, onToggle, links }: RowProps) {
       )}
       <Link
         to={links.reconcile}
-        className={action}
+        className={ACTION}
         aria-label={t('dataFreshness.reconcileAria', aria)}
       >
         {t('dataFreshness.reconcile')}
       </Link>
-      <button
-        type="button"
-        className={action}
-        onClick={onToggle}
-        aria-label={t('dataFreshness.dismissAria', aria)}
-      >
-        {t('dataFreshness.dismiss')}
-      </button>
+      <BalanceCheck {...props} />
     </>
   );
+}
+
+/** The latest check, saying so when it was a balance check, not a statement. */
+function LastChecked({ row }: { row: AccountFreshness }) {
+  const { t } = useTranslation();
+  if (row.balanceChecked && row.balanceChecked === row.lastChecked) {
+    return t('dataFreshness.byBalance', { date: row.balanceChecked });
+  }
+  return row.lastChecked ?? '—';
 }
 
 function FreshnessRow(props: RowProps) {
@@ -138,7 +185,9 @@ function FreshnessRow(props: RowProps) {
       </td>
       <td className={CELL}>{row.holdingsUpdated ?? '—'}</td>
       <td className={CELL}>{row.latestTransaction ?? '—'}</td>
-      <td className={CELL}>{row.lastReconciliation ?? '—'}</td>
+      <td className={CELL}>
+        <LastChecked row={row} />
+      </td>
       <td className={CELL}>
         <StatusCell {...props} />
       </td>
@@ -154,11 +203,9 @@ function FreshnessTable({
   ownerName: (owner: string) => string;
 }) {
   const { t } = useTranslation();
-  const [dismissed, toggle] = useDismissedAccounts();
+  const [, confirm] = useBalanceChecks();
   const linksFor = useAccountLinks(useLocation());
-  const flagged = rows.filter(
-    (row) => (row.stale || row.neverReconciled) && !dismissed.has(row.key)
-  );
+  const flagged = rows.filter((row) => row.stale || row.neverReconciled);
   const incomplete = rows.some(
     (row) => !row.transactionsLoaded || !row.reconciliationsLoaded
   );
@@ -191,8 +238,7 @@ function FreshnessTable({
                 key={`${row.key}-${index}`}
                 row={row}
                 name={`${ownerName(row.owner)} · ${accountLabel(row.account)}`}
-                dismissed={dismissed.has(row.key)}
-                onToggle={() => toggle(row.key)}
+                onConfirm={() => confirm(row.owner, row.account.account_type)}
                 links={linksFor(row.owner, row.account.account_type)}
               />
             ))}
@@ -212,8 +258,8 @@ type Props = {
 };
 
 /**
- * The Dashboard's "Data as of" list (#12075). Read-only, and it loads its own
- * dates after the page has rendered.
+ * The Dashboard's "Data as of" list (#12075). It loads its own dates after the
+ * page has rendered; the only thing it writes is a balance check (#12183).
  */
 export default function DataFreshness({
   accounts,
@@ -225,6 +271,15 @@ export default function DataFreshness({
   const headingId = useId();
   const { dataStaleAfterDays = DEFAULT_STALE_AFTER_DAYS } = useConfig();
   const sources = useFreshnessSources(accounts);
+  const [confirmed] = useBalanceChecks();
+  const sectionRef = useRef<HTMLElement>(null);
+  const loaded = sources !== null;
+  // A link to this section arrives before the portfolio that draws it.
+  useEffect(() => {
+    if (loaded && window.location.hash === `#${DATA_FRESHNESS_ID}`) {
+      sectionRef.current?.scrollIntoView?.();
+    }
+  }, [loaded]);
   const inScope = accounts.filter(
     (account) =>
       (!owner || account.owner === owner) &&
@@ -233,6 +288,8 @@ export default function DataFreshness({
   if (inScope.length === 0) return null;
   return (
     <section
+      ref={sectionRef}
+      id={DATA_FRESHNESS_ID}
       aria-labelledby={headingId}
       className="mb-4 rounded-lg border border-[var(--surface-card-border)] bg-[var(--surface-card-bg)] p-3"
     >
@@ -250,7 +307,7 @@ export default function DataFreshness({
         <FreshnessTable
           ownerName={ownerName}
           rows={buildAccountFreshness({
-            accounts: inScope,
+            accounts: withBalanceChecks(inScope, confirmed),
             transactions: sources.transactions,
             runs: sources.runs,
             staleAfterDays: dataStaleAfterDays,

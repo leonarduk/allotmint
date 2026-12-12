@@ -20,6 +20,7 @@ import { isSetupGap } from '../utils/setupGaps';
 import type { PensionForecastSettings } from '../api';
 import GlossaryTerm from './GlossaryTerm';
 import HowWorkedOut from './HowWorkedOut';
+import { DATA_FRESHNESS_ID } from '../lib/dataFreshness';
 import PlanVerdictWorking from './PlanVerdictWorking';
 import { RETIREMENT_TIMELINE_ID } from './RetirementTimeline';
 import { SetupGapItem } from './SetupGapItem';
@@ -93,28 +94,22 @@ function AccountGap({
   );
   const { row, name } = gap;
   const links = linksFor(row.owner, row.account.account_type);
-  const flags = [
-    row.stale && t('dataFreshness.stale'),
-    row.neverReconciled && t('dataFreshness.neverReconciled'),
-  ].filter(Boolean);
   return (
     <>
       {t('planStatus.gaps.account', {
         account: name,
-        flags: flags.join('; '),
+        flags: t('dataFreshness.stale'),
         updated: row.holdingsUpdated ?? '—',
         transaction: row.latestTransaction ?? '—',
-        reconciled: row.lastReconciliation ?? '—',
+        checked: row.lastChecked ?? '—',
       })}{' '}
-      {row.stale && (
-        <Link
-          to={links.update}
-          className={`${linkClass} mr-2`}
-          aria-label={t('dataFreshness.updateAria', { account: name })}
-        >
-          {t('dataFreshness.update')}
-        </Link>
-      )}
+      <Link
+        to={links.update}
+        className={`${linkClass} mr-2`}
+        aria-label={t('dataFreshness.updateAria', { account: name })}
+      >
+        {t('dataFreshness.update')}
+      </Link>
       <Link
         to={links.reconcile}
         className={linkClass}
@@ -129,6 +124,7 @@ function AccountGap({
 /** One gap, worded the same wherever the plan's gaps are listed. */
 export function GapItem({ gap, where }: { gap: PlanGap; where: Where }) {
   const { t, i18n } = useTranslation();
+  const { pathname } = useLocation();
   const readinessHref =
     where === 'forecast'
       ? '#retirement-readiness-heading'
@@ -149,6 +145,19 @@ export function GapItem({ gap, where }: { gap: PlanGap; where: Where }) {
       );
     case 'staleAccount':
       return <AccountGap gap={gap} where={where} />;
+    case 'neverChecked':
+      return (
+        <>
+          {t('planStatus.gaps.neverChecked', { count: gap.count })}{' '}
+          {/* The plan summary lists gaps as "dashboard" from another page. */}
+          <GapLink
+            to={`${pathname === '/' ? '' : '/'}#${DATA_FRESHNESS_ID}`}
+            where={where}
+          >
+            {t('planStatus.links.dataAsOf')}
+          </GapLink>
+        </>
+      );
     case 'datesUnchecked':
       return <>{t('dataFreshness.loadFailed')}</>;
     case 'contributionsBelow':

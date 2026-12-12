@@ -51,6 +51,8 @@ _EMPTY_UNITS = 0.005
 INTEREST_RATE_FIELD = "interest_rate"
 INTEREST_DAY_FIELD = "interest_day"
 CLOSED_DATE_FIELD = "closed_date"
+# The day the owner last confirmed the recorded balance against the provider (#12183).
+BALANCE_CHECKED_FIELD = "balance_checked"
 METADATA_FIELDS = (
     "display_name",
     "isa_kind",
@@ -58,6 +60,7 @@ METADATA_FIELDS = (
     INTEREST_RATE_FIELD,
     INTEREST_DAY_FIELD,
     CLOSED_DATE_FIELD,
+    BALANCE_CHECKED_FIELD,
 )
 
 # Published as text like the rest of the metadata, but stored or hand-written as

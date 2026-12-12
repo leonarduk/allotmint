@@ -4,9 +4,10 @@ import type { ReactNode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { getBotRuns, getTransactions } from '@/api';
+import { getBotRuns, getTransactions, recordBalanceCheck } from '@/api';
 import DataFreshness from '@/components/DataFreshness';
 import { configContext, useConfig } from '@/ConfigContext';
+import { resetBalanceChecks } from '@/hooks/useBalanceChecks';
 import { localDateISO } from '@/lib/date';
 import type { Account } from '@/types';
 
@@ -14,6 +15,7 @@ vi.mock('@/api', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/api')>()),
   getBotRuns: vi.fn(),
   getTransactions: vi.fn(),
+  recordBalanceCheck: vi.fn(),
 }));
 
 const daysAgo = (days: number) =>
@@ -51,7 +53,8 @@ function AccountsPageOff({ children }: { children: ReactNode }) {
 
 describe('DataFreshness', () => {
   beforeEach(() => {
-    window.localStorage.clear();
+    resetBalanceChecks();
+    vi.mocked(recordBalanceCheck).mockReset();
     vi.mocked(getTransactions).mockResolvedValue([]);
     vi.mocked(getBotRuns).mockResolvedValue([
       {
@@ -111,25 +114,63 @@ describe('DataFreshness', () => {
     ).toHaveAttribute('href', '/?group=all&owner=alice');
   });
 
-  it('remembers an account the user does not want flagged', async () => {
-    const user = userEvent.setup();
-    const first = renderList();
+  const askAboutSipp = async (user: ReturnType<typeof userEvent.setup>) => {
     await user.click(
-      await screen.findByRole('button', { name: "Don't flag Alice · SIPP" })
+      await screen.findByRole('button', {
+        name: 'Balance checked today for Alice · SIPP',
+      })
+    );
+  };
+
+  it('clears an account once its recorded balance is confirmed', async () => {
+    const user = userEvent.setup();
+    renderList();
+    await askAboutSipp(user);
+    const old = await row('alice:sipp');
+    expect(old).toHaveTextContent('Recorded balance: £100.00.');
+    expect(recordBalanceCheck).not.toHaveBeenCalled();
+
+    await user.click(
+      within(old).getByRole('button', { name: 'Yes, it matches' })
     );
 
+    expect(recordBalanceCheck).toHaveBeenCalledWith(
+      'alice',
+      'sipp',
+      daysAgo(0)
+    );
+    expect(within(old).getByText(`${daysAgo(0)} (balance)`)).toBeVisible();
+    expect(within(old).getByText('Recent')).toBeInTheDocument();
     expect(screen.getByTestId('freshness-summary')).toHaveTextContent(
       'No account is flagged.'
     );
-    first.unmount();
-    renderList();
+  });
 
-    const old = await row('alice:sipp');
-    expect(within(old).getByText('Not flagged')).toBeInTheDocument();
-    await user.click(
-      within(old).getByRole('button', { name: 'Flag Alice · SIPP again' })
+  it('stores nothing when the confirmation is cancelled', async () => {
+    const user = userEvent.setup();
+    renderList();
+    await askAboutSipp(user);
+
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+
+    expect(recordBalanceCheck).not.toHaveBeenCalled();
+    expect(await row('alice:sipp')).toHaveTextContent('Out of date');
+  });
+
+  it('keeps the flag and says so when the check cannot be saved', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    vi.mocked(recordBalanceCheck).mockRejectedValue(new Error('offline'));
+    const user = userEvent.setup();
+    renderList();
+    await askAboutSipp(user);
+
+    await user.click(screen.getByRole('button', { name: 'Yes, it matches' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'could not be saved'
     );
-    expect(within(old).getByText('Out of date')).toBeInTheDocument();
+    expect(await row('alice:sipp')).toHaveTextContent('Out of date');
+    warn.mockRestore();
   });
 
   it('says so, and flags nothing, when the dates cannot be loaded', async () => {

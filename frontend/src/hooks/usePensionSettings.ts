@@ -186,6 +186,7 @@ export function usePensionSettings(owner: string) {
           if (session.settings === body) session.dirty = false;
           report(session, null);
           setSavedVersion((version) => version + 1);
+          if (sessionRef.current === session) setStoredPlan(true);
           session.historyRead = noteSaved(session, changedAt);
         },
         async (ex: unknown) => {
@@ -324,8 +325,8 @@ export function usePensionSettings(owner: string) {
     update,
     error,
     loading,
-    /** True once loaded, if this owner arrived with a saved plan (#12186). */
-    arrivedSaved: !loading && storedPlan,
+    /** True once loaded, if this owner has a saved plan, including one saved this visit (#12186). */
+    planSaved: !loading && storedPlan,
     readOnly: demoReadOnly,
     savedVersion,
     history,

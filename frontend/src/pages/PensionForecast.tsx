@@ -168,8 +168,8 @@ export default function PensionForecast() {
       : needsSalary
         ? "partner"
         : null,
-    // What was stored, so it never folds up under someone typing a first figure.
-    ownPlan.arrivedSaved,
+    // A plan that is stored, or saved this visit: the section being typed in stays open.
+    ownPlan.planSaved,
   );
   const { show } = sections;
   const showOwnSection = useCallback(() => show("you"), [show]);

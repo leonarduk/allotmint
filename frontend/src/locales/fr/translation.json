@@ -107,6 +107,17 @@
       "FEES": "Frais",
       "DIVIDEND": "Dividende"
     },
+    "kind": "Nature",
+    "kindUnset": "Non défini (déduit du motif)",
+    "kindHint": "Indiquez ce qu'est ce dépôt. Un transfert d'ISA ne compte pas dans le plafond annuel de versement.",
+    "kinds": {
+      "isa_subscription": "Versement ISA (argent neuf)",
+      "isa_transfer_in": "Transfert ISA (depuis un autre ISA)",
+      "personal_contribution": "Cotisation personnelle",
+      "tax_relief": "Réduction d'impôt",
+      "employer_contribution": "Cotisation de l'employeur",
+      "transfer_in": "Transfert (depuis une autre retraite)"
+    },
     "amountRequired": "Saisissez un montant supérieur à zéro.",
     "reasonRequired": "Ajoutez un motif pour cette opération.",
     "fees": "Frais (£)",

@@ -107,6 +107,17 @@
       "FEES": "Commissioni",
       "DIVIDEND": "Dividendo"
     },
+    "kind": "Tipo",
+    "kindUnset": "Non impostato (dedotto dal motivo)",
+    "kindHint": "Indica che cos'è questo deposito. Un trasferimento ISA non conta per il limite annuale di versamento.",
+    "kinds": {
+      "isa_subscription": "Versamento ISA (denaro nuovo)",
+      "isa_transfer_in": "Trasferimento ISA (da un altro ISA)",
+      "personal_contribution": "Contributo personale",
+      "tax_relief": "Sgravio fiscale",
+      "employer_contribution": "Contributo del datore di lavoro",
+      "transfer_in": "Trasferimento (da un'altra pensione)"
+    },
     "amountRequired": "Inserisci un importo maggiore di zero.",
     "reasonRequired": "Aggiungi un motivo per questa operazione.",
     "fees": "Commissioni (£)",

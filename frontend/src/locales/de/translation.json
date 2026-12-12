@@ -107,6 +107,17 @@
       "FEES": "Gebühren",
       "DIVIDEND": "Dividende"
     },
+    "kind": "Art",
+    "kindUnset": "Nicht festgelegt (aus dem Grund abgeleitet)",
+    "kindHint": "Gib an, was diese Einzahlung ist. Ein ISA-Übertrag zählt nicht zum jährlichen Einzahlungslimit.",
+    "kinds": {
+      "isa_subscription": "ISA-Einzahlung (neues Geld)",
+      "isa_transfer_in": "ISA-Übertrag (von einem anderen ISA)",
+      "personal_contribution": "Eigenbeitrag",
+      "tax_relief": "Steuererstattung",
+      "employer_contribution": "Arbeitgeberbeitrag",
+      "transfer_in": "Übertrag (von einer anderen Rente)"
+    },
     "amountRequired": "Bitte einen Betrag größer als null eingeben.",
     "reasonRequired": "Bitte einen Grund für diese Buchung angeben.",
     "fees": "Gebühren (£)",

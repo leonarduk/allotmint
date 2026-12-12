@@ -71,6 +71,8 @@ def test_scenarios_are_per_owner_and_never_touch_holdings(client):
         {"name": "x" * 81, "holdings": []},
         {"name": "ok", "holdings": [{"ticker": "", "units": 1}]},
         {"name": "ok", "holdings": [{"ticker": "A", "units": "lots"}]},
+        {"name": "ok", "holdings": [{"ticker": "A", "units": -1}]},
+        {"name": "ok", "holdings": [{"ticker": "A", "units": 1, "market_value_gbp": -5}]},
     ],
 )
 def test_rejects_bad_input(client, body):

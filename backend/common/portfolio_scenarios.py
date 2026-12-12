@@ -81,11 +81,16 @@ def _clean_holding(raw: Any) -> dict[str, Any]:
     ticker = str(raw.get("ticker") or "").strip().upper()
     if not ticker:
         raise ValueError("each holding needs a ticker")
+    units = _number(raw.get("units"), "units")
+    value = _number(raw.get("market_value_gbp"), "market_value_gbp", allow_none=True)
+    # Short positions are not modelled: a negative value would give a negative baseline.
+    if (units is not None and units < 0) or (value is not None and value < 0):
+        raise ValueError("units and market_value_gbp must not be negative")
     return {
         "ticker": ticker,
         "name": str(raw.get("name") or "").strip() or None,
-        "units": _number(raw.get("units"), "units"),
-        "market_value_gbp": _number(raw.get("market_value_gbp"), "market_value_gbp", allow_none=True),
+        "units": units,
+        "market_value_gbp": value,
     }
 
 

@@ -337,7 +337,6 @@
       "timeseries": "Zeitreihen-Editor",
       "trade-compliance": "Handels-Compliance",
       "trading": "Handel",
-      "trail": "Prüfpfad",
       "transactions": "Transaktionen",
       "watchlist": "Beobachtungsliste",
       "portfolioperformance": "Portfolio-Wertentwicklung",
@@ -3257,7 +3256,20 @@
       "copy": "Angezeigte Zeilen kopieren",
       "copied": "Kopiert",
       "copyFailed": "Kopieren fehlgeschlagen",
-      "noMatches": "Keine Zeilen entsprechen dem Filter."
+      "noMatches": "Keine Zeilen entsprechen dem Filter.",
+      "quick": {
+        "slow": "Langsame Anfragen",
+        "errors": "Fehler"
+      },
+      "col": {
+        "time": "Zeit",
+        "level": "Level",
+        "event": "Ereignis",
+        "path": "Pfad",
+        "status": "Status",
+        "duration": "Dauer (ms)",
+        "message": "Nachricht"
+      }
     },
     "online": "Online",
     "onlineNo": "Nein",
@@ -3410,17 +3422,6 @@
       "volatilityInfoLabel": "Was bedeutet Volatilität?"
     },
     "complianceSkippedBadge": "Compliance nicht geprüft"
-  },
-  "trail": {
-    "allDone": "Alle Trail-Aufgaben erledigt – großartig!",
-    "daily": "Täglich",
-    "dailyComplete": "Tägliche Aufgaben erledigt! Weiter so.",
-    "once": "Einmalig",
-    "progressLabel": "Täglicher Fortschritt: {{completed}} / {{total}} ({{percent}}%)",
-    "streakLabel": "Serie: {{count}} Tag",
-    "streakLabel_plural": "Serie: {{count}} Tage",
-    "title": "Trail-Fortschritt",
-    "xpLabel": "XP: {{xp}}"
   },
   "userConfig": {
     "loadingOwners": "Konten werden geladen...",
@@ -5416,11 +5417,11 @@
   },
   "planVerdict": {
     "lastsTo": "das Geld reicht bis {{year}}",
-    "runsOut": "das Geld ist {{year}} aufgebraucht",
-    "unchanged": "Ruhestandsplan unverändert seit {{date}}: {{outcome}}, am Ende des Plans bleiben {{money}} aus Rententöpfen und Ersparnissen zusammen.",
-    "changed": "Ruhestandsplan: {{outcome}}, am Ende des Plans bleiben {{money}} aus Rententöpfen und Ersparnissen zusammen (am {{date}}: {{previousOutcome}}, {{previousMoney}}).",
-    "causes": "Der Betrag am Ende hat sich um {{change}} verändert: {{parts}}.",
-    "noCauses": "Der Betrag am Ende hat sich um {{change}} verändert; die Ursachen ließen sich nicht aufteilen.",
+    "runsOut": "die Ersparnisse sind {{year}} aufgebraucht",
+    "unchanged": "Ruhestandsplan unverändert seit {{date}}: {{outcome}}, und am niedrigsten Punkt können {{lowest}} vor Steuern aus Rententöpfen und Ersparnissen entnommen werden.",
+    "changed": "Ruhestandsplan: {{outcome}}, und am niedrigsten Punkt können {{lowest}} vor Steuern aus Rententöpfen und Ersparnissen entnommen werden (am {{date}}: {{previousOutcome}}, {{previousLowest}}).",
+    "causes": "Das Geld am niedrigsten Punkt hat sich um {{change}} verändert: {{parts}}.",
+    "noCauses": "Das Geld am niedrigsten Punkt hat sich um {{change}} verändert; die Ursachen ließen sich nicht aufteilen.",
     "part": {
       "time": "Zeitablauf und Neuberechnung {{amount}}",
       "ledger": "Einzahlungen und Entnahmen {{amount}}",
@@ -5429,10 +5430,7 @@
       "assumptions": "geänderte Annahmen {{amount}}",
       "unexplained": "nicht aufgeteilt {{amount}}"
     },
-    "current": "Ruhestandsplan: {{outcome}}, am Ende des Plans bleiben {{money}} aus Rententöpfen und Ersparnissen zusammen. Es gibt keine frühere Prüfung zum Vergleich.",
-    "currentNoAmount": "Ruhestandsplan: {{outcome}}.",
-    "yearsOnly": "Ruhestandsplan: {{outcome}} (am {{date}}: {{previousOutcome}}).",
-    "noEarlierAmount": "Ruhestandsplan: {{outcome}}, am Ende des Plans bleiben {{money}} aus Rententöpfen und Ersparnissen zusammen (am {{date}}: {{previousOutcome}}; der Betrag wurde damals nicht festgehalten).",
+    "current": "Ruhestandsplan: {{outcome}}, und am niedrigsten Punkt können {{lowest}} vor Steuern aus Rententöpfen und Ersparnissen entnommen werden. Es gibt keine frühere Prüfung zum Vergleich.",
     "cleared_one": "{{count}} Punkt im Planstatus wurde seitdem erledigt.",
     "cleared_other": "{{count}} Punkte im Planstatus wurden seitdem erledigt.",
     "settingsChanged": "Die Planeinstellungen wurden seitdem geändert.",

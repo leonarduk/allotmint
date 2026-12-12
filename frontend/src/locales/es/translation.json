@@ -337,7 +337,6 @@
       "timeseries": "Editor de series temporales",
       "trade-compliance": "Cumplimiento de operaciones",
       "trading": "Operativa",
-      "trail": "Registro de auditoría",
       "transactions": "Transacciones",
       "watchlist": "Lista de seguimiento",
       "portfolioperformance": "Rendimiento de la cartera",
@@ -3257,7 +3256,20 @@
       "copy": "Copiar líneas mostradas",
       "copied": "Copiado",
       "copyFailed": "No se pudo copiar",
-      "noMatches": "Ninguna línea coincide con el filtro."
+      "noMatches": "Ninguna línea coincide con el filtro.",
+      "quick": {
+        "slow": "Solicitudes lentas",
+        "errors": "Errores"
+      },
+      "col": {
+        "time": "Hora",
+        "level": "Nivel",
+        "event": "Evento",
+        "path": "Ruta",
+        "status": "Estado",
+        "duration": "Duración (ms)",
+        "message": "Mensaje"
+      }
     },
     "online": "En línea",
     "onlineNo": "No",
@@ -3410,17 +3422,6 @@
       "volatilityInfoLabel": "¿Qué significa volatilidad?"
     },
     "complianceSkippedBadge": "Cumplimiento no verificado"
-  },
-  "trail": {
-    "allDone": "Todas las tareas de Trail están completas — ¡excelente!",
-    "daily": "Diario",
-    "dailyComplete": "¡Tareas diarias completas! Mantén la racha.",
-    "once": "Única vez",
-    "progressLabel": "Progreso diario: {{completed}} / {{total}} ({{percent}}%)",
-    "streakLabel": "Racha: {{count}} día",
-    "streakLabel_plural": "Racha: {{count}} días",
-    "title": "Progreso del Trail",
-    "xpLabel": "XP: {{xp}}"
   },
   "userConfig": {
     "loadingOwners": "Cargando titulares...",
@@ -5416,11 +5417,11 @@
   },
   "planVerdict": {
     "lastsTo": "el dinero dura hasta {{year}}",
-    "runsOut": "el dinero se agota en {{year}}",
-    "unchanged": "Plan de jubilación sin cambios desde el {{date}}: {{outcome}}, y al final del plan quedan {{money}} entre fondos de pensiones y ahorros.",
-    "changed": "Plan de jubilación: {{outcome}}, y al final del plan quedan {{money}} entre fondos de pensiones y ahorros (el {{date}}: {{previousOutcome}}, {{previousMoney}}).",
-    "causes": "El dinero que queda al final cambió en {{change}}: {{parts}}.",
-    "noCauses": "El dinero que queda al final cambió en {{change}}; no se pudieron separar las causas.",
+    "runsOut": "los ahorros se agotan en {{year}}",
+    "unchanged": "Plan de jubilación sin cambios desde el {{date}}: {{outcome}}, y en el punto más bajo se pueden retirar {{lowest}}, antes de impuestos, de los fondos de pensiones y los ahorros.",
+    "changed": "Plan de jubilación: {{outcome}}, y en el punto más bajo se pueden retirar {{lowest}}, antes de impuestos, de los fondos de pensiones y los ahorros (el {{date}}: {{previousOutcome}}, {{previousLowest}}).",
+    "causes": "El dinero en el punto más bajo cambió en {{change}}: {{parts}}.",
+    "noCauses": "El dinero en el punto más bajo cambió en {{change}}; no se pudieron separar las causas.",
     "part": {
       "time": "paso del tiempo y nuevo cálculo {{amount}}",
       "ledger": "aportaciones y retiradas {{amount}}",
@@ -5429,10 +5430,7 @@
       "assumptions": "supuestos cambiados {{amount}}",
       "unexplained": "sin desglosar {{amount}}"
     },
-    "current": "Plan de jubilación: {{outcome}}, y al final del plan quedan {{money}} entre fondos de pensiones y ahorros. No hay una comprobación anterior con la que comparar.",
-    "currentNoAmount": "Plan de jubilación: {{outcome}}.",
-    "yearsOnly": "Plan de jubilación: {{outcome}} (el {{date}}: {{previousOutcome}}).",
-    "noEarlierAmount": "Plan de jubilación: {{outcome}}, y al final del plan quedan {{money}} entre fondos de pensiones y ahorros (el {{date}}: {{previousOutcome}}; entonces no se registró la cantidad que quedaba).",
+    "current": "Plan de jubilación: {{outcome}}, y en el punto más bajo se pueden retirar {{lowest}}, antes de impuestos, de los fondos de pensiones y los ahorros. No hay una comprobación anterior con la que comparar.",
     "cleared_one": "Se ha resuelto {{count}} comprobación del estado del plan desde entonces.",
     "cleared_other": "Se han resuelto {{count}} comprobaciones del estado del plan desde entonces.",
     "settingsChanged": "Los ajustes del plan han cambiado desde entonces.",

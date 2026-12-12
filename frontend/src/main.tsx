@@ -123,7 +123,6 @@ const FAMILY_MVP_ROUTE_GATES: ReadonlyArray<{
   { mode: 'transactions', path: '/transactions' },
   { mode: 'reports', path: '/reports' },
   { mode: 'taxtools', path: '/tax-tools' },
-  { mode: 'trail', path: '/trail' },
   { mode: 'trade-compliance', path: '/trade-compliance/:owner?' },
 ];
 

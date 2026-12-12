@@ -106,7 +106,7 @@ unit tested in `frontend/tests/unit/gamified/plotModel.test.ts`.
   under `allotmint:plot:favourites:<owner>`. They never reach the backend.
 
 Chores write back through the same `POST /trail/{id}/complete` (or
-`POST /quests/{id}/complete`) endpoints the classic Trail page uses, so XP and
+`POST /quests/{id}/complete`) endpoints, so XP and
 streaks are shared between the two skins rather than tracked separately.
 
 ## User guide, glossary and first-run walkthrough

@@ -337,7 +337,6 @@
       "timeseries": "Editor serie temporali",
       "trade-compliance": "Conformità delle operazioni",
       "trading": "Negoziazione",
-      "trail": "Registro di controllo",
       "transactions": "Transazioni",
       "watchlist": "Lista di osservazione",
       "portfolioperformance": "Rendimento del portafoglio",
@@ -3257,7 +3256,20 @@
       "copy": "Copia le righe mostrate",
       "copied": "Copiato",
       "copyFailed": "Impossibile copiare",
-      "noMatches": "Nessuna riga corrisponde al filtro."
+      "noMatches": "Nessuna riga corrisponde al filtro.",
+      "quick": {
+        "slow": "Richieste lente",
+        "errors": "Errori"
+      },
+      "col": {
+        "time": "Ora",
+        "level": "Livello",
+        "event": "Evento",
+        "path": "Percorso",
+        "status": "Stato",
+        "duration": "Durata (ms)",
+        "message": "Messaggio"
+      }
     },
     "online": "Online",
     "onlineNo": "NO",
@@ -3410,17 +3422,6 @@
       "volatilityInfoLabel": "Cosa significa volatilità?"
     },
     "complianceSkippedBadge": "Conformità non verificata"
-  },
-  "trail": {
-    "allDone": "Tutte le attività Trail sono completate — ottimo lavoro!",
-    "daily": "Quotidiano",
-    "dailyComplete": "Attività giornaliere completate! Continua la serie.",
-    "once": "Una volta",
-    "progressLabel": "Avanzamento giornaliero: {{completed}} / {{total}} ({{percent}}%)",
-    "streakLabel": "Serie: {{count}} giorno",
-    "streakLabel_plural": "Serie: {{count}} giorni",
-    "title": "Progressi Trail",
-    "xpLabel": "XP: {{xp}}"
   },
   "userConfig": {
     "loadingOwners": "Caricamento dei titolari...",
@@ -5416,11 +5417,11 @@
   },
   "planVerdict": {
     "lastsTo": "il denaro dura fino al {{year}}",
-    "runsOut": "il denaro si esaurisce nel {{year}}",
-    "unchanged": "Piano pensionistico invariato dal {{date}}: {{outcome}}, e alla fine del piano restano {{money}} tra montanti pensionistici e risparmi.",
-    "changed": "Piano pensionistico: {{outcome}}, e alla fine del piano restano {{money}} tra montanti pensionistici e risparmi (il {{date}}: {{previousOutcome}}, {{previousMoney}}).",
-    "causes": "Il denaro che resta alla fine è variato di {{change}}: {{parts}}.",
-    "noCauses": "Il denaro che resta alla fine è variato di {{change}}; non è stato possibile separare le cause.",
+    "runsOut": "i risparmi si esauriscono nel {{year}}",
+    "unchanged": "Piano pensionistico invariato dal {{date}}: {{outcome}}, e nel punto più basso si possono prelevare {{lowest}}, al lordo delle imposte, dai montanti pensionistici e dai risparmi.",
+    "changed": "Piano pensionistico: {{outcome}}, e nel punto più basso si possono prelevare {{lowest}}, al lordo delle imposte, dai montanti pensionistici e dai risparmi (il {{date}}: {{previousOutcome}}, {{previousLowest}}).",
+    "causes": "Il denaro nel punto più basso è variato di {{change}}: {{parts}}.",
+    "noCauses": "Il denaro nel punto più basso è variato di {{change}}; non è stato possibile separare le cause.",
     "part": {
       "time": "tempo trascorso e nuovo calcolo {{amount}}",
       "ledger": "versamenti e prelievi {{amount}}",
@@ -5429,10 +5430,7 @@
       "assumptions": "ipotesi modificate {{amount}}",
       "unexplained": "non ripartito {{amount}}"
     },
-    "current": "Piano pensionistico: {{outcome}}, e alla fine del piano restano {{money}} tra montanti pensionistici e risparmi. Non c'è un controllo precedente con cui confrontarlo.",
-    "currentNoAmount": "Piano pensionistico: {{outcome}}.",
-    "yearsOnly": "Piano pensionistico: {{outcome}} (il {{date}}: {{previousOutcome}}).",
-    "noEarlierAmount": "Piano pensionistico: {{outcome}}, e alla fine del piano restano {{money}} tra montanti pensionistici e risparmi (il {{date}}: {{previousOutcome}}; l'importo residuo allora non era stato registrato).",
+    "current": "Piano pensionistico: {{outcome}}, e nel punto più basso si possono prelevare {{lowest}}, al lordo delle imposte, dai montanti pensionistici e dai risparmi. Non c'è un controllo precedente con cui confrontarlo.",
     "cleared_one": "{{count}} controllo dello stato del piano è stato risolto da allora.",
     "cleared_other": "{{count}} controlli dello stato del piano sono stati risolti da allora.",
     "settingsChanged": "Le impostazioni del piano sono cambiate da allora.",

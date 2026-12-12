@@ -337,7 +337,6 @@
       "timeseries": "Éditeur de séries temporelles",
       "trade-compliance": "Conformité des transactions",
       "trading": "Négociation",
-      "trail": "Journal d'audit",
       "transactions": "Transactions",
       "watchlist": "Liste de suivi",
       "portfolioperformance": "Performance du portefeuille",
@@ -3257,7 +3256,20 @@
       "copy": "Copier les lignes affichées",
       "copied": "Copié",
       "copyFailed": "Copie impossible",
-      "noMatches": "Aucune ligne ne correspond au filtre."
+      "noMatches": "Aucune ligne ne correspond au filtre.",
+      "quick": {
+        "slow": "Requêtes lentes",
+        "errors": "Erreurs"
+      },
+      "col": {
+        "time": "Heure",
+        "level": "Niveau",
+        "event": "Événement",
+        "path": "Chemin",
+        "status": "Statut",
+        "duration": "Durée (ms)",
+        "message": "Message"
+      }
     },
     "online": "En ligne",
     "onlineNo": "Non",
@@ -3410,17 +3422,6 @@
       "volatilityInfoLabel": "Que signifie volatilité ?"
     },
     "complianceSkippedBadge": "Conformité non vérifiée"
-  },
-  "trail": {
-    "allDone": "Toutes les tâches du Trail sont terminées — formidable !",
-    "daily": "Quotidien",
-    "dailyComplete": "Tâches quotidiennes terminées ! Continuez la série.",
-    "once": "Une fois",
-    "progressLabel": "Progression du jour : {{completed}} / {{total}} ({{percent}} %)",
-    "streakLabel": "Série : {{count}} jour",
-    "streakLabel_plural": "Série : {{count}} jours",
-    "title": "Progression du Trail",
-    "xpLabel": "XP : {{xp}}"
   },
   "userConfig": {
     "loadingOwners": "Chargement des titulaires...",
@@ -5416,11 +5417,11 @@
   },
   "planVerdict": {
     "lastsTo": "l'argent dure jusqu'en {{year}}",
-    "runsOut": "l'argent est épuisé en {{year}}",
-    "unchanged": "Plan de retraite inchangé depuis le {{date}} : {{outcome}}, et il reste {{money}} à la fin du plan, cagnottes de retraite et épargne réunies.",
-    "changed": "Plan de retraite : {{outcome}}, et il reste {{money}} à la fin du plan, cagnottes de retraite et épargne réunies (le {{date}} : {{previousOutcome}}, {{previousMoney}}).",
-    "causes": "L'argent restant à la fin a varié de {{change}} : {{parts}}.",
-    "noCauses": "L'argent restant à la fin a varié de {{change}} ; les causes n'ont pas pu être séparées.",
+    "runsOut": "l'épargne est épuisée en {{year}}",
+    "unchanged": "Plan de retraite inchangé depuis le {{date}} : {{outcome}}, et au point le plus bas {{lowest}} peuvent être retirés, avant impôt, des cagnottes de retraite et de l'épargne.",
+    "changed": "Plan de retraite : {{outcome}}, et au point le plus bas {{lowest}} peuvent être retirés, avant impôt, des cagnottes de retraite et de l'épargne (le {{date}} : {{previousOutcome}}, {{previousLowest}}).",
+    "causes": "L'argent au point le plus bas a varié de {{change}} : {{parts}}.",
+    "noCauses": "L'argent au point le plus bas a varié de {{change}} ; les causes n'ont pas pu être séparées.",
     "part": {
       "time": "temps écoulé et nouveau calcul {{amount}}",
       "ledger": "versements et retraits {{amount}}",
@@ -5429,10 +5430,7 @@
       "assumptions": "hypothèses modifiées {{amount}}",
       "unexplained": "non réparti {{amount}}"
     },
-    "current": "Plan de retraite : {{outcome}}, et il reste {{money}} à la fin du plan, cagnottes de retraite et épargne réunies. Il n'y a pas de vérification antérieure à comparer.",
-    "currentNoAmount": "Plan de retraite : {{outcome}}.",
-    "yearsOnly": "Plan de retraite : {{outcome}} (le {{date}} : {{previousOutcome}}).",
-    "noEarlierAmount": "Plan de retraite : {{outcome}}, et il reste {{money}} à la fin du plan, cagnottes de retraite et épargne réunies (le {{date}} : {{previousOutcome}} ; le montant restant n'avait pas été enregistré).",
+    "current": "Plan de retraite : {{outcome}}, et au point le plus bas {{lowest}} peuvent être retirés, avant impôt, des cagnottes de retraite et de l'épargne. Il n'y a pas de vérification antérieure à comparer.",
     "cleared_one": "{{count}} point de l'état du plan a été réglé depuis.",
     "cleared_other": "{{count}} points de l'état du plan ont été réglés depuis.",
     "settingsChanged": "Les paramètres du plan ont changé depuis.",

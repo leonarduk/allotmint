@@ -144,8 +144,8 @@ describe('SinceLastVisitDigest', () => {
       // The plan runs in the background, so the card shows without it first.
       expect(screen.queryByTestId('since-last-visit-plan')).not.toBeInTheDocument();
 
-      const previous = { run_out_year: 2061, end_year: 2065, end_money_gbp: 0 };
-      const current = { run_out_year: null, end_year: 2065, end_money_gbp: 3_500 };
+      const previous = { run_out_year: 2061, end_year: 2065, lowest_money_gbp: 0 };
+      const current = { run_out_year: null, end_year: 2065, lowest_money_gbp: 3_500 };
       act(() =>
         publishPlanSinceVisit({
           current,
@@ -162,8 +162,8 @@ describe('SinceLastVisitDigest', () => {
       );
       planFirst(card);
       const line = screen.getByTestId('since-last-visit-plan');
-      expect(line).toHaveTextContent('the money lasts to 2065, with £3,500 left');
-      expect(line).toHaveTextContent('the money runs out in 2061');
+      expect(line).toHaveTextContent('the money lasts to 2065, with £3,500 that can be drawn');
+      expect(line).toHaveTextContent('the savings run out in 2061');
       expect(line).toHaveTextContent(
         'changed by +£3,500: contributions and withdrawals +£1,000, markets +£3,000, spending changes -£500.'
       );
@@ -174,7 +174,7 @@ describe('SinceLastVisitDigest', () => {
 
     it('says when the retirement plan verdict is unchanged (#12079)', async () => {
       const card = await renderCard();
-      const same = { run_out_year: null, end_year: 2065, end_money_gbp: 1_100 };
+      const same = { run_out_year: null, end_year: 2065, lowest_money_gbp: 1_100 };
       act(() =>
         publishPlanSinceVisit({
           current: same,
@@ -192,7 +192,7 @@ describe('SinceLastVisitDigest', () => {
       planFirst(card);
       const line = screen.getByTestId('since-last-visit-plan');
       expect(line).toHaveTextContent(/^Retirement plan unchanged since /);
-      expect(line).toHaveTextContent('the money lasts to 2065, with £1,100 left');
+      expect(line).toHaveTextContent('the money lasts to 2065, with £1,100 that can be drawn');
       expect(line).not.toHaveTextContent('changed by');
       expect(screen.getByTestId('since-last-visit-checks')).toHaveTextContent(
         '1 plan status check has cleared since then. Plan settings are unchanged since then.'
@@ -203,7 +203,7 @@ describe('SinceLastVisitDigest', () => {
       const card = await renderCard();
       act(() =>
         publishPlanSinceVisit({
-          current: { run_out_year: null, end_year: 2065, end_money_gbp: 1_100 },
+          current: { run_out_year: null, end_year: 2065, lowest_money_gbp: 1_100 },
           change: null,
           cleared: null,
           settingsChanged: null,

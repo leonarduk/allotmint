@@ -19,25 +19,16 @@ export const VERDICT_PARTS: readonly PlanVerdictPart[] = [
 
 export type VerdictOutcome = Pick<
   PlanVerdictFigures,
-  'run_out_year' | 'end_year'
-> & {
-  /**
-   * Pension pots and savings left at the end of the plan (#12188); absent on
-   * verdicts stored before it was recorded, which only the years compare with.
-   */
-  end_money_gbp?: number | null;
-};
+  'run_out_year' | 'end_year' | 'lowest_money_gbp'
+>;
 
 export type VerdictChange = {
   /** When the earlier verdict was worked out: an ISO instant or date. */
   since: string;
   previous: VerdictOutcome;
   current: VerdictOutcome;
-  /**
-   * The change in the money left at the end, in whole pounds; null when either
-   * verdict did not record it.
-   */
-  change_gbp: number | null;
+  /** The change in the money at the lowest point, in whole pounds. */
+  change_gbp: number;
   /** Whole pounds that add up to `change_gbp` (with `unexplained_gbp`); null when not split. */
   parts_gbp: Record<PlanVerdictPart, number> | null;
   /** What the stored parts leave out (the brief, when a step had no split). */
@@ -81,12 +72,11 @@ export function wholePoundParts(raw: Record<PlanVerdictPart, number>): {
   return roundToTotal(raw, VERDICT_PARTS);
 }
 
-/** Same year the money lasts to (or runs out) and no change in what is left. */
+/** Same year the money lasts to (or the savings run out) and no change in the money at the lowest point. */
 export function verdictUnchanged(change: VerdictChange): boolean {
   return (
     change.previous.run_out_year === change.current.run_out_year &&
     change.previous.end_year === change.current.end_year &&
-    change.change_gbp !== null &&
     Math.round(change.change_gbp) === 0
   );
 }
@@ -117,7 +107,7 @@ function sinceDate(since: string, locale: string): string {
 
 const outcomeText = (t: TFunction, verdict: VerdictOutcome) =>
   verdict.run_out_year !== null
-    ? t('planVerdict.runsOut', 'the money runs out in {{year}}', {
+    ? t('planVerdict.runsOut', 'the savings run out in {{year}}', {
         year: verdict.run_out_year,
       })
     : t('planVerdict.lastsTo', 'the money lasts to {{year}}', {
@@ -130,111 +120,65 @@ export function currentVerdictText(
   current: VerdictOutcome,
   locale: string
 ): string {
-  const outcome = outcomeText(t, current);
-  if (current.end_money_gbp == null) {
-    return t('planVerdict.currentNoAmount', 'Retirement plan: {{outcome}}.', {
-      outcome,
-    });
-  }
   return t(
     'planVerdict.current',
-    'Retirement plan: {{outcome}}, with {{money}} left at the end of the plan, pension pots and savings together. There is no earlier check to compare it with.',
+    'Retirement plan: {{outcome}}, with {{lowest}} that can be drawn, before any tax, from pension pots and savings at the lowest point. There is no earlier check to compare it with.',
     {
-      outcome,
-      money: wholePounds(locale, false).format(current.end_money_gbp),
+      outcome: outcomeText(t, current),
+      lowest: wholePounds(locale, false).format(current.lowest_money_gbp),
     }
   );
 }
 
-/** The years alone, when the amount left was not recorded at both times. */
-function yearsOnlyText(
-  t: TFunction,
-  change: VerdictChange,
-  date: string,
-  locale: string
-): string {
-  const values = {
-    date,
-    outcome: outcomeText(t, change.current),
-    previousOutcome: outcomeText(t, change.previous),
-  };
-  const money = change.current.end_money_gbp;
-  if (money == null) {
-    return t(
-      'planVerdict.yearsOnly',
-      'Retirement plan: {{outcome}} (on {{date}}: {{previousOutcome}}).',
-      values
-    );
-  }
-  return t(
-    'planVerdict.noEarlierAmount',
-    'Retirement plan: {{outcome}}, with {{money}} left at the end of the plan, pension pots and savings together (on {{date}}: {{previousOutcome}}; the amount left was not recorded then).',
-    { ...values, money: wholePounds(locale, false).format(money) }
-  );
-}
-
 /**
- * The verdict change as sentences: the new and old outcome, then the change in
- * the money left at the end of the plan split by cause. Information only: it
- * states the figures and gives no advice. The plan brief's email words the same
- * change in backend/plan_brief/agent.py (`verdict_sentence`), from the same
- * English.
+ * The verdict change as sentences: the new and old outcome, then the change
+ * in the money at the lowest point split by cause. Information only: it states the
+ * figures and gives no advice. The plan brief's email words the same change
+ * in backend/plan_brief/agent.py (`verdict_sentence`), from the same English.
  */
 export function verdictChangeText(
   t: TFunction,
   change: VerdictChange,
   locale: string
 ): string[] {
-  const date = sinceDate(change.since, locale);
-  const before = change.previous.end_money_gbp;
-  const after = change.current.end_money_gbp;
-  if (before == null || after == null || change.change_gbp === null) {
-    return [yearsOnlyText(t, change, date, locale)];
-  }
   const amount = wholePounds(locale, false);
+  const signed = wholePounds(locale, true);
+  const date = sinceDate(change.since, locale);
   if (verdictUnchanged(change)) {
     return [
       t(
         'planVerdict.unchanged',
-        'Retirement plan unchanged since {{date}}: {{outcome}}, with {{money}} left at the end of the plan, pension pots and savings together.',
+        'Retirement plan unchanged since {{date}}: {{outcome}}, with {{lowest}} that can be drawn, before any tax, from pension pots and savings at the lowest point.',
         {
           date,
           outcome: outcomeText(t, change.current),
-          money: amount.format(after),
+          lowest: amount.format(change.current.lowest_money_gbp),
         }
       ),
     ];
   }
-  const changed = t(
-    'planVerdict.changed',
-    'Retirement plan: {{outcome}}, with {{money}} left at the end of the plan, pension pots and savings together (on {{date}}: {{previousOutcome}}, {{previousMoney}}).',
-    {
-      outcome: outcomeText(t, change.current),
-      money: amount.format(after),
-      date,
-      previousOutcome: outcomeText(t, change.previous),
-      previousMoney: amount.format(before),
-    }
-  );
-  return [changed, ...causesText(t, change, change.change_gbp, locale)];
-}
-
-/** What moved the money left at the end, by cause. */
-function causesText(
-  t: TFunction,
-  change: VerdictChange,
-  total: number,
-  locale: string
-): string[] {
-  const signed = wholePounds(locale, true);
+  const lines = [
+    t(
+      'planVerdict.changed',
+      'Retirement plan: {{outcome}}, with {{lowest}} that can be drawn, before any tax, from pension pots and savings at the lowest point (on {{date}}: {{previousOutcome}}, {{previousLowest}}).',
+      {
+        outcome: outcomeText(t, change.current),
+        lowest: amount.format(change.current.lowest_money_gbp),
+        date,
+        previousOutcome: outcomeText(t, change.previous),
+        previousLowest: amount.format(change.previous.lowest_money_gbp),
+      }
+    ),
+  ];
   if (!change.parts_gbp) {
-    return [
+    lines.push(
       t(
         'planVerdict.noCauses',
-        'The money left at the end changed by {{change}}; the causes could not be split.',
-        { change: signed.format(total) }
-      ),
-    ];
+        'The money at the lowest point changed by {{change}}; the causes could not be split.',
+        { change: signed.format(change.change_gbp) }
+      )
+    );
+    return lines;
   }
   // The brief's parts are pounds to the penny (summed visit by visit), not
   // whole pounds: rounded together, so pennies spread over several parts are
@@ -246,12 +190,17 @@ function causesText(
   const named = SHOWN_PARTS.filter((key) => shown.parts[key] !== 0).map((key) =>
     t(`planVerdict.part.${key}`, { amount: signed.format(shown.parts[key]) })
   );
-  if (named.length === 0) return [];
-  return [
-    t(
-      'planVerdict.causes',
-      'The money left at the end changed by {{change}}: {{parts}}.',
-      { change: signed.format(shown.total), parts: named.join(', ') }
-    ),
-  ];
+  if (named.length > 0) {
+    lines.push(
+      t(
+        'planVerdict.causes',
+        'The money at the lowest point changed by {{change}}: {{parts}}.',
+        {
+          change: signed.format(shown.total),
+          parts: named.join(', '),
+        }
+      )
+    );
+  }
+  return lines;
 }

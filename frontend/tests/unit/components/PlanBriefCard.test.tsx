@@ -183,12 +183,12 @@ describe('PlanBriefCard', () => {
           previous: {
             run_out_year: null,
             end_year: 2070,
-            end_money_gbp: 1_000,
+            lowest_money_gbp: 1_000,
           },
           current: {
             run_out_year: null,
             end_year: 2070,
-            end_money_gbp: 1_250.4,
+            lowest_money_gbp: 1_250.4,
           },
           change_gbp: 250.4,
           parts_gbp: {
@@ -209,7 +209,7 @@ describe('PlanBriefCard', () => {
       dateStyle: 'medium',
     }).format(new Date(2026, 8, 9));
     expect(line).toHaveTextContent(
-      `Retirement plan: the money lasts to 2070, with £1,250 left at the end of the plan, pension pots and savings together (on ${since}: the money lasts to 2070, £1,000). The money left at the end changed by +£250: contributions and withdrawals +£100, markets +£150.`
+      `Retirement plan: the money lasts to 2070, with £1,250 that can be drawn, before any tax, from pension pots and savings at the lowest point (on ${since}: the money lasts to 2070, £1,000). The money at the lowest point changed by +£250: contributions and withdrawals +£100, markets +£150.`
     );
   });
 
@@ -224,12 +224,12 @@ describe('PlanBriefCard', () => {
           previous: {
             run_out_year: 2060,
             end_year: 2070,
-            end_money_gbp: 0,
+            lowest_money_gbp: 0,
           },
           current: {
             run_out_year: null,
             end_year: 2070,
-            end_money_gbp: 800,
+            lowest_money_gbp: 800,
           },
           change_gbp: 800,
           parts_gbp: {
@@ -245,9 +245,9 @@ describe('PlanBriefCard', () => {
     );
     render(<PlanBriefCard owner="alex" />, { wrapper: MemoryRouter });
     const line = await screen.findByTestId('plan-brief-retirement');
-    expect(line).toHaveTextContent('the money runs out in 2060, £0');
+    expect(line).toHaveTextContent('the savings run out in 2060, £0');
     expect(line).toHaveTextContent(
-      'The money left at the end changed by +£800: not split +£800.'
+      'The money at the lowest point changed by +£800: not split +£800.'
     );
   });
 

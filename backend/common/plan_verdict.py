@@ -2,9 +2,10 @@
 
 Each time the Dashboard works out the saved plan's verdict (the plan status,
 #12071) the browser records it here: the figures (the year the money lasts to
-or runs out, the money left at the end), the inputs they were worked out from, and,
-when there was an earlier verdict, the change in the money left split by
-cause. The browser does the arithmetic, so the verdict is the same calculation
+or the savings run out, and the money at the lowest point: savings plus the
+pension pots that can be drawn then, #12119), the inputs they were worked out
+from, and, when there was an earlier verdict, the change in that money split
+by cause. The browser does the arithmetic, so the verdict is the same calculation
 as Pension Forecast (``frontend/src/utils/savedPlan.ts``); this module only
 stores snapshots, reports the money paid in and out since one was taken, and
 adds stored changes up for the monthly brief.
@@ -128,9 +129,18 @@ def load_snapshots(owner: str, data_root: Path) -> list[dict[str, Any]]:
 
 
 def baseline(owner: str, data_root: Path, now: dt.datetime) -> Optional[dict[str, Any]]:
-    """The latest snapshot older than :data:`SESSION_GAP`: what this visit is compared with."""
+    """The latest snapshot older than :data:`SESSION_GAP`: what this visit is compared with.
+
+    Snapshots without the money at the lowest point (stored before it was
+    counted as savings plus pension pots) are passed over: their figure is
+    another measure, so a change from it would mean nothing.
+    """
     cutoff = now - SESSION_GAP
-    earlier = [s for s in load_snapshots(owner, data_root) if _instant(s["recorded_at"]) <= cutoff]  # type: ignore[operator]
+    earlier = [
+        s
+        for s in load_snapshots(owner, data_root)
+        if _instant(s["recorded_at"]) <= cutoff and _lowest(s) is not None  # type: ignore[operator]
+    ]
     return earlier[-1] if earlier else None
 
 
@@ -242,9 +252,8 @@ def account_flows_between(transactions: Iterable[Mapping[str, Any]], after: dt.d
 # --------------------------------------------------------------------------- brief
 
 
-def _end_money(snapshot: Mapping[str, Any]) -> Optional[float]:
-    """Pots and savings left at the end; None on verdicts stored before #12188."""
-    value = (snapshot.get("verdict") or {}).get("end_money_gbp")
+def _lowest(snapshot: Mapping[str, Any]) -> Optional[float]:
+    value = (snapshot.get("verdict") or {}).get("lowest_money_gbp")
     return float(value) if isinstance(value, (int, float)) and math.isfinite(value) else None
 
 
@@ -282,17 +291,11 @@ def change_since(snapshots: list[dict[str, Any]], since: dt.date) -> Optional[di
     ``unexplained_gbp`` instead, so the parts and it still add up to the
     change. The starting snapshot is the earliest one when none is that old.
     None when no snapshot was recorded after the starting one.
-
-    The amounts are the money left at the end of the plan (#12188). Verdicts
-    stored before it was recorded compare by their years only: ``change_gbp``
-    and ``parts_gbp`` are None when either end of the window lacks it, and a
-    step is split only when both its verdicts have it (older parts explained
-    the lowest savings balance, a different figure).
     """
     usable: list[tuple[dict[str, Any], dt.date]] = []
     for snapshot in snapshots:
         day = _day(snapshot)
-        if day is not None and isinstance((snapshot.get("verdict") or {}).get("end_year"), int):
+        if day is not None and _lowest(snapshot) is not None:
             usable.append((snapshot, day))
     if len(usable) < 2:
         return None
@@ -306,27 +309,19 @@ def change_since(snapshots: list[dict[str, Any]], since: dt.date) -> Optional[di
         # Parts worked out against another snapshot don't explain this step.
         if (
             step is not None
-            and _end_money(previous) is not None
-            and _end_money(current) is not None
             and isinstance(change, Mapping)
             and change.get("previous_recorded_at") == previous.get("recorded_at")
         ):
             for key in PART_KEYS:
                 parts[key] += step[key]
     (first, first_day), (last, last_day) = usable[start], usable[-1]
-    result = {
+    total = round(_lowest(last) - _lowest(first), 2)  # type: ignore[operator]
+    rounded = {key: round(value, 2) for key, value in parts.items()}
+    return {
         "since": first_day.isoformat(),
         "as_of": last_day.isoformat(),
         "previous": first.get("verdict"),
         "current": last.get("verdict"),
-    }
-    before, after = _end_money(first), _end_money(last)
-    if before is None or after is None:
-        return {**result, "change_gbp": None, "parts_gbp": None, "unexplained_gbp": 0.0}
-    total = round(after - before, 2)
-    rounded = {key: round(value, 2) for key, value in parts.items()}
-    return {
-        **result,
         "change_gbp": total,
         "parts_gbp": rounded,
         # Whatever the stored parts don't explain (steps with no split, and

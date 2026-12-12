@@ -337,7 +337,6 @@
       "timeseries": "Timeseries Editor",
       "trade-compliance": "Trading Compliance",
       "trading": "Trading",
-      "trail": "Trail",
       "transactions": "Transactions",
       "watchlist": "Watchlist",
       "portfolioperformance": "Portfolio performance",
@@ -3251,7 +3250,20 @@
       "copy": "Copy shown lines",
       "copied": "Copied",
       "copyFailed": "Could not copy",
-      "noMatches": "No lines match the filter."
+      "noMatches": "No lines match the filter.",
+      "quick": {
+        "slow": "Slow requests",
+        "errors": "Errors"
+      },
+      "col": {
+        "time": "Time",
+        "level": "Level",
+        "event": "Event",
+        "path": "Path",
+        "status": "Status",
+        "duration": "Duration (ms)",
+        "message": "Message"
+      }
     },
     "online": "Online",
     "onlineNo": "No",
@@ -3404,17 +3416,6 @@
       "volatilityInfoLabel": "What does volatility mean?"
     },
     "complianceSkippedBadge": "Compliance not checked"
-  },
-  "trail": {
-    "allDone": "All Trail tasks are complete — fantastic work!",
-    "daily": "Daily",
-    "dailyComplete": "Daily tasks complete! Keep the streak going.",
-    "once": "Once",
-    "progressLabel": "Daily progress: {{completed}} / {{total}} ({{percent}}%)",
-    "streakLabel": "Streak: {{count}} day",
-    "streakLabel_plural": "Streak: {{count}} days",
-    "title": "Trail progress",
-    "xpLabel": "XP: {{xp}}"
   },
   "userConfig": {
     "loadingOwners": "Loading account holders...",
@@ -5409,11 +5410,11 @@
   },
   "planVerdict": {
     "lastsTo": "the money lasts to {{year}}",
-    "runsOut": "the money runs out in {{year}}",
-    "unchanged": "Retirement plan unchanged since {{date}}: {{outcome}}, with {{money}} left at the end of the plan, pension pots and savings together.",
-    "changed": "Retirement plan: {{outcome}}, with {{money}} left at the end of the plan, pension pots and savings together (on {{date}}: {{previousOutcome}}, {{previousMoney}}).",
-    "causes": "The money left at the end changed by {{change}}: {{parts}}.",
-    "noCauses": "The money left at the end changed by {{change}}; the causes could not be split.",
+    "runsOut": "the savings run out in {{year}}",
+    "unchanged": "Retirement plan unchanged since {{date}}: {{outcome}}, with {{lowest}} that can be drawn, before any tax, from pension pots and savings at the lowest point.",
+    "changed": "Retirement plan: {{outcome}}, with {{lowest}} that can be drawn, before any tax, from pension pots and savings at the lowest point (on {{date}}: {{previousOutcome}}, {{previousLowest}}).",
+    "causes": "The money at the lowest point changed by {{change}}: {{parts}}.",
+    "noCauses": "The money at the lowest point changed by {{change}}; the causes could not be split.",
     "part": {
       "time": "time passing and recalculation {{amount}}",
       "ledger": "contributions and withdrawals {{amount}}",
@@ -5422,10 +5423,7 @@
       "assumptions": "changed assumptions {{amount}}",
       "unexplained": "not split {{amount}}"
     },
-    "current": "Retirement plan: {{outcome}}, with {{money}} left at the end of the plan, pension pots and savings together. There is no earlier check to compare it with.",
-    "currentNoAmount": "Retirement plan: {{outcome}}.",
-    "yearsOnly": "Retirement plan: {{outcome}} (on {{date}}: {{previousOutcome}}).",
-    "noEarlierAmount": "Retirement plan: {{outcome}}, with {{money}} left at the end of the plan, pension pots and savings together (on {{date}}: {{previousOutcome}}; the amount left was not recorded then).",
+    "current": "Retirement plan: {{outcome}}, with {{lowest}} that can be drawn, before any tax, from pension pots and savings at the lowest point. There is no earlier check to compare it with.",
     "cleared_one": "{{count}} plan status check has cleared since then.",
     "cleared_other": "{{count}} plan status checks have cleared since then.",
     "settingsChanged": "Plan settings changed since then.",

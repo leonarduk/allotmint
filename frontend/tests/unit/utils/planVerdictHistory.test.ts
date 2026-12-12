@@ -34,9 +34,11 @@ import {
 } from '@/utils/savedPlan';
 
 /**
- * #12079: the change in the money left at the end of the saved plan, split by re-running
- * last time's inputs with one group swapped at a time. A made-up household
- * (no real figures): one person, born 1975, whose savings run down.
+ * #12079: the change in the money at the saved plan's lowest point (savings
+ * plus drawable pension pots, #12119), split by re-running last time's inputs
+ * with one group swapped at a time. A made-up household (no real figures): one
+ * person, born 1975, whose money lasts; its lowest point is the last working
+ * year, when the savings have run down and the pot cannot be drawn yet.
  */
 const TODAY = new Date(2026, 11, 11);
 const CURRENT_AGE = 51;
@@ -83,7 +85,7 @@ const request = (over: Partial<ForecastRequest> = {}): ForecastRequest => ({
   retirementAge: 58,
   statePensionAnnual: 11_000,
   contributionMonthly: 400,
-  desiredIncomeAnnual: 19_200,
+  desiredIncomeAnnual: 36_000,
   investmentGrowthPct: 5,
   ...over,
 });
@@ -123,14 +125,14 @@ const deps = (): SplitDeps => ({
 });
 
 const OLD_REQUEST = request();
-const OLD_PLAN = plan(OLD_REQUEST, 100_000, 40_000, {
-  current_expenses_monthly: 1_600,
+const OLD_PLAN = plan(OLD_REQUEST, 400_000, 40_000, {
+  current_expenses_monthly: 3_000,
 });
 // Since then: £5,000 paid into the pension and £2,000 into savings, prices
 // moved both on, the budget rose and retirement moved a year later.
-const NEW_REQUEST = request({ retirementAge: 59, desiredIncomeAnnual: 20_400 });
-const NEW_PLAN = plan(NEW_REQUEST, 112_000, 45_000, {
-  current_expenses_monthly: 1_700,
+const NEW_REQUEST = request({ retirementAge: 59, desiredIncomeAnnual: 39_000 });
+const NEW_PLAN = plan(NEW_REQUEST, 412_000, 45_000, {
+  current_expenses_monthly: 3_250,
 });
 const FLOWS = { alex: { pension_gbp: 5_000, savings_gbp: 2_000, skipped: 0 } };
 const sum = (values: Record<string, number>) =>
@@ -157,7 +159,7 @@ const ready = (input: PlanInput, req: ForecastRequest): SavedPlan => ({
 });
 
 beforeEach(() => {
-  holdings = 112_000;
+  holdings = 412_000;
   api.recordPlanVerdict.mockResolvedValue({ stored: true, recorded_at: 'now' });
   vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 });
@@ -173,14 +175,14 @@ describe('splitting the verdict change by cause (#12079)', () => {
     const after = verdictFigures(NEW_PLAN, TODAY)!;
     const raw = await splitVerdictChange(
       {
-        endMoney: before.end_money_gbp!,
+        lowest: before.lowest_money_gbp,
         inputs: readStoredInputs(BASELINE.inputs)!,
       },
       FLOWS,
-      { plan: NEW_PLAN, endMoney: after.end_money_gbp! },
+      { plan: NEW_PLAN, lowest: after.lowest_money_gbp },
       deps()
     );
-    const change = after.end_money_gbp! - before.end_money_gbp!;
+    const change = after.lowest_money_gbp - before.lowest_money_gbp;
     expect(Math.abs(change)).toBeGreaterThan(1_000);
     expect(sum(raw)).toBeCloseTo(change, 6);
     // Re-running last time's inputs on the same day gives last time's verdict.
@@ -196,7 +198,7 @@ describe('splitting the verdict change by cause (#12079)', () => {
   });
 
   it('keeps the savings growth rate with the assumptions (#12066)', async () => {
-    holdings = 100_000;
+    holdings = 400_000;
     const growing = { ...OLD_PLAN, savingsGrowthPct: 3 };
     const faster = { ...OLD_PLAN, savingsGrowthPct: 7 };
     const before = verdictFigures(growing, TODAY)!;
@@ -207,13 +209,13 @@ describe('splitting the verdict change by cause (#12079)', () => {
     expect(inputs.savingsGrowthPct).toBe(3);
 
     const raw = await splitVerdictChange(
-      { endMoney: before.end_money_gbp!, inputs },
+      { lowest: before.lowest_money_gbp, inputs },
       { alex: { pension_gbp: 0, savings_gbp: 0, skipped: 0 } },
-      { plan: faster, endMoney: after.end_money_gbp! },
+      { plan: faster, lowest: after.lowest_money_gbp },
       deps()
     );
-    const change = after.end_money_gbp! - before.end_money_gbp!;
-    expect(change).toBeGreaterThan(100);
+    const change = after.lowest_money_gbp - before.lowest_money_gbp;
+    expect(change).toBeGreaterThan(50);
     // Last time's plan re-runs with last time's rate, so only the new rate
     // moves the verdict, and it is an assumption.
     expect(raw.time).toBeCloseTo(0, 6);
@@ -233,12 +235,12 @@ describe('splitting the verdict change by cause (#12079)', () => {
     expect(owner).toBe('alex');
     expect(stored.verdict).toMatchObject({
       run_out_year: outlook!.runOutYear,
-      lowest_balance_gbp: outlook!.lowest.balance,
-      end_money_gbp:
-        outlook!.end.savings + outlook!.end.pots + outlook!.end.locked,
-      lowest_year: outlook!.lowest.year,
+      // The page's lowest point: savings plus the pots that can be drawn.
+      lowest_money_gbp:
+        outlook!.tightest.savings + outlook!.tightest.pots,
+      lowest_year: outlook!.tightest.year,
       starting_savings_gbp: 45_000,
-      pension_pots_gbp: 112_000,
+      pension_pots_gbp: 412_000,
     });
     expect(stored.inputs).toEqual(storedInputs(NEW_PLAN, [NEW_REQUEST]));
     expect(stored.inputs.people[0]).not.toHaveProperty('name');
@@ -252,7 +254,7 @@ describe('splitting the verdict change by cause (#12079)', () => {
   });
 
   it('says the verdict is unchanged when nothing changed', async () => {
-    holdings = 100_000;
+    holdings = 400_000;
     api.getPlanVerdictBaseline.mockResolvedValue({
       baseline: BASELINE,
       flows: { alex: { pension_gbp: 0, savings_gbp: 0, skipped: 0 } },
@@ -277,8 +279,8 @@ describe('splitting the verdict change by cause (#12079)', () => {
     expect(change!.parts_gbp).toBeNull();
     expect(change!.change_gbp).toBe(
       Math.round(
-        verdictFigures(NEW_PLAN, TODAY)!.end_money_gbp! -
-          BASELINE.verdict.end_money_gbp!
+        verdictFigures(NEW_PLAN, TODAY)!.lowest_money_gbp -
+          BASELINE.verdict.lowest_money_gbp
       )
     );
     expect(api.recordPlanVerdict.mock.calls[0][1].change.parts_gbp).toBeNull();
@@ -306,8 +308,8 @@ describe('splitting the verdict change by cause (#12079)', () => {
     expect(unread!.parts_gbp).toBeNull();
     expect(unread!.change_gbp).toBe(
       Math.round(
-        verdictFigures(NEW_PLAN, TODAY)!.end_money_gbp! -
-          BASELINE.verdict.end_money_gbp!
+        verdictFigures(NEW_PLAN, TODAY)!.lowest_money_gbp -
+          BASELINE.verdict.lowest_money_gbp
       )
     );
   });
@@ -345,7 +347,7 @@ describe('splitting the verdict change by cause (#12079)', () => {
       owner: 'sam',
       desiredIncomeAnnual: undefined,
     });
-    const budget = { current_expenses_monthly: 1_600 };
+    const budget = { current_expenses_monthly: 3_000 };
     const couple = (alexPot: number, samPot: number, savings: number) => {
       const two = plan(OLD_REQUEST, alexPot, savings, budget);
       two.people.push({
@@ -358,24 +360,24 @@ describe('splitting the verdict change by cause (#12079)', () => {
       });
       return two;
     };
-    const before = couple(100_000, 60_000, 40_000);
-    const alone = plan(OLD_REQUEST, 112_000, 45_000, budget);
+    const before = couple(400_000, 60_000, 40_000);
+    const alone = plan(OLD_REQUEST, 412_000, 45_000, budget);
     holdings = 70_000; // Sam's pot today, which the backend reads.
     const forecast = vi.fn(deps().forecast);
     const savingsFor = vi.fn(async () => 55_000);
-    const leftBy = (input: PlanInput) =>
-      verdictFigures(input, TODAY)!.end_money_gbp!;
+    const lowestOf = (input: PlanInput) =>
+      verdictFigures(input, TODAY)!.lowest_money_gbp;
 
     const raw = await splitVerdictChange(
       {
-        endMoney: leftBy(before),
+        lowest: lowestOf(before),
         inputs: roundTrip(storedInputs(before, [OLD_REQUEST, samRequest])),
       },
       {
         alex: { pension_gbp: 0, savings_gbp: 0, skipped: 0 },
         sam: { pension_gbp: 0, savings_gbp: 0, skipped: 0 },
       },
-      { plan: alone, endMoney: leftBy(alone) },
+      { plan: alone, lowest: lowestOf(alone) },
       { ...deps(), forecast, savingsFor }
     );
 
@@ -388,12 +390,12 @@ describe('splitting the verdict change by cause (#12079)', () => {
     );
     // Today's savings are both people's, as last time's plan counted them.
     expect(savingsFor).toHaveBeenCalledWith(['alex', 'sam']);
-    expect(sum(raw)).toBeCloseTo(leftBy(alone) - leftBy(before), 6);
+    expect(sum(raw)).toBeCloseTo(lowestOf(alone) - lowestOf(before), 6);
     expect(raw.spending).toBe(0);
     // Markets compare the couple then and now; Sam leaving is the last part.
-    const coupleToday = couple(112_000, 70_000, 55_000);
+    const coupleToday = couple(412_000, 70_000, 55_000);
     expect(raw.assumptions).toBeCloseTo(
-      leftBy(alone) - leftBy(coupleToday),
+      lowestOf(alone) - lowestOf(coupleToday),
       6
     );
     expect(raw.assumptions).not.toBeCloseTo(0, 0);
@@ -406,27 +408,6 @@ describe('splitting the verdict change by cause (#12079)', () => {
       trackPlanVerdict(ready(NEW_PLAN, NEW_REQUEST), deps())
     ).resolves.toBeNull();
     expect(api.recordPlanVerdict.mock.calls[0][1].change).toBeNull();
-  });
-
-  it('gives a verdict stored without the amount left no change in pounds (#12188)', async () => {
-    const { end_money_gbp: _end, ...verdict } = BASELINE.verdict;
-    api.getPlanVerdictBaseline.mockResolvedValue({
-      baseline: { ...BASELINE, verdict },
-      flows: FLOWS,
-    });
-    const tracked = vi.fn();
-    const change = await trackPlanVerdict(
-      ready(NEW_PLAN, NEW_REQUEST),
-      deps(),
-      tracked
-    );
-    expect(change).toMatchObject({ change_gbp: null, parts_gbp: null });
-    expect(api.recordPlanVerdict.mock.calls[0][1].change).toBeNull();
-    expect(tracked).toHaveBeenCalledWith(
-      expect.objectContaining({
-        baseline: expect.objectContaining({ verdict }),
-      })
-    );
   });
 
   it('does nothing without a plan to run', async () => {
@@ -446,12 +427,12 @@ describe('verdict change wording (#12079)', () => {
     previous: {
       run_out_year: 2061,
       end_year: 2065,
-      end_money_gbp: 0,
+      lowest_money_gbp: 0,
     },
     current: {
       run_out_year: null,
       end_year: 2065,
-      end_money_gbp: 3_500.4,
+      lowest_money_gbp: 3_500.4,
     },
     change_gbp: 3_500,
     parts_gbp: {
@@ -465,24 +446,8 @@ describe('verdict change wording (#12079)', () => {
 
   it('states the old and new verdict and the change by cause, in that order', () => {
     expect(verdictChangeText(i18n.t, change, 'en-GB')).toEqual([
-      'Retirement plan: the money lasts to 2065, with £3,500 left at the end of the plan, pension pots and savings together (on 1 Nov 2026: the money runs out in 2061, £0).',
-      'The money left at the end changed by +£3,500: contributions and withdrawals +£1,000, markets +£3,000, spending changes -£500.',
-    ]);
-  });
-
-  it('compares years only with a verdict stored before the amount left was (#12188)', () => {
-    const old = {
-      ...change,
-      previous: { run_out_year: 2061, end_year: 2065 },
-      change_gbp: null,
-      parts_gbp: null,
-    };
-    expect(verdictChangeText(i18n.t, old, 'en-GB')).toEqual([
-      'Retirement plan: the money lasts to 2065, with £3,500 left at the end of the plan, pension pots and savings together (on 1 Nov 2026: the money runs out in 2061; the amount left was not recorded then).',
-    ]);
-    const older = { ...old, current: { run_out_year: null, end_year: 2065 } };
-    expect(verdictChangeText(i18n.t, older, 'en-GB')).toEqual([
-      'Retirement plan: the money lasts to 2065 (on 1 Nov 2026: the money runs out in 2061).',
+      'Retirement plan: the money lasts to 2065, with £3,500 that can be drawn, before any tax, from pension pots and savings at the lowest point (on 1 Nov 2026: the savings run out in 2061, £0).',
+      'The money at the lowest point changed by +£3,500: contributions and withdrawals +£1,000, markets +£3,000, spending changes -£500.',
     ]);
   });
 
@@ -504,7 +469,7 @@ describe('verdict change wording (#12079)', () => {
     expect(
       verdictChangeText(i18n.t, { ...change, parts_gbp: null }, 'en-GB')[1]
     ).toBe(
-      'The money left at the end changed by +£3,500; the causes could not be split.'
+      'The money at the lowest point changed by +£3,500; the causes could not be split.'
     );
   });
 
@@ -560,7 +525,7 @@ describe('verdict change wording (#12079)', () => {
         0
       )
     ).toBe(
-      'The money left at the end changed by +£2: time passing and recalculation +£2.'
+      'The money at the lowest point changed by +£2: time passing and recalculation +£2.'
     );
     // Rounded one by one these read +£101 and +£201 against +£301.
     expect(
@@ -569,7 +534,7 @@ describe('verdict change wording (#12079)', () => {
         200.6
       )
     ).toBe(
-      'The money left at the end changed by +£301: contributions and withdrawals +£101, not split +£200.'
+      'The money at the lowest point changed by +£301: contributions and withdrawals +£101, not split +£200.'
     );
   });
 });

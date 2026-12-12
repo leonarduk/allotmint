@@ -337,7 +337,6 @@
       "timeseries": "Editor de séries temporais",
       "trade-compliance": "Conformidade de negociações",
       "trading": "Negociação",
-      "trail": "Trilha de auditoria",
       "transactions": "Transações",
       "watchlist": "Lista de observação",
       "portfolioperformance": "Desempenho da carteira",
@@ -3257,7 +3256,20 @@
       "copy": "Copiar linhas mostradas",
       "copied": "Copiado",
       "copyFailed": "Não foi possível copiar",
-      "noMatches": "Nenhuma linha corresponde ao filtro."
+      "noMatches": "Nenhuma linha corresponde ao filtro.",
+      "quick": {
+        "slow": "Pedidos lentos",
+        "errors": "Erros"
+      },
+      "col": {
+        "time": "Hora",
+        "level": "Nível",
+        "event": "Evento",
+        "path": "Caminho",
+        "status": "Estado",
+        "duration": "Duração (ms)",
+        "message": "Mensagem"
+      }
     },
     "online": "Online",
     "onlineNo": "Não",
@@ -3410,17 +3422,6 @@
       "volatilityInfoLabel": "O que significa volatilidade?"
     },
     "complianceSkippedBadge": "Conformidade não verificada"
-  },
-  "trail": {
-    "allDone": "Todas as tarefas do Trail estão concluídas — trabalho incrível!",
-    "daily": "Diário",
-    "dailyComplete": "Tarefas diárias concluídas! Continue a sequência.",
-    "once": "Única vez",
-    "progressLabel": "Progresso diário: {{completed}} / {{total}} ({{percent}}%)",
-    "streakLabel": "Sequência: {{count}} dia",
-    "streakLabel_plural": "Sequência: {{count}} dias",
-    "title": "Progresso do Trail",
-    "xpLabel": "XP: {{xp}}"
   },
   "userConfig": {
     "loadingOwners": "Carregando titulares...",
@@ -5416,11 +5417,11 @@
   },
   "planVerdict": {
     "lastsTo": "o dinheiro dura até {{year}}",
-    "runsOut": "o dinheiro esgota-se em {{year}}",
-    "unchanged": "Plano de reforma inalterado desde {{date}}: {{outcome}}, e no fim do plano restam {{money}} entre fundos de pensões e poupanças.",
-    "changed": "Plano de reforma: {{outcome}}, e no fim do plano restam {{money}} entre fundos de pensões e poupanças (em {{date}}: {{previousOutcome}}, {{previousMoney}}).",
-    "causes": "O dinheiro que resta no fim variou {{change}}: {{parts}}.",
-    "noCauses": "O dinheiro que resta no fim variou {{change}}; não foi possível separar as causas.",
+    "runsOut": "as poupanças esgotam-se em {{year}}",
+    "unchanged": "Plano de reforma inalterado desde {{date}}: {{outcome}}, e no ponto mais baixo podem ser levantados {{lowest}}, antes de impostos, dos fundos de pensões e das poupanças.",
+    "changed": "Plano de reforma: {{outcome}}, e no ponto mais baixo podem ser levantados {{lowest}}, antes de impostos, dos fundos de pensões e das poupanças (em {{date}}: {{previousOutcome}}, {{previousLowest}}).",
+    "causes": "O dinheiro no ponto mais baixo variou {{change}}: {{parts}}.",
+    "noCauses": "O dinheiro no ponto mais baixo variou {{change}}; não foi possível separar as causas.",
     "part": {
       "time": "passagem do tempo e novo cálculo {{amount}}",
       "ledger": "contribuições e levantamentos {{amount}}",
@@ -5429,10 +5430,7 @@
       "assumptions": "pressupostos alterados {{amount}}",
       "unexplained": "não repartido {{amount}}"
     },
-    "current": "Plano de reforma: {{outcome}}, e no fim do plano restam {{money}} entre fundos de pensões e poupanças. Não há uma verificação anterior para comparar.",
-    "currentNoAmount": "Plano de reforma: {{outcome}}.",
-    "yearsOnly": "Plano de reforma: {{outcome}} (em {{date}}: {{previousOutcome}}).",
-    "noEarlierAmount": "Plano de reforma: {{outcome}}, e no fim do plano restam {{money}} entre fundos de pensões e poupanças (em {{date}}: {{previousOutcome}}; o montante restante não foi registado na altura).",
+    "current": "Plano de reforma: {{outcome}}, e no ponto mais baixo podem ser levantados {{lowest}}, antes de impostos, dos fundos de pensões e das poupanças. Não há uma verificação anterior para comparar.",
     "cleared_one": "{{count}} verificação do estado do plano foi resolvida desde então.",
     "cleared_other": "{{count}} verificações do estado do plano foram resolvidas desde então.",
     "settingsChanged": "As definições do plano mudaram desde então.",

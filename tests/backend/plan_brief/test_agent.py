@@ -368,8 +368,8 @@ def test_fallback_prose_counts_idle_days_in_singular_and_plural(facts, days, wor
 VERDICT_CHANGE = {
     "since": "2026-09-09",
     "as_of": "2026-10-05",
-    "previous": {"run_out_year": 2051, "end_year": 2070, "end_money_gbp": 0.0},
-    "current": {"run_out_year": None, "end_year": 2070, "end_money_gbp": 3_500.0},
+    "previous": {"run_out_year": 2051, "end_year": 2070, "lowest_money_gbp": 0.0},
+    "current": {"run_out_year": None, "end_year": 2070, "lowest_money_gbp": 3_500.0},
     "change_gbp": 3_500.0,
     "parts_gbp": {"time": 0.0, "ledger": 1_000.0, "markets": 3_000.0, "spending": -500.0, "assumptions": 0.0},
     "unexplained_gbp": 0.0,
@@ -380,27 +380,14 @@ def test_fallback_prose_states_how_the_retirement_verdict_moved(facts):
     """#12079: the stored verdict change is in the brief even without the agent, and no advice."""
     prose = agent.fallback_prose({**facts, "retirement_verdict": VERDICT_CHANGE})
     assert (
-        "Retirement plan: the money lasts to 2070, with £3,500 left at the end of the plan, pension pots and "
-        "savings together (on 2026-09-09: the money runs out in 2051, £0). The money left at the end changed by "
-        "+£3,500: contributions and withdrawals +£1,000, markets +£3,000, spending changes -£500."
+        "Retirement plan: the money lasts to 2070, with £3,500 that can be drawn, before any tax, "
+        "from pension pots and savings at the lowest point (on 2026-09-09: the savings run out in 2051, £0). "
+        "The money at the lowest point changed by +£3,500: "
+        "contributions and withdrawals +£1,000, markets +£3,000, spending changes -£500."
     ) in prose
     assert advice_violations(prose) == []
     assert agent.verdict_sentence(None) is None
     assert "retirement_verdict" in SYSTEM_PROMPT
-
-
-def test_a_verdict_stored_without_the_amount_left_is_compared_by_years_only():
-    """#12188: no pounds figure is set against one worked out on another measure."""
-    old = {"run_out_year": 2051, "end_year": 2070, "lowest_balance_gbp": -2_400.0}
-    change = {**VERDICT_CHANGE, "previous": old, "change_gbp": None, "parts_gbp": None}
-    assert agent.verdict_sentence(change) == (
-        "Retirement plan: the money lasts to 2070, with £3,500 left at the end of the plan, pension pots and "
-        "savings together (on 2026-09-09: the money runs out in 2051; the amount left was not recorded then)."
-    )
-    both_old = {**change, "current": {"run_out_year": None, "end_year": 2070}}
-    assert agent.verdict_sentence(both_old) == (
-        "Retirement plan: the money lasts to 2070 (on 2026-09-09: the money runs out in 2051)."
-    )
 
 
 def test_the_briefs_verdict_wording_is_the_screens():

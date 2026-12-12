@@ -168,7 +168,7 @@ def test_brief_reports_how_the_stored_retirement_verdict_moved(data_root, mocked
     monkeypatch.delenv(plan_verdict.PLAN_VERDICTS_URI_ENV, raising=False)
 
     def verdict(lowest):
-        return {"run_out_year": None, "end_year": 2070, "end_money_gbp": lowest, "lowest_year": 2060}
+        return {"run_out_year": None, "end_year": 2070, "lowest_money_gbp": lowest, "lowest_year": 2060}
 
     first = plan_verdict.save_snapshot(
         "alex", data_root, {"verdict": verdict(1_000.0)}, datetime(2026, 9, 1, 9, tzinfo=timezone.utc)

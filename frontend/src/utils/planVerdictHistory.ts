@@ -26,7 +26,9 @@ import {
  * The saved plan's verdict over time (#12079). Each Dashboard visit stores
  * the verdict with the inputs it came from; the next visit re-runs those
  * inputs, swapping one group at a time for today's, so the change in the
- * money left at the end of the plan splits into causes that add up to it:
+ * money at the lowest point (savings plus the pension pots that can be drawn
+ * then, as Pension Forecast states it, #12119) splits into causes that add up
+ * to it:
  *
  * 1. time: last time's plan run today (time passing, and any recalculation);
  * 2. ledger: its pots plus the money paid in and taken out since;
@@ -76,9 +78,13 @@ const savingsOf = (plan: PlanInput) =>
 const readSavings = (plan: PlanInput) =>
   'total' in plan.isas ? plan.isas.total : null;
 
-/** Pension pots and savings together at the end of the plan, as the verdict counts them. */
-export const endMoney = ({ end }: SavingsOutlook) =>
-  end.savings + end.pots + end.locked;
+/**
+ * The money at the plan's lowest point: savings plus the pension pots that can
+ * be drawn that year, before any tax. Pension Forecast states it only when it
+ * is tighter than the first year; it is tracked either way, so it still moves.
+ */
+const moneyAtLowest = ({ tightest }: SavingsOutlook) =>
+  tightest.savings + tightest.pots;
 
 /** The verdict's figures, from the same outlook Pension Forecast shows. */
 export function verdictFigures(
@@ -90,14 +96,13 @@ export function verdictFigures(
   return {
     run_out_year: outlook.runOutYear,
     end_year: rows[rows.length - 1].year,
-    lowest_balance_gbp: outlook.lowest.balance,
-    lowest_year: outlook.lowest.year,
+    lowest_money_gbp: moneyAtLowest(outlook),
+    lowest_year: outlook.tightest.year,
     starting_savings_gbp: savingsOf(plan),
     pension_pots_gbp: plan.people.reduce(
       (sum, person) => sum + (person.forecast.pension_pot_gbp ?? 0),
       0
     ),
-    end_money_gbp: endMoney(outlook),
   };
 }
 
@@ -203,7 +208,7 @@ function rerunner(old: RunnableInputs, deps: SplitDeps): Rerun {
     };
     const { outlook } = planVerdict(plan, deps.today);
     if (!outlook) throw new Error('The re-run plan has no savings balance');
-    return endMoney(outlook);
+    return moneyAtLowest(outlook);
   };
 }
 
@@ -212,14 +217,14 @@ const spendingDiffers = (a: Spending, b: Spending) =>
   JSON.stringify(a.budget ?? null) !== JSON.stringify(b.budget ?? null);
 
 /**
- * The change from `previous` to `current` in the money left at the end, one part per
+ * The change from `previous` to `current` in the money at the lowest point, one part per
  * cause. The parts are differences between consecutive re-runs, so they add
  * up to the whole change exactly (before rounding).
  */
 export async function splitVerdictChange(
-  previous: { endMoney: number; inputs: RunnableInputs },
+  previous: { lowest: number; inputs: RunnableInputs },
   flows: Record<string, PlanVerdictFlows | null>,
-  current: { plan: PlanInput; endMoney: number },
+  current: { plan: PlanInput; lowest: number },
   deps: SplitDeps
 ): Promise<Record<PlanVerdictPart, number>> {
   const old = previous.inputs;
@@ -229,7 +234,7 @@ export async function splitVerdictChange(
       `No ledger for ${unread.map((person) => person.owner).join(', ')}`
     );
   }
-  const leftBy = rerunner(old, deps);
+  const lowestOf = rerunner(old, deps);
   const before: Spending = {
     targetAnnual: old.targetAnnual,
     budget: old.budget,
@@ -250,11 +255,15 @@ export async function splitVerdictChange(
     current.plan.people.find((p) => p.owner === person.owner)?.forecast
       .pension_pot_gbp;
 
-  const time = await leftBy((person) => person.potGbp, old.savingsGbp, before);
+  const time = await lowestOf(
+    (person) => person.potGbp,
+    old.savingsGbp,
+    before
+  );
   const ledger =
     savingsIn === 0 && old.people.every((p) => paidIn(p) === 0)
       ? time
-      : await leftBy(
+      : await lowestOf(
           (person) => Math.max(0, person.potGbp + paidIn(person)),
           Math.max(0, old.savingsGbp + savingsIn),
           before
@@ -266,16 +275,16 @@ export async function splitVerdictChange(
     ? readSavings(current.plan)
     : await deps.savingsFor(owners);
   if (savingsNow === null) throw new Error("Today's savings were not read");
-  const markets = await leftBy(potNow, savingsNow, before);
+  const markets = await lowestOf(potNow, savingsNow, before);
   const spending = spendingDiffers(before, now)
-    ? await leftBy(potNow, savingsNow, now)
+    ? await lowestOf(potNow, savingsNow, now)
     : markets;
   return {
-    time: time - previous.endMoney,
+    time: time - previous.lowest,
     ledger: ledger - time,
     markets: markets - ledger,
     spending: spending - markets,
-    assumptions: current.endMoney - spending,
+    assumptions: current.lowest - spending,
   };
 }
 
@@ -299,26 +308,15 @@ async function changeFrom(
 ): Promise<VerdictChange | null> {
   const previous = found.baseline;
   if (!previous) return null;
-  const compared = {
-    since: previous.recorded_at,
-    previous: previous.verdict,
-    current: figures,
-  };
-  const before = previous.verdict.end_money_gbp;
-  const after = figures.end_money_gbp;
-  // Stored before the money left at the end was recorded: years only (#12188).
-  if (before == null || after == null) {
-    return { ...compared, change_gbp: null, parts_gbp: null };
-  }
   const inputs = readStoredInputs(previous.inputs);
   let split: ReturnType<typeof wholePoundParts> | null = null;
   if (inputs) {
     try {
       split = wholePoundParts(
         await splitVerdictChange(
-          { endMoney: before, inputs },
+          { lowest: previous.verdict.lowest_money_gbp, inputs },
           found.flows ?? {},
-          { plan, endMoney: after },
+          { plan, lowest: figures.lowest_money_gbp },
           deps
         )
       );
@@ -330,8 +328,12 @@ async function changeFrom(
     }
   }
   return {
-    ...compared,
-    change_gbp: split?.total ?? Math.round(after - before),
+    since: previous.recorded_at,
+    previous: previous.verdict,
+    current: figures,
+    change_gbp:
+      split?.total ??
+      Math.round(figures.lowest_money_gbp - previous.verdict.lowest_money_gbp),
     parts_gbp: split?.parts ?? null,
   };
 }

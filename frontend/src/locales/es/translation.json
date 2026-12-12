@@ -200,7 +200,6 @@
     },
     "threshold": "Umbral %:",
     "thresholdInvalid": "Introduce un número de 0 (desactivado) a 100.",
-    "title": "Configuración de alertas",
     "triggers": {
       "above": "Sube hasta o por encima de",
       "add": "Añadir disparador",
@@ -232,8 +231,7 @@
       "title": "Disparadores de precio",
       "update": "Actualizar disparador",
       "when": "Cuando"
-    },
-    "viewAlertsLink": "Ver alertas recientes"
+    }
   },
   "assetMix": {
     "tabsLabel": "Vistas de la mezcla de activos",
@@ -4292,6 +4290,17 @@
     "import": "Importar",
     "imported": "Importado correctamente. Guardado en {{path}}."
   },
+  "setup": {
+    "title": "Welcome to AllotMint",
+    "intro": "Create your first account to get started. Everything stays on this computer.",
+    "yourName": "Your name",
+    "accountType": "Account type",
+    "currency": "Currency",
+    "create": "Create account",
+    "creating": "Creating…",
+    "nameRequired": "Please enter your name.",
+    "failed": "Could not create the account."
+  },
   "createAccount": {
     "receivedTitle": "Solicitud recibida",
     "receivedMessage": "Gracias: hemos recibido tu solicitud y está pendiente de aprobación del administrador. Te contactaremos cuando tu cuenta esté configurada.",
@@ -4770,6 +4779,7 @@
     "exportCsv": "Exportar CSV (lo que se muestra)"
   },
   "alerts": {
+    "tabs": { "label": "Vistas de alertas", "recent": "Recientes", "settings": "Ajustes" },
     "title": "Alertas",
     "empty": "No hay alertas.",
     "fallbackLabel": "Alerta",
@@ -4780,7 +4790,6 @@
     "acknowledgeLabel": "Acknowledge alert for {{ticker}}",
     "showAcknowledged": "Show acknowledged",
     "allAcknowledged": "All alerts acknowledged.",
-    "manageRules": "Alert settings",
     "rule": "Rule"
   },
   "allowanceGuardian": {
@@ -5438,6 +5447,7 @@
       "pension": "Proyecte en el tiempo las aportaciones y el valor de su pensión.",
       "taxtools": "Revise el uso de los límites de ISA y pensión y compare las aportaciones a pensiones previstas y registradas. Su pestaña de realización de pérdidas modela pérdidas fiscales y su pestaña de coste del efectivo muestra lo que podría rendir el efectivo sin invertir.",
       "settings": "Reglas de operación por titular: periodo mínimo de tenencia, límite mensual de operaciones e instrumentos exentos de aprobación.",
+      "alerts": "Alertas recientes sobre sus posiciones, con la regla de cada una. La pestaña Ajustes fija los umbrales que las activan.",
       "alertsettings": "Configure los umbrales que activan las alertas de la cartera.",
       "backup": "Descargue todos sus datos en un solo archivo y restáurelos desde ese archivo después de comprobar qué cambiaría."
     },
@@ -5492,7 +5502,12 @@
       "spending": "cambios en el gasto {{amount}}",
       "assumptions": "supuestos cambiados {{amount}}",
       "unexplained": "sin desglosar {{amount}}"
-    }
+    },
+    "current": "Plan de jubilación: {{outcome}}, y en el punto más bajo se pueden retirar {{lowest}}, antes de impuestos, de los fondos de pensiones y los ahorros. No hay una comprobación anterior con la que comparar.",
+    "cleared_one": "Se ha resuelto {{count}} comprobación del estado del plan desde entonces.",
+    "cleared_other": "Se han resuelto {{count}} comprobaciones del estado del plan desde entonces.",
+    "settingsChanged": "Los ajustes del plan han cambiado desde entonces.",
+    "settingsUnchanged": "Los ajustes del plan no han cambiado desde entonces."
   },
   "reportingCurrency": {
     "converted": "Importes en {{currency}}, convertidos desde GBP al tipo de hoy (1 {{currency}} = £{{rate}}).",
@@ -6818,7 +6833,24 @@
       "setup": "Abrir la configuración",
       "timeline": "Ver fechas clave"
     },
-    "infoOnly": "Solo informativo: el propio resultado de la previsión con los ajustes guardados, no asesoramiento."
+    "infoOnly": "Solo informativo: el propio resultado de la previsión con los ajustes guardados, no asesoramiento.",
+    "note": {
+      "heading": "Su nota",
+      "add": "Añadir una nota",
+      "edit": "Editar nota",
+      "clear": "Borrar nota",
+      "noted": "Anotado el {{date}}: {{text}}",
+      "lookAgain": "Volver a mirar: {{month}}.",
+      "formLabel": "Nota sobre este plan",
+      "textLabel": "Su nota, en una frase",
+      "monthLabel": "Volver a mirar (opcional)",
+      "noMonth": "Sin mes",
+      "save": "Guardar nota",
+      "cancel": "Cancelar",
+      "locked": "El plan está bloqueado, así que la nota no se puede cambiar. Desbloquéelo en la previsión de pensión.",
+      "failed": "No se pudo guardar la nota: {{error}}",
+      "loadFailed": "No se pudo cargar su nota."
+    }
   },
   "backup": {
     "intro": "Guarde su propia copia de todo lo que ha introducido y recupérela tras una edición errónea o al pasar a otra instalación.",

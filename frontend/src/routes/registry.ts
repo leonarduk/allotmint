@@ -443,9 +443,14 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     // exists solely so that deriveModeFromPathname('/alerts') returns 'alerts' and navigation
     // UI can be generated. standalonePageRoutes filters on `routePath && lazyComponent`, so
     // this entry is never added to the React Router <Route> list.
+    //
+    // The Alerts page (#12205): Recent here, Settings at /alert-settings.
     mode: 'alerts',
+    chatPurpose:
+      'Recent alerts raised on holdings, with acknowledge and links to the rule behind each; Settings sets the thresholds.',
     routeSegment: 'alerts',
-    section: 'standalone',
+    section: 'user',
+    menuCategory: 'preferences',
     priority: 103,
     defaultPath: () => '/alerts',
   },
@@ -456,6 +461,9 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     routeSegment: 'alert-settings',
     section: 'user',
     menuCategory: 'preferences',
+    // The Settings tab of the Alerts page (#12205); it has its own menu entry
+    // only when Alerts is disabled.
+    menuMergedInto: 'alerts',
     priority: 104,
     // No `?owner=` here: AlertSettings resolves its own scope from a single
     // signed-in identity (profile email, else local_login_email/
@@ -726,6 +734,10 @@ export function legacyRedirectPath(pathname: string, search = ''): string | null
       return `/query${search}`;
     }
   }
+  // The diagnostics page is now a section of the Over time tab (#12205).
+  if (segments.length === 3 && segments[0] === 'performance' && segments[2] === 'diagnostics') {
+    return `/performance/${segments[1]}${search}#diagnostics`;
+  }
   // The return comparison is now part of the Over time tab (#12205).
   if (segments.length === 2 && segments[0] === 'returns' && segments[1] === 'compare') {
     const owner = new URLSearchParams(search).get('owner');
@@ -812,9 +824,9 @@ export function isModeEnabled(
 }
 
 /**
- * Whether the advanced-analytics standalone routes (performance diagnostics
- * and the /metrics-explained glossary) are mounted. They
- * piggyback on the `scenario` tab (see the route tree in main.tsx), so any
+ * Whether the advanced-analytics standalone routes (the /metrics-explained
+ * glossary) are mounted. It
+ * piggybacks on the `scenario` tab (see the route tree in main.tsx), so any
  * link to them -- e.g. the Help page's glossary link (#7476) -- must check
  * this rather than assume the route exists.
  */

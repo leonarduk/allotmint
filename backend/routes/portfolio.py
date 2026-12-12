@@ -46,6 +46,7 @@ from backend.common.child_allowances import is_child_today
 from backend.common.constants import PRICE_CHANGE_WINDOWS
 from backend.common.core_optional import require_core
 from backend.common.errors import log_owner_not_found
+from backend.common.packaged import is_packaged_mode
 from backend.common.portfolio_cache import (
     cached_group_portfolio,
     cached_owner_portfolio,
@@ -531,7 +532,10 @@ def _list_owner_summaries(request: Request, current_user: Optional[str] = None) 
         if normalised:
             summaries.append(normalised)
 
-    if owner_access_enforced_under_disable_auth():
+    if is_packaged_mode() or owner_access_enforced_under_disable_auth():
+        # The packaged app ships no demo accounts, so it must not invent a
+        # synthetic one either: an empty install lists no owners and the SPA
+        # sends the user to first-run setup (see backend/routes/setup.py).
         # The synthetic demo fallbacks below are for local/demo mode. With
         # owner access enforced (#11087) the listing is exactly the owners the
         # caller may read -- empty for a caller with none, or no identity.

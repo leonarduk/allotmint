@@ -200,7 +200,6 @@
     },
     "threshold": "Threshold %:",
     "thresholdInvalid": "Enter a number from 0 (off) to 100.",
-    "title": "Alert Settings",
     "triggers": {
       "above": "Rises to or above",
       "add": "Add trigger",
@@ -232,8 +231,7 @@
       "title": "Price triggers",
       "update": "Update trigger",
       "when": "When"
-    },
-    "viewAlertsLink": "View recent alerts"
+    }
   },
   "assetMix": {
     "tabsLabel": "Asset mix views",
@@ -4285,6 +4283,17 @@
     "import": "Import",
     "imported": "Imported successfully. Saved to {{path}}."
   },
+  "setup": {
+    "title": "Welcome to AllotMint",
+    "intro": "Create your first account to get started. Everything stays on this computer.",
+    "yourName": "Your name",
+    "accountType": "Account type",
+    "currency": "Currency",
+    "create": "Create account",
+    "creating": "Creating…",
+    "nameRequired": "Please enter your name.",
+    "failed": "Could not create the account."
+  },
   "createAccount": {
     "receivedTitle": "Request received",
     "receivedMessage": "Thanks — your request has been received and is pending admin approval. You will be contacted once your account has been set up.",
@@ -4763,6 +4772,7 @@
     "exportCsv": "Export CSV (what is shown)"
   },
   "alerts": {
+    "tabs": { "label": "Alert views", "recent": "Recent", "settings": "Settings" },
     "title": "Alerts",
     "empty": "No alerts.",
     "fallbackLabel": "Alert",
@@ -4773,7 +4783,6 @@
     "acknowledgeLabel": "Acknowledge alert for {{ticker}}",
     "showAcknowledged": "Show acknowledged",
     "allAcknowledged": "All alerts acknowledged.",
-    "manageRules": "Alert settings",
     "rule": "Rule"
   },
   "allowanceGuardian": {
@@ -5431,6 +5440,7 @@
       "pension": "Plan retirement for you and a partner: contributions, State and other pensions, a household budget, savings, the order pots are drawn, staged tax-free cash and an optional annuity quote, shown in today's money.",
       "taxtools": "Check ISA and pension allowance use, and compare planned and recorded pension payments. Its Tax Harvest tab models loss harvesting, and its Cash Drag tab shows what idle cash could earn.",
       "settings": "Trading rules for each account holder: minimum holding period, monthly trade limit and instruments exempt from approval.",
+      "alerts": "Recent alerts on your holdings, with the rule behind each. The Settings tab sets the thresholds that raise them.",
       "alertsettings": "Configure the thresholds that trigger portfolio alerts.",
       "backup": "Download all of your data as one file, and restore it from that file after checking what would change."
     },
@@ -5485,7 +5495,12 @@
       "spending": "spending changes {{amount}}",
       "assumptions": "changed assumptions {{amount}}",
       "unexplained": "not split {{amount}}"
-    }
+    },
+    "current": "Retirement plan: {{outcome}}, with {{lowest}} that can be drawn, before any tax, from pension pots and savings at the lowest point. There is no earlier check to compare it with.",
+    "cleared_one": "{{count}} plan status check has cleared since then.",
+    "cleared_other": "{{count}} plan status checks have cleared since then.",
+    "settingsChanged": "Plan settings changed since then.",
+    "settingsUnchanged": "Plan settings are unchanged since then."
   },
   "reportingCurrency": {
     "converted": "Amounts in {{currency}}, translated from GBP at today's rate (1 {{currency}} = £{{rate}}).",
@@ -6811,7 +6826,24 @@
       "setup": "Open setup",
       "timeline": "See key dates"
     },
-    "infoOnly": "Information only: the forecast's own result on the saved settings, not advice."
+    "infoOnly": "Information only: the forecast's own result on the saved settings, not advice.",
+    "note": {
+      "heading": "Your note",
+      "add": "Add a note",
+      "edit": "Edit note",
+      "clear": "Clear note",
+      "noted": "Noted {{date}}: {{text}}",
+      "lookAgain": "Look again: {{month}}.",
+      "formLabel": "Note on this plan",
+      "textLabel": "Your note, in one sentence",
+      "monthLabel": "Look again (optional)",
+      "noMonth": "No month",
+      "save": "Save note",
+      "cancel": "Cancel",
+      "locked": "The plan is locked, so the note cannot be changed. Unlock it on Pension Forecast.",
+      "failed": "The note could not be saved: {{error}}",
+      "loadFailed": "Your note could not be loaded."
+    }
   },
   "backup": {
     "intro": "Keep your own copy of everything you have entered, and put it back after a bad edit or when moving to another installation.",

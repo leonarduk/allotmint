@@ -306,6 +306,13 @@ describe('page manifest', () => {
       '/strategy?owner=alex'
     );
     expect(legacyRedirectPath('/strategy')).toBeNull();
+    // The diagnostics page became a section of the Over time tab (#12205).
+    expect(legacyRedirectPath('/performance/alex/diagnostics')).toBe(
+      '/performance/alex#diagnostics',
+    );
+    expect(legacyRedirectPath('/performance/a%20b/diagnostics', '?days=30')).toBe(
+      '/performance/a%20b?days=30#diagnostics',
+    );
     // The return comparison moved to the Over time tab (#12205).
     expect(legacyRedirectPath('/returns/compare', '?owner=alex')).toBe(
       '/performance/alex',

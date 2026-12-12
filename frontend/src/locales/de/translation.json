@@ -200,7 +200,6 @@
     },
     "threshold": "Schwellenwert %:",
     "thresholdInvalid": "Geben Sie eine Zahl von 0 (aus) bis 100 ein.",
-    "title": "Alarm-Einstellungen",
     "triggers": {
       "above": "Steigt auf oder über",
       "add": "Auslöser hinzufügen",
@@ -232,8 +231,7 @@
       "title": "Preisauslöser",
       "update": "Auslöser aktualisieren",
       "when": "Wenn"
-    },
-    "viewAlertsLink": "Letzte Alarme anzeigen"
+    }
   },
   "assetMix": {
     "tabsLabel": "Ansichten zum Anlagemix",
@@ -4292,6 +4290,17 @@
     "import": "Importieren",
     "imported": "Erfolgreich importiert. Gespeichert unter {{path}}."
   },
+  "setup": {
+    "title": "Welcome to AllotMint",
+    "intro": "Create your first account to get started. Everything stays on this computer.",
+    "yourName": "Your name",
+    "accountType": "Account type",
+    "currency": "Currency",
+    "create": "Create account",
+    "creating": "Creating…",
+    "nameRequired": "Please enter your name.",
+    "failed": "Could not create the account."
+  },
   "createAccount": {
     "receivedTitle": "Anfrage erhalten",
     "receivedMessage": "Danke – Ihre Anfrage ist eingegangen und wartet auf die Freigabe durch einen Administrator. Wir melden uns, sobald Ihr Konto eingerichtet ist.",
@@ -4770,6 +4779,7 @@
     "exportCsv": "CSV exportieren (angezeigte Zeilen)"
   },
   "alerts": {
+    "tabs": { "label": "Ansichten der Warnungen", "recent": "Aktuell", "settings": "Einstellungen" },
     "title": "Warnungen",
     "empty": "Keine Warnungen.",
     "fallbackLabel": "Warnung",
@@ -4780,7 +4790,6 @@
     "acknowledgeLabel": "Acknowledge alert for {{ticker}}",
     "showAcknowledged": "Show acknowledged",
     "allAcknowledged": "All alerts acknowledged.",
-    "manageRules": "Alert settings",
     "rule": "Rule"
   },
   "allowanceGuardian": {
@@ -5438,6 +5447,7 @@
       "pension": "Rentenbeiträge und -wert in die Zukunft projizieren.",
       "taxtools": "Nutzung der ISA- und Rentenfreibeträge prüfen und geplante mit erfassten Rentenbeiträgen vergleichen. Der Reiter zur Verlustverrechnung modelliert steuerliche Verluste, der Reiter „Zinsverlust auf Bargeld“ zeigt, was ungenutztes Bargeld einbringen könnte.",
       "settings": "Handelsregeln pro Kontoinhaber: Mindesthaltedauer, monatliches Handelslimit und von der Genehmigung ausgenommene Instrumente.",
+      "alerts": "Aktuelle Warnungen zu Ihren Beständen mit der jeweiligen Regel. Auf dem Tab Einstellungen legen Sie die Schwellen fest, die sie auslösen.",
       "alertsettings": "Legen Sie die Schwellenwerte fest, die Portfolio-Warnungen auslösen.",
       "backup": "Laden Sie alle Ihre Daten als eine Datei herunter und stellen Sie sie daraus wieder her, nachdem Sie geprüft haben, was sich ändern würde."
     },
@@ -5492,7 +5502,12 @@
       "spending": "geänderte Ausgaben {{amount}}",
       "assumptions": "geänderte Annahmen {{amount}}",
       "unexplained": "nicht aufgeteilt {{amount}}"
-    }
+    },
+    "current": "Ruhestandsplan: {{outcome}}, und am niedrigsten Punkt können {{lowest}} vor Steuern aus Rententöpfen und Ersparnissen entnommen werden. Es gibt keine frühere Prüfung zum Vergleich.",
+    "cleared_one": "{{count}} Punkt im Planstatus wurde seitdem erledigt.",
+    "cleared_other": "{{count}} Punkte im Planstatus wurden seitdem erledigt.",
+    "settingsChanged": "Die Planeinstellungen wurden seitdem geändert.",
+    "settingsUnchanged": "Die Planeinstellungen sind seitdem unverändert."
   },
   "reportingCurrency": {
     "converted": "Beträge in {{currency}}, aus GBP zum heutigen Kurs umgerechnet (1 {{currency}} = £{{rate}}).",
@@ -6818,7 +6833,24 @@
       "setup": "Einrichtung öffnen",
       "timeline": "Wichtige Termine ansehen"
     },
-    "infoOnly": "Nur zur Information: das eigene Ergebnis der Prognose mit den gespeicherten Einstellungen, keine Beratung."
+    "infoOnly": "Nur zur Information: das eigene Ergebnis der Prognose mit den gespeicherten Einstellungen, keine Beratung.",
+    "note": {
+      "heading": "Ihre Notiz",
+      "add": "Notiz hinzufügen",
+      "edit": "Notiz bearbeiten",
+      "clear": "Notiz löschen",
+      "noted": "Notiert am {{date}}: {{text}}",
+      "lookAgain": "Wieder ansehen: {{month}}.",
+      "formLabel": "Notiz zu diesem Plan",
+      "textLabel": "Ihre Notiz in einem Satz",
+      "monthLabel": "Wieder ansehen (optional)",
+      "noMonth": "Kein Monat",
+      "save": "Notiz speichern",
+      "cancel": "Abbrechen",
+      "locked": "Der Plan ist gesperrt, daher kann die Notiz nicht geändert werden. Entsperren Sie ihn in der Rentenprognose.",
+      "failed": "Die Notiz konnte nicht gespeichert werden: {{error}}",
+      "loadFailed": "Ihre Notiz konnte nicht geladen werden."
+    }
   },
   "backup": {
     "intro": "Bewahren Sie eine eigene Kopie von allem auf, was Sie eingegeben haben, und spielen Sie sie nach einer fehlerhaften Änderung oder beim Umzug auf eine andere Installation zurück.",

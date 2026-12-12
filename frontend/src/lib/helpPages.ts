@@ -180,6 +180,14 @@ export const HELP_COPY: HelpCopy[] = [
       'Trading rules for each account holder: minimum holding period, monthly trade limit and instruments exempt from approval.',
   },
   {
+    mode: 'alerts',
+    titleKey: 'app.modes.alerts',
+    titleDefault: 'Alerts',
+    descriptionKey: 'help.pages.alerts',
+    descriptionDefault:
+      'Recent alerts on your holdings, with the rule behind each. The Settings tab sets the thresholds that raise them.',
+  },
+  {
     mode: 'alertsettings',
     titleKey: 'app.modes.alertsettings',
     titleDefault: 'Alert Settings',

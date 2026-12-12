@@ -110,6 +110,7 @@ type RouteConfig = {
   settledSearch?: string;
   /** Where a legacy URL must end up. */
   settledPathname?: string;
+  settledHash?: string;
   extraAssertions?: (page: Page, target: URL) => Promise<void> | void;
 };
 
@@ -206,7 +207,8 @@ const ROUTES: RouteConfig[] = [
   // Assert on the h1 heading (present in all render branches) rather than route-marker mode,
   // so the test confirms the Alerts component actually mounted, not just that routing activated.
   { path: '/alerts', assertion: { kind: 'heading', name: 'Alerts' } },
-  { path: '/alert-settings', assertion: { kind: 'heading', name: 'Alert Settings' } },
+  // The Settings tab of the Alerts page, so it carries the page's name (#12205).
+  { path: '/alert-settings', assertion: { kind: 'heading', name: 'Alerts' } },
   { path: '/goals', assertion: { kind: 'heading', name: 'Goals' } },
   {
     path: '/trail',
@@ -227,8 +229,11 @@ const ROUTES: RouteConfig[] = [
     settledSearch: '',
   },
   {
+    // The old diagnostics page is a section of the Over time tab (#12205).
     path: '/performance/demo-owner/diagnostics',
-    assertion: { kind: 'heading', name: 'Performance Diagnostics – demo-owner' },
+    assertion: { kind: 'text', value: 'Performance Diagnostics – demo-owner' },
+    settledPathname: '/performance/demo-owner',
+    settledHash: '#diagnostics',
   },
   {
     path: '/trade-compliance',
@@ -482,6 +487,7 @@ test.describe('public route smoke coverage', () => {
       const expectedUrl = new URL(target.href);
       if (route.settledPathname) expectedUrl.pathname = route.settledPathname;
       if (route.settledSearch !== undefined) expectedUrl.search = route.settledSearch;
+      if (route.settledHash !== undefined) expectedUrl.hash = route.settledHash;
       await expect(page).toHaveURL(expectedUrl.href);
 
       if (route.assertion.kind === 'mode') {

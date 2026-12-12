@@ -354,7 +354,9 @@
       "refresh": "Protokolle aktualisieren",
       "title": "Protokolle"
     },
-    "featureDisabled": "Diese Funktion ist für diese Anwendung nicht aktiviert.",
+    "featureDisabled": "Diese Seite ist für diese Anwendung abgeschaltet.",
+    "switchOnInSettings": "Seiten und Funktionen öffnen",
+    "notFound": "Unter {{path}} gibt es keine Seite. Sie wurde möglicherweise verschoben oder die Adresse ist falsch geschrieben.",
     "returnHome": "Zur Startseite",
     "instrumentCatalogueTruncated": "Die ersten {{shown}} von {{total}} Instrumenten werden angezeigt.",
     "exportInstruments": "Instrumente exportieren",

@@ -353,7 +353,9 @@
       "refresh": "Aggiorna log",
       "title": "Log"
     },
-    "featureDisabled": "Questa funzione non è abilitata per questa applicazione.",
+    "featureDisabled": "Questa pagina è disattivata per questa applicazione.",
+    "switchOnInSettings": "Apri Pagine e funzionalità",
+    "notFound": "Non esiste alcuna pagina in {{path}}. Potrebbe essere stata spostata, oppure l'indirizzo è errato.",
     "returnHome": "Torna alla home",
     "glossaryLink": "Glossario",
     "instrumentCatalogueTruncated": "Visualizzazione dei primi {{shown}} strumenti su {{total}}.",

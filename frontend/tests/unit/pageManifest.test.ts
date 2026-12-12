@@ -7,6 +7,7 @@ import {
   deriveModeFromPathname,
   deriveModeFromLocation,
   deriveRouteFromPathname,
+  isUnknownRoute,
   getMenuEntries,
   legacyRedirectPath,
   menuCategories,
@@ -59,9 +60,12 @@ describe('page manifest', () => {
       expect(deriveBootstrapMode(pathname, 'loading')).toBe('loading');
     }
 
-    // Unknown segments still fall through to a single shared default.
-    expect(deriveModeFromPathname('/totally-unknown')).toBe('movers');
-    expect(deriveRouteFromPathname('/totally-unknown').mode).toBe('movers');
+    // Unknown segments are flagged not-found, never mapped to another page (#12200).
+    expect(deriveRouteFromPathname('/totally-unknown').notFound).toBe(true);
+    expect(isUnknownRoute('/totally-unknown')).toBe(true);
+    expect(isUnknownRoute('/movers')).toBe(false);
+    expect(isUnknownRoute('/rebalance')).toBe(false);
+    expect(isUnknownRoute('/')).toBe(false);
 
     // The default group slug still gets an explicit `group` query param (not
     // a bare '/') so it never collides with the Family MVP entry-path

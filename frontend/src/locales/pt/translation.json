@@ -353,7 +353,9 @@
       "refresh": "Atualizar registros",
       "title": "Registros"
     },
-    "featureDisabled": "Esta funcionalidade não está ativada para esta aplicação.",
+    "featureDisabled": "Esta página está desativada nesta aplicação.",
+    "switchOnInSettings": "Abrir Páginas e funcionalidades",
+    "notFound": "Não existe nenhuma página em {{path}}. Pode ter sido movida ou o endereço está incorreto.",
     "returnHome": "Voltar ao início",
     "glossaryLink": "Glossário",
     "instrumentCatalogueTruncated": "A mostrar os primeiros {{shown}} de {{total}} instrumentos.",

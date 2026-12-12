@@ -353,7 +353,9 @@
       "refresh": "Actualiser les journaux",
       "title": "Journaux"
     },
-    "featureDisabled": "Cette fonctionnalité n'est pas activée pour cette application.",
+    "featureDisabled": "Cette page est désactivée pour cette application.",
+    "switchOnInSettings": "Ouvrir Pages et fonctionnalités",
+    "notFound": "Il n'y a aucune page à l'adresse {{path}}. Elle a peut-être été déplacée, ou l'adresse est mal saisie.",
     "returnHome": "Retour à l'accueil",
     "glossaryLink": "Glossaire",
     "instrumentCatalogueTruncated": "Affichage des {{shown}} premiers instruments sur {{total}}.",

@@ -10,6 +10,8 @@ const mockComplianceForOwner = vi.hoisted(() => vi.fn());
 // setupTests stubs useNavigate; picking an owner here navigates for real.
 vi.mock("react-router-dom", () => vi.importActual("react-router-dom"));
 
+vi.mock("@/utils/downloadCsvText", () => ({ downloadCsvText: vi.fn() }));
+
 vi.mock("@/api", () => ({
   getOwners: mockGetOwners,
   getTransactionsWithCompliance: mockGetTransactionsWithCompliance,
@@ -18,6 +20,7 @@ vi.mock("@/api", () => ({
 }));
 
 import TradingCompliance from "@/pages/TradingCompliance";
+import { downloadCsvText } from "@/utils/downloadCsvText";
 import { AuthContext } from "@/AuthContext";
 import type { OwnerSummary, TransactionWithCompliance } from "@/types";
 
@@ -284,5 +287,35 @@ describe("Trading compliance Checks tab", () => {
     renderAtOwner("alice");
     expect(await screen.findByText("No trades or flagged rows.")).toBeInTheDocument();
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
+  });
+
+  it("exports the rows shown and keeps 'show all' in the URL", async () => {
+    mockGetTransactionsWithCompliance.mockResolvedValue({
+      transactions: [
+        { owner: "alice", account: "isa", date: "2024-01-05", ticker: "AAA", type: "buy", warnings: ["Traded without approval", "Held < 30 days"] },
+        { owner: "alice", account: "isa", date: "2024-01-04", ticker: "BBB", type: "dividend", warnings: [] },
+      ],
+    });
+    render(
+      <MemoryRouter initialEntries={["/trade-compliance/alice?showAll=1"]}>
+        <Routes>
+          <Route path="/trade-compliance/:owner" element={<TradingCompliance />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    await screen.findByText("BBB");
+    expect(screen.getByRole("checkbox", { name: /show all ledger rows/i })).toBeChecked();
+
+    fireEvent.click(screen.getByRole("button", { name: /Export CSV/ }));
+    const csv = vi.mocked(downloadCsvText).mock.calls[0][0];
+    const lines = csv.trim().split("\r\n");
+    expect(lines).toHaveLength(3);
+    expect(csv).toContain('"2024-01-05","AAA","buy","Traded without approval; Held < 30 days"');
+    expect(csv).toContain('"2024-01-04","BBB","dividend",""');
+
+    fireEvent.click(screen.getByRole("checkbox", { name: /show all ledger rows/i }));
+    expect(screen.queryByText("BBB")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Export CSV/ }));
+    expect(vi.mocked(downloadCsvText).mock.calls[1][0].trim().split("\r\n")).toHaveLength(2);
   });
 });

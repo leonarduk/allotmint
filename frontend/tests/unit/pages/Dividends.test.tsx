@@ -9,6 +9,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '@/i18n';
 import Dividends from '@/pages/Dividends';
+import { downloadCsvText } from '@/utils/downloadCsvText';
 import {
   getDividends,
   getGroupPortfolio,
@@ -16,6 +17,8 @@ import {
   getPortfolio,
   getScreenerRiskReturn,
 } from '@/api';
+
+vi.mock('@/utils/downloadCsvText', () => ({ downloadCsvText: vi.fn() }));
 
 vi.mock('@/api', () => ({
   getDividends: vi.fn(),
@@ -531,5 +534,41 @@ describe('Dividends page', () => {
     const mixed = screen.getByText('MIX.L').closest('tr') as HTMLElement;
     expect(mixed).not.toHaveTextContent('£500.00');
     expect(mixed).not.toHaveTextContent('£');
+  });
+
+  it('exports the by-period and by-holding rows as shown', async () => {
+    renderPage();
+    await screen.findByTestId('dividends-total');
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /Export CSV: .*by period/i })
+    );
+    const [periodCsv, periodName] = vi.mocked(downloadCsvText).mock.calls[0];
+    expect(periodName).toMatch(/^dividends-by-period-\d{4}-\d{2}-\d{2}\.csv$/);
+    expect(periodCsv).toContain('"2020/21","1","£5.00"');
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /Export CSV: .*by holding/i })
+    );
+    const holdingCsv = vi.mocked(downloadCsvText).mock.calls[1][0];
+    const lines = holdingCsv.trim().split('\r\n');
+    // Header plus one line per row on screen (PAY.L, NOPAY.L, unattributed).
+    const rowsOnScreen = within(
+      screen.getAllByRole('table')[1]
+    ).getAllByRole('row');
+    expect(lines).toHaveLength(rowsOnScreen.length);
+    expect(holdingCsv).toContain('"PAY.L — Payer plc"');
+    expect(holdingCsv).toContain('"£12.50"');
+  });
+
+  it('keeps the grouping in the URL and restores it on load', async () => {
+    render(
+      <MemoryRouter initialEntries={['/?dividendPeriod=year&x=1']}>
+        <Dividends />
+      </MemoryRouter>
+    );
+    await screen.findByTestId('dividends-total');
+    expect(screen.getByRole('combobox')).toHaveValue('year');
+    expect(screen.getByRole('cell', { name: '2020' })).toBeInTheDocument();
   });
 });

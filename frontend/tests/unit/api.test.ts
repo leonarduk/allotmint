@@ -1426,12 +1426,10 @@ describe("checkScreenerAvailable", () => {
     await expect(checkScreenerAvailable()).resolves.toBe("unavailable");
   });
 
-  it("returns available when the probe reaches ticker validation (400 = feature present)", async () => {
+  it("returns available on a successful probe response", async () => {
     const mockFetch = vi.fn().mockResolvedValue({
-      ok: false,
-      status: 400,
-      statusText: "Bad Request",
-      json: () => Promise.resolve({ detail: "No tickers supplied" }),
+      ok: true,
+      json: () => Promise.resolve({ available: true }),
     });
     // @ts-expect-error: replacing global fetch with mock
     global.fetch = mockFetch;
@@ -1439,15 +1437,33 @@ describe("checkScreenerAvailable", () => {
     await expect(checkScreenerAvailable()).resolves.toBe("available");
   });
 
-  it("returns available on a successful probe response", async () => {
+  it("probes /screener/available and never sends an empty tickers request (#12210)", async () => {
     const mockFetch = vi.fn().mockResolvedValue({
       ok: true,
-      json: () => Promise.resolve([]),
+      json: () => Promise.resolve({ available: true }),
     });
     // @ts-expect-error: replacing global fetch with mock
     global.fetch = mockFetch;
 
-    await expect(checkScreenerAvailable()).resolves.toBe("available");
+    await checkScreenerAvailable();
+
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+    const url = String(mockFetch.mock.calls[0][0]);
+    expect(url).toMatch(/\/screener\/available$/);
+    expect(url).not.toContain("tickers");
+  });
+
+  it("treats a 400 as unknown, not available", async () => {
+    const mockFetch = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 400,
+      statusText: "Bad Request",
+      json: () => Promise.resolve({}),
+    });
+    // @ts-expect-error: replacing global fetch with mock
+    global.fetch = mockFetch;
+
+    await expect(checkScreenerAvailable()).resolves.toBe("temporarily-unavailable");
   });
 
   it("returns temporarily-unavailable when fetch rejects with a network error (#7349)", async () => {

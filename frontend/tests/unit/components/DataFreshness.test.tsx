@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { getBotRuns, getTransactions } from '@/api';
+import { getBotRuns, getLatestTransactionDates } from '@/api';
 import DataFreshness from '@/components/DataFreshness';
 import { configContext, useConfig } from '@/ConfigContext';
 import { localDateISO } from '@/lib/date';
@@ -13,7 +13,7 @@ import type { Account } from '@/types';
 vi.mock('@/api', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/api')>()),
   getBotRuns: vi.fn(),
-  getTransactions: vi.fn(),
+  getLatestTransactionDates: vi.fn(),
 }));
 
 const daysAgo = (days: number) =>
@@ -52,7 +52,7 @@ function AccountsPageOff({ children }: { children: ReactNode }) {
 describe('DataFreshness', () => {
   beforeEach(() => {
     window.localStorage.clear();
-    vi.mocked(getTransactions).mockResolvedValue([]);
+    vi.mocked(getLatestTransactionDates).mockResolvedValue({});
     vi.mocked(getBotRuns).mockResolvedValue([
       {
         id: 'r1',
@@ -134,7 +134,7 @@ describe('DataFreshness', () => {
 
   it('says so, and flags nothing, when the dates cannot be loaded', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    vi.mocked(getTransactions).mockRejectedValue(new Error('offline'));
+    vi.mocked(getLatestTransactionDates).mockRejectedValue(new Error('offline'));
     vi.mocked(getBotRuns).mockRejectedValue(new Error('offline'));
     renderList();
 
@@ -150,16 +150,16 @@ describe('DataFreshness', () => {
 
   it('renders nothing and requests nothing without accounts', () => {
     vi.mocked(getBotRuns).mockClear();
-    vi.mocked(getTransactions).mockClear();
+    vi.mocked(getLatestTransactionDates).mockClear();
     const { container } = renderList([]);
 
     expect(container).toBeEmptyDOMElement();
     expect(getBotRuns).not.toHaveBeenCalled();
-    expect(getTransactions).not.toHaveBeenCalled();
+    expect(getLatestTransactionDates).not.toHaveBeenCalled();
   });
 
   it('reloads the dates when the portfolio is fetched again', async () => {
-    vi.mocked(getTransactions).mockClear();
+    vi.mocked(getLatestTransactionDates).mockClear();
     const tree = (list: Account[]) => (
       <MemoryRouter>
         <DataFreshness accounts={list} ownerName={() => 'Alice'} />
@@ -171,12 +171,12 @@ describe('DataFreshness', () => {
     // An import or edit refetches the portfolio, giving a new array.
     rerender(tree([...accounts]));
 
-    await vi.waitFor(() => expect(getTransactions).toHaveBeenCalledTimes(2));
+    await vi.waitFor(() => expect(getLatestTransactionDates).toHaveBeenCalledTimes(2));
   });
 
   it('does not request again when only a filter changes', async () => {
     vi.mocked(getBotRuns).mockClear();
-    vi.mocked(getTransactions).mockClear();
+    vi.mocked(getLatestTransactionDates).mockClear();
     const tree = (accountType: string | null) => (
       <MemoryRouter initialEntries={['/?group=all']}>
         <DataFreshness
@@ -193,6 +193,6 @@ describe('DataFreshness', () => {
 
     expect(screen.queryByTestId('freshness-alice:sipp')).toBeNull();
     expect(getBotRuns).toHaveBeenCalledTimes(1);
-    expect(getTransactions).toHaveBeenCalledTimes(1);
+    expect(getLatestTransactionDates).toHaveBeenCalledTimes(1);
   });
 });

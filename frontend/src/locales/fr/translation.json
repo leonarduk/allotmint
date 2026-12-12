@@ -337,7 +337,6 @@
       "timeseries": "Éditeur de séries temporelles",
       "trade-compliance": "Conformité des transactions",
       "trading": "Négociation",
-      "trail": "Journal d'audit",
       "transactions": "Transactions",
       "watchlist": "Liste de suivi",
       "portfolioperformance": "Performance du portefeuille",
@@ -364,7 +363,9 @@
       "refresh": "Actualiser les journaux",
       "title": "Journaux"
     },
-    "featureDisabled": "Cette fonctionnalité n'est pas activée pour cette application.",
+    "featureDisabled": "Cette page est désactivée pour cette application.",
+    "switchOnInSettings": "Ouvrir Pages et fonctionnalités",
+    "notFound": "Il n'y a aucune page à l'adresse {{path}}. Elle a peut-être été déplacée, ou l'adresse est mal saisie.",
     "returnHome": "Retour à l'accueil",
     "glossaryLink": "Glossaire",
     "instrumentCatalogueTruncated": "Affichage des {{shown}} premiers instruments sur {{total}}.",
@@ -1836,7 +1837,11 @@
         }
       }
     },
-    "title": "Glossaire"
+    "title": "Glossaire",
+    "contentsLabel": "Sommaire du glossaire",
+    "filterLabel": "Filtrer le glossaire",
+    "filterPlaceholder": "Saisissez un terme, p. ex. Sharpe ou retraite",
+    "noMatches": "Aucune entrée du glossaire ne correspond."
   },
   "movers": {
     "description": "Consultez les variations de cours de votre portefeuille ou d'une liste de suivi. Les signaux sont informatifs et ne constituent pas des instructions de transaction.",
@@ -2009,12 +2014,15 @@
       "lumpSumRelianceThin_one": "Ce plan repose sur {{count}} versement unique attendu ; sans lui, la marge est faible ou nulle.",
       "lumpSumRelianceThin_other": "Ce plan repose sur {{count}} versements uniques attendus ; sans eux, la marge est faible ou nulle.",
       "lumpSumRelianceSee": "Voir la comparaison ci-dessous.",
+      "lumpSumsEndLasts": "Sans les sommes ponctuelles prévues, l'argent suffit, avec environ {{amount}} restants à la fin au lieu de {{instead}}.",
+      "lumpSumsEndRunOut": "Sans les sommes ponctuelles prévues, l'épargne est épuisée en {{year}}, avec environ {{amount}} restants à la fin au lieu de {{instead}}.",
       "periodsSummary_one": "Revenus et dépenses année par année ({{count}} période)",
       "periodsSummary_other": "Revenus et dépenses année par année ({{count}} périodes)",
       "breakdownNote": "Il s'agit de montants avant impôt ; la ligne {{year}} du tableau des flux ci-dessous indique le revenu de chaque personne après impôt sur le revenu estimé. Les dépenses du foyer cette année-là sont de {{spending}}, dont {{savings}} couverts par l'épargne.",
       "missingBudget": "Aucun budget enregistré : les dépenses sont inconnues, les années travaillées affichent « — » et le solde d'épargne ne bouge pas. Saisissez le budget du foyer pour voir si le plan tient.",
-      "savingsUsedUp": "Selon ces hypothèses, l'argent dure jusqu'en {{year}} ({{ages}}), la fin du plan. L'épargne est épuisée à la fin de {{usedUpYear}} et les retraites paient le reste.",
+      "savingsUsedUp": "Selon ces hypothèses, l'argent dure jusqu'en {{year}} ({{ages}}), la fin du plan ; l'épargne est épuisée à la fin de {{usedUpYear}} et les retraites paient le reste.",
       "moneyLowest": "Au point le plus bas, à la fin de {{year}}, {{total}} peuvent être retirés : {{pots}} des cagnottes de retraite (avant impôt) et {{savings}} d'épargne.",
+      "moneyLeftAtEnd": "À la fin de {{year}}, il reste {{total}}.",
       "moneyAtEnd": "À la fin de {{year}}, il reste {{total}} : {{pots}} dans les cagnottes de retraite (avant impôt) et {{savings}} d'épargne.",
       "moneyLowestAtEnd": "Le point le plus bas est la fin du plan, {{year}}, avec {{total}} restants : {{pots}} dans les cagnottes de retraite (avant impôt) et {{savings}} d'épargne.",
       "moneyLocked": "Au point le plus bas, {{locked}} de plus sont dans des cagnottes de retraite qui ne peuvent pas encore être retirées.",
@@ -2200,28 +2208,40 @@
     "compare": {
       "heading": "Et si une seule chose changeait ?",
       "helper": "Une comparaison en lecture seule avec votre plan. Chaque ligne change une seule chose et garde le reste. Rien ici ne modifie vos réglages enregistrés.",
-      "button": "Comparer les scénarios",
-      "atChosen": "Départ à {{age}} ans (votre plan) :",
-      "atAge": "Départ à {{age}} ans :",
+      "thinLeft": "l'argent va jusqu'à la fin du plan avec peu ou pas de marge, et il reste {{left}} à la fin.",
+      "atChosen": "Départ à {{age}} ans (votre plan)",
+      "atAge": "Départ à {{age}} ans",
       "thin": "l'argent va jusqu'à la fin du plan avec peu ou pas de marge ; le minimum retirable des retraites et de l'épargne est d'environ {{lowest}}, et il reste {{left}} à la fin.",
       "runOut": "l'épargne est épuisée en {{year}} ({{ages}}) ; le solde le plus bas est de {{lowest}}.",
+      "lastsLeft": "l'argent dure jusqu'à la fin du plan, et il reste {{left}} à la fin.",
       "lasts": "l'argent dure jusqu'à la fin du plan ; le minimum retirable des retraites et de l'épargne est de {{lowest}}, et il reste {{left}} à la fin.",
       "unknown": "le solde de l'épargne est inconnu, aucune comparaison n'est donc affichée.",
-      "failed": "ce changement n'a pas pu être simulé.",
-      "atChosenNamed": "{{name}} : départ à {{age}} ans (votre plan) :",
-      "atAgeNamed": "{{name}} : départ à {{age}} ans :",
+      "atChosenNamed": "{{name}} : départ à {{age}} ans (votre plan)",
+      "atAgeNamed": "{{name}} : départ à {{age}} ans",
       "onlyOne": "Les lignes sur l’âge de départ ne changent que l’âge de {{name}} ; l’âge de départ de {{others}} reste inchangé. Les autres lignes s’appliquent à tout le plan.",
-      "spendingLower": "Toutes les dépenses inférieures de {{percent}} %, chaque année :",
-      "spendingHigher": "Toutes les dépenses supérieures de {{percent}} %, chaque année :",
-      "noLumpSums": "Sans les sommes ponctuelles prévues :",
-      "noLumpSumsEntered": "aucune somme ponctuelle prévue ne tombe dans la durée du plan, il n'y a donc rien à retirer.",
-      "growth": "Croissance des placements de la retraite de {{to}} % par an au lieu de {{from}} % :",
-      "growthLowestLabel": "Croissance plus faible des placements de la retraite :",
-      "growthLowest": "votre plan utilise déjà le choix de croissance le plus bas, il n'y a pas de niveau inférieur.",
+      "usedUpLeft": "l'argent dure jusqu'à la fin du plan ; l'épargne est épuisée à la fin de {{year}} et les retraites paient le reste. Il reste {{left}} à la fin.",
+      "spendingLower": "Toutes les dépenses inférieures de {{percent}} %, chaque année",
+      "spendingHigher": "Toutes les dépenses supérieures de {{percent}} %, chaque année",
+      "noLumpSums": "Sans les sommes ponctuelles prévues",
+      "noLumpSumsEntered": "Aucune somme ponctuelle prévue ne tombe dans la durée du plan, il n'y a donc rien à retirer.",
+      "growth": "Croissance des placements de la retraite de {{to}} % par an au lieu de {{from}} %",
+      "growthLowestLabel": "Croissance plus faible des placements de la retraite",
+      "growthLowest": "Votre plan utilise déjà le choix de croissance le plus bas, il n'y a pas de niveau inférieur.",
       "usedUp": "l'argent dure jusqu'à la fin du plan ; l'épargne est épuisée à la fin de {{year}} et les retraites paient le reste. Le minimum retirable est de {{lowest}}, et il reste {{left}} à la fin.",
-      "longerPlan": "Le plan va jusqu'à {{age}} ans :",
-      "longerPlanBoth": "Chaque plan va au moins jusqu'à {{age}} ans :",
-      "potFall": "Les fonds de pension baissent de {{percent}} % la première année de retraite, puis croissent comme prévu (une illustration, pas une prévision) :"
+      "longerPlan": "Le plan va jusqu'à {{age}} ans",
+      "longerPlanBoth": "Chaque plan va au moins jusqu'à {{age}} ans",
+      "potFall": "Les fonds de pension baissent de {{percent}} % la première année de retraite, puis croissent comme prévu (une illustration, pas une prévision)",
+      "colChange": "Ce qui change",
+      "colLasts": "L’argent suffit-il ?",
+      "colLeft": "Reste à la fin",
+      "colDifference": "Écart avec votre plan",
+      "yes": "Oui",
+      "yesThin": "Oui, avec peu ou pas de marge",
+      "yesUsedUp": "Oui ; épargne épuisée en {{year}}, les pensions paient le reste",
+      "noRunsOut": "Non : l’épargne est épuisée en {{year}} ({{ages}}) ; le solde le plus bas est {{lowest}}",
+      "notKnown": "Inconnu",
+      "notForecast": "Impossible à calculer",
+      "same": "Identique"
     },
     "survivor": {
       "heading": "Si l'un des deux décède en premier",
@@ -2845,6 +2865,43 @@
     "sourceLabel": "Source : {{source}}"
   },
   "support": {
+    "ai": {
+      "title": "IA",
+      "current": "Utilisée actuellement : {{provider}} · {{model}}",
+      "currentUnavailable": "L'IA utilisée n'est pas configurée sur ce serveur : les fonctions d'IA échoueront. Choisissez-en une autre ci-dessous.",
+      "noneConfigured": "Aucune IA n'est configurée sur ce serveur : les fonctions d'IA ne marcheront pas. Définissez sur le serveur une clé d'API DeepSeek ou des identifiants AWS, ou lancez Ollama.",
+      "label": "IA à utiliser",
+      "defaultOption": "Valeur par défaut du serveur ({{provider}} · {{model}})",
+      "save": "Utiliser cette IA",
+      "cloudNotice": "Il s'agit d'un service cloud : ce que lisent les fonctions d'IA, y compris les données du portefeuille, lui est envoyé.",
+      "usedBy": "Utilisée par : {{features}}.",
+      "providers": {
+        "ollama": "Ollama",
+        "deepseek": "DeepSeek",
+        "bedrock": "AWS Bedrock"
+      },
+      "reasons": {
+        "no_api_key": "Clé d'API DeepSeek non définie",
+        "unreachable": "Serveur Ollama injoignable",
+        "no_models": "Aucun modèle de discussion installé dans Ollama",
+        "no_credentials": "Aucun identifiant AWS trouvé"
+      },
+      "errors": {
+        "load": "Impossible de charger les réglages d'IA.",
+        "save": "Impossible d'enregistrer le choix d'IA."
+      },
+      "features": {
+        "chat": "discussion",
+        "plan_brief": "synthèse du plan",
+        "statement_reconciliation": "rapprochement des relevés",
+        "data_steward": "assistant des données",
+        "trend_watch": "veille des tendances",
+        "allowance_guardian": "gardien des abattements",
+        "retirement": "assistant retraite",
+        "decision_journal": "résumés du journal des décisions",
+        "fund_upkeep": "suivi des frais de fonds"
+      }
+    },
     "settings": {
       "views": {
         "status": "État",
@@ -3236,7 +3293,20 @@
       "copy": "Copier les lignes affichées",
       "copied": "Copié",
       "copyFailed": "Copie impossible",
-      "noMatches": "Aucune ligne ne correspond au filtre."
+      "noMatches": "Aucune ligne ne correspond au filtre.",
+      "quick": {
+        "slow": "Requêtes lentes",
+        "errors": "Erreurs"
+      },
+      "col": {
+        "time": "Heure",
+        "level": "Niveau",
+        "event": "Événement",
+        "path": "Chemin",
+        "status": "Statut",
+        "duration": "Durée (ms)",
+        "message": "Message"
+      }
     },
     "online": "En ligne",
     "onlineNo": "Non",
@@ -3389,17 +3459,6 @@
       "volatilityInfoLabel": "Que signifie volatilité ?"
     },
     "complianceSkippedBadge": "Conformité non vérifiée"
-  },
-  "trail": {
-    "allDone": "Toutes les tâches du Trail sont terminées — formidable !",
-    "daily": "Quotidien",
-    "dailyComplete": "Tâches quotidiennes terminées ! Continuez la série.",
-    "once": "Une fois",
-    "progressLabel": "Progression du jour : {{completed}} / {{total}} ({{percent}} %)",
-    "streakLabel": "Série : {{count}} jour",
-    "streakLabel_plural": "Série : {{count}} jours",
-    "title": "Progression du Trail",
-    "xpLabel": "XP : {{xp}}"
   },
   "userConfig": {
     "loadingOwners": "Chargement des titulaires...",
@@ -3555,7 +3614,19 @@
       "download": "Télécharger le JSON du scénario",
       "description": "Le fichier exporté résume les portefeuilles sélectionnés et les ajustements personnalisés afin que vous puissiez recharger le scénario ailleurs."
     },
-    "stressOwner": "Portefeuille pour le test de résistance :"
+    "stressOwner": "Portefeuille pour le test de résistance :",
+    "saved": {
+      "title": "Scénarios enregistrés",
+      "name": "Nom du scénario",
+      "save": "Enregistrer sur le serveur",
+      "load": "Charger",
+      "delete": "Supprimer",
+      "include": "Afficher dans le test de résistance",
+      "empty": "Aucun scénario enregistré pour l'instant.",
+      "warning": "Hypothétique : les scénarios enregistrés ne modifient jamais vos avoirs ni vos transactions réels.",
+      "savedToast": "Enregistré : {{name}}",
+      "loadedToast": "Chargé : {{name}}"
+    }
   },
   "virtualPortfolio": {
     "status": {
@@ -3892,7 +3963,7 @@
       "stepYear": "Chaque année civile, on ajoute le revenu après impôt (salaire pendant l'activité, pensions et retraits de la retraite) et tout versement exceptionnel, puis on retire les dépenses. Le reste modifie l'épargne.",
       "stepPartYear": "{{year}} ne compte que la partie de l'année à partir du {{date}}.",
       "stepRunOut": "L'épargne est épuisée la première année où le solde de fin d'année est inférieur à zéro.",
-      "stepThin": "Si elles ne s'épuisent jamais, le résultat indique ce qui reste dans les cagnottes de retraite et l'épargne, et juge la marge faible quand l'épargne plus les cagnottes retirables passent sous {{pct}} % des dépenses de l'année.",
+      "stepThin": "Si elles ne s'épuisent jamais, le résultat indique ce qui reste à la fin, et juge la marge faible quand, à partir de la première année où une personne est à la retraite, l'épargne plus les cagnottes retirables passent sous {{pct}} % des dépenses de l'année.",
       "stepLumpSums": "Les mêmes années sont recalculées sans les versements exceptionnels attendus, pour voir à quel point le résultat en dépend.",
       "stepTodaysMoney": "Tous les montants sont en valeur d'aujourd'hui, après déduction de {{pct}} % d'inflation par an.",
       "household": "Foyer",
@@ -4294,7 +4365,9 @@
     "side": "Type",
     "buy": "Achat",
     "sell": "Vente",
-    "everyOwner": "{{account}} (tous les titulaires)"
+    "everyOwner": "{{account}} (tous les titulaires)",
+    "ticker": "Symbole",
+    "text": "Rechercher du texte"
   },
   "tradingCosts": {
     "noOwners": "Cette sélection ne comprend aucun titulaire connu.",
@@ -4538,8 +4611,7 @@
       "taxYear": "Année fiscale {{year}}",
       "usedOfTotal": "{{used}} utilisés sur {{limit}} au total",
       "outstanding": "Restant : {{value}} (votre plafond personnel peut être plus bas)",
-      "yearEnd": "Tax year ends {{date}} ({{days}} days left)",
-      "yearEndToday": "Tax year ends today ({{date}})",
+      "yearEnd": "Tax year ends {{date}}",
       "plannedPension": "Pension, planned (saved schedule) to date: {{planned}}; recorded: {{recorded}}.",
       "plannedPensionMismatch": "The planned figure is {{gap}} {{direction}} the recorded one. This page cannot tell whether the contributions were not made or were not recorded.",
       "above": "above",
@@ -4619,7 +4691,13 @@
       "needPart": "Saisissez au moins une position et un montant.",
       "needTicker": "Chaque montant doit avoir le ticker d’une position.",
       "needAmount": "Chaque position doit avoir un montant positif.",
-      "tooMuch": "Les parts dépassent le paiement."
+      "tooMuch": "Les parts dépassent le paiement.",
+      "review": "Vérifier la répartition",
+      "confirm": "Confirmer la répartition",
+      "cancel": "Annuler",
+      "previewHeading": "Aperçu : rien n'est enregistré avant confirmation",
+      "previewIntro": "Votre paiement de {{amount}} sera rattaché ainsi :",
+      "previewTotals": "Le total des revenus ne change pas : la somme est déjà comptée, seule la ligne rattachée change."
     }
   },
   "dividendHistory": {
@@ -4674,14 +4752,22 @@
     "feesExcludesUnknown_one": "exclut {{count}} transaction sans frais enregistrés",
     "feesExcludesUnknown_other": "exclut {{count}} transactions sans frais enregistrés",
     "readOnly": "Cette liste est en lecture seule. Les transactions s'ajoutent, se modifient, s'importent et se suppriment sur la page Comptes.",
-    "editInAccounts": "Modifier dans Comptes"
+    "editInAccounts": "Modifier dans Comptes",
+    "exportCsv": "Exporter en CSV (ce qui est affiché)"
   },
   "alerts": {
     "title": "Alertes",
     "empty": "Aucune alerte.",
     "fallbackLabel": "Alerte",
     "offline": "Vous semblez être hors ligne.",
-    "timedOut": "La requête a expiré. Veuillez réessayer."
+        "timedOut": "La requête a expiré. Veuillez réessayer.",
+    "acknowledge": "Acknowledge",
+    "acknowledged": "Acknowledged",
+    "acknowledgeLabel": "Acknowledge alert for {{ticker}}",
+    "showAcknowledged": "Show acknowledged",
+    "allAcknowledged": "All alerts acknowledged.",
+    "manageRules": "Alert settings",
+    "rule": "Rule"
   },
   "allowanceGuardian": {
     "title": "Gardien des cotisations et plafonds",
@@ -4777,8 +4863,7 @@
     "truncated": "Aperçu tronqué ; seule la première partie du fichier est affichée."
   },
   "returnComparison": {
-    "title": "Comparaison des rendements – {{owner}}",
-    "timeframe": "Période :",
+    "heading": "Comparaison des rendements – {{period}}",
     "portfolioCagr": "TCAC du portefeuille : {{value}}",
     "cagrBasis": "Prix uniquement, sur les positions d'aujourd'hui : comment elles auraient évolué sur la période, hors dividendes et intérêts. Ce chiffre diffère du rendement pondéré dans le temps de la page Performance, qui suit les positions réellement détenues et inclut les deux.",
     "cashApy": "Taux d'intérêt enregistré sur les liquidités actuelles : {{value}}"
@@ -5380,12 +5465,12 @@
     "dismiss": "Masquer"
   },
   "planVerdict": {
-    "lastsTo": "l'épargne dure jusqu'en {{year}}",
+    "lastsTo": "l'argent dure jusqu'en {{year}}",
     "runsOut": "l'épargne est épuisée en {{year}}",
-    "unchanged": "Plan de retraite inchangé depuis le {{date}} : {{outcome}}, avec un solde le plus bas de {{lowest}}.",
-    "changed": "Plan de retraite : {{outcome}}, avec un solde le plus bas de {{lowest}} (le {{date}} : {{previousOutcome}}, {{previousLowest}}).",
-    "causes": "Le solde le plus bas a varié de {{change}} : {{parts}}.",
-    "noCauses": "Le solde le plus bas a varié de {{change}} ; les causes n'ont pas pu être séparées.",
+    "unchanged": "Plan de retraite inchangé depuis le {{date}} : {{outcome}}, et au point le plus bas {{lowest}} peuvent être retirés, avant impôt, des cagnottes de retraite et de l'épargne.",
+    "changed": "Plan de retraite : {{outcome}}, et au point le plus bas {{lowest}} peuvent être retirés, avant impôt, des cagnottes de retraite et de l'épargne (le {{date}} : {{previousOutcome}}, {{previousLowest}}).",
+    "causes": "L'argent au point le plus bas a varié de {{change}} : {{parts}}.",
+    "noCauses": "L'argent au point le plus bas a varié de {{change}} ; les causes n'ont pas pu être séparées.",
     "part": {
       "time": "temps écoulé et nouveau calcul {{amount}}",
       "ledger": "versements et retraits {{amount}}",
@@ -5793,7 +5878,8 @@
     "batchTitle": "Votre portefeuille sur les événements correspondants",
     "batchFootnote": "Rendement du portefeuille depuis chaque date. Détails ouvre la comparaison complète des stratégies pour cet événement.",
     "details": "Détails",
-    "detailsAria": "Afficher les stratégies pour {{name}}"
+    "detailsAria": "Afficher les stratégies pour {{name}}",
+    "scenarioHypothetical": "Scénario enregistré hypothétique, pas vos avoirs réels. Rejeu sur les prix seuls des positions enregistrées."
   },
   "assetClasses": {
     "equity": "Actions",
@@ -6682,7 +6768,6 @@
     "stale": "Les données ont changé depuis ce résultat. Appuyez sur Prévision pour le mettre à jour.",
     "noVerdict": "Ce plan n'a ni épargne ni capital retraite à consommer, il n'y a donc pas de verdict sur l'épargne. La prévision indique ses revenus.",
     "noBalance": "La prévision ne peut pas encore dire si l'épargne suffit : sans les dépenses actuelles ou le salaire des années de travail, le solde d'épargne est inconnu.",
-    "lumpSumsNotRelied": "Le résultat de l'épargne n'est pas moins bon sans les sommes forfaitaires attendues.",
     "restsOnHeading": "Sur quoi il repose",
     "growth": "Croissance des placements : {{label}} ({{pct}} % par an).",
     "spendingLines": "Dépenses selon les lignes du budget : {{amount}} par mois actuellement.",
@@ -6708,15 +6793,33 @@
       "readinessStale": "Le test de préparation à la retraite (lancé le {{date}}) a utilisé d'autres données que le plan enregistré."
     },
     "links": {
+      "recordContribution": "Enregistrer les versements effectués",
+      "plannedAmount": "Modifier le montant prévu",
       "forecast": "Ouvrir la prévision",
-      "allowances": "Voir les plafonds",
       "readiness": "Lancer le test de préparation",
       "accounts": "Voir les comptes",
       "charges": "Voir les frais de fonds",
       "setup": "Ouvrir la configuration",
       "timeline": "Voir les dates clés"
     },
-    "infoOnly": "À titre d'information uniquement : le résultat de la prévision avec les réglages enregistrés, pas un conseil."
+    "infoOnly": "À titre d'information uniquement : le résultat de la prévision avec les réglages enregistrés, pas un conseil.",
+    "note": {
+      "heading": "Votre note",
+      "add": "Ajouter une note",
+      "edit": "Modifier la note",
+      "clear": "Effacer la note",
+      "noted": "Noté le {{date}} : {{text}}",
+      "lookAgain": "À revoir : {{month}}.",
+      "formLabel": "Note sur ce plan",
+      "textLabel": "Votre note, en une phrase",
+      "monthLabel": "À revoir (facultatif)",
+      "noMonth": "Aucun mois",
+      "save": "Enregistrer la note",
+      "cancel": "Annuler",
+      "locked": "Le plan est verrouillé, la note ne peut donc pas être modifiée. Déverrouillez-le dans la prévision de retraite.",
+      "failed": "La note n'a pas pu être enregistrée : {{error}}",
+      "loadFailed": "Votre note n'a pas pu être chargée."
+    }
   },
   "backup": {
     "intro": "Gardez votre propre copie de tout ce que vous avez saisi, et remettez-la en place après une mauvaise modification ou lors d'un passage à une autre installation.",

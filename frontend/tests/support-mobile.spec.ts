@@ -118,9 +118,9 @@ test.describe('Support page at 375px', () => {
 
   test('diagnostics with logs and build variables open', async ({ page }) => {
     await page.goto('/support?view=diagnostics');
-    await expect(page.locator('pre')).toContainText('ERROR');
+    await expect(page.getByLabel(en.support.logs.title)).toContainText('ERROR');
     await page.getByRole('button', { name: en.support.buildInfo }).click();
-    await expect(page.locator('table')).toBeVisible();
+    await expect(page.locator('table.table-fixed')).toBeVisible();
     await expectNoOverflow(page);
   });
 });

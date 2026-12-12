@@ -22,7 +22,7 @@ const api = vi.hoisted(() => ({
   getRetirementReadinessLatest: vi.fn(),
   getRetirementReadinessHistory: vi.fn(),
   getMortgageProjection: vi.fn(),
-  getTransactions: vi.fn(),
+  getLatestTransactionDates: vi.fn(),
   getBotRuns: vi.fn(),
 }));
 
@@ -125,7 +125,7 @@ describe.each(PAGES)('the verdict on %s (#12122)', (_name, load) => {
     api.getRetirementReadinessLatest.mockImplementation(notFound);
     api.getRetirementReadinessHistory.mockImplementation(notFound);
     api.getMortgageProjection.mockImplementation(notFound);
-    api.getTransactions.mockResolvedValue([]);
+    api.getLatestTransactionDates.mockResolvedValue({});
     api.getBotRuns.mockResolvedValue([]);
     window.localStorage.clear();
   });

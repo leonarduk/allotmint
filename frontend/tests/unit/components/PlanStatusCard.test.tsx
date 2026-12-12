@@ -33,8 +33,9 @@ const api = vi.hoisted(() => ({
   getMortgageProjection: vi.fn(),
   getPlanVerdictBaseline: vi.fn(),
   recordPlanVerdict: vi.fn(),
-  getTransactions: vi.fn(),
+  getLatestTransactionDates: vi.fn(),
   getBotRuns: vi.fn(),
+  getPensionPlanNote: vi.fn(),
 }));
 
 vi.mock('@/api', async () => ({
@@ -147,8 +148,9 @@ describe('plan status (#12071)', () => {
       stored: true,
       recorded_at: 'now',
     });
-    api.getTransactions.mockResolvedValue([]);
+    api.getLatestTransactionDates.mockResolvedValue({});
     api.getBotRuns.mockResolvedValue([]);
+    api.getPensionPlanNote.mockResolvedValue({ note: null });
     window.localStorage.clear();
   });
 
@@ -227,15 +229,61 @@ describe('plan status (#12071)', () => {
       'href',
       '/pension/setup?owner=alex&step=pensions'
     );
-    for (const link of within(screen.getByTestId('plan-status')).getAllByRole(
-      'link',
-      { name: 'Check allowances' }
-    )) {
-      expect(link).toHaveAttribute('href', '/tax-tools');
+    // Every link says whose plan it is (#12187).
+    const card = within(screen.getByTestId('plan-status'));
+    const href = (name: string) =>
+      card.getByRole('link', { name }).getAttribute('href');
+    // The footer has the note instead of links the gap list already gives.
+    expect(
+      card.queryByRole('link', { name: 'Check allowances' })
+    ).not.toBeInTheDocument();
+    expect(card.getAllByRole('link', { name: 'Run readiness' })).toHaveLength(
+      1
+    );
+    expect(
+      await card.findByRole('button', { name: 'Add a note' })
+    ).toBeInTheDocument();
+    expect(href('Open forecast')).toBe('/pension/forecast?owner=alex');
+    expect(href('See key dates')).toBe(
+      '/pension/forecast?owner=alex#retirement-timeline'
+    );
+    for (const link of card.getAllByRole('link', {
+      name: 'Run readiness',
+    })) {
+      expect(link).toHaveAttribute('href', '/pension/forecast?owner=alex');
     }
+    const gap = within(
+      gaps.querySelector('[data-gap="contributionsBelow"]') as HTMLElement
+    );
+    expect(
+      gap.getAllByRole('link').map((link) => link.getAttribute('href'))
+    ).toEqual([
+      // No pension account is recorded, so no account is preset for them.
+      '/accounts?owner=alex',
+      '/pension/forecast?owner=alex#planned-contribution',
+    ]);
     // Information only: nothing tells the reader what to do.
     expect(screen.getByTestId('plan-status').textContent).not.toMatch(
       /\byou should\b|\bwe recommend\b/i
+    );
+  });
+
+  it('states the money left with and without the lump sums (#12185)', async () => {
+    api.getPortfolio.mockResolvedValue({
+      accounts: [{ account_type: 'isa', value_estimate_gbp: 900000 }],
+    });
+    const { default: DashboardPlanStatus } =
+      await import('@/components/DashboardPlanStatus');
+    renderWithI18n(<DashboardPlanStatus />);
+    const line = await screen.findByTestId('plan-status-lump-sums');
+    const [, amount, instead] =
+      line.textContent?.match(
+        /^Without the expected lump sums the money lasts, with about £([\d,]+) left at the end instead of £([\d,]+)\.$/
+      ) ?? [];
+    const value = (text: string) => Number(text.replaceAll(',', ''));
+    expect(value(amount)).toBeLessThan(value(instead));
+    expect(screen.getByTestId('plan-status').textContent).not.toContain(
+      'no worse'
     );
   });
 
@@ -290,7 +338,7 @@ describe('plan status (#12071)', () => {
       verdict: {
         run_out_year: null,
         end_year: 2070,
-        lowest_balance_gbp: 1_000,
+        lowest_money_gbp: 1_000,
         lowest_year: 2060,
         starting_savings_gbp: 80_000,
         pension_pots_gbp: 190_000,
@@ -321,7 +369,7 @@ describe('plan status (#12071)', () => {
       'alex',
       expect.objectContaining({
         verdict: expect.objectContaining({
-          lowest_balance_gbp: expect.any(Number),
+          lowest_money_gbp: expect.any(Number),
         }),
         inputs: expect.objectContaining({ version: 1 }),
         change: expect.objectContaining({
@@ -329,6 +377,26 @@ describe('plan status (#12071)', () => {
           parts_gbp: null,
         }),
       })
+    );
+  });
+
+  it('presets the pension account a contribution is recorded in (#12187)', async () => {
+    api.getPortfolio.mockResolvedValue({
+      accounts: [
+        { account_type: 'isa', holdings: [] },
+        { account_type: 'sipp', holdings: [] },
+      ],
+    });
+    await renderDashboardCard();
+
+    expect(
+      screen.getByRole('link', {
+        name: 'Record what was paid in',
+        hidden: true,
+      })
+    ).toHaveAttribute(
+      'href',
+      '/accounts?owner=alex&account=sipp&add=transaction'
     );
   });
 
@@ -370,9 +438,7 @@ describe('plan status (#12071)', () => {
   });
 
   it('leaves out an account that is recent and reconciled', async () => {
-    api.getTransactions.mockResolvedValue([
-      { owner: 'alex', account: 'isa', date: '2026-10-01' },
-    ]);
+    api.getLatestTransactionDates.mockResolvedValue({ isa: '2026-10-01' });
     api.getBotRuns.mockResolvedValue([
       {
         owner: 'alex',
@@ -432,9 +498,7 @@ describe('plan status (#12071)', () => {
   it('flags the same accounts as the Dashboard list (#12075)', async () => {
     api.getPortfolio.mockResolvedValue({ accounts: planAccounts });
     // The SIPP is recent and reconciled; nothing confirms the ISA.
-    api.getTransactions.mockResolvedValue([
-      { owner: 'alex', account: 'sipp', date: '2026-10-01' },
-    ]);
+    api.getLatestTransactionDates.mockResolvedValue({ sipp: '2026-10-01' });
     api.getBotRuns.mockResolvedValue([
       {
         owner: 'alex',
@@ -482,9 +546,7 @@ describe('plan status (#12071)', () => {
     await waitFor(() => expect(accountGap()).not.toBeNull());
 
     // An import adds a recent transaction, and the portfolio is fetched again.
-    api.getTransactions.mockResolvedValue([
-      { owner: 'alex', account: 'isa', date: '2026-10-05' },
-    ]);
+    api.getLatestTransactionDates.mockResolvedValue({ isa: '2026-10-05' });
     rerender(tree([...planAccounts]));
 
     await waitFor(() =>
@@ -494,10 +556,10 @@ describe('plan status (#12071)', () => {
 
   it('still judges the loaded ledger when the other one fails', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    api.getTransactions.mockImplementation(({ owner }: { owner: string }) =>
+    api.getLatestTransactionDates.mockImplementation((owner: string) =>
       owner === 'sam'
         ? Promise.reject(new Error('offline'))
-        : Promise.resolve([])
+        : Promise.resolve({})
     );
     const { usePlanGaps } = await import('@/hooks/usePlanGaps');
     const base = {
@@ -527,7 +589,7 @@ describe('plan status (#12071)', () => {
 
   it('says so, rather than claiming no gaps, when dates cannot be loaded', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    api.getTransactions.mockRejectedValue(new Error('offline'));
+    api.getLatestTransactionDates.mockRejectedValue(new Error('offline'));
 
     await renderDashboardCard();
 
@@ -547,7 +609,7 @@ describe('plan status (#12071)', () => {
     await screen.findByTestId('plan-status-verdict');
     expect(screen.getByRole('link', { name: 'See key dates' })).toHaveAttribute(
       'href',
-      '/pension/forecast#retirement-timeline'
+      '/pension/forecast?owner=alex#retirement-timeline'
     );
     cleanup();
 
@@ -563,7 +625,9 @@ describe('plan status (#12071)', () => {
       'href',
       `/pension/forecast#${timeline.id}`
     );
-    for (const link of card.getAllByRole('link', { name: 'Run readiness' })) {
+    for (const link of await card.findAllByRole('link', {
+      name: 'Run readiness',
+    })) {
       expect(link).toHaveAttribute(
         'href',
         '/pension/forecast#retirement-readiness-heading'

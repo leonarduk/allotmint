@@ -7,6 +7,7 @@ import { OwnerSelector } from '../components/OwnerSelector';
 import PlanSummarySheet from '../components/PlanSummarySheet';
 import { RouteContext } from '../contexts/route';
 import { useDefaultOwner } from '../hooks/useDefaultOwner';
+import { usePlanNote } from '../hooks/usePlanNote';
 import { useSavedPlan } from '../hooks/useSavedPlan';
 import { useSavedPlanWhatIfs } from '../hooks/useSavedPlanWhatIfs';
 import { formatProjectedMoney } from '../lib/savingsVerdictText';
@@ -62,6 +63,7 @@ function SavedPlanSummary({
   const { t } = useTranslation();
   const { saved, people, gaps } = useSavedPlan(owner, owners);
   const { source, fetched } = useSavedPlanWhatIfs(saved);
+  const { loaded: note } = usePlanNote(owner);
   if (!saved) return <p>{t('planSummary.preparing')}</p>;
   if (saved.kind === 'needsSalary') return <p>{t('planStatus.needsSalary')}</p>;
   if (saved.kind === 'error') {
@@ -74,7 +76,8 @@ function SavedPlanSummary({
       ? whatIfLines(t, saved.plan, fetched, source.lowerGrowth, formatProjectedMoney)
       : null;
   // Print once everything on the page has arrived.
-  const complete = gaps !== null && (!saved.plan || whatIfs !== null);
+  const complete =
+    gaps !== null && note !== null && (!saved.plan || whatIfs !== null);
   return (
     <>
       <div className="flex flex-wrap items-center gap-3">
@@ -90,11 +93,13 @@ function SavedPlanSummary({
           {t('planSummary.printHint')}
         </span>
       </div>
+      {note?.failed && <p role="status">{t('planStatus.note.loadFailed')}</p>}
       <PlanSummarySheet
         saved={saved}
         people={people}
         gaps={gaps}
         whatIfs={whatIfs}
+        note={note?.note ?? null}
       />
     </>
   );

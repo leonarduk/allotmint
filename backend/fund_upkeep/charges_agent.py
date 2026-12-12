@@ -186,20 +186,20 @@ class ReadOnlyToolbox:
 
 def openai_compat_step(cfg: Config) -> Optional[LlmStep]:
     """An :data:`LlmStep` for the configured OpenAI-compatible chat provider, else ``None``."""
-    from backend.chat.providers import OPENAI_COMPAT_DEFAULTS, resolve_chat_provider
+    from backend.chat.providers import OPENAI_COMPAT_DEFAULTS, resolve_ai
 
-    provider = resolve_chat_provider(cfg)
+    choice = resolve_ai(cfg)
+    provider = choice.provider
     if provider not in OPENAI_COMPAT_DEFAULTS:
         return None
-    base_url, model = OPENAI_COMPAT_DEFAULTS[provider]
     api_key = os.getenv("DEEPSEEK_API_KEY") if provider == "deepseek" else None
     if provider == "deepseek" and not api_key:
         return None
     headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
-    url = f"{(cfg.chat_base_url or base_url).rstrip('/')}/chat/completions"
+    url = f"{(choice.base_url or '').rstrip('/')}/chat/completions"
 
     def step(messages: List[Dict[str, Any]], tools: List[Dict[str, Any]]) -> Dict[str, Any]:
-        body = {"model": cfg.chat_model or model, "messages": messages, "tools": tools}
+        body = {"model": choice.model, "messages": messages, "tools": tools}
         response = httpx.post(url, json=body, headers=headers, timeout=180.0)
         response.raise_for_status()
         return response.json()["choices"][0]["message"]
@@ -286,11 +286,12 @@ def bedrock_step(cfg: Config, client: Any = None) -> Optional[LlmStep]:
     the retrying coroutine on its own event loop.
     """
     from backend.chat import bedrock_agent
-    from backend.chat.providers import resolve_chat_provider
+    from backend.chat.providers import resolve_ai
 
-    if resolve_chat_provider(cfg) != "bedrock":
+    choice = resolve_ai(cfg)
+    if choice.provider != "bedrock":
         return None
-    model_id = cfg.bedrock_model_id
+    model_id = choice.model
 
     def step(messages: List[Dict[str, Any]], tools: List[Dict[str, Any]]) -> Dict[str, Any]:
         system, converted = _bedrock_conversation(messages)

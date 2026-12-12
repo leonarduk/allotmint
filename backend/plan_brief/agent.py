@@ -23,7 +23,7 @@ import logging
 import re
 from typing import Any, Awaitable, Callable, Mapping, Optional
 
-from backend.chat.providers import OPENAI_COMPAT_DEFAULTS, resolve_chat_provider, run_configured_chat_turn
+from backend.chat.providers import resolve_ai, run_configured_chat_turn
 from backend.chat.tool_switches import is_read_only_tool_name
 from backend.chat.turn_limits import TurnLimits
 from backend.common.investment_plan import InvestmentPlan
@@ -125,7 +125,7 @@ def _fmt_signed_gbp(value: float) -> str:
 def _verdict_outcome(verdict: Mapping[str, Any]) -> str:
     if verdict.get("run_out_year") is not None:
         return f"the savings run out in {verdict['run_out_year']}"
-    return f"the savings last to {verdict['end_year']}"
+    return f"the money lasts to {verdict['end_year']}"
 
 
 def verdict_sentence(change: Optional[Mapping[str, Any]]) -> Optional[str]:
@@ -134,9 +134,9 @@ def verdict_sentence(change: Optional[Mapping[str, Any]]) -> Optional[str]:
         return None
     previous, current = change["previous"], change["current"]
     sentence = (
-        f"Retirement plan: {_verdict_outcome(current)}, lowest balance "
-        f"{_fmt_balance(current['lowest_balance_gbp'])} (on {change['since']}: {_verdict_outcome(previous)}, "
-        f"{_fmt_balance(previous['lowest_balance_gbp'])})."
+        f"Retirement plan: {_verdict_outcome(current)}, with {_fmt_balance(current['lowest_money_gbp'])} "
+        "that can be drawn, before any tax, from pension pots and savings at the lowest point "
+        f"(on {change['since']}: {_verdict_outcome(previous)}, {_fmt_balance(previous['lowest_money_gbp'])})."
     )
     parts = {**change["parts_gbp"], "unexplained": change.get("unexplained_gbp", 0.0)}
     named = [
@@ -145,7 +145,9 @@ def verdict_sentence(change: Optional[Mapping[str, Any]]) -> Optional[str]:
         if round(parts.get(key, 0.0)) != 0
     ]
     if named:
-        sentence += f" The lowest balance changed by {_fmt_signed_gbp(change['change_gbp'])}: {', '.join(named)}."
+        sentence += (
+            f" The money at the lowest point changed by {_fmt_signed_gbp(change['change_gbp'])}: {', '.join(named)}."
+        )
     return sentence
 
 
@@ -375,13 +377,11 @@ async def run_agent(
         offline["agent"]["usage"] = limits.usage
         return offline
     result = interpret_reply(plan, facts, reply, limits)
-    provider = resolve_chat_provider(cfg)
+    ai = resolve_ai(cfg)
     result["agent"] = {
         "ran": True,
-        "provider": provider,
-        "model": (
-            cfg.bedrock_model_id if provider == "bedrock" else cfg.chat_model or OPENAI_COMPAT_DEFAULTS[provider][1]
-        ),
+        "provider": ai.provider,
+        "model": ai.model,
         "usage": limits.usage,
         "tool_calls": limits.tool_log,
     }

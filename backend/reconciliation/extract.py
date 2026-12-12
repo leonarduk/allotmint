@@ -281,10 +281,10 @@ def normalise_statement(raw: RawStatement) -> StatementExtraction:
     return extraction
 
 
-async def _complete_openai_compat(prompt: str, cfg: Config, provider: str) -> str:
+async def _complete_openai_compat(prompt: str, cfg: Config) -> str:
     choice = resolve_ai(cfg)
     headers = {}
-    if provider == "deepseek":
+    if choice.provider == "deepseek":
         api_key = os.getenv("DEEPSEEK_API_KEY")
         if not api_key:
             raise ExtractionError("CHAT_PROVIDER=deepseek requires DEEPSEEK_API_KEY")
@@ -323,7 +323,7 @@ async def complete_extraction(text: str, cfg: Config) -> str:
     prompt = EXTRACTION_PROMPT + text
     if provider == "bedrock":
         return await _complete_bedrock(prompt, cfg)
-    return await _complete_openai_compat(prompt, cfg, provider)
+    return await _complete_openai_compat(prompt, cfg)
 
 
 async def extract_statement(data: bytes, filename: str, cfg: Config) -> StatementExtraction:

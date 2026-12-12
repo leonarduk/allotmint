@@ -2056,7 +2056,6 @@
       "heading": "Date chiave di questo piano",
       "intro": "Dal piano salvato e dalle date di nascita registrate, in ordine di data. Solo a scopo informativo.",
       "outOfDate": "I dati sono cambiati da quando queste date sono state calcolate. Il pulsante «Prevedi» le aggiorna.",
-      "jump": "Date chiave di questo piano",
       "passed": "Data passata",
       "age": "{{age}} anni",
       "ageMonths_one": "{{age}} anni e {{count}} mese",
@@ -2270,8 +2269,6 @@
     "forecastButton": "Prevedi",
     "future": {
       "planEnd": "I risultati arrivano fino al {{year}}, ultimo anno del piano di {{name}} (età {{age}}, l’anno prima della sua «Pianifica fino all’età» di {{until}}). La previsione di ciascuno termina alla propria «Pianifica fino all’età», e la tabella termina nell’anno in cui finisce l’ultimo piano.",
-      "heading": "Come potrebbe essere la tua pensione",
-      "kicker": "Il te del futuro",
       "outOfDate": "I dati sono cambiati dopo questa previsione. Premi «Prevedi» per aggiornare i risultati."
     },
     "headroom": {
@@ -2295,9 +2292,26 @@
     "monthlySavingsLabel": "Il tuo contributo pensionistico mensile",
     "monthlySpendingLabel": "Spesa mensile in pensione",
     "now": {
-      "description": "Modifica i contributi pensionistici e le spese, poi premi «Prevedi» per aggiornare le tue prospettive di pensione.",
       "heading": "Adatta il piano alla tua vita di oggi",
       "kicker": "Adesso"
+    },
+    "results": {
+      "income": {
+        "title": "Di cosa vivresti",
+        "summary": "Reddito in pensione e come cambiano i tuoi risparmi anno per anno"
+      },
+      "risks": {
+        "title": "Cosa potrebbe andare storto",
+        "summary": "Margine del piano e cosa succede se qualcosa cambia"
+      },
+      "dates": {
+        "title": "Date principali",
+        "summary": "Quando smetti di lavorare, quando inizia ogni reddito e cos'altro cambia"
+      },
+      "check": {
+        "title": "Controlla i numeri",
+        "summary": "Tabella anno per anno, ipotesi, test storico e servizi ufficiali"
+      }
     },
     "projectedPot": "Montante previsto a {{age}} anni (valuta di oggi)",
     "spendingFromBudget": "Parte dal budget familiare di {{amount}} al mese. Modifica il budget o sposta il cursore per pianificare un altro importo.",
@@ -6513,6 +6527,7 @@
     "toggleHelp": "Tieni aperte più viste, ad es. la panoramica del gruppo e alcuni strumenti, e passa dall'una all'altra senza lasciare questa scheda del browser. Usa + per aprire la vista corrente in una nuova scheda e ↻ per ricaricarne i dati."
   },
   "retirementReadiness": {
+    "dataNotes": "Note sui dati",
     "heading": "Preparazione alla pensione: test storico dei prelievi",
     "description": "Il montante previsto, simulato su sequenze storiche di rendimenti, in denaro di oggi.",
     "running": "In esecuzione…",

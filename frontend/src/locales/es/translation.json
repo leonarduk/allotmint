@@ -2056,7 +2056,6 @@
       "heading": "Fechas clave de este plan",
       "intro": "A partir del plan guardado y las fechas de nacimiento registradas, por orden de fecha. Solo a título informativo.",
       "outOfDate": "Los datos han cambiado desde que se calcularon estas fechas. El botón «Pronosticar» las actualiza.",
-      "jump": "Fechas clave de este plan",
       "passed": "Fecha pasada",
       "age": "{{age}} años",
       "ageMonths_one": "{{age}} años y {{count}} mes",
@@ -2270,8 +2269,6 @@
     "forecastButton": "Pronosticar",
     "future": {
       "planEnd": "Los resultados llegan hasta {{year}}, el último año del plan de {{name}} (edad {{age}}, el año anterior a su «Planificar hasta la edad» de {{until}}). La previsión de cada persona termina en su propia «Planificar hasta la edad», y la tabla termina en el año en que acaba el último plan.",
-      "heading": "Cómo podría ser tu jubilación",
-      "kicker": "Tu yo del futuro",
       "outOfDate": "Los datos han cambiado desde esta previsión. Pulsa «Pronosticar» para actualizar los resultados."
     },
     "headroom": {
@@ -2295,9 +2292,26 @@
     "monthlySavingsLabel": "Tu aportación mensual a la pensión",
     "monthlySpendingLabel": "Gasto mensual en la jubilación",
     "now": {
-      "description": "Cambia tus aportaciones a la pensión y tu gasto y pulsa «Pronosticar» para actualizar tu previsión de jubilación.",
       "heading": "Ajusta el plan a tu vida actual",
       "kicker": "Ahora"
+    },
+    "results": {
+      "income": {
+        "title": "De qué viviría",
+        "summary": "Ingresos en la jubilación y cómo cambian sus ahorros año a año"
+      },
+      "risks": {
+        "title": "Qué podría ir mal",
+        "summary": "Margen del plan y qué ocurre si algo cambia"
+      },
+      "dates": {
+        "title": "Fechas clave",
+        "summary": "Cuándo deja de trabajar, cuándo empieza cada ingreso y qué más cambia"
+      },
+      "check": {
+        "title": "Revisar las cifras",
+        "summary": "Tabla año por año, supuestos, prueba histórica y servicios oficiales"
+      }
     },
     "projectedPot": "Fondo proyectado a los {{age}} (dinero de hoy)",
     "spendingFromBudget": "Parte de tu presupuesto doméstico de {{amount}} al mes. Cambia el presupuesto o mueve el control para planificar otra cifra.",
@@ -6513,6 +6527,7 @@
     "toggleHelp": "Mantén varias vistas abiertas, p. ej. el resumen del grupo y algunos instrumentos, y cambia entre ellas sin salir de esta pestaña del navegador. Usa + para abrir la vista actual en una pestaña nueva y ↻ para recargar sus datos."
   },
   "retirementReadiness": {
+    "dataNotes": "Notas sobre los datos",
     "heading": "Preparación para la jubilación: prueba histórica de retiros",
     "description": "El fondo proyectado, simulado con secuencias históricas de rentabilidades, en dinero de hoy.",
     "running": "Ejecutando…",

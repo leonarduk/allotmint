@@ -9,6 +9,8 @@ type Props = {
   open: boolean;
   onToggle: () => void;
   onOpen: () => void;
+  /** Something inside the section took focus. */
+  onFocus?: () => void;
   /** Spacing between the children, which the wrapper takes over. */
   className?: string;
   children: ReactNode;
@@ -30,6 +32,7 @@ export default function FormSection({
   open,
   onToggle,
   onOpen,
+  onFocus,
   className,
   children,
 }: Props) {
@@ -47,6 +50,7 @@ export default function FormSection({
     <details
       open={!collapsible || open}
       onInvalidCapture={openForInvalidField}
+      onFocusCapture={onFocus}
       className={
         collapsible
           ? 'rounded-2xl border border-[var(--surface-card-border)]'

@@ -57,6 +57,7 @@ const report: RetirementReadinessReport = {
     mapping: { proxy_share_pct: 60 },
     data_notes: [
       'No gold_gbp data for 1871-1927; windows touching those years are excluded.',
+      "The saved plan includes a partner; this test covers only alex's own pot and income.",
     ],
   },
   attribution: {
@@ -136,6 +137,18 @@ describe('RetirementReadinessCard', () => {
     expect(
       screen.queryByTestId('retirement-readiness-narrative')
     ).not.toBeInTheDocument();
+  });
+
+  it('folds the data notes away and names the holder (#12186)', async () => {
+    mockLatest.mockResolvedValue(report);
+    mockHistory.mockResolvedValue({ owner: 'alex', trend });
+    render(<RetirementReadinessCard owner="alex" ownerName="Alex Example" />);
+    const notes = await screen.findByText(/No gold_gbp data/);
+    expect(notes.closest('details')!.open).toBe(false);
+    expect(notes.closest('details')).toHaveTextContent('Data notes');
+    expect(
+      screen.getByText(/covers only Alex Example's own pot/)
+    ).toBeInTheDocument();
   });
 
   it('lists the inputs the run used and the window years replayed (#11566)', async () => {

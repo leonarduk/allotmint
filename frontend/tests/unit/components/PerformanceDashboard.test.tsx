@@ -138,7 +138,7 @@ describe("PerformanceDashboard", () => {
     const diagLinks = screen.getAllByRole("link", { name: /Open diagnostics/i });
     expect(diagLinks).toHaveLength(2);
     for (const link of diagLinks) {
-      expect(link).toHaveAttribute("href", "/performance/jane/diagnostics");
+      expect(link).toHaveAttribute("href", "/#diagnostics");
       expect(link.style.backgroundColor).toBe("");
       expect(link.style.padding).toBe("");
     }

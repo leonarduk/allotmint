@@ -110,6 +110,7 @@ type RouteConfig = {
   settledSearch?: string;
   /** Where a legacy URL must end up. */
   settledPathname?: string;
+  settledHash?: string;
   extraAssertions?: (page: Page, target: URL) => Promise<void> | void;
 };
 
@@ -227,8 +228,11 @@ const ROUTES: RouteConfig[] = [
     settledSearch: '',
   },
   {
+    // The old diagnostics page is a section of the Over time tab (#12205).
     path: '/performance/demo-owner/diagnostics',
-    assertion: { kind: 'heading', name: 'Performance Diagnostics – demo-owner' },
+    assertion: { kind: 'text', value: 'Performance Diagnostics – demo-owner' },
+    settledPathname: '/performance/demo-owner',
+    settledHash: '#diagnostics',
   },
   {
     path: '/trade-compliance',
@@ -482,6 +486,7 @@ test.describe('public route smoke coverage', () => {
       const expectedUrl = new URL(target.href);
       if (route.settledPathname) expectedUrl.pathname = route.settledPathname;
       if (route.settledSearch !== undefined) expectedUrl.search = route.settledSearch;
+      if (route.settledHash !== undefined) expectedUrl.hash = route.settledHash;
       await expect(page).toHaveURL(expectedUrl.href);
 
       if (route.assertion.kind === 'mode') {

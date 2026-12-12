@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import {
@@ -11,14 +10,13 @@ import {
   Tooltip,
 } from "recharts";
 import { getPerformance, getPortfolioHoldings } from "../api";
-import Menu from "../components/Menu";
 import type {
   PerformancePoint,
   HoldingValue,
   DataQualityIssue,
 } from "../types";
 import { percent } from "../lib/money";
-import EmptyState from "../components/EmptyState";
+import EmptyState from "./EmptyState";
 
 const THRESHOLD = 0.1; // highlight drops worse than -10%
 
@@ -58,9 +56,13 @@ const formatDays = (t: TFunction, value: number | null | undefined) => {
   return t("performanceDiagnostics.days", { count: value });
 };
 
-export default function PerformanceDiagnostics() {
+/**
+ * Drawdown events, data-quality issues and holdings-on-a-date for one owner.
+ * It was the standalone /performance/:owner/diagnostics page and is now a
+ * section of the Over time tab (#12205).
+ */
+export default function PerformanceDiagnosticsPanel({ owner }: { owner: string }) {
   const { t } = useTranslation();
-  const { owner = "" } = useParams<{ owner: string }>();
   const [history, setHistory] = useState<PerformancePoint[]>([]);
   const [holdings, setHoldings] = useState<HoldingValue[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
@@ -267,11 +269,7 @@ export default function PerformanceDiagnostics() {
   };
 
   return (
-    <div style={{ padding: "1rem" }}>
-      <div style={{ marginBottom: "1rem" }}>
-        <Menu selectedOwner={owner} />
-      </div>
-      <h1>{t('performanceDiagnostics.title', { owner })}</h1>
+    <div style={{ paddingTop: "1rem" }}>
       {err ? (
         <div role="alert" aria-live="assertive" style={{ marginTop: "1rem" }}>
           <EmptyState message={t('performanceDiagnostics.loadError')} />
@@ -315,7 +313,7 @@ export default function PerformanceDiagnostics() {
                 }}
               >
                 <div style={{ border: "1px solid #374151", borderRadius: "0.5rem", padding: "1rem" }}>
-                  <h2 style={{ fontSize: "1rem", marginBottom: "0.5rem" }}>{t('performanceDiagnostics.currentDrawdown')}</h2>
+                  <h3 style={{ fontSize: "1rem", marginBottom: "0.5rem" }}>{t('performanceDiagnostics.currentDrawdown')}</h3>
                   <p style={{ fontSize: "1.5rem", fontWeight: 600 }}>{formatDrawdown(currentDrawdown)}</p>
                   {activeDrawdown ? (
                     <p style={{ color: "#9ca3af", marginTop: "0.5rem" }}>
@@ -331,7 +329,7 @@ export default function PerformanceDiagnostics() {
                   )}
                 </div>
                 <div style={{ border: "1px solid #374151", borderRadius: "0.5rem", padding: "1rem" }}>
-                  <h2 style={{ fontSize: "1rem", marginBottom: "0.5rem" }}>{t('performanceDiagnostics.deepestDrawdown')}</h2>
+                  <h3 style={{ fontSize: "1rem", marginBottom: "0.5rem" }}>{t('performanceDiagnostics.deepestDrawdown')}</h3>
                   <p style={{ fontSize: "1.5rem", fontWeight: 600 }}>
                     {formatDrawdown(worstEvent?.maxDrawdown ?? null)}
                   </p>
@@ -351,7 +349,7 @@ export default function PerformanceDiagnostics() {
                   )}
                 </div>
                 <div style={{ border: "1px solid #374151", borderRadius: "0.5rem", padding: "1rem" }}>
-                  <h2 style={{ fontSize: "1rem", marginBottom: "0.5rem" }}>{t('performanceDiagnostics.longestRecovery')}</h2>
+                  <h3 style={{ fontSize: "1rem", marginBottom: "0.5rem" }}>{t('performanceDiagnostics.longestRecovery')}</h3>
                   <p style={{ fontSize: "1.5rem", fontWeight: 600 }}>
                     {formatDays(t, longestRecovery?.recoveryDays ?? null)}
                   </p>
@@ -369,7 +367,7 @@ export default function PerformanceDiagnostics() {
                   )}
                 </div>
                 <div style={{ border: "1px solid #374151", borderRadius: "0.5rem", padding: "1rem" }}>
-                  <h2 style={{ fontSize: "1rem", marginBottom: "0.5rem" }}>{t('performanceDiagnostics.averageRecovery')}</h2>
+                  <h3 style={{ fontSize: "1rem", marginBottom: "0.5rem" }}>{t('performanceDiagnostics.averageRecovery')}</h3>
                   <p style={{ fontSize: "1.5rem", fontWeight: 600 }}>
                     {formatDays(t, averageRecoveryDays)}
                   </p>
@@ -383,7 +381,7 @@ export default function PerformanceDiagnostics() {
                 </div>
               </div>
               <div style={{ marginTop: "1.5rem" }}>
-                <h2>{t('performanceDiagnostics.drawdownEvents')}</h2>
+                <h3>{t('performanceDiagnostics.drawdownEvents')}</h3>
                 {drawdownEvents.length === 0 ? (
                   <p style={{ color: "#9ca3af", marginTop: "0.5rem" }}>
                     {t('performanceDiagnostics.noEvents')}
@@ -486,7 +484,7 @@ export default function PerformanceDiagnostics() {
           )}
           {issues.length > 0 && (
             <div style={{ marginTop: "1rem" }}>
-              <h2>{t('performanceDiagnostics.dataQualityReport')}</h2>
+              <h3>{t('performanceDiagnostics.dataQualityReport')}</h3>
               <p style={{ color: "#4b5563" }}>
                 {t('performanceDiagnostics.ignoredDates', {
                   count: issues.length,
@@ -508,7 +506,7 @@ export default function PerformanceDiagnostics() {
           )}
           {selected && (
             <div style={{ marginTop: "1rem" }}>
-              <h2>{t('performanceDiagnostics.holdingsOn', { date: selected })}</h2>
+              <h3>{t('performanceDiagnostics.holdingsOn', { date: selected })}</h3>
               {holdings.length > 0 ? (
                 <ul>
                   {holdings.map((h, index) => (

@@ -107,9 +107,6 @@ let runtimeAwsUiAuth: AwsUiAuthConfig | undefined;
 
 const App = lazy(() => import('./App.tsx'));
 const Goals = lazy(() => import('./pages/Goals'));
-const PerformanceDiagnostics = lazy(
-  () => import('./pages/PerformanceDiagnostics')
-);
 const MetricsExplanation = lazy(() => import('./pages/MetricsExplanation'));
 const SmokeTest = lazy(() => import('./pages/SmokeTest'));
 // Lazy so the chat's react-markdown/remark-gfm stack stays out of the
@@ -575,10 +572,6 @@ export function Root({
               <Route path="/smoke-test" element={<SmokeTest />} />
               {advancedAnalyticsEnabled ? (
                 <>
-                  <Route
-                    path="/performance/:owner/diagnostics"
-                    element={<PerformanceDiagnostics />}
-                  />
                   <Route
                     path="/metrics-explained"
                     element={

@@ -726,6 +726,10 @@ export function legacyRedirectPath(pathname: string, search = ''): string | null
       return `/query${search}`;
     }
   }
+  // The diagnostics page is now a section of the Over time tab (#12205).
+  if (segments.length === 3 && segments[0] === 'performance' && segments[2] === 'diagnostics') {
+    return `/performance/${segments[1]}${search}#diagnostics`;
+  }
   // The return comparison is now part of the Over time tab (#12205).
   if (segments.length === 2 && segments[0] === 'returns' && segments[1] === 'compare') {
     const owner = new URLSearchParams(search).get('owner');
@@ -812,9 +816,9 @@ export function isModeEnabled(
 }
 
 /**
- * Whether the advanced-analytics standalone routes (performance diagnostics
- * and the /metrics-explained glossary) are mounted. They
- * piggyback on the `scenario` tab (see the route tree in main.tsx), so any
+ * Whether the advanced-analytics standalone routes (the /metrics-explained
+ * glossary) are mounted. It
+ * piggybacks on the `scenario` tab (see the route tree in main.tsx), so any
  * link to them -- e.g. the Help page's glossary link (#7476) -- must check
  * this rather than assume the route exists.
  */

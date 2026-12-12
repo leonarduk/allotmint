@@ -391,9 +391,8 @@ export function PerformanceDashboard({ owner, group, asOf, days = 365 }: Props) 
         })
       : t("dashboard.drawdownRangeUnknown");
 
-  const diagnosticsHref = activeOwner
-    ? `/performance/${encodeURIComponent(activeOwner)}/diagnostics`
-    : "#";
+  // The diagnostics section further down this same page (#12205).
+  const diagnosticsHref = "#diagnostics";
 
   const drawdownDetailsAvailable = drawdownSeries.length > 0;
 

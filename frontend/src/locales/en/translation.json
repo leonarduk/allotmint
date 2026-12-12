@@ -4605,7 +4605,13 @@
       "needPart": "Enter at least one holding and amount.",
       "needTicker": "Every amount needs a holding ticker.",
       "needAmount": "Every holding needs a positive amount.",
-      "tooMuch": "The parts add up to more than the payment."
+      "tooMuch": "The parts add up to more than the payment.",
+      "review": "Review split",
+      "confirm": "Confirm split",
+      "cancel": "Cancel",
+      "previewHeading": "Preview — nothing is saved until you confirm",
+      "previewIntro": "Your {{amount}} payment will be linked as:",
+      "previewTotals": "Total income is unchanged: the cash is already counted, only the holding it is attributed to changes."
     }
   },
   "dividendHistory": {

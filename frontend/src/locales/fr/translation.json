@@ -4612,7 +4612,13 @@
       "needPart": "Saisissez au moins une position et un montant.",
       "needTicker": "Chaque montant doit avoir le ticker d’une position.",
       "needAmount": "Chaque position doit avoir un montant positif.",
-      "tooMuch": "Les parts dépassent le paiement."
+      "tooMuch": "Les parts dépassent le paiement.",
+      "review": "Vérifier la répartition",
+      "confirm": "Confirmer la répartition",
+      "cancel": "Annuler",
+      "previewHeading": "Aperçu : rien n'est enregistré avant confirmation",
+      "previewIntro": "Votre paiement de {{amount}} sera rattaché ainsi :",
+      "previewTotals": "Le total des revenus ne change pas : la somme est déjà comptée, seule la ligne rattachée change."
     }
   },
   "dividendHistory": {

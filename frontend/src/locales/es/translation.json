@@ -4612,7 +4612,13 @@
       "needPart": "Introduzca al menos una posición y un importe.",
       "needTicker": "Cada importe necesita el ticker de una posición.",
       "needAmount": "Cada posición necesita un importe positivo.",
-      "tooMuch": "Las partes suman más que el pago."
+      "tooMuch": "Las partes suman más que el pago.",
+      "review": "Revisar división",
+      "confirm": "Confirmar división",
+      "cancel": "Cancelar",
+      "previewHeading": "Vista previa: no se guarda nada hasta que confirme",
+      "previewIntro": "Su pago de {{amount}} se vinculará así:",
+      "previewTotals": "El total de ingresos no cambia: el efectivo ya está contabilizado, solo cambia la posición asignada."
     }
   },
   "dividendHistory": {

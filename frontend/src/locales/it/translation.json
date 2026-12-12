@@ -4612,7 +4612,13 @@
       "needPart": "Inserisci almeno una posizione e un importo.",
       "needTicker": "Ogni importo richiede il ticker di una posizione.",
       "needAmount": "Ogni posizione richiede un importo positivo.",
-      "tooMuch": "Le parti superano il pagamento."
+      "tooMuch": "Le parti superano il pagamento.",
+      "review": "Rivedi la suddivisione",
+      "confirm": "Conferma la suddivisione",
+      "cancel": "Annulla",
+      "previewHeading": "Anteprima: nulla viene salvato finché non confermi",
+      "previewIntro": "Il tuo pagamento di {{amount}} verrà collegato così:",
+      "previewTotals": "Il totale dei redditi non cambia: l'importo è già conteggiato, cambia solo la posizione associata."
     }
   },
   "dividendHistory": {

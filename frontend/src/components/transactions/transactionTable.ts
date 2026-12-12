@@ -173,7 +173,7 @@ export interface LedgerView {
   type: TradeSideFilter;
   /** Matches the ticker (or unresolved security reference), case-insensitively. */
   ticker: string;
-  /** Matches the instrument name, reason or comments, case-insensitively. */
+  /** Matches the ticker, owner, account, type, instrument name, reason or comments, case-insensitively. */
   text: string;
   sortKey: LedgerSortKey;
   sortDirection: LedgerSortDirection;
@@ -241,7 +241,15 @@ export function applyLedgerView(transactions: Transaction[], view: LedgerView): 
     if (view.type && canonicalType(tx.type ?? tx.kind) !== view.type.toUpperCase()) return false;
     if (ticker && !(tx.ticker || tx.security_ref || "").toLowerCase().includes(ticker)) return false;
     if (text) {
-      const haystack = [tx.instrument_name, tx.reason, tx.comments].join("\n").toLowerCase();
+      const haystack = [
+        tx.ticker,
+        tx.owner,
+        tx.account,
+        tx.type,
+        tx.instrument_name,
+        tx.reason,
+        tx.comments,
+      ].join("\n").toLowerCase();
       if (!haystack.includes(text)) return false;
     }
     return true;

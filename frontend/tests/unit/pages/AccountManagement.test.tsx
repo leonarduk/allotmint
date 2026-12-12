@@ -260,7 +260,9 @@ describe("Account management page", () => {
   it("opens the row named by ?tx= for editing (#12198)", async () => {
     renderPage("/accounts?owner=alice&account=isa&tx=alice%3Aisa%3A0");
 
-    expect(await screen.findByRole("combobox", { name: "Type" })).toBeDisabled();
+    // The editor is visible: the collapsed section opened for it.
+    expect(await screen.findByRole("combobox", { name: "Type" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Transactions" })).toHaveAttribute("aria-expanded", "true");
   });
 
   it("ignores ?tx= for a row the account does not have, and in the read-only demo", async () => {

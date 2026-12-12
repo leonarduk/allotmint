@@ -236,6 +236,13 @@ describe('ledger view (#12198)', () => {
     expect(applyLedgerView(rows, view({ text: 'pfizer' })).map((r) => r.id)).toEqual(['a']);
   });
 
+  it('free text also matches ticker, owner, account, type, reason and comments', () => {
+    expect(applyLedgerView(rows, view({ text: 'sam' })).map((r) => r.id)).toEqual(['c', 'd']);
+    expect(applyLedgerView(rows, view({ text: 'msft' })).map((r) => r.id)).toEqual(['b']);
+    expect(applyLedgerView(rows, view({ text: 'special' })).map((r) => r.id)).toEqual(['c']);
+    expect(applyLedgerView(rows, view({ text: 'deposit' })).map((r) => r.id)).toEqual(['d']);
+  });
+
   it('sorts by amount both ways, missing amounts last', () => {
     expect(applyLedgerView(rows, view({ sortKey: 'amount', sortDirection: 'desc' })).map((r) => r.id)).toEqual(['b', 'a', 'c', 'd']);
     expect(applyLedgerView(rows, view({ sortKey: 'amount', sortDirection: 'asc' })).map((r) => r.id)).toEqual(['c', 'a', 'b', 'd']);

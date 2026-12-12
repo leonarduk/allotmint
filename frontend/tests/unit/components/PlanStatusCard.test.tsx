@@ -640,6 +640,10 @@ describe('plan status (#12071)', () => {
     expect(
       screen.queryByRole('link', { name: 'See key dates' })
     ).not.toBeInTheDocument();
+    // With no result yet the Tax Tools link stays, as before the note (#12191).
+    expect(
+      screen.getByRole('link', { name: 'Check allowances' })
+    ).toHaveAttribute('href', '/tax-tools');
   });
 
   it('renders at once and fills in once the forecast arrives', async () => {

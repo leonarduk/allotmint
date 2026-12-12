@@ -38,9 +38,14 @@ export default function ReturnVsCashPanel({ owner, days }: Props) {
     };
   }, [owner, periodDays]);
 
+  // The CAGR window can be longer than the page's period (a year at least).
+  const heading = t("returnComparison.heading", {
+    period: `${Math.round(periodDays / 365)}Y`,
+  });
+
   return (
-    <section className="mt-4" aria-label={t("returnComparison.heading")}>
-      <h2>{t("returnComparison.heading")}</h2>
+    <section className="mt-4" aria-label={heading}>
+      <h2>{heading}</h2>
       <ul>
         <li>
           {t("returnComparison.portfolioCagr", {

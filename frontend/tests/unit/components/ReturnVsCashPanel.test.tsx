@@ -19,6 +19,7 @@ describe("ReturnVsCashPanel (#12205)", () => {
     expect(figure).toHaveTextContent(/Price only, on today's holdings/);
     expect(screen.getByText(/Recorded interest rate on today's cash: 4.50%/)).toBeInTheDocument();
     expect(mockGetReturnComparison).toHaveBeenCalledWith("alex", 365);
+    expect(screen.getByRole("heading", { name: "Return Comparison – 1Y" })).toBeInTheDocument();
   });
 
   it("asks for at least a year, and ten years for max history", async () => {
@@ -27,11 +28,13 @@ describe("ReturnVsCashPanel (#12205)", () => {
     const { rerender } = render(<ReturnVsCashPanel owner="alex" days={30} />);
     await screen.findByText(/Portfolio CAGR: 5.00%/);
     expect(mockGetReturnComparison).toHaveBeenLastCalledWith("alex", 365);
+    expect(screen.getByRole("heading", { name: "Return Comparison – 1Y" })).toBeInTheDocument();
 
     rerender(<ReturnVsCashPanel owner="alex" days={0} />);
     await vi.waitFor(() =>
       expect(mockGetReturnComparison).toHaveBeenLastCalledWith("alex", 365 * 10),
     );
+    expect(screen.getByRole("heading", { name: "Return Comparison – 10Y" })).toBeInTheDocument();
   });
 
   it("hides the cash line when no rate is available", async () => {

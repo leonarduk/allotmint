@@ -109,6 +109,54 @@ const allowances = (planned: number, recorded: number | null) =>
   }) as unknown as PlanGapInputs['allowances'][number];
 
 describe('plan data gaps (#12071)', () => {
+  it('ranks the gaps by how much they can move the verdict (#12182)', () => {
+    const account = (owner: string, stale: boolean) =>
+      ({
+        owner,
+        account: { account_type: 'isa' },
+        stale,
+        neverReconciled: true,
+      }) as unknown as NonNullable<PlanGapInputs['accounts']>[number];
+    const charged = {
+      accounts: [
+        {
+          account_type: 'isa',
+          holdings: [
+            {
+              ticker: 'FUND.L',
+              instrument_type: 'fund',
+              market_value_gbp: 1000,
+              ongoing_charge_pct: null,
+            },
+          ],
+        },
+      ],
+    } as unknown as PlanGapInputs['portfolios'][number];
+    const kinds = planGaps({
+      ...base,
+      settings: { ...base.settings, retirement_age: undefined },
+      forecasts: [{ unread_pension_records: ['x.json'] }],
+      allowances: [allowances(3000, 1000)],
+      portfolios: [charged],
+      readiness: null,
+      accounts: [account('never', false), account('old', true)],
+      datesUnchecked: true,
+    }).map((gap) =>
+      gap.kind === 'staleAccount' ? `${gap.kind}:${gap.row.owner}` : gap.kind
+    );
+
+    expect(kinds).toEqual([
+      'noRetirementAge',
+      'contributionsBelow',
+      'unreadRecords',
+      'staleAccount:old',
+      'datesUnchecked',
+      'readinessMissing',
+      'staleAccount:never',
+      'unknownCharges',
+    ]);
+  });
+
   it('claims nothing when every check failed to load', () => {
     expect(planGaps(base)).toEqual([]);
   });

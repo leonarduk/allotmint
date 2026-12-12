@@ -75,8 +75,11 @@ export function readRouteScopeQuery(search: string): RouteScopeQuery {
 }
 
 /** The Account management page with one household user's account selected. */
-export function accountPagePath(owner: string, account: string): string {
-  return `/accounts?${new URLSearchParams({ owner, account })}`;
+/** The Accounts page for one account; `tx` opens that ledger row for editing. */
+export function accountPagePath(owner: string, account: string, tx?: string | null): string {
+  const params = new URLSearchParams({ owner, account });
+  if (tx) params.set("tx", tx);
+  return `/accounts?${params}`;
 }
 
 const lazyPage = (loader: Parameters<typeof lazy>[0]) => lazy(loader);

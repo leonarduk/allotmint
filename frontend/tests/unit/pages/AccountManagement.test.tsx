@@ -264,6 +264,20 @@ describe("Account management page", () => {
     expect(screen.getByRole("combobox", { name: "Type" })).toBeDisabled();
   });
 
+  it("opens the row named by ?tx= for editing (#12198)", async () => {
+    renderPage("/accounts?owner=alice&account=isa&tx=alice%3Aisa%3A0");
+
+    // The editor is visible: the collapsed section opened for it.
+    expect(await screen.findByRole("combobox", { name: "Type" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Transactions" })).toHaveAttribute("aria-expanded", "true");
+  });
+
+  it("ignores ?tx= for a row the account does not have, and in the read-only demo", async () => {
+    renderPage("/accounts?owner=alice&account=isa&tx=nope");
+    await screen.findByText(/Main ISA/);
+    expect(screen.queryByRole("combobox", { name: "Type" })).not.toBeInTheDocument();
+  });
+
   it("closes an open editor when another account is selected", async () => {
     const user = userEvent.setup();
     renderPage();

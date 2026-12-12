@@ -4280,7 +4280,9 @@
     "side": "Type",
     "buy": "Buy",
     "sell": "Sell",
-    "everyOwner": "{{account}} (all account holders)"
+    "everyOwner": "{{account}} (all account holders)",
+    "ticker": "Ticker",
+    "text": "Search text"
   },
   "tradingCosts": {
     "noOwners": "No known account holders are in this selection.",
@@ -4604,7 +4606,13 @@
       "needPart": "Enter at least one holding and amount.",
       "needTicker": "Every amount needs a holding ticker.",
       "needAmount": "Every holding needs a positive amount.",
-      "tooMuch": "The parts add up to more than the payment."
+      "tooMuch": "The parts add up to more than the payment.",
+      "review": "Review split",
+      "confirm": "Confirm split",
+      "cancel": "Cancel",
+      "previewHeading": "Preview — nothing is saved until you confirm",
+      "previewIntro": "Your {{amount}} payment will be linked as:",
+      "previewTotals": "Total income is unchanged: the cash is already counted, only the holding it is attributed to changes."
     }
   },
   "dividendHistory": {
@@ -4659,7 +4667,8 @@
     "saveHoldingFailed": "Failed to save holding.",
     "inputLink": "Set up accounts or enter holdings directly →",
     "readOnly": "This list is view-only. Transactions are added, edited, imported and deleted on the Accounts page.",
-    "editInAccounts": "Edit in Accounts"
+    "editInAccounts": "Edit in Accounts",
+    "exportCsv": "Export CSV (what is shown)"
   },
   "alerts": {
     "title": "Alerts",

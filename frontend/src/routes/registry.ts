@@ -2,6 +2,7 @@ import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
 import type { TabsConfig } from '../ConfigContext';
 import type { Mode } from '../modes';
 import { DEFAULT_GROUP_SLUG } from '../utils/groups';
+import { encodePathSegment } from '../utils/urlUtils';
 import { assertNoCollisions, pluginPages } from '../plugin-host/registry';
 
 export type RouteSection = 'user' | 'support' | 'standalone';
@@ -57,6 +58,9 @@ export interface DerivedRoute {
   mode: Mode;
   routeSegment: string | null;
   slug: string;
+  /** True when the first path segment matches no page (#12200). The mode is
+   *  then only a placeholder: callers render a not-found page, not that mode. */
+  notFound?: true;
 }
 
 export interface RouteScopeQuery {
@@ -75,8 +79,11 @@ export function readRouteScopeQuery(search: string): RouteScopeQuery {
 }
 
 /** The Account management page with one household user's account selected. */
-export function accountPagePath(owner: string, account: string): string {
-  return `/accounts?${new URLSearchParams({ owner, account })}`;
+/** The Accounts page for one account; `tx` opens that ledger row for editing. */
+export function accountPagePath(owner: string, account: string, tx?: string | null): string {
+  const params = new URLSearchParams({ owner, account });
+  if (tx) params.set("tx", tx);
+  return `/accounts?${params}`;
 }
 
 const lazyPage = (loader: Parameters<typeof lazy>[0]) => lazy(loader);
@@ -431,18 +438,6 @@ const FREE_ROUTE_REGISTRY: RouteRegistryEntry[] = [
     defaultPath: () => '/query',
   },
   {
-    mode: 'trail',
-    routeSegment: 'trail',
-    section: 'user',
-    menuCategory: 'goals',
-    priority: 102,
-    // Not developed enough to be useful yet: reachable by URL, not listed.
-    hideFromMenu: true,
-    defaultPath: () => '/trail',
-    routePath: '/trail',
-    lazyComponent: lazyPage(() => import('../pages/Trail')),
-  },
-  {
     // No lazyComponent here by design: <Alerts /> is rendered eagerly inside App.tsx via the
     // `mode === 'alerts'` branch, not via the standalonePageRoutes registry loop. This entry
     // exists solely so that deriveModeFromPathname('/alerts') returns 'alerts' and navigation
@@ -715,14 +710,26 @@ export const LEGACY_SEGMENTS: Readonly<Record<string, string>> = {
 // these params; the Screener itself never reads them (#9853).
 const CUSTOM_QUERY_PARAMS = ['start', 'end', 'owners', 'tickers', 'metrics'];
 
+// The classic Trail page is gone (#12194); its URL lands on the Dashboard.
+// The group query is explicit so Family MVP does not treat it as a bare '/'.
+const RETIRED_TO_DASHBOARD = 'trail';
+
 /** The current path for a legacy URL (query string kept), or null. */
 export function legacyRedirectPath(pathname: string, search = ''): string | null {
   const segments = pathname.split('/').filter(Boolean);
+  if (segments[0] === RETIRED_TO_DASHBOARD) {
+    return `/?group=${DEFAULT_GROUP_SLUG}`;
+  }
   if (segments.length === 1 && segments[0] === 'screener') {
     const params = new URLSearchParams(search);
     if (CUSTOM_QUERY_PARAMS.some((key) => params.has(key))) {
       return `/query${search}`;
     }
+  }
+  // The return comparison is now part of the Over time tab (#12205).
+  if (segments.length === 2 && segments[0] === 'returns' && segments[1] === 'compare') {
+    const owner = new URLSearchParams(search).get('owner');
+    return owner ? `/performance/${encodePathSegment(owner)}` : '/performance';
   }
   const replacement = segments[0] ? LEGACY_SEGMENTS[segments[0]] : undefined;
   if (!replacement) return null;
@@ -733,7 +740,7 @@ export function deriveRouteFromPathname(pathname: string): DerivedRoute {
   const segments = pathname.split('/').filter(Boolean);
   const [first, slug = ''] = segments;
 
-  if (!first) {
+  if (!first || first === RETIRED_TO_DASHBOARD) {
     return { mode: 'group', routeSegment: null, slug: '' };
   }
 
@@ -741,9 +748,16 @@ export function deriveRouteFromPathname(pathname: string): DerivedRoute {
     return { mode: 'transactions', routeSegment: 'transactions', slug };
   }
 
+  // Resolves to the tab it redirects to (see legacyRedirectPath), so the app
+  // does not treat the unknown URL as a missing page first (#12205).
+  if (first === 'returns' && slug === 'compare') {
+    return { mode: 'performance', routeSegment: 'performance', slug: '' };
+  }
+
   const matchedRoute = pageManifestBySegment.get(LEGACY_SEGMENTS[first] ?? first);
   if (!matchedRoute) {
-    return { mode: 'movers', routeSegment: null, slug: slug || first };
+    // No fallback page: a mistyped or stale URL must say so (#12200).
+    return { mode: 'group', routeSegment: null, slug: slug || first, notFound: true };
   }
 
   return {
@@ -751,6 +765,11 @@ export function deriveRouteFromPathname(pathname: string): DerivedRoute {
     routeSegment: matchedRoute.routeSegment,
     slug,
   };
+}
+
+/** Whether the first path segment matches no page and no legacy redirect. */
+export function isUnknownRoute(pathname: string): boolean {
+  return deriveRouteFromPathname(pathname).notFound === true;
 }
 
 export function deriveModeFromPathname(pathname: string): Mode {
@@ -793,8 +812,8 @@ export function isModeEnabled(
 }
 
 /**
- * Whether the advanced-analytics standalone routes (performance diagnostics,
- * return comparison and the /metrics-explained glossary) are mounted. They
+ * Whether the advanced-analytics standalone routes (performance diagnostics
+ * and the /metrics-explained glossary) are mounted. They
  * piggyback on the `scenario` tab (see the route tree in main.tsx), so any
  * link to them -- e.g. the Help page's glossary link (#7476) -- must check
  * this rather than assume the route exists.

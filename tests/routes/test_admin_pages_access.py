@@ -62,10 +62,28 @@ def test_admin_and_local_install_are_allowed(make_client, monkeypatch, method, p
     admin = _call(make_client(disable_auth=False), method, path, body, _signed_in(ADMIN))
     assert admin.status_code == 200, admin.text
     local_client = make_client(disable_auth=True)
-    # The series list also needs the local login override that a local install sets.
+    # With and without a saved local login override (#12199).
+    assert _call(local_client, method, path, body).status_code == 200
     monkeypatch.setattr(config, "local_login_email", ADMIN)
     local = _call(local_client, method, path, body)
     assert local.status_code == 200, local.text
+
+
+@pytest.mark.parametrize("method,path,body", READS)
+def test_local_no_sign_in_without_override_loads_admin_pages(make_client, method, path, body):  # noqa: F811
+    """#12199: no sign-in and no local login override must not 401 the admin pages."""
+    response = _call(make_client(disable_auth=True), method, path, body)
+    assert response.status_code == 200, response.text
+
+
+def test_no_sign_in_without_identity_is_still_refused_off_local_or_when_owner_access_enforced(
+    make_client, monkeypatch  # noqa: F811
+):
+    """The #12199 relaxation is local-only and stands down under enforce_owner_access."""
+    assert _call(make_client(disable_auth=True, app_env="aws"), "GET", "/timeseries/admin", None).status_code == 401
+    local = make_client(disable_auth=True)
+    monkeypatch.setattr(config, "enforce_owner_access", True, raising=False)
+    assert _call(local, "GET", "/timeseries/admin", None).status_code == 401
 
 
 @pytest.mark.parametrize(

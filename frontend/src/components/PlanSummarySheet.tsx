@@ -1,13 +1,14 @@
 import type { ReactNode } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
-import type { PensionForecastResponse } from '../api';
+import type { PensionForecastResponse, PensionPlanNote } from '../api';
 import type { PlanGap, PlanPerson } from '../hooks/usePlanGaps';
 import {
   formatPlanMoney,
   formatProjectedMoney,
 } from '../lib/savingsVerdictText';
 import { drawdownRules } from '../utils/drawdownRules';
+import { planNoteText } from '../utils/planNoteText';
 import {
   planVerdict,
   type ForecastRequest,
@@ -18,6 +19,7 @@ import { UK_PENSION_FIGURES_TAX_YEAR } from '../utils/ukPensionFigures';
 import type { WhatIfLine } from '../utils/whatIfLines';
 import { GapItem, RestsOn, Verdict } from './PlanStatusCard';
 import { TimelineList } from './RetirementTimeline';
+import WhatIfTable from './WhatIfTable';
 
 /**
  * The one-page summary of a saved plan (#12100): what is printed or saved as
@@ -237,13 +239,7 @@ function WhatIfSection({
       {lines === null ? (
         <p>{t('planSummary.whatIfsLoading')}</p>
       ) : (
-        <ul className={listClass} data-testid="plan-summary-what-ifs">
-          {lines.map((line) => (
-            <li key={line.id}>
-              <span className="font-medium">{line.label}</span> {line.text}
-            </li>
-          ))}
-        </ul>
+        <WhatIfTable lines={lines} testId="plan-summary-what-ifs" />
       )}
     </Section>
   );
@@ -275,12 +271,15 @@ export default function PlanSummarySheet({
   people,
   gaps,
   whatIfs,
+  note,
 }: {
   saved: ReadyPlan;
   people: PlanPerson[];
   gaps: PlanGap[] | null;
   /** Null while they are being worked out. */
   whatIfs: WhatIfLine[] | null;
+  /** The owner's own note on the plan (#12191); null when there is none. */
+  note: PensionPlanNote | null;
 }) {
   const { t, i18n } = useTranslation();
   // UK order in English, as the key dates below are written.
@@ -309,6 +308,13 @@ export default function PlanSummarySheet({
         </p>
       </header>
       <StatusSection plan={saved.plan} />
+      {note && (
+        <Section title={t('planStatus.note.heading')}>
+          <p data-testid="plan-summary-note">
+            {planNoteText(t, note, i18n.language)}
+          </p>
+        </Section>
+      )}
       <AssumptionsSection saved={saved} people={people} />
       <TodaySection saved={saved} people={people} />
       {saved.plan && (

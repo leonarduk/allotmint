@@ -62,6 +62,8 @@ import type {
   StrategyList,
   StrategyRiskReturn,
   StrategyStressResult,
+  SavedScenario,
+  SavedScenarioHolding,
   Sleeve,
   SleeveInput,
   SleeveList,
@@ -1741,15 +1743,13 @@ export type ScreenerAvailability =
 /**
  * Cheap up-front probe for whether the screener is available in this
  * deployment (i.e. the paid screener package is installed), without running
- * a real screen. The backend rejects an unavailable screener with HTTP 402
- * before it even validates the ticker list (see require_core() in
- * backend/routes/screener.py), so probing with an empty ticker list is
- * enough to tell the two cases apart: a 402 means the feature is gated,
- * while a 2xx or the 400 "no tickers supplied" the backend returns when the
- * feature *is* available means it can be used. Anything else -- no status
- * at all (network error, timeout), a 5xx, or another 4xx such as 401/403/429
- * -- means the probe never reached that check, so the answer is unknown and
- * reported as `temporarily-unavailable` rather than optimistically
+ * a real screen. `GET /screener/available` answers 200 when it is and HTTP
+ * 402 when it is gated (require_core() in backend/routes/screener.py); it
+ * replaces an earlier empty-`tickers` probe of `/screener` that logged a
+ * spurious 400 on every visit (#12210). Anything other than a 200 or 402 --
+ * no status at all (network error, timeout), a 5xx, or another 4xx such as
+ * 401/403/429 -- means the answer is unknown and is reported as
+ * `temporarily-unavailable` rather than optimistically
  * `available` (#7349). A 401 additionally triggers the app-wide sign-out via
  * UNAUTHORIZED_EVENT, so the page state there is moot. Used to gate the
  * screener UI before the user fills in any filters (#7221).
@@ -1758,11 +1758,12 @@ export const checkScreenerAvailable = async (
   signal?: AbortSignal,
 ): Promise<ScreenerAvailability> => {
   try {
-    await getScreener([], {}, signal);
+    await fetchJson<{ available: boolean }>(`${API_BASE}/screener/available`, {
+      signal,
+    });
     return "available";
   } catch (e) {
     const status = (e as { status?: number } | undefined)?.status;
-    if (status === 400) return "available";
     if (status === 402) return "unavailable";
     return "temporarily-unavailable";
   }
@@ -2248,6 +2249,18 @@ export const getTransactions = async (params: {
   return transactionsContractSchema.parse(
     await fetchJson<Transaction[]>(`${API_BASE}/transactions${qs ? `?${qs}` : ""}`),
   );
+};
+
+/** Latest recorded transaction date per account (lower-case key), no full ledger (#12204). */
+export const getLatestTransactionDates = async (
+  owner: string,
+  onOrBefore: string,
+): Promise<Record<string, string>> => {
+  const query = new URLSearchParams({ owner, on_or_before: onOrBefore });
+  const body = await fetchJson<{ latest?: Record<string, string> }>(
+    `${API_BASE}/transactions/latest-dates?${query.toString()}`,
+  );
+  return body?.latest ?? {};
 };
 
 export interface CreateTransactionPayload {
@@ -3127,13 +3140,41 @@ export const applyStrategy = (owner: string, id: string) =>
 /** Replay a historical event against every strategy and the owner's portfolio (#9824). */
 export const runStrategyStress = (
   owner: string,
-  request: { event_id?: string; date?: string; horizons: string[] },
+  request: {
+    event_id?: string;
+    date?: string;
+    horizons: string[];
+    /** Saved what-if portfolios to show beside the portfolio (#12206). */
+    scenario_ids?: string[];
+  },
 ) =>
   fetchJson<StrategyStressResult>(`${strategiesUrl(owner)}/stress`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(request),
   });
+
+const scenariosUrl = (owner: string, id?: string) =>
+  [`${API_BASE}/scenarios/${encodeURIComponent(owner)}`, id && encodeURIComponent(id)]
+    .filter(Boolean)
+    .join("/");
+
+/** Saved what-if portfolios of an owner (#12206). Hypothetical, never real holdings. */
+export const listSavedScenarios = (owner: string) =>
+  fetchJson<{ scenarios: SavedScenario[] }>(scenariosUrl(owner));
+
+export const saveScenario = (
+  owner: string,
+  body: { name: string; holdings: SavedScenarioHolding[] },
+) =>
+  fetchJson<SavedScenario>(scenariosUrl(owner), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+
+export const deleteSavedScenario = (owner: string, id: string) =>
+  fetchJson<{ status: string; id: string }>(scenariosUrl(owner, id), { method: "DELETE" });
 
 const sleevesUrl = (owner: string, ...parts: string[]) =>
   [`${API_BASE}/sleeves/${encodeURIComponent(owner)}`, ...parts.map(encodeURIComponent)].join("/");
@@ -3973,6 +4014,38 @@ export const putPensionSettings = (
     keepalive: true,
   });
 
+/** The owner's own note on their saved plan (#12191). Nothing is scheduled. */
+export interface PensionPlanNote {
+  text: string;
+  /** `YYYY-MM`: when the owner means to look again. */
+  look_again?: string | null;
+  /** ISO date the note was saved. */
+  noted_on: string;
+}
+
+type PensionPlanNoteResponse = { note: PensionPlanNote | null };
+
+const pensionPlanNoteUrl = (owner: string) =>
+  `${API_BASE}/pension/plan-note?${new URLSearchParams({ owner }).toString()}`;
+
+export const getPensionPlanNote = (owner: string) =>
+  fetchJson<PensionPlanNoteResponse>(pensionPlanNoteUrl(owner));
+
+export const putPensionPlanNote = (
+  owner: string,
+  note: { text: string; look_again?: string },
+) =>
+  fetchJson<PensionPlanNoteResponse>(pensionPlanNoteUrl(owner), {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(note),
+  });
+
+export const deletePensionPlanNote = (owner: string) =>
+  fetchJson<PensionPlanNoteResponse>(pensionPlanNoteUrl(owner), {
+    method: "DELETE",
+  });
+
 /** One saved change to the forecast inputs; `null` means the page default. */
 export interface PensionPlanChange {
   field: string;
@@ -4083,13 +4156,18 @@ export interface PlanVerdictFigures {
   run_out_year: number | null;
   /** The plan's last year (the year they last to). */
   end_year: number;
-  lowest_balance_gbp: number;
+  /**
+   * Savings plus the pension pots that can be drawn, before any tax, in the
+   * year they are lowest together: Pension Forecast's lowest point (#12119).
+   */
+  lowest_money_gbp: number;
+  /** The year of that lowest point. */
   lowest_year: number;
   starting_savings_gbp: number;
   pension_pots_gbp: number;
 }
 
-/** The causes the change in the lowest balance is split into, in swap order. */
+/** The causes the change in the money at the lowest point is split into, in swap order. */
 export type PlanVerdictPart = "time" | "ledger" | "markets" | "spending" | "assumptions";
 
 export interface PlanVerdictChangeRecord {
@@ -4303,6 +4381,37 @@ export const sendTelegramMessage = (text: string) =>
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ text }),
+  });
+
+/** Which AI the server uses and could use: names only, never keys (#12239). */
+export interface AiConfig {
+  providers: {
+    id: string;
+    available: boolean;
+    models: string[];
+    /** Why an unavailable provider is unavailable. */
+    reason: string | null;
+  }[];
+  current: {
+    provider: string;
+    model: string;
+    /** True when picked in the app rather than set by the environment. */
+    saved: boolean;
+    available: boolean;
+  };
+  default: { provider: string; model: string };
+  /** Features that use the AI. */
+  features: string[];
+}
+
+export const getAiConfig = () => fetchJson<AiConfig>(`${API_BASE}/config/ai`);
+
+/** Both null goes back to the server's default. */
+export const updateAiConfig = (provider: string | null, model: string | null) =>
+  fetchJson<AiConfig>(`${API_BASE}/config/ai`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ provider, model }),
   });
 
 /** Settings an environment variable sets instead of config.yaml (#11625). */
@@ -4834,6 +4943,18 @@ export const deleteOwner = (owner: string) =>
 /** Cash movement types `POST /transactions` accepts without an instrument. */
 export type CashTransactionType = "DEPOSIT" | "WITHDRAWAL" | "INTEREST" | "FEES" | "DIVIDEND";
 
+/** What a cash movement is; the backend's `CASH_KINDS` (#12197). Omit it to leave a row unclassified. */
+export type CashKind =
+  | "personal_contribution"
+  | "tax_relief"
+  | "employer_contribution"
+  | "transfer_in"
+  | "isa_subscription"
+  | "isa_transfer_in"
+  | "withdrawal"
+  | "interest"
+  | "fee";
+
 export interface CashTransactionPayload {
   owner: string;
   account: string;
@@ -4844,6 +4965,7 @@ export interface CashTransactionPayload {
   reason: string;
   comments?: string;
   ticker?: string;
+  kind?: CashKind;
 }
 
 export interface CashTransactionUpdatePayload {
@@ -4855,6 +4977,8 @@ export interface CashTransactionUpdatePayload {
   comments?: string;
   /** Omitting this or ``comments`` clears the stored value. */
   fees?: number;
+  /** Sets or changes the row's kind; omitting it keeps the stored one, `null` clears it (#12197). */
+  kind?: CashKind | null;
 }
 
 /** Record a cash movement (no instrument) against any account (#11615). */

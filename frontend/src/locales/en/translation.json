@@ -107,6 +107,17 @@
       "FEES": "Fees",
       "DIVIDEND": "Dividend"
     },
+    "kind": "Kind",
+    "kindUnset": "Not set (worked out from the reason)",
+    "kindHint": "Say what this deposit is. An ISA transfer in does not count towards the annual subscription allowance.",
+    "kinds": {
+      "isa_subscription": "ISA subscription (new money)",
+      "isa_transfer_in": "ISA transfer in (from another ISA)",
+      "personal_contribution": "Personal contribution",
+      "tax_relief": "Tax relief",
+      "employer_contribution": "Employer contribution",
+      "transfer_in": "Transfer in (from another pension)"
+    },
     "amountRequired": "Enter an amount greater than zero.",
     "reasonRequired": "Add a reason for this transaction.",
     "fees": "Fees (£)",
@@ -326,7 +337,6 @@
       "timeseries": "Timeseries Editor",
       "trade-compliance": "Trading Compliance",
       "trading": "Trading",
-      "trail": "Trail",
       "transactions": "Transactions",
       "watchlist": "Watchlist",
       "portfolioperformance": "Portfolio performance",
@@ -347,7 +357,9 @@
     "relativeView": "Relative view",
     "research": "Instrument Research",
     "supportLink": "Support",
-    "featureDisabled": "This feature isn't enabled for this application.",
+    "featureDisabled": "This page is switched off for this application.",
+    "switchOnInSettings": "Open Pages and features",
+    "notFound": "There's no page at {{path}}. It may have moved, or the address may be mistyped.",
     "returnHome": "Return home",
     "glossaryLink": "Glossary",
     "instrumentCatalogueTruncated": "Showing first {{shown}} of {{total}} instruments.",
@@ -1371,11 +1383,14 @@
     "benchmarkCumulative": "Benchmark cumulative return",
     "benchmarkReturn": "Benchmark return",
     "calculationHeading": "How we calculate it",
+    "contentsLabel": "Glossary contents",
     "dataBody": "We rebuild daily market values for every holding using the latest price data and any recorded corporate actions. Cash flows, trades and benchmark levels are normalised to UTC trading days. Metrics refresh whenever new prices are ingested.",
     "dataHeading": "Data inputs",
     "dateColumn": "Date",
     "disclaimer": "These statistics are provided for information only and may differ from figures reported by your broker if their pricing or benchmark selection differs.",
     "drawdownColumn": "Drawdown",
+    "filterLabel": "Filter glossary",
+    "filterPlaceholder": "Type a term, e.g. Sharpe or pension",
     "groupContext": "Showing combined metrics for group {{group}}.",
     "intro": "These metrics summarise how the combined portfolio performs relative to its benchmark. Each value is derived from the same daily return series that powers the dashboard tiles.",
     "loadError": "We couldn’t load the latest metrics: {{message}}",
@@ -1383,6 +1398,7 @@
     "missingContext": "This page explains the metrics and jargon used across the app. It also shows live numbers when opened from a specific portfolio or group — open it from the Performance page (or a “Learn more” link elsewhere in the app) to see your own figures filled in below.",
     "noContext": "Open this page from a portfolio or group to see live numbers.",
     "noContextValues": "Your own figures appear here when this page is opened from a portfolio or group.",
+    "noMatches": "No glossary entries match.",
     "notAvailable": "n/a",
     "notesHeading": "Things to know",
     "ownerContext": "Showing metrics for {{owner}}'s portfolio.",
@@ -1993,11 +2009,14 @@
       "lumpSumRelianceThin_one": "This plan relies on {{count}} expected lump sum; without it there is little or no margin.",
       "lumpSumRelianceThin_other": "This plan relies on {{count}} expected lump sums; without them there is little or no margin.",
       "lumpSumRelianceSee": "See the comparison below.",
+      "lumpSumsEndLasts": "Without the expected lump sums the money lasts, with about {{amount}} left at the end instead of {{instead}}.",
+      "lumpSumsEndRunOut": "Without the expected lump sums the savings run out in {{year}}, with about {{amount}} left at the end instead of {{instead}}.",
       "periodsSummary_one": "Year-by-year income against spending ({{count}} period)",
       "periodsSummary_other": "Year-by-year income against spending ({{count}} periods)",
       "breakdownNote": "These are before-tax amounts; the {{year}} row of the cashflow table below shows each person's income after estimated income tax. Household spending that year is {{spending}}, and {{savings}} of it is covered by savings.",
-      "savingsUsedUp": "On these assumptions the money lasts to {{year}} ({{ages}}), the end of the plan. Savings are used up at the end of {{usedUpYear}} and pensions pay the rest.",
+      "savingsUsedUp": "On these assumptions the money lasts to {{year}} ({{ages}}), the end of the plan; savings are used up at the end of {{usedUpYear}} and pensions pay the rest.",
       "moneyLowest": "At the lowest point, the end of {{year}}, {{total}} can be drawn: {{pots}} in pension pots (before any tax) and {{savings}} in savings.",
+      "moneyLeftAtEnd": "At the end of {{year}}, {{total}} is left.",
       "moneyAtEnd": "At the end of {{year}}, {{total}} is left: {{pots}} in pension pots (before any tax) and {{savings}} in savings.",
       "moneyLowestAtEnd": "The lowest point is the end of the plan, {{year}}, with {{total}} left: {{pots}} in pension pots (before any tax) and {{savings}} in savings.",
       "moneyLocked": "At the lowest point, a further {{locked}} is in pension pots that cannot be drawn yet.",
@@ -2182,29 +2201,41 @@
     },
     "compare": {
       "heading": "What if one thing changed?",
-      "helper": "A read-only comparison with your plan. Each line changes one thing and keeps the rest. Nothing here changes your saved settings.",
-      "button": "Compare what-ifs",
-      "atChosen": "Retiring at {{age}} (your plan):",
-      "atAge": "Retiring at {{age}}:",
+      "thinLeft": "the money reaches the end of the plan with little or no margin, and {{left}} is left at the end.",
+      "helper": "A read-only comparison with your plan. Each row changes one thing and keeps the rest. Nothing here changes your saved settings.",
+      "atChosen": "Retiring at {{age}} (your plan)",
+      "atAge": "Retiring at {{age}}",
       "thin": "the money reaches the end of the plan with little or no margin; the least that can be drawn from pensions and savings is about {{lowest}}, and {{left}} is left at the end.",
       "runOut": "the savings run out in {{year}} ({{ages}}); the lowest balance is {{lowest}}.",
+      "lastsLeft": "the money lasts to the end of the plan, and {{left}} is left at the end.",
       "lasts": "the money lasts to the end of the plan; the least that can be drawn from pensions and savings is {{lowest}}, and {{left}} is left at the end.",
       "unknown": "the savings balance is not known, so no comparison is shown.",
-      "failed": "this change could not be forecast.",
-      "atChosenNamed": "{{name}} retiring at {{age}} (your plan):",
-      "atAgeNamed": "{{name}} retiring at {{age}}:",
+      "atChosenNamed": "{{name}} retiring at {{age}} (your plan)",
+      "atAgeNamed": "{{name}} retiring at {{age}}",
       "onlyOne": "The retirement age lines change only {{name}}’s age; the retirement age for {{others}} is unchanged. The other lines apply to the whole plan.",
-      "spendingLower": "All spending {{percent}}% lower, every year:",
-      "spendingHigher": "All spending {{percent}}% higher, every year:",
-      "noLumpSums": "Without the expected lump sums:",
-      "noLumpSumsEntered": "no expected lump sums fall within the plan, so there is nothing to leave out.",
-      "growth": "Pension investment growth {{to}}% a year instead of {{from}}%:",
-      "growthLowestLabel": "Lower pension investment growth:",
-      "growthLowest": "your plan already uses the lowest growth choice, so there is no lower step.",
+      "usedUpLeft": "the money lasts to the end of the plan; savings are used up at the end of {{year}} and pensions pay the rest. {{left}} is left at the end.",
+      "spendingLower": "All spending {{percent}}% lower, every year",
+      "spendingHigher": "All spending {{percent}}% higher, every year",
+      "noLumpSums": "Without the expected lump sums",
+      "noLumpSumsEntered": "No expected lump sums fall within the plan, so there is nothing to leave out.",
+      "growth": "Pension investment growth {{to}}% a year instead of {{from}}%",
+      "growthLowestLabel": "Lower pension investment growth",
+      "growthLowest": "Your plan already uses the lowest growth choice, so there is no lower step.",
       "usedUp": "the money lasts to the end of the plan; savings are used up at the end of {{year}} and pensions pay the rest. The least that can be drawn is {{lowest}}, and {{left}} is left at the end.",
-      "longerPlan": "The plan runs to {{age}}:",
-      "longerPlanBoth": "Each plan runs to at least {{age}}:",
-      "potFall": "Pension pots fall {{percent}}% in the first retired year, then grow as planned (an illustration, not a forecast):"
+      "longerPlan": "The plan runs to {{age}}",
+      "longerPlanBoth": "Each plan runs to at least {{age}}",
+      "potFall": "Pension pots fall {{percent}}% in the first retired year, then grow as planned (an illustration, not a forecast)",
+      "colChange": "What changes",
+      "colLasts": "Does the money last?",
+      "colLeft": "Left at the end",
+      "colDifference": "Difference from your plan",
+      "yes": "Yes",
+      "yesThin": "Yes, with little or no margin",
+      "yesUsedUp": "Yes; savings used up in {{year}}, pensions pay the rest",
+      "noRunsOut": "No: the savings run out in {{year}} ({{ages}}); the lowest balance is {{lowest}}",
+      "notKnown": "Not known",
+      "notForecast": "Could not be forecast",
+      "same": "Same"
     },
     "survivor": {
       "heading": "If one of you dies first",
@@ -2828,6 +2859,43 @@
     "sourceLabel": "Source: {{source}}"
   },
   "support": {
+    "ai": {
+      "title": "AI",
+      "current": "In use now: {{provider}} · {{model}}",
+      "currentUnavailable": "The AI in use is not configured on this server, so AI features will fail. Choose another below.",
+      "noneConfigured": "No AI is configured on this server, so AI features will not work. Set a DeepSeek API key or AWS credentials on the server, or run Ollama.",
+      "label": "AI to use",
+      "defaultOption": "Server default ({{provider}} · {{model}})",
+      "save": "Use this AI",
+      "cloudNotice": "This is a cloud service: what AI features read, including portfolio data, is sent to it.",
+      "usedBy": "Used by: {{features}}.",
+      "providers": {
+        "ollama": "Ollama",
+        "deepseek": "DeepSeek",
+        "bedrock": "AWS Bedrock"
+      },
+      "reasons": {
+        "no_api_key": "DeepSeek API key not set",
+        "unreachable": "Ollama server not reachable",
+        "no_models": "Ollama has no chat models installed",
+        "no_credentials": "No AWS credentials found"
+      },
+      "errors": {
+        "load": "Could not load the AI settings.",
+        "save": "Could not save the AI choice."
+      },
+      "features": {
+        "chat": "chat",
+        "plan_brief": "plan brief",
+        "statement_reconciliation": "statement reconciliation",
+        "data_steward": "data steward",
+        "trend_watch": "trend watch",
+        "allowance_guardian": "allowance guardian",
+        "retirement": "retirement assistant",
+        "decision_journal": "decision journal summaries",
+        "fund_upkeep": "fund charges upkeep"
+      }
+    },
     "settings": {
       "views": {
         "status": "Status",
@@ -3386,17 +3454,6 @@
     },
     "complianceSkippedBadge": "Compliance not checked"
   },
-  "trail": {
-    "allDone": "All Trail tasks are complete — fantastic work!",
-    "daily": "Daily",
-    "dailyComplete": "Daily tasks complete! Keep the streak going.",
-    "once": "Once",
-    "progressLabel": "Daily progress: {{completed}} / {{total}} ({{percent}}%)",
-    "streakLabel": "Streak: {{count}} day",
-    "streakLabel_plural": "Streak: {{count}} days",
-    "title": "Trail progress",
-    "xpLabel": "XP: {{xp}}"
-  },
   "userConfig": {
     "loadingOwners": "Loading account holders...",
     "noOwners": "No accounts are available for your account. Contact an administrator if you believe this is an error.",
@@ -3550,7 +3607,19 @@
       "download": "Download scenario JSON",
       "description": "The exported file summarises the selected portfolios and any custom adjustments so you can reload the scenario elsewhere."
     },
-    "stressOwner": "Stress test portfolio:"
+    "stressOwner": "Stress test portfolio:",
+    "saved": {
+      "title": "Saved scenarios",
+      "name": "Scenario name",
+      "save": "Save to server",
+      "load": "Load",
+      "delete": "Delete",
+      "include": "Show in stress test",
+      "empty": "No saved scenarios yet.",
+      "warning": "Hypothetical: saved scenarios never change your real holdings or transactions.",
+      "savedToast": "Saved: {{name}}",
+      "loadedToast": "Loaded: {{name}}"
+    }
   },
   "virtualPortfolio": {
     "status": {
@@ -3887,7 +3956,7 @@
       "stepYear": "Each calendar year, add income after tax (pay while working, pensions and pension withdrawals) and any lump sum, then take away spending. What is left changes the savings.",
       "stepPartYear": "{{year}} counts only the part of the year from {{date}}.",
       "stepRunOut": "Savings run out in the first year the year-end balance is below zero.",
-      "stepThin": "If they never run out, the verdict gives what is left in pension pots and savings, and calls the margin thin when savings plus the pension pots that can be drawn fall under {{pct}}% of that year's spending.",
+      "stepThin": "If they never run out, the verdict gives what is left at the end, and calls the margin thin when, from the first year someone has retired, savings plus the pension pots that can be drawn fall under {{pct}}% of that year's spending.",
       "stepLumpSums": "The same years are worked out again without expected lump sums, to see how much the result depends on them.",
       "stepTodaysMoney": "All amounts are in today's money, with {{pct}}% a year inflation taken out.",
       "household": "Household",
@@ -4289,7 +4358,9 @@
     "side": "Type",
     "buy": "Buy",
     "sell": "Sell",
-    "everyOwner": "{{account}} (all account holders)"
+    "everyOwner": "{{account}} (all account holders)",
+    "ticker": "Ticker",
+    "text": "Search text"
   },
   "tradingCosts": {
     "noOwners": "No known account holders are in this selection.",
@@ -4533,8 +4604,7 @@
       "taxYear": "Tax year {{year}}",
       "usedOfTotal": "Used {{used}} of {{limit}} total",
       "outstanding": "Unused so far: {{value}} (your own limit may be lower)",
-      "yearEnd": "Tax year ends {{date}} ({{days}} days left)",
-      "yearEndToday": "Tax year ends today ({{date}})",
+      "yearEnd": "Tax year ends {{date}}",
       "plannedPension": "Pension, planned (saved schedule) to date: {{planned}}; recorded: {{recorded}}.",
       "plannedPensionMismatch": "The planned figure is {{gap}} {{direction}} the recorded one. This page cannot tell whether the contributions were not made or were not recorded.",
       "plannedPensionUnreadable": "Pension: the saved contribution schedule could not be read, so it is not compared with the recorded amount.",
@@ -4614,7 +4684,13 @@
       "needPart": "Enter at least one holding and amount.",
       "needTicker": "Every amount needs a holding ticker.",
       "needAmount": "Every holding needs a positive amount.",
-      "tooMuch": "The parts add up to more than the payment."
+      "tooMuch": "The parts add up to more than the payment.",
+      "review": "Review split",
+      "confirm": "Confirm split",
+      "cancel": "Cancel",
+      "previewHeading": "Preview — nothing is saved until you confirm",
+      "previewIntro": "Your {{amount}} payment will be linked as:",
+      "previewTotals": "Total income is unchanged: the cash is already counted, only the holding it is attributed to changes."
     }
   },
   "dividendHistory": {
@@ -4669,14 +4745,22 @@
     "saveHoldingFailed": "Failed to save holding.",
     "inputLink": "Set up accounts or enter holdings directly →",
     "readOnly": "This list is view-only. Transactions are added, edited, imported and deleted on the Accounts page.",
-    "editInAccounts": "Edit in Accounts"
+    "editInAccounts": "Edit in Accounts",
+    "exportCsv": "Export CSV (what is shown)"
   },
   "alerts": {
     "title": "Alerts",
     "empty": "No alerts.",
     "fallbackLabel": "Alert",
     "offline": "You appear to be offline.",
-    "timedOut": "Request timed out. Please try again."
+        "timedOut": "Request timed out. Please try again.",
+    "acknowledge": "Acknowledge",
+    "acknowledged": "Acknowledged",
+    "acknowledgeLabel": "Acknowledge alert for {{ticker}}",
+    "showAcknowledged": "Show acknowledged",
+    "allAcknowledged": "All alerts acknowledged.",
+    "manageRules": "Alert settings",
+    "rule": "Rule"
   },
   "allowanceGuardian": {
     "title": "Contribution & allowance guardian",
@@ -4772,8 +4856,7 @@
     "truncated": "Preview truncated; showing only the first part of the file."
   },
   "returnComparison": {
-    "title": "Return Comparison – {{owner}}",
-    "timeframe": "Timeframe:",
+    "heading": "Return Comparison – {{period}}",
     "portfolioCagr": "Portfolio CAGR: {{value}}",
     "cagrBasis": "Price only, on today's holdings: how they would have performed over the period, excluding dividends and interest. It differs from the Time-Weighted Return on the Performance page, which follows the holdings you actually held and includes both.",
     "cashApy": "Recorded interest rate on today's cash: {{value}}"
@@ -5375,12 +5458,12 @@
     "dismiss": "Dismiss"
   },
   "planVerdict": {
-    "lastsTo": "the savings last to {{year}}",
+    "lastsTo": "the money lasts to {{year}}",
     "runsOut": "the savings run out in {{year}}",
-    "unchanged": "Retirement plan unchanged since {{date}}: {{outcome}}, with a lowest balance of {{lowest}}.",
-    "changed": "Retirement plan: {{outcome}}, with a lowest balance of {{lowest}} (on {{date}}: {{previousOutcome}}, {{previousLowest}}).",
-    "causes": "The lowest balance changed by {{change}}: {{parts}}.",
-    "noCauses": "The lowest balance changed by {{change}}; the causes could not be split.",
+    "unchanged": "Retirement plan unchanged since {{date}}: {{outcome}}, with {{lowest}} that can be drawn, before any tax, from pension pots and savings at the lowest point.",
+    "changed": "Retirement plan: {{outcome}}, with {{lowest}} that can be drawn, before any tax, from pension pots and savings at the lowest point (on {{date}}: {{previousOutcome}}, {{previousLowest}}).",
+    "causes": "The money at the lowest point changed by {{change}}: {{parts}}.",
+    "noCauses": "The money at the lowest point changed by {{change}}; the causes could not be split.",
     "part": {
       "time": "time passing and recalculation {{amount}}",
       "ledger": "contributions and withdrawals {{amount}}",
@@ -5788,7 +5871,8 @@
     "batchTitle": "Your portfolio across matching events",
     "batchFootnote": "Portfolio return from each event date. Details opens the full strategy comparison for that event.",
     "details": "Details",
-    "detailsAria": "Show strategies for {{name}}"
+    "detailsAria": "Show strategies for {{name}}",
+    "scenarioHypothetical": "Hypothetical saved scenario, not your holdings. Price-only replay of the saved positions."
   },
   "assetClasses": {
     "equity": "Equity",
@@ -6677,7 +6761,6 @@
     "stale": "The inputs have changed since this result. Press Forecast to update it.",
     "noVerdict": "This plan has no savings or pension pot to run down, so there is no savings verdict. The forecast shows its income.",
     "noBalance": "The forecast cannot say yet whether the savings last: without current spending or salary for the working years, the savings balance is unknown.",
-    "lumpSumsNotRelied": "The savings outcome is no worse without the expected lump sums.",
     "restsOnHeading": "What it rests on",
     "growth": "Investment growth: {{label}} ({{pct}}% a year).",
     "spendingLines": "Spending from the budget lines: {{amount}} a month now.",
@@ -6703,15 +6786,33 @@
       "readinessStale": "The retirement readiness test (run {{date}}) used different inputs from the saved plan."
     },
     "links": {
+      "recordContribution": "Record what was paid in",
+      "plannedAmount": "Change the planned amount",
       "forecast": "Open forecast",
-      "allowances": "Check allowances",
       "readiness": "Run readiness",
       "accounts": "See accounts",
       "charges": "See fund charges",
       "setup": "Open setup",
       "timeline": "See key dates"
     },
-    "infoOnly": "Information only: the forecast's own result on the saved settings, not advice."
+    "infoOnly": "Information only: the forecast's own result on the saved settings, not advice.",
+    "note": {
+      "heading": "Your note",
+      "add": "Add a note",
+      "edit": "Edit note",
+      "clear": "Clear note",
+      "noted": "Noted {{date}}: {{text}}",
+      "lookAgain": "Look again: {{month}}.",
+      "formLabel": "Note on this plan",
+      "textLabel": "Your note, in one sentence",
+      "monthLabel": "Look again (optional)",
+      "noMonth": "No month",
+      "save": "Save note",
+      "cancel": "Cancel",
+      "locked": "The plan is locked, so the note cannot be changed. Unlock it on Pension Forecast.",
+      "failed": "The note could not be saved: {{error}}",
+      "loadFailed": "Your note could not be loaded."
+    }
   },
   "backup": {
     "intro": "Keep your own copy of everything you have entered, and put it back after a bad edit or when moving to another installation.",

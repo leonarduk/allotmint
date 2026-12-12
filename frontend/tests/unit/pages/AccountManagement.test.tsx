@@ -122,6 +122,13 @@ describe("Account management page", () => {
     vi.mocked(api.getPortfolio).mockClear();
   });
 
+  it("opens the add-transaction form for a link that asks for it (#12187)", async () => {
+    renderPage("/accounts?owner=alice&account=isa&add=transaction");
+    expect(await screen.findByLabelText("Type")).toBeInTheDocument();
+    // Acted on once: the request leaves the URL, the selection stays.
+    await waitFor(() => expect(search).toBe("?owner=alice&account=isa"));
+  });
+
   it("links each account so it can be opened in a new tab", async () => {
     renderPage();
     const account = await screen.findByRole("link", { name: /Main ISA/ });
@@ -255,6 +262,20 @@ describe("Account management page", () => {
     await user.click(screen.getByRole("button", { name: "Edit transaction" }));
 
     expect(screen.getByRole("combobox", { name: "Type" })).toBeDisabled();
+  });
+
+  it("opens the row named by ?tx= for editing (#12198)", async () => {
+    renderPage("/accounts?owner=alice&account=isa&tx=alice%3Aisa%3A0");
+
+    // The editor is visible: the collapsed section opened for it.
+    expect(await screen.findByRole("combobox", { name: "Type" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Transactions" })).toHaveAttribute("aria-expanded", "true");
+  });
+
+  it("ignores ?tx= for a row the account does not have, and in the read-only demo", async () => {
+    renderPage("/accounts?owner=alice&account=isa&tx=nope");
+    await screen.findByText(/Main ISA/);
+    expect(screen.queryByRole("combobox", { name: "Type" })).not.toBeInTheDocument();
   });
 
   it("closes an open editor when another account is selected", async () => {
@@ -437,6 +458,99 @@ describe("Account management page", () => {
       amount_minor: 10000,
       date: "2026-01-02",
       reason: "monthly top up",
+    });
+  });
+
+  describe("cash kind (#12197)", () => {
+    it("saves a new deposit as an ISA transfer in", async () => {
+      const user = userEvent.setup();
+      vi.mocked(api.createCashTransaction).mockResolvedValue({} as never);
+      renderPage();
+
+      await user.click(await screen.findByRole("button", { name: /Add transaction/i }));
+      await user.type(screen.getByLabelText("Amount (£)"), "5000");
+      await user.type(screen.getByLabelText("Reason"), "Move from other ISA");
+      await user.selectOptions(screen.getByRole("combobox", { name: "Kind" }), "isa_transfer_in");
+      await user.click(screen.getByRole("button", { name: "Save" }));
+
+      expect(api.createCashTransaction).toHaveBeenCalledWith(
+        expect.objectContaining({ type: "DEPOSIT", amount_minor: 500000, kind: "isa_transfer_in" }),
+      );
+    });
+
+    it("sends no kind when none is chosen", async () => {
+      const user = userEvent.setup();
+      vi.mocked(api.createCashTransaction).mockClear();
+      vi.mocked(api.createCashTransaction).mockResolvedValue({} as never);
+      renderPage();
+
+      await user.click(await screen.findByRole("button", { name: /Add transaction/i }));
+      await user.type(screen.getByLabelText("Amount (£)"), "10");
+      await user.type(screen.getByLabelText("Reason"), "top up");
+      await user.click(screen.getByRole("button", { name: "Save" }));
+
+      expect(vi.mocked(api.createCashTransaction).mock.calls[0][0]).not.toHaveProperty("kind");
+    });
+
+    it("shows a saved row's kind and lets it be changed", async () => {
+      const user = userEvent.setup();
+      vi.mocked(api.updateCashTransaction).mockResolvedValue({} as never);
+      vi.mocked(api.getTransactions).mockResolvedValue([{ ...rows[0], kind: "isa_subscription" }] as never);
+      renderPage();
+
+      await screen.findByText(/monthly top up/);
+      await openTransactions(user);
+      await user.click(screen.getByRole("button", { name: "Edit transaction" }));
+      const kind = screen.getByRole("combobox", { name: "Kind" });
+      expect(kind).toHaveValue("isa_subscription");
+      await user.selectOptions(kind, "isa_transfer_in");
+      await user.click(screen.getByRole("button", { name: "Save" }));
+
+      expect(api.updateCashTransaction).toHaveBeenCalledWith(
+        "alice:isa:0",
+        expect.objectContaining({ kind: "isa_transfer_in" }),
+      );
+    });
+
+    it("clears a stored kind when Not set is chosen", async () => {
+      const user = userEvent.setup();
+      vi.mocked(api.updateCashTransaction).mockClear();
+      vi.mocked(api.updateCashTransaction).mockResolvedValue({} as never);
+      vi.mocked(api.getTransactions).mockResolvedValue([{ ...rows[0], kind: "isa_subscription" }] as never);
+      renderPage();
+
+      await screen.findByText(/monthly top up/);
+      await openTransactions(user);
+      await user.click(screen.getByRole("button", { name: "Edit transaction" }));
+      await user.selectOptions(screen.getByRole("combobox", { name: "Kind" }), "");
+      await user.click(screen.getByRole("button", { name: "Save" }));
+
+      expect(api.updateCashTransaction).toHaveBeenCalledWith("alice:isa:0", expect.objectContaining({ kind: null }));
+    });
+
+    it("leaves a legacy kind outside the form's list alone on edit", async () => {
+      const user = userEvent.setup();
+      vi.mocked(api.updateCashTransaction).mockClear();
+      vi.mocked(api.updateCashTransaction).mockResolvedValue({} as never);
+      vi.mocked(api.getTransactions).mockResolvedValue([{ ...rows[0], kind: "account" }] as never);
+      renderPage();
+
+      await screen.findByText(/monthly top up/);
+      await openTransactions(user);
+      await user.click(screen.getByRole("button", { name: "Edit transaction" }));
+      await user.click(screen.getByRole("button", { name: "Save" }));
+
+      expect(vi.mocked(api.updateCashTransaction).mock.calls[0][1]).not.toHaveProperty("kind");
+    });
+
+    it("offers no kind on a withdrawal", async () => {
+      const user = userEvent.setup();
+      renderPage();
+
+      await user.click(await screen.findByRole("button", { name: /Add transaction/i }));
+      await user.selectOptions(screen.getByRole("combobox", { name: "Type" }), "WITHDRAWAL");
+
+      expect(screen.queryByRole("combobox", { name: "Kind" })).not.toBeInTheDocument();
     });
   });
 

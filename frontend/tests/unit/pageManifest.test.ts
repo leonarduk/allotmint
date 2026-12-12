@@ -7,6 +7,7 @@ import {
   deriveModeFromPathname,
   deriveModeFromLocation,
   deriveRouteFromPathname,
+  isUnknownRoute,
   getMenuEntries,
   legacyRedirectPath,
   menuCategories,
@@ -59,9 +60,14 @@ describe('page manifest', () => {
       expect(deriveBootstrapMode(pathname, 'loading')).toBe('loading');
     }
 
-    // Unknown segments still fall through to a single shared default.
-    expect(deriveModeFromPathname('/totally-unknown')).toBe('movers');
-    expect(deriveRouteFromPathname('/totally-unknown').mode).toBe('movers');
+    // Unknown segments are flagged not-found, never mapped to another page (#12200).
+    expect(deriveRouteFromPathname('/totally-unknown').notFound).toBe(true);
+    expect(isUnknownRoute('/totally-unknown')).toBe(true);
+    // Ticker-like slugs no longer fall through to Movers.
+    expect(isUnknownRoute('/MSFT')).toBe(true);
+    expect(isUnknownRoute('/movers')).toBe(false);
+    expect(isUnknownRoute('/rebalance')).toBe(false);
+    expect(isUnknownRoute('/')).toBe(false);
 
     // The default group slug still gets an explicit `group` query param (not
     // a bare '/') so it never collides with the Family MVP entry-path
@@ -205,7 +211,6 @@ describe('page manifest', () => {
     // Every standalone-routed page gets nav chrome when mounted directly...
     expect(standaloneRouteNeedsChrome('/data-quality')).toBe(true);
     expect(standaloneRouteNeedsChrome('/data-explorer')).toBe(true);
-    expect(standaloneRouteNeedsChrome('/trail')).toBe(true);
     expect(standaloneRouteNeedsChrome('/trade-compliance')).toBe(true);
     expect(standaloneRouteNeedsChrome('/virtual')).toBe(true);
     expect(standaloneRouteNeedsChrome('/help')).toBe(true);
@@ -301,7 +306,22 @@ describe('page manifest', () => {
       '/strategy?owner=alex'
     );
     expect(legacyRedirectPath('/strategy')).toBeNull();
+    // The return comparison moved to the Over time tab (#12205).
+    expect(legacyRedirectPath('/returns/compare', '?owner=alex')).toBe(
+      '/performance/alex',
+    );
+    expect(legacyRedirectPath('/returns/compare', '?owner=a%20b')).toBe(
+      '/performance/a%20b',
+    );
+    expect(legacyRedirectPath('/returns/compare')).toBe('/performance');
+    // It must not fall through to the unknown-page default (/movers).
+    expect(deriveModeFromPathname('/returns/compare')).toBe('performance');
     expect(legacyRedirectPath('/')).toBeNull();
+  });
+
+  it('sends the retired /trail URL to the Dashboard (#12194)', () => {
+    expect(legacyRedirectPath('/trail')).toBe('/?group=all');
+    expect(deriveModeFromPathname('/trail')).toBe('group');
   });
 
   it('folds the Screener into the Ideas menu item (#9852)', () => {

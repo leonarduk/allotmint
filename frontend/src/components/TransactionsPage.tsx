@@ -24,10 +24,15 @@ import { accountPagePath, isModeEnabled } from '../routes/registry';
 import { TransactionsFilters } from './transactions/TransactionsFilters';
 import { accountTypeLabel, findDisplayName } from '../utils/accountTypes';
 import {
-  filterAndSortTransactions,
+  DEFAULT_LEDGER_VIEW,
+  applyLedgerView,
   summariseTransactions,
+  transactionTypeOptions,
+  transactionsToCsv,
+  type LedgerSortKey,
   type TradeSideFilter,
 } from './transactions/transactionTable';
+import { downloadCsvText } from '../utils/downloadCsvText';
 import { TransactionsTable } from './transactions/TransactionsTable';
 import { useTransactionsTableState } from '../hooks/useTransactionsTableState';
 import surface from '../styles/surface.module.css';
@@ -49,6 +54,10 @@ export function TransactionsPage({ owners, inputOnly = false }: Props) {
   const [start, setStart] = useState('');
   const [end, setEnd] = useState('');
   const [side, setSide] = useState<TradeSideFilter>('');
+  const [tickerFilter, setTickerFilter] = useState('');
+  const [textFilter, setTextFilter] = useState('');
+  const [sortKey, setSortKey] = useState<LedgerSortKey>(DEFAULT_LEDGER_VIEW.sortKey);
+  const [sortDirection, setSortDirection] = useState(DEFAULT_LEDGER_VIEW.sortDirection);
   const [manualSubmitting, setManualSubmitting] = useState(false);
   const [manualError, setManualError] = useState<string | null>(null);
   const [manualSuccess, setManualSuccess] = useState<string | null>(null);
@@ -113,13 +122,42 @@ export function TransactionsPage({ owners, inputOnly = false }: Props) {
     end,
   ]);
 
+  // Filtering and sorting run over every fetched row, not just the visible
+  // page, and need no further request per keystroke.
   const transactions = useMemo(
     () =>
       fetchedTransactions
-        ? filterAndSortTransactions(fetchedTransactions, side)
+        ? applyLedgerView(fetchedTransactions, {
+            type: side,
+            ticker: tickerFilter,
+            text: textFilter,
+            sortKey,
+            sortDirection,
+          })
         : fetchedTransactions,
-    [fetchedTransactions, side]
+    [fetchedTransactions, side, tickerFilter, textFilter, sortKey, sortDirection]
   );
+  const typeOptions = useMemo(
+    () => transactionTypeOptions(fetchedTransactions ?? []),
+    [fetchedTransactions]
+  );
+
+  const handleSortChange = useCallback(
+    (key: LedgerSortKey) => {
+      if (key === sortKey) {
+        setSortDirection((current) => (current === 'asc' ? 'desc' : 'asc'));
+      } else {
+        setSortKey(key);
+        // Dates and amounts read best largest/newest first; text, A to Z.
+        setSortDirection(key === 'date' || key === 'amount' ? 'desc' : 'asc');
+      }
+    },
+    [sortKey]
+  );
+
+  const handleExport = useCallback(() => {
+    downloadCsvText(transactionsToCsv(transactions ?? []), 'transactions.csv');
+  }, [transactions]);
 
   const {
     pageSize,
@@ -137,7 +175,19 @@ export function TransactionsPage({ owners, inputOnly = false }: Props) {
 
   useEffect(() => {
     resetToFirstPage();
-  }, [owner, account, start, end, side, pageSize, resetToFirstPage]);
+  }, [
+    owner,
+    account,
+    start,
+    end,
+    side,
+    tickerFilter,
+    textFilter,
+    sortKey,
+    sortDirection,
+    pageSize,
+    resetToFirstPage,
+  ]);
 
   const summary = useMemo(
     () => summariseTransactions(transactions ?? []),
@@ -547,10 +597,24 @@ export function TransactionsPage({ owners, inputOnly = false }: Props) {
             onStartChange={(event) => setStart(event.target.value)}
             onEndChange={(event) => setEnd(event.target.value)}
             side={side}
+            typeOptions={typeOptions}
             onSideChange={(event) =>
               setSide(event.target.value as TradeSideFilter)
             }
+            ticker={tickerFilter}
+            onTickerChange={(event) => setTickerFilter(event.target.value)}
+            text={textFilter}
+            onTextChange={(event) => setTextFilter(event.target.value)}
           />
+          <p className="mb-3">
+            <button
+              type="button"
+              onClick={handleExport}
+              disabled={(transactions?.length ?? 0) === 0}
+            >
+              {t('transactionsPage.exportCsv')}
+            </button>
+          </p>
 
           {error && (
             <div>
@@ -626,6 +690,9 @@ export function TransactionsPage({ owners, inputOnly = false }: Props) {
               format={reporting.format}
               ownerLookup={ownerLookup}
               canEdit={accountsPageEnabled}
+              sortKey={sortKey}
+              sortDirection={sortDirection}
+              onSortChange={handleSortChange}
               pageSize={pageSize}
               pageSizeOptions={pageSizeOptions}
               showingRangeLabel={showingRangeLabel}

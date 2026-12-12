@@ -158,6 +158,7 @@ function rowMissing(row: StrategyStressRow): string {
 function nothingCovered(result: StrategyStressResult): boolean {
   const rows = [
     ...(result.portfolio ? [result.portfolio.horizons] : []),
+    ...(result.scenarios ?? []).map((row) => row.horizons),
     ...result.strategies.map((row) => row.horizons),
   ];
   return rows.every((horizons) =>
@@ -250,6 +251,28 @@ function ResultTable({
               {onApply && <td />}
             </tr>
           )}
+          {(result.scenarios ?? []).map((scenario) => (
+            <tr
+              key={scenario.id}
+              className="border-t bg-[var(--surface-muted-bg)]"
+              data-testid="stress-scenario-row"
+            >
+              <td className="px-2 py-1">
+                {scenario.name}
+                <span className="block text-xs text-amber-700 dark:text-amber-300">
+                  {t('strategyStress.scenarioHypothetical')}
+                </span>
+              </td>
+              {result.horizons.map((h) => (
+                <ReturnCell
+                  key={h}
+                  value={scenario.horizons[h]}
+                  baselineGbp={scenario.baseline_total_value_gbp}
+                />
+              ))}
+              {onApply && <td />}
+            </tr>
+          ))}
           {rows.map((row) => (
             <tr key={row.id} className="border-t">
               <td className="px-2 py-1">
@@ -513,8 +536,11 @@ export default function StrategyStressPanel({
   data,
   hasTargets,
   onChanged,
+  scenarioIds,
 }: {
   owner: string;
+  /** Saved what-if portfolios to replay beside the portfolio (#12206). */
+  scenarioIds?: string[];
   /** Strategy data, targets flag and reload hook enable the Apply buttons. */
   data?: StrategyList;
   hasTargets?: boolean;
@@ -543,8 +569,11 @@ export default function StrategyStressPanel({
   const [autoRan, setAutoRan] = useState(false);
 
   const request = useMemo(
-    () => (eventId ? { event_id: eventId, horizons } : { date, horizons }),
-    [eventId, date, horizons]
+    () => ({
+      ...(eventId ? { event_id: eventId, horizons } : { date, horizons }),
+      ...(scenarioIds?.length ? { scenario_ids: scenarioIds } : {}),
+    }),
+    [eventId, date, horizons, scenarioIds]
   );
   const canRun = Boolean(owner) && (eventId || date) && horizons.length > 0;
   const canRunAll =

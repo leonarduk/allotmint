@@ -33,6 +33,7 @@ const api = vi.hoisted(() => ({
   getBotRuns: vi.fn(),
   getTransactions: vi.fn(),
   getPensionPlanNote: vi.fn(),
+  getLatestTransactionDates: vi.fn(),
 }));
 
 vi.mock('@/api', async () => ({
@@ -158,7 +159,7 @@ describe('plan summary (#12100)', () => {
   beforeEach(() => {
     // Account freshness is part of the data gaps; neither has anything here.
     api.getBotRuns.mockResolvedValue([]);
-    api.getTransactions.mockResolvedValue([]);
+    api.getLatestTransactionDates.mockResolvedValue({});
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date(2026, 9, 6));
     api.getOwners.mockResolvedValue(OWNERS);

@@ -40,7 +40,7 @@ import { money } from "../lib/money";
 import { transactionUnits } from "../lib/transactionQuantity";
 import { downloadCsvText } from "../utils/downloadCsvText";
 import { newestFirst } from "../utils/transactionOrder";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { accountPagePath } from "../routes/registry";
 
 const CASH_TYPES: CashTransactionType[] = ["DEPOSIT", "WITHDRAWAL", "INTEREST", "FEES", "DIVIDEND"];
@@ -898,6 +898,10 @@ function TransactionsCard(props: TransactionsCardProps) {
   const noLedger = account !== null && isForeign(account);
   // Starts closed like Positions; the add and import forms render inside it, so they open it.
   const [open, setOpen] = useState(false);
+  // An editor opened from a ?tx= link is not opened by this card's own buttons.
+  useEffect(() => {
+    if (adding) setOpen(true);
+  }, [adding]);
   const openThen = (action: () => void) => () => {
     setOpen(true);
     action();
@@ -981,6 +985,27 @@ function TransactionsCard(props: TransactionsCardProps) {
     </CollapsibleSection>
   );
 }
+/**
+ * Open the ledger row named by `?tx=<id>` for editing, once, when its account's
+ * rows have loaded (#12198). A read-only demo opens nothing: editing is off.
+ */
+function useOpenTransactionFromLink(
+  rows: Transaction[],
+  disabled: boolean,
+  open: (row: Transaction) => void,
+) {
+  const [params] = useSearchParams();
+  const txId = params.get("tx");
+  const opened = useRef<string | null>(null);
+  useEffect(() => {
+    if (!txId || disabled || opened.current === txId) return;
+    const row = rows.find((candidate) => candidate.id === txId);
+    if (!row) return;
+    opened.current = txId;
+    open(row);
+  }, [txId, rows, disabled, open]);
+}
+
 /** Household users → accounts → transactions in one place (#11615). */
 export function AccountManagement() {
   const { t } = useTranslation();
@@ -995,6 +1020,12 @@ export function AccountManagement() {
     setEditingRow(null);
   }, []);
   useOnLeavingAccount(data.owner, data.accountName, closeAccountEditors);
+  const { demoReadOnly } = useDemoReadOnly();
+  const openRowFromLink = useCallback((row: Transaction) => {
+    setPanel(null);
+    setEditingRow(row);
+  }, []);
+  useOpenTransactionFromLink(data.rows, demoReadOnly, openRowFromLink);
 
   const reload = useCallback(() => {
     data.setError(null);

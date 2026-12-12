@@ -353,7 +353,9 @@
       "refresh": "Actualiser les journaux",
       "title": "Journaux"
     },
-    "featureDisabled": "Cette fonctionnalité n'est pas activée pour cette application.",
+    "featureDisabled": "Cette page est désactivée pour cette application.",
+    "switchOnInSettings": "Ouvrir Pages et fonctionnalités",
+    "notFound": "Il n'y a aucune page à l'adresse {{path}}. Elle a peut-être été déplacée, ou l'adresse est mal saisie.",
     "returnHome": "Retour à l'accueil",
     "glossaryLink": "Glossaire",
     "instrumentCatalogueTruncated": "Affichage des {{shown}} premiers instruments sur {{total}}.",
@@ -4287,7 +4289,9 @@
     "side": "Type",
     "buy": "Achat",
     "sell": "Vente",
-    "everyOwner": "{{account}} (tous les titulaires)"
+    "everyOwner": "{{account}} (tous les titulaires)",
+    "ticker": "Symbole",
+    "text": "Rechercher du texte"
   },
   "tradingCosts": {
     "noOwners": "Cette sélection ne comprend aucun titulaire connu.",
@@ -4612,7 +4616,13 @@
       "needPart": "Saisissez au moins une position et un montant.",
       "needTicker": "Chaque montant doit avoir le ticker d’une position.",
       "needAmount": "Chaque position doit avoir un montant positif.",
-      "tooMuch": "Les parts dépassent le paiement."
+      "tooMuch": "Les parts dépassent le paiement.",
+      "review": "Vérifier la répartition",
+      "confirm": "Confirmer la répartition",
+      "cancel": "Annuler",
+      "previewHeading": "Aperçu : rien n'est enregistré avant confirmation",
+      "previewIntro": "Votre paiement de {{amount}} sera rattaché ainsi :",
+      "previewTotals": "Le total des revenus ne change pas : la somme est déjà comptée, seule la ligne rattachée change."
     }
   },
   "dividendHistory": {
@@ -4667,7 +4677,8 @@
     "feesExcludesUnknown_one": "exclut {{count}} transaction sans frais enregistrés",
     "feesExcludesUnknown_other": "exclut {{count}} transactions sans frais enregistrés",
     "readOnly": "Cette liste est en lecture seule. Les transactions s'ajoutent, se modifient, s'importent et se suppriment sur la page Comptes.",
-    "editInAccounts": "Modifier dans Comptes"
+    "editInAccounts": "Modifier dans Comptes",
+    "exportCsv": "Exporter en CSV (ce qui est affiché)"
   },
   "alerts": {
     "title": "Alertes",

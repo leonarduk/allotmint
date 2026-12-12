@@ -10,6 +10,8 @@ import {
   formatRealisedGain,
   formatTransactionAmount,
   getTransactionRowKey,
+  type LedgerSortDirection,
+  type LedgerSortKey,
 } from "./transactionTable";
 import { accountPagePath } from "@/routes/registry";
 import { AccountLink } from "../AccountLink";
@@ -23,6 +25,9 @@ interface TransactionsTableProps {
   accountName?: (owner: string, account: string) => string | undefined;
   /** Whether the Accounts page, the one ledger editor, is there to link to. */
   canEdit: boolean;
+  sortKey: LedgerSortKey;
+  sortDirection: LedgerSortDirection;
+  onSortChange: (key: LedgerSortKey) => void;
   pageSize: number;
   pageSizeOptions: number[];
   showingRangeLabel: string;
@@ -52,12 +57,44 @@ function GeneratedBadge({ transaction }: { transaction: Transaction }) {
   );
 }
 
+function SortableHeader({
+  column,
+  label,
+  className,
+  sortKey,
+  sortDirection,
+  onSortChange,
+}: {
+  column: LedgerSortKey;
+  label: string;
+  className: string;
+  sortKey: LedgerSortKey;
+  sortDirection: LedgerSortDirection;
+  onSortChange: (key: LedgerSortKey) => void;
+}) {
+  const active = sortKey === column;
+  return (
+    <th
+      className={className}
+      aria-sort={active ? (sortDirection === "asc" ? "ascending" : "descending") : "none"}
+    >
+      <button type="button" onClick={() => onSortChange(column)}>
+        {label}
+        {active && (sortDirection === "asc" ? " ▲" : " ▼")}
+      </button>
+    </th>
+  );
+}
+
 export function TransactionsTable({
   transactions,
   format,
   ownerLookup,
   accountName,
   canEdit,
+  sortKey,
+  sortDirection,
+  onSortChange,
   pageSize,
   pageSizeOptions,
   showingRangeLabel,
@@ -119,13 +156,13 @@ export function TransactionsTable({
       <table className={tableStyles.table}>
         <thead>
           <tr>
-            <th className={tableStyles.cell}>{t("transactionsTable.date")}</th>
-            <th className={tableStyles.cell}>{t("transactionsTable.owner")}</th>
-            <th className={tableStyles.cell}>{t("transactionsTable.account")}</th>
-            <th className={tableStyles.cell}>{t("transactionsTable.instrument")}</th>
+            <SortableHeader column="date" label={t("transactionsTable.date")} className={tableStyles.cell} sortKey={sortKey} sortDirection={sortDirection} onSortChange={onSortChange} />
+            <SortableHeader column="owner" label={t("transactionsTable.owner")} className={tableStyles.cell} sortKey={sortKey} sortDirection={sortDirection} onSortChange={onSortChange} />
+            <SortableHeader column="account" label={t("transactionsTable.account")} className={tableStyles.cell} sortKey={sortKey} sortDirection={sortDirection} onSortChange={onSortChange} />
+            <SortableHeader column="ticker" label={t("transactionsTable.instrument")} className={tableStyles.cell} sortKey={sortKey} sortDirection={sortDirection} onSortChange={onSortChange} />
             <th className={tableStyles.cell}>{t("transactionsTable.instrumentName")}</th>
-            <th className={tableStyles.cell}>{t("transactionsTable.type")}</th>
-            <th className={`${tableStyles.cell} ${tableStyles.right}`}>{t("transactionsTable.amount")}</th>
+            <SortableHeader column="type" label={t("transactionsTable.type")} className={tableStyles.cell} sortKey={sortKey} sortDirection={sortDirection} onSortChange={onSortChange} />
+            <SortableHeader column="amount" label={t("transactionsTable.amount")} className={`${tableStyles.cell} ${tableStyles.right}`} sortKey={sortKey} sortDirection={sortDirection} onSortChange={onSortChange} />
             <th className={`${tableStyles.cell} ${tableStyles.right}`}>{t("transactionsTable.shares")}</th>
             <th
               className={`${tableStyles.cell} ${tableStyles.right}`}
@@ -202,7 +239,9 @@ export function TransactionsTable({
                   {canEdit && (
                     <td className={tableStyles.cell}>
                       {transaction.owner && transaction.account && (
-                        <Link to={accountPagePath(transaction.owner, transaction.account)}>
+                        <Link
+                          to={accountPagePath(transaction.owner, transaction.account, transaction.id)}
+                        >
                           {t("transactionsPage.editInAccounts")}
                         </Link>
                       )}

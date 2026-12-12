@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 
 from backend.app import create_app
 from backend.config import config
+from backend.data_backup import kinds
 
 NOTE = {"text": "Leaving it as it is.", "look_again": "2027-06"}
 
@@ -88,3 +89,11 @@ def test_unreadable_note_is_reported_not_overwritten(client, tmp_path):
     assert _call(client, "GET").status_code == 409
     assert _call(client, "PUT", json=NOTE).status_code == 409
     assert path.read_text() == "{not json"
+
+
+def test_a_note_of_the_wrong_shape_is_reported_and_blocks_a_restore(client, tmp_path):
+    document = {"pension_plan_note": {"text": "no date"}}
+    (tmp_path / "alice" / "settings.json").write_text(json.dumps(document))
+
+    assert _call(client, "GET").status_code == 409
+    assert kinds._FOLDER_VALIDATORS["settings.json"]("alice", document).startswith("pension_plan_note: ")

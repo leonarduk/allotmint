@@ -17,6 +17,7 @@ from starlette.concurrency import run_in_threadpool
 
 from backend.chat.providers import ai_for_provider, environment_provider, resolve_ai
 from backend.config import CHAT_PROVIDERS, Config
+from backend.logging_setup import sanitise_log_value
 
 logger = logging.getLogger(__name__)
 
@@ -52,7 +53,7 @@ async def _ollama_status(cfg: Config) -> Dict[str, Any]:
         names = sorted(str(entry["id"]) for entry in entries)
     except (httpx.HTTPError, httpx.InvalidURL, ValueError, KeyError, TypeError, AttributeError) as exc:
         # The type only: the message can include the server URL.
-        logger.info("Ollama is not available (%s)", type(exc).__name__)
+        logger.info("Ollama is not available (%s)", sanitise_log_value(type(exc).__name__))
         return _status("ollama", [], "unreachable")
     return _status("ollama", [name for name in names if "embed" not in name.lower()], "no_models")
 
@@ -67,7 +68,7 @@ def _bedrock_status(cfg: Config) -> Dict[str, Any]:
     try:
         found = boto3.Session().get_credentials() is not None
     except Exception as exc:  # noqa: BLE001 - e.g. a broken AWS profile means "not available"
-        logger.warning("Could not look up AWS credentials (%s)", type(exc).__name__)
+        logger.warning("Could not look up AWS credentials (%s)", sanitise_log_value(type(exc).__name__))
         found = False
     return _status("bedrock", [cfg.bedrock_model_id] if found else [], "no_credentials")
 

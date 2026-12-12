@@ -11,6 +11,7 @@ from fastapi.testclient import TestClient
 
 from backend.chat import availability, providers
 from backend.config import build_config, config
+from backend.reconciliation import extract
 from backend.routes import config as routes_config
 from backend.routes._admin import require_deployment_admin
 
@@ -34,6 +35,22 @@ def test_environment_model_and_url_stay_with_their_own_provider():
     assert providers.resolve_ai(cfg).model == "qwen3:14b"
     other = providers.resolve_ai(replace(cfg, ai_provider="deepseek"))
     assert other == providers.AiChoice("deepseek", "deepseek-chat", "https://api.deepseek.com/v1")
+
+
+async def test_statement_extraction_uses_the_saved_choice(monkeypatch):
+    calls = []
+
+    async def fake_post(self, url, json):
+        calls.append((url, json["model"]))
+        reply = {"choices": [{"message": {"content": "{}"}}]}
+        return httpx.Response(200, json=reply, request=httpx.Request("POST", url))
+
+    monkeypatch.setattr(extract.httpx.AsyncClient, "post", fake_post)
+    cfg = _cfg(chat_provider="deepseek", ai_provider="ollama", ai_model="llama3:8b")
+
+    await extract.complete_extraction("statement text", cfg)
+
+    assert calls == [("http://localhost:11434/v1/chat/completions", "llama3:8b")]
 
 
 def test_unknown_saved_provider_is_ignored():
@@ -142,6 +159,8 @@ def test_put_saves_an_available_choice_and_it_is_used(client, monkeypatch):
         {"provider": "ollama", "model": "not-installed"},
         {"provider": "skynet", "model": "t-800"},
         {"model": "qwen3.5:9b"},
+        {"provider": "ollama", "model": ""},
+        {"provider": "", "model": ""},
     ],
 )
 def test_put_refuses_what_is_not_configured(client, payload):

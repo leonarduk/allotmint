@@ -355,7 +355,7 @@ async def read_ai_config() -> Dict[str, Any]:
 async def update_ai_config(selection: AiSelection) -> Dict[str, Any] | JSONResponse:
     """Save the AI every feature uses; only an available one is accepted."""
     state = await availability.describe_ai(config_module.config)
-    if (selection.provider or selection.model) and not availability.is_available(
+    if (selection.provider is not None or selection.model is not None) and not availability.is_available(
         state, selection.provider, selection.model
     ):
         raise HTTPException(400, "That AI is not configured on this server.")

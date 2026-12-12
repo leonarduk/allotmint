@@ -63,11 +63,11 @@ export default function StatusRollup() {
   const botIssues =
     bots && 'data' in bots
       ? botsNeedingAttention(bots.data)
-      : { failed: [], stuck: [], overdue: [] };
+      : { failed: [], stuck: [], overdue: [], distinct: 0 };
   const counts =
     quality && 'data' in quality
       ? issueCounts(quality.data.data.issues)
-      : { high: 0, medium: 0, low: 0 };
+      : { high: 0, medium: 0, low: 0, other: 0 };
 
   return (
     <section aria-label={t('support.rollup.title')} className="space-y-2">
@@ -91,10 +91,9 @@ export default function StatusRollup() {
           label={t('app.modes.bots')}
           state={bots}
           detail={
-            botIssues.failed.length +
-            botIssues.stuck.length +
-            botIssues.overdue.length
+            botIssues.distinct
               ? t('support.rollup.bots', {
+                  count: botIssues.distinct,
                   failed: botIssues.failed.length,
                   stuck: botIssues.stuck.length,
                   overdue: botIssues.overdue.length,
@@ -107,7 +106,7 @@ export default function StatusRollup() {
           label={t('app.modes.dataquality')}
           state={quality}
           detail={
-            counts.high + counts.medium + counts.low
+            counts.high + counts.medium + counts.low + counts.other
               ? t('support.rollup.quality', counts)
               : t('support.rollup.qualityOk')
           }

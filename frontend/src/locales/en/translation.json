@@ -3243,9 +3243,9 @@
       "feedsOk": "No failing or stale feeds.",
       "feedsFailing": "{{count}} failing or stale: {{names}}",
       "botsOk": "No failed, stuck or overdue bots.",
-      "bots": "{{failed}} failed, {{stuck}} stuck, {{overdue}} overdue",
+      "bots": "{{count}} need attention: {{failed}} failed, {{stuck}} stuck, {{overdue}} overdue",
       "qualityOk": "No open data-quality issues.",
-      "quality": "Open issues: {{high}} high, {{medium}} medium, {{low}} low"
+      "quality": "Open issues: {{high}} high, {{medium}} medium, {{low}} low, {{other}} other"
     }
   },
   "timeseries": {

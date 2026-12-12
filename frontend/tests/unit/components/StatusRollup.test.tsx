@@ -17,7 +17,11 @@ vi.mock('@/api', async () => {
 });
 
 import StatusRollup from '@/components/support/StatusRollup';
-import { botsNeedingAttention } from '@/components/support/rollup';
+import {
+  botsNeedingAttention,
+  failingFeeds,
+  issueCounts,
+} from '@/components/support/rollup';
 
 const bot = (over: Record<string, unknown>) => ({
   id: 'b',
@@ -57,10 +61,10 @@ describe('StatusRollup', () => {
       await screen.findByText('1 failing or stale: Fallback feed')
     ).toBeInTheDocument();
     expect(
-      await screen.findByText('1 failed, 0 stuck, 0 overdue')
+      await screen.findByText('1 need attention: 1 failed, 0 stuck, 0 overdue')
     ).toBeInTheDocument();
     expect(
-      await screen.findByText('Open issues: 1 high, 0 medium, 1 low')
+      await screen.findByText('Open issues: 1 high, 0 medium, 1 low, 0 other')
     ).toBeInTheDocument();
     const hrefs = screen
       .getAllByRole('link')
@@ -101,5 +105,55 @@ describe('StatusRollup', () => {
       now
     );
     expect(stuck.map((b) => b.id)).toEqual(['old']);
+  });
+});
+
+describe('rollup helpers', () => {
+  it('counts a bot that is both failed and overdue once', () => {
+    const r = botsNeedingAttention(
+      [
+        bot({
+          id: 'a',
+          overdue: true,
+          last_run: { status: 'failed', started_at: '2026-01-01T00:00:00Z' },
+        }),
+        bot({ id: 'b', overdue: true }),
+      ] as never,
+      Date.now()
+    );
+    expect(r).toMatchObject({
+      failed: [{ id: 'a' }],
+      overdue: [{ id: 'a' }, { id: 'b' }],
+      distinct: 2,
+    });
+  });
+
+  it('flags a stuck run from the record even if running is false', () => {
+    const r = botsNeedingAttention(
+      [
+        bot({
+          id: 's',
+          running: false,
+          last_run: { status: 'running', started_at: '2026-01-01T00:00:00Z' },
+        }),
+      ] as never,
+      Date.parse('2026-01-01T05:00:00Z')
+    );
+    expect(r.stuck).toHaveLength(1);
+  });
+
+  it('keeps unknown severities and only failing/stale feeds', () => {
+    expect(
+      issueCounts([{ severity: 'critical' }, { severity: 'low' }] as never)
+    ).toEqual({
+      high: 0,
+      medium: 0,
+      low: 1,
+      other: 1,
+    });
+    const states = ['failing', 'stale', 'ok', 'disabled'].map((state) => ({
+      state,
+    }));
+    expect(failingFeeds(states as never)).toHaveLength(2);
   });
 });

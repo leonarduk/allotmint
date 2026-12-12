@@ -13,27 +13,32 @@ export function failingFeeds(feeds: DataFeed[]): DataFeed[] {
 export function botsNeedingAttention(
   bots: BotSummary[],
   now: number = Date.now()
-): { failed: BotSummary[]; stuck: BotSummary[]; overdue: BotSummary[] } {
+): {
+  failed: BotSummary[];
+  stuck: BotSummary[];
+  overdue: BotSummary[];
+  /** Distinct bots in any bucket; a bot can be both failed and overdue. */
+  distinct: number;
+} {
   const stuck = bots.filter((b) => {
-    if (!b.running || !b.last_run) return false;
+    // Keyed on the run record alone: the separate `running` flag can lag it.
+    if (b.last_run?.status !== 'running') return false;
     const started = Date.parse(b.last_run.started_at);
     return (
-      b.last_run.status === 'running' &&
-      Number.isFinite(started) &&
-      now - started > STUCK_RUN_MINUTES * 60_000
+      Number.isFinite(started) && now - started > STUCK_RUN_MINUTES * 60_000
     );
   });
-  return {
-    failed: bots.filter((b) => b.last_run?.status === 'failed'),
-    stuck,
-    overdue: bots.filter((b) => b.overdue),
-  };
+  const failed = bots.filter((b) => b.last_run?.status === 'failed');
+  const overdue = bots.filter((b) => b.overdue);
+  const distinct = new Set([...failed, ...stuck, ...overdue].map((b) => b.id));
+  return { failed, stuck, overdue, distinct: distinct.size };
 }
 
 export function issueCounts(issues: DataQualityIssue[]) {
-  return {
-    high: issues.filter((i) => i.severity === 'high').length,
-    medium: issues.filter((i) => i.severity === 'medium').length,
-    low: issues.filter((i) => i.severity === 'low').length,
-  };
+  const n = (sev: string) => issues.filter((i) => i.severity === sev).length;
+  const high = n('high');
+  const medium = n('medium');
+  const low = n('low');
+  // Severities outside high/medium/low are still issues; don't hide them.
+  return { high, medium, low, other: issues.length - high - medium - low };
 }

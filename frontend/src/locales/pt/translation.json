@@ -353,7 +353,9 @@
       "refresh": "Atualizar registros",
       "title": "Registros"
     },
-    "featureDisabled": "Esta funcionalidade não está ativada para esta aplicação.",
+    "featureDisabled": "Esta página está desativada nesta aplicação.",
+    "switchOnInSettings": "Abrir Páginas e funcionalidades",
+    "notFound": "Não existe nenhuma página em {{path}}. Pode ter sido movida ou o endereço está incorreto.",
     "returnHome": "Voltar ao início",
     "glossaryLink": "Glossário",
     "instrumentCatalogueTruncated": "A mostrar os primeiros {{shown}} de {{total}} instrumentos.",
@@ -4287,7 +4289,9 @@
     "side": "Tipo",
     "buy": "Compra",
     "sell": "Venda",
-    "everyOwner": "{{account}} (todos os titulares)"
+    "everyOwner": "{{account}} (todos os titulares)",
+    "ticker": "Ticker",
+    "text": "Pesquisar texto"
   },
   "tradingCosts": {
     "noOwners": "Esta seleção não inclui nenhum titular conhecido.",
@@ -4612,7 +4616,13 @@
       "needPart": "Introduza pelo menos uma posição e um montante.",
       "needTicker": "Cada montante precisa do ticker de uma posição.",
       "needAmount": "Cada posição precisa de um montante positivo.",
-      "tooMuch": "As partes somam mais do que o pagamento."
+      "tooMuch": "As partes somam mais do que o pagamento.",
+      "review": "Rever divisão",
+      "confirm": "Confirmar divisão",
+      "cancel": "Cancelar",
+      "previewHeading": "Pré-visualização: nada é guardado até confirmar",
+      "previewIntro": "O seu pagamento de {{amount}} será associado assim:",
+      "previewTotals": "O total de rendimentos não muda: o valor já está contabilizado, só muda a posição atribuída."
     }
   },
   "dividendHistory": {
@@ -4667,7 +4677,8 @@
     "feesExcludesUnknown_one": "exclui {{count}} operação sem comissão registada",
     "feesExcludesUnknown_other": "exclui {{count}} operações sem comissão registada",
     "readOnly": "Esta lista é apenas de leitura. As transações são adicionadas, editadas, importadas e eliminadas na página Contas.",
-    "editInAccounts": "Editar em Contas"
+    "editInAccounts": "Editar em Contas",
+    "exportCsv": "Exportar CSV (o que é mostrado)"
   },
   "alerts": {
     "title": "Alertas",

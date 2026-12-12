@@ -1,10 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  getDividends,
-  getGroupPortfolio,
-  getPortfolio,
-} from '../api';
+import { useSearchParams } from 'react-router-dom';
+import { getDividends, getGroupPortfolio, getPortfolio } from '../api';
 import type { Transaction } from '../types';
 import { useFetch } from '../hooks/useFetch';
 import { useHoldingRisk } from '../hooks/useHoldingRisk';
@@ -29,6 +26,12 @@ import {
 import { percent } from '../lib/money';
 import { isLinkableSymbol } from '../lib/researchSymbol';
 import SortableHeader from '../components/SortableHeader';
+import ExportCsvButton from '../components/ExportCsvButton';
+import {
+  holdingCsvHeaders,
+  holdingCsvRows,
+  periodCsvRows,
+} from '../lib/dividendCsv';
 import { ResearchLink } from '../components/ResearchLink';
 import DividendAttribution from '../components/DividendAttribution';
 import {
@@ -39,6 +42,26 @@ import { DEFAULT_GROUP_SLUG } from '../utils/groups';
 import tableStyles from '../styles/table.module.css';
 
 const GROUPINGS: DividendPeriod[] = ['taxYear', 'year', 'month'];
+/** Query parameter holding the grouping, so a link restores the same view. */
+const PERIOD_PARAM = 'dividendPeriod';
+
+/** The grouping in the URL, or the default for a missing or unknown value. */
+function usePeriodParam(): [DividendPeriod, (next: DividendPeriod) => void] {
+  const [params, setParams] = useSearchParams();
+  const raw = params.get(PERIOD_PARAM);
+  const period = GROUPINGS.find((p) => p === raw) ?? GROUPINGS[0];
+  const setPeriod = (next: DividendPeriod) =>
+    setParams(
+      (current) => {
+        const updated = new URLSearchParams(current);
+        if (next === GROUPINGS[0]) updated.delete(PERIOD_PARAM);
+        else updated.set(PERIOD_PARAM, next);
+        return updated;
+      },
+      { replace: true }
+    );
+  return [period, setPeriod];
+}
 
 const direction = <K extends string>(
   sort: SortState<K> | null,
@@ -62,9 +85,9 @@ export default function Dividends({
   group = DEFAULT_GROUP_SLUG,
   members,
 }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const reporting = useReportingCurrency();
-  const [period, setPeriod] = useState<DividendPeriod>('taxYear');
+  const [period, setPeriod] = usePeriodParam();
 
   const [periodSort, setPeriodSort] = useState<SortState<PeriodSortKey>>({
     key: 'period',
@@ -136,6 +159,16 @@ export default function Dividends({
     return entries
       .map(([currency, amount]) => reporting.format(amount, currency))
       .join(' + ');
+  };
+
+  // The rows as sorted on screen: the tables and their CSV share them.
+  const periodRows = sortPeriodRows(summary.periods, periodSort);
+  const holdingRows = sortHoldingRows(summary.holdings, holdingSort);
+  const csvFormat = {
+    t,
+    language: i18n.language,
+    amounts: formatAmounts,
+    money: (gbp: number) => reporting.format(gbp, 'GBP'),
   };
 
   return (
@@ -221,6 +254,16 @@ export default function Dividends({
           ) : (
             <>
               <h3 style={{ marginTop: '1.5rem' }}>{t('dividends.byPeriod')}</h3>
+              <ExportCsvButton
+                filename="dividends-by-period"
+                label={t('dividends.byPeriod')}
+                headers={[
+                  t(`dividends.periods.${period}`),
+                  t('dividends.payments'),
+                  t('dividends.received'),
+                ]}
+                rows={periodCsvRows(periodRows, csvFormat)}
+              />
               <div className={`${tableStyles.scrollContainer} relative`}>
                 <table className={tableStyles.table}>
                   <thead>
@@ -237,7 +280,7 @@ export default function Dividends({
                     </tr>
                   </thead>
                   <tbody>
-                    {sortPeriodRows(summary.periods, periodSort).map((row) => (
+                    {periodRows.map((row) => (
                       <tr key={row.period}>
                         <td className={tableStyles.cell}>
                           {row.period || t('dividends.undated')}
@@ -274,6 +317,12 @@ export default function Dividends({
               {risk.available && <DividendRiskNote {...risk} />}
             </>
           )}
+          <ExportCsvButton
+            filename="dividends-by-holding"
+            label={t('dividends.byHolding')}
+            headers={holdingCsvHeaders(t, risk.available)}
+            rows={holdingCsvRows(holdingRows, risk.available, csvFormat)}
+          />
           <div className={`${tableStyles.scrollContainer} relative`}>
             <table className={tableStyles.table}>
               <thead>
@@ -315,7 +364,7 @@ export default function Dividends({
                 </tr>
               </thead>
               <tbody>
-                {sortHoldingRows(summary.holdings, holdingSort).map((row) => (
+                {holdingRows.map((row) => (
                   <tr key={row.ticker ?? '__unattributed'}>
                     <td className={tableStyles.cell}>
                       {row.ticker ? (
@@ -327,7 +376,10 @@ export default function Dividends({
                           >
                             {row.ticker}
                             {row.name && (
-                              <span style={{ opacity: 0.7 }}> — {row.name}</span>
+                              <span style={{ opacity: 0.7 }}>
+                                {' '}
+                                — {row.name}
+                              </span>
                             )}
                           </ResearchLink>
                           {row.includesAttributionOnly && (

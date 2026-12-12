@@ -353,7 +353,9 @@
       "refresh": "Aggiorna log",
       "title": "Log"
     },
-    "featureDisabled": "Questa funzione non è abilitata per questa applicazione.",
+    "featureDisabled": "Questa pagina è disattivata per questa applicazione.",
+    "switchOnInSettings": "Apri Pagine e funzionalità",
+    "notFound": "Non esiste alcuna pagina in {{path}}. Potrebbe essere stata spostata, oppure l'indirizzo è errato.",
     "returnHome": "Torna alla home",
     "glossaryLink": "Glossario",
     "instrumentCatalogueTruncated": "Visualizzazione dei primi {{shown}} strumenti su {{total}}.",
@@ -4287,7 +4289,9 @@
     "side": "Tipo",
     "buy": "Acquisto",
     "sell": "Vendita",
-    "everyOwner": "{{account}} (tutti i titolari)"
+    "everyOwner": "{{account}} (tutti i titolari)",
+    "ticker": "Ticker",
+    "text": "Cerca testo"
   },
   "tradingCosts": {
     "noOwners": "Questa selezione non include alcun titolare noto.",
@@ -4612,7 +4616,13 @@
       "needPart": "Inserisci almeno una posizione e un importo.",
       "needTicker": "Ogni importo richiede il ticker di una posizione.",
       "needAmount": "Ogni posizione richiede un importo positivo.",
-      "tooMuch": "Le parti superano il pagamento."
+      "tooMuch": "Le parti superano il pagamento.",
+      "review": "Rivedi la suddivisione",
+      "confirm": "Conferma la suddivisione",
+      "cancel": "Annulla",
+      "previewHeading": "Anteprima: nulla viene salvato finché non confermi",
+      "previewIntro": "Il tuo pagamento di {{amount}} verrà collegato così:",
+      "previewTotals": "Il totale dei redditi non cambia: l'importo è già conteggiato, cambia solo la posizione associata."
     }
   },
   "dividendHistory": {
@@ -4667,7 +4677,8 @@
     "feesExcludesUnknown_one": "esclude {{count}} operazione senza commissione registrata",
     "feesExcludesUnknown_other": "esclude {{count}} operazioni senza commissione registrata",
     "readOnly": "Questo elenco è in sola lettura. Le transazioni si aggiungono, modificano, importano ed eliminano nella pagina Conti.",
-    "editInAccounts": "Modifica in Conti"
+    "editInAccounts": "Modifica in Conti",
+    "exportCsv": "Esporta CSV (ciò che è mostrato)"
   },
   "alerts": {
     "title": "Avvisi",

@@ -354,7 +354,9 @@
       "refresh": "Protokolle aktualisieren",
       "title": "Protokolle"
     },
-    "featureDisabled": "Diese Funktion ist für diese Anwendung nicht aktiviert.",
+    "featureDisabled": "Diese Seite ist für diese Anwendung abgeschaltet.",
+    "switchOnInSettings": "Seiten und Funktionen öffnen",
+    "notFound": "Unter {{path}} gibt es keine Seite. Sie wurde möglicherweise verschoben oder die Adresse ist falsch geschrieben.",
     "returnHome": "Zur Startseite",
     "instrumentCatalogueTruncated": "Die ersten {{shown}} von {{total}} Instrumenten werden angezeigt.",
     "exportInstruments": "Instrumente exportieren",
@@ -4287,7 +4289,9 @@
     "side": "Art",
     "buy": "Kauf",
     "sell": "Verkauf",
-    "everyOwner": "{{account}} (alle Kontoinhaber)"
+    "everyOwner": "{{account}} (alle Kontoinhaber)",
+    "ticker": "Kürzel",
+    "text": "Text suchen"
   },
   "tradingCosts": {
     "noOwners": "Diese Auswahl enthält keine bekannten Kontoinhaber.",
@@ -4612,7 +4616,13 @@
       "needPart": "Geben Sie mindestens eine Position und einen Betrag ein.",
       "needTicker": "Jeder Betrag braucht einen Positions-Ticker.",
       "needAmount": "Jede Position braucht einen positiven Betrag.",
-      "tooMuch": "Die Teile ergeben mehr als die Zahlung."
+      "tooMuch": "Die Teile ergeben mehr als die Zahlung.",
+      "review": "Aufteilung prüfen",
+      "confirm": "Aufteilung bestätigen",
+      "cancel": "Abbrechen",
+      "previewHeading": "Vorschau – erst nach Bestätigung wird gespeichert",
+      "previewIntro": "Ihre Zahlung über {{amount}} wird so zugeordnet:",
+      "previewTotals": "Die Gesamterträge bleiben unverändert: Der Betrag ist bereits erfasst, nur die zugeordnete Position ändert sich."
     }
   },
   "dividendHistory": {
@@ -4667,7 +4677,8 @@
     "feesExcludesUnknown_one": "ohne {{count}} Trade ohne erfasste Gebühr",
     "feesExcludesUnknown_other": "ohne {{count}} Trades ohne erfasste Gebühr",
     "readOnly": "Diese Liste ist schreibgeschützt. Transaktionen werden auf der Seite Konten hinzugefügt, bearbeitet, importiert und gelöscht.",
-    "editInAccounts": "In Konten bearbeiten"
+    "editInAccounts": "In Konten bearbeiten",
+    "exportCsv": "CSV exportieren (angezeigte Zeilen)"
   },
   "alerts": {
     "title": "Warnungen",

@@ -21,7 +21,13 @@ interface TransactionsFiltersProps {
   onStartChange: ChangeEventHandler<HTMLInputElement>;
   onEndChange: ChangeEventHandler<HTMLInputElement>;
   side: TradeSideFilter;
+  /** Every type in the loaded rows, as filter values. */
+  typeOptions: string[];
   onSideChange: ChangeEventHandler<HTMLSelectElement>;
+  ticker: string;
+  onTickerChange: ChangeEventHandler<HTMLInputElement>;
+  text: string;
+  onTextChange: ChangeEventHandler<HTMLInputElement>;
 }
 
 export function TransactionsFilters({
@@ -40,7 +46,12 @@ export function TransactionsFilters({
   onStartChange,
   onEndChange,
   side,
+  typeOptions,
   onSideChange,
+  ticker,
+  onTickerChange,
+  text,
+  onTextChange,
 }: TransactionsFiltersProps) {
   const { t } = useTranslation();
   return (
@@ -72,10 +83,25 @@ export function TransactionsFilters({
         onChange={onSideChange}
         options={[
           { value: "", label: t("transactionsFilters.all") },
-          { value: "BUY", label: t("transactionsFilters.buy") },
-          { value: "SELL", label: t("transactionsFilters.sell") },
+          ...typeOptions.map((type) => ({
+            value: type,
+            label:
+              type === "BUY"
+                ? t("transactionsFilters.buy")
+                : type === "SELL"
+                  ? t("transactionsFilters.sell")
+                  : type,
+          })),
         ]}
       />
+      <label style={{ marginLeft: "0.5rem" }}>
+        {t("transactionsFilters.ticker")}:{" "}
+        <input type="search" value={ticker} onChange={onTickerChange} />
+      </label>
+      <label style={{ marginLeft: "0.5rem" }}>
+        {t("transactionsFilters.text")}:{" "}
+        <input type="search" value={text} onChange={onTextChange} />
+      </label>
       <label style={{ marginLeft: "0.5rem" }}>
         {startLabel}: <input type="date" value={start} onChange={onStartChange} />
       </label>

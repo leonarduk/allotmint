@@ -34,7 +34,7 @@ const api = vi.hoisted(() => ({
   getPlanVerdictBaseline: vi.fn(),
   recordPlanVerdict: vi.fn(),
   getPensionPlanHistory: vi.fn(),
-  getTransactions: vi.fn(),
+  getLatestTransactionDates: vi.fn(),
   getBotRuns: vi.fn(),
 }));
 
@@ -148,7 +148,7 @@ describe('plan status (#12071)', () => {
       stored: true,
       recorded_at: 'now',
     });
-    api.getTransactions.mockResolvedValue([]);
+    api.getLatestTransactionDates.mockResolvedValue({});
     api.getBotRuns.mockResolvedValue([]);
     api.getPensionPlanHistory.mockResolvedValue({ locked: false, entries: [] });
     window.localStorage.clear();
@@ -394,9 +394,7 @@ describe('plan status (#12071)', () => {
   });
 
   it('leaves out an account that is recent and reconciled', async () => {
-    api.getTransactions.mockResolvedValue([
-      { owner: 'alex', account: 'isa', date: '2026-10-01' },
-    ]);
+    api.getLatestTransactionDates.mockResolvedValue({ isa: '2026-10-01' });
     api.getBotRuns.mockResolvedValue([
       {
         owner: 'alex',
@@ -456,9 +454,7 @@ describe('plan status (#12071)', () => {
   it('flags the same accounts as the Dashboard list (#12075)', async () => {
     api.getPortfolio.mockResolvedValue({ accounts: planAccounts });
     // The SIPP is recent and reconciled; nothing confirms the ISA.
-    api.getTransactions.mockResolvedValue([
-      { owner: 'alex', account: 'sipp', date: '2026-10-01' },
-    ]);
+    api.getLatestTransactionDates.mockResolvedValue({ sipp: '2026-10-01' });
     api.getBotRuns.mockResolvedValue([
       {
         owner: 'alex',
@@ -506,9 +502,7 @@ describe('plan status (#12071)', () => {
     await waitFor(() => expect(accountGap()).not.toBeNull());
 
     // An import adds a recent transaction, and the portfolio is fetched again.
-    api.getTransactions.mockResolvedValue([
-      { owner: 'alex', account: 'isa', date: '2026-10-05' },
-    ]);
+    api.getLatestTransactionDates.mockResolvedValue({ isa: '2026-10-05' });
     rerender(tree([...planAccounts]));
 
     await waitFor(() =>
@@ -518,10 +512,10 @@ describe('plan status (#12071)', () => {
 
   it('still judges the loaded ledger when the other one fails', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    api.getTransactions.mockImplementation(({ owner }: { owner: string }) =>
+    api.getLatestTransactionDates.mockImplementation((owner: string) =>
       owner === 'sam'
         ? Promise.reject(new Error('offline'))
-        : Promise.resolve([])
+        : Promise.resolve({})
     );
     const { usePlanGaps } = await import('@/hooks/usePlanGaps');
     const base = {
@@ -551,7 +545,7 @@ describe('plan status (#12071)', () => {
 
   it('says so, rather than claiming no gaps, when dates cannot be loaded', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    api.getTransactions.mockRejectedValue(new Error('offline'));
+    api.getLatestTransactionDates.mockRejectedValue(new Error('offline'));
 
     await renderDashboardCard();
 

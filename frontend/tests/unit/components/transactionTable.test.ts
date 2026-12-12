@@ -1,10 +1,16 @@
 import { describe, expect, it } from "vitest";
 import {
+  DEFAULT_LEDGER_VIEW,
+  applyLedgerView,
+  transactionTypeOptions,
+  transactionsToCsv,
+  type LedgerView,
   filterAndSortTransactions,
   formatRealisedGain,
   formatTransactionAmount,
   summariseTransactions,
 } from "@/components/transactions/transactionTable";
+import type { Transaction } from "@/types";
 import { transactionsContractSchema } from "@/contracts/apiContracts";
 
 describe("transactionTable helpers", () => {
@@ -205,5 +211,49 @@ describe("filterAndSortTransactions", () => {
     const input = [...rows];
     filterAndSortTransactions(input, "");
     expect(input.map((r) => r.id)).toEqual(["a", "b", "c", "d", "e"]);
+  });
+});
+
+describe('ledger view (#12198)', () => {
+  const rows = [
+    { owner: 'alex', account: 'isa', id: 'a', ticker: 'PFE', type: 'BUY', date: '2024-01-01', amount_minor: 10000, instrument_name: 'Pfizer' },
+    { owner: 'alex', account: 'isa', id: 'b', ticker: 'MSFT', type: 'SELL', date: '2024-03-01', amount_minor: 50000 },
+    { owner: 'sam', account: 'sipp', id: 'c', ticker: 'PFE', type: 'DIVIDEND', date: '2024-02-01', amount_minor: 250, reason: 'Q1, "special"' },
+    { owner: 'sam', account: 'sipp', id: 'd', ticker: '', type: 'DEPOSIT', date: null, amount_minor: null },
+  ] as Transaction[];
+  const view = (over: Partial<LedgerView>): LedgerView => ({ ...DEFAULT_LEDGER_VIEW, ...over });
+
+  it('filters by ticker across every row, case-insensitively', () => {
+    expect(applyLedgerView(rows, view({ ticker: 'pfe' })).map((r) => r.id)).toEqual(['c', 'a']);
+  });
+
+  it('filters by any type and lists the types present', () => {
+    expect(applyLedgerView(rows, view({ type: 'DIVIDEND' })).map((r) => r.id)).toEqual(['c']);
+    expect(transactionTypeOptions(rows)).toEqual(['BUY', 'SELL', 'DEPOSIT', 'DIVIDEND']);
+  });
+
+  it('filters by free text', () => {
+    expect(applyLedgerView(rows, view({ text: 'pfizer' })).map((r) => r.id)).toEqual(['a']);
+  });
+
+  it('free text also matches ticker, owner, account, type, reason and comments', () => {
+    expect(applyLedgerView(rows, view({ text: 'sam' })).map((r) => r.id)).toEqual(['c', 'd']);
+    expect(applyLedgerView(rows, view({ text: 'msft' })).map((r) => r.id)).toEqual(['b']);
+    expect(applyLedgerView(rows, view({ text: 'special' })).map((r) => r.id)).toEqual(['c']);
+    expect(applyLedgerView(rows, view({ text: 'deposit' })).map((r) => r.id)).toEqual(['d']);
+  });
+
+  it('sorts by amount both ways, missing amounts last', () => {
+    expect(applyLedgerView(rows, view({ sortKey: 'amount', sortDirection: 'desc' })).map((r) => r.id)).toEqual(['b', 'a', 'c', 'd']);
+    expect(applyLedgerView(rows, view({ sortKey: 'amount', sortDirection: 'asc' })).map((r) => r.id)).toEqual(['c', 'a', 'b', 'd']);
+  });
+
+  it('exports exactly the rows given, quoting and neutralising formulas', () => {
+    const csv = transactionsToCsv([rows[2], { ...rows[0], instrument_name: '=SUM(A1)' }]);
+    const lines = csv.split('\r\n');
+    expect(lines).toHaveLength(3);
+    expect(lines[1]).toContain('"Q1, ""special"""');
+    expect(lines[1]).toContain(',2.5,');
+    expect(lines[2]).toContain("'=SUM(A1)");
   });
 });

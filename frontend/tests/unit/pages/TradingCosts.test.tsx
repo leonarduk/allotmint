@@ -9,8 +9,11 @@ import type {
   TradingCostTotals,
 } from '@/tradingCostTypes';
 import { MemoryRouter } from 'react-router-dom';
+import { fireEvent } from '@testing-library/react';
+import { downloadCsvText } from '@/utils/downloadCsvText';
 
 vi.mock('@/api', () => ({ getTradingCosts: vi.fn() }));
+vi.mock('@/utils/downloadCsvText', () => ({ downloadCsvText: vi.fn() }));
 
 const totals: TradingCostTotals = {
   trades: 2,
@@ -302,5 +305,22 @@ describe('TradingCosts', () => {
     render(<TradingCosts owners={[]} />, { wrapper: MemoryRouter });
 
     expect(getTradingCosts).not.toHaveBeenCalled();
+  });
+
+  it('exports the trades and totals rows with the text the tables show', async () => {
+    render(<TradingCosts owners={solo} />, { wrapper: MemoryRouter });
+    fireEvent.click(await screen.findByRole('button', { name: /Export CSV: .*trades/i }));
+
+    const [tradesCsv, tradesName] = vi.mocked(downloadCsvText).mock.calls[0];
+    expect(tradesName).toMatch(/^trading-costs-trades-/);
+    const tradeLines = tradesCsv.trim().split('\r\n');
+    expect(tradeLines).toHaveLength(2);
+    // Unknown stays unknown, never 0; consideration is the page's £1,000.00.
+    expect(tradeLines[1]).toContain('"2025-01-02","ISA","BUY","FAKE.L","£1,000.00"');
+    expect(tradeLines[1]).not.toContain('£0.00');
+
+    fireEvent.click(screen.getByRole('button', { name: /Export CSV: What was recorded/i }));
+    const totalsCsv = vi.mocked(downloadCsvText).mock.calls[1][0];
+    expect(totalsCsv).toContain('"2025","2","1","£10.00","£5.00"');
   });
 });

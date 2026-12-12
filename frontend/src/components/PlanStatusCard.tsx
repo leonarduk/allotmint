@@ -1,14 +1,22 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router-dom';
+import { useConfig } from '../ConfigContext';
 import { useAccountLinks } from '../hooks/useAccountLinks';
 import type { PlanGap, PlanPerson } from '../hooks/usePlanGaps';
 import {
   formatPlanMoney,
   formatProjectedMoney,
+  lumpSumEndText,
   savingsVerdictText,
 } from '../lib/savingsVerdictText';
+import { accountPagePath, isModeEnabled } from '../routes/registry';
 import { monthlyExpenses } from '../utils/expenses';
+import {
+  ADD_TRANSACTION_QUERY,
+  PLANNED_CONTRIBUTION_ID,
+  ownerPath,
+} from '../utils/planLinks';
 import { savingsGrowthText } from '../utils/savingsGrowth';
 import {
   CAREER_PATH_GROWTH_PCT,
@@ -121,14 +129,52 @@ function AccountGap({
   );
 }
 
+/** The two ways to make a contribution gap's record true (#12187). */
+function ContributionGap({
+  gap,
+  where,
+}: {
+  gap: PlanGap & { kind: 'contributionsBelow' };
+  where: Where;
+}) {
+  const { t } = useTranslation();
+  const { tabs, disabledTabs } = useConfig();
+  const { owner, account } = gap;
+  // With no pension account known, Accounts opens on the person with no form:
+  // it would preset whichever account comes first, such as an ISA.
+  const recordPath = account
+    ? `${accountPagePath(owner, account)}&${ADD_TRANSACTION_QUERY}`
+    : ownerPath('/accounts', owner);
+  return (
+    <>
+      {t('planStatus.gaps.contributionsBelow', {
+        name: gap.name,
+        recorded: formatPlanMoney(gap.recorded),
+        planned: formatPlanMoney(gap.planned),
+      })}{' '}
+      {isModeEnabled('accounts', tabs, disabledTabs) && (
+        <Link to={recordPath} className={`${linkClass} mr-2`}>
+          {t('planStatus.links.recordContribution')}
+        </Link>
+      )}
+      <GapLink
+        to={`${ownerPath('/pension/forecast', owner)}#${PLANNED_CONTRIBUTION_ID}`}
+        where={where}
+      >
+        {t('planStatus.links.plannedAmount')}
+      </GapLink>
+    </>
+  );
+}
+
 /** One gap, worded the same wherever the plan's gaps are listed. */
 export function GapItem({ gap, where }: { gap: PlanGap; where: Where }) {
   const { t, i18n } = useTranslation();
   const { pathname } = useLocation();
-  const readinessHref =
+  const readinessHref = (owner: string) =>
     where === 'forecast'
       ? '#retirement-readiness-heading'
-      : '/pension/forecast';
+      : ownerPath('/pension/forecast', owner);
   if (isSetupGap(gap)) return <SetupGapItem gap={gap} />;
   switch (gap.kind) {
     case 'unreadRecords':
@@ -161,18 +207,7 @@ export function GapItem({ gap, where }: { gap: PlanGap; where: Where }) {
     case 'datesUnchecked':
       return <>{t('dataFreshness.loadFailed')}</>;
     case 'contributionsBelow':
-      return (
-        <>
-          {t('planStatus.gaps.contributionsBelow', {
-            name: gap.name,
-            recorded: formatPlanMoney(gap.recorded),
-            planned: formatPlanMoney(gap.planned),
-          })}{' '}
-          <GapLink to="/tax-tools" where={where}>
-            {t('planStatus.links.allowances')}
-          </GapLink>
-        </>
-      );
+      return <ContributionGap gap={gap} where={where} />;
     case 'unknownCharges':
       return (
         <>
@@ -191,7 +226,7 @@ export function GapItem({ gap, where }: { gap: PlanGap; where: Where }) {
       return (
         <>
           {t('planStatus.gaps.readinessMissing')}{' '}
-          <GapLink to={readinessHref} where={where}>
+          <GapLink to={readinessHref(gap.owner)} where={where}>
             {t('planStatus.links.readiness')}
           </GapLink>
         </>
@@ -206,7 +241,7 @@ export function GapItem({ gap, where }: { gap: PlanGap; where: Where }) {
               year: 'numeric',
             }),
           })}{' '}
-          <GapLink to={readinessHref} where={where}>
+          <GapLink to={readinessHref(gap.owner)} where={where}>
             {t('planStatus.links.readiness')}
           </GapLink>
         </>
@@ -228,7 +263,19 @@ export function Verdict({ plan, at }: { plan: PlanInput; at?: number }) {
     plan.people,
     formatProjectedMoney
   );
-  const lumpSums = plan.people.some((person) => person.lumpSums?.length);
+  // The "relies on" wording covers the cases where the outcome gets worse.
+  const lumpSums = verdict.reliance
+    ? t(
+        verdict.reliance.without === 'runOut'
+          ? 'pensionForecast.combine.lumpSumRelianceRunOut'
+          : 'pensionForecast.combine.lumpSumRelianceThin',
+        {
+          count: verdict.reliance.count,
+          year: verdict.reliance.runOutYear,
+        }
+      )
+    : verdict.without &&
+      lumpSumEndText(t, verdict.rows, verdict.without, formatProjectedMoney);
   return (
     <>
       <p
@@ -241,22 +288,7 @@ export function Verdict({ plan, at }: { plan: PlanInput; at?: number }) {
       {text !== null && (
         <p className="text-xs">{t('pensionForecast.figuresRounded')}</p>
       )}
-      {verdict.reliance ? (
-        <p data-testid="plan-status-lump-sums">
-          {t(
-            verdict.reliance.without === 'runOut'
-              ? 'pensionForecast.combine.lumpSumRelianceRunOut'
-              : 'pensionForecast.combine.lumpSumRelianceThin',
-            { count: verdict.reliance.count, year: verdict.reliance.runOutYear }
-          )}
-        </p>
-      ) : (
-        lumpSums && (
-          <p data-testid="plan-status-lump-sums">
-            {t('planStatus.lumpSumsNotRelied')}
-          </p>
-        )
-      )}
+      {lumpSums && <p data-testid="plan-status-lump-sums">{lumpSums}</p>}
       {text !== null && (
         <HowWorkedOut
           figure={t('planStatus.heading')}
@@ -419,16 +451,22 @@ export function PlanStatusView({
   gaps,
   where,
   stale = false,
+  owner,
 }: {
   state: PlanStatusState;
   gaps: PlanGap[] | null;
   where: Where;
   /** On Pension Forecast: the inputs changed since the results shown. */
   stale?: boolean;
+  /** Whose plan this is, for the links while there is no result to say. */
+  owner?: string;
 }) {
   const { t } = useTranslation();
   const names =
     state.kind === 'ready' ? state.people.map((p) => p.name).join(' + ') : '';
+  const holder =
+    owner ?? (state.kind === 'ready' ? state.people[0]?.owner : undefined);
+  const forecastPath = ownerPath('/pension/forecast', holder);
   return (
     <section
       aria-labelledby={`plan-status-heading-${where}`}
@@ -476,18 +514,18 @@ export function PlanStatusView({
       <GapList state={state} gaps={gaps} where={where} />
       <p className="flex flex-wrap gap-x-4 gap-y-1">
         {where !== 'forecast' && (
-          <Link to="/pension/forecast" className={linkClass}>
+          <Link to={forecastPath} className={linkClass}>
             {t('planStatus.links.forecast')}
           </Link>
         )}
-        <Link to="/tax-tools" className={linkClass}>
+        <Link to={ownerPath('/tax-tools', holder)} className={linkClass}>
           {t('planStatus.links.allowances')}
         </Link>
         <GapLink
           to={
             where === 'forecast'
               ? '#retirement-readiness-heading'
-              : '/pension/forecast'
+              : forecastPath
           }
           where={where}
         >
@@ -496,7 +534,7 @@ export function PlanStatusView({
         {/* The timeline (#12081) is there once the forecast has a result. */}
         {state.kind === 'ready' && (
           <GapLink
-            to={`${where === 'forecast' ? '' : '/pension/forecast'}#${RETIREMENT_TIMELINE_ID}`}
+            to={`${where === 'forecast' ? '' : forecastPath}#${RETIREMENT_TIMELINE_ID}`}
             where={where}
           >
             {t('planStatus.links.timeline')}

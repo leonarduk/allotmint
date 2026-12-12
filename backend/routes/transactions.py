@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any, Dict, Iterable, Iterator, List, Literal, Mapping, Optional, Tuple, get_args
 
 from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Query, Request, UploadFile
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from pydantic_core import PydanticCustomError
 
 from backend import importers
@@ -68,7 +68,7 @@ from backend.common.accounts_store import (
 )
 from backend.common.admin import is_admin_identity
 from backend.common.authz import ensure_owner_access
-from backend.common.cash_kind import classify_cash_kind
+from backend.common.cash_kind import CASH_KINDS, classify_cash_kind, is_isa_account, is_pension_account
 from backend.common.cash_tickers import is_cash_ticker
 from backend.common.core_optional import require_core
 from backend.common.cost_basis_import import (
@@ -419,6 +419,16 @@ def _reject_generated_ledger_fields(data: Any) -> Any:
     return data
 
 
+def _check_cash_kind(kind: Optional[str]) -> Optional[str]:
+    """Reject a ``kind`` outside :data:`CASH_KINDS`; blank means "not given" (#12197)."""
+    if kind is None or not kind.strip():
+        return None
+    cleaned = kind.strip()
+    if cleaned not in CASH_KINDS:
+        raise PydanticCustomError("cash_kind", f"kind must be one of: {', '.join(sorted(CASH_KINDS))}")
+    return cleaned
+
+
 class TransactionCreate(BaseModel):
     owner: str
     account: str
@@ -438,15 +448,25 @@ class TransactionCreate(BaseModel):
     comments: Optional[str] = None
     reason: Optional[str] = None
     external_id: Optional[str] = None
+    # What a cash movement is (backend.common.cash_kind.CASH_KINDS). Cash rows
+    # only; omitted keeps the comment-rule fallback (#12197).
+    kind: Optional[str] = None
 
     @model_validator(mode="before")
     @classmethod
     def _reject_generated_fields(cls, data: Any) -> Any:
         return _reject_generated_ledger_fields(data)
 
+    @field_validator("kind")
+    @classmethod
+    def _valid_kind(cls, value: Optional[str]) -> Optional[str]:
+        return _check_cash_kind(value)
+
     @model_validator(mode="after")
     def _check_fee_breakdown(self) -> "TransactionCreate":
         _raise_on_breakdown_error(self.fees, self.stamp_duty, self.fx_charge)
+        if self.kind and self.type in get_args(ManualTradeType):
+            raise PydanticCustomError("cash_kind", "kind applies to cash transactions only")
         return self
 
 
@@ -491,11 +511,19 @@ class TransactionUpdate(BaseModel):
     comments: Optional[str] = None
     reason: Optional[str] = None
     external_id: Optional[str] = None
+    # Set or change a cash row's kind; omitted keeps the stored one, an explicit
+    # null or blank clears it back to the comment-rule fallback (#12197).
+    kind: Optional[str] = None
 
     @model_validator(mode="before")
     @classmethod
     def _reject_generated_fields(cls, data: Any) -> Any:
         return _reject_generated_ledger_fields(data)
+
+    @field_validator("kind")
+    @classmethod
+    def _valid_kind(cls, value: Optional[str]) -> Optional[str]:
+        return _check_cash_kind(value)
 
     @model_validator(mode="after")
     def _check_fee_breakdown(self) -> "TransactionUpdate":
@@ -768,6 +796,8 @@ def _scope_update_to_type(existing: Mapping[str, object], update: Mapping[str, o
             raise HTTPException(status_code=422, detail=f"{', '.join(missing)} required to edit a trade")
         # As on create, a trade never takes ``amount_minor`` from the body: the
         # holdings rebuild would read it as the settled cash.
+        if update.get("kind"):
+            raise HTTPException(status_code=422, detail="kind applies to cash transactions only")
         return {key: value for key, value in update.items() if key != "amount_minor"}
 
     scoped = {key: value for key, value in update.items() if key not in _TRADE_SHAPE_FIELDS}
@@ -1157,13 +1187,46 @@ def _validate_create_shape(tx_data: Dict[str, Any]) -> None:
         if not tx_data.get("ticker"):
             raise HTTPException(status_code=400, detail="ticker is required")
         tx_data.pop("amount_minor", None)
+        tx_data.pop("kind", None)
         return
     if not tx_data.get("amount_minor"):
         raise HTTPException(status_code=400, detail="amount_minor is required for a cash transaction")
+    if not tx_data.get("kind"):
+        tx_data.pop("kind", None)
     for field in _TRADE_ONLY_FIELDS:
         tx_data.pop(field, None)
     if not tx_data.get("ticker"):
         tx_data.pop("ticker", None)
+
+
+_ISA_ONLY_KINDS = frozenset({"isa_subscription", "isa_transfer_in"})
+_PENSION_ONLY_KINDS = frozenset({"personal_contribution", "tax_relief", "employer_contribution"})
+_KIND_REQUIRED_TYPE = {"withdrawal": "WITHDRAWAL", "interest": "INTEREST", "fee": "FEES"}
+
+
+def _reject_inconsistent_kind(account: str, tx_type: object, kind: Optional[str]) -> None:
+    """422 when ``kind`` cannot describe a ``tx_type`` row in ``account`` (#12197).
+
+    A deposit-style kind needs a DEPOSIT (or cash TRANSFER_IN); an ISA kind needs
+    an ISA account and a contribution kind a pension, so a row cannot be
+    classified into an allowance it does not belong to.
+    """
+    if not kind:
+        return
+    kind_type = _KIND_REQUIRED_TYPE.get(kind)
+    row_type = str(tx_type or "").upper()
+    if kind_type is not None:
+        ok = row_type == kind_type or (kind == "fee" and row_type == "FEE")
+    else:
+        ok = row_type in ("DEPOSIT", "TRANSFER_IN")
+    if kind in _ISA_ONLY_KINDS and not is_isa_account(account):
+        ok = False
+    if kind in _PENSION_ONLY_KINDS and not is_pension_account(account):
+        ok = False
+    if not ok:
+        raise HTTPException(
+            status_code=422, detail=f"kind {kind} does not fit a {row_type or 'untyped'} row in {account}"
+        )
 
 
 @router.post("/transactions", status_code=201)
@@ -1197,6 +1260,7 @@ def create_transaction(
     account = _transactions_account_name(owner, account, store)
     _reject_ledger_write_on_non_sterling(store, owner, account)
     _reject_instrument_on_cash_isa(store, owner, account, tx_data)
+    _reject_inconsistent_kind(account, tx_data.get("type"), tx_data.get("kind"))
 
     return _persist_transaction(store, owner, account, tx_data)
 
@@ -1265,11 +1329,16 @@ def update_transaction(
         # stored BUY/SELL when the body omits ``type``.
         merged = {**existing, **{key: value for key, value in tx_data.items() if value is not None}}
         _reject_instrument_on_cash_isa(store, new_owner, new_account, merged)
+        # An explicit blank/null kind clears the stored one; an omitted kind keeps it (#12197).
+        clear_kind = "kind" in tx.model_fields_set and not tx_data.get("kind")
+        _reject_inconsistent_kind(new_account, merged.get("type"), tx_data.get("kind"))
         if not same_location:
             # Rows already on a non-sterling account may be corrected; none may move onto one.
             _reject_ledger_write_on_non_sterling(store, new_owner, new_account)
         if same_location:
             updated_entry = _prepare_updated_transaction(existing, tx_data)
+            if clear_kind:
+                updated_entry.pop("kind", None)
             transactions[index] = updated_entry
             data["owner"] = new_owner
             data["account_type"] = original_account_canonical
@@ -1279,6 +1348,8 @@ def update_transaction(
             data["owner"] = original_owner
             data["account_type"] = original_account_canonical
             pending_entry = _prepare_updated_transaction(removed_entry, tx_data)
+            if clear_kind:
+                pending_entry.pop("kind", None)
             new_entry = pending_entry
 
     new_index = index

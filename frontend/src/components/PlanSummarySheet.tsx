@@ -18,6 +18,7 @@ import { UK_PENSION_FIGURES_TAX_YEAR } from '../utils/ukPensionFigures';
 import type { WhatIfLine } from '../utils/whatIfLines';
 import { GapItem, RestsOn, Verdict } from './PlanStatusCard';
 import { TimelineList } from './RetirementTimeline';
+import WhatIfTable from './WhatIfTable';
 
 /**
  * The one-page summary of a saved plan (#12100): what is printed or saved as
@@ -237,13 +238,7 @@ function WhatIfSection({
       {lines === null ? (
         <p>{t('planSummary.whatIfsLoading')}</p>
       ) : (
-        <ul className={listClass} data-testid="plan-summary-what-ifs">
-          {lines.map((line) => (
-            <li key={line.id}>
-              <span className="font-medium">{line.label}</span> {line.text}
-            </li>
-          ))}
-        </ul>
+        <WhatIfTable lines={lines} testId="plan-summary-what-ifs" />
       )}
     </Section>
   );

@@ -171,7 +171,7 @@ describe('plan data gaps (#12071)', () => {
 
     expect(planGaps({ ...base, accounts: rows, readiness: null })).toEqual([
       { kind: 'neverChecked', count: 2, stale: true },
-      { kind: 'readinessMissing' },
+      expect.objectContaining({ kind: 'readinessMissing' }),
     ]);
   });
 
@@ -226,6 +226,28 @@ describe('plan data gaps (#12071)', () => {
     );
   });
 
+  it('names the open pension account a payment would be recorded in (#12187)', () => {
+    const portfolio = {
+      accounts: [
+        { account_type: 'isa', holdings: [] },
+        { account_type: 'old-sipp', closed_date: '2020-01-01', holdings: [] },
+        { account_type: 'sipp', holdings: [] },
+      ],
+    } as unknown as PlanGapInputs['portfolios'][number];
+    expect(
+      planGaps({
+        ...base,
+        allowances: [allowances(3000, 1000)],
+        portfolios: [portfolio],
+      })
+    ).toEqual([
+      expect.objectContaining({
+        kind: 'contributionsBelow',
+        account: 'sipp',
+      }),
+    ]);
+  });
+
   it('counts holdings with no fund charge', () => {
     const holding = (charge: number | null) => ({
       ticker: 'FUND.L',
@@ -245,7 +267,7 @@ describe('plan data gaps (#12071)', () => {
 
   it('notes a readiness test not run, or run on other inputs', () => {
     expect(planGaps({ ...base, readiness: null })).toEqual([
-      { kind: 'readinessMissing' },
+      { kind: 'readinessMissing', owner: 'alex' },
     ]);
     const report = (retirementAge: number) =>
       ({
@@ -253,7 +275,7 @@ describe('plan data gaps (#12071)', () => {
         inputs: { retirement_age: retirementAge },
       }) as unknown as PlanGapInputs['readiness'];
     expect(planGaps({ ...base, readiness: report(60) })).toEqual([
-      { kind: 'readinessStale', runDate: '2026-09-01' },
+      { kind: 'readinessStale', owner: 'alex', runDate: '2026-09-01' },
     ]);
     expect(planGaps({ ...base, readiness: report(57) })).toEqual([]);
   });

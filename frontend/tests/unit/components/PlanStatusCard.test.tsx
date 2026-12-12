@@ -176,13 +176,11 @@ describe('plan status (#12071)', () => {
       const { default: PensionForecast } =
         await import('@/pages/PensionForecast');
       renderWithI18n(<PensionForecast />);
-      const verdict = await screen.findByTestId('savings-verdict');
-      const forecastText = within(verdict).getByRole('status').textContent;
+      const notes = await screen.findByTestId('savings-verdict');
+      const forecastText = screen.getByTestId('plan-status-verdict').textContent!;
       expect(forecastText).toMatch(/^On these assumptions the savings/);
-      // The page's own status card, above the settings form, agrees with it.
-      expect(screen.getByTestId('plan-status-verdict').textContent).toBe(
-        forecastText
-      );
+      // The page states it once, in the status card (#12186).
+      expect(notes).not.toHaveTextContent(forecastText);
       const forecastCalls = api.getPensionForecast.mock.calls.map(([q]) => q);
       cleanup();
       api.getPensionForecast.mockClear();

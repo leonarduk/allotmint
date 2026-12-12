@@ -2056,7 +2056,6 @@
       "heading": "Dates clés de ce plan",
       "intro": "D'après le plan enregistré et les dates de naissance au dossier, par ordre chronologique. À titre d'information uniquement.",
       "outOfDate": "Les données ont changé depuis le calcul de ces dates. Le bouton « Prévoir » les actualise.",
-      "jump": "Dates clés de ce plan",
       "passed": "Date passée",
       "age": "{{age}} ans",
       "ageMonths_one": "{{age}} ans et {{count}} mois",
@@ -2270,8 +2269,6 @@
     "forecastButton": "Prévoir",
     "future": {
       "planEnd": "Les résultats vont jusqu’en {{year}}, dernière année du plan de {{name}} (âge {{age}}, l’année avant son « Planifier jusqu’à l’âge » de {{until}}). La prévision de chaque personne s’arrête à son propre « Planifier jusqu’à l’âge », et le tableau s’arrête l’année où le dernier plan se termine.",
-      "heading": "À quoi pourrait ressembler votre retraite",
-      "kicker": "Vous dans le futur",
       "outOfDate": "Les données ont changé depuis cette prévision. Appuyez sur « Prévoir » pour actualiser les résultats."
     },
     "headroom": {
@@ -2295,9 +2292,26 @@
     "monthlySavingsLabel": "Votre cotisation retraite mensuelle",
     "monthlySpendingLabel": "Dépenses mensuelles à la retraite",
     "now": {
-      "description": "Modifiez vos cotisations retraite et vos dépenses, puis appuyez sur « Prévoir » pour actualiser vos perspectives de retraite.",
       "heading": "Adaptez le plan à votre vie d'aujourd'hui",
       "kicker": "Maintenant"
+    },
+    "results": {
+      "income": {
+        "title": "De quoi vous vivriez",
+        "summary": "Revenus à la retraite et évolution de votre épargne année par année"
+      },
+      "risks": {
+        "title": "Ce qui pourrait mal tourner",
+        "summary": "Marge du plan et ce qui se passe si quelque chose change"
+      },
+      "dates": {
+        "title": "Dates clés",
+        "summary": "Quand le travail s'arrête, quand chaque revenu commence et ce qui change d'autre"
+      },
+      "check": {
+        "title": "Vérifier les chiffres",
+        "summary": "Tableau année par année, hypothèses, test historique et services officiels"
+      }
     },
     "projectedPot": "Capital projeté à {{age}} ans (argent d'aujourd'hui)",
     "spendingFromBudget": "Part de votre budget ménager de {{amount}} par mois. Modifiez le budget ou déplacez le curseur pour prévoir un autre montant.",
@@ -6501,6 +6515,7 @@
     "toggleHelp": "Gardez plusieurs vues ouvertes, par ex. l'aperçu du groupe et quelques instruments, et passez de l'une à l'autre sans quitter cet onglet du navigateur. Utilisez + pour ouvrir la vue actuelle dans un nouvel onglet et ↻ pour recharger ses données."
   },
   "retirementReadiness": {
+    "dataNotes": "Notes sur les données",
     "heading": "Préparation à la retraite : test historique de décaissement",
     "description": "Le capital projeté, rejoué sur des séquences historiques de rendements, en argent d'aujourd'hui.",
     "running": "En cours…",

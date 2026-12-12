@@ -2050,7 +2050,6 @@
       "heading": "Key dates in this plan",
       "intro": "From the saved plan and the dates of birth on file, in date order. For information only.",
       "outOfDate": "Inputs have changed since these dates were worked out. The Forecast button updates them.",
-      "jump": "Key dates in this plan",
       "passed": "Date passed",
       "age": "Age {{age}}",
       "ageMonths_one": "Age {{age}} and {{count}} month",
@@ -2264,8 +2263,6 @@
     "forecastButton": "Forecast",
     "future": {
       "planEnd": "Results run to {{year}}, the last year of {{name}}’s plan (age {{age}}, the year before their “Plan until age” of {{until}}). Each person's forecast stops at their own “Plan until age”, and the table ends in the year the last plan ends.",
-      "heading": "See what retirement could look like",
-      "kicker": "Future you",
       "outOfDate": "Inputs have changed since this forecast. Press Forecast to update these results."
     },
     "headroom": {
@@ -2289,9 +2286,26 @@
     "monthlySavingsLabel": "Your monthly pension contribution",
     "monthlySpendingLabel": "Monthly spending in retirement",
     "now": {
-      "description": "Change your pension contributions and spending, then press Forecast to update your retirement outlook.",
       "heading": "Adjust the plan to match your life today",
       "kicker": "Now"
+    },
+    "results": {
+      "income": {
+        "title": "What you'd live on",
+        "summary": "Income in retirement and how your savings change year by year"
+      },
+      "risks": {
+        "title": "What could go wrong",
+        "summary": "Room in the plan, and what happens if something changes"
+      },
+      "dates": {
+        "title": "Key dates",
+        "summary": "When work stops, when each income starts and what else changes"
+      },
+      "check": {
+        "title": "Check the numbers",
+        "summary": "Year-by-year table, assumptions, historical test and official services"
+      }
     },
     "projectedPot": "Projected pot at {{age}} (today's money)",
     "spendingFromBudget": "Starts from your household budget of {{amount}} a month. Change the budget or move the slider to plan a different figure.",
@@ -6494,6 +6508,7 @@
     "toggleHelp": "Keep several views open, e.g. the group overview and a few instruments, and switch between them without leaving this browser tab. Use + to open the current view in a new tab and ↻ to reload its data."
   },
   "retirementReadiness": {
+    "dataNotes": "Data notes",
     "heading": "Retirement readiness: historical drawdown test",
     "description": "The projected pot replayed through historical sequences of returns, in today's money.",
     "running": "Running…",

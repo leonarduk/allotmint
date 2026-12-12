@@ -392,12 +392,14 @@ type Props = {
   ) => void;
   /** Page-level warnings. The simple view shows them under the plan status. */
   notices?: ReactNode;
+  /** True while `owners` is still empty only because it has not loaded. */
+  ownersPending?: boolean;
 };
 
 /* ────────────────────────────────────────────────────────────
  * Component
  * ────────────────────────────────────────────────────────── */
-export function GroupPortfolioView({ slug, owners, onTradeInfo, notices }: Props) {
+export function GroupPortfolioView({ slug, owners, onTradeInfo, notices, ownersPending }: Props) {
   const simpleView = useMenuView() === "simple";
   const showInlinePieLabels = useViewportWidth() >= INLINE_PIE_LABEL_MIN_WIDTH;
   const location = useLocation();
@@ -1290,7 +1292,7 @@ export function GroupPortfolioView({ slug, owners, onTradeInfo, notices }: Props
     <div style={{ marginTop: "1rem" }}>
       {simpleView && planStatus}
       {simpleView && notices}
-      <FirstRunHelpBanner owners={owners} />
+      <FirstRunHelpBanner owners={ownersPending ? null : owners} />
       {/* Fetches only once the portfolio has loaded, never before first paint (#7835). */}
       {isAllPositions && !asOfOverride && (
         <SinceLastVisitDigest slug={slug} accounts={portfolio?.accounts ?? null} />

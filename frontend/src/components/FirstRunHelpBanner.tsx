@@ -52,7 +52,12 @@ function SetupPlanLink({ withIntro }: { withIntro: boolean }) {
  * at the Help page and glossary, which otherwise live behind the Settings menu.
  * It goes once a plan is saved: the plan status carries its links (#12190).
  */
-export function FirstRunHelpBanner({ owners = [] }: { owners?: OwnerSummary[] }) {
+export function FirstRunHelpBanner({
+  owners = [],
+}: {
+  /** Null while the owners are still loading. */
+  owners?: OwnerSummary[] | null;
+}) {
   const { t } = useTranslation();
   const { tabs, disabledTabs } = useConfig();
   const [dismissed, setDismissed] = useState(() =>

@@ -627,6 +627,11 @@ export default function App({ onLogout }: AppProps) {
           <GroupPortfolioView
             slug={portfolioGroupSlug}
             owners={owners}
+            ownersPending={
+              !ownersReq.error &&
+              owners.length === 0 &&
+              (!ownersReq.data || sanitizeOwners(ownersReq.data).length > 0)
+            }
             notices={
               <ComplianceWarnings
                 owners={portfolioComplianceOwners}

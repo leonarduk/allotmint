@@ -130,8 +130,8 @@ describe('FirstRunHelpBanner', () => {
 
   describe('with a saved plan (#12190)', () => {
     const owners = [{ owner: 'alex', full_name: 'Alex', accounts: ['ISA'] }];
-    const renderForOwners = () =>
-      render(<FirstRunHelpBanner owners={owners} />, { wrapper: MemoryRouter });
+    const renderForOwners = (list: typeof owners | null = owners) =>
+      render(<FirstRunHelpBanner owners={list} />, { wrapper: MemoryRouter });
 
     it('is not shown', async () => {
       const read = vi
@@ -140,6 +140,18 @@ describe('FirstRunHelpBanner', () => {
       renderForOwners();
 
       await waitFor(() => expect(read).toHaveBeenCalledWith('alex'));
+      expect(screen.queryByText(title())).not.toBeInTheDocument();
+    });
+
+    it('is not painted while the owners are still loading', async () => {
+      vi.spyOn(api, 'getPensionSettings').mockResolvedValue({
+        retirement_age: 60,
+      });
+      const { rerender } = renderForOwners(null);
+      expect(screen.queryByText(title())).not.toBeInTheDocument();
+
+      rerender(<FirstRunHelpBanner owners={owners} />);
+      await waitFor(() => expect(api.getPensionSettings).toHaveBeenCalled());
       expect(screen.queryByText(title())).not.toBeInTheDocument();
     });
 

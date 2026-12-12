@@ -8,15 +8,16 @@ import { pensionSettingsSaved } from './usePensionSettings';
 
 /**
  * Whether the owner the Dashboard's plan status is shown for has saved any
- * plan inputs (#12190). Null until that is known; false when it cannot be read,
+ * plan inputs (#12190). Null until that is known, including while `owners` is
+ * null (not loaded yet); false when it cannot be read, when there is no owner,
  * or when `enabled` is false and nothing is read.
  */
 export function useHasSavedPlan(
-  owners: OwnerSummary[],
+  owners: OwnerSummary[] | null,
   enabled: boolean
 ): boolean | null {
   const selectedOwner = useContext(RouteContext)?.selectedOwner;
-  const owner = useDefaultOwner(sanitizeOwners(owners), selectedOwner);
+  const owner = useDefaultOwner(sanitizeOwners(owners ?? []), selectedOwner);
   const [known, setKnown] = useState({ owner: '', saved: false });
   useEffect(() => {
     if (!enabled || !owner) return;
@@ -34,6 +35,8 @@ export function useHasSavedPlan(
       current = false;
     };
   }, [owner, enabled]);
-  if (!enabled || !owner) return false;
+  if (!enabled) return false;
+  if (owners === null) return null;
+  if (!owner) return false;
   return known.owner === owner ? known.saved : null;
 }

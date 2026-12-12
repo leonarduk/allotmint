@@ -4,6 +4,8 @@ import { Link } from 'react-router-dom';
 import { getBots, getDataQualityIssuesScan, getDataSources } from '../../api';
 import { botsNeedingAttention, failingFeeds, issueCounts } from './rollup';
 
+type Loaded<T> = { data: T } | { error: string } | null;
+
 function useLoaded<T>(load: () => Promise<T>): Loaded<T> {
   const [state, setState] = useState<Loaded<T>>(null);
   useEffect(() => {

@@ -46,7 +46,6 @@ import {
   moneyAxisProps,
 } from '../lib/chartTheme';
 import PensionIncomeBreakdownTable from './PensionIncomeBreakdownTable';
-import SurvivorWhatIf from './SurvivorWhatIf';
 import EstateNote from './EstateNote';
 import HowWorkedOut from './HowWorkedOut';
 import SeverityNote, { type NoteLevel } from './SeverityNote';
@@ -165,17 +164,6 @@ export default function CombinedPensionCashflow({
           ))}
         </div>
       </details>
-      {people.length > 1 && (
-        <SurvivorWhatIf
-          people={people}
-          targetAnnual={targetAnnual}
-          budget={budget}
-          isas={isas}
-          drawdown={drawdown}
-          savingsGrowthPct={savingsGrowthPct}
-          formatMoney={formatMoney}
-        />
-      )}
       {people.length > 1 &&
         people.map((person, index) => {
           const income = retirementYearIncome(rows, index);

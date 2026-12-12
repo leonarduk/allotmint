@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
-import type { CashTransactionType } from "../api";
+import type { CashKind, CashTransactionType } from "../api";
 import {
   closeAccount,
   createCashTransaction,
@@ -35,7 +35,7 @@ import { rememberOwner } from "../utils/owners";
 import { useDemoReadOnly } from "../hooks/useDemoReadOnly";
 import { useReportingCurrency } from "../hooks/useReportingCurrency";
 import type { Account, Holding, OwnerSummary, Portfolio, Transaction } from "../types";
-import { accountLabel } from "../utils/accountTypes";
+import { accountLabel, isAdultIsaAccount, pensionAccountKind } from "../utils/accountTypes";
 import { money } from "../lib/money";
 import { transactionUnits } from "../lib/transactionQuantity";
 import { downloadCsvText } from "../utils/downloadCsvText";
@@ -44,12 +44,24 @@ import { Link } from "react-router-dom";
 import { accountPagePath } from "../routes/registry";
 
 const CASH_TYPES: CashTransactionType[] = ["DEPOSIT", "WITHDRAWAL", "INTEREST", "FEES", "DIVIDEND"];
+const ISA_DEPOSIT_KINDS: CashKind[] = ["isa_subscription", "isa_transfer_in"];
+const PENSION_DEPOSIT_KINDS: CashKind[] = [
+  "personal_contribution",
+  "tax_relief",
+  "employer_contribution",
+  "transfer_in",
+];
 const FIELD = "w-full rounded border border-gray-700 bg-gray-800 p-2 text-white";
 const BUTTON =
   "rounded btn-outline px-3 py-1 text-sm disabled:cursor-not-allowed disabled:opacity-50";
 const CARD = "mb-6 rounded-lg border border-[var(--surface-card-border)] bg-[var(--surface-card-bg)] p-4";
 
 const isCashIsa = (account: Account) => account.isa_kind === "cash";
+/** The kinds a deposit into this account can be given; none for other accounts (#12197). */
+const depositKinds = (account: Account): CashKind[] => {
+  if (isAdultIsaAccount(account.account_type)) return ISA_DEPOSIT_KINDS;
+  return pensionAccountKind(account.account_type) === "defined-contribution" ? PENSION_DEPOSIT_KINDS : [];
+};
 const isForeign = (account: Account) => !isSterling(accountCurrency(account));
 // A ledger write rebuilds the account file with an upper-cased `account_type`,
 // so account ids are compared ignoring case.
@@ -75,6 +87,8 @@ type TransactionDraft = Pick<TransactionFormValues, "date" | "ticker" | "units" 
   type: string;
   amount: string;
   note: string;
+  /** A cash kind, or "" to leave it unset (the stored one is kept on edit). */
+  kind: string;
 };
 
 /** Trade fields are shown for a buy or sell, and for any untyped row. */
@@ -96,6 +110,7 @@ function createDraft(row?: Transaction | null): TransactionDraft {
     price: values.price,
     fees: values.fees,
     note: values.reason,
+    kind: row?.kind ?? "",
   };
 }
 
@@ -135,7 +150,8 @@ async function saveTransaction(
     else await createTransaction(trade);
     return;
   }
-  const update = { owner, account, date: draft.date, reason: note, ...kept };
+  const kind = draft.type === "DEPOSIT" && draft.kind ? { kind: draft.kind as CashKind } : {};
+  const update = { owner, account, date: draft.date, reason: note, ...kept, ...kind };
   if (rowId && hasNoAmount(row)) {
     await updateCashTransaction(rowId, update);
     return;
@@ -153,6 +169,7 @@ async function saveTransaction(
     type: draft.type as CashTransactionType,
     amount_minor: amountMinor,
     reason: note,
+    ...kind,
   });
 }
 
@@ -184,6 +201,7 @@ function TransactionForm({ owner, account, row, onSaved, onCancel }: Transaction
   const lockedType = row && !editingTrade && !untyped ? (row.type ?? "") : null;
   // A cash ISA earns interest; it holds nothing that could pay a dividend.
   const cashTypes = cashOnly ? CASH_TYPES.filter((type) => type !== "DIVIDEND") : CASH_TYPES;
+  const kinds = depositKinds(account);
   const [draft, setDraft] = useState<TransactionDraft>(() => createDraft(row));
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -299,6 +317,27 @@ function TransactionForm({ owner, account, row, onSaved, onCancel }: Transaction
           </div>
         )}
       </div>
+      {kinds.length > 0 && draft.type === "DEPOSIT" && (
+        <div>
+          <label htmlFor={field("tx-kind")} className="mb-1 block text-sm text-[var(--surface-muted-color)]">
+            {t("accountManagement.kind")}
+          </label>
+          <select
+            id={field("tx-kind")}
+            value={draft.kind}
+            onChange={(event) => update({ kind: event.target.value })}
+            className={FIELD}
+          >
+            <option value="">{t("accountManagement.kindUnset")}</option>
+            {kinds.map((kind) => (
+              <option key={kind} value={kind}>
+                {t(`accountManagement.kinds.${kind}`)}
+              </option>
+            ))}
+          </select>
+          <p className="mt-1 text-xs text-[var(--surface-muted-color)]">{t("accountManagement.kindHint")}</p>
+        </div>
+      )}
       <div>
         <label htmlFor={field("tx-reason")} className="mb-1 block text-sm text-[var(--surface-muted-color)]">
           {t("accountManagement.reason")}

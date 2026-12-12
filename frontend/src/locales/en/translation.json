@@ -107,6 +107,17 @@
       "FEES": "Fees",
       "DIVIDEND": "Dividend"
     },
+    "kind": "Kind",
+    "kindUnset": "Not set (worked out from the reason)",
+    "kindHint": "Say what this deposit is. An ISA transfer in does not count towards the annual subscription allowance.",
+    "kinds": {
+      "isa_subscription": "ISA subscription (new money)",
+      "isa_transfer_in": "ISA transfer in (from another ISA)",
+      "personal_contribution": "Personal contribution",
+      "tax_relief": "Tax relief",
+      "employer_contribution": "Employer contribution",
+      "transfer_in": "Transfer in (from another pension)"
+    },
     "amountRequired": "Enter an amount greater than zero.",
     "reasonRequired": "Add a reason for this transaction.",
     "fees": "Fees (£)",

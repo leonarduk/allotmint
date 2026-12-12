@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any, Dict, Iterable, Iterator, List, Literal, Mapping, Optional, Tuple, get_args
 
 from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Query, Request, UploadFile
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from pydantic_core import PydanticCustomError
 
 from backend import importers
@@ -67,7 +67,7 @@ from backend.common.accounts_store import (
 )
 from backend.common.admin import is_admin_identity
 from backend.common.authz import ensure_owner_access
-from backend.common.cash_kind import classify_cash_kind
+from backend.common.cash_kind import CASH_KINDS, classify_cash_kind
 from backend.common.cash_tickers import is_cash_ticker
 from backend.common.core_optional import require_core
 from backend.common.cost_basis_import import (
@@ -418,6 +418,16 @@ def _reject_generated_ledger_fields(data: Any) -> Any:
     return data
 
 
+def _check_cash_kind(kind: Optional[str]) -> Optional[str]:
+    """Reject a ``kind`` outside :data:`CASH_KINDS`; blank means "not given" (#12197)."""
+    if kind is None or not kind.strip():
+        return None
+    cleaned = kind.strip()
+    if cleaned not in CASH_KINDS:
+        raise PydanticCustomError("cash_kind", f"kind must be one of: {', '.join(sorted(CASH_KINDS))}")
+    return cleaned
+
+
 class TransactionCreate(BaseModel):
     owner: str
     account: str
@@ -437,15 +447,25 @@ class TransactionCreate(BaseModel):
     comments: Optional[str] = None
     reason: Optional[str] = None
     external_id: Optional[str] = None
+    # What a cash movement is (backend.common.cash_kind.CASH_KINDS). Cash rows
+    # only; omitted keeps the comment-rule fallback (#12197).
+    kind: Optional[str] = None
 
     @model_validator(mode="before")
     @classmethod
     def _reject_generated_fields(cls, data: Any) -> Any:
         return _reject_generated_ledger_fields(data)
 
+    @field_validator("kind")
+    @classmethod
+    def _valid_kind(cls, value: Optional[str]) -> Optional[str]:
+        return _check_cash_kind(value)
+
     @model_validator(mode="after")
     def _check_fee_breakdown(self) -> "TransactionCreate":
         _raise_on_breakdown_error(self.fees, self.stamp_duty, self.fx_charge)
+        if self.kind and self.type in get_args(ManualTradeType):
+            raise PydanticCustomError("cash_kind", "kind applies to cash transactions only")
         return self
 
 
@@ -490,11 +510,18 @@ class TransactionUpdate(BaseModel):
     comments: Optional[str] = None
     reason: Optional[str] = None
     external_id: Optional[str] = None
+    # Set or change a cash row's kind; omitted keeps the stored one (#12197).
+    kind: Optional[str] = None
 
     @model_validator(mode="before")
     @classmethod
     def _reject_generated_fields(cls, data: Any) -> Any:
         return _reject_generated_ledger_fields(data)
+
+    @field_validator("kind")
+    @classmethod
+    def _valid_kind(cls, value: Optional[str]) -> Optional[str]:
+        return _check_cash_kind(value)
 
     @model_validator(mode="after")
     def _check_fee_breakdown(self) -> "TransactionUpdate":
@@ -761,6 +788,8 @@ def _scope_update_to_type(existing: Mapping[str, object], update: Mapping[str, o
             raise HTTPException(status_code=422, detail=f"{', '.join(missing)} required to edit a trade")
         # As on create, a trade never takes ``amount_minor`` from the body: the
         # holdings rebuild would read it as the settled cash.
+        if update.get("kind"):
+            raise HTTPException(status_code=422, detail="kind applies to cash transactions only")
         return {key: value for key, value in update.items() if key != "amount_minor"}
 
     scoped = {key: value for key, value in update.items() if key not in _TRADE_SHAPE_FIELDS}
@@ -1150,9 +1179,12 @@ def _validate_create_shape(tx_data: Dict[str, Any]) -> None:
         if not tx_data.get("ticker"):
             raise HTTPException(status_code=400, detail="ticker is required")
         tx_data.pop("amount_minor", None)
+        tx_data.pop("kind", None)
         return
     if not tx_data.get("amount_minor"):
         raise HTTPException(status_code=400, detail="amount_minor is required for a cash transaction")
+    if not tx_data.get("kind"):
+        tx_data.pop("kind", None)
     for field in _TRADE_ONLY_FIELDS:
         tx_data.pop(field, None)
     if not tx_data.get("ticker"):

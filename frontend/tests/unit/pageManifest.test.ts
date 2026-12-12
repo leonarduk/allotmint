@@ -63,6 +63,8 @@ describe('page manifest', () => {
     // Unknown segments are flagged not-found, never mapped to another page (#12200).
     expect(deriveRouteFromPathname('/totally-unknown').notFound).toBe(true);
     expect(isUnknownRoute('/totally-unknown')).toBe(true);
+    // Ticker-like slugs no longer fall through to Movers.
+    expect(isUnknownRoute('/MSFT')).toBe(true);
     expect(isUnknownRoute('/movers')).toBe(false);
     expect(isUnknownRoute('/rebalance')).toBe(false);
     expect(isUnknownRoute('/')).toBe(false);

@@ -144,9 +144,10 @@ function ContributionGap({
   const { t } = useTranslation();
   const { tabs, disabledTabs } = useConfig();
   const { owner, account } = gap;
-  // With no pension account known, Accounts opens on the person alone.
-  const accountPath = account
-    ? accountPagePath(owner, account)
+  // With no pension account known, Accounts opens on the person with no form:
+  // it would preset whichever account comes first, such as an ISA.
+  const recordPath = account
+    ? `${accountPagePath(owner, account)}&${ADD_TRANSACTION_QUERY}`
     : ownerPath('/accounts', owner);
   return (
     <>
@@ -156,10 +157,7 @@ function ContributionGap({
         planned: formatPlanMoney(gap.planned),
       })}{' '}
       {isModeEnabled('accounts', tabs, disabledTabs) && (
-        <Link
-          to={`${accountPath}&${ADD_TRANSACTION_QUERY}`}
-          className={`${linkClass} mr-2`}
-        >
+        <Link to={recordPath} className={`${linkClass} mr-2`}>
           {t('planStatus.links.recordContribution')}
         </Link>
       )}
@@ -518,7 +516,9 @@ export function PlanStatusView({
         </Link>
         <GapLink
           to={
-            where === 'forecast' ? '#retirement-readiness-heading' : forecastPath
+            where === 'forecast'
+              ? '#retirement-readiness-heading'
+              : forecastPath
           }
           where={where}
         >

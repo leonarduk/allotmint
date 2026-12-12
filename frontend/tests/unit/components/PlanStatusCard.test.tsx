@@ -247,7 +247,8 @@ describe('plan status (#12071)', () => {
     expect(
       gap.getAllByRole('link').map((link) => link.getAttribute('href'))
     ).toEqual([
-      '/accounts?owner=alex&add=transaction',
+      // No pension account is recorded, so no account is preset for them.
+      '/accounts?owner=alex',
       '/pension/forecast?owner=alex#planned-contribution',
     ]);
     // Information only: nothing tells the reader what to do.
@@ -346,6 +347,26 @@ describe('plan status (#12071)', () => {
           parts_gbp: null,
         }),
       })
+    );
+  });
+
+  it('presets the pension account a contribution is recorded in (#12187)', async () => {
+    api.getPortfolio.mockResolvedValue({
+      accounts: [
+        { account_type: 'isa', holdings: [] },
+        { account_type: 'sipp', holdings: [] },
+      ],
+    });
+    await renderDashboardCard();
+
+    expect(
+      screen.getByRole('link', {
+        name: 'Record what was paid in',
+        hidden: true,
+      })
+    ).toHaveAttribute(
+      'href',
+      '/accounts?owner=alex&account=sipp&add=transaction'
     );
   });
 

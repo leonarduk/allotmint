@@ -488,7 +488,7 @@ test.describe('public route smoke coverage', () => {
       if (route.assertion.kind === 'mode') {
         const marker = getActiveRouteMarker(page);
         await expect(marker).toHaveAttribute('data-mode', route.assertion.mode);
-        await expect(marker).toHaveAttribute('data-pathname', target.pathname);
+        await expect(marker).toHaveAttribute('data-pathname', expectedUrl.pathname);
       } else if (route.assertion.kind === 'heading') {
         await expect(
           page.getByRole('heading', {

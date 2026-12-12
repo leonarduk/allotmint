@@ -154,6 +154,23 @@ describe('DataFreshness', () => {
     expect(within(fresh).queryByText(/\(balance\)/)).toBeNull();
   });
 
+  it('asks about a foreign account in its own currency', async () => {
+    const user = userEvent.setup();
+    const dollars = {
+      ...accounts[1],
+      currency: 'USD',
+      value_estimate_gbp: 80,
+      holdings: [{ ticker: 'CASH.USD', units: 100, market_value_gbp: 80 }],
+    } as Account;
+    renderList([dollars]);
+
+    await askAboutSipp(user);
+
+    expect(await row('alice:sipp')).toHaveTextContent(
+      'Recorded balance: $100.00.'
+    );
+  });
+
   it('stores nothing when the confirmation is cancelled', async () => {
     const user = userEvent.setup();
     renderList();

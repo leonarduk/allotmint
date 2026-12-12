@@ -4,10 +4,7 @@ import { Link, useLocation } from 'react-router-dom';
 
 import { useConfig } from '../ConfigContext';
 import { useAccountLinks } from '../hooks/useAccountLinks';
-import {
-  useBalanceChecks,
-  withBalanceChecks,
-} from '../hooks/useBalanceChecks';
+import { useBalanceChecks, withBalanceChecks } from '../hooks/useBalanceChecks';
 import { localDateISO } from '../lib/date';
 import { money } from '../lib/money';
 import {
@@ -23,6 +20,7 @@ import {
 import tableStyles from '../styles/table.module.css';
 import type { Account } from '../types';
 import { accountLabel } from '../utils/accountTypes';
+import { accountCurrency, isSterling, nativeCash } from './accountFormFields';
 
 const MUTED = { color: 'var(--surface-muted-color)' };
 const CELL = tableStyles.cell;
@@ -67,6 +65,21 @@ type RowProps = {
 const ACTION = 'ml-2 text-xs underline';
 
 /**
+ * The recorded balance as the provider would show it: a non-sterling account's
+ * cash in its own currency (#11662), with anything else it holds in pounds.
+ */
+function recordedBalance(account: Account): string {
+  const currency = accountCurrency(account);
+  if (isSterling(currency)) return money(account.value_estimate_gbp);
+  const cash = money(nativeCash(account), currency);
+  const cashGbp = (account.holdings ?? [])
+    .filter((h) => h.ticker?.toUpperCase() === `CASH.${currency}`)
+    .reduce((sum, h) => sum + (h.market_value_gbp ?? 0), 0);
+  const rest = account.value_estimate_gbp - cashGbp;
+  return Math.abs(rest) < 0.005 ? cash : `${cash} + ${money(rest)}`;
+}
+
+/**
  * "Balance checked today" (#12183): shows the recorded balance, and stores
  * today's date once the user says it matches the provider.
  */
@@ -99,7 +112,7 @@ function BalanceCheck({ row, name, onConfirm }: Omit<RowProps, 'links'>) {
   return (
     <span className="mt-1 block text-xs">
       {t('dataFreshness.balanceQuestion', {
-        amount: money(row.account.value_estimate_gbp),
+        amount: recordedBalance(row.account),
       })}
       <button
         type="button"

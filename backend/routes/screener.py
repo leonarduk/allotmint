@@ -344,6 +344,18 @@ def _apply_rank(rows: List[dict]) -> None:
         row["rank"] = i
 
 
+@router.get("/available")
+def screener_available() -> Dict[str, bool]:
+    """Capability probe: 200 when the screener is installed, 402 when gated.
+
+    Lets the UI learn availability without sending an empty ``tickers`` list
+    to ``/screener`` (which answers 400 and logs a spurious error, #12210).
+    """
+
+    require_core(screen, "Screener")
+    return {"available": True}
+
+
 @router.get("/", response_model=List[RankedFundamentals])
 def screener(
     background_tasks: BackgroundTasks,

@@ -5,6 +5,7 @@ import {
   savingsOutlook,
   settledAmount,
   type CashflowRow,
+  type CashflowStatus,
 } from '@/utils/pensionCashflow';
 
 function rows(balances: number[], spending = 30000): CashflowRow[] {
@@ -17,6 +18,7 @@ function rows(balances: number[], spending = 30000): CashflowRow[] {
         savingsUsed: 0,
         pensionPot: 0,
         drawablePot: 0,
+        people: [] as CashflowRow['people'],
       }) as CashflowRow
   );
 }
@@ -55,6 +57,7 @@ describe('savingsOutlook margin (#11886)', () => {
             savingsUsed: 0,
             pensionPot: 0,
             drawablePot: 0,
+            people: [] as CashflowRow['people'],
           }) as CashflowRow
       );
     expect(savingsOutlook(unknown([100, 0.4]))!.thin).toBe(true);
@@ -71,7 +74,8 @@ describe('savingsOutlook with pension pots (#12119)', () => {
     year: number,
     balance: number,
     drawablePot: number,
-    locked = 0
+    locked = 0,
+    status: CashflowStatus = 'retired'
   ) =>
     ({
       year,
@@ -80,6 +84,7 @@ describe('savingsOutlook with pension pots (#12119)', () => {
       savingsUsed: 10000,
       drawablePot,
       pensionPot: drawablePot + locked,
+      people: [{ status }],
     }) as CashflowRow;
 
   it('counts drawable pots towards the margin', () => {
@@ -96,11 +101,37 @@ describe('savingsOutlook with pension pots (#12119)', () => {
 
   it('does not count pots that cannot be drawn yet', () => {
     const o = savingsOutlook([
-      row(2040, 500, 0, 400000),
-      row(2041, 20000, 400000),
+      row(2040, 50000, 0, 400000),
+      row(2041, 500, 0, 400000),
+      row(2042, 20000, 400000),
     ])!;
     expect(o.thin).toBe(true);
-    expect(o.lowestMoney.locked).toBe(400000);
+    expect(o.lowestMoney?.locked).toBe(400000);
+  });
+
+  it('measures a working household from the first retirement (#12184)', () => {
+    const o = savingsOutlook([
+      row(2040, 500, 0, 400000, 'working'),
+      row(2041, 2000, 0, 420000, 'working'),
+      row(2042, 1000, 440000),
+      row(2043, 0, 430000),
+    ])!;
+    expect(o.thin).toBe(false);
+    expect(o.lowestMoney).toBeNull();
+  });
+
+  it('still warns when a plan is tight after retirement (#12184)', () => {
+    const o = savingsOutlook([
+      row(2040, 50000, 0, 1000, 'working'),
+      row(2041, 0, 1000),
+    ])!;
+    expect(o.thin).toBe(true);
+    expect(o.lowestMoney?.year).toBe(2041);
+  });
+
+  it('names no lowest point for a retired household that only gains', () => {
+    const o = savingsOutlook([row(2040, 1000, 1000), row(2041, 9000, 1000)])!;
+    expect(o.lowestMoney).toBeNull();
   });
 
   it('does not call savings used up when they are refilled later', () => {

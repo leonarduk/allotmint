@@ -22,6 +22,8 @@ export function whatIfOutcomeText(
   }
   let key = usedUpYear === null ? 'lasts' : 'usedUp';
   if (thin) key = 'thin';
+  // No least figure to name when the plan never gets tighter than it starts.
+  if (lowest === null) key = `${key}Left`;
   return t(`pensionForecast.compare.${key}`, {
     year: usedUpYear,
     lowest: formatMoney(lowest ?? 0),

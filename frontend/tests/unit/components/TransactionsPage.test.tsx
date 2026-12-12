@@ -19,6 +19,9 @@ import surface from '@/styles/surface.module.css';
 // needs a router context.
 const render = (ui: ReactElement) => rtlRender(ui, { wrapper: MemoryRouter });
 
+const { download } = vi.hoisted(() => ({ download: vi.fn() }));
+vi.mock('@/utils/downloadCsvText', () => ({ downloadCsvText: download }));
+
 const {
   getTransactionsMock,
   getManualHoldingsMock,
@@ -95,6 +98,45 @@ describe('generated interest in the ledger (#11617)', () => {
 
     expect(badge).toHaveAttribute('title', expect.stringContaining('2024-01'));
     expect(screen.getAllByText(/Generated ·/)).toHaveLength(1);
+  });
+});
+
+describe('one ledger: ticker filter, sort and export (#12198)', () => {
+  const owners = [
+    { owner: 'alex', full_name: 'Alex Example', accounts: ['isa'] },
+    { owner: 'sam', full_name: 'Sam Example', accounts: ['sipp'] },
+  ];
+
+  it('filters by ticker without another request and exports only what is shown', async () => {
+    const user = userEvent.setup();
+    render(<TransactionsPage owners={owners} />);
+    await screen.findByText('MSFT');
+    const calls = getTransactionsMock.mock.calls.length;
+
+    await user.type(screen.getByLabelText(/ticker/i), 'msft');
+
+    expect(screen.queryByText('PFE')).not.toBeInTheDocument();
+    expect(screen.getByText('MSFT')).toBeInTheDocument();
+    expect(getTransactionsMock.mock.calls.length).toBe(calls);
+
+    await user.click(screen.getByRole('button', { name: /export csv/i }));
+    const csv = download.mock.calls.at(-1)?.[0] as string;
+    expect(csv.split('\r\n')).toHaveLength(2);
+    expect(csv).toContain('MSFT');
+    expect(csv).not.toContain('PFE');
+  });
+
+  it('sorts by amount when the column heading is chosen', async () => {
+    const user = userEvent.setup();
+    render(<TransactionsPage owners={owners} />);
+    await screen.findByText('MSFT');
+
+    const firstTicker = () =>
+      within(screen.getAllByRole('row')[1]).getAllByRole('link')[1].textContent;
+    await user.click(screen.getByRole('button', { name: 'Amount' }));
+    expect(firstTicker()).toBe('MSFT'); // 200.00, largest first
+    await user.click(screen.getByRole('button', { name: /Amount/ }));
+    expect(firstTicker()).toBe('PFE'); // 100.00, smallest first
   });
 });
 
@@ -352,7 +394,7 @@ describe('TransactionsPage', () => {
     const row = (await screen.findByText('MSFT')).closest('tr') as HTMLElement;
     expect(within(row).getByRole('link', { name: 'Edit in Accounts' })).toHaveAttribute(
       'href',
-      '/accounts?owner=sam&account=sipp'
+      '/accounts?owner=sam&account=sipp&tx=sam%3Asipp%3A1'
     );
     expect(screen.queryByRole('button', { name: /add|edit|delete|apply/i })).toBeNull();
     expect(screen.queryByRole('checkbox')).toBeNull();

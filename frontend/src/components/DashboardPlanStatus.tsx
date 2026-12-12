@@ -63,5 +63,12 @@ export default function DashboardPlanStatus({ portfolioAccounts }: Props) {
     };
   }, [saved]);
   if (owners !== null && owners.length === 0) return null;
-  return <PlanStatusView state={state} gaps={gaps} where="dashboard" />;
+  return (
+    <PlanStatusView
+      state={state}
+      gaps={gaps}
+      where="dashboard"
+      owner={owner || undefined}
+    />
+  );
 }

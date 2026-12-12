@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useEffect } from "react";
@@ -14,6 +15,11 @@ import type { InstrumentSummary, Portfolio } from "@/types";
 // transform of App's eager imports isn't charged to whichever test first
 // re-imports App after vi.resetModules() (see App.familyMvpRedirect.test.tsx).
 import "@/App";
+
+function LocationDisplay() {
+  const { pathname } = useLocation();
+  return <div data-testid="location-display">{pathname}</div>;
+}
 
 const mockTradingSignals = vi.fn();
 const mockComplianceWarnings = vi.fn();
@@ -46,7 +52,7 @@ const makeConfigValue = (overrides: Record<string, unknown> = {}) => ({
     movers: true, instrumentadmin: true, dataadmin: true, virtual: true,
     support: true, settings: true, pension: true, reports: true,
     scenario: true, research: true, alerts: true, alertsettings: true,
-    profile: false, trail: false, taxtools: false, "trade-compliance": false,
+    profile: false, taxtools: false, "trade-compliance": false,
   },
   reportingCurrency: "GBP",
   refreshConfig: vi.fn(),
@@ -88,12 +94,15 @@ describe("App", () => {
     async (entry, expectedSlug, expectedComplianceOwners, expectedUrl, expectedNavigationCount) => {
       const mockGetPortfolio = vi.fn();
       vi.doMock("@/components/GroupPortfolioView", () => ({
-        GroupPortfolioView: ({ slug }: { slug: string }) => {
+        GroupPortfolioView: ({ slug, notices }: { slug: string; notices?: ReactNode }) => {
           const location = useLocation();
           return (
-            <div data-testid="group-portfolio-view">
-              {slug}|{location.pathname}{location.search}
-            </div>
+            <>
+              {notices}
+              <div data-testid="group-portfolio-view">
+                {slug}|{location.pathname}{location.search}
+              </div>
+            </>
           );
         },
       }));
@@ -172,7 +181,9 @@ describe("App", () => {
     });
 
     vi.doMock("@/components/GroupPortfolioView", () => ({
-      GroupPortfolioView: () => <div data-testid="group-portfolio-view" />,
+      GroupPortfolioView: ({ notices }: { notices?: ReactNode }) => (
+        <div data-testid="group-portfolio-view">{notices}</div>
+      ),
     }));
 
     vi.doMock("@/api", async () => {
@@ -956,6 +967,33 @@ describe("App", () => {
     expect(await screen.findByTestId("asset-mix-tab")).toHaveTextContent(entry);
   });
 
+  it.each([true, false])(
+    "sends the retired /trail URL to the Dashboard (family MVP %s, #12194)",
+    async (familyMvpEnabled) => {
+      vi.doMock("@/api", async () => ({
+        ...(await vi.importActual<typeof import("@/api")>("@/api")),
+        getOwners: vi.fn().mockResolvedValue([]),
+        getGroups: vi.fn().mockResolvedValue([]),
+      }));
+      const { default: App } = await import("@/App");
+      const { configContext } = await import("@/ConfigContext");
+      const router = createMemoryRouter(
+        [{ path: "*", element: <App /> }],
+        { initialEntries: ["/trail"] },
+      );
+
+      render(
+        <configContext.Provider value={makeConfigValue({ familyMvpEnabled })}>
+          <RouterProvider router={router} />
+        </configContext.Provider>,
+      );
+
+      await waitFor(() => expect(router.state.location.pathname).toBe("/"));
+      await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+      expect(router.state.location.pathname).toBe("/");
+    },
+  );
+
   it("opens an advanced page from its URL while the menu is simple (#12077)", async () => {
     vi.doMock("@/pages/ScenarioTester", () => ({
       default: () => <div data-testid="scenario-page" />,
@@ -1077,9 +1115,28 @@ describe("App", () => {
 
     expect(screen.queryByRole("link", { name: /movers/i })).toBeNull();
     expect(
-      await screen.findByText("This feature isn't enabled for this application."),
+      await screen.findByText("This page is switched off for this application."),
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Return home" })).toBeInTheDocument();
+  });
+
+  it("shows a not-found page and keeps the URL for an unknown path (#12200)", async () => {
+    const { default: App } = await import("@/App");
+    const { configContext } = await import("@/ConfigContext");
+
+    render(
+      <configContext.Provider value={makeConfigValue()}>
+        <MemoryRouter initialEntries={["/zzz-not-a-page"]}>
+          <App />
+          <LocationDisplay />
+        </MemoryRouter>
+      </configContext.Provider>,
+    );
+
+    expect(await screen.findByTestId("not-found-page")).toHaveTextContent(
+      "There's no page at /zzz-not-a-page",
+    );
+    expect(screen.getByTestId("location-display")).toHaveTextContent("/zzz-not-a-page");
   });
 
   it("keeps unknown research owner slugs without redirecting", async () => {

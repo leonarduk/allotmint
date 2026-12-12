@@ -26,8 +26,9 @@ Hard rules:
   FACTS. Quote those numbers exactly; never recompute or round them differently.
 - When the retirement_verdict fact is not null, add one sentence saying how the
   retirement plan's savings verdict moved since its "since" date (the year the
-  savings last to or run out, and the lowest balance) and the parts of the
-  change in the lowest balance (time, ledger = contributions and withdrawals,
+  money lasts to or the savings run out, and the money that can be drawn from
+  pension pots and savings at the lowest point) and the parts of the change in
+  that money (time, ledger = contributions and withdrawals,
   markets, spending, assumptions, unexplained). State it; never judge it.
 - Use tools only to evaluate the plan's review triggers and assumptions. You
   can only read data; you cannot change anything.

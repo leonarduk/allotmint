@@ -35,8 +35,9 @@ from backend.common.accounts_store import LocalAccountsStore, S3AccountsStore
 from backend.common.allocation_policy import POLICY_KEY, parse_policy
 from backend.common.conditional_store import PreconditionFailed
 from backend.common.investment_plan import PLAN_DOCUMENTS, parse_plan
+from backend.common.pension_settings import NOTE_KEY as PLAN_NOTE_KEY
 from backend.common.pension_settings import SETTINGS_KEY as PENSION_SETTINGS_KEY
-from backend.common.pension_settings import PensionForecastSettings
+from backend.common.pension_settings import PensionForecastSettings, PlanNote
 from backend.common.pension_snapshots import snapshots_storage
 from backend.common.storage import FileJSONStorage, JSONStorage
 from backend.common.user_config import validate_stored_user_config
@@ -298,6 +299,9 @@ def _validate_settings(owner: str, document: Any) -> Optional[str]:
     pension = model_problem(PensionForecastSettings, document.get(PENSION_SETTINGS_KEY) or {})
     if pension:
         return f"{PENSION_SETTINGS_KEY}: {pension}"
+    note = document.get(PLAN_NOTE_KEY)
+    if note is not None and (problem := model_problem(PlanNote, note)):
+        return f"{PLAN_NOTE_KEY}: {problem}"
     if policy is not None and (problem := parse_problem(lambda: parse_policy(policy), "allocation policy")):
         return f"{POLICY_KEY}: {problem}"
     return parse_problem(lambda: validate_stored_user_config(document), "settings document")

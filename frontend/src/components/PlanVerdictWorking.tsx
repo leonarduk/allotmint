@@ -1,6 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { localDateISO } from '../lib/date';
-import { formatPlanMoney } from '../lib/savingsVerdictText';
+import {
+  formatPlanMoney,
+  formatProjectedMoney,
+  savingsVerdictDetail,
+} from '../lib/savingsVerdictText';
 import type { AccountInput } from '../utils/accountInputs';
 import { accountLabel } from '../utils/accountTypes';
 import {
@@ -322,8 +326,12 @@ export default function PlanVerdictWorking({
       ? [t('howWorkedOut.verdict.stepTodaysMoney', { pct: inflation })]
       : []),
   ];
+  const detail = savingsVerdictDetail(t, verdict.rows, formatProjectedMoney);
   return (
     <>
+      {detail.length > 0 && (
+        <p data-testid="verdict-detail">{detail.join(' ')}</p>
+      )}
       <WorkingSteps steps={steps} />
       <HouseholdInputs plan={plan} />
       {plan.people.map((person) => (

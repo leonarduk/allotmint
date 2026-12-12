@@ -9,7 +9,7 @@ const api = vi.hoisted(() => ({
   getPensionProfile: vi.fn(),
   getRetirementReadinessLatest: vi.fn(),
   getRetirementReadinessHistory: vi.fn(),
-  getTransactions: vi.fn(),
+  getLatestTransactionDates: vi.fn(),
   getBotRuns: vi.fn(),
 }));
 
@@ -31,7 +31,7 @@ describe('plan gaps and the shared portfolio loader (#12122)', () => {
     api.getPensionProfile.mockResolvedValue({});
     api.getRetirementReadinessLatest.mockResolvedValue(null);
     api.getRetirementReadinessHistory.mockResolvedValue([]);
-    api.getTransactions.mockResolvedValue([]);
+    api.getLatestTransactionDates.mockResolvedValue({});
     api.getBotRuns.mockResolvedValue([]);
     shared.mockReset();
     shared.mockResolvedValue({ accounts: [] });

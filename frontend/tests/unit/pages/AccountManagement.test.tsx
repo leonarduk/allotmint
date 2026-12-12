@@ -195,6 +195,17 @@ describe("Account management page", () => {
     expect(screen.getByText(/monthly top up/)).toBeVisible();
   });
 
+  it("keeps an opened transactions section open when the account is switched", async () => {
+    const user = userEvent.setup();
+    renderPage("/accounts?owner=alice&account=isa-2");
+    await openTransactions(user);
+
+    await user.click(screen.getByRole("link", { name: /Rainy day/ }));
+    await user.click(screen.getByRole("link", { name: /Main ISA/ }));
+
+    expect(screen.getByRole("button", { name: "Transactions" })).toHaveAttribute("aria-expanded", "true");
+  });
+
   it("lists household users, their accounts and the selected account's transactions", async () => {
     renderPage();
 
@@ -439,6 +450,18 @@ describe("Account management page", () => {
     const form = screen.getByRole("combobox", { name: "Type" });
     const table = screen.getByRole("table");
     expect(form.compareDocumentPosition(table) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("exports without opening the collapsed transactions section", async () => {
+    const user = userEvent.setup();
+    vi.mocked(api.exportTransactionsCsv).mockResolvedValue("date,type\r\n");
+    renderPage();
+    await screen.findByText(/monthly top up/);
+
+    await user.click(screen.getByRole("button", { name: "Export CSV" }));
+
+    expect(api.exportTransactionsCsv).toHaveBeenCalledWith("alice", "isa");
+    expect(screen.getByRole("button", { name: "Transactions" })).toHaveAttribute("aria-expanded", "false");
   });
 
   it("exports the selected account's transactions", async () => {

@@ -27,7 +27,7 @@ export function CollapsibleSection(props: CollapsibleSectionProps) {
   const [ownOpen, setOwnOpen] = useState(defaultOpen);
   const open = controlledOpen ?? ownOpen;
   const toggle = () => {
-    setOwnOpen(!open);
+    if (controlledOpen === undefined) setOwnOpen(!open);
     onOpenChange?.(!open);
   };
   const bodyId = useId();

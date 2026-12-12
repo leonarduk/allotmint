@@ -1,5 +1,5 @@
 import '@/setupTests';
-import { fireEvent, render, waitFor } from '@testing-library/react';
+import { fireEvent, render, waitFor, within } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { I18nextProvider, initReactI18next } from 'react-i18next';
 import { createInstance } from 'i18next';
@@ -685,14 +685,22 @@ describe('CombinedPensionCashflow single-person household', () => {
   });
 
   describe('savings verdict (#11869)', () => {
-    it('says the savings last and gives their lowest balance', () => {
+    it('gives the end figure, with the lowest point in the working', () => {
       const text = cashflowText([person({ drawdown: 30000 })], {
         currentMonthly: 1000,
         startingSavings: 500000,
         targetAnnual: 6000,
       });
       expect(text).toContain('the money lasts to');
-      expect(text).toContain('The lowest point is the end of the plan');
+      expect(text).toContain('is left.');
+      expect(text).not.toContain('lowest point');
+      const card = within(document.body).getByTestId('savings-verdict');
+      fireEvent.click(
+        within(card).getByRole('button', { name: /How this is worked out/ })
+      );
+      expect(
+        within(card).getByTestId('savings-verdict-working').textContent
+      ).toContain('The lowest point is the end of the plan');
       expect(text).not.toContain('Without the expected lump sums');
     });
 
@@ -822,11 +830,11 @@ describe('CombinedPensionCashflow single-person household', () => {
         const text = cashflowText([pensioner()], options);
         expect(text).not.toContain('little or no margin');
         expect(text).toContain(
-          'Savings are used up at the end of 2026 and pensions pay the rest.'
+          'savings are used up at the end of 2026 and pensions pay the rest.'
         );
-        expect(text).toContain(
-          `£${last.pensionPot.toFixed(2)} in pension pots (before any tax)`
-        );
+        // One figure in the headline; the split is in the working (#12184).
+        expect(text).toContain(`£${last.pensionPot.toFixed(2)} is left.`);
+        expect(text).not.toContain('pension pots (before any tax)');
       });
 
       it('names the pots still held when the savings run out', () => {

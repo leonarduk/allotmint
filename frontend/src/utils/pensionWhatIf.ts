@@ -34,7 +34,8 @@ export type WhatIfOutcome = {
   runOutYear: number | null | undefined;
   /**
    * Run out: the lowest savings balance. Otherwise the least in savings and
-   * drawable pension pots together (#12119).
+   * drawable pension pots together from the first retirement (#12119), and
+   * null when that is never less than in the first year (#12184).
    */
   lowest: number | null;
   /** Savings and pension pots left at the end of the plan. */
@@ -80,12 +81,12 @@ export function whatIfOutcome(
     };
   }
   const { runOutYear, lowestMoney, end } = outlook;
+  const leastDrawable = lowestMoney
+    ? lowestMoney.savings + lowestMoney.pots
+    : null;
   return {
     runOutYear,
-    lowest:
-      runOutYear === null
-        ? lowestMoney.savings + lowestMoney.pots
-        : outlook.lowest.balance,
+    lowest: runOutYear === null ? leastDrawable : outlook.lowest.balance,
     left: end.savings + end.pots + end.locked,
     usedUpYear: outlook.usedUpYear,
     thin: outlook.thin,

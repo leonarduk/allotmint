@@ -1744,3 +1744,27 @@ def test_update_trade_rejects_kind(tmp_path, monkeypatch):
     created = client.post("/transactions", json=_valid_payload()).json()
     resp = client.put(f"/transactions/{created['id']}", json=_valid_payload(kind="isa_subscription"))
     assert resp.status_code == 422
+
+
+def test_update_cash_transaction_clears_kind_only_when_explicitly_null(tmp_path, monkeypatch):
+    client = _make_client(tmp_path, monkeypatch)
+    created = client.post("/transactions", json=_cash_payload(kind="isa_transfer_in")).json()
+    body = {"owner": "alice", "account": "ISA", "reason": "Move from other ISA", "amount_minor": 500000}
+    assert client.put(f"/transactions/{created['id']}", json=body).json()["kind"] == "isa_transfer_in"
+    cleared = client.put(f"/transactions/{created['id']}", json={**body, "kind": None})
+    assert cleared.status_code == 200
+    assert "kind" not in cleared.json()
+    assert "kind" not in _stored_rows(tmp_path)[0]
+
+
+def test_create_rejects_kind_that_does_not_fit_account_or_type(tmp_path, monkeypatch):
+    client = _make_client(tmp_path, monkeypatch)
+    assert client.post("/transactions", json=_cash_payload(account="gia", kind="isa_transfer_in")).status_code == 422
+    assert client.post("/transactions", json=_cash_payload(kind="personal_contribution")).status_code == 422
+    assert (
+        client.post("/transactions", json=_cash_payload(type="WITHDRAWAL", kind="isa_subscription")).status_code == 422
+    )
+    assert (
+        client.post("/transactions", json=_cash_payload(account="sipp", kind="personal_contribution")).status_code
+        == 201
+    )

@@ -67,7 +67,7 @@ from backend.common.accounts_store import (
 )
 from backend.common.admin import is_admin_identity
 from backend.common.authz import ensure_owner_access
-from backend.common.cash_kind import CASH_KINDS, classify_cash_kind
+from backend.common.cash_kind import CASH_KINDS, classify_cash_kind, is_isa_account, is_pension_account
 from backend.common.cash_tickers import is_cash_ticker
 from backend.common.core_optional import require_core
 from backend.common.cost_basis_import import (
@@ -510,7 +510,8 @@ class TransactionUpdate(BaseModel):
     comments: Optional[str] = None
     reason: Optional[str] = None
     external_id: Optional[str] = None
-    # Set or change a cash row's kind; omitted keeps the stored one (#12197).
+    # Set or change a cash row's kind; omitted keeps the stored one, an explicit
+    # null or blank clears it back to the comment-rule fallback (#12197).
     kind: Optional[str] = None
 
     @model_validator(mode="before")
@@ -1191,6 +1192,36 @@ def _validate_create_shape(tx_data: Dict[str, Any]) -> None:
         tx_data.pop("ticker", None)
 
 
+_ISA_ONLY_KINDS = frozenset({"isa_subscription", "isa_transfer_in"})
+_PENSION_ONLY_KINDS = frozenset({"personal_contribution", "tax_relief", "employer_contribution"})
+_KIND_REQUIRED_TYPE = {"withdrawal": "WITHDRAWAL", "interest": "INTEREST", "fee": "FEES"}
+
+
+def _reject_inconsistent_kind(account: str, tx_type: object, kind: Optional[str]) -> None:
+    """422 when ``kind`` cannot describe a ``tx_type`` row in ``account`` (#12197).
+
+    A deposit-style kind needs a DEPOSIT (or cash TRANSFER_IN); an ISA kind needs
+    an ISA account and a contribution kind a pension, so a row cannot be
+    classified into an allowance it does not belong to.
+    """
+    if not kind:
+        return
+    kind_type = _KIND_REQUIRED_TYPE.get(kind)
+    row_type = str(tx_type or "").upper()
+    if kind_type is not None:
+        ok = row_type == kind_type or (kind == "fee" and row_type == "FEE")
+    else:
+        ok = row_type in ("DEPOSIT", "TRANSFER_IN")
+    if kind in _ISA_ONLY_KINDS and not is_isa_account(account):
+        ok = False
+    if kind in _PENSION_ONLY_KINDS and not is_pension_account(account):
+        ok = False
+    if not ok:
+        raise HTTPException(
+            status_code=422, detail=f"kind {kind} does not fit a {row_type or 'untyped'} row in {account}"
+        )
+
+
 @router.post("/transactions", status_code=201)
 def create_transaction(
     request: Request, tx: TransactionCreate, identity: str | None = Depends(get_active_user)
@@ -1222,6 +1253,7 @@ def create_transaction(
     account = _transactions_account_name(owner, account, store)
     _reject_ledger_write_on_non_sterling(store, owner, account)
     _reject_instrument_on_cash_isa(store, owner, account, tx_data)
+    _reject_inconsistent_kind(account, tx_data.get("type"), tx_data.get("kind"))
 
     return _persist_transaction(store, owner, account, tx_data)
 
@@ -1290,11 +1322,16 @@ def update_transaction(
         # stored BUY/SELL when the body omits ``type``.
         merged = {**existing, **{key: value for key, value in tx_data.items() if value is not None}}
         _reject_instrument_on_cash_isa(store, new_owner, new_account, merged)
+        # An explicit blank/null kind clears the stored one; an omitted kind keeps it (#12197).
+        clear_kind = "kind" in tx.model_fields_set and not tx_data.get("kind")
+        _reject_inconsistent_kind(new_account, merged.get("type"), tx_data.get("kind"))
         if not same_location:
             # Rows already on a non-sterling account may be corrected; none may move onto one.
             _reject_ledger_write_on_non_sterling(store, new_owner, new_account)
         if same_location:
             updated_entry = _prepare_updated_transaction(existing, tx_data)
+            if clear_kind:
+                updated_entry.pop("kind", None)
             transactions[index] = updated_entry
             data["owner"] = new_owner
             data["account_type"] = original_account_canonical
@@ -1304,6 +1341,8 @@ def update_transaction(
             data["owner"] = original_owner
             data["account_type"] = original_account_canonical
             pending_entry = _prepare_updated_transaction(removed_entry, tx_data)
+            if clear_kind:
+                pending_entry.pop("kind", None)
             new_entry = pending_entry
 
     new_index = index

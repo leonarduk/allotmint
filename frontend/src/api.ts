@@ -4868,8 +4868,8 @@ export interface CashTransactionUpdatePayload {
   comments?: string;
   /** Omitting this or ``comments`` clears the stored value. */
   fees?: number;
-  /** Sets or changes the row's kind; omitting it keeps the stored one (#12197). */
-  kind?: CashKind;
+  /** Sets or changes the row's kind; omitting it keeps the stored one, `null` clears it (#12197). */
+  kind?: CashKind | null;
 }
 
 /** Record a cash movement (no instrument) against any account (#11615). */

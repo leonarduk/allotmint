@@ -491,6 +491,37 @@ describe("Account management page", () => {
       );
     });
 
+    it("clears a stored kind when Not set is chosen", async () => {
+      const user = userEvent.setup();
+      vi.mocked(api.updateCashTransaction).mockClear();
+      vi.mocked(api.updateCashTransaction).mockResolvedValue({} as never);
+      vi.mocked(api.getTransactions).mockResolvedValue([{ ...rows[0], kind: "isa_subscription" }] as never);
+      renderPage();
+
+      await screen.findByText(/monthly top up/);
+      await openTransactions(user);
+      await user.click(screen.getByRole("button", { name: "Edit transaction" }));
+      await user.selectOptions(screen.getByRole("combobox", { name: "Kind" }), "");
+      await user.click(screen.getByRole("button", { name: "Save" }));
+
+      expect(api.updateCashTransaction).toHaveBeenCalledWith("alice:isa:0", expect.objectContaining({ kind: null }));
+    });
+
+    it("leaves a legacy kind outside the form's list alone on edit", async () => {
+      const user = userEvent.setup();
+      vi.mocked(api.updateCashTransaction).mockClear();
+      vi.mocked(api.updateCashTransaction).mockResolvedValue({} as never);
+      vi.mocked(api.getTransactions).mockResolvedValue([{ ...rows[0], kind: "account" }] as never);
+      renderPage();
+
+      await screen.findByText(/monthly top up/);
+      await openTransactions(user);
+      await user.click(screen.getByRole("button", { name: "Edit transaction" }));
+      await user.click(screen.getByRole("button", { name: "Save" }));
+
+      expect(vi.mocked(api.updateCashTransaction).mock.calls[0][1]).not.toHaveProperty("kind");
+    });
+
     it("offers no kind on a withdrawal", async () => {
       const user = userEvent.setup();
       renderPage();

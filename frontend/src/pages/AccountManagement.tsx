@@ -110,8 +110,18 @@ function createDraft(row?: Transaction | null): TransactionDraft {
     price: values.price,
     fees: values.fees,
     note: values.reason,
-    kind: row?.kind ?? "",
+    // A legacy kind outside the form's list (e.g. "account") is neither shown nor resent.
+    kind: row?.kind && FORM_KINDS.has(row.kind) ? row.kind : "",
   };
+}
+
+const FORM_KINDS = new Set<string>([...ISA_DEPOSIT_KINDS, ...PENSION_DEPOSIT_KINDS]);
+
+/** The kind to send: a chosen one, `null` to clear a stored kind, or nothing to leave it (#12197). */
+function kindUpdate(draft: TransactionDraft, row?: Transaction | null): { kind?: CashKind | null } {
+  if (draft.type !== "DEPOSIT") return {};
+  if (draft.kind) return { kind: draft.kind as CashKind };
+  return row?.kind && FORM_KINDS.has(row.kind) ? { kind: null } : {};
 }
 
 /**
@@ -150,8 +160,7 @@ async function saveTransaction(
     else await createTransaction(trade);
     return;
   }
-  const kind = draft.type === "DEPOSIT" && draft.kind ? { kind: draft.kind as CashKind } : {};
-  const update = { owner, account, date: draft.date, reason: note, ...kept, ...kind };
+  const update = { owner, account, date: draft.date, reason: note, ...kept, ...kindUpdate(draft, row) };
   if (rowId && hasNoAmount(row)) {
     await updateCashTransaction(rowId, update);
     return;
@@ -169,7 +178,7 @@ async function saveTransaction(
     type: draft.type as CashTransactionType,
     amount_minor: amountMinor,
     reason: note,
-    ...kind,
+    ...(draft.type === "DEPOSIT" && draft.kind ? { kind: draft.kind as CashKind } : {}),
   });
 }
 

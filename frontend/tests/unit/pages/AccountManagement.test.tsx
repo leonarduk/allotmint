@@ -104,6 +104,11 @@ function renderPage(url = "/accounts", demoReadOnly = false) {
   );
 }
 
+/** The ledger starts collapsed, so row buttons are only reachable once it is opened. */
+async function openTransactions(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(await screen.findByRole("button", { name: "Transactions" }));
+}
+
 describe("Account management page", () => {
   beforeEach(() => {
     vi.mocked(api.getOwners).mockResolvedValue(owners as never);
@@ -164,18 +169,29 @@ describe("Account management page", () => {
     expect(toggle).toHaveAttribute("aria-expanded", "false");
   });
 
-  it("collapses and re-expands the transactions section", async () => {
+  it("starts the transactions section collapsed, and expands and re-collapses it", async () => {
     const user = userEvent.setup();
     renderPage();
     const toggle = await screen.findByRole("button", { name: "Transactions" });
-    expect(toggle).toHaveAttribute("aria-expanded", "true");
-    expect(await screen.findByText(/monthly top up/)).toBeVisible();
-
-    await user.click(toggle);
     expect(toggle).toHaveAttribute("aria-expanded", "false");
-    expect(screen.getByText(/monthly top up/)).not.toBeVisible();
+    expect(await screen.findByText(/monthly top up/)).not.toBeVisible();
 
     await user.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByText(/monthly top up/)).toBeVisible();
+
+    await user.click(toggle);
+    expect(screen.getByText(/monthly top up/)).not.toBeVisible();
+  });
+
+  it.each([/Add transaction/i, "Import CSV"])("opens the transactions section from the %s button", async (name) => {
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByText(/monthly top up/);
+
+    await user.click(screen.getByRole("button", { name }));
+
+    expect(screen.getByRole("button", { name: "Transactions" })).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByText(/monthly top up/)).toBeVisible();
   });
 
@@ -224,6 +240,7 @@ describe("Account management page", () => {
     renderPage();
 
     await screen.findByText(/monthly top up/);
+    await openTransactions(user);
     await user.click(screen.getByRole("button", { name: "Edit transaction" }));
 
     expect(screen.getByRole("combobox", { name: "Type" })).toBeDisabled();
@@ -234,6 +251,7 @@ describe("Account management page", () => {
     renderPage();
 
     await screen.findByText(/monthly top up/);
+    await openTransactions(user);
     await user.click(screen.getByRole("button", { name: "Edit transaction" }));
     await user.click(screen.getByRole("link", { name: /Main ISA/ }));
 
@@ -353,6 +371,7 @@ describe("Account management page", () => {
       vi.mocked(api.updateTransaction).mockResolvedValue({} as never);
       vi.mocked(api.updateCashTransaction).mockResolvedValue({} as never);
       renderPage();
+      await openTransactions(user);
       await user.click(await screen.findByRole("button", { name: "Edit transaction" }));
       return user;
     }
@@ -397,6 +416,7 @@ describe("Account management page", () => {
     renderPage();
 
     await screen.findByText(/monthly top up/);
+    await openTransactions(user);
     await user.click(screen.getByRole("button", { name: "Edit transaction" }));
     await user.click(screen.getByRole("button", { name: "Save" }));
 

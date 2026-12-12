@@ -10,6 +10,9 @@ type CollapsibleSectionProps = {
   actions?: ReactNode;
   /** Whether the section starts open. */
   defaultOpen?: boolean;
+  /** Set with `onOpenChange` when the caller needs to open the section itself. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   className?: string;
   children: ReactNode;
 };
@@ -19,8 +22,14 @@ type CollapsibleSectionProps = {
  * `aria-expanded` and `aria-controls`, and the body is a labelled region, so
  * keyboard and screen-reader users get the same toggle as everyone else.
  */
-export function CollapsibleSection({ title, suffix, actions, defaultOpen = true, className, children }: CollapsibleSectionProps) {
-  const [open, setOpen] = useState(defaultOpen);
+export function CollapsibleSection(props: CollapsibleSectionProps) {
+  const { title, suffix, actions, defaultOpen = true, open: controlledOpen, onOpenChange, className, children } = props;
+  const [ownOpen, setOwnOpen] = useState(defaultOpen);
+  const open = controlledOpen ?? ownOpen;
+  const toggle = () => {
+    setOwnOpen(!open);
+    onOpenChange?.(!open);
+  };
   const bodyId = useId();
   const headingId = useId();
   return (
@@ -32,7 +41,7 @@ export function CollapsibleSection({ title, suffix, actions, defaultOpen = true,
             id={headingId}
             aria-expanded={open}
             aria-controls={bodyId}
-            onClick={() => setOpen((current) => !current)}
+            onClick={toggle}
             className="inline-flex items-center gap-2 border-0 bg-transparent p-0 text-left font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
           >
             <span aria-hidden="true" className="inline-block w-3 text-sm text-gray-400">

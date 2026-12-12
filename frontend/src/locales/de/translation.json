@@ -4696,7 +4696,14 @@
     "empty": "Keine Warnungen.",
     "fallbackLabel": "Warnung",
     "offline": "Sie scheinen offline zu sein.",
-    "timedOut": "Zeitüberschreitung der Anfrage. Bitte versuchen Sie es erneut."
+        "timedOut": "Zeitüberschreitung der Anfrage. Bitte versuchen Sie es erneut.",
+    "acknowledge": "Acknowledge",
+    "acknowledged": "Acknowledged",
+    "acknowledgeLabel": "Acknowledge alert for {{ticker}}",
+    "showAcknowledged": "Show acknowledged",
+    "allAcknowledged": "All alerts acknowledged.",
+    "manageRules": "Alert settings",
+    "rule": "Rule"
   },
   "allowanceGuardian": {
     "title": "Beitrags- und Freibetragswächter",

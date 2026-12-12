@@ -4696,7 +4696,14 @@
     "empty": "Sem alertas.",
     "fallbackLabel": "Alerta",
     "offline": "Parece que está offline.",
-    "timedOut": "O pedido excedeu o tempo limite. Tente novamente."
+        "timedOut": "O pedido excedeu o tempo limite. Tente novamente.",
+    "acknowledge": "Acknowledge",
+    "acknowledged": "Acknowledged",
+    "acknowledgeLabel": "Acknowledge alert for {{ticker}}",
+    "showAcknowledged": "Show acknowledged",
+    "allAcknowledged": "All alerts acknowledged.",
+    "manageRules": "Alert settings",
+    "rule": "Rule"
   },
   "allowanceGuardian": {
     "title": "Guardião de contribuições e limites",

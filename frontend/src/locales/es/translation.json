@@ -4696,7 +4696,14 @@
     "empty": "No hay alertas.",
     "fallbackLabel": "Alerta",
     "offline": "Parece que no tienes conexión.",
-    "timedOut": "La solicitud agotó el tiempo de espera. Inténtalo de nuevo."
+        "timedOut": "La solicitud agotó el tiempo de espera. Inténtalo de nuevo.",
+    "acknowledge": "Acknowledge",
+    "acknowledged": "Acknowledged",
+    "acknowledgeLabel": "Acknowledge alert for {{ticker}}",
+    "showAcknowledged": "Show acknowledged",
+    "allAcknowledged": "All alerts acknowledged.",
+    "manageRules": "Alert settings",
+    "rule": "Rule"
   },
   "allowanceGuardian": {
     "title": "Guardián de aportaciones y límites",

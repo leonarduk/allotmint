@@ -83,7 +83,10 @@ function recordedBalance(account: Account): string {
     0
   );
   const rest = account.value_estimate_gbp - cashGbp;
-  return Math.abs(rest) < 0.005 ? cash : `${cash} + ${money(rest)}`;
+  // A negative remainder (cash above the account's value) would read as a
+  // nonsense "+ -£x"; the pounds total is the one safe figure then.
+  if (rest < -0.005) return money(account.value_estimate_gbp);
+  return rest < 0.005 ? cash : `${cash} + ${money(rest)}`;
 }
 
 /**

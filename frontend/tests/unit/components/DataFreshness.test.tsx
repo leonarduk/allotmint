@@ -187,6 +187,23 @@ describe('DataFreshness', () => {
     );
   });
 
+  it('quotes the pounds total when cash outweighs the account', async () => {
+    const user = userEvent.setup();
+    const shorted = {
+      ...accounts[1],
+      currency: 'USD',
+      value_estimate_gbp: 50,
+      holdings: [{ ticker: 'CASH.USD', units: 100, market_value_gbp: 80 }],
+    } as Account;
+    renderList([shorted]);
+
+    await askAboutSipp(user);
+
+    expect(await row('alice:sipp')).toHaveTextContent(
+      'Recorded balance: £50.00.'
+    );
+  });
+
   it('stores nothing when the confirmation is cancelled', async () => {
     const user = userEvent.setup();
     renderList();

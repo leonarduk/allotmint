@@ -1,6 +1,6 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, it, expect, vi } from "vitest";
-import { MemoryRouter } from "react-router-dom";
+import { Link, MemoryRouter } from "react-router-dom";
 import { axe } from "jest-axe";
 import MetricsExplanation from "@/pages/MetricsExplanation";
 import { TECHNICALS_GLOSSARY } from "@/lib/technicalsGlossary";
@@ -60,6 +60,40 @@ describe("MetricsExplanation", () => {
         </MemoryRouter>,
       );
       expect(container.querySelector("#rsi")).not.toHaveStyle("display: none");
+    } finally {
+      HTMLElement.prototype.scrollIntoView = original;
+    }
+  });
+
+  it("clears a filter that hides a newly navigated anchor and scrolls to it", async () => {
+    const scrolled: string[] = [];
+    const original = HTMLElement.prototype.scrollIntoView;
+    HTMLElement.prototype.scrollIntoView = vi.fn(function (this: HTMLElement) {
+      scrolled.push(this.id);
+    });
+    try {
+      const { container } = render(
+        <MemoryRouter initialEntries={["/metrics-explained"]}>
+          <Link to="/metrics-explained#sharpe-ratio">go</Link>
+          <MetricsExplanation />
+        </MemoryRouter>,
+      );
+      fireEvent.change(screen.getByLabelText("Filter glossary"), {
+        target: { value: "beta" },
+      });
+      expect(container.querySelector("#sharpe-ratio")).toHaveStyle(
+        "display: none",
+      );
+      await act(async () => {
+        fireEvent.click(screen.getByText("go"));
+      });
+      await waitFor(() =>
+        expect(screen.getByLabelText("Filter glossary")).toHaveValue(""),
+      );
+      expect(container.querySelector("#sharpe-ratio")).not.toHaveStyle(
+        "display: none",
+      );
+      expect(scrolled).toContain("sharpe-ratio");
     } finally {
       HTMLElement.prototype.scrollIntoView = original;
     }

@@ -365,9 +365,9 @@ describe('plan status (#12071)', () => {
     await renderDashboardCard();
 
     expect(accountGap()).toBeNull();
-    expect(
-      document.querySelectorAll('[data-gap="neverChecked"]')
-    ).toHaveLength(1);
+    expect(document.querySelectorAll('[data-gap="neverChecked"]')).toHaveLength(
+      1
+    );
     expect(neverChecked()).toHaveTextContent(
       '2 accounts have never been checked against a statement.'
     );
@@ -433,6 +433,22 @@ describe('plan status (#12071)', () => {
     [...document.querySelectorAll('[data-gap="staleAccount"]')].map(
       (li) => li.textContent?.split(':')[0]
     );
+
+  it('links to the Dashboard table from another page (#12183)', async () => {
+    const { GapItem } = await import('@/components/PlanStatusCard');
+
+    renderWithI18n(
+      <GapItem
+        gap={{ kind: 'neverChecked', count: 1, stale: false }}
+        where="forecast"
+      />,
+      '/pension/forecast'
+    );
+
+    expect(
+      screen.getByRole('link', { name: 'See Data as of' })
+    ).toHaveAttribute('href', '/#data-freshness');
+  });
 
   it('drops an account once its balance is confirmed (#12183)', async () => {
     const { default: DataFreshness } =

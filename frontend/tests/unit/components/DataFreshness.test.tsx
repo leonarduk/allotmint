@@ -146,6 +146,14 @@ describe('DataFreshness', () => {
     );
   });
 
+  it('shows the reconciliation date when it is newer than the balance check', async () => {
+    renderList([{ ...accounts[0], balance_checked: daysAgo(10) }]);
+
+    const fresh = await row('alice:isa');
+    expect(within(fresh).getByText(daysAgo(0))).toBeInTheDocument();
+    expect(within(fresh).queryByText(/\(balance\)/)).toBeNull();
+  });
+
   it('stores nothing when the confirmation is cancelled', async () => {
     const user = userEvent.setup();
     renderList();

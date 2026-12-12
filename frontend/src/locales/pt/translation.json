@@ -4608,7 +4608,13 @@
       "needPart": "Introduza pelo menos uma posição e um montante.",
       "needTicker": "Cada montante precisa do ticker de uma posição.",
       "needAmount": "Cada posição precisa de um montante positivo.",
-      "tooMuch": "As partes somam mais do que o pagamento."
+      "tooMuch": "As partes somam mais do que o pagamento.",
+      "review": "Rever divisão",
+      "confirm": "Confirmar divisão",
+      "cancel": "Cancelar",
+      "previewHeading": "Pré-visualização: nada é guardado até confirmar",
+      "previewIntro": "O seu pagamento de {{amount}} será associado assim:",
+      "previewTotals": "O total de rendimentos não muda: o valor já está contabilizado, só muda a posição atribuída."
     }
   },
   "dividendHistory": {

@@ -4608,7 +4608,13 @@
       "needPart": "Geben Sie mindestens eine Position und einen Betrag ein.",
       "needTicker": "Jeder Betrag braucht einen Positions-Ticker.",
       "needAmount": "Jede Position braucht einen positiven Betrag.",
-      "tooMuch": "Die Teile ergeben mehr als die Zahlung."
+      "tooMuch": "Die Teile ergeben mehr als die Zahlung.",
+      "review": "Aufteilung prüfen",
+      "confirm": "Aufteilung bestätigen",
+      "cancel": "Abbrechen",
+      "previewHeading": "Vorschau – erst nach Bestätigung wird gespeichert",
+      "previewIntro": "Ihre Zahlung über {{amount}} wird so zugeordnet:",
+      "previewTotals": "Die Gesamterträge bleiben unverändert: Der Betrag ist bereits erfasst, nur die zugeordnete Position ändert sich."
     }
   },
   "dividendHistory": {
